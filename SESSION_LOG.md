@@ -469,3 +469,12 @@
 - نتیجه: count=2؛ به ترتیب Service_ID=2002 (10W40) و Service_ID=2001 (5W30). هر دو دقیقاً تعویض روغن موتور برای پژو 206 هستند. خدمات دیگر حذف شدند.
 - نتیجه: PASS برای ترکیب این فیلترها و اجرای gateway. این هنوز ثابت نمی‌کند caller/Service Query Builder در تمام درخواست‌ها related_product را درست استخراج می‌کند.
 - قدم بعدی: فقط قرارداد/Business Config و خروجی Service Query Builder را بررسی کن؛ اگر فیلد مجاز/قابل‌تولید نیست، علت را ثبت کن و قبل از تغییر یک گلوگاه مشخص کن.
+
+
+## 2026-10-10 — Service filter contract review / caller test checkpoint
+- نوع شواهد: LIVE_VERIFIED + HISTORICAL.
+- Live draft snapshot before test: workflow bale_crm 2, ID 5JoiNHqrA5YFLnYS, versionId af3f8d8e-7655-40b8-aac4-cad5eb7b1c44, updatedAt 2026-10-10T19:52:24.600Z, active=false, activeVersionId=null, 48 nodes.
+- Business Config from successful historical execution 2069 config_version=1: service.filter_fields includes category, car, related_product, specification, availability; service optional_filter_fields includes brand. related_product maps to Related_Product and is supported by Product Indexer Qdrant gateway.
+- Agent 2: Service Query Builder only copies filters from Approved Task; it explicitly does not infer filters from the message/mission. Therefore Task Generator must emit supported, unambiguous filters. Do not change Query Builder until a caller test proves where the field is lost.
+- Temporary caller test planned: change only Edit Fields.User_Message from original «باتری برای پژو 206 می‌خوام» to «تعویض روغن موتور برای پژو 206»; run current draft manually; inspect Task Generator / Build Final Tasks / Service Query Builder outputs; restore original message immediately and verify live read-back. No publish, no Sheets/Qdrant write, no outbound.
+- Expected diagnostic: Task Generator should emit car=پژو 206 and related_product=روغن موتور; category may be emitted only if exact configured category is grounded. If not, record which upstream node omitted it before any prompt change.
