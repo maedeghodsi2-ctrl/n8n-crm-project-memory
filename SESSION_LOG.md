@@ -20,7 +20,7 @@
   `When Executed by Another Workflow → Prepare Product Search → HTTP Product Search Gateway → Parse Product Results`.
   تناقض: nodeCount=3 گزارش شده بود اما چهار نام نود ذکر شد. تاریخچه قدیمی‌تر Agent + Qdrant tool را ثبت کرده بود.
 - `Product Indexer`, ID `HWl3w4iMas70Owsq`: آخرین snapshot گزارش‌شده active بود؛ مسیر عمومی index/search محصول و خدمت در کد دیده شده بود. اتصال واقعی Google Sheets به مسیر index باید دوباره بررسی شود.
-- `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`: اجرای مستقیم با ابزار قبلی رد شده بود چون trigger workflow جزو triggerهای پشتیبانی‌شده نبود؛ این خطا به‌تنهایی خرابی workflow را اثبات نمی‌کند.
+- `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`: اجرای مستقیم با ابزار قبلی رد شد چون trigger workflow جزو triggerهای پشتیبانی‌شده نبود؛ این خطا به‌تنهایی خرابی کل workflow را ثابت نمی‌کند.
 
 ### تست‌های قبلی Qdrant/Indexer — گزارش نشست قبل
 - Execution 1734: Product_ID 1004، Price=999999، Brand=کاسترول، Car=پژو 206؛ upsert و read-back گزارش‌شده موفق.
@@ -45,5 +45,50 @@
 - نتیجه: ناموفق؛ جست‌وجوی keyword تأیید نشده.
 - در همان نشست تغییر موقت expression و تلاش rollback و حذف نودهای موقت انجام شده بود؛ rollback کامل روی topology فعلی تأیید نشده است. وضعیت زنده را پیش از هرگونه تغییر بخوان.
 
-### قدم بعدی
-فقط وضعیت زنده Product Lookup را تثبیت کن؛ topology، connections، active state، updatedAt و executionهای اخیر را ثبت کن. تا حل اختلاف، هیچ prompt یا پارامتری را تغییر نده.
+## 2026-10-10 — بازخوانی زنده و تثبیت توپولوژی
+
+### دسترسی‌ها
+- n8n MCP: خواندن فهرست ۱۲ Workflow، جزئیات Workflowها، ۱۸ متادیتای credential و execution data موفق بود.
+- GitHub: مخزن private `maedeghodsi2-ctrl/n8n-crm-project-memory` خوانده شد؛ مجوزهای مخزن admin/push/pull همگی true هستند.
+- فایل‌های `AI_RULES.md`, `NEXT_ACTION.md`, `PROJECT_MASTER.md`, `SESSION_LOG.md` به‌عنوان مرجع خوانده شدند.
+- هیچ workflow یا دادهٔ کسب‌وکار در این مرحله تغییر داده نشد.
+
+### Product Lookup — topology زنده تأیید شد
+- Workflow ID: `Sos2bwKzNFh1Bnoq`
+- active=false; updatedAt=`2026-10-10T05:05:10.131Z`; versionId=`c762aec1-ebad-48b6-b0c0-aa64c64f918f`
+- دقیقاً ۴ نود هستند:
+  1. `When Executed by Another Workflow` — executeWorkflowTrigger
+  2. `Prepare Product Search` — Code
+  3. `HTTP Product Search Gateway` — HTTP Request
+  4. `Parse Product Results` — Code
+- اتصال‌ها خطی و تأییدشده‌اند: Trigger → Prepare Product Search → HTTP Product Search Gateway → Parse Product Results.
+- تناقض گزارش پیشین حل شد: شمارش ۳ نود اشتباه بوده؛ در snapshot زنده چهار نود وجود دارد. توپولوژی Agent + Qdrant قدیمی دیگر topology فعلی Product Lookup نیست.
+
+### اجرای واقعی Product Lookup
+- Execution 1888، mode=integrated، status=success، آخرین نود `Parse Product Results`.
+- ورودی: query=`محصولات برند کاستروول`, filters=`{"brand":"کاسترول"}`, user_id=`100001`.
+- Prepare Product Search مقدارها را حفظ کرد و gateway پاسخ واقعی با ۳ محصول برگرداند؛ هر سه Brand=`کاسترول`.
+- خروجی‌ها: Product_ID 1005 (Car=پژو 206), 1004 (Car=پژو 206), 1008 (Car=پژو 207). نتیجه از نظر اعمال فیلتر برند سازگار است؛ typo موجود در query به‌تنهایی باعث از کار افتادن فیلتر ساختاری نشد.
+- Execution 1883 نیز query برند را با status=success و سه محصول از همان برند برگرداند.
+- در این بررسی هیچ پارامتر یا topologyای تغییر نکرد.
+
+### مسیر جست‌وجو در Product Indexer
+- Workflow ID: `HWl3w4iMas70Owsq`, active=true, updatedAt=`2026-10-10T05:05:07.618Z`, versionId=`6e21f88f-b552-4551-be1d-564690f55d81`.
+- `Default Data Loader1` برای `mode=search` دامنه را product/service تشخیص می‌دهد؛ service را به collection `services` و product را به `products` می‌فرستد.
+- فیلترهای ساختاریافته به `qdrant_filter.must` تبدیل می‌شوند؛ service exact keys شامل `metadata.Service_ID`, `metadata.Category`, `metadata.Car`, `metadata.Related_Product`, `metadata.Brand`, `metadata.Specification`, `metadata.Availability` هستند.
+- نود `HTTP Qdrant Product Search` از `$json.collection` استفاده می‌کند و درخواست را به `/collections/{collection}/points/search` می‌فرستد؛ body دارای `vector`, `limit:10`, `with_payload:true`, `filter:$json.qdrant_filter` است.
+- Execution 1903 موفق بود؛ query خدمت با Car=پژو 206 و Specification=10W40، یک خدمت Service_ID=2002 با Car=پژو 206 و Specification=10W40 برگرداند. این execution با pinData شروع شده است؛ بنابراین برای صحت pipeline دارای embedding واقعی یا اتصال زنده در تمام مراحل، evidence محسوب نمی‌شود، اما خروجی ثبت‌شده با filter و نتیجهٔ مورد انتظار سازگار است.
+
+### Service Lookup — topology زنده
+- Workflow ID: `gONgzHHGqdCHDDge`, active=false, updatedAt=`2026-10-10T05:05:12.652Z`, versionId=`c5b4a1bb-b5e2-4f91-802e-ccadf2afb40d`.
+- ۴ نود خطی: `When Executed by Another Workflow → Prepare Service Search → HTTP Service Search Gateway → Parse Service Results`.
+- Execution 1890 status=success بود اما filters ورودی خالی بود و ۱۰ سرویس برگشت؛ بنابراین این اجرا آزمون اعمال فیلتر exact نیست.
+
+### Service Indexer — اجرای اخیر
+- Workflow ID `mEad1xwhDxR63Mmg`, active=false, updatedAt=`2026-10-10T05:03:30.411Z`.
+- Execution 1901 status=success. نودهای آن شامل Get Service Rows, Loop Service Rows (Batch 2), Default Data Loader Service, HTTP Gemini Service, Merge Service و HTTP Qdrant Service بودند.
+- دادهٔ embedding مشاهده‌شده در execution برابر نمونه کوتاه `[0.001,0.002,0.003]` است؛ به همین علت این execution به‌عنوان تأیید embedding واقعی Gemini در نظر گرفته نمی‌شود. Execution 1875 نیز قبلاً در HTTP Gemini Service با خطای memory crash شکست خورده بود.
+- یک API key در پارامتر header یکی از نودهای HTTP Gemini به‌صورت مستقیم تنظیم شده است. مقدار secret عمداً در این گزارش درج نمی‌شود. لازم است کلید در provider rotate شود و credential امن جایگزین مقدار ثابت شود.
+
+### وضعیت تست بعدی
+توپولوژی Product Lookup ثبت و تناقض قبلی رفع شده است. قدم بعدی پروژه، تست کنترل‌شده‌ای برای اعمال فیلترهای exact در Service Search از طریق gateway با یک مجموعه فیلتر غیرخالی است؛ یک متغیر در هر تست تغییر کند و تست success نود به‌تنهایی معادل correctness تلقی نشود.
