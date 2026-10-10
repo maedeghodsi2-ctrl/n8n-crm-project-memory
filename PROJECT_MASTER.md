@@ -205,3 +205,9 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Execution 2153 kept query fixed and added filters car=پژو 206, category=روغن موتور, brand=کاسترول. Result count=2, IDs=1004 and 1005 only. Exact filter behavior PASS.
 - Assessment: no-filter semantic search is a candidate generator, not a reliable exact constraint resolver. It surfaces useful exact and related/alternative candidates in rank order, but cannot guarantee car/brand/category constraints alone. Exact metadata filters correctly narrow the result set. This aligns with the prior Candidate Pool design; query builder must supply supported filters and later retrieval orchestration should keep exact vs related candidates distinct.
 - No workflow/data changes in these tests; read-only searches only.
+
+
+## 2026-10-10 — Security note for future backup
+- نوع شواهد: LIVE_VERIFIED. در پارامترهای HTTP Gemini embedding node در Product Indexer مقدار API key به‌صورت literal داخل workflow parameters قرار دارد. مقدار کلید عمداً در این گزارش یا GitHub ذخیره نشده است.
+- ریسک: backup/export از workflow ممکن است این secret را در فایل وارد کند؛ همچنین sharing/clone آن workflow می‌تواند secret را افشا کند.
+- هیچ تغییری در credential/key انجام نشده است. پیش از ساخت backup قابل‌مشاركة/نسخهٔ پایه، انتقال key به n8n credential امن و بررسی مشابه Service Indexer لازم است. این مورد نباید باعث تغییر ناخواستهٔ embedding/index در میانهٔ benchmark شود.
