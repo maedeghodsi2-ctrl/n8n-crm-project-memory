@@ -496,3 +496,11 @@
 - پس از یک execution: User_Message باید به «باتری برای پژو 206 می‌خوام» برگردد؛ اتصال TEMP trigger حذف و خود TEMP node حذف شود؛ سپس read-back زنده باید 47 nodes، inactive/unpublished و ورودی اصلی را تأیید کند.
 - هیچ trigger دائمی، publish، تغییر Google Sheets/Qdrant یا outbound مجاز نیست. اگر run به rate-limit خورد، همان execution بررسی شود و تست تکراری پشت‌سرهم ساخته نشود.
 - Timestamp: تاریخ ثبت مشخص است؛ ساعت دقیق این checkpoint تأیید نشده است.
+
+
+## 2026-10-10 — Correction to caller test setup
+- نوع شواهد: LIVE_VERIFIED + INFERENCE.
+- بررسی بعدی نشان داد setNodeParameter با path اشتباه، به‌جای تغییر Edit Fields.assignments، یک property تودرتوی parameters.parameters ایجاد کرده بود؛ بنابراین پیام هدف واقعاً در فیلد اصلی تنظیم نشده بود. آن property با updateNodeParameters(replace=true) حذف شد و تنظیمات اصلی node به حالت درست برگشت.
+- Execution 2148 با وجود status=success به‌عنوان caller test نامعتبر است: خروجی Edit Fields مقدار «Castrol میخوام» داشت و با ورودی اصلی/هدف مطابقت نداشت. علت دقیق این مقدار در اجرای 2148 هنوز اثبات نشده؛ pinData در snapshot فعلی دیده نشد. از خروجی‌های بعدی آن برای قضاوت دربارهٔ Service Query Builder استفاده نمی‌شود.
+- Live read-back بعد از پاکسازی: versionId=8f8fc21c-779b-49c3-b833-27eda99cfd98، updatedAt=2026-10-10T20:07:36.542Z، active=false، activeVersionId=null، nodeCount=47، TEMP Retrieval Test Trigger وجود ندارد، Edit Fields شامل User_ID=100001، User_Message=«باتری برای پژو 206 می‌خوام»، User_Profile=gholi و هیچ property تودرتوی اضافی نیست.
+- قدم بعدی: اگر caller test لازم است، ابتدا updateNodeParameters با replace=true برای کل assignments صحیح استفاده کن، قبل از execution مقدار live را تأیید کن، بعد از یک execution همان مسیر را بخوان و در پایان restore و read-back انجام بده.
