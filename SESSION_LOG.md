@@ -461,3 +461,11 @@
 - نتیجهٔ واقعی: 8 مورد؛ IDs به ترتیب: 2002, 2001, 2006, 2030, 2009, 2033, 2021, 2039. هیچ خودرو دیگری نیامد، اما خدمات دیگری از همان دسته (فیلتر روغن، روغن گیربکس، فیلتر هوا، مایع ترمز، شمع و فیلتر کابین) باقی ماندند.
 - نتیجه: PARTIAL؛ car filter کار می‌کند، ولی category به‌تنهایی نوع خدمت را به اندازهٔ کافی دقیق نمی‌کند. دادهٔ منبع/ایندکس سالم است (Execution 2102). هیچ workflow یا داده‌ای تغییر نکرد.
 - قدم بعدی: همان query و همان car/category filters را نگه دار و فقط related_product="روغن موتور" اضافه کن؛ انتظار دو گزینهٔ 2001 و 2002. اگر پاس شد، نتیجه می‌گوید قرارداد query builder باید فیلترهای معنایی-ساختاریافته را از task/config درست استخراج کند، نه اینکه embedding را مقصر بدانیم.
+
+
+## 2026-10-10 — Service related_product exact filter PASS
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer execution 2147؛ query ثابت با اجراهای 2145 و 2146؛ domain=service؛ collection=services؛ top-k=10.
+- filters={car:"پژو 206", category:"تعویض و سرویس", related_product:"روغن موتور"}. Qdrant filter از metadata.Car، metadata.Category و metadata.Related_Product با exact match ساخته شد.
+- نتیجه: count=2؛ به ترتیب Service_ID=2002 (10W40) و Service_ID=2001 (5W30). هر دو دقیقاً تعویض روغن موتور برای پژو 206 هستند. خدمات دیگر حذف شدند.
+- نتیجه: PASS برای ترکیب این فیلترها و اجرای gateway. این هنوز ثابت نمی‌کند caller/Service Query Builder در تمام درخواست‌ها related_product را درست استخراج می‌کند.
+- قدم بعدی: فقط قرارداد/Business Config و خروجی Service Query Builder را بررسی کن؛ اگر فیلد مجاز/قابل‌تولید نیست، علت را ثبت کن و قبل از تغییر یک گلوگاه مشخص کن.
