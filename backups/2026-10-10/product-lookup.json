@@ -1,0 +1,164 @@
+{
+  "backup_kind": "sanitized_snapshot",
+  "captured_date": "2026-10-10",
+  "workflow_id": "Sos2bwKzNFh1Bnoq",
+  "workflow_name": "Product Lookup",
+  "active": false,
+  "version_id": "2b5bd6f1-44f0-42e1-8bb4-cb3ecfaab0b3",
+  "active_version_id": null,
+  "updated_at": "2026-10-10T16:19:41.991Z",
+  "trigger_info": "This workflow has no production triggers (Schedule, Webhook, Form, or Chat). It can only be executed in manual mode.",
+  "restore_notes": [
+    "Snapshot was returned by the n8n MCP get_workflow_details interface.",
+    "Contains the returned node parameters, connections, settings and available metadata.",
+    "Credential secrets are not included; credentials must be re-bound during restore.",
+    "This snapshot is a durable rollback reference, but is not asserted to be a byte-for-byte raw n8n export."
+  ],
+  "workflow": {
+    "id": "Sos2bwKzNFh1Bnoq",
+    "name": "Product Lookup",
+    "active": false,
+    "isArchived": false,
+    "versionId": "2b5bd6f1-44f0-42e1-8bb4-cb3ecfaab0b3",
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "createdAt": "2026-06-27T06:57:08.225Z",
+    "updatedAt": "2026-10-10T16:19:41.991Z",
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "connections": {
+      "Prepare Product Search": {
+        "main": [
+          [
+            {
+              "node": "HTTP Product Search Gateway",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Product Search Gateway": {
+        "main": [
+          [
+            {
+              "node": "Parse Product Results",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When Executed by Another Workflow": {
+        "main": [
+          [
+            {
+              "node": "Prepare Product Search",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "parameters": {
+          "inputSource": "passthrough"
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          512,
+          -48
+        ],
+        "id": "7e777e8a-4d0b-45e1-95c7-cbc570c3208a",
+        "name": "When Executed by Another Workflow"
+      },
+      {
+        "parameters": {
+          "jsCode": "const response = $input.first()?.json || {};\nconst source = $(\"Prepare Product Search\").first()?.json || {};\n\nif (!Array.isArray(response.products)) {\n  throw new Error(\"Product Search Gateway returned an invalid response: products[] is missing.\");\n}\n\nconst products = response.products;\nreturn [{\n  json: {\n    query: String(response.query || source.query || \"\"),\n    count: products.length,\n    products\n  }\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1120,
+          -48
+        ],
+        "id": "148c7943-da55-4c88-9c4c-1704a1ce7947",
+        "name": "Parse Product Results"
+      },
+      {
+        "id": "7f5abf52-e7f0-421f-86e1-d139cdd7a4a1",
+        "name": "Prepare Product Search",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          704,
+          -48
+        ],
+        "parameters": {
+          "jsCode": "const input = $input.first()?.json || {};\nlet request = input;\n\nif (typeof input.output === \"string\") {\n  try {\n    request = JSON.parse(input.output);\n  } catch (error) {\n    throw new Error(\"Invalid JSON in Product Lookup input.output\");\n  }\n}\n\nconst query = String(request.query ?? \"\").trim();\nif (!query) {\n  throw new Error(\"Product Lookup requires a non-empty query.\");\n}\n\nconst filters = request.filters && typeof request.filters === \"object\"\n  ? request.filters\n  : {};\n\nreturn [{\n  json: {\n    query,\n    filters,\n    user_id: request.user_id ?? null,\n    lookup_type: request.lookup_type ?? \"product_search\"\n  }\n}];"
+        }
+      },
+      {
+        "id": "ea15d0f6-af10-446c-b3dd-4a061fb5c998",
+        "name": "HTTP Product Search Gateway",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          960,
+          -48
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://desktop-60tp8ff.tail10f800.ts.net/webhook/product-search",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ {\n  mode: \"search\",\n  query: $json.query,\n  filters: $json.filters,\n  user_id: $json.user_id,\n  lookup_type: $json.lookup_type\n} }}",
+          "options": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "onError": "stopWorkflow",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 1000
+      }
+    ],
+    "nodeGroups": [],
+    "activeVersion": null,
+    "tags": [],
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "parentFolderId": null,
+    "scopes": [
+      "execution:reveal",
+      "workflow:create",
+      "workflow:delete",
+      "workflow:disableRedaction",
+      "workflow:enableRedaction",
+      "workflow:execute",
+      "workflow:execute-chat",
+      "workflow:export",
+      "workflow:import",
+      "workflow:list",
+      "workflow:move",
+      "workflow:publish",
+      "workflow:read",
+      "workflow:share",
+      "workflow:unpublish",
+      "workflow:unshare",
+      "workflow:update"
+    ],
+    "canExecute": true
+  }
+}
