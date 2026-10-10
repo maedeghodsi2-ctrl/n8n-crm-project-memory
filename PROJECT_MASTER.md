@@ -175,3 +175,13 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - نتیجه: count=2؛ به ترتیب Service_ID=2002 (10W40) و Service_ID=2001 (5W30). هر دو دقیقاً تعویض روغن موتور برای پژو 206 هستند. خدمات دیگر حذف شدند.
 - نتیجه: PASS برای ترکیب این فیلترها و اجرای gateway. این هنوز ثابت نمی‌کند caller/Service Query Builder در تمام درخواست‌ها related_product را درست استخراج می‌کند.
 - قدم بعدی: فقط قرارداد/Business Config و خروجی Service Query Builder را بررسی کن؛ اگر فیلد مجاز/قابل‌تولید نیست، علت را ثبت کن و قبل از تغییر یک گلوگاه مشخص کن.
+
+
+## 2026-10-10 — Caller diagnostic blocked by workflow trigger limitation; input restored
+- نوع شواهد: LIVE_VERIFIED + BLOCKED.
+- پیش از تست، فقط Edit Fields.User_Message موقتاً به «تعویض روغن موتور برای پژو 206» تغییر داده شد؛ اجرای ابزار برای workflow اصلی با executionMode=manual رد شد چون workflow trigger node ندارد. بنابراین هیچ downstream node اجرا نشد و این نتیجه را به‌عنوان PASS/FAIL منطق حساب نمی‌کنیم.
+- Rollback: User_Message به مقدار اصلی «باتری برای پژو 206 می‌خوام» برگردانده شد؛ read-back زنده تأیید کرد User_ID=100001 و User_Profile=gholi هم ثابت‌اند.
+- Live state پس از rollback: versionId=45924b33-7b61-4363-a140-6a777c90671e، updatedAt=2026-10-10T20:03:18.684Z، active=false، activeVersionId=null، nodeCount=47. هیچ workflowای publish نشد؛ هیچ Google Sheet/Qdrant یا پیام خروجی تغییر نکرد.
+- اصلاح شمارش: گزارش قبلی 48 node برای این snapshot دقیق نبود؛ read-back فعلی 47 node است.
+- نتیجه: BLOCKED برای اجرای caller از ابزار؛ تست دستی در UI یا طراحی یک trigger آزمایشی قابل rollback لازم است. برای جلوگیری از تغییر معماری ناخواسته، trigger جدید اضافه نشد.
+- قدم بعدی: token/context audit گلوگاه‌محور بر اساس prompt و executionهای موجود؛ به‌ویژه Request Validator که قبلاً با TPM limit متوقف شده، سپس Planner/Task Generator. فقط ورودی‌های واقعاً زائد را هدف بگیر.
