@@ -262,3 +262,15 @@
 - اجرای 1968 تا `Knowledge Builder` با دادهٔ درست موفق شد؛ اما مسیر اجرای ثبت‌شده در آنجا تمام شد و خروجی نهایی پاسخ مشتری مشاهده نشد. بنابراین end-to-end پاسخ‌دهی هنوز کامل/تأییدشده نیست.
 - مسئلهٔ pin در Edit Fields همچنان در وضعیت اصلی موجود است. برای تست‌های بعدی باید یا pin قدیمی در UI n8n پاک شود یا از روش rename موقت و rollback استفاده شود.
 - قدم بعدی: مسیر خروجی پس از `Knowledge Builder` و نحوهٔ ساخت/تحویل پاسخ نهایی را در draft بررسی کن؛ پیش از اضافه‌کردن یا تغییر نود، کل graph و نودهای احتمالی پاسخ نهایی در workflowهای مرتبط را بخوان. از publish و ارسال پیام واقعی خودداری شود.
+
+
+## 2026-10-10 — بررسی مسیر خروجی پاسخ پس از Knowledge Builder
+
+- recorded_at_utc: 2026-10-10T16:24:15Z
+- recorded_at_local: 2026-10-10T18:24:15+02:00 Europe/Warsaw
+- نوع شواهد: LIVE_VERIFIED + BLOCKED + INFERENCE.
+- در snapshot زندهٔ `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`, versionId=`0c522d48-ea79-4d3f-a2b4-59bcc3364d42`)، `connections["Knowledge Builder"]` وجود ندارد؛ در نتیجه Knowledge Builder نود انتهایی شاخهٔ اجرای 1968 است.
+- در بین 48 نود این workflow، نود اختصاصی با نام/نوع آشکار برای ساخت متن پاسخ به مشتری یا ارسال Bale پیدا نشد. `Build Final Tasks` فقط نود آماده‌سازی taskهاست و جایگزین answer generator نیست.
+- درخواست `get_workflow_details` برای `bale_crm` (ID `AmF6qbmcUcx46BqE`)، `crm atoumation` (ID `uaEgWeGCY9CfUFPr`) و `aliagha` (ID `M9OTPQfN80rooJ3j`) با پیام «Workflow is not available in MCP. Enable MCP access from the workflow card ... or workflow settings» رد شد. این به‌معنی خرابی آن workflowها نیست؛ فقط جزئیاتشان از این اتصال قابل‌خواندن نیست.
+- تغییری در این سه workflow انجام نشد. هیچ workflowای publish نشد.
+- قدم بعدی: پس از فراهم‌شدن دسترسی MCP به گراف‌های مرتبط یا تکمیل بررسی گراف موجود، مسیر draft برای ساخت خروجی متنی پس از Knowledge Builder طراحی و تست شود؛ تا زمانی که متن پاسخ در execution قابل‌مشاهده نیست، خروجی نهایی CRM را end-to-end موفق اعلام نکن.
