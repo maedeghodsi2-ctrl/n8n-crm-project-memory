@@ -1,0 +1,177 @@
+{
+  "backup_kind": "sanitized_snapshot",
+  "snapshot_status": "current_live_snapshot",
+  "captured_date": "2026-10-10",
+  "workflow_id": "gYngKOS3UiiGj9l2",
+  "workflow_name": "CRM Lookup",
+  "active": false,
+  "version_id": "3c6909b5-dba0-4b9f-989d-1d3c23d31f9c",
+  "active_version_id": null,
+  "updated_at": "2026-10-09T19:43:11.642Z",
+  "trigger_info": "This workflow has no production triggers (Schedule, Webhook, Form, or Chat). It can only be executed in manual mode.",
+  "restore_notes": [
+    "Snapshot is the workflow definition returned by n8n MCP get_workflow_details, not a byte-for-byte raw n8n export.",
+    "Secret values are intentionally redacted and must be rebound through n8n credentials or the secret manager during restoration.",
+    "This is a rollback reference; validate node credentials and connections before restoration or production use."
+  ],
+  "workflow": {
+    "id": "gYngKOS3UiiGj9l2",
+    "name": "CRM Lookup",
+    "active": false,
+    "isArchived": false,
+    "versionId": "3c6909b5-dba0-4b9f-989d-1d3c23d31f9c",
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "createdAt": "2026-06-27T07:01:12.862Z",
+    "updatedAt": "2026-10-09T19:43:11.642Z",
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "connections": {
+      "When Executed by Another Workflow": {
+        "main": [
+          [
+            {
+              "node": "Prepare CRM Lookup",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare CRM Lookup": {
+        "main": [
+          [
+            {
+              "node": "Load CRM Records",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Load CRM Records": {
+        "main": [
+          [
+            {
+              "node": "Parse CRM Results",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "parameters": {
+          "inputSource": "passthrough"
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          1344,
+          416
+        ],
+        "id": "ec0e9470-2090-437d-b789-298a45d46dc5",
+        "name": "When Executed by Another Workflow"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Parse CRM Lookup Request\n// ورودی را از خروجی CRM Query Builder می‌گیرد\n// و اطلاعات موردنیاز برای Lookup را استخراج می‌کند.\n\nconst input = $input.first()?.json || {};\n\nlet request = input;\n\nif (typeof input.output === 'string') {\n  try {\n    request = JSON.parse(input.output);\n  } catch {\n    request = {};\n  }\n}\n\nconst userId = String(request.user_id ?? '').trim();\nconst query = String(request.query ?? '').trim();\nconst filters = request.filters && typeof request.filters === 'object'\n  ? request.filters\n  : {};\n\nif (!userId) {\n  throw new Error('CRM lookup requires user_id.');\n}\n\nreturn [\n  {\n    json: {\n      query,\n      user_id: userId,\n      lookup_type: request.lookup_type ?? 'crm_lookup',\n      filters\n    }\n  }\n];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1568,
+          416
+        ],
+        "id": "896c9f1b-ad12-4cf0-8d0e-1e417f896e10",
+        "name": "Prepare CRM Lookup"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+            "mode": "list",
+            "cachedResultName": "Bale_CRM_Test",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 357791631,
+            "mode": "list",
+            "cachedResultName": "CRM_Final",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit#gid=357791631"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "User_ID",
+                "lookupValue": "={{ $json.user_id }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1808,
+          416
+        ],
+        "id": "e02444ba-64a9-42a7-a22e-4edd11e5d7fc",
+        "name": "Load CRM Records",
+        "alwaysOutputData": true,
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "// Parse CRM Results\n// خروجی Google Sheets را به قرارداد استاندارد CRM تبدیل می‌کند.\n\nconst items = $input.all();\n\nlet query = '';\nlet userId = '';\n\ntry {\n  const request = $('Prepare CRM Lookup').first()?.json || {};\n\n  query = String(request.query ?? '').trim();\n  userId = String(request.user_id ?? '').trim();\n} catch {\n  query = '';\n  userId = '';\n}\n\nconst customers = [];\n\nfor (const item of items) {\n  const row = item?.json;\n\n  if (!row || typeof row !== 'object') {\n    continue;\n  }\n\n  if (Object.keys(row).length === 0) {\n    continue;\n  }\n\n  if (\n    row.User_ID !== undefined &&\n    String(row.User_ID).trim() !== ''\n  ) {\n    customers.push(row);\n  }\n}\n\nreturn [\n  {\n    json: {\n      query,\n      user_id: userId,\n      count: customers.length,\n      customers\n    }\n  }\n];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2048,
+          416
+        ],
+        "id": "c12797a3-cd7a-4a61-af89-0b942ac51dc8",
+        "name": "Parse CRM Results"
+      }
+    ],
+    "nodeGroups": [],
+    "activeVersion": null,
+    "tags": [],
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "parentFolderId": null,
+    "scopes": [
+      "execution:reveal",
+      "workflow:create",
+      "workflow:delete",
+      "workflow:disableRedaction",
+      "workflow:enableRedaction",
+      "workflow:execute",
+      "workflow:execute-chat",
+      "workflow:export",
+      "workflow:import",
+      "workflow:list",
+      "workflow:move",
+      "workflow:publish",
+      "workflow:read",
+      "workflow:share",
+      "workflow:unpublish",
+      "workflow:unshare",
+      "workflow:update"
+    ],
+    "canExecute": true
+  }
+}
