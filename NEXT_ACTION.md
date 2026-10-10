@@ -2,14 +2,13 @@
 
 - updated_on: 2026-10-10
 - ساعت ثبت دقیق: در این نوبت تأیید نشده است.
-- هدف: بررسی اینکه Service Query Builder در مسیر اصلی می‌تواند فیلتر related_product را از task/config استخراج کند؛ gateway exact filters پاس شده است.
+- هدف: تست مسیر اصلی caller برای اینکه Task Generator فیلترهای پشتیبانی‌شده را درست بسازد؛ بعد از تست ورودی اصلی حتماً restore شود.
 
-## اقدام جاری: ممیزی قرارداد فیلتر Service در caller
-- Execution 2147: همان query با filters car=پژو 206، category=تعویض و سرویس، related_product=روغن موتور فقط IDs 2002 و 2001 را برگرداند؛ PASS.
-- Execution 2146: car+category تعداد 8 نتیجه می‌داد و خدمات هم‌دستهٔ نامرتبط باقی می‌ماندند.
-- Execution 2145: بدون فیلتر، دو نتیجهٔ درست اول بودند اما سایر خودروها و خدمات نزدیک هم در top-10 دیده شدند.
-- اقدام: Business Config مربوط به service و prompt/output نود Agent 2: Service Query Builder را بخوان؛ بررسی کن related_product در filter_fields / optional_filter_fields هست یا نه و آیا Query Builder آن را از پیام به فیلتر تبدیل می‌کند. فعلاً هیچ تغییر نده.
-- Service source/index parity: Execution 2102، 50/50 IDs و 10 فیلد مطابق؛ PASS.
-- Product parity: IDs 1001–1020 و query برند کاسترول قبلاً پاس شده؛ ثابت بماند.
-- بعد از این ممیزی، فقط یک تغییر در قرارداد/Builder و یک تست مستقیم caller. سپس ادامهٔ semantic paraphrase و fallback.
-- پس از Retrieval، ممیزی ورودی AI nodeها و token/context budget؛ دادهٔ مفید برای کیفیت حذف نشود. در پایان نسخهٔ پایه، backup قابل‌بازیابی تهیه شود. Answer Agent و outbound ممنوع.
+## اقدام جاری: یک تست کنترل‌شدهٔ caller
+- Live draft snapshot: bale_crm 2, ID 5JoiNHqrA5YFLnYS, versionId af3f8d8e-7655-40b8-aac4-cad5eb7b1c44, inactive/unpublished, 48 nodes.
+- Original Edit Fields.User_Message: «باتری برای پژو 206 می‌خوام»؛ User_ID=100001؛ User_Profile=gholi. این ورودی پس از تست باید عیناً restore و read-back شود.
+- Service config: filter_fields شامل category, car, related_product, specification, availability؛ optional brand؛ mapping related_product→Related_Product. Gateway exact filter related_product قبلاً PASS شده (Execution 2147).
+- فقط ورودی موقت: «تعویض روغن موتور برای پژو 206». یک بار اجرای دستی روی draft؛ بررسی Task Generator، Build Final Tasks و Service Query Builder.
+- معیار: Task Generator باید فیلترهای دقیق و مجاز را از پیام/task استخراج کند؛ Query Builder باید آن‌ها را بدون تغییر منتقل کند. اگر فیلتر گم شد، همان نود مسئول را مشخص کن.
+- محدودیت: no publish, no outbound, no data writes. پس از تست، User_Message اصلی را restore کن و read-back بگیر.
+- بعد از caller test: semantic paraphrase/fallback و سپس context/token audit. بکاپ فقط پس از معیار پایان نسخهٔ پایه.
