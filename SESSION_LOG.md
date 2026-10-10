@@ -443,3 +443,12 @@
 - مقایسه: missing=0، extra=0، duplicate source IDs=0، duplicate Qdrant IDs=0؛ فیلدهای Name, Category, Car, Related_Product, Brand, Specification, Price, Duration, Availability, Description مقایسه شدند؛ mismatch=0.
 - نتیجه: PASS برای parity منبع/index در snapshot این اجرا. هیچ تغییر داده‌ای در این گام انجام نشد. این نتیجه فقط همان snapshot را پوشش می‌دهد و به‌تنهایی کیفیت ranking معنایی را ثابت نمی‌کند.
 - قدم بعدی: benchmark محدود semantic retrieval بدون فیلتر را با یک query مشخص اجرا کن؛ ثبت query، top-k/count/IDs و relevance، سپس فقط یک متغیر را اصلاح کن.
+
+
+## 2026-10-10 — Semantic retrieval baseline, service paraphrase, no filters
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer active webhook execution 2145؛ زمان 2026-10-10T19:58:56.942Z تا 19:58:59.071Z؛ mode=search؛ domain=service؛ collection=services.
+- ورودی دقیق: query=«میخوام روغن موتور ماشین پژو دویست و شیش عوض کنم»؛ filters={}؛ qdrant_filter.must=[]؛ top-k در نود Qdrant برابر 10.
+- خروجی Qdrant top-10 (ID/score): 2002/.8116812، 2001/.8046106، 2004/.7879685، 2003/.7878909، 2006/.7622545، 2005/.7563809، 2030/.7531121، 2007/.74889535، 2008/.74509037، 2031/.7370978.
+- ارزیابی: دو نتیجهٔ اول خدمت تعویض روغن موتور برای پژو 206 هستند؛ اما نتایج مرتبطِ خودروهای دیگر و خدمات نزدیک (فیلتر روغن/روغن گیربکس) نیز در top-10 آمده‌اند. برای درخواست چندشرطی، جست‌وجوی معنایی بدون فیلتر به‌تنهایی تضمین نمی‌کند خودرو/نوع خدمت رعایت شود. این یک شاهد ranking/relevance است، نه index coverage issue؛ parity اجرای 2102 قبلاً پاس شده.
+- نتیجه: PARTIAL برای query بدون فیلتر؛ هیچ تغییر workflow یا داده انجام نشد.
+- قدم بعدی: همان query را با فیلترهای exact car/category اجرا کن؛ بررسی کن آیا نتایج نامرتبط حذف می‌شوند. فقط یک متغیر (filters) تغییر کند.
