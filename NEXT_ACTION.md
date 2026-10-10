@@ -18,7 +18,7 @@ Workflowهای درگیر:
 - Service Lookup (wrapper): `gONgzHHGqdCHDDge`
 
 ### تست
-درخواست را از مسیر واقعی Service Lookup اجرا کن (نه با اجرای دستی Code node و نه با pin/mock data) و ورودی نمونه زیر را بفرست:
+ابزار اجرای مستقیم Service Lookup آن را رد کرد چون trigger از نوع Execute Workflow Trigger است. قدم بعدی، ابتدا مسیر واقعی caller را بخوان؛ اگر trigger آزمایشی موجود در `bale_crm 2` امن است و به ارسال پیام مشتری/نوشتن داده وصل نیست، از همان caller سرویس را اجرا کن. اگر side effect احتمالی دارد، gateway واقعی `/webhook/service-search` را با درخواست POST آزمایش کن. اجرای Code node به‌تنهایی و pin/mock data قابل قبول نیست. ورودی نمونه:
 
 ```json
 {
