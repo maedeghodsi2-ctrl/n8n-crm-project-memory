@@ -89,15 +89,19 @@ Qdrant دو قابلیت متفاوت را در همین مسیر فراهم م�
 5. مسیرهای direct Product, direct Service, direct CRM و CRM-assisted هر کدام با ورودی نماینده در caller تا خروجی Knowledge Builder تست شوند.
 6. این تست‌ها فقط شاخهٔ retrieval/Knowledge Builder را می‌بندند؛ هنوز صحت پاسخ نهایی مشتری، ارسال Bale، همهٔ پیام‌های آزاد، همهٔ کسب‌وکارها یا SQL را اثبات نمی‌کنند.
 
-## 7) وضعیت فعلی
-- پوشش داده‌های Product: PASS طبق ممیزی قبلی (۲۰ شناسهٔ مستقل read-back).
-- پوشش داده‌های Service: PASS، Execution 2101 و 2102.
-- Semantic-only ranking: برای نامزدهای دارای match در این مجموعه معمولاً رتبهٔ اول مرتبط است، اما موارد نامرتبط پایین‌تر طبیعی‌اند؛ در یک سناریوی بدون رکورد 405 air-filter، نتایج مشابه غلط می‌آیند.
-- Exact filters: PASS در تست‌های 2105–2107 و 2076.
-- Direct CRM: PASS طبق Execution 2026.
-- CRM-assisted: قبلاً PASS مسیر در Execution 2069، اما دو اجرای جدید در 2103 و 2108 در Resolution Agent با `invalid syntax` متوقف شدند؛ Execution 2110 بعد از تغییر دمای مدل در حال بررسی است و نتیجه باید پیش از بستن نسخه ثبت شود.
-- محدودیت‌های فعلاً پذیرفته‌شده: `limit=10`, نبود تضمین exhaustive با semantic search، نبود SQL برای محاسبه/مرتب‌سازی/گزارش تراکنشی. این موارد باید شفاف بمانند، نه اینکه با تضعیف فیلترها پنهان شوند.
+## 7) وضعیت فعلی — آخرین نتیجه
 
+- پوشش داده‌های Product: PASS طبق ممیزی قبلی؛ شناسه‌های 1001–1020 جداگانه read-back شدند و فیلدهای مهم با شیت تطبیق داشتند. چهار رکورد کاسترول 1004، 1005، 1008، 1009 در query برند برگشتند؛ count رسمی مستقل collection این ادعا را تکمیل نکرده است.
+- پوشش داده‌های Service: PASS، Executionهای 2101/2102؛ تمام 50 شناسهٔ 2001–2050 و 11 فیلد مهم با منبع برابر بود؛ هیچ شناسهٔ جاافتاده/اضافه/تکراری یا اختلاف فیلد وجود نداشت.
+- Semantic-only ranking: smoke suite در 2093–2100 نشان داد نامزد مرتبط معمولاً رتبهٔ اول است، اما نامزدهای مشابهِ خارج از قید هم می‌توانند پایین‌تر برگردند. برای قید صریح و اثبات نبود match از فیلتر دقیق استفاده کن.
+- Exact filters: PASS در 2105–2107 و 2076؛ شامل صفر نتیجهٔ صحیح برای حالت بدون رکورد منطبق.
+- Direct Service: Execution 2138 تا Knowledge Builder موفق بود؛ Service_ID=2009 برای تعویض فیلتر هوای پژو 206 با قیمت 100000 رتبهٔ اول شد. User_ID در همان اجرا خالی بود؛ prompt اصلاح شده تا User_ID را عبور دهد، اما این تغییر نهایی هنوز تست نشده است.
+- Direct CRM: PASS، Execution 2141؛ فقط CRM انتخاب شد و Last_Service_Date=2026-06-10 تا Knowledge Builder حفظ شد.
+- CRM-assisted Service: PASS مسیر، Execution 2134؛ query «تعویض روغن» و filter خودرو 206 به Service Lookup رفت و نتایج به Knowledge Builder رسید. تشخیص اینکه variant تاریخی 10W40 بوده یا 5W30 همچنان PARTIAL است.
+- Planner optional-domain selection: PASS، Execution 2130؛ برای درخواست سرویس تاریخی، Product غیرضروری اجرا نشد.
+- Product Query Builder prompt تازه: NOT TESTED؛ Execution 2143 با TPD limit پیش از Planner متوقف شد و Execution 2144 در Planner هم با TPD متوقف شد. این دو execution به Product Query Builder یا Qdrant نرسیدند و خرابی retrieval نیستند.
+- محدودیت‌های پذیرفته‌شده: limit=10، نبود تضمین exhaustive با semantic search، نبود SQL برای محاسبه/مرتب‌سازی/گزارش تراکنشی. این موارد نباید با تضعیف فیلترهای صریح پنهان شوند.
+- وضعیت فعلی: دو prompt change هنوز به تست تأییدی نیاز دارند؛ بعد از reset quota هر بار فقط یک اجرا، بدون parallel/retry پی‌درپی.
 
 ## Addendum — baseline audit and caller routes (2026-10-10)
 - technical_specs remains FUTURE / OUT OF CURRENT SCOPE per user correction. This does not block retrieval baseline completion.
