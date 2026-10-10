@@ -126,11 +126,11 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Backup جاری workflow در مسیر backups/bale_crm_2-retrieval-baseline-2026-10-10.json به نسخهٔ af3f8d8e-7655-40b8-aac4-cad5eb7b1c44 به‌روزرسانی و مستقل خوانده شد؛ 47 نود، inactive، بدون credentials/TEMP/final-answer nodes.
 
 ## Checkpoint — 2026-10-10 — تعریف محدودهٔ نسخهٔ پایهٔ Retrieval
-- وضعیت: planning/checkpoint؛ هنوز هیچ تغییر workflow یا دیتایی برای این محدوده انجام نشده است.
+- وضعیت checkpoint در زمان ثبت اولیه planning بود؛ اجرای‌های ثبت‌شده بعدی parity و ماتریس محدود retrieval را تکمیل کرده‌اند. وضعیت جاری را از آخرین بخش «اصلاحات و آزمون‌های 2026-10-10» بخوان.
 - USER_PROVIDED: کاربر تأکید کرد ایرادهای قابل‌رفع Retrieval باید قبل از پاسخ‌ساز برطرف شوند، نسخه تا حد ممکن generic شود و پس از معیار قبولی از workflow بکاپ گرفته شود. محدودیت ذاتی Qdrant که بعداً با SQL/منبع ساختاریافته پوشش داده می‌شود، فعلاً خارج از معیار رفع کامل است.
 - HISTORICAL: در گفتگوهای قبلی، Retrieval باید Exact Search، Related Search و Alternative Search را تا حد لازم انجام دهد؛ نتایج را به Candidate Pool تبدیل کند و تفاوت تطبیق دقیق/جزئی/عدم‌تطبیق را برای هر candidate روشن نگه دارد. پاسخ‌سازی ممنوع باقی می‌ماند.
 - محدودهٔ پیشنهادی نسخهٔ پایه:
-  1. Source/index parity: محصولات قبلاً برای IDs 1001–1020 read-back شده‌اند؛ اگر داده/نسخه عوض نشده تکرار نشود. برای Services یک مقایسهٔ کامل ID و فیلدهای retrieval با منبع انجام شود و اختلاف‌ها فهرست شوند.
+  1. Source/index parity: Product IDs 1001–1020 و Service IDs 2001–2050 در آزمون‌های ثبت‌شده با source تطبیق داده شدند؛ اگر source/version عوض نشده، تکرار نشود.
   2. Retrieval contract: برای Product و Service ماتریس کوچکی شامل exact filters، paraphrase/variation معنایی بدون فیلتر، query چندشرطی و no-exact-match/fallback. معیارها: exact filter حفظ شود؛ نتیجهٔ exact از related جدا باشد؛ candidate نامرتبط exact معرفی نشود؛ count و top candidates قابل‌ردیابی باشند.
   3. Candidate pool: اگر exact match صفر است، چند query مرتبط محدود اجرا شود (مثلاً car/category، brand/category، general relevant)، سپس deduplicate با شناسهٔ ثابت و match context برای هر نتیجه. سقف queryها و top-k قابل‌تنظیم باشد تا جست‌وجوی بی‌پایان و token bloat ایجاد نشود.
   4. Generic contracts: domain, source, ID field, query fields, supported filters, result fields, limits و normalization از Business Config بیایند؛ استثنای domain-specific فقط با شواهد و config، نه هاردکد نام محصول/خودرو.
