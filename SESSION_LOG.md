@@ -136,3 +136,48 @@
 
 ### تصمیم و قدم بعدی
 یک تست واقعی Product Lookup برای query «روغن موتور 405 10W40» با فیلترهای category=روغن موتور، car=پژو 405، brand=کاسترول انجام شود. خروجی مورد انتظار از snapshot شیت کاربر Product_ID=1009 است. قبل از اجرا مسیر caller و side effectها بررسی شوند. در صورت نبودن خروجی، Qdrant را فوراً re-index نکن؛ نخست مشخص کن تست واقعاً زنده بوده و اختلاف در retrieval/data coverage کجاست.
+
+
+## 2026-10-10 — Product Lookup regression: Product_ID 1009 و پوشش collection
+- recorded_at_utc: 2026-10-10T11:16:49Z
+- recorded_at_local: 2026-10-10T07:16:49-04:00 (IANA timezone name not independently verified)
+- هدف: تشخیص اینکه نبودن محصول 1009 از query/filter، embedding/retrieval، یا پوشش دادهٔ Qdrant ناشی می‌شود.
+- نوع شواهد: EXECUTION_VERIFIED + LIVE_VERIFIED + USER_PROVIDED + INFERENCE.
+- Workflow / ID: Product Indexer / `HWl3w4iMas70Owsq` (active=true، versionId=`6e21f88f-b552-4551-be1d-564690f55d81`، updatedAt=`2026-10-10T05:05:07.618Z`).
+- Workflow مسیر wrapper: Product Lookup / `Sos2bwKzNFh1Bnoq` (active=false؛ تست‌های این بخش از webhook زندهٔ Product Indexer انجام شد، نه از wrapper).
+- Execution ID و زمان رویداد:
+  - 1904 — `2026-10-10T11:15:07.227Z` تا `2026-10-10T11:15:09.968Z`
+  - 1905 — `2026-10-10T11:16:02.648Z` تا `2026-10-10T11:16:04.092Z`
+  - 1906 — `2026-10-10T11:16:05.030Z` تا `2026-10-10T11:16:07.021Z`
+  - 1907 — `2026-10-10T11:16:07.523Z` تا `2026-10-10T11:16:09.636Z`
+
+### ورودی‌ها و نتایج
+1. **Execution 1904 — فیلترهای exact برای محصول 1009**
+   - ورودی: query=`روغن موتور 405 10W40`; filters=`{category:"روغن موتور", car:"پژو 405", brand:"کاسترول"}`.
+   - Default Data Loader1 فیلترها را به سه شرط `metadata.Brand`, `metadata.Car`, `metadata.Category` تبدیل کرد؛ query embedding زنده با طول 3072 ساخته شد.
+   - Qdrant پاسخ `status=ok` اما `result=[]` داد؛ Parse Product Search Results تعداد صفر را برگرداند.
+   - نتیجه: اجرای زنده موفق بود اما محصول مورد انتظار پیدا نشد.
+2. **Execution 1905 — فقط فیلتر برند**
+   - ورودی: query=`محصولات برند کاسترول`; filters=`{brand:"کاسترول"}`.
+   - خروجی: فقط سه محصول 1004، 1005 و 1008.
+3. **Execution 1906 — query بدون فیلتر**
+   - ورودی: query=`روغن موتور 405 10W40`; filters خالی.
+   - خروجی: شش شناسهٔ 1008، 1004، 1005، 1001، 1003 و 1002؛ هیچ‌کدام 1009 نیستند. درخواست به Qdrant دارای `limit:10` بود و فقط شش نتیجه برگشت.
+   - نتیجه: جست‌وجوی معناییِ بدون فیلتر برای عبارت «405» محصول‌های 206/207 و حتی فیلتر روغن را هم بالا آورد؛ این شاهدی از بازیابی معناییِ نامرتبط برای پرسش مدل/خودرو است، نه اثبات اینکه خود query باید عوض شود.
+4. **Execution 1907 — فیلتر مستقیم شناسه**
+   - ورودی: query=`روغن موتور 405 10W40`; filters=`{Product_ID:1009}`.
+   - Loader شرط `metadata.Product_ID match 1009` ساخت؛ Qdrant پاسخ `result=[]` داد.
+   - نتیجه: در collection قابل‌جست‌وجوی فعلی هیچ point منطبق با payload key/value مورد انتظار برای Product_ID=1009 دیده نشد.
+
+### تشخیص فعلی
+- **INFERENCE با اطمینان بالا:** مشکل اصلی فعلی را نباید با تغییر prompt یا ضعیف‌کردن فیلتر exact درمان کرد. فیلترهای exact به‌درستی به Qdrant فرستاده می‌شوند؛ فیلتر ID=1009 هم نتیجه‌ای ندارد و query بدون فیلتر فقط شش point برمی‌گرداند که 1009 بینشان نیست. شواهد بیش از همه به پوشش ناقص/قدیمی بودن collection یا نبودن metadata مورد انتظار برای 1009 اشاره دارند.
+- **LIVE_VERIFIED:** مسیر index/upsert موجود در Product Indexer یک رکورد ورودی را می‌سازد و upsert می‌کند. نودهای `Get row(s) in sheet`، `HTTP Request` مربوط به ساخت collection و `When clicking ‘Execute workflow’` در snapshot زنده disabled هستند؛ full-sheet sync فعال و اثبات‌شده نیست.
+- **NOT_TESTED:** هنوز Google Sheet زنده در همین مرحله دوباره خوانده نشده؛ بنابراین باید پیش از backfill تأیید شود که رکورد 1009 و مقادیر Brand/Car/Category هنوز همان مقادیر snapshot کاربر هستند.
+- **NOT_TESTED:** تعداد کل pointها با endpoint مستقل `/points/count` خوانده نشده؛ شش نتیجهٔ جست‌وجوی limit=10 شاهد قوی است، اما به‌تنهایی معادل count رسمی collection نیست.
+- **تصمیم:** فعلاً prompt، embedding model، top-k یا exact filters را تغییر نده. اول منبع زنده و پوشش index را تأیید کن؛ سپس full-sheet indexing/backfill را با روش قابل‌برگشت و read-back مستقل اصلاح کن. برای پاسخ‌های وابسته به خودرو، پس از اطمینان از پوشش داده، ترکیب فیلتر ساختاریافته با query معنایی و آزمون تک‌متغیره بررسی شود.
+
+### تغییرات و محدوده
+- هیچ workflow، node، connection، prompt یا رکورد Google Sheets/Qdrant تغییر داده نشد. فقط چهار اجرای تشخیصی روی webhook جست‌وجوی موجود انجام شد؛ این اجراها read/search بودند.
+- **ثبت شفاف نشست قبلی:** در نشست قبلی فقط فایل‌های GitHub تغییر داده شدند و هیچ Workflow، node یا داده‌ای در n8n تغییر نکرد.
+- rollback: لازم نبود؛ تغییر runtime انجام نشد.
+- قدم بعدی: منبع زندهٔ Google Sheets را به‌صورت read-only تأیید کن، سپس یک روش امن برای sync تمام ردیف‌های محصول به collection طراحی/اجرا کن و نتیجه را با count/read-back و تست مجدد 1009 اثبات کن.
