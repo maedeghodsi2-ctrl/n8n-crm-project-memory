@@ -49,3 +49,13 @@ Execution 2070 در Request Validator با خطای Groq TPM مواجه شد: li
 2. پس از تأیید، System Prompt سرویس را کوتاه و مثال ثابت Peugeot را حذف کن؛ همان مسیر Direct Service را با query representative تست کن.
 3. سپس System Prompt CRM Query Builder را جداگانه کوتاه کن و فقط direct CRM را تست کن.
 4. بعد از پایدارشدن نسخهٔ پایه، یک backup تازه از workflow draft بگیر. هیچ‌یک از این تغییرها را publish نکن تا کاربر صریحاً فاز انتشار را شروع کند.
+
+
+## Outcome update — 2026-10-10
+- Execution 2130 confirms the stricter Planner optional-domain rule: historical-service request selected required Service + CRM and no Product. Execution 2134 returned the corrected semantic query to service lookup and reached Knowledge Builder.
+- Service Query Builder user prompt/system prompt: system reduced from 3486 to 1111 chars; user template reduced to 258 chars after adding User_ID explicitly. Execution 2138 validated top relevant Service_ID=2009, price 100000, but that execution occurred before User_ID was re-added to the prompt. The added User_ID is statically in the template now but is NOT TESTED yet.
+- CRM Query Builder system reduced from 3487 to 905 chars. Execution 2141 passed direct CRM retrieval and preserved Last_Service_Date=2026-06-10.
+- Product Query Builder system reduced from 1741 to 1196 chars, removing hard-coded brand/vehicle examples. Execution 2143 hit Groq TPD before Planner (used 199275/200000, requested965); execution 2144 hit Groq TPD at Planner (used199610, requested989). No test reached Product Query Builder; the update is NOT TESTED, not failed.
+- The main draft remains inactive/unpublished, 47 nodes, versionId af3f8d8e-7655-40b8-aac4-cad5eb7b1c44. Original input restored; temporary test trigger and input adjustments removed.
+- Backup refreshed/read back: backups/bale_crm_2-retrieval-baseline-2026-10-10.json.
+- Next priority after quota reset: test one direct Product request for the new generic Product Query Builder; only if it passes, test one direct Service request to verify user_id=100001 is propagated. One execution at a time; stop after a further rate-limit error.
