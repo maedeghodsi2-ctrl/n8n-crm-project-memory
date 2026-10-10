@@ -2,23 +2,43 @@
 
 آخرین به‌روزرسانی: 2026-10-10
 
-## وضعیت
-مخزن GitHub خصوصی تأیید شده و دسترسی خواندن/نوشتن از طریق اتصال GitHub آزمایش شده است. فایل‌های handoff در حال ثبت هستند.
+## وضعیت تأییدشده
+- توپولوژی زنده Product Lookup خوانده شد؛ Workflow ID: `Sos2bwKzNFh1Bnoq`.
+- چهار نود و اتصال خطی تأیید شدند:
+  `When Executed by Another Workflow → Prepare Product Search → HTTP Product Search Gateway → Parse Product Results`.
+- تناقض nodeCount حل شد: تعداد زنده چهار نود است؛ عدد سه در سابقه قبلی اشتباه بود.
+- Execution 1888 و 1883 موفق بودند؛ برای فیلتر `brand=کاسترول` سه محصول برگشت و Brand هر سه نتیجه کاسترول بود.
+- گزارش کامل snapshot در `SESSION_LOG.md` ثبت شده است؛ `PROJECT_MASTER.md` نیز به‌روز شده.
 
 ## قدم بعدی پروژه n8n
-**فقط وضعیت زنده Product Lookup را تثبیت کن؛ هنوز هیچ تغییری در workflow نده.**
+**یک تست کنترل‌شده برای فیلترهای ساختاریافته در Service Search انجام بده؛ فعلاً هیچ workflow/configurationای را تغییر نده.**
 
-Workflow ID: `Sos2bwKzNFh1Bnoq`
+Workflowهای درگیر:
+- Product Indexer (gateway گیرنده): `HWl3w4iMas70Owsq`
+- Service Lookup (wrapper): `gONgzHHGqdCHDDge`
 
-1. جزئیات زنده workflow را بخوان: active، updatedAt، نسخه، همه نودها (نام و type) و connections.
-2. executionهای اخیر را بخوان و topology فعلی را با گزارش قبلی مقایسه کن.
-3. اختلاف ثبت‌شده: آخرین snapshot قبلی مسیر gateway را نشان می‌داد:
-   `When Executed by Another Workflow → Prepare Product Search → HTTP Product Search Gateway → Parse Product Results`
-   ولی `nodeCount=3` گزارش شده بود، در حالی که چهار نام نود ذکر شده بود. تاریخچه قدیمی‌تر Agent + Qdrant tool را نشان می‌دهد. این اختلاف هنوز حل نشده است.
-4. خروجی واقعی را به `SESSION_LOG.md` اضافه کن و `PROJECT_MASTER.md` را فقط پس از تأیید وضعیت زنده اصلاح کن.
+### تست
+درخواست را از مسیر واقعی Service Lookup اجرا کن (نه با اجرای دستی Code node و نه با pin/mock data) و ورودی نمونه زیر را بفرست:
 
-## معیار پایان این قدم
-یک snapshot معتبر از workflow فعلی، connections و executionهای اخیر ثبت شده باشد و اختلاف topology روشن شود. تا آن زمان هیچ expression، prompt، node یا connection تغییر نکند.
+```json
+{
+  "query": "تعویض روغن موتور پژو 206 با مشخصات 10W40",
+  "filters": {
+    "category": "تعویض و سرویس",
+    "car": "پژو 206",
+    "related_product": "روغن موتور",
+    "specification": "10W40"
+  },
+  "user_id": "service-filter-regression-20261010",
+  "lookup_type": "service_search"
+}
+```
 
-## تست بعدی، فقط بعد از تکمیل قدم بالا
-اگر topology فعلی gateway-based بود، endpoint مقصد `/webhook/product-search` و workflow دریافت‌کننده را شناسایی کن. سپس یک تست جست‌وجوی واقعی با ورودی مشخص انجام بده و خروجی تمام مراحل تا parse را با داده زنده Google Sheets مقایسه کن. تست keyword قبلی شکست خورده و نباید موفق تلقی شود.
+### معیار قبولی
+- خروجی نهایی `services` آرایه باشد.
+- تمام نتایج باید با مقادیر exact فیلترهای category، car، related_product و specification مطابقت کنند.
+- برای داده فعلی انتظار می‌رود مورد `Service_ID=2002` برگردد؛ مورد 2001 با Specification=5W30 نباید برگردد.
+- ثبت کن آیا همهٔ مراحل واقعی اجرا شدند؛ صرف `status=success` کافی نیست.
+
+### نکته امنیتی مهم
+در snapshot زنده، نود `HTTP Gemini` در Product Indexer حاوی API key به صورت مقدار مستقیم در header بود. مقدارش در گزارش ذخیره نشده. کلید را در سرویس مربوطه rotate و بعد آن را به credential امن منتقل کن. تا آن زمان از کپی‌کردن یا افشای مقدار فعلی خودداری شود.
