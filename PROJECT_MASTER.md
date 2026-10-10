@@ -196,3 +196,12 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - نتیجه: BLOCKED برای caller testing تا زمانی که stale/pinned output در n8n UI بررسی/حذف شود. هیچ workflow publish نشد و هیچ داده‌ای در Sheets/Qdrant تغییر نکرد.
 - Token audit static: Request Validator و Planner هر دو recent turns و history fields را حتی برای پیام‌های مستقل در prompt می‌سازند؛ Task Generator نیز purchase/service history و preferences را همیشه می‌فرستد، درحالی‌که recent turns را شرطی می‌کند. این‌ها فرصت کاهش context هستند، اما باید بعد از رفع ورودی stale و با یک node/test در هر بار اصلاح شوند. TPM errors می‌توانند ناشی از مجموع چند LLM call در یک دقیقه هم باشند؛ صرفاً prompt size علت قطعی اعلام نشود.
 - قدم بعدی: کاربر/اپراتور در UI بررسی کند آیا Edit Fields دارای pinned data است؛ اگر هست unpin شود. بعد یک اجرای caller با preflight و خروجی واقعی تکرار شود. تا آن زمان prompt/logic را تغییر نده.
+
+
+## 2026-10-10 — Product semantic search baseline and exact filter comparison
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer executions 2152 and 2153; active read-only search; collection=products; top-k=10.
+- Execution 2152 input: query=«روغن کاسترول مناسب برای دویست و شیش»، filters={}.
+- No-filter top-10 IDs/scores: 1004/.75379926, 1005/.7458719, 1008/.73010325, 1009/.7113054, 1006/.69544286, 1001/.68821335, 1007/.6656279, 1003/.6554711, 1011/.6356329, 1002/.62911147. First two are Castrol oils for Peugeot 206; next two are Castrol for Peugeot 207/405; following candidates include other brands for 206 and related filters.
+- Execution 2153 kept query fixed and added filters car=پژو 206, category=روغن موتور, brand=کاسترول. Result count=2, IDs=1004 and 1005 only. Exact filter behavior PASS.
+- Assessment: no-filter semantic search is a candidate generator, not a reliable exact constraint resolver. It surfaces useful exact and related/alternative candidates in rank order, but cannot guarantee car/brand/category constraints alone. Exact metadata filters correctly narrow the result set. This aligns with the prior Candidate Pool design; query builder must supply supported filters and later retrieval orchestration should keep exact vs related candidates distinct.
+- No workflow/data changes in these tests; read-only searches only.
