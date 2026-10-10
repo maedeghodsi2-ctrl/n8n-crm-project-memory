@@ -323,3 +323,25 @@
 - وضعیت نهایی live پس از rollback: versionId=`3d8dcd6e-d118-4f94-90ce-eef70dd8f065`, updatedAt=`2026-10-10T16:43:45.403Z`, nodeCount=49, active=false, activeVersionId=null. اتصال `Knowledge Builder → Final Response Generator` و اتصال model تأیید شدند. `Final Response Generator` خروجی main ندارد؛ پاسخ هنوز به هیچ کانال Bale ارسال/وصل نشده است.
 - Google Sheets و Qdrant دست‌نخورده ماندند و هیچ پیام واقعی مشتری ارسال نشد.
 - گلوگاه بعدی: مسیر پاسخ‌دهی موجود Bale را پیدا و خروجی `Final Response Generator.output` را به مسیر پاسخِ مناسب وصل کن؛ ورکفلوهای مرتبط `bale_crm`, `crm atoumation`, `aliagha` از طریق MCP قابل‌خواندن نبودند. پیش از connection جدید، فقط دسترسی/گراف همان مسیر outbound را حل کن؛ کل workflow سالم را دوباره بررسی نکن.
+
+## 2026-10-10 — تست retrieval شاخه‌های مستقیم و CRM-assisted و اصلاح دامنه
+
+- recorded_at_utc: 2026-10-10T17:40:00Z
+- recorded_at_local: 2026-10-10T19:40:00+02:00 Europe/Warsaw
+- Evidence: USER_PROVIDED + LIVE_VERIFIED + EXECUTION_VERIFIED + PARTIAL/BLOCKED.
+- اصلاح دامنه به‌درخواست کاربر: این فاز برای تکمیل گرفتن اطلاعات در حالت‌های مختلف است، نه ساخت Answer Agent. نود `Final Response Generator` که زودهنگام در draft اضافه شده بود حذف شد. طراحی Multi-Agent Answer System و یکپارچه‌سازی نتایج بعداً و با برنامه‌ریزی کاربر انجام می‌شود.
+- وضعیت زندهٔ `bale_crm 2`: active=false، activeVersionId=null، versionId=`31e91a18-ab96-4bae-9927-54954d00dd99`، updatedAt=`2026-10-10T17:37:41.129Z`، 48 نود. `Edit Fields` روی پیام اصلی برگشته؛ هیچ `TEMP User Input` و هیچ `Final Response Generator` باقی نمانده. هیچ workflowای publish نشده.
+
+### نتایج retrieval
+- Product — PASS: Execution 1966 مستقل و Execution 1968 از caller؛ برای پژو 405/کاسترول/روغن موتور محصول 1009 با قیمت 920000 و موجودی 14 بازیابی شد.
+- Service مستقیم — PASS: Execution 2012؛ برای پژو 206 جست‌وجوی سرویس با فیلتر خودرو، 10 نتیجه داد و دو نتیجهٔ اول تعویض روغن موتور با specificationهای 10W40 و 5W30 بودند.
+- Service exact filters — PASS: Execution 2076 از Product Indexer فعال با mode=search و filters دقیق Category=تعویض و سرویس، Car=پژو 206 و Specification=10W40 فقط Service_ID=2002 را برگرداند؛ قیمت 250000، مدت 30 دقیقه، وضعیت موجود. این search فقط خواندنی بود و داده‌ای تغییر نکرد.
+- CRM مستقیم — PASS: Execution 2026؛ برای پرسش تاریخ آخرین تعویض روغن، route=crm اجرا شد؛ CRM Lookup تعداد 6 رکورد برگرداند و تاریخ 2026-06-10 در Knowledge Builder حفظ شد.
+- CRM-assisted محصول تاریخی — PARTIAL: Execution 2018 نام خرید قبلی و تاریخ‌ها را از CRM resolve کرد؛ Product Lookup دو کاندید 1004 (روغن موتور 206 10W40، قیمت 999999، موجودی 8) و 1005 (روغن موتور 206 5W40، قیمت 1250000، موجودی 12) داد. CRM Product_ID یا مشخصهٔ ساختاریافته ذخیره نمی‌کند، بنابراین یکتایی قطعی نداریم.
+- CRM-assisted سرویس تاریخی — PASS برای مسیر retrieval، PARTIAL برای variant یکتا: Execution 2069 عبارت «همون سرویسی که دفعه قبل...» را از مسیر CRM-assisted عبور داد. CRM نام عمومی «تعویض روغن» و تاریخ 2026-06-10 را برگرداند. Resolution Agent درخواست service ساخت؛ فیلتر Category نامعتبر اضافه نشد؛ Service Lookup دو گزینهٔ مرتبط اول 2002/10W40 و 2001/5W30 را آورد. CRM، Service_ID یا Specification تاریخی ندارد، پس انتخاب variant قبلی قطعی نیست.
+- علت یک انحراف قبلی: Execution 2061 نشان داد Build Final Tasks به‌خاطر نرمال‌نکردن نیم‌فاصله/کاراکترهای نامرئی فارسی، route=crm_assisted را به مسیر مستقیم برمی‌گرداند. نرمال‌سازی ورودی متن در Build Final Tasks اصلاح شد. Execution 2068 به‌علت محدودیت TPM مدل Planner قبل از مرحلهٔ routing متوقف شد؛ به‌عنوان PASS/FAIL شاخه شمرده نمی‌شود.
+- محافظ Build Resolved Lookup Items: اگر فیلتر category در درخواست service دقیقاً همان نام تاریخی CRM باشد و allowlist تأییدشده‌ای نداشته باشد، فیلتر حذف می‌شود تا نام خدمت به‌اشتباه مقدار Category فرض نشود. Execution 2069 بدون category نامعتبر اجرا شد؛ مسیر سرویس با filter امن موفق شد.
+
+### مانع و قدم بعدی
+- technical_specs — BLOCKED: خروجی آن در Switch بی‌اتصال است، Business Config منبع فنی تعریف نکرده، و workflow/indexer/tab فنی در منابع قابل‌دسترسی پیدا نشد. منبع یا schema جدید از روی حدس ساخته نشد.
+- اقدام بعدی: با کاربر دربارهٔ منبع معتبر technical_specs و قرارداد شناسایی خرید/سرویس تاریخی (شناسهٔ پایدار در CRM یا روش name-to-catalog matching) تصمیم‌گیری کن. تا توافق بعدی کاربر Answer Agent، aggregation یا مسیر outbound نساز. Google Sheets و Qdrant در این نشست تغییر نکردند.
