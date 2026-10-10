@@ -2,16 +2,14 @@
 
 - updated_on: 2026-10-10
 - ساعت ثبت دقیق: در این نوبت تأیید نشده است.
-- هدف: تشخیص اینکه آیا فیلتر دقیق‌تر موجود در قرارداد Service می‌تواند نتایج نامرتبط هم‌دسته را حذف کند.
+- هدف: بررسی اینکه Service Query Builder در مسیر اصلی می‌تواند فیلتر related_product را از task/config استخراج کند؛ gateway exact filters پاس شده است.
 
-## اقدام جاری: اضافه‌کردن یک فیلتر دقیق
-- Query ثابت: «میخوام روغن موتور ماشین پژو دویست و شیش عوض کنم»؛ domain=service؛ collection=services؛ top-k=10.
-- Execution 2145، بدون فیلتر: top-10 شامل دو خدمت درست اول و نتایج خودروهای دیگر/خدمات نزدیک بود.
-- Execution 2146، car=پژو 206 و category=تعویض و سرویس: 8 مورد برگشت؛ خودروهای دیگر حذف شدند اما خدماتی مثل فیلتر روغن و روغن گیربکس باقی ماندند.
-- فقط تغییر بعدی: اضافه‌کردن related_product="روغن موتور" به همان filters؛ query و بقیهٔ فیلترها ثابت بمانند.
-- معیار قبولی: فقط Service_ID=2001 و 2002 (تعویض روغن موتور برای پژو 206، دو specification متفاوت) برگردند؛ count=2.
-- اگر این تست پاس شد: بررسی کنیم آیا Agent 2: Service Query Builder فیلد related_product را طبق Business Config و task استخراج می‌کند یا این قرارداد در مسیر caller گم می‌شود. تا آن موقع هیچ prompt یا node را تغییر نده.
-- Service parity: Execution 2102، 50/50 IDها و 10 فیلد مطابق؛ PASS.
-- Product parity: IDs 1001–1020 و query برند کاسترول قبلاً پاس شده؛ تکرار نشود مگر drift ثابت شود.
-- پس از این benchmarkها: بررسی semantic paraphrase/typo و fallback/no-exact-match، سپس ممیزی ورودی AI nodeها و context/token budget. اطلاعات مفید حذف نشود.
-- Backup: پس از معیارهای پایان نسخهٔ پایه، snapshot قابل‌بازیابی از workflow draft و قراردادها تهیه شود. Answer Agent و outbound ممنوع.
+## اقدام جاری: ممیزی قرارداد فیلتر Service در caller
+- Execution 2147: همان query با filters car=پژو 206، category=تعویض و سرویس، related_product=روغن موتور فقط IDs 2002 و 2001 را برگرداند؛ PASS.
+- Execution 2146: car+category تعداد 8 نتیجه می‌داد و خدمات هم‌دستهٔ نامرتبط باقی می‌ماندند.
+- Execution 2145: بدون فیلتر، دو نتیجهٔ درست اول بودند اما سایر خودروها و خدمات نزدیک هم در top-10 دیده شدند.
+- اقدام: Business Config مربوط به service و prompt/output نود Agent 2: Service Query Builder را بخوان؛ بررسی کن related_product در filter_fields / optional_filter_fields هست یا نه و آیا Query Builder آن را از پیام به فیلتر تبدیل می‌کند. فعلاً هیچ تغییر نده.
+- Service source/index parity: Execution 2102، 50/50 IDs و 10 فیلد مطابق؛ PASS.
+- Product parity: IDs 1001–1020 و query برند کاسترول قبلاً پاس شده؛ ثابت بماند.
+- بعد از این ممیزی، فقط یک تغییر در قرارداد/Builder و یک تست مستقیم caller. سپس ادامهٔ semantic paraphrase و fallback.
+- پس از Retrieval، ممیزی ورودی AI nodeها و token/context budget؛ دادهٔ مفید برای کیفیت حذف نشود. در پایان نسخهٔ پایه، backup قابل‌بازیابی تهیه شود. Answer Agent و outbound ممنوع.
