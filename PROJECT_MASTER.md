@@ -185,3 +185,14 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - اصلاح شمارش: گزارش قبلی 48 node برای این snapshot دقیق نبود؛ read-back فعلی 47 node است.
 - نتیجه: BLOCKED برای اجرای caller از ابزار؛ تست دستی در UI یا طراحی یک trigger آزمایشی قابل rollback لازم است. برای جلوگیری از تغییر معماری ناخواسته، trigger جدید اضافه نشد.
 - قدم بعدی: token/context audit گلوگاه‌محور بر اساس prompt و executionهای موجود؛ به‌ویژه Request Validator که قبلاً با TPM limit متوقف شده، سپس Planner/Task Generator. فقط ورودی‌های واقعاً زائد را هدف بگیر.
+
+
+## 2026-10-10 — Caller test 2151 failed at Planner; stale Edit Fields output
+- نوع شواهد: EXECUTION_VERIFIED + LIVE_VERIFIED + INFERENCE + BLOCKED.
+- Preflight live read-back پیش از execution 2151 تأیید کرد Edit Fields.User_Message=«تعویض روغن موتور برای پژو 206» و trigger موقت به Edit Fields متصل است.
+- Execution 2151 (2026-10-10T20:08:40.792Z–20:09:07.807Z) خروجی Edit Fields را «Castrol میخوام» ثبت کرد، نه مقدار live preflight؛ Request Validator پاس شد اما Planner Agent به‌علت «The service is receiving too many requests from you» fail شد. پس این execution برای بررسی Task Generator/Service Query Builder قابل استفاده نیست.
+- اختلاف پارامتر/خروجی شبیه pinned/stale node output است، اما pin data از get_workflow_details قابل مشاهده نیست و ابزار موجود عملیات unpin ندارد؛ علت دقیق هنوز اثبات نشده. execution 2148 نیز به‌عنوان تست نامعتبر کنار گذاشته شد.
+- Rollback و read-back: TEMP trigger/connection حذف شدند؛ Edit Fields با updateNodeParameters(replace=true) به سه فیلد اصلی برگشت و property تودرتوی قبلی حذف شد. Live workflow versionId=86e29f82-52e1-45f0-9b87-2cc8c5e545ca، updatedAt=2026-10-10T20:09:38.287Z، active=false، activeVersionId=null، 47 nodes، ورودی اصلی «باتری برای پژو 206 می‌خوام»؛ TEMP node وجود ندارد.
+- نتیجه: BLOCKED برای caller testing تا زمانی که stale/pinned output در n8n UI بررسی/حذف شود. هیچ workflow publish نشد و هیچ داده‌ای در Sheets/Qdrant تغییر نکرد.
+- Token audit static: Request Validator و Planner هر دو recent turns و history fields را حتی برای پیام‌های مستقل در prompt می‌سازند؛ Task Generator نیز purchase/service history و preferences را همیشه می‌فرستد، درحالی‌که recent turns را شرطی می‌کند. این‌ها فرصت کاهش context هستند، اما باید بعد از رفع ورودی stale و با یک node/test در هر بار اصلاح شوند. TPM errors می‌توانند ناشی از مجموع چند LLM call در یک دقیقه هم باشند؛ صرفاً prompt size علت قطعی اعلام نشود.
+- قدم بعدی: کاربر/اپراتور در UI بررسی کند آیا Edit Fields دارای pinned data است؛ اگر هست unpin شود. بعد یک اجرای caller با preflight و خروجی واقعی تکرار شود. تا آن زمان prompt/logic را تغییر نده.
