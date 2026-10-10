@@ -504,3 +504,14 @@
 - Execution 2148 با وجود status=success به‌عنوان caller test نامعتبر است: خروجی Edit Fields مقدار «Castrol میخوام» داشت و با ورودی اصلی/هدف مطابقت نداشت. علت دقیق این مقدار در اجرای 2148 هنوز اثبات نشده؛ pinData در snapshot فعلی دیده نشد. از خروجی‌های بعدی آن برای قضاوت دربارهٔ Service Query Builder استفاده نمی‌شود.
 - Live read-back بعد از پاکسازی: versionId=8f8fc21c-779b-49c3-b833-27eda99cfd98، updatedAt=2026-10-10T20:07:36.542Z، active=false، activeVersionId=null، nodeCount=47، TEMP Retrieval Test Trigger وجود ندارد، Edit Fields شامل User_ID=100001، User_Message=«باتری برای پژو 206 می‌خوام»، User_Profile=gholi و هیچ property تودرتوی اضافی نیست.
 - قدم بعدی: اگر caller test لازم است، ابتدا updateNodeParameters با replace=true برای کل assignments صحیح استفاده کن، قبل از execution مقدار live را تأیید کن، بعد از یک execution همان مسیر را بخوان و در پایان restore و read-back انجام بده.
+
+
+## 2026-10-10 — Caller test 2151 failed at Planner; stale Edit Fields output
+- نوع شواهد: EXECUTION_VERIFIED + LIVE_VERIFIED + INFERENCE + BLOCKED.
+- Preflight live read-back پیش از execution 2151 تأیید کرد Edit Fields.User_Message=«تعویض روغن موتور برای پژو 206» و trigger موقت به Edit Fields متصل است.
+- Execution 2151 (2026-10-10T20:08:40.792Z–20:09:07.807Z) خروجی Edit Fields را «Castrol میخوام» ثبت کرد، نه مقدار live preflight؛ Request Validator پاس شد اما Planner Agent به‌علت «The service is receiving too many requests from you» fail شد. پس این execution برای بررسی Task Generator/Service Query Builder قابل استفاده نیست.
+- اختلاف پارامتر/خروجی شبیه pinned/stale node output است، اما pin data از get_workflow_details قابل مشاهده نیست و ابزار موجود عملیات unpin ندارد؛ علت دقیق هنوز اثبات نشده. execution 2148 نیز به‌عنوان تست نامعتبر کنار گذاشته شد.
+- Rollback و read-back: TEMP trigger/connection حذف شدند؛ Edit Fields با updateNodeParameters(replace=true) به سه فیلد اصلی برگشت و property تودرتوی قبلی حذف شد. Live workflow versionId=86e29f82-52e1-45f0-9b87-2cc8c5e545ca، updatedAt=2026-10-10T20:09:38.287Z، active=false، activeVersionId=null، 47 nodes، ورودی اصلی «باتری برای پژو 206 می‌خوام»؛ TEMP node وجود ندارد.
+- نتیجه: BLOCKED برای caller testing تا زمانی که stale/pinned output در n8n UI بررسی/حذف شود. هیچ workflow publish نشد و هیچ داده‌ای در Sheets/Qdrant تغییر نکرد.
+- Token audit static: Request Validator و Planner هر دو recent turns و history fields را حتی برای پیام‌های مستقل در prompt می‌سازند؛ Task Generator نیز purchase/service history و preferences را همیشه می‌فرستد، درحالی‌که recent turns را شرطی می‌کند. این‌ها فرصت کاهش context هستند، اما باید بعد از رفع ورودی stale و با یک node/test در هر بار اصلاح شوند. TPM errors می‌توانند ناشی از مجموع چند LLM call در یک دقیقه هم باشند؛ صرفاً prompt size علت قطعی اعلام نشود.
+- قدم بعدی: کاربر/اپراتور در UI بررسی کند آیا Edit Fields دارای pinned data است؛ اگر هست unpin شود. بعد یک اجرای caller با preflight و خروجی واقعی تکرار شود. تا آن زمان prompt/logic را تغییر نده.
