@@ -1,44 +1,45 @@
 # قدم بعدی واحد
 
-آخرین به‌روزرسانی: 2026-10-10
+- updated_at_utc: 2026-10-10T10:00:46.095Z
+- updated_at_local: 2026-10-10T12:00:46.095+02:00 Europe/Berlin
+- هدف فعلی طبق آخرین دستور کاربر: ادامهٔ تست‌های Product Lookup و query/keyword، نه انحراف به تغییر Indexer یا Service مگر اینکه نتیجهٔ تست آن را توجیه کند.
+- تغییرات n8n در این نشست: هیچ.
 
-## وضعیت تأییدشده
-- توپولوژی زنده Product Lookup خوانده شد؛ Workflow ID: `Sos2bwKzNFh1Bnoq`.
-- چهار نود و اتصال خطی تأیید شدند:
-  `When Executed by Another Workflow → Prepare Product Search → HTTP Product Search Gateway → Parse Product Results`.
-- تناقض nodeCount حل شد: تعداد زنده چهار نود است؛ عدد سه در سابقه قبلی اشتباه بود.
-- Execution 1888 و 1883 موفق بودند؛ برای فیلتر `brand=کاسترول` سه محصول برگشت و Brand هر سه نتیجه کاسترول بود.
-- گزارش کامل snapshot در `SESSION_LOG.md` ثبت شده است؛ `PROJECT_MASTER.md` نیز به‌روز شده.
+## وضعیت پایه
+- Product Lookup: ID `Sos2bwKzNFh1Bnoq`، wrapper چهار نودی؛ active=false.
+- Product Indexer: ID `HWl3w4iMas70Owsq`، gateway جست‌وجو/ایندکس؛ active=true.
+- Execution 1888 از caller واقعی با query «محصولات برند کاستروول» و filters.brand=کاسترول سه نتیجه (1005، 1004، 1008) برگرداند. هر سه برند کاسترول داشتند.
+- در جدول محصولی که کاربر در 2026-10-09 ارائه کرد، محصول 1009 هم کاسترول بود (روغن موتور پژو 405، 10W40، قیمت 920000) اما در آن خروجی حاضر نبود. علت هنوز معلوم نیست.
 
-## قدم بعدی پروژه n8n
-**یک تست کنترل‌شده برای فیلترهای ساختاریافته در Service Search انجام بده؛ فعلاً هیچ workflow/configurationای را تغییر نده.**
+## فقط همین تست را انجام بده
+یک تست واقعی Product Lookup برای بررسی اینکه رکورد 1009 از مسیر retrieval قابل بازیابی است انجام بده. از مسیر caller آزمایشی/واقعی‌ای استفاده کن که ورودی و side effectهایش را قبل از اجرا بررسی کرده‌ای؛ از اجرای Code node به‌تنهایی یا دادهٔ pinned/mock برای اثبات نتیجه استفاده نکن. هیچ تنظیمی در Indexer/Qdrant را در این مرحله تغییر نده.
 
-Workflowهای درگیر:
-- Product Indexer (gateway گیرنده): `HWl3w4iMas70Owsq`
-- Service Lookup (wrapper): `gONgzHHGqdCHDDge`
+ورودی‌ای که باید به Product Lookup برسد:
 
-### تست
-ابزار اجرای مستقیم Service Lookup آن را رد کرد چون trigger از نوع Execute Workflow Trigger است. قدم بعدی، ابتدا مسیر واقعی caller را بخوان؛ اگر trigger آزمایشی موجود در `bale_crm 2` امن است و به ارسال پیام مشتری/نوشتن داده وصل نیست، از همان caller سرویس را اجرا کن. اگر side effect احتمالی دارد، gateway واقعی `/webhook/service-search` را با درخواست POST آزمایش کن. اجرای Code node به‌تنهایی و pin/mock data قابل قبول نیست. ورودی نمونه:
-
-```json
+~~~json
 {
-  "query": "تعویض روغن موتور پژو 206 با مشخصات 10W40",
+  "user_id": "100001",
+  "domain": "product",
+  "task_role": "required",
+  "task_type": "search",
+  "query": "روغن موتور 405 10W40",
   "filters": {
-    "category": "تعویض و سرویس",
-    "car": "پژو 206",
-    "related_product": "روغن موتور",
-    "specification": "10W40"
-  },
-  "user_id": "service-filter-regression-20261010",
-  "lookup_type": "service_search"
+    "category": "روغن موتور",
+    "car": "پژو 405",
+    "brand": "کاسترول"
+  }
 }
-```
+~~~
 
 ### معیار قبولی
-- خروجی نهایی `services` آرایه باشد.
-- تمام نتایج باید با مقادیر exact فیلترهای category، car، related_product و specification مطابقت کنند.
-- برای داده فعلی انتظار می‌رود مورد `Service_ID=2002` برگردد؛ مورد 2001 با Specification=5W30 نباید برگردد.
-- ثبت کن آیا همهٔ مراحل واقعی اجرا شدند؛ صرف `status=success` کافی نیست.
+- اجرای واقعی تا Parse Product Results کامل شود.
+- خروجی `products` آرایه باشد.
+- خروجی مورد انتظار از snapshot شیت کاربر: فقط Product_ID=1009 با Brand=کاسترول و Car=پژو 405؛ دادهٔ زندهٔ Sheet در صورت تغییر باید دوباره بررسی شود.
+- اگر خروجی خالی بود یا 1009 برنگشت، آن را FAIL/INCONCLUSIVE ثبت کن و هنوز Qdrant را بازنویسی یا re-index نکن. با evidence مشخص کن آیا تست نشان‌دهندهٔ نبودن point، تفاوت metadata، یا محدودیت مسیر اجرا است.
+- اگر caller امن و قابل‌اجرایی پیدا نشد، نتیجه را BLOCKED ثبت کن؛ وضعیت اجرا را جعل نکن و به تست Service منحرف نشو.
 
-### نکته امنیتی مهم
-در snapshot زنده، نود `HTTP Gemini` در Product Indexer حاوی API key به صورت مقدار مستقیم در header بود. مقدارش در گزارش ذخیره نشده. کلید را در سرویس مربوطه rotate و بعد آن را به credential امن منتقل کن. تا آن زمان از کپی‌کردن یا افشای مقدار فعلی خودداری شود.
+## پس از تست
+1. ورودی دقیق، expected/actual، execution ID، node outputs مرتبط و سطح شواهد را طبق `RECORDING_PROTOCOL.md` به انتهای `SESSION_LOG.md` اضافه کن.
+2. `PROJECT_MASTER.md` را فقط در صورت تغییر واقعیت‌های تأییدشده به‌روز کن.
+3. این فایل را به یک قدم بعدی جدید تغییر بده.
+4. فایل‌های تغییرکرده را از GitHub دوباره بخوان و ذخیره‌شدن را تأیید کن.
