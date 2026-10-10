@@ -274,3 +274,14 @@
 - درخواست `get_workflow_details` برای `bale_crm` (ID `AmF6qbmcUcx46BqE`)، `crm atoumation` (ID `uaEgWeGCY9CfUFPr`) و `aliagha` (ID `M9OTPQfN80rooJ3j`) با پیام «Workflow is not available in MCP. Enable MCP access from the workflow card ... or workflow settings» رد شد. این به‌معنی خرابی آن workflowها نیست؛ فقط جزئیاتشان از این اتصال قابل‌خواندن نیست.
 - تغییری در این سه workflow انجام نشد. هیچ workflowای publish نشد.
 - قدم بعدی: پس از فراهم‌شدن دسترسی MCP به گراف‌های مرتبط یا تکمیل بررسی گراف موجود، مسیر draft برای ساخت خروجی متنی پس از Knowledge Builder طراحی و تست شود؛ تا زمانی که متن پاسخ در execution قابل‌مشاهده نیست، خروجی نهایی CRM را end-to-end موفق اعلام نکن.
+
+
+## 2026-10-10 — ادامهٔ طراحی نود پاسخ‌ساز متوقف شد؛ اتصال n8n در دسترس نبود
+
+- recorded_at_utc: 2026-10-10T16:27:09Z
+- recorded_at_local: 2026-10-10T18:27:09+02:00 Europe/Warsaw
+- نوع شواهد: BLOCKED + NOT_TESTED.
+- پس از تأیید اجرای 1968 تا Knowledge Builder، تصمیم بررسی‌شده این بود که یک `Final Response Generator` در draft و بعد از `Knowledge Builder` اضافه شود؛ این نود قرار بود با prompt متکی بر `User_Message`, `business_config`, `customer_context`, تنظیمات پاسخ و `knowledge` متن پاسخ را بسازد و هیچ نود ارسال Bale به آن وصل نشود.
+- پیکربندی بر مبنای Agent موجود (v3.1) و مدل Groq موجود بررسی شد، اما فراخوانی‌های بعدی get_workflow_details و validate_node_config به خطای اتصال MCP برخوردند؛ در نتیجه اعتبارسنجی نهایی و هرگونه نوشتن روی workflow انجام نشد. **هیچ نود Final Response Generator ساخته نشده است.**
+- وضعیت قطعی پیش از این توقف همچنان همان است: `bale_crm 2` draft، active=false، activeVersionId=null؛ `Knowledge Builder` خروجی اصلیِ اتصال‌شده ندارد؛ اجرای 1968 محصول 1009 را بازیابی کرد ولی متن پاسخ نهایی تولید نشد. هیچ publish یا پیام واقعی انجام نشد.
+- ادامهٔ لازم: پس از بازگشت دسترسی n8n، ابتدا وضعیت زندهٔ workflow را دوباره بخوان. اگر graph تغییر نکرده بود، پیکربندی نود پاسخ‌ساز را اعتبارسنجی و فقط در draft اضافه کن؛ سپس با روش rename/rollback ورودی از pin قدیمی عبور داده شود، خروجی متنی بررسی شود، و ساختار/ورودی اصلی بازگردانده شود.
