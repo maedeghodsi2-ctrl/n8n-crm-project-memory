@@ -1,0 +1,345 @@
+{
+  "backup_kind": "sanitized_snapshot",
+  "snapshot_status": "current_live_snapshot",
+  "captured_date": "2026-10-10",
+  "workflow_id": "mEad1xwhDxR63Mmg",
+  "workflow_name": "Service Indexer",
+  "active": false,
+  "version_id": "d060f910-800f-428a-8b17-4445ab89bb38",
+  "active_version_id": null,
+  "updated_at": "2026-10-10T18:38:44.407Z",
+  "trigger_info": "This workflow has the following trigger(s):\n",
+  "restore_notes": [
+    "Snapshot is the workflow definition returned by n8n MCP get_workflow_details, not a byte-for-byte raw n8n export.",
+    "Secret values are intentionally redacted and must be rebound through n8n credentials or the secret manager during restoration.",
+    "This is a rollback reference; validate node credentials and connections before restoration or production use."
+  ],
+  "workflow": {
+    "id": "mEad1xwhDxR63Mmg",
+    "name": "Service Indexer",
+    "active": false,
+    "isArchived": false,
+    "versionId": "d060f910-800f-428a-8b17-4445ab89bb38",
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "createdAt": "2026-08-26T14:59:28.293Z",
+    "updatedAt": "2026-10-10T18:38:44.407Z",
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "connections": {
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Get Service Rows",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Default Data Loader Service": {
+        "main": [
+          [
+            {
+              "node": "HTTP Gemini Service",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge Service",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Gemini Service": {
+        "main": [
+          [
+            {
+              "node": "Merge Service",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Merge Service": {
+        "main": [
+          [
+            {
+              "node": "HTTP Qdrant Service",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Service Rows": {
+        "main": [
+          [
+            {
+              "node": "Loop Service Rows (Batch 2)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Service Rows (Batch 2)": {
+        "main": [
+          null,
+          [
+            {
+              "node": "Default Data Loader Service",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Get Service Rows",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Qdrant Service": {
+        "main": [
+          [
+            {
+              "node": "Loop Service Rows (Batch 2)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "parameters": {
+          "method": "PUT",
+          "url": "http://host.docker.internal:6333/collections/services",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"vectors\": {\n    \"size\": 3072,\n    \"distance\": \"Cosine\"\n  }\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          -1072,
+          144
+        ],
+        "id": "6c22ab88-c7fa-4bf5-8dd8-61714e7ce93b",
+        "name": "HTTP Request",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "041989bd-549c-4673-a845-88b9c12f4a87",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -1008,
+          448
+        ],
+        "id": "5760b20b-f969-47e8-a4f3-b92760c5622b",
+        "name": "Webhook",
+        "webhookId": "041989bd-549c-4673-a845-88b9c12f4a87",
+        "disabled": true
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -1328,
+          144
+        ],
+        "id": "72ec2caf-1564-4001-a36a-ae6038515796",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "jsCode": "return $input.all().map(item => {\n  const p = item.json.body || item.json || {};\n\n  const serviceId = p.Service_ID ?? '';\n  const name = p.Name ?? '';\n  const category = p.Category ?? '';\n  const car = p.Car ?? '';\n  const relatedProduct = p.Related_Product ?? '';\n  const brand = p.Brand ?? '';\n  const specification = p.Specification ?? '';\n  const price = p.Price ?? 0;\n  const duration = p.Duration ?? '';\n  const availability = p.Availability ?? '';\n  const description = p.Description ?? '';\n\n  const text = `\nنام خدمت:\n${name}\n\nدسته:\n${category}\n\nخودرو:\n${car}\n\nمحصول مرتبط:\n${relatedProduct}\n\nبرند:\n${brand}\n\nمشخصات:\n${specification}\n\nهزینه:\n${price}\n\nمدت زمان:\n${duration}\n\nوضعیت ارائه:\n${availability}\n\nتوضیحات:\n${description}\n`.trim();\n\n  return {\n    json: {\n      Service_ID: serviceId,\n      Name: name,\n      Category: category,\n      Car: car,\n      Related_Product: relatedProduct,\n      Brand: brand,\n      Specification: specification,\n      Price: price,\n      Duration: duration,\n      Availability: availability,\n      Description: description,\n      text: text\n    }\n  };\n});"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -592,
+          144
+        ],
+        "id": "fa9dcd69-a9ce-40b8-ae59-c1cde2d6e67f",
+        "name": "Default Data Loader Service"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+            "mode": "list",
+            "cachedResultName": "Bale_CRM_Test",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1849796062,
+            "mode": "list",
+            "cachedResultName": "Services",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit#gid=1849796062"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -848,
+          144
+        ],
+        "id": "fc8b8fca-4fa0-44f1-a26b-53aaa73278d8",
+        "name": "Get Service Rows",
+        "onError": "stopWorkflow",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 1000
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-goog-api-key",
+                "value": "[REDACTED - REBIND SECRET DURING RESTORE]"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ { content: { parts: [ { text: $json.text } ] } } }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          -336,
+          144
+        ],
+        "id": "869968e4-fff2-4347-b839-a322f3d3387a",
+        "name": "HTTP Gemini Service",
+        "retryOnFail": true,
+        "waitBetweenTries": 2000,
+        "onError": "stopWorkflow",
+        "maxTries": 3
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          -112,
+          -16
+        ],
+        "id": "41aa17f5-cc76-4899-948a-88e45affc5da",
+        "name": "Merge Service"
+      },
+      {
+        "parameters": {
+          "method": "PUT",
+          "url": "http://host.docker.internal:6333/collections/services/points",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{\n{\n  \"points\": [\n    {\n      \"id\": $('Default Data Loader Service').item.json.Service_ID,\n      \"vector\": $json.embedding.values,\n      \"payload\": {\n        \"pageContent\": $('Default Data Loader Service').item.json.text,\n        \"metadata\": {\n          \"Service_ID\": $('Default Data Loader Service').item.json.Service_ID,\n          \"Name\": $('Default Data Loader Service').item.json.Name,\n          \"Category\": $('Default Data Loader Service').item.json.Category,\n          \"Car\": $('Default Data Loader Service').item.json.Car,\n          \"Related_Product\": $('Default Data Loader Service').item.json.Related_Product,\n          \"Brand\": $('Default Data Loader Service').item.json.Brand,\n          \"Specification\": $('Default Data Loader Service').item.json.Specification,\n          \"Price\": $('Default Data Loader Service').item.json.Price,\n          \"Duration\": $('Default Data Loader Service').item.json.Duration,\n          \"Availability\": $('Default Data Loader Service').item.json.Availability,\n          \"Description\": $('Default Data Loader Service').item.json.Description\n        }\n      }\n    }\n  ]\n}\n}}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          160,
+          144
+        ],
+        "id": "d21ba5ca-9f45-4b85-bbf3-4d3ffa398f50",
+        "name": "HTTP Qdrant Service",
+        "onError": "stopWorkflow",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 1500
+      },
+      {
+        "id": "a3c96540-54d7-4677-8f1a-06a93a119a24",
+        "name": "Loop Service Rows (Batch 2)",
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          -720,
+          144
+        ],
+        "parameters": {
+          "batchSize": 2,
+          "options": {}
+        }
+      }
+    ],
+    "nodeGroups": [],
+    "activeVersion": null,
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "parentFolderId": null,
+    "scopes": [
+      "execution:reveal",
+      "workflow:create",
+      "workflow:delete",
+      "workflow:disableRedaction",
+      "workflow:enableRedaction",
+      "workflow:execute",
+      "workflow:execute-chat",
+      "workflow:export",
+      "workflow:import",
+      "workflow:list",
+      "workflow:move",
+      "workflow:publish",
+      "workflow:read",
+      "workflow:share",
+      "workflow:unpublish",
+      "workflow:unshare",
+      "workflow:update"
+    ],
+    "canExecute": true
+  }
+}
