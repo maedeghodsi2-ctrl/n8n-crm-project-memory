@@ -1,45 +1,30 @@
 # قدم بعدی واحد
 
-- updated_at_utc: 2026-10-10T10:00:46.095Z
-- updated_at_local: 2026-10-10T12:00:46.095+02:00 Europe/Berlin
-- هدف فعلی طبق آخرین دستور کاربر: ادامهٔ تست‌های Product Lookup و query/keyword، نه انحراف به تغییر Indexer یا Service مگر اینکه نتیجهٔ تست آن را توجیه کند.
-- تغییرات n8n در این نشست: هیچ.
+- updated_at_utc: 2026-10-10T11:16:49Z
+- updated_at_local: 2026-10-10T07:16:49-04:00 (IANA timezone name not independently verified)
+- هدف: حل ریشه‌ای نبودن محصول 1009 در Product Lookup و رفع پوشش ناقص collection؛ نه صرفاً ثبت خطا.
+- تغییرات n8n در این نشست: هیچ تغییر پیکربندی/داده‌ای انجام نشد؛ فقط executionهای تشخیصی read/search روی webhook موجود اجرا شدند.
 
-## وضعیت پایه
-- Product Lookup: ID `Sos2bwKzNFh1Bnoq`، wrapper چهار نودی؛ active=false.
-- Product Indexer: ID `HWl3w4iMas70Owsq`، gateway جست‌وجو/ایندکس؛ active=true.
-- Execution 1888 از caller واقعی با query «محصولات برند کاستروول» و filters.brand=کاسترول سه نتیجه (1005، 1004، 1008) برگرداند. هر سه برند کاسترول داشتند.
-- در جدول محصولی که کاربر در 2026-10-09 ارائه کرد، محصول 1009 هم کاسترول بود (روغن موتور پژو 405، 10W40، قیمت 920000) اما در آن خروجی حاضر نبود. علت هنوز معلوم نیست.
+## شواهد قطعی فعلی
+- Product Indexer: `HWl3w4iMas70Owsq`, active=true، versionId=`6e21f88f-b552-4551-be1d-564690f55d81`.
+- Execution 1904: query «روغن موتور 405 10W40» با فیلترهای exact برند/خودرو/دسته → embedding طول 3072، Qdrant صفر نتیجه.
+- Execution 1905: فقط فیلتر برند کاسترول → سه نتیجه 1004، 1005، 1008.
+- Execution 1906: بدون فیلتر → شش نتیجه 1008، 1004، 1005، 1001، 1003، 1002؛ هیچ 1009 نیست و نتایج مدل خودرو هم نامرتبط‌اند.
+- Execution 1907: فیلتر مستقیم Product_ID=1009 → صفر نتیجه.
+- در workflow، نودهای Google Sheets Get Rows، ساخت collection و trigger دستی disabled هستند؛ مسیر full-sheet sync فعلی فعال و اثبات‌شده نیست.
 
-## فقط همین تست را انجام بده
-یک تست واقعی Product Lookup برای بررسی اینکه رکورد 1009 از مسیر retrieval قابل بازیابی است انجام بده. از مسیر caller آزمایشی/واقعی‌ای استفاده کن که ورودی و side effectهایش را قبل از اجرا بررسی کرده‌ای؛ از اجرای Code node به‌تنهایی یا دادهٔ pinned/mock برای اثبات نتیجه استفاده نکن. هیچ تنظیمی در Indexer/Qdrant را در این مرحله تغییر نده.
+## اقدام بعدی واحد: تأیید منبع و پوشش index، سپس اصلاح
+1. **ابتدا فقط read-only:** دادهٔ زندهٔ Google Sheet محصول را بخوان و برای Product_ID=1009 وجود ردیف و مقادیر Brand/Car/Category/Name/Price را تأیید کن. اگر امکان خواندن امن بدون تغییر workflow موجود نیست، یک مسیر موقت/جداگانهٔ read-only بساز یا از مسیر مجاز داده استفاده کن؛ مسیر فعلی را بی‌برنامه فعال نکن.
+2. تعداد کل pointهای collection `products` را از endpoint رسمی count یا روش مستقل بخوان و با تعداد ردیف‌های منبع مقایسه کن؛ فقط به تعداد نتیجهٔ یک query اکتفا نکن.
+3. اگر Sheet ردیف 1009 را دارد ولی Qdrant ندارد، علت محتمل full-sheet sync ناقص است. سپس مسیر backfill/sync تمام ردیف‌ها را با embedding زنده و upsert idempotent طراحی کن؛ پیش از اجرا ورودی، overwrite behavior و side effects را بررسی کن.
+4. پس از sync، count و read-back را بررسی کن؛ سپس تست‌های 1904 و 1907 را تکرار کن و انتظار داشته باش Product_ID=1009 با metadata منطبق بر Sheet پیدا شود.
+5. فقط بعد از تأیید پوشش کامل، جداگانه به مسئلهٔ semantic relevance در Execution 1906 بپرداز: پرسش 405 نباید محصولات 206/207 یا فیلتر روغن را بدون دلیل بالا بیاورد. هر تغییر retrieval یک‌متغیره و با regression tests انجام شود.
 
-ورودی‌ای که باید به Product Lookup برسد:
+## محدودیت مهم
+فعلاً Prompt، embedding model، top-k یا exact filters را برای جبران رکورد گمشده تغییر نده. شواهد فعلی نشان می‌دهند فیلترها به‌درستی ساخته شده‌اند و شناسهٔ 1009 در collection قابل‌جست‌وجو پیدا نمی‌شود. اگر ردیف منبع هم وجود نداشت، تشخیص به‌جای indexing باید به دادهٔ مرجع برگردد.
 
-~~~json
-{
-  "user_id": "100001",
-  "domain": "product",
-  "task_role": "required",
-  "task_type": "search",
-  "query": "روغن موتور 405 10W40",
-  "filters": {
-    "category": "روغن موتور",
-    "car": "پژو 405",
-    "brand": "کاسترول"
-  }
-}
-~~~
-
-### معیار قبولی
-- اجرای واقعی تا Parse Product Results کامل شود.
-- خروجی `products` آرایه باشد.
-- خروجی مورد انتظار از snapshot شیت کاربر: فقط Product_ID=1009 با Brand=کاسترول و Car=پژو 405؛ دادهٔ زندهٔ Sheet در صورت تغییر باید دوباره بررسی شود.
-- اگر خروجی خالی بود یا 1009 برنگشت، آن را FAIL/INCONCLUSIVE ثبت کن و هنوز Qdrant را بازنویسی یا re-index نکن. با evidence مشخص کن آیا تست نشان‌دهندهٔ نبودن point، تفاوت metadata، یا محدودیت مسیر اجرا است.
-- اگر caller امن و قابل‌اجرایی پیدا نشد، نتیجه را BLOCKED ثبت کن؛ وضعیت اجرا را جعل نکن و به تست Service منحرف نشو.
-
-## پس از تست
-1. ورودی دقیق، expected/actual، execution ID، node outputs مرتبط و سطح شواهد را طبق `RECORDING_PROTOCOL.md` به انتهای `SESSION_LOG.md` اضافه کن.
-2. `PROJECT_MASTER.md` را فقط در صورت تغییر واقعیت‌های تأییدشده به‌روز کن.
-3. این فایل را به یک قدم بعدی جدید تغییر بده.
-4. فایل‌های تغییرکرده را از GitHub دوباره بخوان و ذخیره‌شدن را تأیید کن.
+## پس از اقدام
+- ثبت execution ID، input/output و count/read-back در انتهای SESSION_LOG.md.
+- هم‌راستاسازی PROJECT_MASTER.md و NEXT_ACTION.md.
+- هر تغییر workflow را جداگانه ثبت کن و بعد از آن نسخه/اتصالات/active state را دوباره بخوان.
+- هیچ API key/token یا دادهٔ حساس را ثبت نکن.
