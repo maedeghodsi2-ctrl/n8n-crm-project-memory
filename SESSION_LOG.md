@@ -488,3 +488,11 @@
 - اصلاح شمارش: گزارش قبلی 48 node برای این snapshot دقیق نبود؛ read-back فعلی 47 node است.
 - نتیجه: BLOCKED برای اجرای caller از ابزار؛ تست دستی در UI یا طراحی یک trigger آزمایشی قابل rollback لازم است. برای جلوگیری از تغییر معماری ناخواسته، trigger جدید اضافه نشد.
 - قدم بعدی: token/context audit گلوگاه‌محور بر اساس prompt و executionهای موجود؛ به‌ویژه Request Validator که قبلاً با TPM limit متوقف شده، سپس Planner/Task Generator. فقط ورودی‌های واقعاً زائد را هدف بگیر.
+
+
+## Checkpoint — temporary manual trigger harness planned
+- هدف: اجرای یک سناریوی caller روی draft از طریق n8n MCP، چون execute_workflow نمی‌تواند workflow بدون trigger را اجرا کند.
+- تغییرات موقت مجاز فقط برای test harness: افزودن Manual Trigger با نام TEMP Retrieval Test Trigger و اتصال آن به Edit Fields؛ هم‌زمان User_Message به «تعویض روغن موتور برای پژو 206» تغییر می‌کند.
+- پس از یک execution: User_Message باید به «باتری برای پژو 206 می‌خوام» برگردد؛ اتصال TEMP trigger حذف و خود TEMP node حذف شود؛ سپس read-back زنده باید 47 nodes، inactive/unpublished و ورودی اصلی را تأیید کند.
+- هیچ trigger دائمی، publish، تغییر Google Sheets/Qdrant یا outbound مجاز نیست. اگر run به rate-limit خورد، همان execution بررسی شود و تست تکراری پشت‌سرهم ساخته نشود.
+- Timestamp: تاریخ ثبت مشخص است؛ ساعت دقیق این checkpoint تأیید نشده است.
