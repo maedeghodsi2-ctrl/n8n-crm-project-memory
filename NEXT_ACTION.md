@@ -1,28 +1,28 @@
 # اقدام بعدی واحد
 
 - updated_on: 2026-10-10
-- ساعت ثبت دقیق: در این نوبت تأیید نشده است.
-- هدف: مرور نتیجهٔ فاز retrieval با کاربر و سپس برنامه‌ریزی مشترک برای ادامه؛ این فایل پس از توافق روی قدم بعدی به‌روز شود.
+- هدف: پس از reset سهمیهٔ مدل، تأیید دو اصلاح کوچک در Query Builder با اجرای واقعی؛ سپس مرور baseline با کاربر.
 
-## وضعیت تثبیت‌شده — بدون تست تکراری
-- Product direct/caller: Executionهای 1966 و 1968 محصول 1009 برای پژو 405 با قیمت 920000 و موجودی 14 را بازیابی کردند.
-- پوشش فعلی محصولات Qdrant: در ثبت 2026-10-10 تمام شناسه‌های 1001 تا 1020 مستقل read-back شدند؛ query برند کاسترول چهار نتیجهٔ مورد انتظار (1004، 1005، 1008، 1009) را بازگرداند. ایراد قدیمی کمبود/قدیمی‌بودن دادهٔ product برطرف شده؛ اما این اثبات کامل‌بودن همهٔ queryهای معنایی نیست.
-- Service direct: Execution 2012 با 10 نتیجهٔ مرتبط برای پژو 206 پاس شد.
-- Service exact filters: Execution 2076 با Category=تعویض و سرویس، Car=پژو 206 و Specification=10W40 تنها Service_ID=2002 را برگرداند. کامل‌بودن کل کالکشن services هنوز census نشده است.
-- CRM direct: Execution 2026 تاریخ Last_Service_Date=2026-06-10 را حفظ کرد.
-- CRM-assisted خرید تاریخی: Execution 2018 به Product Lookup رسید ولی دو کاندید 1004/1005 برگشتند؛ هویت دقیق خرید گذشته قطعی نیست.
-- CRM-assisted سرویس تاریخی: Execution 2069 مسیر را با موفقیت طی کرد ولی «تعویض روغن» به‌تنهایی بین variantهای 10W40 و 5W30 تمایز قطعی نمی‌دهد.
-- Execution 2070 خطای سهمیهٔ توکن مدل داشت و پیش از retrieval متوقف شد؛ آن را خرابی شاخهٔ retrieval حساب نکن.
+## شواهد PASS — بدون تکرار
+- Product/Qdrant: همهٔ شناسه‌های 1001–1020 مستقل read-back شدند؛ برند کاسترول چهار رکورد 1004، 1005، 1008 و 1009 را برگرداند.
+- Service coverage: executions 2101/2102، تمام 50 شناسهٔ Service_ID 2001–2050 و 11 فیلد کلیدی با شیت برابر؛ بدون missing/extra/duplicate.
+- Semantic smoke suite: 2093–2100؛ top candidate در سناریوهای matchدار مرتبط بود؛ در query بدون match دقیق، نامزدهای مشابه نادرست پایین‌تر ظاهر شدند.
+- Exact filters: executions 2105–2107 و 2076 PASS، از جمله صفر نتیجهٔ صحیح برای حالت بدون match.
+- Direct Service: Execution 2138، Service_ID=2009 و قیمت 100000 در رتبهٔ اول؛ این اجرا پیش از اصلاح User_ID prompt انجام شد.
+- Direct CRM: Execution 2141، Last_Service_Date=2026-06-10 تا Knowledge Builder حفظ شد.
+- CRM-assisted Service: Execution 2134، query «تعویض روغن» + فیلتر خودرو 206 تا Knowledge Builder رسید؛ هویت دقیق variant تاریخی هنوز partial است.
+- Planner optional routing: Execution 2130، Product غیرضروری حذف شد و فقط Service+CRM اجرا شدند.
 
-## دامنهٔ پروژه
-- technical_specs طبق متن‌های قبلی برای آینده در نظر گرفته شده بود، از جمله سؤال‌های فنی مانند ظرفیت روغن موتور؛ آن را مانع یا اقدام فعال این فاز نکن و دوباره برای تعیین منبع آن از کاربر سؤال نکن.
-- فاز جاری فقط بازیابی داده است. ساخت Answer Agent، aggregation/یکپارچه‌سازی نهایی و outbound/Bale فعلاً شروع نشود.
+## اقدام بعدی
+وقتی سهمیه در دسترس شد، دو تست LLM را به‌ترتیب و جداگانه بگیر:
+1. محصول: «برای پژو 206 روغن موتور کاسترول می‌خوام». تأیید کن Product Query Builder عمومی‌شده query و approved filters را نگه می‌دارد و مسیر تا Knowledge Builder موفق است.
+2. خدمت: «برای پژو 206 تعویض فیلتر هوا انجام می‌دید؟ قیمتش چقدره؟». تأیید کن Service Query Builder خروجی user_id=100001 دارد و Service_ID=2009 در رتبهٔ اول است.
+اگر سهمیه هنوز محدود بود، یک بار BLOCKED ثبت کن و تکرار نکن. پس از PASS هر دو، baseline را با کاربر مرور کن؛ publish نکن و پاسخ‌ساز/aggregation/outbound اضافه نکن.
 
-## تنها مسئلهٔ تصمیم‌گیری برای ادامه
-CRM سابقهٔ محصول را به‌صورت متن «روغن 206 10W40 کاسترول» و سابقهٔ خدمت را به‌صورت متن عمومی «تعویض روغن» نگه می‌دارد؛ اگر Product_ID / Service_ID یا مشخصهٔ خدمت ذخیره نشده باشد، نام تاریخی باید با کاتالوگ تطبیق داده شود و ممکن است چند گزینه داشته باشد. در گفتگو بعد از ارائهٔ گزارش، با کاربر دربارهٔ روش ادامه تصمیم بگیر؛ فعلاً هیچ روش یا schema جدیدی را خودسرانه اعمال نکن.
-
-## محدودیت‌های عملیاتی
-- Workflow زندهٔ bale_crm 2، ID 5JoiNHqrA5YFLnYS: active=false، activeVersionId=null، draft versionId=31e91a18-ab96-4bae-9927-54954d00dd99، 48 نود.
-- هیچ workflowای publish نکن و هیچ تغییری در شیت/Qdrant نده مگر در قدم بعدی صریحاً برنامه‌ریزی شود.
-- PASSهای ثبت‌شده را دوباره اجرا نکن مگر ورودی/قرارداد یا وابستگی عوض شده باشد. یک فرضیه، یک تغییر، یک تست؛ خطای rate limit را از خطای منطق جدا ثبت کن.
-- پس از هر تغییر فایل، آن را از GitHub دوباره بخوان و ذخیره‌شدن را تأیید کن.
+## محدودهٔ ثابت
+- technical_specs طبق گفتگوهای قبلی برای آینده در نظر گرفته شده؛ در فاز فعلی مانع یا سؤال باز نیست.
+- CRM-assisted Product/Service ممکن است به دلیل نبود شناسه/مشخصه در تاریخچه چند نامزد برگرداند؛ هرگز ID یا variant قطعی جعل نکن. مدل دادهٔ پیشنهادی در docs/CRM_DATA_MODEL.md است، فعلاً پیاده‌سازی/مهاجرت نکن.
+- Qdrant semantic-only برای قیدهای دقیق یا جست‌وجوی کامل کافی نیست؛ فیلترهای payload را حفظ کن. SQL برای محاسبه/مرتب‌سازی/گزارش تراکنشی، فاز آینده است.
+- Live draft: bale_crm 2, ID=5JoiNHqrA5YFLnYS, versionId=af3f8d8e-7655-40b8-aac4-cad5eb7b1c44, 47 nodes, active=false, activeVersionId=null, original Edit Fields input restored, no TEMP nodes/final answer.
+- Backup: backups/bale_crm_2-retrieval-baseline-2026-10-10.json; pre-generic reference: backups/bale_crm_2-pre-genericization-2026-10-10.json.
+- No publish, real outbound message, Google Sheets write or Qdrant write in this session.
