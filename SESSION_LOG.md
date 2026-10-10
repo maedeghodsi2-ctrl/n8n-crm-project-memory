@@ -302,3 +302,24 @@
   5. برای اجرای در حال انجام، همان execution را بعد از فاصله‌ای کوتاه دوباره بخوان؛ اگر اتصال ابزار چند بار خطا داد، یک retry محدود و سپس `BLOCKED` ثبت کن.
   6. پس از rollback فقط تغییرهای موقت و وضعیت publish را تأیید کن، نه تمام تنظیمات نودهای سالم.
 - محدودهٔ کاری n8n در این ثبت تغییر نکرد. هیچ workflow یا داده‌ای در n8n تغییر داده نشد؛ این نوبت صرفاً قواعد همکاری و حافظهٔ GitHub را اصلاح می‌کند.
+
+
+## 2026-10-10 — اضافه‌شدن پاسخ‌ساز و تست متنی draft
+
+- recorded_at_utc: 2026-10-10T16:44:42Z
+- recorded_at_local: 2026-10-10T18:44:42+02:00 Europe/Warsaw
+- شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED.
+- اتصال n8n پس از یک فاصلهٔ کوتاه دوباره پاسخ داد؛ پس از آن فقط گراف `bale_crm 2` و نود هدف بررسی شدند، نه همهٔ نودها از اول.
+- Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`.
+- نود جدید `Final Response Generator` (Agent v3.1) در draft اضافه شد؛ ورودی main از `Knowledge Builder` و model از `Groq Chat Model1` موجود است. این نود به هیچ send/reply node وصل نشده است. هیچ workflowای publish نشد.
+- Execution 1973: success؛ اولین پاسخ متن تولید کرد اما به‌اشتباه واحد پول «تومان» و توانایی نهایی‌کردن خرید/رزرو را القا کرد. این خروجی به‌عنوان آزمون ردشده برای صحت prompt ثبت می‌شود.
+- Execution 1978: success؛ بعد از اصلاح prompt واحد پول حدس زده نشد، اما پاسخ هنوز زمان‌بندی سرویس را وعده می‌داد؛ این هم برای معیار نهایی پذیرفته نشد.
+- در هر دو مرحله فقط `Final Response Generator.options.systemMessage` اصلاح شد؛ نودهای retrieval/Planner/Query Builder دست‌نخورده ماندند.
+- Execution 1983: mode=manual، status=success؛ 2026-10-10T16:42:44.169Z تا 16:43:23.936Z.
+  - Input واقعی (با rename موقت برای دور زدن pin قدیمی): `روغن موتور کاسترول 10W40 برای پژو 405 می‌خوام`.
+  - `Knowledge Builder` محصول 1009 را نگه داشت: Price=920000، Inventory=14، Brand=کاسترول، Car=پژو 405؛ سرویس 2004 برای پژو 405 با Price=250000، Duration=30 دقیقه و Availability=موجود نیز در knowledge بود.
+  - خروجی `Final Response Generator` محصول و سرویس را ذکر کرد، به قیمت‌ها واحد پولی اضافه نکرد، موجودی را «۱۴ عدد ثبت‌شده» توصیف کرد و وعدهٔ رزرو/زمان‌بندی نداد؛ فقط پیشنهاد راهنمایی بیشتر کرد. این معیار خروجی متنی برای این ورودی PASS شد.
+- Rollback ورودی: `TEMP User Input (unpinned)` دوباره به `Edit Fields` تغییر نام داد؛ `User_Message` به `باتری برای پژو 206 می‌خوام` برگشت. read-back تأیید کرد هیچ `TEMP User Input` باقی نمانده است.
+- وضعیت نهایی live پس از rollback: versionId=`3d8dcd6e-d118-4f94-90ce-eef70dd8f065`, updatedAt=`2026-10-10T16:43:45.403Z`, nodeCount=49, active=false, activeVersionId=null. اتصال `Knowledge Builder → Final Response Generator` و اتصال model تأیید شدند. `Final Response Generator` خروجی main ندارد؛ پاسخ هنوز به هیچ کانال Bale ارسال/وصل نشده است.
+- Google Sheets و Qdrant دست‌نخورده ماندند و هیچ پیام واقعی مشتری ارسال نشد.
+- گلوگاه بعدی: مسیر پاسخ‌دهی موجود Bale را پیدا و خروجی `Final Response Generator.output` را به مسیر پاسخِ مناسب وصل کن؛ ورکفلوهای مرتبط `bale_crm`, `crm atoumation`, `aliagha` از طریق MCP قابل‌خواندن نبودند. پیش از connection جدید، فقط دسترسی/گراف همان مسیر outbound را حل کن؛ کل workflow سالم را دوباره بررسی نکن.
