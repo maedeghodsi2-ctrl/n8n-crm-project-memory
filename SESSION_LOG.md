@@ -101,3 +101,38 @@
 - Execution 1903 از Product Indexer همچنان فقط شواهد خروجی قبلی و دارای `pinData` است؛ نباید به‌عنوان تست واقعی wrapper یا embedding واقعی Gemini ثبت شود.
 - قدم بعدی اصلاح‌شده: چون Service Lookup فقط ورودی زیرورکفلو است، آن را از یک trigger واقعیِ caller (مثلاً مسیر آزمایشی موجود در `bale_crm 2` که نود `TEMP QA Trigger 20261010` در execution 1884 داشت) با ورودی فیلترشده صدا بزن؛ قبل از اجرا topology و ورودی نود caller را دوباره بخوان و مطمئن شو مسیر آزمایشی به پاسخ‌گویی/ارسال پیام مشتری یا نوشتن دادهٔ غیرمرتبط وصل نیست. اگر اجرای caller ممکن است side effect داشته باشد، به‌جای آن فقط gateway واقعی `/webhook/service-search` را با ورودی JSON مشخص آزمایش کن.
 - هیچ تغییری در workflow در این تلاش انجام نشد.
+
+
+## 2026-10-10 — استانداردسازی حافظهٔ پروژه و هم‌راستاسازی قدم بعدی
+
+- recorded_at_utc: 2026-10-10T10:00:46.095Z
+- recorded_at_local: 2026-10-10T12:00:46.095+02:00 Europe/Berlin
+- هدف: بررسی اینکه حافظهٔ GitHub برای تحویل پروژه به دستیارهای دیگر کافی و یکدست است؛ ثبت وضعیت کلی، تست‌ها، مشکلات و قدم بعدی.
+- نوع شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED + USER_PROVIDED + HISTORICAL.
+- محدودهٔ این نشست: فقط مستندات GitHub. هیچ workflow، node، connection، prompt یا دادهٔ Google Sheets/Qdrant تغییر نکرد.
+
+### قوانین و قالب داده
+- فایل موجود AI_RULES.md تکمیل شد: ترتیب اجباری شروع، تست تک‌متغیره، تفاوت status اجرا با صحت داده، ممنوعیت اتکا به pinned/mock، حفظ محدودهٔ درخواستی کاربر و روند به‌روزرسانی GitHub.
+- فایل جدید RECORDING_PROTOCOL.md ساخته شد: timestamp UTC و محلی Europe/Berlin، حفظ event_timeهای منبع، برچسب شواهد، قالب تست، و قوانین خواندن SHA/نوشتن/تأیید مجدد.
+- README.md به‌روزرسانی شد تا ترتیب شروع همهٔ دستیارها و نقش هر فایل را مشخص کند.
+- SESSION_LOG.md append-only باقی ماند؛ این یادداشت به انتهای آن افزوده شد.
+- PROJECT_MASTER.md بازنویسی شد تا خلاصهٔ جاری و تست‌های تأییدشده/نامشخص را در یک محل نگه دارد.
+- NEXT_ACTION.md با خواستهٔ ثبت‌شدهٔ کاربر همسو شد: تمرکز بعدی Product Lookup و keyword/retrieval است؛ تست Service دیگر قدم اول نیست.
+- بعد از نوشتن، فایل‌ها از GitHub دوباره خوانده شدند تا ذخیره‌شدن بررسی شود.
+
+### خلاصهٔ کلی پروژه
+هدف پروژه CRM/اتوماسیون چندایجنته و عمومی روی n8n است: ورود پیام Bale، Customer State/Memory و Business Context، Request Validator، Planner/Task Generator، Query Builderهای تخصصی، Product/Service/CRM Lookup و استفاده از Google Sheets و Qdrant. مرحلهٔ کنونی کیفیت retrieval محصول است؛ معماری فعلاً نباید بازنویسی شود.
+
+### یافته‌های فعلی مهم
+- وضعیت live Product Lookup: ID `Sos2bwKzNFh1Bnoq`, active=false، چهار نود و مسیر Gateway تأیید شد. اختلاف تعداد نودهای گزارش قبلی حل شد.
+- وضعیت live Product Indexer: ID `HWl3w4iMas70Owsq`, active=true.
+- Execution 1888: mode=integrated/status=success، query «محصولات برند کاستروول»، filters.brand=کاسترول؛ Product_IDهای 1005، 1004 و 1008 برگشتند و برند هر سه کاسترول بود.
+- با توجه به جدول کاربری 2026-10-09، چهار محصول کاسترول وجود داشتند و 1009 در خروجی 1888 نبود. این اختلاف حل نشده و علت آن از شواهد فعلی قطعی نیست.
+- دادهٔ تاریخی Qdrant در 2026-10-09 چهار point داشت و 1004 با Price=950000 و Car=سمند بازگشته بود؛ بعداً تست‌های 1734–1736 برای 1004/1005/1008 و read-back موفق گزارش شدند. این شواهد ثابت نمی‌کند کل ۲۰ ردیف شیت همگام است.
+- Execution 1738 از توپولوژی Agent/Tool قدیمی خطای Search Filter داشت. topology فعلی Product Lookup از Gateway استفاده می‌کند؛ آن خطای قدیمی را نباید بدون تست جدید به مسیر فعلی نسبت داد.
+- Executionهای Service 1890 و 1903 برای صحت فیلتر واقعی کافی نیستند (1890 با filters خالی؛ 1903 دارای pinData). تلاش اجرای مستقیم wrapper Service Lookup هم به‌دلیل نوع Trigger توسط ابزار رد شد و execution جدیدی نساخت.
+- مسئلهٔ full-sheet sync و تازگی کامل collection همچنان باز است.
+- قاعدهٔ همکاری در AI_RULES ثبت شده: موضوعی که کاربر از محدودهٔ فعلی خارج کند، نباید بی‌درخواست در NEXT_ACTION یا پاسخ‌های بعدی دوباره مطرح شود.
+
+### تصمیم و قدم بعدی
+یک تست واقعی Product Lookup برای query «روغن موتور 405 10W40» با فیلترهای category=روغن موتور، car=پژو 405، brand=کاسترول انجام شود. خروجی مورد انتظار از snapshot شیت کاربر Product_ID=1009 است. قبل از اجرا مسیر caller و side effectها بررسی شوند. در صورت نبودن خروجی، Qdrant را فوراً re-index نکن؛ نخست مشخص کن تست واقعاً زنده بوده و اختلاف در retrieval/data coverage کجاست.
