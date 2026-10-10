@@ -2,13 +2,14 @@
 
 - updated_on: 2026-10-10
 - ساعت ثبت دقیق: در این نوبت تأیید نشده است.
-- هدف: تست و تثبیت کیفیت جست‌وجوی معنایی بدون فیلتر در Qdrant، با حفظ index parity تأییدشده.
+- هدف: مقایسهٔ کنترل‌شدهٔ semantic search با فیلترهای ساختاریافته، بعد از تأیید parity کامل Services.
 
-## اقدام جاری: یک benchmark semantic بدون فیلتر
-- شواهد ثابت: Service source/index parity پاس شده؛ 50 ردیف Services و 50 point با IDs 2001–2050، بدون missing/extra/duplicate و بدون اختلاف 10 فیلد retrieval (Execution 2102). تکرار نشود مگر داده یا index تغییر کند.
-- Product parity: IDs 1001–1020 و query برند کاسترول در گزارش قبلی پاس شده؛ تکرار نشود مگر شاهد drift وجود داشته باشد.
-- تست بعدی: یک query طبیعی فارسی بدون فیلتر برای محصول یا خدمت؛ ثبت دقیق query، domain/collection، top-k، count، IDs و ارتباط هر نتیجه با درخواست. فقط read-only search؛ هیچ upsert یا تغییر شیت انجام نشود.
-- معیار تشخیص: اگر رکورد مرتبط در top-k نیاید ولی با exact ID/filter وجود داشته باشد، مسئله ranking/query representation است نه index coverage. اگر با ID هم پیدا نشود، دوباره بررسی index parity همان رکورد.
-- بعد از تست اول، یک فرضیه و یک تغییر در هر بار؛ سپس ماتریس محدود exact/multi-constraint/fallback را ادامه بده.
-- بعد از retrieval، ممیزی ورودی AI nodeها و مصرف توکن؛ دادهٔ مفید حذف نشود.
-- پس از رسیدن به معیارهای نسخهٔ پایه، snapshot قابل‌بازیابی از workflow draft و قراردادهای config تهیه شود. Answer Agent و outbound فعلاً ممنوع.
+## اقدام جاری: همان query با فیلتر exact
+- baseline no-filter: Execution 2145، query «میخوام روغن موتور ماشین پژو دویست و شیش عوض کنم»، domain=service، collection=services، top-k=10، filters خالی. دو نتیجهٔ اول 2002 و 2001 برای پژو 206 درست بودند؛ خودروهای دیگر و خدمات نزدیک نیز در top-10 بودند. PARTIAL برای query چندشرطی بدون فیلتر.
+- فقط متغیر تغییرکننده: filters از {} به {car:"پژو 206", category:"تعویض و سرویس"}. همان query ثابت بماند.
+- معیار قبولی: نتایج فقط از پژو 206 و دستهٔ مشخص باشند؛ هیچ پژو 207/405/سمند یا خدمت نامرتبط برنگردد. ثبت count و IDs.
+- بعد از آن، یک query paraphrase/غلط‌نویسی دیگر بدون فیلتر و سپس fallback/no-exact-match بررسی شود. هر بار یک تست.
+- Service parity: Execution 2102، 50 ردیف و 50 point (2001–2050)، بدون missing/extra/duplicate و بدون اختلاف 10 فیلد؛ PASS و ثابت.
+- Product parity: IDs 1001–1020 و query برند کاسترول قبلاً پاس شده؛ تکرار نشود مگر drift ثابت شود.
+- پس از retrieval benchmark، ممیزی context/token هر AI node با ورودی لازم/اختیاری/نامرتبط و بررسی rate limit؛ اطلاعات مفید برای کیفیت حذف نشود.
+- بعد از معیار پایان نسخهٔ پایه، backup قابل‌بازیابی workflow draft و قراردادها. Answer Agent و outbound ممنوع.
