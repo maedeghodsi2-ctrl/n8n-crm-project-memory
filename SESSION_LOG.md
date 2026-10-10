@@ -345,3 +345,22 @@
 ### مانع و قدم بعدی
 - technical_specs — BLOCKED: خروجی آن در Switch بی‌اتصال است، Business Config منبع فنی تعریف نکرده، و workflow/indexer/tab فنی در منابع قابل‌دسترسی پیدا نشد. منبع یا schema جدید از روی حدس ساخته نشد.
 - اقدام بعدی: با کاربر دربارهٔ منبع معتبر technical_specs و قرارداد شناسایی خرید/سرویس تاریخی (شناسهٔ پایدار در CRM یا روش name-to-catalog matching) تصمیم‌گیری کن. تا توافق بعدی کاربر Answer Agent، aggregation یا مسیر outbound نساز. Google Sheets و Qdrant در این نشست تغییر نکردند.
+
+
+## 2026-10-10 — تصحیح دامنهٔ technical_specs و جمع‌بندی وضعیت retrieval
+- recorded_at_utc: 2026-10-10 (ساعت دقیق ثبت تأیید نشده است)
+- recorded_at_local: 2026-10-10 Europe/Berlin (ساعت/offset این لحظه تأیید نشده است)
+- هدف: اصلاح اقدام بعدی بر اساس توضیح کاربر و ارزیابی اینکه فاز بازیابی تا چه حد به انتظارهای generic نزدیک شده است.
+- نوع شواهد: USER_PROVIDED + HISTORICAL + LIVE_VERIFIED + EXECUTION_VERIFIED + INFERENCE.
+- تصحیح دامنه: کاربر یادآوری کرد technical_specs در متن گفتگو توضیح داده شده و برای آینده گذاشته شده است. سابقهٔ گفتگو نمونهٔ این دامنه را سؤال فنی مثل «پژو 206 چند لیتر روغن می‌گیرد؟» نشان می‌دهد. در وضعیت فعلی، منبع/اتصال این دامنه آماده نیست، اما طبق این تصحیح از فاز جاری خارج است و نباید در NEXT_ACTION به‌عنوان مانع فعال یا سؤال باز مطرح شود.
+- انتظاراتی که از retrieval در گفتگوهای طراحی دیده می‌شود: Planner/Task Generator از پیام‌های گوناگون یک یا چند task مناسب بسازند؛ قرارداد Query Builder جنریک بماند و فقط task و فیلترهای تأییدشده را تبدیل کند؛ source/field mapping/filter fields از Business Config بیاید نه از hard-code؛ Qdrant نامزدهای مرتبط را با جست‌وجوی معنایی و فیلترهای دقیق بازیابی کند ولی دادهٔ ناقص را حدس نزند یا تکمیل نکند؛ CRM مستقیم برای تاریخچهٔ مستقل و CRM-assisted وقتی برای resolve کردن مرجع تاریخی لازم است استفاده شود. پاسخ نهایی و یکپارچه‌سازی عمداً فاز بعدی هستند.
+- PASS — Product: Execution 1966/1968 محصول 1009 را با جزئیات درست برگرداندند. طبق ثبت قبلی این نشست، پس از همگام‌سازی Qdrant همهٔ شناسه‌های 1001–1020 جداگانه read-back شدند و فیلدهای کلیدی با Google Sheet منطبق بودند؛ query برند کاسترول نیز چهار شناسهٔ 1004، 1005، 1008 و 1009 را برگرداند. بنابراین نقصِ مشخص قدیمی که collection فقط چهار point و metadata قدیمی 1004 داشت، برای snapshot فعلی products رفع شده است. این نتیجه، count رسمی مستقل یا کیفیت همهٔ queryهای معنایی را ثابت نمی‌کند.
+- PASS — Service direct/exact: Execution 2012 جست‌وجوی خدمت را اجرا کرد؛ Execution 2076 فیلترهای Category=تعویض و سرویس، Car=پژو 206، Specification=10W40 را به یک نتیجه Service_ID=2002 محدود کرد. کامل‌بودن همهٔ pointهای کالکشن services هنوز به‌صورت جامع بررسی نشده است.
+- PASS — CRM direct: Execution 2026 تاریخ 2026-06-10 را در Knowledge Builder حفظ کرد.
+- PARTIAL — CRM-assisted Product: Execution 2018 نام سابقه را خواند ولی به دو کاندید Product 1004/1005 رسید؛ Product_ID پایدار یا فیلتر مشخصهٔ دقیق از تاریخچه اثبات نشد.
+- PARTIAL — CRM-assisted Service: Execution 2069 مسیر را با موفقیت طی کرد؛ CRM فقط نام کلی «تعویض روغن» و تاریخ را داشت و Lookup دو variant از جمله 10W40/5W30 را نشان داد.
+- BLOCKED / NOT A RETRIEVAL FAILURE — Execution 2070 در نود Request Validator به‌علت rate limit مدل openai/gpt-oss-120b متوقف شد (TPM؛ limit 8000, used 6018, requested 4398). این execution به منطق retrieval نرسید و PASS/FAIL آن شاخه نیست.
+- LIVE_VERIFIED — bale_crm 2 ID=5JoiNHqrA5YFLnYS، draft versionId=31e91a18-ab96-4bae-9927-54954d00dd99، active=false، activeVersionId=null، 48 نود؛ منتشر نشده است. در نودهای فعلی TEMP Test Trigger دیده می‌شود؛ این گزارش هیچ تغییر workflow انجام نمی‌دهد. Final Response Generator در نسخهٔ فعلی وجود ندارد.
+- تغییرات این ثبت: فقط مستندات GitHub اصلاح می‌شوند؛ هیچ workflow، Google Sheet یا Qdrant در این نوبت تغییر داده نشد.
+- محدودیت/نتیجه: retrieval برای نمونه‌های تست‌شده کار می‌کند، ولی ادعای «همهٔ پیام‌های مختلف کاملاً درست پاسخ داده می‌شوند» هنوز اثبات نشده؛ مسیر پاسخ نهایی عمداً ساخته نشده، سرویس از نظر پوشش کل کالکشن census نشده، و ارجاع تاریخی برای تطبیق یکتا اطلاعات کافی ندارد.
+- قدم بعدی: نتیجه را به کاربر گزارش کن و پس از آن برنامهٔ ادامه را با خود کاربر بچین؛ technical_specs را به‌عنوان سؤال باز مطرح نکن.
