@@ -224,3 +224,41 @@
 - Product retrieval مستقیم و فیلترهای exact اکنون PASS هستند.
 - BLOCKED / NOT TESTED: اجرای end-to-end از ورودی bale_crm 2 از طریق MCP هنوز انجام نشد؛ اجرای manual/Webhook در draft runData نداشت. نباید executionهای 1932/1937 را success حساب کرد.
 - قدم بعدی: روش امن و پشتیبانی‌شده برای اجرای caller بدون publish/بدون پیام مشتری؛ سپس Query Builder → Product Lookup → Merge/Knowledge Builder و مرحلهٔ پاسخ نهایی را بررسی کن. در گراف فعلی نود واضح ارسال پاسخ به Bale دیده نشد.
+
+
+## 2026-10-10 — تست کنترل‌شدهٔ caller تا Product Lookup و بازگردانی تغییرات موقت
+
+- recorded_at_utc: 2026-10-10T16:22:08Z
+- recorded_at_local: 2026-10-10T18:22:08+02:00 Europe/Warsaw
+- نوع شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED + INFERENCE.
+- هدف: پیروی از روش کاربر برای تست ورودی از `Edit Fields` در ورکفلو اصلی و تست مستقل `Product Lookup` با ورودی موقت؛ در پایان همهٔ تغییرات موقت بازگردانده شوند.
+- هیچ workflowای publish نشد؛ هیچ پیام واقعی برای مشتری ارسال نشد؛ Google Sheets و Qdrant تغییری نکردند.
+
+### تست مستقل Product Lookup — موفق
+- Workflow: `Product Lookup`, ID `Sos2bwKzNFh1Bnoq`.
+- Execution 1966: mode=manual، status=success، 2026-10-10T16:19:03.047Z تا 16:19:10.032Z.
+- برای اجرای مستقل، موقتاً اتصال `When Executed by Another Workflow → Prepare Product Search` جدا شد؛ نودهای موقت `TEMP Product Lookup Manual Test` و `TEMP Product Lookup Input` اضافه شدند و ورودی کنترل‌شده به Prepare Product Search وصل شد.
+- ورودی: query=`روغن موتور 405 10W40`; filters=`{category:"روغن موتور", car:"پژو 405", brand:"کاسترول"}`; user_id=`100001`; lookup_type=`product_search`.
+- اجرای زنده از `Prepare Product Search → HTTP Product Search Gateway → Parse Product Results` موفق شد. نتیجه دقیقاً یک محصول بود: Product_ID=1009، Name=`روغن موتور 405 10W40`، Category=`روغن موتور`، Price=920000، Inventory=14، Brand=کاسترول، Car=پژو 405، Description=`روغن نیمه سنتتیک 10W40`.
+- بعد از تست، دو نود موقت حذف و اتصال اصلی `When Executed by Another Workflow → Prepare Product Search` بازسازی شد. read-back زنده تأیید کرد: چهار نود اصلی باقی مانده‌اند، هیچ TEMP node نمانده و workflow همچنان inactive / activeVersionId=null است.
+
+### تست caller — Query Builder تا Knowledge Builder موفق
+- Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`.
+- Execution 1961: status=success، اما **تست ورودی هدف محسوب نمی‌شود**: با وجود تغییر موقت مقدار نود Edit Fields، اجرای نود مقدار pin‌شدهٔ قبلی `Castrol میخوام` را به‌کار برد؛ این اجرا فقط شواهدی از مسیر درخواست Castrol است، نه ورودی موردنظر.
+- علت شناسایی‌شده: دادهٔ pin‌شدهٔ قبلی برای `Edit Fields` با مقدار `User_Message=Castrol میخوام` روی مقدار تنظیمات نود اولویت پیدا می‌کند. اطلاعات pinData از `get_workflow_details` نمایش داده نمی‌شد و ابزار update_workflow عملیات unpin مستقیم ندارد.
+- برای اجرای معتبر، نود ورودی موقتاً به `TEMP User Input (unpinned)` تغییر نام داده شد تا pin قدیمی با نام قبلی روی خروجی آن اعمال نشود؛ مقدار تست به این شکل تنظیم شد: `User_ID=100001`, `User_Message=روغن موتور کاسترول 10W40 برای پژو 405 می‌خوام`, `User_Profile=gholi`.
+- Execution 1968: mode=manual، status=success، 2026-10-10T16:20:28.496Z تا 16:21:00.191Z.
+- Planner: `required_domains=["product"]`, `optional_domains=["service"]`.
+- Product Query Builder:
+  - query=`روغن موتور کاسترول 10W40 برای پژو 405`
+  - filters=`{category:"روغن موتور", brand:"کاسترول", car:"پژو 405"}`
+- Call 'Product Lookup' خروجی count=1 و فقط Product_ID=1009 را برگرداند (Price=920000، Inventory=14). Knowledge Builder نیز همین محصول را در `knowledge.product` نگه داشت.
+- اجرای 1968 با نود ورودیِ تغییرنام‌داده‌شده انجام شد تا از pin قدیمی عبور کند؛ پس از اتمام، نام `Edit Fields`، مقدار اصلی آن و اتصالات قبلی بازگردانده شدند.
+
+### وضعیت پس از rollback و مسئلهٔ باقی‌مانده
+- `bale_crm 2`: active=false، activeVersionId=null، 48 نود، versionId فعلی `0c522d48-ea79-4d3f-a2b4-59bcc3364d42`; مقدار Edit Fields برگشت به `باتری برای پژو 206 می‌خوام`; اتصال `TEMP Test Trigger → Edit Fields → Identify Business` حفظ شد؛ هیچ TEMP User Input باقی نماند.
+- `Product Lookup`: active=false، activeVersionId=null، 4 نود، versionId فعلی `2b5bd6f1-44f0-42e1-8bb4-cb3ecfaab0b3`; اتصال Trigger → Prepare Product Search بازیابی شد؛ هیچ نود موقت باقی نماند.
+- هیچ نسخه‌ای publish نشد و داده‌های شیت/Qdrant تغییر نکردند. Version IDهای draft به دلیل ذخیرهٔ موقت و rollback تغییر کرده‌اند؛ activeVersionId منتشرشده‌ای وجود ندارد.
+- اجرای 1968 تا `Knowledge Builder` با دادهٔ درست موفق شد؛ اما مسیر اجرای ثبت‌شده در آنجا تمام شد و خروجی نهایی پاسخ مشتری مشاهده نشد. بنابراین end-to-end پاسخ‌دهی هنوز کامل/تأییدشده نیست.
+- مسئلهٔ pin در Edit Fields همچنان در وضعیت اصلی موجود است. برای تست‌های بعدی باید یا pin قدیمی در UI n8n پاک شود یا از روش rename موقت و rollback استفاده شود.
+- قدم بعدی: مسیر خروجی پس از `Knowledge Builder` و نحوهٔ ساخت/تحویل پاسخ نهایی را در draft بررسی کن؛ پیش از اضافه‌کردن یا تغییر نود، کل graph و نودهای احتمالی پاسخ نهایی در workflowهای مرتبط را بخوان. از publish و ارسال پیام واقعی خودداری شود.
