@@ -417,3 +417,20 @@
 - LIVE_VERIFIED — backup تمیز GitHub در مسیر backups/bale_crm_2-retrieval-baseline-2026-10-10.json پس از خواندن مستقل تأیید شد؛ نسخهٔ workflow داخل backup=af3f8d8e-7655-40b8-aac4-cad5eb7b1c44، 47 نود، inactive، activeVersionId=null، User_Message اصلی، بدون TEMP/final-answer/parser node و بدون credentials.
 - هیچ publish، outbound یا پاسخ واقعی Bale رخ نداد. Google Sheets/Qdrant در این نوبت تغییر داده نشدند.
 - قدم بعدی: پس از reset سهمیه، دو prompt change که هنوز retest نشده‌اند را جداگانه تست کن: Product Query Builder generic prompt؛ سپس عبور User_ID در Service Query Builder. در صورت rate limit، یک retry بیشتر نکن و BLOCKED ثبت کن.
+
+
+## Checkpoint — 2026-10-10 — تعریف محدودهٔ نسخهٔ پایهٔ Retrieval
+- وضعیت: planning/checkpoint؛ هنوز هیچ تغییر workflow یا دیتایی برای این محدوده انجام نشده است.
+- USER_PROVIDED: کاربر تأکید کرد ایرادهای قابل‌رفع Retrieval باید قبل از پاسخ‌ساز برطرف شوند، نسخه تا حد ممکن generic شود و پس از معیار قبولی از workflow بکاپ گرفته شود. محدودیت ذاتی Qdrant که بعداً با SQL/منبع ساختاریافته پوشش داده می‌شود، فعلاً خارج از معیار رفع کامل است.
+- HISTORICAL: در گفتگوهای قبلی، Retrieval باید Exact Search، Related Search و Alternative Search را تا حد لازم انجام دهد؛ نتایج را به Candidate Pool تبدیل کند و تفاوت تطبیق دقیق/جزئی/عدم‌تطبیق را برای هر candidate روشن نگه دارد. پاسخ‌سازی ممنوع باقی می‌ماند.
+- محدودهٔ پیشنهادی نسخهٔ پایه:
+  1. Source/index parity: محصولات قبلاً برای IDs 1001–1020 read-back شده‌اند؛ اگر داده/نسخه عوض نشده تکرار نشود. برای Services یک مقایسهٔ کامل ID و فیلدهای retrieval با منبع انجام شود و اختلاف‌ها فهرست شوند.
+  2. Retrieval contract: برای Product و Service ماتریس کوچکی شامل exact filters، paraphrase/variation معنایی بدون فیلتر، query چندشرطی و no-exact-match/fallback. معیارها: exact filter حفظ شود؛ نتیجهٔ exact از related جدا باشد؛ candidate نامرتبط exact معرفی نشود؛ count و top candidates قابل‌ردیابی باشند.
+  3. Candidate pool: اگر exact match صفر است، چند query مرتبط محدود اجرا شود (مثلاً car/category، brand/category، general relevant)، سپس deduplicate با شناسهٔ ثابت و match context برای هر نتیجه. سقف queryها و top-k قابل‌تنظیم باشد تا جست‌وجوی بی‌پایان و token bloat ایجاد نشود.
+  4. Generic contracts: domain, source, ID field, query fields, supported filters, result fields, limits و normalization از Business Config بیایند؛ استثنای domain-specific فقط با شواهد و config، نه هاردکد نام محصول/خودرو.
+  5. Token/context budget: برای هر AI node ورودی‌های لازم/اختیاری/نامرتبط مشخص شوند؛ اطلاعاتی که تصمیم یا کیفیت را بهتر می‌کند حذف نشود. ابتدا context واقعی و خطا/مصرف token بررسی شود، سپس ورودی زائد کم شود. rate-limit از retrieval failure جدا ثبت شود.
+  6. CRM Lookup: تست تاریخچهٔ واقعی مشتری بعد از آماده‌شدن دادهٔ واقعی/مجاز انجام شود؛ فعلاً دادهٔ تست به‌عنوان تاریخچهٔ واقعی معرفی نشود.
+  7. Backup gate: پس از پاس‌شدن معیارها و قبل از Answer System، snapshot قابل‌بازیابی از workflow draft و config/contract تهیه شود؛ نسخهٔ جاری unpublished بماند.
+- ترتیب کار: ابتدا فقط parity کامل Service را بررسی کن؛ گزارش اختلاف، بدون تغییر داده. سپس بر اساس اختلاف واقعی اصلاح هدفمند و همان کنترل را دوباره اجرا کن. بعد ماتریس Retrieval را با یک تست در هر بار پیش ببر. در پایان context optimization را اندازه‌گیری‌شده انجام بده.
+- ممنوع: ساخت Answer Agent، نود ارسال Bale، تغییر Google Sheets/Qdrant بدون اختلاف مستند و برنامهٔ اصلاح، یا اجرای دوبارهٔ PASSهای ثابت بدون دلیل.
+- Timestamp: تاریخ ثبت مشخص است؛ ساعت دقیق در این checkpoint تأیید نشده است.
