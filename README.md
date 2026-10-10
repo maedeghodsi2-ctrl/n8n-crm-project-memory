@@ -31,3 +31,8 @@
 
 ## زمان و تاریخ
 تمام timestampهای جدید در `SESSION_LOG.md` باید هم UTC دقیق و هم زمان محلی `Europe/Berlin` را با offset ثبت کنند. زمان رویداد از n8n/GitHub باید جدا از زمان ثبت گزارش نگه داشته شود. جزئیات کامل در [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md) آمده است.
+
+
+## فاز جاری پروژه
+
+فاز فعلی فقط تکمیل retrieval شاخه‌های Product، Service، CRM و CRM-assisted است. برای وضعیت دقیق و PASS/PARTIAL/BLOCKED به `NEXT_ACTION.md` مراجعه کن. تا وقتی این فاز بسته نشده و کاربر برنامه‌اش را تأیید نکرده، نود پاسخ‌ساز/Answer Agent، Multi-Agent Answer System یا یکپارچه‌سازی نهایی نساز. از آخرین execution ادامه بده و نودهای PASS را بی‌دلیل دوباره بررسی نکن.
