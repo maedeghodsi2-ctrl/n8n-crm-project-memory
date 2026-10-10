@@ -1,6 +1,6 @@
 # مرجع اصلی پروژه n8n CRM
 
-آخرین بازبینی مستندات: 2026-10-10T16:44:42Z (2026-10-10T18:44:42+02:00 Europe/Warsaw). این فایل خلاصهٔ وضعیت جاری است؛ برای سابقهٔ کامل هر تست به SESSION_LOG.md مراجعه کن و پیش از هر تغییر، وضعیت زندهٔ workflow هدف را محدود و دقیق بخوان.
+آخرین بازبینی مستندات: 2026-10-10T17:40:00Z (2026-10-10T19:40:00+02:00 Europe/Warsaw). برای اجرای تست‌ها و جزئیات به SESSION_LOG.md مراجعه کن؛ قدم بعدی در NEXT_ACTION.md است.
 
 ## هدف پروژه
 ساخت یک سامانهٔ عمومی و قابل توسعهٔ CRM/اتوماسیون چندایجنته روی n8n. پیام مشتری از Bale وارد می‌شود؛ سیستم ورودی را آماده و اعتبارسنجی می‌کند، هویت و وضعیت مشتری و حافظه را می‌خواند، Business Context را می‌سازد، Planner و Task Generator نیازها را مشخص می‌کنند، Query Builder تخصصی درخواست‌های product/service/CRM را آماده می‌کند و زیرورک‌فلوها دادهٔ داخلی را جست‌وجو می‌کنند. سپس سیستم باید پاسخ مناسب تولید کند و داده‌های CRM/حافظه را به‌روز نگه دارد.
@@ -16,7 +16,7 @@
 دیباگ باید گلوگاه‌محور باشد، نه node-by-node از ابتدا تا انتها. وضعیت و PASSهای مستندشده را reuse کن؛ از آخرین execution و output نود مشکوک شروع کن، فقط نود هدف و در صورت نیاز همسایهٔ مستقیمش را بررسی کن، یک متغیر را تغییر بده و همان مسیر کوتاه را دوباره اجرا کن. بررسی کامل graph فقط برای شواهد مسئلهٔ معماری/اتصال یا وقتی محل ایراد نامشخص است. برای جزئیات، `AI_RULES.md` بخش «روش اجباری دیباگ گلوگاه‌محور» مرجع است.
 
 ## اکنون در چه مرحله‌ای هستیم؟
-پوشش دادهٔ Qdrant برای 20 محصول و فیلترهای دقیق تأیید شده است. Execution 1968 مسیر Planner → Product Query Builder → Product Lookup → Knowledge Builder را برای محصول 1009 تأیید کرد. سپس `Final Response Generator` به‌عنوان نود پاسخ‌ساز در draft اضافه شد و Execution 1983 خروجی متنی قابل‌قبول ساخت: محصول 1009 با Price=920000/Inventory=14 و سرویس 2004 برای پژو 405؛ هیچ واحد پولی یا وعدهٔ عملیاتیِ پشتیبانی‌نشده اضافه نشد. نود پاسخ‌ساز به مسیر Bale وصل نیست؛ ارسال/تحویل پاسخ end-to-end هنوز باز است. `Edit Fields` به نام و مقدار اصلی برگشته است. workflow همچنان inactive و منتشرنشده است.
+فاز فعلی فقط بازیابی اطلاعات است. شاخه‌های Product، Service، CRM مستقیم و مسیر جدید CRM-assisted با ورودی‌های نماینده اجرا شده‌اند. Product/Service از منبع داخلی داده می‌گیرند؛ CRM مستقیم تاریخ آخرین سرویس را حفظ می‌کند؛ CRM-assisted برای سابقهٔ محصول/سرویس تا lookup متناظر اجرا شده است. دو شکاف باقی است: technical_specs منبع/اتصال ندارد و تاریخچهٔ CRM برای خرید/سرویس شناسه/مشخصات پایدار کافی ندارد تا همیشه یک ردیف یکتا بازیابی شود. `Final Response Generator` حذف شده؛ طراحی Multi-Agent Answer System و یکپارچه‌سازی بعدی بعد از فاز retrieval و با برنامه‌ریزی خود کاربر انجام می‌شود.
 
 ## وضعیت زندهٔ workflowهای اصلی — بازبینی 2026-10-10
 
@@ -51,7 +51,7 @@
 - فعلاً این زیرمسیر اولویت کار نیست؛ ابتدا تست‌های Product Lookup مطابق خواستهٔ کاربر ادامه پیدا کنند.
 
 ### CRM و ورک‌فلو اصلی
-- `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`: active=false، updatedAt=`2026-10-10T16:43:45.403Z`, draft versionId=`3d8dcd6e-d118-4f94-90ce-eef70dd8f065`, activeVersionId=null، 49 نود. نود `Final Response Generator` به خروجی `Knowledge Builder` و مدل `Groq Chat Model1` وصل است؛ Execution 1983 پاسخ متنی را با موفقیت تولید کرد. هیچ send/reply connection وجود ندارد. `Edit Fields` به `باتری برای پژو 206 می‌خوام` برگشته و هیچ نود ورودی موقت باقی نمانده است. Execution 1968 برای retrieval و 1983 برای پاسخ متنی، شواهد PASS مجزا هستند.
+- `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`: active=false، updatedAt=`2026-10-10T17:37:41.129Z`, draft versionId=`31e91a18-ab96-4bae-9927-54954d00dd99`, activeVersionId=null، 48 نود. `Edit Fields` روی پیام اصلی `باتری برای پژو 206 می‌خوام` است؛ `TEMP User Input` و `Final Response Generator` وجود ندارند. هیچ نسخه‌ای publish نشده است.
 - `CRM Lookup`, ID `gYngKOS3UiiGj9l2`: active=false.
 - `Product Lookup`, `Service Lookup` و `Service Indexer` نیز در snapshot فعلی غیرفعال‌اند؛ Product Indexer فعال است.
 - از فهرست ۱۲ workflow، ابزار n8n دسترسی MCP را برای همه برنگرداند؛ وضعیت ابزار/اجرا برای workflowهای غیرقابل‌دسترسی نباید با خرابی workflow یکی فرض شود.
@@ -71,7 +71,7 @@
 - EXECUTION_VERIFIED — Execution 1928: filter برند کاسترول چهار نتیجهٔ 1004،1005،1009،1008 داد. Execution 1929: filters دسته روغن موتور + پژو 405 + کاسترول تنها 1009 را داد. Execution 1930: فیلتر هوا + پژو 405 تنها 1013 را داد. Execution 1931 بدون فیلتر، 1009 را رتبهٔ اول آورد اما در top-10 چند نتیجهٔ نزدیک معنایی نامرتبط هم دیده شد؛ برای خواستهٔ دقیق فیلتر ساختاریافته نگه داشته شود.
 - تعداد pointها: با snapshot قبلی 6 point و اضافه‌شدن 14 شناسهٔ جدید، انتظار 20 point داریم و تمام 20 شناسه مستقل بازیابی شدند؛ endpoint مستقل /points/count این دور اجرا نشد، بنابراین count رسمی collection جداگانه خوانده نشده است.
 - تغییر runtime: دادهٔ Google Sheets تغییر نکرد؛ داده‌های Qdrant عمداً همگام شد. هیچ workflowای publish نشد و activeVersionId منتشرشدهٔ Product Indexer ثابت ماند.
-- وضعیت caller: Execution 1968 بازیابی محصول را تأیید کرد و Execution 1983 تولید متن پاسخ را در `Final Response Generator` تأیید کرد. تحویل این متن به کاربر از طریق Bale هنوز اثبات نشده است.
+- وضعیت retrieval caller: Execution 1968 محصول 1009 را تأیید کرد؛ Execution 2012 Service Lookup مستقیم را اجرا کرد؛ Execution 2026 CRM مستقیم را با Last_Service_Date=2026-06-10 تأیید کرد؛ Execution 2018 CRM-assisted محصول تاریخی را resolve کرد اما دو کاندید داد؛ Execution 2069 مسیر CRM-assisted سرویس تاریخی را تا Service Lookup رساند؛ Execution 2076 فیلتر دقیق Category/Car/Specification را با یک نتیجهٔ Service_ID=2002 اثبات کرد. Execution 2068 به‌علت rate limit در Planner متوقف شد و برای PASS/FAIL مسیر محسوب نمی‌شود.
 ## تست‌های انجام‌شده و نتیجه
 ## تست‌های انجام‌شده و نتیجه
 
@@ -94,14 +94,14 @@
 - اجرای مستقیم Service Lookup از ابزار رد شد، چون trigger آن برای اجرا از این ابزار پشتیبانی نمی‌شد. execution تازه‌ای برای آن تلاش ایجاد نشد.
 
 ## مسائل باز، به‌ترتیب اهمیت
-- **اتصال امن پاسخ به مسیر Bale — اولویت اول:** `Final Response Generator` در draft ساخته شده و Execution 1983 خروجی متنی قابل‌قبولی تولید کرد. این نود فعلاً خروجی متصل ندارد و هیچ پیام واقعی ارسال نمی‌شود. لازم است مسیر inbound/outbound موجود Bale مشخص شود و فقط connection/output mapping مناسب بررسی شود. ورکفلوهای مرتبط `bale_crm`, `crm atoumation`, `aliagha` از MCP قابل‌خواندن نبودند؛ به‌جای بررسی دوبارهٔ 49 نود یا ساخت کانال تازه، MCP access یا گراف همان مسیر پیام را فراهم کن و خروجی همین نود را به آن وصل کن.
-2. **Semantic relevance بدون فیلتر:** Execution 1931 برای «روغن موتور 405 10W40» محصول درست 1009 را اول برگرداند اما چند نتیجهٔ نزدیک معنایی نامرتبط هم در top-10 بودند. این مسئله از پوشش داده جدا است؛ پس از تکمیل مسیر پاسخ نهایی و جداگانه، با یک تغییر در هر نوبت بررسی شود.
-3. **Sync خودکار:** 20 رکورد فعلی به‌صورت یک‌باره از شیت زنده به Qdrant upsert و read-back شدند؛ اما همگام‌سازی خودکار برای تغییرهای آیندهٔ شیت هنوز end-to-end آزمایش نشده است.
-4. **Count مستقل:** هر شناسهٔ 1001 تا 1020 read-back شد؛ endpoint رسمی /points/count مستقیم اجرا نشده است.
-5. **Service exact filters و CRM memory:** Service Lookup با اجرای زندهٔ غیر-pinned کامل تأیید نشده؛ گزارش تاریخی crm_rows=0 نیز باز است. این‌ها بعد از caller/response در اولویت‌اند.
+- **technical_specs — BLOCKED:** خروجی این domain در Switch بی‌اتصال است؛ Business Config منبعی تعریف نمی‌کند و هیچ technical/spec indexer یا spreadsheet tab مرتبط پیدا نشد. پیش از ساخت branch/source باید منبع معتبر تعیین شود.
+- **CRM-assisted خرید تاریخی — PARTIAL:** CRM فقط متن خرید قبلی دارد و Product_ID ندارد. Product Lookup دو کاندید 1004 (10W40) و 1005 (5W40) می‌دهد؛ 1004 اول است اما یکتایی تضمین نشده.
+- **CRM-assisted سرویس تاریخی — PARTIAL:** CRM فقط نام کلی «تعویض روغن» و تاریخ را ثبت کرده، نه Service_ID یا Specification. lookup دو گزینهٔ 10W40 و 5W30 را برمی‌گرداند؛ نباید یکی را به‌عنوان سرویس قبلی قطعی فرض کرد.
+- **یکپارچه‌سازی/Answer System — خارج از فاز:** retrieval باید اول بسته شود؛ طراحی Multi-Agent Answer System بعداً و با برنامه‌ریزی کاربر شروع می‌شود.
 ## محدودهٔ تغییرات نشست‌ها
 - نشست قبلی (طبق ثبت همان زمان): فقط فایل‌های GitHub تغییر کردند؛ هیچ Workflow، node یا داده‌ای در n8n تغییر نکرد.
-- ادامهٔ فعلی نشست: Google Sheets فقط خوانده شد؛ 17 upsert واقعی به Qdrant انجام شد و تمام شناسه‌های 1001 تا 1020 مستقل read-back شدند. شیت و Promptها تغییر نکردند. دو workflow در draft برای خواندن/QA موقتاً تغییر کردند، سپس وضعیت قبلی بازیابی شد؛ هیچ نسخه‌ای publish نشد و activeVersionId منتشرشدهٔ Product Indexer ثابت ماند.
+- نشست retrieval فعلی: فقط draft `bale_crm 2` تغییر کرد؛ ورودی Resolution Agent محدود شد، قانون categorical filter در Task Generator/Service Query Builder اصلاح شد، CRM Dependency Check مسیر CRM مستقیم را از CRM-assisted جدا می‌کند، Build Resolved Lookup Items فیلترهای پشتیبانی‌نشده را نرمال می‌کند، و Build Final Tasks نیم‌فاصله/کاراکترهای نامرئی را هنگام تشخیص ارجاع تاریخی نرمال می‌کند. `Final Response Generator` حذف شد. Google Sheets و Qdrant در این دور تغییر نکردند؛ هیچ workflowای publish نشد.
 
 ## قدم بعدی
-NEXT_ACTION.md را دنبال کن: فقط مسیر موجود دریافت/ارسال Bale را پیدا کن و خروجی `Final Response Generator` را به آن map کن. اجرای 1983 تولید متن را تأیید کرد؛ گلوگاه فعلی تحویل خروجی است، نه Product Lookup یا Query Builder. بدون مسیر پیام مشخص هیچ ارسال/انتشار انجام نده.
+
+NEXT_ACTION.md را دنبال کن: دو شکاف retrieval را با کاربر روشن کن—منبع معتبر technical_specs و شناسه/تطبیق مرجع خرید و سرویس تاریخی. PASSهای تثبیت‌شده را دوباره اجرا نکن؛ تا تصمیم بعدی کاربر، Answer Agent، aggregation و outbound نساز.
