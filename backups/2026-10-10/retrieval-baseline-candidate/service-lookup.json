@@ -1,0 +1,164 @@
+{
+  "backup_kind": "sanitized_snapshot",
+  "snapshot_status": "current_live_snapshot",
+  "captured_date": "2026-10-10",
+  "workflow_id": "gONgzHHGqdCHDDge",
+  "workflow_name": "Service Lookup",
+  "active": false,
+  "version_id": "c5b4a1bb-b5e2-4f91-802e-ccadf2afb40d",
+  "active_version_id": null,
+  "updated_at": "2026-10-10T05:05:12.652Z",
+  "trigger_info": "This workflow has no production triggers (Schedule, Webhook, Form, or Chat). It can only be executed in manual mode.",
+  "restore_notes": [
+    "Snapshot is the workflow definition returned by n8n MCP get_workflow_details, not a byte-for-byte raw n8n export.",
+    "Secret values are intentionally redacted and must be rebound through n8n credentials or the secret manager during restoration.",
+    "This is a rollback reference; validate node credentials and connections before restoration or production use."
+  ],
+  "workflow": {
+    "id": "gONgzHHGqdCHDDge",
+    "name": "Service Lookup",
+    "active": false,
+    "isArchived": false,
+    "versionId": "c5b4a1bb-b5e2-4f91-802e-ccadf2afb40d",
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "createdAt": "2026-06-27T06:59:45.391Z",
+    "updatedAt": "2026-10-10T05:05:12.652Z",
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "connections": {
+      "When Executed by Another Workflow": {
+        "main": [
+          [
+            {
+              "node": "Prepare Service Search",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Service Search": {
+        "main": [
+          [
+            {
+              "node": "HTTP Service Search Gateway",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Service Search Gateway": {
+        "main": [
+          [
+            {
+              "node": "Parse Service Results",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "parameters": {
+          "inputSource": "passthrough"
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -48,
+          176
+        ],
+        "id": "0629921d-a904-4761-bd8e-53db0cb34dca",
+        "name": "When Executed by Another Workflow"
+      },
+      {
+        "parameters": {
+          "jsCode": "const response = $input.first()?.json || {};\nconst source = $(\"Prepare Service Search\").first()?.json || {};\n\nif (!Array.isArray(response.services)) {\n  throw new Error(\"Service Search Gateway returned an invalid response: services[] is missing.\");\n}\n\nconst services = response.services;\nreturn [{\n  json: {\n    query: String(response.query || source.query || \"\"),\n    count: services.length,\n    services\n  }\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          560,
+          176
+        ],
+        "id": "49bf471d-9acc-4327-82dd-c077a2f86916",
+        "name": "Parse Service Results"
+      },
+      {
+        "id": "e37eb8d1-22b7-44e8-a5f2-f8b6cf4a7bf7",
+        "name": "Prepare Service Search",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          704,
+          -48
+        ],
+        "parameters": {
+          "jsCode": "const input = $input.first()?.json || {};\nlet request = input;\n\nif (typeof input.output === \"string\") {\n  try {\n    request = JSON.parse(input.output);\n  } catch (error) {\n    throw new Error(\"Invalid JSON in Service Lookup input.output\");\n  }\n}\n\nconst query = String(request.query ?? \"\").trim();\nif (!query) {\n  throw new Error(\"Service Lookup requires a non-empty query.\");\n}\n\nconst filters = request.filters && typeof request.filters === \"object\"\n  ? request.filters\n  : {};\n\nreturn [{\n  json: {\n    query,\n    filters,\n    user_id: request.user_id ?? null,\n    lookup_type: request.lookup_type ?? \"service_search\"\n  }\n}];"
+        }
+      },
+      {
+        "id": "d739eaba-9312-40d8-8d38-6d359b35fbe3",
+        "name": "HTTP Service Search Gateway",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          960,
+          -48
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://desktop-60tp8ff.tail10f800.ts.net/webhook/service-search",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ {\n  mode: \"search\",\n  domain: \"service\",\n  query: $json.query,\n  filters: $json.filters,\n  user_id: $json.user_id,\n  lookup_type: \"service_search\"\n} }}",
+          "options": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "onError": "stopWorkflow",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 1000
+      }
+    ],
+    "nodeGroups": [],
+    "activeVersion": null,
+    "tags": [],
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "parentFolderId": null,
+    "scopes": [
+      "execution:reveal",
+      "workflow:create",
+      "workflow:delete",
+      "workflow:disableRedaction",
+      "workflow:enableRedaction",
+      "workflow:execute",
+      "workflow:execute-chat",
+      "workflow:export",
+      "workflow:import",
+      "workflow:list",
+      "workflow:move",
+      "workflow:publish",
+      "workflow:read",
+      "workflow:share",
+      "workflow:unpublish",
+      "workflow:unshare",
+      "workflow:update"
+    ],
+    "canExecute": true
+  }
+}
