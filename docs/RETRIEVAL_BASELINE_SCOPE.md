@@ -97,3 +97,17 @@ Qdrant دو قابلیت متفاوت را در همین مسیر فراهم م�
 - Direct CRM: PASS طبق Execution 2026.
 - CRM-assisted: قبلاً PASS مسیر در Execution 2069، اما دو اجرای جدید در 2103 و 2108 در Resolution Agent با `invalid syntax` متوقف شدند؛ Execution 2110 بعد از تغییر دمای مدل در حال بررسی است و نتیجه باید پیش از بستن نسخه ثبت شود.
 - محدودیت‌های فعلاً پذیرفته‌شده: `limit=10`, نبود تضمین exhaustive با semantic search، نبود SQL برای محاسبه/مرتب‌سازی/گزارش تراکنشی. این موارد باید شفاف بمانند، نه اینکه با تضعیف فیلترها پنهان شوند.
+
+
+## Addendum — baseline audit and caller routes (2026-10-10)
+- technical_specs remains FUTURE / OUT OF CURRENT SCOPE per user correction. This does not block retrieval baseline completion.
+- Service source/index coverage — PASS: Execution 2101 read 50 rows (Service_ID 2001–2050); Execution 2102 scrolled 50 Qdrant points with no next offset. All 11 key fields matched, no missing/extra/duplicate IDs; read-only audit only.
+- Semantic-only smoke suite: executions 2093–2100. Queries with matching records generally ranked a relevant candidate first; 2099 proved that a query with no exact service match can still return semantically similar offers. Do not use semantic-only as exact compatibility proof.
+- Exact-filter suite — PASS: executions 2105–2107 plus 2076; explicit car/category/related-product/specification constraints were enforced, including the correct zero-result negative case.
+- Direct Service caller — PASS path: Execution 2138 returned Service_ID=2009 (air-filter replacement for Peugeot 206, Price=100000) first. At that time the Service Query Builder output had blank user_id; the prompt was updated to carry User_ID, but that exact change remains NOT TESTED due model quota.
+- CRM-assisted Service — PASS path: Execution 2134 sent semantic query “تعویض روغن” and filter car=پژو 206 to service lookup and Knowledge Builder. Historical variant remains PARTIAL: 10W40/5W30 are both candidates because CRM has no unique historical spec/ID.
+- Direct CRM — PASS: Execution 2141 routed the independent last-service-date question to CRM only and preserved Last_Service_Date=2026-06-10.
+- Planner optional-domain selection — PASS: Execution 2130 did not launch optional Product Lookup for a service-only historical request; only Service+CRM were needed.
+- Updated Product Query Builder system prompt — NOT TESTED: Execution 2143 failed before Planner at Groq TPD (limit 200000, used 199275, requested 965); execution 2144 failed at Planner (used 199610, requested 989). Neither execution reached Product Query Builder or Qdrant; do not classify them as retrieval failures.
+- Latest draft at time of backup: versionId=af3f8d8e-7655-40b8-aac4-cad5eb7b1c44, 47 nodes, inactive/unpublished, original Edit Fields input restored, no TEMP/Final Response/structured parser nodes. Backup refreshed and read back at backups/bale_crm_2-retrieval-baseline-2026-10-10.json.
+- Baseline can be considered close to a usable retrieval harness for the current synthetic datasets, but two changed Query Builder prompts still require one controlled test each when quota resets. After that, review the baseline with user before starting the next phase.
