@@ -1,12 +1,12 @@
 {
   "backup_type": "retrieval baseline after genericization — draft only",
   "captured_on": "2026-10-10",
-  "note": "Sanitized workflow-definition snapshot from live get_workflow_details. Credentials, execution records, pin data and message logs are not included. This backup is a reference/rollback copy; restore may require revalidating node connections/credentials in n8n.",
+  "note": "Sanitized workflow-definition snapshot from live get_workflow_details. Does not include execution records, pinned data, or credentials. Reference/rollback copy only; restoring may require revalidating node connections and credentials in n8n.",
   "current_state": {
     "active": false,
     "activeVersionId": null,
-    "versionId": "4aa8a1d9-5d91-4af5-b9a3-e4f81f3473d7",
-    "updatedAt": "2026-10-10T19:49:12.024Z",
+    "versionId": "af3f8d8e-7655-40b8-aac4-cad5eb7b1c44",
+    "updatedAt": "2026-10-10T19:52:24.600Z",
     "nodeCount": 47,
     "temporaryNodesPresent": false,
     "finalResponseGeneratorPresent": false,
@@ -38,10 +38,10 @@
     "description": null,
     "active": false,
     "isArchived": false,
-    "versionId": "4aa8a1d9-5d91-4af5-b9a3-e4f81f3473d7",
+    "versionId": "af3f8d8e-7655-40b8-aac4-cad5eb7b1c44",
     "activeVersionId": null,
     "createdAt": "2026-06-01T17:16:56.573Z",
-    "updatedAt": "2026-10-10T19:49:12.024Z",
+    "updatedAt": "2026-10-10T19:52:24.600Z",
     "settings": {
       "executionOrder": "v1",
       "binaryMode": "separate",
@@ -571,7 +571,7 @@
       {
         "parameters": {
           "promptType": "define",
-          "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nAPPROVED TASK:\n{{ JSON.stringify($json.planner_tasks || {}) }}\n\nConvert this one approved service task into one structured retrieval request. Return JSON only.",
+          "text": "=CURRENT REQUEST:\nUser_ID:\n{{ $json.User_ID || \"\" }}\nUser Message:\n{{ $json.User_Message || \"\" }}\n\nAPPROVED TASK:\n{{ JSON.stringify($json.planner_tasks || {}) }}\n\nConvert this one approved service task into one structured retrieval request. Return JSON only.",
           "options": {
             "systemMessage": "# ROLE\nConvert one approved service task into one structured service retrieval request. Do not plan, retrieve, rank, recommend or answer.\n\n# OUTPUT\nReturn exactly these fields: user_id, domain, task_role, task_type, query, filters.\n\n# PRESERVATION\n- Copy User_ID, domain, task_role and task_type from the current input and Approved Task.\n- Build a concise semantic query from Approved Task.mission, preserving the service intent and relevant entities/specifications.\n- For a CRM-assisted task, use the resolved historical service name in the catalog query; do not include the question about when the customer last visited or a historical date as search text.\n- Copy structured filters only from Approved Task.filters. Preserve their meanings and values.\n- Do not infer filters from User Message, mission, Customer Context or service names.\n- Never turn a service name into a category value. If the Approved Task has only a car filter, return only that car filter.\n- Do not invent schema fields, category/status values, IDs or specifications.\n\nReturn one valid JSON object only, with no markdown or explanations."
           }
