@@ -2,13 +2,15 @@
 
 - updated_on: 2026-10-10
 - ساعت ثبت دقیق: در این نوبت تأیید نشده است.
-- هدف: یک تست caller روی draft برای بررسی خروجی Task Generator و Service Query Builder، با trigger موقت و rollback کامل.
+- هدف: caller test معتبر برای Service Query Builder با ورودی واقعاً تأییدشده قبل از اجرا.
 
-## اقدام جاری: test harness موقت
-- Live baseline: versionId=45924b33-7b61-4363-a140-6a777c90671e، inactive/unpublished، 47 nodes، Edit Fields.User_Message=«باتری برای پژو 206 می‌خوام».
-- دلیل: اجرای caller از ابزار BLOCKED شد چون workflow trigger ندارد.
-- اقدام موقت: Manual Trigger به نام TEMP Retrieval Test Trigger اضافه و به Edit Fields وصل شود؛ User_Message فقط برای همین تست به «تعویض روغن موتور برای پژو 206» تغییر کند.
-- یک execution manual؛ سپس همان execution بخوان و خروجی Planner/Task Generator/Build Final Tasks/Service Query Builder/Service Lookup را استخراج کن.
-- Rollback فوری: restore User_Message اصلی، حذف اتصال TEMP و حذف TEMP node؛ read-back باید 47 nodes، active=false، activeVersionId=null و مقدار اصلی را نشان دهد.
-- No publish, no outbound, no Google Sheets/Qdrant writes.
-- بعد از caller test، token/context audit بر اساس اجرای واقعی و errorهای موجود؛ ورودی مفید حذف نشود. Backup پس از رسیدن به معیارهای نسخهٔ پایه.
+## اقدام جاری: اجرای کنترل‌شده با preflight read-back
+- Live baseline: versionId=8f8fc21c-779b-49c3-b833-27eda99cfd98، active=false، activeVersionId=null، 47 nodes. Edit Fields اصلی: User_ID=100001، User_Message=«باتری برای پژو 206 می‌خوام»، User_Profile=gholi.
+- Execution 2148 نامعتبر است: setup پیام اصلی را تغییر نداده بود؛ Edit Fields output «Castrol میخوام» داشت. خروجی آن برای ارزیابی منطق استفاده نشود.
+- روش معتبر: با updateNodeParameters(replace=true) کل parameters نود Edit Fields را با assignments کامل و پیام هدف جایگزین کن؛ trigger موقت را اضافه/وصل کن؛ سپس live read-back را بخوان و فقط اگر مقدار دقیق پیام هدف تأیید شد اجرا کن.
+- پیام هدف: «تعویض روغن موتور برای پژو 206». یک execution manual، بعد خواندن همان execution.
+- معیار: Task Generator باید task سرویس بسازد و فیلترهای پشتیبانی‌شده و روشن مثل car=پژو 206 و related_product=روغن موتور را در صورت تأیید از متن استخراج کند؛ Service Query Builder همان filters را منتقل کند.
+- Rollback: بعد از یک execution، حتی اگر error/rate limit داد، پیام اصلی را با updateNodeParameters(replace=true) restore کن، اتصال trigger و خود trigger موقت را حذف کن، سپس read-back: 47 nodes، inactive/unpublished، پیام اصلی، بدون property تودرتو.
+- No publish, no outbound, no Google Sheets/Qdrant writes. اگر preflight مقدار هدف را تأیید نکرد، اجرا نکن.
+- Retrieval benchmark ثابت: Service parity 2102 PASS؛ no-filter 2145 PARTIAL؛ car+category 2146 PARTIAL؛ car+category+related_product 2147 PASS با IDs 2002/2001.
+- پس از caller test معتبر: token/context audit؛ بعد semantic paraphrase/fallback؛ سپس backup قابل‌بازیابی. Answer Agent ممنوع.
