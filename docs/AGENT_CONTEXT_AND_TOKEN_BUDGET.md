@@ -43,13 +43,12 @@ Execution 2070 در Request Validator با خطای Groq TPM مواجه شد: li
 - نتیجهٔ تغییر با دو شاخص سنجیده شود: (الف) correctness همان task/route؛ (ب) اندازهٔ واقعی context/خروجی. کاهش تعداد نویسه‌های prompt به‌تنهایی اثبات کاهش توکن runtime نیست.
 - تغییر چند پرامپت به‌طور همزمان ممنوع؛ prompt بعدی پس از تأیید قبلی کوتاه شود.
 
-## کارهای بعدی پیشنهادی
+## اقدام بعدی — وضعیت به‌روز
 
-1. نتیجهٔ Execution 2130 را بخوان؛ تأیید کن انتخاب optional product برای پیام «نام و قیمت سرویس قبلی» حذف شده یا خیر.
-2. پس از تأیید، System Prompt سرویس را کوتاه و مثال ثابت Peugeot را حذف کن؛ همان مسیر Direct Service را با query representative تست کن.
-3. سپس System Prompt CRM Query Builder را جداگانه کوتاه کن و فقط direct CRM را تست کن.
-4. بعد از پایدارشدن نسخهٔ پایه، یک backup تازه از workflow draft بگیر. هیچ‌یک از این تغییرها را publish نکن تا کاربر صریحاً فاز انتشار را شروع کند.
-
+1. پس از بازشدن سهمیه، یک تست مستقیم محصول برای تأیید Product Query Builder جدید اجرا کن.
+2. اگر اولی PASS شد، یک تست مستقیم Service برای تأیید انتقال User_ID=100001 در پرامپت Service Query Builder اجرا کن.
+3. هر بار فقط یک execution؛ rate limit را retrieval failure فرض نکن و پس از یک خطا متوقف شو.
+4. Backup baseline در GitHub تازه و read-back شده؛ workflow منتشر نشود تا کاربر فاز انتشار را شروع کند.
 
 ## Outcome update — 2026-10-10
 - Execution 2130 confirms the stricter Planner optional-domain rule: historical-service request selected required Service + CRM and no Product. Execution 2134 returned the corrected semantic query to service lookup and reached Knowledge Builder.
