@@ -140,3 +140,12 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - ترتیب کار: ابتدا فقط parity کامل Service را بررسی کن؛ گزارش اختلاف، بدون تغییر داده. سپس بر اساس اختلاف واقعی اصلاح هدفمند و همان کنترل را دوباره اجرا کن. بعد ماتریس Retrieval را با یک تست در هر بار پیش ببر. در پایان context optimization را اندازه‌گیری‌شده انجام بده.
 - ممنوع: ساخت Answer Agent، نود ارسال Bale، تغییر Google Sheets/Qdrant بدون اختلاف مستند و برنامهٔ اصلاح، یا اجرای دوبارهٔ PASSهای ثابت بدون دلیل.
 - Timestamp: تاریخ ثبت مشخص است؛ ساعت دقیق در این checkpoint تأیید نشده است.
+
+
+## 2026-10-10 — Service source/index parity
+- نوع شواهد: EXECUTION_VERIFIED. Execution 2102، Service Indexer، status=success، زمان اجرا 2026-10-10T19:19:02.222Z تا 19:19:06.283Z.
+- منبع: Get Service Rows از Google Sheets برگرداند 50 ردیف با Service_IDهای 2001 تا 2050.
+- Qdrant read-back: نود موقت audit در همان execution، 50 point با IDs 2001 تا 2050 برگرداند.
+- مقایسه: missing=0، extra=0، duplicate source IDs=0، duplicate Qdrant IDs=0؛ فیلدهای Name, Category, Car, Related_Product, Brand, Specification, Price, Duration, Availability, Description مقایسه شدند؛ mismatch=0.
+- نتیجه: PASS برای parity منبع/index در snapshot این اجرا. هیچ تغییر داده‌ای در این گام انجام نشد. این نتیجه فقط همان snapshot را پوشش می‌دهد و به‌تنهایی کیفیت ranking معنایی را ثابت نمی‌کند.
+- قدم بعدی: benchmark محدود semantic retrieval بدون فیلتر را با یک query مشخص اجرا کن؛ ثبت query، top-k/count/IDs و relevance، سپس فقط یک متغیر را اصلاح کن.
