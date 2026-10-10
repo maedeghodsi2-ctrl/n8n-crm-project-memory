@@ -364,3 +364,56 @@
 - تغییرات این ثبت: فقط مستندات GitHub اصلاح می‌شوند؛ هیچ workflow، Google Sheet یا Qdrant در این نوبت تغییر داده نشد.
 - محدودیت/نتیجه: retrieval برای نمونه‌های تست‌شده کار می‌کند، ولی ادعای «همهٔ پیام‌های مختلف کاملاً درست پاسخ داده می‌شوند» هنوز اثبات نشده؛ مسیر پاسخ نهایی عمداً ساخته نشده، سرویس از نظر پوشش کل کالکشن census نشده، و ارجاع تاریخی برای تطبیق یکتا اطلاعات کافی ندارد.
 - قدم بعدی: نتیجه را به کاربر گزارش کن و پس از آن برنامهٔ ادامه را با خود کاربر بچین؛ technical_specs را به‌عنوان سؤال باز مطرح نکن.
+
+
+## 2026-10-10 — تعیین محدودهٔ baseline، ممیزی کامل Service و کاهش زمینهٔ Agentها
+- recorded_at_utc: 2026-10-10 (زمان دقیق ثبت گزارش تأیید نشده است)
+- recorded_at_local: 2026-10-10 (زمان دقیق محلی تأیید نشده است)
+- هدف: تبدیل انتظار generic بودن و بازیابی قابل‌اتکا به معیارهای آزمون؛ کاهش زمینهٔ اضافی ایجنت‌ها؛ بکاپ‌گرفتن از draft تمیز.
+- شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED + BLOCKED/NOT_TESTED + USER_PROVIDED.
+
+### دامنه و معیارها
+- USER_PROVIDED/HISTORICAL: کاربر تأکید کرد که technical_specs در متن‌های قدیمی برای آینده تعریف شده بود. از اقدام فعال و سؤال باز حذف شد.
+- INFERENCE: نسخهٔ پایه انتظار ندارد semantic-only به‌تنهایی خودرو/دسته/مشخصه را تضمین کند. بازیابی معنایی نامزد می‌سازد؛ قیدهای صریح باید از task تأییدشده به فیلتر دقیق تبدیل شوند. نتیجهٔ خالی با exact filter در نبود رکورد صحیح‌تر از جایگزینی با رکورد مشابه اما خلاف قید است.
+- INFERENCE: Qdrant semantic search با limit=10 برای گزارش جامع، شمارش همهٔ ردیف‌ها یا مرتب‌سازی/محاسبهٔ دقیق تضمین exhaustive نمی‌دهد؛ این نیازها می‌توانند بعداً با SQL/ساختار تراکنشی پوشش داده شوند، بدون اینکه فیلترهای دقیق فعلی تضعیف شوند.
+
+### پوشش دیتاست‌ها
+- EXECUTION_VERIFIED — Execution 2101 از شیت Service، 50 ردیف با Service_IDهای 2001–2050 خواند.
+- EXECUTION_VERIFIED — Execution 2102 کالکشن services را با scroll خواند: 50 point، next_page_offset=null. هر 11 فیلد Service_ID, Name, Category, Car, Related_Product, Brand, Specification, Price, Duration, Availability, Description بررسی شد؛ صفر ID جاافتاده/اضافه/تکراری و صفر اختلاف. مسیر ممیزی فقط خواندنی بود و نودهای Index/Embedding/Upsert اجرا نشدند. پس از ممیزی نود موقت حذف و اتصال اصلی Get Service Rows → Loop Service Rows بازگردانده شد.
+- EXECUTION_VERIFIED/HISTORICAL — Product در ممیزی قبلی تمام شناسه‌های 1001–1020 جداگانه read-back شد و فیلدهای مهم با شیت برابر بود؛ query برند کاسترول 1004، 1005، 1008، 1009 را برگرداند. count رسمی مستقل collection خوانده نشده، پس این ادعا به read-back شناسه‌های مورد انتظار محدود است.
+
+### جست‌وجوی معنایی و فیلترها
+- EXECUTION_VERIFIED — 2093: «برای پژو 206 چه روغن موتوری دارید؟» چهار روغن 206 در رتبه‌های 1–4؛ محصولات دیگر خودروها/دسته‌ها پایین‌تر دیده شدند.
+- EXECUTION_VERIFIED — 2094: «محصولات برند کاسترول» چهار محصول مورد انتظار در رتبه‌های 1–4؛ موارد غیرمرتبط از رتبهٔ 5.
+- EXECUTION_VERIFIED — 2096: فیلتر هوای پژو 405، Product_ID=1013 رتبهٔ 1.
+- EXECUTION_VERIFIED — 2097: باتری 55 آمپر پژو 206، Product_ID=1016 رتبهٔ 1 و باتری 207 پایین‌تر.
+- EXECUTION_VERIFIED — 2098: لنت جلو 206، Product_ID=1019 رتبهٔ 1 و لنت 207 پایین‌تر.
+- EXECUTION_VERIFIED — 2095: تعویض روغن موتور پژو 206، 2001/2002 نامزدهای اول.
+- EXECUTION_VERIFIED — 2099: query معنایی تعویض فیلتر هوا برای 405 بدون فیلتر، خدمات خودروهای دیگر و دسته‌های مشابه را برگرداند؛ نشان می‌دهد semantic-only برای نبود match دقیق کافی نیست.
+- EXECUTION_VERIFIED — 2100: تعویض فیلتر هوای پژو 206، Service_ID=2009 رتبهٔ 1.
+- EXECUTION_VERIFIED — 2105 Product exact filter category=روغن موتور/car=206 برگشت 1001،1006،1004،1005.
+- EXECUTION_VERIFIED — 2106 Service exact filter category=تعویض و سرویس/car=206/related_product=روغن موتور برگشت 2001،2002.
+- EXECUTION_VERIFIED — 2107 Service exact filter category=تعویض و سرویس/car=405/related_product=فیلتر هوا برگشت صفر؛ نتیجهٔ خالی مطابق نبود رکورد منطبق بود.
+- EXECUTION_VERIFIED — 2076 exact service filters category/car/specification=10W40 فقط Service_ID=2002 را برگرداند.
+
+### اصلاحات main workflow و خروجی‌ها
+- LIVE_VERIFIED — workflow bale_crm 2، ID=5JoiNHqrA5YFLnYS، آخرین versionId=af3f8d8e-7655-40b8-aac4-cad5eb7b1c44، updatedAt=2026-10-10T19:52:24.600Z، 47 node، active=false و activeVersionId=null. Edit Fields به ورودی اصلی باتری برای پژو 206 برگشته؛ هیچ TEMP node، Final Response Generator یا Resolution Output Parser وجود ندارد. Workflow منتشر نشده است.
+- EXECUTION_VERIFIED — Execution 2124، CRM-assisted service به Knowledge Builder رسید؛ این تست ابتدا مشکلات envelope/field نام خروجی Resolution را آشکار کرد.
+- EXECUTION_VERIFIED — Execution 2130، پس از سخت‌ترکردن Planner optional-domain rule، درخواست سرویس تاریخی فقط Service+CRM را اجرا کرد؛ محصول اختیاری حذف شد.
+- EXECUTION_VERIFIED — Execution 2134، پس از پشتیبانی از semantic_query در Build Resolved Lookup Items، پرس‌وجوی «تعویض روغن» با فیلتر car=پژو 206 تا Knowledge Builder رسید. Service IDs شامل 2002 (10W40)، 2001 (5W30) و دیگر نامزدهای مشابه بود؛ variant تاریخی قطعی نیست.
+- EXECUTION_VERIFIED — Execution 2138، با prompt کوتاه‌تر Service Query Builder، درخواست مستقیم «تعویض فیلتر هوا برای پژو 206» را بازیابی کرد. Service_ID=2009 با قیمت 100000 رتبهٔ اول بود. خروجی آن اجرا user_id خالی داشت چون User_ID در user prompt حذف شده بود؛ prompt اصلاح شد تا User_ID را درج کند، اما این اصلاح تأییدی هنوز تست نشده است.
+- EXECUTION_VERIFIED — Execution 2141، سؤال مستقل تاریخ آخرین سرویس مستقیم به CRM رفت؛ Query Builder با فیلتر User_ID=100001 اجرا شد و Last_Service_Date=2026-06-10 تا Knowledge Builder رسید.
+- BLOCKED / NOT A RETRIEVAL FAILURE — Execution 2143 قبل از Planner/Product Lookup به علت Groq TPD limit=200000, used=199275, requested=965 متوقف شد.
+- BLOCKED / NOT A RETRIEVAL FAILURE — Execution 2144 در Planner به علت TPD limit=200000, used=199610, requested=989 متوقف شد. این اجرا به Product Query Builder یا Qdrant نرسید. هیچ retry موازی بعدی اجرا نشود؛ منتظر reset quota در نوبت آینده بماند.
+
+### کاهش زمینه و promptها
+- Planner: system prompt اصلاح شد تا optional domain فقط در صورت درخواست صریح یا وابستگی واقعی اضافه شود؛ validated in 2130/2134.
+- Service Query Builder: user template از 1512 به 258 chars (پس از اضافه‌کردن User_ID) و system از 3486 به 1111 chars کاهش یافت. Retrieval path PASS execution 2138، اما عبور User_ID پس از اصلاح نهایی retest نشده.
+- CRM Query Builder: system prompt از 3487 به 905 chars کاهش یافت؛ direct CRM PASS 2141.
+- Product Query Builder: system prompt از 1741 به 1196 chars کاهش یافت و hard-coded brand/vehicle examples حذف شد؛ retest BLOCKED by TPD, not a retrieval failure.
+- Resolution Agent: tool-based Agent به Basic LLM Chain با plain JSON text تبدیل شد. Context CRM به factهای یکتا و مرتبط با domain فشرده شد. Builder اکنون output/text/response را می‌خواند، common wrapperها را normalize می‌کند، source-name Service را با domain config تطبیق می‌دهد و query/semantic_query را می‌پذیرد. CRM-assisted Service full path PASS 2134.
+
+### Backup و حالت نهایی
+- LIVE_VERIFIED — backup تمیز GitHub در مسیر backups/bale_crm_2-retrieval-baseline-2026-10-10.json پس از خواندن مستقل تأیید شد؛ نسخهٔ workflow داخل backup=af3f8d8e-7655-40b8-aac4-cad5eb7b1c44، 47 نود، inactive، activeVersionId=null، User_Message اصلی، بدون TEMP/final-answer/parser node و بدون credentials.
+- هیچ publish، outbound یا پاسخ واقعی Bale رخ نداد. Google Sheets/Qdrant در این نوبت تغییر داده نشدند.
+- قدم بعدی: پس از reset سهمیه، دو prompt change که هنوز retest نشده‌اند را جداگانه تست کن: Product Query Builder generic prompt؛ سپس عبور User_ID در Service Query Builder. در صورت rate limit، یک retry بیشتر نکن و BLOCKED ثبت کن.
