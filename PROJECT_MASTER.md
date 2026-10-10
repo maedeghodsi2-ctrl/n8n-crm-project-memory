@@ -1,6 +1,6 @@
 # مرجع اصلی پروژه n8n CRM
 
-آخرین بازبینی مستندات: 2026-10-10T11:16:49Z (2026-10-10T07:16:49-04:00 (IANA timezone name not independently verified)). این فایل خلاصهٔ وضعیت جاری است؛ برای سابقهٔ کامل هر تست به SESSION_LOG.md مراجعه کن و پیش از هر تغییر، وضعیت زندهٔ n8n را دوباره بخوان.
+آخرین بازبینی مستندات: 2026-10-10T11:42:42Z (2026-10-10T13:42:42+02:00 Europe/Warsaw). این فایل خلاصهٔ وضعیت جاری است؛ برای سابقهٔ کامل هر تست به SESSION_LOG.md مراجعه کن و پیش از هر تغییر، وضعیت زندهٔ n8n را دوباره بخوان.
 
 ## هدف پروژه
 ساخت یک سامانهٔ عمومی و قابل توسعهٔ CRM/اتوماسیون چندایجنته روی n8n. پیام مشتری از Bale وارد می‌شود؛ سیستم ورودی را آماده و اعتبارسنجی می‌کند، هویت و وضعیت مشتری و حافظه را می‌خواند، Business Context را می‌سازد، Planner و Task Generator نیازها را مشخص می‌کنند، Query Builder تخصصی درخواست‌های product/service/CRM را آماده می‌کند و زیرورک‌فلوها دادهٔ داخلی را جست‌وجو می‌کنند. سپس سیستم باید پاسخ مناسب تولید کند و داده‌های CRM/حافظه را به‌روز نگه دارد.
@@ -12,7 +12,7 @@
 - وب یا دانش عمومی نباید جای دادهٔ داخلی کسب‌وکار را بگیرد.
 
 ## اکنون در چه مرحله‌ای هستیم؟
-مرحلهٔ فعلی تشخیص و رفع پوشش ناقص داده در Product Lookup است. تست‌های زنده نشان می‌دهند Product_ID=1009 از collection فعلی بازیابی نمی‌شود؛ قبل از تغییر prompt یا فیلترها باید Google Sheet زنده و پوشش index تأیید و سپس sync/backfill امن تکمیل شود. بعد از اصلاح پوشش، retrieval برای پرسش‌های خودرو/مدل و نتایج نامرتبط دوباره تست می‌شود. معماری کلی/Planner فعلاً بازنویسی نشود.
+مشکل اصلی پوشش ناقص Qdrant در داده‌های Product با خواندن شیت زنده، upsert رکوردهای غایب و read-back شناسه‌های 1001 تا 1020 اصلاح و تأیید شده است. فیلتر برند کاسترول اکنون چهار محصول را برمی‌گرداند و فیلتر ترکیبی پژو 405 محصول 1009 را پیدا می‌کند. گام بعدی، تست قابل‌اجرای مسیر واقعی bale_crm 2 از Query Builder تا Product Lookup/Merge و سپس تکمیل مسیر تولید پاسخ نهایی است؛ معماری/Planner را قبل از آن بازنویسی نکن.
 
 ## وضعیت زندهٔ workflowهای اصلی — بازبینی 2026-10-10
 
@@ -26,7 +26,8 @@
 
 ### Product Indexer — gateway جست‌وجو و ایندکس
 - ID: `HWl3w4iMas70Owsq`
-- active=true؛ updatedAt=`2026-10-10T05:05:07.618Z`; versionId=`6e21f88f-b552-4551-be1d-564690f55d81`.
+- active=true؛ draft updatedAt=`2026-10-10T11:28:34.934Z`; draft versionId=`90877b23-4576-448a-a91c-8d86b9844e20`; activeVersionId منتشرشده همچنان `38f32a65-5c5e-456c-b565-893d197fc7e6` است.
+- نود خواندن شیت و trigger دستی فقط در draft برای read-only موقتاً تغییر کردند؛ سپس غیرفعال و اتصال `Webhook → Default Data Loader1` بازگردانده شد. نسخه‌ای publish نشد.
 - در مسیر search، Default Data Loader1 دامنهٔ product/service را تشخیص می‌دهد، collection مناسب را انتخاب می‌کند و فیلترهای دقیق را به `qdrant_filter.must` تبدیل می‌کند.
 - فیلترهای محصول شامل Product_ID، brand، car، category، price و inventory هستند. فیلترهای خدمت شامل Service_ID، category/service_type، car/model، related_product، brand، specification و availability هستند.
 - نود HTTP Qdrant search از collection و `qdrant_filter` ساخته‌شده استفاده می‌کند. نتیجهٔ retrieval برای محصول به‌طور معمول از collection products و برای خدمت از services خوانده می‌شود.
@@ -46,7 +47,7 @@
 - فعلاً این زیرمسیر اولویت کار نیست؛ ابتدا تست‌های Product Lookup مطابق خواستهٔ کاربر ادامه پیدا کنند.
 
 ### CRM و ورک‌فلو اصلی
-- `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`: در snapshot زنده active=false؛ شامل Request Validator، بارگذاری Customer State/Context، Planner Agent، Task Generator، Product/Service/CRM Query Builderها، lookup subworkflowها و مسیرهای CRM resolution است. یک trigger آزمایشی هم وجود دارد؛ پیش از استفاده دوباره، ورودی و side effectهای مسیر را بررسی کن.
+- `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`: active=false، updatedAt=`2026-10-10T11:40:19.197Z`, draft versionId=`3f2bf819-f89c-4bd6-81c3-00d500b0456b`, activeVersionId=null. شامل Request Validator، Customer State/Context، Planner/Task Generator، Query Builderها و Lookupها است. User_Message بعد از تست به `باتری برای پژو 206 می‌خوام` برگشت؛ نودهای TEMP QA حذف شدند؛ هیچ نسخه‌ای publish نشد. اجرای caller از طریق ابزار به runData نرسید و end-to-end هنوز تأیید نیست.
 - `CRM Lookup`, ID `gYngKOS3UiiGj9l2`: active=false.
 - `Product Lookup`, `Service Lookup` و `Service Indexer` نیز در snapshot فعلی غیرفعال‌اند؛ Product Indexer فعال است.
 - از فهرست ۱۲ workflow، ابزار n8n دسترسی MCP را برای همه برنگرداند؛ وضعیت ابزار/اجرا برای workflowهای غیرقابل‌دسترسی نباید با خرابی workflow یکی فرض شود.
@@ -59,15 +60,15 @@
 - 1009 — روغن موتور 405 10W40؛ پژو 405؛ قیمت 920000
 این جدول snapshot ارائه‌شده از طرف کاربر است، نه تضمین اینکه Google Sheet زنده تا همین لحظه تغییر نکرده است.
 
-## یافتهٔ زندهٔ جدید — regression Product_ID=1009 (2026-10-10T11:16Z)
-- Execution 1904 از webhook زندهٔ Product Indexer: query «روغن موتور 405 10W40» با filters دقیق category=روغن موتور، car=پژو 405، brand=کاسترول؛ embedding طول 3072 ساخته شد، Qdrant `status=ok` اما صفر نتیجه.
-- Execution 1905 با فیلتر فقط برند کاسترول سه محصول 1004، 1005 و 1008 برگرداند.
-- Execution 1906 با همان query و filters خالی شش point (1008، 1004، 1005، 1001، 1003، 1002) برگرداند؛ هیچ‌کدام 1009 نبودند و چند مورد از نظر خودرو/نوع محصول نامرتبط بودند.
-- Execution 1907 با filter مستقیم `Product_ID=1009` نیز صفر نتیجه داد.
-- تشخیص: **INFERENCE با اطمینان بالا**، مسئلهٔ اصلی فعلی پوشش/تازگی collection یا عدم تطابق payload برای 1009 است، نه Prompt. فیلترهای exact به شکل مورد انتظار ساخته و ارسال شدند. جست‌وجوی بدون فیلتر مسئلهٔ جداگانهٔ semantic relevance/ranking را نشان می‌دهد.
-- **LIVE_VERIFIED:** نودهای `Get row(s) in sheet`، `HTTP Request` مربوط به ساخت collection و trigger دستی در Product Indexer disabled هستند؛ مسیر full-sheet sync فعال و اثبات‌شده نیست. هنوز Google Sheet زنده و count رسمی collection مستقلاً خوانده نشده‌اند.
-- اقدام فعلی: ابتدا Google Sheet زنده را read-only بررسی کن؛ سپس full-sheet sync/backfill امن، count/read-back و تست مجدد 1009. تا آن زمان prompt، embedding، top-k یا exact filters را تغییر نده.
-
+## آخرین یافتهٔ زنده — شیت Product و Qdrant، 2026-10-10
+- LIVE_VERIFIED — Execution 1909 در نود Get row(s) in sheet از spreadsheet Bale_CRM_Test، تب product، 20 ردیف شناسهٔ 1001 تا 1020 خواند. مقدار زندهٔ 1004 برابر Price=999999 و Car=پژو 206 است؛ مقدار 1009 برابر روغن موتور 405 10W40، Price=920000، Inventory=14، Brand=کاسترول، Car=پژو 405 است. شیت ویرایش نشد.
+- EXECUTION_VERIFIED — 17 عملیات upsert با embedding زندهٔ Gemini با طول 3072 و پاسخ Qdrant acknowledged انجام شد: شناسه‌های جدید 1006،1007،1009،1010 تا 1020 (14 شناسه) و refresh رکوردهای 1001 تا 1003 (3 شناسه). شناسه‌های 1004،1005 و 1008 از قبل موجود بودند؛ 1004 با قیمت زندهٔ 999999 حفظ شد.
+- EXECUTION_VERIFIED — read-back مستقل برای تمام شناسه‌های 1001 تا 1020، با قیمت/برند/خودروی مطابق شیت، موفق شد. Executionها: 1001/1941، 1002/1942، 1003/1944، 1004/1945، 1005/1946، 1006/1948، 1007/1949، 1008/1947، 1009/1911 و 1929، 1010/1950، 1011/1951، 1012/1952، 1013/1960، 1014/1953، 1015/1954، 1016/1955، 1017/1956، 1018/1957، 1019/1958، 1020/1959. همه PASS.
+- EXECUTION_VERIFIED — Execution 1928: filter برند کاسترول چهار نتیجهٔ 1004،1005،1009،1008 داد. Execution 1929: filters دسته روغن موتور + پژو 405 + کاسترول تنها 1009 را داد. Execution 1930: فیلتر هوا + پژو 405 تنها 1013 را داد. Execution 1931 بدون فیلتر، 1009 را رتبهٔ اول آورد اما در top-10 چند نتیجهٔ نزدیک معنایی نامرتبط هم دیده شد؛ برای خواستهٔ دقیق فیلتر ساختاریافته نگه داشته شود.
+- تعداد pointها: با snapshot قبلی 6 point و اضافه‌شدن 14 شناسهٔ جدید، انتظار 20 point داریم و تمام 20 شناسه مستقل بازیابی شدند؛ endpoint مستقل /points/count این دور اجرا نشد، بنابراین count رسمی collection جداگانه خوانده نشده است.
+- تغییر runtime: دادهٔ Google Sheets تغییر نکرد؛ داده‌های Qdrant عمداً همگام شد. هیچ workflowای publish نشد و activeVersionId منتشرشدهٔ Product Indexer ثابت ماند.
+- محدودیت caller: اجرای 1932 و تلاش 1937 روی workflow غیرفعال bale_crm 2 هیچ runData تولید نکرد. تست‌های موقت QA حذف شدند و User_Message به مقدار اصلی بازگشت. پس مسیر Query Builder تا پاسخ نهایی هنوز تأیید نشده است.
+## تست‌های انجام‌شده و نتیجه
 ## تست‌های انجام‌شده و نتیجه
 
 ### Product/Qdrant قدیمی
@@ -89,16 +90,14 @@
 - اجرای مستقیم Service Lookup از ابزار رد شد، چون trigger آن برای اجرا از این ابزار پشتیبانی نمی‌شد. execution تازه‌ای برای آن تلاش ایجاد نشد.
 
 ## مسائل باز، به‌ترتیب اهمیت
-1. **Product Lookup / completeness — اولویت اول:** تست‌های زندهٔ 1904 و 1907 با فیلترهای exact و مستقیم Product_ID=1009 صفر نتیجه دادند؛ تست بدون فیلتر 1906 شش محصول دیگر را برگرداند و 1009 در میانشان نبود. محتمل‌ترین علت پوشش ناقص/قدیمی بودن collection یا mismatch در payload است. Google Sheet زنده و count رسمی collection هنوز بررسی نشده‌اند.
-2. **Keywords و filters:** یک تست برند با فیلتر exact موفق بود؛ هنوز چند ورودی محصولی متفاوت و کنترل‌شده برای query/retrieval آزمایش نشده‌اند.
-3. **Full-sheet sync:** شواهد قبلی نشان می‌دهد upsert تک‌رکوردی از ورودی مستقیم کار می‌کند؛ اما sync خودکار هر ۲۰ ردیف Google Sheets به Qdrant ثابت نشده است.
-4. **Data freshness:** خروجی تاریخی Qdrant برای 1004 با شیت آن زمان اختلاف داشت. تست‌های بعدی read-back برای 1004/1005/1008 موفق گزارش شدند، اما snapshot کامل فعلی products هنوز ثبت نشده است.
-5. **Service path:** فیلتر exact سرویس هنوز با اجرای واقعیِ غیر-pinned تأیید نشده است؛ فعلاً اولویت پایین‌تری از Product Lookup دارد.
-6. **CRM/memory:** مسیر Planner/Task Generation و lookupهای CRM در ورک‌فلو اصلی وجود دارند، اما از نتایج فعلی نمی‌توان صحت end-to-end کل CRM را قطعی اعلام کرد. در یکی از گزارش‌های قبلی crm_rows=0 با وجود یافتن ردیف مشتری ذکر شده بود؛ علت آن هنوز حل نشده است.
-
+1. **Caller/end-to-end و پاسخ نهایی — اولویت اول:** Product Lookup مستقیم و exact retrieval تأیید شده‌اند؛ اما ابزار MCP اجرای workflow غیرفعال bale_crm 2 را از manual trigger اجرا نکرد (Execution 1932/1937 هیچ runData نداشت). باید مسیر QA قابل‌اجرا و بدون side effect پیدا شود، Query Builder ورودی/فیلتر مورد انتظار را بسازد، محصول در Merge/Knowledge Builder بماند و مرحلهٔ ساخت/تحویل پاسخ نهایی مشخص شود. در گراف فعلی نود واضحی برای ارسال پیام به Bale دیده نشد؛ اجرای دستی قبلی در Knowledge Builder پایان یافت.
+2. **Semantic relevance بدون فیلتر:** Execution 1931 برای «روغن موتور 405 10W40» محصول درست 1009 را اول برگرداند اما چند نتیجهٔ نزدیک معنایی نامرتبط هم در top-10 بودند. این مسئله از پوشش داده جدا است؛ بعد از تست caller و با یک تغییر در هر نوبت بررسی شود.
+3. **Sync خودکار:** 20 رکورد فعلی به‌صورت یک‌باره از شیت زنده به Qdrant upsert و read-back شدند؛ اما همگام‌سازی خودکار برای تغییرهای آیندهٔ شیت هنوز end-to-end آزمایش نشده است.
+4. **Count مستقل:** هر شناسهٔ 1001 تا 1020 read-back شد؛ endpoint رسمی /points/count مستقیم اجرا نشده است.
+5. **Service exact filters و CRM memory:** Service Lookup با اجرای زندهٔ غیر-pinned کامل تأیید نشده؛ گزارش تاریخی crm_rows=0 نیز باز است. این‌ها بعد از caller/response در اولویت‌اند.
 ## محدودهٔ تغییرات نشست‌ها
-- نشست قبلی: فقط فایل‌های GitHub تغییر کردند؛ هیچ Workflow، node یا داده‌ای در n8n تغییر نکرد.
-- این نشست: چهار اجرای تشخیصی read/search روی webhook موجود Product Indexer انجام شد؛ هیچ workflow، node، connection، prompt یا رکورد Google Sheets/Qdrant تغییر داده نشد. اسناد GitHub برای ثبت شواهد جدید به‌روزرسانی می‌شوند.
+- نشست قبلی (طبق ثبت همان زمان): فقط فایل‌های GitHub تغییر کردند؛ هیچ Workflow، node یا داده‌ای در n8n تغییر نکرد.
+- ادامهٔ فعلی نشست: Google Sheets فقط خوانده شد؛ 17 upsert واقعی به Qdrant انجام شد و تمام شناسه‌های 1001 تا 1020 مستقل read-back شدند. شیت و Promptها تغییر نکردند. دو workflow در draft برای خواندن/QA موقتاً تغییر کردند، سپس وضعیت قبلی بازیابی شد؛ هیچ نسخه‌ای publish نشد و activeVersionId منتشرشدهٔ Product Indexer ثابت ماند.
 
 ## قدم بعدی
-NEXT_ACTION.md را دنبال کن: منبع زندهٔ Google Sheets را read-only تأیید کن، پوشش Qdrant را با count/read-back مستقل مشخص کن، سپس full-sheet sync/backfill امن را تکمیل و Product_ID=1009 را دوباره تست کن. prompt/filterها را برای جبران رکورد index‌نشده تغییر نده.
+NEXT_ACTION.md را دنبال کن: مسیر اجرای آزمایشی واقعی bale_crm 2 را بدون publish پیدا کن، سپس Query Builder → Product Lookup → Merge/Knowledge Builder و مرحلهٔ ساخت پاسخ کاربر را راستی‌آزمایی کن. پوشش دادهٔ محصول فعلاً اصلاح شده است؛ برای مشکل قبلی به prompt/filterها برنگرد.
