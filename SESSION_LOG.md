@@ -181,3 +181,46 @@
 - **ثبت شفاف نشست قبلی:** در نشست قبلی فقط فایل‌های GitHub تغییر داده شدند و هیچ Workflow، node یا داده‌ای در n8n تغییر نکرد.
 - rollback: لازم نبود؛ تغییر runtime انجام نشد.
 - قدم بعدی: منبع زندهٔ Google Sheets را به‌صورت read-only تأیید کن، سپس یک روش امن برای sync تمام ردیف‌های محصول به collection طراحی/اجرا کن و نتیجه را با count/read-back و تست مجدد 1009 اثبات کن.
+
+## 2026-10-10 — همگام‌سازی واقعی Product Sheet با Qdrant و regression کامل شناسه‌ها
+- recorded_at_utc: 2026-10-10T11:42:42Z
+- recorded_at_local: 2026-10-10T13:42:42+02:00 Europe/Warsaw
+- هدف: خواندن شیت کامل در دسترس، رفع علت نبودن Product_ID=1009، همگام‌سازی ردیف‌های فعلی و اثبات read-back/retrieval پیش از ادامهٔ CRM.
+- نوع شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED + INFERENCE + BLOCKED.
+- Workflow داده: Product Indexer / HWl3w4iMas70Owsq؛ active=true؛ activeVersionId منتشرشده 38f32a65-5c5e-456c-b565-893d197fc7e6.
+- منبع: spreadsheet ID 13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4، tab product، gid 1035871870.
+
+### 1. خواندن شیت زنده
+- Execution 1909، نود Get row(s) in sheet: 20 ردیف زنده با شناسه‌های 1001 تا 1020 و headerهای Product_ID, Name, Category, Price, Inventory, Brand, Car, Description برگشت.
+- ردیف 1004 در شیت زنده Price=999999، Brand=کاسترول، Car=پژو 206 بود؛ مقدار قدیمی 950000 جایگزین نشد.
+- ردیف 1009: روغن موتور 405 10W40، Category=روغن موتور، Price=920000، Inventory=14، Brand=کاسترول، Car=پژو 405، Description=روغن نیمه سنتتیک 10W40.
+- هیچ داده‌ای در Google Sheets نوشته/ویرایش نشد.
+
+### 2. اصلاح پوشش Qdrant با upsert واقعی
+- Execution 1910: Product_ID=1009 از دادهٔ شیت به مسیر production webhook فرستاده شد؛ Gemini embedding زنده با طول 3072 ساخته شد و Qdrant پاسخ acknowledged با operation_id=36 داد.
+- Executionهای 1912 تا 1927: 16 upsert موفق دیگر برای 1001،1002،1003،1006،1007 و 1010 تا 1020. همهٔ embeddingها 3072 بُعد و همهٔ درخواست‌های Qdrant acknowledged بودند.
+- جمعاً 17 upsert: 14 شناسهٔ جدید (1006،1007،1009،1010 تا 1020) و refresh سه رکورد 1001 تا 1003 برای توضیحات کامل شیت. هیچ رکوردی حذف نشد.
+- 1004،1005،1008 از قبل در collection بودند؛ 1004 از قبل مقدار زندهٔ 999999 را بازمی‌گرداند.
+
+### 3. Read-back مستقل تمام شناسه‌های 1001 تا 1020
+- تمام تست‌ها با mode=search، embedding زنده، فیلتر exact روی metadata.Product_ID و Parse Product Search Results انجام شدند. همه PASS و Price/Brand/Car با شیت برابر بود.
+- 1001/1941؛ 1002/1942؛ 1003/1944؛ 1004/1945؛ 1005/1946؛ 1006/1948؛ 1007/1949؛ 1008/1947؛ 1009/1911 و تأیید ترکیبی در 1929؛ 1010/1950؛ 1011/1951؛ 1012/1952؛ 1013/1960؛ 1014/1953؛ 1015/1954؛ 1016/1955؛ 1017/1956؛ 1018/1957؛ 1019/1958؛ 1020/1959.
+
+### 4. Regressionهای جست‌وجو
+- Execution 1928 — query «محصولات برند کاسترول»، filter brand=کاسترول: چهار نتیجهٔ 1004،1005،1009،1008. مشکل قبلیِ سه نتیجه و نبودن 1009 رفع شد.
+- Execution 1929 — query «روغن موتور 405 10W40»، filters category=روغن موتور، car=پژو 405، brand=کاسترول: فقط Product_ID=1009.
+- Execution 1930 — query «فیلتر هوا برای پژو 405»، filters category=فیلتر هوا، car=پژو 405: فقط Product_ID=1013.
+- Execution 1931 — همان query روغن 405 بدون filter: 1009 رتبهٔ اول بود اما در top-10 چند نتیجهٔ نزدیک معنایی نامرتبط هم وجود داشت؛ فیلترهای ساختاریافته برای درخواست دقیق ضروری‌اند.
+- تعداد: با snapshot قبلی 6 point و 14 شناسهٔ یکتای جدید، انتظار کل 20 point است؛ تمام 20 شناسه جداگانه بازیابی شدند. endpoint مستقل /points/count فراخوانی نشد، پس count رسمی collection جداگانه تأیید نشده است.
+
+### 5. تغییرهای موقت و rollback
+- برای خواندن شیت، در draft Product Indexer نود Get row(s) in sheet و trigger دستی موقتاً فعال و مسیر Webhook به Sheet تغییر داده شد. Execution 1908 ورودی خالی داشت و در Default Data Loader1 با خطای Product indexing requires Product_ID متوقف شد؛ هیچ write به Qdrant انجام نشد. پس از آن Get rows و trigger دستی دوباره disabled شدند و اتصال Webhook → Default Data Loader1 بازیابی شد. نود ساخت collection HTTP Request نیز disabled ماند.
+- در draft غیرفعال bale_crm 2، User_Message برای QA به‌طور موقت تغییر کرد و به مقدار اصلی «باتری برای پژو 206 می‌خوام» برگشت.
+- تلاش‌های 1932 و 1937 برای اجرای caller از MCP هیچ runData تولید نکردند؛ نود Webhook و Normalize موقت بعداً حذف شدند و TEMP Test Trigger به حالت قبلی برگشت. وضعیت نهایی read-back: bale_crm 2 active=false، 48 node، بدون TEMP QA node، ورودی User_Message اولیه و TEMP Test Trigger فعالِ اصلی. هیچ نسخه‌ای publish نشد.
+- Product Indexer در پایان active=true ماند؛ activeVersionId منتشرشده ثابت ماند؛ شیت تغییر نکرد و تغییر واقعی داده فقط در Qdrant بود.
+
+### 6. نتیجه و قدم بعدی
+- علت نبودن 1009، نبودن point/پوشش ناقص collection بود؛ نه prompt یا exact filter. پس از upsert دادهٔ شیت، retrieval دقیق PASS شد.
+- Product retrieval مستقیم و فیلترهای exact اکنون PASS هستند.
+- BLOCKED / NOT TESTED: اجرای end-to-end از ورودی bale_crm 2 از طریق MCP هنوز انجام نشد؛ اجرای manual/Webhook در draft runData نداشت. نباید executionهای 1932/1937 را success حساب کرد.
+- قدم بعدی: روش امن و پشتیبانی‌شده برای اجرای caller بدون publish/بدون پیام مشتری؛ سپس Query Builder → Product Lookup → Merge/Knowledge Builder و مرحلهٔ پاسخ نهایی را بررسی کن. در گراف فعلی نود واضح ارسال پاسخ به Bale دیده نشد.
