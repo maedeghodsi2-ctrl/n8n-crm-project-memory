@@ -4,7 +4,7 @@
 
 - Last update: 2026-10-11T06:14:36.275Z (2026-10-11T09:14:36+03:00 Europe/Helsinki)
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **Retrieval Baseline + deterministic aggregation v1.0.0 tested**. قدم بعدی طراحی سیستم پاسخ‌گویی با کاربر است؛ Answer System هنوز ساخته نشده.
+- Phase: **Answer System design v0.1 drafted**; Retrieval Baseline + deterministic aggregation v1.0.0 remains the fixed input boundary. No answer nodes are implemented yet.
 - Last completed test: **T-084 / n8n Execution 2231** — controlled lookup-error handling, PASS.
 - Next new logical test: **T-085**. Retest همان سناریو باید Test ID قبلی را نگه دارد.
 - Workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`3283a019-01b6-4264-b67a-12f5823058ed` / 50 nodes / active=false / activeVersionId=null.
@@ -44,17 +44,19 @@
 
 
 
-## In-progress checkpoint — Answer System design draft
-- Task: define the first bounded goals and architecture for the future Multi-Agent Answer System from existing conversation decisions and the tested retrieval contract.
-- Phase: design/documentation only; no n8n workflow, Google Sheets, Qdrant, CRM data, or outbound channel changes are allowed in this step.
-- Source of truth: `RETRIEVAL_OUTPUT_CONTRACT.md` v1.0.0, `RETRIEVAL_BASELINE.md`, prior conversation requirements, and user's current instructions.
-- Required constraints: use the existing single normalized Knowledge Builder envelope; keep Qdrant's known semantic-only limitations within accepted scope and defer structured SQL improvements; keep realistic CRM history testing deferred until CRM data is ready; exclude `technical_specs` from the active phase.
-- Token/context rule: give each AI node the smallest sufficient task-specific projection; preserve context that materially improves resolution (especially short follow-ups, historical references, relevant rules/preferences); do not equate fewer characters with proven token savings.
-- Current substep: persist the draft goals/architecture in `ANSWER_SYSTEM_DESIGN.md`, then update project state and read back each changed file.
-- Resume marker: if interrupted before the next write, continue from this checkpoint; do not re-audit retrieval or rebuild its aggregator.
+## Answer System checkpoint — Draft v0.1 recorded
+- Updated: 2026-10-11T06:37:55.110Z UTC; local 2026-10-11T09:37:55.110+03:00 Europe/Helsinki.
+- Phase: Answer System goals and architecture documented; implementation has not yet changed n8n.
+- Design file: `ANSWER_SYSTEM_DESIGN.md` v0.1. It specifies factual grounding, all-question coverage, correct handling of success/empty/error/partial/missing, generic business configuration, context projections, token measurement, a bounded acceptance suite, and a staged implementation route.
+- Retrieval baseline is already closed to its documented bounds: T-082/2223 multi-domain aggregation PASS; T-083/2228 empty-result handling PASS; T-084/2231 controlled lookup-error reporting PASS. Product IDs 1001–1020 and service IDs 2001–2050 parity are already documented; do not re-run them without contradictory evidence.
+- Previous context optimization evidence: Task Generator fixed-case combined character proxy 5403→4662 (−13.7%); Product Query Builder systemMessage 2233→1445 (−35.3%) with the follow-up target ranked #1 at Execution 2212. These are character proxies, not exact token usage.
+- User constraints: keep Qdrant semantic limits that require structured SQL in the future; SQL is deferred. `technical_specs` is future scope. Real-history CRM Lookup validation is deferred until real CRM history data is prepared. Give every AI node enough task-relevant data but do not pass unrelated full payloads.
+- Next implementation checkpoint: read the live workflow/version, compare with this state, create or verify sanitized backup, then implement only the deterministic answer-context projection in the inactive draft before adding the first answer agent. No publish, outbound send, or business-data writes.
+- Resume rule: if interrupted, continue from this checkpoint and `NEXT_ACTION.md`; do not repeat the retrieval audit or recreate the aggregation contract.
 
 ## Guardrails
 
-- Workflow غیرفعال و منتشرنشده بماند تا سیستم پاسخ‌گویی با کاربر طراحی شود.
-- فعلاً Answer Agent، aggregation متن پاسخ، مسیر ارسال Bale یا workflow جدید نساز.
-- هیچ ارسال واقعی یا write به Google Sheets/Qdrant در تست‌های aggregation انجام نشد.
+- Workflow غیرفعال و منتشرنشده بماند؛ طراحی پاسخ‌گو آغاز شده، اما هنوز نود پاسخ‌گو ساخته نشده است.
+- هر پیاده‌سازی فقط در draft و پس از read-back نسخهٔ زنده و snapshot sanitized انجام شود؛ هر بار یک تغییر، یک تست.
+- هیچ پیام واقعی Bale ارسال نشود و هیچ write به Google Sheets/Qdrant/CRM جز با برنامهٔ مشخص و تأییدشده انجام نشود.
+- CRM واقعی، technical_specs و SQL در محدودهٔ این گام نیستند.
