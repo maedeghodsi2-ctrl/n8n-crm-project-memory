@@ -25,6 +25,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Expected behavior: keep grounded product answer; disclose service lookup error; don't equate `error` with `empty` or claim service is unavailable; preserve partial/unresolved status and evidence IDs; inspect Guard diagnostics.
 - Synthetic input only. No live Sheets/Qdrant/CRM retrieval or writes, no publish/activation, no messages. Final workflow read-back and harness restoration are mandatory.
 
+
+### T-096 harness setup LIVE-VERIFIED — execution not started
+- Draft version after temporary harness wiring: 77bb4100-8a42-4fee-aece-469263b6c08e, updatedAt 2026-10-11T20:50:11.532Z; 71 nodes, active=false, activeVersionId=null, triggerCount=0.
+- TEMP Caller Test Trigger/Input are temporarily enabled. TEMP input contains the validated static synthetic v1.0.0 envelope. Its only main output now goes to Build Answer Context; the original Identify Business connection will be restored after the test. Response Guard remains disconnected.
+- Read-back confirmed the configured product-success / service-error scenario is ready. No workflow execution has started yet. Do exactly one manual execution, then restore harness and verify.
+
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
 - Execution 2358: synthetic smoke passed with Customer State branch temporarily set to `openai/gpt-oss-120b`, matching main workflow. All six branches returned `OK`; no Sheets or message path. Original 20B model was restored and read back; smoke workflow is inactive/unpublished, 14 nodes.
