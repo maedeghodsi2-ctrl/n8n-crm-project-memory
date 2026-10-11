@@ -1,0 +1,214 @@
+{
+  "schema": "groq-smoke-model-change-rollback/1.0.0",
+  "capturedAtUTC": "2026-10-11T20:18:11.011Z",
+  "workflow": {
+    "id": "lTrzpy8mTuNLvcxP",
+    "name": "TEMP - Groq Credential Smoke Test (inactive)",
+    "versionId": "1ccbe82a-9521-48a9-b262-ed5a4f1ffcea",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 14
+  },
+  "targetNode": {
+    "name": "Credential Model Customer State",
+    "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+    "typeVersion": 1,
+    "parameters": {
+      "model": "openai/gpt-oss-20b",
+      "options": {
+        "temperature": 0,
+        "maxTokensToSample": 300
+      }
+    }
+  },
+  "allModelNodes": [
+    {
+      "name": "Credential Model Customer State",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0,
+          "maxTokensToSample": 300
+        }
+      }
+    },
+    {
+      "name": "Credential Model CRM Questions",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0,
+          "maxTokensToSample": 300
+        }
+      }
+    },
+    {
+      "name": "Credential Model Product Evidence",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0,
+          "maxTokensToSample": 300
+        }
+      }
+    },
+    {
+      "name": "Credential Model Service Evidence",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0,
+          "maxTokensToSample": 300
+        }
+      }
+    },
+    {
+      "name": "Credential Model Response Strategy",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0,
+          "maxTokensToSample": 300
+        }
+      }
+    },
+    {
+      "name": "Credential Model Response Writer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0,
+          "maxTokensToSample": 300
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start Credential Check": {
+      "main": [
+        [
+          {
+            "node": "Prepare Smoke Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Smoke Prompt": {
+      "main": [
+        [
+          {
+            "node": "Check Credential Customer State",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Credential CRM Questions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Credential Product Evidence",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Credential Service Evidence",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Credential Response Strategy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Credential Response Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Credential Model Customer State": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check Credential Customer State",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Credential Model CRM Questions": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check Credential CRM Questions",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Credential Model Product Evidence": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check Credential Product Evidence",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Credential Model Service Evidence": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check Credential Service Evidence",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Credential Model Response Strategy": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check Credential Response Strategy",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Credential Model Response Writer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check Credential Response Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "note": "Credential objects intentionally excluded; this workflow has no Google Sheets, CRM, Qdrant, or message-send path."
+}
