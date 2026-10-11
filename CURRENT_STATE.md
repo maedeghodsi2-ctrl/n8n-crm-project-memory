@@ -2,11 +2,11 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T16:26:41.712Z.
+- Last update: 2026-10-11T16:29:00.090Z.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **T-091 exact product-code trace in progress.** Toman propagation (T-088/T-089) and configured service-filter normalization (T-090) remain PASS within their documented scope; exact product code P-206-55 is not verified at source or in Qdrant.
+- Phase: **T-094 mixed product+service acceptance passed; exact product-code absence is safely disclosed and the normal-query regression passes. T-095 context projection/token-efficiency audit is next.**
 - Latest supporting regression: **Execution 2321 — success** through Response Guard for a 55Ah battery + oil-change service request. Product 1016 returned Price=3,200,000, Inventory=5; service IDs 2001/2002 returned Price=250,000, Duration=30 minutes and Availability=موجود. This did **not** test exact code P-206-55.
-- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`ae943831-65da-4f32-b73a-312554b8c61c` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0` (latest LIVE_VERIFIED read 2026-10-11T16:26:41.712Z).
+- Main workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / versionId=ae943831-65da-4f32-b73a-312554b8c61c / 71 nodes / active=false / activeVersionId=null / triggerCount=0.
 - All six Answer System model nodes use `openai/gpt-oss-120b`: Customer State & Style; CRM Question Prioritizer; Product Evidence; Service Evidence; Response Strategy; Response Writer. Qwen is not used.
 - All six dedicated Groq credentials were mapped to their role model nodes. T-085 Execution 2248 is a qualitative comparison of GPT-OSS-20B vs 120B; all 12 role/model calls succeeded, and 120B was selected for cleaner structured-output behavior in the sample. This is not a statistically robust benchmark.
 - T-091 active operation: exact-code guard regression, then source-row/code-field audit. At latest LIVE_VERIFIED read (2026-10-11T16:27:35.065Z), TEMP Caller Test Trigger/Input are disabled and the input is restored to `تعویض روغن موتور برای پژو 206`; no execution was running. Re-enable them only for one tracked exact-code regression, then restore/disable them again.
@@ -154,3 +154,17 @@
 - Final live workflow: bale_crm 2, versionId 01b2ab6a-0967-45e1-a712-7fa63cdce5f6, 71 nodes, inactive/unpublished, no production triggers; TEMP caller nodes disabled, input restored, Response Guard disconnected. No Sheets/Qdrant/CRM writes, no outgoing customer messages, no publish/activation.
 - Currency remains a temporary pilot fallback only for business A001; explicit row.price_currency_unit takes precedence. No business configuration sheet was edited.
 - Remaining issue: Product_ID 1016 does not provide exact source evidence for code P-206-55. Next action is T-091, tracing that code through the source row, indexer metadata, and lookup output without inventing an alias.
+
+
+## Latest checkpoint — T-091 through T-094 (supersedes the T-090 next-action pointer)
+- Updated: 2026-10-11T16:29:00.090Z.
+- T-091 source audit: live read-only Google Sheets execution 2304 returned 20 product rows. Headers are Product_ID, Name, Category, Price, Inventory, Brand, Car, Description. Product_ID 1016 is “باتری 55 آمپر”, Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206, Description=“باتری 55 آمپر مناسب پژو 206”. There is no SKU/Product_Code/Model_Code column.
+- The active Product Indexer payload carries only Product_ID, Name, Category, Price, Inventory, Description, Brand, Car; no exact-code metadata. The query for P-206-55 was preserved upstream; returned record 1016 is a semantic match, not proof of that code.
+- T-092 Execution 2314: when explicit identifier P-206-55 was absent from source, Guard rewrote unsupported exact-match wording to the actual candidate record, marked answer partial, recorded unresolved product_identifier, set clarification_required=true and guard review_required, and downgraded the associated CRM memory candidate to mentioned.
+- T-093 Execution 2317 PASS: normal battery query without explicit code returned 3,200,000 تومان and inventory 5; answer complete and Guard passed.
+- T-094 Execution 2321 PASS: product lookup returned Product_ID 1016 for Peugeot 206; service lookup returned only Service_IDs 2002 and 2001 for the same car. Final answer used 3,200,000 تومان, 250,000 تومان, duration 30 minutes and source-backed availability/specifications. Guard passed, no unresolved request.
+- Do not invent a value for P-206-55; source/index schema lacks an authoritative exact-code field.
+- Currency pilot remains A001 → تومان, with explicit row.price_currency_unit taking precedence. No Google Sheet has been modified.
+- Final sanitized snapshot: backups/bale_crm_2_t093_identifier_guard_final_2026-10-11.json; structured report: backups/bale_crm_2_t091_t094_source_and_guard_acceptance_2026-10-11.json.
+- Final live workflow: bale_crm 2, versionId ae943831-65da-4f32-b73a-312554b8c61c, 71 nodes, inactive/unpublished, no production triggers; caller test nodes disabled/input restored, temporary source probes removed/archived, Response Guard disconnected. No Sheets/Qdrant/CRM writes or outgoing messages.
+- Next: T-095 audit each Answer System agent’s input projection and character volume from execution 2321; reduce only demonstrably irrelevant context while preserving evidence.
