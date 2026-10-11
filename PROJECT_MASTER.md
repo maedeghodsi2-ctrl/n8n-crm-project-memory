@@ -338,7 +338,7 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - See `RETRIEVAL_OUTPUT_CONTRACT.md` for the exact schema, meanings, and test evidence.
 - Last tests: T-082 / Execution 2223 PASS combined product+service; T-083 / 2228 PASS empty result; T-084 / 2231 PASS error reporting.
 - Current workflow version after cleanup: `3283a019-01b6-4264-b67a-12f5823058ed`, inactive/unpublished; TEMP nodes disabled; next independent test T-085.
-- Next phase is discussion of the Answer System with the user. Do not build downstream answer nodes before that discussion.
+- Answer System design phase has been explicitly started by the user; draft requirements are recorded in ANSWER_SYSTEM_DESIGN.md. No answer nodes are implemented yet; next is a live read-back/backup and one incremental context-projection change in the inactive draft.
 
 
 ## Retrieval aggregation output boundary v1.0.0 — 2026-10-11
@@ -349,4 +349,14 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - See `RETRIEVAL_OUTPUT_CONTRACT.md` for the exact schema, meanings, and test evidence.
 - Last tests: T-082 / Execution 2223 PASS combined product+service; T-083 / 2228 PASS empty result; T-084 / 2231 PASS error reporting.
 - Current workflow version after cleanup: `3283a019-01b6-4264-b67a-12f5823058ed`, inactive/unpublished; TEMP nodes disabled; next independent test T-085.
-- Next phase is discussion of the Answer System with the user. Do not build downstream answer nodes before that discussion.
+- Answer System design phase has been explicitly started by the user; draft requirements are recorded in ANSWER_SYSTEM_DESIGN.md. No answer nodes are implemented yet; next is a live read-back/backup and one incremental context-projection change in the inactive draft.
+
+
+## شروع فاز Answer System — 2026-10-11
+- USER_PROVIDED: کاربر خواست بر اساس گفتگوهای قبلی، هدف‌های پاسخ‌گو مشخص و کار مرحله‌ای شروع شود؛ مصرف token باید با دادن دادهٔ مرتبط و کافی به هر نود بهینه شود، نه با محروم‌کردن Agent از اطلاعات مفید.
+- ACTION_TAKEN: سند `ANSWER_SYSTEM_DESIGN.md` v0.1 ساخته شد. آن شامل تعریف موفقیت، مرزهای فاز، معماری چندعاملهٔ شرطی، رفتار success/empty/error/partial/missing، محدودیت ادعاها، قرارداد پاسخ داخلی، جدول context هر نقش و ماتریس 13 آزمون پذیرش است.
+- Retrieval contract: `RETRIEVAL_OUTPUT_CONTRACT.md` v1.0.0 ورودی مرجع پاسخ‌گو است؛ هیچ تجمیع مجدد دادهٔ خام لازم نیست.
+- Token evidence: در سناریوی ثابت، Task Generator context proxy از 5403 به 4662 نویسه رسید (−13.7%)؛ Product Query Builder systemMessage از 2233 به 1445 نویسه رسید (−35.3%) و Execution 2212 هدف تاریخی را در رتبهٔ اول بازیابی کرد. اینها character-count proxy هستند، نه اندازه‌گیری دقیق token usage.
+- Scope: محدودیت semantic retrieval فعلی Qdrant با حفظ exact filterها پذیرفته است؛ SQL بعداً. `technical_specs` آینده است. آزمون CRM Lookup با تاریخچهٔ واقعی تا آماده‌شدن دادهٔ واقعی defer می‌ماند.
+- Current action: ابتدا live read-back و backup sanitized؛ سپس فقط Build Answer Context قطعی در draft، بدون ساخت Agent/Composer هم‌زمان. تست مستقل بعدی T-085. Workflow باید inactive/unpublished بماند.
+- No n8n, Sheet, Qdrant, CRM or outbound change was made while writing this design document.
