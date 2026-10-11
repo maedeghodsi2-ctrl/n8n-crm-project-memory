@@ -1,0 +1,93 @@
+{
+  "snapshotType": "node_parameters_checkpoint",
+  "snapshotDate": "2026-10-11",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "active": false,
+    "versionId": "43056a6a-e83c-4226-8f8c-ce0eda672fdb",
+    "activeVersionId": null,
+    "updatedAt": "2026-10-11T04:41:00.852Z",
+    "nodeCount": 49
+  },
+  "purpose": "Before targeted context projection optimization. Configuration reference only; no secrets or execution payload.",
+  "node": {
+    "name": "Task Generator Agent",
+    "type": "@n8n/n8n-nodes-langchain.agent",
+    "typeVersion": 3.1,
+    "parameters": {
+      "promptType": "define",
+      "text": "=CURRENT REQUEST AND SELECTED DOMAINS:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  const mappings = cfg.field_mappings || {};\n  const indexers = cfg.indexer_configs || {};\n  let plan = $json.output || {};\n  if (typeof plan === \"string\") {\n    try { plan = JSON.parse(plan); } catch (e) { plan = {}; }\n  }\n  const selected = [...(plan.required_domains || []), ...(plan.optional_domains || [])];\n  const available = Object.keys(configs).filter(domain => {\n    const src = sources[domain] || {};\n    const dc = configs[domain] || {};\n    return Boolean((src.source_name || src.source || dc.source) &&\n      (dc.retrieval || dc.record_id || dc.result_fields));\n  });\n  const domains = [...new Set(selected.filter(d => available.includes(d)))];\n  const keepConfig = d => {\n    const x = configs[d] || {};\n    const out = {};\n    for (const k of [\"source\",\"record_id\",\"retrieval\",\"filter_fields\",\"optional_filter_fields\",\"sort_fields\",\"result_fields\",\"task_types\",\"operations\"]) {\n      if (x[k] !== undefined) out[k] = x[k];\n    }\n    return out;\n  };\n  const msg = String($json.User_Message || \"\");\n  const needsRecent = /(همون|همان|قبلی|دفعه قبل|مثل قبل|اون یکی|همونی|قیمتش|موجوده|کدوم|چرا)/i.test(msg);\n  const c = $json.customer_context || {};\n  return {\n    User_ID: $json.User_ID,\n    User_Message: msg,\n    selected_domains: domains.map(domain => ({\n      domain,\n      task_role: (plan.required_domains || []).includes(domain) ? \"required\" : \"optional\"\n    })),\n    planner_output: plan,\n    business_config: {\n      business_type: cfg.business?.type || $json.business_type || null,\n      available_domains: available,\n      data_sources: Object.fromEntries(domains.filter(d=>sources[d]).map(d=>[d,sources[d]])),\n      domain_configs: Object.fromEntries(domains.map(d=>[d,keepConfig(d)])),\n      field_mappings: Object.fromEntries(domains.filter(d=>mappings[d]).map(d=>[d,mappings[d]])),\n      indexer_configs: Object.fromEntries(domains.filter(d=>indexers[d]).map(d=>[d,indexers[d]])),\n      relation_rules: Object.fromEntries(\n        Object.entries(cfg.relation_rules || {}).filter(([relationKey]) => {\n          const separator = relationKey.indexOf(\"_to_\");\n          if (separator < 0) return domains.length > 1;\n          const sourceDomain = relationKey.slice(0, separator);\n          const targetDomain = relationKey.slice(separator + 4);\n          return domains.includes(sourceDomain) || domains.includes(targetDomain);\n        })\n      )\n    },\n    customer_context: {\n      facts: {\n        vehicles: (c.facts?.vehicles || []).slice(-2).map(v=>({value:v.value,status:v.status})),\n        brands: (c.facts?.brands || []).slice(-2).map(v=>({value:v.value,status:v.status})),\n        locations: (c.facts?.locations || []).slice(-1).map(v=>({value:v.value,status:v.status}))\n      },\n      preferences: {\n        quality: c.preferences?.quality || null,\n        price_sensitivity: c.preferences?.price_sensitivity || null,\n        willing_to_pay_more_for_quality: c.preferences?.willing_to_pay_more_for_quality ?? null\n      },\n      purchase_history: {\n        last_purchase: c.purchase_history?.last_purchase || null,\n        last_purchase_date: c.purchase_history?.last_purchase_date || null,\n        purchase_count: c.purchase_history?.purchase_count ?? null\n      },\n      service_history: {\n        last_service: c.service_history?.last_service || null,\n        last_service_date: c.service_history?.last_service_date || null,\n        service_count: c.service_history?.service_count ?? null\n      },\n      recent_turns: needsRecent ? (c.recent_turns?.items || []).slice(-3).map(t=>({\n        customer: String(t.customer_message || \"\").slice(0,160),\n        assistant: String(t.assistant_response || \"\").slice(0,100)\n      })) : []\n    }\n  };\n})()) }}\n\nConvert every selected, available domain into exactly one task. Return JSON only.",
+      "hasOutputParser": true,
+      "options": {
+        "systemMessage": "# ROLE\nConvert the Planner's selected domains into structured execution tasks. Do not answer the customer or retrieve data.\n\n# INPUT / OUTPUT\nRead the supplied planner_output and selected_domains. Return only:\n{\"tasks\":[],\"optional_domains\":[]}\nEach task must contain:\n{\"domain\":\"\",\"task_role\":\"\",\"task_type\":\"\",\"mission\":\"\",\"filters\":{}}\n\n# DOMAIN AND ROLE\n- Create exactly one task for each selected domain that is listed as available in the supplied Business Configuration.\n- Copy the selected domain exactly.\n- Set task_role to required or optional according to Planner's selection. Never promote an optional task.\n- Do not invent or duplicate domains; use configured retrieval capabilities only.\n\n# TASK PURPOSE\nDescribe the information or records needed to satisfy the current request. Keep the mission concise but specific. Choose a task_type supported by the domain configuration when supplied. Otherwise use the task intent: catalog/offer retrieval normally uses search; customer history/record retrieval normally uses lookup. These are guides, not fixed domain mappings.\n\n# FILTERS\nUse only information supported by the current message, directly relevant customer context, and configured fields.\n- Include a filter only if it materially narrows retrieval and its value is unambiguous.\n- Use field names/aliases from supplied mappings and configured filter_fields / optional_filter_fields.\n- Do not invent database fields, filter values, or categorical options.\n- A field being filterable does not mean a natural-language phrase is a valid category/status. Use a categorical filter only when that exact value is configured or explicitly available as a source value; otherwise keep the phrase in the mission.\n- A historical product/service name belongs in the mission unless the history actually supplies a reliable identifier or a supported exact filter. Do not turn history into a new preference or current constraint automatically.\n- Preserve explicit numeric constraints from the current request when the configured field supports them. Use numeric JSON values and forms such as {\"price\":{\"lt\":1000000}}, {\"price\":{\"lte\":1000000}}, {\"price\":{\"gte\":800000,\"lte\":1200000}}, or {\"inventory\":{\"gte\":1}}. Do not invent a number or propagate a product constraint to an unrelated task.\n- A current request mentioning a vehicle may use a configured vehicle filter; it does not prove the customer's ownership of that vehicle.\n\n# CURRENT REQUEST HAS PRIORITY\nUse only the supplied current message, selected domains, Business Configuration and compact relevant context. Never fabricate history or technical information.\n\n# FINAL CHECK\nEvery available selected domain has one task; required/optional roles are preserved; filters are supported and justified; no unrelated task or answer is added; valid JSON only."
+      }
+    },
+    "disabled": false
+  },
+  "tempCallerNodes": [
+    {
+      "name": "TEMP Caller Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "disabled": true
+    },
+    {
+      "name": "TEMP Caller Test Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      },
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Task Generator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TaskGenerator": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "tempTrigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tempInput": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
