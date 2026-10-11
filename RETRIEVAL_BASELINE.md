@@ -77,3 +77,9 @@
 - پس از غیرفعال‌کردن موقتی‌ها: versionId `20cc8cb0-af14-42ac-a396-6cef8ef0d3ba`, updatedAt `2026-10-11T04:37:07.214Z`, 49 nodes, activeVersionId=null. `Edit Fields` به ورودی اصلی `باتری برای پژو 206 می‌خوام) متصل باقی است؛ هر دو TEMP Caller Test nodes غیرفعال هستند ولی هنوز حذف نشده‌اند.
 - Backup در GitHub ذخیره و parse-verify شده؛ 49 node، نسخهٔ قبل از disable. این snapshot تنظیمات sanitized است و secrets/تاریخچه اجرا را شامل نمی‌شود.
 - آخرین شاهد برای گلوگاه task filters: Execution 2162، ورودی `تعویض روغن موتور برای پژو 206`; Task Generator با وجود relation rule موجود در config، فقط `car` را برگرداند. علت مستقیم omission در prompt projection مشخص است؛ هنوز اصلاح نشده است.
+
+
+## Checkpoint — Execution 2167
+- PASS: direct read-only Product Indexer service search with semantic query plus exact metadata filters returned exactly two expected service variants (2002 / 10W40, 2001 / 5W30).
+- HTTP gateway endpoint configured by Service Lookup matches the production Service Search Webhook in Product Indexer. Execution 2165 connection close remains a transient/undetermined caller transport issue; do not claim it is conclusively fixed without need-based retest.
+- Next: unfiltered Product semantic baseline query “محصولات برند کاسترول”; expected IDs 1004, 1005, 1008, 1009 within top-10.
