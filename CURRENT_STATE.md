@@ -10,7 +10,7 @@
 - Planned test input: «نصب باتری برای پژو 206».
 - Expected: Planner selects service; configured battery relation maps to category=نصب و تعویض, related_product=باتری, car=پژو 206; filters preserved through Query Builder; execution reaches Knowledge Builder.
 - Starting state: TEMP Caller Test Trigger/Input disabled; input baseline fixed. Before executing, temporarily set the message and enable nodes; after same execution resolves, disable both, restore baseline input and read back state.
-- Execution ID: 2203; started at 2026-10-11T05:30:15.000Z (tool start response returned ID; fetch exact event timestamp from execution metadata).
+- Execution ID: 2203; startedAt=2026-10-11T05:30:29.810Z; latest status=running.
 - Current full sanitized draft backup: [bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json](backups/bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json).
 
 ## Previous passing executions
