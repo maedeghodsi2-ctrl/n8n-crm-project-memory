@@ -1,11 +1,8 @@
 # NEXT ACTION — safely test outbound message path; defer Google Sheets
 
-## Latest continuation note — 2026-10-11T20:03:19.485Z UTC
+## Historical interim note before executions 2355/2357
 
-- **User scope:** Do not investigate, modify, or add Google Sheets work to this phase. Finish the answer path and test the message-send path first; revisit Sheets afterward. This supersedes older next-step notes that suggested checking Google Sheets now.
-- **Groq diagnosis from existing evidence:** Execution 2349 failed in `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` with generic `Connection error.` Execution 2234 had previously passed a synthetic credential/model smoke test. The current evidence does **not** prove an invalid Groq key; transport/API connectivity and credential attachment remain distinguishable only by an isolated live test. Sanitized workflow snapshots do not reliably reveal the attached credential ID.
-- **This continuation:** Read-only calls to n8n workflow details, execution details, workflow search, and credential inventory returned a tool-internal error before any new execution was created. No new test/execution ID exists; no workflow mutation was made in this continuation.
-- **Next:** when n8n runtime tools are available, run one isolated synthetic Groq smoke test using the existing credential-test path (or equivalent isolated node test), without invoking Google Sheets, CRM writes, Qdrant writes, or outbound messages. Do not rerun the full workflow until the Groq result is known. Preserve the last checkpointed main workflow state as inactive/unpublished; live state was not re-read successfully in this continuation.
+- At this point in the project log, n8n calls had failed intermittently. The subsequent Groq precheck (2355) and mocked T-095 regression (2357) completed successfully; their current results are recorded in the completion checkpoint below.
 
 ## Outbound send-path discovery — 2026-10-11T20:16:57.434Z UTC
 
@@ -22,7 +19,7 @@
 - **Projection evidence:** the input had two domain tasks and requested_domains still contains product + service; the Product Evidence CURRENT REQUEST projection included only the product task (domain/task role/type/mission/filters). Serialized request size in this baseline was 865 characters unprojected versus 442 projected (about 49% fewer characters for that portion; character proxy, not token count). Service Evidence and downstream synthesis remained intact.
 - **RESTORE LIVE-VERIFIED after 2357:** workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) is back to 71 nodes; current versionId `c5edfa2b-384f-4408-aa6e-3a336dc938d5`; inactive/unpublished, activeVersionId=null, triggerCount=0; both TEMP Caller nodes disabled; TEMP input restored to service-only request and its original connection to Identify Business; Response Guard has no outgoing/send connection. No Sheets, CRM or Qdrant writes and no outbound messages.
 - **User scope:** Google Sheets stays untouched until the answer path and message-send path have both been completed/tested; this is intentional to avoid adding latency to answer generation.
-- **Next:** read-only inspect existing outbound Bale message nodes/workflows, then create a controlled send-path test with a mock/test destination or no-op transport. Do not connect Response Guard to production send, publish, or send to a real customer. Revisit Sheets only after the send-path test and user's decision.
+- **Next:** enable MCP access for the existing `bale_crm` workflow (ID `AmF6qbmcUcx46BqE`) from its workflow card/settings, without activating/publishing. Then inspect the actual sender and test with a mock/test destination. Do not connect Response Guard to production send or send to real customers. Revisit Sheets only after the send-path test and user's decision.
 
 ## Historical checkpoint before executions 2355/2357 — 2026-10-11T18:39:54.117Z UTC
 
