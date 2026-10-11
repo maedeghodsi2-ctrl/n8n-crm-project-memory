@@ -1,36 +1,48 @@
-# NEXT ACTION — T-095 audit Answer System input projections
+# NEXT ACTION — T-095 settle projection update outcome, then test once
 
-## Verified current state
-- recorded_at_utc: 2026-10-11T16:52:05.585Z
-- recorded_at_local: 2026-10-11T19:52:05.585+03:00 Europe/Helsinki
-- Main workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
-- TEMP Caller Test Trigger/Input disabled; Input restored to `تعویض روغن موتور برای پژو 206`. Temporary source-read nodes removed; temporary source-reader helper archived; Response Guard has no outgoing connection. No execution is running.
-- Product price unit for pilot business A001 remains تومان through the existing temporary fallback; no business configuration sheet was written.
+## Current verified baseline
+- Last confirmed main workflow state before the uncertain write: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
+- Baseline mixed-domain execution: 2321, success, 2026-10-11T16:23:21.353Z–16:25:09.089Z. All six Answer System agents and Response Guard succeeded.
+- TEMP Caller Test Trigger/Input were disabled at the last live read; TEMP input was restored; Response Guard has no outgoing connection.
+- A full sanitized pre-change workflow snapshot was committed at `backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json` (commit `6e0c69d693a710f6bb7849ce26e12b62ec8658da`). Snapshot workflow version: `629926f7-2822-44bf-8270-9d2f4c8b0730`.
+- Projection audit report: `backups/bale_crm_2_t095_projection_audit_2026-10-11.json`.
 
-## Closed identifier issue — do not restart from scratch
-- T-091 source read Execution 2304 directly confirmed 20 Product rows and headers: Product_ID, Name, Category, Price, Inventory, Brand, Car, Description. No SKU/Product_Code/Model_Code field exists.
-- Product_ID 1016 is battery 55Ah for Peugeot 206, Brand=سپاهان, Price=3,200,000, Inventory=5. Exact code P-206-55 is not supported by the source; no mapping was invented.
-- T-092 final exact-code test Execution 2346 passed the safe-response acceptance: the final answer preserves greeting, calls Product_ID 1016 a similar catalog record, includes price/inventory once, says P-206-55 is not confirmed, and is `partial` / `review_required`.
-- T-093 Execution 2317 and T-094 Execution 2321 passed within their scope; mixed-case filter correction still returns only Peugeot 206 service IDs 2001/2002.
+## T-095 baseline audit
+Character counts are character-count proxies, not provider token usage:
+| Agent | User context chars | System prompt chars | Combined proxy |
+|---|---:|---:|---:|
+| Customer State & Style Analyst | 3,860 | 1,282 | 5,142 |
+| CRM Question Prioritizer | 4,139 | 1,957 | 6,096 |
+| Product Evidence Analyst | 2,051 | 2,497 | 4,548 |
+| Service Evidence Analyst | 1,965 | 2,863 | 4,828 |
+| Response Strategy Agent | 5,949 | 2,175 | 8,124 |
+| Response Writer Agent | 6,632 | 4,327 | 10,959 |
 
-## T-095 objective
-Audit each Answer System LLM Agent's role-specific input projection based on the already successful mixed-domain Execution 2321. Agents to inspect: Customer State & Style Analyst, CRM Question Prioritizer, Product Evidence Analyst, Service Evidence Analyst, Response Strategy Agent, Response Writer Agent.
+The concrete redundancy is that Product Evidence and Service Evidence each get the full request object including the opposite domain's task details. The current single-change candidate is only the CURRENT REQUEST projection on Product Evidence Analyst: preserve the original message, requested_domains, and all product-domain tasks including mission and filters; omit non-product task details. Leave product status/records/customer priorities and the system prompt unchanged.
 
-1. Read execution 2321 node input/output payloads only for those six roles and their immediate context-builder nodes.
-2. Measure rendered input/context size using character count only when the provider's actual token usage is unavailable; label it explicitly as a character-count proxy.
-3. Identify duplicated or irrelevant fields versus fields required for that role. Do not remove evidence IDs/fields, retrieval status/coverage, configured currency, customer active-case/question state, or approved `ask_now`.
-4. First deliver a read-only audit table with node name, relevant input sections, repeated/irrelevant sections, character count proxy and proposed minimal change. Do not implement changes until one concrete redundant projection is evidenced.
-5. If a projection change is justified, back up the live draft, change one projection only, run one controlled mixed-domain regression, compare before/after character proxy and outputs, and preserve evidence/coverage/currency/question behavior.
-6. Update CURRENT_STATE, TEST_INDEX, SESSION_LOG, NEXT_ACTION and SESSION_COORDINATION after results; read back each changed file.
+## Immediate step — do not execute a test yet
+An `update_workflow` call for that one prompt property timed out before returning validation/update/read-back results. The subsequent n8n read-only calls returned MCP connection errors. **Whether that mutation committed is unknown.** A test has not been run after the attempt.
+
+1. Reconnect and read the live main workflow/version and the exact `Product Evidence Analyst.parameters.text`.
+2. Compare it to the pre-change snapshot:
+   - If unchanged, validate the proposed node config, apply the one projection update once, and read it back.
+   - If already changed, verify that the text exactly matches the intended projection before testing; do not reapply it.
+   - If workflow version or content differs for another reason, stop and reconcile with the current live version first.
+3. Run exactly one controlled mixed product+service regression using the existing approved caller route. Do not create a parallel execution to bypass a transport failure.
+4. Acceptance checks: Product Evidence sees only product task details; service evidence remains intact; both domain statuses/coverage and evidence IDs remain correct; price unit remains تومان; approved `ask_now`/deferred-question semantics remain unchanged; Response Guard passes for the normal mixed request.
+5. Read back live state, disable/restore any temporary caller nodes if touched, and update CURRENT_STATE / TEST_INDEX / SESSION_LOG / NEXT_ACTION / SESSION_COORDINATION. Preserve this audit's character-count proxy and calculate an after-change count from the actual rendered projection.
+
+## Closed exact-code issue — do not restart
+- Product source read Execution 2304 confirmed 20 rows and headers `Product_ID, Name, Category, Price, Inventory, Brand, Car, Description`; there is no SKU/Product_Code/Model_Code field.
+- Product_ID 1016 is “باتری 55 آمپر” for Peugeot 206, Price=3,200,000, Inventory=5, Brand=سپاهان. Do not map P-206-55 to it without a real source code.
+- Execution 2346 is the accepted exact-code guard regression: similar catalog candidate only, price/stock once, clear disclosure that P-206-55 was not found, `answer_status=partial`, `guard.status=review_required`.
 
 ## Guardrails
-- Do not publish or activate `bale_crm 2`; do not connect Response Guard to a send node or send Bale messages.
-- No Google Sheets/Qdrant/CRM writes during context audit.
+- Keep `bale_crm 2` inactive/unpublished; do not connect Response Guard to a send node or send Bale messages.
+- No Google Sheets/Qdrant/CRM writes during T-095, and no outbound messages.
 - Do not change Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
-- Do not infer or write a product code mapping. A real P-206-55 source field requires an owner-approved schema/data change outside the current audit.
+- Preserve evidence IDs/fields, retrieval status/coverage, business A001 price_currency_unit=تومان, customer active-case/open-question state, and approved `ask_now`.
+- Do not modify Service Evidence, Response Strategy, Response Writer, or other projections in the same change.
 
-## References
-- Mixed-domain baseline: Execution 2321 (T-094).
-- Exact-code final regression: Execution 2346 (T-092 refinement).
-- Source/schema report: `backups/bale_crm_2_t091_t094_source_and_guard_acceptance_2026-10-11.json`.
-- Current workflow: https://desktop-60tp8ff.tail10f800.ts.net/workflow/5JoiNHqrA5YFLnYS
+## Main workflow
+https://desktop-60tp8ff.tail10f800.ts.net/workflow/5JoiNHqrA5YFLnYS
