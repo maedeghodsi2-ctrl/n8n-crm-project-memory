@@ -231,3 +231,10 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - معیارهای نسخهٔ پایه، semantic queries، exact filters، پوشش کامل Service index، generic بودن و بهینه‌سازی context در RETRIEVAL_BASELINE.md تعریف شده‌اند.
 - CRM واقعی/آزمون کامل CRM Lookup به مرحله‌ای موکول است که دادهٔ تاریخچهٔ واقعی آماده شود؛ technical_specs نیز دامنهٔ آینده است، نه مانع فاز جاری.
 - پیش از اصلاحات retrieval، snapshot تنظیمات bale_crm 2 در مسیر backups/bale_crm_2_pre_retrieval_baseline_2026-10-11.json ذخیره شده است.
+
+
+## Checkpoint 2026-10-11
+- Retrieval baseline criteria: RETRIEVAL_BASELINE.md.
+- PASS: Task Generator now receives relevant configured relation_rules for a single selected domain; Execution 2165 yielded category/car/related_product for a service request, and Service Query Builder preserved them.
+- PARTIAL: Execution 2165 lookup failed at HTTP Service Search Gateway with connection closed error. Prior PASS executions 2012 and 2076 remain valid; next step isolates gateway connectivity.
+- Temporary caller harness nodes remain in draft but are disabled; workflow stays inactive/unpublished.
