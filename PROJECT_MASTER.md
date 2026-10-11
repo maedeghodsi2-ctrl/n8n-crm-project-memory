@@ -302,3 +302,9 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Execution 2197 passed the short follow-up «قیمتش؟»: Validator invoked planning; Planner selected product; reached Knowledge Builder.
 - TEMP nodes disabled and test input restored. Workflow remains inactive/unpublished. No business-data writes or real outbound messages.
 - Next focus: reduce default historical CRM payload in CRM Dependency Check without removing recent turns from short/follow-up references.
+
+
+## Checkpoint 2026-10-11 — CRM Dependency context gate and input size
+- Execution 2200 PASS for direct service: CRM Dependency Check selected execution_route=direct; three service filters survived to Query Builder; Knowledge Builder executed successfully.
+- On its actual Merge3 input, context JSON snippets for Request Validator, Planner and CRM Dependency changed from total 2005 to 327 chars for this clear direct request; including Task Generator, four variable JSON sections changed from 4596 to 2613 chars. These are character-count proxies, not tokenizer-measured savings.
+- Full sanitized draft backup: backups/bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json. Next validation: battery installation relation rule with distinct category «نصب و تعویض».
