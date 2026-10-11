@@ -955,3 +955,37 @@
 - On follow-up «قیمتش؟», Merge3 carried 6 recent turns and last_purchase text «روغن 206 10W40 کاسترول». Planner selected product, but Agent 1: Product Query Builder output query=«price of the product» with empty filters; Product Lookup returned generic top-10 candidates including unrelated vehicles/categories rather than resolving the intended referent.
 - Cause visible in live prompt projection: the Product Query Builder's reference-context regex only catches explicit historical phrases such as همون/قبلی/دفعه قبل and does not catch short follow-ups such as «قیمتش؟». Therefore it omitted recent turns and last_purchase context in this request.
 - Next: add a generic, limited recent-turn projection for short/pronoun follow-ups, and include purchase-history summary only when a historical/price follow-up needs it. Retest the same «قیمتش؟» path; do not infer a stable ID unless the data provides it.
+
+
+## 2026-10-11 — Product follow-up reference resolution verified with compact prompt (Execution 2212)
+- recorded_at_utc: 2026-10-11T05:42:01.198Z
+- recorded_at_local: 2026-10-11T08:42:01+03:00 Europe/Helsinki
+- event_time: 2026-10-11T05:36:52.052Z to 2026-10-11T05:37:10.678Z.
+- Evidence: EXECUTION_VERIFIED + LIVE_VERIFIED.
+- Input: short follow-up «قیمتش؟» with six recent turns and last_purchase candidate «روغن 206 10W40 کاسترول» in Merge3 input.
+- Agent 1: Product Query Builder output query «قیمت روغن 10W40 کاسترول برای پژو 206» and filters={}. Product Lookup returned Product_ID=1004 first (name روغن موتور 206 10W40, Brand=کاسترول, Car=پژو 206, Price=999999). Similar candidates remained below in top-10; this is successful referent ranking for this sample, not proof that every follow-up is unambiguous.
+- Compared with Execution 2197 (generic «price of the product», target absent from top-10) and Execution 2206 (query «price», target at rank 4), adding conditional recent-turn/purchase-candidate context plus explicit reference-resolution guidance fixed the sample.
+- SystemMessage was then compacted from 2233 to 1445 characters (−788 chars, −35.3%); Execution 2212 retained the correct query and rank #1. Character counts are not token counts.
+- No Google Sheets/Qdrant writes, production publish, or outbound message occurred.
+
+## 2026-10-11 — Direct product Query Builder regression PASS (Execution 2215)
+- recorded_at_utc: 2026-10-11T05:42:01.198Z
+- recorded_at_local: 2026-10-11T08:42:01+03:00 Europe/Helsinki
+- event_time: 2026-10-11T05:38:24.036Z to 2026-10-11T05:38:41.838Z.
+- Evidence: EXECUTION_VERIFIED.
+- Input: «روغن موتور کاسترول 10W40 برای پژو 206 می‌خوام».
+- Planner selected required product. Task Generator generated filters category=روغن موتور, brand=کاسترول, car=پژو 206.
+- Product Query Builder produced query «روغن موتور 10W40 کاسترول پژو 206» and preserved all three filters.
+- Product Lookup count=2: rank 1 Product_ID=1004 (روغن موتور 206 10W40, Castrol, Peugeot 206, Price=999999, Inventory=8); rank 2 Product_ID=1005 (Castrol 5W40 for Peugeot 206). Knowledge Builder succeeded; pinData empty.
+- Verdict: PASS for normal direct product request after follow-up prompt changes. Product domain currently does not declare specification as a filter field, so 10W40 is represented in query/ranking, not made into an invented structured filter.
+- No Sheet/Qdrant write, external send, or publish.
+
+## 2026-10-11 — Retrieval baseline closure snapshot / safe cleanup
+- recorded_at_utc: 2026-10-11T05:42:01.198Z
+- recorded_at_local: 2026-10-11T08:42:01+03:00 Europe/Helsinki
+- Evidence: LIVE_VERIFIED.
+- Final live read-back: bale_crm 2 versionId=efec4d69-f164-47b9-a9f1-b6f878bbd367, updatedAt=2026-10-11T05:38:51.559Z, nodeCount=50, active=false, activeVersionId=null.
+- TEMP Caller Test Trigger and TEMP Caller Test Input both disabled. TEMP input restored to «تعویض روغن موتور برای پژو 206».
+- Final sanitized full-workflow backup: backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json (commit e2b87e9e01aae6a3d775c59c11eabeb962fc3097). Backup omits executions/credentials and is not guaranteed one-click import.
+- No production publication, no real Bale message, and no Google Sheets/Qdrant writes occurred during this latest set of tests.
+- Readiness judgement: READY_FOR_NEXT_PHASE_PLANNING_WITH_LIMITATIONS, not a claim of universal/production-perfect retrieval. See RETRIEVAL_BASELINE.md acceptance matrix.
