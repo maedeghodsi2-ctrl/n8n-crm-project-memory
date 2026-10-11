@@ -147,3 +147,13 @@ After every coherent milestone:
 - Evaluation: PASS for numeric inventory range.
 - Runtime/data changes: read-only search only.
 - Next exact action: inspect caller workflow connections only around Edit Fields → Identify Business and available temporary node operations. Goal: test the caller's task/Query Builder path without passing through the stale Edit Fields output; if this can be done with a temporary bypass, back it out and read back workflow state. Do not alter prompts until a valid caller execution reaches the target node.
+
+
+## Pre-change checkpoint — temporary caller harness (not yet applied)
+- Decision: bypass, do not mutate, Edit Fields for one test; it remains a suspected stale-output/pinned-data source.
+- Allowed temporary change: add Manual Trigger + Code input node with one test payload, connect to Identify Business directly, leaving existing Edit Fields connection untouched.
+- Test payload: User_ID=100001; User_Message=«تعویض روغن موتور برای پژو 206»; User_Profile=gholi.
+- Validation target: observe Planner Agent, Task Generator Agent, Build Final Tasks, Agent 2: Service Query Builder and Service Lookup output. Expected domain is Service; expected supported service filters include car=پژو 206 and related_product=روغن موتور when the task clearly asks to change engine oil.
+- Rollback requirement: remove only temporary input→Identify Business and trigger→input connections, then remove the two temp nodes; read back that workflow is 47 nodes, active=false, activeVersionId=null, original Edit Fields values unchanged, and no TEMP node remains.
+- Risks/limits: model provider may rate-limit again. If so, read that one execution, mark caller test BLOCKED by provider quota, do not start concurrent retries, and roll back the temporary harness.
+- No change has been applied yet as of this checkpoint.
