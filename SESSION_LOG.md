@@ -917,3 +917,23 @@
 - Draft version at execution start=c5b6ac65-2374-4728-b752-7cca32d066b3; updatedAt=2026-10-11T05:27:19.076Z; 50 nodes; inactive/unpublished.
 - Execution 2200 started at 2026-10-11T05:27:23.165Z for fixed input «تعویض روغن موتور برای پژو 206». Last read still running, no node runData exposed yet; do not make duplicate execution.
 - After same execution resolves, disable both TEMP nodes and verify; don't publish or perform CRM historical lookup test in this step.
+
+
+## 2026-10-11 — CRM Dependency Check context gate direct-path PASS (Execution 2200)
+- recorded_at_utc: 2026-10-11T05:29:35.946Z
+- recorded_at_local: 2026-10-11T08:29:35+03:00 Europe/Helsinki
+- event_time: 2026-10-11T05:27:23.165Z to 2026-10-11T05:27:42.842Z.
+- Evidence: LIVE_VERIFIED + EXECUTION_VERIFIED.
+- Input: «تعویض روغن موتور برای پژو 206».
+- Request Validator=planner/business_request; Planner required_domains=[service], optional_domains=[].
+- Task Generator and Enforce Configured Relation Filters output category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور.
+- CRM Dependency Check output execution_route=direct; no CRM-assisted route. Service Query Builder preserved all 3 filters; last node=Knowledge Builder; status=success; pinData empty.
+- Verdict: PASS for fixed direct path and CRM Dependency Check context gate syntax/behavior on this direct request. Historical-reference path was not executed because real CRM history testing is reserved for later; the history cue projection is documented but not yet end-to-end tested with a CRM-assisted task.
+- After execution both TEMP caller nodes were disabled and read-back confirmed. Workflow inactive/unpublished; no external send or business-data write.
+
+## 2026-10-11 — Context projection character-count audit (Execution 2200 input)
+- Evidence: LIVE_VERIFIED + EXECUTION_VERIFIED + INFERENCE (character-count proxy).
+- For this clear direct-service message, recomputed variable JSON sections in Request Validator, Planner and CRM Dependency Check decreased from 988+761+256=2005 chars to 319+4+4=327 chars (saved 1678 chars, 83.7% across these three context payloads).
+- Including the Task Generator projection (2591 -> 2286 chars), four dynamic JSON sections decreased from 4596 to 2613 chars (saved 1983 chars / 43.1%). Task Generator systemMessage also shortened from 2812 to 2376 chars, so combined char proxy 5403 -> 4662 for that node.
+- These are character-count proxies, not token counts. Execution metadata exposed no tokenizer input/output usage fields; do not claim measured token savings. The retrieved node metadata only included agent iteration/status timing and success flags.
+- A sanitized full draft backup including these changes is at backups/bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json, workflow versionId=50dffb34-c8ec-42db-8b0b-7a7bee68cb14, inactive/unpublished.
