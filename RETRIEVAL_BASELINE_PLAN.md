@@ -73,3 +73,5 @@ Important historical principle: do not run three searches plus three extra LLM a
 - [ ] Final acceptance report + proper restore-capable backup before the Answer System phase. The new JSON created this session is a sanitized reference snapshot, not a native restore guarantee.
 
 - [ ] Run the no-filter product query «لنت ترمز جلو پژو 207» next; do not mark complete before reading execution output.
+
+- [x] No-filter product query «لنت ترمز جلو پژو 207» (Execution 2156): target 1020 ranked #1, score .91259; similar vehicle-specific record 1019 ranked #2.
