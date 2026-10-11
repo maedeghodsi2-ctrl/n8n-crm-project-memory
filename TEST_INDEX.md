@@ -1,19 +1,17 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T12:50:30Z UTC
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T13:16:00Z UTC
 
 - Last indexed test: **T-085**
-- Last completed test: **T-085 → Executions 2232, 2233, 2234 — PASS WITH LIMITATIONS**.
+- Last completed test: **T-085 expanded comparison → Execution 2248 — PASS WITH LIMITATIONS** (all 12 role/model runs succeeded; qualitative comparison only).
 - Next new logical test: **T-086** — controlled draft-only integrated Answer System check.
-- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `990155a5-a9bd-495a-9122-b4c09ba9ab77` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
-- T-085 execution 2232: GPT-OSS-20B and GPT-OSS-120B completed the 3-case synthetic Persian smoke test; Qwen failed on a 429 output-token-per-minute limit because the configured output ceiling was 1000 tokens.
-- T-085 execution 2233 (retry with 250-token ceiling): all three models returned outputs and Qwen completed all three cases, but GPT-OSS output was truncated; do not compare latency across 2232 and 2233.
-- T-085 execution 2234: all six dedicated Groq credential entries were checked individually via the temporary manual-only workflow `lTrzpy8mTuNLvcxP`; all six responded exactly `OK`, without credential/API errors.
-- The routing decision uses `openai/gpt-oss-120b` for CRM Questions, Product Evidence, Response Strategy, Response Writer, and `openai/gpt-oss-20b` for Customer State and Service Evidence. Qwen was removed from the main draft per user preference.
-- Temporary workflows remain inactive: benchmark `vmGkabR135pTgfPi`; credential smoke test `lTrzpy8mTuNLvcxP`.
-- No workflow was activated/published, no Bale message sent, and no Google Sheets/Qdrant/CRM writes occurred. The user declined changes to the Gemini key and Qdrant auth/network/TLS; left untouched.
-- Sanitized model selection details: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
-- Full evidence: `SESSION_LOG.md`; next-step instructions: `NEXT_ACTION.md`.
+- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `fe43a3e3-084c-4649-b9e1-ed3ac899e899` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
+- Execution 2248 compared GPT-OSS-20B and GPT-OSS-120B across all six synthetic answer roles (12 total calls). All calls succeeded and outputs were valid JSON after removing any Markdown fences.
+- 120B was preferred in this run for consistent clean structure and preserving unresolved price/stock requests in the response strategy. 20B also avoided inventing price/stock, but wrapped Customer State JSON in a code fence, omitted unresolved price/stock in strategy output, and offered external-shop lookup in its draft customer answer. One pass only; do not infer a statistically robust universal win.
+- The six answer-system model nodes in the main draft now all use `openai/gpt-oss-120b`; Qwen is not used per user preference.
+- Benchmark workflow `PKInWdGnIROlKiA9` was archived after Execution 2248. No publish/activation, outbound message, or Sheets/Qdrant/CRM write occurred.
+- User requested no changes to the Gemini inline key or Qdrant auth/network/TLS settings; unchanged.
+- Sanitized report: `backups/groq_model_comparison_2026-10-11_execution-2248.json`. Full evidence: `SESSION_LOG.md`; next-step instructions: `NEXT_ACTION.md`.
 
 ## قرارداد شماره‌گذاری
 
@@ -147,3 +145,14 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - Next new test is T-086: controlled manual/draft-only integration of the main Answer System. Keep all workflows unpublished/inactive. No send paths or data writes.
 - Keep this explicit user scope: do not alter Product Indexer's inline Gemini key or Qdrant auth/network/TLS settings.
 - Benchmark workflow: `vmGkabR135pTgfPi`; credential smoke workflow: `lTrzpy8mTuNLvcxP`; detailed sanitized record: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
+
+
+## T-085 expanded model comparison — Execution 2248 — PASS WITH LIMITATIONS
+- Temporary workflow `TEMP Groq Model Benchmark 20B vs 120B`, ID `PKInWdGnIROlKiA9`; run manually with synthetic static prompts, then archived.
+- Same role-specific prompt was executed with both `openai/gpt-oss-20b` and `openai/gpt-oss-120b` for: Customer State, CRM Question Prioritizer, Product Evidence, Service Evidence, Response Strategy, Response Writer.
+- Result: 12/12 Agent executions succeeded; all outputs were parseable JSON after stripping Markdown fences. The test invoked Groq model APIs only. No workflow was published, and there were no CRM/Sheet/Qdrant writes or outbound sends.
+- Qualitative result: 120B cleaner output on Customer State, tracked both price and stock as unresolved in strategy, and gave a more focused final answer. 20B output had a Markdown fence around Customer State JSON, omitted price/stock from the strategy unresolved list, and offered an unnecessary external-shop lookup in its writer draft. Both versions kept unknown price and stock unknown; both respected the service-status test rule.
+- Model assignment updated in main draft after comparison: all six Answer System model nodes now use `openai/gpt-oss-120b`.
+- No Qwen in this comparison, respecting the user. One pass only; not a statistical performance benchmark.
+- User-scoped settings: no edits to Product Indexer's inline Gemini key or Qdrant security/network configuration.
+- Next new logical test remains T-086: integrated Answer System draft-only acceptance test with synthetic/mocked external inputs.
