@@ -1,36 +1,42 @@
-# NEXT ACTION — T-091 verify exact product code P-206-55
+# NEXT ACTION — T-095 audit Answer System input projection and size
 
-## Current live state
-- recorded_at_utc: 2026-10-11T16:26:41.712Z
-- recorded_at_local: 2026-10-11T19:26:41.712+03:00 Europe/Helsinki
-- Main workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `ae943831-65da-4f32-b73a-312554b8c61c`, 71 nodes, inactive/unpublished, activeVersionId=null, production triggerCount=0.
-- Current live read-back at 2026-10-11T16:27:35.065Z: TEMP Caller Test Trigger and TEMP Caller Test Input are **disabled**; input restored to `تعویض روغن موتور برای پژو 206`. No execution is running. Temporarily enable these two nodes and set the exact-code input only for the controlled regression; after collecting results, restore that input and disable both nodes again.
-- Product Indexer: active versionId `38f32a65-5c5e-456c-b565-893d197fc7e6`, draft versionId `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active=true; `Get row(s) in sheet` is disabled in the inspected draft and active version. Do not manually activate its indexing branch or run Qdrant upsert during this audit.
+## Verified live state
+- Main workflow: bale_crm 2, ID 5JoiNHqrA5YFLnYS, versionId ae943831-65da-4f32-b73a-312554b8c61c, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
+- All six Answer System model nodes use openai/gpt-oss-120b; Qwen is not used.
+- TEMP Caller Test Trigger and TEMP Caller Test Input are disabled; input restored. Temporary source-read nodes are removed and the separate read-only helper workflow is archived. Response Guard has no outgoing connection.
+- T-088 currency propagation passed on mixed-domain Execution 2287; T-089 product-only Execution 2292 passed; T-090 configured filter alias normalization Execution 2301 passed; T-093 normal product Execution 2317 passed; T-094 mixed product/service Execution 2321 passed.
+- T-092 exact-code safeguard Execution 2314 marks P-206-55 partial/unresolved when source does not contain it, rewrites unsupported exact-match wording, and downgrades the corresponding CRM memory candidate to mentioned.
+- Final sanitized snapshot: backups/bale_crm_2_t093_identifier_guard_final_2026-10-11.json.
+- T-091–T-094 report: backups/bale_crm_2_t091_t094_source_and_guard_acceptance_2026-10-11.json.
 
-## Evidence and diagnosis
-- Execution 2310: Product Search Gateway ran an actual search for `battery model P-206-55 for Peugeot 206`; Qdrant returned point/record 1016. Its payload contains Name=`باتری 55 آمپر`, Category=`باتری`, Price=3200000, Inventory=5, Brand=`سپاهان`, Car=`پژو 206`, Description=`باتری 55 آمپر مناسب پژو 206`. No `P-206-55` field was returned.
-- Execution 2311: exact-code user request returned the same record; Response Writer initially attributed P-206-55 to it. Response Guard appended a disclaimer and set `answer_status=partial`, `guard.status=review_required`, but the final output still began with the unsupported attribution. Current Guard code contains a sentence-replacement path, so re-test current code before modifying it.
-- Execution 2321: representative 55Ah battery + oil-change request passed through Response Guard. Product 1016 returned 3,200,000 تومان / stock 5; services 2001/2002 returned 250,000 تومان / 30 minutes. This is a supporting normal-case PASS, **not** a P-206-55 exact-code test.
-- The Product Indexer Data Loader explicitly constructs its output from Product_ID, Name, Category, Price, Inventory, Brand, Car, Description and text, dropping other source columns unless mapped. Since its source-sheet read node is disabled, we have not yet directly verified whether the current source row contains a code column.
+## T-095 objective
+Audit the actual input shape and approximate character volume of:
+1. Customer State & Style Analyst
+2. CRM Question Prioritizer
+3. Product Evidence Analyst (when product is requested)
+4. Service Evidence Analyst (when service is requested)
+5. Response Strategy Agent
+6. Response Writer Agent
 
-## Single next action
-Run one full manual regression through the existing temporary caller harness with this exact input:
-`برای پژو 206 باتری می‌خوام؛ قیمت و موجودی مدل P-206-55 رو بگو`
+## Procedure
+1. Read node prompts and deterministic projection nodes; trace which source fields each role truly needs.
+2. Use execution 2321 as the mixed-domain real-draft sample. Measure projected JSON character counts per role (character counts are proxies, not exact tokens) and identify repeated or unrelated context.
+3. Do not remove role-critical facts, source evidence, current/deferred CRM questions, currency, coverage/error status or domain identifiers. An absent domain should receive a minimal skip object rather than the unrelated full dataset.
+4. If a change is justified, back up the current inactive draft; change one projection at a time, validate and rerun the same mixed test.
+5. Preserve current Toman formatting, exact-code uncertainty disclosure, service vehicle filters and evidence checks.
 
-Expected: if exact code is absent from retrieved source evidence, the answer must not assert that P-206-55 is the model of the returned battery. It may show Product_ID 1016 as a **separate similar catalog record**, with its evidenced price/stock and an explicit statement that the requested exact code is unverified. Expected status is `partial` and guard `review_required`. Record execution ID and inspect Product Evidence + Response Writer + Response Guard.
-
-After that regression:
-1. If the false attribution remains, make one targeted Response Guard correction and rerun the same input; do not change unrelated prompt/filter behavior.
-2. Obtain a read-only source-row result for Product_ID 1016 and header/schema information. Do not enable Product Indexer's existing source node on its indexing path because downstream nodes include Qdrant upsert. If source contains a code column, map it generically through the config, indexer payload and exact lookup; if absent, do not invent a mapping.
-3. Run one exact-code request and one normal battery query. Preserve existing Toman propagation and vehicle/service-filter behavior.
-4. Restore test input, disable temporary caller nodes, verify the final inactive/unpublished state, and append all evidence (including failures) to SESSION_LOG and TEST_INDEX.
+## Known source/schema limitation
+- Product row 1016 contains only Product_ID, Name, Category, Price, Inventory, Brand, Car and Description. Source lacks a product/SKU/model-code field.
+- Active Product Indexer metadata likewise lacks SKU/Product_Code/Model_Code. P-206-55 was not provided by the source. Do not invent it or change the Sheet until an authoritative mapping and target field exist.
+- Product Indexer’s active-vs-draft mismatch and webhook configuration remain out of scope.
 
 ## Guardrails
-- No Google Sheets, Qdrant or CRM writes during source tracing.
-- Do not publish/activate `bale_crm 2`, connect Response Guard to a send node, or send Bale messages.
-- Do not change Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
-- No code-to-product association may be inferred from semantic similarity alone.
-- Backup before any workflow change: `backups/bale_crm_2_t091_pre_exact_code_retest_2026-10-11.json` (created in this checkpoint).
+- Keep bale_crm 2 inactive/unpublished.
+- Do not connect Response Guard to a send node or send Bale messages.
+- No Google Sheets, Qdrant or CRM writes during acceptance tests.
+- Do not change Product Indexer’s inline Gemini key or Qdrant auth/network/TLS.
+- Do not store secrets in project files.
+- Toman remains a temporary workflow-level fallback only for business A001; explicit source price_currency_unit wins.
 
 ## Main workflow
 https://desktop-60tp8ff.tail10f800.ts.net/workflow/5JoiNHqrA5YFLnYS
