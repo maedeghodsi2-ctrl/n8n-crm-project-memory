@@ -15,17 +15,18 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
-## Active next action — T-096 mixed-domain error disclosure (IN PROGRESS)
-1. Use only a static synthetic `retrieval-aggregation/1.0.0` envelope: product success + Product_ID 1016 evidence; service error + zero service records. Do not execute upstream retrieval nodes or touch Sheets/CRM/Qdrant.
-2. Inspect and temporarily change only `TEMP Caller Test Input` parameters/connection and enable the two TEMP caller nodes. Route the test envelope directly to `Build Answer Context`, not to Identify Business.
-3. Execute exactly once in manual/draft mode; record the execution ID, inspect Product/Service Evidence, Response Strategy, Writer and Guard outputs.
-4. Restore the original input code and `TEMP Caller Test Input → Identify Business` connection, disable both TEMP nodes, and read back version, node states, connections and Response Guard disconnection.
-5. Record PASS/PARTIAL/FAIL/BLOCKED and update CURRENT_STATE, TEST_INDEX, NEXT_ACTION, SESSION_COORDINATION and append SESSION_LOG. Do not activate/publish or send messages.
+## NEXT ACTION — continue answer-system acceptance only
 
+### T-096 closed — Execution 2359 — PASS WITH LIMITATIONS
+- The product-success/service-error synthetic scenario completed through Response Guard. Product facts and price unit remained grounded; service error remained distinct from empty; answer was partial and service cost unresolved; Guard review_required. See CURRENT_STATE.md / TEST_INDEX.md / SESSION_LOG.md for exact evidence.
+- Latest LIVE_VERIFIED main workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `2721a81f-863c-4688-aeb2-b7fa6e560b05`, 71 nodes, inactive/unpublished, no production triggers. TEMP callers disabled and restored; Response Guard disconnected.
+- Sheets remain untouched. No CRM/Qdrant writes, no send path inspection, no message sent, no publish/activation.
 
-### T-096 harness setup LIVE-VERIFIED — ready for one execution
-- Current draft version 77bb4100-8a42-4fee-aece-469263b6c08e; active=false and unpublished.
-- TEMP caller nodes are temporarily enabled, synthetic input is validated, and the connection is routed directly into Build Answer Context. No execution has started. Perform exactly one manual execution, then restore and read back.
+### Next uncovered candidate — T-097 (not started)
+Run one synthetic answer-layer follow-up test such as «قیمتش؟» with a clear previous customer turn identifying a product, a recent-turn/customer context in the static envelope, and matching synthetic product evidence. Validate that the answer resolves the reference to the correct product record, doesn't ask for already-known vehicle/product details, and preserves source-backed price/currency/evidence. Do not invoke live retrieval. Inspect current version and exact node inputs before changing harness; take a targeted pre-test backup, execute once, restore/disable temporary nodes, read back live state and update GitHub. This tests the Answer System, unlike T-080 which covered query-builder reference resolution.
+
+Other later gaps from the acceptance matrix include genuinely ambiguous multi-reference clarification, greeting-only/no-retrieval behavior, and variation in phrasing/language. Do not claim the whole matrix is complete.
+
 
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
