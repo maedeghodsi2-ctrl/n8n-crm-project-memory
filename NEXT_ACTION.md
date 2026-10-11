@@ -1,16 +1,34 @@
 # اقدام بعدی واحد
 
-- updated_on: 2026-10-10
+- updated_on: 2026-10-11
 - ساعت ثبت دقیق: در این نوبت تأیید نشده است.
-- هدف: رفع مانع تست caller و بعد تکمیل generic بودن Retrieval؛ هیچ منطق را بر اساس اجرای دارای ورودی stale تغییر نده.
+- هدف: ادامهٔ نسخهٔ پایهٔ retrieval با تست‌های خواندنی و قابل‌اندازه‌گیری؛ بدون تکرار آزمون‌های PASS و بدون تغییر زودهنگام prompt/داده.
 
-## اقدام جاری: بررسی pinned/stale output در Edit Fields از داخل n8n UI
-- Live baseline: workflow bale_crm 2، ID 5JoiNHqrA5YFLnYS، versionId 86e29f82-52e1-45f0-9b87-2cc8c5e545ca، active=false، activeVersionId=null، 47 nodes.
-- Edit Fields parameters read-back: User_ID=100001، User_Message=«باتری برای پژو 206 می‌خوام»، User_Profile=gholi؛ هیچ property تودرتویی باقی نمانده است.
-- Execution 2151: preflight پارامتر «تعویض روغن موتور برای پژو 206» بود اما خروجی node «Castrol میخوام» شد؛ Planner به rate limit خورد. Execution 2148 هم نامعتبر است. این اجراها برای ارزیابی caller استفاده نشوند.
-- ابزار workflow موجود عملیات unpin ندارد و get_workflow_details دادهٔ pin را نشان نمی‌دهد. در UI نود Edit Fields را باز کن و اگر خروجی pinned دارد، Unpin data را بزن؛ پارامترهای node را تغییر نده.
-- پس از unpin: یک اجرای manual با ورودی «تعویض روغن موتور برای پژو 206» انجام بده؛ قبل از بررسی خروجی Task Generator، تأیید کن Edit Fields همان پیام را تحویل داده است. اگر rate limit آمد، همان execution ثبت شود و retry پشت‌سرهم نکن.
-- شواهد Qdrant مستقل از caller: Service parity Execution 2102 PASS (50/50 IDs و 10 فیلد مطابق). Service no-filter 2145 PARTIAL؛ car+category 2146 PARTIAL؛ car+category+related_product 2147 PASS (IDs 2002/2001). Product no-filter 2152 PARTIAL but useful candidates; exact car/category/brand 2153 PASS (IDs 1004/1005).
-- بعد از caller معتبر: token/context optimization یک نود در هر بار، با حفظ context مفید؛ سپس fallback/candidate-pool benchmark.
-- پیش از backup، API keyهای hard-coded در نودهای embedding به n8n credential منتقل و هر دو indexer بررسی شوند؛ مقدار secret در GitHub/log ذخیره نشود.
-- بعد از معیار پایان نسخهٔ پایه، backup قابل‌بازیابی workflow/config. Answer Agent و outbound ممنوع.
+## اقدام بعدی دقیق
+از Product Indexer فعال و فقط در حالت read-only search، یک جست‌وجوی معنایی محصول بدون فیلتر اجرا کن:
+- domain=product
+- query=«فیلتر هوا برای پژو 405»
+- filters={}
+- انتظار مرتبط: Product_ID=1013 باید در رتبهٔ اول یا در top-3 باشد.
+- خروجی لازم: query نهایی، filters/qdrant_filter، تعداد نتیجه، 10 شناسهٔ اول به‌ترتیب، score و فیلدهای مرتبط.
+- معیار: اگر 1013 هست ولی رتبه پایین است، مسئله ranking/query representation است؛ اگر با فیلتر مستقیم Product_ID=1013 هم پیدا نشود، آن‌وقت موجودی point/payload را جدا بررسی کن.
+- هیچ filter، prompt، embedding یا top-k را برای همین تست تغییر نده.
+
+## شواهد تثبیت‌شده — از اول تکرار نکن
+- Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
+- Execution 2152: product no-filter query «روغن کاسترول مناسب برای دویست و شیش»؛ 1004 و 1005 رتبه‌های اول را گرفتند، اما نتایج دیگر خودروها/محصولات هم پایین‌تر بودند.
+- Execution 2153: exact car/category/brand filter همان query فقط 1004/1005 را داد.
+- Execution 2102: سرویس 50/50 source-index parity، بدون missing/extra/duplicate/mismatch.
+- Execution 2145: service no-filter paraphrase؛ 2002 و 2001 رتبهٔ اول/دوم، ولی خدمات مشابه و خودروهای دیگر هم پایین‌تر بودند.
+- Execution 2147: car/category/related_product exact filter فقط 2002/2001 را برگرداند.
+- Execution 2141/2026: CRM مستقیم تاریخ 2026-06-10 را نگه داشت. CRM-assisted Service مسیر را گذراند، اما variant تاریخی هنوز از دادهٔ فعلی قابل اثبات نیست.
+- Execution 2151 نامعتبر برای داوری route/query builder است: output نود Edit Fields با مقدار live قبل اجرا فرق داشت و Planner به rate limit برخورد کرد. pin/stale cause هنوز اثبات نشده؛ ابزار موجود unpin نمی‌کند. تا زمانی که ورودی واقعی معتبر نشده، prompt/logic caller را بر اساس این execution تغییر نده.
+- Product Query Builder prompt retest executions 2143/2144 نیز به‌دلیل provider/token rate limit به نود هدف نرسید.
+
+## Scope and constraints
+- technical_specs در آینده پیگیری می‌شود، نه در فاز فعلی.
+- CRM Lookup روی تاریخچهٔ واقعی و تطبیق شناسهٔ خرید/سرویس را کاربر می‌خواهد پس از آماده‌شدن داده‌های CRM و احتمالاً بعد از مرحلهٔ پاسخ‌گو بررسی کند؛ از دادهٔ آزمایشی نتیجهٔ نهایی تجاری نگیر.
+- پاسخ‌ساز، aggregation و outbound/Bale شروع نشود.
+- برای بهینه‌سازی توکن، بعد از تست معنایی جاری، ورودی واقعی هر ایجنت را بررسی کن؛ فقط فیلدی را حذف کن که برای تصمیمش کاربرد ندارد. تاریخچهٔ مرتبط با follow-up یا اشارهٔ تاریخی نباید کورکورانه حذف شود.
+- قبل از backup قابل‌بازیابی نهایی، secret ثابت در پارامتر embedding باید بدون ثبت/نمایش مقدار آن به n8n credential منتقل شود. Snapshot موجود در backups/bale_crm_2_draft_2026-10-11_reference-snapshot.json صرفاً snapshot مرجع sanitized است و تضمین import مستقیم ندارد.
+- Workflow bale_crm 2 فعلاً active=false و activeVersionId=null است؛ هیچ workflow یا داده‌ای publish/تغییر نکند مگر یک گلوگاه با شواهد مشخص و قبل/بعد ثبت شده باشد.
