@@ -46,4 +46,4 @@
 - backups/: snapshotهای sanitized برای بازگشت؛ هر backup الزاماً one-click import نیست.
 
 ## فاز پروژه
-Retrieval baseline و قرارداد تجمیع قطعی v1.0.0 تا حدود تعریف‌شده تست شده‌اند. فاز فعال: اسکلت چندایجنتی CRM-aware در `ANSWER_SYSTEM_DESIGN.md` v0.2 ساخته شده؛ اجرای runtime به‌دلیل Credentialهای Groq در انتظار است. workflow باید inactive/unpublished بماند. تست تاریخچهٔ واقعی CRM، `technical_specs` و SQL برای آینده defer شده‌اند.
+Retrieval baseline و قرارداد تجمیع قطعی v1.0.0 حفظ شده است. اسکلت چندایجنتی CRM-aware در `bale_crm 2` با ۷۱ نود بازخوانی و تأیید ساختاری شده؛ هنوز runtime test نشده و workflow inactive/unpublished است. Product Indexer active version با draft متفاوت است و بررسی امنیتی Webhook/Qdrant و چرخش کلید Gemini در `INDEXER_QDRANT_REVIEW.md` ثبت شده. تست تاریخچهٔ واقعی CRM، `technical_specs` و SQL برای آینده defer شده‌اند.
