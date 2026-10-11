@@ -261,5 +261,12 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Three real no-filter service queries returned their expected service target(s) at the top: 2001/2002 (execution 2172), 2006 (2174), 2030 (2175). These establish target ranking on the tested examples only; they do not establish complete semantic quality or collection coverage.
 - Exact-task specificity without filters remains PARTIAL because related service types and other vehicles appear in the top-10.
 - No workflow, prompt, embedding, topK, Sheet, or Qdrant data changed in these tests.
-- Next action: read-only compare source Service_ID set with Qdrant services point IDs and relevant metadata. Only after coverage audit, proceed to token/context optimization.
+- Next action (current): focused audit of Task Generator Agent's prompt projection and relevant Execution 2165 input/output; do not repeat the previously PASSed Service parity audit or scan the whole graph.
+
+
+
+## Checkpoint correction 2026-10-11 — Reuse Service parity PASS
+- Prior Execution 2101/2102 already compared 50 source service IDs against 50 Qdrant points (IDs 2001–2050) and found no missing/extra/duplicate IDs or key-field mismatch.
+- Executions 2172–2175 were read-only. Therefore source/index audit is a stable PASS and must not be rerun without evidence of drift.
+- The next focused action is to inspect only Task Generator Agent's current input projection and execution 2165 context/output, then decide whether any non-useful context can be removed without weakening generic relation-rule selection.
 
