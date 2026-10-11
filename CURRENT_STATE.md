@@ -1,27 +1,27 @@
 # CURRENT STATE — n8n CRM
 
-> خلاصهٔ checkpoint؛ از این فایل و NEXT_ACTION.md ادامه بده. کل SESSION_LOG یا PROJECT_MASTER را در هر نشست نخوان.
+> خلاصهٔ resume. اول این فایل و NEXT_ACTION.md را بخوان؛ تاریخچهٔ کامل را هر بار وارد context نکن.
 
-- Last update: 2026-10-11T05:23:17.994Z (2026-10-11T08:23:17+03:00 Europe/Helsinki)
+- Last update: 2026-10-11T05:26:25.388Z (2026-10-11T08:26:25+03:00 Europe/Helsinki)
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: retrieval baseline + task-context optimization; Multi-Agent Answer System has NOT started.
-- Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / draft versionId=354afaf9-aa68-4587-8015-eb8a64d4a859 / updatedAt=2026-10-11T05:22:33.235Z / 50 nodes / active=false / activeVersionId=null.
-- Current operation task_id=`planner-context-gate-2026-10-11`; status=IN_PROGRESS; executionId=2191 (started 2026-10-11T05:22:37.333Z).
-- Test input: fixed «تعویض روغن موتور برای پژو 206». Expected Planner should select required_domains=[service], optional_domains=[] and the workflow should reach Knowledge Builder. No real Bale send.
-- TEMP Caller Test Trigger/Input are currently enabled only to run execution 2191. Immediate next action: poll/read the same execution 2191 (no new execution); when resolved, disable both TEMP nodes and verify.
-- Enforcer PASS: execution 2188; Task Generator generated car only, Code node added configured category + related_product; Query Builder preserved all three filters; reached Knowledge Builder. Other rule types still need tests.
-- Planner text projection was just changed to conditionally include compact customer context; execution 2191 result is pending.
+- Phase: retrieval baseline + token/context optimization; Multi-Agent Answer System not started.
+- Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / last verified versionId=4bc877a7-e282-4349-a26b-f7a08a7c6462 / 50 nodes / active=false / activeVersionId=null. Last test node restore verified; temp test nodes are disabled and input restored.
+- Current operation task_id=`crm-dependency-context-gate-2026-10-11`; status=READY_FOR_TARGETED_CHANGE.
+- Backup: [crm_dependency_check_before_context_gate_2026-10-11.json](backups/crm_dependency_check_before_context_gate_2026-10-11.json).
 
-## Stable retrieval evidence
-- Product semantic smoke tests 2168–2171 found targets at top ranks; no-filter specific precision remains partial.
-- Service semantic smoke tests 2172, 2174, 2175 ranked target at top (2001/2002, 2006, 2030). No-filter queries still include adjacent services / other cars.
-- Service source/index parity Execution 2101/2102 is PASS for snapshot (50 rows and 50 Qdrant points for IDs 2001–2050, zero missing/extra/duplicates/key-field mismatches). Do not repeat without drift evidence.
-- Task Generator relation filter enforcement node connects Task Generator Agent → Enforce Configured Relation Filters → Merge4 input 1.
-- Context payload JSON for fixed direct service message: 2591 to 2286 chars; compact Task Generator systemMessage 2376 chars; combined character proxy 5403 to 4662 (13.7% lower; not actual token count).
+## Last verified results
+- Execution 2188 PASS: deterministic relation enforcer added missing category + related_product; all three filters reached Query Builder and Knowledge Builder.
+- Execution 2191 PASS: Planner context gate preserved direct service selection and three filters.
+- Execution 2194 PASS: second relation rule (oil filter) added related_product=فیلتر روغن from config, no hard-coded automotive value, and preserved all filters.
+- Execution 2197 PASS: short follow-up «قیمتش؟» retained context and Planner selected product; reached Knowledge Builder.
+- TEMP Caller Test Trigger/Input are disabled; TEMP input code restored to «تعویض روغن موتور برای پژو 206».
+- No production publish, no real Bale message, no Sheets/Qdrant write.
 
-## Safety/phase boundaries
-- TEMP test nodes must be disabled after each test. Workflow stays inactive/unpublished.
-- No answer agent, answer aggregation, or Bale send path in this phase.
-- CRM real-history final test and technical_specs remain future scope.
-- Backup before relation enforcer: [bale_crm_2_before_relation_filter_enforcer_2026-10-11.json](backups/bale_crm_2_before_relation_filter_enforcer_2026-10-11.json)
-- Post-enforcer sanitized draft snapshot: [bale_crm_2_retrieval_baseline_after_relation_enforcer_2026-10-11.json](backups/bale_crm_2_retrieval_baseline_after_relation_enforcer_2026-10-11.json)
+## Stable retrieval state
+- Product semantic tests 2168–2171: target records at top ranks; broad semantic-only results still have adjacent/noisy items.
+- Service semantic tests 2172/2174/2175: target service ranked #1/#1 and engine-oil targets #1–2. These are smoke tests, not comprehensive semantic coverage.
+- Service index parity Execution 2101/2102 PASS for 50 IDs 2001–2050; don't repeat unless drift evidence appears.
+- Enforcer node connects Task Generator Agent → Enforce Configured Relation Filters → Merge4 input 1; nodeCount=50.
+
+## Next
+Conditionally compact the customer-history projection in CRM Dependency Check Agent: history fields only on an explicit historical entity reference; allow recent-turn context on short/ambiguous follow-ups; keep routing capability/config input intact. Test the fixed direct service case after the change, and don't run real CRM history tests in this phase.
