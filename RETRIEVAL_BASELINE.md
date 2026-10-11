@@ -168,3 +168,9 @@
 - Corrective design: introduce a deterministic config-driven node after Task Generator to map matching relation-rule target fields to allowed filter aliases and add only missing constraints; do not hard-code automotive values. Keep context gating conditional and retain history/preferences when request cues indicate they matter.
 - Current live draft stays inactive/unpublished. No real customer messages or business-data writes were made in executions 2176, 2179, 2182, 2185.
 
+
+
+## Deterministic relation enforcement PASS — Execution 2188
+- Fixed case «تعویض روغن موتور برای پژو 206»: Task Generator initially produced car only; `Enforce Configured Relation Filters` added category=تعویض و سرویس and related_product=روغن موتور based on relation config and allowed service filters.
+- Query Builder preserved category/car/related_product; execution reached Knowledge Builder with status success and pinData empty. No production publish or business-data writes.
+- This proves the one representative product-to-service relation only; other rule patterns still require representative tests.
