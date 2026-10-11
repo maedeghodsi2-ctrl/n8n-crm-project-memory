@@ -1,22 +1,15 @@
 # اقدام بعدی واحد
 
 - تاریخ: 2026-10-11
-- هدف: کم‌کردن context غیرضروری در CRM Dependency Check بدون آسیب به تشخیص ارجاع‌های تاریخی.
+- هدف: تأیید relation-filter enforcer روی ruleای با دستهٔ مقصد متفاوت، برای سنجش generic بودن.
 
 ## آخرین نتایج
-- Execution 2188 PASS: enforcer دسته/محصول مرتبط را از relation_rules و field allowlist استخراج کرد.
-- Execution 2194 PASS: rule تعویض فیلتر روغن، related_product=فیلتر روغن را به‌صورت config-driven اضافه کرد.
-- Execution 2191 PASS: direct service request با Planner context gate، domain=service و همهٔ فیلترهای لازم را حفظ کرد.
-- Execution 2197 PASS: follow-up «قیمتش؟» با customer context موجود، به Planner رسید و product را انتخاب کرد.
-- Workflow inactive/unpublished است؛ TEMP caller nodes disabled و ورودی ثابت restore شده‌اند.
+- Execution 2200 PASS: direct service query به مسیر direct رفت؛ category/car/related_product حفظ شدند؛ به Knowledge Builder رسید.
+- Context JSON در ورودی‌های Validator/Planner/CRM Dependency برای همین درخواست از 2005 به 327 کاراکتر کاهش یافته؛ با Task Generator، چهار dynamic JSON payload از 4596 به 2613 کاراکتر رسیده‌اند. این character proxy است، نه token count.
+- Full sanitized draft backup: backups/bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json. Workflow inactive/unpublished، TEMP nodes disabled.
 
 ## اقدام بعدی واحد
-در CRM Dependency Check Agent فقط projection بخش RELEVANT CUSTOMER HISTORY را تغییر بده:
-1. داده‌های last_purchase/last_service/date/ID فقط وقتی پیام ارجاع تاریخی صریح دارد یا task config به CRM resolution نیاز دارد.
-2. recent_turns برای پیام کوتاه/ارجاعی که برای فهم «قیمتش؟/همون مورد» لازم است، به‌صورت محدود حفظ شود.
-3. vehicles فقط در context مرتبط با محصول/خدمت یا ارجاع تاریخی باشد.
-4. routing capabilities و current task output تغییر نکند.
-بعد یک تست ثابت «تعویض روغن موتور برای پژو 206» انجام بده و تأیید کن route مستقیم service باقی بماند؛ هیچ CRM Lookup واقعی یا ارسال Bale اجرا نشود.
+با همان caller test، پیام را موقتاً به «نصب باتری برای پژو 206» تغییر بده و یک execution بگیر. Expected: Planner انتخاب service را انجام دهد؛ Enforce Configured Relation Filters بر اساس relation rule باتری، category=نصب و تعویض و related_product=باتری را اضافه/حفظ کند؛ car=پژو 206 نیز باقی بماند؛ Query Builder این سه filter را بدون تغییر عبور دهد و اجرا تا Knowledge Builder برسد. پس از پایان، input اصلی را restore کن، TEMP caller nodes را disabled و read-back تأیید کن.
 
-## بعد از آن
-در صورت PASS، backup sanitized کامل نسخهٔ draft جدید بگیر، checkpoint را تثبیت کن و یک گزارش نهایی PASS/PARTIAL/BLOCKED از retrieval baseline بده. Answer Multi-Agent و technical_specs خارج از این فاز هستند.
+## محدودیت
+این فقط آزمون retrieval/rule mapping است؛ سراغ CRM-assisted history نمی‌رویم چون تست نهایی آن به دادهٔ واقعی CRM موکول شده است. هیچ publish یا ارسال Bale انجام نشود.
