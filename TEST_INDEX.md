@@ -1,11 +1,11 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T15:42:38.699Z
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T15:56:38.622Z
 
-- Last indexed test: **T-088**
+- Last indexed test: **T-090**
 - Last fully completed logical test before currency resolution: **T-086 → executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS**.
-- Current logical test: **T-088 — currency propagation PASS WITH LIMITATIONS for business A001; T-089 single-domain acceptance suite remains.**
-- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `c68f8bff-dcc9-42b4-a5cf-957eab3939ec` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
+- Current logical test: **T-090 — configured-filter alias normalization PASS on the live service case; exact product-code evidence is next (T-091).**
+- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `01b2ab6a-0967-45e1-a712-7fa63cdce5f6` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
 - T-087 synthetic final regression: Execution 2281 succeeded to Response Guard after the final Guard-code edits. Product result was two price-bearing records with Inventory null/absent, no quality evidence, `ask_now=null`; Guard returned `partial/review_required`, preserved unknown currency/inventory, did not make a quality claim and did not ask the deferred CRM question.
 - T-087 scenario runs:
   - 2275 — product retrieval `error`: ask_now null despite deferred location question; error disclosure appended.
@@ -197,3 +197,20 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - Pilot configuration: A001 gets temporary Toman fallback. Explicit `row.price_currency_unit` wins; other business IDs do not default to Toman. No business Sheet was edited.
 - Safety: workflow inactive/unpublished; final versionId `c68f8bff-dcc9-42b4-a5cf-957eab3939ec`; 71 nodes; TEMP caller nodes disabled; Response Guard disconnected; no business-data writes or outbound sends.
 - Snapshot/report: `backups/bale_crm_2_t088_currency_final_2026-10-11.json`, `backups/bale_crm_2_t088_currency_test_2026-10-11.json`.
+
+
+## T-089 — single-domain Answer System acceptance — 2026-10-11T15:56:38.622Z
+- Execution 2292 product-only — PASS. Product_ID 1016, “باتری 55 آمپر” for Peugeot 206, Price=3,200,000, Inventory=5. Final answer included 3,200,000 تومان, Inventory=5; Guard passed.
+- Execution 2295 service-only — PASS WITH LIMITATIONS. Answer used 250,000 تومان and 30 minutes, but raw lookup returned five services spanning Peugeot 206, Peugeot 207, Peugeot 405 and Samand, so exact vehicle filtering did not pass.
+- Execution 2298 rerun after evidence ledger correction: Availability was added to the cited service evidence fields when availability wording stated the service was available. Raw retrieval remained cross-vehicle; do not treat this run as filter acceptance.
+- Product 1016 did not contain the exact code P-206-55; the mixed answer disclosed that it could not verify that exact code.
+
+## T-090 — generic case-insensitive configured filter normalization — 2026-10-11T15:56:38.622Z
+- Root cause: Task Generator emitted Category, Car, Related_Product while Business Config declared lowercase aliases. The previous relation filter node added some lowercase keys but retained mixed-case originals. Build Final Tasks then dropped unsupported names case-sensitively, losing the car filter.
+- Fix: Enforce Configured Relation Filters canonicalizes task filter keys against the domain-configured alias names case-insensitively; conflicting values in equivalent aliases cause an explicit error.
+- Execution 2301 — PASS. Service task filter output: category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور. Service Lookup returned exactly 2 records, IDs 2001 and 2002, both for Peugeot 206. Response: 250,000 تومان, 30 minutes, specs 5W30/10W40; Guard status passed; evidence fields include Availability.
+- Pilot configuration: A001 gets a temporary Toman fallback. Explicit row.price_currency_unit wins; other business IDs do not default to Toman. No business Sheet was edited.
+- Safety: workflow remains inactive/unpublished; final versionId 01b2ab6a-0967-45e1-a712-7fa63cdce5f6, 71 nodes; TEMP caller nodes disabled and restored; Response Guard disconnected; no business-data writes or outbound sends.
+- Snapshot: backups/bale_crm_2_t090_filter_normalization_final_2026-10-11.json.
+- Structured report: backups/bale_crm_2_t089_t090_acceptance_2026-10-11.json.
+- Next action: T-091 exact product code evidence audit for P-206-55, using read-only Product source and indexer inspection.
