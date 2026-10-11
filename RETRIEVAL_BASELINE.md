@@ -97,3 +97,8 @@
 - Expected IDs 1001,1004,1005,1006 occupy ranks 1–4 (actual order 1001,1006,1005,1004); recall@10=4/4, precision@10=0.40 for this narrow ground-truth set.
 - Lower ranks included the 206 oil filter and oil/filter results for 207/405. Verdict: top-rank/candidate recall PASS; specificity without exact filters PARTIAL.
 - Next: «فیلتر روغن برای پژو 206» without filters; expected 1003 top-3.
+
+ 
+## Checkpoint: Product semantic test #3 pending
+- Execution 2170 started for «فیلتر روغن برای پژو 206» with no filters; expected Product_ID=1003 in top-3.
+- First status read failed due to tool transport error. Test result is pending/unknown, not a retrieval failure. Read the same execution ID once more before any retry.
