@@ -110,3 +110,11 @@
 - Verdict: semantic recall/ranking PASS; narrow-query specificity without explicit filters PARTIAL.
 - Two data-read attempts had transport errors; output was recovered from the same execution ID without re-running the test.
 - Next: «باتری برای پژو 206» without filters; expected Product_ID=1016 in top-3.
+
+ 
+## Semantic baseline Product #4 — Execution 2171
+- Query «باتری برای پژو 206»; no filters; limit=10.
+- Product_ID=1016 (battery for Peugeot 206) ranked #1; IDs 1017 (battery for 207) and 1018 (battery for Pride) ranked #2 and #3.
+- Verdict: target rank PASS; exact vehicle specificity PARTIAL without structured car filter.
+- Product starter benchmark is complete for four query types; no-filter semantic search places the intended targets at the top but includes related items from other cars/categories below.
+- Next: Service semantic benchmark from «تعویض روغن موتور برای پژو 206»; target IDs 2001 and 2002 in top-3.
