@@ -118,3 +118,10 @@
 - Verdict: target rank PASS; exact vehicle specificity PARTIAL without structured car filter.
 - Product starter benchmark is complete for four query types; no-filter semantic search places the intended targets at the top but includes related items from other cars/categories below.
 - Next: Service semantic benchmark from «تعویض روغن موتور برای پژو 206»; target IDs 2001 and 2002 in top-3.
+
+ 
+## Semantic baseline Service #1 — Execution 2172
+- Query «تعویض روغن موتور برای پژو 206»; no filters; limit=10.
+- Expected Service_IDs 2001/2002 appeared ranks 1 and 2. Recall@10=2/2; exact-task precision@10=2/10 because related oil/filter services and other-car services were also returned lower down.
+- Verdict: intended ranking PASS; exactness without structured car/service filters PARTIAL.
+- Next: «تعویض فیلتر روغن برای پژو 206» without filters; expected Service_ID=2006 top-3.
