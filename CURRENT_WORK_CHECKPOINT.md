@@ -98,3 +98,12 @@ After every coherent milestone:
 - Evaluation: Product_ID=1020 (front brake pads for Peugeot 207) ranked #1; same category/model 206 record 1019 ranked #2; other 207 products also rank highly. PASS for relevant target retrieval; semantic-only cannot treat vehicle distinction as hard condition.
 - Runtime/data changes: read-only search only.
 - Next exact action: query «برای سمند چه روغنی دارید؟», domain=product, filters={}; target Product_ID=1010 should rank in top-3, preferably #1.
+
+
+## Query milestone — Execution 2157
+- Event time: 2026-10-11T04:24:49.006Z–2026-10-11T04:24:50.795Z.
+- Input: Product Indexer production webhook, mode=search, domain=product, query=«برای سمند چه روغنی دارید؟», filters={}, qdrant_filter.must=[], top-k=10.
+- Top-10 IDs/scores: 1010/.83550, 1006/.74152, 1009/.73659, 1011/.73645, 1001/.73029, 1004/.72842, 1005/.72511, 1008/.72312, 1007/.71857, 1015/.71453.
+- Evaluation: target Product_ID=1010 (oil for Samand) ranked #1. Other cars' oil products follow closely below, showing why the exact vehicle filter must be applied when the user explicitly requires Samand.
+- Runtime/data changes: read-only search only.
+- Next exact action: unfiltered query «روغن موتور برای پژو 206», domain=product; expected relevant oil candidates include IDs 1001, 1004, 1005, 1006. Record top-10 rank positions, then perform one price-range test.
