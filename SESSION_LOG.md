@@ -1380,3 +1380,11 @@ Product Indexer review:
 - Workflow search found an older `bale_crm` workflow ID `AmF6qbmcUcx46BqE`, inactive with one trigger but `availableInMCP=false`. `get_workflow_details` returned: “Workflow is not available in MCP. Enable MCP access from the workflow card in the workflows list, or from the workflow settings.”
 - Node search returned no dedicated Bale send node. Generic HTTP Request exists, but without the inaccessible workflow graph no endpoint/credential/path can be confirmed. No endpoint guessed, no node added, no workflow published/activated, no outbound message sent.
 - Next: user enables MCP access on the existing `bale_crm` workflow card/settings (do not activate/publish). Then inspect its actual sender read-only and run a controlled test with a mock/test destination. Keep Google Sheets deferred until answer + send paths are tested.
+
+
+## Groq exact main-model smoke confirmation — Execution 2358
+- recorded_at_utc: 2026-10-11T20:19:34.445Z.
+- Follow-up to Execution 2355: temporarily changed only the `Credential Model Customer State` in the isolated inactive smoke workflow `lTrzpy8mTuNLvcxP` from `openai/gpt-oss-20b` to `openai/gpt-oss-120b`, the same model configured on the main workflow's Customer State node. Validation passed; read-back confirmed workflow stayed inactive/unpublished. Execution 2358 completed successfully in 3.8 seconds; all six synthetic branches returned exactly `OK`.
+- Restored the smoke workflow model to its original `openai/gpt-oss-20b` and verified read-back: current version `bf7968d0-57a0-4da9-82f3-afa3cfe9db43`, inactive/unpublished, activeVersionId=null, triggerCount=0, 14 nodes. No credential changes, Sheets, CRM/Qdrant calls, or outbound messages.
+- This confirms the exact 120B test branch and attached credential can pass a synthetic prompt. Execution 2349's previous TLS/network failure remains best classified as a transient transport failure unless reproduced; this smoke does not prove end-to-end production connectivity under all conditions.
+- Next blocker is inspecting sender: old `bale_crm` workflow `AmF6qbmcUcx46BqE` has `availableInMCP=false`. User must enable MCP access from the workflow card/settings without activating/publishing, then the actual send path can be inspected and safely tested using mock/test destination. Keep Sheets deferred until response + send path complete.
