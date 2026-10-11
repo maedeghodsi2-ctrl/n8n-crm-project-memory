@@ -703,3 +703,15 @@
 - Execution 2165: Call Service Lookup در HTTP Service Search Gateway با خطای «The connection to the server was closed unexpectedly, perhaps it is offline» شکست خورد. End-to-end برای این execution PARTIAL است. اجرای 2012 و 2076 قبلاً PASS بوده‌اند؛ فعلاً کل caller workflow را تکرار نکن.
 - بعد از تست، TEMP Caller Test Trigger و TEMP Caller Test Input دوباره disabled شدند. آن‌ها هنوز وجود دارند؛ حذف کامل توسط safety checker مسدود شده بود. Read-back: active=false، activeVersionId=null، 49 nodes، Edit Fields با مقدار اصلی «باتری برای پژو 206 می‌خوام». هیچ Google Sheets/Qdrant write و هیچ پیام بیرونی انجام نشد.
 - قدم بعدی: فقط connectivity/route خطای HTTP Service Search Gateway را read-only بررسی کن؛ اگر اجرای مستقیم ابزار دچار transport error مکرر شد، BLOCKED ثبت کن. بعد از تثبیت این مسیر به semantic benchmark و token/context audit برو.
+
+
+## 2026-10-11 — بررسی مستقیم gateway خدمت بعد از قطع اتصال Execution 2165
+- event_time: 2026-10-11T04:44:23.393Z تا 2026-10-11T04:44:25.802Z.
+- نوع شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED.
+- Product Indexer live: active=true، activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6؛ route تولیدی /webhook/service-search.
+- Service Lookup زنده: ID=gONgzHHGqdCHDDge، active=false و فقط از مسیر subworkflow اجرا می‌شود؛ نود HTTP Service Search Gateway به https://desktop-60tp8ff.tail10f800.ts.net/webhook/service-search POST می‌زند. این path با webhook تولیدی تعریف‌شده در Product Indexer تطبیق دارد.
+- Execution 2167، direct read-only search از Product Indexer با mode=search، domain=service، query=«سابقه سرویس تعویض روغن موتور پژو 206»، filters={category:تعویض و سرویس, car:پژو 206, related_product:روغن موتور}. status=success.
+- Default Data Loader1 فیلتر را به must متشکل از metadata.Category، metadata.Car و metadata.Related_Product تبدیل کرد؛ Gemini embedding و Qdrant search همگی موفق شدند.
+- خروجی Parse Product Search Results: count=2؛ Service_ID=2002 با Specification=10W40 و Service_ID=2001 با Specification=5W30. هر دو Category=تعویض و سرویس، Car=پژو 206، Related_Product=روغن موتور، Price=250000، Duration=30 دقیقه و Availability=موجود داشتند. PASS برای مسیر direct gateway + exact filtered semantic search.
+- نتیجهٔ عیب‌یابی: route و endpoint مستقیم در Execution 2167 کار کردند؛ علت خطای gateway call در Execution 2165 ثابت نشده و احتمالاً transient است، اما بدون retest caller آن را قطعاً رفع‌شده اعلام نکن. چون تست مستقیم و تست‌های قبلی PASS شده‌اند، اجرای کل caller دوباره در این لحظه لازم نیست.
+- قدم بعدی واحد: شروع semantic benchmark بدون فیلتر در Product؛ ابتدا query «محصولات برند کاسترول»، filters خالی، انتظار شناسه‌های 1004،1005،1008،1009 داخل top-10. نتیجه و rank دقیق ثبت شود.
