@@ -196,3 +196,36 @@
 ## Product follow-up query bug — Execution 2197
 - «قیمتش؟» was planned as product, but Product Query Builder output query=«price of the product» and filters empty despite recent-turn/customer context on Merge3. Product Lookup returned generic candidates. This is a demonstrated gap in the existing query-builder context regex.
 - Next: conditionally expose recent turns for short referential/price/availability follow-ups and purchase-history summary only when helpful; retest the same input.
+
+
+## نسخهٔ پایهٔ retrieval — نتیجهٔ پذیرش اولیه (2026-10-11)
+
+وضعیت کلی: **READY_FOR_NEXT_PHASE_PLANNING_WITH_LIMITATIONS**. این checkpoint اثبات می‌کند مسیرهای آزمایش‌شده به‌اندازه‌ای پایدار شده‌اند که طراحی فاز بعد با کاربر شروع شود؛ به معنی بدون‌نقص بودن همهٔ درخواست‌ها یا آماده‌بودن کامل برای production نیست.
+
+| معیار | وضعیت | شواهد / مرز نتیجه |
+|---|---|---|
+| A. پوشش دادهٔ محصول | PASS | شناسه‌های محصول 1001–1020 پیش‌تر read-back شدند و فیلدهای کلیدی با منبع تطبیق داشتند؛ تکرار بی‌دلیل ممنوع. |
+| A. پوشش دادهٔ خدمت | PASS (snapshot) | Execution 2101/2102: 50 ردیف/50 point با Service_ID 2001–2050؛ missing/extra/duplicate=0 و mismatch فیلدهای کلیدی=0 در آن snapshot. |
+| B. بازیابی معنایی محصول | PASS روی smoke set / PARTIAL برای specificity | چهار query محصول (2168–2171) اهداف را در رتبه‌های بالا آوردند؛ نتایج بدون فیلتر هنوز موارد دیگر خودرو/دسته را هم شامل می‌شوند. |
+| B. بازیابی معنایی خدمت | PASS روی smoke set / PARTIAL برای specificity | 2172: هدف‌های 2001/2002 رتبه 1–2؛ 2174: Service_ID 2006 رتبه 1؛ 2175: Service_ID 2030 رتبه 1. تعداد queryها محدود است. |
+| C. structured filters | PASS در سناریوهای آزموده‌شده | برند/خودرو/دسته/شرط عددی محصول و فیلترهای خودرو/دسته/مشخصه/related_product خدمت در آزمون‌های ثبت‌شده درست عمل کردند؛ عدم تطابق باید نتیجهٔ خالی بدهد، نه کاهش فیلتر. |
+| D. config-driven relation rules | PASS روی 3 مثال / PARTIAL برای universal generic claim | 2188 روغن موتور، 2194 فیلتر روغن و 2203 نصب باتری. Enforcer constraintهای مجاز را از config/map/filter allowlist تکمیل می‌کند، بدون overwrite. دامنه‌ها و adapterهای آینده هنوز تست نشده‌اند. |
+| E. context/token optimization | PASS برای آزمون‌های نماینده / PARTIAL برای اندازه‌گیری token واقعی | Context gating مسیر مستقیم (2191/2200) و follow-up (2197/2212) را حفظ کرد. Character proxy برای چهار JSON payload درخواست مستقیم 4596→2613 کاراکتر شد (−43.1%); شمار واقعی token در خروجی مدل موجود نبود. |
+| Product Query Builder follow-up | PASS در نمونهٔ آزموده‌شده | 2197 کوئری عمومی داشت؛ 2209 query دقیق‌تر و Product_ID 1004 رتبه 1؛ 2212 همان رفتار را با SystemMessage فشردهٔ 1445 کاراکتری نگه داشت. |
+| Product Query Builder direct regression | PASS | 2215: query «روغن موتور 10W40 کاسترول پژو 206», filters category/brand/car حفظ، Product_ID=1004 رتبه 1؛ 1005 (5W40) بعدی بود. فیلد specification در allowlist محصول نیست و نباید جعل شود. |
+| CRM-assisted real-history resolution | DEFERRED | نیازمند داده/تاریخچهٔ CRM واقعی است؛ فعلاً به‌عنوان شکست retrieval شمرده نمی‌شود و در این فاز نباید ساختگی تست شود. |
+| technical_specs | FUTURE SCOPE | طبق تصمیم قبلی خارج از محدودهٔ فعال است. |
+| Answer Multi-Agent / output aggregation / Bale send | NEXT PHASE — NOT STARTED | باید ابتدا با کاربر طراحی شود؛ در این مرحله هیچ Answer Agent ساخته یا Workflow منتشر نشده. |
+
+### تغییرات مهم روی draft
+- Task Generator relation-rule prompt-only behavior ناپایدار بود؛ نود Code با نام Enforce Configured Relation Filters بین Task Generator Agent و ورودی اول Merge4 اضافه شد.
+- Request Validator, Planner, Task Generator, CRM Dependency Check و Product Query Builder حالا ورودی context را وظیفه‌محورتر محدود می‌کنند.
+- Product Query Builder برای short follow-ups از recent turns استفاده می‌کند و در صورت نیاز last_purchase را صرفاً candidate می‌بیند؛ شناسه یا filter از history جعل نمی‌کند.
+- اجرای نهایی و cleanup: draft versionId=efec4d69-f164-47b9-a9f1-b6f878bbd367, 50 node, active=false, activeVersionId=null؛ TEMP Caller Test nodes disabled و input به مقدار پایه برگردانده شده است.
+- بکاپ sanitized نهایی: backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json. این فایل credentials/exec history ندارد و تضمین one-click import نیست.
+
+### مواردی که هنوز نباید ادعا شوند
+- اینکه همهٔ queryهای semantic یا تمام انواع پیام بدون فیلتر درست می‌شوند.
+- اینکه generic بودن برای هر domain یا هر business جدید end-to-end اثبات شده است.
+- اینکه توکن دقیق X% کم شده؛ صرفاً character-count proxy داریم.
+- اینکه CRM-assisted با سابقهٔ واقعی مشتری نهایی شده است.
