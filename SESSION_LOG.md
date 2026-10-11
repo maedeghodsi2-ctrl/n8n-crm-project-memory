@@ -690,3 +690,16 @@
 - LIVE_VERIFIED / علت مستقیم omission: در prompt projection نود Task Generator مقدار relation_rules فقط وقتی به مدل داده می‌شود که domains.length > 1. چون این تست فقط service بود، rule مربوطه به prompt نرسید. مرحلهٔ بعد فقط همین projection را تغییر داده و همان تست را دوباره اجرا کند؛ prompt system فعلاً دست‌نخورده بماند.
 - تصمیم اجرا: هیچ تغییری در Qdrant، Sheets یا ابزار پاسخ/ارسال انجام نشد. Backup پیش از غیرفعال‌سازی TEMP nodes است؛ نسخهٔ فعلی در checkpoint بالاست. هیچ workflow منتشر نشده.
 - قدم بعدی واحد: تغییر Task Generator Agent در relation_rules projection برای ارسال ruleهای مرتبط با domain منتخب حتی وقتی یک domain انتخاب شده؛ سپس یک retest با ورودی دقیق Execution 2162 و ثبت output. معیارهای گستردهٔ semantic retrieval و token optimization در RETRIEVAL_BASELINE.md هستند؛ تا گلوگاه فعلی حل نشده، به آن‌ها نپر.
+
+
+## 2026-10-11 — Task Generator relation-rule projection retest
+- event_time: 2026-10-11T04:40:00.334Z (وقت شروع execution، نه وقت نوشتن گزارش).
+- شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED + PARTIAL + BLOCKED.
+- Workflow: bale_crm 2، ID=5JoiNHqrA5YFLnYS، versionId=43056a6a-e83c-4226-8f8c-ce0eda672fdb، updatedAt=2026-10-11T04:41:00.852Z، nodeCount=49، active=false، activeVersionId=null.
+- ورودی دقیق: «تعویض روغن موتور برای پژو 206» از harness موقت caller.
+- تنها تغییر منطقی: فیلد text در Task Generator Agent؛ relation_rules اکنون بر اساس domainهای source/target انتخاب‌شده از کلیدهای relation مانند product_to_service انتخاب می‌شود، نه شرط domains.length>1.
+- Execution 2165: Task Generator خروجی mission=Retrieve service records for oil change (روغن موتور) for Peugeot 206 و filters شامل category=تعویض و سرویس، car=پژو 206، related_product=روغن موتور ساخت. این مقادیر با relation rule و فیلدهای config پشتیبانی می‌شوند. PASS برای ساخت task/filter.
+- Execution 2165: Agent 2: Service Query Builder همان سه فیلتر را بدون تغییر حفظ کرد. query نهایی «سابقه سرویس تعویض روغن موتور پژو 206» بود؛ واژگان query در semantic benchmark کلی ارزیابی می‌شود ولی فیلترها حفظ شدند.
+- Execution 2165: Call Service Lookup در HTTP Service Search Gateway با خطای «The connection to the server was closed unexpectedly, perhaps it is offline» شکست خورد. End-to-end برای این execution PARTIAL است. اجرای 2012 و 2076 قبلاً PASS بوده‌اند؛ فعلاً کل caller workflow را تکرار نکن.
+- بعد از تست، TEMP Caller Test Trigger و TEMP Caller Test Input دوباره disabled شدند. آن‌ها هنوز وجود دارند؛ حذف کامل توسط safety checker مسدود شده بود. Read-back: active=false، activeVersionId=null، 49 nodes، Edit Fields با مقدار اصلی «باتری برای پژو 206 می‌خوام». هیچ Google Sheets/Qdrant write و هیچ پیام بیرونی انجام نشد.
+- قدم بعدی: فقط connectivity/route خطای HTTP Service Search Gateway را read-only بررسی کن؛ اگر اجرای مستقیم ابزار دچار transport error مکرر شد، BLOCKED ثبت کن. بعد از تثبیت این مسیر به semantic benchmark و token/context audit برو.
