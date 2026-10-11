@@ -622,3 +622,14 @@
 - ارزیابی: PASS برای range filtering موجودی.
 - تغییرات runtime: none; read-only search only.
 - قدم بعدی: فقط مسیر caller در اطراف Edit Fields و Identify Business بررسی شود تا راهکار موقت و قابل rollback برای اجرای واقعی بدون stale input ارزیابی شود.
+
+
+## 2026-10-11 — Pre-change checkpoint for caller isolation test
+- نوع شواهد: LIVE_VERIFIED + ACTION_PLANNED.
+- Current draft snapshot before planned test: bale_crm 2 versionId=86e29f82-52e1-45f0-9b87-2cc8c5e545ca, updatedAt=2026-10-10T20:09:38.287Z, 47 nodes, inactive/unpublished; Edit Fields has original user input.
+- Historical evidence shows caller execution 2151 produced stale-looking Edit Fields output before Planner rate-limited. Cause unproven; editing caller prompts based on it is unsafe.
+- A safer diagnostic bypass is technically available: temporary Manual Trigger + Code node can emit one controlled User_ID/User_Message/User_Profile input directly to Identify Business, bypassing Edit Fields while leaving its existing connection/parameters untouched.
+- Planned single-case input: «تعویض روغن موتور برای پژو 206», User_ID=100001, User_Profile=gholi.
+- Expected observation: inspect Planner, Task Generator, Build Final Tasks, Service Query Builder and service lookup outputs; expected service task and filters that represent car and engine-oil related product where justified by the approved task.
+- Rollback plan: remove the two temporary nodes and their connections; verify 47 nodes, no TEMP nodes, original Edit Fields input, inactive/unpublished state. No data writes or outbound calls intended.
+- Current status: planned only; nodes/connections have not yet been changed.
