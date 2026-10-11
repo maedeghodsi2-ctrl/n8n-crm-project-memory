@@ -159,3 +159,12 @@
 - BLOCKED: reading existing execution 2165 node data twice failed due n8n MCP connection errors. Do not create a new execution or make a prompt change until actual rendered input and size can be checked.
 - Next: once read access recovers, inspect existing execution 2165 only at Merge3 and Task Generator Agent, measure actual projection/context size, and evaluate the smallest safe reduction against the fixed oil-change test. Do not re-audit the rest of the workflow.
 
+
+
+## Context projection optimization and relation-filter reliability — 2026-10-11
+- Task Generator context gating reduced the projected JSON payload for the fixed service request from 2591 to 2286 characters; current compact systemMessage is 2376 chars. Combined character proxy is 4662 versus previous 5403 (−13.7%; this is NOT a model tokenizer count).
+- Execution 2179 and 2182 demonstrated the three required filters can be produced/preserved: category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور. Execution 2176 and 2185 both omitted category despite relevant relation rule being present; prompt-only enforcement is therefore not stable enough.
+- Request Validator context gating passed classification/planning for the fixed query in Execution 2185; Task Generator's filter omission was the remaining failure. Query Builder preserved only the filters it received.
+- Corrective design: introduce a deterministic config-driven node after Task Generator to map matching relation-rule target fields to allowed filter aliases and add only missing constraints; do not hard-code automotive values. Keep context gating conditional and retain history/preferences when request cues indicate they matter.
+- Current live draft stays inactive/unpublished. No real customer messages or business-data writes were made in executions 2176, 2179, 2182, 2185.
+
