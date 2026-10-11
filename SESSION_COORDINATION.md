@@ -38,3 +38,11 @@
 
 ## مالکیت
 هیچ مدیر مرکزی، چت دائمی یا lock بیرونی لازم نیست. هر چت که کاربر باز می‌کند مسئول خواندن checkpoint، ادامهٔ اقدام بعدی و ثبت درست نتیجهٔ خودش است.
+
+
+## Active operation — T-091 exact-code regression
+- Recorded at: 2026-10-11T16:26:41.712Z UTC; local clock label 2026-10-11T19:26:41.712+03:00 Europe/Helsinki.
+- Task: retest current Response Guard behavior for exact product code P-206-55 using the existing manual-only caller harness. No production triggers, sends, or writes are permitted.
+- Main workflow version at checkpoint: `ae943831-65da-4f32-b73a-312554b8c61c`, 71 nodes, inactive/unpublished, zero production triggers. TEMP Caller Test Trigger/Input enabled only for manual draft tests; current input before this next run is the 55Ah battery + oil-change service scenario. No execution was running when the checkpoint was taken.
+- Supporting Execution 2321 completed successfully on the regular product+service case; do not repeat it. The exact-code result from Execution 2311 remains the issue to retest.
+- Only the exact-code test input may be changed for this run. After result, restore the prior input and disable TEMP Caller Test Trigger/Input. If another execution starts, resume it rather than launching a duplicate. Do not change Product Indexer/Qdrant/Google Sheets data while tracing.
