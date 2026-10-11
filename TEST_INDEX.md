@@ -1,12 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## T-095 latest continuation checkpoint — 2026-10-11T18:36:12.893Z UTC
+## T-095 latest continuation checkpoint — 2026-10-11T18:38:02.892Z UTC
 
-- T-095 remains in progress; no PASS/FAIL verdict for the projection yet.
-- Execution 2349: terminal `error` (Customer State Groq `Connection error.`; Product Evidence and Response Guard were not reached).
-- Controlled same-scenario retry: **Execution 2354**, manual mode, accepted as `started`.
-- At start, live workflow version `2b2cfece-cd85-42e1-99b1-c16308f3867b`, inactive/unpublished; temporary caller nodes enabled for this test and combined input read back exactly.
-- Expected next steps: inspect Execution 2354 only, restore temporary input + disable both temporary nodes, live read-back; record all evidence. Do not launch a parallel run.
+- T-095 status: **BLOCKED/INCONCLUSIVE** pending upstream connection diagnosis; do not count as a projection PASS or FAIL.
+- Execution 2349: `error`, 2026-10-11T17:42:36.316Z–17:43:58.834Z, connection error at `Groq - Customer State [GPT-OSS-120B]`; Product Evidence and Guard not reached.
+- Execution 2354: `error`, 2026-10-11T18:36:00.819Z–18:36:28.842Z, server connection closed at `Load Business Profile`; Product Evidence and Guard not reached.
+- Live workflow after restoration: version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`, inactive/unpublished, 71 nodes; both TEMP caller nodes disabled and input restored to service-only.
+- Next action: inspect the two failing upstream dependencies without a workflow run; no third attempt until stable connectivity is verified. Same logical test ID remains T-095.
+
 ## قرارداد شماره‌گذاری
 
 1. شناسهٔ آزمون پروژه مثل T-082 با n8n execution ID مثل 2215 فرق دارد؛ هر دو باید ثبت شوند.
