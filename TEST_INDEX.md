@@ -1,12 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## T-095 latest continuation checkpoint — 2026-10-11T18:38:02.892Z UTC
+## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
 
-- T-095 status: **BLOCKED/INCONCLUSIVE** pending upstream connection diagnosis; do not count as a projection PASS or FAIL.
-- Execution 2349: `error`, 2026-10-11T17:42:36.316Z–17:43:58.834Z, connection error at `Groq - Customer State [GPT-OSS-120B]`; Product Evidence and Guard not reached.
-- Execution 2354: `error`, 2026-10-11T18:36:00.819Z–18:36:28.842Z, server connection closed at `Load Business Profile`; Product Evidence and Guard not reached.
-- Live workflow after restoration: version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`, inactive/unpublished, 71 nodes; both TEMP caller nodes disabled and input restored to service-only.
-- Next action: inspect the two failing upstream dependencies without a workflow run; no third attempt until stable connectivity is verified. Same logical test ID remains T-095.
+- Status: **BLOCKED/INCONCLUSIVE** pending upstream connection health checks; no projection regression PASS or FAIL.
+- Execution 2349: error at Customer State Groq connection; Product Evidence and Guard not reached.
+- Execution 2354: error at Load Business Profile server connection; Product Evidence and Guard not reached.
+- Offline structural check using the saved request data from Execution 2349: input had one product task + one service task; exact projection logic retains only the product task plus message/requested_domains and shrinks serialized request data from 798 to 386 characters. This is not a live agent run.
+- Latest workflow state: version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`, inactive/unpublished; TEMP caller nodes disabled, input restored service-only; projection change remains applied.
+- Next: manually verify the existing Google Sheets and Groq connection/credential health in n8n. No third run until healthy; continue under the same T-095 ID.
 
 ## قرارداد شماره‌گذاری
 
