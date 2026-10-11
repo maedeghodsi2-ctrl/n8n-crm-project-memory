@@ -1,26 +1,38 @@
-# NEXT ACTION — secure Indexer endpoints and API key before runtime tests
+# NEXT ACTION — controlled Answer System integration test
 
-## Current live state
-- Main workflow `bale_crm 2`: ID `5JoiNHqrA5YFLnYS`, versionId `c1b1416a-b68c-4009-bdf0-1848a0bf1102`, 71 nodes, inactive/unpublished, no active version, no production trigger.
-- Product Indexer: ID `HWl3w4iMas70Owsq`, draft versionId `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active=true but activeVersionId=`38f32a65-5c5e-456c-b565-893d197fc7e6`; draft and active differ in four nodes. Two draft-only search validators have been added; they are not yet serving the active version.
-- Product/Service Lookup endpoints call the Product Indexer `product-search` and `service-search` webhooks.
-- Main workflow scaffold: schema validation PASS for 21 new nodes; runtime T-085 is still unrun; all six new Groq credentials are unassigned.
-- Backup of restored main before-state: `backups/bale_crm_2_live_pre_recovery_49nodes_2026-10-11.json`.
-- Indexer draft/active audit snapshot: `backups/product_indexer_draft_search_guards_2026-10-11.json`.
+## Live workflow state
+- Main workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `990155a5-a9bd-495a-9122-b4c09ba9ab77`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`.
+- Six model nodes are routed and configured in the draft:
+  - Customer State & Style Analyst — `openai/gpt-oss-20b`
+  - CRM Question Prioritizer — `openai/gpt-oss-120b`
+  - Product Evidence Analyst — `openai/gpt-oss-120b`
+  - Service Evidence Analyst — `openai/gpt-oss-20b`
+  - Response Strategy Agent — `openai/gpt-oss-120b`
+  - Response Writer Agent — `openai/gpt-oss-120b`
+- Six named Groq credentials were assigned through six successful workflow update operations. Exact dedicated credentials were smoke-tested individually in temporary workflow `lTrzpy8mTuNLvcxP`, execution 2234: each returned `OK`, with no authentication/API error.
+- Model benchmark workflow `vmGkabR135pTgfPi` remains inactive. Execution 2232 gave useful GPT-OSS smoke outputs but Qwen hit an output-token-per-minute rate limit. Execution 2233 fit all three models under a 250-token output ceiling, but GPT-OSS outputs were truncated. Treat the comparison as qualitative/provisional, not as a definitive benchmark.
+- Detailed sanitized checkpoint: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
+- The main workflow is still **unpublished/inactive**; the latest integrated Answer System runtime test has not been run.
 
-## Immediate priority
-1. **Rotate/revoke the inline Gemini API key** present in the Product Indexer `HTTP Gemini` header. Do not paste any key in chat. Then replace the inline header with a secure credential-based setup.
-2. Configure authentication for the Product Indexer webhooks before publishing a guarded version. The recorded request uses Tailscale Funnel, and the current node settings are unauthenticated. The shared loader defaults to indexing when mode/operation is absent, so search endpoints must remain query-only. The extra UUID webhook appears unreferenced by workflows available to MCP but may be an external ingestion path; do not disable it until external use is ruled out or it is authenticated.
-3. Verify Qdrant's network binding/firewall. Current HTTP REST requests to `host.docker.internal:6333` work without an auth header; confirm Qdrant isn't externally reachable. For production/multi-host, configure Qdrant authentication and TLS.
+## Next action: T-086
+Run one controlled draft-only integration test on `bale_crm 2` using synthetic input and pinned/mocked external inputs where appropriate. Validate:
+1. All six Agent/model branches execute with the intended credentials/models.
+2. The request is fully covered; the Response Writer returns the required `answer-system/0.1.0` JSON contract.
+3. Unknown price and stock remain unknown; a catalog match is not presented as confirmed stock.
+4. Empty/error/partial retrieval is disclosed correctly, CRM evidence is not invented, and output evidence IDs refer to supplied test records.
+5. Record execution ID, statuses, latency, model errors, actual token usage if available, and concise output excerpts.
 
-## After security decisions
-- Get explicit approval before publishing Product Indexer changes; never publish/activate automatically.
-- Assign credentials to the six new Groq model nodes in `bale_crm 2` via n8n Credentials; don't paste secrets in chat.
-- Then execute one controlled draft-only test as T-085 and record actual token usage if provided (otherwise label character counts as proxy), latency, errors and Agent outputs.
-- Only after answer-system behavior passes should customer-sheet writeback be designed against the real sheet schema.
+## Safety and user choices
+- Keep this test **manual/draft-only**. Do not publish/activate the main workflow.
+- Do not create an outbound Bale/send path, send messages, or write to Google Sheets, Qdrant or CRM.
+- User explicitly asked that the inline Gemini key in Product Indexer's `HTTP Gemini` node remain unchanged, and said Qdrant auth/network/TLS configuration is not important to them. Those settings have not been changed; do not modify them unless the user revises this instruction.
+- The existing Product Indexer draft-versus-active mismatch and webhook configuration are separate work; don't publish or alter them as part of T-086.
+- Existing non-blocking disconnected `Edit Fields` warning in `bale_crm 2` remains.
+- Secrets must never be pasted into chat or stored in project checkpoint files.
 
-## Scope and safety
-- No outbound Bale path, no real message sent.
-- No writes to Google Sheets, Qdrant or CRM in this checkpoint.
-- Survey and proactive follow-up/lifecycle messaging remain a later phase.
-- The existing Product/Service search endpoints cannot be deleted as test nodes: the lookup subworkflows actively reference them.
+## Suggested run order
+1. Read the live main workflow before testing, and confirm it remains inactive with no outbound path.
+2. Snapshot the current draft and relevant model/prompts in a sanitized backup before any additional edits.
+3. Use a synthetic request with a deliberately missing price/stock and one known product record. Mock/pin external lookups so no production service/write occurs.
+4. Execute the manual draft, inspect each Agent output and Response Guard, and correct only test-discovered defects in small steps.
+5. Update `CURRENT_STATE.md`, `TEST_INDEX.md` and append evidence to `SESSION_LOG.md`. Next new logical test after T-085 is T-086; retries of T-086 keep the same test ID.
