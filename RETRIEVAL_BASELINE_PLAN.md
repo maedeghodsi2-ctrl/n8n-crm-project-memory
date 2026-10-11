@@ -83,3 +83,5 @@ Important historical principle: do not run three searches plus three extra LLM a
 - [x] Numeric price range (Execution 2159): min_price=1,000,000 / max_price=1,300,000 generated Qdrant Price range filters and returned only IDs 1006 (1,180,000) and 1005 (1,250,000), count=2.
 
 - [x] Direct product ID filter (Execution 2160): Product_ID=1009 returns exactly one row with expected car/brand/price/inventory; qdrant_filter uses metadata.Product_ID exact match.
+
+- [x] Numeric inventory range (Execution 2161): min_inventory=10/max_inventory=20 generated metadata.Inventory range and returned 10 IDs, all with inventory 10–20; no out-of-range values.
