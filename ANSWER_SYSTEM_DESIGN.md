@@ -1,4 +1,4 @@
-# Answer System Design — Draft v0.1
+# Answer System Design — Draft v0.2
 
 ## هدف و وضعیت
 این سند نقطهٔ شروع طراحی «سیستم پاسخ‌گوی چندعامله» است که بعد از پایان Retrieval Baseline و aggregation v1.0.0 ساخته می‌شود. این نسخه، اهداف و قرارداد پیشنهادی را از تصمیم‌های قبلی پروژه و دستور فعلی کاربر جمع‌بندی می‌کند؛ هنوز روی workflow پیاده‌سازی یا منتشر نشده و در صورت نیاز باید پیش از نوشتن نودهای پاسخ‌گو با کاربر اصلاح شود.
@@ -168,3 +168,48 @@
 - Design draft: آماده برای بررسی/اصلاح؛ هنوز در n8n پیاده‌سازی نشده.
 - Workflow publication/outbound: ممنوع تا اعلام جداگانه.
 - Retrieval contract: `retrieval-aggregation/1.0.0` ثابت و نقطهٔ ورودی پاسخ‌گو.
+
+ 
+## 10. CRM-aware multi-agent scaffold — Draft v0.2 checkpoint (2026-10-11)
+
+This revision incorporates the user's CRM goals while preserving one customer-facing response and the stable retrieval aggregation contract.
+
+### Runtime shape added to the inactive draft
+
+`Knowledge Builder`
+→ `Build Answer Context` (deterministic projection, no LLM, no writes)
+→ parallel analysis:
+- `Customer State & Style Analyst`: stage/intent, communication style, relevant confirmed facts, complaint/support and human-handoff signal.
+- `CRM Question Prioritizer`: resolve an existing open question when clearly answered; propose at most one material question to ask now; defer only a small number of high-value fields with a future trigger; no survey tasks in this phase.
+- `Product Evidence Analyst`: evidence-only product summaries, conditional on product being requested.
+- `Service Evidence Analyst`: evidence-only service summaries, conditional on service being requested.
+→ `Merge Answer Analyses` and `Build Response Planning Context`
+→ `Response Strategy Agent` (decides objectives, sections, selection IDs, ask/defer, tone/length, sales intensity and human handoff; does not write prose)
+→ `Build Response Writer Context`
+→ `Response Writer Agent` (the only customer-facing writer)
+→ `Response Guard` (deterministic contract, retrieval-status and evidence-ID checks; not a semantic fact checker).
+
+The product and service agents are guarded by IF nodes so a non-requested domain does not consume an LLM call. If not requested, a deterministic skip record is sent to the analysis merge. The final output is not connected to a Send/Bale path.
+
+### CRM open-question policy
+
+- Store important, unresolved questions with a stable question ID, target field, priority, ask condition, attempt state and answer/source when resolved.
+- Do not ask on every turn: at most one current question, only when its answer materially affects the present request. Otherwise defer it; survey/satisfaction collection is out of scope for this response phase.
+- If the current message clearly answers an open question, emit a structured resolution/update candidate with its source and value. If information is found in reliable memory, reuse it and avoid asking again.
+- Closing a question means taking it out of the active question list, not deleting the historical record.
+- This scaffold currently emits proposed CRM updates as guarded output. It does **not** yet write to Google Sheets. The actual customer-sheet commit/write must be designed against the real sheet schema before being connected.
+
+### Token and concurrency policy
+
+- Each role receives only its assigned projection; raw retrieval diagnostics and unrelated domains are not passed in prompts.
+- Customer/style and CRM-question analysis can run in parallel with the conditional domain evidence agents. The strategy and writer run after those outputs are merged because their decisions depend on the analysis.
+- Separate API keys in the same Groq organization do not multiply organization-level TPM. Project-specific credentials help separation/usage tracking and per-project model limits, but organization limits remain the upper bound. Source: https://console.groq.com/docs/rate-limits and https://console.groq.com/docs/projects.
+- Model nodes currently use these configured model IDs: GPT-OSS-20B (customer/state and service evidence), Qwen 3.8 27B (CRM questions and strategy), and GPT-OSS-120B (product evidence and final writer). Actual availability and limits must be confirmed in the user's Groq console.
+- All six Groq model nodes were added without credentials. Do not execute until credentials are assigned. A credential per node is an access/audit choice, not a way to multiply the same organization's quota.
+
+### Current implementation limits
+
+- This is scaffolding only. It has not been executed because the six Groq credentials are intentionally pending.
+- Customer sheet writes, survey, scheduled follow-up/lifecycle engine, human support inbox/assignment, semantic LLM review and outbound message delivery are not implemented in this step.
+- The deterministic Response Guard checks schema, required retrieval status, non-empty answer and referenced evidence IDs only; it does not prove semantic truth by itself.
+- The context projection caps each requested domain at 12 records; if more are returned it marks truncation and the downstream agents must not claim an exhaustive result.
