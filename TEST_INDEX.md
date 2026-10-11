@@ -1,5 +1,12 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
+## Continuation note — 2026-10-11T20:10:04.772Z UTC (precheck only; no T-095 verdict)
+
+- Execution 2355: `TEMP - Groq Credential Smoke Test (inactive)` succeeded in manual mode; all six synthetic `OK` branches returned success. This is a Groq connectivity precheck, not T-095 answer-path acceptance.
+- Execution 2349 detailed failure: Groq chat-completions connection ended before TLS was established. No evidence here of an invalid key. Customer State in the smoke workflow used 20B, while the main Customer State node uses 120B, so that exact combination remains to be checked.
+- The user directed that Google Sheets work be deferred until the answer path and message-send path are complete/tested. No Sheet lookup/update is to be part of this phase.
+- The next T-095 mixed-domain answer-path test must use the saved Build Answer Context from Execution 2349 as mocked input and invoke actual downstream Groq agents without live Sheets calls. Attempts to retrieve that saved execution data now hit intermittent n8n connection failures; no main-workflow execution ID or PASS/FAIL verdict was created for T-095.
+
 ## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
 
 - Status: **BLOCKED/INCONCLUSIVE** pending upstream connection health checks; no projection regression PASS or FAIL.
