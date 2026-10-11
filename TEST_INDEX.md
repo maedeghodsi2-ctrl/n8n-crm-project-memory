@@ -2,11 +2,12 @@
 
 ## نشانگر ادامهٔ پروژه
 
-- Last indexed test: **T-081**
-- Last known completed test: **T-081 → n8n Execution 2215** (Direct Product Query Builder regression, PASS).
-- Next new test number: **T-082**.
-- Live workflow pointer at closure: bale_crm 2 / workflow ID 5JoiNHqrA5YFLnYS / versionId efec4d69-f164-47b9-a9f1-b6f878bbd367 / inactive, unpublished / 50 nodes.
-- Final backup: backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json.
+- Last indexed test: **T-084**
+- Last known completed test: **T-084 → n8n Execution 2231** (controlled retrieval-error capture, PASS).
+- Next new test number: **T-085**.
+- Live workflow pointer at closure: bale_crm 2 / workflow ID 5JoiNHqrA5YFLnYS / versionId 3283a019-01b6-4264-b67a-12f5823058ed / inactive, unpublished / 50 nodes.
+- Final post-aggregation backup: backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json.
+- Output contract: RETRIEVAL_OUTPUT_CONTRACT.md, version retrieval-aggregation/1.0.0.
 - Test index is navigation metadata; the full evidence remains in SESSION_LOG.md and RETRIEVAL_BASELINE.md.
 - هیچ مدیر مرکزی یا چت مالک وجود ندارد؛ هر نشست بعدی همین checkpoint را می‌خواند و ادامه می‌دهد.
 
@@ -101,6 +102,9 @@
 | T-079 | 2206 | Follow-up query after context projection only: generic ‘price’, target rank 4 | PARTIAL |
 | T-080 | 2212 | Follow-up reference resolution with compact prompt | PASS target Product_ID 1004 rank #1 |
 | T-081 | 2215 | Direct product query regression: Castrol 10W40 / Peugeot 206 | PASS Product_ID 1004 rank #1 |
+| T-082 | 2218, 2223 | Deterministic product+service aggregation contract; 2218 initially exposed mirrored Merge raw-count double-count; fixed and rerun at 2223 | PASS on accepted rerun 2223: Product_ID 1004/1005; Service_ID 2001/2002; both domains success; overall complete; raw counts correct |
+| T-083 | 2228 | Explicit no-match product lookup (fake brand TEST-BRAND-987) | PASS: product status=empty, result_count=0, no issues |
+| T-084 | 2231 | Controlled error on Product Lookup child workflow | PASS: error captured as product status=error; overall failed; required_retrieval_complete=false; lookup_error issue emitted; main execution completed successfully |
 
 ## تفسیر مهم
 - «PASS» فقط به همان ورودی/هدف ثبت‌شده اشاره دارد، نه به اثبات درست‌بودن همهٔ درخواست‌ها.
