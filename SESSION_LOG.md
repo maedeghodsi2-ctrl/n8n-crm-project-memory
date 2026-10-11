@@ -937,3 +937,21 @@
 - Including the Task Generator projection (2591 -> 2286 chars), four dynamic JSON sections decreased from 4596 to 2613 chars (saved 1983 chars / 43.1%). Task Generator systemMessage also shortened from 2812 to 2376 chars, so combined char proxy 5403 -> 4662 for that node.
 - These are character-count proxies, not token counts. Execution metadata exposed no tokenizer input/output usage fields; do not claim measured token savings. The retrieved node metadata only included agent iteration/status timing and success flags.
 - A sanitized full draft backup including these changes is at backups/bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json, workflow versionId=50dffb34-c8ec-42db-8b0b-7a7bee68cb14, inactive/unpublished.
+
+
+## 2026-10-11 — Relation rule #3, battery installation (Execution 2203)
+- recorded_at_utc: 2026-10-11T05:32:56.130Z
+- recorded_at_local: 2026-10-11T08:32:56+03:00 Europe/Helsinki
+- event_time: 2026-10-11T05:30:29.810Z to 2026-10-11T05:30:47.818Z.
+- Evidence: EXECUTION_VERIFIED + LIVE_VERIFIED.
+- Input: «نصب باتری برای پژو 206».
+- Request Validator=planner/business_request; Planner required_domains=[service]; Task Generator returned category=نصب و تعویض, car=پژو 206, related_product=باتری. The deterministic enforcer preserved these; CRM Dependency Check set execution_route=direct; last node=Knowledge Builder; status=success; pinData empty.
+- Verdict: PASS for the third relation-rule workflow case and a distinct target category (not the common «تعویض و سرویس»). Because Task Generator already emitted category and related_product, this test primarily proves preservation/routing for the distinct category, not enforcer backfill for this specific rule.
+- TEMP nodes disabled after test; test input restored to the fixed engine-oil request; live read-back shows workflow inactive/unpublished, nodeCount=50, activeVersionId=null.
+- Latest sanitized post-test draft backup: backups/bale_crm_2_retrieval_baseline_verified_2026-10-11.json.
+
+## 2026-10-11 — Product Query Builder short-follow-up defect found (Execution 2197 review)
+- Evidence: EXECUTION_VERIFIED + INFERENCE from expected item context.
+- On follow-up «قیمتش؟», Merge3 carried 6 recent turns and last_purchase text «روغن 206 10W40 کاسترول». Planner selected product, but Agent 1: Product Query Builder output query=«price of the product» with empty filters; Product Lookup returned generic top-10 candidates including unrelated vehicles/categories rather than resolving the intended referent.
+- Cause visible in live prompt projection: the Product Query Builder's reference-context regex only catches explicit historical phrases such as همون/قبلی/دفعه قبل and does not catch short follow-ups such as «قیمتش؟». Therefore it omitted recent turns and last_purchase context in this request.
+- Next: add a generic, limited recent-turn projection for short/pronoun follow-ups, and include purchase-history summary only when a historical/price follow-up needs it. Retest the same «قیمتش؟» path; do not infer a stable ID unless the data provides it.
