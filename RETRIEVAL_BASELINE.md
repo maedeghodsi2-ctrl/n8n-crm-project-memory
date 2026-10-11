@@ -90,3 +90,10 @@
 - Expected IDs 1004,1005,1008,1009 در ranks 1,2,4,3 قرار گرفتند؛ recall@10=1.0؛ precision@10=0.40 چون شش خروجی دیگر از برندهای دیگرند.
 - Verdict: candidate recall/ranking PASS؛ unfiltered specificity PARTIAL. این محدودیت به نفع حفظ فیلترهای دقیق است، نه دلیل حذف semantic search.
 - Next query: «روغن مناسب پژو 206» بدون فیلتر؛ expected IDs 1001,1004,1005,1006 in top-10.
+
+ 
+## Semantic baseline Product #2 — Execution 2169
+- Query: «روغن مناسب پژو 206»; no filters; limit=10.
+- Expected IDs 1001,1004,1005,1006 occupy ranks 1–4 (actual order 1001,1006,1005,1004); recall@10=4/4, precision@10=0.40 for this narrow ground-truth set.
+- Lower ranks included the 206 oil filter and oil/filter results for 207/405. Verdict: top-rank/candidate recall PASS; specificity without exact filters PARTIAL.
+- Next: «فیلتر روغن برای پژو 206» without filters; expected 1003 top-3.
