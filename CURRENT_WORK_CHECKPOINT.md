@@ -137,3 +137,13 @@ After every coherent milestone:
 - Evaluation: PASS for direct-ID exact filtering and key payload fields.
 - Runtime/data changes: read-only search only.
 - Next exact action: inventory range test with filters={min_inventory:10,max_inventory:20}; expected IDs 1001,1002,1005,1007,1009,1011,1012,1013,1015,1018 (10 records in the current Product catalog).
+
+
+## Structured query milestone — Execution 2161
+- Event time: 2026-10-11T04:29:53.378Z–2026-10-11T04:29:55.200Z.
+- Input: Product Indexer, mode=search, domain=product; query=«محصولات با موجودی بین 10 تا 20»; filters={min_inventory:10,max_inventory:20}.
+- Qdrant filter: must=[{key:metadata.Inventory,range:{gte:10,lte:20}}].
+- Output count=10 and all 10 IDs match the expected source set: 1011 (18), 1002 (20), 1012 (16), 1018 (10), 1009 (14), 1013 (11), 1015 (13), 1007 (10), 1001 (15), 1005 (12). No out-of-range inventory.
+- Evaluation: PASS for numeric inventory range.
+- Runtime/data changes: read-only search only.
+- Next exact action: inspect caller workflow connections only around Edit Fields → Identify Business and available temporary node operations. Goal: test the caller's task/Query Builder path without passing through the stale Edit Fields output; if this can be done with a temporary bypass, back it out and read back workflow state. Do not alter prompts until a valid caller execution reaches the target node.
