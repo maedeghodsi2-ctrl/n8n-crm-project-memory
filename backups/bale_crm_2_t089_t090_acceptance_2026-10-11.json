@@ -1,0 +1,158 @@
+{
+  "schema": "n8n-crm-test-report/v1",
+  "test_ids": [
+    "T-089",
+    "T-090"
+  ],
+  "recorded_at_utc": "2026-10-11T15:56:01.870Z",
+  "workflow": {
+    "name": "bale_crm 2",
+    "id": "5JoiNHqrA5YFLnYS",
+    "final_version_id": "01b2ab6a-0967-45e1-a712-7fa63cdce5f6",
+    "node_count": 71,
+    "active": false,
+    "active_version_id": null,
+    "production_trigger_count": 0
+  },
+  "current_currency_configuration": {
+    "business_id": "A001",
+    "business_name": "اتو سرویس رضایی",
+    "price_currency_unit": "تومان",
+    "strategy": "Temporary pilot-only workflow fallback. Explicit row.price_currency_unit takes precedence; other business IDs do not inherit Toman.",
+    "google_sheet_modified": false
+  },
+  "test_runs": [
+    {
+      "execution_id": "2292",
+      "test": "T-089 product-only live lookup",
+      "status": "PASS",
+      "requested_domains": [
+        "product"
+      ],
+      "observed": {
+        "product_id": 1016,
+        "name": "باتری 55 آمپر",
+        "car": "پژو 206",
+        "price": 3200000,
+        "inventory": 5,
+        "final_answer_price": "3,200,000 تومان",
+        "final_answer_inventory": "5 عدد",
+        "answer_status": "complete",
+        "guard_status": "passed"
+      },
+      "limitations": [
+        "This query did not test the exact catalog code P-206-55; source record 1016 has no such code."
+      ]
+    },
+    {
+      "execution_id": "2295",
+      "test": "T-089 service-only live lookup before alias normalization",
+      "status": "PASS_WITH_LIMITATIONS",
+      "lookup": {
+        "count": 5,
+        "service_ids": [
+          2001,
+          2002,
+          2003,
+          2004,
+          2005
+        ],
+        "vehicles": [
+          "پژو 206",
+          "پژو 206",
+          "پژو 207",
+          "پژو 405",
+          "سمند"
+        ]
+      },
+      "final_answer": {
+        "price": "250,000 تومان",
+        "duration": "30 دقیقه",
+        "answer_status": "complete",
+        "guard_status": "passed"
+      },
+      "finding": "Task Generator emitted configured filters with title-cased keys Category/Car/Related_Product; Enforce Configured Relation Filters added lowercase relation keys but did not canonicalize existing keys; Build Final Tasks removed unsupported upper-case keys. The explicit car constraint was therefore lost downstream."
+    },
+    {
+      "execution_id": "2298",
+      "test": "T-089 service-only rerun after availability evidence ledger fix",
+      "status": "PASS_WITH_LIMITATIONS",
+      "lookup": {
+        "count": 5,
+        "service_ids": [
+          2001,
+          2002,
+          2003,
+          2004,
+          2005
+        ]
+      },
+      "final_answer": {
+        "price": "250,000 تومان",
+        "duration": "30 دقیقه",
+        "answer_status": "complete",
+        "guard_status": "passed"
+      },
+      "finding": "Final answer used the correct Peugeot 206 service records, and Guard retained Availability in evidence fields, but raw lookup remained over-broad until filter-key normalization was fixed."
+    },
+    {
+      "execution_id": "2301",
+      "test": "T-090 generic configured-alias normalization",
+      "status": "PASS",
+      "input": "هزینه تعویض روغن موتور برای پژو 206 چقدر است و چه مدت طول می‌کشد؟",
+      "task_filters_after_normalization": {
+        "category": "تعویض و سرویس",
+        "car": "پژو 206",
+        "related_product": "روغن موتور"
+      },
+      "lookup": {
+        "count": 2,
+        "service_ids": [
+          2001,
+          2002
+        ],
+        "vehicles": [
+          "پژو 206",
+          "پژو 206"
+        ]
+      },
+      "final_answer": {
+        "price": "250,000 تومان",
+        "duration": "30 دقیقه",
+        "availability_claim": "دو نوع روغن 5W30 و 10W40 موجود هستند",
+        "answer_status": "complete",
+        "guard_status": "passed"
+      },
+      "evidence_fields": [
+        "Price",
+        "Duration",
+        "Specification",
+        "Availability"
+      ]
+    }
+  ],
+  "changes": [
+    "T-088 currency field passes through Business Profile, Knowledge Builder, Answer Context, Response Planning Context, Response Writer Context and Response Guard.",
+    "Response Guard aligns evidence fields with grounded positive service-availability wording when the cited source explicitly provides Availability.",
+    "Enforce Configured Relation Filters canonicalizes each task filter key case-insensitively against the alias names declared for that domain in Business Config. Conflicting values in equivalent aliases fail explicitly rather than silently selecting one.",
+    "Unknown filter keys remain subject to Build Final Tasks domain-config validation."
+  ],
+  "safety": {
+    "workflow_published": false,
+    "outbound_messages": 0,
+    "google_sheets_writes": 0,
+    "qdrant_writes": 0,
+    "crm_writes": 0,
+    "product_indexer_gemini_key_changed": false,
+    "qdrant_security_settings_changed": false,
+    "temporary_caller_nodes_disabled": true,
+    "temporary_caller_input_restored": true,
+    "response_guard_has_outgoing_connection": false
+  },
+  "remaining_limitations": [
+    "Product_ID 1016 (Battery 55Ah) does not provide source evidence for exact code P-206-55. Do not assert that code belongs to the product without source evidence.",
+    "Single-domain tests cover representative cases only; the acceptance suite is not exhaustive.",
+    "Business A001 uses a temporary workflow-level Toman fallback. The shared Google Sheet configuration schema has not been modified."
+  ],
+  "next_action": "T-091: trace exact product code P-206-55 through the Product source row, indexing metadata and retrieval output. Determine whether the code is absent at source or omitted during indexing; do not create an unverified mapping or write data without explicit evidence and target."
+}
