@@ -81,3 +81,5 @@ Important historical principle: do not run three searches plus three extra LLM a
 - [x] No-filter product query «روغن موتور برای پژو 206» (Execution 2158): 1001, 1006, 1004, 1005 occupy ranks 1–4, scores .83114, .80530, .80327, .80184.
 
 - [x] Numeric price range (Execution 2159): min_price=1,000,000 / max_price=1,300,000 generated Qdrant Price range filters and returned only IDs 1006 (1,180,000) and 1005 (1,250,000), count=2.
+
+- [x] Direct product ID filter (Execution 2160): Product_ID=1009 returns exactly one row with expected car/brand/price/inventory; qdrant_filter uses metadata.Product_ID exact match.
