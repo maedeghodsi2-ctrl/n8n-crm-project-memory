@@ -1,4 +1,4 @@
-# Answer System Design — Draft v0.4
+# Answer System Design — Draft v0.5
 
 ## هدف و وضعیت
 این سند طراحی سیستم پاسخ‌گوی چندعامله و وضعیت اسکلت ایجادشده در Draft workflow را ثبت می‌کند. نودهای اولیه در n8n ساخته شده‌اند، اما به دلیل Credentialهای Groq که هنوز تنظیم نشده‌اند، مسیر پاسخ‌گویی runtime اجرا و آزموده نشده است. Workflow همچنان inactive و unpublished است.
@@ -243,3 +243,15 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Separate remaining catalog issue: Product_ID 1016 has no source evidence for exact model code P-206-55. The writer disclosed uncertainty. Do not treat semantic match as exact code confirmation. T-091 should trace source-row fields, Product Indexer metadata, and lookup output before choosing a fix.
 - Final T-090 live draft: 01b2ab6a-0967-45e1-a712-7fa63cdce5f6, 71 nodes, inactive/unpublished, no production triggers; TEMP caller nodes disabled and restored; Response Guard remains disconnected.
 - Snapshot/report: backups/bale_crm_2_t090_filter_normalization_final_2026-10-11.json, backups/bale_crm_2_t089_t090_acceptance_2026-10-11.json.
+
+
+## 14. T-091 through T-094 source/schema, exact-code safety and acceptance — 2026-10-11T16:29:00.090Z
+- T-091 read the live Google Sheet Bale_CRM_Test/product through temporary read-only execution 2304 (helper archived afterward). It returned 20 rows with columns Product_ID, Name, Category, Price, Inventory, Brand, Car, Description. Product 1016 is battery 55Ah for Peugeot 206 with price 3,200,000, stock 5, brand Sepahan, no exact P-206-55 code.
+- Active Product Indexer payload is explicitly assembled with Product_ID, Name, Category, Price, Inventory, Description, Brand, Car. Query preserved P-206-55 but retrieval returned Product_ID 1016 semantically; do not treat it as exact-code match.
+- T-092 Response Guard recognizes explicit model/code-like identifiers; if missing from product records it marks unresolved/partial/review-required, rewrites unsupported exact-match wording to source-grounded record details, and keeps a corresponding CRM memory candidate as mentioned, not confirmed. Execution 2314 is accepted after earlier failed iterations.
+- T-093 Execution 2317: normal no-code product query passed with 3,200,000 Toman and Inventory 5; no false code-warning.
+- T-094 Execution 2321: mixed product+service query passed. Product 1016 for Peugeot 206; services 2002/2001 for Peugeot 206 only, price 250,000 Toman, duration 30 minutes, availability/specs supported. Both domain evidence entries present; Guard passed.
+- Pilot currency: only business A001 defaults to Toman as a temporary workflow-level assumption; explicit source price_currency_unit takes precedence. No sheet values or schema were written.
+- Final state: workflow version ae943831-65da-4f32-b73a-312554b8c61c, 71 nodes, inactive/unpublished, no production triggers; test callers disabled/restored, temporary source reader/trigger removed or archived, Response Guard disconnected. No business-data writes or outgoing messages.
+- Source limitation: exact Product_Code filtering cannot be proven until authoritative codes exist in source and are carried in the index payload. Do not populate P-206-55 without an authoritative mapping.
+- Next acceptance step: T-095 audit role-specific Answer System projections and character sizes on execution 2321. Character counts are proxies, not exact token usage.
