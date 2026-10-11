@@ -1,0 +1,102 @@
+{
+  "title": "T-087 Answer System edge-case test report",
+  "dateUtc": "2026-10-11T14:07:30Z",
+  "workflowId": "5JoiNHqrA5YFLnYS",
+  "finalDraftVersionId": "40a6c881-8b3f-4cf2-9603-48fe1de6950e",
+  "status": "PASS WITH LIMITATIONS",
+  "testExecutions": [
+    {
+      "id": "2266",
+      "scenario": "product-only; prices present, Inventory null/absent, no quality evidence, unit unknown",
+      "result": "Success through Response Guard; partial/review_required; unit and inventory limitations visible; no unsupported quality comparison."
+    },
+    {
+      "id": "2268",
+      "scenario": "service-only partial retrieval; Price and Availability absent",
+      "result": "Initial defect found: writer asserted service availability; drove guard fix."
+    },
+    {
+      "id": "2269",
+      "scenario": "service-only partial retrieval rerun",
+      "result": "Question-form mismatch was narrowed; used to drive normalization/further guard fixes."
+    },
+    {
+      "id": "2270",
+      "scenario": "product retrieval empty, pre-status-disclosure fix",
+      "result": "No stock claim; motivated explicit empty-result disclosure."
+    },
+    {
+      "id": "2272",
+      "scenario": "product retrieval error, pre-CRM prompt fix",
+      "result": "CRM asked about store/location unnecessarily; prompted strict ask_now=null policy on lookup failure."
+    },
+    {
+      "id": "2275",
+      "scenario": "product retrieval error after CRM/status-disclosure fix",
+      "result": "Success; ask_now=null despite deferred store question; writer did not ask it; Guard disclosed error and marked review_required."
+    },
+    {
+      "id": "2276",
+      "scenario": "product-only, numeric prices, Inventory null/absent, no quality evidence, ask_now=null",
+      "result": "Success; prices shown without invented currency; inventory unknown; quality comparison unsupported; Guard marks unresolved currency, inventory and review_required."
+    },
+    {
+      "id": "2277",
+      "scenario": "service-only partial retrieval, Price/Availability absent, after availability/ask suppression fixes",
+      "result": "Success; writer generated positive service-availability claim but Guard removed it, preserved unresolved price/booking availability, disclosed partial retrieval and set review_required."
+    },
+    {
+      "id": "2278",
+      "scenario": "product Inventory=0, stock inquiry",
+      "result": "Success; writer correctly stated zero inventory/out of stock based on source value 0; Guard passed."
+    },
+    {
+      "id": "2279",
+      "scenario": "product retrieval missing_result",
+      "result": "Success; no claim of empty-search success; Guard appended missing-result disclosure, marked review_required."
+    },
+    {
+      "id": "2280",
+      "scenario": "product retrieval empty, after status-disclosure fix",
+      "result": "Success; Guard appended that no matching record does not prove out-of-stock; ask_now=null and deferred question was not asked."
+    },
+    {
+      "id": "2281",
+      "scenario": "final regression: product-only, prices present, Inventory null/absent, no quality evidence, ask_now=null/deferred question",
+      "result": "Success 14:06:29–14:06:49Z through Response Guard; currency and inventory recorded unresolved; no duplicate currency diagnostics; quality comparison stated unavailable; deferred question not asked."
+    }
+  ],
+  "fixesApplied": [
+    "Build Response Planning Context normalizes string-form crm_questions.ask_now to canonical {field_key, question_text} or null.",
+    "Build Response Writer Context suppresses booking date/time requests unless a positive source availability field is present.",
+    "CRM Question Prioritizer strict output-shape / retrieval-error prompt: ask_now null or object; no location question merely to work around empty/error/partial lookup.",
+    "Response Guard removes unsupported positive service-availability claims, flags requested missing price/inventory/availability, keeps price currency unresolved if numeric prices lack explicit unit, and adds status-specific disclosure for empty/error/partial/missing_result.",
+    "Response Guard records inventory as unresolved for null/missing values; positive stock claim requires source-backed positive quantity; inventory zero behavior verified.",
+    "Diagnostics are deduplicated and missing Price in any supplied record is tracked."
+  ],
+  "finalState": {
+    "versionId": "40a6c881-8b3f-4cf2-9603-48fe1de6950e",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71,
+    "allSixAnswerModels": "openai/gpt-oss-120b",
+    "temporaryTestNodesRemoved": true,
+    "responseGuardOutgoingConnection": null,
+    "callerTestNodesDisabled": true
+  },
+  "limitations": [
+    "These are synthetic, single-pass edge cases; not a statistical benchmark and not proof for all natural-language variants.",
+    "Latest Response Guard edit was schema-validated and then exercised by final regression execution 2281, but broader multi-row/service combinations require further acceptance tests.",
+    "Canonical currency remains unknown. Do not publish price-bearing replies until the business owner confirms the unit and source/configuration is mapped."
+  ],
+  "sideEffects": {
+    "workflowPublished": false,
+    "outboundMessagesSent": false,
+    "googleSheetsWrites": false,
+    "qdrantWrites": false,
+    "crmWrites": false,
+    "geminiKeyChanged": false,
+    "qdrantSecurityChanged": false
+  }
+}
