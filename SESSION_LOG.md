@@ -1388,3 +1388,13 @@ Product Indexer review:
 - Restored the smoke workflow model to its original `openai/gpt-oss-20b` and verified read-back: current version `bf7968d0-57a0-4da9-82f3-afa3cfe9db43`, inactive/unpublished, activeVersionId=null, triggerCount=0, 14 nodes. No credential changes, Sheets, CRM/Qdrant calls, or outbound messages.
 - This confirms the exact 120B test branch and attached credential can pass a synthetic prompt. Execution 2349's previous TLS/network failure remains best classified as a transient transport failure unless reproduced; this smoke does not prove end-to-end production connectivity under all conditions.
 - Next blocker is inspecting sender: old `bale_crm` workflow `AmF6qbmcUcx46BqE` has `availableInMCP=false`. User must enable MCP access from the workflow card/settings without activating/publishing, then the actual send path can be inspected and safely tested using mock/test destination. Keep Sheets deferred until response + send path complete.
+
+
+## User direction change and answer-path handoff — 2026-10-11T20:36:49.011Z UTC
+
+- User explicitly deferred the message-send path: first finish the answer system, then handle other planned tasks, and only later return to message sending. Older checkpoint notes naming the sender as the immediate next action are superseded by this instruction.
+- User explicitly directed that Google Sheets remain untouched for now; defer all Sheet work until the user reopens that phase later.
+- Live read confirmed `bale_crm 2` version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, 71 nodes, inactive/unpublished, TEMP caller nodes disabled, Response Guard disconnected.
+- Execution 2357: synthetic/mock mixed-domain response path passed with limitations, reaching Response Guard; no live Sheets/CRM/Qdrant retrieval or outbound messages. Execution 2356 was a test-harness error due to bypassing Build Answer Context, not a Groq failure.
+- The repository checkpoint also records Execution 2358 as a successful isolated synthetic smoke with exact model `openai/gpt-oss-120b`, all six branches returning `OK`. Treat Groq as currently working on synthetic tests; no credential/model changes are warranted based on the older transient transport error alone.
+- Next chat should read CURRENT_STATE.md, TEST_INDEX.md, NEXT_ACTION.md, SESSION_COORDINATION.md and relevant SESSION_LOG.md entries, then continue with an uncovered Answer System acceptance criterion only. Do not inspect/test the sender workflow, do not touch Sheets, do not activate/publish, and do not send messages.
