@@ -75,3 +75,5 @@ Important historical principle: do not run three searches plus three extra LLM a
 - [ ] Run the no-filter product query «لنت ترمز جلو پژو 207» next; do not mark complete before reading execution output.
 
 - [x] No-filter product query «لنت ترمز جلو پژو 207» (Execution 2156): target 1020 ranked #1, score .91259; similar vehicle-specific record 1019 ranked #2.
+
+- [x] No-filter product query «برای سمند چه روغنی دارید؟» (Execution 2157): target 1010 ranked #1, score .83550; oils for other cars followed closely, supporting the need for exact filters for explicit vehicle constraints.
