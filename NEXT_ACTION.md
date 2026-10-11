@@ -1,21 +1,19 @@
 # اقدام بعدی واحد
 
 - تاریخ: 2026-10-11
-- هدف: اندازه‌گیری ورودی واقعی Task Generator پیش از هر بهینه‌سازی context.
+- هدف: قطعی‌کردن فیلترهای relation-rule بدون اتکا به خروجی تصادفی مدل.
 
-## آخرین وضعیت
-- Service semantic tests 2172, 2174, 2175: target خدمت به‌ترتیب rank 1–2، rank 1 و rank 1. بدون فیلترها، موارد مشابه دیگر نیز در top-10 باقی می‌مانند.
-- Service source/index parity از قبل در Execution 2101/2102 PASS شده؛ تکرار نشود مگر شواهد drift جدید.
-- تنظیمات زندهٔ Task Generator خوانده شده: expression=3965 chars، systemMessage=2904 chars (این دو مقدار، اندازهٔ prompt واقعی اجراشده یا token count نیستند). Customer context خلاصه و full planner_output به projection وارد می‌شوند.
-- دو درخواست خواندن دادهٔ node-level از Execution 2165 با خطای اتصال MCP مواجه شدند؛ پس از یک retry متوقف شد. هیچ تغییر اجرایی یا اجرای تست تازه انجام نشد.
+## آخرین نتیجه
+- Execution 2182: PASS برای ورودی «تعویض روغن موتور برای پژو 206»؛ Task Generator و Service Query Builder هر سه فیلتر category/car/related_product را حفظ کردند، و مسیر به Knowledge Builder رسید.
+- Execution 2185: FAIL برای همان قرارداد؛ category دوباره حذف شد، با اینکه relation rule و mapping در config موجود بودند. Query Builder درست عمل کرد و دو فیلتر دریافتی را بدون تغییر حفظ کرد.
+- نتیجه: prompt-only relation preservation ناپایدار است. منبع رابطهٔ معتبر وجود دارد، پس باید constraintهای موجود در config به‌صورت deterministic تکمیل شوند.
+- Task Generator context payload: 2286 chars؛ systemMessage فشرده: 2376 chars. برآورد combined character proxy نسبت به baseline 13.7% کمتر است؛ token count واقعی در execution ثبت نشده است.
 
 ## اقدام بعدی واحد
-پس از در دسترس بودن دوبارهٔ خواندن execution در n8n، از همان Execution 2165 فقط خروجی Merge3 و دادهٔ Task Generator Agent را بخوان؛ اجرا را تکرار نکن. اندازهٔ واقعی projection و فیلدهای آن را بسنج و با قرارداد task generic مقایسه کن. تا پیش از داشتن baseline واقعی، prompt یا نود را تغییر نده.
+یک Code node سبک و configuration-driven با نام `Enforce Configured Relation Filters` بین Task Generator Agent و ورودی دوم Merge4 اضافه کن. فقط rule مربوط به target domain را بررسی کند، با مقایسهٔ User_Message + mission + فیلترهای موجود یک rule غیرمبهم را انتخاب کند، و هر constraint گمشده‌ای را که به filter_fields / optional_filter_fields از target domain map می‌شود اضافه کند. فیلترهای موجود را overwrite نکند و هیچ field/value خارج از config نسازد. سپس همان ورودی ثابت را اجرا کن؛ انتظار سه فیلتر category=تعویض و سرویس، car=پژو 206 و related_product=روغن موتور تا Query Builder و Knowledge Builder است.
 
-## معیار تصمیم برای تغییر بعدی
-تنها یک موردی حذف/شرطی شود که شواهد نشان دهد در درخواست ثابت «تعویض روغن موتور برای پژو 206» برای ساخت task لازم نیست؛ بعد از تغییر، همان سناریو باید فیلترهای category=تعویض و سرویس، car=پژو 206 و related_product=روغن موتور را حفظ کند. Context مرتبط با ترجیحات، سابقه یا ارجاع مبهم در سناریوهایی که به آن نیاز دارند حذف نشود.
-
-## پس از عبور از این اقدام
-- تغییر واحد و retest سناریوی ثابت، با مقایسهٔ قبل/بعد اندازهٔ ورودی و correctness فیلترها.
-- سپس بهینه‌سازی projectionهای سایر Agentها به‌صورت مشابه و گلوگاه‌محور؛ نه ممیزی node-by-node مجدد.
-- CRM واقعی و technical_specs خارج از فاز جاری؛ bale_crm 2 غیرفعال/منتشرنشده و TEMP caller test nodes disabled بمانند.
+## محدودیت تست
+- قبل از تغییر، از backup `backups/bale_crm_2_before_relation_filter_enforcer_2026-10-11.json` استفاده کن.
+- workflow inactive/unpublished بماند؛ TEMP caller nodes فقط هنگام اجرای تست enabled و بعد disabled شوند.
+- CRM واقعی/تست کامل CRM Lookup و technical_specs خارج از دامنه‌اند؛ هرگز مسیر ارسال Bale را وصل یا publish نکن.
+- پس از PASS، token/context audit را روی Planner Agent ادامه بده؛ Request Validator برای ورودی‌های دارای follow-up/history/preferences اکنون context شرطی دارد.
