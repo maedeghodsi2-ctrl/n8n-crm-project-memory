@@ -241,3 +241,15 @@
 - T-084 / Execution 2231 validates controlled failure reporting: Product Lookup error was passed to Knowledge Builder; domain status error; overall failed; required retrieval incomplete; issue details present.
 - Six child lookup call nodes are configured to continue with an error item and with no child output; only the Product Lookup failure was explicitly injected and tested. Other call nodes have not individually been fault-injected.
 - The Answer System remains deliberately unbuilt until its behavior/inputs/output rules are co-designed with the user.
+
+
+## Deterministic output aggregation checkpoint — 2026-10-11
+
+- Status: **PASS — retrieval aggregation v1.0.0 is ready as the contract for the next stage**; this is not the Answer System and does not certify all possible domain/business requests.
+- Live workflow pointer after cleanup: versionId `3283a019-01b6-4264-b67a-12f5823058ed`, 50 nodes, inactive/unpublished, TEMP nodes disabled.
+- Output schema and status vocabulary are documented in [RETRIEVAL_OUTPUT_CONTRACT.md](RETRIEVAL_OUTPUT_CONTRACT.md).
+- T-082 / Execution 2223 validates two required domains at once: products 1004/1005 and services 2001/2002; both statuses success; overall complete; required retrieval complete; duplicate mirror counting fixed.
+- T-083 / Execution 2228 validates a real zero-result lookup: product status empty, count zero, no errors.
+- T-084 / Execution 2231 validates controlled failure reporting: Product Lookup error was passed to Knowledge Builder; domain status error; overall failed; required retrieval incomplete; issue details present.
+- Six child lookup call nodes are configured to continue with an error item and with no child output; only the Product Lookup failure was explicitly injected and tested. Other call nodes have not individually been fault-injected.
+- The Answer System remains deliberately unbuilt until its behavior/inputs/output rules are co-designed with the user.
