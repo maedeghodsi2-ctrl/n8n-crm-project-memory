@@ -244,3 +244,7 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Execution 2167 proves direct Product Indexer/service-search path: filters category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور produced exactly Service_ID 2002 / 10W40 and 2001 / 5W30. Gemini embedding and Qdrant search were successful.
 - Execution 2165 parent Service Lookup hit a connection-closed error; direct gateway route later worked. The specific parent transport error is undetermined rather than proven fixed.
 - The next test is the no-filter product semantic benchmark, using defined expected IDs in NEXT_ACTION.md and RETRIEVAL_BASELINE.md.
+
+ 
+## Semantic baseline Product — Execution 2168
+- Query without filters «محصولات برند کاسترول» returned all expected IDs 1004,1005,1009,1008 at ranks 1–4; recall@10=4/4, but precision@10=4/10. Semantic retrieval finds good candidates, but exact brand requirements still require structured filtering.
