@@ -633,3 +633,12 @@
 - Expected observation: inspect Planner, Task Generator, Build Final Tasks, Service Query Builder and service lookup outputs; expected service task and filters that represent car and engine-oil related product where justified by the approved task.
 - Rollback plan: remove the two temporary nodes and their connections; verify 47 nodes, no TEMP nodes, original Edit Fields input, inactive/unpublished state. No data writes or outbound calls intended.
 - Current status: planned only; nodes/connections have not yet been changed.
+
+
+## 2026-10-11 — Caller bypass test started; await same execution
+- نوع شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED + NOT_TESTED (outcome pending).
+- Temporary harness is active in the draft only: TEMP Caller Test Trigger → TEMP Caller Test Input → Identify Business. The old Edit Fields → Identify Business path was left intact but is not activated by this trigger; Edit Fields fields remain the original user input.
+- Draft before execution: versionId=eec064c0-85a6-41ad-9421-de2f3ba0bf1f, updatedAt=2026-10-11T04:32:10.760Z, nodeCount=49, active=false, activeVersionId=null.
+- Exact test input: User_ID=100001, User_Message=«تعویض روغن موتور برای پژو 206», User_Profile=gholi.
+- Execution 2162 started at 2026-10-11T04:32:26.986Z and was still running at the last read; no node outputs are known yet.
+- Required next step: poll execution 2162 only; do not create a parallel run. Then capture route/task/filter/lookup evidence and remove the temporary nodes/connections regardless of outcome.
