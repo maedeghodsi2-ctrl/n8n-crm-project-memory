@@ -126,3 +126,14 @@ After every coherent milestone:
 - Evaluation: PASS for numeric price range.
 - Runtime/data changes: read-only search only.
 - Next exact action: direct Product_ID filter query for 1009, with a relevant query and filters={Product_ID:1009}; expect exactly ID 1009 and verify key metadata.
+
+
+## Structured query milestone — Execution 2160
+- Event time: 2026-10-11T04:29:03.830Z–2026-10-11T04:29:06.079Z.
+- Initial execute tool call returned a transport error with no execution ID; one bounded retry returned execution 2160, which completed successfully. No duplicate execution was started.
+- Input: Product Indexer, mode=search, domain=product, query=«روغن موتور کاسترول پژو 405», filters={Product_ID:1009}.
+- Qdrant filter: must=[{key:metadata.Product_ID,match:{value:1009}}].
+- Output: count=1; ID=1009, Car=پژو 405, Brand=کاسترول, Price=920000, Inventory=14; score=.88164.
+- Evaluation: PASS for direct-ID exact filtering and key payload fields.
+- Runtime/data changes: read-only search only.
+- Next exact action: inventory range test with filters={min_inventory:10,max_inventory:20}; expected IDs 1001,1002,1005,1007,1009,1011,1012,1013,1015,1018 (10 records in the current Product catalog).
