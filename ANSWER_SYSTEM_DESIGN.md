@@ -1,4 +1,4 @@
-# Answer System Design — Draft v0.2
+# Answer System Design — Draft v0.3
 
 ## هدف و وضعیت
 این سند طراحی سیستم پاسخ‌گوی چندعامله و وضعیت اسکلت ایجادشده در Draft workflow را ثبت می‌کند. نودهای اولیه در n8n ساخته شده‌اند، اما به دلیل Credentialهای Groq که هنوز تنظیم نشده‌اند، مسیر پاسخ‌گویی runtime اجرا و آزموده نشده است. Workflow همچنان inactive و unpublished است.
@@ -79,7 +79,7 @@
 ## 5. قواعد محتوای پاسخ
 - به زبان پیام فعلی مشتری پاسخ دهد و از `business.response` برای لحن، خوشامد و emoji پیروی کند؛ تنظیمات کسب‌وکار بر رفتار عمومی prompt مقدم است.
 - پرسش چندبخشی را بخش‌بندی درونی کند و هر زیرسؤال را پاسخ دهد یا وضعیت پاسخ‌ناپذیر آن را روشن کند.
-- قیمت، موجودی، زمان، مشخصات، برند، خودرو، تاریخ و واحدها فقط از دادهٔ واقعی خوانده شوند. واحد پول را حدس نزند؛ این مورد در آزمون قدیمی خطا بوده است.
+- قیمت، موجودی، زمان، مشخصات، برند، خودرو، تاریخ و واحدها فقط از داده یا تنظیمات صریح خوانده شوند. اگر `price_currency_unit` تنظیم شده باشد همان واحد معتبر است؛ اگر خالی باشد، واحد پول را حدس نزند. در pilot فعلی فقط برای business_id `A001` موقتاً تومان تعریف شده است.
 - عبارت «ارزان‌ترین/بهترین/همهٔ موارد» را فقط وقتی قطعی بیان کند که عملیات و coverage موجود واقعاً آن ادعا را پشتیبانی کند. رتبهٔ معنایی Qdrant معادل مرتب‌سازی دقیق قیمت یا اثبات کیفیت نیست.
 - رزرو/سفارش/پرداخت/ارسال/زمان‌بندی انجام‌شده را ادعا نکند مگر ابزار و پاسخ اجرایی صریح آن را تأیید کرده باشد.
 - از تکرار بی‌دلیل سؤال یا پرسیدن اطلاعاتی که در context معتبر موجود است پرهیز کند.
@@ -221,3 +221,14 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Product/Service Lookup depend on the `product-search` and `service-search` HTTP gateways. Two draft Code guards now reject any mode other than `search` and force the corresponding domain. They are not active until a separate publish is approved.
 - Security issue: webhook authentication is unset, an execution showed a Tailscale Funnel request, and the shared loader defaults unspecified mode/operation to `index`. Until authenticated and protected, a caller can potentially reach the Qdrant upsert path through search routes. The UUID webhook may be the ingestion path; it has no caller in workflows available to MCP but could have an external caller.
 - Security issue: inline Gemini API key present in `HTTP Gemini` must be revoked/rotated and replaced with a protected credential. Qdrant REST over HTTP is technically supported, but current requests have no Qdrant auth header; verify local/private binding and firewall, and use authentication/TLS where the network is not fully trusted.
+
+
+## 12. T-088 — price currency configuration and runtime result (2026-10-11)
+- The stable business configuration field is `price_currency_unit`. `Build Business Profile` prefers an explicit `row.price_currency_unit` value when the source column exists.
+- Current pilot-only override: if that field is empty and `business_id === "A001"`, the workflow supplies `تومان`. No other business ID inherits the override. This is a temporary workflow-level fallback; `Business_Config_Master` has not been edited.
+- The value is propagated through `Knowledge Builder`, `Build Answer Context`, `Build Response Planning Context`, `Build Response Writer Context` and `Response Guard`. Writer prompt treats the configured unit as authoritative; Guard formats only source Price values and corrects conflicting labels to the configured unit without changing the amount.
+- Execution 2282 was an unsuccessful acceptance attempt: a missing projection in Response Planning Context and a stale Guard check caused the currency to remain unresolved. Both gaps were fixed.
+- Execution 2287 passed the mixed live product/service currency test: Product_ID 1016 Price=3200000 rendered as `3,200,000 تومان`; Service_IDs 2001/2002 Price=250000 rendered as `250,000 تومان`; Guard status `passed`, no currency-unresolved diagnostic.
+- The output used `clarification_required` because the CRM prioritizer approved one question about prior oil dissatisfaction. Product record 1016 did not include exact model code `P-206-55`; the reply disclosed that the exact code could not be verified.
+- No Google Sheets/Qdrant/CRM writes, outbound sends or workflow publication/activation occurred. TEMP caller test nodes are disabled; Response Guard remains disconnected. Final version: `c68f8bff-dcc9-42b4-a5cf-957eab3939ec`, 71 nodes.
+- Acceptance is limited to the currency path on one mixed-domain scenario. T-089 must still test product-only and service-only live cases before the next go/no-go decision.
