@@ -60,11 +60,17 @@
 ## ترتیب اجرا / checkpoint
 1. [انجام شد] Backup/snapshot تنظیمات live قبل از تغییرات این دور در `backups/bale_crm_2_pre_retrieval_baseline_2026-10-11.json` ذخیره شد.
 2. [در حال انجام] rollback موقت‌های caller؛ حذف کامل توسط safety checker مسدود شد، هر دو نود فعلاً disabled شده‌اند و workflow همچنان inactive است. برای جلوگیری از تست اشتباه، disabled ماندنشان باید در read-back تأیید شود.
-3. [گلوگاه جاری] اجرای 2162 نشان داد Task Generator برای درخواست فقط-service فقط `car=پژو 206` ساخت؛ کد input projection، `relation_rules` را فقط وقتی بیش از یک domain انتخاب شده به prompt می‌دهد. ابتدا همین projection را اصلاح و همان سناریو را دوباره تست کن؛ در این مرحله هیچ چیز دیگر را تغییر نده.
+3. [PASS / PARTIAL] projection مربوط به Task Generator اصلاح شد و Execution 2165 نشان داد برای درخواست فقط-service، relation rule مرتبط ارسال و فیلترهای category/car/related_product ساخته شدند. Service Query Builder همان فیلترها را حفظ کرد. پایان end-to-end به‌علت قطع اتصال HTTP Service Search Gateway ناقص ماند.
 4. اجرای semantic benchmark بدون فیلتر، ابتدا روی Product سپس Service، با collection/filters/limit/output/expected IDs ثبت شود.
 5. پوشش کامل Service collection در برابر منبع اصلی مقایسه شود.
 6. بررسی مرحله‌ای prompt inputهای مدل و حذف فیلدهای غیرلازم با مقایسهٔ اندازهٔ prompt و حفظ کیفیت. اصلاح‌ها تک‌به‌تک و با همان سناریوی کنترل انجام شود.
 7. پس از تمام معیارهای A–E، snapshot بعد از اصلاحات گرفته شود و نسخهٔ پایه به‌عنوان نسخهٔ قابل بازگشت ثبت شود.
+
+## Checkpoint جدید — Execution 2165 (2026-10-11)
+- relation-rule projection: PASS؛ Task Generator برای فقط-service، category/car/related_product را طبق config تولید کرد.
+- Service Query Builder: PASS برای حفظ فیلترها.
+- Service Lookup end-to-end: PARTIAL؛ HTTP Service Search Gateway خطای connection closed داد، پس مرحلهٔ بعد فقط connectivity/read-only direct search است.
+- فعلی: bale_crm 2 versionId=43056a6a-e83c-4226-8f8c-ce0eda672fdb; active=false; activeVersionId=null; 49 nodes; TEMP nodes disabled but not removed.
 
 ## وضعیت فعلی ثبت‌شده
 - bale_crm 2: workflow ID `5JoiNHqrA5YFLnYS`; inactive; draft version قبل از disable کردن temporary nodes برابر `eec064c0-85a6-41ad-9421-de2f3ba0bf1f`.
