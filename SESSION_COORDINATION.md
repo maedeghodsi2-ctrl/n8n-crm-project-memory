@@ -1,22 +1,13 @@
 # Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
-## User scope and current continuation — 2026-10-11T20:09:40.710Z UTC
+## T-095 completion checkpoint — 2026-10-11T20:14:47.179Z UTC
 
-- User explicitly directed: leave Google Sheets alone until the answer path is complete and the message-send path has been tested. Do not investigate or modify Sheets in this phase.
-- Groq synthetic smoke execution 2355 succeeded: six branches returned `OK` in 6.1 seconds, with no Sheets or message path. The Customer State branch in that helper uses `openai/gpt-oss-20b`, whereas the main Customer State node is configured to `openai/gpt-oss-120b`; therefore the exact combination still needs a direct check.
-- Main execution 2349 failed before Product Evidence with `Client network socket disconnected before secure TLS connection was established` to Groq's chat-completions endpoint. This is a network/TLS transport error, not proof of an invalid key.
-- Attempt to retrieve the saved context for a mocked answer-path regression met intermittent n8n MCP connection failures. No new main-workflow execution or mutation occurred. Last successful read: main workflow version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`, inactive/unpublished, 71 nodes.
-- Next action: when n8n reads stabilize, use Execution 2349's saved `Build Answer Context` output as synthetic input directly to the Answer System (bypassing `Identify Business`/`Load Business Profile` and all live Sheets calls), run one mixed product+service regression, then restore/disable temporary nodes and read back. Keep Response Guard disconnected from any send node; do not publish.
-
-## Latest continuation note — 2026-10-11T20:03:19.485Z UTC
-
-- **User scope:** Do not investigate, modify, or add Google Sheets work to this phase. Finish the answer path and test the message-send path first; revisit Sheets afterward. This supersedes older next-step notes that suggested checking Google Sheets now.
-- **Groq diagnosis from existing evidence:** Execution 2349 failed in `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` with generic `Connection error.` Execution 2234 had previously passed a synthetic credential/model smoke test. The current evidence does **not** prove an invalid Groq key; transport/API connectivity and credential attachment remain distinguishable only by an isolated live test. Sanitized workflow snapshots do not reliably reveal the attached credential ID.
-- **This continuation:** Read-only calls to n8n workflow details, execution details, workflow search, and credential inventory returned a tool-internal error before any new execution was created. No new test/execution ID exists; no workflow mutation was made in this continuation.
-- **Next:** when n8n runtime tools are available, run one isolated synthetic Groq smoke test using the existing credential-test path (or equivalent isolated node test), without invoking Google Sheets, CRM writes, Qdrant writes, or outbound messages. Do not rerun the full workflow until the Groq result is known. Preserve the last checkpointed main workflow state as inactive/unpublished; live state was not re-read successfully in this continuation.
-
-
-## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
+- Execution 2355: isolated Groq smoke precheck passed; all six synthetic branches returned `OK`. The Customer State branch in that helper uses model 20B, so the main Customer State node's exact 120B credential/model pair remains unproven, although the prior 2349 error was a TLS transport failure before authentication.
+- Execution 2356: invalid test-harness route bypassed `Build Answer Context`; it stopped at `Build Response Planning Context` because the node reference had not run. Not an acceptance verdict; route was restored.
+- Execution 2357: mixed product+service response-path regression passed with limitations, using saved successful Execution 2321's `retrieval-aggregation/1.0.0` output as input to `Build Answer Context`. No live Sheet/CRM/Qdrant calls. All six agents plus Guard completed; Product ID 1016, service IDs 2001/2002, both retrieval coverages complete, prices 3,200,000 تومان / 250,000 تومان, duration 30 minutes, final answer complete, no unresolved requests, `ask_now=null`, battery-brand question deferred, Guard passed. Projection reduced CURRENT REQUEST serialization from 865 to 442 characters (two tasks to one product task; character count only).
+- Read-back after cleanup: main workflow version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0; both TEMP Caller nodes disabled, original service-only TEMP input restored and reconnected to Identify Business; Response Guard has no outgoing/send path. No messages sent and no Sheets/CRM/Qdrant writes.
+- User scope: defer Sheets until answer path and send path are tested. Next: inspect existing outbound Bale send path read-only, then test using a safe mock/test destination; do not publish or connect production sending.
+## Historical checkpoint before executions 2355/2357 — 2026-10-11T18:39:54.117Z UTC
 
 - **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection remains applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has current versionId `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), with 71 nodes.
 - **EXECUTION_VERIFIED — Execution 2349:** `error`, `2026-10-11T17:42:36.316Z`–`2026-10-11T17:43:58.834Z`; `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard.
@@ -71,7 +62,7 @@
 
 ## Active operation — T-095 Answer System input projection audit
 
-## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
+## Historical checkpoint before executions 2355/2357 — 2026-10-11T18:39:54.117Z UTC
 
 - **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection remains applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has current versionId `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), with 71 nodes.
 - **EXECUTION_VERIFIED — Execution 2349:** `error`, `2026-10-11T17:42:36.316Z`–`2026-10-11T17:43:58.834Z`; `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard.
