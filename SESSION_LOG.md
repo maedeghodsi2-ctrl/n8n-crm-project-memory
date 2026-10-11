@@ -800,3 +800,15 @@
 - تغییرات: هیچ Prompt، embedding، topK، تنظیم workflow، Google Sheets یا Qdrant pointی تغییر نکرد. فقط جست‌وجوی خواندنی انجام شد.
 - اقدام بعدی واحد: مقایسهٔ فقط‌خواندنی Service_IDهای منبع شیت با pointها/metadata موجود در Qdrant services؛ پوشش را از ranking معنایی جدا ارزیابی کن و پیش از تشخیص اختلاف، reindex یا تغییر داده انجام نده.
 
+
+
+## 2026-10-11 — اصلاح اولویت NEXT_ACTION بر اساس audit قبلی Service
+- recorded_at_utc: 2026-10-11T05:00:01.331Z
+- recorded_at_local: 2026-10-11T07:00:01+02:00 Europe/Berlin
+- شواهد: HISTORICAL (ثبت GitHub) + INFERENCE.
+- بعد از ثبت Execution 2175، بازخوانی هدفمند SESSION_LOG.md و PROJECT_MASTER.md نشان داد ممیزی parity خدمات قبلاً در Execution 2101/2102 انجام شده است: شیت 50 ردیف با Service_IDهای 2001–2050؛ Qdrant نیز 50 point با همین شناسه‌ها؛ missing=0، extra=0، duplicate IDs=0 و mismatch در 11 فیلد کلیدی=0.
+- این بررسی مربوط به snapshot اجرای 2026-10-10T19:19:02.222Z تا 19:19:06.283Z است. چون آزمون‌های semantic 2172–2175 فقط read/search انجام دادند و هیچ داده‌ای تغییر نکرد، تکرار parity audit در این مرحله لازم نیست مگر شواهد ناسازگاری جدید برسد.
+- correction: اقدام «مقایسهٔ دوبارهٔ پوشش services» که به‌تازگی در NEXT_ACTION ثبت شد، superseded است و نباید اجرا شود. معیار پوشش خدمات فعلاً PASS برای snapshot ثبت‌شده است؛ این با کیفیت semantic ranking یکی نیست.
+- اقدام جاری اصلاح شد به ممیزی متمرکز input/context از Task Generator Agent، به‌ویژه اینکه projection فعلی چه فیلدهایی را به مدل می‌فرستد و کدام برای relation_rules عمومی واقعاً لازم‌اند. ابتدا فقط همان نود و execution مرتبط بررسی شود؛ هنوز هیچ تنظیمی تغییر نکند.
+- n8n، Google Sheets و Qdrant در این correction تغییر نکردند.
+
