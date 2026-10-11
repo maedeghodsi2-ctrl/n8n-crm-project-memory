@@ -1,11 +1,11 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T15:56:38.622Z
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T16:29:00.090Z
 
-- Last indexed test: **T-090**
+- Last indexed test: **T-094**
 - Last fully completed logical test before currency resolution: **T-086 → executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS**.
-- Current logical test: **T-090 — configured-filter alias normalization PASS on the live service case; exact product-code evidence is next (T-091).**
-- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `01b2ab6a-0967-45e1-a712-7fa63cdce5f6` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
+- Current logical test: **T-094 — mixed product+service PASS; T-092 exact-code disclosure and T-093 normal-query regression also PASS. T-095 context-size audit is next.**
+- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId ae943831-65da-4f32-b73a-312554b8c61c / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
 - T-087 synthetic final regression: Execution 2281 succeeded to Response Guard after the final Guard-code edits. Product result was two price-bearing records with Inventory null/absent, no quality evidence, `ask_now=null`; Guard returned `partial/review_required`, preserved unknown currency/inventory, did not make a quality claim and did not ask the deferred CRM question.
 - T-087 scenario runs:
   - 2275 — product retrieval `error`: ask_now null despite deferred location question; error disclosure appended.
@@ -214,3 +214,24 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - Snapshot: backups/bale_crm_2_t090_filter_normalization_final_2026-10-11.json.
 - Structured report: backups/bale_crm_2_t089_t090_acceptance_2026-10-11.json.
 - Next action: T-091 exact product code evidence audit for P-206-55, using read-only Product source and indexer inspection.
+
+
+## T-091 — source and active-index schema trace — 2026-10-11T16:29:00.090Z
+- Execution 2304 (temporary read-only helper, later archived) read 20 rows from the live product tab.
+- Headers: Product_ID, Name, Category, Price, Inventory, Brand, Car, Description; no SKU/Product_Code/Model_Code.
+- Product_ID 1016 = “باتری 55 آمپر”, Category=باتری, Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206, Description=“باتری 55 آمپر مناسب پژو 206”.
+- Active Product Indexer payload explicitly maps only Product_ID, Name, Category, Price, Inventory, Description, Brand, Car. Query preserved P-206-55; semantic lookup returned 1016 but exact code is unsupported by source. No data was written.
+
+## T-092 — explicit product identifier Guard — 2026-10-11T16:29:00.090Z
+- Execution 2314 accepted after earlier iterations 2305/2308/2311 exposed a missed pattern and contradictory wording.
+- Final behavior for P-206-55: answer describes the actual source record, discloses exact code absent, answer_status=partial, unresolved request product_identifier, clarification_required=true, Guard review_required, diagnostic requested_product_identifier_not_found, related CRM candidate status=mentioned.
+- Final accepted behavior does not label the semantic match as confirmed exact code.
+
+## T-093 — standard product regression — 2026-10-11T16:29:00.090Z
+- Execution 2317: without exact-code request, product 1016 returns 3,200,000 Toman, Inventory=5, answer complete, no unresolved request, Guard passed.
+
+## T-094 — mixed product+service regression — 2026-10-11T16:29:00.090Z
+- Execution 2321: Product_ID 1016 for Peugeot 206; service IDs 2002/2001 only for Peugeot 206. Final prices 3,200,000 Toman / 250,000 Toman; duration 30 minutes; availability and specs grounded. Answer complete, Guard passed.
+- Final state: versionId ae943831-65da-4f32-b73a-312554b8c61c, 71 nodes, inactive, activeVersionId=null, triggerCount=0. Temporary callers disabled/restored, source-read probes removed/archived, Response Guard disconnected; no outgoing messages or business-data writes.
+- Snapshot/report: backups/bale_crm_2_t093_identifier_guard_final_2026-10-11.json, backups/bale_crm_2_t091_t094_source_and_guard_acceptance_2026-10-11.json.
+- Next: T-095 role-specific context projection character counts and token-efficiency audit using execution 2321.
