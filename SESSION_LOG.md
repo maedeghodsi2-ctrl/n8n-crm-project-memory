@@ -715,3 +715,15 @@
 - خروجی Parse Product Search Results: count=2؛ Service_ID=2002 با Specification=10W40 و Service_ID=2001 با Specification=5W30. هر دو Category=تعویض و سرویس، Car=پژو 206، Related_Product=روغن موتور، Price=250000، Duration=30 دقیقه و Availability=موجود داشتند. PASS برای مسیر direct gateway + exact filtered semantic search.
 - نتیجهٔ عیب‌یابی: route و endpoint مستقیم در Execution 2167 کار کردند؛ علت خطای gateway call در Execution 2165 ثابت نشده و احتمالاً transient است، اما بدون retest caller آن را قطعاً رفع‌شده اعلام نکن. چون تست مستقیم و تست‌های قبلی PASS شده‌اند، اجرای کل caller دوباره در این لحظه لازم نیست.
 - قدم بعدی واحد: شروع semantic benchmark بدون فیلتر در Product؛ ابتدا query «محصولات برند کاسترول»، filters خالی، انتظار شناسه‌های 1004،1005،1008،1009 داخل top-10. نتیجه و rank دقیق ثبت شود.
+
+## 2026-10-11 — Semantic baseline Product #1 (no filters)
+- event_time: 2026-10-11T04:45:37.013Z to 2026-10-11T04:45:38.254Z.
+- Evidence: EXECUTION_VERIFIED.
+- Product Indexer ID=HWl3w4iMas70Owsq, production search; no workflow configuration change.
+- Query: «محصولات برند کاسترول»; domain=product; filters empty; qdrant_filter.must empty; limit=10.
+- Expected ground truth from current sheet: Product_IDs 1004, 1005, 1008, 1009.
+- Actual rank order: 1) 1004, 2) 1005, 3) 1009, 4) 1008, 5) 1001, 6) 1007, 7) 1006, 8) 1011, 9) 1010, 10) 1003.
+- Metrics: recall@10=4/4; precision@10=4/10=0.40. The four relevant products occupy ranks 1–4; six returned records are not Castrol.
+- Verdict: PASS for broad candidate recall/ranking; PARTIAL for unfiltered specificity. Exact brand requirements must also be represented as a structured filter in the main request; this test deliberately left filters empty to measure semantic retrieval alone.
+- No Qdrant/Sheet writes and no published workflow changes.
+- Next query: «روغن مناسب پژو 206» with no filters; expected product IDs 1001, 1004, 1005, 1006 all within top-10; record exact ranks and noise.
