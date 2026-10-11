@@ -7,6 +7,13 @@
 - **This continuation:** Read-only calls to n8n workflow details, execution details, workflow search, and credential inventory returned a tool-internal error before any new execution was created. No new test/execution ID exists; no workflow mutation was made in this continuation.
 - **Next:** when n8n runtime tools are available, run one isolated synthetic Groq smoke test using the existing credential-test path (or equivalent isolated node test), without invoking Google Sheets, CRM writes, Qdrant writes, or outbound messages. Do not rerun the full workflow until the Groq result is known. Preserve the last checkpointed main workflow state as inactive/unpublished; live state was not re-read successfully in this continuation.
 
+## Outbound send-path discovery — 2026-10-11T20:16:57.434Z UTC
+
+- Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has no node whose name/type indicates sending, and `Response Guard` has no outgoing connection. It remains inactive/unpublished, version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, 71 nodes.
+- The older workflow `bale_crm` (ID `AmF6qbmcUcx46BqE`) appears in the workflow list as inactive with one trigger, but `availableInMCP=false`; `get_workflow_details` returns: “Workflow is not available in MCP. Enable MCP access from the workflow card in the workflows list, or from the workflow settings.” Its node graph cannot be inspected through current tools until enabled.
+- Node search did not find a native Bale send node; HTTP Request is available generically, but no grounded Bale endpoint/config can be inferred safely. No endpoint was guessed and no message was sent.
+- **Required user-side step:** enable MCP access on the existing `bale_crm` workflow card/settings (do not activate or publish it). Then inspect the actual send path read-only and test using a mock/test destination. Keep Sheets deferred until response and send-path tests are complete.
+
 ## T-095 completion checkpoint — 2026-10-11T20:14:35.202Z UTC
 
 - **Execution 2355 — Groq smoke precheck: PASS.** The six synthetic credential/model branches returned `OK` in ~6 seconds. No Sheets access or outbound message. The smoke workflow's Customer State branch used 20B; the main node remains configured for 120B.
@@ -29,11 +36,11 @@
 - **Next:** use the n8n UI to verify the exact Google Sheets credential used by Load Business Profile and Groq credential used by Customer State are correctly attached and healthy; do not change credentials blindly. Once both upstream connections are confirmed stable, resume the same T-095 scenario once and check the live Product Evidence output.
 - No activation, outbound message, or deliberate CRM/Google Sheets/Qdrant write occurred as part of this audit.
 
-## Immediate next action — outbound message path
-1. Inspect existing n8n workflows/nodes to find the supported Bale send mechanism and any test/sandbox destination. Read-only first; do not touch Sheets.
-2. Test formatting/routing with a mock transport or safe test destination only. Keep production sending disconnected; do not publish workflows or send to real customers without explicit approval.
-3. Verify delivery/result handling, duplicate protection and error path on the test transport. Record a verdict and execution ID.
-4. After the message-send path is tested, revisit the user's decision to add Sheets, measuring impact before putting any additional lookup into the response-time-critical path.
+## Immediate next action — enable read-only access to the existing sender workflow
+1. In the n8n workflows list, enable MCP access for the existing `bale_crm` workflow (ID `AmF6qbmcUcx46BqE`) via the workflow card or workflow settings. Do not activate/publish it.
+2. Re-read its graph, identify the existing Bale send endpoint/node, credential and testability. Do not guess a URL or credential.
+3. Prepare a controlled test using a mock/test destination or no-op transport; keep `Response Guard` disconnected from production send and do not message real customers without explicit approval.
+4. Keep Sheets untouched until that send-path test is complete and the user decides to add it.
 
 ## Pre-change baseline (historical)
 - Last confirmed main workflow state before the uncertain write: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
