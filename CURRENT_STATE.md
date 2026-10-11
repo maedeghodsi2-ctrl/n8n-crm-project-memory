@@ -1,37 +1,28 @@
 # CURRENT STATE — n8n CRM
 
-> این فایل خلاصهٔ اجراییِ کوتاه برای انتقال بین چت‌هاست. برای تاریخچهٔ کامل به SESSION_LOG.md مراجعه کن؛ لازم نیست آن را کامل بخوانی.
+> خلاصهٔ اجرایی برای انتقال بین چت‌ها؛ به‌جای خواندن کامل SESSION_LOG.md از این فایل و NEXT_ACTION.md ادامه بده.
 
-- آخرین به‌روزرسانی: 2026-10-11T05:15:08.793Z (2026-10-11T07:15:08+02:00 Europe/Berlin)
-- فاز: Retrieval baseline؛ پاسخ‌ساز چندایجنتی و یکپارچه‌سازی پاسخ هنوز شروع نشده‌اند.
+- آخرین به‌روزرسانی: 2026-10-11T05:20:01.372Z (2026-10-11T08:20:01+03:00 Europe/Helsinki)
+- فاز: تثبیت retrieval و بهینه‌سازی ورودی ایجنت‌ها؛ طراحی پاسخ‌ساز Multi-Agent هنوز شروع نشده است.
 - مخزن canonical: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- وضعیت Workflow: `bale_crm 2`, ID=`5JoiNHqrA5YFLnYS`, نسخهٔ draft فعلی `586a4b2b-9fd7-48bd-a849-b1bd9babb69b`, `active=false`, `activeVersionId=null`, 49 نود. نسخه‌ای publish نشده است.
-- TEMP Caller Test Trigger/Input در این لحظه فقط برای اجرای کنترل‌شدهٔ Execution `2182` موقتاً enabled هستند؛ پس از خواندن خروجی همان execution باید هر دو disabled شوند و با read-back تأیید شوند. Edit Fields disconnected warning قدیمی ثبت شده و فعلاً گلوگاه این تست نیست.
+- Workflow: `bale_crm 2`, ID=`5JoiNHqrA5YFLnYS`, versionId=`77a4fba4-fc3e-4a94-8bda-a8760fac5d25`, active=false, activeVersionId=null, 49 nodes. این نسخه قبل از اضافه‌شدن relation enforcer است.
+- TEMP Caller Test Trigger/Input در آخرین read-back disabled=true بودند. هر تست تازه: فقط موقتاً enable و بعد disable + read-back.
 
-## عملیات در جریان
-- task_id: `retrieval-context-optimization-2026-10-11`
+## عملیات جاری
+- task_id: `deterministic-relation-filter-enforcement-2026-10-11`
 - status: `IN_PROGRESS`
-- execution_id: `2182`
-- ورودی ثابت: «تعویض روغن موتور برای پژو 206»
-- هدف قبولی: Task Generator و Service Query Builder باید هر سه فیلتر `category=تعویض و سرویس`, `car=پژو 206`, `related_product=روغن موتور` را حفظ کنند؛ اجرای مسیر باید تا Knowledge Builder برسد؛ هیچ پیام واقعی فرستاده نشود.
-- اقدام اول بعد از بازشدن این فایل: همان Execution `2182` را بخوان؛ اجرای دیگری نساز. بعد از خروجی، TEMP nodes را disable و وضعیت Workflow را verify کن.
+- آخرین اجرای ثابت: 2185؛ رسید به Knowledge Builder ولی category از Task Generator حذف شد.
+- اقدام بعدی: افزودن node قاعده‌محور `Enforce Configured Relation Filters` میان Task Generator Agent و Merge4 (ورودی دوم). سپس retest ثابت و بررسی فیلترهای category/car/related_product.
+- backup قبل از تغییر: [bale_crm_2_before_relation_filter_enforcer_2026-10-11.json](backups/bale_crm_2_before_relation_filter_enforcer_2026-10-11.json). Backup پیش از context optimization: [bale_crm_2_pre_retrieval_baseline_2026-10-11.json](backups/bale_crm_2_pre_retrieval_baseline_2026-10-11.json).
 
-## آخرین نتایج retrieval
-- Product semantic tests: executions 2168–2171؛ هدف‌های آزمایشی در top ranks بودند، اما درخواست‌های بدون فیلتر هنوز نتایج مشابه/نامرتبط هم دارند.
-- Service semantic tests: 2172، 2174، 2175؛ هدف‌های مورد انتظار به‌ترتیب (2001/2002 رتبه‌های 1–2)، 2006 رتبهٔ 1، و 2030 رتبهٔ 1 بودند. این مجموعهٔ کوچک آزمون جامع نیست.
-- Service source/index parity: execution 2101/2102؛ 50 ردیف منبع و 50 point برای Service_IDهای 2001–2050، بدون missing/extra/duplicate ID و بدون اختلاف فیلدهای کلیدی در آن snapshot. بدون شواهد drift تکرار نشود.
-- Task Generator: execution 2165 ساخت task و فیلترهای category/car/related_product را تأیید کرد؛ انتهای end-to-end آن زمان به خطای اتصال Service Lookup برخورد کرد.
-- Execution 2176 بعد از context gating، category را حذف کرد؛ این regression در prompt relation-rule guard اصلاح شد. Execution 2179 پس از guard موفق شد هر سه فیلتر را حفظ کند و به Knowledge Builder برسد.
-- در Execution 2176، projection JSON با همان Merge3 ورودی از 2591 به 2286 کاراکتر محاسبه شد (305 کاراکتر / 11.8% کاهش در payload JSON؛ این شمار کاراکتر است، نه token count). Prompt system سپس از 4032 به 2376 کاراکتر فشرده شد. با ورودی 2286، مجموع این دو بخش برآوردی 4662 کاراکتر است در برابر baseline برابر 5403 کاراکتر؛ retest نهایی این نسخه Execution 2182 است.
+## نکات تأییدشده
+- Product semantic tests 2168–2171: اهداف آزمون در رتبه‌های اول بودند، ولی semantic-only نتیجه‌های مشابه/نامرتبط را هم می‌آورد.
+- Service semantic tests 2172/2174/2175: هدف هر سه درخواست نمونه در رتبه‌های 1–2 / 1 / 1 قرار گرفت؛ این مجموعه کوچک است، نه proof جامع کیفیت.
+- Service index parity: Execution 2101/2102 PASS برای 50 row و 50 point با IDهای 2001–2050 و بدون اختلاف کلیدی در آن snapshot؛ بی‌دلیل تکرار نشود.
+- Task Generator context: برای درخواست مستقیم سرویس، JSON projection از 2591 به 2286 کاراکتر کاهش یافته؛ systemMessage از متن طولانی 4032 به 2376 کاراکتر فشرده شد. مجموع برآورد کاراکتری 4662 در برابر 5403 قبلی، کاهش 13.7%؛ این token count واقعی نیست.
+- Execution 2179 و 2182: سه فیلتر category/car/related_product درست ساخته شدند. Execution 2176 و 2185 همان category را حذف کردند؛ پس prompt-only relation rule کافی و قطعی نیست.
+- Request Validator context projection اکنون شرطی است؛ Execution 2185 classification=planner/business_request و Planner required_domains=service را حفظ کرد.
+- هیچ پیام واقعی ارسال نشده و هیچ Google Sheets/Qdrant write یا workflow publish انجام نشده است.
 
-## محدوده و قواعد
-- Qdrant exact filters را برای قیدهای صریح حفظ کن؛ نتایج semantic بدون فیلتر فقط candidate ranking را نشان می‌دهند.
-- CRM واقعی و تست نهایی CRM Lookup روی تاریخچهٔ واقعی برای بعد است؛ technical_specs دامنهٔ آینده است.
-- SQL جایگزین فعلی Qdrant نیست؛ محدودیت ذاتی semantic ranking فعلاً جدا ثبت شود.
-- Token/context audit باید وظیفه‌محور باشد: دادهٔ بی‌فایده را حذف کن، نه داده‌ای را که تصمیم/خروجی را بهتر می‌کند.
-- هیچ answer agent، پاسخ‌ساز تک‌نودی یا مسیر ارسال Bale نساز. Workflow را publish نکن.
-- Backup پیش از تغییر: [task_generator_before_context_optimization_2026-10-11.json](backups/task_generator_before_context_optimization_2026-10-11.json)
-- Backup اولیهٔ workflow: [bale_crm_2_pre_retrieval_baseline_2026-10-11.json](backups/bale_crm_2_pre_retrieval_baseline_2026-10-11.json)
-
-## Next action
-بلافاصله پس از پایان Execution 2182، بررسی فیلترهای سه‌گانه و rollback TEMP node حالت disabled؛ سپس نتیجهٔ 2176 (FAIL)، 2179 (PASS) و 2182 را append-only در SESSION_LOG.md ثبت و NEXT_ACTION.md را به اقدام بعدی یکتا تغییر بده.
+## خارج از دامنه
+CRM واقعی و تست نهایی CRM Lookup روی تاریخچهٔ واقعی بعدتر انجام می‌شود. technical_specs حوزهٔ آینده است. SQL جایگزین فوری Qdrant نیست. مسیر ارسال Bale و پاسخ‌ساز Multi-Agent را نساز.
