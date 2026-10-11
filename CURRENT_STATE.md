@@ -2,13 +2,16 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T15:56:38.622Z.
+- Last update: 2026-10-11T16:26:41.712Z.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **T-090 case-insensitive configured-filter normalization passed its live service test; Toman propagation passed representative mixed/product/service cases. Exact product-code evidence remains open.**
-- Latest live regression: **Execution 2301 — success** through Response Guard; normalized car=پژو 206 constrained Service Lookup to IDs 2001/2002, both for Peugeot 206. T-089 product-only Execution 2292 also passed with price 3,200,000 تومان and inventory 5. T-088 mixed-domain currency Execution 2287 and T-087 edge cases remain valid historical evidence.
-- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`01b2ab6a-0967-45e1-a712-7fa63cdce5f6` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
+- Phase: **T-091 exact product-code trace in progress.** Toman propagation (T-088/T-089) and configured service-filter normalization (T-090) remain PASS within their documented scope; exact product code P-206-55 is not verified at source or in Qdrant.
+- Latest supporting regression: **Execution 2321 — success** through Response Guard for a 55Ah battery + oil-change service request. Product 1016 returned Price=3,200,000, Inventory=5; service IDs 2001/2002 returned Price=250,000, Duration=30 minutes and Availability=موجود. This did **not** test exact code P-206-55.
+- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`ae943831-65da-4f32-b73a-312554b8c61c` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0` (latest LIVE_VERIFIED read 2026-10-11T16:26:41.712Z).
 - All six Answer System model nodes use `openai/gpt-oss-120b`: Customer State & Style; CRM Question Prioritizer; Product Evidence; Service Evidence; Response Strategy; Response Writer. Qwen is not used.
 - All six dedicated Groq credentials were mapped to their role model nodes. T-085 Execution 2248 is a qualitative comparison of GPT-OSS-20B vs 120B; all 12 role/model calls succeeded, and 120B was selected for cleaner structured-output behavior in the sample. This is not a statistically robust benchmark.
+- T-091 active operation: exact-code guard regression next, then source-row/code-field audit. At last read, TEMP Caller Test Trigger/Input are enabled with a test-only product+service request; no execution was running. Keep workflow unpublished and restore/disable test nodes after the regression.
+- T-091 evidence so far: executions 2310/2311 show semantic lookup returns Product_ID 1016 with fields Name=باتری 55 آمپر, Category=باتری, Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206, Description=باتری 55 آمپر مناسب پژو 206; no exact code field is in the Qdrant result. Execution 2311's answer asserted P-206-55 as the battery model before adding a disclaimer; Guard marked partial/review_required, so this behavior needs a current-version retest.
+- Product Indexer read-only source limitation: active versionId=`38f32a65-5c5e-456c-b565-893d197fc7e6`, draft versionId=`03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`; Get row(s) in sheet is disabled. Default Data Loader explicitly outputs Product_ID, Name, Category, Price, Inventory, Brand, Car, Description and does not carry optional product-code aliases. Source row 1016 has **not** been directly read; code absence at source remains unproven.
 - Retrieval contract remains `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` is the fixed retrieval boundary.
 - T-087 prompt/guard updates:
   - CRM `ask_now` output is normalized to null or the canonical object; deferred questions stay deferred and are not asked without authorization.
