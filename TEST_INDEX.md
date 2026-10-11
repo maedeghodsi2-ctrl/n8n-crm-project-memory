@@ -1,11 +1,11 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T16:29:00.090Z
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T16:31:38.474Z
 
 - Last indexed test: **T-094**
 - Last fully completed logical test before currency resolution: **T-086 → executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS**.
-- Current logical test: **T-094 — mixed product+service PASS; T-092 exact-code disclosure and T-093 normal-query regression also PASS. T-095 context-size audit is next.**
-- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId ae943831-65da-4f32-b73a-312554b8c61c / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
+- Current logical test: **T-091 — exact product-code grounding. Execution 2326 fixed the unsupported attribution by switching to a clearly labeled catalog candidate and marking partial/review_required, but duplicate price/stock remains; exact source column is not yet read.**
+- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `b21bdd75-f000-40ba-b47b-4cdbfdfee302` / 71 nodes / inactive and unpublished / activeVersionId=null / zero production triggers.
 - T-087 synthetic final regression: Execution 2281 succeeded to Response Guard after the final Guard-code edits. Product result was two price-bearing records with Inventory null/absent, no quality evidence, `ask_now=null`; Guard returned `partial/review_required`, preserved unknown currency/inventory, did not make a quality claim and did not ask the deferred CRM question.
 - T-087 scenario runs:
   - 2275 — product retrieval `error`: ask_now null despite deferred location question; error disclosure appended.
@@ -235,3 +235,14 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - Final state: versionId ae943831-65da-4f32-b73a-312554b8c61c, 71 nodes, inactive, activeVersionId=null, triggerCount=0. Temporary callers disabled/restored, source-read probes removed/archived, Response Guard disconnected; no outgoing messages or business-data writes.
 - Snapshot/report: backups/bale_crm_2_t093_identifier_guard_final_2026-10-11.json, backups/bale_crm_2_t091_t094_source_and_guard_acceptance_2026-10-11.json.
 - Next: T-095 role-specific context projection character counts and token-efficiency audit using execution 2321.
+
+
+## T-091 — exact product-code grounding and Guard regression — IN PROGRESS
+- Timestamp: 2026-10-11T16:31:38.474Z UTC / 2026-10-11T19:31:38.474+03:00 Europe/Helsinki.
+- Execution 2310: real Product Search Gateway search for `battery model P-206-55 for Peugeot 206` returned Qdrant point 1016; metadata had no exact code field.
+- Execution 2311: initial exact-code response attributed P-206-55 to returned Product_ID 1016, then disclosed it could not verify the code. Recorded as FAIL/PARTIAL for grounding, not accepted as pass.
+- Execution 2326: exact-code retest through the current Response Guard. The guard removed the unsupported attribution, described Product_ID 1016 as a retrieved catalog candidate, disclosed that P-206-55 was not verified, and returned `answer_status=partial` / `guard.status=review_required`. Partial PASS: core attribution safeguard worked; duplicate price/inventory details remained in adjacent sentences.
+- Product_ID 1016 payload: Name=`باتری 55 آمپر`; Category=`باتری`; Price=3200000; Inventory=5; Brand=`سپاهان`; Car=`پژو 206`; Description=`باتری 55 آمپر مناسب پژو 206`. The exact product code is absent from returned payload.
+- Source status: NOT TESTED directly. Product Indexer `Get row(s) in sheet` is disabled; its Data Loader explicitly projects known fields without a product-code alias. Do not conclude the source row lacks a code until it is read.
+- Current next step: deduplicate candidate/price/stock wording in Response Guard, rerun exact-code request under same T-091, then read source row 1016 via a safe read-only route. No Sheets/Qdrant/CRM writes, messages, or publication.
+- Checkpoint: `backups/bale_crm_2_t091_pre_guard_dedup_2026-10-11.json`.
