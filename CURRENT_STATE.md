@@ -1,5 +1,15 @@
 # CURRENT STATE — n8n CRM
 
+## Latest continuation — Groq smoke passed; T-095 answer-path retest still pending (2026-10-11T20:09:50.577Z UTC)
+
+- **User scope:** Google Sheets must remain untouched until the answer path is complete and the message-send path has been tested.
+- **Execution 2355:** synthetic Groq credential smoke workflow succeeded; all six branches returned `OK`, no data-source calls or outbound message path. Its Customer State branch uses `openai/gpt-oss-20b`, not the main node's `openai/gpt-oss-120b`.
+- **Execution 2349 root-error detail:** Groq node failed with `Client network socket disconnected before secure TLS connection was established` against the Groq chat-completions endpoint. This is a transport/TLS handshake failure; it does not prove an invalid API key. No credentials changed.
+- **Last live-confirmed main workflow:** version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0; both TEMP Caller nodes disabled and Response Guard has no send connection.
+- **T-095 status:** still BLOCKED/INCONCLUSIVE; the synthetic Groq smoke is only a precheck, not a Product Evidence projection regression. No new main workflow execution/mutation was performed after that precheck. n8n tools returned intermittent connection failures while fetching Execution 2349's saved context.
+- **Next:** retrieve Execution 2349's saved `Build Answer Context` result when n8n tools are stable, use it as a temporary direct input to the Answer System so no live Sheets access occurs, run one mixed product+service regression, and restore/disable the temporary route. Do not publish or connect any send path.
+
+
 ## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
 
 - **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection remains applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has current versionId `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), with 71 nodes.
