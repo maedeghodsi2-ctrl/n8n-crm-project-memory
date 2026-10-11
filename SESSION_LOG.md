@@ -666,3 +666,14 @@
 - **Important: rollback is pending.** No further n8n write was attempted after the two read errors. The next session/tool attempt must remove TEMP Caller Test Trigger → TEMP Caller Test Input, remove TEMP Caller Test Input → Identify Business, delete both TEMP nodes, then read back that workflow is 47 nodes, inactive/unpublished, original Edit Fields unchanged and no TEMP node remains.
 - No Product/Service data was changed and no outbound message sent during the caller test.
 - Next logic issue after rollback: Execution 2162 Task Generator omitted the configured `related_product=روغن موتور` filter for «تعویض روغن موتور برای پژو 206». Inspect Task Generator's projected Business Config and prompt, then make one evidence-based change and retest; do not modify Service Query Builder because it correctly preserves approved filters.
+
+
+## 2026-10-11 — n8n connection failure interrupted rollback after caller test
+- Evidence: LIVE_VERIFIED + EXECUTION_VERIFIED + BLOCKED.
+- Execution 2162 completed successfully; its route/task/filter output is recorded in the previous caller test entry.
+- After reading execution 2162, two consecutive `get_workflow_details` calls failed with `UNAVAILABLE / McpServerError: Connection failed`.
+- Rollback is **pending, not completed**. Last confirmed draft state is versionId=eec064c0-85a6-41ad-9421-de2f3ba0bf1f, updatedAt=2026-10-11T04:32:10.760Z, 49 nodes, inactive/unpublished, with TEMP Caller Test Trigger → TEMP Caller Test Input → Identify Business. Edit Fields values were unchanged.
+- No additional n8n write was attempted after the read failures. GitHub remained reachable; NEXT_ACTION.md and CURRENT_WORK_CHECKPOINT.md now identify rollback as the immediate next action.
+- First action when n8n access returns: remove both temporary connections and both TEMP nodes, then read back 47 nodes, active=false, activeVersionId=null, original Edit Fields values and no TEMP node.
+- No Google Sheets or Qdrant data changed and no outbound message was sent during execution 2162.
+- After rollback, inspect only Task Generator's current input projection and prompt. The Task Generator output omitted the supported `related_product=روغن موتور` filter for «تعویض روغن موتور برای پژو 206»; determine whether the configured relation rule was absent from its projected input or present but ignored before making one targeted change.
