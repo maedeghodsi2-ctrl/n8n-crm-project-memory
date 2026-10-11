@@ -238,3 +238,9 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - PASS: Task Generator now receives relevant configured relation_rules for a single selected domain; Execution 2165 yielded category/car/related_product for a service request, and Service Query Builder preserved them.
 - PARTIAL: Execution 2165 lookup failed at HTTP Service Search Gateway with connection closed error. Prior PASS executions 2012 and 2076 remain valid; next step isolates gateway connectivity.
 - Temporary caller harness nodes remain in draft but are disabled; workflow stays inactive/unpublished.
+
+
+## Checkpoint 2026-10-11 — direct Service Qdrant search
+- Execution 2167 proves direct Product Indexer/service-search path: filters category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور produced exactly Service_ID 2002 / 10W40 and 2001 / 5W30. Gemini embedding and Qdrant search were successful.
+- Execution 2165 parent Service Lookup hit a connection-closed error; direct gateway route later worked. The specific parent transport error is undetermined rather than proven fixed.
+- The next test is the no-filter product semantic benchmark, using defined expected IDs in NEXT_ACTION.md and RETRIEVAL_BASELINE.md.
