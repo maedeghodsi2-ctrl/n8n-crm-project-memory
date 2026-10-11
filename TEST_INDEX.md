@@ -1,11 +1,11 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T14:07:30Z UTC
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T15:42:38.699Z
 
-- Last indexed test: **T-087**
+- Last indexed test: **T-088**
 - Last fully completed logical test before currency resolution: **T-086 → executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS**.
-- Current logical test: **T-087 — edge-case portion PASS WITH LIMITATIONS; canonical currency still requires user confirmation.**
-- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `40a6c881-8b3f-4cf2-9603-48fe1de6950e` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
+- Current logical test: **T-088 — currency propagation PASS WITH LIMITATIONS for business A001; T-089 single-domain acceptance suite remains.**
+- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `c68f8bff-dcc9-42b4-a5cf-957eab3939ec` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
 - T-087 synthetic final regression: Execution 2281 succeeded to Response Guard after the final Guard-code edits. Product result was two price-bearing records with Inventory null/absent, no quality evidence, `ask_now=null`; Guard returned `partial/review_required`, preserved unknown currency/inventory, did not make a quality claim and did not ask the deferred CRM question.
 - T-087 scenario runs:
   - 2275 — product retrieval `error`: ask_now null despite deferred location question; error disclosure appended.
@@ -20,7 +20,7 @@
 - User expressly asked not to change the Gemini key or Qdrant security/network settings; unchanged.
 - Final sanitized snapshot: `backups/bale_crm_2_t087_final_2026-10-11.json`.
 - Full T-087 report: `backups/bale_crm_2_t087_edge_cases_2026-10-11.json`.
-- Immediate next action: ask for the canonical currency unit; do not assume Toman/Rial or write a Sheet before the exact unit/target field is confirmed.
+- Immediate next action: T-089 live draft-only product-only and service-only acceptance tests. A001's pilot unit is currently Toman via workflow override; the Sheet was not changed. Other businesses remain unconfigured unless they provide an explicit price_currency_unit.
 
 ## قرارداد شماره‌گذاری
 
@@ -186,3 +186,14 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - Final main workflow read-back: versionId `40a6c881-8b3f-4cf2-9603-48fe1de6950e`, 71 nodes, inactive, zero triggers, Response Guard disconnected from any send path.
 - Limitation/blocker: no canonical currency field in current business config/price rows. Do not set Toman or Rial without confirmation. Ask user for the actual unit; then read configuration and choose business-level vs per-record currency metadata before any write.
 - Evidence report: `backups/bale_crm_2_t087_edge_cases_2026-10-11.json`; final sanitized snapshot: `backups/bale_crm_2_t087_final_2026-10-11.json`.
+
+
+## T-088 — business-level currency propagation — 2026-10-11T15:42:38.699Z
+- Execution 2282 — n8n succeeded but currency acceptance failed. Configured currency was present at Answer Context/Guard but was dropped in Build Response Planning Context; Writer Context remained null and Guard marked review_required. This failure is retained, not relabeled as a pass.
+- Fix: currency field was added to Build Response Planning Context; the second Guard check now reads the same `price_currency_unit` key.
+- Execution 2287 — PASS for the currency path using live mixed product/service retrieval. `price_currency_unit=تومان` propagated end-to-end. Product Price=3200000 rendered as `3,200,000 تومان`; service Price=250000 rendered as `250,000 تومان`. Guard status `passed`; no currency-unresolved diagnostic/request remained.
+- Final answer status `clarification_required` was expected for an explicitly approved CRM question about a prior oil complaint; deferred questions were not promoted.
+- Limitation: Product_ID 1016 had name “باتری 55 آمپر” and no exact `P-206-55` model code. The reply disclosed that exact model-code evidence was missing.
+- Pilot configuration: A001 gets temporary Toman fallback. Explicit `row.price_currency_unit` wins; other business IDs do not default to Toman. No business Sheet was edited.
+- Safety: workflow inactive/unpublished; final versionId `c68f8bff-dcc9-42b4-a5cf-957eab3939ec`; 71 nodes; TEMP caller nodes disabled; Response Guard disconnected; no business-data writes or outbound sends.
+- Snapshot/report: `backups/bale_crm_2_t088_currency_final_2026-10-11.json`, `backups/bale_crm_2_t088_currency_test_2026-10-11.json`.
