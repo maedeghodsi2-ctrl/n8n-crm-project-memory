@@ -1,7 +1,7 @@
 # NEXT ACTION — secure Indexer endpoints and API key before runtime tests
 
 ## Current live state
-- Main workflow `bale_crm 2`: ID `5JoiNHqrA5YFLnYS`, versionId `2bf36766-33f1-4a43-a09b-07f1ab881842`, 71 nodes, inactive/unpublished, no active version, no production trigger.
+- Main workflow `bale_crm 2`: ID `5JoiNHqrA5YFLnYS`, versionId `c1b1416a-b68c-4009-bdf0-1848a0bf1102`, 71 nodes, inactive/unpublished, no active version, no production trigger.
 - Product Indexer: ID `HWl3w4iMas70Owsq`, draft versionId `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active=true but activeVersionId=`38f32a65-5c5e-456c-b565-893d197fc7e6`; draft and active differ in four nodes. Two draft-only search validators have been added; they are not yet serving the active version.
 - Product/Service Lookup endpoints call the Product Indexer `product-search` and `service-search` webhooks.
 - Main workflow scaffold: schema validation PASS for 21 new nodes; runtime T-085 is still unrun; all six new Groq credentials are unassigned.
