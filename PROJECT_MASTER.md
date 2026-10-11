@@ -360,3 +360,12 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Scope: محدودیت semantic retrieval فعلی Qdrant با حفظ exact filterها پذیرفته است؛ SQL بعداً. `technical_specs` آینده است. آزمون CRM Lookup با تاریخچهٔ واقعی تا آماده‌شدن دادهٔ واقعی defer می‌ماند.
 - Current action: ابتدا live read-back و backup sanitized؛ سپس فقط Build Answer Context قطعی در draft، بدون ساخت Agent/Composer هم‌زمان. تست مستقل بعدی T-085. Workflow باید inactive/unpublished بماند.
 - No n8n, Sheet, Qdrant, CRM or outbound change was made while writing this design document.
+
+
+## وضعیت زندهٔ جدید — Answer multi-agent scaffold (2026-10-11)
+- Workflow فعلی `bale_crm 2` versionId=`40169ac5-1944-4d4c-8f02-ddc4f1e9da02`، 71 نود، inactive/unpublished، بدون production trigger است.
+- اسکلت Answer System اضافه شده است: Build Answer Context، چهار تحلیل موازی/مشروط، Response Strategy، یک Response Writer و Response Guard.
+- شش Groq model node نام‌گذاری و به Agent مناسب متصل شده‌اند؛ Credential ندارند و هیچ runtime test اجرا نشده است. ادعای PASS فعلاً فقط برای schema validation نودها و read-back اتصال‌هاست، نه رفتار مدل‌ها.
+- CRM Question Prioritizer تنها سؤال مهم و مرتبط را برای پرسیدن در نوبت فعلی پیشنهاد می‌کند و پاسخ‌های واضح را به‌عنوان candidate update ثبت می‌کند. نوشتن به شیت مشتری هنوز پیاده‌سازی نشده است.
+- Survey و proactive follow-up/lifecycle متعلق به فازهای بعد هستند.
+- Snapshot: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json`. اقدام بعدی: کاربر Credentialها را از طریق n8n تنظیم کند؛ سپس تست کنترل‌شده در Draft. هیچ Send/Publish یا Sheet/Qdrant/CRM write انجام نشده است.
