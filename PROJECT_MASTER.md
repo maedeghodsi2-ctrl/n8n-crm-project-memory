@@ -369,3 +369,10 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - CRM Question Prioritizer تنها سؤال مهم و مرتبط را برای پرسیدن در نوبت فعلی پیشنهاد می‌کند و پاسخ‌های واضح را به‌عنوان candidate update ثبت می‌کند. نوشتن به شیت مشتری هنوز پیاده‌سازی نشده است.
 - Survey و proactive follow-up/lifecycle متعلق به فازهای بعد هستند.
 - Snapshot: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json`. اقدام بعدی: کاربر Credentialها را از طریق n8n تنظیم کند؛ سپس تست کنترل‌شده در Draft. هیچ Send/Publish یا Sheet/Qdrant/CRM write انجام نشده است.
+
+
+## Live recovery / Indexer and Qdrant review — 2026-10-11
+- Current main workflow was restored to 71-node answer scaffold; see CURRENT_STATE and SESSION_LOG. No publish or runtime test.
+- Product Indexer is active with an older activeVersionId than its draft version. Draft-only search guards have been added to product-search/service-search endpoints, but not published.
+- Product and Service Lookup use those routes; the unreferenced UUID webhook may be ingestion and was not disabled without external-caller verification.
+- Inline Gemini API key must be rotated; Qdrant HTTP REST is supported but currently called without auth. Verify network binding/firewall and protect funnel webhooks before any publishing. See INDEXER_QDRANT_REVIEW.md.
