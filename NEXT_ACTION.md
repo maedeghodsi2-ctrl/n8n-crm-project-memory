@@ -1,44 +1,37 @@
-# اقدام بعدی واحد
+# NEXT ACTION — wait for Groq credentials
 
-- تاریخ checkpoint: 2026-10-11
-- آخرین آزمون retrieval/aggregation: **T-084 / n8n Execution 2231 — PASS**.
-- شمارهٔ بعدی آزمون مستقل: **T-085**.
-- فاز فعال: طراحی و پیاده‌سازی مرحله‌ای Answer System؛ طرح پایه در `ANSWER_SYSTEM_DESIGN.md` v0.1 ثبت شده است.
-- Workflow هدف: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, آخرین checkpoint ثبت‌شده versionId=`3283a019-01b6-4264-b67a-12f5823058ed`, 50 nodes, inactive/unpublished. پیش از هر write این وضعیت را از n8n زنده read-back کن؛ اگر اختلاف دارد، آن را ثبت کن.
-- ورودی پاسخ‌گو: قرارداد ثابت `RETRIEVAL_OUTPUT_CONTRACT.md` نسخهٔ `retrieval-aggregation/1.0.0`.
-- Backup فعلی: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json`.
+- Date: 2026-10-11
+- Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `40169ac5-1944-4d4c-8f02-ddc4f1e9da02`, 71 nodes, inactive, unpublished, no active version and no production trigger.
+- Retrieval input contract remains `retrieval-aggregation/1.0.0`.
+- Snapshot before scaffold: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json`.
+- Snapshot after scaffold: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json`.
+- Design: `ANSWER_SYSTEM_DESIGN.md` Draft v0.2.
+- T-085 has **not** been run; schema validation of the scaffold is not an execution-based acceptance test.
 
+## Immediate next action
 
-# اقدام بعدی — منتظر Credentialهای Groq
+The six new Groq Chat Model nodes are named and wired to their Agent nodes, but **none has a credential assigned**. Wait for the user to configure credentials in n8n; do not execute model nodes before that.
 
-- Workflow: `bale_crm 2`, ID=`5JoiNHqrA5YFLnYS`, آخرین versionId=`40169ac5-1944-4d4c-8f02-ddc4f1e9da02`، 71 نود، inactive/unpublished.
-- ورودی Answer System: قرارداد ثابت `retrieval-aggregation/1.0.0`.
-- Snapshot پیش از تغییر: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json`.
-- Snapshot اسکلت جدید: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json`.
+1. `Groq - Customer State [GPT-OSS-20B]`
+2. `Groq - CRM Questions [Qwen-27B]`
+3. `Groq - Product Evidence [GPT-OSS-120B]`
+4. `Groq - Service Evidence [GPT-OSS-20B]`
+5. `Groq - Response Strategy [Qwen-27B]`
+6. `Groq - Response Writer [GPT-OSS-120B]`
 
-## اقدام بعدی واحد
+API keys/secrets must be entered through n8n Credentials, not pasted into chat. Separate keys inside the same Groq organization do not multiply its organization-level TPM ceiling. They can help separate access and usage tracking; confirm the actual account limits before deciding the credential/project layout. Official sources: https://console.groq.com/docs/rate-limits and https://console.groq.com/docs/projects.
 
-**کاربر ابتدا برای ۶ نود مدل Groq، Credentialهای موردنظر را از طریق n8n Credentials تنظیم می‌کند.** هیچ API key یا secret را در چت paste نکند. نودها الان نام‌گذاری و به Agent مناسب وصل هستند، اما Credential ندارند و هیچ تست مدلی اجرا نشده است.
+After credentials are assigned:
+1. Read back each model node and verify model/credential assignment.
+2. Run a controlled draft-only test and capture each agent's input/output, error, latency and actual token usage where available. If the provider doesn't report actual tokens, label character counts only as proxies.
+3. Check that Product/Service agents are skipped when their domain was not requested, and that the analysis Merge waits for the expected branch outputs.
+4. Review CRM question-resolution candidates and Response Guard output.
+5. Design and test Google Sheets writeback only after confirming the real customer sheet schema.
 
-مدل‌های ثبت‌شده:
-- `Groq - Customer State [GPT-OSS-20B]`
-- `Groq - CRM Questions [Qwen-27B]`
-- `Groq - Product Evidence [GPT-OSS-120B]`
-- `Groq - Service Evidence [GPT-OSS-20B]`
-- `Groq - Response Strategy [Qwen-27B]`
-- `Groq - Response Writer [GPT-OSS-120B]`
+## Boundaries
 
-**مهم:** API keyهای متفاوت در همان سازمان Groq، به‌خودی‌خود سهمیه TPM سازمان را چند برابر نمی‌کنند. پیش از ساخت تعداد زیادی key، صفحهٔ Limits حساب را بررسی کن؛ keyهای جدا برای تفکیک دسترسی/ردیابی مفیدند، اما ظرفیت سازمانی را افزایش نمی‌دهند. منابع: https://console.groq.com/docs/rate-limits و https://console.groq.com/docs/projects.
-
-پس از آماده‌شدن Credentialها:
-1. فقط اتصال و در دسترس بودن مدل‌ها را تأیید کن.
-2. یک تست کنترل‌شده از مسیر draft انجام بده و ورودی/خروجی هر Agent، مصرف/تعداد نویسه (به‌عنوان proxy، اگر توکن واقعی گزارش نشود)، latency و خطاها را ثبت کن.
-3. سپس قرارداد و رفتار CRM Question Prioritizer و خروجی Response Guard را بررسی کن.
-4. بعد از PASS، طراحی نوشتن به Google Sheets را با ساختار واقعی شیت تطبیق بده. هنوز writeback پیاده‌سازی نشده است.
-
-## Guardrails
-- Workflow inactive و unpublished بماند.
-- هیچ مسیر Send/Bale به پاسخ‌گو وصل نشود؛ هیچ پیام واقعی ارسال نشود.
-- هیچ write به Sheets/Qdrant/CRM تا یک تست مستقل و محدوده‌دار تأیید نشده است.
-- Survey و proactive Follow-up/Lifecycle Messaging خارج از فاز فعلی‌اند.
-- T-085 هنوز اجرا نشده؛ scaffold validation به‌تنهایی یک runtime acceptance test نیست.
+- Keep the workflow inactive/unpublished.
+- No Bale send path, no live customer messages.
+- No writes to Google Sheets, Qdrant or CRM until a separately scoped test is prepared.
+- Survey/satisfaction collection and proactive follow-up/lifecycle messaging belong to a later phase.
+- The current guard is deterministic schema/status/evidence-ID validation, not a semantic fact checker.
