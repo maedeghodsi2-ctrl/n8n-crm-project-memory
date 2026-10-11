@@ -1,27 +1,28 @@
 # CURRENT STATE — n8n CRM
 
-> Checkpoint کوتاه برای resume؛ اول این فایل و NEXT_ACTION.md را بخوان و از همان execution ادامه بده.
+> Checkpoint کوتاه برای resume. CURRENT_STATE + NEXT_ACTION را بخوان و فقط همان کار را ادامه بده.
 
-- Last update: 2026-10-11T05:27:55.126Z (2026-10-11T08:27:55+03:00 Europe/Helsinki)
-- Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: retrieval baseline + context/token optimization; Multi-Agent Answer System not started.
-- Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / draft versionId=c5b6ac65-2374-4728-b752-7cca32d066b3 / 50 nodes / active=false / activeVersionId=null.
-- Current operation task_id=crm-dependency-context-gate-2026-10-11; status=IN_PROGRESS; executionId=2200 (startedAt 2026-10-11T05:27:23.165Z).
-- Execution input is fixed: «تعویض روغن موتور برای پژو 206». Latest status read=running; no node output yet. Next action: continue reading execution 2200; do not launch another run.
-- TEMP Caller Test Trigger/Input are currently enabled only for this execution. After it ends, disable both and read-back verify. The temp input code is the fixed oil-change input.
-- Before-change node snapshot: [crm_dependency_check_before_context_gate_2026-10-11.json](backups/crm_dependency_check_before_context_gate_2026-10-11.json).
+- Last update: 2026-10-11T05:29:35.946Z (2026-10-11T08:29:35+03:00 Europe/Helsinki)
+- Repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
+- Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / last backed-up versionId=50dffb34-c8ec-42db-8b0b-7a7bee68cb14 / 50 nodes / active=false / activeVersionId=null.
+- TEMP Caller Test Trigger/Input are disabled; test input code restored to fixed direct-service request.
+- Phase: Retrieval baseline + token/context optimization; no answer Multi-Agent work and no publish.
 
-## Confirmed
-- Execution 2188 deterministic relation enforcement PASS: added missing category and related_product via business config.
-- Execution 2191 Planner context gate PASS: direct service selection and all three filters retained.
-- Execution 2194 relation rule #2 PASS: related_product=فیلتر روغن added from config; reached Knowledge Builder.
-- Execution 2197 short follow-up «قیمتش؟» PASS: Planner selected product and workflow reached Knowledge Builder with six recent turns available.
-- TEMP node state was verified after execution 2197 as disabled, with fixed input restored. Workflow never published.
+## Confirmed in this session
+- 2188 PASS: deterministic enforcer added config-mapped category and related_product to a direct oil-change service task.
+- 2191 PASS: Planner context gate retained service routing and all filters.
+- 2194 PASS: second relation rule (oil filter) added related_product=فیلتر روغن; query builder preserved filters.
+- 2197 PASS: short follow-up «قیمتش؟» was classified as a business request; Planner selected product; six recent turns were available; reached Knowledge Builder.
+- 2200 PASS: CRM Dependency Check context gate did not redirect the fixed direct-service request to CRM-assisted; all three filters remained through Query Builder and it reached Knowledge Builder.
+- Current full sanitized draft backup: [bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json](backups/bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json).
 
-## Retrieval status
-- Product semantic smoke set 2168–2171: target records ranked high; semantic-only precision remains partial.
-- Service semantic smoke set 2172/2174/2175: target IDs ranked first/first/top two; not comprehensive proof.
-- Service parity 2101/2102 is PASS for 50 IDs, no drift evidence; do not repeat.
+## Measured proxy (not real token counts)
+For the fixed direct-service request, recomputed variable JSON inputs for Request Validator/Planner/CRM Dependency Check changed from 2005 to 327 chars (−1678 / 83.7% for these three sections). With Task Generator's JSON (2591 -> 2286 chars), the four dynamic payload sections changed from 4596 to 2613 chars (−1983 / 43.1%). Task Generator systemMessage additionally shortened from 2812 to 2376 chars. Model token usage was not exposed.
 
-## Phase boundary
-No final Answer Agent, answer aggregation, Bale send path or publish. CRM Lookup against real conversational history and technical_specs remain later scope.
+## Stable tests
+- Product semantic: 2168–2171; target results ranked high, but unfiltered semantic precision remains partial.
+- Service semantic: 2172/2174/2175; target ranked first/top two; no-filter result specificity remains partial.
+- Service Sheet/Qdrant parity: 2101/2102 PASS for 50 IDs 2001–2050, zero mismatch; don't repeat absent drift evidence.
+
+## Next operation
+Run one more relation-rule test with a different target category: «نصب باتری برای پژو 206». Expected configured mapping: service category «نصب و تعویض», related_product «باتری», car «پژو 206». This verifies the enforcer is not implicitly fixing the service category to «تعویض و سرویس». Keep test nodes enabled only for the execution and disabled afterwards; no CRM history query, no send, no publish.
