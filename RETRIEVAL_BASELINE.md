@@ -181,3 +181,9 @@
 - Execution 2191 for fixed direct service request: Request Validator=planner/business_request; Planner selected only service; all category/car/related_product filters survived to Knowledge Builder. PASS.
 - Execution 2197 for short follow-up «قیمتش؟»: Merge3 included six recent turns; Validator classified it as a business request; Planner selected product; workflow reached Knowledge Builder. PASS for one follow-up example.
 - Current context reductions remain character-count estimates, not true tokenizer measurements. No production publish or business-data writes occurred.
+
+
+## CRM Dependency context gate PASS — Execution 2200 (2026-10-11)
+- Fixed direct-service request classified as business_request, Planner selected service, CRM Dependency Check chose execution_route=direct, and Query Builder preserved category/car/related_product; reached Knowledge Builder.
+- This verifies the gate does not disrupt this direct path. Explicit CRM-assisted historical path remains untested end-to-end by design; that phase depends on later real-history data.
+- Character-count proxy from real Merge3 input: Request Validator/Planner/CRM Dependency dynamic context payloads 2005 -> 327 chars (−83.7%); including Task Generator's compact JSON 2591 -> 2286, four dynamic JSON snippets 4596 -> 2613 (−43.1%). Not model token usage.
