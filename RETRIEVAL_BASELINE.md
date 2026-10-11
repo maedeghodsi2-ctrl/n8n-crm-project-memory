@@ -150,3 +150,12 @@
 ## Audit-order correction — 2026-10-11
 - Service source/index parity PASS is already documented in Execution 2102; it should not be repeated solely because the session continued. The recent semantic executions were read-only and provide no evidence of index drift.
 - Continue with a bottleneck-first context audit: begin at Task Generator Agent, inspect only its live prompt projection and relevant execution input/output. Preserve relation rules needed by single-domain tasks. Make no change until the exact oversized/unneeded fields and a fixed retest criterion are identified.
+
+
+## Checkpoint — Task Generator input/context audit (2026-10-11)
+- LIVE_VERIFIED: current draft of bale_crm 2 remains inactive/unpublished; Task Generator Agent is connected directly from Merge3 to Merge4. The live Task Generator prompt projection has 3965 characters of expression code plus a 2904-character systemMessage; these are configuration lengths, not runtime token counts.
+- Input projection includes selected-domain config and filtered relation_rules, but also full planner_output, all available_domains, and a compact customer_context with vehicle/brand/location facts, preferences, last purchase/service summaries. Up to 3 recent turns are conditionally added using a small Persian keyword regex.
+- Those context fields are candidates for a measured test, not safe-to-delete by assumption. Preserve domain-relevant information and the recent single-domain relation rule behavior.
+- BLOCKED: reading existing execution 2165 node data twice failed due n8n MCP connection errors. Do not create a new execution or make a prompt change until actual rendered input and size can be checked.
+- Next: once read access recovers, inspect existing execution 2165 only at Merge3 and Task Generator Agent, measure actual projection/context size, and evaluate the smallest safe reduction against the fixed oil-change test. Do not re-audit the rest of the workflow.
+
