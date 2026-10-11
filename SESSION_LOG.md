@@ -677,3 +677,16 @@
 - First action when n8n access returns: remove both temporary connections and both TEMP nodes, then read back 47 nodes, active=false, activeVersionId=null, original Edit Fields values and no TEMP node.
 - No Google Sheets or Qdrant data changed and no outbound message was sent during execution 2162.
 - After rollback, inspect only Task Generator's current input projection and prompt. The Task Generator output omitted the supported `related_product=روغن موتور` filter for «تعویض روغن موتور برای پژو 206»; determine whether the configured relation rule was absent from its projected input or present but ignored before making one targeted change.
+
+
+## 2026-10-11 — آغاز baseline بازیابی، snapshot و تعیین گلوگاه Task Generator
+- زمان دقیق ثبت: ابزار زمان مستقل این رویداد ارائه نکرد؛ تاریخ فقط ثبت می‌شود.
+- هدف: دامنهٔ «نسخهٔ پایهٔ قابل اتکای retrieval» را بر اساس خواستهٔ تازهٔ کاربر تعریف و پیشرفت را به checkpoint قابل ادامه تبدیل کنیم.
+- شواهد: USER_PROVIDED + HISTORICAL + LIVE_VERIFIED + EXECUTION_VERIFIED.
+- محدودهٔ تأییدشدهٔ کاربر: Product/Service/Qdrant semantic search، exact filters، پوشش index، generic بودن تا حد ممکن و ورودی بهینهٔ نودهای مدل تکمیل شوند تا بعداً پاسخ‌ساز روی پایهٔ پایدارتر ساخته شود. محدودیت‌های ذاتی Qdrant فعلاً پذیرفته‌اند؛ SQL ممکن است در مرحلهٔ بعد محاسبات/فیلتر/مرتب‌سازی ساختاریافته را پوشش دهد. CRM واقعی و تست کامل CRM Lookup بعداً، پس از آماده شدن دادهٔ تاریخچهٔ واقعی، بررسی می‌شود. technical_specs آینده است.
+- LIVE_VERIFIED: snapshot قبل از تغییر در backups/bale_crm_2_pre_retrieval_baseline_2026-10-11.json ذخیره شد. Snapshot، تنظیمات sanitized قابل‌خواندن از MCP را شامل می‌شود (49 node، versionId=eec064c0-af14-42ac-a396-6cef8ef0d3ba)؛ secrets و execution history را شامل نمی‌شود و one-click import تضمین نشده است.
+- LIVE_VERIFIED: rollback کامل دو TEMP Caller Test node توسط safety checker مسدود شد؛ به‌جای آن هر دو node غیرفعال شدند. Read-back تأیید کرد 49 node، نسخهٔ 20cc8cb0-af14-42ac-a396-6cef8ef0d3ba، active=false، activeVersionId=null و مقدار اصلی Edit Fields برابر «باتری برای پژو 206 می‌خوام» است. موقت‌ها حذف نشده‌اند؛ نباید ادعا شود که حذف کامل انجام شده.
+- EXECUTION_VERIFIED: Execution 2162 برای «تعویض روغن موتور برای پژو 206» status=success بود. Planner فقط service را انتخاب کرد؛ Task Generator در خروجی فقط filter car=پژو 206 گذاشت. متن config حاوی relation rule صریح product_category=روغن موتور، service_category=تعویض و سرویس، related_product=روغن موتور، service_name=تعویض روغن موتور است.
+- LIVE_VERIFIED / علت مستقیم omission: در prompt projection نود Task Generator مقدار relation_rules فقط وقتی به مدل داده می‌شود که domains.length > 1. چون این تست فقط service بود، rule مربوطه به prompt نرسید. مرحلهٔ بعد فقط همین projection را تغییر داده و همان تست را دوباره اجرا کند؛ prompt system فعلاً دست‌نخورده بماند.
+- تصمیم اجرا: هیچ تغییری در Qdrant، Sheets یا ابزار پاسخ/ارسال انجام نشد. Backup پیش از غیرفعال‌سازی TEMP nodes است؛ نسخهٔ فعلی در checkpoint بالاست. هیچ workflow منتشر نشده.
+- قدم بعدی واحد: تغییر Task Generator Agent در relation_rules projection برای ارسال ruleهای مرتبط با domain منتخب حتی وقتی یک domain انتخاب شده؛ سپس یک retest با ورودی دقیق Execution 2162 و ثبت output. معیارهای گستردهٔ semantic retrieval و token optimization در RETRIEVAL_BASELINE.md هستند؛ تا گلوگاه فعلی حل نشده، به آن‌ها نپر.
