@@ -89,3 +89,12 @@ After every coherent milestone:
 - Evaluation: target Product_ID=1018 (battery for Pride) ranked #1. Similar battery variants for Peugeot 206/207 followed at #2/#3; unrelated categories appeared farther down. PASS for target ranking, but without exact filters semantic-only does not enforce the car constraint.
 - Runtime/data changes: read-only search only; no workflow, Sheet, Qdrant point or prompt changed.
 - Next exact action: run «لنت ترمز جلو پژو 207», domain=product, filters={}; target Product_ID=1020 should appear in top-3, preferably #1; record top-10 IDs/scores.
+
+
+## Query milestone — Execution 2156
+- Event time: 2026-10-11T04:24:09.500Z–2026-10-11T04:24:10.626Z.
+- Input: Product Indexer production webhook, mode=search, domain=product, query=«لنت ترمز جلو پژو 207», filters={}, qdrant_filter.must=[], top-k=10.
+- Top-10 IDs/scores: 1020/.91259, 1019/.85176, 1014/.77809, 1012/.77432, 1007/.74253, 1017/.74018, 1008/.72998, 1002/.70246, 1015/.69671, 1003/.69251.
+- Evaluation: Product_ID=1020 (front brake pads for Peugeot 207) ranked #1; same category/model 206 record 1019 ranked #2; other 207 products also rank highly. PASS for relevant target retrieval; semantic-only cannot treat vehicle distinction as hard condition.
+- Runtime/data changes: read-only search only.
+- Next exact action: query «برای سمند چه روغنی دارید؟», domain=product, filters={}; target Product_ID=1010 should rank in top-3, preferably #1.
