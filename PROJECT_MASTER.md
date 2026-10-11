@@ -294,3 +294,11 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - PASS for fixed task «تعویض روغن موتور برای پژو 206»: post-Task-Generator Code node `Enforce Configured Relation Filters` sourced constraints from configured `relation_rules` and target domain `filter_fields`; Task Generator's output had car only, enforcer added category + related_product; Query Builder retained all three; reached Knowledge Builder.
 - Workflow remains draft/inactive/unpublished, 50 nodes, TEMP caller nodes disabled after execution.
 - Planner Agent input context is now conditionally projected to reduce unnecessary history context on clear full requests. Execution 2191 started to verify it; use CURRENT_STATE.md to resume.
+
+
+## Checkpoint 2026-10-11 — relation and context smoke tests
+- Execution 2194 passed a second distinct configured relation rule (oil filter): enforcer added related_product=فیلتر روغن from config and allowed fields; Query Builder preserved category/car/related_product; reached Knowledge Builder.
+- Execution 2191 passed fixed explicit service selection with Planner context gate; required_domains=[service].
+- Execution 2197 passed the short follow-up «قیمتش؟»: Validator invoked planning; Planner selected product; reached Knowledge Builder.
+- TEMP nodes disabled and test input restored. Workflow remains inactive/unpublished. No business-data writes or real outbound messages.
+- Next focus: reduce default historical CRM payload in CRM Dependency Check without removing recent turns from short/follow-up references.
