@@ -727,3 +727,14 @@
 - Verdict: PASS for broad candidate recall/ranking; PARTIAL for unfiltered specificity. Exact brand requirements must also be represented as a structured filter in the main request; this test deliberately left filters empty to measure semantic retrieval alone.
 - No Qdrant/Sheet writes and no published workflow changes.
 - Next query: «روغن مناسب پژو 206» with no filters; expected product IDs 1001, 1004, 1005, 1006 all within top-10; record exact ranks and noise.
+
+## 2026-10-11 — Semantic baseline Product #2 (no filters)
+- event_time: 2026-10-11T04:46:59.874Z to 2026-10-11T04:47:01.136Z.
+- Evidence: EXECUTION_VERIFIED.
+- Query: «روغن مناسب پژو 206»; domain=product; filters empty; qdrant_filter.must empty; limit=10.
+- Expected Product_IDs: 1001, 1004, 1005, 1006 (oil products for Peugeot 206).
+- Actual rank order: 1) 1001 (Peugeot 206 / Total / 5W30), 2) 1006 (Peugeot 206 / Elf / 5W30), 3) 1005 (Peugeot 206 / Castrol / 5W40), 4) 1004 (Peugeot 206 / Castrol / 10W40), 5) 1003 (oil filter for 206), 6) 1007 (oil for 207), 7) 1008 (oil for 207), 8) 1014 (oil filter for 207), 9) 1009 (oil for 405), 10) 1002 (air filter for 206).
+- Metrics: recall@10=4/4; the four expected oils occupy ranks 1–4. Precision@10 for the narrow ground-truth set=4/10; related filters and other-car oils occupy lower ranks.
+- Verdict: PASS for expected-candidate recall and top-rank ordering; PARTIAL for specificity without filters. This supports keeping semantic retrieval as a candidate generator and using approved hard filters for exact vehicle/category/brand requirements.
+- No data writes and no workflow configuration change.
+- Next query: «فیلتر روغن برای پژو 206» without filters; expected Product_ID=1003 in top-3, ideally rank 1.
