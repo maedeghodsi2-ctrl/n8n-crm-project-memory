@@ -1,37 +1,26 @@
-# NEXT ACTION — wait for Groq credentials
+# NEXT ACTION — secure Indexer endpoints and API key before runtime tests
 
-- Date: 2026-10-11
-- Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `40169ac5-1944-4d4c-8f02-ddc4f1e9da02`, 71 nodes, inactive, unpublished, no active version and no production trigger.
-- Retrieval input contract remains `retrieval-aggregation/1.0.0`.
-- Snapshot before scaffold: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json`.
-- Snapshot after scaffold: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json`.
-- Design: `ANSWER_SYSTEM_DESIGN.md` Draft v0.2.
-- T-085 has **not** been run; schema validation of the scaffold is not an execution-based acceptance test.
+## Current live state
+- Main workflow `bale_crm 2`: ID `5JoiNHqrA5YFLnYS`, versionId `2bf36766-33f1-4a43-a09b-07f1ab881842`, 71 nodes, inactive/unpublished, no active version, no production trigger.
+- Product Indexer: ID `HWl3w4iMas70Owsq`, draft versionId `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active=true but activeVersionId=`38f32a65-5c5e-456c-b565-893d197fc7e6`; draft and active differ in four nodes. Two draft-only search validators have been added; they are not yet serving the active version.
+- Product/Service Lookup endpoints call the Product Indexer `product-search` and `service-search` webhooks.
+- Main workflow scaffold: schema validation PASS for 21 new nodes; runtime T-085 is still unrun; all six new Groq credentials are unassigned.
+- Backup of restored main before-state: `backups/bale_crm_2_live_pre_recovery_49nodes_2026-10-11.json`.
+- Indexer draft/active audit snapshot: `backups/product_indexer_draft_search_guards_2026-10-11.json`.
 
-## Immediate next action
+## Immediate priority
+1. **Rotate/revoke the inline Gemini API key** present in the Product Indexer `HTTP Gemini` header. Do not paste any key in chat. Then replace the inline header with a secure credential-based setup.
+2. Configure authentication for the Product Indexer webhooks before publishing a guarded version. The recorded request uses Tailscale Funnel, and the current node settings are unauthenticated. The shared loader defaults to indexing when mode/operation is absent, so search endpoints must remain query-only. The extra UUID webhook appears unreferenced by workflows available to MCP but may be an external ingestion path; do not disable it until external use is ruled out or it is authenticated.
+3. Verify Qdrant's network binding/firewall. Current HTTP REST requests to `host.docker.internal:6333` work without an auth header; confirm Qdrant isn't externally reachable. For production/multi-host, configure Qdrant authentication and TLS.
 
-The six new Groq Chat Model nodes are named and wired to their Agent nodes, but **none has a credential assigned**. Wait for the user to configure credentials in n8n; do not execute model nodes before that.
+## After security decisions
+- Get explicit approval before publishing Product Indexer changes; never publish/activate automatically.
+- Assign credentials to the six new Groq model nodes in `bale_crm 2` via n8n Credentials; don't paste secrets in chat.
+- Then execute one controlled draft-only test as T-085 and record actual token usage if provided (otherwise label character counts as proxy), latency, errors and Agent outputs.
+- Only after answer-system behavior passes should customer-sheet writeback be designed against the real sheet schema.
 
-1. `Groq - Customer State [GPT-OSS-20B]`
-2. `Groq - CRM Questions [Qwen-27B]`
-3. `Groq - Product Evidence [GPT-OSS-120B]`
-4. `Groq - Service Evidence [GPT-OSS-20B]`
-5. `Groq - Response Strategy [Qwen-27B]`
-6. `Groq - Response Writer [GPT-OSS-120B]`
-
-API keys/secrets must be entered through n8n Credentials, not pasted into chat. Separate keys inside the same Groq organization do not multiply its organization-level TPM ceiling. They can help separate access and usage tracking; confirm the actual account limits before deciding the credential/project layout. Official sources: https://console.groq.com/docs/rate-limits and https://console.groq.com/docs/projects.
-
-After credentials are assigned:
-1. Read back each model node and verify model/credential assignment.
-2. Run a controlled draft-only test and capture each agent's input/output, error, latency and actual token usage where available. If the provider doesn't report actual tokens, label character counts only as proxies.
-3. Check that Product/Service agents are skipped when their domain was not requested, and that the analysis Merge waits for the expected branch outputs.
-4. Review CRM question-resolution candidates and Response Guard output.
-5. Design and test Google Sheets writeback only after confirming the real customer sheet schema.
-
-## Boundaries
-
-- Keep the workflow inactive/unpublished.
-- No Bale send path, no live customer messages.
-- No writes to Google Sheets, Qdrant or CRM until a separately scoped test is prepared.
-- Survey/satisfaction collection and proactive follow-up/lifecycle messaging belong to a later phase.
-- The current guard is deterministic schema/status/evidence-ID validation, not a semantic fact checker.
+## Scope and safety
+- No outbound Bale path, no real message sent.
+- No writes to Google Sheets, Qdrant or CRM in this checkpoint.
+- Survey and proactive follow-up/lifecycle messaging remain a later phase.
+- The existing Product/Service search endpoints cannot be deleted as test nodes: the lookup subworkflows actively reference them.
