@@ -1,31 +1,33 @@
 {
   "schema": "n8n-crm-sanitized-workflow-snapshot/v1",
-  "captured_at_utc": "2026-10-11T16:19:25.758Z",
-  "reason": "Final state after T-091 live source/indexer audit, T-092 missing exact product identifier guard and T-093 normal-query regression; temp caller nodes disabled/restored.",
+  "captured_at_utc": "2026-10-11T16:26:07.046Z",
+  "reason": "Final cleaned state after T-091 through T-094; all temporary source-read probes removed, test caller nodes disabled/restored.",
   "live_checks": {
-    "versionId": "52d8de39-e60c-4227-8353-0adca09bde8f",
-    "nodeCount": 72,
+    "versionId": "ae943831-65da-4f32-b73a-312554b8c61c",
+    "nodeCount": 71,
     "active": false,
     "activeVersionId": null,
     "triggerCount": 0,
+    "noTempProductRead": true,
+    "noTempSourceTrigger": true,
     "tempTriggerDisabled": true,
     "tempInputDisabled": true,
     "tempInputRestored": true,
     "responseGuardDisconnected": true,
+    "filterNormalizerPresent": true,
     "exactIdentifierGuardPresent": true,
-    "groundedRewritePresent": true,
-    "filterNormalizationPresent": true
+    "groundedRewritePresent": true
   },
   "workflow": {
     "id": "5JoiNHqrA5YFLnYS",
     "name": "bale_crm 2",
     "active": false,
     "isArchived": false,
-    "versionId": "52d8de39-e60c-4227-8353-0adca09bde8f",
+    "versionId": "ae943831-65da-4f32-b73a-312554b8c61c",
     "activeVersionId": null,
     "triggerCount": 0,
     "createdAt": "2026-06-01T17:16:56.573Z",
-    "updatedAt": "2026-10-11T16:19:19.914Z",
+    "updatedAt": "2026-10-11T16:25:59.887Z",
     "settings": {
       "executionOrder": "v1",
       "binaryMode": "separate",
@@ -602,11 +604,6 @@
           [
             {
               "node": "TEMP Caller Test Input",
-              "type": "main",
-              "index": 0
-            },
-            {
-              "node": "TEMP Read Product 1016",
               "type": "main",
               "index": 0
             }
@@ -2384,44 +2381,6 @@
           -624
         ],
         "notes": "Deterministic contract/status/evidence-ID checks only; not a semantic fact checker. No send connection."
-      },
-      {
-        "id": "3cba608e-5b79-45c9-b559-54684157228e",
-        "name": "TEMP Read Product 1016",
-        "type": "n8n-nodes-base.googleSheets",
-        "typeVersion": 4.7,
-        "position": [
-          -3264,
-          -304
-        ],
-        "parameters": {
-          "resource": "sheet",
-          "operation": "read",
-          "documentId": {
-            "__rl": true,
-            "mode": "id",
-            "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
-            "cachedResultName": "Bale_CRM_Test"
-          },
-          "sheetName": {
-            "__rl": true,
-            "mode": "id",
-            "value": "1035871870",
-            "cachedResultName": "product"
-          },
-          "filtersUI": {
-            "values": [
-              {
-                "lookupColumn": "Product_ID",
-                "lookupValue": "1016"
-              }
-            ]
-          },
-          "combineFilters": "AND",
-          "options": {},
-          "returnFirstMatch": true
-        },
-        "notes": "TEMP T-091 read-only probe. Reads only Product_ID 1016 from Product sheet; no writes."
       }
     ],
     "nodeGroups": [],
