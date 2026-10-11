@@ -79,3 +79,5 @@ Important historical principle: do not run three searches plus three extra LLM a
 - [x] No-filter product query «برای سمند چه روغنی دارید؟» (Execution 2157): target 1010 ranked #1, score .83550; oils for other cars followed closely, supporting the need for exact filters for explicit vehicle constraints.
 
 - [x] No-filter product query «روغن موتور برای پژو 206» (Execution 2158): 1001, 1006, 1004, 1005 occupy ranks 1–4, scores .83114, .80530, .80327, .80184.
+
+- [x] Numeric price range (Execution 2159): min_price=1,000,000 / max_price=1,300,000 generated Qdrant Price range filters and returned only IDs 1006 (1,180,000) and 1005 (1,250,000), count=2.
