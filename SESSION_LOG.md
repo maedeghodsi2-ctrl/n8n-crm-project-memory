@@ -612,3 +612,13 @@
 - ارزیابی: PASS برای شناسهٔ دقیق و صحت فیلدهای مهم این رکورد.
 - تغییرات runtime: none; read-only search only.
 - قدم بعدی: numeric inventory-range query با min_inventory=10/max_inventory=20؛ انتظار شناسه‌های 1001,1002,1005,1007,1009,1011,1012,1013,1015,1018.
+
+
+## 2026-10-11 — Product numeric inventory-range filter PASS
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer execution 2161, mode=webhook, status=success, event_time=2026-10-11T04:29:53.378Z–04:29:55.200Z.
+- ورودی دقیق: domain=product; query=«محصولات با موجودی بین 10 تا 20»; filters={min_inventory:10,max_inventory:20}.
+- Loader filter: qdrant_filter.must=[{key:"metadata.Inventory",range:{gte:10,lte:20}}].
+- خروجی count=10، شناسه‌ها با Inventory: 1011(18), 1002(20), 1012(16), 1018(10), 1009(14), 1013(11), 1015(13), 1007(10), 1001(15), 1005(12). همه داخل بازه‌اند و مجموعه با 10 ردیف مورد انتظار منبع منطبق است.
+- ارزیابی: PASS برای range filtering موجودی.
+- تغییرات runtime: none; read-only search only.
+- قدم بعدی: فقط مسیر caller در اطراف Edit Fields و Identify Business بررسی شود تا راهکار موقت و قابل rollback برای اجرای واقعی بدون stale input ارزیابی شود.
