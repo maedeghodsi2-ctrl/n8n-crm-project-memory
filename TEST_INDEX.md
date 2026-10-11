@@ -1,11 +1,18 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T17:26:18.749Z
+## T-095 latest continuation checkpoint — 2026-10-11T17:44:13.823Z UTC
+
+- The role-specific projection change is applied and was read back successfully on workflow bale_crm 2 (ID 5JoiNHqrA5YFLnYS), version 21cfd1c6-860d-4ac0-96d6-b5cf755b294d. Only Product Evidence Analyst.parameters.text changed in that operation; the product task projection retains message, requested_domains, and product-only tasks.
+- Workflow was confirmed inactive/unpublished (active=false, activeVersionId=null); Response Guard still has no outgoing connection.
+- For one controlled mixed-domain regression, TEMP Caller Test Trigger and TEMP Caller Test Input were temporarily enabled and the input set to the same Peugeot 206 battery + oil-change request used in baseline Execution 2321. Live read-back confirmed those temporary settings in workflow version 0d5742f3-e18f-424d-9607-ba18913ae45c; the workflow remained inactive/unpublished.
+- Manual execution 2349 started at 2026-10-11T17:42:36.316Z. Status could not be read because n8n MCP calls repeatedly returned connection failures. Attempts to read and restore the temporary test setup also failed. Do not infer execution success/failure; do not launch a duplicate.
+- Immediate next action: re-establish n8n read access; inspect the live workflow and execution 2349; restore TEMP Caller Test Trigger and TEMP Caller Test Input to disabled=true, reset TEMP Caller Test Input jsCode to the original service-only value (تعویض روغن موتور برای پژو 206), and read back to confirm. Do not publish/activate, write to CRM/Sheets/Qdrant, or execute another test until restoration and the existing execution status are confirmed.
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T17:44:13.823Z UTC
 
 - Last closed acceptance items: **T-091 source/schema gap confirmed; T-092 exact-identifier Guard accepted on Execution 2346; T-093 standard product Execution 2317 passed; T-094 mixed-domain Executions 2321/2330/2337 passed within scope.**
-- Current task: **T-095 role-specific Answer System projection audit — baseline Execution 2321 audited read-only; one redundant cross-domain task projection identified; single-change attempt has unconfirmed outcome pending live n8n read-back. No post-change test execution exists.**
+- Current task: **T-095 projection change applied and read back; controlled mixed-domain Execution 2349 started, but status and test-path restoration are unverified due to n8n MCP connection failures. No pass/fail verdict assigned yet.**
 - Baseline execution: 2321, status=success, 2026-10-11T16:23:21.353Z–16:25:09.089Z; all six Answer System agents and Response Guard succeeded.
-- Pre-attempt workflow state last verified live: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `629926f7-2822-44bf-8270-9d2f4c8b0730` / 71 nodes / inactive/unpublished / activeVersionId=null / zero production triggers. The current live version after the timed-out update is not yet verified.
+- Historical pre-change state: bale_crm 2 / ID 5JoiNHqrA5YFLnYS / versionId 629926f7-2822-44bf-8270-9d2f4c8b0730 / inactive-unpublished / 71 nodes. Post-change projection was verified in version 21cfd1c6-860d-4ac0-96d6-b5cf755b294d; temporary test setup was verified in version 0d5742f3-e18f-424d-9607-ba18913ae45c, still inactive/unpublished. Execution 2349 started at 2026-10-11T17:42:36.316Z; current status unknown. Restoration attempts failed due to connection errors.
 - T-095 audit report: `backups/bale_crm_2_t095_projection_audit_2026-10-11.json`; pre-change sanitized snapshot: `backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json`.
 - Baseline combined character-count proxies (prompt projection + system prompt): Customer State 5,142; CRM Questions 6,096; Product Evidence 4,548; Service Evidence 4,828; Response Strategy 8,124; Response Writer 10,959. These are character counts, not exact tokens.
 - Concrete redundancy: Product Evidence and Service Evidence each receive task details from the other domain. Intended first change narrows only Product Evidence's request projection to message + requested domains + product tasks, preserving product status, records, customer priorities, and the system prompt.
