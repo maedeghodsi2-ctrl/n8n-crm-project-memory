@@ -1,38 +1,37 @@
 # n8n CRM — Project Memory
 
-این مخزن خصوصی، مرجع مشترک پروژه است تا دستیارهای مختلف بتوانند از آخرین وضعیت مستندشده ادامه دهند. این مخزن جایگزین وضعیت runtime در n8n نیست؛ تصمیم‌ها و نتایج در GitHub نگه‌داری می‌شوند و وضعیت اجرای واقعی باید از n8n بررسی شود.
+این مخزن مرجع مشترک پروژه بین چت‌هاست. هر چت باید از checkpoint موجود ادامه دهد، نه اینکه بر اساس حافظهٔ خودش پروژه را از نو بررسی کند. وضعیت runtime فقط از n8n تأیید می‌شود؛ GitHub تصمیم‌ها، شواهد و checkpoint را نگه می‌دارد.
 
-## شروع اجباری هر دستیار
-1. `AI_RULES.md` را بخوان.
-2. `RECORDING_PROTOCOL.md` را بخوان تا زمان، سطح شواهد و روش ثبت را رعایت کنی.
-3. `NEXT_ACTION.md` را بخوان؛ این فایل فقط یک اقدام بعدی دارد.
-4. `PROJECT_MASTER.md` را بخوان.
-5. آخرین بخش `SESSION_LOG.md` را بخوان تا کارهای همین نشست و نتایج قبلی تکرار نشوند.
-6. قبل از تغییر n8n، snapshot زندهٔ همان workflow و execution مرتبط را بگیر و با مستندات مقایسه کن.
-7. از گلوگاه فعلی ادامه بده؛ برای جزئیات، روش bottleneck-first در `AI_RULES.md` را رعایت کن. نودهای سالم و تست‌های PASS را صرفاً به‌خاطر شروع نشست تازه دوباره بررسی نکن.
+## شروع اجباری هر چت
+1. [CURRENT_STATE.md](CURRENT_STATE.md) را بخوان؛ اگر عملیاتی در جریان است، همان را ادامه بده.
+2. [SESSION_COORDINATION.md](SESSION_COORDINATION.md) و [AI_RULES.md](AI_RULES.md) را بخوان.
+3. [NEXT_ACTION.md](NEXT_ACTION.md) را بخوان؛ فقط یک اقدام فعال باید در آن باشد.
+4. [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md) را بخوان.
+5. **کل SESSION_LOG.md یا PROJECT_MASTER.md را در هر نشست نخوان.** فقط آخرین ثبت مرتبط را با GitHub search یا fetch_file با start_line/end_line بازیابی کن؛ از PROJECT_MASTER فقط بخش مرتبط را بخوان.
+6. اگر کار فعلی به runtime وابسته است، فقط همان execution و نودهای گلوگاه و همسایهٔ مستقیم را در n8n بررسی کن.
 
-## پس از هر اقدام
-- ورودی دقیق، خروجی واقعی، خطا، execution ID، وضعیت قبولی/رد و شواهد را طبق RECORDING_PROTOCOL ثبت کن.
-- `SESSION_LOG.md` را فقط در انتها append کن؛ سابقه قبلی حذف یا بازنویسی نشود.
-- `PROJECT_MASTER.md` را در صورت تغییر وضعیت واقعی به‌روزرسانی کن.
-- `NEXT_ACTION.md` را به یک قدم اولویت‌دار جدید تغییر بده.
-- هر فایل تغییرکرده را دوباره از GitHub بخوان تا ذخیره‌سازی تأیید شود.
-- در زمان درخواست «فقط GitHub»، هیچ تغییر اجرایی در n8n انجام نده.
+## پس از هر اقدام مهم
+- پیش از تغییر، checkpoint کوتاه و بکاپ sanitized متناسب با دامنه ثبت کن.
+- execution_id را بلافاصله بعد از شروع ثبت کن و همان اجرا را تا تعیین تکلیف پیگیری کن؛ اجرای موازی برای یک ورودی نساز.
+- نتیجهٔ دقیق، input/expected/actual، PASS/PARTIAL/FAIL/BLOCKED و شواهد را به انتهای SESSION_LOG.md اضافه کن.
+- CURRENT_STATE.md را برای وضعیت جاری و NEXT_ACTION.md را برای دقیقاً یک قدم بعدی به‌روز کن.
+- اگر معماری یا یافتهٔ پایدار تغییر کرد، PROJECT_MASTER.md و RETRIEVAL_BASELINE.md را به‌روزرسانی کن.
+- هر فایل تغییرکرده را از GitHub دوباره بخوان و ذخیره‌شدنش را تأیید کن.
+- درخواست «فقط GitHub» یعنی هیچ Workflow یا دادهٔ n8n تغییر نکند.
 
-## فایل‌ها
-- [AI_RULES.md](AI_RULES.md): قوانین همکاری و دیباگ
-- [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md): timestamp، نوع شواهد، قالب ثبت و مراحل نوشتن
-- [PROJECT_MASTER.md](PROJECT_MASTER.md): هدف، معماری، وضعیت تأییدشده و مسائل باز
-- [SESSION_LOG.md](SESSION_LOG.md): تاریخچه append-only نشست‌ها، تست‌ها و خطاها
-- [NEXT_ACTION.md](NEXT_ACTION.md): تنها اقدام بعدی و معیار قبولی
+## فایل‌های کلیدی
+- [CURRENT_STATE.md](CURRENT_STATE.md): خلاصهٔ وضعیت زنده/عملیاتی و checkpoint برای resume.
+- [SESSION_COORDINATION.md](SESSION_COORDINATION.md): هماهنگی چند چت، جلوگیری از تداخل، و پروتکل checkpoint.
+- [NEXT_ACTION.md](NEXT_ACTION.md): تنها اقدام بعدی، ورودی و معیار قبولی.
+- [AI_RULES.md](AI_RULES.md): قواعد اجباری کار و دیباگ.
+- [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md): زمان، شواهد و شیوهٔ ثبت.
+- [PROJECT_MASTER.md](PROJECT_MASTER.md): معماری و یافته‌های پایدار؛ لازم نیست کامل در هر نشست خوانده شود.
+- [RETRIEVAL_BASELINE.md](RETRIEVAL_BASELINE.md): معیارهای نسخهٔ پایه و benchmarkها.
+- [SESSION_LOG.md](SESSION_LOG.md): تاریخچهٔ append-only؛ فقط بخش مرتبط را بخوان.
+- [backups/](backups/): snapshotهای بازگشت؛ همهٔ backupها sanitized هستند و الزاماً one-click import نیستند.
 
-## اصل اعتبار
-هر ادعا باید سطح اعتبار مشخص داشته باشد: وضعیت زنده، اجرای واقعی، دادهٔ ارائه‌شده از کاربر، تاریخچه، استنباط، تست‌نشده، مسدودشده یا خروجی pin/mock. موفقیت اجرا به‌تنهایی صحت نتیجه را ثابت نمی‌کند.
+## فاز پروژه
+اکنون فقط retrieval و بهینه‌سازی ورودی ایجنت‌ها در حال تثبیت است. پاسخ‌ساز Multi-Agent و یکپارچه‌سازی خروجی‌ها فاز بعد هستند و تا برنامه‌ریزی صریح کاربر نباید آغاز شوند.
 
-## زمان و تاریخ
-تمام timestampهای جدید در `SESSION_LOG.md` باید هم UTC دقیق و هم زمان محلی `Europe/Berlin` را با offset ثبت کنند. زمان رویداد از n8n/GitHub باید جدا از زمان ثبت گزارش نگه داشته شود. جزئیات کامل در [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md) آمده است.
-
-
-## فاز جاری پروژه
-
-فاز فعلی فقط تکمیل retrieval شاخه‌های Product، Service، CRM و CRM-assisted است. برای وضعیت دقیق و PASS/PARTIAL/BLOCKED به `NEXT_ACTION.md` مراجعه کن. تا وقتی این فاز بسته نشده و کاربر برنامه‌اش را تأیید نکرده، نود پاسخ‌ساز/Answer Agent، Multi-Agent Answer System یا یکپارچه‌سازی نهایی نساز. از آخرین execution ادامه بده و نودهای PASS را بی‌دلیل دوباره بررسی نکن.
+## اعتبار شواهد
+موفقیت workflow به‌تنهایی صحت نتیجه را ثابت نمی‌کند. execution واقعی، خروجی pin/mock، وجود رکورد و کیفیت ranking باید جدا ثبت شوند. هیچ secret یا payload حساس مشتری در مخزن قرار نگیرد.
