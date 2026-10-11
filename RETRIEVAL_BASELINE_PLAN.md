@@ -77,3 +77,5 @@ Important historical principle: do not run three searches plus three extra LLM a
 - [x] No-filter product query «لنت ترمز جلو پژو 207» (Execution 2156): target 1020 ranked #1, score .91259; similar vehicle-specific record 1019 ranked #2.
 
 - [x] No-filter product query «برای سمند چه روغنی دارید؟» (Execution 2157): target 1010 ranked #1, score .83550; oils for other cars followed closely, supporting the need for exact filters for explicit vehicle constraints.
+
+- [x] No-filter product query «روغن موتور برای پژو 206» (Execution 2158): 1001, 1006, 1004, 1005 occupy ranks 1–4, scores .83114, .80530, .80327, .80184.
