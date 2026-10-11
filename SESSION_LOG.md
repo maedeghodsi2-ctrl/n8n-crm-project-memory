@@ -1043,3 +1043,18 @@
 - No workflow, node, connection, Google Sheet, Qdrant point, CRM data, publish state or outbound channel was changed.
 - وضعیت تست: T-085 هنوز اجرا نشده؛ هیچ execution جدیدی ساخته نشد.
 - قدم بعدی: فقط نود Code قطعی `Build Answer Context` بعد از Knowledge Builder اضافه شود. ورودی آن یک envelope v1.0.0 است؛ خروجی compact، بدون تولید متن مشتری، statusهای retrieval را حفظ کند و knowledge را به دامنه‌های درخواست‌شده محدود کند. پیش از این آزمون Agent/Composer نساز.
+
+
+## 2026-10-11 — CRM-aware Answer Multi-Agent scaffold added
+User clarified that the answer system must personalize responses using CRM/customer state, adapt tone and length, track only important unresolved CRM questions, reuse answers already present in the current chat or memory, and keep surveys and proactive lifecycle follow-ups for another phase. User requested named Groq-connected Agent nodes first, then pause until dedicated credentials/tokens are ready.
+
+Changed inactive `bale_crm 2` workflow:
+- Live preflight version was `3283a019-01b6-4264-b67a-12f5823058ed`, 50 nodes, inactive/unpublished.
+- Added `Build Answer Context`; parallel `Customer State & Style Analyst`, `CRM Question Prioritizer`, conditional `Product Evidence Analyst` and `Service Evidence Analyst`; `Merge Answer Analyses`; `Build Response Planning Context`; `Response Strategy Agent`; `Build Response Writer Context`; single `Response Writer Agent`; deterministic `Response Guard`.
+- Added six named Groq Chat Model nodes using GPT-OSS-20B, Qwen 3.8 27B and GPT-OSS-120B model IDs. Model nodes are connected to their Agent's `ai_languageModel` port. No credentials assigned.
+- All new node configurations passed `validate_node_config`; the workflow read-back shows versionId `40169ac5-1944-4d4c-8f02-ddc4f1e9da02`, 71 nodes, inactive, no active version and zero production triggers.
+- No runtime execution, no workflow activation/publication, no outbound message, and no writes to customer Sheets/Qdrant/CRM.
+- Product/Service evidence calls are conditional on their domain being requested. The guard validates schema/status/evidence IDs only; it is not an independent semantic fact checker.
+- Snapshot: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json`. This snapshot is sanitized and not guaranteed importable.
+- Note: separate Groq API keys in the same org do not multiply the organization's TPM quota; this was checked against the current official Groq rate-limit/project docs. User was informed. Credentials are intentionally pending.
+- Next: user configures credentials in n8n; then verify credentials/model access and run controlled tests. Survey and proactive follow-up remain a separate later phase.
