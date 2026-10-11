@@ -83,3 +83,10 @@
 - PASS: direct read-only Product Indexer service search with semantic query plus exact metadata filters returned exactly two expected service variants (2002 / 10W40, 2001 / 5W30).
 - HTTP gateway endpoint configured by Service Lookup matches the production Service Search Webhook in Product Indexer. Execution 2165 connection close remains a transient/undetermined caller transport issue; do not claim it is conclusively fixed without need-based retest.
 - Next: unfiltered Product semantic baseline query “محصولات برند کاسترول”; expected IDs 1004, 1005, 1008, 1009 within top-10.
+
+ 
+## Semantic baseline Product #1 — Execution 2168
+- Query: «محصولات برند کاسترول»؛ فیلتر خالی، limit=10.
+- Expected IDs 1004,1005,1008,1009 در ranks 1,2,4,3 قرار گرفتند؛ recall@10=1.0؛ precision@10=0.40 چون شش خروجی دیگر از برندهای دیگرند.
+- Verdict: candidate recall/ranking PASS؛ unfiltered specificity PARTIAL. این محدودیت به نفع حفظ فیلترهای دقیق است، نه دلیل حذف semantic search.
+- Next query: «روغن مناسب پژو 206» بدون فیلتر؛ expected IDs 1001,1004,1005,1006 in top-10.
