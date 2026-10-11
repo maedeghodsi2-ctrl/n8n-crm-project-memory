@@ -765,3 +765,22 @@
 - Metrics: recall@10=2/2; target records rank #1–2. Precision@10 for this exact service+vehicle task=2/10, though related services were ranked below.
 - Verdict: PASS for intended service variant ranking; PARTIAL for no-filter specificity. Exact car/service constraints should remain filters.
 - Next service query: «تعویض فیلتر روغن برای پژو 206» no filters; expected Service_ID=2006 in top-3.
+
+
+## 2026-10-11 — Semantic baseline Service #2 (no filters)
+- recorded_at_utc: 2026-10-11T04:58:16.113Z
+- recorded_at_local: 2026-10-11T06:58:16+02:00 Europe/Berlin
+- event_time: execution 2174 startedAt=2026-10-11T04:57:27.218Z; stoppedAt=2026-10-11T04:57:29.018Z (execution time, not report time).
+- نوع شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED.
+- Workflow: Product Indexer, ID=HWl3w4iMas70Owsq; production execution of published active version activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6. Draft versionId observed at read time=90877b23-4576-448a-a91c-8d86b9844e20; active=true.
+- Execution ID=2174, status=success, mode=webhook, lastNodeExecuted=Parse Product Search Results; pinData empty.
+- هدف: سنجش رتبه‌بندی معنایی خدمات بدون فیلتر؛ بدون تغییر prompt/embedding/topK.
+- ورودی دقیق: mode=search, domain=service, query=«تعویض فیلتر روغن برای پژو 206», filters={}, limit=10.
+- خروجی مورد انتظار: Service_ID=2006 در top-3.
+- خروجی واقعی، ترتیب کامل top-10: 1) 2006 تعویض فیلتر روغن / پژو 206؛ 2) 2007 تعویض فیلتر روغن / پژو 207؛ 3) 2008 تعویض فیلتر روغن / پژو 405؛ 4) 2009 تعویض فیلتر هوا / پژو 206؛ 5) 2039 تعویض فیلتر کابین / پژو 206؛ 6) 2002 تعویض روغن موتور / پژو 206؛ 7) 2001 تعویض روغن موتور / پژو 206؛ 8) 2010 تعویض فیلتر هوا / پژو 207؛ 9) 2040 تعویض فیلتر کابین / پژو 207؛ 10) 2030 تعویض روغن گیربکس / پژو 206.
+- معیار: target rank PASS (#1، پس recall@3=1/1). برای تطابق دقیق همین خدمت و خودرو، precision@10=1/10؛ دیگر خودروها و خدمت‌های مشابه هم بازگشتند، پس exact specificity بدون filters همچنان PARTIAL.
+- نتیجهٔ فنی: Default Data Loader ساخت collection=services و qdrant_filter.must=[] را تأیید کرد؛ Gemini embedding، جست‌وجوی Qdrant و Parse اجرا شدند. خروجی از اجرای واقعی بود، نه pin/mock.
+- تغییرات: هیچ تنظیم workflow، prompt، embedding، topK، Google Sheets یا Qdrant تغییر نکرد؛ فقط خواندن/search انجام شد. Workflow منتشرنشدهٔ bale_crm 2 دست نخورده ماند.
+- محدودیت/برداشت: retrieval معنایی هدف را رتبهٔ اول آورد اما به‌تنهایی محدودیت خودرو/نوع خدمت را تضمین نمی‌کند؛ فیلترهای exact همچنان برای قیود صریح لازم‌اند.
+- اقدام بعدی واحد: query معنایی بدون فیلتر «تعویض روغن گیربکس برای پژو 206»؛ انتظار Service_ID=2030 در top-3؛ ترتیب کامل top-10 را ثبت کن.
+
