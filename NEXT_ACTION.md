@@ -1,22 +1,16 @@
 # NEXT ACTION — controlled Answer System integration test
 
 ## Live workflow state
-- Main workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `990155a5-a9bd-495a-9122-b4c09ba9ab77`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`.
-- Six model nodes are routed and configured in the draft:
-  - Customer State & Style Analyst — `openai/gpt-oss-20b`
-  - CRM Question Prioritizer — `openai/gpt-oss-120b`
-  - Product Evidence Analyst — `openai/gpt-oss-120b`
-  - Service Evidence Analyst — `openai/gpt-oss-20b`
-  - Response Strategy Agent — `openai/gpt-oss-120b`
-  - Response Writer Agent — `openai/gpt-oss-120b`
-- Six named Groq credentials were assigned through six successful workflow update operations. Exact dedicated credentials were smoke-tested individually in temporary workflow `lTrzpy8mTuNLvcxP`, execution 2234: each returned `OK`, with no authentication/API error.
-- Model benchmark workflow `vmGkabR135pTgfPi` remains inactive. Execution 2232 gave useful GPT-OSS smoke outputs but Qwen hit an output-token-per-minute rate limit. Execution 2233 fit all three models under a 250-token output ceiling, but GPT-OSS outputs were truncated. Treat the comparison as qualitative/provisional, not as a definitive benchmark.
-- Detailed sanitized checkpoint: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
-- The main workflow is still **unpublished/inactive**; the latest integrated Answer System runtime test has not been run.
+- Main workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `fe43a3e3-084c-4649-b9e1-ed3ac899e899`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`.
+- The six answer-system model nodes are all set to `openai/gpt-oss-120b` in the inactive draft. Qwen is not used.
+- All six named Groq credentials have been assigned to their corresponding answer-role model nodes. Credential IDs and secrets are not recorded in this file.
+- T-085 expanded model comparison: execution 2248, temporary workflow `PKInWdGnIROlKiA9`, 12 calls succeeded (six role prompts × GPT-OSS-20B and GPT-OSS-120B). The test workflow was archived after completion. Result: 120B is the selected default for all six roles based on cleaner structured output and better retention of unresolved requests in this small qualitative test. This is not a statistically robust benchmark.
+- Sanitized details: `backups/groq_model_comparison_2026-10-11_execution-2248.json`.
+- Main workflow remains **unpublished/inactive**; full integrated Answer System runtime test has not been run.
 
 ## Next action: T-086
 Run one controlled draft-only integration test on `bale_crm 2` using synthetic input and pinned/mocked external inputs where appropriate. Validate:
-1. All six Agent/model branches execute with the intended credentials/models.
+1. All six Agent/model branches execute with the intended credentials and GPT-OSS-120B.
 2. The request is fully covered; the Response Writer returns the required `answer-system/0.1.0` JSON contract.
 3. Unknown price and stock remain unknown; a catalog match is not presented as confirmed stock.
 4. Empty/error/partial retrieval is disclosed correctly, CRM evidence is not invented, and output evidence IDs refer to supplied test records.
@@ -33,6 +27,6 @@ Run one controlled draft-only integration test on `bale_crm 2` using synthetic i
 ## Suggested run order
 1. Read the live main workflow before testing, and confirm it remains inactive with no outbound path.
 2. Snapshot the current draft and relevant model/prompts in a sanitized backup before any additional edits.
-3. Use a synthetic request with a deliberately missing price/stock and one known product record. Mock/pin external lookups so no production service/write occurs.
+3. Use a synthetic request with deliberately missing price/stock and one synthetic known product record. Mock/pin external lookups so no production service/write occurs.
 4. Execute the manual draft, inspect each Agent output and Response Guard, and correct only test-discovered defects in small steps.
-5. Update `CURRENT_STATE.md`, `TEST_INDEX.md` and append evidence to `SESSION_LOG.md`. Next new logical test after T-085 is T-086; retries of T-086 keep the same test ID.
+5. Update `CURRENT_STATE.md`, `TEST_INDEX.md` and append evidence to `SESSION_LOG.md`. T-085 has expanded comparison execution 2248; next new logical test is T-086. Retries of T-086 keep the same test ID.
