@@ -1,0 +1,107 @@
+# TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
+
+## نشانگر ادامهٔ پروژه
+
+- Last indexed test: **T-081**
+- Last known completed test: **T-081 → n8n Execution 2215** (Direct Product Query Builder regression, PASS).
+- Next new test number: **T-082**.
+- Live workflow pointer at closure: bale_crm 2 / workflow ID 5JoiNHqrA5YFLnYS / versionId efec4d69-f164-47b9-a9f1-b6f878bbd367 / inactive, unpublished / 50 nodes.
+- Final backup: backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json.
+- Test index is navigation metadata; the full evidence remains in SESSION_LOG.md and RETRIEVAL_BASELINE.md.
+
+## قرارداد شماره‌گذاری
+
+1. شناسهٔ آزمون پروژه مثل T-082 با n8n execution ID مثل 2215 فرق دارد؛ هر دو باید ثبت شوند.
+2. سابقهٔ قبلی یک شماره‌گذاری پیوستهٔ رسمی برای تست‌ها نداشت. بنابراین جدول زیر به‌صورت **بازسازی ناوبری** از شناسه‌های اجرای صریح ثبت‌شده در تاریخچه ساخته شده است؛ ادعا نمی‌کند همهٔ اجراهایی که در گذشته انجام شده‌اند در SESSION_LOG ذکر شده‌اند یا شماره‌های تاریخی آن‌ها همین بوده است.
+3. از این پس هر سناریوی منطقی تازه شمارهٔ بعدی را می‌گیرد. اگر همان سناریو retry/retest شد، شمارهٔ آزمون ثابت می‌ماند و تمام execution IDهایش زیر همان شناسه ثبت می‌شوند؛ برای سناریوی متفاوت شمارهٔ جدید بگیر.
+4. هنگام شروع هر تست، CURRENT_STATE.md را به T-xxx و execution ID بلافاصله به‌روز کن. پس از پایان، نتیجه را در SESSION_LOG.md append کن و این index و CURRENT_STATE/NEXT_ACTION را به‌روزرسانی کن.
+5. برای ادامه، اول CURRENT_STATE.md و ردیف آخر این فهرست را ببین؛ بعد از شناسهٔ آخر، تغییرات بین دو آزمون را در SESSION_LOG.md دنبال کن. اگر برای فهم تصمیم یا اختلاف نیاز بود، **تمام SESSION_LOG.md یا PROJECT_MASTER.md را بخوان**؛ هیچ ممنوعیتی برای خواندن کامل وجود ندارد.
+
+## فهرست تاریخی بر اساس شناسهٔ n8n Execution
+
+| T-001 | 1734 | Product_ID 1004 upsert/read-back — تاریخی گزارش‌شده | HISTORICAL / PASS reported |
+| T-002 | 1735 | Product_ID 1005 upsert/read-back — تاریخی گزارش‌شده | HISTORICAL / PASS reported |
+| T-003 | 1736 | Product_ID 1008 upsert/read-back — تاریخی گزارش‌شده | HISTORICAL / PASS reported |
+| T-004 | 1737 | Qdrant collection snapshot (points_count/vector config) | HISTORICAL |
+| T-005 | 1738 | Product Lookup failure | FAIL |
+| T-006 | 1875 | Service Indexer — اجرای اخیر | جزئیات/وضعیت را در SESSION_LOG.md ببین |
+| T-007 | 1883 | Product Lookup brand query | PASS reported |
+| T-008 | 1884 | ادامه همان نشست — تلاش تست زنده Service Lookup | جزئیات/وضعیت را در SESSION_LOG.md ببین |
+| T-009 | 1888 | Product Lookup integrated run | PASS reported |
+| T-010 | 1890 | Service Lookup without effective filters | PARTIAL |
+| T-011 | 1901 | Service Indexer embedding/data path audit | PARTIAL / see log |
+| T-012 | 1903 | Service search run noted with pinned input | PINNED/MOCK caveat |
+| T-013 | 1904 | Product exact-filter test for Product_ID 1009 | see log |
+| T-014 | 1905 | Product brand-only filter test | see log |
+| T-015 | 1906 | Product semantic query without filters | PARTIAL |
+| T-016 | 1907 | Product direct ID filter test | see log |
+| T-017 | 1908 | Temporary sheet-read test with empty input | BLOCKED/invalid test input |
+| T-018 | 1909 | Read live Product sheet: IDs 1001–1020 | PASS |
+| T-019 | 1910 | Upsert Product_ID 1009 and read-back | PASS |
+| T-020 | 1928 | Castrol product query filter regression | PASS |
+| T-021 | 1929 | Oil 405 10W40 exact filters | PASS |
+| T-022 | 1930 | Air filter 405 exact filters | PASS |
+| T-023 | 1931 | Oil 405 semantic query without filters | PARTIAL |
+| T-024 | 1961 | Invalid caller input / stale pinned Edit Fields output | INVALID TEST |
+| T-025 | 1966 | Standalone Product Lookup | PASS |
+| T-026 | 1968 | Caller test affected by stale input | INVALID TEST |
+| T-027 | 1973 | Draft answer generation — invented currency/booking capability | FAIL (out of active scope) |
+| T-028 | 1978 | Draft answer generation regression | FAIL (out of active scope) |
+| T-029 | 1983 | 2026-10-10 — اضافه‌شدن پاسخ‌ساز و تست متنی draft | جزئیات/وضعیت را در SESSION_LOG.md ببین |
+| T-030 | 2012 | Direct service retrieval for Peugeot 206 | PASS |
+| T-031 | 2018 | CRM-assisted historical product resolution | PARTIAL |
+| T-032 | 2026 | Direct CRM historical service lookup | PASS |
+| T-033 | 2061 | crm_assisted route normalization defect diagnosed | REGRESSION FOUND |
+| T-034 | 2068 | Build Final Tasks normalization / routing follow-up | see log |
+| T-035 | 2069 | CRM-assisted historical service variant | PARTIAL |
+| T-036 | 2070 | Validator stopped by model rate limit | BLOCKED (not retrieval failure) |
+| T-037 | 2076 | Service exact filters for Peugeot 206 / 10W40 | PASS |
+| T-038 | 2101 | Read service sheet rows / IDs 2001–2050 | PASS |
+| T-039 | 2102 | Qdrant service collection parity (50 points) | PASS |
+| T-040 | 2124 | CRM-assisted service route envelope/output fix | PASS reported |
+| T-041 | 2130 | Planner removes optional Product domain for historical service | PASS reported |
+| T-042 | 2134 | Resolved service semantic_query through Knowledge Builder | PASS reported |
+| T-043 | 2138 | Direct air-filter service retrieval | PASS reported |
+| T-044 | 2141 | Direct CRM last-service-date query | PASS reported |
+| T-045 | 2143 | Planner blocked by TPD rate limit | BLOCKED (not retrieval failure) |
+| T-046 | 2144 | Planner blocked by TPD rate limit | BLOCKED (not retrieval failure) |
+| T-047 | 2145 | Service paraphrase semantic baseline without filters | see log |
+| T-048 | 2146 | Same service query with exact filters | see log |
+| T-049 | 2147 | Service related_product exact filter | PASS reported |
+| T-050 | 2148 | Invalid caller test / Edit Fields input mismatch | INVALID TEST |
+| T-051 | 2151 | Caller test failed at Planner with stale Edit Fields output | FAIL / invalid caller path |
+| T-052 | 2152 | Product semantic query without filters | PARTIAL |
+| T-053 | 2153 | Product exact-filter comparison — two results only | PASS |
+| T-054 | 2154 | Product semantic query: air filter / Peugeot 405 | PASS for target ranking |
+| T-055 | 2155 | Product semantic query: battery / Pride | PASS for target ranking |
+| T-056 | 2156 | Product semantic query: brake pads / Peugeot 207 | PASS for target ranking |
+| T-057 | 2157 | Product semantic query: oil for Samand | PASS for target ranking |
+| T-058 | 2158 | Product semantic query: engine oil for Peugeot 206 | PASS for target ranking |
+| T-059 | 2159 | Product numeric price-range filter | PASS |
+| T-060 | 2160 | Product direct-ID filter | PASS with retry note |
+| T-061 | 2161 | Product numeric inventory-range filter | PASS |
+| T-062 | 2162 | Caller bypass / temporary input path | see log; regression found |
+| T-063 | 2165 | Task Generator relation filter output; downstream service gateway disconnected | PARTIAL |
+| T-064 | 2167 | Direct read-only service gateway search with exact filters | PASS |
+| T-065 | 2168 | Product semantic baseline #1 — Castrol, no filters | HISTORICAL range summary |
+| T-066 | 2169 | Product semantic baseline #2 — oil for Peugeot 206, no filters | HISTORICAL range summary |
+| T-067 | 2174 | Service semantic baseline #2 — oil-filter change, no filters | PASS target rank #1; specificity partial |
+| T-068 | 2175 | Service semantic baseline #3 — another service query, no filters | PASS target rank #1; specificity partial |
+| T-069 | 2176 | Task Generator context gate introduced category omission | FAIL |
+| T-070 | 2179 | Task Generator relation-rule prompt guard retest | PASS for fixed case |
+| T-071 | 2182 | Compact Task Generator relation-rule guard retest | PASS for fixed case |
+| T-072 | 2185 | Request Validator context gate retest; category omitted by Task Generator | FAIL filter contract |
+| T-073 | 2188 | Deterministic configured relation-filter enforcement introduced | PASS |
+| T-074 | 2191 | Planner conditional context gate / direct service | PASS |
+| T-075 | 2194 | Oil-filter relation rule retest | PASS |
+| T-076 | 2197 | Short follow-up reached Planner but Product Query Builder query was generic | PARTIAL / defect found |
+| T-077 | 2200 | CRM Dependency context gate / direct service route | PASS |
+| T-078 | 2203 | Battery installation relation rule / distinct category | PASS preservation/routing |
+| T-079 | 2206 | Follow-up query after context projection only: generic ‘price’, target rank 4 | PARTIAL |
+| T-080 | 2212 | Follow-up reference resolution with compact prompt | PASS target Product_ID 1004 rank #1 |
+| T-081 | 2215 | Direct product query regression: Castrol 10W40 / Peugeot 206 | PASS Product_ID 1004 rank #1 |
+
+## تفسیر مهم
+- «PASS» فقط به همان ورودی/هدف ثبت‌شده اشاره دارد، نه به اثبات درست‌بودن همهٔ درخواست‌ها.
+- «PARTIAL», «BLOCKED», «INVALID TEST» و نتیجه‌های مشابه حذف یا به PASS تبدیل نشده‌اند.
+- برای جزئیات ورودی، خروجی، نسخه، خطا و rollback، با Execution ID در SESSION_LOG.md جست‌وجو کن.
