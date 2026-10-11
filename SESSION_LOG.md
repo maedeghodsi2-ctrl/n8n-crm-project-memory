@@ -1305,3 +1305,28 @@ Product Indexer review:
 ### GitHub checkpoint updates
 - Updated SESSION_COORDINATION.md, NEXT_ACTION.md, CURRENT_STATE.md, and TEST_INDEX.md with the unresolved status so the next session starts with restoration and execution read-back.
 - Checkpoint update time: 2026-10-11T17:44:34.639Z UTC.
+
+
+## 2026-10-11 — T-095 regression blocked by upstream connection failures
+
+- recorded_at_utc: 2026-10-11T18:38:02.892Z
+- recorded_at_local: 2026-10-11T20:38:02.892+02:00 Europe/Berlin
+- هدف: اجرای یک رگرسیون کنترل‌شده برای تغییر projection ورودی Product Evidence Analyst در درخواست ترکیبی محصول + خدمت.
+- نوع شواهد: LIVE_VERIFIED / EXECUTION_VERIFIED / BLOCKED
+- Workflow name / ID: `bale_crm 2` / `5JoiNHqrA5YFLnYS`
+- workflow versionId و updatedAt (اگر مرتبط است): latest live version after restore `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; workflow inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- Test ID در TEST_INDEX.md: T-095 (both attempts are the same logical test; no new Test ID).
+- execution ID و event_time (اگر وجود دارد؛ امکان چند execution برای یک Test ID):
+  - Execution 2349: `2026-10-11T17:42:36.316Z`–`2026-10-11T17:43:58.834Z`, status `error`.
+  - Execution 2354: `2026-10-11T18:36:00.819Z`–`2026-10-11T18:36:28.842Z`, status `error`.
+- ورودی دقیق: `User_ID=100001`, `User_Profile=gholi`, `User_Message=برای پژو 206 باتری 55 آمپر می‌خوام؛ قیمت و موجودیش رو بگو و هزینه تعویض روغن موتور برای همین خودرو چقدره؟`
+- خروجی مورد انتظار: اجرای Product Evidence Analyst روی ورودی‌ای که CURRENT REQUEST آن شامل message + requested_domains + فقط taskهای domain=product باشد؛ Service Evidence و retrieval status/coverage و evidence IDs ثابت بمانند؛ قیمت به تومان، CRM `ask_now`/deferred semantics و Guard معیارهای قبولی را حفظ کنند.
+- خروجی واقعی:
+  - Execution 2349 به `Build Answer Context` رسید، سپس `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` با `Connection error.` شکست خورد. Product Evidence Analyst و Response Guard اجرا نشدند.
+  - Execution 2354 به `Load Business Profile` رسید و همان‌جا با خطای `The connection to the server was closed unexpectedly, perhaps it is offline. You can retry the request immediately or wait and retry later.` شکست خورد. Product Evidence Analyst و Response Guard اجرا نشدند.
+  - هیچ‌کدام از دو execution دربارهٔ projection جدید verdict نمی‌دهد.
+- نتیجه: BLOCKED / INCONCLUSIVE (not PASS/FAIL).
+- تغییرات انجام‌شده: projection محصول همچنان اعمال‌شده و read-back شده؛ پس از هر اجرای موقت، TEMP Caller Test Trigger و TEMP Caller Test Input غیرفعال شدند و TEMP input به متن اصلی سرویس‌محور `تعویض روغن موتور برای پژو 206` برگشت.
+- rollback و تأیید وضعیت پس از rollback: LIVE_VERIFIED در workflow version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`: `active=false`, `activeVersionId=null`, `triggerCount=0`; هر دو TEMP node `disabled=true`; Response Guard اتصال خروجی ندارد. Projection جدید باقی است.
+- محدودیت‌ها و مسائل باز: اتصال دو وابستگی upstream ناپایدار است؛ اجرای سوم مجاز نیست تا قبل از بررسی مستقل وضعیت/پیکربندی Groq Customer State و Load Business Profile. هیچ پاسخ نهایی از مسیر Answer System تولید نشده است.
+- قدم بعدی: فقط پیکربندی/وضعیت اتصال این دو وابستگی را بدون اجرای workflow یا نوشتن داده بررسی کن؛ پس از تأیید ثبات اتصال، همان T-095 را یک بار تست کن.
