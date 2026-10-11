@@ -1,37 +1,46 @@
 # n8n CRM — Project Memory
 
-این مخزن مرجع مشترک پروژه بین چت‌هاست. هر چت باید از checkpoint موجود ادامه دهد، نه اینکه بر اساس حافظهٔ خودش پروژه را از نو بررسی کند. وضعیت runtime فقط از n8n تأیید می‌شود؛ GitHub تصمیم‌ها، شواهد و checkpoint را نگه می‌دارد.
+این مخزن حافظهٔ پایدار و مشترک پروژه است تا هر چت، حتی اگر چت قبلی در دسترس نباشد، مسیر را پیدا کند و دقیقاً از checkpoint بعدی ادامه دهد. **مدیر مرکزی لازم نیست**؛ کاربر چت‌ها را به‌صورت ترتیبی استفاده می‌کند و هر چت باید وضعیت ذخیره‌شده را بخواند، کار را انجام دهد و آن را به‌روز کند.
 
-## شروع اجباری هر چت
-1. [CURRENT_STATE.md](CURRENT_STATE.md) را بخوان؛ اگر عملیاتی در جریان است، همان را ادامه بده.
-2. [SESSION_COORDINATION.md](SESSION_COORDINATION.md) و [AI_RULES.md](AI_RULES.md) را بخوان.
-3. [NEXT_ACTION.md](NEXT_ACTION.md) را بخوان؛ فقط یک اقدام فعال باید در آن باشد.
-4. [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md) را بخوان.
-5. **کل SESSION_LOG.md یا PROJECT_MASTER.md را در هر نشست نخوان.** فقط آخرین ثبت مرتبط را با GitHub search یا fetch_file با start_line/end_line بازیابی کن؛ از PROJECT_MASTER فقط بخش مرتبط را بخوان.
-6. اگر کار فعلی به runtime وابسته است، فقط همان execution و نودهای گلوگاه و همسایهٔ مستقیم را در n8n بررسی کن.
+## شروع هر چت
+1. [CURRENT_STATE.md](CURRENT_STATE.md) را بخوان: وضعیت فعلی، آخرین تست بسته‌شده، نسخهٔ زنده و نقطهٔ توقف.
+2. [TEST_INDEX.md](TEST_INDEX.md) را بخوان: شمارهٔ آخرین آزمون، شناسهٔ اجرای واقعی n8n و شمارهٔ بعدی.
+3. [NEXT_ACTION.md](NEXT_ACTION.md) را بخوان: اقدام بعدی دقیق و معیار قبولی.
+4. [SESSION_COORDINATION.md](SESSION_COORDINATION.md)، [AI_RULES.md](AI_RULES.md) و [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md) را رعایت کن.
+5. برای دیدن اینکه از آخرین تست تا امروز چه تغییر کرده، ابتدا entry مربوط به Execution ID را در [SESSION_LOG.md](SESSION_LOG.md) پیدا کن و از همان‌جا جلو بیا. [PROJECT_MASTER.md](PROJECT_MASTER.md) و [RETRIEVAL_BASELINE.md](RETRIEVAL_BASELINE.md) برای معماری و معیارهای پذیرش‌اند.
 
-## پس از هر اقدام مهم
-- پیش از تغییر، checkpoint کوتاه و بکاپ sanitized متناسب با دامنه ثبت کن.
-- execution_id را بلافاصله بعد از شروع ثبت کن و همان اجرا را تا تعیین تکلیف پیگیری کن؛ اجرای موازی برای یک ورودی نساز.
-- نتیجهٔ دقیق، input/expected/actual، PASS/PARTIAL/FAIL/BLOCKED و شواهد را به انتهای SESSION_LOG.md اضافه کن.
-- CURRENT_STATE.md را برای وضعیت جاری و NEXT_ACTION.md را برای دقیقاً یک قدم بعدی به‌روز کن.
-- اگر معماری یا یافتهٔ پایدار تغییر کرد، PROJECT_MASTER.md و RETRIEVAL_BASELINE.md را به‌روزرسانی کن.
-- هر فایل تغییرکرده را از GitHub دوباره بخوان و ذخیره‌شدنش را تأیید کن.
+## تاریخچه کامل است و قابل خواندن می‌ماند
+- SESSION_LOG.md تاریخچهٔ کامل و append-only است؛ هر زمان برای فهم تصمیم‌ها، تناقض‌ها یا زنجیرهٔ تغییرات لازم است، کل فایل را بخوان. توصیه به خواندن بخش مرتبط فقط برای شروع سریع‌تر است، نه محدودیت دسترسی.
+- TEST_INDEX.md خلاصهٔ مسیر و شماره‌های تست است و جایگزین شواهد کامل SESSION_LOG.md نیست.
+- PROJECT_MASTER.md دانش پایدار معماری و تصمیم‌ها را نگه می‌دارد؛ هر زمان لازم است می‌توان آن را کامل خواند.
+- تست‌نودها و نسخهٔ n8n را از وضعیت زنده هم تأیید کن؛ فایل GitHub به‌تنهایی تضمین نمی‌کند runtime تغییر نکرده است.
+
+## شماره‌گذاری آزمون‌ها
+- شمارهٔ پروژه مثل T-082 با n8n execution ID مثل 2215 یکی نیست.
+- TEST_INDEX.md آخرین شماره و شمارهٔ بعدی را نگه می‌دارد. یک تست منطقی ممکن است چند execution ID (تلاش/تکرار) داشته باشد.
+- تاریخچهٔ قدیمی شمارهٔ منطقی پیوسته نداشت؛ بخش تاریخی index برای پیدا کردن شواهد بازسازی شده است و نباید به‌عنوان شمارهٔ اصلی و قدیمی پروژه تعبیر شود.
+- هر تست جدید باید یک شماره بگیرد، نتیجه‌اش در SESSION_LOG ثبت شود و TEST_INDEX و CURRENT_STATE و NEXT_ACTION به‌روز شوند.
+
+## پس از هر تغییر یا تست
+- پیش از تغییر: checkpoint و در صورت نیاز بکاپ sanitized ثبت کن.
+- بعد از شروع اجرا، همان execution ID را تا نتیجه دنبال کن؛ اجرای تکراری موازی برای فرار از تأخیر نساز.
+- خروجی مورد انتظار، خروجی واقعی، PASS/PARTIAL/FAIL/BLOCKED و محدودیت را ثبت کن.
+- TEMP nodes را غیرفعال کن، ورودی آزمایشی را restore کن و live state را read-back بگیر.
+- فایل‌های تغییرکرده را پس از نوشتن دوباره بخوان و ذخیره‌شدنشان را تأیید کن.
+- هیچ secret یا payload حساس CRM را داخل مخزن قرار نده.
 - درخواست «فقط GitHub» یعنی هیچ Workflow یا دادهٔ n8n تغییر نکند.
 
 ## فایل‌های کلیدی
-- [CURRENT_STATE.md](CURRENT_STATE.md): خلاصهٔ وضعیت زنده/عملیاتی و checkpoint برای resume.
-- [SESSION_COORDINATION.md](SESSION_COORDINATION.md): هماهنگی چند چت، جلوگیری از تداخل، و پروتکل checkpoint.
-- [NEXT_ACTION.md](NEXT_ACTION.md): تنها اقدام بعدی، ورودی و معیار قبولی.
-- [AI_RULES.md](AI_RULES.md): قواعد اجباری کار و دیباگ.
-- [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md): زمان، شواهد و شیوهٔ ثبت.
-- [PROJECT_MASTER.md](PROJECT_MASTER.md): معماری و یافته‌های پایدار؛ لازم نیست کامل در هر نشست خوانده شود.
-- [RETRIEVAL_BASELINE.md](RETRIEVAL_BASELINE.md): معیارهای نسخهٔ پایه و benchmarkها.
-- [SESSION_LOG.md](SESSION_LOG.md): تاریخچهٔ append-only؛ فقط بخش مرتبط را بخوان.
-- [backups/](backups/): snapshotهای بازگشت؛ همهٔ backupها sanitized هستند و الزاماً one-click import نیستند.
+- [CURRENT_STATE.md](CURRENT_STATE.md): وضعیت اکنون و checkpoint.
+- [TEST_INDEX.md](TEST_INDEX.md): دفتر شماره‌گذاری تست‌ها و نگاشتشان به execution ID.
+- [NEXT_ACTION.md](NEXT_ACTION.md): دقیقاً یک اقدام بعدی.
+- [SESSION_LOG.md](SESSION_LOG.md): تاریخچهٔ کامل تغییرات و شواهد.
+- [PROJECT_MASTER.md](PROJECT_MASTER.md): معماری و یافته‌های پایدار.
+- [RETRIEVAL_BASELINE.md](RETRIEVAL_BASELINE.md): ماتریس پذیرش PASS/PARTIAL/DEFERRED.
+- [SESSION_COORDINATION.md](SESSION_COORDINATION.md): شیوهٔ انتقال بین چت‌ها بدون مدیر مرکزی.
+- [AI_RULES.md](AI_RULES.md): قواعد کار و دیباگ.
+- [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md): ثبت شواهد و شماره‌گذاری.
+- backups/: snapshotهای sanitized برای بازگشت؛ هر backup الزاماً one-click import نیست.
 
 ## فاز پروژه
-اکنون فقط retrieval و بهینه‌سازی ورودی ایجنت‌ها در حال تثبیت است. پاسخ‌ساز Multi-Agent و یکپارچه‌سازی خروجی‌ها فاز بعد هستند و تا برنامه‌ریزی صریح کاربر نباید آغاز شوند.
-
-## اعتبار شواهد
-موفقیت workflow به‌تنهایی صحت نتیجه را ثابت نمی‌کند. execution واقعی، خروجی pin/mock، وجود رکورد و کیفیت ranking باید جدا ثبت شوند. هیچ secret یا payload حساس مشتری در مخزن قرار نگیرد.
+Retrieval baseline به نقطهٔ شروع برنامه‌ریزی فاز بعد رسیده است، اما محدودیت‌های semantic specificity و تست CRM تاریخی واقعی همچنان ثبت شده‌اند. Multi-Agent Answer System و مسیر ارسال Bale هنوز ساخته یا منتشر نشده‌اند و باید ابتدا با کاربر طراحی شوند.
