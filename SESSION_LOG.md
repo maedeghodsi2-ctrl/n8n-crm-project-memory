@@ -989,3 +989,11 @@
 - Final sanitized full-workflow backup: backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json (commit e2b87e9e01aae6a3d775c59c11eabeb962fc3097). Backup omits executions/credentials and is not guaranteed one-click import.
 - No production publication, no real Bale message, and no Google Sheets/Qdrant writes occurred during this latest set of tests.
 - Readiness judgement: READY_FOR_NEXT_PHASE_PLANNING_WITH_LIMITATIONS, not a claim of universal/production-perfect retrieval. See RETRIEVAL_BASELINE.md acceptance matrix.
+
+
+## 2026-10-11 — Cross-chat checkpoint/index protocol installed
+- Recorded at UTC 2026-10-11T05:57:47.717Z; local 2026-10-11T08:57:47+03:00 Europe/Helsinki.
+- No n8n workflow change was made for this documentation task.
+- Added TEST_INDEX.md with 81 navigation entries: 79 execution IDs explicitly referenced in SESSION_LOG plus 2168/2169 from the previously documented 2168–2171 range. The retrospective sequence ends at T-081 → Execution 2215; next new logical test is T-082.
+- This is not represented as the historical/original test numbering, because the previous logs did not consistently store a logical Test ID. From this point, a new test receives the next T-number, while retries of the same logical test keep that number and list all execution IDs.
+- README, SESSION_COORDINATION, AI_RULES, RECORDING_PROTOCOL, CURRENT_STATE and NEXT_ACTION were aligned around one sequential checkpoint model without a manager. Full history remains readable whenever needed; the index is only a navigation aid.
