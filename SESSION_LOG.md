@@ -1071,3 +1071,33 @@ Product Indexer review:
 - The `HTTP Gemini` node has a hard-coded inline `x-goog-api-key` in live workflow config. User must revoke/rotate it; no key was reproduced in this log or snapshot. Configure a credential-based replacement.
 - Qdrant calls use HTTP REST to `host.docker.internal:6333` with no API key header; this can work inside a trusted local network but network binding/firewall/auth/TLS need verification. Official refs: https://qdrant.tech/documentation/security/ ; https://ai.google.dev/gemini-api/docs/api-key
 - Sanitized current Indexer snapshot saved to `backups/product_indexer_draft_search_guards_2026-10-11.json`.
+
+
+## 2026-10-11 — T-085 Groq model selection and dedicated credential smoke tests
+- recorded_at_utc: 2026-10-11T12:50:30Z.
+- Evidence type: LIVE_VERIFIED + EXECUTION_VERIFIED + MODEL_COMPARISON_WITH_LIMITATIONS + USER_SCOPE.
+- User said six dedicated Groq credential entries had been added, preferred GPT-OSS-120B and preferred not to use Qwen; user requested empirical testing and model selection. User also explicitly instructed not to change the Product Indexer's inline Gemini key and said Qdrant auth/network/TLS settings should not be changed. Those settings were left untouched.
+- Main workflow read-back before updates: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, 71 nodes, inactive/unpublished. Six `setNodeCredential` operations succeeded, mapping the six dedicated credentials to the six matching model nodes. The two Qwen model nodes were changed to `openai/gpt-oss-120b` and renamed `Groq - CRM Questions [GPT-OSS-120B]` and `Groq - Response Strategy [GPT-OSS-120B]`.
+- Final main-workflow read-back: versionId `990155a5-a9bd-495a-9122-b4c09ba9ab77`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Model-to-agent edges remained intact:
+  - Customer State & Style Analyst → GPT-OSS-20B
+  - CRM Question Prioritizer → GPT-OSS-120B
+  - Product Evidence Analyst → GPT-OSS-120B
+  - Service Evidence Analyst → GPT-OSS-20B
+  - Response Strategy Agent → GPT-OSS-120B
+  - Response Writer Agent → GPT-OSS-120B
+- Created and schema-validated inactive/manual-only benchmark workflow `TEMP - Groq Model Benchmark (inactive)`, ID `vmGkabR135pTgfPi`. It uses synthetic Persian prompts for CRM prioritization, product evidence with null price/stock, and customer reply composition.
+- Execution 2232: both GPT-OSS-20B and GPT-OSS-120B completed all three prompts. 20B produced useful CRM and customer-facing replies but wrapped the product-evidence JSON in Markdown fences. 120B returned clean structured product evidence but the final-response wording still risked implying stock availability from a catalog record. Qwen returned one CRM result, then failed on the second case with Groq 429: OTPM limit=1000, used=56, requested=1000 because the chain set maxTokensToSample=1000.
+- Execution 2233 retried the benchmark after lowering maxTokensToSample to 250 for all models. Execution completed; Qwen returned all three cases and correctly marked price/stock unknown, but GPT-OSS outputs were truncated under that output ceiling. Hence the speed/quality results across 2232 and 2233 are not apples-to-apples and do not support a statistically robust ranking.
+- Created and schema-validated inactive/manual-only credential test `TEMP - Groq Credential Smoke Test (inactive)`, ID `lTrzpy8mTuNLvcxP`. Applied six exact `setNodeCredential` operations using dedicated credential IDs. Execution 2234 completed successfully: all six credentials returned exactly `OK` using their associated models; no auth/API errors:
+  - Customer State / GPT-OSS-20B — 2405 ms
+  - Groq - CRM Questions / GPT-OSS-120B — 786 ms
+  - Groq - Product Evidence / GPT-OSS-120B — 755 ms
+  - Groq - Service Evidence / GPT-OSS-20B — 435 ms
+  - Groq - Response Strategy / GPT-OSS-120B — 464 ms
+  - Groq - Response Writer / GPT-OSS-120B — 679 ms
+  These are single short smoke-test calls, not comparative model performance measures. Credentials remain secrets; no secret values logged.
+- Decision adopted in inactive main draft: GPT-OSS-120B for CRM question prioritization, product evidence, response strategy and writing; GPT-OSS-20B for customer-state/style and service evidence. Rationale: user preference, reasoning role complexity, small qualitative smoke-test results and current official Groq catalog/pricing. Official catalog currently lists 20B around 1000 t/s at $0.075 input/$0.30 output per million tokens and 120B around 500 t/s at $0.15/$0.60; Qwen 3.8 27B is listed under Preview Models at $0.80/$4.00. Source checked 2026-10-11: https://console.groq.com/docs/models. This does not prove 120B is universally superior; the sample was too small and GPT-OSS output truncation affected execution 2233.
+- Important T-086 acceptance point: ensure the final Answer Writer does not present a product catalog match as confirmed inventory when stock is unknown. The production writer prompt already includes a rule not to invent stock, but integrated behavior has not been tested.
+- T-085 verdict: PASS WITH LIMITATIONS — dedicated credential connectivity verified; qualitative model smoke test recorded with rate-limit/output-ceiling limitations. Next new logical test is T-086, controlled draft-only integrated Answer System run with synthetic/mock data.
+- Guardrails: main workflow remains inactive/unpublished; no outbound send path was connected, no real Bale message was sent and no Google Sheets/Qdrant/CRM writes occurred. Both temporary workflows remain inactive/manual-only. User-requested no-change scope for Gemini key and Qdrant security/configuration was respected.
+- Sanitized checkpoint: `backups/bale_crm_2_groq_model_selection_2026-10-11.json` (created in the same session; no API key values).
