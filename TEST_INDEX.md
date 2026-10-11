@@ -5,7 +5,7 @@
 - Last indexed test: **T-084**
 - Last known completed test: **T-084 → n8n Execution 2231** (controlled retrieval-error capture, PASS).
 - Next new test number: **T-085**.
-- Live workflow pointer at closure: bale_crm 2 / workflow ID 5JoiNHqrA5YFLnYS / versionId 3283a019-01b6-4264-b67a-12f5823058ed / inactive, unpublished / 50 nodes.
+- Current workflow pointer: bale_crm 2 / workflow ID 5JoiNHqrA5YFLnYS / versionId 40169ac5-1944-4d4c-8f02-ddc4f1e9da02 / inactive, unpublished / 71 nodes.
 - Final post-aggregation backup: backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json.
 - Output contract: RETRIEVAL_OUTPUT_CONTRACT.md, version retrieval-aggregation/1.0.0.
 - Test index is navigation metadata; the full evidence remains in SESSION_LOG.md and RETRIEVAL_BASELINE.md.
@@ -118,3 +118,10 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - 21 new node configurations passed schema validation; expected graph connections were read back.
 - No Agent/model was executed because the six Groq credentials are pending. Therefore the prompt outputs, merge behavior and full runtime latency/token use are NOT yet tested.
 - T-085 remains the next runtime acceptance test after the user configures the requested model credentials. Do not count this scaffold-only validation as T-085.
+
+
+## Answer scaffold status — not a runtime test (2026-10-11)
+- Six analysis/strategy/writer Agent nodes and six corresponding Groq model nodes were added and the connections read back. All 21 new node configurations passed schema validation.
+- The six Groq model nodes have no credentials assigned. No model or workflow execution was performed.
+- T-085 remains the next runtime test after credentials are configured; do not treat scaffold validation as PASS for runtime behavior.
+- Snapshot: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json`.
