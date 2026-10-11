@@ -37,6 +37,7 @@
 - [SESSION_LOG.md](SESSION_LOG.md): تاریخچهٔ کامل تغییرات و شواهد.
 - [PROJECT_MASTER.md](PROJECT_MASTER.md): معماری و یافته‌های پایدار.
 - [RETRIEVAL_BASELINE.md](RETRIEVAL_BASELINE.md): ماتریس پذیرش PASS/PARTIAL/DEFERRED.
+- [ANSWER_SYSTEM_DESIGN.md](ANSWER_SYSTEM_DESIGN.md): اهداف، مرز، معماری نسخهٔ پایه و معیارهای پذیرش سیستم پاسخ‌گوی چندعامله.
 - [RETRIEVAL_OUTPUT_CONTRACT.md](RETRIEVAL_OUTPUT_CONTRACT.md): قرارداد تجمیع خروجی محصول/خدمت/CRM و وضعیت‌های success/empty/error.
 - [RETRIEVAL_OUTPUT_CONTRACT.md](RETRIEVAL_OUTPUT_CONTRACT.md): قرارداد تجمیع خروجی محصول/خدمت/CRM و وضعیت‌های success/empty/error.
 - [SESSION_COORDINATION.md](SESSION_COORDINATION.md): شیوهٔ انتقال بین چت‌ها بدون مدیر مرکزی.
@@ -45,4 +46,4 @@
 - backups/: snapshotهای sanitized برای بازگشت؛ هر backup الزاماً one-click import نیست.
 
 ## فاز پروژه
-Retrieval baseline و قرارداد deterministic aggregation v1.0.0 تست شده‌اند؛ محدودیت‌های semantic specificity و تست CRM تاریخی واقعی همچنان ثبت شده‌اند. Multi-Agent Answer System و مسیر ارسال Bale هنوز ساخته یا منتشر نشده‌اند و باید ابتدا با کاربر طراحی شوند.
+Retrieval baseline و قرارداد تجمیع قطعی v1.0.0 تا حدود تعریف‌شده تست شده‌اند. فاز فعال: طراحی/پیاده‌سازی مرحله‌ای Answer System بر اساس `ANSWER_SYSTEM_DESIGN.md` v0.1. خود Answer System هنوز در n8n ساخته نشده؛ workflow باید inactive/unpublished بماند. تست تاریخچهٔ واقعی CRM، `technical_specs` و SQL برای آینده defer شده‌اند.
