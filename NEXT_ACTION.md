@@ -4,7 +4,7 @@
 - recorded_at_utc: 2026-10-11T16:26:41.712Z
 - recorded_at_local: 2026-10-11T19:26:41.712+03:00 Europe/Helsinki
 - Main workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `ae943831-65da-4f32-b73a-312554b8c61c`, 71 nodes, inactive/unpublished, activeVersionId=null, production triggerCount=0.
-- Temporary caller nodes are currently enabled for the manual draft harness. At the start of this test no execution was running. Use only one execution, then restore the input and disable the test nodes; read back the final state.
+- Current live read-back at 2026-10-11T16:27:35.065Z: TEMP Caller Test Trigger and TEMP Caller Test Input are **disabled**; input restored to `تعویض روغن موتور برای پژو 206`. No execution is running. Temporarily enable these two nodes and set the exact-code input only for the controlled regression; after collecting results, restore that input and disable both nodes again.
 - Product Indexer: active versionId `38f32a65-5c5e-456c-b565-893d197fc7e6`, draft versionId `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active=true; `Get row(s) in sheet` is disabled in the inspected draft and active version. Do not manually activate its indexing branch or run Qdrant upsert during this audit.
 
 ## Evidence and diagnosis
