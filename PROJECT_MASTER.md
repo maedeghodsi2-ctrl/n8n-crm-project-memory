@@ -313,3 +313,11 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 ## Checkpoint 2026-10-11 — battery relation test and Product follow-up context defect
 - Execution 2203 passed battery-installation routing through Knowledge Builder with category=نصب و تعویض, car=پژو 206, related_product=باتری.
 - Execution 2197 identified a concrete issue: «قیمتش؟» was planned as product but Product Query Builder used generic query «price of the product» with empty filters, despite recent-turns and last-purchase context upstream. This becomes the next bottleneck; fix its context projection and retest the same follow-up before claiming generic follow-up retrieval is reliable.
+
+
+## Retrieval baseline acceptance — 2026-10-11
+- Overall: READY_FOR_NEXT_PHASE_PLANNING_WITH_LIMITATIONS. See RETRIEVAL_BASELINE.md for PASS/PARTIAL/DEFERRED matrix.
+- Execution 2212: Product Query Builder short follow-up «قیمتش؟» produced query «قیمت روغن 10W40 کاسترول برای پژو 206»; Product_ID=1004 ranked #1. SystemMessage compacted to 1445 chars and behavior retained.
+- Execution 2215: direct Castrol 10W40 / Peugeot 206 query preserved category/brand/car filters, Product_ID=1004 rank #1, Product_ID=1005 second; Knowledge Builder succeeded.
+- Final draft version efec4d69-f164-47b9-a9f1-b6f878bbd367, inactive/unpublished, nodeCount=50; TEMP caller nodes disabled and test input restored. Final sanitized backup backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json.
+- No Answer Agent, aggregation, real outbound Bale message, or workflow publish was performed. Next is to co-design phase 2 with the user.
