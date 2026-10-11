@@ -756,3 +756,12 @@
 - No data writes and no workflow configuration change.
 - Product semantic baseline initial set complete: four queries have target set in top-10 and target(s) at top rank/ranks. No-filter queries still include other-car/other-category items; do not change embedding/topK based on these results without first testing exact filters.
 - Next single action: inspect prior successful Service Lookup execution 2012 for its returned Service_IDs and source rows available in executions, then run service semantic baseline query «تعویض روغن موتور برای پژو 206» with no filters and expected IDs 2001/2002.
+
+## 2026-10-11 — Semantic baseline Service #1 (no filters)
+- Evidence: EXECUTION_VERIFIED.
+- Execution ID=2172; Product Indexer service-search route; query «تعویض روغن موتور برای پژو 206»; filters empty; limit=10; status=success.
+- Expected Service_IDs: 2001 (5W30) and 2002 (10W40) for engine oil change on Peugeot 206.
+- Actual rank order: 1) 2001 / 5W30, 2) 2002 / 10W40, 3) 2006 oil-filter change for 206, 4) 2003 engine-oil change for 207, 5) 2004 engine-oil change for 405, 6) 2030 gearbox-oil change for 206, 7) 2007 oil-filter change for 207, 8) 2008 oil-filter change for 405, 9) 2042 periodic service for 206, 10) 2009 air-filter change for 206.
+- Metrics: recall@10=2/2; target records rank #1–2. Precision@10 for this exact service+vehicle task=2/10, though related services were ranked below.
+- Verdict: PASS for intended service variant ranking; PARTIAL for no-filter specificity. Exact car/service constraints should remain filters.
+- Next service query: «تعویض فیلتر روغن برای پژو 206» no filters; expected Service_ID=2006 in top-3.
