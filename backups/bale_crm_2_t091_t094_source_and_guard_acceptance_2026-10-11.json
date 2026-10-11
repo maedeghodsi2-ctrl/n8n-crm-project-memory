@@ -1,0 +1,204 @@
+{
+  "schema": "n8n-crm-test-report/v1",
+  "test_ids": [
+    "T-091",
+    "T-092",
+    "T-093",
+    "T-094"
+  ],
+  "recorded_at_utc": "2026-10-11T16:28:28.620Z",
+  "main_workflow": {
+    "name": "bale_crm 2",
+    "id": "5JoiNHqrA5YFLnYS",
+    "final_version_id": "ae943831-65da-4f32-b73a-312554b8c61c",
+    "node_count": 71,
+    "active": false,
+    "active_version_id": null,
+    "production_trigger_count": 0
+  },
+  "source_audit": {
+    "helper_workflow": {
+      "id": "H8v6hoN8eLB46Z27",
+      "name": "TEMP T-091 Product Source Read (read-only)",
+      "execution_id": "2304",
+      "status": "success",
+      "final_action": "archived"
+    },
+    "live_google_sheet": {
+      "sheet_id": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+      "tab": "product",
+      "row_count": 20,
+      "headers": [
+        "Product_ID",
+        "Name",
+        "Category",
+        "Price",
+        "Inventory",
+        "Brand",
+        "Car",
+        "Description"
+      ],
+      "target_row": {
+        "row_number": 17,
+        "Product_ID": 1016,
+        "Name": "باتری 55 آمپر",
+        "Category": "باتری",
+        "Price": 3200000,
+        "Inventory": 5,
+        "Brand": "سپاهان",
+        "Car": "پژو 206",
+        "Description": "باتری 55 آمپر مناسب پژو 206"
+      },
+      "identifier_fields_present": false
+    },
+    "product_indexer": {
+      "workflow_id": "HWl3w4iMas70Owsq",
+      "active": true,
+      "draft_version_id": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+      "active_version_id": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active_product_payload_fields": [
+        "Product_ID",
+        "Name",
+        "Category",
+        "Price",
+        "Inventory",
+        "Description",
+        "Brand",
+        "Car"
+      ],
+      "sku_or_product_code_or_model_code_field": false
+    },
+    "code_query_execution": "2287",
+    "conclusion": "The requested P-206-55 was preserved in the Task Generator/Product Query Builder query. Retrieval returned Product_ID 1016 by semantic similarity, not exact identifier. Neither current source-sheet schema nor active Product Indexer payload carries SKU/Product_Code/Model_Code."
+  },
+  "currency": {
+    "business_id": "A001",
+    "business_name": "اتو سرویس رضایی",
+    "price_currency_unit": "تومان",
+    "explicit_row_price_currency_unit_takes_precedence": true,
+    "other_business_ids_default_to_toman": false,
+    "business_config_sheet_modified": false
+  },
+  "accepted_tests": [
+    {
+      "test_id": "T-092",
+      "execution_ids": [
+        "2305",
+        "2308",
+        "2311",
+        "2314"
+      ],
+      "accepted_execution": "2314",
+      "status": "PASS_WITH_LIMITATIONS",
+      "input": "برای پژو 206 باتری می‌خوام؛ قیمت و موجودی مدل P-206-55 رو بگو",
+      "lookup": {
+        "count": 1,
+        "product_id": 1016,
+        "name": "باتری 55 آمپر",
+        "price": 3200000,
+        "inventory": 5
+      },
+      "final_answer_behavior": "Answer describes the actual catalog record (battery 55Ah for Peugeot 206, brand Sepahan, price 3,200,000 Toman, inventory 5), explicitly says exact code P-206-55 was not found, and does not present the candidate as an exact-code match.",
+      "output": {
+        "answer_status": "partial",
+        "unresolved_request": "product_identifier",
+        "clarification_required": true,
+        "guard_status": "review_required",
+        "diagnostic": "requested_product_identifier_not_found",
+        "crm_model_candidate_status": "mentioned"
+      },
+      "iteration_history": "2305 did not recognize the three-part hyphenated ID; 2308 detected it but retained a contradictory claim; 2311 fixed disclosure/candidate status but retained the claim; 2314 passed after replacing unsupported exact-match wording with source-grounded record details."
+    },
+    {
+      "test_id": "T-093",
+      "execution_id": "2317",
+      "status": "PASS",
+      "input": "قیمت و موجودی باتری 55 آمپر مناسب پژو 206 رو بگو",
+      "result": {
+        "product_id": 1016,
+        "price": "3,200,000 تومان",
+        "inventory": 5,
+        "answer_status": "complete",
+        "unresolved_requests": [],
+        "guard_status": "passed"
+      },
+      "conclusion": "The exact-identifier safeguard did not create a false unresolved identifier on an ordinary product request."
+    },
+    {
+      "test_id": "T-094",
+      "execution_id": "2321",
+      "status": "PASS",
+      "input": "برای پژو 206 باتری 55 آمپر می‌خوام؛ قیمت و موجودیش رو بگو و هزینه تعویض روغن موتور برای همین خودرو چقدره؟",
+      "products": {
+        "count": 1,
+        "ids": [
+          1016
+        ],
+        "vehicles": [
+          "پژو 206"
+        ]
+      },
+      "services": {
+        "count": 2,
+        "ids": [
+          2002,
+          2001
+        ],
+        "vehicles": [
+          "پژو 206",
+          "پژو 206"
+        ]
+      },
+      "final_prices": [
+        "3,200,000 تومان",
+        "250,000 تومان"
+      ],
+      "service_duration": "30 دقیقه",
+      "service_availability": "موجود",
+      "service_specs": [
+        "10W40",
+        "5W30"
+      ],
+      "output": {
+        "answer_status": "complete",
+        "unresolved_requests": [],
+        "guard_status": "passed"
+      },
+      "conclusion": "Mixed-domain path preserved both car filters, returned two matching Peugeot 206 services, used Toman consistently, and cited product and service evidence."
+    }
+  ],
+  "earlier_tests": {
+    "T088_execution": "2287",
+    "T089_product_only": "2292",
+    "T090_filter_alias_normalization": "2301"
+  },
+  "safeguards_added": [
+    "Build Business Profile provides a temporary Toman fallback only for A001; explicit source setting wins.",
+    "Enforce Configured Relation Filters canonicalizes filter keys case-insensitively against configured aliases and throws if aliases conflict.",
+    "Response Guard detects explicit code-like identifiers after code/model/SKU cues; absent identifiers are unresolved, answer is partial, clarification is required, Guard is review_required, unsupported exact-match phrasing is replaced with source-record facts, and related CRM memory candidates are downgraded from confirmed to mentioned."
+  ],
+  "final_cleanup": {
+    "temporary_google_sheet_reader_archived": true,
+    "temp_read_product_1016_node_removed": true,
+    "temp_t091_source_trigger_removed": true,
+    "temp_caller_test_nodes_disabled": true,
+    "temp_caller_input_restored": true,
+    "response_guard_outgoing_connection": false,
+    "main_workflow_active": false,
+    "main_workflow_published": false,
+    "nodes": 71,
+    "workflow_version_id": "ae943831-65da-4f32-b73a-312554b8c61c",
+    "google_sheets_writes": 0,
+    "qdrant_writes": 0,
+    "crm_writes": 0,
+    "outbound_messages": 0,
+    "product_indexer_inline_gemini_key_changed": false,
+    "qdrant_security_settings_changed": false
+  },
+  "limitations": [
+    "P-206-55 has no authoritative source value. Do not write a code to Product_ID 1016 until the business/source owner confirms actual mapping and target field.",
+    "Exact SKU filtering cannot be implemented end-to-end until Product_Code/SKU exists in source and index metadata. Product Indexer active-vs-draft mismatch remains out of scope.",
+    "The acceptance set is representative, not exhaustive."
+  ],
+  "next_action": "T-095: audit live input/context projections and approximate character volume for each Answer System agent using execution 2321; remove only demonstrably irrelevant repeated context while preserving role-critical evidence, currency, coverage and question state."
+}
