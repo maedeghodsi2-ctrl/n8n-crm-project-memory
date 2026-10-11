@@ -601,3 +601,14 @@
 - ارزیابی: PASS برای range filtering قیمت در gateway فعلی.
 - تغییرات runtime: none; read-only query.
 - قدم بعدی: فیلتر شناسهٔ مستقیم Product_ID=1009؛ انتظار فقط 1009 با Car=پژو 405، Brand=کاسترول، Price=920000 و Inventory=14.
+
+
+## 2026-10-11 — Product direct-ID filter PASS
+- نوع شواهد: EXECUTION_VERIFIED + BLOCKED(retry note). Product Indexer execution 2160, mode=webhook, status=success, event_time=2026-10-11T04:29:03.830Z–04:29:06.079Z.
+- اولین فراخوانی execute tool خطای transport داد و execution ID نداد؛ یک retry محدود، execution 2160 را برگرداند. فقط همین execution پیگیری شد.
+- ورودی: domain=product; query=«روغن موتور کاسترول پژو 405»; filters={Product_ID:1009}.
+- Loader filter: qdrant_filter.must=[{key:"metadata.Product_ID",match:{value:1009}}].
+- خروجی: count=1؛ Product_ID=1009، Car=پژو 405، Brand=کاسترول، Price=920000، Inventory=14، score=.88164.
+- ارزیابی: PASS برای شناسهٔ دقیق و صحت فیلدهای مهم این رکورد.
+- تغییرات runtime: none; read-only search only.
+- قدم بعدی: numeric inventory-range query با min_inventory=10/max_inventory=20؛ انتظار شناسه‌های 1001,1002,1005,1007,1009,1011,1012,1013,1015,1018.
