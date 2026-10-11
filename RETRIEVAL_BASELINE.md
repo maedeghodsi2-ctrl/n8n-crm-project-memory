@@ -187,3 +187,12 @@
 - Fixed direct-service request classified as business_request, Planner selected service, CRM Dependency Check chose execution_route=direct, and Query Builder preserved category/car/related_product; reached Knowledge Builder.
 - This verifies the gate does not disrupt this direct path. Explicit CRM-assisted historical path remains untested end-to-end by design; that phase depends on later real-history data.
 - Character-count proxy from real Merge3 input: Request Validator/Planner/CRM Dependency dynamic context payloads 2005 -> 327 chars (−83.7%); including Task Generator's compact JSON 2591 -> 2286, four dynamic JSON snippets 4596 -> 2613 (−43.1%). Not model token usage.
+
+
+## Relation-rule battery installation test — Execution 2203
+- Input «نصب باتری برای پژو 206»; target domain=service. Task Generator generated category=نصب و تعویض, car=پژو 206, related_product=باتری; enforcer preserved them; CRM Dependency Check chose direct route; last node Knowledge Builder. PASS for a third relation scenario with a different configured category. In this test, Task Generator already supplied the category, so enforcer backfill for this category is not separately proven.
+- TEMP nodes disabled and input restored after execution; workflow inactive/unpublished.
+
+## Product follow-up query bug — Execution 2197
+- «قیمتش؟» was planned as product, but Product Query Builder output query=«price of the product» and filters empty despite recent-turn/customer context on Merge3. Product Lookup returned generic candidates. This is a demonstrated gap in the existing query-builder context regex.
+- Next: conditionally expose recent turns for short referential/price/availability follow-ups and purchase-history summary only when helpful; retest the same input.
