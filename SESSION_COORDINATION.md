@@ -1,40 +1,40 @@
-# Session Coordination — چند چت، یک پروژه
+# Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
-## اصل مشترک
-- GitHub این مخزن، مرجع پایدار و مشترک چت‌هاست؛ حافظهٔ شخصی هر چت یا متن طولانی گفتگو مرجع اصلی نیست.
-- `CURRENT_STATE.md` خلاصهٔ عملیاتی و checkpoint کوتاه است؛ `NEXT_ACTION.md` دقیقاً یک کار بعدی را تعیین می‌کند؛ `SESSION_LOG.md` تاریخچهٔ append-only است.
-- `PROJECT_MASTER.md` برای معماری و توضیح‌های عمیق است؛ برای شروع لازم نیست کل فایل خوانده شود.
+## اصل کار
+- این پروژه به مدیر یا چت مالک نیاز ندارد. چون کاربر چت‌ها را ترتیبی عوض می‌کند، هر چت باید از اطلاعات پایدار همین مخزن شروع کند و بعد از کار، آن را به‌روز کند.
+- GitHub حافظهٔ پایدار تصمیم‌ها، تست‌ها و checkpointهاست؛ وضعیت runtime باید در صورت نیاز از n8n خوانده شود.
+- CURRENT_STATE.md محل فعلی و نقطهٔ توقف را نشان می‌دهد؛ TEST_INDEX.md شمارهٔ تست و ترتیب پیشرفت را نشان می‌دهد؛ NEXT_ACTION.md کار بعدی را مشخص می‌کند؛ SESSION_LOG.md تاریخچهٔ کامل را نگه می‌دارد.
 
-## پروتکل شروع
-1. `CURRENT_STATE.md` را کامل بخوان.
-2. `AI_RULES.md` و `NEXT_ACTION.md` را بخوان.
-3. فقط آخرین چند ورودی مرتبط از `SESSION_LOG.md` را بازیابی کن؛ کل log را یکجا دانلود نکن. از `fetch_file(start_line, end_line)` یا GitHub search برای execution ID / heading مشخص استفاده کن.
-4. برای جزئیات طراحی، فقط قسمت مرتبط `PROJECT_MASTER.md` یا `RETRIEVAL_BASELINE.md` را بخوان.
-5. status واقعی execution/workflow را در n8n فقط در حد task جاری بررسی کن.
+## شروع کار در هر چت
+1. CURRENT_STATE.md را کامل بخوان.
+2. TEST_INDEX.md را بخوان و Last Test / Next Test را بررسی کن.
+3. NEXT_ACTION.md را بخوان.
+4. اگر عملیات یا execution قبلی نیمه‌تمام است، همان را ادامه بده؛ execution موازی برای همان ورودی نساز.
+5. برای فهم تغییرات از آزمون قبلی تا فعلی، در SESSION_LOG.md از Execution ID یا Test ID شروع کن و رو به جلو بخوان.
+6. هرگاه لازم است، کل SESSION_LOG.md، PROJECT_MASTER.md، RETRIEVAL_BASELINE.md یا فایل‌های مرتبط را بخوان. صرفه‌جویی در context یک پیش‌فرض برای شروع است، نه منع خواندن تاریخچهٔ کامل.
+7. اگر ادعای CURRENT_STATE با n8n زنده فرق داشت، اختلاف را پیش از تغییر ثبت کن.
 
-## پروتکل عملیات و checkpoint
-- پیش از تغییر، در `CURRENT_STATE.md` ثبت کن: task_id، status=IN_PROGRESS، workflow/node هدف، نسخه، expected result، execution_id در صورت شروع اجرا، و قدم دقیق بعدی.
-- قبل از تغییر پارامترهای workflow، بکاپ محدود و sanitized از node/connectionهای مربوطه بگیر؛ هیچ secret یا payload حساس CRM را داخل GitHub ذخیره نکن.
-- پس از شروع اجرای کند، execution_id را در checkpoint ثبت کن و همان شناسه را پیگیری کن؛ برای همان ورودی اجرای موازی نساز.
-- هر نتیجهٔ مهم را همان لحظه در checkpoint کوتاه ثبت کن، سپس جزئیات کامل را به انتهای SESSION_LOG اضافه کن.
-- پس از پایان، status را COMPLETED یا BLOCKED کن، TEMP nodeها را rollback/disable و read-back کن، NEXT_ACTION را به یک اقدام تبدیل کن.
-- اگر پیام/ابزار قطع شد، چت بعدی از آخرین checkpoint شروع می‌کند؛ تست‌های PASS بدون evidence تازه تکرار نمی‌شوند.
+## شماره‌گذاری تست و پیشرفت
+- شناسهٔ منطقی تست مانند T-082 را از execution ID واقعی n8n مثل 2215 جدا نگه دار.
+- برای هر سناریوی منطقی تازه، شمارهٔ بعدی TEST_INDEX.md را بردار و پیش از اجرای تست در CURRENT_STATE.md ثبت کن.
+- اگر همان سناریو retry یا retest شد، همان Test ID را نگه دار و تمام execution IDها و نتیجه‌هایش را زیر همان Test ID ثبت کن. اگر ورودی/فرضیهٔ تازه و مستقل است، Test ID جدید بگیر.
+- پس از نتیجه، TEST_INDEX.md را به‌روز کن تا آخرین شماره، آخرین execution، وضعیت نتیجه و شمارهٔ بعدی دقیق باشند.
+- تاریخچهٔ قدیمی شمارهٔ منطقی تست‌ها را به‌طور منظم نداشت؛ شماره‌های تاریخی TEST_INDEX از execution IDهای ثبت‌شده بازسازی شده‌اند. از این شماره‌ها برای ادامه استفاده کن، اما آن‌ها را شماره‌گذاری اصلی نشست‌های قدیمی وانمود نکن.
 
-## جلوگیری از تداخل چند چت
-- قبل از کار، CURRENT_STATE و NEXT_ACTION را تازه بخوان؛ اگر یک operation فعال با execution در حال اجرا ثبت شده، کار جدید موازی شروع نکن و همان operation را resume کن.
-- برای update هر فایل، SHA فعلی را دوباره بخوان و با همان SHA بنویس. خطای SHA/conflict یعنی چت دیگری احتمالاً فایل را تغییر داده؛ نسخهٔ تازه را بخوان و تغییرها را ادغام کن، کورکورانه retry نکن.
-- روی یک فایل هم‌زمان چند write نزن؛ تغییرهای GitHub را sequential اجرا کن. SESSION_LOG فقط append-only است.
-- lock موجود در CURRENT_STATE یک قرارداد هماهنگی است، نه قفل سرور؛ در صورت stale operation ابتدا همان execution و آخرین timestamp را بررسی کن، سپس status را با یک checkpoint جدید reclaim کن.
+## شروع هر تغییر یا تست
+- پیش از تغییر workflow: از نسخهٔ زنده، active state، versionId، نود/اتصال موردنظر یادداشت بگیر و backup محدود و sanitized تهیه کن.
+- در CURRENT_STATE.md ثبت کن: task_id، Test ID، status، workflow/node هدف، نسخه، ورودی، انتظار، execution ID و قدم دقیق بعدی.
+- بعد از شروع اجرای n8n، execution ID را همان موقع ثبت کن و همان شناسه را تا وضعیت نهایی دنبال کن.
+- بعد از نتیجه، ورودی/خروجی مهم، علت، وضعیت PASS/PARTIAL/FAIL/BLOCKED و محدودیت را به انتهای SESSION_LOG.md اضافه کن.
+- TEST_INDEX.md، CURRENT_STATE.md و NEXT_ACTION.md را هماهنگ به‌روز کن؛ PROJECT_MASTER.md و RETRIEVAL_BASELINE.md را وقتی یافتهٔ پایدار یا معیار پذیرش عوض شد، به‌روز کن.
+- TEMP nodes را disable کن، ورودی پایه را برگردان، live read-back بگیر و هر فایل تغییرکرده را پس از نوشتن دوباره بخوان.
 
-## چه چیزی کجا ذخیره می‌شود؟
-- CURRENT_STATE.md: خلاصهٔ کنونی، عملیات در جریان، نسخه‌ها و اقدام فوری.
-- NEXT_ACTION.md: یک هدف قابل آزمون با input / expected / acceptance criteria.
-- SESSION_LOG.md: شواهد هر execution/تغییر، شکست‌ها و rollbackها، بدون حذف تاریخچه.
-- RETRIEVAL_BASELINE.md: معیارهای قبولی و benchmarkهای نسخهٔ پایه.
-- backups/: snapshotهای بازگشت؛ همیشه sanitized و با یادداشت محدودیت restore.
-- PROJECT_MASTER.md: معماری و یافته‌های پایدار؛ نه جایگزین checkpoint جاری.
+## تاریخچه و بهینه‌سازی زمان
+- SESSION_LOG.md append-only است؛ تاریخچه را حذف یا بازنویسی بی‌صدا نکن.
+- خواندن کل تاریخچه مجاز و در زمان نیاز ضروری است. برای شروع معمولی، Test Index کمک می‌کند مستقیماً به نقطهٔ مرتبط بروی.
+- Project Master خلاصهٔ معماری است و جایگزین SESSION_LOG نیست؛ TEST_INDEX هم خلاصهٔ شمارنده است و جایگزین شواهد کامل نیست.
+- ورودی‌های حساس، token، کلید API و payload کامل مشتری را در GitHub ذخیره نکن.
+- پیش از update هر فایل SHA فعلی را بخوان؛ اگر conflict پیش آمد، نسخهٔ تازه را بخوان و ادغام کن. هر update را به‌ترتیب انجام بده.
 
-## بهینه‌سازی مصرف token بین چت‌ها
-- اول CURRENT_STATE کوتاه را بخوان؛ SESSION_LOG و PROJECT_MASTER را کامل در هر نشست وارد context نکن.
-- فقط payload همان نود، execution یا چند خط لازم را بازیابی کن؛ embeddingهای کامل، secrets و دادهٔ مشتری را به گفتگو یا GitHub منتقل نکن.
-- شمار کاراکتر با token count یکی نیست؛ صرفه‌جویی را تا حد ممکن با usage واقعی مدل بسنج و اگر usage در execution موجود نیست صریحاً char-count proxy بنویس.
+## مالکیت
+هیچ مدیر مرکزی، چت دائمی یا lock بیرونی لازم نیست. هر چت که کاربر باز می‌کند مسئول خواندن checkpoint، ادامهٔ اقدام بعدی و ثبت درست نتیجهٔ خودش است.
