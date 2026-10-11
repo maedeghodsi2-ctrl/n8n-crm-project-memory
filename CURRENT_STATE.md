@@ -2,7 +2,7 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T06:39:21.249Z (2026-10-11T09:39:21.249+03:00 Europe/Helsinki)
+- Last update: 2026-10-11T06:41:18.869Z (2026-10-11T09:41:18.869+03:00 Europe/Helsinki)
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
 - Phase: **Answer System design v0.1 drafted**; Retrieval Baseline + deterministic aggregation v1.0.0 remains the fixed input boundary. No answer nodes are implemented yet.
 - Last completed test: **T-084 / n8n Execution 2231** — controlled lookup-error handling, PASS.
@@ -51,7 +51,7 @@
 - Retrieval baseline is already closed to its documented bounds: T-082/2223 multi-domain aggregation PASS; T-083/2228 empty-result handling PASS; T-084/2231 controlled lookup-error reporting PASS. Product IDs 1001–1020 and service IDs 2001–2050 parity are documented; do not re-run them without contradictory evidence.
 - Prior context optimization: Task Generator fixed-case combined character proxy 5403→4662 (−13.7%); Product Query Builder systemMessage 2233→1445 (−35.3%) with target rank #1 in Execution 2212. These are character proxies, not exact token usage.
 - User constraints: current Qdrant semantic limits accepted; structured SQL improvements are future scope. `technical_specs` is future scope. Real-history CRM Lookup validation is deferred until real CRM history data is ready. Give each AI node enough task-relevant input without passing unrelated full payloads or deleting useful context.
-- Next implementation checkpoint: read the live workflow/version, compare with this state, create or verify a sanitized backup, then implement only deterministic answer-context projection in the inactive draft before adding the first Answer Agent. No publish, outbound send, or business-data writes.
+- Preflight now verified live: workflow versionId=3283a019-01b6-4264-b67a-12f5823058ed, updatedAt=2026-10-11T06:14:36.275Z, 50 nodes, active=false, activeVersionId=null; sanitized backup `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json` has the same versionId and node_count=50 (GitHub blob SHA 369ac2ba484cfd5e69236b2c12af87d61311b4eb). No workflow write occurred. Next: add and test only deterministic answer-context projection in the inactive draft before adding the first Answer Agent. No publish, outbound send, or business-data writes.
 - Resume rule: if interrupted, continue from this checkpoint and `NEXT_ACTION.md`; do not re-audit retrieval or recreate its aggregator.
 
 ## Guardrails
