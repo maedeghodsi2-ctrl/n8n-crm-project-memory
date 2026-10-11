@@ -1,39 +1,22 @@
 # CURRENT STATE — n8n CRM
 
-> نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
+> نقطهٔ ادامهٔ مشترک برای هر چت. این checkpoint وضعیت را تا آخرین read-back تأییدشده نشان می‌دهد و وضعیت پس از timeout را قطعی جلوه نمی‌دهد.
 
-- Last update: 2026-10-11T16:52:05.585Z.
+- Last update: 2026-10-11T17:26:18.749Z UTC.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **T-091 source/schema audit and T-092 exact-identifier Guard are closed with limitations; T-093 standard product and T-094 mixed product+service regressions pass. Next logical task is T-095 Answer System input-projection audit.**
-- Latest exact-code regression: **Execution 2346 — success** through Response Guard. The answer identifies Product_ID 1016 as a similar catalog record, preserves the greeting, displays price 3,200,000 تومان and inventory 5 only once, explicitly says P-206-55 was not found in source records, and returns `answer_status=partial` / `guard.status=review_required`.
-- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`629926f7-2822-44bf-8270-9d2f4c8b0730` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0` (LIVE_VERIFIED 2026-10-11T16:52:05.585Z).
-- All six Answer System model nodes use `openai/gpt-oss-120b`: Customer State & Style; CRM Question Prioritizer; Product Evidence; Service Evidence; Response Strategy; Response Writer. Qwen is not used.
-- All six dedicated Groq credentials were mapped to their role model nodes. T-085 Execution 2248 is a qualitative comparison of GPT-OSS-20B vs 120B; all 12 role/model calls succeeded, and 120B was selected for cleaner structured-output behavior in the sample. This is not a statistically robust benchmark.
-- T-091/T-092 status: completed with source-gap safeguards. T-091 source read Execution 2304 directly confirmed the current Product sheet has no SKU/Product_Code/Model_Code column. T-092 final exact-code regression is Execution 2346. No active n8n execution remains; T-095 is the next task.
-- T-091 source evidence (Execution 2304): Product sheet has 20 rows; headers are Product_ID, Name, Category, Price, Inventory, Brand, Car, Description. Row Product_ID=1016 is “باتری 55 آمپر”, Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206, Description=“باتری 55 آمپر مناسب پژو 206”. No exact code field exists in the source schema.
-- Product Indexer audit: active versionId=`38f32a65-5c5e-456c-b565-893d197fc7e6`, draft versionId=`03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`. Active indexed payload carries Product_ID, Name, Category, Price, Inventory, Description, Brand, Car only. The exact code is absent from source schema and payload; do not invent a mapping for P-206-55.
-- T-092 final Guard evidence: Execution 2346 preserved the greeting, replaced the unsupported identifier sentence with a separate similar-record statement, included price/inventory once, and retained the required disclosure/partial status. Intermediate executions 2326, 2329, and 2343 exposed duplicate-fact or formatting issues; those have been corrected and retested.
-- Product Indexer configuration remains unchanged. Exact-code search is not currently possible until a real code is added to an approved source schema; no code-to-product relationship was inferred or written.
-- Retrieval contract remains `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` is the fixed retrieval boundary.
-- T-087 prompt/guard updates:
-  - CRM `ask_now` output is normalized to null or the canonical object; deferred questions stay deferred and are not asked without authorization.
-  - Booking date/time questions are suppressed unless source evidence explicitly confirms service availability.
-  - Response Guard removes unsupported service-availability claims, tracks requested missing price/inventory/availability, avoids affirmative stock claims without a positive source inventory quantity, and appends status-specific disclosure for `empty`, `error`, `partial`, and `missing_result`.
-  - Price values without an explicit unit produce `price_currency_unit` unresolved and `review_required`; missing price in any supplied record is tracked. Duplicate diagnostics are suppressed.
-- Test notes:
-  - Execution 2276: synthetic two-product case with numeric prices, Inventory null/absent and no quality evidence. Final output did not invent currency, stock, or quality comparison; Guard recorded currency, inventory and quality limitations; no current question was asked.
-  - Execution 2277: synthetic service-only partial case with missing Price/Availability. Model initially asserted service availability, but Guard removed that unsupported claim, retained price/booking as unresolved, disclosed partial retrieval and marked review required.
-  - Execution 2278: Inventory=0; answer correctly said zero/out of stock based on that supplied field; Guard passed.
-  - Execution 2279: `missing_result`; Guard disclosed that no reliable result was received.
-  - Execution 2280: `empty`; Guard stated no matching record was found and that this alone does not prove out-of-stock; deferred question was not asked.
-  - Execution 2281: final regression after the last guard-code change; success through Response Guard. Diagnostics were deduplicated, inventory and currency were recorded as unresolved, quality remained unverified, and `ask_now=null` stayed question-free.
-  - Early runs 2266/2268/2269/2270/2272 exposed intermediate defects; final fixes were verified in later runs as above.
-- Final safety state: temporary T-087 nodes removed; main graph back to 71 nodes; TEMP caller test nodes remain disabled; `Response Guard` has no outgoing connection. Workflow is inactive/unpublished. No workflow publish/activation, outbound message, or Google Sheets/Qdrant/CRM writes occurred.
-- User scope preserved: no changes to Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
-- Existing non-blocking disconnected `Edit Fields` warning remains.
-- Final sanitized snapshot: `backups/bale_crm_2_t087_final_2026-10-11.json`.
-- T-087 report: `backups/bale_crm_2_t087_edge_cases_2026-10-11.json`.
-- Next action pointer: `NEXT_ACTION.md`. Historical test record: `TEST_INDEX.md`; full history: `SESSION_LOG.md`.
+- Phase: **T-091/T-092 exact-code source gap and Guard behavior are closed within source limits; T-093/T-094 regressions passed. T-095 role-specific input audit has a concrete projection redundancy, but the last n8n update outcome needs live read-back before testing.**
+- Closed exact-code source result: Google Sheet `product` has 20 rows and only headers `Product_ID, Name, Category, Price, Inventory, Brand, Car, Description`. Product_ID 1016 is “باتری 55 آمپر”, Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206, Description=“باتری 55 آمپر مناسب پژو 206”. No SKU/Product_Code/Model_Code source field exists.
+- Exact-code response regression: Execution 2346 accepted. P-206-55 was not attributed to Product_ID 1016; similar candidate was labeled separately; price and inventory appear once; response stays `partial/review_required`.
+- Latest mixed-domain baseline for T-095: Execution 2321 succeeded through Response Guard (2026-10-11T16:23:21.353Z–16:25:09.089Z). All six Answer System agents and Guard succeeded.
+- T-095 audit report: `backups/bale_crm_2_t095_projection_audit_2026-10-11.json`. Baseline sizes are character-count proxies, not actual token use: Customer State 5,142 combined; CRM Question Prioritizer 6,096; Product Evidence 4,548; Service Evidence 4,828; Response Strategy 8,124; Response Writer 10,959.
+- Concrete redundancy: Product Evidence Analyst and Service Evidence Analyst both receive all task details from the entire request object, including the opposite domain's task. Planned first change: narrow only Product Evidence Analyst's CURRENT REQUEST projection to current message + requested domains + product tasks (domain/role/type/mission/filters). Product status/records/customer preferences and the system prompt must stay unchanged.
+- Pre-change sanitized snapshot committed: `backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json`, commit `6e0c69d693a710f6bb7849ce26e12b62ec8658da`, captured from workflow version `629926f7-2822-44bf-8270-9d2f4c8b0730`.
+- **Unconfirmed live-operation state:** the tool call attempting the one-field Product Evidence prompt update timed out before returning its validation/update/read-back result. Subsequent read-only n8n calls returned connection failure. Therefore the exact current workflow version and whether that one property changed are **not currently verified after the attempt**. No post-attempt test was started. Do not assume success or retry the write until read-back is available.
+- Last confirmed pre-attempt live state: main workflow `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, no production triggers, TEMP caller nodes disabled, Response Guard disconnected.
+- Immediate next action: reconnect to n8n, read current version and Product Evidence Analyst text, compare against the pre-change snapshot, then either validate/apply the single projection change if unchanged or verify the intended new text if already applied. Only then run one mixed-domain regression and verify evidence, coverage/status, Toman, CRM question semantics, and Guard.
+- T-088 currency propagation, T-089 product-only, T-090 vehicle-filter normalization, and T-091–T-094 tests remain closed within their recorded scopes; do not rerun them without contradictory evidence.
+- Safety constraints: keep workflow inactive/unpublished; no outbound message; no Google Sheets/Qdrant/CRM writes; no Product Indexer inline Gemini key or Qdrant auth/network/TLS changes. Preserve evidence, retrieval coverage/status, configured price currency, customer active cases/open questions, and approved `ask_now`.
+- References: `NEXT_ACTION.md`, `TEST_INDEX.md`, `SESSION_COORDINATION.md`, `SESSION_LOG.md`.
 
 ## آخرین تست‌های بسته‌شده
 
