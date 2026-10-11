@@ -1,0 +1,1745 @@
+{
+  "snapshot_type": "workflow_configuration_snapshot",
+  "snapshot_date": "2026-10-11",
+  "created_after_task_generator_context_optimization": true,
+  "note": "Sanitized draft configuration snapshot. Secrets in parameter/header values are redacted; excludes execution history and is not guaranteed to be a one-click import. Workflow is inactive/unpublished.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "active": false,
+    "isArchived": false,
+    "versionId": "53d3f499-4f34-4dd2-bd9f-c9e35ea35a1f",
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "createdAt": "2026-06-01T17:16:56.573Z",
+    "updatedAt": "2026-10-11T05:15:28.047Z",
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "connections": {
+      "Planner Agent": {
+        "main": [
+          [
+            {
+              "node": "Merge3",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Call 'Service Lookup'": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Call 'CRM Lookup'": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 2
+            }
+          ]
+        ]
+      },
+      "Merge": {
+        "main": [
+          [
+            {
+              "node": "Merge Planner Context",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Load Business Profile": {
+        "main": [
+          [
+            {
+              "node": "Build Business Profile",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge1": {
+        "main": [
+          [
+            {
+              "node": "Merge2",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Request Validator",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Business Profile": {
+        "main": [
+          [
+            {
+              "node": "Merge1",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "Planner Agent",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge3",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge4",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge5",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "Request Validator": {
+        "main": [
+          [
+            {
+              "node": "Parse Validator Output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Validator Output": {
+        "main": [
+          [
+            {
+              "node": "Merge2",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Merge2": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge Planner Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Request Validator",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Planner Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out": {
+        "main": [
+          [
+            {
+              "node": "Switch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switch": {
+        "main": [
+          [
+            {
+              "node": "Agent 1: Product Query Builder",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Agent 2: Service Query Builder",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Agent 3: CRM Query Builder",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [],
+          [
+            {
+              "node": "CRM Assist Query Builder",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge3": {
+        "main": [
+          [
+            {
+              "node": "Task Generator Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'Product Lookup'": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Agent 2: Service Query Builder": {
+        "main": [
+          [
+            {
+              "node": "Call 'Service Lookup'",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Agent 1: Product Query Builder": {
+        "main": [
+          [
+            {
+              "node": "Call 'Product Lookup'",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Agent 3: CRM Query Builder": {
+        "main": [
+          [
+            {
+              "node": "Call 'CRM Lookup'",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat Model2": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Task Generator Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Task Generator Agent": {
+        "main": [
+          [
+            {
+              "node": "Merge4",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Merge4": {
+        "main": [
+          [
+            {
+              "node": "CRM Dependency Check Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Final Tasks": {
+        "main": [
+          [
+            {
+              "node": "Split Out",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Identify Business": {
+        "main": [
+          [
+            {
+              "node": "Prepare Customer Input",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Load Customer State",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat product": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Agent 1: Product Query Builder",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat crm": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Agent 3: CRM Query Builder",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat service": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Agent 2: Service Query Builder",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Load Customer State": {
+        "main": [
+          [
+            {
+              "node": "Merge Customer State",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Build Customer Context": {
+        "main": [
+          [
+            {
+              "node": "Load Business Profile",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Customer Input": {
+        "main": [
+          [
+            {
+              "node": "Merge Customer State",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge Customer State": {
+        "main": [
+          [
+            {
+              "node": "Build Customer Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat Model3": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "CRM Dependency Check Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CRM Dependency Check Agent": {
+        "main": [
+          [
+            {
+              "node": "Merge5",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Merge5": {
+        "main": [
+          [
+            {
+              "node": "Build Final Tasks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CRM Assist Query Builder": {
+        "main": [
+          [
+            {
+              "node": "Call 'CRM Lookup'1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat CRM Assist": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "CRM Assist Query Builder",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Resolved Lookup Items": {
+        "main": [
+          [
+            {
+              "node": "Resolved Domain Switch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'CRM Lookup'1": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 2
+            },
+            {
+              "node": "Resolution Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Resolved Domain Switch": {
+        "main": [
+          [
+            {
+              "node": "Call 'Product Lookup'1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Call 'Service Lookup'1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge Planner Context": {
+        "main": [
+          [
+            {
+              "node": "Knowledge Builder",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'Product Lookup'1": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'Service Lookup'1": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Groq Chat CRM 2": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Resolution Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Resolution Agent": {
+        "main": [
+          [
+            {
+              "node": "Build Resolved Lookup Items",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Identify Business",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "TEMP Caller Test Trigger": {
+        "main": [
+          [
+            {
+              "node": "TEMP Caller Test Input",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "TEMP Caller Test Input": {
+        "main": [
+          [
+            {
+              "node": "Identify Business",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "13cd3094-43fb-4f43-8ee2-69d2a01579ac",
+                "name": "User_ID",
+                "value": "100001",
+                "type": "string"
+              },
+              {
+                "id": "4da8c150-b3d1-4819-b737-3d28d7ef56e8",
+                "name": "User_Message",
+                "value": "باتری برای پژو 206 می‌خوام",
+                "type": "string"
+              },
+              {
+                "id": "03c1ebfb-dd27-4530-aeac-e6acb610b5bd",
+                "name": "User_Profile",
+                "value": "gholi",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -2928,
+          -112
+        ],
+        "id": "a8b4a2ab-2b0f-4848-bc73-9a6348e4a7c4",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nBUSINESS CAPABILITIES (only domains with a configured source):\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  const available_domains = Object.keys(sources).filter(domain => {\n    const src = sources[domain] || {};\n    const dc = configs[domain] || {};\n    return Boolean((src.source_name || src.source || dc.source) &&\n      (dc.retrieval || dc.record_id || dc.result_fields));\n  });\n  return {\n    business: {\n      type: cfg.business?.type || $json.business_type || null,\n      category: cfg.business?.category || $json.business_category || null,\n      summary: String(cfg.business?.summary || $json.business_summary || \"\").slice(0, 300),\n      areas: (cfg.business?.areas || $json.business_areas || []).slice(0, 5)\n    },\n    available_domains\n  };\n})()) }}\n\nRELEVANT CUSTOMER CONTEXT:\n{{ JSON.stringify((() => {\n  const c = $json.customer_context || {};\n  return {\n    summary: String(c.summaries?.conversation_summary || c.summaries?.memory_summary || \"\").slice(0, 300),\n    vehicles: (c.facts?.vehicles || []).slice(-2).map(v => ({value:v.value,status:v.status})),\n    last_purchase: c.purchase_history?.last_purchase || null,\n    last_purchase_date: c.purchase_history?.last_purchase_date || null,\n    last_service: c.service_history?.last_service || null,\n    last_service_date: c.service_history?.last_service_date || null,\n    recent_turns: (c.recent_turns?.items || []).slice(-3).map(t => ({\n      customer: String(t.customer_message || \"\").slice(0, 160),\n      assistant: String(t.assistant_response || \"\").slice(0, 100)\n    }))\n  };\n})()) }}\n\nChoose required domains for the main request and optional domains only for genuinely relevant complementary offerings. Return JSON only.",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "# ROLE\nSelect the knowledge domains required for the current request. Planning only; do not create tasks or retrieve data.\n\n# OUTPUT\nReturn exactly a JSON object with planner_status, required_domains and optional_domains.\n\n# DOMAIN AVAILABILITY\nUse only exact domain names from available_domains supplied in the current input. Select a domain only when its source and retrieval capability are configured.\n\n# REQUIRED DOMAINS\nA required domain is necessary to satisfy the user's main request. Select multiple required domains only when the request genuinely needs information from multiple sources.\n\n# OPTIONAL DOMAINS\nAn optional domain is additional, not necessary for the main request. Select it only when the current message explicitly asks for a related/complementary item, comparison, bundle or dependent service/action, or when it is logically necessary to fulfill the requested action.\nDo NOT select an optional domain merely because the business offers it, a relation rule exists, or it is commonly sold together with the requested item.\nIf the user asks only for a service's name and price, do not add product retrieval. If the user asks only for a product's price or availability, do not add a service unless they also ask for installation or another service.\nWhen the current request concerns one entity and contains no explicit request for a complement, set optional_domains to an empty array.\n\n# CUSTOMER HISTORY\nSelect CRM/history as required when the current request depends on customer-specific purchases, services, orders, dates or interactions. Do not select CRM merely because customer context exists.\n\n# CONTEXT\nThe current message is primary. Use only compact context needed to interpret a short follow-up. Do not convert old preferences into current tasks without evidence.\n\n# NEVER\nDo not create missions, filters or queries. Do not invent capabilities, retrieve data, recommend or answer. Required and optional domains must be unique and disjoint. JSON only."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1152,
+          48
+        ],
+        "id": "8e24f99d-7dc0-4623-a76a-a7fd0f3d0721",
+        "name": "Planner Agent",
+        "retryOnFail": true,
+        "waitBetweenTries": 5000
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "gONgzHHGqdCHDDge",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/gONgzHHGqdCHDDge",
+            "cachedResultName": "Service Lookup"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {
+            "waitForSubWorkflow": true
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          3920,
+          -48
+        ],
+        "id": "7b66dfc5-967b-4329-b27f-106a44f36c4e",
+        "name": "Call 'Service Lookup'"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "gYngKOS3UiiGj9l2",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/gYngKOS3UiiGj9l2",
+            "cachedResultName": "CRM Lookup"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {
+            "waitForSubWorkflow": true
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          3920,
+          336
+        ],
+        "id": "a9add5f2-568e-4911-a1bd-058df35758d5",
+        "name": "Call 'CRM Lookup'"
+      },
+      {
+        "parameters": {
+          "numberInputs": 3
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          4944,
+          -64
+        ],
+        "id": "d86d8df8-507b-4dea-b940-d5f985c55b32",
+        "name": "Merge"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Knowledge Builder\n// Aggregates all domain retrieval results without overwriting earlier results.\n// Applies only explicitly configured product-to-service relation rules.\n\nconst items = $input.all();\nif (!items.length) throw new Error(\"No retrieval results received.\");\n\nlet original = {};\ntry {\n  original = $(\"Build Final Tasks\").first()?.json || {};\n} catch (error) {\n  // Isolated node tests may not execute Build Final Tasks.\n}\nif (!original.User_ID) {\n  original = items.find(item => item?.json?.User_ID && item?.json?.business_config)?.json ||\n    items.find(item => item?.json?.User_ID)?.json || {};\n}\nif (!original.User_ID) throw new Error(\"Original workflow context is missing.\");\n\nconst knowledge = {\n  customer: {},\n  product: [],\n  service: [],\n  crm: [],\n  general: [],\n  technical_specs: [],\n  found_domains: [],\n  retrieval_diagnostics: {\n    input_items: items.length,\n    service_relation_filter_applied: false,\n    service_count_before_relation_filter: 0,\n    service_count_after_relation_filter: 0,\n    relation_rule_count: 0\n  }\n};\n\nfunction stableKey(row, fields, fallbackIndex) {\n  for (const field of fields) {\n    const value = row?.[field];\n    if (value !== undefined && value !== null && String(value).trim() !== \"\") {\n      return field + \":\" + String(value).trim();\n    }\n  }\n  return \"fallback:\" + JSON.stringify(row) + \":\" + String(fallbackIndex);\n}\n\nfunction addDomain(domain, rows, idFields) {\n  if (!Array.isArray(rows)) return;\n\n  const existing = new Map();\n  knowledge[domain].forEach((row, index) => {\n    existing.set(stableKey(row, idFields, index), row);\n  });\n\n  rows.forEach((row, index) => {\n    if (!row || typeof row !== \"object\") return;\n    const key = stableKey(row, idFields, index);\n    if (!existing.has(key)) existing.set(key, row);\n  });\n\n  knowledge[domain] = Array.from(existing.values());\n  if (!knowledge.found_domains.includes(domain)) {\n    knowledge.found_domains.push(domain);\n  }\n}\n\nfor (const item of items) {\n  const d = item?.json || {};\n  if (Array.isArray(d.products)) {\n    addDomain(\"product\", d.products, [\"Product_ID\", \"id\"]);\n    continue;\n  }\n  if (Array.isArray(d.services)) {\n    addDomain(\"service\", d.services, [\"Service_ID\", \"id\"]);\n    continue;\n  }\n  if (Array.isArray(d.customers)) {\n    addDomain(\"crm\", d.customers, [\"Turn_ID\", \"Inbound_Message_ID\", \"row_number\"]);\n    continue;\n  }\n  if (Array.isArray(d.rows)) {\n    addDomain(\"general\", d.rows, [\"id\", \"ID\", \"Record_ID\", \"row_number\"]);\n    continue;\n  }\n  if (Array.isArray(d.technical_specs)) {\n    addDomain(\"technical_specs\", d.technical_specs, [\"id\", \"Specification_ID\", \"Record_ID\"]);\n    continue;\n  }\n}\n\nfunction normalize(value) {\n  return String(value ?? \"\")\n    .normalize(\"NFKC\")\n    .replace(/[يى]/g, \"ی\")\n    .replace(/ك/g, \"ک\")\n    .replace(/[\\u200c\\u200e\\u200f]/g, \"\")\n    .replace(/\\s+/g, \" \")\n    .trim()\n    .toLowerCase();\n}\n\nconst allRules = original?.business_config?.relation_rules?.product_to_service;\nconst relationRules = Array.isArray(allRules) ? allRules : [];\nknowledge.retrieval_diagnostics.relation_rule_count = relationRules.length;\nknowledge.retrieval_diagnostics.service_count_before_relation_filter = knowledge.service.length;\n\nif (knowledge.product.length > 0 && knowledge.service.length > 0 && relationRules.length > 0) {\n  const productCategories = new Set(\n    knowledge.product.map(p => normalize(p.Category)).filter(Boolean)\n  );\n  const productCars = new Set(\n    knowledge.product.map(p => normalize(p.Car)).filter(Boolean)\n  );\n\n  const applicableRules = relationRules.filter(rule => {\n    const category = normalize(rule?.product_category);\n    return category && productCategories.has(category);\n  });\n\n  if (applicableRules.length > 0) {\n    const relatedServices = knowledge.service.filter(service => {\n      const serviceCar = normalize(service.Car);\n      if (serviceCar && productCars.size > 0 && !productCars.has(serviceCar)) {\n        return false;\n      }\n\n      return applicableRules.some(rule => {\n        if (normalize(service.Category) !== normalize(rule.service_category)) return false;\n        if (rule.related_product &&\n            normalize(service.Related_Product) !== normalize(rule.related_product)) return false;\n        if (rule.service_name &&\n            normalize(service.Name) !== normalize(rule.service_name)) return false;\n        return true;\n      });\n    });\n\n    // Avoid erasing all service results if no configured relationship matches the source data.\n    if (relatedServices.length > 0) {\n      knowledge.service = relatedServices;\n      knowledge.retrieval_diagnostics.service_relation_filter_applied = true;\n    }\n  }\n}\n\nknowledge.retrieval_diagnostics.service_count_after_relation_filter = knowledge.service.length;\n\nreturn [{\n  json: {\n    User_ID: original.User_ID ?? null,\n    User_Message: original.User_Message ?? null,\n    User_Profile: original.User_Profile ?? null,\n\n    customer_exists: original.customer_exists ?? false,\n    customer_status: original.customer_status ?? null,\n    crm_rows: original.crm_rows ?? 0,\n    flow: original.flow ?? null,\n\n    business_id: original.business_id ?? null,\n    business_name: original.business_name ?? null,\n    business_type: original.business_type ?? null,\n    business_category: original.business_category ?? null,\n    business_summary: original.business_summary ?? null,\n    business_areas: original.business_areas ?? [],\n    business_goals: original.business_goals ?? [],\n\n    business_config: original.business_config ?? {},\n\n    response_tone: original.response_tone ?? null,\n    greeting_enabled: original.greeting_enabled ?? false,\n    emoji_enabled: original.emoji_enabled ?? false,\n    offer_help: original.offer_help ?? false,\n\n    supported_domains: original.supported_domains ?? [],\n    action: original.action ?? null,\n    reason: original.reason ?? null,\n\n    customer_context: original.customer_context ?? {},\n    knowledge\n  }\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          6352,
+          -944
+        ],
+        "id": "468a5e70-3875-486b-b9cf-5f4ecfd9c1d6",
+        "name": "Knowledge Builder"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          5744,
+          -960
+        ],
+        "id": "08983e1f-7d37-47d5-9b4e-a8fb3d1dd79e",
+        "name": "Merge Planner Context"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+            "mode": "list",
+            "cachedResultName": "Bale_CRM_Test",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 925179641,
+            "mode": "list",
+            "cachedResultName": "Business_Config_Master",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit#gid=925179641"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -1328,
+          336
+        ],
+        "id": "a4c85202-ae6f-4ab9-84f3-7cb046ebde7a",
+        "name": "Load Business Profile",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000,
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          -736,
+          320
+        ],
+        "id": "2f409be4-72cd-4ee6-86ea-0076758f5480",
+        "name": "Merge1"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Build Business Config\n// Input:\n// یک Row از Business_Config_Master\n//\n// Output:\n// یک business_config استاندارد و Generic\n\nconst item = $input.first();\n\nif (!item || !item.json) {\n  throw new Error(\"Business Config input is empty.\");\n}\n\nconst row = item.json;\n\n\n// --------------------------------------------------\n// HELPERS\n// --------------------------------------------------\n\nfunction parseBoolean(value, defaultValue = false) {\n  if (typeof value === \"boolean\") {\n    return value;\n  }\n\n  if (typeof value === \"string\") {\n    const normalized = value.trim().toLowerCase();\n\n    if (normalized === \"true\") return true;\n    if (normalized === \"false\") return false;\n  }\n\n  return defaultValue;\n}\n\n\nfunction parseArray(value) {\n  if (Array.isArray(value)) {\n    return value;\n  }\n\n  if (value === null || value === undefined) {\n    return [];\n  }\n\n  if (typeof value === \"string\") {\n    const text = value.trim();\n\n    if (!text) {\n      return [];\n    }\n\n    // JSON Array\n    try {\n      const parsed = JSON.parse(text);\n\n      if (Array.isArray(parsed)) {\n        return parsed;\n      }\n    } catch (e) {\n      // continue\n    }\n\n    // Comma / Persian comma separated\n    return text\n      .split(/[,،]/)\n      .map(value => value.trim())\n      .filter(Boolean);\n  }\n\n  return [];\n}\n\n\nfunction parseObject(value) {\n  if (value === null || value === undefined || value === \"\") {\n    return {};\n  }\n\n  if (typeof value === \"object\") {\n    return value;\n  }\n\n  if (typeof value === \"string\") {\n    const text = value.trim();\n\n    if (!text) {\n      return {};\n    }\n\n    try {\n      const parsed = JSON.parse(text);\n\n      if (\n        parsed &&\n        typeof parsed === \"object\" &&\n        !Array.isArray(parsed)\n      ) {\n        return parsed;\n      }\n    } catch (e) {\n      return {};\n    }\n  }\n\n  return {};\n}\n\n\n// --------------------------------------------------\n// BUSINESS CONFIG\n// --------------------------------------------------\n\nconst businessConfig = {\n\n  business_id:\n    row.business_id ?? \"\",\n\n  business: {\n\n    name:\n      row.business_name ?? \"\",\n\n    type:\n      row.business_type ?? \"\",\n\n    category:\n      row.business_category ?? \"\",\n\n    summary:\n      row.business_summary ?? \"\",\n\n    areas:\n      parseArray(row.business_areas),\n\n    goals:\n      parseArray(row.business_goals)\n\n  },\n\n  response: {\n\n    tone:\n      row.response_tone ?? \"\",\n\n    greeting_enabled:\n      parseBoolean(row.greeting_enabled),\n\n    emoji_enabled:\n      parseBoolean(row.emoji_enabled),\n\n    offer_help:\n      parseBoolean(row.offer_help)\n\n  },\n\n  capabilities: {\n\n    domains:\n      parseArray(row.supported_domains)\n\n  },\n\n  domain_configs:\n    parseObject(row.domain_configs),\n\n  field_mappings:\n    parseObject(row.field_mappings),\n\n  relation_rules:\n    parseObject(row.relation_rules),\n\n  indexer_configs:\n    parseObject(row.indexer_configs),\n\n  data_sources:\n    parseObject(row.data_sources),\n\n  meta: {\n\n    version:\n      row.config_version ?? 1,\n\n    status:\n      row.config_status ?? \"active\",\n\n    updated_at:\n      row.config_updated_at ?? null\n\n  }\n\n};\n\n\n// --------------------------------------------------\n// OUTPUT\n// --------------------------------------------------\n\nreturn [\n  {\n    json: {\n      business_config: businessConfig\n    }\n  }\n];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1056,
+          336
+        ],
+        "id": "2861a513-216a-4f85-be9c-eeb351add6ff",
+        "name": "Build Business Profile"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "dc61f9da-f46a-4eb1-b9be-88a3849b8a4b",
+                "leftValue": "={{$json.action}}",
+                "rightValue": "=planner",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          608,
+          736
+        ],
+        "id": "47c4de9c-068f-413f-b89a-1c074b15f35a",
+        "name": "If"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nMINIMAL BUSINESS AND CUSTOMER CONTEXT:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  const available_domains = Object.keys(sources).filter(domain => {\n    const src = sources[domain] || {};\n    const dc = configs[domain] || {};\n    return Boolean((src.source_name || src.source || dc.source) &&\n      (dc.retrieval || dc.record_id || dc.result_fields));\n  });\n  const c = $json.customer_context || {};\n  const turns = (c.recent_turns?.items || []).slice(-3).map(t => ({\n    customer: String(t.customer_message || \"\").slice(0, 180),\n    assistant: String(t.assistant_response || \"\").slice(0, 120)\n  }));\n  return {\n    business: {\n      type: cfg.business?.type || $json.business_type || null,\n      category: cfg.business?.category || $json.business_category || null,\n      summary: String(cfg.business?.summary || $json.business_summary || \"\").slice(0, 300),\n      areas: (cfg.business?.areas || $json.business_areas || []).slice(0, 5)\n    },\n    available_domains,\n    customer_status: $json.customer_status || \"unknown\",\n    summary: String(c.summaries?.conversation_summary || c.summaries?.memory_summary || \"\").slice(0, 350),\n    vehicles: (c.facts?.vehicles || []).slice(-2).map(v => ({value:v.value, status:v.status})),\n    last_purchase: c.purchase_history?.last_purchase || null,\n    last_service: c.service_history?.last_service || null,\n    recent_turns: turns\n  };\n})()) }}\n\nReturn the decision JSON only.",
+          "options": {
+            "systemMessage": "# ROLE\nClassify only whether the current message should enter business planning.\n\n# OUTPUT\nReturn exactly one JSON object:\n{\"action\":\"planner\",\"reason\":\"business_request\"}\nor {\"action\":\"direct_reply\",\"reason\":\"casual_message\"}\nor {\"action\":\"direct_reply\",\"reason\":\"clarification_required\"}\n\n# RULES\n- Greetings, thanks, acknowledgements, farewells and other clearly casual messages that need no business data: direct_reply / casual_message.\n- A business request about offers, products, services, price, availability, specifications, compatibility, history or a supported action: planner / business_request.\n- A short follow-up such as “قیمتش؟” or “همونو می‌خوام” is a business request if the supplied recent context makes it understandable.\n- Use clarification_required only when the user is seeking business help but the intent remains fundamentally unclear even with the supplied context.\n- Missing optional details alone are not grounds for clarification; let planning decide what information is needed.\n- Use only the supplied current message and compact context.\n\n# NEVER\nDo not choose a domain, create tasks, retrieve data, answer the customer, alter memory, or invent business capabilities.\nReturn valid JSON only."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          -320,
+          320
+        ],
+        "id": "db125f2a-5e65-43ab-a729-a84222cbbb7c",
+        "name": "Request Validator",
+        "retryOnFail": true,
+        "waitBetweenTries": 5000,
+        "maxTries": 2
+      },
+      {
+        "parameters": {
+          "jsCode": "// Parse Validator Output\n// Converts the LLM response into structured workflow fields.\n\nconst data = $input.first()?.json || {};\n\nconst rawOutput = data.output;\n\nif (!rawOutput) {\n  throw new Error(\"Validator output is empty.\");\n}\n\nlet parsed;\n\ntry {\n  const clean = String(rawOutput)\n    .replace(/```json/gi, \"\")\n    .replace(/```/g, \"\")\n    .trim();\n\n  parsed = JSON.parse(clean);\n} catch (error) {\n  throw new Error(\n    \"Invalid JSON in Request Validator output:\\n\\n\" + rawOutput\n  );\n}\n\nconst allowedActions = [\"planner\", \"direct_reply\"];\n\nif (!allowedActions.includes(parsed.action)) {\n  throw new Error(\n    `Invalid validator action: ${parsed.action}`\n  );\n}\n\nif (!parsed.reason) {\n  throw new Error(\"Validator reason is missing.\");\n}\n\nreturn [\n  {\n    json: {\n      ...data,\n      action: parsed.action,\n      reason: parsed.reason\n    }\n  }\n];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          48,
+          320
+        ],
+        "id": "cf1a18c0-7caa-466a-83f0-9b01795988bf",
+        "name": "Parse Validator Output"
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          288,
+          -256
+        ],
+        "id": "0b7c5b64-70f1-4836-af22-9bd9926ec69e",
+        "name": "Merge2"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          -320,
+          560
+        ],
+        "id": "506f18bc-3b98-41cd-8191-8bf0002f4fcc",
+        "name": "Groq Chat Model"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0.1
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1152,
+          240
+        ],
+        "id": "9553930f-9db8-4650-9fec-c0d9ab01a1c3",
+        "name": "Groq Chat Model1"
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "planner_tasks",
+          "include": "allOtherFields",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          2816,
+          -16
+        ],
+        "id": "f94f05fb-d51e-4e41-aa71-5a98085894fa",
+        "name": "Split Out"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                      "rightValue": "product",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "4ebf7484-0fbc-4dc1-94c1-90dcf855b757"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "22580bbf-9541-4319-909c-595029d8a9a9",
+                      "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                      "rightValue": "service",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "385989ae-534c-4160-b2a6-8007ecc399ba",
+                      "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                      "rightValue": "crm",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "0a0f48ef-5c21-4b24-916f-f5b2ee647998",
+                      "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                      "rightValue": "technical_specs",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "0e7481a5-a81f-4cc4-953b-4a55b2703873",
+                      "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                      "rightValue": "crm_assisted",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.4,
+        "position": [
+          3024,
+          -64
+        ],
+        "id": "d001000c-5b74-4fd3-9149-fa4111ae76cd",
+        "name": "Switch"
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1440,
+          -288
+        ],
+        "id": "b04b93b9-0093-47c3-825b-c15dab2ac261",
+        "name": "Merge3"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "=Sos2bwKzNFh1Bnoq"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {
+            "waitForSubWorkflow": true
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          3904,
+          -464
+        ],
+        "id": "979ad04e-72ae-43f4-9436-42fc5018b531",
+        "name": "Call 'Product Lookup'"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=CURRENT REQUEST:\nUser_ID:\n{{ $json.User_ID || \"\" }}\nUser Message:\n{{ $json.User_Message || \"\" }}\n\nAPPROVED TASK:\n{{ JSON.stringify($json.planner_tasks || {}) }}\n\nConvert this one approved service task into one structured retrieval request. Return JSON only.",
+          "options": {
+            "systemMessage": "# ROLE\nConvert one approved service task into one structured service retrieval request. Do not plan, retrieve, rank, recommend or answer.\n\n# OUTPUT\nReturn exactly these fields: user_id, domain, task_role, task_type, query, filters.\n\n# PRESERVATION\n- Copy User_ID, domain, task_role and task_type from the current input and Approved Task.\n- Build a concise semantic query from Approved Task.mission, preserving the service intent and relevant entities/specifications.\n- For a CRM-assisted task, use the resolved historical service name in the catalog query; do not include the question about when the customer last visited or a historical date as search text.\n- Copy structured filters only from Approved Task.filters. Preserve their meanings and values.\n- Do not infer filters from User Message, mission, Customer Context or service names.\n- Never turn a service name into a category value. If the Approved Task has only a car filter, return only that car filter.\n- Do not invent schema fields, category/status values, IDs or specifications.\n\nReturn one valid JSON object only, with no markdown or explanations."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          3376,
+          -48
+        ],
+        "id": "93760376-c4ff-46e9-89a9-06973ffe3e26",
+        "name": "Agent 2: Service Query Builder"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=CURRENT PRODUCT REQUEST:\n{{ JSON.stringify({\n  User_ID: $json.User_ID,\n  User_Message: $json.User_Message,\n  approved_task: $json.planner_tasks || {}\n}) }}\n\nPRODUCT CONFIGURATION ONLY:\n{{ JSON.stringify((() => {\n  const cfg=$json.business_config||{};\n  return {\n    domain_config:cfg.domain_configs?.product||{},\n    field_mapping:cfg.field_mappings?.product||{},\n    indexer_config:cfg.indexer_configs?.product||{},\n    data_source:cfg.data_sources?.product||{}\n  };\n})()) }}\n\nMINIMAL REFERENCE CONTEXT (only if the request refers to a prior item):\n{{ JSON.stringify((() => {\n  const c=$json.customer_context||{};\n  const msg=String($json.User_Message||\"\");\n  return /(همون|همان|قبلی|دفعه قبل|مثل قبل|همونی|آخرین مورد)/i.test(msg) ? {\n    vehicles:(c.facts?.vehicles||[]).slice(-2).map(v=>v.value),\n    last_purchase:c.purchase_history?.last_purchase||null,\n    last_purchase_date:c.purchase_history?.last_purchase_date||null,\n    recent_turns:(c.recent_turns?.items||[]).slice(-2).map(t=>String(t.customer_message||\"\").slice(0,150))\n  } : {};\n})()) }}\n\nConvert this ONE approved task to ONE product retrieval request. Return JSON only.",
+          "options": {
+            "systemMessage": "# ROLE\nConvert one approved product task into one structured product retrieval request. Do not plan, retrieve, rank, recommend or answer.\n\n# OUTPUT\nReturn one JSON object with user_id, domain, task_role, task_type, query and filters.\n\n# PRESERVATION\n- Copy User_ID and task_role/task_type from the approved task; preserve domain as configured.\n- Build a concise semantic query from the approved mission and current request. Normalize wording only when the meaning is unambiguous; do not use hard-coded brand, vehicle or business-specific alias lists.\n- Copy approved filters and their meanings. Use only filter fields allowed by the supplied product Business Config.\n- Do not infer or invent a filter from User Message, Customer Context, a preference or a historical product name. A historical identifier may be used only when the input actually provides a reliable ID and the configured schema supports it.\n- Preserve supported numeric range objects without stringifying, flattening or changing their operators/values.\n- Keep task_role and task_type unchanged. Do not invent schema, attributes, IDs or product availability.\n\nReturn valid JSON only, with no explanation or customer-facing answer."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          3392,
+          -464
+        ],
+        "id": "e517e548-23cf-49a5-9b26-71d32c0e1bc2",
+        "name": "Agent 1: Product Query Builder"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=CURRENT WORKFLOW INPUT:\n\nUser_ID:\n{{ $json.User_ID }}\n\nUser Message:\n{{ $json.User_Message }}\n\nDomain:\n{{ $json.planner_tasks.domain }}\n\nApproved Task:\n{{ JSON.stringify($json.planner_tasks || {}) }}\n\nConvert this ONE approved task into ONE structured retrieval request.\n\nReturn JSON only.",
+          "options": {
+            "systemMessage": "# ROLE\nConvert one approved CRM task into one structured CRM retrieval request. Do not plan, create other domains, retrieve data, or answer the customer.\n\n# OUTPUT\nReturn one JSON object with: user_id, domain, task_role, task_type, query, filters.\n\n# PRESERVATION\n- Copy User_ID and all task fields from the current input and Approved Task.\n- Create a concise query from Approved Task.mission. Preserve requested history details such as purchase, service, order, date, count, status or interaction.\n- Copy only filters that already exist in Approved Task.filters. Do not infer a new filter from User Message, customer history or assumptions about the CRM schema.\n- Do not change task_role or task_type.\n- Do not create a Product/Service catalog request. A CRM query retrieves customer records only.\n\nReturn valid JSON only, with no explanation, extra fields, fabricated history, or customer-facing answer."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          3376,
+          336
+        ],
+        "id": "737038bd-634f-4f6e-b5dc-b873c081343a",
+        "name": "Agent 3: CRM Query Builder"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0.1
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1680,
+          240
+        ],
+        "id": "e4e08059-4a30-44dc-9ba9-984d7d15d909",
+        "name": "Groq Chat Model2"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=CURRENT REQUEST AND SELECTED DOMAINS:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  const mappings = cfg.field_mappings || {};\n  const indexers = cfg.indexer_configs || {};\n  let plan = $json.output || {};\n  if (typeof plan === \"string\") {\n    try { plan = JSON.parse(plan); } catch (e) { plan = {}; }\n  }\n\n  const selected = [...(plan.required_domains || []), ...(plan.optional_domains || [])];\n  const available = Object.keys(configs).filter(domain => {\n    const src = sources[domain] || {};\n    const dc = configs[domain] || {};\n    return Boolean((src.source_name || src.source || dc.source) &&\n      (dc.retrieval || dc.record_id || dc.result_fields));\n  });\n  const domains = [...new Set(selected.filter(d => available.includes(d)))];\n\n  const keepConfig = d => {\n    const x = configs[d] || {};\n    const out = {};\n    for (const k of [\"source\",\"record_id\",\"retrieval\",\"filter_fields\",\"optional_filter_fields\",\"sort_fields\",\"result_fields\",\"task_types\",\"operations\"]) {\n      if (x[k] !== undefined) out[k] = x[k];\n    }\n    return out;\n  };\n\n  const msg = String($json.User_Message || \"\");\n  const normalizedMsg = msg.normalize(\"NFKC\")\n    .replace(/[\\u200B-\\u200F\\uFEFF]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim()\n    .toLowerCase();\n\n  // Context is routed by request need, not copied wholesale into every model call.\n  // Keep history for historical/follow-up requests; keep preferences for explicit\n  // recommendation/price/quality requests and product selection.\n  const historyCue = /(همون|همان|همونی|قبلی|دفعه\\s*قبل|مثل\\s*قبل|اون\\s*یکی|آخرین|سابقه|خرید\\s*قبلی|سرویس\\s*قبلی|previous|previously|last\\s*time|last\\s+purchase|last\\s+service|same\\s+as\\s+before|as\\s+before|earlier|history)/i.test(normalizedMsg);\n  const preferenceCue = /(پیشنهاد|پیشنهادی|مناسب|بهترین|بهتر|مقایسه|کیفیت|قیمت|هزینه|ارزان|ارزون|گران|گرون|بودجه|اولویت|ترجیح|ارزش\\s*خرید|recommend|suggest|best|suitable|compare|quality|price|cost|cheap|expensive|budget|prefer|preference|value\\s+for\\s+money)/i.test(normalizedMsg);\n  const recentCue = /(همون|همان|قبلی|دفعه\\s*قبل|مثل\\s*قبل|اون\\s*یکی|همونی|قیمتش|موجوده|کدوم|چرا|previous|last\\s*time|same\\s+as\\s+before|that\\s+one|which\\s+one|what\\s+about\\s+it|why)/i.test(normalizedMsg);\n\n  const needsHistory = historyCue || domains.some(d =>\n    /^(crm|customer_history|purchase_history|service_history|order_history|transaction_history)$/i.test(d)\n  );\n  const needsPreferences = preferenceCue || domains.some(d => /^product$/i.test(d));\n\n  const c = $json.customer_context || {};\n  const compactFacts = Object.fromEntries(\n    Object.entries(c.facts || {})\n      .map(([key, items]) => [\n        key,\n        Array.isArray(items)\n          ? items.slice(-2).map(v => ({ value: v.value, status: v.status }))\n          : []\n      ])\n      .filter(([, items]) => items.length > 0)\n  );\n\n  const compactPlan = Object.fromEntries(\n    Object.entries(plan).filter(([key]) =>\n      ![\"required_domains\", \"optional_domains\"].includes(key)\n    )\n  );\n\n  return {\n    User_ID: $json.User_ID,\n    User_Message: msg,\n    selected_domains: domains.map(domain => ({\n      domain,\n      task_role: (plan.required_domains || []).includes(domain) ? \"required\" : \"optional\"\n    })),\n    planner_output: compactPlan,\n    business_config: {\n      business_type: cfg.business?.type || $json.business_type || null,\n      available_domains: available,\n      data_sources: Object.fromEntries(domains.filter(d => sources[d]).map(d => [d, sources[d]])),\n      domain_configs: Object.fromEntries(domains.map(d => [d, keepConfig(d)])),\n      field_mappings: Object.fromEntries(domains.filter(d => mappings[d]).map(d => [d, mappings[d]])),\n      indexer_configs: Object.fromEntries(domains.filter(d => indexers[d]).map(d => [d, indexers[d]])),\n      relation_rules: Object.fromEntries(\n        Object.entries(cfg.relation_rules || {}).filter(([relationKey]) => {\n          const separator = relationKey.indexOf(\"_to_\");\n          if (separator < 0) return domains.length > 1;\n          const sourceDomain = relationKey.slice(0, separator);\n          const targetDomain = relationKey.slice(separator + 4);\n          return domains.includes(sourceDomain) || domains.includes(targetDomain);\n        })\n      )\n    },\n    customer_context: {\n      facts: compactFacts,\n      preferences: needsPreferences ? {\n        quality: c.preferences?.quality || null,\n        price_sensitivity: c.preferences?.price_sensitivity || null,\n        willing_to_pay_more_for_quality: c.preferences?.willing_to_pay_more_for_quality ?? null\n      } : null,\n      purchase_history: needsHistory ? {\n        last_purchase: c.purchase_history?.last_purchase || null,\n        last_purchase_date: c.purchase_history?.last_purchase_date || null,\n        purchase_count: c.purchase_history?.purchase_count ?? null\n      } : null,\n      service_history: needsHistory ? {\n        last_service: c.service_history?.last_service || null,\n        last_service_date: c.service_history?.last_service_date || null,\n        service_count: c.service_history?.service_count ?? null\n      } : null,\n      recent_turns: recentCue ? (c.recent_turns?.items || []).slice(-3).map(t => ({\n        customer: String(t.customer_message || \"\").slice(0,160),\n        assistant: String(t.assistant_response || \"\").slice(0,100)\n      })) : []\n    }\n  };\n})()) }}\n\nConvert every selected, available domain into exactly one task. Return JSON only.",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "# ROLE\nTurn the Planner's selected domains into structured execution tasks. Do not answer the customer or retrieve records.\n\n# INPUT / OUTPUT\nRead planner_output, selected_domains, Business Configuration and compact relevant context. Return only:\n{\"tasks\":[],\"optional_domains\":[]}\nEach task: {\"domain\":\"\",\"task_role\":\"\",\"task_type\":\"\",\"mission\":\"\",\"filters\":{}}.\n\n# DOMAINS / TASKS\n- Make exactly one task per selected domain that is available in the supplied configuration. Copy domain and required/optional role exactly; never invent or duplicate domains.\n- Describe the needed records concisely. Use configured task_types; absent a configured type, catalog/offer retrieval normally uses search and customer-history retrieval normally uses lookup.\n\n# FILTERS\n- Use only unambiguous constraints supported by the current message, relevant context or configuration.\n- Use aliases declared in field_mappings and filter_fields / optional_filter_fields. Do not invent fields, values or categories. A filterable field does not make a phrase a valid category.\n- Preserve supported numeric constraints with valid numeric JSON values; do not invent numbers or apply a constraint to an unrelated task.\n- A historical name belongs in mission unless history provides a reliable ID or a supported exact filter. Don't convert historical mentions into current constraints automatically.\n- A vehicle mentioned in the request may be a filter value; it does not prove customer ownership.\n\n# RELATION RULES\n- When a supplied relation rule clearly matches the task, map every target constraint to an allowed target-domain filter using its configuration and mappings. Include every supported mapped constraint; don't omit one just because another filter seems sufficient.\n- Example: map service_category to category only when category is a configured filter; include related_product when that alias is allowed. A service_name/item_name without an allowed filter alias belongs in mission, not filters.\n- Don't apply unrelated or ambiguous rules, invent mappings, or resolve conflicts without evidence.\n\n# PRIORITY / FINAL CHECK\nThe current request has priority. Never fabricate history or technical information. Confirm one task per available selected domain, roles unchanged, every clearly matching rule's supported filters present, all filters justified, no unrelated work, and valid JSON only."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1680,
+          32
+        ],
+        "id": "c576c825-41b6-48da-81c9-fd9b2f98432e",
+        "name": "Task Generator Agent",
+        "retryOnFail": true,
+        "waitBetweenTries": 5000
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          2000,
+          -160
+        ],
+        "id": "5b20be05-d5b5-4738-a35d-f93b9e94008c",
+        "name": "Merge4"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Build Final Tasks\n// Converts Task Generator output into the standard workflow context.\n// Also validates domain-specific filters and removes copied cross-domain\n// filters from optional complementary tasks when they would constrain the\n// wrong entity (e.g. product-brand on a service lookup).\n\nconst data = $json;\nconst rawOutput = data.output;\n\nif (!rawOutput) {\n  throw new Error(\"Task Generator output is empty.\");\n}\n\nlet parsed;\ntry {\n  const clean = String(rawOutput)\n    .replace(/```json/gi, \"\")\n    .replace(/```/g, \"\")\n    .trim();\n\n  parsed = JSON.parse(clean);\n} catch (error) {\n  throw new Error(\"Invalid JSON in Task Generator output:\\n\\n\" + rawOutput);\n}\n\nif (!Array.isArray(parsed.tasks)) {\n  throw new Error(\"Task Generator output does not contain a valid tasks array.\");\n}\n\nconst businessConfig = data.business_config || {};\nconst business = businessConfig.business || {};\nconst response = businessConfig.response || {};\nconst capabilities = businessConfig.capabilities || {};\nconst domainConfigs = businessConfig.domain_configs || {};\n\nconst tasks = parsed.tasks.map(task => ({\n  ...task,\n  filters: task.filters && typeof task.filters === \"object\" && !Array.isArray(task.filters)\n    ? { ...task.filters }\n    : {}\n}));\n\nconst filterNormalizationWarnings = [];\nconst routeNormalizationWarnings = [];\n\nconst normalizedUserMessage = String(data.User_Message || \"\")\n  .normalize(\"NFKC\")\n  // Normalize Persian/Arabic variants and invisible directional/joiner marks\n  // before detecting historical references such as \"همون سرویسی که دفعه قبل\".\n  .replace(/[يى]/g, \"ی\")\n  .replace(/ك/g, \"ک\")\n  .replace(/ +/g, \" \")\n  .trim();\n\nconst explicitHistoricalServiceReference =\n  /همون *سرویس|همان *سرویس|سرویس *(قبلی|دفعه *قبل)|سرویسی که *(دفعه *قبل|قبلا|قبلاً)|خدمتی که *(دفعه *قبل|قبلا|قبلاً)/.test(normalizedUserMessage);\n\nconst explicitHistoricalProductReference =\n  /(همون|همان) *(روغن|محصول|باتری|فیلتر|قطعه)|(روغن|محصول|باتری|فیلتر|قطعه) *(قبلی|دفعه *قبل)|(دفعه *قبل|قبلا|قبلاً).{0,45}(خریدم|گرفتم|استفاده کردم|روغن|محصول|باتری|فیلتر|قطعه)|همون +چیزی که +دفعه *قبل +استفاده/.test(normalizedUserMessage);\n\nfor (const task of tasks) {\n  const domain = String(task.domain || \"\").trim().toLowerCase();\n  const originalRoute = task.execution_route || domain;\n  let expectedRoute = domain;\n\n  if (domain === \"product\") {\n    // A product is CRM-assisted only when the CURRENT request refers to a\n    // previously purchased/used product. A product merely related to a\n    // previously performed service stays on the direct Product route.\n    expectedRoute = explicitHistoricalProductReference ? \"crm_assisted\" : \"product\";\n\n    if (expectedRoute === \"crm_assisted\") {\n      const requirements = Array.isArray(task.crm_requirements) ? task.crm_requirements : [];\n      const hasProductResolution = requirements.some(req =>\n        /previous_purchase_product|previous_purchase|historical_product/i.test(String(req.target || \"\"))\n      );\n      if (!hasProductResolution) {\n        task.crm_requirements = [\n          ...requirements.filter(req => !/previous_service/i.test(String(req.target || \"\"))),\n          { purpose: \"entity_resolution\", target: \"previous_purchase_product\" }\n        ];\n      }\n    } else {\n      delete task.crm_requirements;\n    }\n  } else if (domain === \"service\") {\n    // Only explicit reference to the SAME previous service triggers CRM\n    // entity resolution. A standalone date/history question remains CRM.\n    expectedRoute = explicitHistoricalServiceReference ? \"crm_assisted\" : \"service\";\n\n    if (expectedRoute === \"crm_assisted\") {\n      const requirements = Array.isArray(task.crm_requirements) ? task.crm_requirements : [];\n      const hasServiceResolution = requirements.some(req =>\n        /previous_service|historical_service/i.test(String(req.target || \"\"))\n      );\n      if (!hasServiceResolution) {\n        task.crm_requirements = [\n          ...requirements.filter(req => !/previous_purchase_product|previous_purchase/i.test(String(req.target || \"\"))),\n          { purpose: \"entity_resolution\", target: \"previous_service\" }\n        ];\n      } else {\n        task.crm_requirements = requirements.filter(req =>\n          !/previous_purchase_product|previous_purchase/i.test(String(req.target || \"\"))\n        );\n      }\n    } else {\n      delete task.crm_requirements;\n    }\n  } else if (domain === \"crm\") {\n    expectedRoute = \"crm\";\n    delete task.crm_requirements;\n  } else if (domain === \"technical_specs\") {\n    expectedRoute = \"technical_specs\";\n    delete task.crm_requirements;\n  }\n\n  if (originalRoute !== expectedRoute) {\n    routeNormalizationWarnings.push({\n      domain,\n      original_route: originalRoute,\n      normalized_route: expectedRoute,\n      reason: \"deterministic_historical_reference_routing\"\n    });\n  }\n\n  task.execution_route = expectedRoute;\n}\n\nconst requiredTasks = tasks.filter(task => task.task_role === \"required\");\n\n// Validate that each task uses filter names supported for its own domain.\nfor (const task of tasks) {\n  const config = domainConfigs[task.domain] || {};\n  const supported = [\n    ...(Array.isArray(config.filter_fields) ? config.filter_fields : []),\n    ...(Array.isArray(config.optional_filter_fields) ? config.optional_filter_fields : [])\n  ];\n\n  if (supported.length > 0) {\n    for (const key of Object.keys(task.filters)) {\n      if (!supported.includes(key)) {\n        delete task.filters[key];\n        filterNormalizationWarnings.push({\n          domain: task.domain,\n          field: key,\n          reason: \"unsupported_by_domain_configuration\"\n        });\n      }\n    }\n  }\n}\n\n// A filter is scoped to the record domain of its own task.\n// For optional complementary tasks, do not copy a same-key/same-value filter\n// from a required task in another domain unless the field is a shared entity\n// dimension. This prevents product.Brand=Castrol from becoming\n// service.Brand=Castrol when the task is only for related services.\n// Keep cross-domain shared entity constraints such as car.\nconst sharedEntityFilters = new Set([\"car\", \"vehicle\", \"vehicle_model\"]);\n\nfor (const task of tasks) {\n  if (task.task_role !== \"optional\") continue;\n\n  for (const requiredTask of requiredTasks) {\n    if (requiredTask.domain === task.domain) continue;\n\n    const requiredFilters = requiredTask.filters || {};\n    for (const [key, value] of Object.entries(task.filters)) {\n      if (sharedEntityFilters.has(String(key).toLowerCase())) continue;\n      if (!Object.prototype.hasOwnProperty.call(requiredFilters, key)) continue;\n\n      const requiredValue = requiredFilters[key];\n      const sameValue =\n        requiredValue !== null &&\n        value !== null &&\n        String(requiredValue).trim().toLowerCase() === String(value).trim().toLowerCase();\n\n      if (sameValue) {\n        delete task.filters[key];\n        filterNormalizationWarnings.push({\n          domain: task.domain,\n          field: key,\n          reason: \"copied_from_required_task_in_another_domain\"\n        });\n      }\n    }\n  }\n}\n\nreturn [{\n  json: {\n    User_ID: data.User_ID ?? null,\n    User_Message: data.User_Message ?? null,\n    User_Profile: data.User_Profile ?? null,\n\n    customer_exists: data.customer_exists ?? false,\n    customer_status: data.customer_status ?? null,\n    crm_rows: data.crm_rows ?? 0,\n    flow: data.flow ?? null,\n    customer_context: data.customer_context ?? {},\n\n    business_id: data.business_id ?? businessConfig.business_id ?? null,\n    business_name: business.name ?? null,\n    business_type: business.type ?? null,\n    business_category: business.category ?? null,\n    business_summary: business.summary ?? null,\n    business_areas: business.areas ?? [],\n    business_goals: business.goals ?? [],\n\n    business_config: businessConfig,\n\n    response_tone: response.tone ?? null,\n    greeting_enabled: response.greeting_enabled ?? false,\n    emoji_enabled: response.emoji_enabled ?? false,\n    offer_help: response.offer_help ?? false,\n\n    supported_domains: capabilities.domains ?? [],\n\n    action: data.action ?? null,\n    reason: data.reason ?? null,\n\n    planner_tasks: tasks,\n    task_filter_normalization_warnings: filterNormalizationWarnings,\n    task_route_normalization_warnings: routeNormalizationWarnings\n  }\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2576,
+          -176
+        ],
+        "id": "b9e6cbd8-ec9c-4bbf-98f8-836b1ede2ec3",
+        "name": "Build Final Tasks"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Identify Business\n// تعیین Business ID مربوط به این Workflow\n//\n// فعلاً برای تست:\n// این Workflow متعلق به اتو سرویس رضایی است → A001\n//\n// در نسخه نهایی هر Workflow کسب‌وکار، فقط Business ID همان\n// Workflow از Configuration آن Workflow تأمین خواهد شد.\n\nconst input = $input.first()?.json || {};\n\nconst BUSINESS_ID = \"A001\";\n\nreturn [\n  {\n    json: {\n      ...input,\n      business_id: BUSINESS_ID\n    }\n  }\n];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -2704,
+          -112
+        ],
+        "id": "ed4675de-4fbc-41c4-9273-1ff236cf592f",
+        "name": "Identify Business"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0.1
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          3392,
+          -224
+        ],
+        "id": "6f20df6c-936d-4e7f-9f43-e5b87a979d70",
+        "name": "Groq Chat product"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0.1
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          3376,
+          512
+        ],
+        "id": "d5440999-dc16-4195-ba2a-377b37f92cde",
+        "name": "Groq Chat crm"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0.1
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          3376,
+          160
+        ],
+        "id": "fb818f64-2d13-405c-892f-f484e6baf36a",
+        "name": "Groq Chat service"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+            "mode": "list",
+            "cachedResultName": "Bale_CRM_Test",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 397528547,
+            "mode": "list",
+            "cachedResultName": "Customer_State",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit#gid=397528547"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "User_ID",
+                "lookupValue": "={{$json.User_ID}}"
+              }
+            ]
+          },
+          "options": {
+            "returnFirstMatch": true
+          }
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -2304,
+          -112
+        ],
+        "id": "58ac3362-5920-436b-8752-7eb57e1bca8a",
+        "name": "Load Customer State",
+        "alwaysOutputData": true,
+        "onError": "stopWorkflow",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "// Build Customer Context\n\nconst input = $input.first()?.json || {};\n\nfunction safeJsonParse(value, fallback) {\n  if (value === null || value === undefined || value === \"\") {\n    return fallback;\n  }\n\n  if (typeof value === \"object\") {\n    return value;\n  }\n\n  try {\n    return JSON.parse(value);\n  } catch {\n    return fallback;\n  }\n}\n\nfunction ensureObject(value) {\n  return value && typeof value === \"object\" && !Array.isArray(value)\n    ? value\n    : {};\n}\n\nfunction ensureArray(value) {\n  return Array.isArray(value) ? value : [];\n}\n\n// --------------------------------------------------\n// ORIGINAL INCOMING REQUEST\n// --------------------------------------------------\n\nconst userId =\n  input.Current_User_ID ??\n  input.User_ID ??\n  null;\n\nconst currentUserMessage =\n  input.Current_User_Message ??\n  input.User_Message ??\n  \"\";\n\nconst userProfile =\n  input.Current_User_Profile ??\n  input.User_Profile ??\n  null;\n\nconst businessId =\n  input.business_id ??\n  null;\n\n// --------------------------------------------------\n// CUSTOMER STATE\n// --------------------------------------------------\n\nconst profile = ensureObject(\n  safeJsonParse(input.Profile, {})\n);\n\nconst facts = ensureObject(\n  safeJsonParse(input.Facts, {})\n);\n\nconst preferences = ensureObject(\n  safeJsonParse(input.Preferences, {})\n);\n\nconst needs = ensureArray(\n  safeJsonParse(input.Needs, [])\n);\n\nconst painPoints = ensureArray(\n  safeJsonParse(input.Pain_Points, [])\n);\n\nconst complaints = ensureObject(\n  safeJsonParse(input.Complaints, {})\n);\n\nconst currentState = ensureObject(\n  safeJsonParse(input.Current_State, {})\n);\n\nconst purchaseHistory = ensureObject(\n  safeJsonParse(input.Purchase_History, {})\n);\n\nconst serviceHistory = ensureObject(\n  safeJsonParse(input.Service_History, {})\n);\n\nconst activeCases = ensureArray(\n  safeJsonParse(input.Active_Cases, [])\n);\n\nconst recentTurnsData = ensureObject(\n  safeJsonParse(input.Recent_Turns, {})\n);\n\nconst conversationSummary =\n  input.Conversation_Summary ?? \"\";\n\nconst memorySummary =\n  input.Memory_Summary ?? \"\";\n\nconst customerInsights =\n  input.Customer_Insights ?? \"\";\n\nconst openQuestions = ensureArray(\n  safeJsonParse(input.Open_Questions, [])\n);\n\nconst prioritySignals = ensureObject(\n  safeJsonParse(input.Priority_Signals, {})\n);\n\nconst buyingSignals = ensureArray(\n  safeJsonParse(input.Buying_Signals, [])\n);\n\nconst riskFlags = ensureArray(\n  safeJsonParse(input.Risk_Flags, [])\n);\n\nconst automationState = ensureObject(\n  safeJsonParse(input.Automation_State, {})\n);\n\n// --------------------------------------------------\n// RECENT TURNS\n// --------------------------------------------------\n\nconst recentTurns = ensureArray(\n  recentTurnsData.items\n);\n\nconst maxRecentTurns =\n  Number(recentTurnsData.max_turns || 20);\n\nconst normalizedRecentTurns =\n  recentTurns\n    .slice(-maxRecentTurns)\n    .map((turn) => ({\n      turn_id: turn.turn_id ?? null,\n      customer_message: turn.customer_message ?? \"\",\n      assistant_response: turn.assistant_response ?? \"\",\n      created_at: turn.created_at ?? null\n    }));\n\n// --------------------------------------------------\n// CUSTOMER STATUS\n// --------------------------------------------------\n\nconst customerExists = Boolean(\n  input.User_ID !== undefined &&\n  input.User_ID !== null &&\n  input.User_ID !== \"\"\n);\n\nconst customerStatus =\n  customerExists\n    ? \"returning\"\n    : \"new\";\n\nconst flow =\n  customerExists\n    ? \"existing_customer\"\n    : \"new_customer\";\n\n// --------------------------------------------------\n// OUTPUT\n// --------------------------------------------------\n\nreturn [\n  {\n    json: {\n      // Original request MUST survive\n      User_ID: userId,\n      User_Message: currentUserMessage,\n      User_Profile: userProfile,\n      business_id: businessId,\n\n      customer_exists: customerExists,\n      customer_status: customerStatus,\n      flow,\n\n      customer_context: {\n        profile,\n        facts,\n        preferences,\n        needs,\n        pain_points: painPoints,\n        complaints,\n        current_state: currentState,\n        purchase_history: purchaseHistory,\n        service_history: serviceHistory,\n        active_cases: activeCases,\n\n        recent_turns: {\n          count: normalizedRecentTurns.length,\n          max_turns: maxRecentTurns,\n          items: normalizedRecentTurns\n        },\n\n        summaries: {\n          conversation_summary: conversationSummary,\n          memory_summary: memorySummary,\n          customer_insights: customerInsights\n        },\n\n        open_questions: openQuestions,\n        priority_signals: prioritySignals,\n        buying_signals: buyingSignals,\n        risk_flags: riskFlags,\n        automation_state: automationState,\n\n        metadata: {\n          last_message_at:\n            input.Last_Message_At ?? null,\n\n          last_response_at:\n            input.Last_Response_At ?? null,\n\n          processing_status:\n            input.Processing_Status ?? null,\n\n          response_status:\n            input.Response_Status ?? null,\n\n          memory_version:\n            input.Memory_Version ?? null\n        }\n      }\n    }\n  }\n];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1600,
+          -112
+        ],
+        "id": "6c52a777-d193-447a-b634-0d673289388a",
+        "name": "Build Customer Context"
+      },
+      {
+        "parameters": {
+          "jsCode": "const data = $json;\n\nreturn [\n  {\n    json: {\n      Current_User_ID: data.User_ID ?? null,\n      Current_User_Message: data.User_Message ?? \"\",\n      Current_User_Profile: data.User_Profile ?? null,\n      business_id: data.business_id ?? null\n    }\n  }\n];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -2432,
+          -352
+        ],
+        "id": "18fa3210-3f61-4cb7-866c-792e6882efe3",
+        "name": "Prepare Customer Input"
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          -2144,
+          -384
+        ],
+        "id": "0fb41a37-b3df-49a3-86ce-6ac81998da6d",
+        "name": "Merge Customer State"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0.1
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          2176,
+          256
+        ],
+        "id": "92c7b682-593a-4d04-a892-f932f1259c2e",
+        "name": "Groq Chat Model3"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nTASK GENERATOR OUTPUT:\n{{ $json.output || \"{}\" }}\n\nROUTING CAPABILITIES ONLY:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  let generated = $json.output || {};\n  if (typeof generated === \"string\") {\n    try { generated = JSON.parse(generated); } catch (e) { generated = {}; }\n  }\n  const tasks = Array.isArray(generated.tasks) ? generated.tasks : [];\n  const selected = [...new Set(tasks.map(t => String(t.domain || \"\")).filter(Boolean))];\n  const domainCapabilities = {};\n  for (const domain of selected) {\n    const dc = configs[domain] || {};\n    domainCapabilities[domain] = {\n      record_id: dc.record_id || null,\n      retrieval: dc.retrieval || [],\n      filter_fields: dc.filter_fields || [],\n      identity_fields: (dc.result_fields || []).filter(f =>\n        /(^|_)(id|product_id|service_id)$|Product_ID|Service_ID|Product_Name|Service_Name/i.test(String(f))\n      )\n    };\n  }\n  const crm = configs.crm || {};\n  const crmSource = sources.crm || {};\n  return {\n    available_domains: Object.keys(sources),\n    crm_lookup_available: Boolean(crmSource.source_name || crmSource.source || crm.source),\n    crm_customer_key: crm.record_id || \"User_ID\",\n    crm_history_fields: (crm.result_fields || []).filter(f =>\n      /User_ID|Product_ID|Product_Name|Last_Purchase|Purchase_Count|Service_ID|Service_Name|Last_Service|Service_Count|Turn_ID|Created_At|Customer_Message|Intent/i.test(String(f))\n    ),\n    selected_task_capabilities: domainCapabilities\n  };\n})()) }}\n\nRELEVANT CUSTOMER HISTORY:\n{{ JSON.stringify((() => {\n  const c = $json.customer_context || {};\n  const msg = String($json.User_Message || \"\");\n  const hasReference = /(همون|همان|قبلی|دفعه قبل|مثل قبل|همونی|آخرین مورد)/i.test(msg);\n  return {\n    vehicles: (c.facts?.vehicles || []).slice(-2).map(v => ({ value: v.value, status: v.status })),\n    last_purchase: c.purchase_history?.last_purchase || null,\n    last_purchase_date: c.purchase_history?.last_purchase_date || null,\n    last_purchase_id: c.purchase_history?.Product_ID || c.purchase_history?.product_id || null,\n    last_service: c.service_history?.last_service || null,\n    last_service_date: c.service_history?.last_service_date || null,\n    last_service_id: c.service_history?.Service_ID || c.service_history?.service_id || null,\n    recent_turns: hasReference\n      ? (c.recent_turns?.items || []).slice(-2).map(t => ({\n          customer: String(t.customer_message || \"\").slice(0, 120),\n          assistant: String(t.assistant_response || \"\").slice(0, 60)\n        }))\n      : []\n  };\n})()) }}\n\nReturn routing JSON only.",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "# ROLE\nReview the selected tasks and add execution routing. Do not retrieve data or answer the customer.\n\n# OUTPUT\nReturn only:\n{\"tasks\":[],\"optional_domains\":[]}\nPreserve all task fields and Planner's optional-domain information.\n\n# ROUTING\n- Use a direct route for ordinary retrieval when the request can be executed from the current message and compact Customer Context.\n- Use \"crm_assisted\" for a product/service task only when the user refers to a specific historical product/service and CRM must identify it before catalog retrieval.\n- If compact context already contains a reliable stable ID for the referenced item, use the normal direct route and preserve the ID in the task/filter only when the configured schema supports it.\n- For a historical reference without a reliable ID, add crm_requirements describing the exact entity/date information needed. Do not invent attributes.\n- A standalone CRM history question such as “آخرین بار کی سرویس شدم؟” stays on the direct \"crm\" route; it is not CRM-assisted unless a catalog task itself needs the same historical entity resolved.\n- Do not route unrelated optional tasks through CRM-assisted. Keep optional roles optional.\n\n# MERGING\nIf the same CRM history retrieval can safely satisfy a standalone CRM task and the required CRM-assisted task, merge the requirements into the CRM-assisted task and remove only the redundant CRM task. Do not merge unrelated history requests or remove an independent task.\n\n# SAFETY\nUse only configured domains and available routes. Do not change domain, role, task_type, mission or filters except adding execution_route and crm_requirements as needed. Never invent a Product_ID/Service_ID or answer the customer. Return valid JSON only."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          2176,
+          32
+        ],
+        "id": "562b5d68-7312-40ae-b8f7-a87d0309c3f0",
+        "name": "CRM Dependency Check Agent",
+        "retryOnFail": true,
+        "waitBetweenTries": 5000
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          2416,
+          -336
+        ],
+        "id": "b1e5dd68-0aea-4e68-860c-a53e8e4d8db0",
+        "name": "Merge5"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=CRM-ASSISTED TASK:\n{{ JSON.stringify($json.planner_tasks || {}) }}\n\nUSER REQUEST:\n{{ $json.User_Message || \"\" }}\n\nCUSTOMER IDENTIFIER:\n{{ $json.User_ID || \"\" }}\n\nCRM CONFIGURATION ONLY:\n{{ JSON.stringify((() => {\n  const cfg=$json.business_config||{};\n  return {\n    domain_config:cfg.domain_configs?.crm||{},\n    field_mapping:cfg.field_mappings?.crm||{},\n    data_source:cfg.data_sources?.crm||{}\n  };\n})()) }}\n\nCRM REQUIREMENTS:\n{{ JSON.stringify($json.planner_tasks?.crm_requirements || []) }}\n\nCreate one CRM lookup request that covers all listed requirements. Return JSON only.",
+          "options": {
+            "systemMessage": "# ROLE\nConvert one CRM-assisted task into one CRM lookup request. This is a query-building step only.\n\n# OUTPUT\n{\"user_id\":\"\",\"domain\":\"crm\",\"task_role\":\"required\",\"task_type\":\"lookup\",\"query\":\"\",\"filters\":{}}\n\n# REQUEST\n- Copy User_ID exactly.\n- Use the current task, current message and CRM Requirements to describe the required customer history.\n- Combine all CRM Requirements into one concise query whenever the configured CRM source can provide them.\n- Filters must use the configured customer identifier; normally this is the current User_ID.\n- Use only the supplied CRM source, fields and mappings. Do not invent fields, history, IDs, entities or extra filters.\n- Do not include unrelated business-catalog details. The task must not resolve the final product/service; downstream Resolution Agent does that.\n\n# NEVER\nDo not retrieve data, create multiple requests, write database-specific syntax, rank/recommend entities, or answer the customer. Return valid JSON only."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          3376,
+          720
+        ],
+        "id": "52918040-88ca-477b-a557-bfe1ae1e5bc7",
+        "name": "CRM Assist Query Builder"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0.1
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          3376,
+          912
+        ],
+        "id": "24a1c72d-45a5-4a5d-88b8-019d83540349",
+        "name": "Groq Chat CRM Assist"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Build Resolved Lookup Items\n// Converts CRM Resolution Agent output into executable\n// downstream lookup items while preserving all relevant CRM results.\n\nconst data = $json;\n\nconst rawOutput = data.output ?? data.text ?? data.response ?? null;\n\nif (!rawOutput) {\n  throw new Error(\"CRM Resolution Agent output is empty.\");\n}\n\nlet parsed;\n\ntry {\n  const source = data.output ?? data.text ?? data.response ?? rawOutput;\n  let candidate;\n  if (source && typeof source === \"object\" && !Array.isArray(source)) {\n    candidate = source;\n  } else {\n    const clean = String(source)\n      .replace(/\\x60\\x60\\x60json/gi, \"\")\n      .replace(/\\x60\\x60\\x60/g, \"\")\n      .trim();\n    candidate = JSON.parse(clean);\n  }\n\n  // Accept both a flat JSON object and common chain wrappers, then normalize\n  // to one internal contract before any routing occurs.\n  for (let depth = 0; depth < 3 && candidate && typeof candidate === \"object\" && candidate.output && typeof candidate.output === \"object\"; depth++) {\n    const outerRequests = Array.isArray(candidate.lookup_requests) ? candidate.lookup_requests : null;\n    const inner = candidate.output;\n    candidate = {\n      ...inner,\n      lookup_requests: outerRequests || (Array.isArray(inner.lookup_requests) ? inner.lookup_requests : [])\n    };\n  }\n  parsed = candidate;\n} catch (error) {\n  throw new Error(\n    \"Invalid JSON/object in CRM Resolution output:\\n\\n\" +\n    (typeof rawOutput === \"string\" ? rawOutput : JSON.stringify(rawOutput))\n  );\n}\n\nconst base = $('Build Final Tasks').first().json;\n\nconst resolutionStatus =\n  parsed.resolution_status || \"insufficient_data\";\n\nconst resolutionReason =\n  parsed.resolution_reason || \"\";\n\nconst modelCrmResults = parsed.crm_results;\nconst baseContext = base.customer_context || {};\nconst plannedTasks = Array.isArray(base.planner_tasks)\n  ? base.planner_tasks\n  : (base.planner_tasks && typeof base.planner_tasks === \"object\" ? [base.planner_tasks] : []);\nconst crmAssistedTask = plannedTasks.find(task => task.execution_route === \"crm_assisted\") || plannedTasks[0] || {};\nconst requestItems = Array.isArray(parsed.lookup_requests) ? parsed.lookup_requests : [];\nconst firstModelRequest = requestItems[0] || {};\nconst historyDomain = firstModelRequest.domain || crmAssistedTask.domain || \"\";\nconst compactHistoricalName = historyDomain === \"service\"\n  ? baseContext.service_history?.last_service\n  : historyDomain === \"product\"\n    ? baseContext.purchase_history?.last_purchase\n    : null;\nconst compactHistoricalDate = historyDomain === \"service\"\n  ? baseContext.service_history?.last_service_date\n  : historyDomain === \"product\"\n    ? baseContext.purchase_history?.last_purchase_date\n    : null;\n\n// Preserve only compact history facts for downstream use. Some LLMs repeat\n// every CRM turn row instead of returning the requested compact object; avoid\n// passing that duplicated history farther through the workflow.\nconst crmResults = modelCrmResults &&\n  typeof modelCrmResults === \"object\" &&\n  !Array.isArray(modelCrmResults) &&\n  modelCrmResults.entity_resolution &&\n  modelCrmResults.customer_history &&\n  !Array.isArray(modelCrmResults.customer_history)\n    ? modelCrmResults\n    : {\n        entity_resolution: {\n          type: historyDomain || null,\n          ...(compactHistoricalName ? { name: compactHistoricalName } : {}),\n          ...(crmAssistedTask.filters?.car ? { car: crmAssistedTask.filters.car } : {})\n        },\n        customer_history: {\n          ...(historyDomain === \"service\" && compactHistoricalName ? { last_service: compactHistoricalName } : {}),\n          ...(historyDomain === \"product\" && compactHistoricalName ? { last_purchase: compactHistoricalName } : {}),\n          ...(compactHistoricalDate ? { date: compactHistoricalDate } : {})\n        }\n      };\n\nconst lookupRequests = requestItems.map(request => {\n  const sourceName = String(request?.source || \"\").trim().toLowerCase();\n  const configuredDomain = request?.domain || Object.entries(base.business_config?.data_sources || {}).find(([domain, source]) => {\n    const configSource = base.business_config?.domain_configs?.[domain] || {};\n    return [source?.source_name, source?.source, configSource?.source]\n      .some(value => String(value || \"\").trim().toLowerCase() === sourceName && sourceName !== \"\");\n  })?.[0] || \"\";\n  const matchedTask = plannedTasks.find(task => task.domain === configuredDomain) || {};\n  const filters = request?.filters && typeof request.filters === \"object\" && !Array.isArray(request.filters)\n    ? request.filters\n    : {};\n  const query = String(request?.query || request?.semantic_query || request?.mission || matchedTask.mission || \"\").trim();\n  return {\n    ...request,\n    domain: configuredDomain,\n    task_role: request?.task_role || matchedTask.task_role || \"required\",\n    task_type: request?.task_type || matchedTask.task_type || \"search\",\n    query,\n    filters\n  };\n}).filter(request => request.domain && request.query);\n\nconst supportedDomains =\n  Array.isArray(base.supported_domains)\n    ? base.supported_domains\n    : [];\n\n// --------------------------------------------------\n// If resolution failed\n// --------------------------------------------------\n\nif (resolutionStatus !== \"resolved\") {\n  return [\n    {\n      json: {\n        ...base,\n\n        resolution_status:\n          resolutionStatus,\n\n        resolution_reason:\n          resolutionReason,\n\n        crm_results:\n          crmResults,\n\n        resolved_lookup_count: 0,\n\n        domain: null,\n\n        task_role: null,\n\n        task_type: null,\n\n        query: null,\n\n        filters: {},\n\n        output: null\n      }\n    }\n  ];\n}\n\n// --------------------------------------------------\n// Validate downstream lookup requests\n// --------------------------------------------------\n\nconst validRequests = lookupRequests.filter((request) => {\n  if (!request || typeof request !== \"object\") {\n    return false;\n  }\n\n  if (\n    typeof request.domain !== \"string\" ||\n    request.domain.trim() === \"\"\n  ) {\n    return false;\n  }\n\n  if (\n    supportedDomains.length > 0 &&\n    !supportedDomains.includes(request.domain)\n  ) {\n    return false;\n  }\n\n  if (\n    typeof request.query !== \"string\" ||\n    request.query.trim() === \"\"\n  ) {\n    return false;\n  }\n\n  return true;\n});\n\n// --------------------------------------------------\n// No valid downstream request\n// --------------------------------------------------\n\nif (validRequests.length === 0) {\n  return [\n    {\n      json: {\n        ...base,\n\n        resolution_status:\n          resolutionStatus,\n\n        resolution_reason:\n          resolutionReason,\n\n        crm_results:\n          crmResults,\n\n        resolved_lookup_count: 0,\n\n        domain: null,\n\n        task_role: null,\n\n        task_type: null,\n\n        query: null,\n\n        filters: {},\n\n        output: null\n      }\n    }\n  ];\n}\n\n// --------------------------------------------------\n// Create one n8n item per downstream lookup request\n// --------------------------------------------------\n\nreturn validRequests.map((request, index) => {\n  const rawFilters =\n    request.filters &&\n    typeof request.filters === \"object\" &&\n    !Array.isArray(request.filters)\n      ? request.filters\n      : {};\n\n  // Normalize CRM Resolution Agent filters to the exact field names\n  // accepted by the configured downstream lookup workflow.\n  const domainConfig =\n    base?.business_config?.domain_configs?.[request.domain] || {};\n\n  const recordIdField =\n    String(domainConfig.record_id || \"\").trim();\n\n  const configuredFields = [\n    ...(Array.isArray(domainConfig.filter_fields) ? domainConfig.filter_fields : []),\n    ...(Array.isArray(domainConfig.optional_filter_fields) ? domainConfig.optional_filter_fields : []),\n    ...(recordIdField ? [recordIdField] : [])\n  ].filter(field => typeof field === \"string\" && field.trim() !== \"\");\n\n  function normalizeKey(value) {\n    return String(value ?? \"\")\n      .normalize(\"NFKC\")\n      .replace(/[\\\\u200c\\\\u200e\\\\u200f]/g, \"\")\n      .replace(/[\\\\s_-]+/g, \"\")\n      .toLowerCase();\n  }\n\n  const canonicalByNormalized = new Map(\n    configuredFields.map(field => [normalizeKey(field), field])\n  );\n\n  const aliases = {\n    id: recordIdField,\n    productid: recordIdField,\n    serviceid: recordIdField,\n    vehicle: \"car\",\n    vehiclemodel: \"car\",\n    carmodel: \"car\",\n    model: \"car\",\n    brandname: \"brand\",\n    servicetype: \"category\",\n    relatedproduct: \"related_product\"\n  };\n\n  const normalizedFilters = {};\n  const filterNormalizationWarnings = [];\n\n  for (const [rawKey, rawValue] of Object.entries(rawFilters)) {\n    let canonicalKey = canonicalByNormalized.get(normalizeKey(rawKey));\n\n    if (!canonicalKey) {\n      const aliasTarget = aliases[normalizeKey(rawKey)];\n      if (aliasTarget) {\n        canonicalKey = canonicalByNormalized.get(normalizeKey(aliasTarget));\n      }\n    }\n\n    // Unsupported filters are omitted rather than passed downstream where\n    // the gateway would silently ignore them (for example, Name is not a\n    // configured exact filter for the current Product lookup).\n    if (!canonicalKey) {\n      filterNormalizationWarnings.push({\n        field: rawKey,\n        reason: \"unsupported_by_domain_configuration\",\n        domain: request.domain\n      });\n      continue;\n    }\n\n    if (\n      Object.prototype.hasOwnProperty.call(normalizedFilters, canonicalKey) &&\n      JSON.stringify(normalizedFilters[canonicalKey]) !== JSON.stringify(rawValue)\n    ) {\n      filterNormalizationWarnings.push({\n        field: rawKey,\n        canonical_field: canonicalKey,\n        reason: \"conflicting_alias_value_ignored\",\n        domain: request.domain\n      });\n      continue;\n    }\n\n    // CRM history stores service names (for example Last_Service=\"تعویض روغن\"),\n    // which are not necessarily valid exact-match values for the catalog Category field.\n    // If a service category filter repeats the resolved historical service name, drop it\n    // unless a configured allow-list explicitly confirms that category value.\n    if (\n      request.domain === \"service\" &&\n      canonicalKey === \"category\"\n    ) {\n      const entityResolution =\n        crmResults?.entity_resolution && typeof crmResults.entity_resolution === \"object\"\n          ? crmResults.entity_resolution\n          : {};\n      const customerHistory =\n        crmResults?.customer_history && typeof crmResults.customer_history === \"object\"\n          ? crmResults.customer_history\n          : {};\n      const historicalNames = [\n        entityResolution.name,\n        entityResolution.service_name,\n        customerHistory.last_service,\n        customerHistory.Last_Service\n      ].filter(value => typeof value === \"string\" && value.trim() !== \"\");\n\n      const confirmedCategoryValues =\n        domainConfig?.allowed_filter_values?.category ??\n        domainConfig?.filter_values?.category ??\n        domainConfig?.filter_enums?.category ??\n        [];\n\n      const allowedValues = Array.isArray(confirmedCategoryValues)\n        ? confirmedCategoryValues\n        : [];\n\n      const matchesHistoricalName = historicalNames.some(\n        value => normalizeKey(value) === normalizeKey(rawValue)\n      );\n      const explicitlyConfirmed = allowedValues.some(\n        value => normalizeKey(value) === normalizeKey(rawValue)\n      );\n\n      if (matchesHistoricalName && !explicitlyConfirmed) {\n        filterNormalizationWarnings.push({\n          field: rawKey,\n          value: rawValue,\n          reason: \"historical_service_name_is_not_a_confirmed_catalog_category\",\n          domain: request.domain\n        });\n        continue;\n      }\n    }\n\n    normalizedFilters[canonicalKey] = rawValue;\n  }\n\n  const lookupPayload = {\n    user_id:\n      base.User_ID ?? null,\n\n    domain:\n      request.domain,\n\n    task_role:\n      request.task_role ?? \"required\",\n\n    task_type:\n      request.task_type ?? \"search\",\n\n    query:\n      request.query,\n\n    filters:\n      normalizedFilters\n  };\n\n  return {\n    json: {\n      ...base,\n\n      resolution_status:\n        resolutionStatus,\n\n      resolution_reason:\n        resolutionReason,\n\n      crm_results:\n        crmResults,\n\n      resolved_lookup_index:\n        index,\n\n      resolved_lookup_count:\n        validRequests.length,\n\n      filter_normalization_warnings:\n        filterNormalizationWarnings,\n\n      domain:\n        request.domain,\n\n      task_role:\n        request.task_role ?? \"required\",\n\n      task_type:\n        request.task_type ?? \"search\",\n\n      query:\n        request.query,\n\n      filters:\n        normalizedFilters,\n\n      // Standard payload format used by downstream lookup workflows\n      output:\n        JSON.stringify(lookupPayload)\n    }\n  };\n});"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4256,
+          720
+        ],
+        "id": "947fe9ce-23fa-4d93-991a-8fcac6a6b343",
+        "name": "Build Resolved Lookup Items"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          3952,
+          960
+        ],
+        "id": "d9b917d6-f06c-4f32-b90b-1c2e8641836a",
+        "name": "Groq Chat CRM 2"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.domain }}",
+                      "rightValue": "product",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "9b256f31-b699-4de1-8348-90dba8d09fde"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "5449c480-3a2b-401e-9ed4-6fa7a50305d0",
+                      "leftValue": "={{ $json.domain }}",
+                      "rightValue": "service",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.4,
+        "position": [
+          4464,
+          720
+        ],
+        "id": "a947cd40-76ec-4947-ac40-3b6bc13df017",
+        "name": "Resolved Domain Switch"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "gYngKOS3UiiGj9l2",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/gYngKOS3UiiGj9l2",
+            "cachedResultName": "CRM Lookup"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {
+            "waitForSubWorkflow": true
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          3728,
+          720
+        ],
+        "id": "65d22ad8-8452-4118-a84f-89ea11ff72d5",
+        "name": "Call 'CRM Lookup'1"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "gONgzHHGqdCHDDge",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/gONgzHHGqdCHDDge",
+            "cachedResultName": "Service Lookup"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {
+            "waitForSubWorkflow": true
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          4800,
+          864
+        ],
+        "id": "5cb816ac-e7e8-49f4-a876-646af24fec45",
+        "name": "Call 'Service Lookup'1"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "=Sos2bwKzNFh1Bnoq"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {
+            "waitForSubWorkflow": true
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          4800,
+          608
+        ],
+        "id": "44855ebc-c7b5-40d8-b787-f2e86f666792",
+        "name": "Call 'Product Lookup'1"
+      },
+      {
+        "id": "704f06da-bdf4-41c8-b672-8e5a4ace20e9",
+        "name": "Resolution Agent",
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.8,
+        "position": [
+          3952,
+          720
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "=CURRENT REQUEST AND RETRIEVAL CONTEXT\n{{ (() => {\n  const root = $('Split Out').item.json || {};\n  const task = root.planner_tasks || {};\n  const cfg = root.business_config || {};\n  const c = root.customer_context || {};\n  const msg = String(root.User_Message || '');\n  const domain = String(task.domain || '');\n  const safe = value => String(value ?? '')\n    .replace(/[{}]/g, '')\n    .replace(/[\\r\\n\\t]+/g, ' ')\n    .trim();\n  const flat = value => {\n    if (value === undefined || value === null || value === '') return '';\n    if (Array.isArray(value)) return value.map(safe).filter(Boolean).join(', ');\n    if (typeof value === 'object') {\n      return Object.entries(value).map(([k,v]) => safe(k) + '=' + safe(v)).join('; ');\n    }\n    return safe(value);\n  };\n  const lines = [\n    'CURRENT REQUEST',\n    'User_ID=' + safe(root.User_ID),\n    'User_Message=' + safe(msg),\n    '',\n    'APPROVED TASK',\n    'domain=' + safe(task.domain),\n    'task_role=' + safe(task.task_role),\n    'task_type=' + safe(task.task_type),\n    'mission=' + safe(task.mission),\n    'approved_filters=' + (Object.entries(task.filters || {}).map(([k,v]) => safe(k) + '=' + flat(v)).join('; ') || 'none'),\n    'crm_requirements=' + flat(task.crm_requirements),\n    '',\n    'BUSINESS CONFIGURATION'\n  ];\n  const domains = [...new Set([domain, 'crm'].filter(Boolean))];\n  for (const d of domains) {\n    const dc = cfg.domain_configs?.[d] || {};\n    const ds = cfg.data_sources?.[d] || {};\n    const fm = cfg.field_mappings?.[d] || {};\n    lines.push(d + ' source=' + safe(ds.source_name || ds.source || dc.source));\n    lines.push(d + ' record_id=' + safe(dc.record_id));\n    lines.push(d + ' retrieval=' + flat(dc.retrieval));\n    lines.push(d + ' supported_filters=' + flat([...(dc.filter_fields || []), ...(dc.optional_filter_fields || [])]));\n    lines.push(d + ' field_mapping=' + flat(fm));\n  }\n  lines.push('', 'RELEVANT CUSTOMER CONTEXT');\n  const vehicles = (c.facts?.vehicles || []).slice(-2).map(v => safe(v.value) + ' [' + safe(v.status) + ']').join('; ');\n  lines.push('vehicles=' + (vehicles || 'none'));\n  if (domain === 'service') {\n    lines.push('last_service=' + safe(c.service_history?.last_service));\n    lines.push('last_service_date=' + safe(c.service_history?.last_service_date));\n    lines.push('service_count=' + safe(c.service_history?.service_count));\n  } else if (domain === 'product') {\n    lines.push('last_purchase=' + safe(c.purchase_history?.last_purchase));\n    lines.push('last_purchase_date=' + safe(c.purchase_history?.last_purchase_date));\n    lines.push('purchase_count=' + safe(c.purchase_history?.purchase_count));\n  }\n  const hasReference = /(همون|همان|قبلی|دفعه قبل|مثل قبل|آخرین مورد|همونی)/i.test(msg);\n  const turns = hasReference ? (c.recent_turns?.items || []).slice(-2) : [];\n  lines.push('recent_turns=' + (turns.length ? turns.map((t,i) => 'turn' + (i+1) + ' customer=' + safe(String(t.customer_message || '').slice(0,100)) + ' assistant=' + safe(String(t.assistant_response || '').slice(0,60))).join(' | ') : 'none'));\n  lines.push('', 'ACTUAL CRM LOOKUP RESULT');\n  lines.push('query=' + safe($json.query));\n  lines.push('user_id=' + safe($json.user_id));\n  lines.push('count=' + safe($json.count));\n  const service = domain === 'service';\n  const fields = service\n    ? ['Service_ID','Service_Name','Last_Service','Last_Service_Date','Service_Count','Car','Vehicle','Vehicle_Model']\n    : ['Product_ID','Product_Name','Last_Purchase','Last_Purchase_Date','Purchase_Count','Car','Vehicle','Vehicle_Model'];\n  const rows = Array.isArray($json.customers) ? $json.customers : [];\n  const compactFacts = fields.map(field => {\n    const values = [...new Set(rows\n      .map(row => row?.[field])\n      .filter(value => value !== undefined && value !== null && value !== '')\n      .map(value => safe(value)))];\n    return values.length ? field + '=' + values.join(' | ') : '';\n  }).filter(Boolean);\n  lines.push('CRM records returned=' + safe($json.count));\n  lines.push('deduplicated CRM facts=' + (compactFacts.join('; ') || 'none'));\n  return lines.join('\\n');\n})() }}\n\nUse only this request, approved task, relevant customer context, actual CRM rows and business configuration. Do not invent identifiers or attributes.",
+          "hasOutputParser": false,
+          "messages": {
+            "messageValues": [
+              {
+                "type": "SystemMessagePromptTemplate",
+                "message": "Resolve the historical reference and create the necessary downstream catalog lookup request. Never answer the customer.\n\nUse only the supplied current request, customer context, CRM rows and business configuration. Never invent history, identifiers, dates, vehicle models, specifications, catalog fields or capabilities. A historical name or date is evidence of a name or date, not proof of a specific catalog ID unless the ID is actually present.\n\nCreate lookup requests only for domains needed by the current task and present in the supplied configuration. Preserve the approved task role and type. Use only configured fields and approved exact filters. A current explicit vehicle constraint may be preserved; customer history must not silently create a new exact filter.\n\nIf history contains only a broad service name such as “تعویض روغن”, keep that phrase in the semantic query. Do not turn it into a category filter unless the exact category value is confirmed by configuration or source. If several catalog variants remain and history lacks the distinguishing specification, retain the ambiguity.\n\nReturn one JSON object with the fields resolution_status, resolution_reason, crm_results, and lookup_requests. The crm_results object must contain entity_resolution and customer_history. Put these fields directly at the root; do not wrap them in a property named output. Use resolution_status resolved, unresolved or insufficient_data. No markdown, code fences or customer-facing text."
+              }
+            ]
+          },
+          "batching": {
+            "batchSize": 1,
+            "delayBetweenBatches": 0
+          }
+        },
+        "disabled": false,
+        "notes": "Structured reasoning only; no tools are needed here. Uses a schema parser to return a validated CRM resolution object instead of an agent tool-call payload."
+      },
+      {
+        "id": "60056ff7-ab40-4e99-949b-923c61002863",
+        "name": "TEMP Caller Test Trigger",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -3480,
+          -520
+        ],
+        "parameters": {},
+        "notes": "TEMP ONLY: remove after one caller diagnostic. Not for production.",
+        "disabled": true
+      },
+      {
+        "id": "fd60c5ae-5403-4a9a-a811-a04bc01be0e4",
+        "name": "TEMP Caller Test Input",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -3260,
+          -520
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+        },
+        "notes": "TEMP ONLY: controlled input to bypass Edit Fields for one diagnostic. Remove after test.",
+        "disabled": true
+      }
+    ],
+    "nodeGroups": [],
+    "activeVersion": null,
+    "tags": [],
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "parentFolderId": null,
+    "scopes": [
+      "execution:reveal",
+      "workflow:create",
+      "workflow:delete",
+      "workflow:disableRedaction",
+      "workflow:enableRedaction",
+      "workflow:execute",
+      "workflow:execute-chat",
+      "workflow:export",
+      "workflow:import",
+      "workflow:list",
+      "workflow:move",
+      "workflow:publish",
+      "workflow:read",
+      "workflow:share",
+      "workflow:unpublish",
+      "workflow:unshare",
+      "workflow:update"
+    ],
+    "canExecute": true
+  }
+}
