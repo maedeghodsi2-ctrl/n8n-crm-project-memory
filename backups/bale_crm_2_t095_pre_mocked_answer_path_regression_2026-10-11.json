@@ -1,0 +1,825 @@
+{
+  "schema": "t095-mocked-answer-path-rollback/1.0.0",
+  "capturedAtUTC": "2026-10-11T20:06:55.506Z",
+  "purpose": "Scoped rollback snapshot before temporary mocked answer-path regression. Contains topology and only the exact node parameters needed to restore changed nodes; excludes credential objects and unrelated parameter secrets.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "tempNodes": {
+    "trigger": {
+      "name": "TEMP Caller Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "disabled": true
+    },
+    "input": {
+      "name": "TEMP Caller Test Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "disabled": true,
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      }
+    }
+  },
+  "productEvidenceProjection": {
+    "name": "Product Evidence Analyst",
+    "type": "@n8n/n8n-nodes-langchain.agent",
+    "typeVersion": 3.1,
+    "text": "=CURRENT REQUEST:\n{{ JSON.stringify((() => {\n  const r = $json.request || {};\n  const tasks = Array.isArray(r.tasks)\n    ? r.tasks\n        .filter(t => String(t?.domain || \"\").trim().toLowerCase() === \"product\")\n        .map(t => ({\n          domain: t.domain,\n          task_role: t.task_role,\n          task_type: t.task_type,\n          mission: t.mission,\n          filters: t.filters || {}\n        }))\n    : [];\n  return {\n    message: r.message || \"\",\n    requested_domains: Array.isArray(r.requested_domains) ? r.requested_domains : [],\n    tasks\n  };\n})()) }}\n\nPRODUCT STATUS:\n{{ JSON.stringify($json.retrieval?.domains?.product || {}) }}\n\nPRODUCT RECORDS:\n{{ JSON.stringify($json.knowledge?.product || {}) }}\n\nCUSTOMER PRIORITIES/FACTS:\n{{ JSON.stringify({preferences:$json.customer?.context?.preferences || {},facts:$json.customer?.context?.facts || {},needs:$json.customer?.context?.needs || []}) }}\n\nReturn product evidence JSON only."
+  },
+  "relevantConnections": {
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Answer Context": {
+      "main": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Product Requested",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Service Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer State & Style Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Question Prioritizer": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "IF Product Requested": {
+      "main": [
+        [
+          {
+            "node": "Product Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Product Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Service Requested": {
+      "main": [
+        [
+          {
+            "node": "Service Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Service Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Evidence Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Service Evidence Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge Answer Analyses": {
+      "main": [
+        [
+          {
+            "node": "Build Response Planning Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Guard": null
+  },
+  "fullTopology": [
+    {
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2928,
+        -112
+      ]
+    },
+    {
+      "name": "Planner Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1152,
+        48
+      ]
+    },
+    {
+      "name": "Call 'Service Lookup'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3920,
+        -48
+      ]
+    },
+    {
+      "name": "Call 'CRM Lookup'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3920,
+        336
+      ]
+    },
+    {
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5456,
+        -96
+      ]
+    },
+    {
+      "name": "Knowledge Builder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6352,
+        -944
+      ]
+    },
+    {
+      "name": "Merge Planner Context",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5744,
+        -960
+      ]
+    },
+    {
+      "name": "Load Business Profile",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1328,
+        336
+      ]
+    },
+    {
+      "name": "Merge1",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -736,
+        320
+      ]
+    },
+    {
+      "name": "Build Business Profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1056,
+        336
+      ]
+    },
+    {
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        736
+      ]
+    },
+    {
+      "name": "Request Validator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -320,
+        320
+      ]
+    },
+    {
+      "name": "Parse Validator Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        320
+      ]
+    },
+    {
+      "name": "Merge2",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        288,
+        -256
+      ]
+    },
+    {
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        560
+      ]
+    },
+    {
+      "name": "Groq Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        240
+      ]
+    },
+    {
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2816,
+        -16
+      ]
+    },
+    {
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        3024,
+        -64
+      ]
+    },
+    {
+      "name": "Merge3",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1440,
+        -288
+      ]
+    },
+    {
+      "name": "Call 'Product Lookup'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3904,
+        -464
+      ]
+    },
+    {
+      "name": "Agent 2: Service Query Builder",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3376,
+        -48
+      ]
+    },
+    {
+      "name": "Agent 1: Product Query Builder",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3392,
+        -464
+      ]
+    },
+    {
+      "name": "Agent 3: CRM Query Builder",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3376,
+        336
+      ]
+    },
+    {
+      "name": "Groq Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        240
+      ]
+    },
+    {
+      "name": "Task Generator Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1680,
+        32
+      ]
+    },
+    {
+      "name": "Merge4",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2000,
+        -160
+      ]
+    },
+    {
+      "name": "Build Final Tasks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2576,
+        -176
+      ]
+    },
+    {
+      "name": "Identify Business",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2704,
+        -112
+      ]
+    },
+    {
+      "name": "Groq Chat product",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        3392,
+        -224
+      ]
+    },
+    {
+      "name": "Groq Chat crm",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        3376,
+        512
+      ]
+    },
+    {
+      "name": "Groq Chat service",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        3376,
+        160
+      ]
+    },
+    {
+      "name": "Load Customer State",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2304,
+        -112
+      ]
+    },
+    {
+      "name": "Build Customer Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1600,
+        -112
+      ]
+    },
+    {
+      "name": "Prepare Customer Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2432,
+        -352
+      ]
+    },
+    {
+      "name": "Merge Customer State",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -2144,
+        -384
+      ]
+    },
+    {
+      "name": "Groq Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2176,
+        256
+      ]
+    },
+    {
+      "name": "CRM Dependency Check Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2176,
+        32
+      ]
+    },
+    {
+      "name": "Merge5",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2416,
+        -336
+      ]
+    },
+    {
+      "name": "CRM Assist Query Builder",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3376,
+        720
+      ]
+    },
+    {
+      "name": "Groq Chat CRM Assist",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        3376,
+        912
+      ]
+    },
+    {
+      "name": "Build Resolved Lookup Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4256,
+        720
+      ]
+    },
+    {
+      "name": "Groq Chat CRM 2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        3952,
+        960
+      ]
+    },
+    {
+      "name": "Resolved Domain Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        4464,
+        720
+      ]
+    },
+    {
+      "name": "Call 'CRM Lookup'1",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3728,
+        720
+      ]
+    },
+    {
+      "name": "Call 'Service Lookup'1",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        4800,
+        864
+      ]
+    },
+    {
+      "name": "Call 'Product Lookup'1",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        4800,
+        608
+      ]
+    },
+    {
+      "name": "Resolution Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        3952,
+        720
+      ]
+    },
+    {
+      "name": "TEMP Caller Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3488,
+        -528
+      ],
+      "disabled": true
+    },
+    {
+      "name": "TEMP Caller Test Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3264,
+        -528
+      ],
+      "disabled": true
+    },
+    {
+      "name": "Enforce Configured Relation Filters",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        32
+      ]
+    },
+    {
+      "name": "Build Answer Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6640,
+        -944
+      ]
+    },
+    {
+      "name": "Customer State & Style Analyst",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        7040,
+        -1376
+      ]
+    },
+    {
+      "name": "CRM Question Prioritizer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        7040,
+        -1056
+      ]
+    },
+    {
+      "name": "Product Evidence Analyst",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        7376,
+        -720
+      ]
+    },
+    {
+      "name": "Service Evidence Analyst",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        7408,
+        -80
+      ]
+    },
+    {
+      "name": "Response Strategy Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        8064,
+        -624
+      ]
+    },
+    {
+      "name": "Response Writer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        8704,
+        -624
+      ]
+    },
+    {
+      "name": "Groq - Customer State [GPT-OSS-120B]",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        7040,
+        -1216
+      ]
+    },
+    {
+      "name": "Groq - CRM Questions [GPT-OSS-120B]",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        7040,
+        -896
+      ]
+    },
+    {
+      "name": "Groq - Product Evidence [GPT-OSS-120B]",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        7376,
+        -544
+      ]
+    },
+    {
+      "name": "Groq - Service Evidence [GPT-OSS-120B]",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        7408,
+        80
+      ]
+    },
+    {
+      "name": "Groq - Response Strategy [GPT-OSS-120B]",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        8064,
+        -464
+      ]
+    },
+    {
+      "name": "Groq - Response Writer [GPT-OSS-120B]",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        8704,
+        -464
+      ]
+    },
+    {
+      "name": "IF Product Requested",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7040,
+        -688
+      ]
+    },
+    {
+      "name": "Skip Product Evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7408,
+        -368
+      ]
+    },
+    {
+      "name": "IF Service Requested",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7040,
+        -80
+      ]
+    },
+    {
+      "name": "Skip Service Evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7408,
+        240
+      ]
+    },
+    {
+      "name": "Merge Answer Analyses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        7712,
+        -800
+      ]
+    },
+    {
+      "name": "Build Response Planning Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7904,
+        -800
+      ]
+    },
+    {
+      "name": "Build Response Writer Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8512,
+        -624
+      ]
+    },
+    {
+      "name": "Response Guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9008,
+        -624
+      ]
+    }
+  ],
+  "productTasks": 1,
+  "serviceTasks": 1,
+  "savedContextExecutionId": "2349"
+}
