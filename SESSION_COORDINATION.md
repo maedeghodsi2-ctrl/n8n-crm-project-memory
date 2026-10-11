@@ -42,9 +42,14 @@
 
 
 
-## Active operation — T-095 Answer System input projection audit
-- Recorded at: 2026-10-11T16:52:05.585Z UTC / 2026-10-11T19:52:05.585+03:00 Europe/Helsinki.
-- T-091 source audit and T-092 exact-code Guard refinement are closed within source limits. Product sheet headers contain no SKU/Product_Code/Model_Code; execution 2346 is the final accepted response-level test.
-- Main workflow live: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, zero production triggers. TEMP caller nodes disabled/input restored; source probe nodes removed/archived; Response Guard disconnected; no execution running.
-- Next task T-095: read Execution 2321 and role/context-builder outputs; audit character-count proxies for the six Answer System agents. Begin read-only. Change one projection only if a specific redundant field/segment is evidenced, then re-test while preserving evidence, currency, retrieval coverage and CRM question state.
-- During this audit: no Google Sheets/Qdrant/CRM writes, outbound messages or workflow activation. Do not change Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
+## Active operation — T-095 Answer System input projection audit (read-back pending)
+
+- Recorded at: 2026-10-11T17:25:17.216Z UTC / 2026-10-11T20:25:17.216+03:00 Europe/Helsinki.
+- T-091 source/schema audit and T-092 exact-code Guard refinement are closed within source limits. Product sheet headers contain no SKU/Product_Code/Model_Code; Execution 2346 is the final accepted exact-code response test.
+- Baseline T-095 is read-only Execution 2321, status=success, 2026-10-11T16:23:21.353Z–16:25:09.089Z. All six Answer System agents and Response Guard succeeded.
+- Baseline live workflow before the attempted projection update: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, zero production triggers; TEMP caller nodes disabled; Response Guard disconnected.
+- Read-only audit report: `backups/bale_crm_2_t095_projection_audit_2026-10-11.json`. Pre-change snapshot: `backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json`.
+- Evidence-backed redundancy: Product Evidence Analyst and Service Evidence Analyst each receive the full request object including task detail for the opposite domain. Planned single change: narrow only Product Evidence Analyst's CURRENT REQUEST projection to the original message, requested_domains and product-domain tasks; keep product status/records/customer priorities/system prompt intact.
+- **Mutation outcome is unconfirmed.** The n8n MCP call timed out before returning validation/update/read-back results; later read-only n8n calls failed with connection errors. Do not run a regression or attempt another mutation until live read-back establishes whether the Product Evidence text changed and captures the current versionId.
+- Once n8n is reachable: read live main workflow and Product Evidence node. Compare with the pre-change snapshot. If unchanged, validate and apply the one projection update. If already changed, verify the exact text before proceeding. Then run one controlled mixed-domain regression and verify product/service evidence, statuses/coverage, currency, CRM question state and Guard behavior.
+- No workflow publish/activation, messages or Google Sheets/Qdrant/CRM writes occurred in this audit. Keep `bale_crm 2` inactive, Response Guard disconnected, and do not alter Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
