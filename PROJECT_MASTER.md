@@ -224,7 +224,7 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - TOKEN AUDIT: Prior conversation explicitly called out oversized inputs to CRM Assist Query Builder. Current live templates already select only a subset of business config/context in multiple nodes; continue with actual rendered payload audit, not assumed full-context delivery. Request Validator/Planner still supply up to three recent turns and previous product/service fields even for some fresh intents; test conditional projection one node at a time only once the input scenario can be run validly.
 - SECURITY/BACKUP: Existing Session Log records a literal embedding API key inside Product Indexer workflow parameters. No value has been copied into this repo. Before exporting that workflow as an importable backup, move the key to an n8n credential and check the Service Indexer too. The sanitized bale_crm 2 reference snapshot created this turn does not include credential binding information.
 - USER-PROVIDED SCOPE: finish feasible retrieval capabilities and establish a bounded pass/fail baseline before Answer System; technical_specs and realistic CRM transaction/history matching are deferred by user; optimize token use without depriving nodes of information that materially improves outcomes.
-- NEXT ACTION: run the next novel read-only Product Indexer semantic query for product 1013 (air filter / Peugeot 405), empty filters, top-10 ranking recorded. Existing PASSes above must not be repeated without contradiction.
+- NEXT ACTION (superseded by current checkpoint): Service semantic baseline is in progress. Latest verified query is Execution 2174 (Service_ID=2006 rank #1). The single next action is query «تعویض روغن گیربکس برای پژو 206» without filters; expect Service_ID=2030 in top-3. See NEXT_ACTION.md.
 
 
 ## دامنهٔ baseline بازیابی
@@ -248,3 +248,10 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
  
 ## Semantic baseline Product — Execution 2168
 - Query without filters «محصولات برند کاسترول» returned all expected IDs 1004,1005,1009,1008 at ranks 1–4; recall@10=4/4, but precision@10=4/10. Semantic retrieval finds good candidates, but exact brand requirements still require structured filtering.
+
+
+## Checkpoint 2026-10-11 — Semantic baseline Service #2, Execution 2174
+- LIVE_VERIFIED: Product Indexer active at test time; the query ran against the published active version (activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6), without pinned data.
+- EXECUTION_VERIFIED: query «تعویض فیلتر روغن برای پژو 206», filters empty, limit=10. Service_ID=2006 ranked #1; other cars/services occupy lower ranks. Target ranking PASS; exact specificity without filters PARTIAL.
+- No workflow/prompt/embedding/topK or business-data writes occurred.
+- Next action: «تعویض روغن گیربکس برای پژو 206», no filters, expected Service_ID=2030 in top-3. Then audit service index coverage against source rows, followed by node input/context token optimization.
