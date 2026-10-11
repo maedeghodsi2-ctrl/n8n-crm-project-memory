@@ -308,3 +308,8 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Execution 2200 PASS for direct service: CRM Dependency Check selected execution_route=direct; three service filters survived to Query Builder; Knowledge Builder executed successfully.
 - On its actual Merge3 input, context JSON snippets for Request Validator, Planner and CRM Dependency changed from total 2005 to 327 chars for this clear direct request; including Task Generator, four variable JSON sections changed from 4596 to 2613 chars. These are character-count proxies, not tokenizer-measured savings.
 - Full sanitized draft backup: backups/bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json. Next validation: battery installation relation rule with distinct category «نصب و تعویض».
+
+
+## Checkpoint 2026-10-11 — battery relation test and Product follow-up context defect
+- Execution 2203 passed battery-installation routing through Knowledge Builder with category=نصب و تعویض, car=پژو 206, related_product=باتری.
+- Execution 2197 identified a concrete issue: «قیمتش؟» was planned as product but Product Query Builder used generic query «price of the product» with empty filters, despite recent-turns and last-purchase context upstream. This becomes the next bottleneck; fix its context projection and retest the same follow-up before claiming generic follow-up retrieval is reliable.
