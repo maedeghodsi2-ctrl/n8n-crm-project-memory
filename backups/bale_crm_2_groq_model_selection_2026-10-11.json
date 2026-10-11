@@ -1,0 +1,102 @@
+{
+  "artifact_type": "sanitized-model-selection-checkpoint",
+  "recorded_at_utc": "2026-10-11T12:44:00Z",
+  "main_workflow": {
+    "name": "bale_crm 2",
+    "id": "5JoiNHqrA5YFLnYS",
+    "versionId": "990155a5-a9bd-495a-9122-b4c09ba9ab77",
+    "nodeCount": 71,
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "note": "Draft only. No publication, no outbound send connection, no business-data writes."
+  },
+  "model_selection": [
+    {
+      "node": "Groq - Customer State [GPT-OSS-20B]",
+      "model": "openai/gpt-oss-20b",
+      "credentialName": "Customer State",
+      "credentialId": "Qy8fFd88yYh3RvKh",
+      "role": "customer state/style, lower-complexity extraction"
+    },
+    {
+      "node": "Groq - CRM Questions [GPT-OSS-120B]",
+      "model": "openai/gpt-oss-120b",
+      "credentialName": "Groq - CRM Questions",
+      "credentialId": "2oEtLyy3nkKONwRP",
+      "role": "CRM question prioritization"
+    },
+    {
+      "node": "Groq - Product Evidence [GPT-OSS-120B]",
+      "model": "openai/gpt-oss-120b",
+      "credentialName": "Groq - Product Evidence",
+      "credentialId": "GEp8kYdUYsFMYJ6V",
+      "role": "product evidence extraction"
+    },
+    {
+      "node": "Groq - Service Evidence [GPT-OSS-20B]",
+      "model": "openai/gpt-oss-20b",
+      "credentialName": "Groq - Service Evidence",
+      "credentialId": "MUUAQmIvNyWcKre5",
+      "role": "service evidence extraction"
+    },
+    {
+      "node": "Groq - Response Strategy [GPT-OSS-120B]",
+      "model": "openai/gpt-oss-120b",
+      "credentialName": "Groq - Response Strategy",
+      "credentialId": "fXfjAkCLKehBaZWz",
+      "role": "higher-level response strategy"
+    },
+    {
+      "node": "Groq - Response Writer [GPT-OSS-120B]",
+      "model": "openai/gpt-oss-120b",
+      "credentialName": "Groq - Response Writer",
+      "credentialId": "1duU5x85Res9oByY",
+      "role": "final response composition"
+    }
+  ],
+  "credential_assignment": {
+    "operationsApplied": 6,
+    "note": "Six setNodeCredential operations succeeded. The sanitized get_workflow_details output did not expose credential assignments for read-back; an integrated live run with these six exact credentials remains pending. No API secrets included."
+  },
+  "benchmark": {
+    "workflow": {
+      "id": "vmGkabR135pTgfPi",
+      "name": "TEMP - Groq Model Benchmark (inactive)",
+      "active": false,
+      "nodeCount": 8
+    },
+    "executions": [
+      {
+        "id": "2232",
+        "status": "error",
+        "details": "GPT-OSS-20B and GPT-OSS-120B each completed all 3 synthetic Persian cases with maxTokensToSample=1000; Qwen 3.8 27B failed on the second case with Groq 429 output-token-per-minute rate limit (limit 1000 OTPM, requested 1000)."
+      },
+      {
+        "id": "2233",
+        "status": "success",
+        "details": "All three model branches ran with maxTokensToSample=250. Qwen completed all 3 cases; the GPT-OSS outputs were truncated for the more reasoning-heavy cases under this cap. Do not compare these latency values directly with execution 2232."
+      }
+    ],
+    "qualitative_findings": [
+      "CRM prioritization: all tested models correctly identified that CRM lookup was needed because previous purchase history was not supplied.",
+      "Product evidence: GPT-OSS-120B and Qwen returned plain structured JSON and kept price/stock unknown; GPT-OSS-20B wrapped one JSON result in Markdown fences.",
+      "Response writing: all three variants used wording equivalent to 'we have the battery' despite unknown stock. The shared benchmark prompt needs a clearer distinction between a catalog record and verified inventory; the production Response Writer system prompt already says not to invent stock, so its actual integrated behavior remains untested.",
+      "The small synthetic test is a smoke test, not a statistically conclusive model ranking."
+    ]
+  },
+  "decision": {
+    "qwen": "Removed from the six-node Answer System draft per user preference and weak fit for production quota/cost conditions.",
+    "modelRouting": "GPT-OSS-120B for CRM Questions, Product Evidence, Response Strategy, Response Writer; GPT-OSS-20B for Customer State and Service Evidence.",
+    "basis": "User's preference plus role complexity, benchmark smoke-test formatting/evidence observations, and current Groq published speed/pricing/model status. GPT-OSS-20B official listing is ~1000 t/s at $0.075 input/$0.30 output per 1M tokens; GPT-OSS-120B ~500 t/s at $0.15/$0.60; Qwen 3.8 27B is listed as Preview, ~450 t/s and $0.80/$4.00. Source: https://console.groq.com/docs/models"
+  },
+  "user_scope": {
+    "geminiHttpKey": "User explicitly said not to change it; left untouched.",
+    "qdrantAuthNetworkTls": "User said these security settings are not important and did not want changes; left untouched.",
+    "production": "Do not activate/publish the main workflow without explicit authorization."
+  },
+  "warnings": [
+    "Existing non-blocking disconnected Edit Fields warning remains.",
+    "The credential assignment/read-back discrepancy needs to be resolved in a future integrated test."
+  ]
+}
