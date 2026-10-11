@@ -5,13 +5,11 @@
 - هدف: ادامهٔ نسخهٔ پایهٔ retrieval با تست‌های خواندنی و قابل‌اندازه‌گیری؛ بدون تکرار آزمون‌های PASS و بدون تغییر زودهنگام prompt/داده.
 
 ## اقدام بعدی دقیق
-Execution 2155 PASS for target rank: query «باتری مناسب پراید» with filters={} ranked Product_ID=1018 first (score .84919). Related batteries for Peugeot 206/207 followed at #2/#3. This supports candidate generation, not hard constraint enforcement.
-Now run one read-only query:
-- Product Indexer, mode=search, domain=product
-- query=«لنت ترمز جلو پژو 207»
-- filters={}
-- expected target Product_ID=1020 in top-3, preferably #1.
-Record count, top-10 IDs/scores and fields. Do not change filters, prompt, embeddings or top-k.
+Execution 2156 PASS: query «لنت ترمز جلو پژو 207», filters={} ranked Product_ID=1020 first (score .91259), and the similar 206 brake-pad record 1019 second. Semantic search finds relevant candidates but does not make car model a hard constraint.
+Next read-only product semantic test:
+- domain=product; query=«برای سمند چه روغنی دارید؟»; filters={}.
+- Expected relevant record: Product_ID=1010 should be top-3, preferably #1.
+- Capture top-10 IDs/scores and fields; no changes to filters, prompts, embeddings or top-k.
 
 ## شواهد تثبیت‌شده — از اول تکرار نکن
 - Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
