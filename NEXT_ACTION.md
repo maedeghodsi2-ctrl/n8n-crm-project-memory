@@ -1,4 +1,11 @@
-# NEXT ACTION — verify upstream credentials/connectivity before T-095 retry
+# NEXT ACTION — isolate Groq connectivity; defer Google Sheets until response/send-path tests are complete
+
+## Latest continuation note — 2026-10-11T20:03:19.485Z UTC
+
+- **User scope:** Do not investigate, modify, or add Google Sheets work to this phase. Finish the answer path and test the message-send path first; revisit Sheets afterward. This supersedes older next-step notes that suggested checking Google Sheets now.
+- **Groq diagnosis from existing evidence:** Execution 2349 failed in `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` with generic `Connection error.` Execution 2234 had previously passed a synthetic credential/model smoke test. The current evidence does **not** prove an invalid Groq key; transport/API connectivity and credential attachment remain distinguishable only by an isolated live test. Sanitized workflow snapshots do not reliably reveal the attached credential ID.
+- **This continuation:** Read-only calls to n8n workflow details, execution details, workflow search, and credential inventory returned a tool-internal error before any new execution was created. No new test/execution ID exists; no workflow mutation was made in this continuation.
+- **Next:** when n8n runtime tools are available, run one isolated synthetic Groq smoke test using the existing credential-test path (or equivalent isolated node test), without invoking Google Sheets, CRM writes, Qdrant writes, or outbound messages. Do not rerun the full workflow until the Groq result is known. Preserve the last checkpointed main workflow state as inactive/unpublished; live state was not re-read successfully in this continuation.
 
 ## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
 
@@ -13,10 +20,11 @@
 - No activation, outbound message, or deliberate CRM/Google Sheets/Qdrant write occurred as part of this audit.
 
 ## Immediate next action
-1. In the n8n UI, identify the actual Google Sheets credential referenced by `Load Business Profile` and the Groq credential attached to the `Groq - Customer State [GPT-OSS-120B]` node. The sanitized workflow read and credential inventory here do not securely establish the node-to-credential mapping or test authentication.
-2. Check those two existing connections for validity/reachability without altering credentials or launching the full workflow. Do not disclose or store secret values.
-3. Only after both are confirmed healthy, run the same logical T-095 mixed product+service request once. Verify Product Evidence Analyst input/output, Service Evidence, retrieval status/coverage, IDs, تومان currency, CRM question semantics and Guard, then restore/disable the TEMP caller nodes and read back.
-4. Until then, no third full workflow run and no CRM/Sheets/Qdrant writes or outbound messages.
+1. Wait for n8n read/execute tools to become available; the latest attempted read-only calls failed internally.
+2. Run an isolated Groq synthetic prompt test on the existing credential/model smoke path, with no Google Sheets access and no real customer data.
+3. Inspect the returned execution and exact failure type. Only if it fails, inspect the model/credential attachment read-only; do not rotate or modify credentials without evidence.
+4. If Groq passes, continue T-095 with a controlled answer-path regression that uses saved/mocked business profile input instead of adding Sheets work at this stage. Check Product/Service Evidence, retrieval status/coverage, evidence IDs, تومان currency, CRM question semantics and Guard. Keep message sending disconnected until the separate send-path test.
+5. Preserve main workflow inactive/unpublished; no Google Sheets, Qdrant or CRM writes and no outbound messages in this phase.
 
 ## Pre-change baseline (historical)
 - Last confirmed main workflow state before the uncertain write: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
@@ -38,7 +46,7 @@ Character counts are character-count proxies, not provider token usage:
 
 The concrete redundancy is that Product Evidence and Service Evidence each get the full request object including the opposite domain's task details. The current single-change candidate is only the CURRENT REQUEST projection on Product Evidence Analyst: preserve the original message, requested_domains, and all product-domain tasks including mission and filters; omit non-product task details. Leave product status/records/customer priorities and the system prompt unchanged.
 
-## Immediate step — do not execute a test yet
+## Historical checkpoint — test deferred pending successful live read-back
 An `update_workflow` call for that one prompt property timed out before returning validation/update/read-back results. The subsequent n8n read-only calls returned MCP connection errors. **Whether that mutation committed is unknown.** A test has not been run after the attempt.
 
 1. Reconnect and read the live main workflow/version and the exact `Product Evidence Analyst.parameters.text`.
