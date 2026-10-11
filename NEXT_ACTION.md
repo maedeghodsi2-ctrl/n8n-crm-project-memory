@@ -22,6 +22,11 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 4. Restore the original input code and `TEMP Caller Test Input → Identify Business` connection, disable both TEMP nodes, and read back version, node states, connections and Response Guard disconnection.
 5. Record PASS/PARTIAL/FAIL/BLOCKED and update CURRENT_STATE, TEST_INDEX, NEXT_ACTION, SESSION_COORDINATION and append SESSION_LOG. Do not activate/publish or send messages.
 
+
+### T-096 harness setup LIVE-VERIFIED — ready for one execution
+- Current draft version 77bb4100-8a42-4fee-aece-469263b6c08e; active=false and unpublished.
+- TEMP caller nodes are temporarily enabled, synthetic input is validated, and the connection is routed directly into Build Answer Context. No execution has started. Perform exactly one manual execution, then restore and read back.
+
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
 - **Execution 2358 — PASS.** Re-ran the existing inactive Groq synthetic smoke workflow with `Credential Model Customer State` temporarily set to `openai/gpt-oss-120b`, matching the main workflow's configured Customer State model. All six branches returned `OK`; duration 3.8 seconds. No Sheets, customer data, or send path was involved. The smoke workflow's original model `openai/gpt-oss-20b` was restored afterward and live-read-back verified; smoke workflow version now `bf7968d0-57a0-4da9-82f3-afa3cfe9db43`, inactive/unpublished, 14 nodes.
