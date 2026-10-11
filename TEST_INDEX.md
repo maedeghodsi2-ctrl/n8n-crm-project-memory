@@ -110,3 +110,11 @@
 - «PASS» فقط به همان ورودی/هدف ثبت‌شده اشاره دارد، نه به اثبات درست‌بودن همهٔ درخواست‌ها.
 - «PARTIAL», «BLOCKED», «INVALID TEST» و نتیجه‌های مشابه حذف یا به PASS تبدیل نشده‌اند.
 - برای جزئیات ورودی، خروجی، نسخه، خطا و rollback، با Execution ID در SESSION_LOG.md جست‌وجو کن.
+
+
+## Non-test checkpoint — Answer multi-agent scaffold (2026-10-11)
+This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
+- Workflow versionId: `40169ac5-1944-4d4c-8f02-ddc4f1e9da02`; node count: 71; inactive/unpublished.
+- 21 new node configurations passed schema validation; expected graph connections were read back.
+- No Agent/model was executed because the six Groq credentials are pending. Therefore the prompt outputs, merge behavior and full runtime latency/token use are NOT yet tested.
+- T-085 remains the next runtime acceptance test after the user configures the requested model credentials. Do not count this scaffold-only validation as T-085.
