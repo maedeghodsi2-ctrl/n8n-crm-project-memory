@@ -1,0 +1,57 @@
+# Current Work Checkpoint — Retrieval foundation
+
+- Checkpoint date: 2026-10-11
+- Phase: define and finish a reliable, bounded retrieval baseline before implementing the later answer system.
+- Workflow under observation: bale_crm 2, ID 5JoiNHqrA5YFLnYS.
+- Live snapshot at checkpoint: draft versionId 86e29f82-52e1-45f0-9b87-2cc8c5e545ca; updatedAt 2026-10-10T20:09:38.287Z; 47 nodes; active=false; activeVersionId=null.
+- Version drift note: prior project notes recorded versionId 31e91a18-ab96-4bae-9927-54954d00dd99 and 48 nodes. The live version is now different. Cause not verified; do not assume who changed it or why. Use the current snapshot as baseline.
+- Backup created and read back from GitHub: backups/bale_crm_2_draft_2026-10-11_reference-snapshot.json, SHA 2491e5c8abb4a5c46f5af7324711fe830d37592f, 107,653 characters. It is a sanitized MCP snapshot (47 nodes / 46 connection entries) for review/reconstruction; not guaranteed directly importable because connector output omits credential bindings. A native n8n export should still be captured before any broad node edits, if available.
+- Changes made to n8n or business data in this checkpoint: none. Product Indexer / Google Sheets / Qdrant have not been modified in this current turn.
+
+## User-confirmed scope
+
+This phase aims to finish and freeze a practical baseline for what Qdrant and the current retrieval workflow can reliably do. Do not aim to make Qdrant solve every structured data problem; defer structured sorting/relational limits that are better suited to SQL until a later planned phase.
+
+In scope:
+1. Validate product semantic search without exact filters, using relevant vs irrelevant results and rank/position.
+2. Validate service semantic search without exact filters.
+3. Validate source-to-index coverage and payload accuracy for all current service records; product coverage has prior evidence but can be reused unless contradicted.
+4. Validate exact structured filters (IDs, category, brand, car, service specification) and existing numeric/range filters where supported.
+5. Validate generic task routing and Query Builder behavior over a representative message set without hard-coding one business's field names into shared logic.
+6. Audit each LLM node's actual input projection and context needs to reduce tokens while retaining all facts that improve that node's outcome.
+7. Save checkpoints, expected results, actual results, and changes in GitHub before proceeding to later phases.
+
+Out of scope for this phase:
+- technical_specs: user clarified this was for future use; do not treat it as a current blocker or ask to define its source now.
+- SQL implementation: later enhancement, not a reason to leave currently feasible retrieval defects unfixed.
+- CRM lookup/history quality requiring realistic transaction data: user says build/validate that data later, likely after the answer-system stage; do not invent a production CRM schema or use toy history as a final quality verdict.
+- Answer Generator, multi-agent response composition, result aggregation, and outbound/Bale sending. Plan this with the user only after retrieval baseline is accepted.
+- No broad workflow edits, reindexing, or data writes before the relevant read-only test identifies a concrete fault.
+
+## Retrieval acceptance criteria (initial draft to be executed)
+
+- Exact filters: returned records must satisfy every hard filter; no false positives. For a known exact-match test, every expected match in the test catalog must be returned within the endpoint's limit.
+- Direct ID: when filtering by a known Product_ID or Service_ID, return exactly that record and verify identity plus business fields, not only status=success or acknowledgment.
+- Semantic unfiltered search: run a fixed set of short, natural, varied queries. Record top-5/top-10 IDs, positions and fields. Each narrow query should place at least one valid expected item in top 3 (or document why this cannot be required). Broad query quality should be scored against an explicit expected relevant set; similar-but-wrong vehicle/category records must not be silently called correct.
+- Ranges: test only range operators already implemented by the live gateway. Results must obey numeric boundaries exactly.
+- Coverage: compare authoritative source row IDs/count against read-backs from the index. Keep source row count, upsert acknowledgments, read-back count and search result count distinct.
+- No hidden fallback: do not weaken hard filters merely to get results. If a strict query is empty, report zero; any relaxed/semantic fallback must be an explicit, separately tested strategy.
+- Genericity: domain names, source names, identity fields and supported filter fields are read from Business Config/approved tasks wherever the contract allows; domain-specific details remain in the relevant specialized builder or adapter. Do not claim arbitrary unseen domains work without a configured source and adapter.
+- Token efficiency: measure each model node's prompt input from actual upstream data. Remove fields only when that node cannot use them for its decision. Preserve context for contextual follow-ups and historical references; compact by role/domain, not by arbitrary truncation of useful evidence.
+
+## Completed work before any more changes
+
+1. Read the user's historical design discussion on domain-generic query builders and token input reduction.
+2. Read current GitHub project state and current live workflow. Current templates already project a bounded subset of business/customer data into Request Validator, Planner, Task Generator, dependency routing, domain Query Builders, and Resolution Agent. Therefore do not assume every agent receives the entire raw context; inspect actual run-time rendered prompts before optimizing.
+3. Save and verify the sanitized live workflow snapshot above.
+4. This checkpoint is a durable resume point. If a tool or message fails, resume from the next action below instead of repeating these steps.
+
+## Current stage / next exact action
+
+Stage 1: read-only retrieval baseline. Next, verify the authoritative Service source and identify its full set of Service_ID values. Then use the existing read-only Product Indexer search gateway to compare direct-ID read-backs and a small fixed semantic query suite against those records. Do not change Qdrant, Sheet data, node prompts, or workflow connections until actual-vs-expected results isolate a fault.
+
+After every coherent milestone:
+- append a dated entry to SESSION_LOG.md;
+- update this checkpoint with completed stage, new evidence, and next exact action;
+- update NEXT_ACTION.md to the single next action;
+- fetch changed files back from GitHub and verify their contents.
