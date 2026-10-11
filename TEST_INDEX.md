@@ -1,26 +1,17 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T16:52:05.585Z
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T17:26:18.749Z
 
-- Last indexed test: **T-094** (follow-up executions 2330/2337 also passed; T-092 Guard refinement final accepted execution 2346).
-- Last fully completed logical test before currency resolution: **T-086 → executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS**.
-- Current logical task: **T-095 — audit Answer System role-specific input projections from mixed-domain Execution 2321; next, preserve evidence/currency/coverage/question state while reducing only evidenced redundant context.**
-- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `629926f7-2822-44bf-8270-9d2f4c8b0730` / 71 nodes / inactive and unpublished / activeVersionId=null / zero production triggers.
-- T-087 synthetic final regression: Execution 2281 succeeded to Response Guard after the final Guard-code edits. Product result was two price-bearing records with Inventory null/absent, no quality evidence, `ask_now=null`; Guard returned `partial/review_required`, preserved unknown currency/inventory, did not make a quality claim and did not ask the deferred CRM question.
-- T-087 scenario runs:
-  - 2275 — product retrieval `error`: ask_now null despite deferred location question; error disclosure appended.
-  - 2276 — two products, price present, inventory null/absent, no quality evidence: currency, inventory and quality limitations recorded.
-  - 2277 — service retrieval `partial`, missing price/availability: unsupported “available” claim removed; price/booking remain unresolved.
-  - 2278 — product Inventory=0: correctly stated out-of-stock from explicit zero.
-  - 2279 — retrieval `missing_result`: no reliable-result disclosure appended.
-  - 2280 — retrieval `empty`: says no matching product found, which alone does not prove out-of-stock; deferred question not asked.
-  - Early iterations 2266, 2268, 2269, 2270, 2272 exposed intermediate issues and are preserved in SESSION_LOG.md.
-- Last edits: Response Guard tracks missing price per record and deduplicates diagnostics; schema validation passed and final runtime regression 2281 also passed.
-- Main workflow remains inactive/unpublished; final T-087 test nodes were removed, workflow is back to 71 nodes; TEMP caller nodes are disabled; Response Guard has no outgoing connection. No workflow activation/publication, outbound message, or business-data writes.
-- User expressly asked not to change the Gemini key or Qdrant security/network settings; unchanged.
-- Final sanitized snapshot: `backups/bale_crm_2_t087_final_2026-10-11.json`.
-- Full T-087 report: `backups/bale_crm_2_t087_edge_cases_2026-10-11.json`.
-- Immediate next action: T-089 live draft-only product-only and service-only acceptance tests. A001's pilot unit is currently Toman via workflow override; the Sheet was not changed. Other businesses remain unconfigured unless they provide an explicit price_currency_unit.
+- Last closed acceptance items: **T-091 source/schema gap confirmed; T-092 exact-identifier Guard accepted on Execution 2346; T-093 standard product Execution 2317 passed; T-094 mixed-domain Executions 2321/2330/2337 passed within scope.**
+- Current task: **T-095 role-specific Answer System projection audit — baseline Execution 2321 audited read-only; one redundant cross-domain task projection identified; single-change attempt has unconfirmed outcome pending live n8n read-back. No post-change test execution exists.**
+- Baseline execution: 2321, status=success, 2026-10-11T16:23:21.353Z–16:25:09.089Z; all six Answer System agents and Response Guard succeeded.
+- Pre-attempt workflow state last verified live: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `629926f7-2822-44bf-8270-9d2f4c8b0730` / 71 nodes / inactive/unpublished / activeVersionId=null / zero production triggers. The current live version after the timed-out update is not yet verified.
+- T-095 audit report: `backups/bale_crm_2_t095_projection_audit_2026-10-11.json`; pre-change sanitized snapshot: `backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json`.
+- Baseline combined character-count proxies (prompt projection + system prompt): Customer State 5,142; CRM Questions 6,096; Product Evidence 4,548; Service Evidence 4,828; Response Strategy 8,124; Response Writer 10,959. These are character counts, not exact tokens.
+- Concrete redundancy: Product Evidence and Service Evidence each receive task details from the other domain. Intended first change narrows only Product Evidence's request projection to message + requested domains + product tasks, preserving product status, records, customer priorities, and the system prompt.
+- **Important blocker:** the n8n update call timed out before a returned validator/update/read-back result; following n8n reads failed with connection errors. Do not classify the change as applied or unapplied without live read-back. Do not test or mutate again until this is resolved.
+- Exact code reference: Product source has no SKU/Product_Code/Model_Code column; Execution 2346 correctly treated Product_ID 1016 as a similar catalog candidate, not a confirmed P-206-55 match. Do not infer a mapping.
+- Continue via `NEXT_ACTION.md` and `SESSION_COORDINATION.md`.
 
 ## قرارداد شماره‌گذاری
 
@@ -245,3 +236,13 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - Final cleanup LIVE_VERIFIED: main workflow versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, zero production triggers; TEMP caller nodes disabled/input restored; source helper archived and probe nodes removed; Response Guard disconnected; no Sheets/Qdrant/CRM writes/messages/publication.
 - Snapshots: `backups/bale_crm_2_t091_t094_source_and_guard_acceptance_2026-10-11.json`, `backups/bale_crm_2_t091_final_pre_cleanup_2026-10-11.json`, `backups/bale_crm_2_t091_pre_guard_greeting_2026-10-11.json`.
 - Next logical test: **T-095**, audit role-specific Answer System input projections and context size using the existing mixed-domain Execution 2321; do not start by re-running retrieval tests.
+
+
+## T-095 — Answer System input-projection audit (IN PROGRESS; no test verdict)
+- recorded_at_utc: 2026-10-11T17:26:18.749Z.
+- Baseline: Execution 2321, already recorded under T-094; it is reused as evidence, not counted as a new T-095 execution.
+- All six model-backed answer agents and Response Guard succeeded on the baseline mixed-domain request.
+- Read-only rendered-input character-count proxy report written to `backups/bale_crm_2_t095_projection_audit_2026-10-11.json`.
+- Pre-change backup committed before a one-field Product Evidence projection update attempt: `backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json`.
+- The n8n update/read-back call timed out; subsequent n8n reads returned connection failure. Whether the single property update committed is not yet known. No test was run after it. **Status: BLOCKED_PENDING_LIVE_READBACK, not PASS/FAIL.**
+- Immediate continuation: read the live version and Product Evidence Analyst text, reconcile with the saved snapshot, then validate/apply only if still unchanged; run one controlled mixed-domain regression only after the live state is known.
