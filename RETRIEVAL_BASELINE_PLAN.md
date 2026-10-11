@@ -58,3 +58,16 @@ Important historical principle: do not run three searches plus three extra LLM a
 - Token/TPM failures either reduced with a demonstrated input improvement or logged as provider quota, not confused with logic failure.
 - No workflow publish, outbound message, or live data write.
 - Completion report distinguishes PASS / PARTIAL / BLOCKED / NOT TESTED and lists what was not tested.
+
+
+## Live progress as of 2026-10-11 (reuse existing executions)
+- [x] Product source/index coverage: Product_IDs 1001–1020 independently read back in earlier documented tests.
+- [x] Service source/index coverage: Service_IDs 2001–2050, 50/50 source-to-index parity, zero field mismatch (Execution 2102).
+- [x] Product exact-filter smoke: query plus car/category/brand gives IDs 1004 and 1005 only (Execution 2153).
+- [x] Service exact-filter smoke: car/category/related_product gives IDs 2002 and 2001 only (Execution 2147).
+- [x] At least one no-filter product semantic query assessed (Execution 2152): useful candidates ranked first, but weak cross-constraint precision lower in top 10.
+- [x] At least one no-filter service paraphrase assessed (Execution 2145): desired services rank first, but related services and other cars also enter top 10.
+- [~] Caller/task-builder propagation: not currently validated; Execution 2151 had stale-looking Edit Fields output and a Planner provider rate-limit error. Needs resolution of input/pin state before changing prompts.
+- [ ] Continue no-filter semantic queries for distinct product intents and evaluate rank against source truth; only then decide whether any embedding/text/top-k adjustment is justified.
+- [ ] Inspect actual request payloads for the few LLM nodes that matter, then adjust one input projection at a time with a usable live test. Keep useful follow-up context; do not blindly remove customer context.
+- [ ] Final acceptance report + proper restore-capable backup before the Answer System phase. The new JSON created this session is a sanitized reference snapshot, not a native restore guarantee.
