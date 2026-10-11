@@ -1,19 +1,16 @@
 # اقدام بعدی واحد
 
 - تاریخ: 2026-10-11
-- هدف: قطعی‌کردن فیلترهای relation-rule بدون اتکا به خروجی تصادفی مدل.
+- هدف: تأیید تغییر context gate در Planner و برگرداندن caller test به حالت امن.
 
-## آخرین نتیجه
-- Execution 2182: PASS برای ورودی «تعویض روغن موتور برای پژو 206»؛ Task Generator و Service Query Builder هر سه فیلتر category/car/related_product را حفظ کردند، و مسیر به Knowledge Builder رسید.
-- Execution 2185: FAIL برای همان قرارداد؛ category دوباره حذف شد، با اینکه relation rule و mapping در config موجود بودند. Query Builder درست عمل کرد و دو فیلتر دریافتی را بدون تغییر حفظ کرد.
-- نتیجه: prompt-only relation preservation ناپایدار است. منبع رابطهٔ معتبر وجود دارد، پس باید constraintهای موجود در config به‌صورت deterministic تکمیل شوند.
-- Task Generator context payload: 2286 chars؛ systemMessage فشرده: 2376 chars. برآورد combined character proxy نسبت به baseline 13.7% کمتر است؛ token count واقعی در execution ثبت نشده است.
-
+## نتیجهٔ اخیر
+- Execution 2188 PASS برای deterministic relation filter enforcement: فیلترهای category/car/related_product تا Query Builder و Knowledge Builder حفظ شدند.
+- Planner Agent text projection برای کاهش context غیرضروری تغییر کرده و Execution 2191 با ورودی ثابت شروع شده است. آخرین وضعیت running است؛ هنوز output نودها در دسترس نبود.
+ 
 ## اقدام بعدی واحد
-یک Code node سبک و configuration-driven با نام `Enforce Configured Relation Filters` بین Task Generator Agent و ورودی دوم Merge4 اضافه کن. فقط rule مربوط به target domain را بررسی کند، با مقایسهٔ User_Message + mission + فیلترهای موجود یک rule غیرمبهم را انتخاب کند، و هر constraint گمشده‌ای را که به filter_fields / optional_filter_fields از target domain map می‌شود اضافه کند. فیلترهای موجود را overwrite نکند و هیچ field/value خارج از config نسازد. سپس همان ورودی ثابت را اجرا کن؛ انتظار سه فیلتر category=تعویض و سرویس، car=پژو 206 و related_product=روغن موتور تا Query Builder و Knowledge Builder است.
+همان Execution 2191 را تا خروجی نهایی پیگیری کن. معیار قبولی: Request Validator=planner/business_request، Planner required_domains=[service], optional_domains=[]، Task Generator و Enforce Configured Relation Filters با category=تعویض و سرویس، car=پژو 206، related_product=روغن موتور، Query Builder فیلترها را حفظ کند و اجرا به Knowledge Builder برسد. پس از نتیجه، TEMP Caller Test Trigger و TEMP Caller Test Input را disabled کن و read-back بگیر؛ workflow نباید publish شود.
 
-## محدودیت تست
-- قبل از تغییر، از backup `backups/bale_crm_2_before_relation_filter_enforcer_2026-10-11.json` استفاده کن.
-- workflow inactive/unpublished بماند؛ TEMP caller nodes فقط هنگام اجرای تست enabled و بعد disabled شوند.
-- CRM واقعی/تست کامل CRM Lookup و technical_specs خارج از دامنه‌اند؛ هرگز مسیر ارسال Bale را وصل یا publish نکن.
-- پس از PASS، token/context audit را روی Planner Agent ادامه بده؛ Request Validator برای ورودی‌های دارای follow-up/history/preferences اکنون context شرطی دارد.
+## پس از قبولی
+- تست کوتاه context برای یک follow-up/history درخواست انجام بده تا Planner context gate فقط پیام‌های واضح را بدون history خلاصه کند؛ اگر روش تست caller قابل استفاده است، پس از تغییر موقت حتماً به ورودی ثابت بازگردان.
+- سپس ممیزی متمرکز context روی CRM Dependency Check Agent (برای ارجاع تاریخی) انجام بده. PASSهای Product/Service retrieval و parity را تکرار نکن.
+- پس از جمع‌شدن retrieval baseline، backup sanitized جدید بگیر و گزارش PASS/PARTIAL/BLOCKED بده. پاسخ‌ساز Multi-Agent و Bale send path خارج از این فاز هستند.
