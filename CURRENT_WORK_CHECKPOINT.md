@@ -179,3 +179,10 @@ After every coherent milestone:
 - Service Lookup: count=10; Service_IDs 2001 and 2002 (oil-change services with 5W30 / 10W40) ranked first/second; other same-car services followed. Knowledge Builder received the results.
 - Interpretation: PASS for caller route/domain and user_id propagation; PARTIAL for filter precision because Task Generator did not produce the supported related_product filter even though the current Business Config relation_rules defines engine-oil-to-oil-change mapping. Determine if the relation rule was absent from Task Generator's input or ignored by its prompt before changing anything.
 - Next action: rollback temporary nodes/connections, read back 47-node inactive/unpublished state, then inspect only Task Generator's current input projection and system prompt.
+
+
+## Recovery note — n8n connection failure after execution 2162
+- Two consecutive n8n get_workflow_details calls failed with transport error UNAVAILABLE / McpServerError: Connection failed.
+- Therefore the temporary harness rollback has not been performed or verified. Treat both temporary nodes and both temporary connections as still present until a successful live read proves otherwise.
+- Latest confirmed workflow state is versionId eec064c0-85a6-41ad-9421-de2f3ba0bf1f, updatedAt 2026-10-11T04:32:10.760Z, 49 nodes, inactive/unpublished. Original Edit Fields values were unchanged.
+- Immediate next action: when n8n access returns, remove the temporary connections and nodes, verify 47 nodes/no TEMP nodes/original Edit Fields/inactive state, then inspect Task Generator's input projection and prompt. Do not start another execution before rollback.
