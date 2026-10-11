@@ -1372,3 +1372,11 @@ Product Indexer review:
 - Temporary route restoration LIVE-VERIFIED after execution: main workflow current version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0; both TEMP Caller Test nodes disabled; TEMP input code restored to its original service-only request and connection restored to Identify Business; Response Guard has no outgoing/send connection. No Sheet or business-data writes and no outbound messages.
 - Limitations: saved retrieval aggregation was used; live retrieval and message-send path were not tested. This closes T-095 projection/answer-path acceptance as **PASS WITH LIMITATIONS**, not a full live end-to-end or send-path pass.
 - User direction: leave Google Sheets untouched until response and message-send paths are tested. Next task is read-only inspect and controlled test of the outbound Bale send path via mock/test destination; do not publish or send to a real customer without explicit approval.
+
+
+## Outbound message-path inspection — blocked by MCP visibility, no sending performed
+- recorded_at_utc: 2026-10-11T20:17:22.430Z.
+- Read-only inspection of main workflow `bale_crm 2` after T-095 cleanup confirmed version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, inactive/unpublished, 71 nodes, no send-related node detected, and `Response Guard` has no outgoing connection.
+- Workflow search found an older `bale_crm` workflow ID `AmF6qbmcUcx46BqE`, inactive with one trigger but `availableInMCP=false`. `get_workflow_details` returned: “Workflow is not available in MCP. Enable MCP access from the workflow card in the workflows list, or from the workflow settings.”
+- Node search returned no dedicated Bale send node. Generic HTTP Request exists, but without the inaccessible workflow graph no endpoint/credential/path can be confirmed. No endpoint guessed, no node added, no workflow published/activated, no outbound message sent.
+- Next: user enables MCP access on the existing `bale_crm` workflow card/settings (do not activate/publish). Then inspect its actual sender read-only and run a controlled test with a mock/test destination. Keep Google Sheets deferred until answer + send paths are tested.
