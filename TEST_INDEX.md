@@ -1,24 +1,19 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## T-095 latest continuation checkpoint — 2026-10-11T17:44:13.823Z UTC
+## T-095 latest continuation checkpoint — 2026-10-11T18:35:03.368Z UTC
 
-- The role-specific projection change is applied and was read back successfully on workflow bale_crm 2 (ID 5JoiNHqrA5YFLnYS), version 21cfd1c6-860d-4ac0-96d6-b5cf755b294d. Only Product Evidence Analyst.parameters.text changed in that operation; the product task projection retains message, requested_domains, and product-only tasks.
-- Workflow was confirmed inactive/unpublished (active=false, activeVersionId=null); Response Guard still has no outgoing connection.
-- For one controlled mixed-domain regression, TEMP Caller Test Trigger and TEMP Caller Test Input were temporarily enabled and the input set to the same Peugeot 206 battery + oil-change request used in baseline Execution 2321. Live read-back confirmed those temporary settings in workflow version 0d5742f3-e18f-424d-9607-ba18913ae45c; the workflow remained inactive/unpublished.
-- Manual execution 2349 started at 2026-10-11T17:42:36.316Z. Status could not be read because n8n MCP calls repeatedly returned connection failures. Attempts to read and restore the temporary test setup also failed. Do not infer execution success/failure; do not launch a duplicate.
-- Immediate next action: re-establish n8n read access; inspect the live workflow and execution 2349; restore TEMP Caller Test Trigger and TEMP Caller Test Input to disabled=true, reset TEMP Caller Test Input jsCode to the original service-only value (تعویض روغن موتور برای پژو 206), and read back to confirm. Do not publish/activate, write to CRM/Sheets/Qdrant, or execute another test until restoration and the existing execution status are confirmed.
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T17:44:13.823Z UTC
+- **LIVE_VERIFIED:** the Product Evidence Analyst request projection is applied and read back. Workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) currently has versionId `a8301613-dddc-421b-8ace-8e2926d91209`, remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), and still has 71 nodes. Only the Product Evidence Analyst CURRENT REQUEST projection was the intended persistent change; its product-only task filter remains present.
+- **EXECUTION_VERIFIED:** manual Execution 2349 started `2026-10-11T17:42:36.316Z`, stopped `2026-10-11T17:43:58.834Z`, status `error`. Upstream retrieval/planning reached Knowledge Builder successfully, but `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard ran. This is **not** a pass/fail verdict on the projection; do not count it as a regression pass.
+- **LIVE_VERIFIED restoration:** `TEMP Caller Test Trigger` and `TEMP Caller Test Input` are both disabled. TEMP input code is restored to the original service-only request: `تعویض روغن موتور برای پژو 206`. The workflow remains inactive/unpublished; Response Guard has no outgoing connection.
+- **Next:** one retry of the same logical T-095 mixed product+service regression is allowed because Execution 2349 is confirmed stopped and the temporary route is restored. Before retry, update this checkpoint, temporarily set the same mixed input and enable only the two existing TEMP caller nodes; read back; execute one manual run and inspect that execution ID only. Afterward restore the service-only input and disable both nodes, then read back. If the same Groq connection error recurs, stop and mark T-095 blocked/inconclusive; do not launch another duplicate.
+- No production activation, outbound messages, or Google Sheets/Qdrant/CRM writes have been performed as part of this audit. Keep all existing guardrails.
 
-- Last closed acceptance items: **T-091 source/schema gap confirmed; T-092 exact-identifier Guard accepted on Execution 2346; T-093 standard product Execution 2317 passed; T-094 mixed-domain Executions 2321/2330/2337 passed within scope.**
-- Current task: **T-095 projection change applied and read back; controlled mixed-domain Execution 2349 started, but status and test-path restoration are unverified due to n8n MCP connection failures. No pass/fail verdict assigned yet.**
-- Baseline execution: 2321, status=success, 2026-10-11T16:23:21.353Z–16:25:09.089Z; all six Answer System agents and Response Guard succeeded.
-- Historical pre-change state: bale_crm 2 / ID 5JoiNHqrA5YFLnYS / versionId 629926f7-2822-44bf-8270-9d2f4c8b0730 / inactive-unpublished / 71 nodes. Post-change projection was verified in version 21cfd1c6-860d-4ac0-96d6-b5cf755b294d; temporary test setup was verified in version 0d5742f3-e18f-424d-9607-ba18913ae45c, still inactive/unpublished. Execution 2349 started at 2026-10-11T17:42:36.316Z; current status unknown. Restoration attempts failed due to connection errors.
-- T-095 audit report: `backups/bale_crm_2_t095_projection_audit_2026-10-11.json`; pre-change sanitized snapshot: `backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json`.
-- Baseline combined character-count proxies (prompt projection + system prompt): Customer State 5,142; CRM Questions 6,096; Product Evidence 4,548; Service Evidence 4,828; Response Strategy 8,124; Response Writer 10,959. These are character counts, not exact tokens.
-- Concrete redundancy: Product Evidence and Service Evidence each receive task details from the other domain. Intended first change narrows only Product Evidence's request projection to message + requested domains + product tasks, preserving product status, records, customer priorities, and the system prompt.
-- **Important blocker:** the n8n update call timed out before a returned validator/update/read-back result; following n8n reads failed with connection errors. Do not classify the change as applied or unapplied without live read-back. Do not test or mutate again until this is resolved.
-- Exact code reference: Product source has no SKU/Product_Code/Model_Code column; Execution 2346 correctly treated Product_ID 1016 as a similar catalog candidate, not a confirmed P-206-55 match. Do not infer a mapping.
-- Continue via `NEXT_ACTION.md` and `SESSION_COORDINATION.md`.
+## T-095 status before retry
+- Logical test: T-095 — Answer System Product Evidence request projection audit/regression.
+- Baseline: Execution 2321 passed before the projection change.
+- Attempt 1: Execution 2349 `error` due to `Connection error.` in `Groq - Customer State [GPT-OSS-120B]`; Product Evidence Analyst and Response Guard were not reached. Result: BLOCKED/INCONCLUSIVE for the projection hypothesis, not a FAIL of projection logic.
+- Restoration after attempt 1 is LIVE_VERIFIED: TEMP Caller Test Trigger/Input disabled, input reset to service-only.
+- Next execution ID: not assigned yet. One same-scenario retry is planned; do not create a new logical Test ID or parallel execution.
 
 ## قرارداد شماره‌گذاری
 
