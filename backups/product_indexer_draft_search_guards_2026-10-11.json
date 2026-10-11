@@ -1,0 +1,921 @@
+{
+  "snapshot_type": "sanitized_n8n_workflow_snapshot",
+  "warning": "Current draft and active graph summary for inspection/rollback; secrets redacted; not guaranteed directly importable.",
+  "workflow": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "active": true,
+    "versionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "triggerCount": 3,
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "nodes": [
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+            "mode": "list",
+            "cachedResultName": "Bale_CRM_Test",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1035871870,
+            "mode": "list",
+            "cachedResultName": "product",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit#gid=1035871870"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1088,
+          448
+        ],
+        "id": "b7d0be0e-0622-4d2b-87d8-22f9fe248352",
+        "name": "Get row(s) in sheet",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "jsCode": "return $input.all().map(item => {\n  const root = item.json || {};\n  const p = root.body || root || {};\n  const mode = String(p.mode || p.operation || \"index\").trim().toLowerCase();\n\n  if (mode === \"search\") {\n    const query = String(p.query ?? \"\").trim();\n    if (!query) throw new Error(\"Retrieval search requires a non-empty query.\");\n\n    const requestedDomain = String(\n      p.domain ||\n      (String(p.lookup_type || \"\").toLowerCase().startsWith(\"service\") ? \"service\" : \"product\")\n    ).trim().toLowerCase();\n\n    if (![\"product\", \"service\"].includes(requestedDomain)) {\n      throw new Error(\"Unsupported retrieval domain: \" + requestedDomain);\n    }\n\n    const collection = requestedDomain === \"service\" ? \"services\" : \"products\";\n    const sourceFilters = p.filters && typeof p.filters === \"object\" ? p.filters : {};\n    const filters = {};\n    const must = [];\n\n    function addExactFilter(field, qdrantKey, rawValue) {\n      if (rawValue === undefined || rawValue === null) return;\n      if (typeof rawValue === \"object\") {\n        throw new Error(\"Filter '\" + field + \"' must be a single exact value.\");\n      }\n      const value = typeof rawValue === \"string\" ? rawValue.trim() : rawValue;\n      if (value === \"\") return;\n      filters[field] = value;\n      must.push({ key: qdrantKey, match: { value } });\n    }\n\n    function addRecordIdFilter(field, qdrantKey, rawValue) {\n      if (rawValue === undefined || rawValue === null) return;\n      if (typeof rawValue === \"object\") {\n        throw new Error(\"Record identifier filter '\" + field + \"' must be a single value.\");\n      }\n      let value = rawValue;\n      if (typeof value === \"string\") {\n        value = value.trim();\n        if (!value) return;\n        // Qdrant payload IDs are numeric in these catalogs; normalize numeric strings\n        // so a CRM-resolved \"1004\" matches the stored integer 1004.\n        if (Number.isFinite(Number(value))) value = Number(value);\n      }\n      filters[field] = value;\n      must.push({ key: qdrantKey, match: { value } });\n    }\n\n    function toNumber(rawValue, label) {\n      if (typeof rawValue === \"number\" && Number.isFinite(rawValue)) return rawValue;\n      if (typeof rawValue !== \"string\") {\n        throw new Error(\"Numeric filter '\" + label + \"' must be a number.\");\n      }\n\n      const normalized = rawValue\n        .trim()\n        .replace(/[۰-۹]/g, d => String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d)))\n        .replace(/[٠-٩]/g, d => String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)))\n        .replace(/[٬,\\\\s]/g, \"\");\n\n      const value = Number(normalized);\n      if (!normalized || !Number.isFinite(value)) {\n        throw new Error(\"Numeric filter '\" + label + \"' has an invalid value.\");\n      }\n      return value;\n    }\n\n    function addNumericFilter(field, qdrantKey, rawValue) {\n      if (rawValue === undefined || rawValue === null) return;\n\n      if (typeof rawValue !== \"object\" || Array.isArray(rawValue)) {\n        const value = toNumber(rawValue, field);\n        filters[field] = value;\n        must.push({ key: qdrantKey, match: { value } });\n        return;\n      }\n\n      const aliases = {\n        gt: \"gt\",\n        gte: \"gte\",\n        lt: \"lt\",\n        lte: \"lte\",\n        min: \"gte\",\n        max: \"lte\",\n        min_value: \"gte\",\n        max_value: \"lte\"\n      };\n      const range = {};\n\n      for (const [inputKey, outputKey] of Object.entries(aliases)) {\n        if (rawValue[inputKey] !== undefined && rawValue[inputKey] !== null) {\n          range[outputKey] = toNumber(rawValue[inputKey], field + \".\" + inputKey);\n        }\n      }\n\n      if (rawValue.eq !== undefined && rawValue.eq !== null) {\n        const value = toNumber(rawValue.eq, field + \".eq\");\n        filters[field] = { eq: value };\n        must.push({ key: qdrantKey, match: { value } });\n        return;\n      }\n\n      if (Object.keys(range).length === 0) {\n        throw new Error(\n          \"Numeric filter '\" + field + \"' must use a number or one of gt/gte/lt/lte (min/max aliases are also supported).\"\n        );\n      }\n\n      filters[field] = range;\n      must.push({ key: qdrantKey, range });\n    }\n\n    function addNumericAliases(field, qdrantKey, source, aliasMap) {\n      const range = {};\n      for (const [alias, operator] of Object.entries(aliasMap)) {\n        if (source[alias] !== undefined && source[alias] !== null) {\n          range[operator] = toNumber(source[alias], alias);\n        }\n      }\n      if (Object.keys(range).length) {\n        filters[field] = { ...(filters[field] && typeof filters[field] === \"object\" ? filters[field] : {}), ...range };\n        must.push({ key: qdrantKey, range });\n      }\n    }\n\n    if (requestedDomain === \"product\") {\n      addRecordIdFilter(\"Product_ID\", \"metadata.Product_ID\", sourceFilters.Product_ID ?? sourceFilters.product_id ?? sourceFilters.id);\n      addExactFilter(\"brand\", \"metadata.Brand\", sourceFilters.brand);\n      addExactFilter(\"car\", \"metadata.Car\", sourceFilters.car);\n      addExactFilter(\"category\", \"metadata.Category\", sourceFilters.category);\n\n      addNumericFilter(\"price\", \"metadata.Price\", sourceFilters.price);\n      addNumericFilter(\"inventory\", \"metadata.Inventory\", sourceFilters.inventory);\n\n      addNumericAliases(\"price\", \"metadata.Price\", sourceFilters, {\n        min_price: \"gte\",\n        max_price: \"lte\",\n        price_min: \"gte\",\n        price_max: \"lte\",\n        price_gt: \"gt\",\n        price_gte: \"gte\",\n        price_lt: \"lt\",\n        price_lte: \"lte\"\n      });\n\n      addNumericAliases(\"inventory\", \"metadata.Inventory\", sourceFilters, {\n        min_inventory: \"gte\",\n        max_inventory: \"lte\",\n        inventory_min: \"gte\",\n        inventory_max: \"lte\",\n        inventory_gt: \"gt\",\n        inventory_gte: \"gte\",\n        inventory_lt: \"lt\",\n        inventory_lte: \"lte\"\n      });\n    } else {\n      addRecordIdFilter(\"Service_ID\", \"metadata.Service_ID\", sourceFilters.Service_ID ?? sourceFilters.service_id ?? sourceFilters.id);\n      addExactFilter(\"category\", \"metadata.Category\", sourceFilters.category ?? sourceFilters.service_type);\n      addExactFilter(\"car\", \"metadata.Car\", sourceFilters.car ?? sourceFilters.model);\n      addExactFilter(\"related_product\", \"metadata.Related_Product\", sourceFilters.related_product);\n      addExactFilter(\"brand\", \"metadata.Brand\", sourceFilters.brand);\n      addExactFilter(\"specification\", \"metadata.Specification\", sourceFilters.specification);\n      addExactFilter(\"availability\", \"metadata.Availability\", sourceFilters.availability);\n    }\n\n    return {\n      json: {\n        operation: \"search\",\n        domain: requestedDomain,\n        collection,\n        query,\n        text: query,\n        filters,\n        qdrant_filter: { must },\n        user_id: p.user_id ?? null\n      }\n    };\n  }\n\n  // Generic single-record indexing for the two configured business domains.\n  // Domain defaults to product to preserve the legacy product webhook contract.\n  const requestedDomain = String(\n    p.domain || (p.Service_ID !== undefined || p.service_id !== undefined ? \"service\" : \"product\")\n  ).trim().toLowerCase();\n\n  if (requestedDomain === \"service\") {\n    const serviceId = p.Service_ID ?? p.service_id ?? p.ID ?? p.id;\n    if (serviceId === undefined || serviceId === null || String(serviceId).trim() === \"\") {\n      throw new Error(\"Service indexing requires Service_ID.\");\n    }\n\n    const name = p.Name || \"\";\n    const category = p.Category || \"\";\n    const description = p.Description || \"\";\n    const brand = p.Brand || \"\";\n    const car = p.Car || \"\";\n    const relatedProduct = p.Related_Product ?? p.related_product ?? \"\";\n    const specification = p.Specification || \"\";\n    const price = p.Price ?? 0;\n    const duration = p.Duration || \"\";\n    const availability = p.Availability || \"\";\n\n    const text = `\nنام خدمت: ${name}\n\nدسته خدمت:\n${category}\n\nتوضیحات:\n${description}\n\nمحصول مرتبط:\n${relatedProduct}\n\nبرند:\n${brand}\n\nخودرو:\n${car}\n\nمشخصات:\n${specification}\n\nقیمت:\n${price}\n\nمدت زمان:\n${duration}\n\nوضعیت:\n${availability}\n`.trim();\n\n    const normalizedServiceId = typeof serviceId === \"string\" && /^[0-9]+$/.test(serviceId.trim())\n      ? Number(serviceId.trim())\n      : serviceId;\n\n    return {\n      json: {\n        operation: \"index\",\n        domain: \"service\",\n        collection: \"services\",\n        Service_ID: normalizedServiceId,\n        Name: name,\n        Category: category,\n        Car: car,\n        Related_Product: relatedProduct,\n        Brand: brand,\n        Specification: specification,\n        Price: price,\n        Duration: duration,\n        Availability: availability,\n        Description: description,\n        text\n      }\n    };\n  }\n\n  if (requestedDomain !== \"product\") {\n    throw new Error(\"Unsupported indexing domain: \" + requestedDomain);\n  }\n\n  const productId = p.Product_ID ?? p.product_id;\n  if (productId === undefined || productId === null || String(productId).trim() === \"\") {\n    throw new Error(\"Product indexing requires Product_ID.\");\n  }\n\n  const name = p.Name || \"\";\n  const category = p.Category || \"\";\n  const description = p.Description || \"\";\n  const brand = p.Brand || \"\";\n  const car = p.Car || \"\";\n  const price = p.Price ?? 0;\n  const inventory = p.Inventory ?? 0;\n\n  const text = `\nنام محصول: ${name}\n\nدسته:\n${category}\n\nتوضیحات:\n${description}\n\nبرند:\n${brand}\n\nخودرو:\n${car}\n\nقیمت:\n${price}\n\nموجودی:\n${inventory}\n`.trim();\n\n  const normalizedProductId = typeof productId === \"string\" && /^[0-9]+$/.test(productId.trim())\n    ? Number(productId.trim())\n    : productId;\n\n  return {\n    json: {\n      operation: \"index\",\n      domain: \"product\",\n      collection: \"products\",\n      Product_ID: normalizedProductId,\n      Name: name,\n      Category: category,\n      Price: price,\n      Inventory: inventory,\n      Brand: brand,\n      Car: car,\n      Description: description,\n      text\n    }\n  };\n});"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          560,
+          0
+        ],
+        "id": "1ddae811-5c3a-4e78-9cb8-7e2e90844a81",
+        "name": "Default Data Loader1"
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1040,
+          -160
+        ],
+        "id": "646487e3-d56e-4f25-87d3-2bedd949eada",
+        "name": "Merge"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-goog-api-key",
+                "value": "[REDACTED]"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ { content: { parts: [ { text: $json.text } ] } } }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          784,
+          0
+        ],
+        "id": "7ca0df7c-7fa3-45f2-b3cc-e6cb4fb4c6f0",
+        "name": "HTTP Gemini",
+        "retryOnFail": true,
+        "waitBetweenTries": 5000,
+        "maxTries": 3
+      },
+      {
+        "parameters": {
+          "method": "PUT",
+          "url": "http://host.docker.internal:6333/collections/products",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"vectors\": {\n    \"size\": 3072,\n    \"distance\": \"Cosine\"\n  }\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          848,
+          448
+        ],
+        "id": "18bd6389-b524-45fd-b320-e6389ba69bf2",
+        "name": "HTTP Request",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "041989bd-549c-4673-a845-88b9c12f4a87",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          288,
+          0
+        ],
+        "id": "6f3e68cb-926b-4fc8-919d-b7a09d74aeb4",
+        "name": "Webhook",
+        "webhookId": "041989bd-549c-4673-a845-88b9c12f4a87"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          608,
+          448
+        ],
+        "id": "63946ef6-46bc-4bc8-99ff-86668eaa0a48",
+        "name": "When clicking ‘Execute workflow’",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "method": "PUT",
+          "url": "={{ 'http://host.docker.internal:6333/collections/' + $('Default Data Loader1').item.json.collection + '/points' }}",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{\n(() => {\n  const d = $('Default Data Loader1').item.json;\n  const isService = d.domain === 'service' || d.collection === 'services';\n  const rawId = isService ? d.Service_ID : d.Product_ID;\n\n  if (rawId === undefined || rawId === null || String(rawId).trim() === '') {\n    throw new Error(isService ? 'Service_ID is required for service upsert.' : 'Product_ID is required for product upsert.');\n  }\n  if (!$json.embedding || !Array.isArray($json.embedding.values) || $json.embedding.values.length === 0) {\n    throw new Error('Embedding vector is missing for upsert.');\n  }\n\n  const id = typeof rawId === 'string' && /^[0-9]+$/.test(rawId.trim()) ? Number(rawId.trim()) : rawId;\n\n  const metadata = isService\n    ? {\n        Service_ID: id,\n        Name: d.Name ?? '',\n        Category: d.Category ?? '',\n        Car: d.Car ?? '',\n        Related_Product: d.Related_Product ?? '',\n        Brand: d.Brand ?? '',\n        Specification: d.Specification ?? '',\n        Price: d.Price ?? 0,\n        Duration: d.Duration ?? '',\n        Availability: d.Availability ?? '',\n        Description: d.Description ?? ''\n      }\n    : {\n        Product_ID: id,\n        Name: d.Name ?? '',\n        Category: d.Category ?? '',\n        Price: d.Price ?? 0,\n        Inventory: d.Inventory ?? 0,\n        Description: d.Description ?? '',\n        Brand: d.Brand ?? '',\n        Car: d.Car ?? ''\n      };\n\n  return {\n    points: [{\n      id,\n      vector: $json.embedding.values,\n      payload: {\n        pageContent: d.text,\n        metadata\n      }\n    }]\n  };\n})()\n}}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          1312,
+          0
+        ],
+        "id": "2460f24f-e28a-4f01-8713-73ee3db21bbc",
+        "name": "HTTP Qdrant1",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 1500
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "product-search",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "c7f4a61e-aeba-4ec2-9ccf-5856c9c89f52",
+        "name": "Product Search Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          240,
+          -400
+        ],
+        "webhookId": "96cbc361-9e9b-44ff-b460-de88bb0a9125"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.operation }}",
+                      "rightValue": "search",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "b1f8a001-79cd-4417-aec3-faa3816a3f10"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.operation }}",
+                      "rightValue": "index",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "fa5a11ed-a5fa-4b48-b93a-24d8d56df54a"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "c09b739c-4a27-454c-a9c4-4f4c95d33c7c",
+        "name": "Product Operation Switch",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.4,
+        "position": [
+          1328,
+          176
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ 'http://host.docker.internal:6333/collections/' + ($json.collection || 'products') + '/points/search' }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ { vector: $json.embedding.values, limit: 10, with_payload: true, filter: $json.qdrant_filter } }}",
+          "options": {}
+        },
+        "id": "f3f41602-3e9d-4aeb-bca3-b20a4f0472a7",
+        "name": "HTTP Qdrant Product Search",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          1536,
+          -16
+        ],
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 1000
+      },
+      {
+        "parameters": {
+          "jsCode": "const response = $input.first()?.json || {};\nconst source = $(\"Default Data Loader1\").first()?.json || {};\n\nconst rawPoints = Array.isArray(response.result)\n  ? response.result\n  : Array.isArray(response.points)\n    ? response.points\n    : [];\n\nif (source.domain === \"service\") {\n  const services = [];\n\n  for (const point of rawPoints) {\n    const payload = point?.payload || {};\n    const metadata = payload.metadata || payload;\n    const id = metadata.Service_ID ?? payload.Service_ID ?? point?.id;\n    if (id === undefined || id === null) continue;\n\n    services.push({\n      Service_ID: id,\n      Name: metadata.Name ?? payload.Name ?? \"\",\n      Category: metadata.Category ?? payload.Category ?? \"\",\n      Car: metadata.Car ?? payload.Car ?? \"\",\n      Related_Product: metadata.Related_Product ?? payload.Related_Product ?? \"\",\n      Brand: metadata.Brand ?? payload.Brand ?? \"\",\n      Specification: metadata.Specification ?? payload.Specification ?? \"\",\n      Price: metadata.Price ?? payload.Price ?? null,\n      Duration: metadata.Duration ?? payload.Duration ?? \"\",\n      Availability: metadata.Availability ?? payload.Availability ?? \"\",\n      Description: metadata.Description ?? payload.Description ?? \"\"\n    });\n  }\n\n  const unique = new Map();\n  for (const service of services) unique.set(String(service.Service_ID), service);\n  const cleanServices = Array.from(unique.values());\n\n  return [{\n    json: {\n      query: String(source.query || \"\"),\n      count: cleanServices.length,\n      services: cleanServices\n    }\n  }];\n}\n\nconst products = [];\nfor (const point of rawPoints) {\n  const payload = point?.payload || {};\n  const metadata = payload.metadata || payload;\n  const id = metadata.Product_ID ?? payload.Product_ID ?? point?.id;\n  if (id === undefined || id === null) continue;\n\n  products.push({\n    Product_ID: id,\n    Name: metadata.Name ?? payload.Name ?? \"\",\n    Category: metadata.Category ?? payload.Category ?? \"\",\n    Price: metadata.Price ?? payload.Price ?? null,\n    Inventory: metadata.Inventory ?? payload.Inventory ?? null,\n    Brand: metadata.Brand ?? payload.Brand ?? \"\",\n    Car: metadata.Car ?? payload.Car ?? \"\",\n    Description: metadata.Description ?? payload.Description ?? \"\"\n  });\n}\n\nconst unique = new Map();\nfor (const product of products) unique.set(String(product.Product_ID), product);\nconst cleanProducts = Array.from(unique.values());\n\nreturn [{\n  json: {\n    query: String(source.query || \"\"),\n    count: cleanProducts.length,\n    products: cleanProducts\n  }\n}];"
+        },
+        "id": "a91ee223-5ad7-4ebd-8e7b-92ca49c9b501",
+        "name": "Parse Product Search Results",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          -16
+        ]
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "service-search",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "c50c476a-585c-44a3-9a0e-0a4fbbd1f23d",
+        "name": "Service Search Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          240,
+          -640
+        ],
+        "webhookId": "74744052-f447-48c5-973e-1930fafac840"
+      },
+      {
+        "id": "f955c156-60ae-4537-94ae-2474225aeae3",
+        "name": "Validate Product Search Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          400,
+          -400
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "// Validate Product Search Webhook: this public route is query-only.\nconst root=$input.first()?.json||{};\nconst p=root.body&&typeof root.body===\"object\"?root.body:root;\nconst mode=String(p.mode||p.operation||\"\").trim().toLowerCase();\nif(mode!==\"search\") throw new Error(\"Product Search Webhook accepts mode=search only.\");\nconst domain=String(p.domain||\"product\").trim().toLowerCase();\nif(domain!==\"product\") throw new Error(\"Product Search Webhook accepts product domain only.\");\nif(!String(p.query||\"\").trim()) throw new Error(\"Product search query is required.\");\nreturn [{json:{...root,body:{...p,mode:\"search\",domain:\"product\"}}}];"
+        },
+        "notes": "Draft-only input guard: the product-search public endpoint can only perform query operations, never indexing."
+      },
+      {
+        "id": "fdf50076-444e-4924-822c-408bb226b816",
+        "name": "Validate Service Search Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          400,
+          -640
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "// Validate Service Search Webhook: this public route is query-only.\nconst root=$input.first()?.json||{};\nconst p=root.body&&typeof root.body===\"object\"?root.body:root;\nconst mode=String(p.mode||p.operation||\"\").trim().toLowerCase();\nif(mode!==\"search\") throw new Error(\"Service Search Webhook accepts mode=search only.\");\nconst domain=String(p.domain||\"service\").trim().toLowerCase();\nif(domain!==\"service\") throw new Error(\"Service Search Webhook accepts service domain only.\");\nif(!String(p.query||\"\").trim()) throw new Error(\"Service search query is required.\");\nreturn [{json:{...root,body:{...p,mode:\"search\",domain:\"service\"}}}];"
+        },
+        "notes": "Draft-only input guard: the service-search public endpoint can only perform query operations, never indexing."
+      }
+    ],
+    "connections": {
+      "Default Data Loader1": {
+        "main": [
+          [
+            {
+              "node": "HTTP Gemini",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Gemini": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge": {
+        "main": [
+          [
+            {
+              "node": "Product Operation Switch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Product Operation Switch": {
+        "main": [
+          [
+            {
+              "node": "HTTP Qdrant Product Search",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "HTTP Qdrant1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Qdrant Product Search": {
+        "main": [
+          [
+            {
+              "node": "Parse Product Search Results",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Default Data Loader1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Product Search Webhook": {
+        "main": [
+          [
+            {
+              "node": "Validate Product Search Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validate Product Search Request": {
+        "main": [
+          [
+            {
+              "node": "Default Data Loader1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Service Search Webhook": {
+        "main": [
+          [
+            {
+              "node": "Validate Service Search Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validate Service Search Request": {
+        "main": [
+          [
+            {
+              "node": "Default Data Loader1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "description": ""
+  },
+  "activeVersion": {
+    "versionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "nodes": [
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+            "mode": "list",
+            "cachedResultName": "Bale_CRM_Test",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1035871870,
+            "mode": "list",
+            "cachedResultName": "product",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit#gid=1035871870"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1088,
+          448
+        ],
+        "id": "b7d0be0e-0622-4d2b-87d8-22f9fe248352",
+        "name": "Get row(s) in sheet",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "jsCode": "return $input.all().map(item => {\n  const root = item.json || {};\n  const p = root.body || root || {};\n  const mode = String(p.mode || p.operation || \"index\").trim().toLowerCase();\n\n  if (mode === \"search\") {\n    const query = String(p.query ?? \"\").trim();\n    if (!query) throw new Error(\"Retrieval search requires a non-empty query.\");\n\n    const requestedDomain = String(\n      p.domain ||\n      (String(p.lookup_type || \"\").toLowerCase().startsWith(\"service\") ? \"service\" : \"product\")\n    ).trim().toLowerCase();\n\n    if (![\"product\", \"service\"].includes(requestedDomain)) {\n      throw new Error(\"Unsupported retrieval domain: \" + requestedDomain);\n    }\n\n    const collection = requestedDomain === \"service\" ? \"services\" : \"products\";\n    const sourceFilters = p.filters && typeof p.filters === \"object\" ? p.filters : {};\n    const filters = {};\n    const must = [];\n\n    function addExactFilter(field, qdrantKey, rawValue) {\n      if (rawValue === undefined || rawValue === null) return;\n      if (typeof rawValue === \"object\") {\n        throw new Error(\"Filter '\" + field + \"' must be a single exact value.\");\n      }\n      const value = typeof rawValue === \"string\" ? rawValue.trim() : rawValue;\n      if (value === \"\") return;\n      filters[field] = value;\n      must.push({ key: qdrantKey, match: { value } });\n    }\n\n    function addRecordIdFilter(field, qdrantKey, rawValue) {\n      if (rawValue === undefined || rawValue === null) return;\n      if (typeof rawValue === \"object\") {\n        throw new Error(\"Record identifier filter '\" + field + \"' must be a single value.\");\n      }\n      let value = rawValue;\n      if (typeof value === \"string\") {\n        value = value.trim();\n        if (!value) return;\n        // Qdrant payload IDs are numeric in these catalogs; normalize numeric strings\n        // so a CRM-resolved \"1004\" matches the stored integer 1004.\n        if (value !== \"\" && Number.isFinite(Number(value))) value = Number(value);\n      }\n      filters[field] = value;\n      must.push({ key: qdrantKey, match: { value } });\n    }\n\n    function toNumber(rawValue, label) {\n      if (typeof rawValue === \"number\" && Number.isFinite(rawValue)) return rawValue;\n      if (typeof rawValue !== \"string\") {\n        throw new Error(\"Numeric filter '\" + label + \"' must be a number.\");\n      }\n\n      const normalized = rawValue\n        .trim()\n        .replace(/[۰-۹]/g, d => String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d)))\n        .replace(/[٠-٩]/g, d => String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)))\n        .replace(/[٬,\\s]/g, \"\");\n\n      const value = Number(normalized);\n      if (!normalized || !Number.isFinite(value)) {\n        throw new Error(\"Numeric filter '\" + label + \"' has an invalid value.\");\n      }\n      return value;\n    }\n\n    function addNumericFilter(field, qdrantKey, rawValue) {\n      if (rawValue === undefined || rawValue === null) return;\n\n      if (typeof rawValue !== \"object\" || Array.isArray(rawValue)) {\n        const value = toNumber(rawValue, field);\n        filters[field] = value;\n        must.push({ key: qdrantKey, match: { value } });\n        return;\n      }\n\n      const aliases = {\n        gt: \"gt\",\n        gte: \"gte\",\n        lt: \"lt\",\n        lte: \"lte\",\n        min: \"gte\",\n        max: \"lte\",\n        min_value: \"gte\",\n        max_value: \"lte\"\n      };\n      const range = {};\n\n      for (const [inputKey, outputKey] of Object.entries(aliases)) {\n        if (rawValue[inputKey] !== undefined && rawValue[inputKey] !== null) {\n          range[outputKey] = toNumber(rawValue[inputKey], field + \".\" + inputKey);\n        }\n      }\n\n      if (rawValue.eq !== undefined && rawValue.eq !== null) {\n        const value = toNumber(rawValue.eq, field + \".eq\");\n        filters[field] = { eq: value };\n        must.push({ key: qdrantKey, match: { value } });\n        return;\n      }\n\n      if (Object.keys(range).length === 0) {\n        throw new Error(\n          \"Numeric filter '\" + field + \"' must use a number or one of gt/gte/lt/lte (min/max aliases are also supported).\"\n        );\n      }\n\n      filters[field] = range;\n      must.push({ key: qdrantKey, range });\n    }\n\n    function addNumericAliases(field, qdrantKey, source, aliasMap) {\n      const range = {};\n      for (const [alias, operator] of Object.entries(aliasMap)) {\n        if (source[alias] !== undefined && source[alias] !== null) {\n          range[operator] = toNumber(source[alias], alias);\n        }\n      }\n      if (Object.keys(range).length) {\n        filters[field] = { ...(filters[field] && typeof filters[field] === \"object\" ? filters[field] : {}), ...range };\n        must.push({ key: qdrantKey, range });\n      }\n    }\n\n    if (requestedDomain === \"product\") {\n      addRecordIdFilter(\"Product_ID\", \"metadata.Product_ID\", sourceFilters.Product_ID ?? sourceFilters.product_id ?? sourceFilters.id);\n      addExactFilter(\"brand\", \"metadata.Brand\", sourceFilters.brand);\n      addExactFilter(\"car\", \"metadata.Car\", sourceFilters.car);\n      addExactFilter(\"category\", \"metadata.Category\", sourceFilters.category);\n\n      addNumericFilter(\"price\", \"metadata.Price\", sourceFilters.price);\n      addNumericFilter(\"inventory\", \"metadata.Inventory\", sourceFilters.inventory);\n\n      addNumericAliases(\"price\", \"metadata.Price\", sourceFilters, {\n        min_price: \"gte\",\n        max_price: \"lte\",\n        price_min: \"gte\",\n        price_max: \"lte\",\n        price_gt: \"gt\",\n        price_gte: \"gte\",\n        price_lt: \"lt\",\n        price_lte: \"lte\"\n      });\n\n      addNumericAliases(\"inventory\", \"metadata.Inventory\", sourceFilters, {\n        min_inventory: \"gte\",\n        max_inventory: \"lte\",\n        inventory_min: \"gte\",\n        inventory_max: \"lte\",\n        inventory_gt: \"gt\",\n        inventory_gte: \"gte\",\n        inventory_lt: \"lt\",\n        inventory_lte: \"lte\"\n      });\n    } else {\n      addRecordIdFilter(\"Service_ID\", \"metadata.Service_ID\", sourceFilters.Service_ID ?? sourceFilters.service_id ?? sourceFilters.id);\n      addExactFilter(\"category\", \"metadata.Category\", sourceFilters.category ?? sourceFilters.service_type);\n      addExactFilter(\"car\", \"metadata.Car\", sourceFilters.car ?? sourceFilters.model);\n      addExactFilter(\"related_product\", \"metadata.Related_Product\", sourceFilters.related_product);\n      addExactFilter(\"brand\", \"metadata.Brand\", sourceFilters.brand);\n      addExactFilter(\"specification\", \"metadata.Specification\", sourceFilters.specification);\n      addExactFilter(\"availability\", \"metadata.Availability\", sourceFilters.availability);\n    }\n\n    return {\n      json: {\n        operation: \"search\",\n        domain: requestedDomain,\n        collection,\n        query,\n        text: query,\n        filters,\n        qdrant_filter: { must },\n        user_id: p.user_id ?? null\n      }\n    };\n  }\n\n  // Index operation. Keep the input schema mapped strictly to product fields.\n  const name = p.Name || \"\";\n  const category = p.Category || \"\";\n  const description = p.Description || \"\";\n  const brand = p.Brand || \"\";\n  const car = p.Car || \"\";\n  const price = p.Price ?? 0;\n  const inventory = p.Inventory ?? 0;\n\n  const text = `\nنام محصول: ${name}\n\nدسته:\n${category}\n\nتوضیحات:\n${description}\n\nبرند:\n${brand}\n\nخودرو:\n${car}\n\nقیمت:\n${price}\n\nموجودی:\n${inventory}\n`.trim();\n\n  return {\n    json: {\n      operation: \"index\",\n      domain: \"product\",\n      collection: \"products\",\n      Product_ID: p.Product_ID,\n      Name: name,\n      Category: category,\n      Price: price,\n      Inventory: inventory,\n      Brand: brand,\n      Car: car,\n      Description: description,\n      text\n    }\n  };\n});"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          560,
+          0
+        ],
+        "id": "1ddae811-5c3a-4e78-9cb8-7e2e90844a81",
+        "name": "Default Data Loader1"
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1040,
+          -160
+        ],
+        "id": "646487e3-d56e-4f25-87d3-2bedd949eada",
+        "name": "Merge"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-goog-api-key",
+                "value": "[REDACTED]"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ { content: { parts: [ { text: $json.text } ] } } }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          784,
+          0
+        ],
+        "id": "7ca0df7c-7fa3-45f2-b3cc-e6cb4fb4c6f0",
+        "name": "HTTP Gemini",
+        "retryOnFail": true,
+        "waitBetweenTries": 5000
+      },
+      {
+        "parameters": {
+          "method": "PUT",
+          "url": "http://host.docker.internal:6333/collections/products",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"vectors\": {\n    \"size\": 3072,\n    \"distance\": \"Cosine\"\n  }\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          848,
+          448
+        ],
+        "id": "18bd6389-b524-45fd-b320-e6389ba69bf2",
+        "name": "HTTP Request",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "041989bd-549c-4673-a845-88b9c12f4a87",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          288,
+          0
+        ],
+        "id": "6f3e68cb-926b-4fc8-919d-b7a09d74aeb4",
+        "name": "Webhook",
+        "webhookId": "041989bd-549c-4673-a845-88b9c12f4a87",
+        "disabled": false
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          608,
+          448
+        ],
+        "id": "63946ef6-46bc-4bc8-99ff-86668eaa0a48",
+        "name": "When clicking ‘Execute workflow’",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "method": "PUT",
+          "url": "http://host.docker.internal:6333/collections/products/points",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{\n{\n  \"points\": [\n    {\n      \"id\": $('Default Data Loader1').item.json.Product_ID,\n      \"vector\": $json.embedding.values,\n      \"payload\": {\n        \"pageContent\": $('Default Data Loader1').item.json.text,\n        \"metadata\": {\n          \"Product_ID\": $('Default Data Loader1').item.json.Product_ID,\n          \"Name\": $('Default Data Loader1').item.json.Name,\n          \"Category\": $('Default Data Loader1').item.json.Category,\n          \"Price\": $('Default Data Loader1').item.json.Price,\n          \"Inventory\": $('Default Data Loader1').item.json.Inventory,\n          \"Description\": $('Default Data Loader1').item.json.Description,\n          \"Brand\": $('Default Data Loader1').item.json.Brand,\n          \"Car\": $('Default Data Loader1').item.json.Car\n        }\n      }\n    }\n  ]\n}\n}}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          1312,
+          0
+        ],
+        "id": "2460f24f-e28a-4f01-8713-73ee3db21bbc",
+        "name": "HTTP Qdrant1"
+      },
+      {
+        "id": "c7f4a61e-aeba-4ec2-9ccf-5856c9c89f52",
+        "name": "Product Search Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          240,
+          -400
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "product-search",
+          "responseMode": "lastNode",
+          "responseData": "firstEntryJson",
+          "options": {}
+        },
+        "webhookId": "96cbc361-9e9b-44ff-b460-de88bb0a9125"
+      },
+      {
+        "id": "c09b739c-4a27-454c-a9c4-4f4c95d33c7c",
+        "name": "Product Operation Switch",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.4,
+        "position": [
+          1280,
+          180
+        ],
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.operation }}",
+                      "rightValue": "search",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "b1f8a001-79cd-4417-aec3-faa3816a3f10"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.operation }}",
+                      "rightValue": "index",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "fa5a11ed-a5fa-4b48-b93a-24d8d56df54a"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {}
+        }
+      },
+      {
+        "id": "f3f41602-3e9d-4aeb-bca3-b20a4f0472a7",
+        "name": "HTTP Qdrant Product Search",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          1536,
+          -20
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "={{ 'http://host.docker.internal:6333/collections/' + ($json.collection || 'products') + '/points/search' }}",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ { vector: $json.embedding.values, limit: 10, with_payload: true, filter: $json.qdrant_filter } }}",
+          "options": {}
+        }
+      },
+      {
+        "id": "a91ee223-5ad7-4ebd-8e7b-92ca49c9b501",
+        "name": "Parse Product Search Results",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          -20
+        ],
+        "parameters": {
+          "jsCode": "const response = $input.first()?.json || {};\nconst source = $(\"Default Data Loader1\").first()?.json || {};\n\nconst rawPoints = Array.isArray(response.result)\n  ? response.result\n  : Array.isArray(response.points)\n    ? response.points\n    : [];\n\nif (source.domain === \"service\") {\n  const services = [];\n\n  for (const point of rawPoints) {\n    const payload = point?.payload || {};\n    const metadata = payload.metadata || payload;\n    const id = metadata.Service_ID ?? payload.Service_ID ?? point?.id;\n    if (id === undefined || id === null) continue;\n\n    services.push({\n      Service_ID: id,\n      Name: metadata.Name ?? payload.Name ?? \"\",\n      Category: metadata.Category ?? payload.Category ?? \"\",\n      Car: metadata.Car ?? payload.Car ?? \"\",\n      Related_Product: metadata.Related_Product ?? payload.Related_Product ?? \"\",\n      Brand: metadata.Brand ?? payload.Brand ?? \"\",\n      Specification: metadata.Specification ?? payload.Specification ?? \"\",\n      Price: metadata.Price ?? payload.Price ?? null,\n      Duration: metadata.Duration ?? payload.Duration ?? \"\",\n      Availability: metadata.Availability ?? payload.Availability ?? \"\",\n      Description: metadata.Description ?? payload.Description ?? \"\"\n    });\n  }\n\n  const unique = new Map();\n  for (const service of services) unique.set(String(service.Service_ID), service);\n  const cleanServices = Array.from(unique.values());\n\n  return [{\n    json: {\n      query: String(source.query || \"\"),\n      count: cleanServices.length,\n      services: cleanServices\n    }\n  }];\n}\n\nconst products = [];\nfor (const point of rawPoints) {\n  const payload = point?.payload || {};\n  const metadata = payload.metadata || payload;\n  const id = metadata.Product_ID ?? payload.Product_ID ?? point?.id;\n  if (id === undefined || id === null) continue;\n\n  products.push({\n    Product_ID: id,\n    Name: metadata.Name ?? payload.Name ?? \"\",\n    Category: metadata.Category ?? payload.Category ?? \"\",\n    Price: metadata.Price ?? payload.Price ?? null,\n    Inventory: metadata.Inventory ?? payload.Inventory ?? null,\n    Brand: metadata.Brand ?? payload.Brand ?? \"\",\n    Car: metadata.Car ?? payload.Car ?? \"\",\n    Description: metadata.Description ?? payload.Description ?? \"\"\n  });\n}\n\nconst unique = new Map();\nfor (const product of products) unique.set(String(product.Product_ID), product);\nconst cleanProducts = Array.from(unique.values());\n\nreturn [{\n  json: {\n    query: String(source.query || \"\"),\n    count: cleanProducts.length,\n    products: cleanProducts\n  }\n}];"
+        }
+      },
+      {
+        "id": "c50c476a-585c-44a3-9a0e-0a4fbbd1f23d",
+        "name": "Service Search Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          240,
+          -640
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "service-search",
+          "responseMode": "lastNode",
+          "responseData": "firstEntryJson",
+          "options": {}
+        },
+        "webhookId": "74744052-f447-48c5-973e-1930fafac840"
+      }
+    ],
+    "connections": {
+      "Default Data Loader1": {
+        "main": [
+          [
+            {
+              "node": "HTTP Gemini",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Gemini": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Default Data Loader1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Product Search Webhook": {
+        "main": [
+          [
+            {
+              "node": "Default Data Loader1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge": {
+        "main": [
+          [
+            {
+              "node": "Product Operation Switch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Product Operation Switch": {
+        "main": [
+          [
+            {
+              "node": "HTTP Qdrant Product Search",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "HTTP Qdrant1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Qdrant Product Search": {
+        "main": [
+          [
+            {
+              "node": "Parse Product Search Results",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Service Search Webhook": {
+        "main": [
+          [
+            {
+              "node": "Default Data Loader1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "audit": {
+    "draft_only_changes": [
+      "Validate Product Search Request",
+      "Validate Service Search Request"
+    ],
+    "no_runtime_execution": true,
+    "no_publish": true
+  }
+}
