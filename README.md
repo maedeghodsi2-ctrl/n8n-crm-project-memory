@@ -38,6 +38,7 @@
 - [PROJECT_MASTER.md](PROJECT_MASTER.md): معماری و یافته‌های پایدار.
 - [RETRIEVAL_BASELINE.md](RETRIEVAL_BASELINE.md): ماتریس پذیرش PASS/PARTIAL/DEFERRED.
 - [RETRIEVAL_OUTPUT_CONTRACT.md](RETRIEVAL_OUTPUT_CONTRACT.md): قرارداد تجمیع خروجی محصول/خدمت/CRM و وضعیت‌های success/empty/error.
+- [RETRIEVAL_OUTPUT_CONTRACT.md](RETRIEVAL_OUTPUT_CONTRACT.md): قرارداد تجمیع خروجی محصول/خدمت/CRM و وضعیت‌های success/empty/error.
 - [SESSION_COORDINATION.md](SESSION_COORDINATION.md): شیوهٔ انتقال بین چت‌ها بدون مدیر مرکزی.
 - [AI_RULES.md](AI_RULES.md): قواعد کار و دیباگ.
 - [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md): ثبت شواهد و شماره‌گذاری.
