@@ -255,3 +255,11 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - EXECUTION_VERIFIED: query «تعویض فیلتر روغن برای پژو 206», filters empty, limit=10. Service_ID=2006 ranked #1; other cars/services occupy lower ranks. Target ranking PASS; exact specificity without filters PARTIAL.
 - No workflow/prompt/embedding/topK or business-data writes occurred.
 - Next action: «تعویض روغن گیربکس برای پژو 206», no filters, expected Service_ID=2030 in top-3. Then audit service index coverage against source rows, followed by node input/context token optimization.
+
+
+## Checkpoint 2026-10-11 — Service semantic smoke tests, Execution 2175
+- Three real no-filter service queries returned their expected service target(s) at the top: 2001/2002 (execution 2172), 2006 (2174), 2030 (2175). These establish target ranking on the tested examples only; they do not establish complete semantic quality or collection coverage.
+- Exact-task specificity without filters remains PARTIAL because related service types and other vehicles appear in the top-10.
+- No workflow, prompt, embedding, topK, Sheet, or Qdrant data changed in these tests.
+- Next action: read-only compare source Service_ID set with Qdrant services point IDs and relevant metadata. Only after coverage audit, proceed to token/context optimization.
+
