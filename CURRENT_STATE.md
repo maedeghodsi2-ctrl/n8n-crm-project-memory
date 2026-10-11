@@ -2,27 +2,28 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T13:16:00Z UTC.
+- Last update: 2026-10-11T13:20:30Z UTC.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **Six-role Answer System scaffold configured; all six roles now use GPT-OSS-120B after a controlled 20B-vs-120B comparison. Integrated Answer System test remains pending.**
-- Latest test: **T-085 expanded comparison / n8n Execution 2248 — PASS WITH LIMITATIONS**. All 12 role/model calls succeeded; conclusions are qualitative, from one pass only.
-- Next test: **T-086 — controlled draft-only integration test of the main Answer System**. Keep the main workflow inactive. No outbound messages and no writes to Sheets, Qdrant, or CRM.
-- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`fe43a3e3-084c-4649-b9e1-ed3ac899e899` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
-- Retrieval contract: `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` remains the fixed structured retrieval boundary.
-- Selected model routing in the main draft: all six role models use `openai/gpt-oss-120b`:
-  - Customer State & Style Analyst
-  - CRM Question Prioritizer
-  - Product Evidence Analyst
-  - Service Evidence Analyst
-  - Response Strategy Agent
-  - Response Writer Agent
-- The six role-specific Groq credentials were mapped to their corresponding main-draft model nodes. The dedicated credentials were used in the role-by-role comparison; all 12 calls (six roles × GPT-OSS-20B/120B) succeeded. The workflow-details tool redacts credential fields, so the read-back is not a display of the actual secret configuration.
-- T-085 expanded comparison: execution 2248, temporary workflow ID=`PKInWdGnIROlKiA9` (`TEMP Groq Model Benchmark 20B vs 120B`; archived after the run). Identical synthetic Persian task prompts were used for each model across all six roles. All 12 outputs were JSON-parseable after stripping Markdown fences. 120B had the cleaner customer-state output, preserved both unresolved price/stock requests in strategy, and gave the more focused customer-facing reply. 20B added Markdown fences on the state output, did not carry price/stock into its strategy unresolved list, and offered external-shop lookup in its final reply. Both models refrained from inventing price/stock; the service-status rule passed on both. This is one qualitative pass, not a statistically robust benchmark.
-- Qwen was not tested in Execution 2248, per the user’s explicit preference to avoid Qwen. Earlier T-085 attempts involving Qwen are preserved below for historical context; do not treat those older, output-limited comparisons as the model-selection basis for the final all-120B draft.
-- User explicitly requested no changes to the inline Gemini key in Product Indexer and said Qdrant auth/network/TLS configuration is not important to them. Those settings remain untouched.
-- No publish/activation, outbound Bale message, or Google Sheets/Qdrant/CRM write occurred. The temporary benchmark workflow was archived. Existing non-blocking `Edit Fields` disconnected-node warning remains.
-- Sanitized benchmark result: `backups/groq_model_comparison_2026-10-11_execution-2248.json`.
-- Next action pointer: `NEXT_ACTION.md`. Test progression: `TEST_INDEX.md`. Full history: `SESSION_LOG.md`; stable project design: `PROJECT_MASTER.md`.
+- Phase: **Six-role Answer System configured with Groq GPT-OSS-120B and runtime-tested in the inactive draft; safeguards fixed and verified, currency configuration remains unresolved.**
+- Latest logical test: **T-086 / executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS.** All runs completed to Response Guard. Final mixed product+service run 2252 correctly returned `partial/review_required` because price source rows have no currency unit.
+- Next test: **T-087 — resolve canonical price currency and verify response edge cases.** Do not guess Toman/Rial.
+- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`0a629870-85a9-4a0c-931b-6a2e44b8c975` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
+- All six main model nodes currently use `openai/gpt-oss-120b`: Customer State & Style; CRM Question Prioritizer; Product Evidence; Service Evidence; Response Strategy; Response Writer. Qwen is not used in the main draft.
+- Six named Groq credentials were assigned to their corresponding model nodes and individually verified in temporary Execution 2234 (all six returned `OK`). Role-by-role model comparison Execution 2248 also found 12/12 model calls succeeded, with GPT-OSS-120B cleaner on state/strategy/final reply in the tested cases. These are qualitative smoke tests, not a statistically robust benchmark. Official Groq model catalog: https://console.groq.com/docs/models.
+- Retrieval contract remains `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` is the fixed retrieval boundary.
+- T-086 findings and fixes:
+  - Execution 2235 exposed unsupported service-quality and 5W30 recommendation claims.
+  - Execution 2238 exposed a false `partial` label for full service coverage, invented “ریال”, and a deferred question leaking into the current reply.
+  - `Service Evidence Analyst` now mirrors upstream status metadata; successful complete retrieval with all rows included is `success`.
+  - `Build Response Writer Context` only forwards the exact CRM `ask_now` question and suppresses current deferred questions. Open complaints clamp sales intensity to `none`.
+  - `Response Strategy Agent` and `Response Writer Agent` prompts now explicitly prohibit unsupported quality claims, currency guesses, or unapproved current questions.
+  - `Response Guard` checks and removes unsupported currency/quality/question wording and evidence IDs. Execution 2252 verified it correctly returned `answer_status=partial`, `guard.status=review_required`, diagnostic `currency_unit_unspecified_in_source` when source currency was absent.
+- Current data gap: product/service prices are numeric but the source/business configuration contains no canonical currency-unit field. A correct response therefore marks price-bearing answers partial instead of inventing Toman or Rial. Resolve this before calling price answers production-ready.
+- Final sanitized snapshot: `backups/bale_crm_2_t086_final_2026-10-11.json`; detailed model/T-086 audit: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
+- Current safety state: both `TEMP Caller Test Trigger` and `TEMP Caller Test Input` are disabled; TEMP input restored to the service-only sample. `Response Guard` has no outgoing main connection. Workflow is inactive/unpublished with zero production triggers; no Bale message was sent and no Google Sheets/Qdrant/CRM write occurred.
+- User explicitly instructed not to change the Product Indexer's inline Gemini key and not to change Qdrant auth/network/TLS settings; those settings remain untouched.
+- Existing nonblocking warning: disconnected `Edit Fields`.
+- Next action pointer: `NEXT_ACTION.md`; test progression: `TEST_INDEX.md`; detailed history: `SESSION_LOG.md`.
 
 ## آخرین تست‌های بسته‌شده
 
@@ -104,3 +105,18 @@
 - T-085 is marked PASS WITH LIMITATIONS for dedicated credential availability and benchmark smoke coverage; T-086 is the next new logical test: controlled main-draft integration only.
 - The temporary benchmark and credential smoke workflows remain inactive/manual-only. No user-facing sends, production activation, or business-data writes were performed.
 - User specifically instructed not to change the Gemini key and Qdrant security/configuration; these remain untouched.
+
+
+## Latest checkpoint — T-086 Answer System integration and grounding fixes (2026-10-11T13:20:30Z)
+- Main live read-back: versionId=`0a629870-85a9-4a0c-931b-6a2e44b8c975`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
+- Current main-draft model routing read back as all six nodes = `openai/gpt-oss-120b`; all six roles remain wired to their matching Agent. No Qwen in main.
+- Execution 2235 (service-only) passed through Guard but exposed ungrounded claims about high quality and preference for 5W30. Fixed downstream prompts/guard rules.
+- Execution 2238 (product + service) passed through Guard but exposed inaccurate Service Evidence status=partial despite full coverage, invented currency “ریال”, and a current question copied from deferred candidates. Fixed the evidence status rule; deterministic writer context now passes only the exact `ask_now` question; Writer/Guard prohibit ungrounded comparisons and currency guesses.
+- Execution 2249 (service-only after first fixes): Service Evidence returned success 2/2 and writer emitted prices with explicit unknown currency, with no unsupported grade recommendation.
+- Execution 2252 (product + service after final fixes) success, final node Response Guard. Product 1016 / price 3,200,000 / inventory 5; Services 2001 and 2002 / price 250,000 / 30 minutes / explicit availability / grades 5W30 and 10W40. Both domain retrievals completed, all answer roles executed, and evidence IDs matched. Since no currency unit exists in source/config, Guard correctly set answer_status=partial, guard.status=review_required, diagnostic currency_unit_unspecified_in_source. This is a safe limitation, not a guessed currency.
+- Source and configuration were only read; no business rows changed. No outbound message, workflow publish/activation, Sheet/Qdrant/CRM write. TEMP caller nodes were disabled and input restored after the tests.
+- Backups:
+  - `backups/bale_crm_2_t086_pre_fixes_2026-10-11.json` — pre-fix (version `e3610279-f009-45d0-825a-21a440f711b5`).
+  - `backups/bale_crm_2_t086_after_evidence_fix_2026-10-11.json` — after service-status fix, before final deterministic writer/guard amendments.
+  - `backups/bale_crm_2_t086_final_2026-10-11.json` — final live draft snapshot (version `0a629870-85a9-4a0c-931b-6a2e44b8c975`), sanitized and not guaranteed importable.
+- Next logical test: T-087, resolve official currency-unit configuration (ask user/business owner; do not assume), then verify price formatting and edge cases for ask_now null, no stock, empty/error/partial retrieval.
