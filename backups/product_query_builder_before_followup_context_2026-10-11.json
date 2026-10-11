@@ -1,0 +1,27 @@
+{
+  "snapshot_type": "node_configuration_checkpoint",
+  "snapshot_date": "2026-10-11",
+  "note": "Sanitized Product Query Builder node-only checkpoint before follow-up context projection change. Workflow inactive/unpublished. No execution data or credentials included.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "31243eff-6256-4901-bdf7-b1911506893b",
+    "updatedAt": "2026-10-11T05:31:00.243Z",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 50
+  },
+  "node": {
+    "name": "Agent 1: Product Query Builder",
+    "type": "@n8n/n8n-nodes-langchain.agent",
+    "typeVersion": 3.1,
+    "parameters": {
+      "promptType": "define",
+      "text": "=CURRENT PRODUCT REQUEST:\n{{ JSON.stringify({\n  User_ID: $json.User_ID,\n  User_Message: $json.User_Message,\n  approved_task: $json.planner_tasks || {}\n}) }}\n\nPRODUCT CONFIGURATION ONLY:\n{{ JSON.stringify((() => {\n  const cfg=$json.business_config||{};\n  return {\n    domain_config:cfg.domain_configs?.product||{},\n    field_mapping:cfg.field_mappings?.product||{},\n    indexer_config:cfg.indexer_configs?.product||{},\n    data_source:cfg.data_sources?.product||{}\n  };\n})()) }}\n\nMINIMAL REFERENCE CONTEXT (only if the request refers to a prior item):\n{{ JSON.stringify((() => {\n  const c=$json.customer_context||{};\n  const msg=String($json.User_Message||\"\");\n  return /(همون|همان|قبلی|دفعه قبل|مثل قبل|همونی|آخرین مورد)/i.test(msg) ? {\n    vehicles:(c.facts?.vehicles||[]).slice(-2).map(v=>v.value),\n    last_purchase:c.purchase_history?.last_purchase||null,\n    last_purchase_date:c.purchase_history?.last_purchase_date||null,\n    recent_turns:(c.recent_turns?.items||[]).slice(-2).map(t=>String(t.customer_message||\"\").slice(0,150))\n  } : {};\n})()) }}\n\nConvert this ONE approved task to ONE product retrieval request. Return JSON only.",
+      "options": {
+        "systemMessage": "# ROLE\nConvert one approved product task into one structured product retrieval request. Do not plan, retrieve, rank, recommend or answer.\n\n# OUTPUT\nReturn one JSON object with user_id, domain, task_role, task_type, query and filters.\n\n# PRESERVATION\n- Copy User_ID and task_role/task_type from the approved task; preserve domain as configured.\n- Build a concise semantic query from the approved mission and current request. Normalize wording only when the meaning is unambiguous; do not use hard-coded brand, vehicle or business-specific alias lists.\n- Copy approved filters and their meanings. Use only filter fields allowed by the supplied product Business Config.\n- Do not infer or invent a filter from User Message, Customer Context, a preference or a historical product name. A historical identifier may be used only when the input actually provides a reliable ID and the configured schema supports it.\n- Preserve supported numeric range objects without stringifying, flattening or changing their operators/values.\n- Keep task_role and task_type unchanged. Do not invent schema, attributes, IDs or product availability.\n\nReturn valid JSON only, with no explanation or customer-facing answer."
+      }
+    },
+    "disabled": false
+  }
+}
