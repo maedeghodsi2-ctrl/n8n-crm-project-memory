@@ -6,7 +6,9 @@
 این پروتکل باعث می‌شود یک دستیار جدید بتواند بدون تکیه بر حافظهٔ گفتگوی قبلی بفهمد چه چیزی واقعاً بررسی شده، کدام نتیجه معتبر است و قدم بعدی چیست.
 
 ## نقش فایل‌ها
-- README.md: نقطهٔ ورود و ترتیب خواندن فایل‌ها.
+- README.md: نقطهٔ ورود؛ ترتیب خواندن را مشخص می‌کند.
+- CURRENT_STATE.md: checkpoint کوتاه و وضعیت فعلی؛ اولین مرجع برای resume.
+- SESSION_COORDINATION.md: پروتکل جلوگیری از تداخل چت‌ها و ثبت operation فعال.
 - AI_RULES.md: قوانین غیرقابل‌چشم‌پوشی کار و دیباگ.
 - PROJECT_MASTER.md: خلاصهٔ فعلی و فشردهٔ هدف، معماری، وضعیت زنده، یافته‌ها و مسائل باز.
 - SESSION_LOG.md: گزارش تاریخی append-only؛ هر نشست و هر تست جدید به انتهای فایل افزوده شود.
@@ -108,3 +110,12 @@
 ## مرز فاز فعلی
 
 فاز فعال فقط retrieval شاخه‌های Product، Service، CRM و CRM-assisted است. PASSهای ثابت را بدون شواهد تازه تکرار نکن. یکپارچه‌سازی خروجی‌ها و طراحی Multi-Agent Answer System فاز بعدی‌اند و باید با برنامه‌ریزی صریح کاربر آغاز شوند. اگر یک دامنه منبع داخلی یا اتصال ندارد، BLOCKED ثبت کن و منبع فرضی نساز.
+
+
+## پروتکل سبک‌خوانی برای چند چت
+- در شروع هر چت، CURRENT_STATE.md و NEXT_ACTION.md را بخوان و SESSION_COORDINATION.md را رعایت کن.
+- SESSION_LOG.md append-only است اما نباید کامل در هر نشست خوانده شود؛ آخرین heading/Execution ID را با GitHub search پیدا کن و فقط محدودهٔ لازم را با fetch_file بخوان.
+- PROJECT_MASTER.md ممکن است شامل checkpointهای تاریخی باشد؛ برای شروع از CURRENT_STATE استفاده کن و تنها بخش مرتبط را بخوان.
+- پیش از تغییر workflow، checkpoint و backup محدود ثبت شود؛ پس از شروع execution، ID در CURRENT_STATE ثبت شود تا چت بعدی همان را resume کند.
+- برای جلوگیری از overwrite بین چت‌ها، هر بار SHA فعلی همان فایل را بخوان و به update_file بده. در conflict، نسخهٔ جدید را بخوان و تغییر را merge کن.
+- CURRENT_STATE و NEXT_ACTION باید خلاصه و قابل اجرا بمانند؛ جزئیات و شکست‌ها در SESSION_LOG append-only هستند.
