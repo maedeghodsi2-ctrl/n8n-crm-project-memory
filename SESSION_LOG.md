@@ -564,3 +564,12 @@
 - ارزیابی: Product_ID=1018 (باتری مناسب پراید) رتبهٔ 1 دارد؛ باتری‌های 206 و 207 رتبه‌های 2 و 3 هستند و روغن پراید رتبهٔ 4 است. PASS برای بازیابی هدف؛ semantic-only قید خودرو را در تمام فهرست enforce نمی‌کند، پس فیلتر دقیق برای قید صریح لازم است.
 - تغییرات runtime: none; read-only Qdrant search only.
 - قدم بعدی: یک no-filter query «لنت ترمز جلو پژو 207»، انتظار Product_ID=1020 در top-3/ترجیحاً رتبهٔ اول.
+
+
+## 2026-10-11 — Product semantic query: brake pads / Peugeot 207
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer execution 2156, mode=webhook, status=success, event_time=2026-10-11T04:24:09.500Z–04:24:10.626Z.
+- ورودی دقیق: mode=search, domain=product, query=«لنت ترمز جلو پژو 207», filters={}, qdrant_filter.must=[], top-k=10.
+- top-10 IDs/scores: 1020/.91259, 1019/.85176, 1014/.77809, 1012/.77432, 1007/.74253, 1017/.74018, 1008/.72998, 1002/.70246, 1015/.69671, 1003/.69251.
+- ارزیابی: target Product_ID=1020 رتبهٔ 1 دارد؛ لنت جلو برای پژو 206، Product_ID=1019، رتبهٔ 2 دارد. محصولات دیگر پژو 207 نیز به‌خاطر معنای «برای 207» بالا آمده‌اند. PASS برای یافتن هدف در رتبهٔ نخست؛ exact filter برای enforce کردن مدل خودرو لازم است.
+- تغییرات runtime: none; read-only Qdrant search only.
+- قدم بعدی: query «برای سمند چه روغنی دارید؟», domain=product, filters={}; target Product_ID=1010 باید top-3/ترجیحاً رتبهٔ اول باشد.
