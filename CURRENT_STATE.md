@@ -2,7 +2,7 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T06:14:36.275Z (2026-10-11T09:14:36+03:00 Europe/Helsinki)
+- Last update: 2026-10-11T06:39:21.249Z (2026-10-11T09:39:21.249+03:00 Europe/Helsinki)
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
 - Phase: **Answer System design v0.1 drafted**; Retrieval Baseline + deterministic aggregation v1.0.0 remains the fixed input boundary. No answer nodes are implemented yet.
 - Last completed test: **T-084 / n8n Execution 2231** — controlled lookup-error handling, PASS.
@@ -45,14 +45,14 @@
 
 
 ## Answer System checkpoint — Draft v0.1 recorded
-- Updated: 2026-10-11T06:37:55.110Z UTC; local 2026-10-11T09:37:55.110+03:00 Europe/Helsinki.
+- Updated: 2026-10-11T06:39:21.249Z UTC; local 2026-10-11T09:39:21.249+03:00 Europe/Helsinki.
 - Phase: Answer System goals and architecture documented; implementation has not yet changed n8n.
-- Design file: `ANSWER_SYSTEM_DESIGN.md` v0.1. It specifies factual grounding, all-question coverage, correct handling of success/empty/error/partial/missing, generic business configuration, context projections, token measurement, a bounded acceptance suite, and a staged implementation route.
-- Retrieval baseline is already closed to its documented bounds: T-082/2223 multi-domain aggregation PASS; T-083/2228 empty-result handling PASS; T-084/2231 controlled lookup-error reporting PASS. Product IDs 1001–1020 and service IDs 2001–2050 parity are already documented; do not re-run them without contradictory evidence.
-- Previous context optimization evidence: Task Generator fixed-case combined character proxy 5403→4662 (−13.7%); Product Query Builder systemMessage 2233→1445 (−35.3%) with the follow-up target ranked #1 at Execution 2212. These are character proxies, not exact token usage.
-- User constraints: keep Qdrant semantic limits that require structured SQL in the future; SQL is deferred. `technical_specs` is future scope. Real-history CRM Lookup validation is deferred until real CRM history data is prepared. Give every AI node enough task-relevant data but do not pass unrelated full payloads.
-- Next implementation checkpoint: read the live workflow/version, compare with this state, create or verify sanitized backup, then implement only the deterministic answer-context projection in the inactive draft before adding the first answer agent. No publish, outbound send, or business-data writes.
-- Resume rule: if interrupted, continue from this checkpoint and `NEXT_ACTION.md`; do not repeat the retrieval audit or recreate the aggregation contract.
+- Design file: `ANSWER_SYSTEM_DESIGN.md` v0.1. It specifies factual grounding, all-question coverage, correct handling of success/empty/error/partial/missing, generic business configuration, context projections, token measurement, a bounded acceptance suite, and staged implementation.
+- Retrieval baseline is already closed to its documented bounds: T-082/2223 multi-domain aggregation PASS; T-083/2228 empty-result handling PASS; T-084/2231 controlled lookup-error reporting PASS. Product IDs 1001–1020 and service IDs 2001–2050 parity are documented; do not re-run them without contradictory evidence.
+- Prior context optimization: Task Generator fixed-case combined character proxy 5403→4662 (−13.7%); Product Query Builder systemMessage 2233→1445 (−35.3%) with target rank #1 in Execution 2212. These are character proxies, not exact token usage.
+- User constraints: current Qdrant semantic limits accepted; structured SQL improvements are future scope. `technical_specs` is future scope. Real-history CRM Lookup validation is deferred until real CRM history data is ready. Give each AI node enough task-relevant input without passing unrelated full payloads or deleting useful context.
+- Next implementation checkpoint: read the live workflow/version, compare with this state, create or verify a sanitized backup, then implement only deterministic answer-context projection in the inactive draft before adding the first Answer Agent. No publish, outbound send, or business-data writes.
+- Resume rule: if interrupted, continue from this checkpoint and `NEXT_ACTION.md`; do not re-audit retrieval or recreate its aggregator.
 
 ## Guardrails
 
