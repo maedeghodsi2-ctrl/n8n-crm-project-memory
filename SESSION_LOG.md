@@ -1101,3 +1101,23 @@ Product Indexer review:
 - T-085 verdict: PASS WITH LIMITATIONS — dedicated credential connectivity verified; qualitative model smoke test recorded with rate-limit/output-ceiling limitations. Next new logical test is T-086, controlled draft-only integrated Answer System run with synthetic/mock data.
 - Guardrails: main workflow remains inactive/unpublished; no outbound send path was connected, no real Bale message was sent and no Google Sheets/Qdrant/CRM writes occurred. Both temporary workflows remain inactive/manual-only. User-requested no-change scope for Gemini key and Qdrant security/configuration was respected.
 - Sanitized checkpoint: `backups/bale_crm_2_groq_model_selection_2026-10-11.json` (created in the same session; no API key values).
+
+
+## 2026-10-11 — T-085 expanded role-by-role GPT-OSS comparison (Execution 2248)
+- recorded_at_utc: 2026-10-11T13:16:00Z.
+- Evidence type: LIVE_VERIFIED + EXECUTION_VERIFIED + QUALITATIVE_MODEL_COMPARISON + USER_SCOPE.
+- User provided six dedicated Groq credentials and asked to compare models, expressed preference for GPT-OSS-120B, and explicitly requested not to use Qwen. User instructed to leave Product Indexer's inline Gemini key unchanged and said Qdrant auth/network/TLS changes are not important to them; both areas left untouched.
+- Main draft preflight: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, 71 nodes, inactive/unpublished, no active version, zero production triggers. Six role-specific credentials were assigned to the six corresponding model nodes.
+- Created temporary manual-only workflow `TEMP Groq Model Benchmark 20B vs 120B`, ID `PKInWdGnIROlKiA9`, with six synthetic role tasks and both GPT-OSS-20B/120B per task. Each pair used identical task prompts and the dedicated credential corresponding to that role. No CRM, Sheet, Qdrant, or messaging node was included.
+- Execution 2248 completed successfully: 12/12 Agent calls succeeded (six roles × two models). Outputs were machine-parseable JSON after stripping optional Markdown fences. Approximate Agent-node execution times (ms), for diagnostic only: 20B = Customer State 2609, CRM Question 1418, Product Evidence 1159, Service Evidence 1037, Strategy 1218, Writer 835; 120B = 1205, 1344, 1268, 1636, 1297, 1262 respectively. A single run does not establish a reliable latency winner.
+- Qualitative observations:
+  - Customer State: both correctly identified a price inquiry and left product identity unknown; 20B wrapped JSON in Markdown fences, 120B did not.
+  - CRM Question Prioritizer: both proposed one relevant clarification.
+  - Product Evidence: both returned empty candidates and null price/stock. 20B set limitations=null; 120B added a grounded limitation string.
+  - Service Evidence: both retained the supplied complete-success status with zero candidates and correct zero coverage.
+  - Response Strategy: both returned `unable_to_verify`; 120B explicitly retained both unresolved parts (price and stock), while 20B left unresolved_requests empty.
+  - Response Writer: neither invented price or stock. 20B proposed external-shop/representative lookup, an extra offer not required by the strategy; 120B gave a narrower clarification about vehicle model/year.
+- Decision: choose `openai/gpt-oss-120b` for all six Answer System roles based on this sample's structured-output consistency and task completeness; retain the caveat that one test run is qualitative, not a statistical benchmark. Updated Customer State model from 20B to 120B and renamed node to `Groq - Customer State [GPT-OSS-120B]`.
+- Final main draft read-back: versionId `fe43a3e3-084c-4649-b9e1-ed3ac899e899`, 71 nodes, all six Answer System model nodes use 120B; workflow remains inactive/unpublished, no active version and no production triggers. Existing disconnected `Edit Fields` warning remains.
+- The temporary benchmark workflow was archived after execution. The 6 named credentials worked on the role-specific benchmark calls; secrets are not included in the log. No workflow publish/activation, outbound message, or write to Sheets/Qdrant/CRM occurred.
+- Sanitized report: `backups/groq_model_comparison_2026-10-11_execution-2248.json`. Next new logical test: T-086, controlled integrated Answer System test using synthetic/pinned external data. User's Gemini/Qdrant no-change preference remains in force.
