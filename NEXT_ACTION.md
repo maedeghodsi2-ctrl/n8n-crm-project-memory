@@ -1,14 +1,18 @@
 # اقدام بعدی واحد
 
 - تاریخ: 2026-10-11
-- هدف: شروع benchmark معنایی Service پس از تکمیل چهار query ابتدایی Product.
+- هدف: ادامهٔ benchmark معنایی Service بدون فیلتر.
 
-## نتایج Product بدون فیلتر
-- Execution 2168، «محصولات برند کاسترول»: IDs 1004،1005،1009،1008 در رتبه‌های 1–4؛ recall@10=4/4.
-- Execution 2169، «روغن مناسب پژو 206»: IDs 1001،1006،1005،1004 در رتبه‌های 1–4؛ recall@10=4/4.
-- Execution 2170، «فیلتر روغن برای پژو 206»: ID=1003 در رتبهٔ 1.
-- Execution 2171، «باتری برای پژو 206»: ID=1016 در رتبهٔ 1؛ IDهای باتری 1017 و 1018 برای خودروهای دیگر در رتبه‌های 2 و 3 بودند.
-- برداشت: رتبهٔ هدف‌های معنایی خوب است، اما نتایج پایین‌تر می‌توانند خودرو یا دستهٔ دیگری باشند؛ فیلتر دقیق همچنان لازم است. فعلاً prompt/embedding/topK را تغییر نده.
+## آخرین نتیجه
+- Execution 2172، query «تعویض روغن موتور برای پژو 206»، no filters, limit=10.
+- Service_ID 2001 (5W30) و 2002 (10W40) رتبه‌های اول و دوم بودند؛ recall@10=2/2. نتایج مشابه برای پژو 207/405 و سرویس‌های دیگر پایین‌تر دیده شدند.
+- برداشت: target ranking PASS؛ exact car/service specificity بدون metadata filter PARTIAL.
 
 ## اقدام بعدی واحد
-Execution موفق 2012 از bale_crm 2 را فقط بخوان و فهرست Service_IDها و نام/مشخصه‌هایی را که در آن برگشتند استخراج کن. سپس یک semantic بدون فیلتر در Product Indexer با query «تعویض روغن موتور برای پژو 206» اجرا کن؛ انتظار Service_IDهای 2001 و 2002 در top-3 و ثبت ترتیب کامل top-10. هیچ داده‌ای تغییر نده.
+یک semantic search بدون filters با query «تعویض فیلتر روغن برای پژو 206» اجرا کن. انتظار ground truth: Service_ID=2006 در top-3. ترتیب کامل top-10 و رتبهٔ موارد نامرتبط را ثبت کن؛ prompt/embedding/topK را تغییر نده.
+
+## بعد از آن
+- یک query خدمت دیگر با ground truth (مثلاً تعویض روغن گیربکس برای پژو 206) را بسنج.
+- بعد source rows و Service_IDهای شیت را با شناسه‌های Qdrant مقایسه کن.
+- سپس token/context audit.
+- CRM واقعی و technical_specs خارج از فاز فعلی هستند؛ workflow اصلی inactive/unpublished است و TEMP caller test nodes disabled باقی می‌مانند.
