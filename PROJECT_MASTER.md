@@ -321,3 +321,10 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Execution 2215: direct Castrol 10W40 / Peugeot 206 query preserved category/brand/car filters, Product_ID=1004 rank #1, Product_ID=1005 second; Knowledge Builder succeeded.
 - Final draft version efec4d69-f164-47b9-a9f1-b6f878bbd367, inactive/unpublished, nodeCount=50; TEMP caller nodes disabled and test input restored. Final sanitized backup backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json.
 - No Answer Agent, aggregation, real outbound Bale message, or workflow publish was performed. Next is to co-design phase 2 with the user.
+
+
+## Cross-chat continuity / canonical test index — 2026-10-11
+- No central manager is required. The user switches chats sequentially; every chat resumes from GitHub checkpoint.
+- TEST_INDEX.md reconstructs a navigation sequence T-001–T-081 from 79 individually referenced execution IDs plus 2168/2169 found only in the prior 2168–2171 range summary. This is a retrospective index, not a claim of original historical test numbering or a complete registry of every past run.
+- Last completed indexed test is T-081 ↔ n8n Execution 2215 (PASS). Next independent logical test is T-082; retests of the same scenario keep the same Test ID and append additional Execution IDs.
+- Full SESSION_LOG.md and PROJECT_MASTER.md remain readable whenever needed; the index speeds up resume but never replaces complete evidence.
