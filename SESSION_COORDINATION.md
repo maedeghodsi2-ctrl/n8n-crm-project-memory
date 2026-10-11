@@ -1,5 +1,13 @@
 # Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
+## User scope and current continuation — 2026-10-11T20:09:40.710Z UTC
+
+- User explicitly directed: leave Google Sheets alone until the answer path is complete and the message-send path has been tested. Do not investigate or modify Sheets in this phase.
+- Groq synthetic smoke execution 2355 succeeded: six branches returned `OK` in 6.1 seconds, with no Sheets or message path. The Customer State branch in that helper uses `openai/gpt-oss-20b`, whereas the main Customer State node is configured to `openai/gpt-oss-120b`; therefore the exact combination still needs a direct check.
+- Main execution 2349 failed before Product Evidence with `Client network socket disconnected before secure TLS connection was established` to Groq's chat-completions endpoint. This is a network/TLS transport error, not proof of an invalid key.
+- Attempt to retrieve the saved context for a mocked answer-path regression met intermittent n8n MCP connection failures. No new main-workflow execution or mutation occurred. Last successful read: main workflow version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`, inactive/unpublished, 71 nodes.
+- Next action: when n8n reads stabilize, use Execution 2349's saved `Build Answer Context` output as synthetic input directly to the Answer System (bypassing `Identify Business`/`Load Business Profile` and all live Sheets calls), run one mixed product+service regression, then restore/disable temporary nodes and read back. Keep Response Guard disconnected from any send node; do not publish.
+
 ## Latest continuation note — 2026-10-11T20:03:19.485Z UTC
 
 - **User scope:** Do not investigate, modify, or add Google Sheets work to this phase. Finish the answer path and test the message-send path first; revisit Sheets afterward. This supersedes older next-step notes that suggested checking Google Sheets now.
