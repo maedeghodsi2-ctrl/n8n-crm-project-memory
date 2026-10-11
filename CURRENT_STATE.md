@@ -1,19 +1,32 @@
 # CURRENT STATE — n8n CRM
 
-- Last update: 2026-10-11T05:38:32.336Z (2026-10-11T08:38:32+03:00 Europe/Helsinki)
-- Repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: retrieval baseline and input/context optimization; Answer Multi-Agent System not started.
-- Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / last backup versionId=38388187-219e-4528-b1ce-7855e27d15ce / 50 nodes / inactive/unpublished.
-- Current task_id: direct-product-querybuilder-regression-2026-10-11; status=READY_TO_TEST.
-- Latest follow-up PASS: execution 2212, «قیمتش؟» -> Product Query Builder query «قیمت روغن 10W40 کاسترول برای پژو 206»; Product_ID=1004 ranked #1. SystemMessage compacted to 1445 chars and retained this result.
-- Execution ID: 2215; startedAt=2026-10-11T05:38:24.036Z; latest status=running. Follow this same execution and inspect Product Query Builder/Product Lookup; don't launch a duplicate. Input «روغن موتور کاسترول 10W40 برای پژو 206 می‌خوام». After result, disable temp nodes, restore fixed engine-oil input and verify.
-- Latest sanitized draft backup: [bale_crm_2_retrieval_baseline_followup_verified_2026-10-11.json](backups/bale_crm_2_retrieval_baseline_followup_verified_2026-10-11.json).
-- Product Query Builder node-only backups: [pre-context](backups/product_query_builder_before_followup_context_2026-10-11.json), [post-follow-up-pass / pre-compaction](backups/product_query_builder_after_followup_pass_before_prompt_compaction_2026-10-11.json).
+> خلاصهٔ عملیاتی برای resume بین چت‌ها. ابتدا CURRENT_STATE و NEXT_ACTION را بخوان؛ کل session log را در هر نشست وارد context نکن.
 
-## Stable PASS / known limitations
-- Relation filter enforcer executions 2188/2194/2203 cover oil change, oil filter, battery installation; 2 cases backfilled missing relation constraints, battery case preserved a distinct configured category.
-- Context gates executions 2191/2200 retained direct routing and filters. Execution 2197 exposed product follow-up context gap; fixed and tested in 2209/2212.
-- Product semantic 2168–2171 and Service semantic 2172/2174/2175 hit top target ranks, but semantic-only noise remains.
-- Service parity 2101/2102 PASS for 50 IDs; don't repeat absent drift evidence.
-- Character counts are proxies, not actual model token usage; the provider execution metadata did not expose token counts.
-- CRM-assisted real-history e2e tests deferred until the actual CRM history data is ready; no answerer, send path, or publish.
+- Last update: 2026-10-11T05:42:01.198Z (2026-10-11T08:42:01+03:00 Europe/Helsinki)
+- Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
+- Phase: retrieval baseline has reached a useful acceptance checkpoint; next step is to plan output integration / Multi-Agent Answer System with the user. No answerer has been built.
+- Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / versionId=efec4d69-f164-47b9-a9f1-b6f878bbd367 / updatedAt=2026-10-11T05:38:51.559Z / 50 nodes / active=false / activeVersionId=null.
+- Final cleanup verified: TEMP Caller Test Trigger and TEMP Caller Test Input disabled; TEMP input restored to «تعویض روغن موتور برای پژو 206».
+- Final sanitized full-workflow backup: [bale_crm_2_retrieval_baseline_final_2026-10-11.json](backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json).
+
+## Latest PASS results
+- 2188: deterministic relation enforcer backfilled missing category/related_product for oil change; all three service filters survived to Query Builder and Knowledge Builder.
+- 2191 + 2200: context-gated Planner/CRM Dependency Check kept direct-service routing and category/car/related_product intact.
+- 2194: oil-filter relation rule added related_product=فیلتر روغن from config.
+- 2203: battery installation kept configured category=نصب و تعویض, car=پژو 206, related_product=باتری.
+- 2212: short follow-up «قیمتش؟» → Product Query Builder query «قیمت روغن 10W40 کاسترول برای پژو 206»; Product_ID=1004 rank #1. Prompt SystemMessage now compact at 1445 chars.
+- 2215: direct product request for Castrol 10W40 / Peugeot 206 kept category/brand/car filters; Product_ID=1004 rank #1; Query Builder/Knowledge Builder succeeded.
+
+## Baseline status (summary)
+- Product data coverage: PASS for previously read-back IDs 1001–1020; do not repeat without drift evidence.
+- Service source/index parity: PASS for 50 Service_IDs 2001–2050 in execution 2101/2102; 0 missing/extra/duplicate IDs and 0 key-field mismatch in that snapshot.
+- Product/service semantic smoke tests: PASS for target rank on tested query set; PARTIAL for general specificity because no-filter top-10 contains adjacent products/services and other vehicles.
+- Structured exact-filter preservation: PASS for exercised product/service scenarios.
+- Generic relation rules: PASS on tested oil-change, oil-filter and battery-installation cases. Universal support for arbitrary future domains/adapters is not proven.
+- Token optimization: meaningful context/prompt character reductions verified as character proxies; provider token counts were unavailable.
+- CRM-assisted real-history resolution: DEFERRED until real CRM history data is built. technical_specs is future scope.
+
+## Backup / phase boundaries
+- Final snapshot: backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json
+- No publish, no real customer send, no Sheet/Qdrant writes. Existing non-blocking warning: disconnected Edit Fields node remains; it was not altered.
+- Do not implement Answer Multi-Agent System until planning with the user.
