@@ -270,3 +270,12 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Executions 2172–2175 were read-only. Therefore source/index audit is a stable PASS and must not be rerun without evidence of drift.
 - The next focused action is to inspect only Task Generator Agent's current input projection and execution 2165 context/output, then decide whether any non-useful context can be removed without weakening generic relation-rule selection.
 
+
+
+## Checkpoint 2026-10-11 — Task Generator context audit
+- Current live node only was inspected; workflow bale_crm 2 remains draft/inactive with 49 nodes. Direct path: Merge3 → Task Generator Agent → Merge4.
+- Prompt projection has 3965 chars of expression code and a 2904-char systemMessage, but runtime input/token length has not been measured.
+- It sends full planner_output, all available_domains, selected-domain configs/mappings/indexer/relation rules, and compact customer history/preferences every time; recent turns are conditional on a Persian keyword regex. This identifies audit candidates, not confirmed waste.
+- Execution 2165 node-data retrieval failed twice at the MCP transport layer. No change was made and the existing execution was not rerun.
+- Next: retrieve Merge3 and Task Generator Agent data from the existing Execution 2165 when n8n access recovers. Measure actual projected input; only then select one safe context reduction and retest the fixed oil-change scenario.
+
