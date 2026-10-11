@@ -1,17 +1,20 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T13:16:00Z UTC
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T13:20:30Z UTC
 
-- Last indexed test: **T-085**
-- Last completed test: **T-085 expanded comparison → Execution 2248 — PASS WITH LIMITATIONS** (all 12 role/model runs succeeded; qualitative comparison only).
-- Next new logical test: **T-086** — controlled draft-only integrated Answer System check.
-- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `fe43a3e3-084c-4649-b9e1-ed3ac899e899` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
-- Execution 2248 compared GPT-OSS-20B and GPT-OSS-120B across all six synthetic answer roles (12 total calls). All calls succeeded and outputs were valid JSON after removing any Markdown fences.
-- 120B was preferred in this run for consistent clean structure and preserving unresolved price/stock requests in the response strategy. 20B also avoided inventing price/stock, but wrapped Customer State JSON in a code fence, omitted unresolved price/stock in strategy output, and offered external-shop lookup in its draft customer answer. One pass only; do not infer a statistically robust universal win.
-- The six answer-system model nodes in the main draft now all use `openai/gpt-oss-120b`; Qwen is not used per user preference.
-- Benchmark workflow `PKInWdGnIROlKiA9` was archived after Execution 2248. No publish/activation, outbound message, or Sheets/Qdrant/CRM write occurred.
-- User requested no changes to the Gemini inline key or Qdrant auth/network/TLS settings; unchanged.
-- Sanitized report: `backups/groq_model_comparison_2026-10-11_execution-2248.json`. Full evidence: `SESSION_LOG.md`; next-step instructions: `NEXT_ACTION.md`.
+- Last indexed test: **T-086**
+- Last completed test: **T-086 → executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS**.
+- Next new logical test: **T-087** — resolve canonical currency unit, then test answer edge cases.
+- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `0a629870-85a9-4a0c-931b-6a2e44b8c975` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
+- Six current Groq model nodes all use `openai/gpt-oss-120b`; Qwen is not used in the main workflow.
+- T-085 context: dedicated credential test Execution 2234 passed for all six credentials; role-by-role benchmark Execution 2248 passed all 12 calls (six roles × 20B/120B), with a qualitative preference for 120B on structured answer behavior. This is not a statistical benchmark.
+- T-086 Execution 2235 exposed unsupported quality/grade recommendations. Execution 2238 exposed false service partial status, invented currency and a deferred question appearing in the current reply. These were fixed in the inactive draft.
+- T-086 Execution 2249 verified Service Evidence returns `success` for 2/2 source records and writer does not make unsupported grade claims or invent currency.
+- T-086 Execution 2252 verified mixed product + service request, all six role agents/model calls, retrieval aggregation, Response Guard, and valid evidence IDs. Guard correctly marked the answer `partial/review_required` because numeric prices have no currency unit in source/config.
+- Current safety state: main workflow inactive/unpublished; TEMP test nodes disabled and input restored; Response Guard has no send connection; no outbound message or business-data write.
+- Explicit user scope preserved: do not change Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
+- Final snapshot: `backups/bale_crm_2_t086_final_2026-10-11.json`. Detailed model/T-086 audit: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
+- Full history: `SESSION_LOG.md`; current next-step plan: `NEXT_ACTION.md`.
 
 ## قرارداد شماره‌گذاری
 
@@ -156,3 +159,13 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - No Qwen in this comparison, respecting the user. One pass only; not a statistical performance benchmark.
 - User-scoped settings: no edits to Product Indexer's inline Gemini key or Qdrant security/network configuration.
 - Next new logical test remains T-086: integrated Answer System draft-only acceptance test with synthetic/mocked external inputs.
+
+
+## Latest checkpoint — T-086 Answer System integration (2026-10-11)
+- T-086 runs: executions 2235 (service-only, pre-fix), 2238 (product + service, pre-fix), 2249 (service-only after fixes), and 2252 (product + service after fixes). All executions reached `Response Guard` and ended success; overall verdict **PASS WITH LIMITATIONS**.
+- Source lookups in execution 2252 returned Product_ID 1016 (battery 55Ah, price 3,200,000, inventory 5) and Service_IDs 2001/2002 (oil change options 5W30/10W40, price 250,000 each, 30 minutes, explicitly available). No data was written.
+- Final answer accurately included the product and service items, did not recommend an oil grade as better, did not invent a currency unit, asked the approved `ask_now` question only, and used source-backed evidence IDs. Response Guard changed status to `partial`, `review_required` with `currency_unit_unspecified_in_source` because no price currency is present in the business config or records.
+- Fixes made after the failed-quality/grounding findings: service evidence status follows complete successful retrieval metadata; deterministic writer context refuses deferred questions as current questions; strategy suppresses sales during complaints; Writer prompt/Guard reject ungrounded quality comparisons, currency guesses and unapproved questions.
+- Current model routing read-back: all six Answer System model nodes use `openai/gpt-oss-120b`; Qwen is not used in main.
+- TEMP Caller Test Trigger and TEMP Caller Test Input are disabled; test input restored; workflow remains inactive/unpublished and no Response Guard send connection exists.
+- Next test T-087: resolve canonical currency from user/business owner without assumptions; then check `ask_now=null`, unknown inventory, empty/error/partial retrieval, product-only/service-only, and evidence IDs.
