@@ -13,6 +13,17 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - **Next:** continue only with answer-system acceptance/quality. Read existing test history and identify a genuinely uncovered response-path criterion; reuse prior PASS evidence and run one bounded synthetic/draft-only test at a time. Do not re-run retrieval, write CRM/Sheets/Qdrant, publish/activate workflows, or send messages.
 
 
+
+## T-096 preflight — mixed-domain partial-failure handling (IN PROGRESS)
+- Started: 2026-10-11, before any n8n mutation or execution.
+- Acceptance gap selected from Answer System Design v0.5 matrix item 6: one requested domain succeeds while another requested domain returns an explicit retrieval error. Existing T-087 checks covered status edge cases separately; T-095 covered a fully successful mixed-domain path. No recorded accepted execution yet covers this combined success/error behavior.
+- Workflow preflight: `bale_crm 2` / `5JoiNHqrA5YFLnYS`; live version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`; 71 nodes; active=false, activeVersionId=null, triggerCount=0. Both TEMP Caller nodes are disabled, test input is restored, and Response Guard has no outgoing connection.
+- Planned synthetic input: request product + service; product status=success with source-backed Product_ID 1016 facts; service status=error with zero service records and a synthetic `lookup_error`. Currency unit is the configured value `تومان`. No Google Sheets/Qdrant/CRM I/O.
+- Expected: preserve answerable product facts and correct price/stock unit; clearly disclose service lookup error; do not describe service as confirmed empty/unavailable or invent service facts; overall answer is partial/unresolved as appropriate; Guard records status/evidence checks with any required review diagnostics. No workflow publish/activation and no outbound send.
+- Limited pre-test backup: `backups/bale_crm_2_t096_preflight_2026-10-11.json`. This snapshot captures target answer-path nodes and temporary test wiring, not a full workflow export.
+- Test harness plan: temporarily route the enabled TEMP caller into Build Answer Context using a static synthetic v1.0.0 envelope; restore its original service-only input and Identify Business connection afterward, disable both TEMP nodes, and read back the final live version.
+- Execution ID: pending. Verdict: IN PROGRESS (not PASS/FAIL).
+
 ## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
 - Execution 2358: synthetic smoke passed with Customer State branch temporarily set to `openai/gpt-oss-120b`, matching main workflow. All six branches returned `OK`; no Sheets or message path. Original 20B model was restored and read back; smoke workflow is inactive/unpublished, 14 nodes.
