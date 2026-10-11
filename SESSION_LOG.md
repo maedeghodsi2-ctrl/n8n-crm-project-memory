@@ -1154,3 +1154,33 @@ Product Indexer review:
   - `backups/bale_crm_2_t086_final_2026-10-11.json` — final sanitized snapshot, versionId `0a629870-85a9-4a0c-931b-6a2e44b8c975`.
   - `backups/bale_crm_2_groq_model_selection_2026-10-11.json` — benchmark and integration summary.
 - Verdict: **T-086 PASS WITH LIMITATIONS**. The main multi-agent answer path executes, both domains are covered and evidence is attached. Price-bearing replies remain partial/review-required until a canonical currency unit is provided by the business owner and reflected in source/config. Next test T-087 should resolve that setting and cover `ask_now=null`, absent stock, and empty/error/partial retrieval.
+
+
+## 2026-10-11 — T-087 Answer System edge-case validation and cleanup
+- recorded_at_utc: 2026-10-11T14:07:30Z.
+- Evidence type: LIVE_VERIFIED + EXECUTION_VERIFIED + SYNTHETIC_TESTS + USER_SCOPE.
+- The latest saved starting point was T-086 complete, with canonical currency unit unresolved. Main target `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, was read live inactive/unpublished, 71 nodes before temporary test wiring, no production triggers.
+- Saved pre-T-087 sanitized live backup: `backups/bale_crm_2_pre_T087_live_2026-10-11.json`. During T-087, test-only `T087 Synthetic Trigger` and `T087 Synthetic Envelope` fed synthetic `retrieval-aggregation/1.0.0` payloads into `Build Answer Context` downstream. Preflight graph traversal found no Google Sheets, Qdrant, HTTP, Execute Workflow, CRM or send nodes reachable from the temporary trigger. `Response Guard` remained disconnected.
+- Early executions:
+  - 2266 — product-only with numeric prices, Inventory null/absent, no source quality information. It correctly did not invent stock or quality; currency remained unknown.
+  - 2268 — partial service retrieval with missing Price/Availability. It exposed unsupported “service is available” wording.
+  - 2269 — same service case during intermediate question normalization/availability guard fixes.
+  - 2270 — empty product result before explicit empty status disclosure.
+  - 2272 — product error before CRM question policy fix, where the CRM agent unnecessarily asked about store/location.
+- Accepted/finalized runs after fixes:
+  - 2275 — product lookup error. CRM returned `ask_now=null` and deferred a store question. Writer did not ask it; Guard added explicit error disclosure and marked the output `review_required`.
+  - 2276 — two products with source Price values, Inventory null/absent, quality evidence missing and a deferred CRM question. Both price values were displayed without inventing a currency unit; stock stayed unknown; no quality ranking; Guard recorded unresolved `price_currency_unit`, `inventory`, and the strategy’s `quality_comparison`; output was partial/review-required.
+  - 2277 — service-only partial retrieval with no Price or Availability source fields. Writer generated positive “available” wording, which Guard removed. Guard kept Price/booking unresolved, added partial-retrieval disclosure and `review_required`. No booking logistics question remained in the final writer context.
+  - 2278 — explicit source `Inventory: 0`. Writer correctly said zero/out-of-stock; Guard passed without an unsupported positive stock claim.
+  - 2279 — `missing_result`. The response disclosed that no reliable result had been received; guard diagnostics identified the required retrieval as incomplete.
+  - 2280 — `empty`. The response stated no matching product record was found and that this is not proof of out-of-stock; with `ask_now=null`, deferred vehicle-year question was not asked.
+  - 2281 — final regression after the last Response Guard change. Successful through Response Guard. Confirmed non-duplicated diagnostics, no invented currency, missing/null stock retained unresolved, unsupported quality comparison not asserted, no question asked when `ask_now=null`.
+- Code changes in inactive draft:
+  - `Build Response Planning Context` normalizes legacy CRM string `ask_now` to the canonical object shape.
+  - `Build Response Writer Context` suppresses booking date/time questions unless source service evidence contains an explicit positive Availability field.
+  - CRM Question Prioritizer prompt now strictly permits `ask_now=null` or an object with `field_key` and `question_text`; lookup failure alone cannot trigger a store/location question.
+  - Response Guard now removes unsupported affirmative service availability claims, records missing requested Price/Inventory/Availability as unresolved, marks numeric price values without source currency for review, makes no affirmative stock claim without positive source quantity, distinguishes `empty`/`error`/`partial`/`missing_result`, and deduplicates diagnostics. Final code validated; final runtime execution 2281 passed.
+- Cleanup: removed both T-087 synthetic nodes and both connections. Final live read-back: versionId `40a6c881-8b3f-4cf2-9603-48fe1de6950e`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`, no `T087 Synthetic` nodes, TEMP caller nodes disabled, no Response Guard outgoing connection, six Answer System model nodes all on GPT-OSS-120B. Existing disconnected `Edit Fields` warning remains.
+- No workflow publish/activation, outbound Bale message, or Google Sheets/Qdrant/CRM write occurred. Product Indexer inline Gemini key and Qdrant auth/network/TLS settings were not changed.
+- Sanitized pre-cleanup after-fix backup: `backups/bale_crm_2_t087_after_fixes_pre_cleanup_2026-10-11.json`. Final live draft backup refreshed at `backups/bale_crm_2_t087_final_2026-10-11.json`. Complete structured scenario record: `backups/bale_crm_2_t087_edge_cases_2026-10-11.json`.
+- T-087 verdict: **PASS WITH LIMITATIONS — edge-case behavior verified in synthetic tests; canonical currency remains a user/business-owner decision.** Do not infer Toman/Rial. Next action is to ask the user which currency unit applies to product and service prices. Once confirmed, inspect the source configuration, choose business-level vs per-record currency metadata and do not write a Sheet until the exact target is clear.
