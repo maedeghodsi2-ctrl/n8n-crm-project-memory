@@ -1121,3 +1121,36 @@ Product Indexer review:
 - Final main draft read-back: versionId `fe43a3e3-084c-4649-b9e1-ed3ac899e899`, 71 nodes, all six Answer System model nodes use 120B; workflow remains inactive/unpublished, no active version and no production triggers. Existing disconnected `Edit Fields` warning remains.
 - The temporary benchmark workflow was archived after execution. The 6 named credentials worked on the role-specific benchmark calls; secrets are not included in the log. No workflow publish/activation, outbound message, or write to Sheets/Qdrant/CRM occurred.
 - Sanitized report: `backups/groq_model_comparison_2026-10-11_execution-2248.json`. Next new logical test: T-086, controlled integrated Answer System test using synthetic/pinned external data. User's Gemini/Qdrant no-change preference remains in force.
+
+
+## 2026-10-11 — T-086: Answer System integration test, model routing and grounding safeguards
+- recorded_at_utc: 2026-10-11T13:20:30Z.
+- Evidence type: LIVE_VERIFIED + EXECUTION_VERIFIED + USER_SCOPE.
+- Main workflow live at end: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `0a629870-85a9-4a0c-931b-6a2e44b8c975`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
+- Current live read-back shows all six main Answer System model nodes using `openai/gpt-oss-120b`:
+  - Customer State & Style Analyst
+  - CRM Question Prioritizer
+  - Product Evidence Analyst
+  - Service Evidence Analyst
+  - Response Strategy Agent
+  - Response Writer Agent
+  All six are still wired to their matching agents; Qwen is not used in the main draft.
+- Prior supporting evidence retained from T-085:
+  - Execution 2234 of temporary credential smoke workflow `lTrzpy8mTuNLvcxP`: each of the six dedicated credentials returned exactly `OK`; no API/auth error.
+  - Execution 2248 on temporary role-by-role benchmark: all 12 calls (six roles × 20B/120B) succeeded; the tested 120B outputs were cleaner in state/strategy/final reply. This remains a qualitative one-pass comparison, not statistical evidence of universal superiority.
+- T-086 controlled runtime runs (manual/draft-only with synthetic/test user ID 100001):
+  - Execution 2235, service-only, final node `Response Guard`, success, 2026-10-11T12:54:43Z–12:55:34Z. Source retrieval returned two Peugeot 206 oil-change service records (5W30 and 10W40; price 250000 each; duration 30 minutes; source Availability=موجود). Writer added unsupported claims that both had high quality and 5W30 was generally recommended. This was a real failure in grounding, so the draft prompts/guard were tightened.
+  - Execution 2238, mixed product+service, final node `Response Guard`, success, 2026-10-11T13:01:50Z–13:02:45Z. Product Lookup returned Product_ID=1016 (battery 55Ah, price 3200000, Inventory=5) and Service Lookup returned records 2001/2002. All answer agents ran. Writer invented `ریال` as price unit, and a deferred question was presented as current. Service Evidence also marked a complete 2/2 retrieval as `partial` incorrectly.
+  - Fixes then applied: Service Evidence prompt mirrors upstream status/coverage and cannot downgrade complete, included rows to partial; Response Strategy may ask only the CRM analyzer's exact `ask_now` question and not a deferred candidate; writer context is deterministic about which question is passed and suppresses sales intensity when a complaint is open; Response Writer prompt forbids currency guesses, unsupported quality comparisons/grade recommendations, and questions not explicitly authorized by `ask_now`; deterministic Response Guard strips/flags unsupported quality/question/currency wording and validates evidence IDs.
+  - Execution 2249, service-only after prompt/context fixes, final node `Response Guard`, success, 2026-10-11T13:15:51Z–13:16:52Z. Service Evidence returned `success`, count 2/included 2/truncated false. Writer omitted the unsupported grade recommendation and did not invent a currency; it used the exact active ask-now question about the earlier oil dissatisfaction.
+  - Execution 2252, mixed product+service after final changes, final node `Response Guard`, success, 2026-10-11T13:18:14Z–13:19:06Z. Both required retrieval domains were complete. Product evidence contained record 1016 with Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206; service evidence included records 2001/2002 with Price=250000, Duration=30 دقیقه, Availability=موجود, specifications 5W30/10W40. All active Answer Agents ran. Writer covered price/inventory and service costs, kept the unit unspecified, and asked the currently approved question. Guard marked `answer_status=partial`, `guard.status=review_required`, diagnostic `currency_unit_unspecified_in_source`. That is intentional: the source/config has a numeric price but no currency unit, so neither تومان nor ریال can be inferred.
+- Node-config validation after changes: `Service Evidence Analyst`, `Response Strategy Agent`, `Build Response Writer Context`, `Response Writer Agent`, and `Response Guard` all passed schema validation. The final runtime execution 2252 further verifies the main changed path executes.
+- Cleanup read-back: `TEMP Caller Test Trigger` and `TEMP Caller Test Input` both `disabled=true`; the test input code is restored to `تعویض روغن موتور برای پژو 206`; current workflow remains inactive/unpublished with no production trigger. `Response Guard` has no outgoing main connection. Existing warning: disconnected `Edit Fields`.
+- Data/operations: no Sheet/Qdrant/CRM writes, no outbound message, no workflow publish/activation. The workflow read and queried the `Bale_CRM_Test` source and read-only Product/Service Lookup paths only. User instructed that the inline Gemini key and Qdrant security settings not be changed; both were left untouched.
+- Sanitized snapshots:
+  - `backups/bale_crm_2_groq_routing_pre_T086_2026-10-11.json` — pre-integration.
+  - `backups/bale_crm_2_t086_pre_fixes_2026-10-11.json` — first pre-fix draft.
+  - `backups/bale_crm_2_t086_after_evidence_fix_2026-10-11.json` — intermediate fix state.
+  - `backups/bale_crm_2_t086_final_2026-10-11.json` — final sanitized snapshot, versionId `0a629870-85a9-4a0c-931b-6a2e44b8c975`.
+  - `backups/bale_crm_2_groq_model_selection_2026-10-11.json` — benchmark and integration summary.
+- Verdict: **T-086 PASS WITH LIMITATIONS**. The main multi-agent answer path executes, both domains are covered and evidence is attached. Price-bearing replies remain partial/review-required until a canonical currency unit is provided by the business owner and reflected in source/config. Next test T-087 should resolve that setting and cover `ask_now=null`, absent stock, and empty/error/partial retrieval.
