@@ -2,27 +2,26 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T12:50:30Z UTC.
+- Last update: 2026-10-11T13:16:00Z UTC.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **Answer System scaffold and model routing configured; dedicated Groq credentials smoke-tested; integrated Answer System test still pending.**
-- Latest test: **T-085 / n8n Executions 2232, 2233, 2234 — PASS WITH LIMITATIONS**. Credentials all passed on 2234; model comparison has output-cap/rate-limit limitations detailed below.
+- Phase: **Six-role Answer System scaffold configured; all six roles now use GPT-OSS-120B after a controlled 20B-vs-120B comparison. Integrated Answer System test remains pending.**
+- Latest test: **T-085 expanded comparison / n8n Execution 2248 — PASS WITH LIMITATIONS**. All 12 role/model calls succeeded; conclusions are qualitative, from one pass only.
 - Next test: **T-086 — controlled draft-only integration test of the main Answer System**. Keep the main workflow inactive. No outbound messages and no writes to Sheets, Qdrant, or CRM.
-- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`990155a5-a9bd-495a-9122-b4c09ba9ab77` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
+- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`fe43a3e3-084c-4649-b9e1-ed3ac899e899` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
 - Retrieval contract: `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` remains the fixed structured retrieval boundary.
-- Selected model routing in the main draft:
-  - Customer State & Style Analyst → `openai/gpt-oss-20b`
-  - CRM Question Prioritizer → `openai/gpt-oss-120b`
-  - Product Evidence Analyst → `openai/gpt-oss-120b`
-  - Service Evidence Analyst → `openai/gpt-oss-20b`
-  - Response Strategy Agent → `openai/gpt-oss-120b`
-  - Response Writer Agent → `openai/gpt-oss-120b`
-- Qwen was removed from the main Answer System draft per user preference. Groq credentials were assigned to the six corresponding nodes using six successful `setNodeCredential` operations. The exact six credential entries were then individually smoke-tested in temporary workflow execution 2234; all six returned exactly `OK` with no auth/API errors. The n8n workflow-details read-back redacts credential fields, so do not infer secret values from it.
-- Temporary benchmark workflow: `TEMP - Groq Model Benchmark (inactive)`, ID=`vmGkabR135pTgfPi`; executions 2232 and 2233. Temporary credential check: `TEMP - Groq Credential Smoke Test (inactive)`, ID=`lTrzpy8mTuNLvcxP`; execution 2234. Both remain inactive/manual-only.
-- Benchmark verdict is a smoke-test indication, not a definitive statistical ranking. Execution 2232: 20B and 120B completed three synthetic Persian cases; Qwen hit a 429 OTPM rate limit because the requested max output ceiling was 1000. Execution 2233: with 250-token ceiling, all three models completed, but GPT-OSS outputs were truncated; do not compare its latency/quality directly with 2232. See `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
-- The model test exposed a wording risk: a catalog record alone must not be described as confirmed stock. The production Response Writer prompt already says never to invent stock; validate that integrated behavior in T-086.
-- Latest model sources: official Groq model page https://console.groq.com/docs/models. Listed throughput/pricing: GPT-OSS-20B ~1000 t/s, $0.075 input/$0.30 output per million tokens; GPT-OSS-120B ~500 t/s, $0.15/$0.60; Qwen 3.8 27B is listed in Preview Models at ~$0.80/$4.00. Selection is a cost/role trade-off, not a claim that 120B universally wins.
-- User explicitly declined changes to the inline Gemini key in Product Indexer and to Qdrant auth/network/TLS settings. Those settings were left untouched.
-- No publish/activation, outbound Bale message, or Google Sheets/Qdrant/CRM write occurred. Existing non-blocking `Edit Fields` disconnected-node warning remains.
+- Selected model routing in the main draft: all six role models use `openai/gpt-oss-120b`:
+  - Customer State & Style Analyst
+  - CRM Question Prioritizer
+  - Product Evidence Analyst
+  - Service Evidence Analyst
+  - Response Strategy Agent
+  - Response Writer Agent
+- The six role-specific Groq credentials were mapped to their corresponding main-draft model nodes. The dedicated credentials were used in the role-by-role comparison; all 12 calls (six roles × GPT-OSS-20B/120B) succeeded. The workflow-details tool redacts credential fields, so the read-back is not a display of the actual secret configuration.
+- T-085 expanded comparison: execution 2248, temporary workflow ID=`PKInWdGnIROlKiA9` (`TEMP Groq Model Benchmark 20B vs 120B`; archived after the run). Identical synthetic Persian task prompts were used for each model across all six roles. All 12 outputs were JSON-parseable after stripping Markdown fences. 120B had the cleaner customer-state output, preserved both unresolved price/stock requests in strategy, and gave the more focused customer-facing reply. 20B added Markdown fences on the state output, did not carry price/stock into its strategy unresolved list, and offered external-shop lookup in its final reply. Both models refrained from inventing price/stock; the service-status rule passed on both. This is one qualitative pass, not a statistically robust benchmark.
+- Qwen was not tested in Execution 2248, per the user’s explicit preference to avoid Qwen. Earlier T-085 attempts involving Qwen are preserved below for historical context; do not treat those older, output-limited comparisons as the model-selection basis for the final all-120B draft.
+- User explicitly requested no changes to the inline Gemini key in Product Indexer and said Qdrant auth/network/TLS configuration is not important to them. Those settings remain untouched.
+- No publish/activation, outbound Bale message, or Google Sheets/Qdrant/CRM write occurred. The temporary benchmark workflow was archived. Existing non-blocking `Edit Fields` disconnected-node warning remains.
+- Sanitized benchmark result: `backups/groq_model_comparison_2026-10-11_execution-2248.json`.
 - Next action pointer: `NEXT_ACTION.md`. Test progression: `TEST_INDEX.md`. Full history: `SESSION_LOG.md`; stable project design: `PROJECT_MASTER.md`.
 
 ## آخرین تست‌های بسته‌شده
