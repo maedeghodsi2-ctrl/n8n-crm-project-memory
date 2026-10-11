@@ -1030,3 +1030,16 @@
 - تغییرات runtime: هیچ تغییر در n8n، Google Sheets، Qdrant، CRM، publish یا outbound انجام نشد. فایل مستندات و checkpointها به‌روز شدند.
 - وضعیت: طراحی v0.1 آمادهٔ کار است؛ هنوز در n8n پیاده‌سازی نشده.
 - قدم بعدی یگانه: live read-back و backup sanitized از workflow هدف؛ بعد فقط نود قطعی Build Answer Context در draft ساخته و با T-085 تست شود. قبل از موفقیت این گام Answer Agent/Composer اضافه نشود.
+
+
+## 2026-10-11 — Answer System preflight read-back complete (before T-085)
+- recorded_at_utc: 2026-10-11T06:41:18.869Z
+- recorded_at_local: 2026-10-11T09:41:18.869+03:00 Europe/Helsinki
+- نوع شواهد: LIVE_VERIFIED + HISTORICAL + ACTION_TAKEN.
+- هدف: پیش از نخستین write پاسخ‌گو، نسخهٔ هدف و backup مرحلهٔ retrieval را تطبیق بده.
+- LIVE_VERIFIED: `bale_crm 2`, workflow ID `5JoiNHqrA5YFLnYS`, live versionId `3283a019-01b6-4264-b67a-12f5823058ed`, updatedAt `2026-10-11T06:14:36.275Z`, nodeCount=50, active=false, activeVersionId=null.
+- LIVE_VERIFIED: `Knowledge Builder` از نوع `n8n-nodes-base.code`, typeVersion=2 است و قرارداد `retrieval-aggregation/1.0.0` را تولید می‌کند؛ در نسخهٔ فعلی بعد از آن نود پاسخ‌گو وصل نیست.
+- BACKUP_VERIFIED: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json` از GitHub خوانده شد؛ metadata آن versionId همان نسخهٔ زنده و node_count=50 را نشان می‌دهد؛ blob SHA `369ac2ba484cfd5e69236b2c12af87d61311b4eb`. این بکاپ به‌عنوان pre-answer rollback point مناسب است؛ بعد از تغییر باید بکاپ جدید هم ساخته شود.
+- No workflow, node, connection, Google Sheet, Qdrant point, CRM data, publish state or outbound channel was changed.
+- وضعیت تست: T-085 هنوز اجرا نشده؛ هیچ execution جدیدی ساخته نشد.
+- قدم بعدی: فقط نود Code قطعی `Build Answer Context` بعد از Knowledge Builder اضافه شود. ورودی آن یک envelope v1.0.0 است؛ خروجی compact، بدون تولید متن مشتری، statusهای retrieval را حفظ کند و knowledge را به دامنه‌های درخواست‌شده محدود کند. پیش از این آزمون Agent/Composer نساز.
