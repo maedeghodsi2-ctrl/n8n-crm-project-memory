@@ -42,6 +42,17 @@
 - CRM-assisted با تاریخچهٔ واقعی مشتری DEFERRED؛ `technical_specs` خارج از محدودهٔ فعال است.
 - هشدار غیرمسدودکنندهٔ disconnected `Edit Fields` همچنان وجود دارد؛ در این مرحله تغییر نکرد.
 
+
+
+## In-progress checkpoint — Answer System design draft
+- Task: define the first bounded goals and architecture for the future Multi-Agent Answer System from existing conversation decisions and the tested retrieval contract.
+- Phase: design/documentation only; no n8n workflow, Google Sheets, Qdrant, CRM data, or outbound channel changes are allowed in this step.
+- Source of truth: `RETRIEVAL_OUTPUT_CONTRACT.md` v1.0.0, `RETRIEVAL_BASELINE.md`, prior conversation requirements, and user's current instructions.
+- Required constraints: use the existing single normalized Knowledge Builder envelope; keep Qdrant's known semantic-only limitations within accepted scope and defer structured SQL improvements; keep realistic CRM history testing deferred until CRM data is ready; exclude `technical_specs` from the active phase.
+- Token/context rule: give each AI node the smallest sufficient task-specific projection; preserve context that materially improves resolution (especially short follow-ups, historical references, relevant rules/preferences); do not equate fewer characters with proven token savings.
+- Current substep: persist the draft goals/architecture in `ANSWER_SYSTEM_DESIGN.md`, then update project state and read back each changed file.
+- Resume marker: if interrupted before the next write, continue from this checkpoint; do not re-audit retrieval or rebuild its aggregator.
+
 ## Guardrails
 
 - Workflow غیرفعال و منتشرنشده بماند تا سیستم پاسخ‌گویی با کاربر طراحی شود.
