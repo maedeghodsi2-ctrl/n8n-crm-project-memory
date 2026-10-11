@@ -328,3 +328,14 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - TEST_INDEX.md reconstructs a navigation sequence T-001–T-081 from 79 individually referenced execution IDs plus 2168/2169 found only in the prior 2168–2171 range summary. This is a retrospective index, not a claim of original historical test numbering or a complete registry of every past run.
 - Last completed indexed test is T-081 ↔ n8n Execution 2215 (PASS). Next independent logical test is T-082; retests of the same scenario keep the same Test ID and append additional Execution IDs.
 - Full SESSION_LOG.md and PROJECT_MASTER.md remain readable whenever needed; the index speeds up resume but never replaces complete evidence.
+
+
+## Retrieval aggregation output boundary v1.0.0 — 2026-10-11
+
+- `Knowledge Builder` is now the normalized retrieval aggregation boundary for downstream nodes.
+- Contract fields: `request`, `business`, `customer`, `retrieval`, `knowledge`; canonical records are only in `knowledge.<domain>`.
+- Domain states separate `empty` from `error` and `missing_result`; a controlled error-path test demonstrates error capture.
+- See `RETRIEVAL_OUTPUT_CONTRACT.md` for the exact schema, meanings, and test evidence.
+- Last tests: T-082 / Execution 2223 PASS combined product+service; T-083 / 2228 PASS empty result; T-084 / 2231 PASS error reporting.
+- Current workflow version after cleanup: `3283a019-01b6-4264-b67a-12f5823058ed`, inactive/unpublished; TEMP nodes disabled; next independent test T-085.
+- Next phase is discussion of the Answer System with the user. Do not build downstream answer nodes before that discussion.
