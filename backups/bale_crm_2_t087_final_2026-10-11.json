@@ -1,10 +1,10 @@
 {
   "backup_type": "sanitized_final_live_draft_after_T087",
-  "captured_at_utc": "2026-10-11T14:05:00Z",
+  "captured_at_utc": "2026-10-11T14:07:30Z",
   "workflow": {
     "id": "5JoiNHqrA5YFLnYS",
     "name": "bale_crm 2",
-    "versionId": "3e0890bb-af43-43a5-9719-35b06964c66e",
+    "versionId": "40a6c881-8b3f-4cf2-9603-48fe1de6950e",
     "active": false,
     "activeVersionId": null,
     "triggerCount": 0,
@@ -2404,8 +2404,7 @@
       }
     ],
     "responseGuardHasNoOutgoingConnection": true,
-    "existingDisconnectedEditFieldsWarning": true,
-    "currencyStillUnresolved": true,
+    "priceCurrencyStillUnresolved": true,
     "protectedOperations": {
       "published": false,
       "externalMessagesSent": false,
@@ -2417,9 +2416,10 @@
     }
   },
   "notes": [
-    "Sanitized current draft after T-087 test cleanup and final guard code validation.",
-    "The six Answer System model nodes all use GPT-OSS-120B.",
-    "Price unit is still absent from source/config; do not assume Toman or Rial.",
-    "This backup is for review/rollback evidence and is not guaranteed as one-click import."
+    "Sanitized final live draft after T-087 synthetic test cleanup.",
+    "Version reflects latest read-back; no T087 test nodes remain and main workflow is inactive/unpublished.",
+    "The last change to Response Guard (per-record missing-price handling and deduplicated diagnostics) was validated and then exercised in final synthetic regression execution 2281.",
+    "Price currency is still absent from source/config; do not assume Toman or Rial.",
+    "This is rollback evidence, not guaranteed one-click import."
   ]
 }
