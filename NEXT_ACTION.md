@@ -14,6 +14,14 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
+
+## Active next action — T-096 mixed-domain error disclosure (IN PROGRESS)
+1. Use only a static synthetic `retrieval-aggregation/1.0.0` envelope: product success + Product_ID 1016 evidence; service error + zero service records. Do not execute upstream retrieval nodes or touch Sheets/CRM/Qdrant.
+2. Inspect and temporarily change only `TEMP Caller Test Input` parameters/connection and enable the two TEMP caller nodes. Route the test envelope directly to `Build Answer Context`, not to Identify Business.
+3. Execute exactly once in manual/draft mode; record the execution ID, inspect Product/Service Evidence, Response Strategy, Writer and Guard outputs.
+4. Restore the original input code and `TEMP Caller Test Input → Identify Business` connection, disable both TEMP nodes, and read back version, node states, connections and Response Guard disconnection.
+5. Record PASS/PARTIAL/FAIL/BLOCKED and update CURRENT_STATE, TEST_INDEX, NEXT_ACTION, SESSION_COORDINATION and append SESSION_LOG. Do not activate/publish or send messages.
+
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
 - **Execution 2358 — PASS.** Re-ran the existing inactive Groq synthetic smoke workflow with `Credential Model Customer State` temporarily set to `openai/gpt-oss-120b`, matching the main workflow's configured Customer State model. All six branches returned `OK`; duration 3.8 seconds. No Sheets, customer data, or send path was involved. The smoke workflow's original model `openai/gpt-oss-20b` was restored afterward and live-read-back verified; smoke workflow version now `bf7968d0-57a0-4da9-82f3-afa3cfe9db43`, inactive/unpublished, 14 nodes.
