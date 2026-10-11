@@ -4,14 +4,14 @@
 
 - Last update: 2026-10-11T06:41:18.869Z (2026-10-11T09:41:18.869+03:00 Europe/Helsinki)
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **Answer System design v0.1 drafted**; Retrieval Baseline + deterministic aggregation v1.0.0 remains the fixed input boundary. No answer nodes are implemented yet.
+- Phase: **CRM-aware multi-agent Answer System scaffold added, runtime not tested**; Retrieval aggregation v1.0.0 remains the fixed input boundary.
 - Last completed test: **T-084 / n8n Execution 2231** — controlled lookup-error handling, PASS.
 - Next new logical test: **T-085**. Retest همان سناریو باید Test ID قبلی را نگه دارد.
-- Workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`3283a019-01b6-4264-b67a-12f5823058ed` / 50 nodes / active=false / activeVersionId=null.
+- Workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`40169ac5-1944-4d4c-8f02-ddc4f1e9da02` / 71 nodes / active=false / activeVersionId=null / triggerCount=0.
 - Retrieval contract: `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` خروجی یکتا و ساخت‌یافته می‌دهد.
 - Final sanitized snapshot after aggregation: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json`. Pre-change snapshot: `backups/bale_crm_2_pre_aggregation_2026-10-11.json`.
 - Final cleanup read-back: TEMP Caller Test Trigger/Input هر دو `disabled=true`؛ ورودی TEMP به «تعویض روغن موتور برای پژو 206» برگشته؛ workflow ID زیرشاخهٔ Product Lookup به `=Sos2bwKzNFh1Bnoq` restore شده.
-- Current operation: none running. Workflow inactive/unpublished and has no production trigger.
+- Current operation: none running. Workflow inactive/unpublished and has no production trigger. The six new Groq model nodes have no credentials yet; don't execute until the user configures them.
 - Next action pointer: `NEXT_ACTION.md`. Test progression: `TEST_INDEX.md`. Full history: `SESSION_LOG.md`; stable project design: `PROJECT_MASTER.md`; criteria matrix: `RETRIEVAL_BASELINE.md`.
 
 ## آخرین تست‌های بسته‌شده
