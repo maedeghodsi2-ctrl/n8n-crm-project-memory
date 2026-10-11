@@ -1015,3 +1015,18 @@
 - Final sanitized snapshot saved and read back: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json` (commit `69ef75196a57034b00c0198bb649a6130673884e`). Output contract documentation added at `RETRIEVAL_OUTPUT_CONTRACT.md` (commit `141d61d12e81fdfca0f64d0783d3c1dcbfff2039`).
 - No Answer Agent, response-text aggregation, Bale send path, production publish, or writes to Google Sheets/Qdrant were performed. Existing non-blocking `Edit Fields` disconnected-node warning remains unchanged.
 - Next step: discuss Answer System design with the user before adding any downstream response nodes.
+
+
+## 2026-10-11 — Answer System design draft v0.1 and token/input boundaries
+- recorded_at_utc: 2026-10-11T06:39:21.249Z
+- recorded_at_local: 2026-10-11T09:39:21.249+03:00 Europe/Helsinki
+- هدف: بر اساس گفتگوهای قبلی و خواستهٔ تازهٔ کاربر، اهداف محدود و قابل‌آزمون برای سیستم پاسخ‌گوی چندعامله تعیین شود و نقطهٔ ادامه در GitHub بماند.
+- نوع شواهد: USER_PROVIDED + HISTORICAL + ACTION_TAKEN + INFERENCE.
+- ورودی‌های مرجع: `RETRIEVAL_OUTPUT_CONTRACT.md` v1.0.0، `RETRIEVAL_BASELINE.md`، `CURRENT_STATE.md` و گفتگوهای تاریخی دربارهٔ generic بودن، context projection و رفتار پاسخ‌گو.
+- اقدام: `ANSWER_SYSTEM_DESIGN.md` ساخته شد (draft v0.1). اهداف شامل پوشش تمام زیرسؤال‌ها، grounding در دادهٔ معتبر، تفکیک success/empty/error/missing/partial، احترام به تنظیمات کسب‌وکار، generic بودن، پاسخ طبیعی و ردگیری داخلی evidence، و جلوگیری از ادعاهای بی‌پشتوانه است.
+- معماری پیشنهادی: context projection قطعی؛ Domain Answer Agent مشترک و مشروط بر دامنه‌های موردنیاز؛ Response Composer فقط برای پیام‌های چندبخشی/چنددامنه‌ای یا partial؛ validation قطعی با بازبینی LLM فقط در موارد پرریسک. از تکرار Planner و تجمیع مجدد دادهٔ خام پرهیز شود.
+- Token/context history: Task Generator در سناریوی ثابت از 5403 به 4662 نویسه (−13.7% proxy) رسید؛ Product Query Builder prompt از 2233 به 1445 نویسه (−35.3% proxy) کوچک شد و Execution 2212 محصول هدف را رتبهٔ اول آورد. این‌ها token count واقعی نیستند. در پاسخ‌گو context مؤثر مانند recent turns برای «قیمتش؟» باید شرطی حفظ شود؛ full Customer Context نباید به‌طور پیش‌فرض به هر Agent داده شود.
+- دامنهٔ deferشده: CRM واقعی تا آماده‌شدن دادهٔ واقعی؛ `technical_specs` برای آینده؛ SQL برای قابلیت‌های ساختاریافته در آینده. Qdrant semantic-only محدودیت‌های شناخته‌شده دارد که با exact filters مدیریت می‌شوند.
+- تغییرات runtime: هیچ تغییر در n8n، Google Sheets، Qdrant، CRM، publish یا outbound انجام نشد. فایل مستندات و checkpointها به‌روز شدند.
+- وضعیت: طراحی v0.1 آمادهٔ کار است؛ هنوز در n8n پیاده‌سازی نشده.
+- قدم بعدی یگانه: live read-back و backup sanitized از workflow هدف؛ بعد فقط نود قطعی Build Answer Context در draft ساخته و با T-085 تست شود. قبل از موفقیت این گام Answer Agent/Composer اضافه نشود.
