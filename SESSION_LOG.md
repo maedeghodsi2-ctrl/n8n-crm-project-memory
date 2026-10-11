@@ -555,3 +555,12 @@
 - ارزیابی: target Product_ID=1013 (فیلتر هوا برای پژو 405) رتبهٔ 1 دارد؛ فیلتر روغن همان خودرو و فیلترهای خودروهای دیگر به‌عنوان نتایج نزدیک پایین‌تر آمده‌اند. PASS برای این نمونهٔ محدود؛ تعمیم به همهٔ queryها مجاز نیست.
 - تغییرات runtime: none; read-only Qdrant search only; workflow, Sheet, points and prompts untouched.
 - قدم بعدی: یک no-filter semantic query برای «باتری مناسب پراید»، domain=product، filters={}؛ انتظار Product_ID=1018 در top-3 و ثبت top-10 ranks/scores.
+
+
+## 2026-10-11 — Product semantic query: battery / Pride
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer execution 2155, mode=webhook, status=success, event_time=2026-10-11T04:23:06.746Z–04:23:07.965Z.
+- ورودی دقیق: mode=search, domain=product, query=«باتری مناسب پراید», filters={}, qdrant_filter.must=[], top-k=10.
+- top-10 IDs/scores: 1018/.84919, 1016/.77264, 1017/.76902, 1011/.73869, 1002/.66530, 1019/.66239, 1013/.65713, 1003/.64728, 1020/.64675, 1012/.64671.
+- ارزیابی: Product_ID=1018 (باتری مناسب پراید) رتبهٔ 1 دارد؛ باتری‌های 206 و 207 رتبه‌های 2 و 3 هستند و روغن پراید رتبهٔ 4 است. PASS برای بازیابی هدف؛ semantic-only قید خودرو را در تمام فهرست enforce نمی‌کند، پس فیلتر دقیق برای قید صریح لازم است.
+- تغییرات runtime: none; read-only Qdrant search only.
+- قدم بعدی: یک no-filter query «لنت ترمز جلو پژو 207»، انتظار Product_ID=1020 در top-3/ترجیحاً رتبهٔ اول.
