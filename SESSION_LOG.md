@@ -746,3 +746,13 @@
 - Expected ground truth: Product_ID=1003, which ranked #1; rank criterion PASS. Broad top-10 includes filter variants for other cars and unrelated categories; precision@10 for the single-target ground truth=1/10. This supports using semantic retrieval for recall/rank but retaining exact car/category filters for precision.
 - Two output-read attempts initially hit transient transport errors; metadata indicated execution success, and the final-node-only read recovered the result. No duplicate execution was created.
 - Next query: «باتری برای پژو 206» without filters; expected Product_ID=1016 in top-3.
+
+## 2026-10-11 — Semantic baseline Product #4 (no filters)
+- Evidence: EXECUTION_VERIFIED.
+- Execution ID=2171; Product Indexer mode=search; query «باتری برای پژو 206»; filters empty; limit=10; status=success.
+- Expected Product_ID=1016 (battery 55Ah / Peugeot 206); actual rank #1.
+- Actual top-10 IDs: 1016, 1017, 1018, 1002, 1019, 1001, 1003, 1006, 1004, 1012.
+- Rank criterion PASS; exact vehicle specificity PARTIAL because 1017 (battery for 207) and 1018 (battery for Pride) appear directly after target. Semantic search locates same-type candidates; the approved car filter is required for exact compatibility.
+- No data writes and no workflow configuration change.
+- Product semantic baseline initial set complete: four queries have target set in top-10 and target(s) at top rank/ranks. No-filter queries still include other-car/other-category items; do not change embedding/topK based on these results without first testing exact filters.
+- Next single action: inspect prior successful Service Lookup execution 2012 for its returned Service_IDs and source rows available in executions, then run service semantic baseline query «تعویض روغن موتور برای پژو 206» with no filters and expected IDs 2001/2002.
