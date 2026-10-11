@@ -1330,3 +1330,23 @@ Product Indexer review:
 - rollback و تأیید وضعیت پس از rollback: LIVE_VERIFIED در workflow version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`: `active=false`, `activeVersionId=null`, `triggerCount=0`; هر دو TEMP node `disabled=true`; Response Guard اتصال خروجی ندارد. Projection جدید باقی است.
 - محدودیت‌ها و مسائل باز: اتصال دو وابستگی upstream ناپایدار است؛ اجرای سوم مجاز نیست تا قبل از بررسی مستقل وضعیت/پیکربندی Groq Customer State و Load Business Profile. هیچ پاسخ نهایی از مسیر Answer System تولید نشده است.
 - قدم بعدی: فقط پیکربندی/وضعیت اتصال این دو وابستگی را بدون اجرای workflow یا نوشتن داده بررسی کن؛ پس از تأیید ثبات اتصال، همان T-095 را یک بار تست کن.
+
+
+## 2026-10-11 — T-095 offline projection structure and upstream credential diagnosis
+
+- recorded_at_utc: 2026-10-11T18:39:54.117Z
+- recorded_at_local: 2026-10-11T20:39:54.117+02:00 Europe/Berlin
+- هدف: بررسی ساختار expression محصول از روی payload ذخیره‌شده و تشخیص حدود دسترسی برای بررسی دو خطای اتصال.
+- نوع شواهد: EXECUTION_VERIFIED / LIVE_VERIFIED / INFERENCE / BLOCKED
+- Workflow name / ID: `bale_crm 2` / `5JoiNHqrA5YFLnYS`
+- workflow versionId و updatedAt (اگر مرتبط است): `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; inactive/unpublished.
+- Test ID در TEST_INDEX.md: T-095; this is an offline structural check and not a new logical test.
+- execution ID و event_time: uses existing saved Build Answer Context payload from Execution 2349; no new workflow execution.
+- ورودی دقیق: `request.requested_domains=["product","service"]`; `request.tasks` contains one product and one service task.
+- خروجی مورد انتظار: new Product Evidence CURRENT REQUEST contains only message, requested_domains and product-domain task(s) mapped to domain/task_role/task_type/mission/filters.
+- خروجی واقعی: applying the exact expression logic offline to the stored payload produced `requested_domains=["product","service"]`, exactly one product task (with mission and filters preserved), and no service task. Serialized request chars: 798 before -> 386 after. This confirms expression behavior on the stored payload only; Product Evidence Analyst did not run in either failed execution.
+- نتیجه: structural check supportive; end-to-end regression remains BLOCKED/INCONCLUSIVE.
+- تغییرات انجام‌شده: no workflow changes; read-only credential inventory found Google Sheets and Groq credential records. Sanitized workflow details omit dependable node-to-credential mapping, and no available tool confirmed authentication/connectivity. No credential was modified.
+- rollback و تأیید وضعیت پس از rollback: live workflow remains version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`, inactive/unpublished, TEMP caller nodes disabled, input service-only, Response Guard disconnected, projection change still applied.
+- محدودیت‌ها و مسائل باز: Execution 2349 failed at Customer State Groq `Connection error.`; Execution 2354 failed at Load Business Profile with connection closed unexpectedly. Neither reached Product Evidence Analyst or Guard.
+- قدم بعدی: n8n UI read-only/configuration check of the exact Google Sheets and Groq connections, without credential edits or another full workflow run. After both connections are confirmed healthy, repeat the same T-095 regression once.
