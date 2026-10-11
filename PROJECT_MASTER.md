@@ -279,3 +279,12 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - Execution 2165 node-data retrieval failed twice at the MCP transport layer. No change was made and the existing execution was not rerun.
 - Next: retrieve Merge3 and Task Generator Agent data from the existing Execution 2165 when n8n access recovers. Measure actual projected input; only then select one safe context reduction and retest the fixed oil-change scenario.
 
+
+
+## Checkpoint 2026-10-11 — Context optimization and relation filter contract
+- Request Validator now sends compact customer context only when message is short, follow-up/history-related, preference-oriented, or references the customer personally. Execution 2185 still classified the fixed explicit service request correctly.
+- Task Generator current request-scoped context projection: 2286 JSON chars; compact systemMessage 2376 chars. Combined character proxy fell 13.7% against baseline. Token usage itself was not exposed/measured.
+- Relation-rule filters produced correctly in Execution 2182 but category was omitted in 2176 and 2185. This confirms prompt-only enforcement is stochastic; deterministic normalization should add missing configured target filters after Task Generator.
+- A sanitized pre-enforcer draft backup exists at backups/bale_crm_2_before_relation_filter_enforcer_2026-10-11.json. Workflow remains inactive/unpublished and TEMP test nodes are disabled.
+- Current next action is in NEXT_ACTION.md; do not re-run the service parity audit (Execution 2102 is PASS) or re-audit healthy nodes.
+
