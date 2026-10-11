@@ -5,12 +5,13 @@
 - هدف: ادامهٔ نسخهٔ پایهٔ retrieval با تست‌های خواندنی و قابل‌اندازه‌گیری؛ بدون تکرار آزمون‌های PASS و بدون تغییر زودهنگام prompt/داده.
 
 ## اقدام بعدی دقیق
-Execution 2157 PASS: query «برای سمند چه روغنی دارید؟» with filters={} ranked Product_ID=1010 first (score .83550), while oils for other cars followed close behind.
-Next run a read-only product semantic query:
-- domain=product; query=«روغن موتور برای پژو 206»; filters={}
-- relevant current catalog oil records: 1001, 1004, 1005, 1006. Capture top-10 IDs/scores and rank of each.
-- Do not change prompt, embedding, filters or top-k.
-After this, run one numeric price-range filter test with expected IDs stated before execution.
+Execution 2158 PASS: no-filter query «روغن موتور برای پژو 206» ranked the four expected 206 engine-oil products first: 1001 (.83114), 1006 (.80530), 1004 (.80327), 1005 (.80184).
+Next run a read-only numeric price-range test:
+- domain=product
+- query=«محصولات در بازهٔ قیمت یک تا یک میلیون و سیصد هزار»
+- filters={min_price:1000000,max_price:1300000}
+- expected IDs under the current 20-product snapshot: 1005 (1,250,000) and 1006 (1,180,000) only.
+Capture the loader's qdrant_filter plus returned IDs/prices and confirm no result violates the inclusive boundaries. No prompt, source data, index, or top-k change.
 
 ## شواهد تثبیت‌شده — از اول تکرار نکن
 - Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
