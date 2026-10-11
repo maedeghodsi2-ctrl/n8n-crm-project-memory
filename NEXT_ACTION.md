@@ -1,20 +1,20 @@
 # اقدام بعدی واحد
 
 - تاریخ: 2026-10-11
-- هدف: مرور نسخهٔ پایهٔ retrieval و طراحی برنامهٔ فاز بعد با کاربر.
+- آخرین آزمون بسته‌شده: T-081 / n8n Execution 2215 — PASS.
+- شمارهٔ بعدی برای یک سناریوی مستقل: T-082. شماره‌گذاری در TEST_INDEX.md مدیریت می‌شود؛ برای retry همان تست شماره را عوض نکن.
 
-## وضعیت قبلی تثبیت شد
-- Relation/filter enforcement: PASS روی سه مثال پیکربندی‌شده؛ نود deterministic از relation_rules و filter allowlist استفاده می‌کند.
-- Context gates برای درخواست مستقیم و follow-up کوتاه تست شدند؛ سوابق تاریخی فقط وقتی نشانه/نیاز مرتبط وجود دارد به نودهای لازم داده می‌شود.
-- Product Query Builder follow-up: Execution 2212 برای «قیمتش؟» query «قیمت روغن 10W40 کاسترول برای پژو 206» ساخت و Product_ID=1004 رتبهٔ اول شد. Execution 2215 برای درخواست مستقیم 10W40 نیز Product_ID=1004 را رتبهٔ اول برگرداند و category/brand/car filters حفظ شدند.
-- Product data coverage (20 IDs) و Service parity (50 IDs) قبلاً PASS بوده‌اند؛ بدون evidence از drift دوباره اجرا نشوند.
-- Final live workflow version efec4d69-f164-47b9-a9f1-b6f878bbd367 است؛ 50 node، inactive/unpublished، TEMP nodes disabled و input restore شده. Final backup در backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json ذخیره شده.
+## وضعیت تثبیت‌شده
+- Retrieval baseline به نقطهٔ برنامه‌ریزی فاز بعد با محدودیت‌های روشن رسیده است.
+- آخرین workflow version: efec4d69-f164-47b9-a9f1-b6f878bbd367، 50 node، inactive/unpublished؛ TEMP test nodes disabled و ورودی پایه restore شده.
+- Backup: backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json.
+- فهرست تست‌ها و شمارنده: TEST_INDEX.md. برای شواهد کامل هر execution، SESSION_LOG.md را جست‌وجو کن و هر زمان لازم بود کل تاریخچه را بخوان.
 
-## اقدام بعدی واحد
-به کاربر ماتریس PASS / PARTIAL / DEFERRED و محدودیت‌های باقیمانده را ارائه کن و با او فاز بعد را طراحی کن: قرارداد خروجی/aggregation شاخه‌ها و معماری Multi-Agent Answer System. فعلاً هیچ Answer Agent نساز، هیچ مسیر ارسال Bale را وصل نکن و workflow را publish نکن.
+## اقدام بعدی
+با کاربر برنامهٔ فاز بعد را طراحی کن: قرارداد خروجی و aggregation شاخه‌ها، بعد معماری Multi-Agent Answer System. پیش از توافق، Answer Agent، مسیر ارسال Bale یا workflow جدید نساز و workflow فعلی را publish نکن.
 
-## مرزهای باقی‌مانده
-- Semantic-only retrieval هنوز نتایج مشابه/نامرتبط را هم در top-10 می‌آورد؛ exact filters برای شرط‌های صریح حفظ شوند.
-- Generic بودن روی domainهای آینده فقط تا حد config-driven relation examples تست شده؛ adapter/source جدید خودکار پشتیبانی‌شده فرض نشود.
-- Token count واقعی در execution metadata موجود نبود؛ کاهش‌ها character-count proxy هستند.
-- CRM-assisted historical resolution با دادهٔ واقعی CRM و technical_specs خارج از فاز فعلی‌اند.
+## محدودیت‌های باقیمانده
+- Semantic-only results هنوز نویز دارند؛ فیلتر exact حفظ شود.
+- Generic بودن برای هر business/domain جدید ثابت نشده است.
+- Token savings فقط با character-count proxy سنجیده شد.
+- CRM-assisted real-history و technical_specs برای فاز آتی‌اند.
