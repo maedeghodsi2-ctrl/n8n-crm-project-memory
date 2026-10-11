@@ -1,10 +1,10 @@
 {
   "artifact_type": "sanitized-model-selection-checkpoint",
-  "recorded_at_utc": "2026-10-11T12:51:00Z",
+  "recorded_at_utc": "2026-10-11T13:20:30Z",
   "main_workflow": {
     "name": "bale_crm 2",
     "id": "5JoiNHqrA5YFLnYS",
-    "versionId": "990155a5-a9bd-495a-9122-b4c09ba9ab77",
+    "versionId": "0a629870-85a9-4a0c-931b-6a2e44b8c975",
     "nodeCount": 71,
     "active": false,
     "activeVersionId": null,
@@ -13,11 +13,11 @@
   },
   "model_selection": [
     {
-      "node": "Groq - Customer State [GPT-OSS-20B]",
-      "model": "openai/gpt-oss-20b",
+      "node": "Groq - Customer State [GPT-OSS-120B]",
+      "model": "openai/gpt-oss-120b",
       "credentialName": "Customer State",
       "credentialId": "Qy8fFd88yYh3RvKh",
-      "role": "customer state/style, lower-complexity extraction"
+      "role": "customer state/style; selected after role-by-role comparison"
     },
     {
       "node": "Groq - CRM Questions [GPT-OSS-120B]",
@@ -34,8 +34,8 @@
       "role": "product evidence extraction"
     },
     {
-      "node": "Groq - Service Evidence [GPT-OSS-20B]",
-      "model": "openai/gpt-oss-20b",
+      "node": "Groq - Service Evidence [GPT-OSS-120B]",
+      "model": "openai/gpt-oss-120b",
       "credentialName": "Groq - Service Evidence",
       "credentialId": "MUUAQmIvNyWcKre5",
       "role": "service evidence extraction"
@@ -45,7 +45,7 @@
       "model": "openai/gpt-oss-120b",
       "credentialName": "Groq - Response Strategy",
       "credentialId": "fXfjAkCLKehBaZWz",
-      "role": "higher-level response strategy"
+      "role": "response strategy; higher-complexity decisions"
     },
     {
       "node": "Groq - Response Writer [GPT-OSS-120B]",
@@ -61,7 +61,6 @@
       "workflowId": "lTrzpy8mTuNLvcxP",
       "executionId": "2234",
       "status": "success",
-      "test": "Each dedicated credential called its mapped model with a synthetic instruction to reply exactly OK.",
       "results": [
         {
           "credentialName": "Customer State",
@@ -105,9 +104,9 @@
           "latencyMs": 679,
           "response": "OK"
         }
-      ]
-    },
-    "note": "The n8n workflow details tool redacts credential fields in read-back. However, the exact six dedicated credentials were individually selected and all passed the smoke test. No secret values included."
+      ],
+      "note": "Credential smoke test predates final all-120B mapping; main integration executions 2235/2238/2249/2252 further exercised the then-connected dedicated credentials. Secrets omitted."
+    }
   },
   "benchmark": {
     "workflow": {
@@ -187,12 +186,59 @@
     "The credential assignment/read-back discrepancy needs to be resolved in a future integrated test."
   ],
   "nextTest": {
-    "testId": "T-086",
-    "scope": "Controlled draft-only integrated Answer System test with synthetic/pinned inputs; check full JSON contract, evidence grounding, all requested subquestions, and never-present-stock-when-unknown behavior.",
-    "guardrails": "Main workflow stays inactive/unpublished; no sends or business-data writes."
+    "testId": "T-087",
+    "scope": "Resolve canonical price currency with user/business configuration, then rerun price outputs; cover no ask_now, empty/error/partial retrieval, unknown stock, and mixed product/service coverage.",
+    "guardrails": "Main workflow inactive/unpublished; no sends or business-data writes."
   },
   "userScope": {
-    "geminiHttpKey": "User explicitly asked that it not be changed; left untouched.",
+    "geminiHttpKey": "User explicitly asked not to change it; left untouched.",
     "qdrantAuthNetworkTls": "User explicitly said no changes; left untouched."
+  },
+  "integration_tests": {
+    "test_id": "T-086",
+    "main_workflow_version_final": "0a629870-85a9-4a0c-931b-6a2e44b8c975",
+    "executions": [
+      {
+        "id": "2235",
+        "status": "success",
+        "startedAt": "2026-10-11T12:54:43Z",
+        "stoppedAt": "2026-10-11T12:55:34Z",
+        "scope": "service-only",
+        "result": "retrieval and all active answer roles succeeded; uncovered unsupported quality and 5W30 recommendation claims; later fixed"
+      },
+      {
+        "id": "2238",
+        "status": "success",
+        "startedAt": "2026-10-11T13:01:50Z",
+        "stoppedAt": "2026-10-11T13:02:45Z",
+        "scope": "product plus service",
+        "result": "lookup records and all agents succeeded; uncovered service status incorrectly partial, invented Rial unit and asked a deferred question; later fixed"
+      },
+      {
+        "id": "2249",
+        "status": "success",
+        "startedAt": "2026-10-11T13:15:51Z",
+        "stoppedAt": "2026-10-11T13:16:52Z",
+        "scope": "service-only after changes",
+        "result": "service evidence correctly success 2/2; writer no longer made quality comparison claims or invented currency; asked only the current approved ask_now question"
+      },
+      {
+        "id": "2252",
+        "status": "success",
+        "startedAt": "2026-10-11T13:18:14Z",
+        "stoppedAt": "2026-10-11T13:19:06Z",
+        "scope": "product plus service after final changes",
+        "result": "both retrieval domains complete; Product Evidence 1 record and Service Evidence 2 records; all answer agents ran; Guard flagged missing currency as partial/review_required with currency_unit_unspecified_in_source diagnostic"
+      }
+    ],
+    "findings": [
+      "Main draft's six model nodes are all GPT-OSS-120B per latest live read-back.",
+      "Service Evidence prompt now mirrors retrieval status metadata: success + complete coverage + included rows => success, not partial.",
+      "Response Strategy and deterministic writer context only allow asking the explicit CRM ask_now question; deferred questions are withheld from current writer context. Open complaints clamp sales_intensity to none.",
+      "Response Writer prompt prohibits ungrounded quality comparisons, recommendations, invented currency and stock/availability claims.",
+      "Response Guard normalizes invented currency if source unit is absent, removes unsupported quality claims/unapproved question sentences, checks required retrieval status and evidence IDs.",
+      "When price fields lack a currency unit in source/business config, Guard correctly marks response partial/review_required; it does not guess Toman or Rial."
+    ],
+    "verdict": "PASS WITH LIMITATIONS: T-086 reached Response Guard successfully in runs 2235/2238/2249/2252. Grounding and source-unit safeguards are active and runtime-tested. Numeric prices remain ambiguous until a canonical currency unit is configured."
   }
 }
