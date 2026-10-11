@@ -1,13 +1,17 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Continuation note — 2026-10-11T20:10:04.772Z UTC (precheck only; no T-095 verdict)
+## T-095 completion — 2026-10-11T20:15:06.368Z UTC
 
-- Execution 2355: `TEMP - Groq Credential Smoke Test (inactive)` succeeded in manual mode; all six synthetic `OK` branches returned success. This is a Groq connectivity precheck, not T-095 answer-path acceptance.
-- Execution 2349 detailed failure: Groq chat-completions connection ended before TLS was established. No evidence here of an invalid key. Customer State in the smoke workflow used 20B, while the main Customer State node uses 120B, so that exact combination remains to be checked.
-- The user directed that Google Sheets work be deferred until the answer path and message-send path are complete/tested. No Sheet lookup/update is to be part of this phase.
-- The next T-095 mixed-domain answer-path test must use the saved Build Answer Context from Execution 2349 as mocked input and invoke actual downstream Groq agents without live Sheets calls. Attempts to retrieve that saved execution data now hit intermittent n8n connection failures; no main-workflow execution ID or PASS/FAIL verdict was created for T-095.
+- Status: **PASS WITH LIMITATIONS** for the mixed-domain answer-path projection regression; not an end-to-end live-retrieval or send-path pass.
+- Execution 2355: isolated Groq synthetic smoke precheck passed; 6/6 branches returned OK.
+- Execution 2356: test harness incorrectly injected after `Build Answer Context`; downstream planning referenced a node that hadn't executed. Rejected as a harness error, not an acceptance verdict; temporary route was restored.
+- Execution 2357: successful manual run using the saved successful Execution 2321 `retrieval-aggregation/1.0.0` output injected before `Build Answer Context`. The response path (Build Answer Context, customer state, CRM question prioritizer, product/service evidence, strategy, writer, Response Guard) completed; lastNodeExecuted=Response Guard. No live Sheets/CRM/Qdrant retrieval or writes and no outbound send.
+- Acceptance: product 1016, price 3,200,000 تومان, inventory 5; service IDs 2001/2002, price 250,000 تومان, duration 30 minutes, availability/specification preserved. Both evidence coverages complete, answer_status=complete, unresolved_requests=[], `ask_now=null`, battery-brand preference remains deferred, Response Guard `passed`.
+- Projection measurement for Execution 2357: request had two tasks; Product Evidence CURRENT REQUEST included only the product task while preserving the message and requested_domains. Serialized request: 865 → 442 characters (48.9% reduction for this request portion; not a model token measurement).
+- Cleanup/read-back after test: main workflow `bale_crm 2`, version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, inactive/unpublished, 71 nodes, TEMP callers disabled/restored, Response Guard disconnected from any send path. No Sheet changes or messages sent.
+- Next: test the outbound message path with a mock/test destination; keep Sheets deferred per user instruction.
 
-## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
+## Historical T-095 checkpoint before executions 2355/2357 — 2026-10-11T18:39:54.117Z UTC
 
 - Status: **BLOCKED/INCONCLUSIVE** pending upstream connection health checks; no projection regression PASS or FAIL.
 - Execution 2349: error at Customer State Groq connection; Product Evidence and Guard not reached.
