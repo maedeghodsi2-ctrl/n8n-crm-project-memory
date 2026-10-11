@@ -862,3 +862,25 @@
 - After execution, TEMP caller nodes were disabled. Workflow remains inactive/unpublished and no business data writes occurred.
 - Next: add a deterministic, configuration-driven relation-filter enforcement step after Task Generator and before Merge4. It must only add missing target filters from one unambiguous matching relation rule using declared mappings/filter_fields; never overwrite explicit conflicting filters or invent fields. Then run fixed test and verify all three filters.
 
+
+
+## 2026-10-11 — Deterministic relation-filter enforcement PASS (Execution 2188)
+- recorded_at_utc: 2026-10-11T05:23:17.994Z
+- recorded_at_local: 2026-10-11T08:23:17+03:00 Europe/Helsinki
+- event_time: 2026-10-11T05:21:06.323Z to 2026-10-11T05:21:24.533Z.
+- Evidence: LIVE_VERIFIED + EXECUTION_VERIFIED.
+- Workflow: bale_crm 2, ID=5JoiNHqrA5YFLnYS; draft version before this run=5009bc7a-7a8f-430c-81e6-6c3eca046502; inactive/unpublished.
+- Input: fixed caller test «تعویض روغن موتور برای پژو 206».
+- Task Generator output only included car=پژو 206. New Code node `Enforce Configured Relation Filters` read relation_rules + target-domain filter_fields and mapped fields, then added category=تعویض و سرویس and related_product=روغن موتور without overwriting car.
+- Query Builder output preserved all three filters: category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور. Last node=Knowledge Builder; status=success; pinData empty.
+- Verdict: PASS for deterministic relation-filter contract on this fixed case. The enforcer uses config + allowed target filter aliases, applies only common constraints when best rule matches tie, and does not overwrite pre-existing filters. Other relation patterns still need representative tests before generic completeness is claimed.
+- After test, TEMP Caller Test Trigger and TEMP Caller Test Input disabled; read-back confirmed both disabled, nodeCount=50, workflow active=false and activeVersionId=null. No publish, no real Bale send, no Google Sheets/Qdrant write.
+
+## 2026-10-11 — Planner conditional-context gate, Execution 2191 started
+- recorded_at_utc: 2026-10-11T05:23:17.994Z
+- recorded_at_local: 2026-10-11T08:23:17+03:00 Europe/Helsinki
+- Evidence so far: LIVE_VERIFIED + BLOCKED_PENDING_RESULT.
+- Changed only Planner Agent text projection: explicit full messages send business capabilities without customer-history payload; short/follow-up/history/personal-reference requests receive compact relevant context; purchase/service history is included only for follow-up/history cues. Planner systemMessage was not changed.
+- Current draft versionId=354afaf9-aa68-4587-8015-eb8a64d4a859, updatedAt=2026-10-11T05:22:33.235Z, nodeCount=50; active=false, activeVersionId=null.
+- Execution 2191 started at 2026-10-11T05:22:37.333Z; latest check remains running with no node runData exposed yet. Do not create a duplicate; next step is to read this exact execution, then disable temp caller nodes and verify draft state.
+- No production publish or external message send.
