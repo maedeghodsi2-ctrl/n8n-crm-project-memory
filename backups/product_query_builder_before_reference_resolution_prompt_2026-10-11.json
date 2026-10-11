@@ -1,0 +1,27 @@
+{
+  "snapshot_type": "node_configuration_checkpoint",
+  "snapshot_date": "2026-10-11",
+  "note": "Product Query Builder checkpoint after adding conditional follow-up context projection and before updating reference-resolution instructions. No execution data/credentials included.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "70057a68-dada-41e1-9de2-330cc8ec120a",
+    "updatedAt": "2026-10-11T05:34:36.894Z",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 50
+  },
+  "node": {
+    "name": "Agent 1: Product Query Builder",
+    "type": "@n8n/n8n-nodes-langchain.agent",
+    "typeVersion": 3.1,
+    "parameters": {
+      "promptType": "define",
+      "text": "=CURRENT PRODUCT REQUEST:\n{{ JSON.stringify({\n  User_ID: $json.User_ID,\n  User_Message: $json.User_Message,\n  approved_task: $json.planner_tasks || {}\n}) }}\n\nPRODUCT CONFIGURATION ONLY:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  return {\n    domain_config: cfg.domain_configs?.product || {},\n    field_mapping: cfg.field_mappings?.product || {},\n    indexer_config: cfg.indexer_configs?.product || {},\n    data_source: cfg.data_sources?.product || {}\n  };\n})()) }}\n\nMINIMAL REFERENCE CONTEXT (only for follow-ups or historical references):\n{{ JSON.stringify((() => {\n  const c = $json.customer_context || {};\n  const msg = String($json.User_Message || \"\");\n  const normalized = msg.normalize(\"NFKC\")\n    .replace(/[\\u200B-\\u200F\\uFEFF]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim()\n    .toLowerCase();\n\n  const historicalCue = /(همون|همان|همونی|قبلی|قبلاً|قبلا|دفعه\\s*قبل|مثل\\s*قبل|آخرین\\s*مورد|محصول\\s*قبلی|خرید\\s*قبلی|previous|previously|last\\s+purchase|last\\s+time|same\\s+as\\s+before|previous\\s+item)/i.test(normalized);\n  const followupCue = /(قیمتش|قیمت\\s*(اون|این|همون)|چنده|چقدر\\s*میشه|موجوده|کدوم(ش)?|همون|همان|همونی|اون\\s*یکی|این\\s*یکی|اون|این|چرا|which\\s+one|that\\s+one|this\\s+one|how\\s+much|in\\s+stock|its\\s+price|what\\s+about\\s+it|why)/i.test(normalized);\n\n  if (!historicalCue && !followupCue) return {};\n\n  const turns = (c.recent_turns?.items || []).slice(-3).map(t => ({\n    customer: String(t.customer_message || \"\").slice(0, 180),\n    assistant: String(t.assistant_response || \"\").slice(0, 120)\n  }));\n\n  return {\n    reference_type: historicalCue ? \"historical_reference\" : \"conversation_follow_up\",\n    vehicles: (c.facts?.vehicles || []).slice(-2).map(v => v.value),\n    // Candidate only: it may help resolve a follow-up if recent turns do not name an item.\n    // It is not assumed to be the current conversational referent when recent turns identify another item.\n    last_purchase_candidate: c.purchase_history?.last_purchase || null,\n    last_purchase_date: historicalCue ? (c.purchase_history?.last_purchase_date || null) : null,\n    recent_turns: turns\n  };\n})()) }}\n\nConvert this ONE approved task to ONE product retrieval request. Return JSON only.",
+      "options": {
+        "systemMessage": "# ROLE\nConvert one approved product task into one structured product retrieval request. Do not plan, retrieve, rank, recommend or answer.\n\n# OUTPUT\nReturn one JSON object with user_id, domain, task_role, task_type, query and filters.\n\n# PRESERVATION\n- Copy User_ID and task_role/task_type from the approved task; preserve domain as configured.\n- Build a concise semantic query from the approved mission and current request. Normalize wording only when the meaning is unambiguous; do not use hard-coded brand, vehicle or business-specific alias lists.\n- Copy approved filters and their meanings. Use only filter fields allowed by the supplied product Business Config.\n- Do not infer or invent a filter from User Message, Customer Context, a preference or a historical product name. A historical identifier may be used only when the input actually provides a reliable ID and the configured schema supports it.\n- Preserve supported numeric range objects without stringifying, flattening or changing their operators/values.\n- Keep task_role and task_type unchanged. Do not invent schema, attributes, IDs or product availability.\n\nReturn valid JSON only, with no explanation or customer-facing answer."
+      }
+    },
+    "disabled": false
+  }
+}
