@@ -14,21 +14,16 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
-## T-096 preflight — mixed-domain partial-failure handling (IN PROGRESS)
-- Started: 2026-10-11, before any n8n mutation or execution.
-- Acceptance gap selected from Answer System Design v0.5 matrix item 6: one requested domain succeeds while another requested domain returns an explicit retrieval error. Existing T-087 checks covered status edge cases separately; T-095 covered a fully successful mixed-domain path. No recorded accepted execution yet covers this combined success/error behavior.
-- Workflow preflight: `bale_crm 2` / `5JoiNHqrA5YFLnYS`; live version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`; 71 nodes; active=false, activeVersionId=null, triggerCount=0. Both TEMP Caller nodes are disabled, test input is restored, and Response Guard has no outgoing connection.
-- Planned synthetic input: request product + service; product status=success with source-backed Product_ID 1016 facts; service status=error with zero service records and a synthetic `lookup_error`. Currency unit is the configured value `تومان`. No Google Sheets/Qdrant/CRM I/O.
-- Expected: preserve answerable product facts and correct price/stock unit; clearly disclose service lookup error; do not describe service as confirmed empty/unavailable or invent service facts; overall answer is partial/unresolved as appropriate; Guard records status/evidence checks with any required review diagnostics. No workflow publish/activation and no outbound send.
-- Limited pre-test backup: `backups/bale_crm_2_t096_preflight_2026-10-11.json`. This snapshot captures target answer-path nodes and temporary test wiring, not a full workflow export.
-- Test harness plan: temporarily route the enabled TEMP caller into Build Answer Context using a static synthetic v1.0.0 envelope; restore its original service-only input and Identify Business connection afterward, disable both TEMP nodes, and read back the final live version.
-- Execution ID: pending. Verdict: IN PROGRESS (not PASS/FAIL).
+## T-096 result — Execution 2359 — PASS WITH LIMITATIONS (2026-10-11T20:51:39.538Z UTC)
 
+- **Covered gap:** Answer System Design v0.5 acceptance matrix item 6, mixed product+service request with product retrieval success and required service retrieval error. T-095's fully successful mixed-domain baseline was reused as prior evidence, not rerun.
+- **Execution 2359:** success; last node Response Guard. Static synthetic `retrieval-aggregation/1.0.0` envelope went directly to Build Answer Context. No live Sheets/CRM/Qdrant retrieval or writes.
+- **Expected behavior observed:** Product_ID 1016 and source-backed price 3,200,000 تومان / inventory 5 were preserved. Service Evidence correctly remained `error` with zero candidates; Strategy and Writer marked the combined answer partial, retained unresolved service cost, and did not invent a service price or turn error into empty/unavailable. Guard disclosed service retrieval error, kept only evidence ID 1016, and set `review_required` for incomplete required retrieval.
+- **Minor note:** Guard's generic disclosure also mentions booking/availability although the synthetic question asked only about service cost. No fabricated fact resulted; consider only in a separate targeted criterion if response specificity warrants it.
+- **Cleanup LIVE-VERIFIED:** current version `2721a81f-863c-4688-aeb2-b7fa6e560b05`, updatedAt `2026-10-11T20:51:39.538Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Both TEMP Caller nodes disabled; input code restored to its original service-only message; TEMP input -> Identify Business restored; Response Guard remains disconnected from any send path. No publish/activation, message send, or business-data I/O/writes.
+- Backup: `backups/bale_crm_2_t096_preflight_2026-10-11.json` (limited snapshot; not a full workflow export).
+- Next test candidate, not yet run: **T-097**, follow-up «قیمتش؟» with explicit synthetic recent-turn reference. This is an answer-layer coverage gap distinct from T-080's query-builder test. Continue one controlled scenario per turn; never publish/send or touch Sheets in this phase.
 
-### T-096 harness setup LIVE-VERIFIED — execution not started
-- Draft version after temporary harness wiring: 77bb4100-8a42-4fee-aece-469263b6c08e, updatedAt 2026-10-11T20:50:11.532Z; 71 nodes, active=false, activeVersionId=null, triggerCount=0.
-- TEMP Caller Test Trigger/Input are temporarily enabled. TEMP input contains the validated static synthetic v1.0.0 envelope. Its only main output now goes to Build Answer Context; the original Identify Business connection will be restored after the test. Response Guard remains disconnected.
-- Read-back confirmed the configured product-success / service-error scenario is ready. No workflow execution has started yet. Do exactly one manual execution, then restore harness and verify.
 
 ## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
