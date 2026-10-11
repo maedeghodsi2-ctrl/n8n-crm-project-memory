@@ -7,7 +7,7 @@
 - Phase: **CRM-aware multi-agent Answer System scaffold added, runtime not tested**; Retrieval aggregation v1.0.0 remains the fixed input boundary.
 - Last completed test: **T-084 / n8n Execution 2231** — controlled lookup-error handling, PASS.
 - Next new logical test: **T-085**. Retest همان سناریو باید Test ID قبلی را نگه دارد.
-- Workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`2bf36766-33f1-4a43-a09b-07f1ab881842` / 71 nodes / active=false / activeVersionId=null / triggerCount=0.
+- Workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`c1b1416a-b68c-4009-bdf0-1848a0bf1102` / 71 nodes / active=false / activeVersionId=null / triggerCount=0.
 - Retrieval contract: `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` خروجی یکتا و ساخت‌یافته می‌دهد.
 - Final sanitized snapshot after aggregation: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json`. Pre-change snapshot: `backups/bale_crm_2_pre_aggregation_2026-10-11.json`.
 - Final cleanup read-back: TEMP Caller Test Trigger/Input هر دو `disabled=true`؛ ورودی TEMP به «تعویض روغن موتور برای پژو 206» برگشته؛ workflow ID زیرشاخهٔ Product Lookup به `=Sos2bwKzNFh1Bnoq` restore شده.
@@ -76,7 +76,7 @@
 
  
 ## Corrected live checkpoint — 2026-10-11 (supersedes stale workflow pointer)
-- Main workflow `bale_crm 2` now read back as versionId=`2bf36766-33f1-4a43-a09b-07f1ab881842`, 71 nodes, inactive, `activeVersionId=null`, zero triggers. The previous read had 49 nodes, did not contain the Answer System, used the old 5,923-character Knowledge Builder, and had both TEMP test nodes enabled. That state was backed up to `backups/bale_crm_2_live_pre_recovery_49nodes_2026-10-11.json`, then restored from the prior verified scaffold snapshot. Current read-back confirms the retrieval aggregation contract, Enforce Configured Relation Filters, all six Agent nodes, all six Groq model nodes and both TEMP nodes disabled.
+- Main workflow `bale_crm 2` now read back as versionId=`c1b1416a-b68c-4009-bdf0-1848a0bf1102`, 71 nodes, inactive, `activeVersionId=null`, zero triggers. The previous read had 49 nodes, did not contain the Answer System, used the old 5,923-character Knowledge Builder, and had both TEMP test nodes enabled. That state was backed up to `backups/bale_crm_2_live_pre_recovery_49nodes_2026-10-11.json`, then restored from the prior verified scaffold snapshot. Current read-back confirms the retrieval aggregation contract, Enforce Configured Relation Filters, all six Agent nodes, all six Groq model nodes and both TEMP nodes disabled.
 - Schema validation: all 21 answer-scaffold/model/guard node configs pass. The main workflow remains inactive/unpublished and no Response Guard -> Send connection exists. Groq model credentials are still absent; no Answer Agent runtime test was executed. T-085 remains unrun.
 - Product Indexer draft is versionId=`03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active=true, activeVersionId=`38f32a65-5c5e-456c-b565-893d197fc7e6`, 15 draft nodes, 3 webhook triggers. The active and draft versions differ in four node parameters: Default Data Loader1, HTTP Qdrant1, Product Search Webhook and Service Search Webhook. Do not assume the draft's recent changes are serving production.
 - Added two draft-only validation nodes so the product-search and service-search webhook routes accept only `mode=search`; schema validation passed. Because the workflow's published version remains unchanged and active, these guards are not yet in production. No publish/activation occurred.
