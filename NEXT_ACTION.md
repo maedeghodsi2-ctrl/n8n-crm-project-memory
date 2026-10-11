@@ -1,6 +1,13 @@
-# NEXT ACTION — T-095 settle projection update outcome, then test once
+# NEXT ACTION — restore the temporary test path and settle Execution 2349
 
-## Current verified baseline
+## T-095 latest continuation checkpoint — 2026-10-11T17:44:13.823Z UTC
+
+- The role-specific projection change is applied and was read back successfully on workflow bale_crm 2 (ID 5JoiNHqrA5YFLnYS), version 21cfd1c6-860d-4ac0-96d6-b5cf755b294d. Only Product Evidence Analyst.parameters.text changed in that operation; the product task projection retains message, requested_domains, and product-only tasks.
+- Workflow was confirmed inactive/unpublished (active=false, activeVersionId=null); Response Guard still has no outgoing connection.
+- For one controlled mixed-domain regression, TEMP Caller Test Trigger and TEMP Caller Test Input were temporarily enabled and the input set to the same Peugeot 206 battery + oil-change request used in baseline Execution 2321. Live read-back confirmed those temporary settings in workflow version 0d5742f3-e18f-424d-9607-ba18913ae45c; the workflow remained inactive/unpublished.
+- Manual execution 2349 started at 2026-10-11T17:42:36.316Z. Status could not be read because n8n MCP calls repeatedly returned connection failures. Attempts to read and restore the temporary test setup also failed. Do not infer execution success/failure; do not launch a duplicate.
+- Immediate next action: re-establish n8n read access; inspect the live workflow and execution 2349; restore TEMP Caller Test Trigger and TEMP Caller Test Input to disabled=true, reset TEMP Caller Test Input jsCode to the original service-only value (تعویض روغن موتور برای پژو 206), and read back to confirm. Do not publish/activate, write to CRM/Sheets/Qdrant, or execute another test until restoration and the existing execution status are confirmed.
+## Pre-change baseline (historical)
 - Last confirmed main workflow state before the uncertain write: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
 - Baseline mixed-domain execution: 2321, success, 2026-10-11T16:23:21.353Z–16:25:09.089Z. All six Answer System agents and Response Guard succeeded.
 - TEMP Caller Test Trigger/Input were disabled at the last live read; TEMP input was restored; Response Guard has no outgoing connection.
