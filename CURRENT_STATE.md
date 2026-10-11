@@ -1,8 +1,15 @@
 # CURRENT STATE — n8n CRM
 
+## T-095 latest continuation checkpoint — 2026-10-11T17:44:13.823Z UTC
+
+- The role-specific projection change is applied and was read back successfully on workflow bale_crm 2 (ID 5JoiNHqrA5YFLnYS), version 21cfd1c6-860d-4ac0-96d6-b5cf755b294d. Only Product Evidence Analyst.parameters.text changed in that operation; the product task projection retains message, requested_domains, and product-only tasks.
+- Workflow was confirmed inactive/unpublished (active=false, activeVersionId=null); Response Guard still has no outgoing connection.
+- For one controlled mixed-domain regression, TEMP Caller Test Trigger and TEMP Caller Test Input were temporarily enabled and the input set to the same Peugeot 206 battery + oil-change request used in baseline Execution 2321. Live read-back confirmed those temporary settings in workflow version 0d5742f3-e18f-424d-9607-ba18913ae45c; the workflow remained inactive/unpublished.
+- Manual execution 2349 started at 2026-10-11T17:42:36.316Z. Status could not be read because n8n MCP calls repeatedly returned connection failures. Attempts to read and restore the temporary test setup also failed. Do not infer execution success/failure; do not launch a duplicate.
+- Immediate next action: re-establish n8n read access; inspect the live workflow and execution 2349; restore TEMP Caller Test Trigger and TEMP Caller Test Input to disabled=true, reset TEMP Caller Test Input jsCode to the original service-only value (تعویض روغن موتور برای پژو 206), and read back to confirm. Do not publish/activate, write to CRM/Sheets/Qdrant, or execute another test until restoration and the existing execution status are confirmed.
 > نقطهٔ ادامهٔ مشترک برای هر چت. این checkpoint وضعیت را تا آخرین read-back تأییدشده نشان می‌دهد و وضعیت پس از timeout را قطعی جلوه نمی‌دهد.
 
-- Last update: 2026-10-11T17:26:18.749Z UTC.
+- Last update: 2026-10-11T17:44:13.823Z UTC.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
 - Phase: **T-091/T-092 exact-code source gap and Guard behavior are closed within source limits; T-093/T-094 regressions passed. T-095 role-specific input audit has a concrete projection redundancy, but the last n8n update outcome needs live read-back before testing.**
 - Closed exact-code source result: Google Sheet `product` has 20 rows and only headers `Product_ID, Name, Category, Price, Inventory, Brand, Car, Description`. Product_ID 1016 is “باتری 55 آمپر”, Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206, Description=“باتری 55 آمپر مناسب پژو 206”. No SKU/Product_Code/Model_Code source field exists.
