@@ -116,3 +116,13 @@ After every coherent milestone:
 - Evaluation: relevant product IDs 1001, 1006, 1004, 1005 for Peugeot 206 engine oil occupy ranks 1–4; 207/405 oil and oil filters follow. PASS for this broader no-filter query's ranking.
 - Runtime/data changes: read-only search only.
 - Next exact action: test numeric range using Product Indexer with domain=product, query=«محصولات در بازهٔ قیمت یک تا یک میلیون و سیصد هزار», filters={min_price:1000000,max_price:1300000}; expected IDs 1005 and 1006 only in the current 20-product catalog.
+
+
+## Structured query milestone — Execution 2159
+- Event time: 2026-10-11T04:26:22.528Z–2026-10-11T04:26:23.781Z.
+- Input: Product Indexer, mode=search, domain=product; query=«محصولات در بازهٔ قیمت یک تا یک میلیون و سیصد هزار»; filters={min_price:1000000,max_price:1300000}.
+- Parsed qdrant_filter: must=[{key:metadata.Price,range:{gte:1000000,lte:1300000}}].
+- Output: count=2; Product_ID=1006, Price=1180000; Product_ID=1005, Price=1250000. Both satisfy inclusive boundaries; no out-of-range result.
+- Evaluation: PASS for numeric price range.
+- Runtime/data changes: read-only search only.
+- Next exact action: direct Product_ID filter query for 1009, with a relevant query and filters={Product_ID:1009}; expect exactly ID 1009 and verify key metadata.
