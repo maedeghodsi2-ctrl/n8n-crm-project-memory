@@ -1,6 +1,6 @@
 {
   "artifact_type": "sanitized-model-selection-checkpoint",
-  "recorded_at_utc": "2026-10-11T12:44:00Z",
+  "recorded_at_utc": "2026-10-11T12:51:00Z",
   "main_workflow": {
     "name": "bale_crm 2",
     "id": "5JoiNHqrA5YFLnYS",
@@ -9,7 +9,7 @@
     "active": false,
     "activeVersionId": null,
     "triggerCount": 0,
-    "note": "Draft only. No publication, no outbound send connection, no business-data writes."
+    "note": "Draft only; inactive/unpublished, no production trigger, no Response Guard send connection. No external sends or business-data writes."
   },
   "model_selection": [
     {
@@ -57,7 +57,57 @@
   ],
   "credential_assignment": {
     "operationsApplied": 6,
-    "note": "Six setNodeCredential operations succeeded. The sanitized get_workflow_details output did not expose credential assignments for read-back; an integrated live run with these six exact credentials remains pending. No API secrets included."
+    "dedicatedCredentialSmokeTest": {
+      "workflowId": "lTrzpy8mTuNLvcxP",
+      "executionId": "2234",
+      "status": "success",
+      "test": "Each dedicated credential called its mapped model with a synthetic instruction to reply exactly OK.",
+      "results": [
+        {
+          "credentialName": "Customer State",
+          "model": "openai/gpt-oss-20b",
+          "status": "success",
+          "latencyMs": 2405,
+          "response": "OK"
+        },
+        {
+          "credentialName": "Groq - CRM Questions",
+          "model": "openai/gpt-oss-120b",
+          "status": "success",
+          "latencyMs": 786,
+          "response": "OK"
+        },
+        {
+          "credentialName": "Groq - Product Evidence",
+          "model": "openai/gpt-oss-120b",
+          "status": "success",
+          "latencyMs": 755,
+          "response": "OK"
+        },
+        {
+          "credentialName": "Groq - Service Evidence",
+          "model": "openai/gpt-oss-20b",
+          "status": "success",
+          "latencyMs": 435,
+          "response": "OK"
+        },
+        {
+          "credentialName": "Groq - Response Strategy",
+          "model": "openai/gpt-oss-120b",
+          "status": "success",
+          "latencyMs": 464,
+          "response": "OK"
+        },
+        {
+          "credentialName": "Groq - Response Writer",
+          "model": "openai/gpt-oss-120b",
+          "status": "success",
+          "latencyMs": 679,
+          "response": "OK"
+        }
+      ]
+    },
+    "note": "The n8n workflow details tool redacts credential fields in read-back. However, the exact six dedicated credentials were individually selected and all passed the smoke test. No secret values included."
   },
   "benchmark": {
     "workflow": {
@@ -83,12 +133,49 @@
       "Product evidence: GPT-OSS-120B and Qwen returned plain structured JSON and kept price/stock unknown; GPT-OSS-20B wrapped one JSON result in Markdown fences.",
       "Response writing: all three variants used wording equivalent to 'we have the battery' despite unknown stock. The shared benchmark prompt needs a clearer distinction between a catalog record and verified inventory; the production Response Writer system prompt already says not to invent stock, so its actual integrated behavior remains untested.",
       "The small synthetic test is a smoke test, not a statistically conclusive model ranking."
-    ]
+    ],
+    "execution2232": {
+      "status": "error",
+      "detail": "GPT-OSS-20B and GPT-OSS-120B completed 3 synthetic Persian cases with maxTokensToSample=1000. Qwen completed CRM prioritization then hit HTTP 429 OTPM limit (limit 1000, used 56, requested 1000) on next case.",
+      "results": {
+        "GPT_OSS_20B": {
+          "crm": "valid JSON; correctly requests CRM lookup",
+          "productEvidence": "correct evidence and unknown price/stock, but JSON wrapped in Markdown fences",
+          "response": "concise; says product exists despite inventory unknown"
+        },
+        "GPT_OSS_120B": {
+          "crm": "valid JSON; correctly requests CRM lookup without unnecessary clarification",
+          "productEvidence": "plain JSON; correct verified facts and unknown price/stock",
+          "response": "natural, but still risks implying confirmed stock when saying 'we have'"
+        },
+        "Qwen_3_8_27B": {
+          "crm": "valid JSON; correctly requests CRM lookup",
+          "productEvidence": "rate limit hit before result"
+        }
+      }
+    },
+    "execution2233": {
+      "status": "success",
+      "detail": "Retest with maxTokensToSample=250 for all models. Qwen completed 3 cases; GPT-OSS completions were truncated under the low output cap, so latency/quality is not apples-to-apples with execution 2232.",
+      "qualitative": {
+        "Qwen": "correctly identifies CRM lookup, keeps price/stock unknown and generates natural Persian; success under cap but provider has higher cost and is listed under Preview Models.",
+        "GPT_OSS_20B": "successful call chain, but at least the structured evidence/final response output truncated under 250 tokens.",
+        "GPT_OSS_120B": "successful call chain, but at least the structured evidence/final response output truncated under 250 tokens."
+      }
+    }
   },
   "decision": {
-    "qwen": "Removed from the six-node Answer System draft per user preference and weak fit for production quota/cost conditions.",
     "modelRouting": "GPT-OSS-120B for CRM Questions, Product Evidence, Response Strategy, Response Writer; GPT-OSS-20B for Customer State and Service Evidence.",
-    "basis": "User's preference plus role complexity, benchmark smoke-test formatting/evidence observations, and current Groq published speed/pricing/model status. GPT-OSS-20B official listing is ~1000 t/s at $0.075 input/$0.30 output per 1M tokens; GPT-OSS-120B ~500 t/s at $0.15/$0.60; Qwen 3.8 27B is listed as Preview, ~450 t/s and $0.80/$4.00. Source: https://console.groq.com/docs/models"
+    "qwen": "Removed from the main Answer System draft in line with user preference; not a definitive judgement that the model's reasoning is poor.",
+    "rationale": "A small three-case smoke test suggests GPT-OSS-120B formats structured evidence more consistently than 20B in this sample; both GPT-OSS variants had inventory-phrasing risks in the shared prompt. Selection also reflects user preference and official Groq published price/speed/status. The integrated Response Writer prompt explicitly forbids inventing stock, but this behavior must be validated in T-086.",
+    "officialSource": "https://console.groq.com/docs/models",
+    "officialCatalogSnapshotChecked": "2026-10-11",
+    "catalogValues": {
+      "GPT_OSS_20B": "~1000 t/s; $0.075 input/$0.30 output per 1M tokens",
+      "GPT_OSS_120B": "~500 t/s; $0.15 input/$0.60 output per 1M tokens",
+      "Qwen_3_8_27B": "~450 t/s; $0.80 input/$4.00 output per 1M tokens; listed under Preview Models"
+    },
+    "caveat": "Small, non-statistical smoke test; execution 2233 had different output caps; no definitive ranking."
   },
   "user_scope": {
     "geminiHttpKey": "User explicitly said not to change it; left untouched.",
@@ -98,5 +185,14 @@
   "warnings": [
     "Existing non-blocking disconnected Edit Fields warning remains.",
     "The credential assignment/read-back discrepancy needs to be resolved in a future integrated test."
-  ]
+  ],
+  "nextTest": {
+    "testId": "T-086",
+    "scope": "Controlled draft-only integrated Answer System test with synthetic/pinned inputs; check full JSON contract, evidence grounding, all requested subquestions, and never-present-stock-when-unknown behavior.",
+    "guardrails": "Main workflow stays inactive/unpublished; no sends or business-data writes."
+  },
+  "userScope": {
+    "geminiHttpKey": "User explicitly asked that it not be changed; left untouched.",
+    "qdrantAuthNetworkTls": "User explicitly said no changes; left untouched."
+  }
 }
