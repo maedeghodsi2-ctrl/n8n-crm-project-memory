@@ -5,13 +5,13 @@
 - هدف: ادامهٔ نسخهٔ پایهٔ retrieval با تست‌های خواندنی و قابل‌اندازه‌گیری؛ بدون تکرار آزمون‌های PASS و بدون تغییر زودهنگام prompt/داده.
 
 ## اقدام بعدی دقیق
-Execution 2154 PASS: query «فیلتر هوا برای پژو 405» با filters={} هدف Product_ID=1013 را در رتبهٔ اول آورد (score .87756). نتایج مرتبط اما غیر exact بعد از آن آمده‌اند. بدون تغییر هیچ تنظیمی به تست بعدی برو:
+Execution 2155 PASS for target rank: query «باتری مناسب پراید» with filters={} ranked Product_ID=1018 first (score .84919). Related batteries for Peugeot 206/207 followed at #2/#3. This supports candidate generation, not hard constraint enforcement.
+Now run one read-only query:
 - Product Indexer, mode=search, domain=product
-- query=«باتری مناسب پراید»
+- query=«لنت ترمز جلو پژو 207»
 - filters={}
-- انتظار: Product_ID=1018 در top-3، ترجیحاً رتبهٔ اول.
-- خروجی لازم: count، top-10 شناسه‌ها به‌ترتیب و score.
-- معیار: اگر هدف در رتبهٔ بالا است، این query PASS است؛ اگر پایین است، ثبتش کن و تا پایان ماتریس علت را تعیین نکن. هیچ prompt/embedding/top-k/filter تغییر نده.
+- expected target Product_ID=1020 in top-3, preferably #1.
+Record count, top-10 IDs/scores and fields. Do not change filters, prompt, embeddings or top-k.
 
 ## شواهد تثبیت‌شده — از اول تکرار نکن
 - Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
