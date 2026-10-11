@@ -1,25 +1,18 @@
 # CURRENT STATE — n8n CRM
 
-- Last update: 2026-10-11T05:34:05.781Z (2026-10-11T08:34:05+03:00 Europe/Helsinki)
+- Last update: 2026-10-11T05:35:13.145Z (2026-10-11T08:35:13+03:00 Europe/Helsinki)
 - Repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: retrieval baseline + context/token optimization; Answer Multi-Agent System not started.
-- Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / versionId=fdb2069a-983f-4119-a9e0-9f58cd7869ac / 50 nodes / active=false / activeVersionId=null.
-- Current task_id: product-query-followup-context-2026-10-11; status=IN_PROGRESS.
-- Product Query Builder projection was changed to include up to three recent turns for short referential/follow-up requests such as «قیمتش؟», plus a last-purchase candidate. SystemMessage has not been changed.
-- Execution ID: 2206; startedAt=2026-10-11T05:33:59.258Z; latest status=running. Follow this exact execution only. Expected: the product query should use available reference context, rather than generic «price of the product».
-- Current draft backup before this query-builder change: [bale_crm_2_retrieval_baseline_verified_2026-10-11.json](backups/bale_crm_2_retrieval_baseline_verified_2026-10-11.json). Node backup: [product_query_builder_before_followup_context_2026-10-11.json](backups/product_query_builder_before_followup_context_2026-10-11.json).
-- Before test, keep TEMP Caller Test Trigger/Input disabled while updating test input; enable both only for execution. Immediately after the same execution resolves, disable both and restore the fixed «تعویض روغن موتور برای پژو 206» input; read-back verify. Do not publish or send any external message.
+- Phase: retrieval baseline + context/token optimization. Answer Multi-Agent System not started.
+- Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / versionId=67cec9fb-b7e2-4621-8112-9c5cae026e24 / 50 nodes / active=false / activeVersionId=null.
+- Current task_id: product-query-reference-resolution-2026-10-11; status=IN_PROGRESS.
+- Evidence: Execution 2206 after context projection change output query=price, filter car=Peugeot 206, results count=8; still failed to resolve the actual referent.
+- Change now applied: Product Query Builder SystemMessage explicitly tells it to use recent turns first for short follow-ups; use last_purchase_candidate as fallback only when recent turns don't identify an item; don't invent filters or IDs. The node's context projection includes recent turns + candidate on recognized follow-ups.
+- Next step: rerun same «قیمتش؟» test and inspect Agent 1: Product Query Builder + Product Lookup outputs. Compare query against Execution 2197 generic query and 2206 "price".
+- Node backups: [projection pre-change](backups/product_query_builder_before_followup_context_2026-10-11.json), [system prompt pre-change](backups/product_query_builder_before_reference_resolution_prompt_2026-10-11.json).
+- TEMP Caller Test Trigger/Input are currently disabled; input code is the fixed «تعویض روغن موتور برای پژو 206». Enable only for test, then restore and disable/read-back. No publish or external send.
 
-## Recent passing evidence
-- 2188: deterministic relation enforcer backfilled category + related_product for oil-change task.
-- 2191: Planner context gate passed direct service.
-- 2194: oil-filter relation test passed.
-- 2197: Planner handled «قیمتش؟», but Product Query Builder produced generic query and Qdrant returned broad irrelevant products (current issue).
-- 2200: CRM Dependency Check context gate passed direct routing.
-- 2203: battery-installation task preserved distinct configured category «نصب و تعویض» and related_product «باتری».
-
-## Stable baselines
-- Product semantic tests 2168–2171 target rankings passed but no-filter specificity remains partial.
-- Service semantic tests 2172/2174/2175 target rankings passed but no-filter specificity remains partial.
-- Service source/index parity 2101/2102 PASS, no drift evidence.
-- Direct-request context projection reduced character-count proxy for four variable JSON sections from 4596 to 2613; this is not a model token count.
+## Confirmed stable test evidence
+- Relation enforcer: 2188, 2194, 2203 passed three configured relation scenarios (oil change, oil filter, battery installation).
+- Context gates: 2191 direct-service, 2197 short follow-up planning, 2200 direct route all passed, though 2197 exposed this Product Query Builder bug.
+- Product semantic 2168–2171 and Service semantic 2172/2174/2175 target ranks passed; unfiltered specificity remains partial.
+- Service parity 2101/2102 PASS; no drift evidence. Do not repeat.
