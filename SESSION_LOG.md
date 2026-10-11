@@ -546,3 +546,12 @@
 - Token finding: prior discussion flagged excess context in CRM Assist Query Builder; current templates show bounded context projections already in place. Potential redundancy remains because Request Validator/Planner carry a few history fields and up to three recent turns even for fresh intents. Audit rendered prompt payloads then make one conditional projection change at a time; preserve context for short follow-ups/history references.
 - Scope: technical_specs is future work, not current blocker. CRM-history identity semantics are deferred until realistic CRM event data exists. No Answer Agent/result aggregation/outbound.
 - Next action: run one novel read-only no-filter product query “فیلتر هوا برای پژو 405” against Product Indexer and record top-10/rank; no prompt, filter, embedding or source changes before inspecting results.
+
+
+## 2026-10-11 — Product semantic query: air filter / Peugeot 405
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer execution 2154, mode=webhook, status=success, event_time=2026-10-11T04:22:24.239Z–04:22:27.554Z.
+- ورودی دقیق: mode=search, domain=product, query=«فیلتر هوا برای پژو 405», filters={}, qdrant_filter.must=[], top-k=10.
+- نتیجهٔ واقعی top-10 IDs/scores: 1013/.87756, 1015/.82086, 1002/.80415, 1012/.80125, 1014/.74811, 1003/.74511, 1009/.72070, 1001/.69093, 1020/.69016, 1017/.68587.
+- ارزیابی: target Product_ID=1013 (فیلتر هوا برای پژو 405) رتبهٔ 1 دارد؛ فیلتر روغن همان خودرو و فیلترهای خودروهای دیگر به‌عنوان نتایج نزدیک پایین‌تر آمده‌اند. PASS برای این نمونهٔ محدود؛ تعمیم به همهٔ queryها مجاز نیست.
+- تغییرات runtime: none; read-only Qdrant search only; workflow, Sheet, points and prompts untouched.
+- قدم بعدی: یک no-filter semantic query برای «باتری مناسب پراید»، domain=product، filters={}؛ انتظار Product_ID=1018 در top-3 و ثبت top-10 ranks/scores.
