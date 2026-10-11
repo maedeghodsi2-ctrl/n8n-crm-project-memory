@@ -1287,3 +1287,21 @@ Product Indexer review:
 - Attempted n8n operation: one `updateNodeParameters` call on Product Evidence Analyst was submitted, but the Code Mode call timed out before returning config validation, update acknowledgment or read-back. Subsequent n8n reads (`get_workflow_details`, `search_workflows`) returned connection errors. Therefore the write outcome and post-attempt versionId are **unconfirmed**. No post-attempt execution/test was started, no workflow publication/activation occurred, no messages or business-data writes occurred.
 - Current classification: **T-095 IN PROGRESS / BLOCKED_PENDING_LIVE_READBACK**. Do not declare the prompt changed or unchanged based on the timeout. Immediate step is a fresh read of current live version and Product Evidence Analyst prompt. Compare with snapshot; only if unchanged, validate and apply the single update; if already changed, verify it before continuing. Then run one mixed-domain regression and check retrieval coverage/status, evidence IDs, Toman currency, CRM question/deferred-question semantics and Guard behavior.
 - Product code issue remains closed within its source limit: source sheet lacks a code column; never infer P-206-55 -> Product_ID 1016. Keep the main workflow inactive/unpublished, Response Guard disconnected, and do not alter Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
+
+## 2026-10-11 — T-095 projection saved; controlled execution remains unresolved
+
+### Workflow change
+- Live read-back first confirmed the pre-change version 629926f7-2822-44bf-8270-9d2f4c8b0730 still had the original full-request projection in Product Evidence Analyst; the earlier timed-out write had not committed.
+- The proposed product-only CURRENT REQUEST projection passed validate_node_config after the existing Groq model subnode was supplied.
+- Applied one updateNodeParameters operation to Product Evidence Analyst. Read-back verified new workflow version 21cfd1c6-860d-4ac0-96d6-b5cf755b294d, with only the Product Evidence Analyst text projection changed. Workflow remained inactive/unpublished; Response Guard remained disconnected.
+
+### Controlled mixed-domain regression setup and current blocker
+- Temporarily enabled TEMP Caller Test Trigger and TEMP Caller Test Input; configured User_ID=100001, User_Profile=gholi, and request: “برای پژو 206 باتری 55 آمپر می‌خوام؛ قیمت و موجودیش رو بگو و هزینه تعویض روغن موتور برای همین خودرو چقدره؟”
+- Read-back verified temporary setup in workflow version 0d5742f3-e18f-424d-9607-ba18913ae45c. Workflow active=false and activeVersionId=null.
+- Started manual execution 2349 at 2026-10-11T17:42:36.316Z.
+- Repeated get_execution calls for execution 2349, get_workflow_details, and an attempted restore update all failed with n8n MCP connection errors. Therefore execution status and current live workflow state after setup are unknown; no test pass/fail verdict is assigned.
+- Do not launch a duplicate. Immediate priority is reconnect, read execution 2349 and the live workflow, restore TEMP Caller Test Trigger and TEMP Caller Test Input to disabled=true, restore original TEMP input code for the service-only test message, and read back the restoration. Do not publish/activate or perform CRM/Google Sheets/Qdrant writes.
+
+### GitHub checkpoint updates
+- Updated SESSION_COORDINATION.md, NEXT_ACTION.md, CURRENT_STATE.md, and TEST_INDEX.md with the unresolved status so the next session starts with restoration and execution read-back.
+- Checkpoint update time: 2026-10-11T17:44:34.639Z UTC.
