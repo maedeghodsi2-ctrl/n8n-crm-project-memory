@@ -213,3 +213,11 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Customer sheet writes, survey, scheduled follow-up/lifecycle engine, human support inbox/assignment, semantic LLM review and outbound message delivery are not implemented in this step.
 - The deterministic Response Guard checks schema, required retrieval status, non-empty answer and referenced evidence IDs only; it does not prove semantic truth by itself.
 - The context projection caps each requested domain at 12 records; if more are returned it marks truncation and the downstream agents must not claim an exhaustive result.
+
+
+## 11. Live verification and Indexer security boundary — 2026-10-11
+- Main live draft was found to have reverted to 49 nodes and the old unversioned Knowledge Builder code. It was restored to the verified 71-node snapshot and immediately read back. Current versionId is `2bf36766-33f1-4a43-a09b-07f1ab881842`; both TEMP test nodes are disabled; no Send/Bale path is connected. This restore did not activate/publish the workflow.
+- Product Indexer is reported active, but its active version (`38f32a65-5c5e-456c-b565-893d197fc7e6`) differs from its draft (`03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`). Do not assume draft edits affect production until a separately authorized publish.
+- Product/Service Lookup depend on the `product-search` and `service-search` HTTP gateways. Two draft Code guards now reject any mode other than `search` and force the corresponding domain. They are not active until a separate publish is approved.
+- Security issue: webhook authentication is unset, an execution showed a Tailscale Funnel request, and the shared loader defaults unspecified mode/operation to `index`. Until authenticated and protected, a caller can potentially reach the Qdrant upsert path through search routes. The UUID webhook may be the ingestion path; it has no caller in workflows available to MCP but could have an external caller.
+- Security issue: inline Gemini API key present in `HTTP Gemini` must be revoked/rotated and replaced with a protected credential. Qdrant REST over HTTP is technically supported, but current requests have no Qdrant auth header; verify local/private binding and firewall, and use authentication/TLS where the network is not fully trusted.
