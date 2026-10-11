@@ -102,3 +102,11 @@
 ## Checkpoint: Product semantic test #3 pending
 - Execution 2170 started for «فیلتر روغن برای پژو 206» with no filters; expected Product_ID=1003 in top-3.
 - First status read failed due to tool transport error. Test result is pending/unknown, not a retrieval failure. Read the same execution ID once more before any retry.
+
+ 
+## Semantic baseline Product #3 — Execution 2170
+- Query: «فیلتر روغن برای پژو 206»; no filters; limit=10.
+- Product_ID=1003 appeared at rank #1 (PASS for target-rank criterion). Other-car filters and products from unrelated categories appeared in lower ranks.
+- Verdict: semantic recall/ranking PASS; narrow-query specificity without explicit filters PARTIAL.
+- Two data-read attempts had transport errors; output was recovered from the same execution ID without re-running the test.
+- Next: «باتری برای پژو 206» without filters; expected Product_ID=1016 in top-3.
