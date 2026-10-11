@@ -1,12 +1,12 @@
 # CURRENT STATE — n8n CRM
 
-- Last update: 2026-10-11T05:33:43.739Z (2026-10-11T08:33:43+03:00 Europe/Helsinki)
+- Last update: 2026-10-11T05:34:05.781Z (2026-10-11T08:34:05+03:00 Europe/Helsinki)
 - Repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
 - Phase: retrieval baseline + context/token optimization; Answer Multi-Agent System not started.
 - Workflow: bale_crm 2 / ID=5JoiNHqrA5YFLnYS / versionId=fdb2069a-983f-4119-a9e0-9f58cd7869ac / 50 nodes / active=false / activeVersionId=null.
 - Current task_id: product-query-followup-context-2026-10-11; status=IN_PROGRESS.
 - Product Query Builder projection was changed to include up to three recent turns for short referential/follow-up requests such as «قیمتش؟», plus a last-purchase candidate. SystemMessage has not been changed.
-- Expected test: same input «قیمتش؟» should now give Product Query Builder enough reference context to build a specific, useful product query (candidate from prior turns/last purchase), rather than generic «price of the product». Compare with Execution 2197.
+- Execution ID: 2206; startedAt=2026-10-11T05:33:59.258Z; latest status=running. Follow this exact execution only. Expected: the product query should use available reference context, rather than generic «price of the product».
 - Current draft backup before this query-builder change: [bale_crm_2_retrieval_baseline_verified_2026-10-11.json](backups/bale_crm_2_retrieval_baseline_verified_2026-10-11.json). Node backup: [product_query_builder_before_followup_context_2026-10-11.json](backups/product_query_builder_before_followup_context_2026-10-11.json).
 - Before test, keep TEMP Caller Test Trigger/Input disabled while updating test input; enable both only for execution. Immediately after the same execution resolves, disable both and restore the fixed «تعویض روغن موتور برای پژو 206» input; read-back verify. Do not publish or send any external message.
 
