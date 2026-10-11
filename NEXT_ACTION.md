@@ -5,8 +5,10 @@
 - هدف: ادامهٔ نسخهٔ پایهٔ retrieval با تست‌های خواندنی و قابل‌اندازه‌گیری؛ بدون تکرار آزمون‌های PASS و بدون تغییر زودهنگام prompt/داده.
 
 ## اقدام بعدی دقیق
-Execution 2161 PASS: filters={min_inventory:10,max_inventory:20} became metadata.Inventory range gte/lte and returned count=10; every result inventory was within the inclusive range and the IDs matched the expected product set.
-Next, inspect only the current caller connections around Edit Fields and Identify Business and the available temporary-node operations. If safe, test through a temporary input bypass that starts at Identify Business so the stale Edit Fields output is not in the tested path. Snapshot current state before, use one test input, inspect Task Generator/Service Query Builder output, then remove the temporary bypass and read back inactive/unpublished state. If no safe bypass exists, log BLOCKED and do not alter prompts.
+Caller bypass execution 2162 is currently running (manual draft, started 2026-10-11T04:32:26.986Z). Do not start another run. Poll this same execution ID and inspect:
+Request Validator → Planner Agent → Task Generator Agent → Build Final Tasks → Service Query Builder → Call Service Lookup → Knowledge Builder.
+Temporary route is TEMP Caller Test Trigger → TEMP Caller Test Input → Identify Business. Edit Fields has not been changed.
+After collecting one result, rollback the two temporary nodes/connections and confirm the workflow is back to 47 nodes, inactive/unpublished, original Edit Fields input unchanged, and no TEMP nodes remain. Then log the exact outcome before changing any prompt.
 
 ## شواهد تثبیت‌شده — از اول تکرار نکن
 - Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
