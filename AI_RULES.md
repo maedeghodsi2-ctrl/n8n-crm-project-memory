@@ -1,5 +1,15 @@
 # قوانین اجباری همکاری و دیباگ پروژه n8n CRM
 
+## تداوم چندچت و مصرف context
+- ابتدا `CURRENT_STATE.md` و `NEXT_ACTION.md` را بخوان؛ از آخرین checkpoint ادامه بده و PASSهای ثابت را تکرار نکن.
+- `SESSION_COORDINATION.md` روش اجباری برای operationهای در جریان، checkpoint و جلوگیری از تداخل دو چت است.
+- کل `SESSION_LOG.md` و `PROJECT_MASTER.md` را بی‌دلیل به context نیاور؛ فقط بخش مرتبط/آخرین ثبت را با بازهٔ خطوط یا جست‌وجوی دقیق بازیابی کن.
+- پیش از اجرای تست، current state را با task_id/expected/step به‌روز کن؛ پس از شروع تست، execution_id را ثبت و همان را پیگیری کن.
+- اگر یک درخواست ابزار fail شد، بر اساس میزان پیشرفت و نوع ابزار تصمیم بگیر: یک retry محدود برای خواندن همان داده می‌تواند کافی باشد؛ اما اجرای تکراری workflow برای فرار از خطای transport نساز.
+- پس از تغییرات موقت، nodeهای تست را غیرفعال کن و با read-back محدود، active state/version و rollback را تأیید کن.
+- هنگام بهینه‌سازی prompt، طول کد expression را با token usage مدل اشتباه نگیر؛ معیار بهتر token usage واقعی است. در نبود usage، rendered JSON character count را فقط proxy نام‌گذاری کن.
+
+
 ## ترتیب شروع هر نشست
 1. این فایل را بخوان.
 2. `RECORDING_PROTOCOL.md` را بخوان.
