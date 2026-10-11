@@ -1,4 +1,4 @@
-# NEXT ACTION — isolate Groq connectivity; defer Google Sheets until response/send-path tests are complete
+# NEXT ACTION — isolate answer-path regression; defer Google Sheets until response/send-path tests are complete
 
 ## Latest continuation note — 2026-10-11T20:03:19.485Z UTC
 
@@ -6,6 +6,14 @@
 - **Groq diagnosis from existing evidence:** Execution 2349 failed in `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` with generic `Connection error.` Execution 2234 had previously passed a synthetic credential/model smoke test. The current evidence does **not** prove an invalid Groq key; transport/API connectivity and credential attachment remain distinguishable only by an isolated live test. Sanitized workflow snapshots do not reliably reveal the attached credential ID.
 - **This continuation:** Read-only calls to n8n workflow details, execution details, workflow search, and credential inventory returned a tool-internal error before any new execution was created. No new test/execution ID exists; no workflow mutation was made in this continuation.
 - **Next:** when n8n runtime tools are available, run one isolated synthetic Groq smoke test using the existing credential-test path (or equivalent isolated node test), without invoking Google Sheets, CRM writes, Qdrant writes, or outbound messages. Do not rerun the full workflow until the Groq result is known. Preserve the last checkpointed main workflow state as inactive/unpublished; live state was not re-read successfully in this continuation.
+
+## User direction + latest result — 2026-10-11T20:09:30.364Z UTC
+
+- **Scope set by user:** Do not investigate, modify, or add Google Sheets work now. Finish and test the answer path and the message-send path first; revisit Sheets afterward to avoid response-time impact. This supersedes earlier next steps about checking the Sheets connection now.
+- **Execution 2355 — Groq credential smoke:** SUCCESS, manual execution of inactive workflow `TEMP - Groq Credential Smoke Test (inactive)` (ID `lTrzpy8mTuNLvcxP`), `2026-10-11T20:04:15.482Z`–`20:04:21.619Z`. All six synthetic branches returned `OK`; no Sheets, customer-data writes, or outbound messages. Note: the smoke workflow's Customer State branch currently uses `openai/gpt-oss-20b`, while the main Customer State node is set to `openai/gpt-oss-120b`, so the exact main-node/model combination is not fully proven by this smoke alone. The other 120B branches in the smoke workflow succeeded.
+- **Execution 2349 failure detail:** the main Customer State model node error was `Client network socket disconnected before secure TLS connection was established` while connecting to `https://api.groq.com/openai/v1/chat/completions`. This indicates a connection/TLS transport interruption before the API could process authentication; it is not evidence of an invalid key. No credentials were changed.
+- **T-095 answer-path retest:** not yet run. Read-only n8n calls became intermittent again while trying to retrieve the saved Build Answer Context output from execution 2349 for a mock-input run; no workflow mutation or new main-workflow execution was started. The last read confirmed main workflow version `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`, inactive/unpublished, 71 nodes.
+- **Next:** once n8n tools are stable, retrieve the saved Build Answer Context output from execution 2349, feed it through a temporary direct-to-Answer-System test route (bypassing `Identify Business` / `Load Business Profile` and all live Sheets calls), run one mixed product+service answer-path regression with real Groq agents, then restore/disable the temporary route and live-read back. Keep Response Guard disconnected from any send path and do not publish the workflow.
 
 ## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
 
@@ -20,11 +28,10 @@
 - No activation, outbound message, or deliberate CRM/Google Sheets/Qdrant write occurred as part of this audit.
 
 ## Immediate next action
-1. Wait for n8n read/execute tools to become available; the latest attempted read-only calls failed internally.
-2. Run an isolated Groq synthetic prompt test on the existing credential/model smoke path, with no Google Sheets access and no real customer data.
-3. Inspect the returned execution and exact failure type. Only if it fails, inspect the model/credential attachment read-only; do not rotate or modify credentials without evidence.
-4. If Groq passes, continue T-095 with a controlled answer-path regression that uses saved/mocked business profile input instead of adding Sheets work at this stage. Check Product/Service Evidence, retrieval status/coverage, evidence IDs, تومان currency, CRM question semantics and Guard. Keep message sending disconnected until the separate send-path test.
-5. Preserve main workflow inactive/unpublished; no Google Sheets, Qdrant or CRM writes and no outbound messages in this phase.
+1. Wait for n8n runtime calls to stabilize; no workflow mutation occurred after the last confirmed live version.
+2. Retrieve saved output `Build Answer Context` from Execution 2349 and use it as mocked input to the downstream Answer System test route. Do not invoke live Sheets or CRM/Qdrant reads/writes.
+3. Run one mixed product+service regression through actual Groq agents to verify Product Evidence's product-only request projection; inspect service evidence, retrieval status/coverage, record IDs, تومان currency, CRM `ask_now`/deferred state and Response Guard.
+4. Restore original TEMP Caller Test Input code/connections, disable both TEMP nodes, read back the workflow, and update CURRENT_STATE / TEST_INDEX / SESSION_LOG / SESSION_COORDINATION. Do not publish or enable a send path.
 
 ## Pre-change baseline (historical)
 - Last confirmed main workflow state before the uncertain write: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
