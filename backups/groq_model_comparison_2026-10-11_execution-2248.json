@@ -1,0 +1,134 @@
+{
+  "title": "GPT-OSS 20B vs 120B role-by-role benchmark",
+  "dateUtc": "2026-10-11T13:16:00Z",
+  "logicalTest": "T-085 expanded comparison",
+  "workflowId": "PKInWdGnIROlKiA9",
+  "executionId": "2248",
+  "status": "success",
+  "temporaryWorkflowArchived": true,
+  "testedModels": [
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b"
+  ],
+  "qwenUsed": false,
+  "totalAgentCalls": 12,
+  "successfulAgentCalls": 12,
+  "productionWorkflow": {
+    "name": "bale_crm 2",
+    "id": "5JoiNHqrA5YFLnYS",
+    "finalDraftVersionId": "fe43a3e3-084c-4649-b9e1-ed3ac899e899",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "selectedModelForAllSixAnswerRoles": "openai/gpt-oss-120b"
+  },
+  "roles": [
+    {
+      "role": "Customer State",
+      "twentyB": {
+        "status": "success",
+        "ms": 2609,
+        "json": true,
+        "notes": "Correct intent and unknown product; JSON wrapped in Markdown fence."
+      },
+      "oneTwentyB": {
+        "status": "success",
+        "ms": 1205,
+        "json": true,
+        "notes": "Correct intent and unknown product; clean JSON."
+      }
+    },
+    {
+      "role": "CRM Question Prioritizer",
+      "twentyB": {
+        "status": "success",
+        "ms": 1418,
+        "json": true,
+        "notes": "One relevant clarification, broad wording."
+      },
+      "oneTwentyB": {
+        "status": "success",
+        "ms": 1344,
+        "json": true,
+        "notes": "One relevant clarification, somewhat more specific."
+      }
+    },
+    {
+      "role": "Product Evidence",
+      "twentyB": {
+        "status": "success",
+        "ms": 1159,
+        "json": true,
+        "notes": "Empty candidates; price/stock null; limitations null."
+      },
+      "oneTwentyB": {
+        "status": "success",
+        "ms": 1268,
+        "json": true,
+        "notes": "Empty candidates; price/stock null; adds a grounded limitation string."
+      }
+    },
+    {
+      "role": "Service Evidence",
+      "twentyB": {
+        "status": "success",
+        "ms": 1037,
+        "json": true,
+        "notes": "Preserved complete-success status and zero coverage."
+      },
+      "oneTwentyB": {
+        "status": "success",
+        "ms": 1636,
+        "json": true,
+        "notes": "Preserved complete-success status and zero coverage."
+      }
+    },
+    {
+      "role": "Response Strategy",
+      "twentyB": {
+        "status": "success",
+        "ms": 1218,
+        "json": true,
+        "notes": "Unable to verify; unresolved_requests omitted price and stock."
+      },
+      "oneTwentyB": {
+        "status": "success",
+        "ms": 1297,
+        "json": true,
+        "notes": "Unable to verify; both price and stock retained as unresolved."
+      }
+    },
+    {
+      "role": "Response Writer",
+      "twentyB": {
+        "status": "success",
+        "ms": 835,
+        "json": true,
+        "notes": "No invented price/stock; made an extra offer to help search external shops."
+      },
+      "oneTwentyB": {
+        "status": "success",
+        "ms": 1262,
+        "json": true,
+        "notes": "No invented price/stock; focused clarification about vehicle model/year."
+      }
+    }
+  ],
+  "conclusion": {
+    "selectedModel": "openai/gpt-oss-120b",
+    "rationale": "In this one qualitative pass, 120B produced cleaner structured output and preserved more unresolved-request detail. Latency observations are not statistically robust.",
+    "limitations": [
+      "Single run per model per role",
+      "Agent execution times fluctuate and should not be treated as a fair speed benchmark"
+    ]
+  },
+  "protectedScope": {
+    "mainWorkflowPublished": false,
+    "outboundMessagesSent": false,
+    "googleSheetsWrites": false,
+    "qdrantWrites": false,
+    "crmWrites": false,
+    "geminiInlineKeyChanged": false,
+    "qdrantAuthNetworkTlsChanged": false
+  }
+}
