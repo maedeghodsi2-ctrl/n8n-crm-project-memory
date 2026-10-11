@@ -71,3 +71,12 @@ After every coherent milestone:
 - update this checkpoint with completed stage, new evidence, and next exact action;
 - update NEXT_ACTION.md to the single next action;
 - fetch changed files back from GitHub and verify their contents.
+
+
+## Query milestone — Execution 2154
+- Event time: 2026-10-11T04:22:24.239Z–2026-10-11T04:22:27.554Z.
+- Input: Product Indexer production webhook, mode=search, domain=product, query=«فیلتر هوا برای پژو 405»، filters={}, qdrant_filter.must=[], top-k=10.
+- Result IDs/scores: 1013/.87756, 1015/.82086, 1002/.80415, 1012/.80125, 1014/.74811, 1003/.74511, 1009/.72070, 1001/.69093, 1020/.69016, 1017/.68587.
+- Evaluation: target Product_ID=1013 (air filter for Peugeot 405) is ranked #1. Nearby/related but not exact results follow. PASS for this narrow no-filter semantic query; one sample alone is not a universal guarantee.
+- Runtime/data changes: read-only search only; no workflow, Sheet, Qdrant point or prompt changed.
+- Next exact action: run one read-only no-filter query «باتری مناسب پراید», domain=product, filters={}; expected target Product_ID=1018 in top-3, preferably #1; record top-10 IDs/scores.
