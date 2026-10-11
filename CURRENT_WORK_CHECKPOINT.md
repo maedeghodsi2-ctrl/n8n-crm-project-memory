@@ -46,9 +46,25 @@ Out of scope for this phase:
 3. Save and verify the sanitized live workflow snapshot above.
 4. This checkpoint is a durable resume point. If a tool or message fails, resume from the next action below instead of repeating these steps.
 
+## Latest known test evidence (reuse; do not rerun without contradiction)
+
+- PASS — Service source/index parity: Product Master / Session Log Execution 2102 compared 50 source rows with Service_ID 2001–2050 against 50 Qdrant points; missing=0, extra=0, duplicates=0, mismatch=0 across 10 business fields.
+- PARTIAL — Service semantic query without filters, Execution 2145: “میخوام روغن موتور ماشین پژو دویست و شیش عوض کنم”; top 2 were the desired 206 oil-change services 2002 and 2001, but related services/other cars appeared later in top 10.
+- PASS — Service exact filters Execution 2147: car=پژو 206, category=تعویض و سرویس, related_product=روغن موتور returned only 2002 and 2001.
+- PASS — Product semantic query without filters Execution 2152: “روغن کاسترول مناسب برای دویست و شیش” ranked 1004 and 1005 first, but also surfaced 207/405 oils and other category items lower down.
+- PASS — Product exact filters Execution 2153: same query plus car=پژو 206, category=روغن موتور, brand=کاسترول returned only 1004 and 1005.
+- PASS — Product coverage from earlier recorded evidence: IDs 1001–1020 independently read back; Castrol exact search returned 1004, 1005, 1008, 1009.
+- PASS — CRM direct and route behavior: Executions 2141/2026 recorded; Last_Service_Date=2026-06-10 survived to Knowledge Builder. CRM-assisted Service 2134/2069 retrieved history and reached Knowledge Builder, but exact 10W40-vs-5W30 historical variant remains unresolved because source history lacks an ID/specification.
+- BLOCKED — Caller tests: Execution 2151 output differs from live Edit Fields parameters and Planner hit a provider rate limit. The stale/pinned cause has not been proven; available n8n tools cannot unpin. Do not use caller failures as evidence of Qdrant failure or edit routing prompts from those executions.
+- BLOCKED — Product Query Builder new prompt retest in executions 2143/2144 hit token/provider rate limit before the target node was reached.
+- Historical design says retrieval should distinguish Exact / Related / Alternative candidates and avoid building multiple redundant LLM analyses just to construct deterministic filters.
+
 ## Current stage / next exact action
 
-Stage 1: read-only retrieval baseline. Next, verify the authoritative Service source and identify its full set of Service_ID values. Then use the existing read-only Product Indexer search gateway to compare direct-ID read-backs and a small fixed semantic query suite against those records. Do not change Qdrant, Sheet data, node prompts, or workflow connections until actual-vs-expected results isolate a fault.
+Stage 1 continues as a read-only semantic ranking baseline. Service parity is complete and must not be repeated unless the source/index changes. The next novel test is a direct Product Indexer query with empty filters: domain=product, query=“فیلتر هوا برای پژو 405”, expected target Product_ID=1013; record top-10 IDs and rank. Do not modify Qdrant, Sheet data, prompts or workflow connections before inspecting that output. Then continue the fixed small no-filter query suite, reusing existing results above.
+
+After each coherent milestone, append SESSION_LOG.md, update this checkpoint and NEXT_ACTION.md, then read every changed file back from GitHub.
+
 
 After every coherent milestone:
 - append a dated entry to SESSION_LOG.md;
