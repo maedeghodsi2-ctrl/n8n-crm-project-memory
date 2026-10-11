@@ -5,10 +5,14 @@
 - هدف: ادامهٔ نسخهٔ پایهٔ retrieval با تست‌های خواندنی و قابل‌اندازه‌گیری؛ بدون تکرار آزمون‌های PASS و بدون تغییر زودهنگام prompt/داده.
 
 ## اقدام بعدی دقیق
-Caller bypass execution 2162 is currently running (manual draft, started 2026-10-11T04:32:26.986Z). Do not start another run. Poll this same execution ID and inspect:
-Request Validator → Planner Agent → Task Generator Agent → Build Final Tasks → Service Query Builder → Call Service Lookup → Knowledge Builder.
-Temporary route is TEMP Caller Test Trigger → TEMP Caller Test Input → Identify Business. Edit Fields has not been changed.
-After collecting one result, rollback the two temporary nodes/connections and confirm the workflow is back to 47 nodes, inactive/unpublished, original Edit Fields input unchanged, and no TEMP nodes remain. Then log the exact outcome before changing any prompt.
+Execution 2162 finished PASS for caller route/domain and User_ID propagation, but PARTIAL for service filter precision:
+- Request Validator → Planner correctly selected only Service.
+- Task Generator built one service task but filters only {car:"پژو 206"}; it omitted related_product="روغن موتور".
+- CRM Dependency Check chose direct (correct for this request).
+- Service Query Builder preserved user_id=100001 and the approved car filter.
+- Service Lookup returned 10 results; oil-change IDs 2001/2002 were first/second but other services followed.
+
+Immediate next step: roll back TEMP Caller Test Trigger / TEMP Caller Test Input and their connections, then read back 47 nodes, inactive/unpublished, original Edit Fields input and no TEMP nodes. After rollback, inspect only Task Generator's current projected Business Config and prompt to see whether relation_rules were included. Do not edit the prompt until that comparison is made.
 
 ## شواهد تثبیت‌شده — از اول تکرار نکن
 - Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
