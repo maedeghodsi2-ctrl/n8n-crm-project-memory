@@ -125,3 +125,10 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - The six Groq model nodes have no credentials assigned. No model or workflow execution was performed.
 - T-085 remains the next runtime test after credentials are configured; do not treat scaffold validation as PASS for runtime behavior.
 - Snapshot: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json`.
+
+ 
+## Review and recovery checkpoint — no runtime test (2026-10-11)
+- Main workflow had reverted to 49 nodes and the retrieval-aggregation contract v1.0.0 was absent. It has been restored from the verified 71-node scaffold snapshot: live versionId `2bf36766-33f1-4a43-a09b-07f1ab881842`, 71 nodes, inactive/unpublished. All six Answer Agent and six Groq model nodes are present, with credentials pending; both TEMP nodes are disabled. This is not a runtime test.
+- Product Indexer active/draft audit found active=true with activeVersionId different from draft versionId and four parameter differences across active/draft nodes. Draft-only search-mode guards added to Product Search Webhook and Service Search Webhook. No publish/runtime execution; active version is unchanged.
+- Two lookup subworkflows reference these two search webhooks. The additional UUID Webhook has no internal caller among MCP-accessible workflows, but external usage cannot be excluded.
+- Security review found unauthenticated webhook nodes, a shared loader whose default mode is index, no Qdrant API-key header, and an inline Gemini API key. Security actions are recorded in CURRENT_STATE.md / NEXT_ACTION.md. T-085 remains the next runtime test after security/credential readiness.
