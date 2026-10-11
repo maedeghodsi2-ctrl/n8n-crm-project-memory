@@ -573,3 +573,12 @@
 - ارزیابی: target Product_ID=1020 رتبهٔ 1 دارد؛ لنت جلو برای پژو 206، Product_ID=1019، رتبهٔ 2 دارد. محصولات دیگر پژو 207 نیز به‌خاطر معنای «برای 207» بالا آمده‌اند. PASS برای یافتن هدف در رتبهٔ نخست؛ exact filter برای enforce کردن مدل خودرو لازم است.
 - تغییرات runtime: none; read-only Qdrant search only.
 - قدم بعدی: query «برای سمند چه روغنی دارید؟», domain=product, filters={}; target Product_ID=1010 باید top-3/ترجیحاً رتبهٔ اول باشد.
+
+
+## 2026-10-11 — Product semantic query: oil for Samand
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer execution 2157, mode=webhook, status=success, event_time=2026-10-11T04:24:49.006Z–04:24:50.795Z.
+- ورودی دقیق: mode=search, domain=product, query=«برای سمند چه روغنی دارید؟», filters={}, qdrant_filter.must=[], top-k=10.
+- top-10 IDs/scores: 1010/.83550, 1006/.74152, 1009/.73659, 1011/.73645, 1001/.73029, 1004/.72842, 1005/.72511, 1008/.72312, 1007/.71857, 1015/.71453.
+- ارزیابی: محصول روغن سمند Product_ID=1010 رتبهٔ 1 دارد؛ روغن خودروهای دیگر در رتبه‌های بعدی و با فاصله‌ای نسبتاً کم دیده می‌شوند. PASS برای یافتن هدف در رتبهٔ اول؛ semantic-only جای فیلتر سخت خودرو را نمی‌گیرد.
+- تغییرات runtime: none; read-only Qdrant search only.
+- قدم بعدی: query بدون فیلتر «روغن موتور برای پژو 206», انتظار candidateهای مرتبط 1001/1004/1005/1006؛ ثبت رتبهٔ هرکدام.
