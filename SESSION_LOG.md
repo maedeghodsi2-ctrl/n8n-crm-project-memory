@@ -1203,3 +1203,23 @@ Product Indexer review:
 - Operations: no Google Sheets, Qdrant or CRM writes; no outbound message; no workflow publication or activation. Product Indexer's inline Gemini key and Qdrant auth/network/TLS settings unchanged.
 - Final sanitized snapshot: `backups/bale_crm_2_t088_currency_final_2026-10-11.json`. Structured report: `backups/bale_crm_2_t088_currency_test_2026-10-11.json`.
 - Verdict: **T-088 PASS WITH LIMITATIONS for the currency path**. Next: T-089 live single-domain product-only and service-only acceptance tests.
+
+
+## 2026-10-11 — T-089/T-090: single-domain acceptance and generic filter-key normalization
+- recorded_at_utc: 2026-10-11T15:56:38.622Z.
+- Live target: bale_crm 2, ID 5JoiNHqrA5YFLnYS. Final read-back after cleanup: versionId 01b2ab6a-0967-45e1-a712-7fa63cdce5f6, 71 nodes, inactive/unpublished, no production triggers. TEMP caller nodes disabled, input restored, Response Guard disconnected.
+- T-089 product-only Execution 2292: source result Product_ID 1016, name “باتری 55 آمپر”, Car=پژو 206, Price=3200000, Inventory=5. Final answer: 3,200,000 تومان, stock 5. Answer status complete; Response Guard passed.
+- T-089 service-only Execution 2295: answer was correct on the customer-facing surface (250,000 تومان / 30 minutes) and Guard passed, but raw Service Lookup returned five records across Peugeot 206, 207, 405 and Samand. This was not counted as an exact-filter pass.
+- Execution 2298 repeated the service case after fixing the evidence ledger to include source Availability when availability wording is grounded. Availability was included in the evidence fields, but raw service lookup still returned the same five cross-vehicle records; the filter-loss issue remained.
+- Root cause evidence from Execution 2298:
+  - Task Generator Agent returned Category, Car, Related_Product (mixed/title case), values otherwise correct.
+  - Enforce Configured Relation Filters added lowercase relation-derived aliases but did not canonicalize existing keys.
+  - Build Final Tasks checks keys against configured aliases case-sensitively and removed the title-case keys, including Car.
+  - Agent 2: Service Query Builder copies approved filters and does not infer filters on its own; with Car dropped upstream, Service Lookup returned IDs 2001–2005.
+- T-090 fix: added config-driven, case-insensitive filter-key normalization to the existing Enforce Configured Relation Filters Code node. It maps key casing to exact configured aliases and throws if alias-equivalent keys conflict in value. The change is not hard-coded to auto services or a particular vehicle.
+- T-090 Execution 2301 passed after this change. Service task filters after normalization were category=تعویض و سرویس, car=پژو 206, and related_product=روغن موتور. Call Service Lookup returned count=2, IDs 2001/2002, both Car=پژو 206. Final answer was 250000 تومان, duration 30 minutes and types 5W30/10W40 available. Guard=passed; evidence fields include Availability.
+- Currency setting on the business envelope remained price_currency_unit=تومان through Profile, Knowledge Builder, Answer Context, Planning Context, Writer Context and Guard; no currency-unresolved diagnostics on passed cases.
+- Separate catalog evidence issue remains: Product_ID 1016 is a 55Ah battery record and does not include exact code P-206-55. The mixed test's answer disclosed that the exact code was not verified. Do not infer a mapping.
+- Backups: backups/bale_crm_2_pre_t090_filter_normalization_2026-10-11.json and backups/bale_crm_2_t090_filter_normalization_final_2026-10-11.json. Structured report: backups/bale_crm_2_t089_t090_acceptance_2026-10-11.json.
+- No Google Sheets/Qdrant/CRM write, outbound message, workflow publication or activation occurred. Product Indexer inline Gemini key and Qdrant auth/network/TLS settings unchanged.
+- Verdict: T-089 product-only PASS; T-089 service-only PASS WITH LIMITATIONS; T-090 configured filter alias normalization PASS on the live Peugeot 206 service case. Next: T-091 trace the exact product code P-206-55 through the read-only source, indexer metadata and lookup output.
