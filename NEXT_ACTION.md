@@ -1,18 +1,17 @@
 # اقدام بعدی واحد
 
-- updated_on: 2026-10-11
-- ساعت ثبت دقیق: در این نوبت تأیید نشده است.
-- هدف: ادامهٔ نسخهٔ پایهٔ retrieval با تست‌های خواندنی و قابل‌اندازه‌گیری؛ بدون تکرار آزمون‌های PASS و بدون تغییر زودهنگام prompt/داده.
+- هدف: ایمن‌کردن draft پس از تست caller و سپس تکمیل فیلتر دقیق خدمت؛ هیچ اجرای جدیدی تا rollback انجام نشود.
 
-## اقدام بعدی دقیق
-Execution 2162 finished PASS for caller route/domain and User_ID propagation, but PARTIAL for service filter precision:
-- Request Validator → Planner correctly selected only Service.
-- Task Generator built one service task but filters only {car:"پژو 206"}; it omitted related_product="روغن موتور".
-- CRM Dependency Check chose direct (correct for this request).
-- Service Query Builder preserved user_id=100001 and the approved car filter.
-- Service Lookup returned 10 results; oil-change IDs 2001/2002 were first/second but other services followed.
+## فوری‌ترین اقدام — rollback harness موقت
+- وضعیت آخرین خواندن موفق: bale_crm 2، ID=5JoiNHqrA5YFLnYS، versionId=eec064c0-85a6-41ad-9421-de2f3ba0bf1f، updatedAt=2026-10-11T04:32:10.760Z، 49 nodes، active=false، activeVersionId=null.
+- موقت‌ها: `TEMP Caller Test Trigger` → `TEMP Caller Test Input` → `Identify Business`. اجرای 2162 تمام شده است. `Edit Fields` اصلی تغییر نکرد.
+- دو بار get_workflow_details با خطای transport `UNAVAILABLE / Connection failed` برگشت. **Rollback هنوز انجام نشده** چون n8n connection در دسترس نبود. همین که دسترسی برگشت، ابتدا فقط این عملیات را اجرا کن: حذف اتصال TEMP Caller Test Trigger → TEMP Caller Test Input؛ حذف اتصال TEMP Caller Test Input → Identify Business؛ حذف هر دو TEMP node.
+- بلافاصله read-back بگیر و تأیید کن: 47 nodes، هیچ TEMP node، active=false، activeVersionId=null و Edit Fields با ورودی اصلی «باتری برای پژو 206 می‌خوام».
+- تا این تأیید انجام نشده، اجرای تازه، prompt edit، publish یا هر تغییر دیگری ممنوع است.
 
-Immediate next step: roll back TEMP Caller Test Trigger / TEMP Caller Test Input and their connections, then read back 47 nodes, inactive/unpublished, original Edit Fields input and no TEMP nodes. After rollback, inspect only Task Generator's current projected Business Config and prompt to see whether relation_rules were included. Do not edit the prompt until that comparison is made.
+## پس از rollback — گلوگاه بعدی
+Execution 2162 PASS برای Request Validator، Planner، Service route و User_ID propagation؛ PARTIAL برای دقت فیلتر: Task Generator فقط `car=پژو 206` داد و `related_product=روغن موتور` را نساخت. Service Lookup 10 نتیجه داد و IDهای 2001/2002 را اول آورد.
+بعد از rollback، فقط ورودی/پرامپت Task Generator را بررسی کن: آیا relation_rules برای دامنهٔ service در projection ورودی‌اش آمده بود؟ اگر نیامده، محتمل است از config مفید محروم بوده باشد؛ اگر آمده، prompt instruction را بررسی کن. علت را قبل از اصلاح اثبات کن. سپس فقط یک اصلاح و همان تست را اجرا کن، با harness موقت جدید و rollback فوری.
 
 ## شواهد تثبیت‌شده — از اول تکرار نکن
 - Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
