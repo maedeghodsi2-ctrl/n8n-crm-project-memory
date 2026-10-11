@@ -812,3 +812,19 @@
 - اقدام جاری اصلاح شد به ممیزی متمرکز input/context از Task Generator Agent، به‌ویژه اینکه projection فعلی چه فیلدهایی را به مدل می‌فرستد و کدام برای relation_rules عمومی واقعاً لازم‌اند. ابتدا فقط همان نود و execution مرتبط بررسی شود؛ هنوز هیچ تنظیمی تغییر نکند.
 - n8n، Google Sheets و Qdrant در این correction تغییر نکردند.
 
+
+
+## 2026-10-11 — Task Generator input/context audit: live projection read, execution payload BLOCKED
+- recorded_at_utc: 2026-10-11T05:01:15.866Z
+- recorded_at_local: 2026-10-11T07:01:15+02:00 Europe/Berlin
+- شواهد: LIVE_VERIFIED + HISTORICAL + BLOCKED.
+- Live workflow: bale_crm 2, ID=5JoiNHqrA5YFLnYS, versionId=43056a6a-e83c-4226-8f8c-ce0eda672fdb, updatedAt=2026-10-11T04:41:00.852Z, nodeCount=49, active=false, activeVersionId=null.
+- Scope intentionally limited to Task Generator Agent and its direct connections Merge3 → Task Generator Agent → Merge4. No whole-graph audit was performed.
+- Node configuration read live: prompt projection expression text length=3965 characters; systemMessage length=2904 characters. Their combined static configuration length is 6869 characters, NOT a measurement of rendered runtime prompt tokens.
+- Projection currently sends: User_ID, full current User_Message, selected_domains, full planner_output object; selected-domain business config (source/domain configs/field mappings/indexer config/relation rules filtered to selected source/target domains); available_domains list; and customer_context containing last 2 vehicle facts, last 2 brand facts, last location, preferences (quality/price sensitivity/willingness to pay more), last purchase/date/count, last service/date/count. When a small hard-coded Persian phrase regex matches, up to 3 recent turns are additionally sent (customer text max 160 chars and assistant response max 100 chars each).
+- Candidate efficiency risks, not yet proven redundant: full planner_output may contain fields already projected in selected_domains; available_domains includes all available configured domains despite task list being selected-domain scoped; purchase/service histories and preferences are always projected even for clear non-historical requests. These should not be removed blindly: some could improve task selection/filter quality. The existing relation_rules projection must remain because it is needed for single-domain relation filters (Execution 2165).
+- Functional historical baseline: Execution 2165 is recorded as showing Task Generator filters category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور, preserved by Service Query Builder; end-to-end later hit transient gateway connection closed error. Do not recreate the execution.
+- Attempted to read node-level data from existing execution 2165 using get_execution twice; both calls failed with MCP transport/connection error. Per bottleneck-first rules, stopped after the single retry. Therefore the actual rendered Task Generator input, character length and full input/output cannot currently be verified; do not claim measured token savings.
+- No workflow node or prompt was changed; no new execution was started; no Google Sheets/Qdrant data was written.
+- Next single action: when n8n read access is responding again, read the existing Execution 2165 data for Merge3 and Task Generator Agent only (do not execute again). Measure actual projected input length / key sizes and compare output to the required generic task contract. Only then decide whether to remove a field or build a conditional projection; fixed test must preserve category/car/related_product for «تعویض روغن موتور برای پژو 206».
+
