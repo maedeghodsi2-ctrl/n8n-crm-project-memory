@@ -15,21 +15,14 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
-## T-096 preflight — mixed-domain partial-failure handling (IN PROGRESS)
-- Started: 2026-10-11, before any n8n mutation or execution.
-- Acceptance gap selected from Answer System Design v0.5 matrix item 6: one requested domain succeeds while another requested domain returns an explicit retrieval error. Existing T-087 checks covered status edge cases separately; T-095 covered a fully successful mixed-domain path. No recorded accepted execution yet covers this combined success/error behavior.
-- Workflow preflight: `bale_crm 2` / `5JoiNHqrA5YFLnYS`; live version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`; 71 nodes; active=false, activeVersionId=null, triggerCount=0. Both TEMP Caller nodes are disabled, test input is restored, and Response Guard has no outgoing connection.
-- Planned synthetic input: request product + service; product status=success with source-backed Product_ID 1016 facts; service status=error with zero service records and a synthetic `lookup_error`. Currency unit is the configured value `تومان`. No Google Sheets/Qdrant/CRM I/O.
-- Expected: preserve answerable product facts and correct price/stock unit; clearly disclose service lookup error; do not describe service as confirmed empty/unavailable or invent service facts; overall answer is partial/unresolved as appropriate; Guard records status/evidence checks with any required review diagnostics. No workflow publish/activation and no outbound send.
-- Limited pre-test backup: `backups/bale_crm_2_t096_preflight_2026-10-11.json`. This snapshot captures target answer-path nodes and temporary test wiring, not a full workflow export.
-- Test harness plan: temporarily route the enabled TEMP caller into Build Answer Context using a static synthetic v1.0.0 envelope; restore its original service-only input and Identify Business connection afterward, disable both TEMP nodes, and read back the final live version.
-- Execution ID: pending. Verdict: IN PROGRESS (not PASS/FAIL).
+## Latest checkpoint — T-096 closed; answer-system acceptance continues
 
+- Execution 2359 completed successfully from a synthetic `retrieval-aggregation/1.0.0` envelope, with product retrieval success and required service retrieval error.
+- Verdict: **PASS WITH LIMITATIONS** for mixed-domain error disclosure. Product_ID 1016 facts and 3,200,000 تومان / inventory 5 were retained; service stayed error with zero candidates; answer status partial, service cost unresolved, Guard review_required. The Guard's generic disclosure includes an extra availability/booking phrase, noted for possible later targeted specificity work.
+- Latest live main workflow: `bale_crm 2`, `5JoiNHqrA5YFLnYS`, version `2721a81f-863c-4688-aeb2-b7fa6e560b05`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0. TEMP Caller Test Trigger/Input are disabled; original TEMP input code and TEMP Input -> Identify Business connection are restored; Response Guard has no outgoing connection.
+- No live Sheets/CRM/Qdrant retrieval or writes; no publish/activation or outbound message. The backup `backups/bale_crm_2_t096_preflight_2026-10-11.json` is a limited snapshot, not a full workflow export.
+- Next logical candidate, not started: T-097 — test follow-up «قیمتش؟» in the answer layer using a static recent-turn context and synthetic evidence. Distinct from T-080 query-builder follow-up. Continue one scenario per turn and preserve all safety boundaries.
 
-### T-096 harness setup LIVE-VERIFIED — execution not started
-- Draft version after temporary harness wiring: 77bb4100-8a42-4fee-aece-469263b6c08e, updatedAt 2026-10-11T20:50:11.532Z; 71 nodes, active=false, activeVersionId=null, triggerCount=0.
-- TEMP Caller Test Trigger/Input are temporarily enabled. TEMP input contains the validated static synthetic v1.0.0 envelope. Its only main output now goes to Build Answer Context; the original Identify Business connection will be restored after the test. Response Guard remains disconnected.
-- Read-back confirmed the configured product-success / service-error scenario is ready. No workflow execution has started yet. Do exactly one manual execution, then restore harness and verify.
 
 ## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
