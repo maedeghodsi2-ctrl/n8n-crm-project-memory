@@ -225,3 +225,9 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - SECURITY/BACKUP: Existing Session Log records a literal embedding API key inside Product Indexer workflow parameters. No value has been copied into this repo. Before exporting that workflow as an importable backup, move the key to an n8n credential and check the Service Indexer too. The sanitized bale_crm 2 reference snapshot created this turn does not include credential binding information.
 - USER-PROVIDED SCOPE: finish feasible retrieval capabilities and establish a bounded pass/fail baseline before Answer System; technical_specs and realistic CRM transaction/history matching are deferred by user; optimize token use without depriving nodes of information that materially improves outcomes.
 - NEXT ACTION: run the next novel read-only Product Indexer semantic query for product 1013 (air filter / Peugeot 405), empty filters, top-10 ranking recorded. Existing PASSes above must not be repeated without contradiction.
+
+
+## دامنهٔ baseline بازیابی
+- معیارهای نسخهٔ پایه، semantic queries، exact filters، پوشش کامل Service index، generic بودن و بهینه‌سازی context در RETRIEVAL_BASELINE.md تعریف شده‌اند.
+- CRM واقعی/آزمون کامل CRM Lookup به مرحله‌ای موکول است که دادهٔ تاریخچهٔ واقعی آماده شود؛ technical_specs نیز دامنهٔ آینده است، نه مانع فاز جاری.
+- پیش از اصلاحات retrieval، snapshot تنظیمات bale_crm 2 در مسیر backups/bale_crm_2_pre_retrieval_baseline_2026-10-11.json ذخیره شده است.
