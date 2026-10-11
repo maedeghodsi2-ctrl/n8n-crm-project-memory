@@ -107,3 +107,12 @@ After every coherent milestone:
 - Evaluation: target Product_ID=1010 (oil for Samand) ranked #1. Other cars' oil products follow closely below, showing why the exact vehicle filter must be applied when the user explicitly requires Samand.
 - Runtime/data changes: read-only search only.
 - Next exact action: unfiltered query «روغن موتور برای پژو 206», domain=product; expected relevant oil candidates include IDs 1001, 1004, 1005, 1006. Record top-10 rank positions, then perform one price-range test.
+
+
+## Query milestone — Execution 2158
+- Event time: 2026-10-11T04:25:38.077Z–2026-10-11T04:25:39.845Z.
+- Input: Product Indexer production webhook, mode=search, domain=product, query=«روغن موتور برای پژو 206», filters={}, qdrant_filter.must=[], top-k=10.
+- Top-10 IDs/scores: 1001/.83114, 1006/.80530, 1004/.80327, 1005/.80184, 1007/.78074, 1008/.77808, 1003/.77446, 1009/.75868, 1014/.73760, 1015/.73602.
+- Evaluation: relevant product IDs 1001, 1006, 1004, 1005 for Peugeot 206 engine oil occupy ranks 1–4; 207/405 oil and oil filters follow. PASS for this broader no-filter query's ranking.
+- Runtime/data changes: read-only search only.
+- Next exact action: test numeric range using Product Indexer with domain=product, query=«محصولات در بازهٔ قیمت یک تا یک میلیون و سیصد هزار», filters={min_price:1000000,max_price:1300000}; expected IDs 1005 and 1006 only in the current 20-product catalog.
