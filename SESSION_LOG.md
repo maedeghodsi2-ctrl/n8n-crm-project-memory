@@ -738,3 +738,11 @@
 - Verdict: PASS for expected-candidate recall and top-rank ordering; PARTIAL for specificity without filters. This supports keeping semantic retrieval as a candidate generator and using approved hard filters for exact vehicle/category/brand requirements.
 - No data writes and no workflow configuration change.
 - Next query: «فیلتر روغن برای پژو 206» without filters; expected Product_ID=1003 in top-3, ideally rank 1.
+
+## 2026-10-11 — Semantic baseline Product #3 (no filters), result recovered
+- Evidence: EXECUTION_VERIFIED.
+- Execution ID=2170; Product Indexer mode=search; query «فیلتر روغن برای پژو 206»; filters empty; limit=10; status=success.
+- Actual rank order: 1) 1003 (oil filter / Peugeot 206), 2) 1002 (air filter / Peugeot 206), 3) 1014 (oil filter / Peugeot 207), 4) 1015 (oil filter / Peugeot 405), 5) 1012 (air filter / Peugeot 207), 6) 1001, 7) 1013, 8) 1006, 9) 1004, 10) 1005.
+- Expected ground truth: Product_ID=1003, which ranked #1; rank criterion PASS. Broad top-10 includes filter variants for other cars and unrelated categories; precision@10 for the single-target ground truth=1/10. This supports using semantic retrieval for recall/rank but retaining exact car/category filters for precision.
+- Two output-read attempts initially hit transient transport errors; metadata indicated execution success, and the final-node-only read recovered the result. No duplicate execution was created.
+- Next query: «باتری برای پژو 206» without filters; expected Product_ID=1016 in top-3.
