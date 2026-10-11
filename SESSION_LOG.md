@@ -642,3 +642,17 @@
 - Exact test input: User_ID=100001, User_Message=«تعویض روغن موتور برای پژو 206», User_Profile=gholi.
 - Execution 2162 started at 2026-10-11T04:32:26.986Z and was still running at the last read; no node outputs are known yet.
 - Required next step: poll execution 2162 only; do not create a parallel run. Then capture route/task/filter/lookup evidence and remove the temporary nodes/connections regardless of outcome.
+
+
+## 2026-10-11 — Caller bypass test completed, filter omission isolated
+- نوع شواهد: EXECUTION_VERIFIED + LIVE_VERIFIED.
+- Execution 2162, manual, success, started 2026-10-11T04:32:26.986Z, stopped 2026-10-11T04:32:50.563Z.
+- Temporary input directly connected to Identify Business, bypassing Edit Fields; User_ID=100001, User_Message=«تعویض روغن موتور برای پژو 206», User_Profile=gholi.
+- Request Validator output: action=planner / business_request — PASS.
+- Planner output: required_domains=[service], optional_domains=[] — PASS; no unnecessary Product/CRM task.
+- Task Generator output: one service search, filters={car:"پژو 206"}; missing related_product="روغن موتور" — PARTIAL.
+- CRM Dependency Check selected execution_route=direct — PASS for a non-historical service request.
+- Service Query Builder output preserved user_id=100001 and the approved car filter — PASS for User_ID propagation.
+- Service Lookup count=10; Service_ID 2001 (5W30) and 2002 (10W40) were top two. Other services for the same car appeared below; source/index parity and exact filter test prove they can be narrowed.
+- Inference: likely fix is in Task Generator's use of allowed relation config, but do not assume cause yet. First inspect exactly which relation_rules/domain config this agent received and what its prompt says.
+- The temporary harness remains live at the time of this log entry. Next action is rollback its two connections and two nodes, then verify the original 47-node unpublished state.
