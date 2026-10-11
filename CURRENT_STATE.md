@@ -1,12 +1,13 @@
 # CURRENT STATE — n8n CRM
 
-## T-095 latest continuation checkpoint — 2026-10-11T18:35:03.368Z UTC
+## T-095 latest continuation checkpoint — 2026-10-11T18:36:12.893Z UTC
 
-- **LIVE_VERIFIED:** the Product Evidence Analyst request projection is applied and read back. Workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) currently has versionId `a8301613-dddc-421b-8ace-8e2926d91209`, remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), and still has 71 nodes. Only the Product Evidence Analyst CURRENT REQUEST projection was the intended persistent change; its product-only task filter remains present.
-- **EXECUTION_VERIFIED:** manual Execution 2349 started `2026-10-11T17:42:36.316Z`, stopped `2026-10-11T17:43:58.834Z`, status `error`. Upstream retrieval/planning reached Knowledge Builder successfully, but `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard ran. This is **not** a pass/fail verdict on the projection; do not count it as a regression pass.
-- **LIVE_VERIFIED restoration:** `TEMP Caller Test Trigger` and `TEMP Caller Test Input` are both disabled. TEMP input code is restored to the original service-only request: `تعویض روغن موتور برای پژو 206`. The workflow remains inactive/unpublished; Response Guard has no outgoing connection.
-- **Next:** one retry of the same logical T-095 mixed product+service regression is allowed because Execution 2349 is confirmed stopped and the temporary route is restored. Before retry, update this checkpoint, temporarily set the same mixed input and enable only the two existing TEMP caller nodes; read back; execute one manual run and inspect that execution ID only. Afterward restore the service-only input and disable both nodes, then read back. If the same Groq connection error recurs, stop and mark T-095 blocked/inconclusive; do not launch another duplicate.
-- No production activation, outbound messages, or Google Sheets/Qdrant/CRM writes have been performed as part of this audit. Keep all existing guardrails.
+- **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection is applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) currently has versionId `2b2cfece-cd85-42e1-99b1-c16308f3867b`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`). The two temporary caller nodes are enabled solely for this single manual test, and TEMP input is the mixed Peugeot 206 battery + oil-change request.
+- **EXECUTION_VERIFIED start:** manual Execution 2354 was accepted with status `started`. Follow only execution 2354; do not make a parallel run.
+- Prior retry Execution 2349 ended with `error` caused by `Connection error.` in `Groq - Customer State [GPT-OSS-120B]` before Product Evidence Analyst or Response Guard ran; it is not a verdict on the projection.
+- **Expected checks:** Product Evidence Analyst receives product-only task details; Service Evidence output remains intact; statuses/coverage and IDs stay source-backed; configured price unit is تومان; CRM `ask_now`/deferred-question semantics remain stable; Response Guard passes for the normal mixed request.
+- **Next:** read execution 2354 until terminal state, at most two reads; then restore TEMP input to service-only `تعویض روغن موتور برای پژو 206`, disable both TEMP caller nodes and read back. Keep workflow inactive/unpublished. If the Groq connection error recurs, stop and classify T-095 as BLOCKED/INCONCLUSIVE, not projection PASS/FAIL.
+- No production activation, outbound messages, or Google Sheets/Qdrant/CRM writes have been performed as part of this audit.
 > نقطهٔ ادامهٔ مشترک برای هر چت. این checkpoint وضعیت را تا آخرین read-back تأییدشده نشان می‌دهد و وضعیت پس از timeout را قطعی جلوه نمی‌دهد.
 
 - Last update: 2026-10-11T17:44:13.823Z UTC.
