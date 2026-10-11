@@ -582,3 +582,12 @@
 - ارزیابی: محصول روغن سمند Product_ID=1010 رتبهٔ 1 دارد؛ روغن خودروهای دیگر در رتبه‌های بعدی و با فاصله‌ای نسبتاً کم دیده می‌شوند. PASS برای یافتن هدف در رتبهٔ اول؛ semantic-only جای فیلتر سخت خودرو را نمی‌گیرد.
 - تغییرات runtime: none; read-only Qdrant search only.
 - قدم بعدی: query بدون فیلتر «روغن موتور برای پژو 206», انتظار candidateهای مرتبط 1001/1004/1005/1006؛ ثبت رتبهٔ هرکدام.
+
+
+## 2026-10-11 — Product semantic query: engine oil for Peugeot 206
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer execution 2158, mode=webhook, status=success, event_time=2026-10-11T04:25:38.077Z–04:25:39.845Z.
+- ورودی دقیق: mode=search, domain=product, query=«روغن موتور برای پژو 206», filters={}, qdrant_filter.must=[], top-k=10.
+- top-10 IDs/scores: 1001/.83114, 1006/.80530, 1004/.80327, 1005/.80184, 1007/.78074, 1008/.77808, 1003/.77446, 1009/.75868, 1014/.73760, 1015/.73602.
+- ارزیابی: هر چهار رکورد روغن موتور پژو 206 (1001/1006/1004/1005) رتبه‌های 1 تا 4 را گرفتند؛ روغن 207/405 و فیلتر روغن پس از آن‌ها هستند. PASS برای بازیابی و ranking این query بدون فیلتر.
+- تغییرات runtime: none; read-only Qdrant search only.
+- قدم بعدی: numeric range query با فیلتر min_price=1000000 و max_price=1300000؛ انتظار فقط Product_IDهای 1005 (1,250,000) و 1006 (1,180,000)، ثبت qdrant_filter و قیمت‌های خروجی.
