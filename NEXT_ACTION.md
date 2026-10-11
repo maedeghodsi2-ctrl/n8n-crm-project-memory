@@ -1,19 +1,22 @@
-# NEXT ACTION — diagnose the two upstream connection failures before retry
+# NEXT ACTION — verify upstream credentials/connectivity before T-095 retry
 
-## T-095 latest continuation checkpoint — 2026-10-11T18:38:02.892Z UTC
+## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
 
 - **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection remains applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has current versionId `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), with 71 nodes.
-- **EXECUTION_VERIFIED, attempt 1 — Execution 2349:** `error`, started `2026-10-11T17:42:36.316Z`, stopped `2026-10-11T17:43:58.834Z`. `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard ran.
-- **EXECUTION_VERIFIED, attempt 2 — Execution 2354:** `error`, started `2026-10-11T18:36:00.819Z`, stopped `2026-10-11T18:36:28.842Z`. `Load Business Profile` failed with `The connection to the server was closed unexpectedly, perhaps it is offline.` before Product Evidence Analyst or Response Guard ran.
-- **Result:** neither execution is evidence for or against the Product Evidence projection; T-095 projection regression remains **BLOCKED/INCONCLUSIVE**, not PASS or FAIL. No third workflow execution is authorized until the external/model connection instability is checked.
-- **LIVE_VERIFIED restoration:** TEMP Caller Test Trigger and TEMP Caller Test Input are both `disabled=true`; TEMP input code restored to the original service-only request `تعویض روغن موتور برای پژو 206`. Response Guard still has no outgoing connection. The workflow remains inactive/unpublished.
-- **Next:** inspect the configuration and connection status of only the two failing upstream dependencies (Groq Customer State and Load Business Profile) without executing the workflow or writing business data. Resume the same T-095 regression only after connectivity is stable; then inspect target agent input/output and restore temporary nodes again.
-- No publication/activation, outbound message, or deliberate CRM/Google Sheets/Qdrant write occurred in these attempts. Keep all guardrails.
+- **EXECUTION_VERIFIED — Execution 2349:** `error`, `2026-10-11T17:42:36.316Z`–`2026-10-11T17:43:58.834Z`; `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard.
+- **EXECUTION_VERIFIED — Execution 2354:** `error`, `2026-10-11T18:36:00.819Z`–`2026-10-11T18:36:28.842Z`; `Load Business Profile` failed with `The connection to the server was closed unexpectedly, perhaps it is offline.` before Product Evidence Analyst or Response Guard.
+- **OFFLINE STRUCTURAL CHECK:** existing `Build Answer Context` input from Execution 2349 had two request tasks (product + service). Applying the exact projection logic to that saved payload retains `message`, `requested_domains=["product","service"]`, and one product task (domain/role/type/mission/filters), omitting the service task. Serialized request projection decreased from 798 to 386 characters. This is an offline evaluation of existing data, not an invocation of Product Evidence Analyst and not a regression PASS.
+- **Credential diagnosis limit:** a read-only credential inventory found Google Sheets and Groq credential records, but the workflow details do not expose a reliable mapping from these nodes to exact credential IDs, and the tools available here do not confirm credential authentication/connectivity. No credentials were modified.
+- **Result:** T-095 remains **BLOCKED/INCONCLUSIVE** — there is evidence the expression performs the intended structural projection, but no successful live run reached Product Evidence Analyst or Response Guard. Do not call it PASS/FAIL and do not start a third workflow execution before independently verifying the upstream connections.
+- **LIVE_VERIFIED restoration:** TEMP Caller Test Trigger and TEMP Caller Test Input are both `disabled=true`; TEMP input is restored to the service-only request `تعویض روغن موتور برای پژو 206`. Response Guard has no outgoing connection. Workflow inactive/unpublished.
+- **Next:** use the n8n UI to verify the exact Google Sheets credential used by Load Business Profile and Groq credential used by Customer State are correctly attached and healthy; do not change credentials blindly. Once both upstream connections are confirmed stable, resume the same T-095 scenario once and check the live Product Evidence output.
+- No activation, outbound message, or deliberate CRM/Google Sheets/Qdrant write occurred as part of this audit.
 
 ## Immediate next action
-1. Read the live configuration (not secrets) for `Groq - Customer State [GPT-OSS-120B]` and `Load Business Profile`, plus the corresponding execution error details already recorded in 2349 and 2354. Determine whether the Groq provider/model connection and the business-profile data connector are currently configured and reachable without launching the whole workflow.
-2. Do not make a third full workflow execution yet. Do not publish/activate or write to Google Sheets, Qdrant or CRM.
-3. Once upstream connectivity is independently confirmed stable, rerun the same logical T-095 mixed-domain case once. Verify the Product Evidence Analyst actually executes with product-only task details, inspect Service Evidence and downstream Guard, then disable/restore the TEMP caller path and read back.
+1. In the n8n UI, identify the actual Google Sheets credential referenced by `Load Business Profile` and the Groq credential attached to the `Groq - Customer State [GPT-OSS-120B]` node. The sanitized workflow read and credential inventory here do not securely establish the node-to-credential mapping or test authentication.
+2. Check those two existing connections for validity/reachability without altering credentials or launching the full workflow. Do not disclose or store secret values.
+3. Only after both are confirmed healthy, run the same logical T-095 mixed product+service request once. Verify Product Evidence Analyst input/output, Service Evidence, retrieval status/coverage, IDs, تومان currency, CRM question semantics and Guard, then restore/disable the TEMP caller nodes and read back.
+4. Until then, no third full workflow run and no CRM/Sheets/Qdrant writes or outbound messages.
 
 ## Pre-change baseline (historical)
 - Last confirmed main workflow state before the uncertain write: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
