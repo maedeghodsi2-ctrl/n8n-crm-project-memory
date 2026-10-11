@@ -1,15 +1,19 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T12:50:30Z UTC
 
-- Last indexed test: **T-084**
-- Last known completed test: **T-084 → n8n Execution 2231** (controlled retrieval-error capture, PASS).
-- Next new test number: **T-085**.
-- Current workflow pointer: bale_crm 2 / workflow ID 5JoiNHqrA5YFLnYS / versionId 40169ac5-1944-4d4c-8f02-ddc4f1e9da02 / inactive, unpublished / 71 nodes.
-- Final post-aggregation backup: backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json.
-- Output contract: RETRIEVAL_OUTPUT_CONTRACT.md, version retrieval-aggregation/1.0.0.
-- Test index is navigation metadata; the full evidence remains in SESSION_LOG.md and RETRIEVAL_BASELINE.md.
-- هیچ مدیر مرکزی یا چت مالک وجود ندارد؛ هر نشست بعدی همین checkpoint را می‌خواند و ادامه می‌دهد.
+- Last indexed test: **T-085**
+- Last completed test: **T-085 → Executions 2232, 2233, 2234 — PASS WITH LIMITATIONS**.
+- Next new logical test: **T-086** — controlled draft-only integrated Answer System check.
+- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `990155a5-a9bd-495a-9122-b4c09ba9ab77` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
+- T-085 execution 2232: GPT-OSS-20B and GPT-OSS-120B completed the 3-case synthetic Persian smoke test; Qwen failed on a 429 output-token-per-minute limit because the configured output ceiling was 1000 tokens.
+- T-085 execution 2233 (retry with 250-token ceiling): all three models returned outputs and Qwen completed all three cases, but GPT-OSS output was truncated; do not compare latency across 2232 and 2233.
+- T-085 execution 2234: all six dedicated Groq credential entries were checked individually via the temporary manual-only workflow `lTrzpy8mTuNLvcxP`; all six responded exactly `OK`, without credential/API errors.
+- The routing decision uses `openai/gpt-oss-120b` for CRM Questions, Product Evidence, Response Strategy, Response Writer, and `openai/gpt-oss-20b` for Customer State and Service Evidence. Qwen was removed from the main draft per user preference.
+- Temporary workflows remain inactive: benchmark `vmGkabR135pTgfPi`; credential smoke test `lTrzpy8mTuNLvcxP`.
+- No workflow was activated/published, no Bale message sent, and no Google Sheets/Qdrant/CRM writes occurred. The user declined changes to the Gemini key and Qdrant auth/network/TLS; left untouched.
+- Sanitized model selection details: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
+- Full evidence: `SESSION_LOG.md`; next-step instructions: `NEXT_ACTION.md`.
 
 ## قرارداد شماره‌گذاری
 
@@ -132,3 +136,14 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - Product Indexer active/draft audit found active=true with activeVersionId different from draft versionId and four parameter differences across active/draft nodes. Draft-only search-mode guards added to Product Search Webhook and Service Search Webhook. No publish/runtime execution; active version is unchanged.
 - Two lookup subworkflows reference these two search webhooks. The additional UUID Webhook has no internal caller among MCP-accessible workflows, but external usage cannot be excluded.
 - Security review found unauthenticated webhook nodes, a shared loader whose default mode is index, no Qdrant API-key header, and an inline Gemini API key. Security actions are recorded in CURRENT_STATE.md / NEXT_ACTION.md. T-085 remains the next runtime test after security/credential readiness.
+
+
+## Latest checkpoint — T-085 Groq model and credential smoke tests (2026-10-11)
+- T-085 (same logical test) includes n8n executions 2232, 2233 and 2234; result **PASS WITH LIMITATIONS**.
+- 2232: model quality smoke for three synthetic Persian prompts. GPT-OSS 20B/120B succeeded; Qwen 3.8 27B was throttled with 429 due 1000 output-token reservation against an organization OTPM limit of 1000.
+- 2233: output ceiling lowered to 250 tokens; all three models returned outputs and Qwen completed all cases, but the two GPT-OSS branches were truncated on one or more outputs. Since test conditions changed, latency/results are not a controlled apples-to-apples ranking. The test is only indicative.
+- 2234: tested each dedicated credential with its matching configured model on a synthetic “Reply exactly OK” prompt. Customer State, CRM Questions, Product Evidence, Service Evidence, Response Strategy and Response Writer all returned `OK` successfully.
+- Adopted routing in the inactive main draft: `openai/gpt-oss-20b` for Customer State & Style and Service Evidence; `openai/gpt-oss-120b` for CRM Questions, Product Evidence, Response Strategy and Response Writer. This balances simplicity/throughput and reasoning roles while following the user's preference to avoid Qwen.
+- Next new test is T-086: controlled manual/draft-only integration of the main Answer System. Keep all workflows unpublished/inactive. No send paths or data writes.
+- Keep this explicit user scope: do not alter Product Indexer's inline Gemini key or Qdrant auth/network/TLS settings.
+- Benchmark workflow: `vmGkabR135pTgfPi`; credential smoke workflow: `lTrzpy8mTuNLvcxP`; detailed sanitized record: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
