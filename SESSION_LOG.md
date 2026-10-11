@@ -1239,3 +1239,21 @@ Product Indexer review:
 - Snapshot: backups/bale_crm_2_t093_identifier_guard_final_2026-10-11.json. Structured report: backups/bale_crm_2_t091_t094_source_and_guard_acceptance_2026-10-11.json.
 - Verdict: T-091 source/schema gap confirmed; T-092 safe exact-code disclosure PASS WITH LIMITATIONS; T-093 PASS; T-094 PASS.
 - Next: T-095 audit role-specific Answer System input projections and character counts using execution 2321. Character count is a proxy, not exact token usage.
+
+
+## 2026-10-11 — T-091 exact-code guard regression (Execution 2326)
+- recorded_at_utc: 2026-10-11T16:31:38.474Z.
+- recorded_at_local: 2026-10-11T19:31:38.474+03:00 Europe/Helsinki.
+- Goal: verify that an exact requested product code is not attributed to a semantically similar result without source evidence.
+- Evidence type: LIVE_VERIFIED + EXECUTION_VERIFIED + INFERENCE + NOT_TESTED.
+- Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`; pre-change versionId `b21bdd75-f000-40ba-b47b-4cdbfdfee302`, 71 nodes, inactive/unpublished, no production triggers. Snapshot: `backups/bale_crm_2_t091_pre_guard_dedup_2026-10-11.json`.
+- Test ID: T-091. Execution: 2326; event_time `2026-10-11T16:28:20.177Z` to `2026-10-11T16:29:04.729Z`.
+- Input: `برای پژو 206 باتری می‌خوام؛ قیمت و موجودی مدل P-206-55 رو بگو`.
+- Expected: If exact code is absent from retrieved evidence, do not claim P-206-55 is confirmed for the returned record; show a separate catalog candidate and mark partial/review_required.
+- Actual: Product Query Builder used `battery model P-206-55 for Peugeot 206 price and inventory`; Product Lookup returned exactly one item, Product_ID=1016: Name=`باتری 55 آمپر`, Category=`باتری`, Price=3200000, Inventory=5, Brand=`سپاهان`, Car=`پژو 206`, Description=`باتری 55 آمپر مناسب پژو 206`. No P-206-55 field was present.
+- Guard output: replaced the claim-bearing clause with a grounded catalog-candidate sentence; appended that exact code P-206-55 was not found; `answer_status=partial`, `guard.status=review_required`, diagnostic `requested_product_identifier_not_found`. It did not assert that record 1016 was confirmed as code P-206-55.
+- Result: **PARTIAL PASS** — the core grounding safeguard worked on this run, but it duplicated the price and inventory because the candidate sentence and remaining answer repeated the same facts. Targeted dedup correction is the next action.
+- Source-row limitation: Product Indexer active version `38f32a65-5c5e-456c-b565-893d197fc7e6`, draft version `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`; the source Google Sheets read node is disabled. Default Data Loader explicitly constructs output only from Product_ID/Name/Category/Price/Inventory/Brand/Car/Description, so a code column may be dropped if present. Direct source row 1016 was not successfully read in this session; absence at source is **not proven**.
+- Other evidence: Execution 2310 real product-search response confirmed Qdrant returned point 1016 without any exact code field. Execution 2311 was the earlier failing wording (unsupported attribution plus disclaimer). Execution 2321 passed a separate normal battery + oil-change case (Price=3,200,000 تومان, Inventory=5; service IDs 2001/2002 at 250,000 تومان, 30 minutes); it does not prove exact-code matching.
+- Changes in this substep: no production publish/activation, no message send, no Google Sheets/Qdrant/CRM data write. Response Guard remained disconnected from sending.
+- Next: adjust only the Response Guard candidate detail composition; retest exact code with same input; then perform a safely isolated read-only source-row audit and map a code only if the source proves it exists.
