@@ -288,3 +288,9 @@ NEXT_ACTION.md را دنبال کن: پس از reset سهمیهٔ مدل، فق�
 - A sanitized pre-enforcer draft backup exists at backups/bale_crm_2_before_relation_filter_enforcer_2026-10-11.json. Workflow remains inactive/unpublished and TEMP test nodes are disabled.
 - Current next action is in NEXT_ACTION.md; do not re-run the service parity audit (Execution 2102 is PASS) or re-audit healthy nodes.
 
+
+
+## Checkpoint — Execution 2188 deterministic relation filters
+- PASS for fixed task «تعویض روغن موتور برای پژو 206»: post-Task-Generator Code node `Enforce Configured Relation Filters` sourced constraints from configured `relation_rules` and target domain `filter_fields`; Task Generator's output had car only, enforcer added category + related_product; Query Builder retained all three; reached Knowledge Builder.
+- Workflow remains draft/inactive/unpublished, 50 nodes, TEMP caller nodes disabled after execution.
+- Planner Agent input context is now conditionally projected to reduce unnecessary history context on clear full requests. Execution 2191 started to verify it; use CURRENT_STATE.md to resume.
