@@ -591,3 +591,13 @@
 - ارزیابی: هر چهار رکورد روغن موتور پژو 206 (1001/1006/1004/1005) رتبه‌های 1 تا 4 را گرفتند؛ روغن 207/405 و فیلتر روغن پس از آن‌ها هستند. PASS برای بازیابی و ranking این query بدون فیلتر.
 - تغییرات runtime: none; read-only Qdrant search only.
 - قدم بعدی: numeric range query با فیلتر min_price=1000000 و max_price=1300000؛ انتظار فقط Product_IDهای 1005 (1,250,000) و 1006 (1,180,000)، ثبت qdrant_filter و قیمت‌های خروجی.
+
+
+## 2026-10-11 — Product numeric price-range filter PASS
+- نوع شواهد: EXECUTION_VERIFIED. Product Indexer execution 2159, mode=webhook, status=success, event_time=2026-10-11T04:26:22.528Z–04:26:23.781Z.
+- ورودی دقیق: domain=product; query=«محصولات در بازهٔ قیمت یک تا یک میلیون و سیصد هزار»; filters={min_price:1000000,max_price:1300000}.
+- Loader ساخت: qdrant_filter.must=[{key:"metadata.Price",range:{gte:1000000,lte:1300000}}].
+- خروجی واقعی: count=2؛ Product_ID=1006 Price=1180000؛ Product_ID=1005 Price=1250000. هر دو داخل بازهٔ inclusive هستند؛ نتیجهٔ خارج از بازه وجود ندارد.
+- ارزیابی: PASS برای range filtering قیمت در gateway فعلی.
+- تغییرات runtime: none; read-only query.
+- قدم بعدی: فیلتر شناسهٔ مستقیم Product_ID=1009؛ انتظار فقط 1009 با Car=پژو 405، Brand=کاسترول، Price=920000 و Inventory=14.
