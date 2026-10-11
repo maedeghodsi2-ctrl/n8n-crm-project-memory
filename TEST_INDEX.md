@@ -1,20 +1,26 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T13:20:30Z UTC
+## نشانگر ادامهٔ پروژه — به‌روز تا 2026-10-11T14:07:30Z UTC
 
-- Last indexed test: **T-086**
-- Last completed test: **T-086 → executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS**.
-- Next new logical test: **T-087** — resolve canonical currency unit, then test answer edge cases.
-- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `0a629870-85a9-4a0c-931b-6a2e44b8c975` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
-- Six current Groq model nodes all use `openai/gpt-oss-120b`; Qwen is not used in the main workflow.
-- T-085 context: dedicated credential test Execution 2234 passed for all six credentials; role-by-role benchmark Execution 2248 passed all 12 calls (six roles × 20B/120B), with a qualitative preference for 120B on structured answer behavior. This is not a statistical benchmark.
-- T-086 Execution 2235 exposed unsupported quality/grade recommendations. Execution 2238 exposed false service partial status, invented currency and a deferred question appearing in the current reply. These were fixed in the inactive draft.
-- T-086 Execution 2249 verified Service Evidence returns `success` for 2/2 source records and writer does not make unsupported grade claims or invent currency.
-- T-086 Execution 2252 verified mixed product + service request, all six role agents/model calls, retrieval aggregation, Response Guard, and valid evidence IDs. Guard correctly marked the answer `partial/review_required` because numeric prices have no currency unit in source/config.
-- Current safety state: main workflow inactive/unpublished; TEMP test nodes disabled and input restored; Response Guard has no send connection; no outbound message or business-data write.
-- Explicit user scope preserved: do not change Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
-- Final snapshot: `backups/bale_crm_2_t086_final_2026-10-11.json`. Detailed model/T-086 audit: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
-- Full history: `SESSION_LOG.md`; current next-step plan: `NEXT_ACTION.md`.
+- Last indexed test: **T-087**
+- Last fully completed logical test before currency resolution: **T-086 → executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS**.
+- Current logical test: **T-087 — edge-case portion PASS WITH LIMITATIONS; canonical currency still requires user confirmation.**
+- Current main workflow: `bale_crm 2` / ID `5JoiNHqrA5YFLnYS` / versionId `40a6c881-8b3f-4cf2-9603-48fe1de6950e` / 71 nodes / inactive and unpublished / `activeVersionId=null` / zero production triggers.
+- T-087 synthetic final regression: Execution 2281 succeeded to Response Guard after the final Guard-code edits. Product result was two price-bearing records with Inventory null/absent, no quality evidence, `ask_now=null`; Guard returned `partial/review_required`, preserved unknown currency/inventory, did not make a quality claim and did not ask the deferred CRM question.
+- T-087 scenario runs:
+  - 2275 — product retrieval `error`: ask_now null despite deferred location question; error disclosure appended.
+  - 2276 — two products, price present, inventory null/absent, no quality evidence: currency, inventory and quality limitations recorded.
+  - 2277 — service retrieval `partial`, missing price/availability: unsupported “available” claim removed; price/booking remain unresolved.
+  - 2278 — product Inventory=0: correctly stated out-of-stock from explicit zero.
+  - 2279 — retrieval `missing_result`: no reliable-result disclosure appended.
+  - 2280 — retrieval `empty`: says no matching product found, which alone does not prove out-of-stock; deferred question not asked.
+  - Early iterations 2266, 2268, 2269, 2270, 2272 exposed intermediate issues and are preserved in SESSION_LOG.md.
+- Last edits: Response Guard tracks missing price per record and deduplicates diagnostics; schema validation passed and final runtime regression 2281 also passed.
+- Main workflow remains inactive/unpublished; final T-087 test nodes were removed, workflow is back to 71 nodes; TEMP caller nodes are disabled; Response Guard has no outgoing connection. No workflow activation/publication, outbound message, or business-data writes.
+- User expressly asked not to change the Gemini key or Qdrant security/network settings; unchanged.
+- Final sanitized snapshot: `backups/bale_crm_2_t087_final_2026-10-11.json`.
+- Full T-087 report: `backups/bale_crm_2_t087_edge_cases_2026-10-11.json`.
+- Immediate next action: ask for the canonical currency unit; do not assume Toman/Rial or write a Sheet before the exact unit/target field is confirmed.
 
 ## قرارداد شماره‌گذاری
 
@@ -169,3 +175,14 @@ This is an implementation checkpoint, **not an execution-based PASS/FAIL test**:
 - Current model routing read-back: all six Answer System model nodes use `openai/gpt-oss-120b`; Qwen is not used in main.
 - TEMP Caller Test Trigger and TEMP Caller Test Input are disabled; test input restored; workflow remains inactive/unpublished and no Response Guard send connection exists.
 - Next test T-087: resolve canonical currency from user/business owner without assumptions; then check `ask_now=null`, unknown inventory, empty/error/partial retrieval, product-only/service-only, and evidence IDs.
+
+
+## T-087 — Answer System edge-case checks (2026-10-11) — PASS WITH LIMITATIONS / CURRENCY BLOCKER
+- Scenarios executed manually against synthetic `retrieval-aggregation/1.0.0` envelopes connected only to the Answer System downstream path: product-only (two products, missing inventory, no quality evidence), service-only partial retrieval with missing Price/Availability, explicit product Inventory=0, and retrieval statuses `empty`, `error`, `partial`, and `missing_result`.
+- Final regression Execution 2281 passed after the last Response Guard code change. Output contract `answer-system/0.1.0` survived through Response Guard; exact record IDs were retained, no unapproved question was asked, missing currency/inventory remained unresolved, no unsupported quality comparison was made.
+- Response Guard fixes: remove unsupported service-availability claims; append status-specific disclosure; treat a missing source currency as unresolved/review-required; record per-record missing prices/inventory/availability; do not make positive stock claims without a positive source quantity; deduplicate diagnostics.
+- CRM question handling fixes: normalize string-form legacy `ask_now` into the canonical object form; null means no current question even if deferred questions exist; booking date/time questions are suppressed if positive source Availability is not present.
+- No real Google Sheets, Qdrant, CRM or Lookup I/O on the synthetic test branch. No external message sent; no publish/activation; all T-087 test-only nodes removed after test.
+- Final main workflow read-back: versionId `40a6c881-8b3f-4cf2-9603-48fe1de6950e`, 71 nodes, inactive, zero triggers, Response Guard disconnected from any send path.
+- Limitation/blocker: no canonical currency field in current business config/price rows. Do not set Toman or Rial without confirmation. Ask user for the actual unit; then read configuration and choose business-level vs per-record currency metadata before any write.
+- Evidence report: `backups/bale_crm_2_t087_edge_cases_2026-10-11.json`; final sanitized snapshot: `backups/bale_crm_2_t087_final_2026-10-11.json`.
