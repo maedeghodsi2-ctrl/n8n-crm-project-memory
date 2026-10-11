@@ -166,3 +166,16 @@ After every coherent milestone:
 - Input: User_ID=100001, User_Message=«تعویض روغن موتور برای پژو 206», User_Profile=gholi.
 - Do not start any second execution. Poll execution 2162 only. If it fails/rate-limits, record the failing node/error, then roll back both temporary nodes and both temporary connections and verify the original 47-node state.
 - Current stage: running; no downstream outcome known yet.
+
+
+## Caller execution completed — Execution 2162
+- Event time: 2026-10-11T04:32:26.986Z–04:32:50.563Z; status=success.
+- Harness path: TEMP Caller Test Trigger → TEMP Caller Test Input → Identify Business. This successfully bypassed Edit Fields; the temporary route is still present and must now be rolled back before further workflow edits.
+- Request Validator: action=planner, reason=business_request.
+- Planner Agent: required_domains=[service], optional_domains=[]; no unnecessary product or CRM task created.
+- Task Generator: one required service search; mission “Retrieve oil change services for Peugeot 206”; filters={car:"پژو 206"}. It omitted related_product="روغن موتور".
+- CRM Dependency Check: execution_route=direct, appropriate for this non-historical request.
+- Service Query Builder: user_id="100001", domain=service, task_type=search, filters={car:"پژو 206"}.
+- Service Lookup: count=10; Service_IDs 2001 and 2002 (oil-change services with 5W30 / 10W40) ranked first/second; other same-car services followed. Knowledge Builder received the results.
+- Interpretation: PASS for caller route/domain and user_id propagation; PARTIAL for filter precision because Task Generator did not produce the supported related_product filter even though the current Business Config relation_rules defines engine-oil-to-oil-change mapping. Determine if the relation rule was absent from Task Generator's input or ignored by its prompt before changing anything.
+- Next action: rollback temporary nodes/connections, read back 47-node inactive/unpublished state, then inspect only Task Generator's current input projection and system prompt.
