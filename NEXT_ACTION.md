@@ -1,4 +1,18 @@
-# NEXT ACTION — safely test outbound message path; defer Google Sheets
+# NEXT ACTION — complete Answer System validation; defer sending and Sheets
+
+## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets (2026-10-11T20:36:49.011Z UTC)
+
+This checkpoint supersedes earlier notes below that say the next step is to inspect/test the sender workflow.
+
+- **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
+- **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
+- **LIVE main workflow:** `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, latest verified version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Test Trigger/Input are disabled and restored; Response Guard has no outgoing connection.
+- **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
+- **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
+- **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
+- **Next:** continue only with answer-system acceptance/quality. Read existing test history and identify a genuinely uncovered response-path criterion; reuse prior PASS evidence and run one bounded synthetic/draft-only test at a time. Do not re-run retrieval, write CRM/Sheets/Qdrant, publish/activate workflows, or send messages.
+
+
 
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
