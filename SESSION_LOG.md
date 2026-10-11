@@ -884,3 +884,25 @@
 - Current draft versionId=354afaf9-aa68-4587-8015-eb8a64d4a859, updatedAt=2026-10-11T05:22:33.235Z, nodeCount=50; active=false, activeVersionId=null.
 - Execution 2191 started at 2026-10-11T05:22:37.333Z; latest check remains running with no node runData exposed yet. Do not create a duplicate; next step is to read this exact execution, then disable temp caller nodes and verify draft state.
 - No production publish or external message send.
+
+
+## 2026-10-11 — Generic relation-rule test #2 PASS (Execution 2194)
+- recorded_at_utc: 2026-10-11T05:26:25.388Z
+- recorded_at_local: 2026-10-11T08:26:25+03:00 Europe/Helsinki
+- event_time: 2026-10-11T05:24:03.991Z to 2026-10-11T05:24:21.535Z.
+- Evidence: EXECUTION_VERIFIED + LIVE_VERIFIED.
+- Temporary test input: «تعویض فیلتر روغن برای پژو 206».
+- Task Generator output included car=پژو 206 and category=تعویض و سرویس but omitted related_product. `Enforce Configured Relation Filters` matched the configured filter-oil relation, added related_product=فیلتر روغن, and preserved pre-existing filters.
+- Service Query Builder preserved category=تعویض و سرویس, car=پژو 206, related_product=فیلتر روغن. Last node=Knowledge Builder, status=success; pinData empty. PASS for second rule example.
+- After test, TEMP Caller Test Trigger/Input were disabled and input code restored to base message. Workflow remained inactive/unpublished; no external send or Sheets/Qdrant write.
+
+## 2026-10-11 — Planner context gate follow-up test (Execution 2197)
+- recorded_at_utc: 2026-10-11T05:26:25.388Z
+- recorded_at_local: 2026-10-11T08:26:25+03:00 Europe/Helsinki
+- event_time: 2026-10-11T05:24:57.932Z to 2026-10-11T05:25:16.599Z.
+- Evidence: EXECUTION_VERIFIED + LIVE_VERIFIED.
+- Input: short follow-up «قیمتش؟»; Merge3 input contained customer context and six recent turns.
+- Request Validator returned planner/business_request; Planner selected required_domains=[product], optional_domains=[]; Task Generator formed a product price inquiry, and execution reached Knowledge Builder. pinData empty.
+- Verdict: PASS for this follow-up example; compact context gate did not route it as casual/unknown. This does not prove every follow-up phrasing is covered.
+- After execution, TEMP caller nodes disabled and input restored. Live read-back at 2026-10-11T05:24:33.451Z verified both disabled, fixed input text restored, workflow inactive/unpublished, nodeCount=50.
+- Next focus: conditionally project CRM history in CRM Dependency Check Agent; preserve recent turns for short follow-ups, but don't send purchase/service history for plain catalog requests unless explicit historical-reference cues require it.
