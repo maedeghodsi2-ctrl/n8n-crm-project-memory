@@ -1,0 +1,52 @@
+{
+  "snapshot_type": "node_configuration_checkpoint",
+  "snapshot_date": "2026-10-11",
+  "note": "Node-only sanitized checkpoint before conditional CRM-history projection. Workflow inactive/unpublished; no execution data or credentials included.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "f0249740-3cc2-46f5-b95d-30952c5f6c56",
+    "updatedAt": "2026-10-11T05:25:29.468Z",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 50
+  },
+  "node": {
+    "name": "CRM Dependency Check Agent",
+    "type": "@n8n/n8n-nodes-langchain.agent",
+    "typeVersion": 3.1,
+    "parameters": {
+      "promptType": "define",
+      "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nTASK GENERATOR OUTPUT:\n{{ $json.output || \"{}\" }}\n\nROUTING CAPABILITIES ONLY:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  let generated = $json.output || {};\n  if (typeof generated === \"string\") {\n    try { generated = JSON.parse(generated); } catch (e) { generated = {}; }\n  }\n  const tasks = Array.isArray(generated.tasks) ? generated.tasks : [];\n  const selected = [...new Set(tasks.map(t => String(t.domain || \"\")).filter(Boolean))];\n  const domainCapabilities = {};\n  for (const domain of selected) {\n    const dc = configs[domain] || {};\n    domainCapabilities[domain] = {\n      record_id: dc.record_id || null,\n      retrieval: dc.retrieval || [],\n      filter_fields: dc.filter_fields || [],\n      identity_fields: (dc.result_fields || []).filter(f =>\n        /(^|_)(id|product_id|service_id)$|Product_ID|Service_ID|Product_Name|Service_Name/i.test(String(f))\n      )\n    };\n  }\n  const crm = configs.crm || {};\n  const crmSource = sources.crm || {};\n  return {\n    available_domains: Object.keys(sources),\n    crm_lookup_available: Boolean(crmSource.source_name || crmSource.source || crm.source),\n    crm_customer_key: crm.record_id || \"User_ID\",\n    crm_history_fields: (crm.result_fields || []).filter(f =>\n      /User_ID|Product_ID|Product_Name|Last_Purchase|Purchase_Count|Service_ID|Service_Name|Last_Service|Service_Count|Turn_ID|Created_At|Customer_Message|Intent/i.test(String(f))\n    ),\n    selected_task_capabilities: domainCapabilities\n  };\n})()) }}\n\nRELEVANT CUSTOMER HISTORY:\n{{ JSON.stringify((() => {\n  const c = $json.customer_context || {};\n  const msg = String($json.User_Message || \"\");\n  const hasReference = /(همون|همان|قبلی|دفعه قبل|مثل قبل|همونی|آخرین مورد)/i.test(msg);\n  return {\n    vehicles: (c.facts?.vehicles || []).slice(-2).map(v => ({ value: v.value, status: v.status })),\n    last_purchase: c.purchase_history?.last_purchase || null,\n    last_purchase_date: c.purchase_history?.last_purchase_date || null,\n    last_purchase_id: c.purchase_history?.Product_ID || c.purchase_history?.product_id || null,\n    last_service: c.service_history?.last_service || null,\n    last_service_date: c.service_history?.last_service_date || null,\n    last_service_id: c.service_history?.Service_ID || c.service_history?.service_id || null,\n    recent_turns: hasReference\n      ? (c.recent_turns?.items || []).slice(-2).map(t => ({\n          customer: String(t.customer_message || \"\").slice(0, 120),\n          assistant: String(t.assistant_response || \"\").slice(0, 60)\n        }))\n      : []\n  };\n})()) }}\n\nReturn routing JSON only.",
+      "hasOutputParser": true,
+      "options": {
+        "systemMessage": "# ROLE\nReview the selected tasks and add execution routing. Do not retrieve data or answer the customer.\n\n# OUTPUT\nReturn only:\n{\"tasks\":[],\"optional_domains\":[]}\nPreserve all task fields and Planner's optional-domain information.\n\n# ROUTING\n- Use a direct route for ordinary retrieval when the request can be executed from the current message and compact Customer Context.\n- Use \"crm_assisted\" for a product/service task only when the user refers to a specific historical product/service and CRM must identify it before catalog retrieval.\n- If compact context already contains a reliable stable ID for the referenced item, use the normal direct route and preserve the ID in the task/filter only when the configured schema supports it.\n- For a historical reference without a reliable ID, add crm_requirements describing the exact entity/date information needed. Do not invent attributes.\n- A standalone CRM history question such as “آخرین بار کی سرویس شدم؟” stays on the direct \"crm\" route; it is not CRM-assisted unless a catalog task itself needs the same historical entity resolved.\n- Do not route unrelated optional tasks through CRM-assisted. Keep optional roles optional.\n\n# MERGING\nIf the same CRM history retrieval can safely satisfy a standalone CRM task and the required CRM-assisted task, merge the requirements into the CRM-assisted task and remove only the redundant CRM task. Do not merge unrelated history requests or remove an independent task.\n\n# SAFETY\nUse only configured domains and available routes. Do not change domain, role, task_type, mission or filters except adding execution_route and crm_requirements as needed. Never invent a Product_ID/Service_ID or answer the customer. Return valid JSON only."
+      }
+    },
+    "disabled": false
+  },
+  "connections": {
+    "Merge4": {
+      "main": [
+        [
+          {
+            "node": "CRM Dependency Check Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "crmDependency": {
+      "main": [
+        [
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  }
+}
