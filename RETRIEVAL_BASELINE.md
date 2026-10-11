@@ -143,5 +143,10 @@
 - Top-10 IDs: 2030, 2031, 2032, 2002, 2001, 2033, 2006, 2042, 2003, 2004. Exact-task precision@10=1/10; adjacent service types and other-car records remain in results.
 - Execution 2175 succeeded on the live Product Indexer path with filters empty and pinData absent; no workflow/prompt/embedding/topK/data changes were made.
 - Service semantic smoke set now has three requests with targets ranked #1: engine-oil change (2001/2002 top 2), oil-filter change (2006 #1), gearbox-oil change (2030 #1). This is a small benchmark, not comprehensive proof of all semantic queries or complete collection coverage.
-- Next step: read-only compare source Sheet Service_ID set with Qdrant services collection point IDs and key metadata. Do not reindex until concrete missing/stale IDs are identified.
+- Coverage parity was already audited in Execution 2101/2102 (50 source rows, 50 Qdrant points, IDs 2001–2050; zero missing/extra/duplicate IDs and zero mismatch across 11 key fields). Because searches 2172–2175 did not write data, do not repeat that PASS without new contradictory evidence. Next: focused token/context audit starting with Task Generator Agent.
 
+
+
+## Audit-order correction — 2026-10-11
+- Service source/index parity PASS is already documented in Execution 2102; it should not be repeated solely because the session continued. The recent semantic executions were read-only and provide no evidence of index drift.
+- Continue with a bottleneck-first context audit: begin at Task Generator Agent, inspect only its live prompt projection and relevant execution input/output. Preserve relation rules needed by single-domain tasks. Make no change until the exact oversized/unneeded fields and a fixed retest criterion are identified.
