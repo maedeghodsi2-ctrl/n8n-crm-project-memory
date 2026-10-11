@@ -828,3 +828,37 @@
 - No workflow node or prompt was changed; no new execution was started; no Google Sheets/Qdrant data was written.
 - Next single action: when n8n read access is responding again, read the existing Execution 2165 data for Merge3 and Task Generator Agent only (do not execute again). Measure actual projected input length / key sizes and compare output to the required generic task contract. Only then decide whether to remove a field or build a conditional projection; fixed test must preserve category/car/related_product for «تعویض روغن موتور برای پژو 206».
 
+
+
+## 2026-10-11 — Task Generator context gate: first retest regression (Execution 2176)
+- recorded_at_utc: 2026-10-11T05:20:01.372Z
+- recorded_at_local: 2026-10-11T08:20:01+03:00 Europe/Helsinki
+- شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED.
+- Scope: Task Generator Agent only; workflow bale_crm 2 remained inactive/unpublished, no customer message sent and no Google Sheets/Qdrant write.
+- First version of conditional context projection removed preferences/history from a clear single-domain service request; the compact JSON projection was recomputed from the same Merge3 input as 2286 chars versus 2591 chars before (−305 chars / −11.8%, char count only; not token count).
+- Execution 2176 reached Knowledge Builder but Task Generator omitted configured service category; only car and related_product remained. Verdict: FAIL for task contract although workflow execution status=success. TEMP caller nodes were disabled after the test.
+
+## 2026-10-11 — Task Generator relation-rule prompt guard retest (Execution 2179)
+- recorded_at_utc: historical event; execution time below.
+- Evidence: EXECUTION_VERIFIED.
+- Event time: 2026-10-11T05:13:11.034Z to 2026-10-11T05:13:31.118Z.
+- After adding a required relation-rule preservation section to Task Generator systemMessage (long draft, 4032 chars), output included category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور. Query Builder preserved all three; execution reached Knowledge Builder. Verdict: PASS for this input.
+- The long systemMessage outweighed payload savings, so it was then compressed. No publish or business-data writes.
+
+## 2026-10-11 — Task Generator compact relation-rule prompt retest (Execution 2182)
+- recorded_at_utc: historical event; execution time below.
+- Evidence: EXECUTION_VERIFIED.
+- Event time: 2026-10-11T05:14:25.900Z to 2026-10-11T05:14:46.240Z.
+- Compact systemMessage length=2376 chars; Task Generator projection code=5504 chars (code length is not sent as model prompt); deterministic projection JSON for the fixed input=2286 chars. Baseline systemMessage=2812 chars and payload=2591 chars; combined measured character proxy decreased from 5403 to 4662 (−741 chars / −13.7%, not a tokenizer-measured saving).
+- Output task_type=semantic, with filters category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور. Service Query Builder preserved all three filters; execution reached Knowledge Builder. Verdict: PASS for fixed input.
+- TEMP Caller Test Trigger/Input were disabled after execution. Workflow remained inactive/unpublished; no Google Sheets/Qdrant write or real Bale send.
+
+## 2026-10-11 — Request Validator context gate retest (Execution 2185)
+- recorded_at_utc: historical event; execution time below.
+- Evidence: LIVE_VERIFIED + EXECUTION_VERIFIED.
+- Event time: 2026-10-11T05:17:25.168Z to 2026-10-11T05:17:45.090Z.
+- Request Validator now conditionally projects compact customer context only for short, follow-up, historical, preference or personal-reference requests. For the fixed full service request, the classifier returned planner/business_request and Planner selected service as required.
+- Task Generator again omitted category; only car and related_product remained. Query Builder faithfully preserved those two received filters and output reached Knowledge Builder. Verdict: FAIL for filter contract. The failure indicates that prompt-only relation enforcement is not deterministic; the confirmed rule and target field mapping exist in Merge3 config (product_to_service rule with service_category=تعویض و سرویس, related_product=روغن موتور; service filter alias category is configured).
+- After execution, TEMP caller nodes were disabled. Workflow remains inactive/unpublished and no business data writes occurred.
+- Next: add a deterministic, configuration-driven relation-filter enforcement step after Task Generator and before Merge4. It must only add missing target filters from one unambiguous matching relation rule using declared mappings/filter_fields; never overwrite explicit conflicting filters or invent fields. Then run fixed test and verify all three filters.
+
