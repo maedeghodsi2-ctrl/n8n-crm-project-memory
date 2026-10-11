@@ -90,3 +90,12 @@
 ## اعتبار شواهد
 استفاده از برچسب‌های زیر طبق `RECORDING_PROTOCOL.md` اجباری است:
 `LIVE_VERIFIED`، `EXECUTION_VERIFIED`، `USER_PROVIDED`، `HISTORICAL`، `INFERENCE`، `NOT_TESTED`، `BLOCKED`، `PINNED_OR_MOCK`.
+
+
+## قرارداد خروجی retrieval — 2026-10-11
+
+- برای هر کار روی خروجی پس از lookup، ابتدا `RETRIEVAL_OUTPUT_CONTRACT.md` را بخوان؛ `Knowledge Builder` قرارداد نسخه‌دار `retrieval-aggregation/1.0.0` تولید می‌کند.
+- رکوردها فقط از `knowledge.<domain>` خوانده شوند؛ `retrieval.domains.<domain>` وضعیت و metadata است، نه یک نسخهٔ دوم از رکوردها.
+- `empty` نتیجهٔ معتبر بدون رکورد است؛ آن را با `error` یا `missing_result` یکی نکن.
+- هر تغییر این قرارداد باید حداقل تست چنددامنه‌ای، خروجی خالی و خطای lookup داشته باشد و شاهد اجرای واقعی در TEST_INDEX و SESSION_LOG ثبت شود.
+- قبل از ساخت Answer Agent یا ارسال Bale، ابتدا با کاربر دربارهٔ رفتار پاسخ‌گویی توافق کن؛ خود aggregation مجوز ساخت پاسخ یا ارسال پیام نیست.
