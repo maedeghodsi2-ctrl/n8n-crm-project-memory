@@ -5,13 +5,12 @@
 - هدف: ادامهٔ نسخهٔ پایهٔ retrieval با تست‌های خواندنی و قابل‌اندازه‌گیری؛ بدون تکرار آزمون‌های PASS و بدون تغییر زودهنگام prompt/داده.
 
 ## اقدام بعدی دقیق
-Execution 2159 PASS: numeric filter min_price=1000000/max_price=1300000 produced qdrant_filter.Price range gte/lte and returned exactly Product_ID=1006 (1,180,000) and 1005 (1,250,000).
-Next test exact record identity:
-- Product Indexer, mode=search, domain=product
-- query=«روغن موتور کاسترول پژو 405»
-- filters={Product_ID:1009}
-- expected exactly one result, Product_ID=1009, with Car=پژو 405, Brand=کاسترول, Price=920000, Inventory=14.
-Record actual qdrant_filter and returned fields; no prompt/embedding/source changes.
+Execution 2160 PASS: filters={Product_ID:1009} generated metadata.Product_ID exact match and returned exactly ID 1009; Car=پژو 405, Brand=کاسترول, Price=920000, Inventory=14. First tool call failed transport before producing an execution ID; one bounded retry produced this single successful execution.
+Next run a read-only inventory range test:
+- domain=product; query=«محصولات با موجودی بین 10 تا 20»; filters={min_inventory:10,max_inventory:20}
+- expected IDs in current product snapshot: 1001,1002,1005,1007,1009,1011,1012,1013,1015,1018 (count=10).
+- Capture loader qdrant_filter and output IDs/inventory; confirm every result respects inclusive boundaries.
+Do not alter node config, prompt or data.
 
 ## شواهد تثبیت‌شده — از اول تکرار نکن
 - Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
