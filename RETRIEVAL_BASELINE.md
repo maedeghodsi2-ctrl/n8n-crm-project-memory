@@ -174,3 +174,10 @@
 - Fixed case «تعویض روغن موتور برای پژو 206»: Task Generator initially produced car only; `Enforce Configured Relation Filters` added category=تعویض و سرویس and related_product=روغن موتور based on relation config and allowed service filters.
 - Query Builder preserved category/car/related_product; execution reached Knowledge Builder with status success and pinData empty. No production publish or business-data writes.
 - This proves the one representative product-to-service relation only; other rule patterns still require representative tests.
+
+
+## Relation enforcer generic smoke test #2 and Planner context gate — 2026-10-11
+- Execution 2194 for «تعویض فیلتر روغن برای پژو 206»: enforcer mapped the matching configured rule and added related_product=فیلتر روغن; category/car remained; query builder preserved all three, reached Knowledge Builder. PASS for this relation example.
+- Execution 2191 for fixed direct service request: Request Validator=planner/business_request; Planner selected only service; all category/car/related_product filters survived to Knowledge Builder. PASS.
+- Execution 2197 for short follow-up «قیمتش؟»: Merge3 included six recent turns; Validator classified it as a business request; Planner selected product; workflow reached Knowledge Builder. PASS for one follow-up example.
+- Current context reductions remain character-count estimates, not true tokenizer measurements. No production publish or business-data writes occurred.
