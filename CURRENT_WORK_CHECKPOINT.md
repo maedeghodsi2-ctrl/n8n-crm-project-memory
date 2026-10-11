@@ -157,3 +157,12 @@ After every coherent milestone:
 - Rollback requirement: remove only temporary input→Identify Business and trigger→input connections, then remove the two temp nodes; read back that workflow is 47 nodes, active=false, activeVersionId=null, original Edit Fields values unchanged, and no TEMP node remains.
 - Risks/limits: model provider may rate-limit again. If so, read that one execution, mark caller test BLOCKED by provider quota, do not start concurrent retries, and roll back the temporary harness.
 - No change has been applied yet as of this checkpoint.
+
+
+## Live execution checkpoint — caller bypass test 2162
+- Current state when saved: execution 2162 is status=running; startedAt=2026-10-11T04:32:26.986Z; stoppedAt not yet available.
+- Temporary test path: TEMP Caller Test Trigger → TEMP Caller Test Input → Identify Business. It bypasses Edit Fields, whose parameters remain the original values. Existing Edit Fields → Identify Business connection has not been removed.
+- Draft state when test started: versionId=eec064c0-85a6-41ad-9421-de2f3ba0bf1f; updatedAt=2026-10-11T04:32:10.760Z; 49 nodes; active=false; activeVersionId=null.
+- Input: User_ID=100001, User_Message=«تعویض روغن موتور برای پژو 206», User_Profile=gholi.
+- Do not start any second execution. Poll execution 2162 only. If it fails/rate-limits, record the failing node/error, then roll back both temporary nodes and both temporary connections and verify the original 47-node state.
+- Current stage: running; no downstream outcome known yet.
