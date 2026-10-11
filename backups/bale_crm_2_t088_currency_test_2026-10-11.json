@@ -1,0 +1,102 @@
+{
+  "schema": "n8n-crm-test-report/v1",
+  "test_id": "T-088",
+  "title": "Business-level currency propagation and mixed product/service answer",
+  "recorded_at_utc": "2026-10-11T15:42:38.699Z",
+  "workflow": {
+    "name": "bale_crm 2",
+    "id": "5JoiNHqrA5YFLnYS",
+    "final_version_id": "c68f8bff-dcc9-42b4-a5cf-957eab3939ec",
+    "node_count": 71,
+    "active": false,
+    "active_version_id": null,
+    "production_trigger_count": 0
+  },
+  "assumption": {
+    "business_id": "A001",
+    "price_currency_unit": "تومان",
+    "source": "Temporary pilot-only fallback in Build Business Profile, approved by user; explicit row.price_currency_unit takes precedence.",
+    "genericity_guard": "Fallback is only for business_id A001. Other businesses with no explicit configured currency remain unset. Business_Config_Master was not written."
+  },
+  "scenario": {
+    "user_id": "100001",
+    "message": "برای پژو 206 باتری می‌خوام؛ قیمت و موجودی مدل P-206-55 رو بگو و هزینه تعویض روغن موتور رو هم بگو",
+    "domains": [
+      "product",
+      "service"
+    ],
+    "data_path": "Live draft execution with live profile/product/service lookup inputs; not a synthetic/pinned test."
+  },
+  "attempts": [
+    {
+      "execution_id": "2282",
+      "started_at": "2026-10-11T15:36:40.037Z",
+      "stopped_at": "2026-10-11T15:38:00.550Z",
+      "execution_status": "success",
+      "acceptance_result": "FAIL",
+      "finding": "Currency reached Build Answer Context and Guard, but Build Response Planning Context dropped it; Response Writer Context therefore had null currency and the Guard kept answer partial/review_required with a currency-unspecified diagnostic.",
+      "action": "Added price_currency_unit to Build Response Planning Context and included it in the Guard's remaining sourceCurrency check."
+    },
+    {
+      "execution_id": "2287",
+      "started_at": "2026-10-11T15:39:08.912Z",
+      "stopped_at": "2026-10-11T15:40:14.488Z",
+      "execution_status": "success",
+      "acceptance_result": "PASS_WITH_LIMITATIONS",
+      "observed": {
+        "price_currency_unit_at_business_profile": "تومان",
+        "price_currency_unit_at_knowledge_builder": "تومان",
+        "price_currency_unit_at_answer_context": "تومان",
+        "price_currency_unit_at_response_planning_context": "تومان",
+        "price_currency_unit_at_response_writer_context": "تومان",
+        "product_record_id": "1016",
+        "product_name": "باتری 55 آمپر",
+        "product_price": 3200000,
+        "product_inventory": 5,
+        "service_record_ids": [
+          "2001",
+          "2002"
+        ],
+        "service_price": 250000,
+        "service_specs": [
+          "5W30",
+          "10W40"
+        ],
+        "final_answer_prices": [
+          "3,200,000 تومان",
+          "250,000 تومان"
+        ],
+        "currency_unresolved": false,
+        "guard_status": "passed",
+        "answer_status": "clarification_required",
+        "answer_question": "A CRM-approved question about prior oil dissatisfaction was asked; deferred questions were not promoted.",
+        "model_specificity_limitation": "Source record 1016 did not contain exact product model P-206-55. The answer disclosed that the exact model code could not be verified while presenting the matched 55Ah record."
+      }
+    }
+  ],
+  "changes": [
+    "Build Business Profile: business-level price_currency_unit source field plus temporary toman fallback for A001 only.",
+    "Knowledge Builder: passes business_config.price_currency_unit through the retrieval-aggregation/1.0.0 business envelope.",
+    "Build Answer Context and Build Response Planning Context: keep price_currency_unit in the minimal projections.",
+    "Build Response Writer Context and Response Writer Agent: use the configured unit as authoritative without changing numeric amounts.",
+    "Response Guard: deterministically attaches the configured unit to source Price amounts, replaces conflicting currency labels, and checks the same configured field when computing unresolved price metadata."
+  ],
+  "safety": {
+    "google_sheets_writes": 0,
+    "qdrant_writes": 0,
+    "crm_writes": 0,
+    "outbound_messages": 0,
+    "workflow_published": false,
+    "product_indexer_gemini_key_changed": false,
+    "qdrant_security_settings_changed": false,
+    "response_guard_has_outgoing_connection": false,
+    "temporary_caller_nodes_disabled": true,
+    "temporary_caller_input_restored": true
+  },
+  "remaining_limitations": [
+    "Toman is currently a code-level pilot override for business A001, not yet stored in Business_Config_Master. Other business IDs do not inherit that default.",
+    "The exact requested product model code P-206-55 is not present in retrieved catalog record 1016; catalog completeness/ID mapping is a separate issue from currency formatting.",
+    "This is one end-to-end mixed-domain test, not complete acceptance coverage."
+  ],
+  "next_action": "T-089: run draft-only live product-only and service-only acceptance tests; verify Toman formatting, evidence grounding, and Guard behavior. Keep workflow inactive/unpublished and write nothing to business data."
+}
