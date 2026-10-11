@@ -656,3 +656,13 @@
 - Service Lookup count=10; Service_ID 2001 (5W30) and 2002 (10W40) were top two. Other services for the same car appeared below; source/index parity and exact filter test prove they can be narrowed.
 - Inference: likely fix is in Task Generator's use of allowed relation config, but do not assume cause yet. First inspect exactly which relation_rules/domain config this agent received and what its prompt says.
 - The temporary harness remains live at the time of this log entry. Next action is rollback its two connections and two nodes, then verify the original 47-node unpublished state.
+
+
+## 2026-10-11 — n8n connection failure interrupted rollback after caller test
+- Evidence: LIVE_VERIFIED + EXECUTION_VERIFIED + BLOCKED.
+- Execution 2162 finished successfully; its details and the routing/filter omission are recorded in the preceding entry.
+- After reading 2162, attempted to read current workflow state twice with `get_workflow_details`; both calls failed with `UNAVAILABLE / McpServerError: Connection failed`.
+- Last confirmed state before this failure remains versionId=eec064c0-85a6-41ad-9421-de2f3ba0bf1f, updatedAt=2026-10-11T04:32:10.760Z, 49 nodes, inactive/unpublished, two temporary nodes + two temporary connections. Do not assume any later rollback or change occurred.
+- **Important: rollback is pending.** No further n8n write was attempted after the two read errors. The next session/tool attempt must remove TEMP Caller Test Trigger → TEMP Caller Test Input, remove TEMP Caller Test Input → Identify Business, delete both TEMP nodes, then read back that workflow is 47 nodes, inactive/unpublished, original Edit Fields unchanged and no TEMP node remains.
+- No Product/Service data was changed and no outbound message sent during the caller test.
+- Next logic issue after rollback: Execution 2162 Task Generator omitted the configured `related_product=روغن موتور` filter for «تعویض روغن موتور برای پژو 206». Inspect Task Generator's projected Business Config and prompt, then make one evidence-based change and retest; do not modify Service Query Builder because it correctly preserves approved filters.
