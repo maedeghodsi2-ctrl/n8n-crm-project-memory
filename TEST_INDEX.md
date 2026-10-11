@@ -1,20 +1,12 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## T-095 latest continuation checkpoint — 2026-10-11T18:35:03.368Z UTC
+## T-095 latest continuation checkpoint — 2026-10-11T18:36:12.893Z UTC
 
-- **LIVE_VERIFIED:** the Product Evidence Analyst request projection is applied and read back. Workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) currently has versionId `a8301613-dddc-421b-8ace-8e2926d91209`, remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), and still has 71 nodes. Only the Product Evidence Analyst CURRENT REQUEST projection was the intended persistent change; its product-only task filter remains present.
-- **EXECUTION_VERIFIED:** manual Execution 2349 started `2026-10-11T17:42:36.316Z`, stopped `2026-10-11T17:43:58.834Z`, status `error`. Upstream retrieval/planning reached Knowledge Builder successfully, but `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard ran. This is **not** a pass/fail verdict on the projection; do not count it as a regression pass.
-- **LIVE_VERIFIED restoration:** `TEMP Caller Test Trigger` and `TEMP Caller Test Input` are both disabled. TEMP input code is restored to the original service-only request: `تعویض روغن موتور برای پژو 206`. The workflow remains inactive/unpublished; Response Guard has no outgoing connection.
-- **Next:** one retry of the same logical T-095 mixed product+service regression is allowed because Execution 2349 is confirmed stopped and the temporary route is restored. Before retry, update this checkpoint, temporarily set the same mixed input and enable only the two existing TEMP caller nodes; read back; execute one manual run and inspect that execution ID only. Afterward restore the service-only input and disable both nodes, then read back. If the same Groq connection error recurs, stop and mark T-095 blocked/inconclusive; do not launch another duplicate.
-- No production activation, outbound messages, or Google Sheets/Qdrant/CRM writes have been performed as part of this audit. Keep all existing guardrails.
-
-## T-095 status before retry
-- Logical test: T-095 — Answer System Product Evidence request projection audit/regression.
-- Baseline: Execution 2321 passed before the projection change.
-- Attempt 1: Execution 2349 `error` due to `Connection error.` in `Groq - Customer State [GPT-OSS-120B]`; Product Evidence Analyst and Response Guard were not reached. Result: BLOCKED/INCONCLUSIVE for the projection hypothesis, not a FAIL of projection logic.
-- Restoration after attempt 1 is LIVE_VERIFIED: TEMP Caller Test Trigger/Input disabled, input reset to service-only.
-- Next execution ID: not assigned yet. One same-scenario retry is planned; do not create a new logical Test ID or parallel execution.
-
+- T-095 remains in progress; no PASS/FAIL verdict for the projection yet.
+- Execution 2349: terminal `error` (Customer State Groq `Connection error.`; Product Evidence and Response Guard were not reached).
+- Controlled same-scenario retry: **Execution 2354**, manual mode, accepted as `started`.
+- At start, live workflow version `2b2cfece-cd85-42e1-99b1-c16308f3867b`, inactive/unpublished; temporary caller nodes enabled for this test and combined input read back exactly.
+- Expected next steps: inspect Execution 2354 only, restore temporary input + disable both temporary nodes, live read-back; record all evidence. Do not launch a parallel run.
 ## قرارداد شماره‌گذاری
 
 1. شناسهٔ آزمون پروژه مثل T-082 با n8n execution ID مثل 2215 فرق دارد؛ هر دو باید ثبت شوند.
