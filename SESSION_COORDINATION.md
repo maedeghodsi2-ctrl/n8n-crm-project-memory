@@ -1,5 +1,13 @@
 # Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
+## Latest continuation note — 2026-10-11T20:03:19.485Z UTC
+
+- **User scope:** Do not investigate, modify, or add Google Sheets work to this phase. Finish the answer path and test the message-send path first; revisit Sheets afterward. This supersedes older next-step notes that suggested checking Google Sheets now.
+- **Groq diagnosis from existing evidence:** Execution 2349 failed in `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` with generic `Connection error.` Execution 2234 had previously passed a synthetic credential/model smoke test. The current evidence does **not** prove an invalid Groq key; transport/API connectivity and credential attachment remain distinguishable only by an isolated live test. Sanitized workflow snapshots do not reliably reveal the attached credential ID.
+- **This continuation:** Read-only calls to n8n workflow details, execution details, workflow search, and credential inventory returned a tool-internal error before any new execution was created. No new test/execution ID exists; no workflow mutation was made in this continuation.
+- **Next:** when n8n runtime tools are available, run one isolated synthetic Groq smoke test using the existing credential-test path (or equivalent isolated node test), without invoking Google Sheets, CRM writes, Qdrant writes, or outbound messages. Do not rerun the full workflow until the Groq result is known. Preserve the last checkpointed main workflow state as inactive/unpublished; live state was not re-read successfully in this continuation.
+
+
 ## T-095 latest continuation checkpoint — 2026-10-11T18:39:54.117Z UTC
 
 - **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection remains applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has current versionId `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), with 71 nodes.
