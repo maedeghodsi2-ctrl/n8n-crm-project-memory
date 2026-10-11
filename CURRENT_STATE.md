@@ -2,28 +2,33 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T13:20:30Z UTC.
+- Last update: 2026-10-11T14:07:30Z UTC.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **Six-role Answer System configured with Groq GPT-OSS-120B and runtime-tested in the inactive draft; safeguards fixed and verified, currency configuration remains unresolved.**
-- Latest logical test: **T-086 / executions 2235, 2238, 2249, 2252 — PASS WITH LIMITATIONS.** All runs completed to Response Guard. Final mixed product+service run 2252 correctly returned `partial/review_required` because price source rows have no currency unit.
-- Next test: **T-087 — resolve canonical price currency and verify response edge cases.** Do not guess Toman/Rial.
-- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`0a629870-85a9-4a0c-931b-6a2e44b8c975` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
-- All six main model nodes currently use `openai/gpt-oss-120b`: Customer State & Style; CRM Question Prioritizer; Product Evidence; Service Evidence; Response Strategy; Response Writer. Qwen is not used in the main draft.
-- Six named Groq credentials were assigned to their corresponding model nodes and individually verified in temporary Execution 2234 (all six returned `OK`). Role-by-role model comparison Execution 2248 also found 12/12 model calls succeeded, with GPT-OSS-120B cleaner on state/strategy/final reply in the tested cases. These are qualitative smoke tests, not a statistically robust benchmark. Official Groq model catalog: https://console.groq.com/docs/models.
+- Phase: **T-087 synthetic Answer System edge-case checks passed with limitations; price currency remains unresolved and blocks complete price answers.**
+- Latest regression: **Execution 2281 — success** through Response Guard after the last guard-code changes. Additional synthetic cases: 2275 (error), 2276 (unknown stock/currency/quality), 2277 (partial service with missing availability), 2278 (Inventory=0), 2279 (missing_result), and 2280 (empty results).
+- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`40a6c881-8b3f-4cf2-9603-48fe1de6950e` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
+- All six Answer System model nodes use `openai/gpt-oss-120b`: Customer State & Style; CRM Question Prioritizer; Product Evidence; Service Evidence; Response Strategy; Response Writer. Qwen is not used.
+- All six dedicated Groq credentials were mapped to their role model nodes. T-085 Execution 2248 is a qualitative comparison of GPT-OSS-20B vs 120B; all 12 role/model calls succeeded, and 120B was selected for cleaner structured-output behavior in the sample. This is not a statistically robust benchmark.
 - Retrieval contract remains `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` is the fixed retrieval boundary.
-- T-086 findings and fixes:
-  - Execution 2235 exposed unsupported service-quality and 5W30 recommendation claims.
-  - Execution 2238 exposed a false `partial` label for full service coverage, invented “ریال”, and a deferred question leaking into the current reply.
-  - `Service Evidence Analyst` now mirrors upstream status metadata; successful complete retrieval with all rows included is `success`.
-  - `Build Response Writer Context` only forwards the exact CRM `ask_now` question and suppresses current deferred questions. Open complaints clamp sales intensity to `none`.
-  - `Response Strategy Agent` and `Response Writer Agent` prompts now explicitly prohibit unsupported quality claims, currency guesses, or unapproved current questions.
-  - `Response Guard` checks and removes unsupported currency/quality/question wording and evidence IDs. Execution 2252 verified it correctly returned `answer_status=partial`, `guard.status=review_required`, diagnostic `currency_unit_unspecified_in_source` when source currency was absent.
-- Current data gap: product/service prices are numeric but the source/business configuration contains no canonical currency-unit field. A correct response therefore marks price-bearing answers partial instead of inventing Toman or Rial. Resolve this before calling price answers production-ready.
-- Final sanitized snapshot: `backups/bale_crm_2_t086_final_2026-10-11.json`; detailed model/T-086 audit: `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
-- Current safety state: both `TEMP Caller Test Trigger` and `TEMP Caller Test Input` are disabled; TEMP input restored to the service-only sample. `Response Guard` has no outgoing main connection. Workflow is inactive/unpublished with zero production triggers; no Bale message was sent and no Google Sheets/Qdrant/CRM write occurred.
-- User explicitly instructed not to change the Product Indexer's inline Gemini key and not to change Qdrant auth/network/TLS settings; those settings remain untouched.
-- Existing nonblocking warning: disconnected `Edit Fields`.
-- Next action pointer: `NEXT_ACTION.md`; test progression: `TEST_INDEX.md`; detailed history: `SESSION_LOG.md`.
+- T-087 prompt/guard updates:
+  - CRM `ask_now` output is normalized to null or the canonical object; deferred questions stay deferred and are not asked without authorization.
+  - Booking date/time questions are suppressed unless source evidence explicitly confirms service availability.
+  - Response Guard removes unsupported service-availability claims, tracks requested missing price/inventory/availability, avoids affirmative stock claims without a positive source inventory quantity, and appends status-specific disclosure for `empty`, `error`, `partial`, and `missing_result`.
+  - Price values without an explicit unit produce `price_currency_unit` unresolved and `review_required`; missing price in any supplied record is tracked. Duplicate diagnostics are suppressed.
+- Test notes:
+  - Execution 2276: synthetic two-product case with numeric prices, Inventory null/absent and no quality evidence. Final output did not invent currency, stock, or quality comparison; Guard recorded currency, inventory and quality limitations; no current question was asked.
+  - Execution 2277: synthetic service-only partial case with missing Price/Availability. Model initially asserted service availability, but Guard removed that unsupported claim, retained price/booking as unresolved, disclosed partial retrieval and marked review required.
+  - Execution 2278: Inventory=0; answer correctly said zero/out of stock based on that supplied field; Guard passed.
+  - Execution 2279: `missing_result`; Guard disclosed that no reliable result was received.
+  - Execution 2280: `empty`; Guard stated no matching record was found and that this alone does not prove out-of-stock; deferred question was not asked.
+  - Execution 2281: final regression after the last guard-code change; success through Response Guard. Diagnostics were deduplicated, inventory and currency were recorded as unresolved, quality remained unverified, and `ask_now=null` stayed question-free.
+  - Early runs 2266/2268/2269/2270/2272 exposed intermediate defects; final fixes were verified in later runs as above.
+- Final safety state: temporary T-087 nodes removed; main graph back to 71 nodes; TEMP caller test nodes remain disabled; `Response Guard` has no outgoing connection. Workflow is inactive/unpublished. No workflow publish/activation, outbound message, or Google Sheets/Qdrant/CRM writes occurred.
+- User scope preserved: no changes to Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
+- Existing non-blocking disconnected `Edit Fields` warning remains.
+- Final sanitized snapshot: `backups/bale_crm_2_t087_final_2026-10-11.json`.
+- T-087 report: `backups/bale_crm_2_t087_edge_cases_2026-10-11.json`.
+- Next action pointer: `NEXT_ACTION.md`. Historical test record: `TEST_INDEX.md`; full history: `SESSION_LOG.md`.
 
 ## آخرین تست‌های بسته‌شده
 
