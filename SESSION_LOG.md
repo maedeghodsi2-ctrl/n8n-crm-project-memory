@@ -906,3 +906,14 @@
 - Verdict: PASS for this follow-up example; compact context gate did not route it as casual/unknown. This does not prove every follow-up phrasing is covered.
 - After execution, TEMP caller nodes disabled and input restored. Live read-back at 2026-10-11T05:24:33.451Z verified both disabled, fixed input text restored, workflow inactive/unpublished, nodeCount=50.
 - Next focus: conditionally project CRM history in CRM Dependency Check Agent; preserve recent turns for short follow-ups, but don't send purchase/service history for plain catalog requests unless explicit historical-reference cues require it.
+
+
+## 2026-10-11 — CRM Dependency Check context projection change and fixed-path retest started (Execution 2200)
+- recorded_at_utc: 2026-10-11T05:27:55.126Z
+- recorded_at_local: 2026-10-11T08:27:55+03:00 Europe/Helsinki
+- Evidence at start: LIVE_VERIFIED + BLOCKED_PENDING_RESULT.
+- Before-change backup: backups/crm_dependency_check_before_context_gate_2026-10-11.json (node-only snapshot, no execution data/credentials).
+- Changed only CRM Dependency Check Agent text projection. It now includes purchase/service records, IDs and dates only for explicit historical-reference cues or a task carrying CRM requirements; recent turns remain available for short/follow-up phrases so the node can resolve references from conversation context. Routing capability/config projection and systemMessage remain unchanged.
+- Draft version at execution start=c5b6ac65-2374-4728-b752-7cca32d066b3; updatedAt=2026-10-11T05:27:19.076Z; 50 nodes; inactive/unpublished.
+- Execution 2200 started at 2026-10-11T05:27:23.165Z for fixed input «تعویض روغن موتور برای پژو 206». Last read still running, no node runData exposed yet; do not make duplicate execution.
+- After same execution resolves, disable both TEMP nodes and verify; don't publish or perform CRM historical lookup test in this step.
