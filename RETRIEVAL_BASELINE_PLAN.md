@@ -71,3 +71,5 @@ Important historical principle: do not run three searches plus three extra LLM a
 - [ ] Continue no-filter semantic queries for distinct product intents and evaluate rank against source truth; only then decide whether any embedding/text/top-k adjustment is justified.
 - [ ] Inspect actual request payloads for the few LLM nodes that matter, then adjust one input projection at a time with a usable live test. Keep useful follow-up context; do not blindly remove customer context.
 - [ ] Final acceptance report + proper restore-capable backup before the Answer System phase. The new JSON created this session is a sanitized reference snapshot, not a native restore guarantee.
+
+- [x] No-filter product query «لنت ترمز جلو پژو 207» is the next queued test only; do not mark complete before reading execution output.
