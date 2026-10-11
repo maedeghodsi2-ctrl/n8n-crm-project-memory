@@ -125,3 +125,13 @@
 - Expected Service_IDs 2001/2002 appeared ranks 1 and 2. Recall@10=2/2; exact-task precision@10=2/10 because related oil/filter services and other-car services were also returned lower down.
 - Verdict: intended ranking PASS; exactness without structured car/service filters PARTIAL.
 - Next: «تعویض فیلتر روغن برای پژو 206» without filters; expected Service_ID=2006 top-3.
+
+
+## Semantic baseline Service #2 — Execution 2174
+- Query «تعویض فیلتر روغن برای پژو 206»; no filters; limit=10; collection=services.
+- Expected Service_ID=2006 within top-3; actual rank #1. Rank criterion PASS (recall@3=1/1).
+- Actual top-10 IDs: 2006, 2007, 2008, 2009, 2039, 2002, 2001, 2010, 2040, 2030.
+- Exact-task precision@10=1/10 for the requested oil-filter change on Peugeot 206; other cars and adjacent service types are present, so no-filter specificity remains PARTIAL.
+- Execution 2174 succeeded through the live Product Indexer path with a fresh embedding and Qdrant search; pinData was empty. No workflow, prompt, embedding config, topK, Sheet, or Qdrant records were changed.
+- Next: query «تعویض روغن گیربکس برای پژو 206» without filters; expect Service_ID=2030 in top-3. Record full top-10/ranks.
+
