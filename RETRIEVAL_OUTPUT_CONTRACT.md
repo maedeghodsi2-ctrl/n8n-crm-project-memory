@@ -1,7 +1,7 @@
 # Retrieval Output Contract — v1.0.0
 
 ## Purpose and boundary
-The main workflow's `Knowledge Builder` is the single aggregation boundary between retrieval and any future downstream processing. It emits exactly one item in a stable envelope. It does **not** generate customer-facing answers, send messages, or write business data. The Answer System remains unbuilt until it is discussed with the user.
+The main workflow's `Knowledge Builder` is the single aggregation boundary between retrieval and any future downstream processing. It emits exactly one item in a stable envelope. It does **not** generate customer-facing answers, send messages, or write business data. A CRM-aware multi-agent Answer System scaffold has since been added to the inactive draft workflow. Runtime behavior is not yet tested because Groq credentials are pending; no send path is connected and the workflow remains unpublished.
 
 Workflow: `bale_crm 2` (`5JoiNHqrA5YFLnYS`). Contract field: `contract_version = "retrieval-aggregation/1.0.0"`.
 
@@ -52,4 +52,4 @@ Records are deduplicated by configured stable IDs; rows without an ID use a stab
 - Workflow remains inactive/unpublished; both TEMP caller nodes are disabled and the input is restored to the baseline oil-change test string.
 
 ## Next boundary
-Discuss the Answer System with the user first. Do not create the Answer Agent, aggregation of generated responses, outbound Bale send path, or publish the workflow until they agree on that design.
+The Answer System scaffold now exists in the inactive draft workflow; see `ANSWER_SYSTEM_DESIGN.md` and `CURRENT_STATE.md`. This retrieval contract remains unchanged. Before runtime execution, assign Groq credentials to the six named model nodes and run controlled draft-only tests. Do not connect outbound Bale, write to business data, activate, or publish without a separate user instruction.
