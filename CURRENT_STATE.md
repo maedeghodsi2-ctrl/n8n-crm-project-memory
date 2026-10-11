@@ -2,17 +2,28 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T06:41:18.869Z (2026-10-11T09:41:18.869+03:00 Europe/Helsinki)
+- Last update: 2026-10-11T12:50:30Z UTC.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **CRM-aware multi-agent Answer System scaffold added, runtime not tested**; Retrieval aggregation v1.0.0 remains the fixed input boundary.
-- Last completed test: **T-084 / n8n Execution 2231** — controlled lookup-error handling, PASS.
-- Next new logical test: **T-085**. Retest همان سناریو باید Test ID قبلی را نگه دارد.
-- Workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`c1b1416a-b68c-4009-bdf0-1848a0bf1102` / 71 nodes / active=false / activeVersionId=null / triggerCount=0.
-- Retrieval contract: `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` خروجی یکتا و ساخت‌یافته می‌دهد.
-- Final sanitized snapshot after aggregation: `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json`. Pre-change snapshot: `backups/bale_crm_2_pre_aggregation_2026-10-11.json`.
-- Final cleanup read-back: TEMP Caller Test Trigger/Input هر دو `disabled=true`؛ ورودی TEMP به «تعویض روغن موتور برای پژو 206» برگشته؛ workflow ID زیرشاخهٔ Product Lookup به `=Sos2bwKzNFh1Bnoq` restore شده.
-- Current operation: none running. Workflow inactive/unpublished and has no production trigger. The six new Groq model nodes have no credentials yet; don't execute until the user configures them.
-- Next action pointer: `NEXT_ACTION.md`. Test progression: `TEST_INDEX.md`. Full history: `SESSION_LOG.md`; stable project design: `PROJECT_MASTER.md`; criteria matrix: `RETRIEVAL_BASELINE.md`.
+- Phase: **Answer System scaffold and model routing configured; dedicated Groq credentials smoke-tested; integrated Answer System test still pending.**
+- Latest test: **T-085 / n8n Executions 2232, 2233, 2234 — PASS WITH LIMITATIONS**. Credentials all passed on 2234; model comparison has output-cap/rate-limit limitations detailed below.
+- Next test: **T-086 — controlled draft-only integration test of the main Answer System**. Keep the main workflow inactive. No outbound messages and no writes to Sheets, Qdrant, or CRM.
+- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`990155a5-a9bd-495a-9122-b4c09ba9ab77` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
+- Retrieval contract: `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` remains the fixed structured retrieval boundary.
+- Selected model routing in the main draft:
+  - Customer State & Style Analyst → `openai/gpt-oss-20b`
+  - CRM Question Prioritizer → `openai/gpt-oss-120b`
+  - Product Evidence Analyst → `openai/gpt-oss-120b`
+  - Service Evidence Analyst → `openai/gpt-oss-20b`
+  - Response Strategy Agent → `openai/gpt-oss-120b`
+  - Response Writer Agent → `openai/gpt-oss-120b`
+- Qwen was removed from the main Answer System draft per user preference. Groq credentials were assigned to the six corresponding nodes using six successful `setNodeCredential` operations. The exact six credential entries were then individually smoke-tested in temporary workflow execution 2234; all six returned exactly `OK` with no auth/API errors. The n8n workflow-details read-back redacts credential fields, so do not infer secret values from it.
+- Temporary benchmark workflow: `TEMP - Groq Model Benchmark (inactive)`, ID=`vmGkabR135pTgfPi`; executions 2232 and 2233. Temporary credential check: `TEMP - Groq Credential Smoke Test (inactive)`, ID=`lTrzpy8mTuNLvcxP`; execution 2234. Both remain inactive/manual-only.
+- Benchmark verdict is a smoke-test indication, not a definitive statistical ranking. Execution 2232: 20B and 120B completed three synthetic Persian cases; Qwen hit a 429 OTPM rate limit because the requested max output ceiling was 1000. Execution 2233: with 250-token ceiling, all three models completed, but GPT-OSS outputs were truncated; do not compare its latency/quality directly with 2232. See `backups/bale_crm_2_groq_model_selection_2026-10-11.json`.
+- The model test exposed a wording risk: a catalog record alone must not be described as confirmed stock. The production Response Writer prompt already says never to invent stock; validate that integrated behavior in T-086.
+- Latest model sources: official Groq model page https://console.groq.com/docs/models. Listed throughput/pricing: GPT-OSS-20B ~1000 t/s, $0.075 input/$0.30 output per million tokens; GPT-OSS-120B ~500 t/s, $0.15/$0.60; Qwen 3.8 27B is listed in Preview Models at ~$0.80/$4.00. Selection is a cost/role trade-off, not a claim that 120B universally wins.
+- User explicitly declined changes to the inline Gemini key in Product Indexer and to Qdrant auth/network/TLS settings. Those settings were left untouched.
+- No publish/activation, outbound Bale message, or Google Sheets/Qdrant/CRM write occurred. Existing non-blocking `Edit Fields` disconnected-node warning remains.
+- Next action pointer: `NEXT_ACTION.md`. Test progression: `TEST_INDEX.md`. Full history: `SESSION_LOG.md`; stable project design: `PROJECT_MASTER.md`.
 
 ## آخرین تست‌های بسته‌شده
 
@@ -85,3 +96,12 @@
 - Important security finding: the `HTTP Gemini` node stores an inline `x-goog-api-key` value in its parameters. Do not copy it to other locations or paste it in chat; revoke/rotate it in Google AI Studio / Google Cloud and replace the inline key with a protected credential-based setup. The secret is not included in the snapshot.
 - Qdrant is accessed using HTTP REST on `host.docker.internal:6333`; HTTP REST itself is supported, but requests currently contain no Qdrant authentication header. Verify Qdrant binds only to a trusted/private interface and is not publicly reachable. For multi-host/production access, configure authentication and TLS as recommended by Qdrant.
 - Product Indexer audit backup: `backups/product_indexer_draft_search_guards_2026-10-11.json` (current draft plus active-version graph, secrets redacted).
+
+
+## Latest checkpoint — Groq credentials and model choice (2026-10-11T12:50:30Z)
+- Live read-back after model routing: main workflow versionId=`990155a5-a9bd-495a-9122-b4c09ba9ab77`, 71 nodes, inactive/unpublished, no active version or production triggers.
+- Six named Groq credential assignments were applied to the six matching model nodes. Separate credential smoke workflow `lTrzpy8mTuNLvcxP`, execution 2234, independently verified all six exact credentials against their chosen model IDs; all six returned exactly `OK`.
+- Model comparison workflow `vmGkabR135pTgfPi`: execution 2232 showed correct CRM routing and fact boundaries for GPT-OSS-20B/120B, but Qwen hit 429 due the 1000-token output reservation. Execution 2233 reduced the cap to 250 so all three returned outputs; this truncated GPT-OSS results and is not suitable for a fair speed ranking. Model routing decision is practical and provisional: GPT-OSS-120B for CRM prioritization, product evidence, strategy and writing; GPT-OSS-20B for customer-state/style and service evidence.
+- T-085 is marked PASS WITH LIMITATIONS for dedicated credential availability and benchmark smoke coverage; T-086 is the next new logical test: controlled main-draft integration only.
+- The temporary benchmark and credential smoke workflows remain inactive/manual-only. No user-facing sends, production activation, or business-data writes were performed.
+- User specifically instructed not to change the Gemini key and Qdrant security/configuration; these remain untouched.
