@@ -14,6 +14,17 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
+
+## Current acceptance run — T-096 (IN PROGRESS)
+
+| Test ID | Execution ID | Scenario | Status |
+|---|---|---|---|
+| T-096 | pending | Mixed product + service request; product success, required service lookup error | IN PROGRESS |
+
+- Rationale: acceptance matrix item 6 in `ANSWER_SYSTEM_DESIGN.md` is not evidenced by a recorded accepted combined success/error execution. T-087 exercised edge statuses separately; T-095 exercised a successful mixed-domain request using saved retrieval data.
+- Expected behavior: keep grounded product answer; disclose service lookup error; don't equate `error` with `empty` or claim service is unavailable; preserve partial/unresolved status and evidence IDs; inspect Guard diagnostics.
+- Synthetic input only. No live Sheets/Qdrant/CRM retrieval or writes, no publish/activation, no messages. Final workflow read-back and harness restoration are mandatory.
+
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
 - Execution 2358: synthetic smoke passed with Customer State branch temporarily set to `openai/gpt-oss-120b`, matching main workflow. All six branches returned `OK`; no Sheets or message path. Original 20B model was restored and read back; smoke workflow is inactive/unpublished, 14 nodes.
