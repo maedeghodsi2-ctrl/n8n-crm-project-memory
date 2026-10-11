@@ -7,6 +7,13 @@
 - Execution 2357: mixed product+service response-path regression passed with limitations, using saved successful Execution 2321's `retrieval-aggregation/1.0.0` output as input to `Build Answer Context`. No live Sheet/CRM/Qdrant calls. All six agents plus Guard completed; Product ID 1016, service IDs 2001/2002, both retrieval coverages complete, prices 3,200,000 تومان / 250,000 تومان, duration 30 minutes, final answer complete, no unresolved requests, `ask_now=null`, battery-brand question deferred, Guard passed. Projection reduced CURRENT REQUEST serialization from 865 to 442 characters (two tasks to one product task; character count only).
 - Read-back after cleanup: main workflow version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0; both TEMP Caller nodes disabled, original service-only TEMP input restored and reconnected to Identify Business; Response Guard has no outgoing/send path. No messages sent and no Sheets/CRM/Qdrant writes.
 - User scope: defer Sheets until answer path and send path are tested. Next: inspect existing outbound Bale send path read-only, then test using a safe mock/test destination; do not publish or connect production sending.
+## Send-path access blocker — 2026-10-11T20:17:15.475Z UTC
+
+- The main answer workflow `bale_crm 2` has no send node/outgoing send connection and remains inactive/unpublished.
+- Existing `bale_crm` workflow `AmF6qbmcUcx46BqE` is `availableInMCP=false`; the n8n server requires MCP access enabled from the workflow card or settings before its graph can be read. It was not activated or published.
+- Node search did not identify a dedicated Bale send node; no HTTP endpoint or credential was guessed, and no message was sent.
+- Next action: user enables MCP access for `bale_crm` (without activating it); then inspect the existing sender and test on a mock/test destination. Sheets stay deferred until response/send tests are complete.
+
 ## Historical checkpoint before executions 2355/2357 — 2026-10-11T18:39:54.117Z UTC
 
 - **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection remains applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has current versionId `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), with 71 nodes.
