@@ -8,6 +8,7 @@
 - Live workflow pointer at closure: bale_crm 2 / workflow ID 5JoiNHqrA5YFLnYS / versionId efec4d69-f164-47b9-a9f1-b6f878bbd367 / inactive, unpublished / 50 nodes.
 - Final backup: backups/bale_crm_2_retrieval_baseline_final_2026-10-11.json.
 - Test index is navigation metadata; the full evidence remains in SESSION_LOG.md and RETRIEVAL_BASELINE.md.
+- هیچ مدیر مرکزی یا چت مالک وجود ندارد؛ هر نشست بعدی همین checkpoint را می‌خواند و ادامه می‌دهد.
 
 ## قرارداد شماره‌گذاری
 
