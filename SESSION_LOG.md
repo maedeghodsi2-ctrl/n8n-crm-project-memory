@@ -784,3 +784,19 @@
 - محدودیت/برداشت: retrieval معنایی هدف را رتبهٔ اول آورد اما به‌تنهایی محدودیت خودرو/نوع خدمت را تضمین نمی‌کند؛ فیلترهای exact همچنان برای قیود صریح لازم‌اند.
 - اقدام بعدی واحد: query معنایی بدون فیلتر «تعویض روغن گیربکس برای پژو 206»؛ انتظار Service_ID=2030 در top-3؛ ترتیب کامل top-10 را ثبت کن.
 
+
+
+## 2026-10-11 — Semantic baseline Service #3 (no filters)
+- recorded_at_utc: 2026-10-11T04:59:03.861Z
+- recorded_at_local: 2026-10-11T06:59:03+02:00 Europe/Berlin
+- event_time: Execution 2175 startedAt=2026-10-11T04:58:32.232Z; stoppedAt=2026-10-11T04:58:33.271Z.
+- شواهد: LIVE_VERIFIED + EXECUTION_VERIFIED.
+- Workflow: Product Indexer, ID=HWl3w4iMas70Owsq; production execution of published active version activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6.
+- ورودی: mode=search, domain=service, query=«تعویض روغن گیربکس برای پژو 206», filters={}, qdrant_filter.must=[], limit=10.
+- انتظار: Service_ID=2030 در top-3.
+- خروجی واقعی: شمار=10؛ ترتیب: 1) 2030 روغن گیربکس/پژو 206؛ 2) 2031 روغن گیربکس/پژو 207؛ 3) 2032 روغن گیربکس/پژو 405؛ 4) 2002 روغن موتور/پژو 206؛ 5) 2001 روغن موتور/پژو 206؛ 6) 2033 مایع ترمز/پژو 206؛ 7) 2006 فیلتر روغن/پژو 206؛ 8) 2042 سرویس دوره‌ای/پژو 206؛ 9) 2003 روغن موتور/پژو 207؛ 10) 2004 روغن موتور/پژو 405.
+- نتیجه: رتبه‌بندی هدف PASS؛ Service_ID=2030 رتبهٔ #1 و recall@3=1/1. دقت برای تک‌خدمت+خودرو در top-10 برابر 1/10 است؛ specificity بدون filters همچنان PARTIAL.
+- execution status=success؛ lastNodeExecuted=Parse Product Search Results؛ pinData خالی. Default Data Loader خروجی domain=service، collection=services و بدون فیلتر را تأیید کرد؛ embedding و Qdrant search در مسیر واقعی اجرا شدند.
+- تغییرات: هیچ Prompt، embedding، topK، تنظیم workflow، Google Sheets یا Qdrant pointی تغییر نکرد. فقط جست‌وجوی خواندنی انجام شد.
+- اقدام بعدی واحد: مقایسهٔ فقط‌خواندنی Service_IDهای منبع شیت با pointها/metadata موجود در Qdrant services؛ پوشش را از ranking معنایی جدا ارزیابی کن و پیش از تشخیص اختلاف، reindex یا تغییر داده انجام نده.
+
