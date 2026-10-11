@@ -1,19 +1,19 @@
-# NEXT ACTION — inspect Execution 2354, then restore TEMP test path
+# NEXT ACTION — diagnose the two upstream connection failures before retry
 
-## T-095 latest continuation checkpoint — 2026-10-11T18:36:12.893Z UTC
+## T-095 latest continuation checkpoint — 2026-10-11T18:38:02.892Z UTC
 
-- **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection is applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) currently has versionId `2b2cfece-cd85-42e1-99b1-c16308f3867b`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`). The two temporary caller nodes are enabled solely for this single manual test, and TEMP input is the mixed Peugeot 206 battery + oil-change request.
-- **EXECUTION_VERIFIED start:** manual Execution 2354 was accepted with status `started`. Follow only execution 2354; do not make a parallel run.
-- Prior retry Execution 2349 ended with `error` caused by `Connection error.` in `Groq - Customer State [GPT-OSS-120B]` before Product Evidence Analyst or Response Guard ran; it is not a verdict on the projection.
-- **Expected checks:** Product Evidence Analyst receives product-only task details; Service Evidence output remains intact; statuses/coverage and IDs stay source-backed; configured price unit is تومان; CRM `ask_now`/deferred-question semantics remain stable; Response Guard passes for the normal mixed request.
-- **Next:** read execution 2354 until terminal state, at most two reads; then restore TEMP input to service-only `تعویض روغن موتور برای پژو 206`, disable both TEMP caller nodes and read back. Keep workflow inactive/unpublished. If the Groq connection error recurs, stop and classify T-095 as BLOCKED/INCONCLUSIVE, not projection PASS/FAIL.
-- No production activation, outbound messages, or Google Sheets/Qdrant/CRM writes have been performed as part of this audit.
+- **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection remains applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has current versionId `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), with 71 nodes.
+- **EXECUTION_VERIFIED, attempt 1 — Execution 2349:** `error`, started `2026-10-11T17:42:36.316Z`, stopped `2026-10-11T17:43:58.834Z`. `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard ran.
+- **EXECUTION_VERIFIED, attempt 2 — Execution 2354:** `error`, started `2026-10-11T18:36:00.819Z`, stopped `2026-10-11T18:36:28.842Z`. `Load Business Profile` failed with `The connection to the server was closed unexpectedly, perhaps it is offline.` before Product Evidence Analyst or Response Guard ran.
+- **Result:** neither execution is evidence for or against the Product Evidence projection; T-095 projection regression remains **BLOCKED/INCONCLUSIVE**, not PASS or FAIL. No third workflow execution is authorized until the external/model connection instability is checked.
+- **LIVE_VERIFIED restoration:** TEMP Caller Test Trigger and TEMP Caller Test Input are both `disabled=true`; TEMP input code restored to the original service-only request `تعویض روغن موتور برای پژو 206`. Response Guard still has no outgoing connection. The workflow remains inactive/unpublished.
+- **Next:** inspect the configuration and connection status of only the two failing upstream dependencies (Groq Customer State and Load Business Profile) without executing the workflow or writing business data. Resume the same T-095 regression only after connectivity is stable; then inspect target agent input/output and restore temporary nodes again.
+- No publication/activation, outbound message, or deliberate CRM/Google Sheets/Qdrant write occurred in these attempts. Keep all guardrails.
 
 ## Immediate next action
-1. Inspect n8n Execution 2354 only. If still running, check the same execution again; do not launch another.
-2. Capture the relevant Agent inputs/outputs and the first error if any. An `error` from Groq's Customer State agent before Product Evidence Analyst is a blocked/inconclusive projection regression, not a pass.
-3. Once Execution 2354 is terminal, restore TEMP Caller Test Input to `تعویض روغن موتور برای پژو 206`, disable both TEMP Caller Test Trigger and TEMP Caller Test Input, and read back the live workflow/version plus inactive/unpublished state.
-4. Update CURRENT_STATE, TEST_INDEX, SESSION_LOG (append only), NEXT_ACTION and SESSION_COORDINATION with the observed final result. Do not publish/activate, send messages, or write to CRM/Sheets/Qdrant.
+1. Read the live configuration (not secrets) for `Groq - Customer State [GPT-OSS-120B]` and `Load Business Profile`, plus the corresponding execution error details already recorded in 2349 and 2354. Determine whether the Groq provider/model connection and the business-profile data connector are currently configured and reachable without launching the whole workflow.
+2. Do not make a third full workflow execution yet. Do not publish/activate or write to Google Sheets, Qdrant or CRM.
+3. Once upstream connectivity is independently confirmed stable, rerun the same logical T-095 mixed-domain case once. Verify the Product Evidence Analyst actually executes with product-only task details, inspect Service Evidence and downstream Guard, then disable/restore the TEMP caller path and read back.
 
 ## Pre-change baseline (historical)
 - Last confirmed main workflow state before the uncertain write: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
