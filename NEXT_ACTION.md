@@ -13,6 +13,15 @@
 Execution 2162 PASS برای Request Validator، Planner، Service route و User_ID propagation؛ PARTIAL برای دقت فیلتر: Task Generator فقط `car=پژو 206` داد و `related_product=روغن موتور` را نساخت. Service Lookup 10 نتیجه داد و IDهای 2001/2002 را اول آورد.
 بعد از rollback، فقط ورودی/پرامپت Task Generator را بررسی کن: آیا relation_rules برای دامنهٔ service در projection ورودی‌اش آمده بود؟ اگر نیامده، محتمل است از config مفید محروم بوده باشد؛ اگر آمده، prompt instruction را بررسی کن. علت را قبل از اصلاح اثبات کن. سپس فقط یک اصلاح و همان تست را اجرا کن، با harness موقت جدید و rollback فوری.
 
+## Recovery note — do not continue workflow changes yet
+
+- Execution 2162 completed successfully and is already recorded in CURRENT_WORK_CHECKPOINT.md / SESSION_LOG.md.
+- Two consecutive n8n read calls then failed with a transport/connection error, so rollback status could not be verified.
+- Treat TEMP Caller Test Trigger and TEMP Caller Test Input as still present until a live read proves otherwise.
+- First action when n8n access is restored: remove the two temporary nodes and their connections, then verify 47 nodes, inactive/unpublished state, original Edit Fields fields and no TEMP nodes.
+- Do not start another test or edit Task Generator until that rollback is confirmed.
+
+
 ## شواهد تثبیت‌شده — از اول تکرار نکن
 - Product_ID 1001–1020: read-back مستقل PASS؛ query برند Castrol exact چهار محصول 1004/1005/1008/1009 را برگرداند.
 - Execution 2152: product no-filter query «روغن کاسترول مناسب برای دویست و شیش»؛ 1004 و 1005 رتبه‌های اول را گرفتند، اما نتایج دیگر خودروها/محصولات هم پایین‌تر بودند.
