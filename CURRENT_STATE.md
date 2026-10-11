@@ -2,11 +2,11 @@
 
 > نقطهٔ ادامهٔ مشترک برای هر چت. از این فایل و TEST_INDEX شروع کن؛ تاریخچهٔ کامل در صورت نیاز همیشه قابل خواندن است.
 
-- Last update: 2026-10-11T15:42:38.699Z.
+- Last update: 2026-10-11T15:56:38.622Z.
 - Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
-- Phase: **T-088 currency propagation passes for the A001 pilot; final single-domain Answer System acceptance tests remain.**
-- Latest live regression: **Execution 2287 — success** through Response Guard; prices were rendered with the configured Toman unit and no currency-unresolved diagnostic remained. T-087 synthetic edge cases 2275–2281 remain valid historical evidence.
-- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`c68f8bff-dcc9-42b4-a5cf-957eab3939ec` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
+- Phase: **T-090 case-insensitive configured-filter normalization passed its live service test; Toman propagation passed representative mixed/product/service cases. Exact product-code evidence remains open.**
+- Latest live regression: **Execution 2301 — success** through Response Guard; normalized car=پژو 206 constrained Service Lookup to IDs 2001/2002, both for Peugeot 206. T-089 product-only Execution 2292 also passed with price 3,200,000 تومان and inventory 5. T-088 mixed-domain currency Execution 2287 and T-087 edge cases remain valid historical evidence.
+- Main workflow: `bale_crm 2` / ID=`5JoiNHqrA5YFLnYS` / versionId=`01b2ab6a-0967-45e1-a712-7fa63cdce5f6` / 71 nodes / `active=false` / `activeVersionId=null` / `triggerCount=0`.
 - All six Answer System model nodes use `openai/gpt-oss-120b`: Customer State & Style; CRM Question Prioritizer; Product Evidence; Service Evidence; Response Strategy; Response Writer. Qwen is not used.
 - All six dedicated Groq credentials were mapped to their role model nodes. T-085 Execution 2248 is a qualitative comparison of GPT-OSS-20B vs 120B; all 12 role/model calls succeeded, and 120B was selected for cleaner structured-output behavior in the sample. This is not a statistically robust benchmark.
 - Retrieval contract remains `RETRIEVAL_OUTPUT_CONTRACT.md`, `contract_version="retrieval-aggregation/1.0.0"`; `Knowledge Builder` is the fixed retrieval boundary.
@@ -138,3 +138,16 @@
 - Final live safety state: 71 nodes; workflow inactive/unpublished; no production triggers; TEMP caller trigger/input disabled and input code restored; Response Guard has no outgoing connection. No Google Sheets/Qdrant/CRM writes and no outbound message occurred. Product Indexer Gemini key and Qdrant auth/network/TLS were unchanged.
 - Snapshots/reports: `backups/bale_crm_2_pre_t088_currency_2026-10-11.json`, `backups/bale_crm_2_t088_currency_final_2026-10-11.json`, and `backups/bale_crm_2_t088_currency_test_2026-10-11.json`.
 - Next action: **T-089 — live draft-only product-only and service-only acceptance tests**, then summarize any remaining blockers before discussing activation.
+
+
+## Latest checkpoint — T-089/T-090 single-domain acceptance and filter-key normalization
+- Updated: 2026-10-11T15:56:38.622Z.
+- T-089 product-only Execution 2292 passed: Product_ID 1016, battery 55Ah for Peugeot 206, Price 3,200,000, Inventory 5; answer used 3,200,000 تومان, and Guard passed.
+- T-089 service-only Executions 2295/2298 exposed that the final answer was correct but raw service lookup returned IDs 2001–2005 across Peugeot 206, Peugeot 207, Peugeot 405 and Samand. Task Generator emitted filter keys with mixed casing (Category, Car, Related_Product). The previous relation normalizer added some lowercase keys, but Build Final Tasks later dropped unsupported mixed-case keys and lost the car constraint.
+- Fix in Enforce Configured Relation Filters: case-insensitive filter key canonicalization against the exact aliases configured per domain. Conflicting duplicate aliases now throw explicitly rather than silently choosing a value.
+- T-090 Execution 2301 passed: normalized service filters retained category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور; Service Lookup returned exactly two records, IDs 2001 and 2002, both for Peugeot 206. Answer: 250,000 تومان, 30 minutes, two grades 5W30/10W40 available; Response Guard status passed and evidence fields included Availability.
+- T-089/T-090 structured report: backups/bale_crm_2_t089_t090_acceptance_2026-10-11.json.
+- Final sanitized snapshot after cleanup: backups/bale_crm_2_t090_filter_normalization_final_2026-10-11.json.
+- Final live workflow: bale_crm 2, versionId 01b2ab6a-0967-45e1-a712-7fa63cdce5f6, 71 nodes, inactive/unpublished, no production triggers; TEMP caller nodes disabled, input restored, Response Guard disconnected. No Sheets/Qdrant/CRM writes, no outgoing customer messages, no publish/activation.
+- Currency remains a temporary pilot fallback only for business A001; explicit row.price_currency_unit takes precedence. No business configuration sheet was edited.
+- Remaining issue: Product_ID 1016 does not provide exact source evidence for code P-206-55. Next action is T-091, tracing that code through the source row, indexer metadata, and lookup output without inventing an alias.
