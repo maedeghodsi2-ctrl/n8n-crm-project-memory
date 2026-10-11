@@ -1,4 +1,4 @@
-# Answer System Design — Draft v0.3
+# Answer System Design — Draft v0.4
 
 ## هدف و وضعیت
 این سند طراحی سیستم پاسخ‌گوی چندعامله و وضعیت اسکلت ایجادشده در Draft workflow را ثبت می‌کند. نودهای اولیه در n8n ساخته شده‌اند، اما به دلیل Credentialهای Groq که هنوز تنظیم نشده‌اند، مسیر پاسخ‌گویی runtime اجرا و آزموده نشده است. Workflow همچنان inactive و unpublished است.
@@ -232,3 +232,14 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - The output used `clarification_required` because the CRM prioritizer approved one question about prior oil dissatisfaction. Product record 1016 did not include exact model code `P-206-55`; the reply disclosed that the exact code could not be verified.
 - No Google Sheets/Qdrant/CRM writes, outbound sends or workflow publication/activation occurred. TEMP caller test nodes are disabled; Response Guard remains disconnected. Final version: `c68f8bff-dcc9-42b4-a5cf-957eab3939ec`, 71 nodes.
 - Acceptance is limited to the currency path on one mixed-domain scenario. T-089 must still test product-only and service-only live cases before the next go/no-go decision.
+
+
+## 13. T-089/T-090 acceptance evidence — 2026-10-11
+- T-089 Execution 2292 passed product-only response: Product_ID 1016, Price=3200000, Inventory=5; final price 3,200,000 تومان; Guard=passed.
+- T-089 service-only executions 2295/2298 revealed a raw retrieval filter-loss defect even though customer-facing text selected the correct 206 services. Task Generator emitted filter aliases using mixed casing. The previous node added lowercase relation constraints but retained mixed-case aliases; Build Final Tasks removed unsupported keys and lost the car constraint.
+- T-090 changed the existing Enforce Configured Relation Filters node to canonicalize filter keys case-insensitively using the configured alias names for each domain. This is config-driven, not hard-coded to auto services or a particular vehicle. Alias-equivalent conflicts throw instead of silently choosing a value.
+- Execution 2301 passed live service-only validation: Service Lookup count=2, IDs 2001/2002, both Peugeot 206; final price 250,000 تومان, duration 30 minutes, availability supported by source. Guard=passed and evidence fields included Availability.
+- T-088/T-089 currency: A001 temporarily uses price_currency_unit=تومان; explicit source config takes precedence and other business IDs remain unset. No Sheet writes, publication, or outbound sends occurred.
+- Separate remaining catalog issue: Product_ID 1016 has no source evidence for exact model code P-206-55. The writer disclosed uncertainty. Do not treat semantic match as exact code confirmation. T-091 should trace source-row fields, Product Indexer metadata, and lookup output before choosing a fix.
+- Final T-090 live draft: 01b2ab6a-0967-45e1-a712-7fa63cdce5f6, 71 nodes, inactive/unpublished, no production triggers; TEMP caller nodes disabled and restored; Response Guard remains disconnected.
+- Snapshot/report: backups/bale_crm_2_t090_filter_normalization_final_2026-10-11.json, backups/bale_crm_2_t089_t090_acceptance_2026-10-11.json.
