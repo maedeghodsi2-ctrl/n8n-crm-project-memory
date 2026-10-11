@@ -135,3 +135,13 @@
 - Execution 2174 succeeded through the live Product Indexer path with a fresh embedding and Qdrant search; pinData was empty. No workflow, prompt, embedding config, topK, Sheet, or Qdrant records were changed.
 - Next: query «تعویض روغن گیربکس برای پژو 206» without filters; expect Service_ID=2030 in top-3. Record full top-10/ranks.
 
+
+
+## Semantic baseline Service #3 — Execution 2175
+- Query «تعویض روغن گیربکس برای پژو 206»؛ no filters؛ limit=10؛ collection=services.
+- Expected Service_ID=2030 in top-3; actual rank #1 (target ranking PASS, recall@3=1/1).
+- Top-10 IDs: 2030, 2031, 2032, 2002, 2001, 2033, 2006, 2042, 2003, 2004. Exact-task precision@10=1/10; adjacent service types and other-car records remain in results.
+- Execution 2175 succeeded on the live Product Indexer path with filters empty and pinData absent; no workflow/prompt/embedding/topK/data changes were made.
+- Service semantic smoke set now has three requests with targets ranked #1: engine-oil change (2001/2002 top 2), oil-filter change (2006 #1), gearbox-oil change (2030 #1). This is a small benchmark, not comprehensive proof of all semantic queries or complete collection coverage.
+- Next step: read-only compare source Sheet Service_ID set with Qdrant services collection point IDs and key metadata. Do not reindex until concrete missing/stale IDs are identified.
+
