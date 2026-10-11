@@ -40,9 +40,11 @@
 هیچ مدیر مرکزی، چت دائمی یا lock بیرونی لازم نیست. هر چت که کاربر باز می‌کند مسئول خواندن checkpoint، ادامهٔ اقدام بعدی و ثبت درست نتیجهٔ خودش است.
 
 
-## Active operation — T-091 exact-code regression
-- Recorded at: 2026-10-11T16:27:35.065Z UTC.
-- Task: retest current Response Guard behavior for exact product code P-206-55 using a single manual draft run. No production triggers, sends, or writes are permitted.
-- Main workflow current version: `ae943831-65da-4f32-b73a-312554b8c61c`, 71 nodes, inactive/unpublished, zero production triggers.
-- Current temp-node state: TEMP Caller Test Trigger/Input are disabled and input is restored to the oil-change service query. No execution was running at the latest read. Re-enable only for the one exact-code test and disable/restore immediately afterward.
-- Supporting Execution 2321 is complete and should not be repeated. If any other execution starts, resume that execution rather than running a duplicate. Do not change Product Indexer/Qdrant/Google Sheets data during tracing.
+
+
+## Active operation — T-095 Answer System input projection audit
+- Recorded at: 2026-10-11T16:52:05.585Z UTC / 2026-10-11T19:52:05.585+03:00 Europe/Helsinki.
+- T-091 source audit and T-092 exact-code Guard refinement are closed within source limits. Product sheet headers contain no SKU/Product_Code/Model_Code; execution 2346 is the final accepted response-level test.
+- Main workflow live: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, zero production triggers. TEMP caller nodes disabled/input restored; source probe nodes removed/archived; Response Guard disconnected; no execution running.
+- Next task T-095: read Execution 2321 and role/context-builder outputs; audit character-count proxies for the six Answer System agents. Begin read-only. Change one projection only if a specific redundant field/segment is evidenced, then re-test while preserving evidence, currency, retrieval coverage and CRM question state.
+- During this audit: no Google Sheets/Qdrant/CRM writes, outbound messages or workflow activation. Do not change Product Indexer's inline Gemini key or Qdrant auth/network/TLS.
