@@ -1,15 +1,16 @@
 # اقدام بعدی واحد
 
 - تاریخ: 2026-10-11
-- هدف: تأیید relation-filter enforcer روی ruleای با دستهٔ مقصد متفاوت، برای سنجش generic بودن.
+- هدف: اصلاح context برای follow-upهای کوتاه در Product Query Builder.
 
-## آخرین نتایج
-- Execution 2200 PASS: direct service query به مسیر direct رفت؛ category/car/related_product حفظ شدند؛ به Knowledge Builder رسید.
-- Context JSON در ورودی‌های Validator/Planner/CRM Dependency برای همین درخواست از 2005 به 327 کاراکتر کاهش یافته؛ با Task Generator، چهار dynamic JSON payload از 4596 به 2613 کاراکتر رسیده‌اند. این character proxy است، نه token count.
-- Full sanitized draft backup: backups/bale_crm_2_retrieval_baseline_context_gated_2026-10-11.json. Workflow inactive/unpublished، TEMP nodes disabled.
+## آخرین شواهد
+- Execution 2197: ورودی «قیمتش؟» با شش نوبت recent-turn و last_purchase موجود بود؛ Planner دامنه product را انتخاب کرد، اما Agent 1: Product Query Builder کوئری عمومی «price of the product» و filters خالی تولید کرد. Product Lookup ده کاندیدای عمومی و شامل خودرو/دسته‌های نامرتبط داد.
+- علت مشخص: regex زمینهٔ Product Query Builder فقط عبارت‌های تاریخی صریح را تشخیص می‌دهد؛ «قیمتش؟» را نمی‌گیرد.
+- workflow inactive/unpublished است؛ temp nodes disabled و ورودی ثابت restore شده است.
 
 ## اقدام بعدی واحد
-با همان caller test، پیام را موقتاً به «نصب باتری برای پژو 206» تغییر بده و یک execution بگیر. Expected: Planner انتخاب service را انجام دهد؛ Enforce Configured Relation Filters بر اساس relation rule باتری، category=نصب و تعویض و related_product=باتری را اضافه/حفظ کند؛ car=پژو 206 نیز باقی بماند؛ Query Builder این سه filter را بدون تغییر عبور دهد و اجرا تا Knowledge Builder برسد. پس از پایان، input اصلی را restore کن، TEMP caller nodes را disabled و read-back تأیید کن.
+فقط text projection در Agent 1: Product Query Builder را تغییر بده: recent turns محدود (حداکثر 3، پیام مشتری و پاسخ دستیار کوتاه) برای follow-upهای ضمیرمحور/قیمت/موجودی/کدوم/چنده و ارجاع تاریخی، و last_purchase فقط در صورت نیاز تاریخی یا follow-up که محصول مشخص در recent turns ندارد. SystemMessage را فعلاً تغییر نده. سپس ورودی «قیمتش؟» را دوباره اجرا و query/result را با Execution 2197 مقایسه کن؛ اگر همچنان query عمومی بود، در مرحلهٔ بعد فقط دستورالعمل SystemMessage را اصلاح کن.
 
-## محدودیت
-این فقط آزمون retrieval/rule mapping است؛ سراغ CRM-assisted history نمی‌رویم چون تست نهایی آن به دادهٔ واقعی CRM موکول شده است. هیچ publish یا ارسال Bale انجام نشود.
+## محدودیت‌ها
+- از طریق temp caller فقط تست کن؛ بعد input را به «تعویض روغن موتور برای پژو 206» برگردان و هر دو TEMP node را disabled و read-back verify کن.
+- هیچ پیام واقعی نفرست، هیچ workflow را publish نکن، هیچ ردیف Sheets/Qdrant را تغییر نده.
