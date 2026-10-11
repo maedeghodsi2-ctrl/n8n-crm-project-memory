@@ -1,0 +1,111 @@
+{
+  "schema": "n8n-answer-input-projection-audit/v1",
+  "task_id": "T-095",
+  "recorded_at_utc": "2026-10-11T17:25:17.216Z",
+  "recorded_at_local": "2026-10-11T20:24:58.719+03:00 Europe/Helsinki",
+  "evidence_type": [
+    "LIVE_VERIFIED",
+    "EXECUTION_VERIFIED",
+    "INFERENCE",
+    "BLOCKED"
+  ],
+  "baseline": {
+    "workflow_id": "5JoiNHqrA5YFLnYS",
+    "workflow_name": "bale_crm 2",
+    "version_id": "629926f7-2822-44bf-8270-9d2f4c8b0730",
+    "active": false,
+    "active_version_id": null,
+    "trigger_count": 0,
+    "node_count": 71,
+    "baseline_execution_id": "2321",
+    "execution_status": "success",
+    "started_at": "2026-10-11T16:23:21.353Z",
+    "stopped_at": "2026-10-11T16:25:09.089Z",
+    "top_level_context_character_counts": {
+      "build_answer_context": 7282,
+      "build_response_planning_context": 5848,
+      "build_response_writer_context": 6511
+    }
+  },
+  "projection_character_count_proxy": [
+    {
+      "agent": "Customer State & Style Analyst",
+      "user_context": 3860,
+      "system_prompt": 1282,
+      "total": 5142,
+      "observed_source": "Build Answer Context"
+    },
+    {
+      "agent": "CRM Question Prioritizer",
+      "user_context": 4139,
+      "system_prompt": 1957,
+      "total": 6096,
+      "observed_source": "Build Answer Context"
+    },
+    {
+      "agent": "Product Evidence Analyst",
+      "user_context": 2051,
+      "system_prompt": 2497,
+      "total": 4548,
+      "observed_source": "IF Product Requested; context from Build Answer Context"
+    },
+    {
+      "agent": "Service Evidence Analyst",
+      "user_context": 1965,
+      "system_prompt": 2863,
+      "total": 4828,
+      "observed_source": "IF Service Requested; context from Build Answer Context"
+    },
+    {
+      "agent": "Response Strategy Agent",
+      "user_context": 5949,
+      "system_prompt": 2175,
+      "total": 8124,
+      "observed_source": "Build Response Planning Context"
+    },
+    {
+      "agent": "Response Writer Agent",
+      "user_context": 6632,
+      "system_prompt": 4327,
+      "total": 10959,
+      "observed_source": "Build Response Writer Context"
+    }
+  ],
+  "findings": [
+    "All six Answer System agents and Response Guard succeeded in baseline execution 2321.",
+    "The first four role prompts project selected fields rather than pass the full 7282-character Build Answer Context unchanged.",
+    "Product Evidence Analyst and Service Evidence Analyst each serialize the entire request object, including the other domain's task when the request is mixed-domain. This is a concrete, role-irrelevant portion of their respective prompt inputs.",
+    "Response Strategy receives the 5848-character purpose-built planning context. Response Writer receives the 6511-character purpose-built writer context; no sufficiently safe redundant field was established from this single successful baseline to justify changing either context builder.",
+    "Customer State and CRM Question inputs preserve relevant customer state, recent turns, active cases, complaints/open questions, opt-out/suppression state, and current request. Do not prune these based only on size."
+  ],
+  "proposed_single_change": {
+    "node": "Product Evidence Analyst",
+    "property": "parameters.text",
+    "change": "Replace only the CURRENT REQUEST expression with a projection containing request.message, request.requested_domains, and only tasks whose domain is product (domain/task_role/task_type/mission/filters). Keep Product STATUS, PRODUCT RECORDS, CUSTOMER PRIORITIES/FACTS and system prompt unchanged.",
+    "purpose": "Avoid passing service task details to product evidence analysis while retaining the customer's original message and product task constraints."
+  },
+  "safeguards_to_preserve": [
+    "evidence record IDs and evidence_fields",
+    "retrieval status, coverage_complete, result_count, truncation, and error status",
+    "business A001 price_currency_unit=تومان",
+    "customer active-case and open-question state",
+    "approved CRM ask_now and deferred-question semantics",
+    "service evidence IDs and availability/specifications",
+    "main workflow inactive/unpublished and Response Guard disconnected"
+  ],
+  "pre_change_backup": {
+    "path": "backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json",
+    "commit_sha": "6e0c69d693a710f6bb7849ce26e12b62ec8658da",
+    "version_id": "629926f7-2822-44bf-8270-9d2f4c8b0730",
+    "node_count": 71,
+    "sanitized": true
+  },
+  "attempted_operation": {
+    "node": "Product Evidence Analyst",
+    "status": "OUTCOME_UNCONFIRMED",
+    "reason": "n8n MCP call timed out before returning validator/update/read-back results; subsequent read-only n8n calls returned connection failure.",
+    "test_run_after_attempt": false,
+    "policy": "Do not execute a regression or attempt a second mutation until live read-back confirms whether the text property changed and records the current versionId."
+  },
+  "next_action": "Reconnect/read back live workflow; compare Product Evidence Analyst text to the proposed projection. If unchanged, validate and apply one projection update; if changed, read back and continue with one controlled mixed-domain regression. Then clean temporary caller state if needed and update the shared checkpoint."
+}
