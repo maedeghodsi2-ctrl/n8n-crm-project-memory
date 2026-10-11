@@ -15,21 +15,19 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
-## Current acceptance run — T-096 (IN PROGRESS)
+## T-096 result — Execution 2359 — PASS WITH LIMITATIONS
 
 | Test ID | Execution ID | Scenario | Status |
 |---|---|---|---|
-| T-096 | pending | Mixed product + service request; product success, required service lookup error | IN PROGRESS |
+| T-096 | 2359 | Mixed product + service request; product success, required service lookup error | PASS WITH LIMITATIONS |
 
-- Rationale: acceptance matrix item 6 in `ANSWER_SYSTEM_DESIGN.md` is not evidenced by a recorded accepted combined success/error execution. T-087 exercised edge statuses separately; T-095 exercised a successful mixed-domain request using saved retrieval data.
-- Expected behavior: keep grounded product answer; disclose service lookup error; don't equate `error` with `empty` or claim service is unavailable; preserve partial/unresolved status and evidence IDs; inspect Guard diagnostics.
-- Synthetic input only. No live Sheets/Qdrant/CRM retrieval or writes, no publish/activation, no messages. Final workflow read-back and harness restoration are mandatory.
+- Static synthetic envelope only; no Sheets/CRM/Qdrant lookup or writes. Run completed successfully through Response Guard.
+- Product_ID 1016, Price=3,200,000 تومان, Inventory=5 were preserved. Service retrieval stayed `error`, zero candidates; the service-cost request remained unresolved; answer status=`partial`; Guard status=`review_required` and error disclosure was added.
+- Post-cleanup LIVE_VERIFIED: workflow version `2721a81f-863c-4688-aeb2-b7fa6e560b05`, inactive/unpublished, 71 nodes, zero production triggers; both TEMP callers disabled, input restored, original connection restored, Response Guard disconnected.
+- Limited backup: `backups/bale_crm_2_t096_preflight_2026-10-11.json`.
+- Next candidate (not yet run): T-097 answer-layer follow-up «قیمتش؟» with explicit synthetic recent-turn context. Earlier T-080 covered query-builder reference resolution, not this answer-layer criterion.
+- Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
-
-### T-096 harness setup LIVE-VERIFIED — execution not started
-- Draft version after temporary harness wiring: 77bb4100-8a42-4fee-aece-469263b6c08e, updatedAt 2026-10-11T20:50:11.532Z; 71 nodes, active=false, activeVersionId=null, triggerCount=0.
-- TEMP Caller Test Trigger/Input are temporarily enabled. TEMP input contains the validated static synthetic v1.0.0 envelope. Its only main output now goes to Build Answer Context; the original Identify Business connection will be restored after the test. Response Guard remains disconnected.
-- Read-back confirmed the configured product-success / service-error scenario is ready. No workflow execution has started yet. Do exactly one manual execution, then restore harness and verify.
 
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
