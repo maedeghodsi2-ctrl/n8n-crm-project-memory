@@ -25,6 +25,19 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Next logical candidate, not started: T-097 — test follow-up «قیمتش؟» in the answer layer using a static recent-turn context and synthetic evidence. Distinct from T-080 query-builder follow-up. Continue one scenario per turn and preserve all safety boundaries.
 
 
+
+
+## 2026-10-12 — Answer-system continuation blocked by n8n MCP read outage; no mutation attempted
+- Recorded at UTC: 2026-10-12 (exact timestamp not supplied by the connector).
+- User request: continue testing until the Answer System has been validated across its acceptance criteria; notify only when the expected behavior is demonstrated and this phase is complete.
+- Before continuing, read CURRENT_STATE.md, TEST_INDEX.md, NEXT_ACTION.md, SESSION_COORDINATION.md, ANSWER_SYSTEM_DESIGN.md and relevant T-087/T-095/T-096 SESSION_LOG entries from this repository.
+- GitHub remains readable. Latest project checkpoint and last successful n8n read-back remain: workflow `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, version `2721a81f-863c-4688-aeb2-b7fa6e560b05`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0; TEMP Caller nodes disabled/restored; Response Guard disconnected. This is the **last previously verified state**, not a new live confirmation for 2026-10-12.
+- This continuation attempted read-only `get_workflow_details`, `search_workflows`, `get_execution(2359)`/search-style reads via n8n MCP; tools returned internal/MCP connection errors. No workflow execution, workflow mutation, publish/activation, sender access, Google Sheets access or business-data I/O was performed after the last verified read-back.
+- T-097 (answer-layer short follow-up `قیمتش؟`) has **NOT STARTED**. Do not enable nodes, update prompts, execute, or assume the version is unchanged until a fresh live read succeeds.
+- Known remaining acceptance gaps from Answer System Design v0.5: (a) answer-layer follow-up reference resolution with recent-turn context; (b) genuinely ambiguous follow-up with two plausible references and correct clarification; (c) greeting-only/non-commercial message returning naturally without retrieval/LLM answer-path being falsely assumed; (d) representative longer multi-part request coverage/repetition; (e) phrasing/language variation and business-generic behavior. Existing tests cover simple product/service within their documented bounds, mixed successful request (T-094/T-095), status/attribute edge cases (T-087), currency (T-088), filter normalization (T-090), exact product identifier handling (T-092), context projection (T-095), and mixed domain success/error (T-096). These do not establish complete matrix coverage.
+- Next action: restore read-only n8n access. Confirm current version, inactive/unpublished state, TEMP node states/route, Response Guard disconnection and last executions. Only after read-back succeeds, continue at T-097 with one static synthetic envelope per run; take a targeted backup, execute once, inspect exact outputs, restore temporary routing/disable nodes, re-read n8n and commit the result. Keep Sheets and sender paths untouched and never publish or send.
+- Status: **ANSWER SYSTEM NOT YET DECLARED COMPLETE**; no new failure was demonstrated, but testing is blocked pending live read access.
+
 ## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
 - Execution 2358: synthetic smoke passed with Customer State branch temporarily set to `openai/gpt-oss-120b`, matching main workflow. All six branches returned `OK`; no Sheets or message path. Original 20B model was restored and read back; smoke workflow is inactive/unpublished, 14 nodes.
