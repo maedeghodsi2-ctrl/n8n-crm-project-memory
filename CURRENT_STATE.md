@@ -26,6 +26,14 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Next test candidate, not yet run: **T-097**, follow-up «قیمتش؟» with explicit synthetic recent-turn reference. This is an answer-layer coverage gap distinct from T-080's query-builder test. Continue one controlled scenario per turn; never publish/send or touch Sheets in this phase.
 
 
+## Continuation status — 2026-10-12: read-only n8n MCP access is temporarily unavailable
+
+- User requests full answer-system acceptance validation before being notified of completion. Do not declare the system complete while uncovered acceptance cases remain.
+- Last previously verified live state after T-096 cleanup: workflow version `2721a81f-863c-4688-aeb2-b7fa6e560b05`, 71 nodes, inactive/unpublished, both TEMP caller nodes disabled/restored, Response Guard disconnected. n8n read-only calls on 2026-10-12 failed at MCP connection level, so treat this as last-known state, not a fresh live verification.
+- No new execution or mutation was made during the blocked continuation. T-097 has not started.
+- Next: restore n8n read access; verify exact live version/state and recent executions; only then continue uncovered synthetic acceptance tests. Keep Sheets and send path untouched.
+- Remaining tests identified: answer-layer follow-up `قیمتش؟`; ambiguity with multiple plausible references; greeting-only/no-retrieval behavior; longer multi-part coverage; representative phrasing/language/business-generic variation.
+
 ## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
 - Execution 2358: synthetic smoke passed with Customer State branch temporarily set to `openai/gpt-oss-120b`, matching main workflow. All six branches returned `OK`; no Sheets or message path. Original 20B model was restored and read back; smoke workflow is inactive/unpublished, 14 nodes.
