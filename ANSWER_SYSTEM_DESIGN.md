@@ -410,3 +410,18 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - **PASS, 12/12 checks.** This closes the simple-price regression caused by the two contract patches, but does not establish behavior under truncated coverage.
 - Snapshots: `backups/bale_crm_2_t141_single_record_price_preflight_2026-10-12.json`; `backups/bale_crm_2_t141_execution2424_postcleanup_2026-10-12.json`.
 - Next T-142 targets coverage/truncation: six matching retrieval result IDs, five product rows passed to evidence analysis, one omitted.
+
+
+## 8.16 Evidence T-142 — truncated product coverage (Execution 2425)
+
+- Synthetic retrieval declared six matching result IDs, passed five visible rows with Price=89000, and marked retrieval partial/truncated with one omitted result.
+- Product Evidence correctly returned coverage result_count=6, included_count=5, truncated=true, and retrieval_status=partial, but limitations and reason_codes were empty. CRM asked about brand, while Strategy/Writer marked complete and covered price. Guard appended an incomplete-results disclosure and returned review_required. No omitted-row price was invented.
+- Verdict: PASS WITH LIMITATIONS for Guard disclosure, FAIL for the upstream answer contract.
+- Snapshot trail: `backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json`; `backups/bale_crm_2_t142_execution2425_postcleanup_2026-10-12.json`.
+
+## 8.17 T-143 — coverage-rule patch with execution blocked
+
+- Product Evidence Analyst systemMessage now includes `INCOMPLETE COVERAGE / TRUNCATION RULE`, requiring a limitation and `incomplete_coverage` reason code for partial/truncated or incomplete result sets.
+- The prompt change passed live read-back. The manual execution request was blocked before an execution ID was returned, so T-143 is BLOCKED, not pass/fail. TEMP was restored/disabled and workflow safety read-back passed.
+- Snapshot: `backups/bale_crm_2_t143_product_evidence_prepatch_2026-10-12.json`, `backups/bale_crm_2_t143_product_evidence_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
+- Next action: retry the exact T-142 fixture when execution is permitted. No further node or prompt change before the test.
