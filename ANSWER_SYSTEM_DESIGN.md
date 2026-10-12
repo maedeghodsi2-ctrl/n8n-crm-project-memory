@@ -156,6 +156,13 @@
 
 هر تست باید ورودی، خروجی مورد انتظار، خروجی واقعی، Test ID، Execution ID و PASS/PARTIAL/FAIL/BLOCKED داشته باشد. خطاهای مدل، خطای داده و خطای پاسخ در سه دسته جدا ثبت شوند.
 
+
+## 8.1 Runtime evidence update — 2026-10-12
+
+- Acceptance item 7 (short follow-up with a clear prior reference) is **PASS for the tested synthetic case only**: T-097 / Execution 2361. Recent-turn context identified one 55Ah battery for Peugeot 206; Product Evidence retained Product_ID 1016 and Price=3200000; final reply was `سلام، قیمت باتری 55 آمپر برای پژو 206 برابر است با 3,200,000 تومان.`; Response Guard passed with evidence ID 1016 / field Price. This does not validate real CRM history or every follow-up pattern.
+- Execution 2360 was an invalid test harness shape and is not a system acceptance failure or PASS. Its `knowledge.product.records` object was corrected to the source contract's `knowledge.product` array before accepted Execution 2361.
+- Still uncovered: item 8 (ambiguous reference must clarify), item 9 (greeting/non-commercial with no unnecessary retrieval), broader item 11 multi-part completeness/repetition, and representative item 12 wording/language/business-generic behavior. Item 13 has a prior character-count proxy from T-095, not an exact token count. **The base system is not yet declared complete.**
+
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
 2. قبل از هر تغییر در n8n، snapshot sanitized از وضعیت زنده و checkpoint را در GitHub ثبت کن.
