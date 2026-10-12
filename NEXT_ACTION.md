@@ -11,7 +11,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** fix T-115 empty-result behavior: when lookup is `empty`/zero candidates, do not say item is unavailable/out of stock and do not ask for brand unless it is needed to disambiguate the request. Expected wording: no matching record was found in current data, which does not prove the item is out of stock. Keep Product Indexer, Google Sheets and sender workflows out of scope.
+- **Next:** T-116: correct empty/no-match wording. With `retrieval.status=empty` and zero candidates, Writer must say no matching record was found in current data; this does not prove unavailable/out-of-stock. Suppress brand questions unless truly needed for disambiguation. Product Indexer, Google Sheets, and sender workflows remain out of scope.
 
 
 
@@ -34,6 +34,8 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 ### Next test/fix — T-116: empty retrieval language
 Using a static synthetic envelope where product retrieval status is empty and product records are [], request a named product's availability. Ensure Writer says no matching record was found in current data—not out-of-stock/unavailable—and CRM Question Prioritizer does not ask brand without a real disambiguation need. Check Guard preserves `empty` vs `missing_result` vs `error`, and the final answer remains concise. Preflight, snapshot, one controlled run, inspect evidence/strategy/writer/guard, cleanup and live-readback.
+
+**Access blocker during resumed T-116 attempt (2026-10-12):** `get_workflow_details`, `search_workflows`, `search_executions`, and `get_execution(2390)` each returned `UNAVAILABLE / McpServerError: Connection failed`. No mutation or new run was attempted. The last documented state below is the last previously live-verified state, not a fresh read-back. Resume with read-only verification first.
 
 Latest cleanup: version 2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected, no Writer override. Answer System remains NOT complete. Product Indexer, Google Sheets and sender workflows remain out of scope.
 
@@ -78,11 +80,9 @@ Latest cleanup: version 2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0, 71 nodes, inactive
 - **Next:** use the n8n UI to verify the exact Google Sheets credential used by Load Business Profile and Groq credential used by Customer State are correctly attached and healthy; do not change credentials blindly. Once both upstream connections are confirmed stable, resume the same T-095 scenario once and check the live Product Evidence output.
 - No activation, outbound message, or deliberate CRM/Google Sheets/Qdrant write occurred as part of this audit.
 
-## Immediate next action — enable read-only access to the existing sender workflow
-1. In the n8n workflows list, enable MCP access for the existing `bale_crm` workflow (ID `AmF6qbmcUcx46BqE`) via the workflow card or workflow settings. Do not activate/publish it.
-2. Re-read its graph, identify the existing Bale send endpoint/node, credential and testability. Do not guess a URL or credential.
-3. Prepare a controlled test using a mock/test destination or no-op transport; keep `Response Guard` disconnected from production send and do not message real customers without explicit approval.
-4. Keep Sheets untouched until that send-path test is complete and the user decides to add it.
+## Deferred scope — sender workflow and Google Sheets
+
+Per the current user direction, do **not** inspect, enable, connect, or test the sender workflow until the Answer System is accepted. Do not touch Google Sheets during this phase. Keep Response Guard disconnected from all send paths; do not publish or send real messages.
 
 ## Pre-change baseline (historical)
 - Last confirmed main workflow state before the uncertain write: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
