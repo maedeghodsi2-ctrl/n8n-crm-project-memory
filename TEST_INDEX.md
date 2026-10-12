@@ -6,11 +6,10 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest post-cleanup version `8028ab58-21c7-4478-86d0-bbae25a0a308`, updatedAt `2026-10-12T10:14:23.338Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. TEMP Caller nodes disabled; original input and route to `Identify Business` restored; Response Guard disconnected; no Writer override.
-- **Resume safety:** workflow metadata below is a last-recorded checkpoint, not freshly live-verified. T-117 harness state after its setup/timeout is not assumed clean; fresh-read exact TEMP input code/disabled state/route, Response Guard outgoing connection, relevant patched node fields, and execution IDs before any mutation.
-- **Latest answer-system test: T-116 / Execution 2394 — PASS for the tested empty product lookup.** With `product_status=empty`, `result_count=0`, CRM returned `ask_now=null`, Strategy preserved `product_availability` as unresolved and chose `unable_to_verify`, Writer avoided an out-of-stock claim, and Guard canonicalized the output to one sentence: «در نتایج فعلی کالایی با این مشخصات پیدا نشد؛ این نتیجه به‌تنهایی به معنی ناموجود بودن کالا در انبار نیست.» No extra question or duplicate caveat; guard `review_required`.
-- **T-117 execution status: UNKNOWN / NOT ACCEPTED.** The `execute_workflow` call returned an MCP connection error. This does not establish whether n8n accepted or started the execution. On resume, do a compact live workflow read and inspect recent executions after the last known ID (2394), ideally by time/window or execution ID if surfaced. Do not re-execute until the prior attempt is ruled out or its result is retrieved.
-- **T-116 resumed-attempt blocker:** `get_workflow_details`, `search_workflows`, `search_executions`, and `get_execution(2390)` all returned `UNAVAILABLE / McpServerError: Connection failed`. No mutation or new execution was attempted; the documented version is last known, not freshly verified.
+- **LIVE main workflow (verified after T-117 cleanup, 2026-10-12T11:05:49.931Z):** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `3de0fc8d-4f66-48ad-a341-c701e4a4e68b`, updatedAt `2026-10-12T11:05:49.931Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP callers disabled, original input/route to `Identify Business` restored, Response Guard disconnected.
+- **Latest accepted answer-system test: T-117 / Execution 2396 — PASS.** Required product retrieval `status=error`, zero candidates. Final answer disclosed lookup failure and did not state no-match/out-of-stock; no irrelevant brand question. `answer_status=unable_to_verify`, `covered_requests=[]`, `unresolved_requests=[product_availability]`, Guard `review_required`.
+- **T-117 diagnostic Execution 2395 — FAIL (quality; kept in the record).** It mentioned the error but marked the request covered, left unresolved requests empty and Guard `passed`. A targeted Response Guard fix addressed this gap; the retest 2396 passed.
+- **Snapshot files:** `backups/bale_crm_2_t117_execution2395_prepatch_2026-10-12.json`; `backups/bale_crm_2_t117_execution2396_postpatch_precleanup_2026-10-12.json`.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
@@ -51,7 +50,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 | T-113 | 2388 | Ambiguous follow-up asks one clarification before prices | PASS — synthetic case |
 | T-115 | 2390 | Empty product lookup: runtime success, but Writer overclaimed unavailable and asked brand; Guard caveat added | PASS runtime / FAIL response quality |
 | T-116 | 2394 | Product-only empty retrieval; canonical no-match disclosure; no out-of-stock claim | PASS — synthetic case |
-| T-117 | unknown | Retrieval error with zero candidates; execute call returned MCP connection error, prior execution existence unresolved | BLOCKED / UNKNOWN — do not rerun before read-only recovery |
+| T-117 | 2395; 2396 | Required product retrieval error with zero candidates; 2395 exposed Guard quality gap, 2396 passed after targeted Guard fix | PASS — 2395 diagnostic FAIL retained; 2396 accepted |
 
 - Static synthetic envelope only; no Sheets/CRM/Qdrant lookup or writes. Run completed successfully through Response Guard.
 - Product_ID 1016, Price=3,200,000 تومان, Inventory=5 were preserved. Service retrieval stayed `error`, zero candidates; the service-cost request remained unresolved; answer status=`partial`; Guard status=`review_required` and error disclosure was added.
@@ -61,7 +60,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
 
-## Latest continuation — T-102 to T-116 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-117 Answer System acceptance (2026-10-12)
 
 - T-102 / 2369 — diagnostic FAIL: extra store question and false missing-inventory flag.
 - T-103 / 2370 — diagnostic FAIL: unnecessary brand question.
@@ -77,6 +76,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - T-114 / 2389 — PASS generic retail product request.
 - T-115 / 2390 — runtime pass, quality issue for empty/no-match.
 - **T-116 / 2394 — PASS:** zero-record product lookup now yields one canonical no-match sentence, no follow-up question, answer_status unable_to_verify, unresolved product_availability, Guard review_required.
+- **T-117 / 2395 → 2396 — PASS after targeted Guard fix.** Retrieval error remains distinct from empty/no-match; final answer avoids out-of-stock claim and optional brand question; unresolved `product_availability`, no covered request, Guard `review_required`. Cleanup is LIVE-VERIFIED at version `3de0fc8d-4f66-48ad-a341-c701e4a4e68b`. Next: T-118 `missing_result` with zero candidates.
 - Live cleanup: version `8028ab58-21c7-4478-86d0-bbae25a0a308`, 71 nodes, inactive/unpublished; TEMP callers disabled, original route restored, Response Guard disconnected, no Writer override.
 - Next T-117: distinguish retrieval `error` from `empty` and `missing_result` in the user-facing reply.
 
