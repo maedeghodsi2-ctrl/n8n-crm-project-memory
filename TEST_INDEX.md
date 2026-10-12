@@ -1,17 +1,19 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
 
-## T-119 — Execution 2398 — FAIL (one acceptance criterion)
+## T-119 — Execution 2399 — PASS after targeted Guard fix
 
-- **Scenario:** synthetic required product retrieval `partial`; one matching record `SYNTH-PROD-A3` (A3 drawing notebook), `Inventory=null`, `result_count=1`, `coverage_complete=false`. No live Qdrant, CRM, Google Sheets, Product Indexer, sender path, or customer data was used.
-- **Execution 2398:** manual, runtime `success`, 2026-10-12T11:51:21.489Z–11:51:48.282Z. Runtime success is not the acceptance verdict.
-- **Criteria:** (1) product record distinguished from stock proof — PASS; (2) neither in-stock nor out-of-stock claim — PASS; (3) unresolved key — **FAIL**: actual `unresolved_requests=[{request_part:"availability", reason:"inventory unknown"}]`, expected canonical `request_part="product_availability"`; (4) `answer_status=unable_to_verify` — PASS; (5) Response Guard `review_required` — PASS; (6) no irrelevant brand question — PASS (`ask_now=null`, no brand question); (7) `partial` not treated as complete stock verification — PASS. `covered_requests=[]`.
-- **Actual answer:** «متأسفانه موجودی دفتر طراحی A3 در داده‌های فعلی موجود نیست، بنابراین نمی‌توانم تأیید کنم که در انبار موجود است یا خیر.» Guard appended a truthful partial-results disclosure.
-- **Confirmed bottleneck:** live Response Guard lines 339–345 record required retrieval as incomplete for `partial`, but the deterministic unresolved-request recovery loop at lines 348–350 only handles `error` and `missing_result`. Therefore the partial case relies on Strategy's noncanonical `availability` identifier instead of ensuring `product_availability`. The existing design requires partial gaps to remain explicit; T-116/T-118 accepted behavior establishes the canonical product availability key. No Guard or other node was changed during this test.
-- **Snapshots:** preflight `backups/bale_crm_2_t119_preflight_2026-10-12.json` (commit `ca37426f7354e7231fba7182ac2b74b1a81137b0`); first ambiguous harness state `backups/bale_crm_2_t119_harness_preexecution_2026-10-12.json` (commit `e8ebaa784628252986f9af36611db4af1b814df1`); execution/pre-cleanup `backups/bale_crm_2_t119_execution2398_precleanup_2026-10-12.json` (commit `f4606ea58eb35cd6e57dc16a5af7a86b005daf50`); post-cleanup `backups/bale_crm_2_t119_postcleanup_2026-10-12.json` (commit `d4fe6c3d5b3420d35fd1631a65692761245226d7`).
-- **Cleanup LIVE-VERIFIED:** workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `ef97d0a3-3e25-427f-9937-86888f775440`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`; both TEMP nodes disabled; TEMP input code restored exactly to its saved service-only value and route to `Identify Business` restored; Response Guard has no outgoing connection.
-- **Connection interruption:** the first execution request returned `UNAVAILABLE`; read-only recovery found no execution after T-118. After cleanup was confirmed, the same synthetic case was prepared again and execution 2398 was obtained normally. No blind retry occurred.
-- **Next:** make one narrow, evidence-backed Response Guard correction so required product `partial` preserves/canonicalizes unresolved stock as `product_availability` without treating partial as a retrieval error; then run one focused T-119 regression. Do not change other nodes, publish/activate, or touch Sheets/Qdrant/sender paths.
+| Test | Execution | Result |
+|---|---:|---|
+| Initial reproduction: required product retrieval `partial`, one matching row, `Inventory=null` | 2398 | Diagnostic FAIL — unresolved key remained `availability` |
+| Regression after Guard patch: same synthetic envelope | 2399 | PASS — 7/7 acceptance criteria |
+
+- Only `Response Guard` JavaScript changed. For required product retrieval `partial` with a stock/availability question, a matching returned record, and missing/null Inventory, the Guard normalizes stock aliases to `product_availability`, prevents stock-only coverage, preserves incomplete retrieval semantics, and requires `review_required`.
+- Execution 2399 ran 2026-10-12T12:06:34.286Z–12:06:46.281Z and reached `Response Guard`. Final output: `answer_status=unable_to_verify`, `covered_requests=[]`, unresolved `product_availability`, CRM `ask_now=null`, Guard `review_required`.
+- The final reply is uncertainty disclosure rather than an affirmative stock claim. The naive regex in the initial pre-cleanup snapshot was a false positive around the full negated uncertainty clause; the audit was corrected and documented.
+- Snapshots: `backups/bale_crm_2_t119_guard_prepatch_2026-10-12.json`, `backups/bale_crm_2_t119_execution2399_precleanup_2026-10-12.json`, `backups/bale_crm_2_t119_patch_postcleanup_2026-10-12.json`.
+- Cleanup LIVE-VERIFIED at version `138990a0-aba2-463e-8aee-b782f44e1495`: 71 nodes, inactive/unpublished, TEMP nodes disabled, original input/route restored, Response Guard disconnected. No live data I/O or sender action.
+- Next proposed test, not run: T-120, product retrieval `partial` with requested `Price=null`; validate unresolved `product_price`, no invented price/currency, Guard `review_required`. Answer System remains incomplete.
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets (2026-10-11T20:36:49.011Z UTC)
 
 This checkpoint supersedes earlier notes below that say the next step is to inspect/test the sender workflow.
