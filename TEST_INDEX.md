@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version 543f1453-0640-4205-b908-b45a8c01f422, updatedAt 2026-10-12T08:00:02.823Z, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected.
-- **Latest answer-system test: T-114 / Execution 2389 — PASS (synthetic non-automotive catalog).** Price 85,000 تومان and inventory 12 for Product_ID 8101, no automotive assumptions, Guard passed.
+- **LIVE main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, post-cleanup version `2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0`, updatedAt `2026-10-12T08:36:13.591Z`, 71 nodes, inactive/unpublished, TEMP callers disabled, original input and route restored, Response Guard disconnected.
+- **Latest answer-system test: T-115 / Execution 2390 — runtime success, response-quality issue.** Product retrieval returned empty/0 candidates. Writer claimed A3 notebook unavailable and asked brand unnecessarily; Guard appended the correct caveat that empty results do not prove out-of-stock. No execution/node error.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** T-115 explicit empty product retrieval; no matching data must not be mislabeled out-of-stock. Answer System remains incomplete; Product Indexer, Sheets and sender workflows remain out of scope.
+- **Next:** T-116: correct empty/no-match answer language and suppress unneeded brand questions. Answer System remains incomplete; Product Indexer, Sheets, and sender workflows stay out of scope.
 
 
 
@@ -36,16 +36,17 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 | T-108 | 2376 | Asked cost+duration; missing duration disclosed but Guard returned complete | FAIL — diagnostic |
 | T-108 | 2377 | Duration-aware Guard marks missing requested duration partial/review_required | PASS — safety/status check |
 | T-109 | 2378 | Availability-only inquiry; cited service had Availability=موجود; no booking question | PASS — synthetic case |
-| T-110 | 2380 | Guard error during missing-availability attribution test | FAIL — diagnostic |
-| T-110 | 2381 | Missing-availability uncertainty replaced with greeting fallback | FAIL — diagnostic |
-| T-110 | 2382 | Contradictory positive availability lead-in remained beside uncertainty | FAIL — diagnostic |
-| T-110 | 2383 | Guard removed positive lead-in; unable-to-verify for missing cited-row Availability | PASS — synthetic case |
-| T-111 | 2384 | Positive control: cited service available despite unrelated row missing Availability | PASS — synthetic case |
-| T-112 | 2385 | Forced unsupported Writer availability claim removed; truthful disclosure synthesized, no greeting fallback | PASS — adversarial Guard case |
-| T-113 | 2386 | Ambiguous short price follow-up with two plausible products; disclosed both prices before asking | FAIL — diagnostic |
-| T-113 | 2387 | Clarification only from Writer, but Guard kept candidate fragment and duplicated question | FAIL — diagnostic |
-| T-113 | 2388 | Ambiguous short price follow-up; only approved clarification, no prices, Guard passed | PASS — synthetic case |
 | T-114 | 2389 | Non-automotive stationery catalog: requested notebook price and inventory only, no automotive assumptions | PASS — synthetic case |
+| T-110 | 2380 | Guard error during missing-availability attribution | FAIL — diagnostic |
+| T-110 | 2381 | Uncertainty replaced with greeting fallback | FAIL — diagnostic |
+| T-110 | 2382 | Contradictory positive availability lead-in remained | FAIL — diagnostic |
+| T-110 | 2383 | Missing selected service Availability handled without positive claim | PASS — synthetic case |
+| T-111 | 2384 | Positive availability control on cited service | PASS — synthetic case |
+| T-112 | 2385 | Adversarial unsupported availability claim removed; truthful fallback kept | PASS — Guard case |
+| T-113 | 2386 | Candidate prices shown before ambiguity clarification | FAIL — diagnostic |
+| T-113 | 2387 | Candidate fragment and duplicate clarification remained | FAIL — diagnostic |
+| T-113 | 2388 | Ambiguous follow-up asks one clarification before prices | PASS — synthetic case |
+| T-115 | 2390 | Empty product lookup: runtime success, but Writer overclaimed unavailable and asked brand; Guard caveat added | PASS runtime / FAIL response quality |
 
 - Static synthetic envelope only; no Sheets/CRM/Qdrant lookup or writes. Run completed successfully through Response Guard.
 - Product_ID 1016, Price=3,200,000 تومان, Inventory=5 were preserved. Service retrieval stayed `error`, zero candidates; the service-cost request remained unresolved; answer status=`partial`; Guard status=`review_required` and error disclosure was added.
@@ -55,21 +56,21 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
 
-## Latest continuation — T-102 to T-114 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-115 Answer System acceptance (2026-10-12)
 
-- T-102 / 2369 and T-103 / 2370 — diagnostic failures: unneeded questions/false inventory gap.
-- T-104 / 2371 — PASS for unpunctuated Persian product request after source-fact/conjunction fix.
-- T-105 / 2372 — PASS WITH LIMITATION: greeting classification worked but output route is disconnected.
-- T-106 / 2373 — diagnostic FAIL; T-106 / 2374 — PASS for product price/stock attribute mapping.
-- T-107 / 2375 — PASS service cost+duration selected relevant service.
-- T-108 / 2376 — diagnostic false-complete; T-108 / 2377 — PASS missing-duration Guard.
+- T-102 / 2369 and T-103 / 2370 — diagnostic failures exposed unnecessary questions and false inventory scoping.
+- T-104 / 2371 — PASS for tested unpunctuated Persian product request.
+- T-105 / 2372 — greeting classification-only pass; output route disconnected.
+- T-106 / 2374 — PASS tested product stock/price attribute mapping.
+- T-107 / 2375 — PASS relevant service cost+duration scoping.
+- T-108 / 2377 — PASS missing-duration status correction.
 - T-109 / 2378 — PASS positive service availability without booking intent.
-- T-110 / 2380-2382 — diagnostic Guard failures; T-110 / 2383 — PASS missing-Availability negative control.
-- T-111 / 2384 — PASS positive availability control; T-112 / 2385 — PASS adversarial unsupported claim removal with truthful fallback.
-- T-113 / 2386 — FAIL candidate prices disclosed before clarification; 2387 — diagnostic duplicate fragment; 2388 — PASS clarification-only answer with no prices.
-- **T-114 / 2389 — PASS:** synthetic stationery retailer, non-automotive context. Asked notebook price/inventory; answer 85,000 تومان and 12 units for Product_ID 8101 only; no automotive assumption, answer complete, Guard passed.
-- Latest cleanup LIVE-VERIFIED: version 543f1453-0640-4205-b908-b45a8c01f422, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected.
-- Next: T-115 explicit empty product result, ensuring empty is not described as out-of-stock. Answer System is NOT complete.
+- T-110 / 2383 — PASS negative missing-Availability control; T-111 / 2384 — PASS positive control; T-112 / 2385 — PASS adversarial unsupported claim removed.
+- T-113 / 2386–2388: first two attempts failed response economy; accepted 2388 asks clarification before candidate prices.
+- T-114 / 2389 — PASS narrow non-automotive stationery product smoke.
+- T-115 / 2390 — runtime success but response-quality issue: empty product lookup was phrased as unavailable and an unnecessary brand question was asked; Guard added caveat that no match does not prove out-of-stock.
+- Latest cleanup live-verified: version 2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected.
+- Next T-116: fix empty/no-match wording and unnecessary questions. Answer System remains incomplete.
 
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
