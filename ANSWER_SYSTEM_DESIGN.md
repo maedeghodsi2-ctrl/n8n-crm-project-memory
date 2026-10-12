@@ -160,22 +160,18 @@
 ## 8.1 Runtime evidence update — 2026-10-12
 
 - T-097 / 2361: clear-reference follow-up passed for one synthetic prior turn.
-- T-098 / 2362: ambiguity triggered clarification but Writer showed both known prices first; PASS WITH LIMITATIONS.
-- T-099 / 2363: downstream greeting reply passed; Request Validator direct-reply output remains disconnected.
-- T-100 / 2366 and T-101 / 2368: multipart Persian and English requests passed after Guard scope/delimiter corrections.
+- T-098 / 2362: ambiguity identified but Writer showed both known prices first; PASS WITH LIMITATIONS.
+- T-099 / 2363: downstream greeting reply passed, but direct-reply classifier route remains disconnected.
+- T-100 / 2366 and T-101 / 2368: multipart Persian/English product requests passed after Guard scoping fixes.
 - T-102 / 2369 and T-103 / 2370 exposed unnecessary questions and a false inventory gap.
-- T-104 / 2371 and T-106 / 2374 passed tested product phrasing with ask_now=null and correct attribute mapping.
+- T-104 / 2371 and T-106 / 2374 passed tested product phrasing without unasked-field questions.
 - T-105 / 2372 classified greeting as direct_reply/casual_message; no downstream reply route.
-- T-107 / 2375 passed service cost+duration with record-specific selection.
-- T-108 / 2377 passed missing-duration status handling.
-- T-109 / 2378 passed positive availability when selected record explicitly had Availability=موجود.
-- T-110 / 2380-2382 were diagnostic failures. T-110 / 2383 passed the negative attribution test.
-- T-111 / 2384 passed the positive availability control.
-- T-112 / 2385 passed an adversarial synthetic Writer claim: when Service_ID 6601 lacked Availability, Guard removed the forced positive claim and synthesized a truthful missing-field response; partial/review_required, unresolved service_availability, no greeting fallback.
-- T-113 / 2386 failed: short price follow-up with two plausible product references disclosed both prices before the clarification. T-113 / 2387 failed diagnostically: Guard left a candidate fragment and duplicated the question. T-113 / 2388 passed: only the approved clarification was returned; no price was disclosed, status clarification_required, Guard passed.
-- The accepted T-113 case used synthetic Product_ID 7011 (battery) and 7012 (Castrol 10W40), with two recent turns. It verifies one ambiguous follow-up shape only; does not prove all ambiguity patterns.
-- Latest live cleanup: version aeedb4fe-6389-4499-9f1a-cd62a35bbe27, updatedAt 2026-10-12T07:54:25.445Z, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected.
-- Remaining gaps: broader no-match/error/missing_result matrix review, generic-business wording, broader ambiguity patterns, exact token accounting (T-095 measured characters only). Answer System is NOT complete.
+- T-107 / 2375 passed service cost+duration with record-specific selection; T-108 / 2377 passed missing-duration status handling.
+- T-109 / 2378 positive Availability pass; T-110 / 2383 negative missing-Availability pass; T-111 / 2384 positive control; T-112 / 2385 adversarial unsupported Availability claim removed with truthful fallback.
+- T-113 / 2386 disclosed both candidate prices before clarification (FAIL); 2387 had a dangling candidate fragment + duplicate question (diagnostic FAIL); 2388 passed with only the approved clarification and no prices.
+- **T-114 / Execution 2389 — PASS for one synthetic non-automotive case.** Stationery retailer, Product_ID 8101 (دفتر طراحی A4), Price=85000, Inventory=12. Writer answered `85,000 تومان` and 12 units; used only requested record; did not inject vehicle/automotive assumptions; answer complete, unresolved empty, Guard passed. This is a narrow genericity smoke test, not proof of all business categories.
+- Latest cleanup: workflow version 543f1453-0640-4205-b908-b45a8c01f422, updatedAt 2026-10-12T08:00:02.823Z, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected.
+- Remaining gaps: explicit empty/no-match result behavior, broader error/missing_result matrix, broader generic-business wording, ambiguous-reference variations, and exact token accounting (T-095 measured characters only). Answer System is NOT complete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
