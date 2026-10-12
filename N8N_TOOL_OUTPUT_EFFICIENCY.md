@@ -56,3 +56,10 @@ At session start, the next chat should:
 2. Read the current live workflow using a compact returned summary; never dump the whole workflow.
 3. Resume at the stated next test, currently T-117 (error-versus-empty behavior), unless a fresh live read shows the checkpoint has changed.
 4. Keep Product Indexer, Google Sheets, and sender workflow out of scope until the user explicitly changes priority.
+
+
+### 8. Ambiguous execute timeout — special rule
+- If `execute_workflow` returns a timeout, MCP connection failure, or transport interruption, classify the outcome as **unknown**, not “not executed” and not PASS/FAIL.
+- First perform read-only recovery: fetch compact live workflow metadata and the relevant test harness state; then query the newest known execution IDs (`get_execution` by ID where known) and, only if needed, make one small recent-execution search. Inspect start/stop/status/lastNodeExecuted and the targeted answer nodes.
+- Do not send the same execution request again until the prior attempt has been ruled out or its result retrieved. If it cannot be resolved, log T-test status as BLOCKED/UNKNOWN, leave the harness untouched except for a state-confirmed safe cleanup, and hand off exact known facts.
+- Keep `executionMode=manual`, one synthetic test per execution, and no publish/activation or live sender/data operations. Update GitHub after the bounded recovery milestone rather than returning a giant narrative.
