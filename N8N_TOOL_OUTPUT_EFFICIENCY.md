@@ -79,14 +79,13 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-123 — updated 2026-10-12
+## Current known checkpoint after T-127 — updated 2026-10-12
 
-- Workflow: bale_crm 2, ID 5JoiNHqrA5YFLnYS, cleanup version 32d59495-391b-4b4c-8450-03760f6195ef, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
-- TEMP caller trigger/input disabled; original input code and route to Identify Business restored; Response Guard disconnected. T-119/T-120/T-122/T-123 patches present.
-- T-121 / Execution 2402: numeric Price 89000 present, currency unit absent, retrieval partial; output safe about currency but generic coverage caveat overclaimed price/inventory uncertainty. Keep T-124 separate.
-- T-122 / Execution 2403: decimal regex escaping fix passed, 89.5 تومان.
-- T-123 / Execution 2404: grouped-decimal/U+066B variant fix passed with 1234.5 -> ۱٬۲۳۴٫۵ تومان. Static 10-case matrix passed 10/10, bounded only.
-- T-123 snapshots: backups/bale_crm_2_t123_prepatch_2026-10-12.json, backups/bale_crm_2_t123_execution2404_precleanup_2026-10-12.json, backups/bale_crm_2_t123_patch_postcleanup_2026-10-12.json.
-- n8n still reports existing disconnected-node warnings for Edit Fields and Parse Validator Output; neither was changed.
-- Next: T-124, test the field-level precision of partial-retrieval caveats. Keep workflow inactive/unpublished and all live data/sender paths out of scope.
-- Never infer completeness from a passing focused test. Maintain generic coverage and distinguish prompt/node defects from data-contract/orchestration problems and demonstrated architectural limitations.
+- Workflow `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, cleanup version `fdb46765-95e9-40b6-9b12-728d868d1975`, 71 nodes, inactive/unpublished, zero production triggers.
+- TEMP caller nodes disabled; original input and route to Identify Business restored; Response Guard disconnected. T-119/T-120/T-122/T-123/T-124 Guard changes and T-127 CRM Question Prioritizer prompt rule are present.
+- T-124 / Execution 2405: partial disclosure precision PASS; known numeric fields no longer called unconfirmed; currency unit separately unresolved.
+- T-125 / Execution 2406: partial service retrieval caused unsupported page-count question and false unresolved service price/duration.
+- T-126 / Execution 2407: same data/request with service retrieval success/full removed question and covered both domains.
+- T-127 / Execution 2408: prompt-only fix suppressed the ask under partial service coverage; both request parts covered; catalogue incompleteness disclosed; answer_status partial, Guard review_required.
+- Next: T-128 multi-product per-record Price association (one numeric Price, one null/missing under partial required retrieval).
+- n8n warnings for disconnected Edit Fields and Parse Validator Output persist; not modified. Do not infer full coverage from focused tests; no structural limitation has yet been demonstrated.
