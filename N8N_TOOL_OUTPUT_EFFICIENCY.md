@@ -79,6 +79,14 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
+## Checkpoint after T-142 / T-143 blocked — 2026-10-12
+
+- Live cleanup version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, triggerCount=0.
+- Final read-back: TEMP nodes disabled, original input code and route to Identify Business restored, Response Guard disconnected. CRM T-137/T-140 and Product Evidence T-139/T-143 prompt rules preserved; legacy disconnected warnings unchanged.
+- T-142 / Execution 2425: 6 result IDs, 5 visible rows, one omitted. Product Evidence coverage object correct but no limitation; CRM asked brand; Strategy/Writer marked complete. Guard disclosed incomplete results and returned review_required. PASS WITH LIMITATIONS for Guard disclosure; upstream contract FAIL.
+- T-143 Product Evidence truncation rule is patched/read back, but manual execution was blocked before an execution ID returned. Status BLOCKED; snapshot `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
+- Next: retry exact T-142 fixture when execution is available; no additional patch before test.
+
 ## Current known checkpoint after T-141 — updated 2026-10-12
 
 - Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `dd632558-2ff0-4c72-90d6-38ab7764fe13`, updatedAt `2026-10-12T16:36:31.945Z`, 71 nodes, inactive/unpublished, triggerCount=0.
