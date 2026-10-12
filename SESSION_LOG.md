@@ -1,3 +1,14 @@
+## T-132 — read-only graph audit; Request Validator branch is disconnected (2026-10-12)
+
+- Read-only live audit of `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `aa87d513-ed68-46c5-b64f-4f0e39c3fc94`, 71 nodes, inactive/unpublished, zero triggers.
+- **High-severity structural finding:** `Request Validator` receives data from `Merge1` and its Groq model but has no outgoing connection. `Parse Validator Output` has no incoming connection, yet its output is connected to `Merge2` input 1. Parser code explicitly reads `$input.first().json.output`, parses JSON, and validates `action` and `reason`, which strongly indicates it is intended to parse Request Validator's response.
+- `Merge2` uses `combineByPosition`, with input 0 from `Merge1` and input 1 from the disconnected parser. Current graph therefore cannot deliver the validator result to the parser; likely impact is a broken validation/merge branch. This is a confirmed disconnection; full-path runtime impact has not yet been tested.
+- Minimal repair candidate only: add main edge `Request Validator` output 0 -> `Parse Validator Output` input 0. No change was made pending user approval. If approved, make only this edge change, read back the graph, run one synthetic validator-branch test and inspect the path through `Merge2` and `If`; do not change Merge2 mode or downstream routing in the same test.
+- Separate finding: `Edit Fields` has no inbound edge and contains a hard-coded test payload, likely a legacy/manual input. The only trigger node is disabled `TEMP Caller Test Trigger`; no normal webhook/chat/execute-workflow trigger was found. This workflow is not verified as independently triggerable/production-ready. Do not reconnect or delete nodes without clarifying intended invocation.
+- Snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`.
+- Workflow remains inactive/unpublished, TEMP caller nodes disabled, original TEMP input and route restored, Response Guard disconnected. No graph changes, external data writes or outbound messages in T-132.
+- **Next:** ask user to approve the one-edge validator repair, or stop at read-only audit.
+
 ## T-131 — exact-versus-similar product variant attribution (2026-10-12)
 
 - Synthetic required product retrieval was partial and returned two records: exact requested model `خودکار ژل آبی مدل G2` with `Price=null`, and distinct variant `خودکار ژل آبی مدل G2 Pro` with `Price=45000`, `Inventory=5`.
