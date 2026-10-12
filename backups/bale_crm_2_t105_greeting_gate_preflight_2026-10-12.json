@@ -1,0 +1,89 @@
+{
+  "captured_date": "2026-10-12",
+  "test_id": "T-105",
+  "type": "targeted node and connection snapshot; not full workflow export",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "48c02d43-32e5-41da-b0b5-7476206b3281",
+    "updatedAt": "2026-10-12T06:07:11.059Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "nodes": {
+    "TEMP Caller Test Trigger": {
+      "type": "n8n-nodes-base.manualTrigger",
+      "disabled": true,
+      "parameters": {}
+    },
+    "TEMP Caller Test Input": {
+      "type": "n8n-nodes-base.code",
+      "disabled": true,
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      }
+    },
+    "Request Validator": {
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "parameters": {
+        "promptType": "define",
+        "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nMINIMAL BUSINESS AND CUSTOMER CONTEXT:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  const available_domains = Object.keys(sources).filter(domain => {\n    const src = sources[domain] || {};\n    const dc = configs[domain] || {};\n    return Boolean((src.source_name || src.source || dc.source) &&\n      (dc.retrieval || dc.record_id || dc.result_fields));\n  });\n\n  const msg = String($json.User_Message || \"\");\n  const normalizedMsg = msg.normalize(\"NFKC\")\n    .replace(/[\\u200B-\\u200F\\uFEFF]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim()\n    .toLowerCase();\n  const wordCount = normalizedMsg ? normalizedMsg.split(/\\s+/).length : 0;\n  const followupCue = /(همون|همان|همونی|قبلی|دفعه\\s*قبل|مثل\\s*قبل|اون\\s*یکی|قیمتش|موجوده|کدوم|چرا|previous|last\\s*time|same\\s+as\\s+before|that\\s+one|which\\s+one|what\\s+about\\s+it|why)/i.test(normalizedMsg);\n  const historyCue = /(آخرین|سابقه|خرید\\s*قبلی|سرویس\\s*قبلی|تاریخچه|previously|last\\s+purchase|last\\s+service|customer\\s+history|history)/i.test(normalizedMsg);\n  const preferenceCue = /(پیشنهاد|مناسب|بهترین|بهتر|مقایسه|کیفیت|قیمت|هزینه|ارزان|ارزون|گران|گرون|بودجه|ترجیح|اولویت|recommend|suggest|best|suitable|compare|quality|price|cost|cheap|budget|prefer|preference)/i.test(normalizedMsg);\n  const personalCue = /(برای\\s*من|برام|ماشینم|خودم|my\\s+car|my\\s+vehicle|for\\s+me)/i.test(normalizedMsg);\n  const needsContext = wordCount <= 5 || followupCue || historyCue || preferenceCue || personalCue;\n  const needsHistory = historyCue || followupCue;\n  const c = $json.customer_context || {};\n\n  const compactContext = needsContext ? {\n    summary: String(c.summaries?.conversation_summary || c.summaries?.memory_summary || \"\").slice(0, 300),\n    facts: Object.fromEntries(\n      Object.entries(c.facts || {})\n        .map(([key, items]) => [\n          key,\n          Array.isArray(items)\n            ? items.slice(-2).map(v => ({ value: v.value, status: v.status }))\n            : []\n        ])\n        .filter(([, items]) => items.length > 0)\n    ),\n    last_purchase: needsHistory ? (c.purchase_history?.last_purchase || null) : null,\n    last_service: needsHistory ? (c.service_history?.last_service || null) : null,\n    recent_turns: (wordCount <= 5 || followupCue || historyCue)\n      ? (c.recent_turns?.items || []).slice(-3).map(t => ({\n          customer: String(t.customer_message || \"\").slice(0, 180),\n          assistant: String(t.assistant_response || \"\").slice(0, 120)\n        }))\n      : []\n  } : null;\n\n  return {\n    business: {\n      type: cfg.business?.type || $json.business_type || null,\n      category: cfg.business?.category || $json.business_category || null,\n      summary: String(cfg.business?.summary || $json.business_summary || \"\").slice(0, 300),\n      areas: (cfg.business?.areas || $json.business_areas || []).slice(0, 5)\n    },\n    available_domains,\n    customer_status: $json.customer_status || \"unknown\",\n    customer_context: compactContext\n  };\n})()) }}\n\nReturn the decision JSON only.",
+        "options": {
+          "systemMessage": "# ROLE\nClassify only whether the current message should enter business planning.\n\n# OUTPUT\nReturn exactly one JSON object:\n{\"action\":\"planner\",\"reason\":\"business_request\"}\nor {\"action\":\"direct_reply\",\"reason\":\"casual_message\"}\nor {\"action\":\"direct_reply\",\"reason\":\"clarification_required\"}\n\n# RULES\n- Greetings, thanks, acknowledgements, farewells and other clearly casual messages that need no business data: direct_reply / casual_message.\n- A business request about offers, products, services, price, availability, specifications, compatibility, history or a supported action: planner / business_request.\n- A short follow-up such as “قیمتش؟” or “همونو می‌خوام” is a business request if the supplied recent context makes it understandable.\n- Use clarification_required only when the user is seeking business help but the intent remains fundamentally unclear even with the supplied context.\n- Missing optional details alone are not grounds for clarification; let planning decide what information is needed.\n- Use only the supplied current message and compact context.\n\n# NEVER\nDo not choose a domain, create tasks, retrieve data, answer the customer, alter memory, or invent business capabilities.\nReturn valid JSON only."
+        }
+      }
+    },
+    "Parse Validator Output": {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Parse Validator Output\n// Converts the LLM response into structured workflow fields.\n\nconst data = $input.first()?.json || {};\n\nconst rawOutput = data.output;\n\nif (!rawOutput) {\n  throw new Error(\"Validator output is empty.\");\n}\n\nlet parsed;\n\ntry {\n  const clean = String(rawOutput)\n    .replace(/```json/gi, \"\")\n    .replace(/```/g, \"\")\n    .trim();\n\n  parsed = JSON.parse(clean);\n} catch (error) {\n  throw new Error(\n    \"Invalid JSON in Request Validator output:\\n\\n\" + rawOutput\n  );\n}\n\nconst allowedActions = [\"planner\", \"direct_reply\"];\n\nif (!allowedActions.includes(parsed.action)) {\n  throw new Error(\n    `Invalid validator action: ${parsed.action}`\n  );\n}\n\nif (!parsed.reason) {\n  throw new Error(\"Validator reason is missing.\");\n}\n\nreturn [\n  {\n    json: {\n      ...data,\n      action: parsed.action,\n      reason: parsed.reason\n    }\n  }\n];"
+      }
+    }
+  },
+  "connections": {
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Validator": {
+      "main": [
+        [
+          {
+            "node": "Parse Validator Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Guard": null
+  },
+  "safety": {
+    "workflow_inactive_unpublished": true,
+    "no_real_messages": true,
+    "no_live_sheets_crm_qdrant_io": true,
+    "no_sender_route": true
+  }
+}
