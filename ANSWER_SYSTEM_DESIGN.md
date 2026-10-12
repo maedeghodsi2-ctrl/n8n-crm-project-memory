@@ -185,7 +185,7 @@
 
 ## 9. مسیر پیاده‌سازی و اعتبارسنجی — به‌روزشده پس از T-127
 1. پیش از هر تغییر، نسخهٔ زنده و safety metadata را بخوان؛ snapshot هدفمند ذخیره کن؛ فقط یک فرضیه و یک تغییر در هر تست.
-2. T-136: preserve the same-name consistent-price two-row input from T-135; change only the second Product_ID to a distinct synthetic ID, to isolate duplicate identity from the presence of multiple candidates.
+2. T-137: patch only CRM Question Prioritizer's systemMessage with a strict final override for direct factual queries whose matching candidate values agree; replay exact T-136 envelope. Do not change Product Evidence/Strategy/Writer/Guard in this test.
 3. سپس ماتریس generic را برای product-only, service-only, mixed-domain, multi-intent, multi-product, empty/error/missing_result/partial/truncation، reference ambiguity، CRM memory, malformed agent output و timeouts تکمیل کن؛ هر نتیجه PASS, PASS WITH LIMITATIONS, FAIL, BLOCKED یا UNTESTED ثبت شود.
 4. برای هر gap یک reproduction مستقل بساز؛ سپس به‌عنوان prompt/node defect، data contract issue، orchestration/merge defect یا demonstrated architectural limitation طبقه‌بندی کن. تنها دستهٔ آخر توجیه بحث بازطراحی ساختاری است؛ تعداد Agentها را از پیش کافی یا ناکافی اعلام نکن.
 5. تا تصمیم جداگانهٔ کاربر، workflow inactive/unpublished بماند؛ هیچ sender path، پیام واقعی، Sheet writeback یا Qdrant/CRM write وارد این مرحله نشود.
@@ -360,3 +360,11 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - This rules out price conflict as the sole cause of the unrelated brand question. It correlates with duplicate/multiple candidate rows, but whether the duplicated Product_ID or cardinality in general triggers it is not yet distinguished. This is not proof of architectural insufficiency.
 - Snapshot evidence: `backups/bale_crm_2_t135_consistent_duplicate_price_preflight_2026-10-12.json`; `backups/bale_crm_2_t135_execution2418_postcleanup_2026-10-12.json`.
 - Next: T-136, same-name same-price multiple candidates but with distinct Product_IDs, changing only the second ID.
+
+
+## 8.10 Evidence T-136 — multiple same-name candidates with unique IDs and agreeing facts (Execution 2419)
+
+- Two candidates had distinct IDs (`SYNTH-PROD-A3`, `SYNTH-PROD-A3-B`) but identical Name «دفتر طراحی A3», Price=89000, Inventory=4, Brand=null; retrieval was successful/complete and customer preference explicitly said no brand preference.
+- CRM Question Prioritizer still asked for brand with `reason_codes=["disambiguation_needed"]`; Product Evidence exposed both source records but no limitation/reason code; Strategy moved to `clarify` and omitted a usable `Price` evidence field; Writer returned only the question plus raw unresolved `price`; Guard reported `passed` despite that contract mismatch.
+- The defect is now correlated with multiple candidates generally, not just duplicate IDs or conflicting prices. First remediation hypothesis is prompt following/question priority in CRM Question Prioritizer, with insufficient Guard validation as a separate downstream gap. A one-node prompt patch and exact replay will test the first hypothesis. This is not proof of architectural insufficiency.
+- Snapshot evidence: `backups/bale_crm_2_t136_distinct_product_ids_preflight_2026-10-12.json`; `backups/bale_crm_2_t136_execution2419_postcleanup_2026-10-12.json`.
