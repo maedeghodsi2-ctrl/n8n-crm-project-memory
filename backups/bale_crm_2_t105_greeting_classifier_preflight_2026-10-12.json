@@ -1,0 +1,72 @@
+{
+  "captured_date": "2026-10-12",
+  "test_id": "T-105",
+  "purpose": "Greeting-only request classification; main output of Request Validator is disconnected",
+  "type": "targeted node/connection snapshot; not full workflow export",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "be826e1a-49f7-4dc1-a43b-94a0e91f56d7",
+    "updatedAt": "2026-10-12T06:08:38.629Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "nodes": {
+    "TEMP Caller Test Trigger": {
+      "type": "n8n-nodes-base.manualTrigger",
+      "disabled": false,
+      "parameters": {}
+    },
+    "TEMP Caller Test Input": {
+      "type": "n8n-nodes-base.code",
+      "disabled": false,
+      "parameters": {
+        "jsCode": "return [{ json: {\"User_ID\":\"synthetic-t105\",\"User_Message\":\"سلام\",\"User_Profile\":\"synthetic_test\",\"business_type\":\"automotive\",\"business_category\":\"اتو سرویس\",\"business_summary\":\"Synthetic classification only\",\"business_areas\":[\"باتری\",\"روغن موتور\"],\"business_config\":{\"business\":{\"type\":\"automotive\",\"category\":\"اتو سرویس\",\"summary\":\"Synthetic classification only\",\"areas\":[\"باتری\",\"روغن موتور\"]},\"data_sources\":{},\"domain_configs\":{}},\"customer_status\":\"returning\",\"customer_context\":{\"exists\":true,\"summaries\":{\"conversation_summary\":\"Greeting only; no business request.\"},\"recent_turns\":{\"items\":[]},\"facts\":{}}} }];"
+      }
+    },
+    "Request Validator": {
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "parameters": {
+        "promptType": "define",
+        "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nMINIMAL BUSINESS AND CUSTOMER CONTEXT:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  const available_domains = Object.keys(sources).filter(domain => {\n    const src = sources[domain] || {};\n    const dc = configs[domain] || {};\n    return Boolean((src.source_name || src.source || dc.source) &&\n      (dc.retrieval || dc.record_id || dc.result_fields));\n  });\n\n  const msg = String($json.User_Message || \"\");\n  const normalizedMsg = msg.normalize(\"NFKC\")\n    .replace(/[\\u200B-\\u200F\\uFEFF]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim()\n    .toLowerCase();\n  const wordCount = normalizedMsg ? normalizedMsg.split(/\\s+/).length : 0;\n  const followupCue = /(همون|همان|همونی|قبلی|دفعه\\s*قبل|مثل\\s*قبل|اون\\s*یکی|قیمتش|موجوده|کدوم|چرا|previous|last\\s*time|same\\s+as\\s+before|that\\s+one|which\\s+one|what\\s+about\\s+it|why)/i.test(normalizedMsg);\n  const historyCue = /(آخرین|سابقه|خرید\\s*قبلی|سرویس\\s*قبلی|تاریخچه|previously|last\\s+purchase|last\\s+service|customer\\s+history|history)/i.test(normalizedMsg);\n  const preferenceCue = /(پیشنهاد|مناسب|بهترین|بهتر|مقایسه|کیفیت|قیمت|هزینه|ارزان|ارزون|گران|گرون|بودجه|ترجیح|اولویت|recommend|suggest|best|suitable|compare|quality|price|cost|cheap|budget|prefer|preference)/i.test(normalizedMsg);\n  const personalCue = /(برای\\s*من|برام|ماشینم|خودم|my\\s+car|my\\s+vehicle|for\\s+me)/i.test(normalizedMsg);\n  const needsContext = wordCount <= 5 || followupCue || historyCue || preferenceCue || personalCue;\n  const needsHistory = historyCue || followupCue;\n  const c = $json.customer_context || {};\n\n  const compactContext = needsContext ? {\n    summary: String(c.summaries?.conversation_summary || c.summaries?.memory_summary || \"\").slice(0, 300),\n    facts: Object.fromEntries(\n      Object.entries(c.facts || {})\n        .map(([key, items]) => [\n          key,\n          Array.isArray(items)\n            ? items.slice(-2).map(v => ({ value: v.value, status: v.status }))\n            : []\n        ])\n        .filter(([, items]) => items.length > 0)\n    ),\n    last_purchase: needsHistory ? (c.purchase_history?.last_purchase || null) : null,\n    last_service: needsHistory ? (c.service_history?.last_service || null) : null,\n    recent_turns: (wordCount <= 5 || followupCue || historyCue)\n      ? (c.recent_turns?.items || []).slice(-3).map(t => ({\n          customer: String(t.customer_message || \"\").slice(0, 180),\n          assistant: String(t.assistant_response || \"\").slice(0, 120)\n        }))\n      : []\n  } : null;\n\n  return {\n    business: {\n      type: cfg.business?.type || $json.business_type || null,\n      category: cfg.business?.category || $json.business_category || null,\n      summary: String(cfg.business?.summary || $json.business_summary || \"\").slice(0, 300),\n      areas: (cfg.business?.areas || $json.business_areas || []).slice(0, 5)\n    },\n    available_domains,\n    customer_status: $json.customer_status || \"unknown\",\n    customer_context: compactContext\n  };\n})()) }}\n\nReturn the decision JSON only.",
+        "options": {
+          "systemMessage": "# ROLE\nClassify only whether the current message should enter business planning.\n\n# OUTPUT\nReturn exactly one JSON object:\n{\"action\":\"planner\",\"reason\":\"business_request\"}\nor {\"action\":\"direct_reply\",\"reason\":\"casual_message\"}\nor {\"action\":\"direct_reply\",\"reason\":\"clarification_required\"}\n\n# RULES\n- Greetings, thanks, acknowledgements, farewells and other clearly casual messages that need no business data: direct_reply / casual_message.\n- A business request about offers, products, services, price, availability, specifications, compatibility, history or a supported action: planner / business_request.\n- A short follow-up such as “قیمتش؟” or “همونو می‌خوام” is a business request if the supplied recent context makes it understandable.\n- Use clarification_required only when the user is seeking business help but the intent remains fundamentally unclear even with the supplied context.\n- Missing optional details alone are not grounds for clarification; let planning decide what information is needed.\n- Use only the supplied current message and compact context.\n\n# NEVER\nDo not choose a domain, create tasks, retrieve data, answer the customer, alter memory, or invent business capabilities.\nReturn valid JSON only."
+        }
+      }
+    }
+  },
+  "connections": {
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Request Validator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Validator": null
+  },
+  "safety": {
+    "workflowInactiveUnpublished": true,
+    "validatorMainOutputDisconnected": true,
+    "noSendNodesInRoute": true,
+    "syntheticGreetingOnly": true
+  }
+}
