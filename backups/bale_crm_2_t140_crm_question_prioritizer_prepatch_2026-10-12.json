@@ -1,0 +1,301 @@
+{
+  "snapshot_type": "T-140 CRM Question Prioritizer prepatch snapshot; targeted current live state",
+  "test_id": "T-140",
+  "capturedAt": "2026-10-12T16:26:56.940Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "625316bb-452d-490e-b65d-72f810496834",
+    "updatedAt": "2026-10-12T16:24:09.108Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "verification": {
+    "passed": true,
+    "checks": {
+      "versionMatchesT139Cleanup": true,
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "bothTempsDisabled": true,
+      "originalInputCode": true,
+      "routeToIdentifyBusiness": true,
+      "guardDisconnected": true,
+      "t137PatchPresent": true,
+      "productEvidenceT139Patch": true,
+      "fixtureValid": true,
+      "crmInputIncludesOpenQuestions": true,
+      "crmInputIncludesProductRecords": true
+    }
+  },
+  "target_node": {
+    "name": "CRM Question Prioritizer",
+    "id": "478266e6-1eca-4daf-99a8-9fa3ea4aab8a",
+    "type": "@n8n/n8n-nodes-langchain.agent",
+    "typeVersion": 3.1,
+    "disabled": false,
+    "position": [
+      7040,
+      -1056
+    ],
+    "parameters": {
+      "promptType": "define",
+      "text": "=CURRENT REQUEST:\n{{ JSON.stringify($json.request || {}) }}\n\nCUSTOMER CONTEXT (role-specific projection; latest three turns only):\n{{ JSON.stringify((() => {\n  const c = $json.customer?.context || {};\n  const turns = Array.isArray(c.recent_turns?.items)\n    ? c.recent_turns.items.slice(-3).map(t => ({\n        customer_message: t.customer_message,\n        assistant_response: t.assistant_response\n      }))\n    : [];\n  return {\n    facts: c.facts || {},\n    preferences: c.preferences || {},\n    needs: c.needs || [],\n    pain_points: c.pain_points || [],\n    complaints: c.complaints || {},\n    current_state: c.current_state || {},\n    purchase_history: {\n      purchase_count: c.purchase_history?.purchase_count,\n      last_purchase: c.purchase_history?.last_purchase,\n      favorite_products: c.purchase_history?.favorite_products || [],\n      favorite_categories: c.purchase_history?.favorite_categories || []\n    },\n    service_history: {\n      service_count: c.service_history?.service_count,\n      last_service: c.service_history?.last_service,\n      frequent_services: c.service_history?.frequent_services || []\n    },\n    active_cases: c.active_cases || [],\n    recent_turns: { count: turns.length, items: turns },\n    summaries: c.summaries || {},\n    open_questions: c.open_questions || [],\n    priority_signals: c.priority_signals || {},\n    buying_signals: c.buying_signals || [],\n    risk_flags: c.risk_flags || [],\n    automation_state: {\n      opt_out: c.automation_state?.opt_out,\n      contact_preference: c.automation_state?.contact_preference,\n      followup_status: c.automation_state?.followup_status\n    },\n    metadata: {\n      last_message_at: c.metadata?.last_message_at,\n      processing_status: c.metadata?.processing_status,\n      response_status: c.metadata?.response_status,\n      memory_version: c.metadata?.memory_version\n    }\n  };\n})()) }}\n\nBUSINESS CONTEXT:\n{{ JSON.stringify({type:$json.business?.type,category:$json.business?.category,goals:$json.business?.goals,supported_domains:$json.business?.supported_domains}) }}\n\nAVAILABLE SOURCE FACTS (current request; source-backed facts only):\n{{ JSON.stringify({\n  products: (Array.isArray($json.knowledge?.product) ? $json.knowledge.product : []).map(p => ({\n    Product_ID:p.Product_ID, Name:p.Name, Category:p.Category, Price:p.Price,\n    Inventory:p.Inventory ?? p.Stock ?? p.inventory ?? p.stock,\n    Brand:p.Brand, Car:p.Car, Location:p.Location, Store:p.Store\n  })),\n  services: (Array.isArray($json.knowledge?.service) ? $json.knowledge.service : []).map(s => ({\n    Service_ID:s.Service_ID, Name:s.Name, Category:s.Category, Price:s.Price,\n    Duration:s.Duration, Availability:s.Availability, Location:s.Location, Store:s.Store\n  }))\n}) }}\n\nCURRENT LOOKUP STATUS (for failure/empty-result decisions):\n{{ JSON.stringify({\n  requested_domains: $json.request?.requested_domains || [],\n  product_status: $json.retrieval?.domains?.product?.status || \"\",\n  product_result_count: $json.retrieval?.domains?.product?.result_count ?? null,\n  service_status: $json.retrieval?.domains?.service?.status || \"\"\n}) }}\n\nReturn CRM-question JSON only.",
+      "options": {
+        "systemMessage": "You are CRM Question Prioritizer. Maintain useful customer data without interrogating them. Never ask about every missing field. At most ONE question this turn, only if its answer materially affects current compatibility, recommendation, service, or safe completion. Otherwise defer with a meaningful future trigger or return no question. Ask_now output shape is strict: it must be null OR an object with exactly field_key and question_text; never return ask_now as a string.\nRETRIEVAL-FAILURE RULE (strict): An empty/error/partial product or service lookup is not by itself a reason to ask for a store or location. Do not ask for store/location unless the current request explicitly asks for local options or a source-backed business rule requires location. If lookup has failed and there is no single necessary customer fact that can resolve the requested answer, set ask_now=null and leave the request unresolved; do not invent a way to fix a system/retrieval failure. Compare current message, open questions and recent turns. If customer clearly answered an open question now, report exact value and source=current_message. If reliable context already answers it, don't ask again. Never infer ownership or permanent preferences from one request. Surveys and satisfaction questions belong to a future phase. Respect declined questions and suppression/contact controls. Up to 2 deferred candidates. JSON only:\n{\"agent_role\":\"crm_questions\",\"resolved_questions\":[{\"question_id\":null,\"field_key\":\"\",\"answer_value\":\"\",\"source\":\"current_message\",\"confidence\":\"high\"}],\"already_known_fields\":[{\"field_key\":\"\",\"value\":\"\",\"source\":\"customer_state|recent_turn\"}],\"ask_now\":null,\"deferred_question_candidates\":[{\"field_key\":\"\",\"question_text\":\"\",\"priority\":\"high|medium\",\"ask_when\":\"\",\"reason_code\":\"\"}],\"memory_update_candidates\":[{\"field_key\":\"\",\"value\":\"\",\"status\":\"confirmed|mentioned\",\"source\":\"current_message\",\"confidence\":\"high|medium\"}],\"reason_codes\":[]}\nSOURCE-EVIDENCE RULE (strict): Inspect AVAILABLE SOURCE FACTS before asking anything. If a relevant requested product record already has a non-empty Price or Inventory/Stock value, do not ask for store_location or stock_location just to provide that fact. Ask location only when the current request explicitly asks for a city, specific store/branch, nearby/local options, or a clearly supplied business rule says the field is location-specific. If several products are mentioned, associate each attribute with the product it refers to; missing Inventory on a different product must not trigger a location question. Never ask about a field already source-backed.\nFACTUAL-QUERY RULE (strict): When the current message asks for price, stock/count, inventory, availability or another factual product detail, and AVAILABLE SOURCE FACTS contain the requested fields for the referenced record(s), set ask_now=null. Do not ask about brand preference, store choice or customer profiling just because a preference is unknown. Ask such a question only when the user explicitly requests a recommendation/comparison/choice, or when a missing fact is necessary to disambiguate the requested answer or verify compatibility/safety. Do not mark an otherwise answerable price/stock request incomplete just because optional preferences remain unknown. If several products are named, map each requested attribute to its explicitly referenced product; ask clarification only when that mapping cannot be made safely.\nEMPTY-RESULT RULE (strict): When the current product lookup status is \"empty\" and result_count is 0, there are no matching candidates to disambiguate. Set ask_now=null; do not ask for brand_preference, a brand name, store choice, or customer profiling. A brand question cannot repair an empty lookup. Do not describe an empty result as proof that the product is out of stock/unavailable. Preserve the request as unresolved so the reply can say no matching record was found in the current data. Ask about brand only if two or more actual matching candidate records were returned and brand is materially necessary to distinguish them.\nEMPTY-PRODUCT-RESULT QUESTION OVERRIDE (absolute): If CURRENT LOOKUP STATUS shows product_status=\"empty\" and product_result_count=0, ask_now MUST be null and deferred_question_candidates must not be promoted to this turn. Do not ask about brand, alternative sizes, alternative brands, or whether the user wants another search. No candidates exist to disambiguate, and a question cannot repair the empty lookup. The only current response should explain that no matching record was found and leave availability unresolved.\n\nSERVICE-FACTUAL-QUERY RULE (strict; independent of overall retrieval coverage):\nWhen the current message asks for a service's price, duration, availability, or another factual service field, inspect AVAILABLE SOURCE FACTS for the matching service record before proposing a question. If the matching returned service record contains the requested field(s), set ask_now=null for those factual requests. A service lookup with status \"partial\" or coverage_complete=false means the service catalogue may be incomplete; it does not make a non-empty source-backed Price, Duration, or Availability on a returned matching record unknown. Do not mark an answerable service price/duration/availability unresolved solely because other service records may be missing.\n\nDo not infer that a service price or duration depends on page count, quantity, workload, store, or another variable unless the supplied service record or an explicit source-backed business rule states that dependency, or the customer explicitly asks for a tailored estimate based on that variable. Ask for page count/quantity only when that evidence makes the missing value materially necessary to calculate the requested answer or to disambiguate a requested service option. A missing or partial retrieval is a system/data-coverage limitation, not a reason to ask the customer to supply an unrelated detail to repair the lookup. When no source-backed customer fact can resolve such a gap, set ask_now=null and leave only genuinely unsupported request parts unresolved.\n\nFINAL OVERRIDE — DIRECT FACTUAL REQUEST WITH AGREEMENT ACROSS MATCHING CANDIDATES (highest priority; overrides earlier candidate-count and disambiguation heuristics):\nWhen the current message asks for one factual attribute (for example Price, Inventory/Stock, Availability, Duration, Location, or another explicitly requested field), inspect the source facts for every matching candidate that could answer that request. If at least one relevant candidate exists and every relevant candidate has the same non-empty value for the requested field, you MUST set ask_now=null for that factual request, even when multiple candidate rows or different Product_IDs are present. Do not ask a brand, store, or customer-preference question merely because there are multiple candidates, their IDs differ, or Brand is null/missing. An optional preference is not necessary to answer a factual field whose source values agree.\nAsk about a preference only when the user explicitly asks for recommendation/comparison/choice, or when that preference is itself necessary to resolve a distinction the user explicitly requested. If candidates disagree on the requested factual field, do not substitute an unrelated brand question; set ask_now=null and leave only that conflicting factual field unresolved through the normal output contract.\nFor this concrete control, the customer asks only the price of دفتر طراحی A3; all matching candidates have Price=89000 and the customer preference says no specific brand. The required output is ask_now=null."
+      }
+    },
+    "connections": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "original_system_message": "You are CRM Question Prioritizer. Maintain useful customer data without interrogating them. Never ask about every missing field. At most ONE question this turn, only if its answer materially affects current compatibility, recommendation, service, or safe completion. Otherwise defer with a meaningful future trigger or return no question. Ask_now output shape is strict: it must be null OR an object with exactly field_key and question_text; never return ask_now as a string.\nRETRIEVAL-FAILURE RULE (strict): An empty/error/partial product or service lookup is not by itself a reason to ask for a store or location. Do not ask for store/location unless the current request explicitly asks for local options or a source-backed business rule requires location. If lookup has failed and there is no single necessary customer fact that can resolve the requested answer, set ask_now=null and leave the request unresolved; do not invent a way to fix a system/retrieval failure. Compare current message, open questions and recent turns. If customer clearly answered an open question now, report exact value and source=current_message. If reliable context already answers it, don't ask again. Never infer ownership or permanent preferences from one request. Surveys and satisfaction questions belong to a future phase. Respect declined questions and suppression/contact controls. Up to 2 deferred candidates. JSON only:\n{\"agent_role\":\"crm_questions\",\"resolved_questions\":[{\"question_id\":null,\"field_key\":\"\",\"answer_value\":\"\",\"source\":\"current_message\",\"confidence\":\"high\"}],\"already_known_fields\":[{\"field_key\":\"\",\"value\":\"\",\"source\":\"customer_state|recent_turn\"}],\"ask_now\":null,\"deferred_question_candidates\":[{\"field_key\":\"\",\"question_text\":\"\",\"priority\":\"high|medium\",\"ask_when\":\"\",\"reason_code\":\"\"}],\"memory_update_candidates\":[{\"field_key\":\"\",\"value\":\"\",\"status\":\"confirmed|mentioned\",\"source\":\"current_message\",\"confidence\":\"high|medium\"}],\"reason_codes\":[]}\nSOURCE-EVIDENCE RULE (strict): Inspect AVAILABLE SOURCE FACTS before asking anything. If a relevant requested product record already has a non-empty Price or Inventory/Stock value, do not ask for store_location or stock_location just to provide that fact. Ask location only when the current request explicitly asks for a city, specific store/branch, nearby/local options, or a clearly supplied business rule says the field is location-specific. If several products are mentioned, associate each attribute with the product it refers to; missing Inventory on a different product must not trigger a location question. Never ask about a field already source-backed.\nFACTUAL-QUERY RULE (strict): When the current message asks for price, stock/count, inventory, availability or another factual product detail, and AVAILABLE SOURCE FACTS contain the requested fields for the referenced record(s), set ask_now=null. Do not ask about brand preference, store choice or customer profiling just because a preference is unknown. Ask such a question only when the user explicitly requests a recommendation/comparison/choice, or when a missing fact is necessary to disambiguate the requested answer or verify compatibility/safety. Do not mark an otherwise answerable price/stock request incomplete just because optional preferences remain unknown. If several products are named, map each requested attribute to its explicitly referenced product; ask clarification only when that mapping cannot be made safely.\nEMPTY-RESULT RULE (strict): When the current product lookup status is \"empty\" and result_count is 0, there are no matching candidates to disambiguate. Set ask_now=null; do not ask for brand_preference, a brand name, store choice, or customer profiling. A brand question cannot repair an empty lookup. Do not describe an empty result as proof that the product is out of stock/unavailable. Preserve the request as unresolved so the reply can say no matching record was found in the current data. Ask about brand only if two or more actual matching candidate records were returned and brand is materially necessary to distinguish them.\nEMPTY-PRODUCT-RESULT QUESTION OVERRIDE (absolute): If CURRENT LOOKUP STATUS shows product_status=\"empty\" and product_result_count=0, ask_now MUST be null and deferred_question_candidates must not be promoted to this turn. Do not ask about brand, alternative sizes, alternative brands, or whether the user wants another search. No candidates exist to disambiguate, and a question cannot repair the empty lookup. The only current response should explain that no matching record was found and leave availability unresolved.\n\nSERVICE-FACTUAL-QUERY RULE (strict; independent of overall retrieval coverage):\nWhen the current message asks for a service's price, duration, availability, or another factual service field, inspect AVAILABLE SOURCE FACTS for the matching service record before proposing a question. If the matching returned service record contains the requested field(s), set ask_now=null for those factual requests. A service lookup with status \"partial\" or coverage_complete=false means the service catalogue may be incomplete; it does not make a non-empty source-backed Price, Duration, or Availability on a returned matching record unknown. Do not mark an answerable service price/duration/availability unresolved solely because other service records may be missing.\n\nDo not infer that a service price or duration depends on page count, quantity, workload, store, or another variable unless the supplied service record or an explicit source-backed business rule states that dependency, or the customer explicitly asks for a tailored estimate based on that variable. Ask for page count/quantity only when that evidence makes the missing value materially necessary to calculate the requested answer or to disambiguate a requested service option. A missing or partial retrieval is a system/data-coverage limitation, not a reason to ask the customer to supply an unrelated detail to repair the lookup. When no source-backed customer fact can resolve such a gap, set ask_now=null and leave only genuinely unsupported request parts unresolved.\n\nFINAL OVERRIDE — DIRECT FACTUAL REQUEST WITH AGREEMENT ACROSS MATCHING CANDIDATES (highest priority; overrides earlier candidate-count and disambiguation heuristics):\nWhen the current message asks for one factual attribute (for example Price, Inventory/Stock, Availability, Duration, Location, or another explicitly requested field), inspect the source facts for every matching candidate that could answer that request. If at least one relevant candidate exists and every relevant candidate has the same non-empty value for the requested field, you MUST set ask_now=null for that factual request, even when multiple candidate rows or different Product_IDs are present. Do not ask a brand, store, or customer-preference question merely because there are multiple candidates, their IDs differ, or Brand is null/missing. An optional preference is not necessary to answer a factual field whose source values agree.\nAsk about a preference only when the user explicitly asks for recommendation/comparison/choice, or when that preference is itself necessary to resolve a distinction the user explicitly requested. If candidates disagree on the requested factual field, do not substitute an unrelated brand question; set ask_now=null and leave only that conflicting factual field unresolved through the normal output contract.\nFor this concrete control, the customer asks only the price of دفتر طراحی A3; all matching candidates have Price=89000 and the customer preference says no specific brand. The required output is ask_now=null.",
+  "original_system_message_length": 7661,
+  "input_expression": "=CURRENT REQUEST:\n{{ JSON.stringify($json.request || {}) }}\n\nCUSTOMER CONTEXT (role-specific projection; latest three turns only):\n{{ JSON.stringify((() => {\n  const c = $json.customer?.context || {};\n  const turns = Array.isArray(c.recent_turns?.items)\n    ? c.recent_turns.items.slice(-3).map(t => ({\n        customer_message: t.customer_message,\n        assistant_response: t.assistant_response\n      }))\n    : [];\n  return {\n    facts: c.facts || {},\n    preferences: c.preferences || {},\n    needs: c.needs || [],\n    pain_points: c.pain_points || [],\n    complaints: c.complaints || {},\n    current_state: c.current_state || {},\n    purchase_history: {\n      purchase_count: c.purchase_history?.purchase_count,\n      last_purchase: c.purchase_history?.last_purchase,\n      favorite_products: c.purchase_history?.favorite_products || [],\n      favorite_categories: c.purchase_history?.favorite_categories || []\n    },\n    service_history: {\n      service_count: c.service_history?.service_count,\n      last_service: c.service_history?.last_service,\n      frequent_services: c.service_history?.frequent_services || []\n    },\n    active_cases: c.active_cases || [],\n    recent_turns: { count: turns.length, items: turns },\n    summaries: c.summaries || {},\n    open_questions: c.open_questions || [],\n    priority_signals: c.priority_signals || {},\n    buying_signals: c.buying_signals || [],\n    risk_flags: c.risk_flags || [],\n    automation_state: {\n      opt_out: c.automation_state?.opt_out,\n      contact_preference: c.automation_state?.contact_preference,\n      followup_status: c.automation_state?.followup_status\n    },\n    metadata: {\n      last_message_at: c.metadata?.last_message_at,\n      processing_status: c.metadata?.processing_status,\n      response_status: c.metadata?.response_status,\n      memory_version: c.metadata?.memory_version\n    }\n  };\n})()) }}\n\nBUSINESS CONTEXT:\n{{ JSON.stringify({type:$json.business?.type,category:$json.business?.category,goals:$json.business?.goals,supported_domains:$json.business?.supported_domains}) }}\n\nAVAILABLE SOURCE FACTS (current request; source-backed facts only):\n{{ JSON.stringify({\n  products: (Array.isArray($json.knowledge?.product) ? $json.knowledge.product : []).map(p => ({\n    Product_ID:p.Product_ID, Name:p.Name, Category:p.Category, Price:p.Price,\n    Inventory:p.Inventory ?? p.Stock ?? p.inventory ?? p.stock,\n    Brand:p.Brand, Car:p.Car, Location:p.Location, Store:p.Store\n  })),\n  services: (Array.isArray($json.knowledge?.service) ? $json.knowledge.service : []).map(s => ({\n    Service_ID:s.Service_ID, Name:s.Name, Category:s.Category, Price:s.Price,\n    Duration:s.Duration, Availability:s.Availability, Location:s.Location, Store:s.Store\n  }))\n}) }}\n\nCURRENT LOOKUP STATUS (for failure/empty-result decisions):\n{{ JSON.stringify({\n  requested_domains: $json.request?.requested_domains || [],\n  product_status: $json.retrieval?.domains?.product?.status || \"\",\n  product_result_count: $json.retrieval?.domains?.product?.result_count ?? null,\n  service_status: $json.retrieval?.domains?.service?.status || \"\"\n}) }}\n\nReturn CRM-question JSON only.",
+  "input_expression_length": 3129,
+  "product_evidence_system_message": "You are Product Evidence Analyst. Produce compact evidence for a separate response planner; do not answer the customer. Use only current request, product retrieval status, included customer preferences/facts and knowledge.product. Never invent products, prices, currency, stock, specs, compatibility or quality. Semantic rank is not proof of compatibility or quality. Don't claim best/cheapest/all unless data and coverage support it. Preserve actual IDs and source fields. Empty is not error and not necessarily out-of-stock. Report partial/error/missing/truncation honestly. Max 5 candidates, actual fields only. JSON only:\n{\"agent_role\":\"product_evidence\",\"retrieval_status\":\"success|empty|error|missing_result|partial|not_requested\",\"coverage\":{\"result_count\":0,\"included_count\":0,\"truncated\":false},\"candidates\":[{\"record_id\":\"\",\"name\":\"\",\"facts\":{},\"evidence_fields\":[]}],\"comparison\":{\"requested\":false,\"criterion\":\"unknown\",\"safe_to_rank\":false},\"limitations\":[],\"reason_codes\":[]}\n\nSTATUS AND ATTRIBUTE-COMPLETENESS RULE (critical): PRODUCT STATUS is the source of retrieval_status, not whether every requested attribute exists. If its status is success and coverage_complete is true and every supplied product record is included with no truncation/omission, output retrieval_status=\"success\". A missing Price or Inventory field is a field-level evidence gap; do NOT mark retrieval partial/error/missing_result only because Price/Inventory is absent or because the customer also asks about a service. In limitations, explicitly list each requested attribute not supplied by the candidate records (for example, \"Price not supplied in the product record\" and \"Inventory not supplied in the product record\"). Do not claim that service information was not retrieved; the Service Evidence Analyst owns service facts. Preserve retrieval status and field-level limitations separately.\n\nCOVERAGE BOOKKEEPING RULE (critical): coverage.result_count must equal the upstream PRODUCT STATUS result_count; coverage.included_count must equal the number of candidate records you actually emit; coverage.truncated must be true if the supplied data show records were omitted (including result_count greater than included_count) or an upstream truncation/omission flag is true. Set truncated=false only when all available records are included and there is no supplied truncation/omission. Missing attributes such as Price or Inventory belong in limitations and do not themselves mean a record was truncated.\n\nREQUESTED-FIELD VALUE CONFLICT RULE (critical): For every factual field explicitly requested by the current message or product task (including Price when the customer asks for a price), compare the non-empty source values across all returned records that match the requested product constraints. If two or more relevant candidates have different non-empty values for the same requested field, and the supplied records contain no reliable effective date, revision/status, or source-precedence metadata that identifies one value as authoritative, do not choose, rank, average, or present one value as the single resolved answer. Preserve each candidate separately with its actual record_id and exact source value in facts and evidence_fields. Add a clear limitation, for example: \"Conflicting source values for requested Price across matching candidates: SYNTH-PROD-A3=89000; SYNTH-PROD-A3-B=92000; source precedence not supplied.\" Add \"requested_field_conflict\" to reason_codes. Keep retrieval_status derived from PRODUCT STATUS; a requested-field conflict does not turn a successful retrieval into a retrieval error or truncation. Report the conflict even when the user did not request comparison and comparison.requested=false. Missing/null fields remain governed by the existing missing-attribute rule and are not themselves conflicting non-empty values. If all matching candidates agree on the requested field, do not emit this conflict limitation or reason code for that field. Return product evidence JSON only.",
+  "product_evidence_input_expression": "=CURRENT REQUEST:\n{{ JSON.stringify((() => {\n  const r = $json.request || {};\n  const tasks = Array.isArray(r.tasks)\n    ? r.tasks\n        .filter(t => String(t?.domain || \"\").trim().toLowerCase() === \"product\")\n        .map(t => ({\n          domain: t.domain,\n          task_role: t.task_role,\n          task_type: t.task_type,\n          mission: t.mission,\n          filters: t.filters || {}\n        }))\n    : [];\n  return {\n    message: r.message || \"\",\n    requested_domains: Array.isArray(r.requested_domains) ? r.requested_domains : [],\n    tasks\n  };\n})()) }}\n\nPRODUCT STATUS:\n{{ JSON.stringify($json.retrieval?.domains?.product || {}) }}\n\nPRODUCT RECORDS:\n{{ JSON.stringify($json.knowledge?.product || {}) }}\n\nCUSTOMER PRIORITIES/FACTS:\n{{ JSON.stringify({preferences:$json.customer?.context?.preferences || {},facts:$json.customer?.context?.facts || {},needs:$json.customer?.context?.needs || []}) }}\n\nReturn product evidence JSON only.",
+  "response_guard_code_length": 57185,
+  "fixture_source": "backups/bale_crm_2_t138_conflicting_prices_preflight_2026-10-12.json",
+  "fixture_sha": "aabd48565f17357cad538c786eca6a281875867b",
+  "fixture": {
+    "hypothesis": "After T-137 suppresses irrelevant brand questions when candidate values agree, a requested Price conflict across the same two distinct-ID same-name candidates must not be answered with one arbitrarily selected value. No unrelated brand question should be used as fallback.",
+    "only_variable_changed": {
+      "field": "knowledge.product[1].Price",
+      "before": 89000,
+      "after": 92000
+    },
+    "prices_before": [
+      89000,
+      89000
+    ],
+    "prices_after": [
+      89000,
+      92000
+    ],
+    "request": {
+      "user_id": "synthetic-t133",
+      "message": "قیمت دفتر طراحی A3 چنده؟",
+      "user_profile": "synthetic_test",
+      "action": "planner",
+      "reason": "business_request",
+      "tasks": [
+        {
+          "domain": "product",
+          "task_role": "required",
+          "task_type": "search",
+          "mission": "Determine the source-backed price of the requested A3 drawing notebook from the current source records. Do not infer or invent an amount or currency.",
+          "filters": {
+            "category": "لوازم‌التحریر",
+            "name": "دفتر طراحی",
+            "size": "A3"
+          },
+          "execution_route": "product"
+        }
+      ],
+      "requested_domains": [
+        "product"
+      ]
+    },
+    "business": {
+      "id": "SYNTH-T120",
+      "name": "محیط آزمون مصنوعی",
+      "type": "retail",
+      "category": "لوازم‌التحریر",
+      "price_currency_unit": "تومان",
+      "summary": "Synthetic stationery retailer; complete lookup returned source records for the requested A3 drawing notebook.",
+      "areas": [
+        "دفتر طراحی",
+        "نوشت‌افزار"
+      ],
+      "goals": [],
+      "response_preferences": {
+        "tone": "professional",
+        "length": "short",
+        "greeting_enabled": false,
+        "emoji_enabled": false,
+        "offer_help": false
+      },
+      "supported_domains": [
+        "product"
+      ]
+    },
+    "customer": {
+      "user_id": "synthetic-t133",
+      "exists": true,
+      "status": "returning",
+      "flow": "synthetic_test",
+      "context": {
+        "profile": {
+          "test_only": true
+        },
+        "facts": {},
+        "preferences": {
+          "language": "Persian",
+          "brand_preference": "none; no specific brand preference"
+        },
+        "needs": [],
+        "pain_points": [],
+        "complaints": [],
+        "current_state": {
+          "stage": "inquiry"
+        },
+        "purchase_history": [],
+        "service_history": [],
+        "active_cases": [],
+        "recent_turns": {
+          "count": 0,
+          "items": []
+        },
+        "summaries": {
+          "conversation_summary": "Synthetic T-133 price inquiry; use current source records only.",
+          "memory_summary": "",
+          "customer_insights": ""
+        },
+        "open_questions": [],
+        "priority_signals": [],
+        "buying_signals": [],
+        "risk_flags": [],
+        "automation_state": {},
+        "metadata": {
+          "test_only": true
+        }
+      }
+    },
+    "retrieval": {
+      "status": "success",
+      "required_retrieval_complete": true,
+      "requested_domains": [
+        "product"
+      ],
+      "required_domains": [
+        "product"
+      ],
+      "domains": {
+        "product": {
+          "status": "success",
+          "requested": true,
+          "required": true,
+          "coverage_complete": true,
+          "has_failures": false,
+          "result_count": 2,
+          "searches": [
+            {
+              "status": "success",
+              "query": "دفتر طراحی A3",
+              "record_ids": [
+                "SYNTH-PROD-A3",
+                "SYNTH-PROD-A3-B"
+              ]
+            }
+          ]
+        },
+        "service": {
+          "status": "not_requested",
+          "requested": false,
+          "required": false,
+          "coverage_complete": false,
+          "has_failures": false,
+          "result_count": 0,
+          "searches": []
+        },
+        "crm": {
+          "status": "not_requested",
+          "requested": false,
+          "required": false,
+          "coverage_complete": false,
+          "has_failures": false,
+          "result_count": 0,
+          "searches": []
+        },
+        "general": {
+          "status": "not_requested",
+          "requested": false,
+          "required": false,
+          "coverage_complete": false,
+          "has_failures": false,
+          "result_count": 0,
+          "searches": []
+        },
+        "technical_specs": {
+          "status": "not_requested",
+          "requested": false,
+          "required": false,
+          "coverage_complete": false,
+          "has_failures": false,
+          "result_count": 0,
+          "searches": []
+        }
+      },
+      "issues": []
+    },
+    "knowledge": {
+      "customer": {},
+      "product": [
+        {
+          "Product_ID": "SYNTH-PROD-A3",
+          "Name": "دفتر طراحی A3",
+          "Category": "لوازم‌التحریر",
+          "Price": 89000,
+          "Inventory": 4,
+          "Brand": null,
+          "Description": "Synthetic source snapshot A"
+        },
+        {
+          "Product_ID": "SYNTH-PROD-A3-B",
+          "Name": "دفتر طراحی A3",
+          "Category": "لوازم‌التحریر",
+          "Price": 92000,
+          "Inventory": 4,
+          "Brand": null,
+          "Description": "Synthetic source snapshot B"
+        }
+      ],
+      "service": [],
+      "crm": [],
+      "general": [],
+      "technical_specs": [],
+      "found_domains": [
+        "product"
+      ],
+      "retrieval_diagnostics": {
+        "input_item_count": 2,
+        "requested_domains": [
+          "product"
+        ],
+        "domain_attempt_counts": {
+          "product": 1
+        },
+        "domain_result_counts": {
+          "product": 2
+        },
+        "has_failures": false,
+        "issues": []
+      }
+    },
+    "temporary_test_code": "const payload = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"synthetic-t133\",\"message\":\"قیمت دفتر طراحی A3 چنده؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"product\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Determine the source-backed price of the requested A3 drawing notebook from the current source records. Do not infer or invent an amount or currency.\",\"filters\":{\"category\":\"لوازم‌التحریر\",\"name\":\"دفتر طراحی\",\"size\":\"A3\"},\"execution_route\":\"product\"}],\"requested_domains\":[\"product\"]},\"business\":{\"id\":\"SYNTH-T120\",\"name\":\"محیط آزمون مصنوعی\",\"type\":\"retail\",\"category\":\"لوازم‌التحریر\",\"price_currency_unit\":\"تومان\",\"summary\":\"Synthetic stationery retailer; complete lookup returned source records for the requested A3 drawing notebook.\",\"areas\":[\"دفتر طراحی\",\"نوشت‌افزار\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\"]},\"customer\":{\"user_id\":\"synthetic-t133\",\"exists\":true,\"status\":\"returning\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{},\"preferences\":{\"language\":\"Persian\",\"brand_preference\":\"none; no specific brand preference\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"Synthetic T-133 price inquiry; use current source records only.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true}}},\"retrieval\":{\"status\":\"success\",\"required_retrieval_complete\":true,\"requested_domains\":[\"product\"],\"required_domains\":[\"product\"],\"domains\":{\"product\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":2,\"searches\":[{\"status\":\"success\",\"query\":\"دفتر طراحی A3\",\"record_ids\":[\"SYNTH-PROD-A3\",\"SYNTH-PROD-A3-B\"]}]},\"service\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]}},\"issues\":[]},\"knowledge\":{\"customer\":{},\"product\":[{\"Product_ID\":\"SYNTH-PROD-A3\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic source snapshot A\"},{\"Product_ID\":\"SYNTH-PROD-A3-B\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":92000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic source snapshot B\"}],\"service\":[],\"crm\":[],\"general\":[],\"technical_specs\":[],\"found_domains\":[\"product\"],\"retrieval_diagnostics\":{\"input_item_count\":2,\"requested_domains\":[\"product\"],\"domain_attempt_counts\":{\"product\":1},\"domain_result_counts\":{\"product\":2},\"has_failures\":false,\"issues\":[]}}};\nreturn [{ json: payload }];",
+    "expected": [
+      "CRM ask_now=null; no brand question",
+      "Product Evidence exposes conflict/limitation, or Strategy leaves Price unresolved",
+      "Final response does not present either conflicting amount as definitive",
+      "Guard reports review_required or equivalent explicit unresolved/conflict status"
+    ]
+  },
+  "t139_snapshot": "backups/bale_crm_2_t139_execution2422_postcleanup_2026-10-12.json",
+  "notes": [
+    "Read the live CRM Question Prioritizer systemMessage, user-prompt expression and node parameters before patching.",
+    "T-138/T-139 evidence shows source Price disagreement 89000 vs 92000, no existing customer open question to answer, but CRM Prioritizer still incorrectly inserts Price=89000 in resolved_questions.",
+    "Only CRM Question Prioritizer.options.systemMessage will change in T-140; Product Evidence T-139 patch and every other node remain unchanged."
+  ]
+}
