@@ -1,0 +1,65 @@
+{
+  "test_id": "T-098",
+  "captured_date": "2026-10-12",
+  "backup_type": "targeted node/connection snapshot; not a full importable workflow export",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "997d8cff-439c-4b1e-b649-9fe47eb152b5",
+    "updatedAt": "2026-10-12T05:24:22.356Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "nodes": {
+    "TEMP Caller Test Trigger": {
+      "type": "n8n-nodes-base.manualTrigger",
+      "disabled": true,
+      "parameters": {}
+    },
+    "TEMP Caller Test Input": {
+      "type": "n8n-nodes-base.code",
+      "disabled": true,
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      }
+    },
+    "Response Guard": {
+      "type": "n8n-nodes-base.code",
+      "outgoing_connections": null
+    }
+  },
+  "connections": {
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Guard": null
+  },
+  "safety": {
+    "workflow_inactive_unpublished": true,
+    "no_production_triggers": true,
+    "no_sender_route": true,
+    "no_real_messages": true,
+    "google_sheets_and_live_crm_qdrant_out_of_scope": true
+  }
+}
