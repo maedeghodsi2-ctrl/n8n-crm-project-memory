@@ -160,18 +160,20 @@
 ## 8.1 Runtime evidence update — 2026-10-12
 
 - T-097 / 2361: clear-reference follow-up passed for one synthetic prior turn.
-- T-098 / 2362: ambiguous reference triggered clarification but Writer showed both known prices first; PASS WITH LIMITATIONS.
-- T-099 / 2363: downstream greeting response passed; upstream classifier later returned direct_reply/casual_message with no retrieval in T-105.
-- T-100 / 2366 and T-101 / 2368: multipart Persian and English two-product cases passed after Guard attribute/delimiter fixes.
-- T-102 / 2369 and T-103 / 2370 were diagnostic failures: unpunctuated product request caused unnecessary questions and false inventory gap.
-- T-104 / 2371 passed the same unpunctuated Persian request with ask_now=null and Guard complete/passed.
-- T-105 / 2372 classified greeting as direct_reply/casual_message; output was disconnected so no planner/retrieval/writer/send nodes ran.
-- T-106 / 2374 passed under live Factual-Query rule: source-backed battery inventory and Castrol price returned with no question, Guard complete/passed.
-- T-107 / 2375 passed service-only cost+duration request: Service_ID 6101 selected; cost 270000 and duration 25 minutes; unrelated Service_ID 6102 missing Duration did not affect result; no unnecessary booking question.
-- T-108 / 2376 baseline disclosed missing duration but Guard incorrectly marked complete. Guard was updated to split duration clauses, check relevant requested service rows for Duration, add unresolved service_duration and mark partial/review_required when missing.
-- T-108 / 2377 passed the missing-duration status check: relevant Service_ID 6201 had price=270000 but no Duration; Writer said duration was not specified; Guard status review_required, answer_status partial, unresolved service_duration, diagnostic requested_service_duration_missing_from_source. Node config validation passed.
-- Current workflow after cleanup: version 4ed45ab9-7015-4f1c-8be4-77880c9623c9, 71 nodes, inactive/unpublished; TEMP callers disabled/restored and Response Guard disconnected.
-- Remaining gaps include service availability question without booking intent, conservative ambiguous-reference responses, broader business-generic wording, full empty/error/partial/success matrix review, and exact token accounting (T-095 measured character count only). Answer System is NOT complete.
+- T-098 / 2362: ambiguity triggered clarification but Writer showed both known prices first; PASS WITH LIMITATIONS.
+- T-099 / 2363: downstream greeting reply passed; Request Validator direct-reply output remains disconnected.
+- T-100 / 2366 and T-101 / 2368: multipart Persian and English product requests passed after Guard scope/delimiter corrections.
+- T-102 / 2369 and T-103 / 2370 exposed unnecessary questions and a false inventory gap.
+- T-104 / 2371 and T-106 / 2374 passed tested product phrasing with ask_now=null and correct attribute attribution.
+- T-105 / 2372 classified greeting as direct_reply/casual_message; no retrieval or writer ran.
+- T-107 / 2375 passed service cost+duration with specific service selection.
+- T-108 / 2377 passed missing-duration status handling: partial/review_required and unresolved service_duration.
+- T-109 / 2378 passed a service-availability query without booking intent when selected source record had Availability=موجود.
+- T-110 / 2380 errored in Guard, 2381 fell back to greeting, and 2382 retained a contradictory positive lead-in. T-110 / 2383 passed after further Guard correction: missing Availability on cited Service_ID 6401 remained unable_to_verify/review_required, positive lead-in removed, uncertainty disclosure preserved.
+- T-111 / 2384 positive control passed: cited Service_ID 6501 had Availability=موجود, unrelated Service_ID 6502 lacked it; answer complete/passed.
+- Guard now scopes availability to cited service IDs and preserves explicit uncertainty without a contradictory positive assertion. Missing requested service duration is also checked against relevant records.
+- Current workflow after cleanup: version 9d40af33-aa4f-4835-a1ad-456bf15b98c8, 71 nodes, inactive/unpublished; TEMP callers disabled/restored, Response Guard disconnected.
+- Remaining gaps: adversarial positive claim with missing Availability, broader empty/error/missing_result matrix review, conservative ambiguous-reference answer economy, generic-business wording, and exact token accounting (T-095 only measured character count). Answer System is NOT complete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
