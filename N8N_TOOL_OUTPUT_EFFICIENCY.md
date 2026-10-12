@@ -79,14 +79,15 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-136 — updated 2026-10-12
+## Current known checkpoint after T-137 — updated 2026-10-12
 
-- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `cdfc3a52-29b8-4f13-a6f6-964b646bd72e`, updatedAt `2026-10-12T15:35:01.944Z`, 71 nodes, inactive/unpublished, triggerCount=0.
-- Post-T-136 read-back: both TEMP nodes disabled; exact original TEMP input code restored; TEMP Input → Identify Business restored; Response Guard disconnected. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output remain unchanged.
-- T-133 / 2415 and R1 / 2416 FAIL: conflicting Price values (89000/92000) with same IDs; no conflict limitation; brand question; Guard passed.
-- T-134 / 2417 PASS, 7 checks: one row Price=89000, full retrieval, no brand question, grounded final price 89,000 تومان, Guard passed.
-- T-135 / 2418 FAIL for question suppression: same-ID duplicate rows with equal prices still triggered optional brand question; Writer included price plus question, Guard passed after changing status to clarification_required.
-- T-136 / 2419 FAIL: same-name equal-price candidates now had distinct IDs, but CRM still used `disambiguation_needed`; Strategy clarified, Writer omitted price, raw unresolved `price`; Guard passed with evidence fields empty. Candidate multiplicity—not duplicate IDs or conflicting Price alone—is now implicated.
-- T-132's validator disconnection remains a separate unpatched orchestration issue. Six-agent architectural sufficiency remains unproven.
-- T-136 snapshots: `backups/bale_crm_2_t136_distinct_product_ids_preflight_2026-10-12.json`, `backups/bale_crm_2_t136_execution2419_postcleanup_2026-10-12.json`.
-- Next T-137: patch only CRM Question Prioritizer systemMessage with a strict final override; exact T-136 replay, then cleanup/read-back. No other prompt/node change.
+- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `f216a366-6d4c-4be9-8dbd-777e2d63a21a`, updatedAt `2026-10-12T16:09:27.602Z`, 71 nodes, inactive/unpublished, triggerCount=0.
+- Post-T-137 read-back: both TEMP nodes disabled; exact original TEMP input code restored; TEMP Input → Identify Business restored; Response Guard disconnected. T-137 prompt override persists. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output remain unchanged.
+- T-133 / 2415–2416 FAIL: conflicting prices 89000/92000 not represented as conflict; irrelevant brand question persists.
+- T-134 / 2417 PASS: one row Price=89000; answer 89,000 تومان, no brand question.
+- T-135 / 2418 FAIL: duplicate-identity rows with consistent price still asked brand.
+- T-136 / 2419 FAIL: distinct IDs, same name and same price still asked brand; price answer withheld.
+- T-137 / 2420 PASS, 10 checks: one prompt-only final override added to CRM Question Prioritizer; exact T-136 fixture now answers 89000 تومان without optional brand question; Strategy/Writer/Guard complete, covered price, no unresolved, Guard passed. Product Evidence noted Size was not a separate field, non-blocking for the requested price.
+- T-132 validator disconnection remains a separate unpatched orchestration finding. Architecture sufficiency remains unproven.
+- T-137 snapshots: `backups/bale_crm_2_t137_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t137_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t137_execution2420_postcleanup_2026-10-12.json`.
+- Next T-138: replay same two-candidate fixture but change only second Price 89000→92000; verify no brand question and source conflict remains unresolved. No further prompt change, one synthetic run, cleanup/read-back.
