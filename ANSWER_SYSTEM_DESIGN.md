@@ -1,7 +1,7 @@
 # Answer System Design — Draft v0.5
 
 ## هدف و وضعیت
-این سند طراحی سیستم پاسخ‌گوی چندعامله و وضعیت اسکلت ایجادشده در Draft workflow را ثبت می‌کند. نودهای اولیه در n8n ساخته شده‌اند، اما به دلیل Credentialهای Groq که هنوز تنظیم نشده‌اند، مسیر پاسخ‌گویی runtime اجرا و آزموده نشده است. Workflow همچنان inactive و unpublished است.
+این سند طراحی و وضعیت زندهٔ سیستم پاسخ‌گوی چندعامله در Draft workflow را ثبت می‌کند. شش نقش Agent و نودهای کمکی در n8n پیاده‌سازی شده‌اند و پس از تنظیم Credentialهای Groq چند آزمون مصنوعیِ کنترل‌شده تا Response Guard اجرا شده است. این آزمون‌ها فقط سناریوهای مشخص را پوشش می‌دهند؛ سیستم هنوز کامل ارزیابی نشده و کافی‌بودن معماری شش‌عامله اثبات نشده است. Workflow همچنان inactive و unpublished است. شواهد تازه در بخش 8.1 آمده‌اند.
 
 منابع پایه:
 - `RETRIEVAL_OUTPUT_CONTRACT.md` — قرارداد ورودی استاندارد `Knowledge Builder` با نسخهٔ `retrieval-aggregation/1.0.0`.
@@ -176,18 +176,19 @@
 - Next: T-123, isolated regression of localized numeric digits/separators and configured-currency normalization; then separately address the partial-retrieval caveat precision issue.
 
 
-## 9. مسیر پیاده‌سازی پیشنهادی
-1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
-2. قبل از هر تغییر در n8n، snapshot sanitized از وضعیت زنده و checkpoint را در GitHub ثبت کن.
-3. ابتدا فقط یک مسیر پاسخ‌گویی در draft، بدون publish/send، روی قرارداد موجود بساز؛ کاندید کم‌ریسک، context builder قطعی + یک agent برای پاسخ تک‌دامنه‌ای است.
-4. رفتار empty/error/partial را پیش از مسیر چنددامنه‌ای ثابت کن؛ سپس composer و اجرای شرطی عوامل دامنه‌ای را اضافه کن.
-5. در هر تغییر فقط یک فرضیه و یک تست؛ پس از هر milestone وضعیت runtime و backup را read-back بگیر و نتیجه را در CURRENT_STATE / TEST_INDEX / SESSION_LOG ثبت کن.
-6. CRM واقعی را تا زمان آماده‌شدن دادهٔ واقعی deferred نگه دار؛ SQL و technical_specs نیز وارد این مسیر پایه نشوند.
-
+## 9. مسیر پیاده‌سازی و اعتبارسنجی — به‌روزشده پس از T-122
+1. پیش از هر تغییر، نسخهٔ زنده و safety metadata را بخوان؛ snapshot هدفمند ذخیره کن؛ فقط یک فرضیه و یک تغییر در هر تست.
+2. اجرای بعدی: T-123، اعتبارسنجی isolated برای اعشار، جداکنندهٔ هزارگان، ارقام فارسی/عربی و واحد پول تنظیم‌شده؛ فقط وقتی gap مشخص شد، یک regression زنده روی Draft اجرا کن.
+3. T-124 جداگانه بررسی می‌کند که disclaimer بازیابی ناقص، وضعیت پوشش را از قطعیت فیلدهای موجود تفکیک کند؛ نباید یک Price موجود را صرفاً به خاطر ناقص‌بودن فهرست، به‌طور مبهم «تأییدنشده» جلوه دهد.
+4. سپس ماتریس generic را برای product-only, service-only, mixed-domain, multi-intent, multi-product, empty/error/missing_result/partial/truncation، reference ambiguity، CRM memory, malformed agent output و timeouts تکمیل کن؛ هر نتیجه PASS, PASS WITH LIMITATIONS, FAIL, BLOCKED یا UNTESTED ثبت شود.
+5. فقط بر مبنای تست‌های متعدد و قابل بازتولید بررسی کن آیا هر نقص در prompt/node، قرارداد داده یا orchestration قابل حل است یا شواهد واقعی محدودیت معماری را نشان می‌دهند. تعداد Agentها را از پیش کافی یا ناکافی اعلام نکن.
+6. تا تصمیم جداگانهٔ کاربر، workflow inactive/unpublished بماند؛ هیچ sender path، پیام واقعی، Sheet writeback یا Qdrant/CRM write وارد این مرحله نشود.
 ## وضعیت checkpoint
-- Design draft: آماده برای بررسی/اصلاح؛ هنوز در n8n پیاده‌سازی نشده.
+- Design/runtime: اسکلت چندعامله در Draft پیاده‌سازی شده؛ آزمون‌های مصنوعی محدود T-116 تا T-122 به‌صورت runtime اجرا شده‌اند. این به معنی پوشش کامل یا آمادگی انتشار نیست.
 - Workflow publication/outbound: ممنوع تا اعلام جداگانه.
 - Retrieval contract: `retrieval-aggregation/1.0.0` ثابت و نقطهٔ ورودی پاسخ‌گو.
+- Open issues: T-121 caveat برای partial retrieval بیش از حد کلی بود؛ T-123 باید قالب‌های عددی محلی را آزمایش کند؛ سپس بررسی شود آیا به اصلاح Guard یا طراحی داده/ارکستراسیون نیاز است.
+- Architectural sufficiency: نامشخص؛ فقط پس از ماتریس پذیرش generic و شواهد شکست/موفقیت قابل قضاوت است.
 
  
 ## 10. CRM-aware multi-agent scaffold — Draft v0.2 checkpoint (2026-10-11)
