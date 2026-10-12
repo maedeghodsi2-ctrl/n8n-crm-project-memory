@@ -183,6 +183,14 @@
 - T-128/T-129 verified multi-product price attribution and suppression of duplicate generic `product_price`; the analogous inventory fix was covered in T-130 / Execution 2412. T-131 / 2413 passed one exact-versus-similar variant case. T-130-SP / Execution 2414 re-tested the stored T-120 single-product Price=null envelope: Guard correctly restored `unable_to_verify`, empty coverage and one standard `product_price` unresolved, even though Writer marked it complete. T-132 separately established a validator-branch graph disconnection (orchestration concern); it is not evidence on its own for or against six-agent sufficiency. Next probe: T-133 conflicting source values for one product/attribute.
 
 
+
+## 8.2 Latest runtime evidence — T-142/T-143 (2026-10-12)
+
+- **T-142 / Execution 2425 — PASS WITH LIMITATIONS for Guard disclosure; FAIL for upstream answer contract.** The synthetic fixture declared six matching product IDs and supplied five rows with Price=89000; retrieval status was partial/truncated with one omitted candidate. Product Evidence preserved counts but emitted no `limitations` or `reason_codes`; CRM asked an unrelated brand question and Strategy/Writer treated the price request as complete. Guard disclosed incomplete results and returned `review_required`. No fact or price was invented for the omitted record.
+- **T-143 — BLOCKED, no execution ID.** A single prompt-only rule was added to Product Evidence Analyst requiring an explicit incomplete-coverage limitation and `incomplete_coverage` reason code on partial/truncated results. The manual execution request was blocked before starting. The patch is present in the live draft but its runtime effect remains UNTESTED.
+- **Interpretation:** T-142 demonstrates an upstream output-contract gap; T-143 has not yet tested whether the patch closes it. These results do not establish that the six-agent architecture is sufficient or insufficient. Replay the exact synthetic fixture only when the execution tool is permitted; do not use an alternate test path to bypass a safety block.
+
+
 ## 9. مسیر پیاده‌سازی و اعتبارسنجی — به‌روزشده پس از T-127
 1. پیش از هر تغییر، نسخهٔ زنده و safety metadata را بخوان؛ snapshot هدفمند ذخیره کن؛ فقط یک فرضیه و یک تغییر در هر تست.
 2. T-137: patch only CRM Question Prioritizer's systemMessage with a strict final override for direct factual queries whose matching candidate values agree; replay exact T-136 envelope. Do not change Product Evidence/Strategy/Writer/Guard in this test.
