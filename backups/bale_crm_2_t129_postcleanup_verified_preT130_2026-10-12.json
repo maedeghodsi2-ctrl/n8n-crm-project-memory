@@ -1,7 +1,7 @@
 {
   "snapshot_type": "verified live post-T-129-cleanup / pre-single-product regression baseline; targeted, not full workflow export",
   "requested_test_id": "T-130",
-  "repository_test_id": "T-130-SR (single-product regression retest; repository already assigns T-130 to execution 2412)",
+  "repository_test_id": "T-130-SP (single-product regression retest; repository already assigns T-130 to execution 2412)",
   "capturedAt": "2026-10-12T15:00:36.064Z",
   "verification": {
     "passed": true,
