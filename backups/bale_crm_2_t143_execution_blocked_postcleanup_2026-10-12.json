@@ -1,0 +1,45 @@
+{
+  "test_id": "T-143",
+  "snapshot_type": "Post-cleanup state after manual execution request blocked by tool safety layer",
+  "capturedAt": "2026-10-12T17:48:41.922Z",
+  "execution": {
+    "attempted": true,
+    "execution_id": null,
+    "status": "BLOCKED",
+    "started": false,
+    "reason": "The n8n CRM Server manual execute_workflow tool call was blocked by the platform safety layer before an execution ID was returned. No execution is claimed."
+  },
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "bad3f627-79ec-4d46-bac1-99870a143545",
+    "updatedAt": "2026-10-12T17:48:41.922Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "inactive": true,
+    "unpublished": true,
+    "triggerCountZero": true,
+    "nodeCount71": true,
+    "tempTriggerDisabled": true,
+    "tempInputDisabled": true,
+    "originalInputCodeRestored": true,
+    "tempInputRoute": "Identify Business",
+    "responseGuardDisconnected": true,
+    "crmT137OverridePreserved": true,
+    "crmT140OverridePreserved": true,
+    "productEvidenceT139ConflictRulePreserved": true,
+    "productEvidenceT143CoverageRulePreserved": true
+  },
+  "preflight_snapshot": "backups/bale_crm_2_t143_product_evidence_postpatch_pretest_2026-10-12.json",
+  "fixture": "backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json",
+  "notes": [
+    "The TEMP setup had been read-back as correct before the blocked manual execution request.",
+    "Cleanup then ran and read-back confirmed original input code/route, both TEMP nodes disabled, Response Guard disconnected, and workflow inactive/unpublished.",
+    "T-143 has no execution result. The Product Evidence prompt patch remains on the live inactive workflow pending a later executable test."
+  ]
+}
