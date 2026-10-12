@@ -1,3 +1,12 @@
+## T-138 — conflicting price replay after T-137 prompt fix (Execution 2421) — FAIL
+
+- Replayed the exact T-136/T-137 envelope with two distinct IDs, same requested name «دفتر طراحی A3», Price=89000 and Price=92000, Brand=null, successful/complete retrieval and explicit no-brand preference. Only the second Price differed from T-137 fixture.
+- CRM Question Prioritizer correctly returned `ask_now=null` but incorrectly included `resolved_questions` with `field_key=price`, `answer_value=89000`, `source=source_records`, confidence high even though another matching candidate had 92000. Product Evidence emitted both candidates but `limitations=[]`, `reason_codes=[]`. Strategy marked answer complete/no unresolved; Writer/Guard said «قیمت دفتر طراحی A3 برابر با 89,000 تومان یا 92,000 تومان است.» as complete with price covered; Guard `passed`.
+- **Classification:** T-137 question-suppression works. Remaining defect is source-conflict detection and answer contract, concentrated first at Product Evidence (prompt has no conflict rule) and CRM Question Prioritizer's resolved_questions selection; downstream Strategy/Writer/Guard trust that unsupported resolved state. Do not patch multiple nodes simultaneously. T-139 isolates Product Evidence prompt first.
+- Cleanup read-back PASS: inactive/unpublished, 71 nodes, zero triggers, both TEMP nodes disabled, original input code/route restored, Response Guard disconnected; T-137 prompt patch remains. Live version `b69d8796-1032-4b6e-a73d-5a432accc23f`, updatedAt `2026-10-12T16:13:28.375Z`.
+- Snapshots: `backups/bale_crm_2_t138_conflicting_prices_preflight_2026-10-12.json`; `backups/bale_crm_2_t138_execution2421_postcleanup_2026-10-12.json`.
+- **Next:** T-139 — add only conflict reporting to Product Evidence Analyst systemMessage, then replay exact T-138 envelope.
+
 ## T-137 — multi-candidate same-price prompt-only regression (Execution 2420) — PASS
 
 - Prepatch live state was read and snapshotted; workflow was inactive/unpublished with 71 nodes, zero triggers, TEMP disabled/restored, Response Guard disconnected. A prepatch snapshot of all `CRM Question Prioritizer` parameters/systemMessage was saved.
