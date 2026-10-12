@@ -79,13 +79,15 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-127 — updated 2026-10-12
+## Current known checkpoint after T-130-SP — updated 2026-10-12
 
-- Workflow `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, cleanup version `fdb46765-95e9-40b6-9b12-728d868d1975`, 71 nodes, inactive/unpublished, zero production triggers.
-- TEMP caller nodes disabled; original input and route to Identify Business restored; Response Guard disconnected. T-119/T-120/T-122/T-123/T-124 Guard changes and T-127 CRM Question Prioritizer prompt rule are present.
-- T-124 / Execution 2405: partial disclosure precision PASS; known numeric fields no longer called unconfirmed; currency unit separately unresolved.
-- T-125 / Execution 2406: partial service retrieval caused unsupported page-count question and false unresolved service price/duration.
-- T-126 / Execution 2407: same data/request with service retrieval success/full removed question and covered both domains.
-- T-127 / Execution 2408: prompt-only fix suppressed the ask under partial service coverage; both request parts covered; catalogue incompleteness disclosed; answer_status partial, Guard review_required.
-- Next: T-128 multi-product per-record Price association (one numeric Price, one null/missing under partial required retrieval).
-- n8n warnings for disconnected Edit Fields and Parse Validator Output persist; not modified. Do not infer full coverage from focused tests; no structural limitation has yet been demonstrated.
+- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, cleanup version `f6b28405-14e3-4be8-af97-a5500193ff7a`, updatedAt `2026-10-12T15:03:09.084Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`.
+- Post-cleanup read-back: `TEMP Caller Test Trigger` and `TEMP Caller Test Input` disabled; exact original TEMP input code restored; TEMP Input -> Identify Business restored; Response Guard has no outgoing connection. Legacy warnings on `Edit Fields` and `Parse Validator Output` were not modified.
+- T-124 / 2405 PASS (partial-field disclosure); T-125 / 2406 FAIL (unsupported page-count question under partial service); T-126 / 2407 PASS control (same case with full retrieval); T-127 / 2408 PASS after one CRM Question Prioritizer prompt-only fix.
+- T-128 / 2409 PASS WITH LIMITATIONS and T-129 / 2410 PASS: multi-product Price attribution and suppression of redundant generic `product_price` over product-specific unresolved entries.
+- T-130 / 2412 PASS, 13 checks: two products with complementary missing Price/Inventory fields; correct association retained, no generic price/availability duplicates.
+- T-130-SP / 2414 PASS, 9 checks: stored synthetic T-120 single-product case (one record, Price=null, required product retrieval partial). Writer output contract said complete/covered; Guard corrected to `unable_to_verify`, `covered_requests=[]`, one standard `product_price` unresolved, `review_required`. No unrelated question or invented price/currency.
+- T-131 / 2413 PASS, 11 checks: exact G2 vs distinct G2 Pro price attribution.
+- T-132 read-only graph audit found Request Validator has no output edge while Parse Validator Output has no input edge and feeds Merge2. Keep this orchestration concern separate/unpatched; it is not proof by itself of architectural insufficiency.
+- Snapshot paths: `backups/bale_crm_2_t129_postcleanup_verified_preT130_2026-10-12.json` (verified baseline), `backups/bale_crm_2_t130_sp_execution2414_postcleanup_2026-10-12.json` (verified final state).
+- Next: T-133 conflicting source values for one requested product/attribute. Use selected node names, synthetic envelope and one controlled mutation; read-back after cleanup. Do not print full execution/workflow JSON or touch real retrieval/send nodes.
