@@ -1,0 +1,65 @@
+{
+  "test_id": "T-097-rerun",
+  "captured_date": "2026-10-12",
+  "backup_type": "targeted node/connection snapshot; not a full importable workflow export",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "2f2c137c-62c9-462c-ad08-5db74a7123ed",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "nodes": {
+    "TEMP Caller Test Trigger": {
+      "type": "n8n-nodes-base.manualTrigger",
+      "disabled": true,
+      "parameters": {}
+    },
+    "TEMP Caller Test Input": {
+      "type": "n8n-nodes-base.code",
+      "disabled": true,
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      }
+    },
+    "Response Guard": {
+      "type": "n8n-nodes-base.code",
+      "outgoing_connections": null
+    }
+  },
+  "connections": {
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Guard": null
+  },
+  "test_harness_correction": "Build Answer Context expects incoming knowledge.<domain> to be an array; it transforms it into knowledge.<domain>.records. First T-097 attempt used the downstream wrapped object shape, so it was invalid and was not accepted as a functional test.",
+  "safety": {
+    "workflow_remains_inactive_unpublished": true,
+    "no_sender_path": true,
+    "no_real_message": true,
+    "no_sheet_crm_qdrant_io": true,
+    "product_indexer_out_of_scope": true
+  }
+}
