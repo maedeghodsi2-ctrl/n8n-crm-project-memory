@@ -1,3 +1,12 @@
+## T-135 — same-ID duplicate rows with consistent Price (Execution 2418) — FAIL for question suppression
+
+- Replayed the controlled T-133-R1 synthetic input (direct price request, successful/complete product retrieval, two rows with same `Product_ID=SYNTH-PROD-A3`, same name, `Brand=null`, explicit no-brand preference). The only test variable changed versus T-133-R1 was `knowledge.product[1].Price`: 92000→89000, making both prices 89000.
+- `CRM Question Prioritizer.ask_now` still asked «کدام برند دفتر طراحی A3 را ترجیح می‌دهید؟». Product Evidence returned both identical prices but `limitations=[]` and `reason_codes=[]`. Strategy marked complete/no unresolved but retained the brand question. Writer returned the correct price plus the unrelated question; Guard downgraded `answer_status` to `clarification_required` due `approved_question_requires_clarification_status`, while `guard.status` remained `passed`.
+- The consistent price was correctly rendered as 89000 تومان, so no contradictory amount reached the answer. However, the repeated question proves the brand-question defect is not limited to conflicting Price values; multiple same-ID/name rows are sufficient in this context to correlate with it. This still leaves a distinction between duplicate ID and multi-candidate behavior, so it does not prove a six-agent architecture limitation.
+- **Cleanup read-back PASS:** workflow remains inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled; original TEMP code and route to Identify Business restored; Response Guard disconnected; legacy DISCONNECTED_NODE warnings left unchanged. Live cleanup version `76bde8a6-194d-444b-a760-95ad969219dd`, updatedAt `2026-10-12T15:30:20.559Z`.
+- Snapshots: `backups/bale_crm_2_t135_consistent_duplicate_price_preflight_2026-10-12.json`; `backups/bale_crm_2_t135_execution2418_postcleanup_2026-10-12.json`.
+- **Next:** T-136 — same-name consistent-price records with distinct Product_IDs; change only the second ID to `SYNTH-PROD-A3-B` to isolate duplicate identity from candidate count.
+
 ## T-134 — direct factual price inquiry with one source row (Execution 2417) — PASS (2026-10-12)
 
 - Synthetic request «قیمت دفتر طراحی A3 چنده؟»; one matching record `SYNTH-PROD-A3`, Price=89000, Inventory=4, Brand=null; retrieval `success`/complete; configured unit تومان; customer preferences held only `language=Persian`, with no brand preference.
