@@ -79,13 +79,13 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-134 — updated 2026-10-12
+## Current known checkpoint after T-135 — updated 2026-10-12
 
-- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `643fdaf4-8469-4b77-a036-f225e5bb8046`, updatedAt `2026-10-12T15:25:10.721Z`, 71 nodes, inactive/unpublished, triggerCount=0.
-- Post-T-134 read-back: both TEMP nodes disabled; exact original TEMP code restored; TEMP Input → Identify Business restored; Response Guard disconnected. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output were not modified.
-- T-130-SP / 2414 PASS, 9 checks: single-product T-120 Price=null Guard regression.
-- T-133 / 2415 and controlled retest 2416 FAIL: two same-ID/name rows with Prices 89000/92000. Product Evidence emitted no conflict limitation/reason code, Strategy marked complete/no unresolved, and CRM Question Prioritizer asked about brand. The brand question persisted after no-preference control; Guard passed it and 2416 retained raw unresolved key `price`.
-- T-134 / 2417 PASS, 7 checks: one source row with Price=89000, successful/complete retrieval and configured currency تومان. CRM ask_now=null; Strategy ask_question=null; Writer/Guard answered 89,000 تومان, complete, `covered_requests=["price"]`, unresolved empty, Guard passed.
-- Classification remains local prompt-following/question-priority + evidence/data-contract + Guard-coverage issue, not proof six agents are insufficient. T-132 validator branch remains a separate unpatched orchestration finding.
-- T-134 snapshots: `backups/bale_crm_2_t134_preflight_2026-10-12.json` and `backups/bale_crm_2_t134_execution2417_postcleanup_2026-10-12.json`.
-- Next: T-135 controlled consistency probe — reuse T-133-R1 two-row same-ID/name case and change only second Price 92000→89000. Synthetic answer layer only; no prompt/node change. Do one run, cleanup and read back.
+- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `76bde8a6-194d-444b-a760-95ad969219dd`, updatedAt `2026-10-12T15:30:20.559Z`, 71 nodes, inactive/unpublished, triggerCount=0.
+- Post-T-135 read-back: both TEMP nodes disabled; exact original TEMP input code restored; TEMP Input → Identify Business restored; Response Guard disconnected. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output remain untouched.
+- T-133 / 2415 and controlled retest 2416 FAIL: same-ID/name rows with Price=89000/92000; Product Evidence did not expose conflict; brand question masked answer; Guard passed. Same brand question persisted after explicit no-preference control.
+- T-134 / 2417 PASS, 7 checks: single row Price=89000, successful/complete retrieval, configured currency تومان. CRM ask_now=null, Strategy question=null, Writer/Guard answered 89,000 تومان, complete, `covered_requests=["price"]`, Guard passed.
+- T-135 / 2418 FAIL for question suppression: same two duplicate-identity rows but both Price=89000, explicit no-brand preference. System still asked brand; Writer gave correct price plus brand question; Guard labelled `clarification_required` but `guard.status=passed`. Price conflict is not the only trigger; duplicate-ID vs multi-candidate behavior remains to isolate.
+- T-132 validator disconnection remains a separate unpatched orchestration finding. Prompt-following/evidence-contract/Guard gaps are established; six-agent architectural sufficiency remains unproven.
+- T-135 snapshots: `backups/bale_crm_2_t135_consistent_duplicate_price_preflight_2026-10-12.json`, `backups/bale_crm_2_t135_execution2418_postcleanup_2026-10-12.json`.
+- Next: T-136 — preserve two same-name, same-price candidates but change only second Product_ID to `SYNTH-PROD-A3-B`. One synthetic answer-layer test, no prompt/node changes, then cleanup/read-back.
