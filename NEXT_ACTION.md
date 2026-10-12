@@ -6,30 +6,35 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2, ID 5JoiNHqrA5YFLnYS, latest post-cleanup live-verified version 64d569f1-c657-4b15-9ab8-0ab8356a5779, updatedAt 2026-10-12T05:54:11.470Z, 71 nodes, active=false, activeVersionId=null, triggerCount=0. Both TEMP Caller nodes are disabled, the original test input and route to Identify Business are restored, and Response Guard has no outgoing connection. Guard scopes attribute completeness to relevant request clauses/records and handles ASCII/Persian commas plus Persian semicolon.
-- **Latest answer-system test: T-101 / Execution 2368 — PASS for the tested synthetic English case.** With two product records, the writer answered in English: 55Ah battery (Peugeot 206), 3,200,000 Toman, stock 5 units; Castrol 10W40 oil, 999,999 Toman. Guard returned answer_status=complete, status=passed, and no unresolved requests. Execution 2367 showed a Guard false positive; adding ASCII/Persian commas to clause splitting fixed the rerun. No live retrieval, Sheets/CRM/Qdrant I/O, activation/publication, or outbound send.
+- **LIVE main workflow:** `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, latest post-cleanup live-verified version `04239d2f-1a74-4d13-aac2-2a23d891f52d`, updatedAt `2026-10-12T06:21:53.838Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. TEMP Caller nodes are disabled, original test input and route to `Identify Business` are restored, and `Response Guard` has no outgoing connection. Answer-layer CRM prioritizer now receives current source facts; Guard scopes requested attributes and recognizes conjunction boundaries.
+- **Latest answer-system test: T-105 / Execution 2372 — PASS (greeting classification without retrieval).** Synthetic `سلام` was classified as `direct_reply / casual_message`; the execution ended at `Request Validator`, whose main output is disconnected, so no planner, retrieval, answer writer, or sender node ran. Cleanup restored the test harness and confirmed workflow inactive/unpublished. The preceding T-104 / Execution 2371 also passed the previously failing no-punctuation product case: battery price+stock and Castrol oil price, no extra CRM question, Guard passed/complete.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** test attribute scoping when multiple product mentions share one clause without punctuation, then continue broader wording variation. Greeting-only has only been tested downstream of Build Answer Context; upstream no-retrieval remains unproven without allowing live data-path access. Do not declare Answer System complete yet. Keep Product Indexer, Google Sheets, and sender workflows out of scope.
+- **Next:** continue varied phrasing and domain-generic acceptance, checking request-attribute scoping and question minimization. T-104 proves the tested Persian conjunction case and T-105 proves the disconnected upstream greeting-classifier branch only; neither establishes full-system completion. Keep Product Indexer, Google Sheets, and sender workflows out of scope.
 
 
 
 
 ## NEXT ACTION — continue Answer System acceptance only (updated 2026-10-12)
 
-### Closed synthetic answer-path cases
-- T-097 / Execution 2361: clear-reference “قیمتش؟” mapped to Product_ID 1016; Guard passed.
-- T-098 / Execution 2362: two plausible prior references; Strategy asked for clarification, but Writer also showed both prices; PASS WITH LIMITATIONS.
-- T-099 / Execution 2363: greeting-only “سلام”; evidence branches skipped downstream, natural answer, Guard passed. Upstream retrieval avoidance remains unproven.
-- T-100 / Execution 2366: Persian multipart request covered battery price+stock, Castrol oil price and 5W30 service cost+duration. Guard passed / complete.
-- T-101 / Execution 2368: English request for battery price+stock and Castrol 10W40 price. Writer stayed in English; Guard passed / complete, unresolved_requests empty.
-- Guard now scopes attribute completeness to relevant request clauses/records. Clause splitter covers ASCII/Persian commas, semicolon variants, newlines and sentence punctuation. Node-config validation passed.
+### Closed synthetic acceptance cases
+- T-097 / Exec 2361: clear-reference price follow-up selected Product_ID 1016; Guard passed.
+- T-098 / Exec 2362: ambiguous short follow-up correctly requested clarification, but Writer showed both source-backed prices before asking; PASS WITH LIMITATIONS.
+- T-099 / Exec 2363: downstream greeting reply was natural and Guard passed; upstream classification not tested in that run.
+- T-100 / Exec 2366: multi-part Persian battery/oil/service request; Guard complete/passed after attribute scoping correction.
+- T-101 / Exec 2368: English battery price+stock and Castrol oil price; Guard complete/passed after comma delimiter fix.
+- T-102 / Exec 2369: FAIL — same-clause request led to unnecessary store-location question and false unresolved oil-inventory item.
+- T-103 / Exec 2370: diagnostic FAIL — CRM question agent asked for battery brand unnecessarily.
+- T-104 / Exec 2371: PASS — current source facts injected to CRM Question Prioritizer; no question; unpunctuated Persian battery price+stock and oil price all answered; Guard complete/passed.
+- T-105 / Exec 2372: PASS WITH LIMITATION — `سلام` classified as direct_reply/casual_message; Request Validator output disconnected, so no retrieval/planner/writer executed.
 
-### Next test — T-102: multiple product references in one unpunctuated clause
-Use static synthetic product records and a user message naming battery and oil without commas/semicolons, with stock requested only for the battery. Verify Guard does not require or invent stock for oil. Preflight and snapshot, execute one synthetic run, inspect evidence/strategy/writer/Guard, cleanup and live read-back.
+### Next test — T-106: alternate wording and business-generic behavior
+Use static synthetic records with a differently phrased two-product request (avoid the exact prior phrasing), ask an attribute for one record only, and check that the appropriate product is selected, unrelated missing fields do not create unresolved items, and CRM Question Prioritizer does not ask for optional brand/location. Preflight and targeted backup first; run once, inspect all agent outputs and Guard, then cleanup/read back.
 
-Answer System is NOT complete. Remaining gaps include same-clause attribute scoping, broader wording variation, and upstream greeting-only/no-unnecessary-retrieval behavior. Keep Product Indexer, Google Sheets and sender workflows out of scope.
+Latest live cleanup: version `04239d2f-1a74-4d13-aac2-2a23d891f52d`, inactive/unpublished, 71 nodes, TEMP callers disabled and restored, Response Guard disconnected. No Sheet/CRM/Qdrant I/O, sender path, publication, or real messages.
+
+Answer System is NOT complete. Remaining work includes alternate wording/business generic coverage, conservative ambiguous-reference behavior, broader error/partial/success combinations, and an honest review of every acceptance criterion. Keep Product Indexer, Google Sheets and sender workflows out of scope.
 
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
