@@ -160,15 +160,16 @@
 ## 8.1 Runtime evidence update — 2026-10-12
 
 - T-097 / Execution 2361: clear-reference price follow-up passed for one synthetic prior turn.
-- T-098 / Execution 2362: ambiguity clarification passed with limitation that both prices were shown before asking.
-- T-099 / Execution 2363: downstream greeting-only reply passed; upstream classification not proven in that run.
-- T-100 / Execution 2366 and T-101 / Execution 2368: multipart and English two-product requests passed through Response Guard after targeted attribute-scoping and delimiter corrections.
-- T-102 / Execution 2369: unpunctuated Persian two-product request initially failed scope checks and created an unnecessary store-location question. T-103 / Execution 2370 was a diagnostic run that asked for battery brand unnecessarily.
-- T-104 / Execution 2371: after CRM Question Prioritizer received compact current source facts and a strict source-evidence rule, the same unpunctuated request passed. CRM ask_now=null; Writer answered price+stock for battery Product_ID 4011 and price for Castrol product 4012; Guard complete/passed with no unresolved requests.
-- T-105 / Execution 2372: Request Validator classified `سلام` as direct_reply/casual_message. Its main output remained disconnected, so the execution stopped at the classifier with no retrieval/planner/writer or send path. This is classification-only evidence.
-- Guard attribute checks scope to relevant request clauses/selected/evidenced rows; clause splitting handles commas, semicolons including Persian “؛”, sentence punctuation, newlines, and conjunctions before following price/cost terms. T-104 confirms the tested Persian conjunction case.
-- Latest workflow post-cleanup: version `04239d2f-1a74-4d13-aac2-2a23d891f52d`, 71 nodes, inactive/unpublished; TEMP callers disabled/restored, Response Guard disconnected.
-- Remaining gaps: alternate wording/business-generic behavior, ambiguity response economy, comprehensive error/partial/success matrix verification, and any uncovered design acceptance criteria. Context shrink evidence from T-095 is a character-count proxy, not exact tokens. Answer System is NOT complete.
+- T-098 / Execution 2362: ambiguity triggered clarification, but Writer revealed both prices before asking; PASS WITH LIMITATIONS.
+- T-099 / Execution 2363: downstream greeting response passed; upstream classifier was separately tested in T-105.
+- T-100 / 2366 and T-101 / 2368: Persian multipart and English two-product requests passed after Guard attribute/delimiter corrections.
+- T-102 / 2369 and T-103 / 2370 are diagnostic failures: unpunctuated mixed-product phrase led to unnecessary store/brand questions and a false inventory gap.
+- T-104 / 2371 passed the same unpunctuated Persian request with ask_now=null, correct battery stock and Castrol price, and Guard complete/passed.
+- T-105 / 2372 passed Request Validator greeting classification: direct_reply / casual_message. Its output was disconnected, so there was no retrieval/planner/writer/send path.
+- T-106 / 2373 showed question overreach for Persian-digit alternate wording. T-106 / 2374 passed under the live Factual-Query rule: current source facts for battery stock and oil price, ask_now=null, Writer answered only the requested attributes, Guard complete/passed.
+- CRM Question Prioritizer now receives a source-facts projection and instructions to avoid optional brand/location/package questions when a factual query is already answerable. These instructions are only proven for tested cases.
+- Current workflow after cleanup: version aecb21c5-a6c5-4dbd-8249-78d56a5fd9c0, 71 nodes, inactive/unpublished, TEMP callers disabled and restored, Response Guard disconnected.
+- Remaining gaps: service-only alternate wording and missing-field scope, conservative ambiguous-reference responses, broader generic-business wording coverage, comprehensive error/partial/success verification, and exact token accounting. T-095 only measured character count. Answer System is NOT complete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
