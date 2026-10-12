@@ -79,12 +79,13 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-133 — updated 2026-10-12
+## Current known checkpoint after T-134 — updated 2026-10-12
 
-- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `07279d4c-66ae-4370-bcbd-6132b688baf9`, updatedAt `2026-10-12T15:19:16.761Z`, 71 nodes, inactive/unpublished, triggerCount=0.
-- Post-T-133-R1 read-back: both TEMP nodes disabled; exact original TEMP input code restored; TEMP Input → Identify Business restored; Response Guard disconnected. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output were not modified.
-- T-130-SP / 2414 PASS, 9 checks: single-product T-120 Price=null regression; Guard canonicalized writer's false covered/complete status to unable_to_verify, covered_requests=[], unresolved product_price and review_required.
-- T-133 / 2415 and controlled retest 2416 FAIL: same Product_ID/name returned conflicting Prices 89000/92000; Product Evidence had no limitation/reason code, Strategy marked complete/no unresolved, and CRM Question Prioritizer asked brand despite the prompt rule. The brand question persisted after the synthetic no-preference control; Guard passed it and the controlled run retained raw unresolved key price.
-- Classification is presently prompt-following + evidence/data-contract + Guard-coverage concern; it does not prove architectural insufficiency. T-132 validator branch remains a separate, unpatched orchestration finding.
-- Snapshots: T-130-SP baseline/final plus four T-133 preflight/post-cleanup snapshots are listed in CURRENT_STATE.md, TEST_INDEX.md and SESSION_LOG.md.
-- Next: T-134 — single record, known numeric Price and complete retrieval; customer has no brand preference. Keep one hypothesis, no prompt/node change before reviewing evidence, then restore TEMP and read back safety state. No real retrieval/data/send nodes.
+- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `643fdaf4-8469-4b77-a036-f225e5bb8046`, updatedAt `2026-10-12T15:25:10.721Z`, 71 nodes, inactive/unpublished, triggerCount=0.
+- Post-T-134 read-back: both TEMP nodes disabled; exact original TEMP code restored; TEMP Input → Identify Business restored; Response Guard disconnected. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output were not modified.
+- T-130-SP / 2414 PASS, 9 checks: single-product T-120 Price=null Guard regression.
+- T-133 / 2415 and controlled retest 2416 FAIL: two same-ID/name rows with Prices 89000/92000. Product Evidence emitted no conflict limitation/reason code, Strategy marked complete/no unresolved, and CRM Question Prioritizer asked about brand. The brand question persisted after no-preference control; Guard passed it and 2416 retained raw unresolved key `price`.
+- T-134 / 2417 PASS, 7 checks: one source row with Price=89000, successful/complete retrieval and configured currency تومان. CRM ask_now=null; Strategy ask_question=null; Writer/Guard answered 89,000 تومان, complete, `covered_requests=["price"]`, unresolved empty, Guard passed.
+- Classification remains local prompt-following/question-priority + evidence/data-contract + Guard-coverage issue, not proof six agents are insufficient. T-132 validator branch remains a separate unpatched orchestration finding.
+- T-134 snapshots: `backups/bale_crm_2_t134_preflight_2026-10-12.json` and `backups/bale_crm_2_t134_execution2417_postcleanup_2026-10-12.json`.
+- Next: T-135 controlled consistency probe — reuse T-133-R1 two-row same-ID/name case and change only second Price 92000→89000. Synthetic answer layer only; no prompt/node change. Do one run, cleanup and read back.
