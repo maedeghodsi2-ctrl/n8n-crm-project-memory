@@ -1,7 +1,15 @@
 # Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
 
-## Latest checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
+## Latest checkpoint — T-143 patched; execution BLOCKED (2026-10-12)
+
+- **Live read-back:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- **T-143 status: BLOCKED.** The manual execution request was blocked before start, returned no Execution ID, and produced no result. Do not label it PASS or FAIL.
+- **Safety read-back:** TEMP Trigger/Input disabled; TEMP Input code restored and routed to `Identify Business`; Response Guard has no outgoing connection. Product Evidence T-139/T-143 rules and CRM T-137/T-140 rules are present in the live draft.
+- **Immediate next action:** no more prompt/node changes. Replay only the exact synthetic T-142 fixture after manual execution is permitted; never use another test method to bypass the execution safety block. If still blocked, preserve BLOCKED and stop testing.
+- Snapshots: `backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json`, `backups/bale_crm_2_t143_product_evidence_prepatch_2026-10-12.json`, `backups/bale_crm_2_t143_product_evidence_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
+
+## Previous checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
 
 - **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, triggerCount=0. T-143 coverage rule is patched but its run was blocked before starting; TEMP has been restored/disabled and Response Guard remains disconnected.
 - **T-142 / Execution 2425 — PASS WITH LIMITATIONS for Guard disclosure; FAIL for upstream agent contract.** Evidence reported six result IDs/five included/truncated, but no limitation/reason code; CRM asked brand and Strategy/Writer marked complete. Guard added incomplete-results disclosure and returned `review_required`. No omitted-row price was invented.
