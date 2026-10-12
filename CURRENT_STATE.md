@@ -43,7 +43,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Next test candidate, not yet run: **T-097**, follow-up «قیمتش؟» with explicit synthetic recent-turn reference. This is an answer-layer coverage gap distinct from T-080's query-builder test. Continue one controlled scenario per turn; never publish/send or touch Sheets in this phase.
 
 
-## Historical summary — T-102 to T-118 Answer System acceptance; superseded by T-119 checkpoint
+## Historical summary — T-102 to T-118 Answer System acceptance; superseded by T-120 checkpoint
 
 - T-102 / 2369 — diagnostic FAIL: unpunctuated product question caused an unnecessary store question and false missing-inventory issue.
 - T-103 / 2370 — diagnostic FAIL: unnecessary brand clarification.
