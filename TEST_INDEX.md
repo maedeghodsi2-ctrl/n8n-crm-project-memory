@@ -1,37 +1,24 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
 
-## T-120 — Execution 2401 — PASS after targeted Guard fix
+## Latest checkpoint — T-121 / T-122 accepted with limitations (2026-10-12)
 
-| Test | Execution | Result |
-|---|---:|---|
-| Baseline: required product retrieval `partial`, matching record with `Price=null` | 2400 | Diagnostic FAIL — unresolved keys `price_inquiry` and `price`; status `partial` did not meet canonical contract |
-| Regression after Guard patch: same synthetic envelope | 2401 | PASS — 8/8 acceptance criteria |
+- **Live main workflow after cleanup:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `cba40171-a19c-4771-b8ac-67754ed96800`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Both TEMP Caller nodes are disabled; exact original TEMP input code and route to `Identify Business` are restored; `Response Guard` has no outgoing connection. T-119, T-120 and T-122 Guard changes are present.
+- **T-121 / Execution 2402 — PASS WITH LIMITATIONS.** Synthetic product `SYNTH-PROD-A3`: `Price=89000`, `Inventory=4`, product retrieval `partial`, and no currency/unit in business context. Final output preserved 89000, invented no currency, said the unit was unspecified, returned `answer_status=partial`, unresolved `price_currency_unit`, no current question, and Guard `review_required`. Limitation: the standard partial-retrieval disclaimer said price and inventory were unconfirmed even though a numeric Price existed in this record; the caveat is too broad and can confuse data coverage with field-level certainty.
+- **T-122 / Execution 2403 — PASS after one-line Guard fix.** An isolated regression reproduced the original `escapeRx` defect: decimal `89.5` did not match the price-normalization pattern, so `89.5 ریال` was not normalized to configured `تومان`; integer `89000` did match. Only the replacement string in `Response Guard` changed to the standard `replace(/[.*+?^$()|[\\]\\\\]/g,"\\\\$&")` form. In the integrated synthetic run (`Price=89.5`, configured unit `تومان`, complete retrieval), the answer was «قیمت دفتر طراحی A3 برابر با 89.5 تومان است.»; `answer_status=complete`, unresolved requests empty, and Guard `passed` with `configured_currency_applied_to_source_prices`.
+- **Snapshots:** `backups/bale_crm_2_t121_preflight_2026-10-12.json`; `backups/bale_crm_2_t121_execution2402_precleanup_2026-10-12.json`; `backups/bale_crm_2_t121_patch_postcleanup_2026-10-12.json`; `backups/bale_crm_2_t122_prepatch_2026-10-12.json`; `backups/bale_crm_2_t122_execution2403_precleanup_2026-10-12.json`; `backups/bale_crm_2_t122_patch_postcleanup_2026-10-12.json`.
+- n8n continued to warn about the pre-existing disconnected `Edit Fields` and `Parse Validator Output` nodes; neither was changed, and Execution 2402/2403 reached `Response Guard`.
+- **Scope/quality rule:** A focused passing test proves only that scenario, not completeness of the six-agent system. Do not call the system complete or infer that the architecture is sufficient until a generic acceptance matrix has been exercised across product/service and mixed requests; empty/error/partial/missing-field retrieval; ambiguous and multi-part requests; localized number/currency formats; evidence conflicts; malformed model output/timeouts; context truncation; and customer-memory/question behavior. Classify each uncovered scenario as untested, a prompt/node-level defect, or a demonstrated structural limitation.
+- No live Google Sheets/CRM/Qdrant retrieval or writes, sender path, real messages, workflow publication or activation occurred. T-121/T-122 used synthetic answer-layer envelopes only.
 
-- Only `Response Guard` JavaScript changed. For required product-only `partial` retrieval with a matching row and missing/non-numeric Price, the Guard normalizes price aliases to `product_price`, removes price-only coverage, and sets `unable_to_verify` if no requested fact is covered. Guard remains `review_required`; retrieval remains `partial`.
-- Execution 2401 ran 2026-10-12T12:37:09.181Z–12:37:19.592Z and reached `Response Guard`. `SYNTH-PROD-A3` had `Price=null`, `Inventory=4`; final `answer_status=unable_to_verify`, `covered_requests=[]`, unresolved `product_price`, no current question and Guard `review_required`. No price or currency was invented.
-- Execution 2400 remains the diagnostic baseline: the answer disclosed missing Price, but unresolved identifiers were noncanonical and status was `partial`.
-- T-120 snapshots: `backups/bale_crm_2_t120_preflight_2026-10-12.json`; `backups/bale_crm_2_t120_harness_preexecution_2026-10-12.json`; `backups/bale_crm_2_t120_execution2400_prepatch_2026-10-12.json`; `backups/bale_crm_2_t120_guard_postpatch_pretest_2026-10-12.json`; `backups/bale_crm_2_t120_execution2401_precleanup_2026-10-12.json`; `backups/bale_crm_2_t120_patch_postcleanup_2026-10-12.json`.
-- Cleanup LIVE-VERIFIED at version `e7afdbca-bc88-4e7d-b1c3-6a65c577ba10`: 71 nodes, inactive/unpublished, TEMP nodes disabled, original input/route restored, Response Guard disconnected. No live data I/O or sender action.
-- T-119 / Execution 2399 remains PASS (7/7) for missing Inventory and canonical unresolved `product_availability`.
-- Next proposed test, not run: T-121, numeric source Price with no currency unit. Preserve the amount, do not invent currency, disclose unit uncertainty, and verify Guard/status. Answer System remains incomplete.
-## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets (2026-10-11T20:36:49.011Z UTC)
+## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets
 
-This checkpoint supersedes earlier notes below that say the next step is to inspect/test the sender workflow.
-
-- **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
-- **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow (verified after T-120 cleanup, 2026-10-12T12:38:19.203Z):** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `e7afdbca-bc88-4e7d-b1c3-6a65c577ba10`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. Both TEMP nodes disabled; original service-only input/route restored; Response Guard disconnected. T-119 and T-120 Guard fixes are live.
-- **Latest accepted answer-system test: T-120 / Execution 2401 — PASS (8/8).** One matching product record had `Price=null`; Guard normalized `price_inquiry`/`price` to `product_price`, kept `covered_requests=[]`, set `answer_status=unable_to_verify`, and required review. Execution 2400 remains the diagnostic baseline.
-- **T-117 / Execution 2396 — PASS; Execution 2395 remains a diagnostic quality FAIL.** The Guard fix preserves unresolved requests and requires review for required retrieval `error`/`missing_result`.
-- **T-118 snapshots:** preflight `backups/bale_crm_2_t118_preflight_2026-10-12.json`; post-execution/pre-cleanup `backups/bale_crm_2_t118_execution2397_precleanup_2026-10-12.json`.
-- **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
-- **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
-- **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** proposed T-121, not run: required product `partial` with numeric Price but no source-declared currency. Preserve the amount, do not invent currency, disclose unit uncertainty and inspect Guard/status. Answer System remains incomplete; do not touch Product Indexer, Sheets or sender paths.
-
-
-
+- Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
+- Leave Google Sheets and Qdrant data/configuration untouched for this phase; do not write CRM data. Use only a synthetic answer-layer envelope for focused tests unless a later step is explicitly scoped differently.
+- The live main workflow checkpoint is the T-122 cleanup state listed immediately above: version `cba40171-a19c-4771-b8ac-67754ed96800`, inactive/unpublished, 71 nodes, zero production triggers; TEMP nodes disabled, original input/route restored, Response Guard disconnected.
+- Latest accepted tests: T-121 / Execution 2402 PASS WITH LIMITATIONS for numeric price with no currency metadata; T-122 / Execution 2403 PASS after correcting the decimal-price regex. Both tests were synthetic and did not touch live business data or send messages.
+- Keep every test case-specific. One successful case is not evidence of complete domain coverage, and a passing answer does not by itself prove the current six-agent architecture is sufficient. Record known issues, untested cases, and whether each issue is repairable within a prompt/node or requires structural redesign.
+- Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: return only relevant node fields, bounded execution outputs and compact read-back verification; avoid dumping full workflow/execution/session data.
 
 ## T-096 result — Execution 2359 — PASS WITH LIMITATIONS
 
