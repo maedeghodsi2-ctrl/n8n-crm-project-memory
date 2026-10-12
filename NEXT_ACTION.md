@@ -1,5 +1,17 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
+
+## T-119 interrupted before acceptance verdict — 2026-10-12T11:45Z
+
+- **Status: BLOCKED / UNKNOWN; do not mark PASS or FAIL.** The targeted preflight snapshot was saved before harness mutation: `backups/bale_crm_2_t119_preflight_2026-10-12.json` (commit `ca37426f7354e7231fba7182ac2b74b1a81137b0`).
+- Live preflight before mutation: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `6320cbd8-eab2-4424-aa33-6b592e615675`, 71 nodes, inactive, unpublished, no production triggers; TEMP nodes disabled; TEMP input restored to original service-only code and routed to `Identify Business`; Response Guard has no outgoing connection.
+- T-119 harness was then prepared with a fully synthetic envelope: `retrieval.status=partial`, required product domain, `result_count=1`, `coverage_complete=false`, one synthetic A3 drawing notebook record and `Inventory=null`. TEMP nodes were enabled and TEMP Input was routed directly to Build Answer Context. Read-back verified draft version `560c4531-04ac-44dc-98ba-9ee62d23b232`, still inactive/unpublished, TEMP input route to Build Answer Context, Guard disconnected.
+- Snapshot of last verified harness state: `backups/bale_crm_2_t119_harness_preexecution_2026-10-12.json` (commit `e8ebaa784628252986f9af36611db4af1b814df1`). This is a targeted state snapshot, not a full workflow export.
+- The manual execution request returned MCP `UNAVAILABLE / Connection failed`. Immediate read-only recovery calls (workflow details + recent executions) also returned `UNAVAILABLE`. Therefore it is **unknown whether an execution started**; do not retry execution or perform cleanup mutations blindly.
+- Last verified safety state before the execution request: `active=false`, `activeVersionId=null`, `triggerCount=0`, Response Guard disconnected from any send path. The TEMP nodes were enabled and TEMP input pointed to Build Answer Context at that last read-back. Current state has **not** been verified after the connection loss.
+- No publish/activation was requested. No evidence was obtained for any T-119 acceptance criterion; no test verdict.
+- **Next action:** restore n8n MCP connectivity, then perform read-only recovery first: read current workflow metadata/TEMP code/route/Guard connection and recent executions (look for a new execution after 11:45Z). If execution exists, inspect only the six relevant nodes. Then clean up using the exact preflight snapshot values, read back all safety invariants, and only then decide whether the test can be accepted or must be rerun once.
+
 - **Tool-output rule:** follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: use targeted node/field reads, small execution searches, and `get_execution` filtered by `nodeNames` with `truncateData=1`; after timeouts recover read-only first and never blindly rerun.
 
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets (2026-10-11T20:36:49.011Z UTC)
