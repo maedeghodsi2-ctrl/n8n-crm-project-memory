@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2, ID 5JoiNHqrA5YFLnYS, latest post-cleanup live-verified version 4ed45ab9-7015-4f1c-8be4-77880c9623c9, updatedAt 2026-10-12T06:37:56.491Z, 71 nodes, active=false, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled; original input code and route to Identify Business restored; Response Guard disconnected. Guard now checks missing requested service duration only against relevant service evidence and marks it partial/review_required.
-- **Latest answer-system test: T-108 / Execution 2377 — PASS for missing-duration handling.** The source provided cost 270,000 Toman but no Duration for the requested 5W30 oil-change service. Writer disclosed duration was not specified; updated Guard changed answer_status to partial, added unresolved service_duration, and returned review_required. Execution 2376 is the baseline diagnostic run, when Guard incorrectly left status complete.
+- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version 9d40af33-aa4f-4835-a1ad-456bf15b98c8, updatedAt 2026-10-12T07:10:48.399Z, 71 nodes, inactive/unpublished, TEMP callers disabled and original route restored, Response Guard disconnected. Availability checks use cited service IDs; missing requested duration/availability are scoped and marked unresolved.
+- **Latest answer-system test: T-111 / Execution 2384 — PASS positive service-availability control.** Cited service had Availability=موجود; Guard preserved the claim as complete/passed. T-110 / Execution 2383 passed the negative control: selected service Availability missing, unrelated service available; Guard removed the contradictory positive lead-in and returned unable_to_verify/review_required.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** test a service-availability question without booking intent; expect source-backed availability only and no unnecessary date/time question. T-107/2375 verified service cost+duration scoping; T-108/2377 verified missing-duration handling. The Answer System is not complete yet. Keep Product Indexer, Google Sheets, and sender workflows out of scope.
+- **Next:** T-112 adversarial positive availability claim with missing Availability on the selected source row. Guard must remove the unsupported claim without replacing the response with a greeting. Answer System remains incomplete; Product Indexer, Sheets and sender paths remain out of scope.
 
 
 
@@ -44,19 +44,21 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
 
-## Latest continuation — T-102 to T-108 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-111 Answer System acceptance (2026-10-12)
 
-- T-102 / Execution 2369 — FAIL diagnostic: an unpunctuated Persian battery-stock + Castrol-price request led to an unnecessary store question and a false oil-inventory unresolved item.
-- T-103 / Execution 2370 — diagnostic FAIL: unnecessary battery-brand question after the initial prompt adjustment.
-- T-104 / Execution 2371 — PASS for tested unpunctuated Persian product request. Source-fact projection/conjunction-aware Guard: no question, battery price+stock and Castrol price answered, Guard complete/passed.
-- T-105 / Execution 2372 — PASS WITH LIMITATION. Synthetic “سلام” classified as direct_reply/casual_message; run stopped at Request Validator because its main output is disconnected. No retrieval/planner/writer/send node ran.
-- T-106 / Execution 2373 — diagnostic FAIL: optional battery-brand and oil package/volume questions. T-106 / Execution 2374 — PASS after the live Factual-Query rule was verified: no question, battery stock=6 and Castrol price=999999 answered, Guard complete/passed.
-- T-107 / Execution 2375 — PASS. Persian service-only request asked cost and duration for a 5W30 oil change. Service Evidence included the relevant record 6101 and an unrelated filter service 6102; Strategy selected only 6101; Writer gave 270,000 تومان and 25 minutes; no booking/date question; Guard complete/passed.
-- T-108 / Execution 2376 — baseline diagnostic FAIL in status semantics. The requested oil-change record had Price=270000 but no Duration; Writer honestly said duration was not specified, but Guard incorrectly returned complete/passed with no unresolved request.
-- **T-108 / Execution 2377 — PASS after Guard correction.** Guard now detects requested duration, maps duration wording across conjunction boundaries, and checks only relevant/selected/evidenced service records. The same response still says duration is not specified; Guard returns answer_status=partial, unresolved service_duration, status=review_required and diagnostic requested_service_duration_missing_from_source. No duration was fabricated.
-- Duration Guard node configuration validated; pre-change snapshot: backups/bale_crm_2_t108_pre_duration_guard_fix_2026-10-12.json. Post-patch rerun snapshot: backups/bale_crm_2_t108_duration_guard_rerun_2026-10-12.json. T-107 snapshot: backups/bale_crm_2_t107_service_fact_scope_preflight_2026-10-12.json.
-- Cleanup LIVE-VERIFIED: workflow bale_crm 2 / 5JoiNHqrA5YFLnYS, version 4ed45ab9-7015-4f1c-8be4-77880c9623c9, updatedAt 2026-10-12T06:37:56.491Z, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled, original input/Identify Business route restored, Response Guard has no outgoing connection. Existing disconnected-node warnings include Edit Fields and Parse Validator Output; left untouched. No real message, live Sheets/CRM/Qdrant I/O, sender path, publication or activation.
-- Next: test service availability question without booking intent, then continue remaining design criteria. Answer System remains incomplete; Product Indexer, Google Sheets and sender paths remain out of scope.
+- T-102 / 2369 — diagnostic FAIL: unnecessary store question and false oil-inventory unresolved item.
+- T-103 / 2370 — diagnostic FAIL: unnecessary battery-brand question.
+- T-104 / 2371 — PASS: unpunctuated Persian product request, correct battery price+stock and Castrol price, no unnecessary question.
+- T-105 / 2372 — PASS WITH LIMITATION: greeting classified direct_reply/casual_message; no downstream route.
+- T-106 / 2373 — diagnostic FAIL for optional brand/package questions; T-106 / 2374 — PASS after factual-query policy.
+- T-107 / 2375 — PASS: service cost+duration, selected only the relevant record.
+- T-108 / 2376 — diagnostic FAIL; T-108 / 2377 — PASS: missing requested duration marks partial/review_required.
+- T-109 / 2378 — PASS: availability-only question, cited record positively available, no booking question.
+- T-110 / 2380 — Guard error; T-110 / 2381 — bad greeting fallback; T-110 / 2382 — contradictory positive lead-in. Diagnostic failures.
+- T-110 / 2383 — PASS negative control: requested service Availability absent despite unrelated positive row; answer unable_to_verify, Guard review_required, no positive lead-in.
+- T-111 / 2384 — PASS positive control: requested service explicitly available, Guard complete/passed despite unrelated row missing Availability.
+- Latest cleanup LIVE-VERIFIED: workflow version 9d40af33-aa4f-4835-a1ad-456bf15b98c8, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected.
+- Answer System remains incomplete. Next T-112: adversarial positive availability claim against a selected record missing Availability.
 
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
