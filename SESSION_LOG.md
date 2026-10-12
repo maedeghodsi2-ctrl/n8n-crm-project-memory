@@ -1,3 +1,12 @@
+## T-141 — single-record known-price regression after T-139/T-140 (Execution 2424) — PASS
+
+- No prompt or node change. Replayed the stored T-134 envelope: one matching `SYNTH-PROD-A3` row, Price=89000, Inventory=4, product retrieval success/complete, configured currency تومان, no existing customer open questions.
+- CRM Prioritizer returned `ask_now=null`, `resolved_questions=[]`; Product Evidence emitted one candidate, Price=89000 and no conflict limitation/reason code; Strategy chose `answer`, complete, unresolved empty; Writer/Guard answered «قیمت دفتر طراحی A3 برابر با 89000 تومان است.» with `covered_requests=["price"]`; Guard passed and `crm_updates.resolved_questions=[]`.
+- **PASS, 12/12 checks.** Confirms T-139 source-conflict rule and T-140 CRM ledger rule did not regress the simple single-record price path.
+- Cleanup/read-back PASS: inactive/unpublished, 71 nodes, triggerCount=0, both TEMP nodes disabled, original TEMP code/route restored, Response Guard disconnected, all three prompt patches remain. Live version `dd632558-2ff0-4c72-90d6-38ab7764fe13`, updatedAt `2026-10-12T16:36:31.945Z`.
+- Snapshots: `backups/bale_crm_2_t141_single_record_price_preflight_2026-10-12.json`; `backups/bale_crm_2_t141_execution2424_postcleanup_2026-10-12.json`.
+- **Next:** T-142 truncation/coverage regression with six matching result IDs but only five rows supplied to evidence analysis; no prompt/node change.
+
 ## T-140 — CRM `resolved_questions` ledger contract on conflicting-price envelope (Execution 2423) — PASS
 
 - Prepatch snapshot captured `CRM Question Prioritizer` parameters/systemMessage and user-input expression, Product Evidence systemMessage, and exact T-138 synthetic fixture. `customer.context.open_questions` was empty, product Prices were 89000 and 92000, and prior execution showed `resolved_questions` incorrectly contained source price 89000.
