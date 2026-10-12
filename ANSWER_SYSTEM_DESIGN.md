@@ -377,3 +377,11 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Product Evidence still surfaced `Size not supplied in the product record`; that was non-blocking because price was the explicitly requested field. No external retrieval or sender node executed.
 - Prepatch and post-cleanup evidence: `backups/bale_crm_2_t137_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t137_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t137_execution2420_postcleanup_2026-10-12.json`.
 - Interpretation: the question-priority failure with consistent prices and multiple candidates was fixed by one prompt-level change in this controlled replay; this does not establish conflict handling, JSON/error paths, or overall system completeness. Next T-138 tests two disagreeing source Price values without modifying prompts.
+
+
+## 8.12 Evidence T-138 — conflicting Price values after question-suppression patch (Execution 2421)
+
+- The T-137 override correctly stopped the unrelated brand question (`ask_now=null`) for two candidates with distinct IDs and the same requested name, but Prices differed (89000 vs 92000). CRM nevertheless called 89000 resolved. Product Evidence emitted no conflict limitation or reason code, Strategy marked complete/no unresolved, and Writer/Guard listed both amounts as a complete answer. Guard passed.
+- **FAIL for conflict contract.** The system did not fabricate a value, but did not preserve the price request as unresolved/conflicted. This is not an issue with brand-question suppression any longer; it is conflict representation and downstream trust in resolved fields.
+- Product Evidence `systemMessage` currently covers missing attributes and retrieval/coverage, but inspection found no rule for different non-empty values for the same requested field across multiple matching candidates. T-139 will patch only this agent prompt to emit explicit limitations and `requested_field_conflict`, then repeat the same envelope.
+- Evidence: `backups/bale_crm_2_t138_conflicting_prices_preflight_2026-10-12.json`, `backups/bale_crm_2_t138_execution2421_postcleanup_2026-10-12.json`.
