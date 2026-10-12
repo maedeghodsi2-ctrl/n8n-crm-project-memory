@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version 543f1453-0640-4205-b908-b45a8c01f422, updatedAt 2026-10-12T08:00:02.823Z, 71 nodes, inactive/unpublished, TEMP callers disabled and original route restored, Response Guard disconnected.
-- **Latest answer-system test: T-114 / Execution 2389 — PASS (synthetic non-automotive catalog).** Stationery product price/inventory were answered from Product_ID 8101 only; no automotive assumptions; Guard passed.
+- **LIVE main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest post-cleanup version `2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0`, updatedAt `2026-10-12T08:36:13.591Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. TEMP Caller nodes disabled; original test code and route to `Identify Business` restored; Response Guard disconnected; no Writer override.
+- **Latest answer-system test: T-115 / Execution 2390 — PASS for runtime, FAIL WITH LIMITATION for empty-result wording/questioning.** Synthetic question asked whether an A3 drawing notebook was available, but Product Evidence returned empty/zero records. Writer incorrectly phrased that as “not currently available” and asked for brand unnecessarily; Guard added the right caveat that no matching record does not prove out-of-stock, and status was clarification_required/review_required. This is a response-quality issue, not an n8n execution error.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** T-115 explicit empty product retrieval. Confirm that the answer says no matching record was found in the current data, does not equate empty with out-of-stock, and Guard status is consistent with an empty lookup. Answer System remains incomplete; keep Product Indexer, Google Sheets and sender workflows out of scope.
+- **Next:** fix T-115 empty-result behavior: when lookup is `empty`/zero candidates, do not say item is unavailable/out of stock and do not ask for brand unless it is needed to disambiguate the request. Expected wording: no matching record was found in current data, which does not prove the item is out of stock. Keep Product Indexer, Google Sheets and sender workflows out of scope.
 
 
 
@@ -20,21 +20,22 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 ### Closed synthetic acceptance cases
 - T-097 / 2361: clear prior-reference price follow-up passed.
-- T-098 / 2362: ambiguity identified, but both prices shown first — PASS WITH LIMITATIONS.
-- T-099 / 2363: downstream greeting reply passed; upstream direct-reply output remains disconnected.
-- T-100 / 2366 and T-101 / 2368: multipart Persian and English two-product cases passed after Guard fixes.
-- T-102 / 2369 and T-103 / 2370: diagnostic failures exposed unnecessary questions and false inventory gap.
-- T-104 / 2371 and T-106 / 2374: tested product cases passed without unasked-field questions.
+- T-098 / 2362: ambiguous reference triggered clarification, but both prices were shown first — PASS WITH LIMITATIONS.
+- T-099 / 2363: downstream greeting reply passed; upstream direct reply remains disconnected.
+- T-100 / 2366 and T-101 / 2368: multipart Persian and English product requests passed after Guard scoping fixes.
+- T-102 / 2369 and T-103 / 2370: diagnostic failures around unnecessary questions/false inventory gap.
+- T-104 / 2371 and T-106 / 2374: tested product fact attribution passed.
 - T-105 / 2372: greeting classifier pass only; output route disconnected.
-- T-107 / 2375 and T-108 / 2377: service duration scoped; missing duration marked partial/review_required.
-- T-109 / 2378, T-111 / 2384: positive availability cases passed; T-110 / 2383 negative missing-availability case passed; T-112 / 2385 adversarial positive claim removed safely.
-- T-113 / 2386 fail, 2387 diagnostic fail, 2388 pass: ambiguous price follow-up now asked clarification without showing candidate prices in the accepted rerun.
-- T-114 / 2389 pass: non-automotive stationery product price and inventory answer, no vehicle-specific assumptions; Guard passed.
+- T-107 / 2375 and T-108 / 2377: service duration scoping passed; missing duration is partial/review_required.
+- T-109 / 2378, T-110 / 2383, T-111 / 2384, T-112 / 2385: availability positive/negative and adversarial Guard fallback covered.
+- T-113 / 2388: ambiguous follow-up asks clarification before price disclosure.
+- T-114 / 2389: generic stationery product case passed.
+- T-115 / 2390: runtime success but response-quality issue — empty lookup was phrased as unavailable and an unnecessary brand question was asked; Guard appended a caveat but still requires a stricter Writer/Strategy rule.
 
-### Next test — T-115: explicit empty product result
-Inject a static synthetic retrieval envelope with product lookup status `empty`, zero product records, and no explicit inventory/availability fact. Ask for a named stationery product. Expect a brief statement that no matching record was found in the current data; do not claim out-of-stock or unavailable. Inspect Product Evidence, Strategy, Writer and Guard; then clean up and live-readback.
+### Next test/fix — T-116: empty retrieval language
+Using a static synthetic envelope where product retrieval status is empty and product records are [], request a named product's availability. Ensure Writer says no matching record was found in current data—not out-of-stock/unavailable—and CRM Question Prioritizer does not ask brand without a real disambiguation need. Check Guard preserves `empty` vs `missing_result` vs `error`, and the final answer remains concise. Preflight, snapshot, one controlled run, inspect evidence/strategy/writer/guard, cleanup and live-readback.
 
-Latest cleanup: workflow version 543f1453-0640-4205-b908-b45a8c01f422, 71 nodes, inactive/unpublished, TEMP callers disabled and original route restored, Response Guard disconnected. Answer System remains NOT complete. Product Indexer, Google Sheets and sender workflows remain out of scope.
+Latest cleanup: version 2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected, no Writer override. Answer System remains NOT complete. Product Indexer, Google Sheets and sender workflows remain out of scope.
 
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
