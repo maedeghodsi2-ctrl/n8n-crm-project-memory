@@ -312,3 +312,13 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - This validates only one model-variant scenario. More cases are needed for overlapping names, trim/size/model suffixes, ambiguous identifiers, partial or empty retrieval and evidence attribution.
 - A separate unresolved structural question remains: n8n repeatedly warns that `Edit Fields` and `Parse Validator Output` have no incoming connection. Their purpose and whether they are intentionally orphaned or accidentally disconnected must be determined from the live graph and expressions before any edit. Do not reconnect or delete based only on the warning.
 
+
+
+## 8.5 T-132 structural audit — validator branch disconnected
+
+- Live graph evidence shows `Request Validator` has no outgoing connection, while `Parse Validator Output` has no incoming connection but feeds `Merge2` input 1. The parser reads `$input.first().json.output` and validates the action/reason produced by Request Validator. `Merge2` is `combineByPosition`, receiving input 0 from `Merge1` and input 1 from the disconnected parser.
+- This is a high-severity structural concern: the validator result cannot reach the parser through the current graph. Full runtime impact still requires a controlled synthetic end-to-end branch test.
+- Minimal repair candidate is one edge: `Request Validator` main output 0 → `Parse Validator Output` input 0. No edge was changed during the audit. Approval is pending; if approved, test only this edge and inspect `Merge2`/ `If` before any further changes.
+- `Edit Fields` is another no-incoming node with a hard-coded test payload; the only trigger node is disabled TEMP Caller Test Trigger. The intended external entry point for this workflow is not established. Do not infer production readiness or activate this workflow.
+- Snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`.
+
