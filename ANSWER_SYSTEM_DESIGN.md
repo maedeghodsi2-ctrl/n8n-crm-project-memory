@@ -304,3 +304,11 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Two related Guard-level normalization defects were found across price and inventory. Both were corrected locally; this suggests reviewing the general per-record/per-attribute unresolved contract, but is not enough to conclude the six-agent architecture is inadequate or complete.
 - Next completeness probes should include similar variants, distinguishing model/size attributes, empty/error/partial retrieval, mixed domains, ambiguous follow-ups, conflicting evidence and exact identifiers. If related failures recur in independent agent handoffs, evaluate a deterministic coverage matrix or clearer output contract before considering more agents/nodes.
 
+
+
+## 8.4 Evidence T-131 — exact versus similar product variant
+
+- The exact requested model had Price=null while a distinct similar variant had a source-backed numeric price. The final answer preserved the distinction and attributed the price only to the similar variant; exact-model price stayed unresolved. Execution 2413 passed 11 targeted checks.
+- This validates only one model-variant scenario. More cases are needed for overlapping names, trim/size/model suffixes, ambiguous identifiers, partial or empty retrieval and evidence attribution.
+- A separate unresolved structural question remains: n8n repeatedly warns that `Edit Fields` and `Parse Validator Output` have no incoming connection. Their purpose and whether they are intentionally orphaned or accidentally disconnected must be determined from the live graph and expressions before any edit. Do not reconnect or delete based only on the warning.
+
