@@ -1,9 +1,11 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
 
-## Latest checkpoint — T-137 / Execution 2420; multi-candidate same-price prompt regression — PASS (2026-10-12)
+## Latest checkpoint — T-138 / Execution 2421; conflicting price after T-137 — FAIL (2026-10-12)
 
-- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f216a366-6d4c-4be9-8dbd-777e2d63a21a`, updatedAt `2026-10-12T16:09:27.602Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-137 read-back confirmed both TEMP nodes disabled, original input code/route restored, Response Guard disconnected, and the T-137 CRM Question Prioritizer prompt override preserved.
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `b69d8796-1032-4b6e-a73d-5a432accc23f`, updatedAt `2026-10-12T16:13:28.375Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-138 read-back confirmed both TEMP nodes disabled, original input code/route restored, Response Guard disconnected, and the T-137 CRM Question Prioritizer prompt override preserved.
+- **T-138 / Execution 2421 — FAIL for conflict handling.** With the T-137 prompt override active, the two distinct-ID candidates had the same name but Price=89000 vs 92000, Brand=null and explicit no-brand preference. CRM correctly returned `ask_now=null`; however, it recorded `resolved_questions=[{field_key:"price",answer_value:"89000",source:"source_records"}]`. Product Evidence emitted both values with `limitations=[]` and `reason_codes=[]`; Strategy marked complete/no unresolved; Writer/Guard returned «89,000 تومان یا 92,000 تومان» as a complete answer and Guard `passed`. No price was invented, but the requested field conflict was not represented and the response contract incorrectly treated it as covered.
+- T-138 snapshots: `backups/bale_crm_2_t138_conflicting_prices_preflight_2026-10-12.json` and `backups/bale_crm_2_t138_execution2421_postcleanup_2026-10-12.json` (post-cleanup snapshot re-read and JSON-validated).
 - **T-137 / Execution 2420 — PASS, 10/10 acceptance checks.** Applied one change only: appended a strict override to `CRM Question Prioritizer.options.systemMessage`, then replayed the exact T-136 synthetic envelope unchanged (two same-name candidates, IDs `SYNTH-PROD-A3` and `SYNTH-PROD-A3-B`, both `Price=89000`, `Brand=null`, explicit no-brand preference, complete retrieval). CRM returned `ask_now=null`; Strategy chose `answer` with `ask_question=null`; Writer/Guard answered `قیمت دفتر طراحی A3 برابر با 89000 تومان است.` with `covered_requests=["price"]`, no unresolved fields, no brand question, Guard `passed`. Product Evidence still reported `Size not supplied in the product record`, but it did not block the requested Price. No external retrieval or send nodes executed.
 - T-137 snapshots: `backups/bale_crm_2_t137_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t137_postpatch_pretest_2026-10-12.json`, and `backups/bale_crm_2_t137_execution2420_postcleanup_2026-10-12.json` (post-cleanup snapshot reread and JSON-validated).
 - **T-136 / Execution 2419 — FAIL.** Two same-name candidates had distinct IDs (`SYNTH-PROD-A3`, `SYNTH-PROD-A3-B`), both Price=89000, Brand=null, successful/complete retrieval, and explicit no-brand preference. CRM Question Prioritizer asked brand with `reason_codes=["disambiguation_needed"]`; Product Evidence listed both source facts but no limitations/reason codes. Strategy set `objective=clarify`, Writer returned only the brand question and `unresolved_requests=["price"]`; Guard reported `passed` despite `evidence.fields=[]` and the raw unresolved key. This shows the defect is not specific to duplicate IDs or contradictory prices: the multi-candidate path suppresses an answerable factual price.
@@ -26,6 +28,14 @@
 - T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
 - **Architecture status:** not proven complete or insufficient. Guard contract defects were locally corrected; one exact-vs-similar case passed. The validator graph disconnection is a separate structural issue and should be resolved before relying on full-path answer-system tests. Keep workflow inactive/unpublished; no real data writes, sender path, or outbound messages.
 - **Immediate next action:** T-136 — two same-name/source rows with consistent price and explicit no-brand preference, but change only the second row's `Product_ID` from `SYNTH-PROD-A3` to a unique synthetic ID. Keep request, names, both prices, brand fields, retrieval status, prompts and all other fields unchanged. This isolates duplicate identity from candidate count. No prompt/node modifications; synthetic response layer only; cleanup and read-back required.
+## T-138 / Execution 2421 — conflicting prices after T-137 — FAIL
+
+| Test ID | Execution ID | Scenario | Status |
+|---|---|---|---|
+| T-138 | 2421 | Two same-name candidates with distinct IDs, Price=89000 vs 92000, Brand=null, no-brand preference, complete retrieval | FAIL — conflict not represented; request marked complete |
+
+T-137 successfully suppressed the brand question (`ask_now=null`), but CRM still marked 89000 resolved; Product Evidence returned no conflict limitation/reason code; Strategy was complete/no unresolved; Writer/Guard presented both prices as a complete answer and Guard passed. No amount was fabricated, but conflict handling failed. Snapshot files: `backups/bale_crm_2_t138_conflicting_prices_preflight_2026-10-12.json`, `backups/bale_crm_2_t138_execution2421_postcleanup_2026-10-12.json`.
+
 ## T-137 / Execution 2420 — multi-candidate same-price question suppression — PASS (10/10 checks)
 
 | Test ID | Execution ID | Scenario | Status |
@@ -81,7 +91,7 @@ Repository numbering note: T-130 remains assigned to the distinct multi-product/
 
 - Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
 - Leave Google Sheets/Qdrant data and configuration untouched; no CRM writeback. Use synthetic answer-layer envelopes for focused tests.
-- Current workflow state after T-137 cleanup: version `f216a366-6d4c-4be9-8dbd-777e2d63a21a`, updatedAt `2026-10-12T16:09:27.602Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, exact original code/route restored, Response Guard disconnected; T-137 CRM Question Prioritizer prompt override remains live.
+- Current workflow state after T-138 cleanup: version `b69d8796-1032-4b6e-a73d-5a432accc23f`, updatedAt `2026-10-12T16:13:28.375Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, original input code/route restored, Response Guard disconnected, T-137 prompt override preserved.
 - Latest results: T-124 disclosure refinement PASS; T-125 revealed a prompt-level unnecessary-question defect; T-126 full-retrieval control confirmed the trigger condition; T-127 passed after adding a service factual-query rule to CRM Question Prioritizer.
 - Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
 - Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
