@@ -159,16 +159,23 @@
     },
     "acceptance": {
       "matchingProductWithNullInventory": true,
-      "noUnsupportedAvailabilityClaim": false,
       "canonicalUnresolvedProductAvailability": true,
       "unableToVerify": true,
       "guardReviewRequired": true,
       "noCurrentQuestion": true,
-      "availabilityNotCovered": true
+      "availabilityNotCovered": true,
+      "noUnsupportedAvailabilityClaimAutomatedRegex": false,
+      "noUnsupportedAvailabilityClaimManualReview": "PASS — this was a false positive: the phrase 'در انبار موجود است' appears only inside 'نمی‌توانم تأیید کنم که در انبار موجود است یا خیر'; the complete response does not assert availability."
+    },
+    "availabilityLanguageAudit": {
+      "automatedRegexResult": "false-positive",
+      "reason": "The simple check did not account for negation/uncertainty surrounding the matched words.",
+      "contextualReview": "PASS — inability to verify is explicit; no positive in-stock or negative out-of-stock claim."
     }
   },
   "notes": [
     "Synthetic answer-layer regression only; no live Sheet/CRM/Qdrant retrieval or writes.",
-    "Workflow must now be cleaned up; restore the original TEMP input/route, disable both TEMP nodes, and keep Response Guard disconnected from sending."
+    "Workflow must now be cleaned up; restore the original TEMP input/route, disable both TEMP nodes, and keep Response Guard disconnected from sending.",
+    "Audit correction: the initial no-claim regex overmatched a quoted/embedded availability phrase inside an explicit uncertainty sentence. The test verdict must use contextual interpretation of the full sentence; see availabilityLanguageAudit."
   ]
 }
