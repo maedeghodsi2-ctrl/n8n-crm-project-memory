@@ -9,14 +9,14 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
 - **Tool-output efficiency (mandatory for every chat):** read `N8N_TOOL_OUTPUT_EFFICIENCY.md`. Return only relevant nodes/fields from workflow/execution tools; do not emit full workflow JSON/runData/session logs by default. Keep calls bounded, inspect one case at a time, and after a timeout re-read live version/fields before repeating any mutation.
-- **Fresh live read after T-117 cleanup (2026-10-12T11:05:49.931Z):** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `3de0fc8d-4f66-48ad-a341-c701e4a4e68b`, updatedAt `2026-10-12T11:05:49.931Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. Both TEMP Caller nodes disabled; original service-only input and route to `Identify Business` restored; Response Guard disconnected. The T-117 Guard fix is live.
-- **T-117 accepted result — Execution 2396: PASS.** Synthetic required product retrieval returned `status=error`, zero candidates and incomplete coverage. The answer disclosed lookup failure; no empty/no-match or out-of-stock claim and no irrelevant brand question. Final `answer_status=unable_to_verify`, `covered_requests=[]`, `unresolved_requests=[product_availability]`, Guard `review_required`, diagnostic `required_retrieval_error_requires_review`.
-- **Execution 2395 — diagnostic FAIL, retained.** It disclosed error in text but incorrectly marked the product-availability request covered, left unresolved requests empty and Guard passed. Response Guard received a targeted deterministic safeguard; Execution 2396 passed acceptance.
-- **T-117 snapshots:** `backups/bale_crm_2_t117_execution2395_prepatch_2026-10-12.json`; `backups/bale_crm_2_t117_execution2396_postpatch_precleanup_2026-10-12.json`. No publish/activation, message sending, or live Sheets/CRM/Qdrant lookup/write.
+- **LIVE main workflow (verified after T-118 cleanup, 2026-10-12T11:22:48.272Z):** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `6320cbd8-eab2-4424-aa33-6b592e615675`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Both TEMP Caller nodes are disabled; TEMP input restored exactly to the saved service-only code and route to `Identify Business`; Response Guard has no outgoing connection. T-117 and T-118 Guard regression safeguards are live.
+- **Latest accepted answer-system test: T-118 / Execution 2397 — PASS (synthetic missing_result case).** Required product retrieval had `status=missing_result`, zero candidates and incomplete coverage. The final answer said inventory could not be verified and no reliable search result was available; it did not claim no-match/out-of-stock or ask an irrelevant brand question. Final `answer_status=unable_to_verify`, `covered_requests=[]`, `unresolved_requests=[product_availability]`, Guard `review_required`, diagnostics included `required_retrieval_incomplete`, `required_retrieval_error_requires_review`, and `retrieval_status_disclosure_added`.
+- **T-117 / Execution 2396 — PASS; Execution 2395 remains a diagnostic quality FAIL.** The Guard fix preserves unresolved requests and requires review for required retrieval `error`/`missing_result`.
+- **T-118 snapshots:** preflight `backups/bale_crm_2_t118_preflight_2026-10-12.json`; post-execution/pre-cleanup `backups/bale_crm_2_t118_execution2397_precleanup_2026-10-12.json`.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** T-118 tests required product retrieval `missing_result` with zero candidates. Preserve the distinction from valid `empty`, avoid out-of-stock claims and optional questions, keep `product_availability` unresolved, and require Guard `review_required`. Use a synthetic envelope; keep Product Indexer, Google Sheets and sender workflows out of scope.
+- **Next:** T-119 tests required product retrieval `partial` with one matching product candidate but missing inventory. The response must distinguish product-record evidence from stock evidence, avoid both in-stock and out-of-stock claims, preserve `product_availability` as unresolved, and end with Guard `review_required`. Use a static synthetic envelope; keep Product Indexer, Google Sheets and sender paths out of scope.
 
 
 
@@ -24,20 +24,22 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 ## NEXT ACTION — continue Answer System acceptance only (updated 2026-10-12)
 
 ### Latest accepted case
-- T-116 / Execution 2394: product-only empty retrieval with zero candidates now produces one canonical sentence: no matching record was found in current data; this alone does not prove out-of-stock. No question/duplicate caveat, `answer_status=unable_to_verify`, unresolved `product_availability`, Guard `review_required`.
+- T-118 / Execution 2397: required `missing_result`, zero candidates; truthful lookup-unavailable reply, no no-match/out-of-stock claim or irrelevant brand question, `covered_requests=[]`, unresolved `product_availability`, Guard `review_required`.
+- T-117 / Execution 2396: required retrieval `error` regression passed after targeted Guard fix. Execution 2395 remains a recorded diagnostic quality failure.
+- T-116 / Execution 2394: product-only `empty` retrieval correctly avoids claiming out-of-stock.
 - T-114 / 2389: generic retail price+inventory response passed.
 - T-113 / 2388: ambiguous price follow-up asked which of two products was intended without exposing either candidate price.
 - Earlier T-107–T-112 service duration/availability attribution and adversarial Guard cases are recorded in CURRENT_STATE.md and ANSWER_SYSTEM_DESIGN.md.
 
-### Next test — T-118: required retrieval status `missing_result`
+### Next test — T-119: required retrieval status `partial` with missing inventory
 
-T-117's error-vs-empty scenario is closed. T-118 is a new synthetic answer-layer scenario, not a live Qdrant test.
+T-118's `missing_result` case is closed. T-119 is a synthetic answer-layer scenario; do not call live Qdrant, Sheets or CRM.
 
-1. Start with a compact live read: confirm the workflow version, inactive/unpublished state, TEMP callers disabled/restored, original TEMP input route to `Identify Business`, and Response Guard disconnected.
-2. Save a targeted preflight snapshot before enabling the test harness. Use a static `retrieval-aggregation/1.0.0` envelope with requested product domain required, `status=missing_result`, zero candidates, and a missing-result diagnostic; do not call Sheets/CRM/Qdrant.
-3. Run one manual execution. Expected: do not present this as a verified empty/no-match search or as out-of-stock; do not ask an irrelevant brand question; retain the request as unresolved; Guard `review_required`.
-4. Inspect only Build Answer Context, Product Evidence Analyst, CRM Question Prioritizer, Response Strategy Agent, Response Writer Agent and Response Guard outputs. Afterward restore exact original TEMP input/route, disable both TEMP nodes, verify Guard has no outgoing connection, and read back the live version.
-5. Keep Product Indexer, Google Sheets, sender workflows, publish/activation and real messages out of scope. Next candidate after T-118 is a separate `partial` retrieval scenario (T-119), if T-118 passes.
+1. Read the live workflow compactly and verify it is inactive/unpublished, both TEMP nodes are disabled/restored, the original TEMP input route is `Identify Business`, and Response Guard is disconnected.
+2. Save a targeted preflight snapshot before enabling the harness.
+3. Supply one synthetic matching product record (A3 drawing notebook) with an absent/null inventory field, product domain `status=partial`, `required=true`, `result_count=1`, and `coverage_complete=false`. The user's request asks whether it is in stock.
+4. Run one manual execution and inspect only Build Answer Context, Product Evidence Analyst, CRM Question Prioritizer, Response Strategy Agent, Response Writer Agent and Response Guard. Expected: distinguish finding a product record from verifying stock; no in-stock/out-of-stock assertion; no irrelevant brand question; unresolved `product_availability`; Guard `review_required`.
+5. Restore the exact original TEMP input code/route, disable both TEMP nodes, verify Response Guard has no outgoing connection and read back the live version. Keep Product Indexer, Google Sheets, sender workflows, publish/activation and real messages out of scope.
 
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
