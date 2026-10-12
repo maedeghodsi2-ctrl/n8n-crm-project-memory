@@ -45,7 +45,7 @@
 - Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
 - Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
 
-## NEXT ACTION — continue generic Answer System validation only (updated after T-141, 2026-10-12)
+## NEXT ACTION — continue generic Answer System validation only (updated after T-142, 2026-10-12)
 
 ### Latest cases
 - T-127 / Execution 2408 — PASS after CRM Question Prioritizer prompt patch. Repeated T-125 partial-service case: ask_now=null, no unresolved service_price_and_duration, both request parts covered; service catalogue incompleteness disclosed, answer_status partial, Guard review_required.
@@ -57,9 +57,9 @@
 - T-121 / Execution 2402 — PASS WITH LIMITATIONS for numeric price with no currency metadata.
 - T-120 / Execution 2401 — PASS 8/8; T-119 / Execution 2399 — PASS 7/7; T-118 / Execution 2397 — PASS; T-117 / Execution 2396 — PASS (2395 remains diagnostic FAIL).
 
-### Next test — T-142: incomplete coverage / one omitted matching product
+### Next test — T-143: Product Evidence explicitly reports truncation
 
-Build the test envelope from the T-141 single-product fixture. Expand `knowledge.product` to five records with distinct synthetic IDs but identical requested name/category and `Price=89000`; set product retrieval metadata to `status="partial"`, `coverage_complete=false`, `result_count=6`, `truncated=true`, `omitted_count=1`, `has_failures=false`, and `searches[0].status="partial"`. Keep only five rows in `knowledge.product`, while `searches[0].record_ids` lists six matching synthetic IDs (the sixth ID has no corresponding row in `knowledge.product`) to represent one source record dropped before analysis. Change no prompt/node. Expected: Product Evidence `coverage.result_count=6`, `included_count=5`, `truncated=true` and an explicit coverage limitation; Strategy/Writer must not mark the requested price as fully verified/complete solely because all five visible values agree. Do not invent the omitted record's price; keep coverage limitation visible in the final status. Snapshot, run once, inspect Product Evidence → Strategy → Writer → Guard, cleanup and read-back.
+Read and snapshot live `Product Evidence Analyst` parameters and the T-142 fixture. Change only `Product Evidence Analyst.options.systemMessage`: when retrieval is partial, `truncated=true`, `coverage_complete=false`, `omitted_count>0`, or included rows are fewer than `result_count`, add a precise `limitations` entry with returned/included/omitted counts where available and reason code `incomplete_coverage`. Preserve `retrieval_status=partial` and all source facts; do not infer omitted-row values. Replay the exact T-142 fixture. Evaluate Product Evidence first, then downstream Strategy/Writer/Guard. No other prompt or node changes. The separate CRM brand-question failure remains documented, not a pass criterion for this isolated test.
 ### Coverage and architecture rule
 
 Do not mark the Answer System complete. Continue acceptance over product/service, mixed and multi-intent requests; success/empty/error/missing_result/partial/truncation; per-record missing fields; localized numbers/currency; conflicting evidence; ambiguous references; model timeout/invalid JSON; merge edge cases; and durable customer-memory changes. For each failure isolate one reproduction, then classify it as prompt-level, deterministic-node, data/contract, orchestration/merge or a demonstrated architecture limit. The T-125/127 example was fixed at prompt level; it is not evidence that adding/removing agents is required.
