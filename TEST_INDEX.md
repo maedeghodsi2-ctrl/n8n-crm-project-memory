@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2, ID 5JoiNHqrA5YFLnYS, latest post-cleanup live-verified version aecb21c5-a6c5-4dbd-8249-78d56a5fd9c0, updatedAt 2026-10-12T06:28:52.254Z, 71 nodes, active=false, activeVersionId=null, triggerCount=0. TEMP Caller nodes are disabled, original test input/route to Identify Business are restored, and Response Guard has no outgoing connection.
-- **Latest answer-system test: T-105 / Execution 2372 — PASS (greeting classification without retrieval).** Synthetic `سلام` was classified as `direct_reply / casual_message`; the execution ended at `Request Validator`, whose main output is disconnected, so no planner, retrieval, answer writer, or sender node ran. Cleanup restored the test harness and confirmed workflow inactive/unpublished. The preceding T-104 / Execution 2371 also passed the previously failing no-punctuation product case: battery price+stock and Castrol oil price, no extra CRM question, Guard passed/complete.
+- **LIVE main workflow:** bale_crm 2, ID 5JoiNHqrA5YFLnYS, latest post-cleanup live-verified version 4ed45ab9-7015-4f1c-8be4-77880c9623c9, updatedAt 2026-10-12T06:37:56.491Z, 71 nodes, active=false, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled; original input code and route to Identify Business restored; Response Guard disconnected. Guard now checks missing requested service duration only against relevant service evidence and marks it partial/review_required.
+- **Latest answer-system test: T-108 / Execution 2377 — PASS for missing-duration handling.** The source provided cost 270,000 Toman but no Duration for the requested 5W30 oil-change service. Writer disclosed duration was not specified; updated Guard changed answer_status to partial, added unresolved service_duration, and returned review_required. Execution 2376 is the baseline diagnostic run, when Guard incorrectly left status complete.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** continue alternate wording and business-generic acceptance; test that unasked fields and optional preferences do not become current-turn questions. T-105 proved greeting classification only, not reply delivery. Answer System is not complete. Keep Product Indexer, Google Sheets, and sender workflows out of scope.
+- **Next:** test a service-availability question without booking intent; expect source-backed availability only and no unnecessary date/time question. T-107/2375 verified service cost+duration scoping; T-108/2377 verified missing-duration handling. The Answer System is not complete yet. Keep Product Indexer, Google Sheets, and sender workflows out of scope.
 
 
 
@@ -26,16 +26,15 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 | T-099 | 2363 | Greeting-only downstream answer path; requested_domains empty and product/service evidence branches skipped | PASS WITH LIMITATIONS |
 | T-100 | 2366 | Multipart product+service answer; targeted Guard inventory scoping correction | PASS |
 | T-101 | 2368 | English two-product request; stock requested only for battery; comma-aware Guard scoping | PASS — synthetic case |
-| T-102 | 2369 | Unpunctuated Persian product request; unnecessary store question and oil inventory false positive | FAIL — diagnostic |
-| T-103 | 2370 | Same clause after initial prompt change; unnecessary battery-brand question | FAIL — diagnostic |
-| T-104 | 2371 | Same unpunctuated Persian clause after source-fact/prompt changes | PASS — tested case |
-| T-105 | 2372 | Greeting classified direct_reply/casual_message; validator output disconnected | PASS WITH LIMITATION |
+| T-102 | 2369 | Unpunctuated Persian product request; unnecessary store question and oil-inventory false positive | FAIL — diagnostic |
+| T-103 | 2370 | Same request after initial prompt update; unnecessary battery-brand question | FAIL — diagnostic |
+| T-104 | 2371 | Same unpunctuated Persian product request after source-fact/conjunction fixes | PASS — tested case |
+| T-105 | 2372 | Greeting classifier returns direct_reply/casual_message; downstream output disconnected | PASS WITH LIMITATION |
 | T-106 | 2373 | Persian-digit alternate wording; optional brand/package questions | FAIL — diagnostic |
-| T-106 | 2374 | Same input under live factual-query policy; stock battery only, price Castrol only | PASS — synthetic case |
-| T-102 | 2369 | Unpunctuated Persian product request; stock only for battery; Guard incorrectly requested store and flagged oil inventory | FAIL — diagnostic |
-| T-103 | 2370 | Same request after first CRM prompt update; asked unnecessary battery-brand question | FAIL — diagnostic |
-| T-104 | 2371 | Unpunctuated Persian request; current product facts sent to CRM prioritizer and conjunction-aware Guard | PASS — tested case |
-| T-105 | 2372 | Greeting-only `سلام` classified direct_reply/casual_message with Request Validator output disconnected | PASS WITH LIMITATION |
+| T-106 | 2374 | Same input with live factual-query rule; battery stock only, Castrol price only | PASS — synthetic case |
+| T-107 | 2375 | Service cost+duration; unrelated service lacks duration; only relevant service selected | PASS — tested case |
+| T-108 | 2376 | Asked cost+duration; missing duration disclosed but Guard returned complete | FAIL — diagnostic |
+| T-108 | 2377 | Duration-aware Guard marks missing requested duration partial/review_required | PASS — safety/status check |
 
 - Static synthetic envelope only; no Sheets/CRM/Qdrant lookup or writes. Run completed successfully through Response Guard.
 - Product_ID 1016, Price=3,200,000 تومان, Inventory=5 were preserved. Service retrieval stayed `error`, zero candidates; the service-cost request remained unresolved; answer status=`partial`; Guard status=`review_required` and error disclosure was added.
@@ -45,18 +44,19 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
 
-## Latest continuation — T-102 to T-106 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-108 Answer System acceptance (2026-10-12)
 
-- T-102 / Execution 2369 — FAIL (diagnostic). An unpunctuated Persian sentence asked for battery stock and Castrol oil price. Writer found both facts, but CRM Question Prioritizer asked for store location and Guard falsely listed oil inventory as unresolved.
-- T-103 / Execution 2370 — diagnostic FAIL. After the initial CRM prompt adjustment, it still asked for a battery brand unnecessarily.
-- T-104 / Execution 2371 — PASS for the tested unpunctuated Persian case. The CRM prioritizer received current source facts and explicit source-evidence rules. ask_now was null; answer covered battery price+stock (Product_ID 4011, Inventory=5) and oil price (Product_ID 4012); Guard complete/passed, unresolved_requests empty.
-- T-105 / Execution 2372 — PASS WITH LIMITATION. Synthetic “سلام” was classified by Request Validator as direct_reply / casual_message. Execution stopped at Request Validator, which has no main output route; no planner, retrieval, writer, or send node ran. This is classification-only evidence.
-- T-106 / Execution 2373 — diagnostic FAIL. Alternate Persian-digit phrasing asked for battery inventory and Castrol oil price. The facts were right, but CRM Question Prioritizer asked for battery brand and price per litre/package unnecessarily.
-- T-106 / Execution 2374 — PASS (accepted rerun). Re-ran the same input after snapshotting and verifying the live Factual-Query rule. ask_now was null; Product Evidence linked Inventory=6 to Product_ID 5011 and Price=999999 to Product_ID 5012; Strategy selected both records without clarification; Writer answered only requested attributes. Guard complete/passed, unresolved_requests empty.
-- Current CRM policy: the prioritizer gets a compact current source-facts projection (product/service ID, name/category, price, inventory/stock, brand/car, service duration/availability, location/store) and is instructed not to ask optional brand/location/package questions for source-backed factual requests. Runtime evidence covers tested cases only.
-- Cleanup LIVE-VERIFIED: workflow bale_crm 2 / 5JoiNHqrA5YFLnYS, version aecb21c5-a6c5-4dbd-8249-78d56a5fd9c0, updatedAt 2026-10-12T06:28:52.254Z, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled, original input code and route to Identify Business restored, Response Guard disconnected. Existing disconnected-node warnings include Edit Fields and Parse Validator Output; these were not changed. No real messages, live Sheets/CRM/Qdrant I/O, sender workflow, or publication/activation.
-- Snapshots: backups/bale_crm_2_t105_greeting_classifier_preflight_2026-10-12.json; backups/bale_crm_2_t106_alternate_wording_preflight_2026-10-12.json; backups/bale_crm_2_t106_factual_query_rule_rerun_2026-10-12.json. These are targeted snapshots, not full workflow exports.
-- Next: continue varied wording and generic-business scenarios. Answer System remains incomplete; Product Indexer, Google Sheets, and sender workflows remain out of scope.
+- T-102 / Execution 2369 — FAIL diagnostic: an unpunctuated Persian battery-stock + Castrol-price request led to an unnecessary store question and a false oil-inventory unresolved item.
+- T-103 / Execution 2370 — diagnostic FAIL: unnecessary battery-brand question after the initial prompt adjustment.
+- T-104 / Execution 2371 — PASS for tested unpunctuated Persian product request. Source-fact projection/conjunction-aware Guard: no question, battery price+stock and Castrol price answered, Guard complete/passed.
+- T-105 / Execution 2372 — PASS WITH LIMITATION. Synthetic “سلام” classified as direct_reply/casual_message; run stopped at Request Validator because its main output is disconnected. No retrieval/planner/writer/send node ran.
+- T-106 / Execution 2373 — diagnostic FAIL: optional battery-brand and oil package/volume questions. T-106 / Execution 2374 — PASS after the live Factual-Query rule was verified: no question, battery stock=6 and Castrol price=999999 answered, Guard complete/passed.
+- T-107 / Execution 2375 — PASS. Persian service-only request asked cost and duration for a 5W30 oil change. Service Evidence included the relevant record 6101 and an unrelated filter service 6102; Strategy selected only 6101; Writer gave 270,000 تومان and 25 minutes; no booking/date question; Guard complete/passed.
+- T-108 / Execution 2376 — baseline diagnostic FAIL in status semantics. The requested oil-change record had Price=270000 but no Duration; Writer honestly said duration was not specified, but Guard incorrectly returned complete/passed with no unresolved request.
+- **T-108 / Execution 2377 — PASS after Guard correction.** Guard now detects requested duration, maps duration wording across conjunction boundaries, and checks only relevant/selected/evidenced service records. The same response still says duration is not specified; Guard returns answer_status=partial, unresolved service_duration, status=review_required and diagnostic requested_service_duration_missing_from_source. No duration was fabricated.
+- Duration Guard node configuration validated; pre-change snapshot: backups/bale_crm_2_t108_pre_duration_guard_fix_2026-10-12.json. Post-patch rerun snapshot: backups/bale_crm_2_t108_duration_guard_rerun_2026-10-12.json. T-107 snapshot: backups/bale_crm_2_t107_service_fact_scope_preflight_2026-10-12.json.
+- Cleanup LIVE-VERIFIED: workflow bale_crm 2 / 5JoiNHqrA5YFLnYS, version 4ed45ab9-7015-4f1c-8be4-77880c9623c9, updatedAt 2026-10-12T06:37:56.491Z, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled, original input/Identify Business route restored, Response Guard has no outgoing connection. Existing disconnected-node warnings include Edit Fields and Parse Validator Output; left untouched. No real message, live Sheets/CRM/Qdrant I/O, sender path, publication or activation.
+- Next: test service availability question without booking intent, then continue remaining design criteria. Answer System remains incomplete; Product Indexer, Google Sheets and sender paths remain out of scope.
 
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
