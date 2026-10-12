@@ -1,3 +1,16 @@
+## T-143 — truncation-rule patch; execution blocked (2026-10-12)
+
+- Product Evidence Analyst `options.systemMessage` was patched to require an explicit `limitations` entry and `incomplete_coverage` reason code whenever retrieval is partial/truncated, includes omitted rows, or has fewer included records than `result_count`. Patch read-back succeeded; CRM T-137/T-140 rules and Product Evidence T-139 conflict rule remain preserved.
+- The manual `execute_workflow` request was blocked before an execution ID was returned. T-143 is BLOCKED, not pass/fail. No test output is attributed to T-143.
+- Cleanup/read-back PASS at live version `bad3f627-79ec-4d46-bac1-99870a143545` (`2026-10-12T17:48:41.922Z`): workflow inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, original input code and route to Identify Business restored, Response Guard disconnected.
+- Snapshots: `backups/bale_crm_2_t143_product_evidence_prepatch_2026-10-12.json`, `backups/bale_crm_2_t143_product_evidence_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
+- Next: retry exact T-142 fixture when execution is allowed; no additional patch before the run.
+
+## T-142 — truncation/coverage test (Execution 2425) — PASS WITH LIMITATIONS / upstream contract FAIL
+
+- Six matching result IDs, five visible records with Price=89000, one omitted row; retrieval partial/truncated. Product Evidence returned correct coverage counts but no limitation/reason code. CRM asked brand; Strategy/Writer marked complete. Guard added incomplete-results disclosure and status `review_required`; no omitted price was invented.
+- Snapshots: `backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json`, `backups/bale_crm_2_t142_execution2425_postcleanup_2026-10-12.json`.
+
 ## T-141 — single-record known-price regression after T-139/T-140 (Execution 2424) — PASS
 
 - No prompt or node change. Replayed the stored T-134 envelope: one matching `SYNTH-PROD-A3` row, Price=89000, Inventory=4, product retrieval success/complete, configured currency تومان, no existing customer open questions.
