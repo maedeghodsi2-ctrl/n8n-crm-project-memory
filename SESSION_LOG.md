@@ -1,3 +1,13 @@
+## T-137 — multi-candidate same-price prompt-only regression (Execution 2420) — PASS
+
+- Prepatch live state was read and snapshotted; workflow was inactive/unpublished with 71 nodes, zero triggers, TEMP disabled/restored, Response Guard disconnected. A prepatch snapshot of all `CRM Question Prioritizer` parameters/systemMessage was saved.
+- One prompt-only change: appended `FINAL OVERRIDE — DIRECT FACTUAL REQUEST WITH AGREEMENT ACROSS MATCHING CANDIDATES` to `CRM Question Prioritizer.options.systemMessage`. The existing prompt prefix and user `text` expression were read-back unchanged. No other node prompt/code was changed.
+- Replayed the exact T-136 synthetic fixture: request «قیمت دفتر طراحی A3 چنده؟», two distinct IDs (`SYNTH-PROD-A3`, `SYNTH-PROD-A3-B`), both Price=89000, Brand=null, customer preference explicitly no specific brand, successful/complete retrieval. Execution 2420 succeeded.
+- CRM Question Prioritizer returned `ask_now=null`; Product Evidence returned both candidates with Price=89000 and limitation `Size not supplied in the product record` (non-blocking for price); Strategy objective=answer, `ask_question=null`, complete/no unresolved; Writer/Guard answered «قیمت دفتر طراحی A3 برابر با 89000 تومان است.» with `covered_requests=["price"]`, unresolved empty, no brand question, Guard passed. **PASS, 10/10 acceptance checks.**
+- Cleanup read-back PASS: both TEMP nodes disabled; original TEMP input code and route to Identify Business restored; Response Guard remains disconnected; workflow inactive/unpublished, triggerCount=0, 71 nodes; prompt override persists. Current version `f216a366-6d4c-4be9-8dbd-777e2d63a21a`, updatedAt `2026-10-12T16:09:27.602Z`.
+- Snapshots: `backups/bale_crm_2_t137_crm_question_prioritizer_prepatch_2026-10-12.json`; `backups/bale_crm_2_t137_postpatch_pretest_2026-10-12.json`; `backups/bale_crm_2_t137_execution2420_postcleanup_2026-10-12.json`.
+- **Next:** T-138 — same fixture, only second Price 89000→92000; test conflict handling after optional-question suppression patch. No further prompt changes during T-138.
+
 ## T-136 — distinct-ID same-name, same-price candidates (Execution 2419) — FAIL
 
 - Replayed the consistent-price two-candidate envelope from T-135, but changed only the second Product_ID from `SYNTH-PROD-A3` to `SYNTH-PROD-A3-B`; correlated `retrieval.domains.product.searches[0].record_ids` was kept consistent. Both rows had Name «دفتر طراحی A3», Price=89000, Inventory=4, Brand=null; complete successful retrieval; customer explicitly stated no brand preference.
