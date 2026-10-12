@@ -1,14 +1,15 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
 
-## T-119 — Execution 2399 — PASS; next: T-120
+## T-120 — Execution 2401 — PASS; next: T-121
 
-- Execution 2398 remains a diagnostic FAIL for one criterion: unresolved request part was `availability`, not canonical `product_availability`. Root cause: the deterministic Guard recovery path covered `error`/`missing_result` but not a required product `partial` case with a matching row and missing Inventory.
-- Changed only `Response Guard`: a required product `partial` result plus a stock/availability question, matching row and missing/null Inventory now yields unresolved `product_availability`, no stock-only coverage and Guard `review_required`; partial is not treated as a retrieval error.
-- **Execution 2399 PASS (7/7).** Synthetic record `SYNTH-PROD-A3`, `Inventory=null`; output `answer_status=unable_to_verify`, `covered_requests=[]`, unresolved `product_availability`, CRM `ask_now=null`, Guard `review_required`. The reply discloses inability to verify without asserting in-stock or out-of-stock.
-- Snapshots: `backups/bale_crm_2_t119_guard_prepatch_2026-10-12.json`; `backups/bale_crm_2_t119_execution2399_precleanup_2026-10-12.json`; `backups/bale_crm_2_t119_patch_postcleanup_2026-10-12.json`. The pre-cleanup snapshot's naive regex flag was audited as a false positive caused by negation/uncertainty in the full sentence.
-- **Cleanup verified live:** version `138990a0-aba2-463e-8aee-b782f44e1495`, 71 nodes, inactive/unpublished, both TEMP nodes disabled, original input code/route restored, Response Guard disconnected. No live data I/O, messages, activation or publication.
-- **Next proposed test (T-120; not run):** required product retrieval `partial` with a matching record but requested `Price=null`; verify no invented price/currency, canonical unresolved `product_price`, and Guard review. Keep the case synthetic. Answer System remains incomplete.
+- Execution 2400 is retained as a diagnostic FAIL: response content did not invent a price, but output status was `partial` and unresolved keys were `price_inquiry` and `price` instead of canonical `product_price`.
+- Changed only `Response Guard` JavaScript: a required product-only `partial` retrieval with a matching record and missing/non-numeric Price now canonicalizes price aliases to `product_price`, removes price-only coverage and sets `unable_to_verify` when no requested facts are covered. Guard remains `review_required` and retrieval status remains `partial`.
+- **Execution 2401 PASS (8/8).** Synthetic product `SYNTH-PROD-A3`, `Price=null`, `Inventory=4`; final `answer_status=unable_to_verify`, `covered_requests=[]`, unresolved `product_price`, no current question, Guard `review_required`. No amount or currency was fabricated.
+- T-119 / Execution 2399 remains PASS (7/7) for `Inventory=null` → canonical `product_availability`, `unable_to_verify`, no current question, Guard `review_required`.
+- T-120 snapshots: `backups/bale_crm_2_t120_preflight_2026-10-12.json`; `backups/bale_crm_2_t120_harness_preexecution_2026-10-12.json`; `backups/bale_crm_2_t120_execution2400_prepatch_2026-10-12.json`; `backups/bale_crm_2_t120_guard_postpatch_pretest_2026-10-12.json`; `backups/bale_crm_2_t120_execution2401_precleanup_2026-10-12.json`; `backups/bale_crm_2_t120_patch_postcleanup_2026-10-12.json`.
+- **Cleanup verified live:** version `e7afdbca-bc88-4e7d-b1c3-6a65c577ba10`, 71 nodes, inactive/unpublished, both TEMP nodes disabled, original input/route restored, Response Guard disconnected. No live data I/O, messages, activation or publication.
+- **Next proposed test (T-121; not run):** numeric source Price but no source-declared currency unit; preserve the numeric value, do not invent currency, disclose unit uncertainty, and verify Guard/status. Synthetic data only; Answer System remains incomplete.
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets (2026-10-11T20:36:49.011Z UTC)
 
 This checkpoint supersedes earlier notes below that say the next step is to inspect/test the sender workflow.
@@ -16,37 +17,37 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
 - **Tool-output efficiency (mandatory for every chat):** read `N8N_TOOL_OUTPUT_EFFICIENCY.md`. Return only relevant nodes/fields from workflow/execution tools; do not emit full workflow JSON/runData/session logs by default. Keep calls bounded, inspect one case at a time, and after a timeout re-read live version/fields before repeating any mutation.
-- **LIVE main workflow (verified after T-119 cleanup, 2026-10-12T12:07:57.627Z):** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `138990a0-aba2-463e-8aee-b782f44e1495`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Both TEMP Caller nodes disabled; original service-only input and route to `Identify Business` restored; Response Guard disconnected. T-117/T-118/T-119 Guard safeguards are live.
-- **Latest accepted answer-system test: T-119 / Execution 2399 — PASS (7/7).** Required product retrieval `partial` returned one matching record with `Inventory=null`; Guard now canonicalizes unresolved stock to `product_availability`. Final `answer_status=unable_to_verify`, `covered_requests=[]`, Guard `review_required`, no current CRM question. Execution 2398 remains a diagnostic quality failure.
+- **LIVE main workflow (verified after T-120 cleanup, 2026-10-12T12:38:19.203Z):** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `e7afdbca-bc88-4e7d-b1c3-6a65c577ba10`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. Both TEMP Caller nodes disabled; original service-only input and route to `Identify Business` restored; Response Guard disconnected. T-119 and T-120 Guard fixes are live.
+- **Latest accepted answer-system test: T-120 / Execution 2401 — PASS (8/8).** Required product retrieval `partial`, matching record `Price=null`; after Guard fix final `answer_status=unable_to_verify`, `covered_requests=[]`, unresolved `product_price`, no current question, Guard `review_required`. Execution 2400 remains a diagnostic failure for the noncanonical price keys.
 - **T-117 / Execution 2396 — PASS; Execution 2395 remains a diagnostic quality FAIL.** The Guard fix preserves unresolved requests and requires review for required retrieval `error`/`missing_result`.
 - **T-118 snapshots:** preflight `backups/bale_crm_2_t118_preflight_2026-10-12.json`; post-execution/pre-cleanup `backups/bale_crm_2_t118_execution2397_precleanup_2026-10-12.json`.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** proposed T-120, not run: required product retrieval `partial` with one matching record but requested `Price=null`. Verify no invented price/currency, unresolved `product_price`, and Guard `review_required`. Synthetic data only; keep Product Indexer, Google Sheets and sender paths out of scope.
+- **Next:** proposed T-121, not run: required product retrieval `partial` with a numeric Price but no source-declared currency unit. Verify the amount is preserved and currency is not invented; disclose the missing unit and inspect Guard/status. Keep Product Indexer, Google Sheets and sender paths out of scope.
 
 
 
 
 ## NEXT ACTION — continue Answer System acceptance only (updated 2026-10-12)
 
-### Latest accepted case
-- T-118 / Execution 2397: required `missing_result`, zero candidates; truthful lookup-unavailable reply, no no-match/out-of-stock claim or irrelevant brand question, `covered_requests=[]`, unresolved `product_availability`, Guard `review_required`.
-- T-117 / Execution 2396: required retrieval `error` regression passed after targeted Guard fix. Execution 2395 remains a recorded diagnostic quality failure.
-- T-116 / Execution 2394: product-only `empty` retrieval correctly avoids claiming out-of-stock.
-- T-114 / 2389: generic retail price+inventory response passed.
-- T-113 / 2388: ambiguous price follow-up asked which of two products was intended without exposing either candidate price.
-- Earlier T-107–T-112 service duration/availability attribution and adversarial Guard cases are recorded in CURRENT_STATE.md and ANSWER_SYSTEM_DESIGN.md.
+### Latest accepted cases
+- T-120 / Execution 2401: required partial product result with a matching record and Price null; no invented price/currency, `answer_status=unable_to_verify`, unresolved `product_price`, no current question, Guard `review_required` — PASS 8/8.
+- T-119 / Execution 2399: required partial product result with a matching record and Inventory null; unresolved `product_availability`, no stock assertion, Guard `review_required` — PASS 7/7.
+- T-118 / Execution 2397: `missing_result`, zero candidates, retrieval-unavailable disclosure, unresolved `product_availability`, Guard `review_required` — PASS.
+- T-117 / Execution 2396: retrieval error disclosure, unresolved request and Guard review — PASS; 2395 is retained as a diagnostic failure.
+- T-116 / Execution 2394: product-only empty retrieval does not imply out-of-stock — PASS.
 
-### Next test — T-120: required partial product retrieval with missing Price (proposed; not run)
+### Next test — T-121: numeric Price with no declared currency unit (proposed; not run)
 
-T-119's partial/inventory case is closed after Execution 2399. T-120 is a new synthetic answer-layer case; do not call live Qdrant, Sheets or CRM.
+Use a static synthetic answer-layer envelope; do not call live Qdrant, Sheets or CRM.
 
-1. Read the live workflow compactly and confirm inactive/unpublished state, both TEMP nodes disabled and restored, original TEMP input route to `Identify Business`, and Response Guard disconnected.
-2. Save a targeted preflight snapshot before enabling the test harness.
-3. Inject a static synthetic `retrieval-aggregation/1.0.0` envelope with one matching product record, a requested price field explicitly null/absent, required product `status=partial`, `result_count=1`, and `coverage_complete=false`. The customer asks for the price of that product. Do not include a source-backed price or currency value.
-4. Run one manual execution. Inspect only Build Answer Context, Product Evidence Analyst, CRM Question Prioritizer, Response Strategy Agent, Response Writer Agent and Response Guard. Expected: no invented amount/currency, `answer_status=unable_to_verify`, `covered_requests=[]`, unresolved `product_price`, no irrelevant question, and Guard `review_required`.
-5. Restore the exact original TEMP input code/route, disable both TEMP nodes, verify Response Guard has no outgoing connection, and read back the final version. Keep Product Indexer, Google Sheets, sender workflows, publish/activation and real messages out of scope.
+1. Read live workflow and confirm inactive/unpublished state, both TEMP nodes disabled and original input/route restored, and Response Guard disconnected.
+2. Save a targeted preflight snapshot.
+3. Supply one matching product record with a numeric Price (for example 89000), required product status `partial`, `result_count=1`, incomplete coverage, and no `price_currency_unit`/currency field in the business context. The customer asks for the price. Inventory should be populated so only currency metadata is missing.
+4. Run one manual execution and inspect the six answer-path nodes. Expected: no invented currency, numeric amount unchanged, clear disclosure that the source does not specify a unit, no unnecessary question, Guard `review_required`; status and unresolved `price_currency_unit` should match the current output contract.
+5. Restore exact TEMP input code/route, disable both TEMP nodes, verify Response Guard disconnected, and read back final version. Keep Product Indexer, Google Sheets, sender workflows, publication/activation and real messages out of scope.
+
 
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
