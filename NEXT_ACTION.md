@@ -29,6 +29,13 @@ Run one synthetic answer-layer follow-up test such as «قیمتش؟» with a cl
 Other later gaps from the acceptance matrix include genuinely ambiguous multi-reference clarification, greeting-only/no-retrieval behavior, and variation in phrasing/language. Do not claim the whole matrix is complete.
 
 
+## Current blocker — n8n read-only access unavailable; do not mutate
+
+- Latest previously verified version is `2721a81f-863c-4688-aeb2-b7fa6e560b05`; this is not freshly confirmed for 2026-10-12 because current n8n MCP reads returned internal connection errors.
+- Do not enable TEMP nodes, execute T-097, or change any workflow until `get_workflow_details` and execution search/read succeed.
+- Once reads recover: preflight exact current version, inactive/unpublished state, TEMP route and Response Guard disconnection; resume T-097, then the ambiguity, greeting-only, multi-part and variation criteria one at a time.
+- T-096 remains PASS WITH LIMITATIONS; Answer System remains INCOMPLETE / validation in progress.
+
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
 - **Execution 2358 — PASS.** Re-ran the existing inactive Groq synthetic smoke workflow with `Credential Model Customer State` temporarily set to `openai/gpt-oss-120b`, matching the main workflow's configured Customer State model. All six branches returned `OK`; duration 3.8 seconds. No Sheets, customer data, or send path was involved. The smoke workflow's original model `openai/gpt-oss-20b` was restored afterward and live-read-back verified; smoke workflow version now `bf7968d0-57a0-4da9-82f3-afa3cfe9db43`, inactive/unpublished, 14 nodes.
