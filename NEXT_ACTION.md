@@ -1,5 +1,7 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
+- **Tool-output rule:** follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: use targeted node/field reads, small execution searches, and `get_execution` filtered by `nodeNames` with `truncateData=1`; after timeouts recover read-only first and never blindly rerun.
+
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets (2026-10-11T20:36:49.011Z UTC)
 
 This checkpoint supersedes earlier notes below that say the next step is to inspect/test the sender workflow.
