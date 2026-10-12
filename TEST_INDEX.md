@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, latest verified version `2721a81f-863c-4688-aeb2-b7fa6e560b05`, updatedAt `2026-10-11T20:51:39.538Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Test Trigger/Input are disabled and restored; TEMP input is back to the original service-only message and points to Identify Business; Response Guard has no outgoing connection.
-- **Latest answer-system test: T-096 / Execution 2359 — PASS WITH LIMITATIONS.** Synthetic mixed-domain test: product success (Product_ID 1016) + required service retrieval error. Product facts/currency preserved; service remained error, status partial/unresolved, Guard `review_required`. Post-test draft verified at version `2721a81f-863c-4688-aeb2-b7fa6e560b05`. No live Sheet/CRM/Qdrant access, writes, publish/activation or outbound message.
+- **LIVE main workflow:** `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, latest live-verified version `997d8cff-439c-4b1e-b649-9fe47eb152b5`, updatedAt `2026-10-12T05:24:22.356Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Both TEMP Caller nodes are disabled, the original service-only test input is restored and connected to `Identify Business`, and `Response Guard` has no outgoing connection.
+- **Latest answer-system test: T-097 / Execution 2361 — PASS (narrow synthetic case).** The short follow-up `قیمتش؟` was resolved against the single clear prior reference: battery 55Ah for Peugeot 206. Product Evidence retained Product_ID 1016 (Price=3,200,000; Inventory=5); Strategy selected ID 1016; Writer answered `سلام، قیمت باتری 55 آمپر برای پژو 206 برابر است با 3,200,000 تومان.`; unresolved requests empty and Response Guard `passed` with source evidence field `Price`. No live Sheet/CRM/Qdrant lookup or write, publish/activation, or outbound send.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** continue only with answer-system acceptance/quality. Read existing test history and identify a genuinely uncovered response-path criterion; reuse prior PASS evidence and run one bounded synthetic/draft-only test at a time. Do not re-run retrieval, write CRM/Sheets/Qdrant, publish/activate workflows, or send messages.
+- **Next:** continue acceptance testing with T-098, a genuinely ambiguous follow-up with two plausible references; require clarification rather than choosing a product. Other uncovered cases remain greeting-only/no retrieval, richer multi-part coverage, and language/wording variation. Do not mark the matrix complete yet. Keep Product Indexer, Google Sheets, and sender paths out of scope.
 
 
 
@@ -21,6 +21,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 | Test ID | Execution ID | Scenario | Status |
 |---|---|---|---|
 | T-096 | 2359 | Mixed product + service request; product success, required service lookup error | PASS WITH LIMITATIONS |
+| T-097 | 2361 | Short price follow-up with one clear prior product reference; synthetic recent-turn context | PASS — narrow case |
 
 - Static synthetic envelope only; no Sheets/CRM/Qdrant lookup or writes. Run completed successfully through Response Guard.
 - Product_ID 1016, Price=3,200,000 تومان, Inventory=5 were preserved. Service retrieval stayed `error`, zero candidates; the service-cost request remained unresolved; answer status=`partial`; Guard status=`review_required` and error disclosure was added.
@@ -30,11 +31,14 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
 
-## Current continuation blocker — 2026-10-12
+## Latest continuation — T-097 answer-layer follow-up (2026-10-12)
 
-- T-096 / Execution 2359 remains PASS WITH LIMITATIONS as recorded above.
-- T-097 is NOT STARTED. n8n read-only MCP calls failed with internal connection errors; no new workflow run or mutation was attempted.
-- Next: regain read-only access and verify current workflow state before the next test. Remaining criteria: answer-layer short follow-up, truly ambiguous follow-up, greeting-only/no retrieval, longer multi-part coverage, phrasing/language variation. Do not mark the acceptance matrix complete yet.
+- **Execution 2361 — T-097 PASS for the clear-reference synthetic case.** Current message: `قیمتش؟`. One prior synthetic turn identifies a 55Ah battery for Peugeot 206; the static aggregation input provides the matching product record as an array under `knowledge.product` (the actual input contract expected by Build Answer Context). Product Evidence returned success, coverage 1/1, candidate Product_ID 1016 and Price=3200000; Response Strategy selected 1016, handled only the price request, and kept unresolved_requests empty. Writer response: `سلام، قیمت باتری 55 آمپر برای پژو 206 برابر است با 3,200,000 تومان.` Response Guard passed, evidence ID 1016 / field Price, no extra question.
+- **Execution 2360 is INVALID HARNESS, not a functional failure.** Its input incorrectly used the downstream wrapped shape `knowledge.product.records`; Build Answer Context expects each incoming domain to be an array (`knowledge.product: [...]`) and correctly produced no records from the malformed shape. The envelope was corrected and rerun as Execution 2361; do not count 2360 as PASS or system FAIL.
+- **Post-cleanup LIVE-VERIFIED:** workflow `bale_crm 2`, versionId `997d8cff-439c-4b1e-b649-9fe47eb152b5`, updatedAt `2026-10-12T05:24:22.356Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Both TEMP caller nodes disabled; original TEMP input code restored; TEMP input -> Identify Business restored; Response Guard disconnected. Only the pre-existing disconnected `Edit Fields` warning remains. No publish/activation, sender test, customer message, or live Sheets/CRM/Qdrant I/O/write.
+- Targeted snapshots (not full workflow exports): `backups/bale_crm_2_t097_pre_followup_2026-10-12.json` and `backups/bale_crm_2_t097_pre_followup_rerun_2026-10-12.json`.
+- **Next:** T-098 — ambiguous follow-up where the recent context contains two plausible product references; expected behavior is a clarifying question, not a guessed price. Other gaps: greeting-only/no retrieval, richer multipart coverage, and wording/language variation. Answer System remains incomplete until the remaining acceptance criteria are tested.
+
 
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
