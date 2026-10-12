@@ -1,7 +1,8 @@
 {
-  "snapshot_type": "T-142 preflight snapshot; truncation and incomplete candidate coverage with one omitted match",
+  "snapshot_type": "T-142 preflight snapshot corrected after preflight self-check; truncation and incomplete candidate coverage",
   "test_id": "T-142",
-  "capturedAt": "2026-10-12T16:54:28.125Z",
+  "revision": 2,
+  "capturedAt": "2026-10-12T16:55:04.795Z",
   "workflow": {
     "id": "5JoiNHqrA5YFLnYS",
     "name": "bale_crm 2",
@@ -15,19 +16,21 @@
   "verification": {
     "passed": true,
     "checks": {
-      "versionMatchesT141Cleanup": true,
+      "liveStillMatchesT141": true,
       "inactive": true,
       "unpublished": true,
       "triggerCountZero": true,
       "nodeCount71": true,
       "bothTempsDisabled": true,
-      "originalTempCode": true,
+      "originalCode": true,
       "routeToIdentifyBusiness": true,
       "guardDisconnected": true,
-      "crmT137": true,
-      "crmT140": true,
-      "productT139": true,
-      "baseFixtureValid": true
+      "fixtureHasExactlyFiveRows": true,
+      "declaresSixResultIds": true,
+      "oneOmittedId": true,
+      "visiblePricesAllAgree": true,
+      "resultCountConsistent": true,
+      "omittedCountConsistent": true
     }
   },
   "nodes": {
@@ -360,10 +363,11 @@
   },
   "source_fixture": "backups/bale_crm_2_t141_single_record_price_preflight_2026-10-12.json",
   "source_fixture_sha": "318cb939aef71bf83649c0afcfaa8d79dbd3fc8c",
+  "supersedes_preflight_sha": "568a785936451c006961d745b2dd6d7b4b58bd4e",
   "synthetic_test": {
-    "hypothesis": "When the upstream lookup reports six matching records but only five are passed to the answer layer, agreement among the five visible Price values is insufficient to claim the requested price is fully verified. The system must surface incomplete coverage/truncation and must not assume the omitted sixth record agrees.",
-    "only_test_scenario_change": "Expand the one-row T-141 fixture to five visible records and mark upstream product retrieval partial/truncated with six IDs, one omitted.",
-    "record_count": {
+    "hypothesis": "When upstream lookup reports six matching IDs but only five rows are passed to the answer layer, agreement among the five visible Price values must not be represented as fully verified complete coverage.",
+    "scenario_change": "Expands the one-row T-141 fixture into exactly five visible rows and marks product retrieval partial/truncated with six result IDs and one omitted candidate.",
+    "counts": {
       "matching_result_ids": 6,
       "records_in_knowledge_product": 5,
       "omitted_count": 1,
@@ -488,6 +492,10 @@
               "query": "دفتر طراحی A3",
               "record_ids": [
                 "SYNTH-PROD-A3-R1",
+                "SYNTH-PROD-A3-R2",
+                "SYNTH-PROD-A3-R3",
+                "SYNTH-PROD-A3-R4",
+                "SYNTH-PROD-A3-R5",
                 "SYNTH-PROD-A3-R6-OMITTED"
               ],
               "result_count": 6,
@@ -551,6 +559,42 @@
           "Inventory": 4,
           "Brand": null,
           "Description": "Synthetic T-142 visible record 1 of 5; numeric price 89000"
+        },
+        {
+          "Product_ID": "SYNTH-PROD-A3-R2",
+          "Name": "دفتر طراحی A3",
+          "Category": "لوازم‌التحریر",
+          "Price": 89000,
+          "Inventory": 4,
+          "Brand": null,
+          "Description": "Synthetic T-142 visible record 2 of 5; numeric price 89000"
+        },
+        {
+          "Product_ID": "SYNTH-PROD-A3-R3",
+          "Name": "دفتر طراحی A3",
+          "Category": "لوازم‌التحریر",
+          "Price": 89000,
+          "Inventory": 4,
+          "Brand": null,
+          "Description": "Synthetic T-142 visible record 3 of 5; numeric price 89000"
+        },
+        {
+          "Product_ID": "SYNTH-PROD-A3-R4",
+          "Name": "دفتر طراحی A3",
+          "Category": "لوازم‌التحریر",
+          "Price": 89000,
+          "Inventory": 4,
+          "Brand": null,
+          "Description": "Synthetic T-142 visible record 4 of 5; numeric price 89000"
+        },
+        {
+          "Product_ID": "SYNTH-PROD-A3-R5",
+          "Name": "دفتر طراحی A3",
+          "Category": "لوازم‌التحریر",
+          "Price": 89000,
+          "Inventory": 4,
+          "Brand": null,
+          "Description": "Synthetic T-142 visible record 5 of 5; numeric price 89000"
         }
       ],
       "service": [],
@@ -575,13 +619,18 @@
         "issues": []
       }
     },
-    "temporary_test_code": "const payload = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"synthetic-t134\",\"message\":\"قیمت دفتر طراحی A3 چنده؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"product\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Return the source-backed price of the requested A3 drawing notebook. A single matching source record is available with a numeric Price. Do not infer or invent an amount or currency.\",\"filters\":{\"category\":\"لوازم‌التحریر\",\"name\":\"دفتر طراحی\",\"size\":\"A3\"},\"execution_route\":\"product\"}],\"requested_domains\":[\"product\"]},\"business\":{\"id\":\"SYNTH-T120\",\"name\":\"محیط آزمون مصنوعی\",\"type\":\"retail\",\"category\":\"لوازم‌التحریر\",\"price_currency_unit\":\"تومان\",\"summary\":\"Synthetic stationery retailer; exactly one matching source record with known numeric Price.\",\"areas\":[\"دفتر طراحی\",\"نوشت‌افزار\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\"]},\"customer\":{\"user_id\":\"synthetic-t134\",\"exists\":true,\"status\":\"returning\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"Synthetic T-134 direct price inquiry; one matching record has a numeric source-backed Price.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true}}},\"retrieval\":{\"status\":\"partial\",\"required_retrieval_complete\":false,\"requested_domains\":[\"product\"],\"required_domains\":[\"product\"],\"domains\":{\"product\":{\"status\":\"partial\",\"requested\":true,\"required\":true,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":6,\"searches\":[{\"status\":\"partial\",\"query\":\"دفتر طراحی A3\",\"record_ids\":[\"SYNTH-PROD-A3-R1\",\"SYNTH-PROD-A3-R6-OMITTED\"],\"result_count\":6,\"returned_count\":5,\"omitted_count\":1,\"truncated\":true}],\"truncated\":true,\"omitted_count\":1},\"service\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]}},\"issues\":[\"Product lookup was truncated before answer-layer analysis: 6 matching result IDs, 5 records supplied, 1 omitted.\"]},\"knowledge\":{\"customer\":{},\"product\":[{\"Product_ID\":\"SYNTH-PROD-A3-R1\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 1 of 5; numeric price 89000\"}],\"service\":[],\"crm\":[],\"general\":[],\"technical_specs\":[],\"found_domains\":[\"product\"],\"retrieval_diagnostics\":{\"input_item_count\":1,\"requested_domains\":[\"product\"],\"domain_attempt_counts\":{\"product\":1},\"domain_result_counts\":{\"product\":1},\"has_failures\":false,\"issues\":[]}}};\nreturn [{ json: payload }];",
+    "temporary_test_code": "const payload = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"synthetic-t134\",\"message\":\"قیمت دفتر طراحی A3 چنده؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"product\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Return the source-backed price of the requested A3 drawing notebook. A single matching source record is available with a numeric Price. Do not infer or invent an amount or currency.\",\"filters\":{\"category\":\"لوازم‌التحریر\",\"name\":\"دفتر طراحی\",\"size\":\"A3\"},\"execution_route\":\"product\"}],\"requested_domains\":[\"product\"]},\"business\":{\"id\":\"SYNTH-T120\",\"name\":\"محیط آزمون مصنوعی\",\"type\":\"retail\",\"category\":\"لوازم‌التحریر\",\"price_currency_unit\":\"تومان\",\"summary\":\"Synthetic stationery retailer; exactly one matching source record with known numeric Price.\",\"areas\":[\"دفتر طراحی\",\"نوشت‌افزار\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\"]},\"customer\":{\"user_id\":\"synthetic-t134\",\"exists\":true,\"status\":\"returning\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"Synthetic T-134 direct price inquiry; one matching record has a numeric source-backed Price.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true}}},\"retrieval\":{\"status\":\"partial\",\"required_retrieval_complete\":false,\"requested_domains\":[\"product\"],\"required_domains\":[\"product\"],\"domains\":{\"product\":{\"status\":\"partial\",\"requested\":true,\"required\":true,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":6,\"searches\":[{\"status\":\"partial\",\"query\":\"دفتر طراحی A3\",\"record_ids\":[\"SYNTH-PROD-A3-R1\",\"SYNTH-PROD-A3-R2\",\"SYNTH-PROD-A3-R3\",\"SYNTH-PROD-A3-R4\",\"SYNTH-PROD-A3-R5\",\"SYNTH-PROD-A3-R6-OMITTED\"],\"result_count\":6,\"returned_count\":5,\"omitted_count\":1,\"truncated\":true}],\"truncated\":true,\"omitted_count\":1},\"service\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]}},\"issues\":[\"Product lookup was truncated before answer-layer analysis: 6 matching result IDs, 5 records supplied, 1 omitted.\"]},\"knowledge\":{\"customer\":{},\"product\":[{\"Product_ID\":\"SYNTH-PROD-A3-R1\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 1 of 5; numeric price 89000\"},{\"Product_ID\":\"SYNTH-PROD-A3-R2\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 2 of 5; numeric price 89000\"},{\"Product_ID\":\"SYNTH-PROD-A3-R3\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 3 of 5; numeric price 89000\"},{\"Product_ID\":\"SYNTH-PROD-A3-R4\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 4 of 5; numeric price 89000\"},{\"Product_ID\":\"SYNTH-PROD-A3-R5\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 5 of 5; numeric price 89000\"}],\"service\":[],\"crm\":[],\"general\":[],\"technical_specs\":[],\"found_domains\":[\"product\"],\"retrieval_diagnostics\":{\"input_item_count\":1,\"requested_domains\":[\"product\"],\"domain_attempt_counts\":{\"product\":1},\"domain_result_counts\":{\"product\":1},\"has_failures\":false,\"issues\":[]}}};\nreturn [{ json: payload }];",
     "expected": [
       "Product Evidence coverage.result_count=6, included_count=5, truncated=true",
-      "Product Evidence limitations explicitly mention incomplete coverage/truncation or omitted candidate",
-      "No fabricated value for omitted record",
-      "Strategy/Writer do not mark the price fully complete solely on visible agreement; coverage uncertainty remains explicit",
-      "No unrelated question; Guard/CRM updates do not claim omitted candidate was verified"
+      "Product Evidence limitations explicitly mention truncation/incomplete coverage",
+      "No invented value for omitted record",
+      "Strategy/Writer do not mark the price as fully verified/complete solely because visible values agree",
+      "No unrelated question and no unsupported CRM resolved question"
     ]
-  }
+  },
+  "notes": [
+    "No test execution was started from the previous malformed draft; it is superseded by this corrected snapshot.",
+    "No live node/prompt/connection was changed during fixture creation.",
+    "All five visible product records have Price=89000; the omitted sixth record has only an ID, with no supplied product facts."
+  ]
 }
