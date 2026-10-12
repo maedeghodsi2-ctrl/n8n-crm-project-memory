@@ -63,3 +63,26 @@ At session start, the next chat should:
 - First perform read-only recovery: fetch compact live workflow metadata and the relevant test harness state; then query the newest known execution IDs (`get_execution` by ID where known) and, only if needed, make one small recent-execution search. Inspect start/stop/status/lastNodeExecuted and the targeted answer nodes.
 - Do not send the same execution request again until the prior attempt has been ruled out or its result retrieved. If it cannot be resolved, log T-test status as BLOCKED/UNKNOWN, leave the harness untouched except for a state-confirmed safe cleanup, and hand off exact known facts.
 - Keep `executionMode=manual`, one synthetic test per execution, and no publish/activation or live sender/data operations. Update GitHub after the bounded recovery milestone rather than returning a giant narrative.
+
+
+Updated: 2026-10-12
+
+## Mandatory retrieval rules
+1. Prefer **targeted reads** over whole-workflow exports. Read metadata plus only named nodes/connections relevant to the current test. Summarize locally: versionId, updatedAt, active/activeVersionId/triggerCount, selected node parameter checks, TEMP harness state/route, Guard outgoing connection.
+2. For executions, first search with a small limit (usually 3–6) and the workflow ID. Then retrieve one execution with includeData=true, nodeNames containing only relevant nodes, and truncateData=1 (or 2 only if needed). Never request every node's full input/output by default.
+3. If exact full data is needed to build a synthetic payload or restore a node, retrieve only that node/field. Avoid emitting complete workflow JSON or complete execution JSON into the conversation.
+4. In functions.exec, transform tool results locally and emit a compact summary. Do not print huge raw MCP payloads. Prefer one logical action per call; avoid parallelizing multiple potentially flaky n8n operations. If a call times out or returns UNAVAILABLE, do not infer whether the mutation/execution happened.
+5. After an ambiguous timeout, perform read-only recovery first: (a) workflow metadata + relevant node states, (b) small recent-execution search, (c) targeted execution details. Never blindly repeat execute or update.
+6. Use short work segments: preflight/snapshot; one change; read-back; one synthetic run; targeted output inspection; cleanup; final read-back; GitHub checkpoint. Send a concise user-visible checkpoint between segments when useful.
+7. Record in GitHub: test ID, execution ID, pass/fail/limitations, relevant node findings, snapshot path/commit, cleanup read-back version, and next action. Never mark unknown/timed-out runs as pass.
+8. Before any mutation, verify exact live version and expected node/connection state. If version/state differs from checkpoint, stop and reconcile instead of applying stale changes.
+9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
+10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
+
+## Current known checkpoint at time of update
+- Workflow: bale_crm 2, ID 5JoiNHqrA5YFLnYS.
+- Last recorded live version in NEXT_ACTION.md: bcfb36f4-533e-4c5b-adf6-ed25df27dc1b, updatedAt 2026-10-12T10:29:13.587Z, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
+- T-116 / Execution 2394 passed for a synthetic empty product lookup: no match is not described as out-of-stock; one canonical disclosure, no unnecessary question, Guard review_required.
+- T-117 is UNKNOWN / NOT ACCEPTED after an MCP connection error. The latest checkpoint says TEMP Caller Trigger/Input may still be enabled and TEMP input may route to Build Answer Context with synthetic-t117 payload. This is not assumed clean.
+- Immediate next step: targeted live read of TEMP input code/disabled states/route, Response Guard outgoing connection, and recent executions after 2394. Do not rerun until any previous T-117 execution is ruled out or retrieved. Then distinguish retrieval error from empty/missing_result, clean up and verify.
+- Answer System remains incomplete. Keep Product Indexer, Sheets and sender path out of scope.
