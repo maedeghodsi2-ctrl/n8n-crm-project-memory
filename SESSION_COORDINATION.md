@@ -41,7 +41,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
-## Historical summary — T-102 to T-118 Answer System acceptance; superseded by T-119 checkpoint
+## Historical summary — T-102 to T-118 Answer System acceptance; superseded by T-120 checkpoint
 
 - T-102 / 2369 — diagnostic FAIL: unpunctuated product question caused an unnecessary store question and false missing-inventory issue.
 - T-103 / 2370 — diagnostic FAIL: unnecessary brand clarification.
