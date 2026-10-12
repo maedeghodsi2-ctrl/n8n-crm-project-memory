@@ -54,7 +54,7 @@ Purpose: keep long n8n/CRM work reliable across ChatGPT sessions, prevent avoida
 At session start, the next chat should:
 1. Read `CURRENT_STATE.md`, `NEXT_ACTION.md`, `SESSION_COORDINATION.md`, this file, and only the test/design sections relevant to the next test.
 2. Read the current live workflow using a compact returned summary; never dump the whole workflow.
-3. Resume at the stated next test, currently T-117 (error-versus-empty behavior), unless a fresh live read shows the checkpoint has changed.
+3. Resume at the stated next test, currently T-118 (required `missing_result` with zero candidates), unless a fresh live read shows the checkpoint has changed.
 4. Keep Product Indexer, Google Sheets, and sender workflow out of scope until the user explicitly changes priority.
 
 
@@ -79,10 +79,11 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint at time of update
-- Workflow: bale_crm 2, ID 5JoiNHqrA5YFLnYS.
-- Last recorded live version in NEXT_ACTION.md: bcfb36f4-533e-4c5b-adf6-ed25df27dc1b, updatedAt 2026-10-12T10:29:13.587Z, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
-- T-116 / Execution 2394 passed for a synthetic empty product lookup: no match is not described as out-of-stock; one canonical disclosure, no unnecessary question, Guard review_required.
-- T-117 is UNKNOWN / NOT ACCEPTED after an MCP connection error. The latest checkpoint says TEMP Caller Trigger/Input may still be enabled and TEMP input may route to Build Answer Context with synthetic-t117 payload. This is not assumed clean.
-- Immediate next step: targeted live read of TEMP input code/disabled states/route, Response Guard outgoing connection, and recent executions after 2394. Do not rerun until any previous T-117 execution is ruled out or retrieved. Then distinguish retrieval error from empty/missing_result, clean up and verify.
-- Answer System remains incomplete. Keep Product Indexer, Sheets and sender path out of scope.
+## Current known checkpoint after T-117 — updated 2026-10-12
+
+- Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`.
+- LIVE-VERIFIED cleanup: version `3de0fc8d-4f66-48ad-a341-c701e4a4e68b`, updatedAt `2026-10-12T11:05:49.931Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Trigger/Input disabled; original service-only input and route to `Identify Business` restored; Response Guard has no outgoing connection.
+- T-117 / Execution 2395 was a diagnostic quality failure: explicit lookup-error text but false coverage, no unresolved request and Guard passed.
+- T-117 / Execution 2396 passed after the targeted Response Guard fix: required product retrieval `status=error`, zero candidates; truthful lookup-error reply, `covered_requests=[]`, unresolved `product_availability`, Guard `review_required`. Snapshot paths are recorded in `CURRENT_STATE.md`, `TEST_INDEX.md` and `SESSION_LOG.md`.
+- Immediate next step: T-118, required product retrieval `missing_result` with zero candidates. Use one static synthetic envelope, one execution, targeted outputs and verified cleanup.
+- Answer System remains incomplete. Keep Product Indexer, Google Sheets and sender paths out of scope; never publish/activate or send real messages in this phase.
