@@ -6,13 +6,13 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, post-cleanup version `2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0`, updatedAt `2026-10-12T08:36:13.591Z`, 71 nodes, inactive/unpublished, TEMP callers disabled, original input and route restored, Response Guard disconnected.
-- **Latest answer-system test: T-115 / Execution 2390 — runtime success, response-quality issue.** Product retrieval returned empty/0 candidates. Writer claimed A3 notebook unavailable and asked brand unnecessarily; Guard appended the correct caveat that empty results do not prove out-of-stock. No execution/node error.
+- **LIVE main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest post-cleanup version `8028ab58-21c7-4478-86d0-bbae25a0a308`, updatedAt `2026-10-12T10:14:23.338Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. TEMP Caller nodes disabled; original input and route to `Identify Business` restored; Response Guard disconnected; no Writer override.
+- **Latest answer-system test: T-116 / Execution 2394 — PASS for the tested empty product lookup.** With `product_status=empty`, `result_count=0`, CRM returned `ask_now=null`, Strategy preserved `product_availability` as unresolved and chose `unable_to_verify`, Writer avoided an out-of-stock claim, and Guard canonicalized the output to one sentence: «در نتایج فعلی کالایی با این مشخصات پیدا نشد؛ این نتیجه به‌تنهایی به معنی ناموجود بودن کالا در انبار نیست.» No extra question or duplicate caveat; guard `review_required`.
 - **T-116 resumed-attempt blocker:** `get_workflow_details`, `search_workflows`, `search_executions`, and `get_execution(2390)` all returned `UNAVAILABLE / McpServerError: Connection failed`. No mutation or new execution was attempted; the documented version is last known, not freshly verified.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** T-116 — correct empty/no-match wording; a zero-result lookup must not be phrased as out of stock/unavailable, and brand questions must be justified by genuine ambiguity. n8n MCP read-only calls are currently failing `UNAVAILABLE / Connection failed`; no T-116 execution has occurred during this resumed attempt.
+- **Next:** T-117: test `retrieval.status=error` with zero candidates. Ensure the reply discloses the lookup error, does not reinterpret it as `empty`/no-match or out-of-stock, asks no irrelevant brand question, and keeps the request unresolved.
 
 
 
@@ -57,21 +57,24 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
 
-## Latest continuation — T-102 to T-115 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-116 Answer System acceptance (2026-10-12)
 
-- T-102 / 2369 and T-103 / 2370 — diagnostic failures exposed unnecessary questions and false inventory scoping.
-- T-104 / 2371 — PASS for tested unpunctuated Persian product request.
-- T-105 / 2372 — greeting classification-only pass; output route disconnected.
-- T-106 / 2374 — PASS tested product stock/price attribute mapping.
-- T-107 / 2375 — PASS relevant service cost+duration scoping.
-- T-108 / 2377 — PASS missing-duration status correction.
-- T-109 / 2378 — PASS positive service availability without booking intent.
-- T-110 / 2383 — PASS negative missing-Availability control; T-111 / 2384 — PASS positive control; T-112 / 2385 — PASS adversarial unsupported claim removed.
-- T-113 / 2386–2388: first two attempts failed response economy; accepted 2388 asks clarification before candidate prices.
-- T-114 / 2389 — PASS narrow non-automotive stationery product smoke.
-- T-115 / 2390 — runtime success but response-quality issue: empty product lookup was phrased as unavailable and an unnecessary brand question was asked; Guard added caveat that no match does not prove out-of-stock.
-- Latest cleanup live-verified: version 2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected.
-- Next T-116: fix empty/no-match wording and unnecessary questions. Answer System remains incomplete.
+- T-102 / 2369 — diagnostic FAIL: extra store question and false missing-inventory flag.
+- T-103 / 2370 — diagnostic FAIL: unnecessary brand question.
+- T-104 / 2371 — PASS: unpunctuated Persian product case handled correctly.
+- T-105 / 2372 — PASS WITH LIMITATION: greeting classified direct_reply/casual_message; no downstream reply route.
+- T-106 / 2373 — diagnostic FAIL; 2374 — PASS after factual-query rules.
+- T-107 / 2375 — PASS service cost+duration scoping.
+- T-108 / 2376 — diagnostic status FAIL; 2377 — PASS missing-duration guard.
+- T-109 / 2378 — PASS selected-record positive service availability.
+- T-110 / 2380–2382 — diagnostic Guard failures; 2383 negative attribution PASS; T-111 / 2384 positive control PASS.
+- T-112 / 2385 — PASS adversarial unsupported availability claim removed with truthful fallback.
+- T-113 / 2386 and 2387 — FAIL diagnostics; 2388 — PASS one clarification without candidate prices.
+- T-114 / 2389 — PASS generic retail product request.
+- T-115 / 2390 — runtime pass, quality issue for empty/no-match.
+- **T-116 / 2394 — PASS:** zero-record product lookup now yields one canonical no-match sentence, no follow-up question, answer_status unable_to_verify, unresolved product_availability, Guard review_required.
+- Live cleanup: version `8028ab58-21c7-4478-86d0-bbae25a0a308`, 71 nodes, inactive/unpublished; TEMP callers disabled, original route restored, Response Guard disconnected, no Writer override.
+- Next T-117: distinguish retrieval `error` from `empty` and `missing_result` in the user-facing reply.
 
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
