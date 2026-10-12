@@ -1,0 +1,68 @@
+{
+  "snapshot_type": "targeted T-119 post-cleanup read-back snapshot; not a full workflow export",
+  "test_id": "T-119",
+  "execution_id": "2398",
+  "verdict": "FAIL — one acceptance criterion failed: unresolved request part was 'availability', expected canonical 'product_availability'.",
+  "capturedAt": "2026-10-12T11:53:51.704Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "ef97d0a3-3e25-427f-9937-86888f775440",
+    "updatedAt": "2026-10-12T11:53:10.607Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "nodes": {
+    "TEMP Caller Test Trigger": {
+      "type": "n8n-nodes-base.manualTrigger",
+      "disabled": true,
+      "parameters": {}
+    },
+    "TEMP Caller Test Input": {
+      "type": "n8n-nodes-base.code",
+      "disabled": true,
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      }
+    },
+    "Response Guard": {
+      "type": "n8n-nodes-base.code",
+      "jsCodeLength": 46055
+    }
+  },
+  "connections": {
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Guard": null
+  },
+  "cleanup_verified": {
+    "temp_nodes_disabled": true,
+    "original_input_restored": true,
+    "original_route_restored": true,
+    "guard_disconnected": true,
+    "inactive": true,
+    "unpublished": true
+  }
+}
