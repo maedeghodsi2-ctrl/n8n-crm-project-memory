@@ -159,17 +159,19 @@
 
 ## 8.1 Runtime evidence update — 2026-10-12
 
-- T-097 / Execution 2361: clear-reference price follow-up passed for one synthetic prior turn.
-- T-098 / Execution 2362: ambiguity triggered clarification, but Writer revealed both prices before asking; PASS WITH LIMITATIONS.
-- T-099 / Execution 2363: downstream greeting response passed; upstream classifier was separately tested in T-105.
-- T-100 / 2366 and T-101 / 2368: Persian multipart and English two-product requests passed after Guard attribute/delimiter corrections.
-- T-102 / 2369 and T-103 / 2370 are diagnostic failures: unpunctuated mixed-product phrase led to unnecessary store/brand questions and a false inventory gap.
-- T-104 / 2371 passed the same unpunctuated Persian request with ask_now=null, correct battery stock and Castrol price, and Guard complete/passed.
-- T-105 / 2372 passed Request Validator greeting classification: direct_reply / casual_message. Its output was disconnected, so there was no retrieval/planner/writer/send path.
-- T-106 / 2373 showed question overreach for Persian-digit alternate wording. T-106 / 2374 passed under the live Factual-Query rule: current source facts for battery stock and oil price, ask_now=null, Writer answered only the requested attributes, Guard complete/passed.
-- CRM Question Prioritizer now receives a source-facts projection and instructions to avoid optional brand/location/package questions when a factual query is already answerable. These instructions are only proven for tested cases.
-- Current workflow after cleanup: version aecb21c5-a6c5-4dbd-8249-78d56a5fd9c0, 71 nodes, inactive/unpublished, TEMP callers disabled and restored, Response Guard disconnected.
-- Remaining gaps: service-only alternate wording and missing-field scope, conservative ambiguous-reference responses, broader generic-business wording coverage, comprehensive error/partial/success verification, and exact token accounting. T-095 only measured character count. Answer System is NOT complete.
+- T-097 / 2361: clear-reference follow-up passed for one synthetic prior turn.
+- T-098 / 2362: ambiguous reference triggered clarification but Writer showed both known prices first; PASS WITH LIMITATIONS.
+- T-099 / 2363: downstream greeting response passed; upstream classifier later returned direct_reply/casual_message with no retrieval in T-105.
+- T-100 / 2366 and T-101 / 2368: multipart Persian and English two-product cases passed after Guard attribute/delimiter fixes.
+- T-102 / 2369 and T-103 / 2370 were diagnostic failures: unpunctuated product request caused unnecessary questions and false inventory gap.
+- T-104 / 2371 passed the same unpunctuated Persian request with ask_now=null and Guard complete/passed.
+- T-105 / 2372 classified greeting as direct_reply/casual_message; output was disconnected so no planner/retrieval/writer/send nodes ran.
+- T-106 / 2374 passed under live Factual-Query rule: source-backed battery inventory and Castrol price returned with no question, Guard complete/passed.
+- T-107 / 2375 passed service-only cost+duration request: Service_ID 6101 selected; cost 270000 and duration 25 minutes; unrelated Service_ID 6102 missing Duration did not affect result; no unnecessary booking question.
+- T-108 / 2376 baseline disclosed missing duration but Guard incorrectly marked complete. Guard was updated to split duration clauses, check relevant requested service rows for Duration, add unresolved service_duration and mark partial/review_required when missing.
+- T-108 / 2377 passed the missing-duration status check: relevant Service_ID 6201 had price=270000 but no Duration; Writer said duration was not specified; Guard status review_required, answer_status partial, unresolved service_duration, diagnostic requested_service_duration_missing_from_source. Node config validation passed.
+- Current workflow after cleanup: version 4ed45ab9-7015-4f1c-8be4-77880c9623c9, 71 nodes, inactive/unpublished; TEMP callers disabled/restored and Response Guard disconnected.
+- Remaining gaps include service availability question without booking intent, conservative ambiguous-reference responses, broader business-generic wording, full empty/error/partial/success matrix review, and exact token accounting (T-095 measured character count only). Answer System is NOT complete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
