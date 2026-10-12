@@ -79,13 +79,14 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-135 — updated 2026-10-12
+## Current known checkpoint after T-136 — updated 2026-10-12
 
-- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `76bde8a6-194d-444b-a760-95ad969219dd`, updatedAt `2026-10-12T15:30:20.559Z`, 71 nodes, inactive/unpublished, triggerCount=0.
-- Post-T-135 read-back: both TEMP nodes disabled; exact original TEMP input code restored; TEMP Input → Identify Business restored; Response Guard disconnected. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output remain untouched.
-- T-133 / 2415 and controlled retest 2416 FAIL: same-ID/name rows with Price=89000/92000; Product Evidence did not expose conflict; brand question masked answer; Guard passed. Same brand question persisted after explicit no-preference control.
-- T-134 / 2417 PASS, 7 checks: single row Price=89000, successful/complete retrieval, configured currency تومان. CRM ask_now=null, Strategy question=null, Writer/Guard answered 89,000 تومان, complete, `covered_requests=["price"]`, Guard passed.
-- T-135 / 2418 FAIL for question suppression: same two duplicate-identity rows but both Price=89000, explicit no-brand preference. System still asked brand; Writer gave correct price plus brand question; Guard labelled `clarification_required` but `guard.status=passed`. Price conflict is not the only trigger; duplicate-ID vs multi-candidate behavior remains to isolate.
-- T-132 validator disconnection remains a separate unpatched orchestration finding. Prompt-following/evidence-contract/Guard gaps are established; six-agent architectural sufficiency remains unproven.
-- T-135 snapshots: `backups/bale_crm_2_t135_consistent_duplicate_price_preflight_2026-10-12.json`, `backups/bale_crm_2_t135_execution2418_postcleanup_2026-10-12.json`.
-- Next: T-136 — preserve two same-name, same-price candidates but change only second Product_ID to `SYNTH-PROD-A3-B`. One synthetic answer-layer test, no prompt/node changes, then cleanup/read-back.
+- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `cdfc3a52-29b8-4f13-a6f6-964b646bd72e`, updatedAt `2026-10-12T15:35:01.944Z`, 71 nodes, inactive/unpublished, triggerCount=0.
+- Post-T-136 read-back: both TEMP nodes disabled; exact original TEMP input code restored; TEMP Input → Identify Business restored; Response Guard disconnected. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output remain unchanged.
+- T-133 / 2415 and R1 / 2416 FAIL: conflicting Price values (89000/92000) with same IDs; no conflict limitation; brand question; Guard passed.
+- T-134 / 2417 PASS, 7 checks: one row Price=89000, full retrieval, no brand question, grounded final price 89,000 تومان, Guard passed.
+- T-135 / 2418 FAIL for question suppression: same-ID duplicate rows with equal prices still triggered optional brand question; Writer included price plus question, Guard passed after changing status to clarification_required.
+- T-136 / 2419 FAIL: same-name equal-price candidates now had distinct IDs, but CRM still used `disambiguation_needed`; Strategy clarified, Writer omitted price, raw unresolved `price`; Guard passed with evidence fields empty. Candidate multiplicity—not duplicate IDs or conflicting Price alone—is now implicated.
+- T-132's validator disconnection remains a separate unpatched orchestration issue. Six-agent architectural sufficiency remains unproven.
+- T-136 snapshots: `backups/bale_crm_2_t136_distinct_product_ids_preflight_2026-10-12.json`, `backups/bale_crm_2_t136_execution2419_postcleanup_2026-10-12.json`.
+- Next T-137: patch only CRM Question Prioritizer systemMessage with a strict final override; exact T-136 replay, then cleanup/read-back. No other prompt/node change.
