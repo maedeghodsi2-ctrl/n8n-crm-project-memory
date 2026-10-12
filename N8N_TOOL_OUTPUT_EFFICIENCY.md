@@ -79,12 +79,12 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-118 — updated 2026-10-12
+## Current known checkpoint after T-119 — updated 2026-10-12
 
 - Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`.
-- LIVE-VERIFIED cleanup: version `6320cbd8-eab2-4424-aa33-6b592e615675`, updatedAt `2026-10-12T11:22:48.272Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Trigger/Input disabled; original service-only input and route to `Identify Business` restored; Response Guard has no outgoing connection.
-- T-117 / Execution 2396 passed the required retrieval-error regression after a targeted Guard fix; Execution 2395 remains a diagnostic quality failure.
-- T-118 / Execution 2397 passed required product retrieval `missing_result`, zero candidates. The answer disclosed inability to verify inventory, did not claim no-match/out-of-stock, kept `product_availability` unresolved, and Guard returned `review_required`.
-- T-118 snapshots: `backups/bale_crm_2_t118_preflight_2026-10-12.json`; `backups/bale_crm_2_t118_execution2397_precleanup_2026-10-12.json`.
-- Immediate next step: T-119, required product retrieval `partial` with one matching product record but missing inventory. Use one static synthetic envelope, one execution, targeted outputs and verified cleanup.
+- LIVE-VERIFIED cleanup: version `138990a0-aba2-463e-8aee-b782f44e1495`, updatedAt `2026-10-12T12:07:57.627Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Trigger/Input disabled; original service-only input and route to `Identify Business` restored; Response Guard has no outgoing connection.
+- T-119 / Execution 2398 remains a diagnostic FAIL for the noncanonical unresolved key `availability`. Execution 2399 PASS after a targeted single-node Response Guard fix: required product `partial` with a matching row but missing/null Inventory now yields canonical unresolved `product_availability`, `covered_requests=[]`, `answer_status=unable_to_verify`, and Guard `review_required`.
+- T-119 snapshots: `backups/bale_crm_2_t119_guard_prepatch_2026-10-12.json`; `backups/bale_crm_2_t119_execution2399_precleanup_2026-10-12.json`; `backups/bale_crm_2_t119_patch_postcleanup_2026-10-12.json`.
+- A naive regex initially misread words inside a negated uncertainty sentence; contextual review confirmed no claim of in-stock or out-of-stock, and the audit snapshot was corrected.
+- Next proposed case, not run: T-120, product retrieval `partial` with a matching record and requested `Price=null`; verify no invented amount/currency, unresolved `product_price`, and Guard review.
 - Answer System remains incomplete. Keep Product Indexer, Google Sheets and sender paths out of scope; never publish/activate or send real messages in this phase.
