@@ -1,54 +1,50 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
 
-## Latest checkpoint — T-121 to T-123 price/currency validation (2026-10-12)
+## Latest checkpoint — T-124 through T-127; disclosure and mixed-domain question regression (2026-10-12)
 
-- Live workflow after T-123 cleanup: bale_crm 2 / 5JoiNHqrA5YFLnYS, version 32d59495-391b-4b4c-8450-03760f6195ef, 71 nodes, active=false, activeVersionId=null, triggerCount=0. Both TEMP Caller nodes disabled; exact original TEMP input code and route to Identify Business restored; Response Guard has no outgoing connection. T-119, T-120, T-122 and T-123 fixes present.
-- T-121 / Execution 2402 — PASS WITH LIMITATIONS. Synthetic product Price=89000, Inventory=4, required retrieval partial, no currency-unit metadata. Output preserved 89000, invented no currency, disclosed unspecified unit, unresolved price_currency_unit, answer_status=partial, no question, Guard review_required. The generic partial-results disclosure also called price/inventory unconfirmed although numeric fields existed on the matching record.
-- T-122 / Execution 2403 — PASS after one-line Guard fix. Reproduced malformed escapeRx: decimal 89.5 ریال was not changed to configured تومان, while integer 89000 did normalize. Only the regex-escape replacement was corrected to the standard \$& form; integrated synthetic output 89.5 تومان, answer_status=complete, unresolved empty, Guard passed.
-- T-123 / Execution 2404 — PASS for the tested localized grouped-decimal case. The price-variant block now adds grouped decimal forms and U+066B decimal variants. Synthetic Price=1234.5, business unit تومان, full retrieval; final answer: «قیمت دفتر طراحی A3: ۱٬۲۳۴٫۵ تومان». answer_status=complete, unresolved empty, no question, Guard passed with configured_currency_applied_to_source_prices. A separate 10-case static matrix using the updated logic passed 10/10 across Western/Persian/Arabic-Indic digits, grouping separators, decimal marks, and multiple fractional digits. This remains bounded, not exhaustive, numeric coverage.
-- Snapshots: T-121 backups/bale_crm_2_t121_preflight_2026-10-12.json, backups/bale_crm_2_t121_execution2402_precleanup_2026-10-12.json, backups/bale_crm_2_t121_patch_postcleanup_2026-10-12.json; T-122 backups/bale_crm_2_t122_prepatch_2026-10-12.json, backups/bale_crm_2_t122_execution2403_precleanup_2026-10-12.json, backups/bale_crm_2_t122_patch_postcleanup_2026-10-12.json; T-123 backups/bale_crm_2_t123_prepatch_2026-10-12.json, backups/bale_crm_2_t123_execution2404_precleanup_2026-10-12.json, backups/bale_crm_2_t123_patch_postcleanup_2026-10-12.json.
-- n8n continues to report existing disconnected-node warnings for Edit Fields and Parse Validator Output; neither was changed, and T-121 through T-123 reached Response Guard.
-- Genericity/architecture: these focused passes do not prove completeness or that six agents are sufficient. Still uncovered: multi-intent/multi-product, mixed service+product edges, negative/zero/very-large and malformed prices, conflicting source values, upstream/agent timeout or invalid JSON, branch-merge behavior, truncation, and long-term CRM preference/change behavior. No structural limitation has yet been demonstrated; reproduced issues so far were deterministic Guard logic. Continue the matrix before deciding whether any gap requires architectural redesign.
-- Next: T-124, inspect and test the partial-retrieval disclosure so it distinguishes incomplete catalog coverage from fields actually present on the matching record. No live Google Sheets/CRM/Qdrant retrieval or writes, sender path, real messages, workflow publication or activation occurred.
+- **Live workflow after T-127 cleanup:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `fdb46765-95e9-40b6-9b12-728d868d1975`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. TEMP Caller nodes disabled, original input code and route to `Identify Business` restored, `Response Guard` disconnected. T-119/T-120/T-122/T-123/T-124 Guard fixes and the T-127 CRM prompt rule are present.
+- **T-124 / Execution 2405 — PASS.** With product retrieval `partial` and matching record `Price=89000`, `Inventory=4`, no declared currency, Guard now says the catalogue/results may not cover all options/details; it no longer mislabels those present numeric fields as unconfirmed. Currency remains separately unspecified/unresolved, `answer_status=partial`, Guard `review_required`, no unnecessary question.
+- **T-125 / Execution 2406 — FAIL (agent logic).** Mixed product+service request, product retrieval `success`, service retrieval `partial`, matching service record had `Price=35000`, `Duration=20 minutes`. Despite those supplied fields, CRM Question Prioritizer asked for page count and Strategy marked `service_price_and_duration` unresolved; the Writer even included the values in prose. Partial-service coverage disclosure itself was correct.
+- **T-126 / Execution 2407 — PASS control case.** Same request and records; only service retrieval metadata changed to `success/full`. CRM returned `ask_now=null`, Strategy unresolved empty, both product price and service price/duration were covered, answer_status `complete`, Guard `passed`. This isolates the T-125 page-count question to the partial-retrieval condition.
+- **T-127 / Execution 2408 — PASS after one prompt-only change.** Added `SERVICE-FACTUAL-QUERY RULE` to `CRM Question Prioritizer` so source-backed service Price/Duration/Availability remain answerable during partial catalogue coverage, and page count/quantity is not inferred as price-dependent without a source-backed rule or explicit tailored-quote request. Re-running the T-125 partial case returned `ask_now=null`, no unresolved requested parts, covered `product_price` and `service_price_and_duration`, disclosed incomplete service coverage, answer_status `partial`, Guard `review_required`. No architecture/agent-count change was needed for this reproduced case.
+- T-121 to T-124 snapshots are listed in test history. T-125: `backups/bale_crm_2_t125_prepatch_2026-10-12.json`, `backups/bale_crm_2_t125_execution2406_precleanup_2026-10-12.json`. T-126: `backups/bale_crm_2_t126_preflight_2026-10-12.json`, `backups/bale_crm_2_t126_execution2407_precleanup_2026-10-12.json`, `backups/bale_crm_2_t126_patch_postcleanup_2026-10-12.json`. T-127: `backups/bale_crm_2_t127_crm_prompt_prepatch_2026-10-12.json`, `backups/bale_crm_2_t127_prompt_patched_pretest_2026-10-12.json`, `backups/bale_crm_2_t127_execution2408_precleanup_2026-10-12.json`, `backups/bale_crm_2_t127_patch_postcleanup_2026-10-12.json`.
+- Existing n8n warnings about disconnected `Edit Fields` and `Parse Validator Output` remain; neither was changed. Test executions reached `Response Guard`.
+- **Genericity/architecture status:** T-125 demonstrated a prompt-level conditional reasoning defect, and T-127 fixed that exact scenario. This is not evidence that six agents are insufficient. Untested: multi-product field association, zero/negative/very large or malformed prices, conflicting values, model timeout/invalid JSON, merge edge cases, truncation and durable customer-memory changes. Do not call the system complete; classify each failure before proposing redesign.
+- **Next:** T-128, test multi-product attribute association: two explicitly named products in one message, one record has a numeric Price while the other has Price null/missing, and retrieval is partial. Verify the known price stays tied to its product, the missing price remains unresolved for the correct product, no substitution/inference/question occurs, and evidence IDs/covered_requests are correct.
+- No live Google Sheets/CRM/Qdrant retrieval or writes, sender path, real messages, workflow activation or publication occurred. Tests used synthetic answer-layer envelopes only.
 
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets
 
-- Finish validating the answer-generation system in bale_crm 2 before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
-- Leave Google Sheets and Qdrant data/configuration untouched; do not write CRM data. Use synthetic answer-layer envelopes for focused tests.
-- Current live main workflow is the T-123 cleanup version shown in the latest checkpoint above; inactive/unpublished, 71 nodes, zero production triggers, TEMP nodes disabled/restored, Response Guard disconnected.
-- Latest accepted tests: T-121 PASS WITH LIMITATIONS, T-122 PASS after decimal regex correction, and T-123 PASS for one localized grouped-decimal runtime case plus a 10/10 bounded static matrix. Outcomes only apply to tested cases.
-- Do not claim full coverage or assume six agents are sufficient. Record uncovered dimensions and classify reproduced failures as prompt/node, data-contract, orchestration/merge, or demonstrated architectural limitation.
-- Follow N8N_TOOL_OUTPUT_EFFICIENCY.md: use bounded selected-node output and compact read-back; do not dump full workflow/execution/session data.
+- Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
+- Leave Google Sheets/Qdrant data and configuration untouched; no CRM writeback. Use synthetic answer-layer envelopes for focused tests.
+- Current workflow state is the T-127 cleanup version shown above: inactive/unpublished, 71 nodes, zero production triggers, TEMP nodes disabled/restored, Response Guard disconnected.
+- Latest results: T-124 disclosure refinement PASS; T-125 revealed a prompt-level unnecessary-question defect; T-126 full-retrieval control confirmed the trigger condition; T-127 passed after adding a service factual-query rule to CRM Question Prioritizer.
+- Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
+- Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
 
 ## NEXT ACTION — continue generic Answer System validation only (updated 2026-10-12)
 
-### Latest accepted cases
-- T-123 / Execution 2404: localized grouped-decimal format — PASS for the tested case. Synthetic Price=1234.5, configured unit تومان; final ۱٬۲۳۴٫۵ تومان, complete, unresolved empty, Guard passed. Static normalization matrix passed 10/10 cases using the updated logic.
-- T-122 / Execution 2403: decimal price 89.5 with configured unit — PASS after correcting one malformed regex escaping expression.
-- T-121 / Execution 2402: numeric Price 89000 but no currency-unit metadata — PASS WITH LIMITATIONS; no currency invented, unresolved price_currency_unit, Guard review_required; default partial disclaimer overstates uncertainty.
-- T-120 / Execution 2401: required product partial with Price null — PASS 8/8, unresolved product_price, unable_to_verify, Guard review_required.
-- T-119 / Execution 2399: required product partial with Inventory null — PASS 7/7, unresolved product_availability, unable_to_verify, Guard review_required.
-- T-118 / Execution 2397: required product missing_result with zero candidates — PASS, no out-of-stock inference.
-- T-117 / Execution 2396: required product retrieval error — PASS; Execution 2395 remains a retained diagnostic FAIL.
+### Latest cases
+- T-127 / Execution 2408 — PASS after CRM Question Prioritizer prompt patch. Repeated T-125 partial-service case: ask_now=null, no unresolved service_price_and_duration, both request parts covered; service catalogue incompleteness disclosed, answer_status partial, Guard review_required.
+- T-126 / Execution 2407 — PASS control with same request and records but service retrieval success/full: no page-count question; both domains covered, complete, Guard passed.
+- T-125 / Execution 2406 — FAIL before prompt change: service retrieval partial and returned record had Price=35000/Duration=20 minutes; CRM asked page count without a source-backed pricing dependency and Strategy incorrectly marked these requested facts unresolved.
+- T-124 / Execution 2405 — PASS for field-level partial disclosure; known numeric Price/Inventory were not called unconfirmed, missing currency still unresolved.
+- T-123 / Execution 2404 — PASS for tested localized grouped-decimal output `۱٬۲۳۴٫۵ تومان`, with a 10/10 bounded static normalization matrix.
+- T-122 / Execution 2403 — PASS after regex-escaping correction for decimal price.
+- T-121 / Execution 2402 — PASS WITH LIMITATIONS for numeric price with no currency metadata.
+- T-120 / Execution 2401 — PASS 8/8; T-119 / Execution 2399 — PASS 7/7; T-118 / Execution 2397 — PASS; T-117 / Execution 2396 — PASS (2395 remains diagnostic FAIL).
 
-### Next test — T-124: field-level precision of partial-retrieval disclosure
+### Next test — T-128: multi-product per-record field association
 
-Inspect the exact live Guard predicate/template that appends the generic partial-results sentence. Reproduce T-121's boundary: a matching returned product record has numeric Price and Inventory, retrieval is partial because broader catalog coverage is incomplete, and no currency unit exists. Expected: preserve uncertainty about coverage and currency but do not inaccurately imply known numeric Price/Inventory fields are missing or unverified. Do not change code until the baseline output is captured; then make one targeted edit and one regression run, followed by cleanup.
+Use synthetic answer-layer data with two explicitly named product records. One has a numeric Price and the other has Price null/missing; required product retrieval is partial. Verify the known price stays associated with only its own Product_ID/name, the second item's price remains unresolved, no price is copied across items, no currency/price is invented, and no irrelevant question is created. Inspect Product Evidence, CRM Question Prioritizer, Strategy, Writer and Guard. Snapshot before; run once; cleanup and final read-back after.
 
-### Generic coverage / architecture review
+### Coverage and architecture rule
 
-Do not mark the Answer System complete or conclude that six agents are enough yet. Current reproduced defects are deterministic Guard problems and do not prove an architectural limitation. Continue a generic acceptance matrix covering:
-- product-only, service-only, mixed product+service, multi-intent/multi-product and short follow-up requests;
-- retrieval success, empty, error, missing_result, partial, upstream failure and truncation;
-- missing/null/nonnumeric price, inventory/availability, currency and other requested attributes;
-- localized digit/separator formats, zero/negative/very large prices, conflicting source facts and unsupported currency/quality/compatibility claims;
-- ambiguous references, CRM-known facts, changing preferences, open questions, complaints and question suppression;
-- malformed/contradictory agent JSON, timeout/rate limiting, skipped-branch merge behavior, context truncation and evidence/record-ID drift.
-For every gap, isolate a reproduction before changing anything. Classify as prompt-level, deterministic-node bug, data/contract issue, orchestration/merge issue, or demonstrated architectural limitation. Only the last category justifies a design-level discussion.
+Do not mark the Answer System complete. Continue acceptance over product/service, mixed and multi-intent requests; success/empty/error/missing_result/partial/truncation; per-record missing fields; localized numbers/currency; conflicting evidence; ambiguous references; model timeout/invalid JSON; merge edge cases; and durable customer-memory changes. For each failure isolate one reproduction, then classify it as prompt-level, deterministic-node, data/contract, orchestration/merge or a demonstrated architecture limit. The T-125/127 example was fixed at prompt level; it is not evidence that adding/removing agents is required.
 
-### Scope guardrails
-Keep the workflow inactive/unpublished. Do not touch Product Indexer, live Sheets/Qdrant/CRM data, sender paths, real messaging or production activation. Before every test, read safety metadata and the exact TEMP route; afterward restore TEMP input/route, disable TEMP nodes, disconnect Response Guard, save snapshots and verify the final live version.
+### Safety and scope
+Keep workflow inactive/unpublished. No Product Indexer, live Sheets/Qdrant/CRM data, sender path, real messages or production activation. Every test must restore TEMP input/route, disable both TEMP nodes, disconnect Response Guard, save snapshots and verify live version.
 
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
