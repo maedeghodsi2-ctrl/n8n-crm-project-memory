@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version 1a5c7324-aca1-4b03-b30b-990f903d4c61, updatedAt 2026-10-12T07:24:31.378Z, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected.
-- **Latest answer-system test: T-112 / Execution 2385 — PASS.** Adversarial synthetic Writer emitted an unsupported positive availability claim; Guard removed it, generated a truthful missing-Availability disclosure, marked partial/review_required, and avoided greeting fallback. Writer prompt restored exactly from snapshot.
+- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version aeedb4fe-6389-4499-9f1a-cd62a35bbe27, updatedAt 2026-10-12T07:54:25.445Z, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected.
+- **Latest answer-system test: T-113 / Execution 2388 — PASS for the tested ambiguous follow-up.** The system asked one clarification and exposed neither candidate price. T-113 / 2386 disclosed both prices; 2387 duplicated a fragment/question and remains diagnostic.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** T-113 ambiguity economy test; ask which product before showing candidate prices. Answer System remains incomplete; keep Product Indexer, Sheets, and sender workflows out of scope.
+- **Next:** T-114 generic-business wording on a synthetic non-automotive catalog/service. Answer System remains incomplete; Product Indexer, Sheets and sender workflows remain out of scope.
 
 
 
@@ -42,6 +42,9 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 | T-110 | 2383 | Guard removed positive lead-in; unable-to-verify for missing cited-row Availability | PASS — synthetic case |
 | T-111 | 2384 | Positive control: cited service available despite unrelated row missing Availability | PASS — synthetic case |
 | T-112 | 2385 | Forced unsupported Writer availability claim removed; truthful disclosure synthesized, no greeting fallback | PASS — adversarial Guard case |
+| T-113 | 2386 | Ambiguous short price follow-up with two plausible products; disclosed both prices before asking | FAIL — diagnostic |
+| T-113 | 2387 | Clarification only from Writer, but Guard kept candidate fragment and duplicated question | FAIL — diagnostic |
+| T-113 | 2388 | Ambiguous short price follow-up; only approved clarification, no prices, Guard passed | PASS — synthetic case |
 
 - Static synthetic envelope only; no Sheets/CRM/Qdrant lookup or writes. Run completed successfully through Response Guard.
 - Product_ID 1016, Price=3,200,000 تومان, Inventory=5 were preserved. Service retrieval stayed `error`, zero candidates; the service-cost request remained unresolved; answer status=`partial`; Guard status=`review_required` and error disclosure was added.
@@ -51,21 +54,22 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
 
-## Latest continuation — T-102 to T-111 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-113 Answer System acceptance (2026-10-12)
 
 - T-102 / 2369 — diagnostic FAIL: unnecessary store question and false oil-inventory unresolved item.
 - T-103 / 2370 — diagnostic FAIL: unnecessary battery-brand question.
-- T-104 / 2371 — PASS: unpunctuated Persian product request, correct battery price+stock and Castrol price, no unnecessary question.
-- T-105 / 2372 — PASS WITH LIMITATION: greeting classified direct_reply/casual_message; no downstream route.
-- T-106 / 2373 — diagnostic FAIL for optional brand/package questions; T-106 / 2374 — PASS after factual-query policy.
-- T-107 / 2375 — PASS: service cost+duration, selected only the relevant record.
-- T-108 / 2376 — diagnostic FAIL; T-108 / 2377 — PASS: missing requested duration marks partial/review_required.
-- T-109 / 2378 — PASS: availability-only question, cited record positively available, no booking question.
-- T-110 / 2380 — Guard error; T-110 / 2381 — bad greeting fallback; T-110 / 2382 — contradictory positive lead-in. Diagnostic failures.
-- T-110 / 2383 — PASS negative control: requested service Availability absent despite unrelated positive row; answer unable_to_verify, Guard review_required, no positive lead-in.
-- T-111 / 2384 — PASS positive control: requested service explicitly available, Guard complete/passed despite unrelated row missing Availability.
-- Latest cleanup LIVE-VERIFIED: workflow version 9d40af33-aa4f-4835-a1ad-456bf15b98c8, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected.
-- Answer System remains incomplete. Next T-112: adversarial positive availability claim against a selected record missing Availability.
+- T-104 / 2371 — PASS for tested unpunctuated Persian product request, no unnecessary question.
+- T-105 / 2372 — PASS WITH LIMITATION: greeting classified direct_reply/casual_message; no downstream direct reply route.
+- T-106 / 2373 — diagnostic FAIL for optional brand/package questions; T-106 / 2374 — PASS after Factual-Query policy.
+- T-107 / 2375 — PASS service cost+duration with relevant-record selection.
+- T-108 / 2376 — diagnostic false complete; T-108 / 2377 — PASS missing-duration status guard.
+- T-109 / 2378 — PASS availability-only question where selected row said available; no booking-time question.
+- T-110 / 2380 — Guard error; 2381 — greeting fallback; 2382 — contradictory lead-in (diagnostic failures). T-110 / 2383 — PASS for selected-service missing Availability.
+- T-111 / 2384 — PASS positive service-availability control.
+- T-112 / 2385 — PASS adversarial Guard test; unsupported availability claim removed and honest missing-field disclosure retained.
+- T-113 / 2386 — FAIL: both candidate prices shown before clarifying. T-113 / 2387 — FAIL/diagnostic: dangling fragment plus duplicate clarification. T-113 / 2388 — PASS: only the approved clarification was returned, no price disclosed, Guard passed.
+- Final cleanup LIVE-VERIFIED: version aeedb4fe-6389-4499-9f1a-cd62a35bbe27, 71 nodes, inactive/unpublished; TEMP callers disabled, input route restored, Guard disconnected.
+- Next: T-114 business-generic wording outside automotive. Answer System is NOT complete.
 
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
