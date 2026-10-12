@@ -1,7 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
 
-## Latest checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
+## Latest checkpoint — T-143 patched; execution BLOCKED (2026-10-12)
+
+- Live workflow read-back: `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- **T-143 = BLOCKED:** manual execution request blocked before start with no Execution ID; no runtime result exists. The Product Evidence prompt rule is live but UNTESTED.
+- Cleanup state re-read: both TEMP nodes disabled; original input code and connection to `Identify Business` restored; Response Guard has no outgoing connection. CRM T-137/T-140 and Product Evidence T-139/T-143 rules remain present.
+- Next: replay only the exact synthetic T-142 fixture when manual execution is permitted. Do not make another patch or use an alternate test method to bypass a safety block.
+- Snapshot: `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`; prepatch and postpatch snapshots are listed in CURRENT_STATE.md.
+
+## Previous checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
 
 - **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, triggerCount=0; TEMP disabled/restored; Response Guard disconnected. T-143 coverage prompt patch remains live but has not executed.
 - **T-141 / Execution 2424 — PASS, 12/12 checks.** Replayed the stored T-134 single-record fixture without any prompt/node changes: one `SYNTH-PROD-A3` row, Price=89000, complete/success product retrieval, currency تومان, no open customer questions. CRM `ask_now=null`, `resolved_questions=[]`; Product Evidence had no conflict code; Strategy/Writer returned «قیمت دفتر طراحی A3 برابر با 89000 تومان است.» as `complete`, `covered_requests=["price"]`, unresolved empty; Guard passed and `crm_updates.resolved_questions=[]`. This confirms the CRM and conflict-rule patches did not regress the ordinary single-record price path.
@@ -33,7 +41,7 @@
 - **Other structural notes:** `Edit Fields` has no inbound connection and contains a hard-coded test message; it appears to be a legacy/manual test source but is not classified conclusively. The only trigger node in this workflow is the disabled TEMP Caller Test Trigger; no normal webhook/chat/execute-workflow trigger was found. The workflow is not verified as independently triggerable/production-ready. Do not delete/reconnect these nodes blindly.
 - T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
 - **Architecture status:** not proven complete or insufficient. Guard contract defects were locally corrected; one exact-vs-similar case passed. The validator graph disconnection is a separate structural issue and should be resolved before relying on full-path answer-system tests. Keep workflow inactive/unpublished; no real data writes, sender path, or outbound messages.
-- **Immediate next action:** T-136 — two same-name/source rows with consistent price and explicit no-brand preference, but change only the second row's `Product_ID` from `SYNTH-PROD-A3` to a unique synthetic ID. Keep request, names, both prices, brand fields, retrieval status, prompts and all other fields unchanged. This isolates duplicate identity from candidate count. No prompt/node modifications; synthetic response layer only; cleanup and read-back required.
+- **Immediate next action:** T-143 remains BLOCKED because the manual execution request returned no Execution ID. Do not patch further or invoke an alternate execution method to bypass the safety block. Replay the exact synthetic T-142 fixture only when manual execution is permitted; otherwise retain BLOCKED and do not claim a result.
 ## T-143 — execution blocked (no execution ID)
 
 The Product Evidence Analyst prompt was patched to emit an explicit coverage limitation and `incomplete_coverage` for partial/truncated lookup results. The manual execution request was blocked before start; no result is claimed. Post-cleanup read-back confirmed baseline TEMP state and inactive/unpublished workflow. Snapshot: `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
