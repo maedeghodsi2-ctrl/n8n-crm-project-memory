@@ -1,9 +1,11 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
 
-## Latest checkpoint — T-140 / Execution 2423; CRM resolved-question contract — PASS (2026-10-12)
+## Latest checkpoint — T-141 / Execution 2424; single-record price regression — PASS (2026-10-12)
 
-- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `b4c1c69f-9145-4da2-b55d-808d349015a4`, updatedAt `2026-10-12T16:29:59.594Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-140 read-back verified both TEMP nodes disabled, original input code/route restored, Response Guard disconnected, and T-137/T-140 CRM prompt overrides plus T-139 Product Evidence conflict rule remain live.
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `dd632558-2ff0-4c72-90d6-38ab7764fe13`, updatedAt `2026-10-12T16:36:31.945Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-141 read-back verified both TEMP nodes disabled, original input code/route restored, Response Guard disconnected, and T-137/T-140 CRM overrides plus T-139 Product Evidence conflict rule preserved.
+- **T-141 / Execution 2424 — PASS, 12/12 checks.** Replayed the stored T-134 single-record fixture without any prompt/node changes: one `SYNTH-PROD-A3` row, Price=89000, complete/success product retrieval, currency تومان, no open customer questions. CRM `ask_now=null`, `resolved_questions=[]`; Product Evidence had no conflict code; Strategy/Writer returned «قیمت دفتر طراحی A3 برابر با 89000 تومان است.» as `complete`, `covered_requests=["price"]`, unresolved empty; Guard passed and `crm_updates.resolved_questions=[]`. This confirms the CRM and conflict-rule patches did not regress the ordinary single-record price path.
+- T-141 snapshots: `backups/bale_crm_2_t141_single_record_price_preflight_2026-10-12.json` and `backups/bale_crm_2_t141_execution2424_postcleanup_2026-10-12.json` (post-cleanup JSON read-back passed).
 - **T-140 / Execution 2423 — PASS, 11/11 checks.** Only `CRM Question Prioritizer.options.systemMessage` changed; exact T-138 conflicting-price fixture replayed with `customer.context.open_questions=[]`. CRM returned `ask_now=null` and `resolved_questions=[]`; Product Evidence retained `requested_field_conflict` and both Price values; Strategy/Writer left the price unresolved with `answer_status=partial` and `covered_requests=[]`; Guard `crm_updates.resolved_questions=[]`. No brand question, no false CRM resolution, no external retrieval/CRM write/send node.
 - T-140 snapshots: `backups/bale_crm_2_t140_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t140_postpatch_pretest_2026-10-12.json`, and `backups/bale_crm_2_t140_execution2423_postcleanup_2026-10-12.json` (post-cleanup JSON read-back passed).
 - **T-139 / Execution 2422 — PASS WITH LIMITATIONS.** Only `Product Evidence Analyst.options.systemMessage` was patched and the exact T-138 envelope replayed (Price=89000 vs 92000, distinct IDs, same requested name, successful retrieval, no brand preference). Product Evidence preserved both IDs/values, set a specific `limitations` entry and `reason_codes=["requested_field_conflict"]`, keeping `retrieval_status="success"`. Strategy marked price unresolved and Writer/Guard returned a partial response explaining the conflict without marking price covered. However, CRM Question Prioritizer still emitted `resolved_questions=[{field_key:"price",answer_value:"89000"...}]`; Guard carried this stale value into `crm_updates.resolved_questions` while reporting `passed`. No CRM write occurred. This cross-agent CRM-update contract defect remains open.
@@ -32,6 +34,14 @@
 - T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
 - **Architecture status:** not proven complete or insufficient. Guard contract defects were locally corrected; one exact-vs-similar case passed. The validator graph disconnection is a separate structural issue and should be resolved before relying on full-path answer-system tests. Keep workflow inactive/unpublished; no real data writes, sender path, or outbound messages.
 - **Immediate next action:** T-136 — two same-name/source rows with consistent price and explicit no-brand preference, but change only the second row's `Product_ID` from `SYNTH-PROD-A3` to a unique synthetic ID. Keep request, names, both prices, brand fields, retrieval status, prompts and all other fields unchanged. This isolates duplicate identity from candidate count. No prompt/node modifications; synthetic response layer only; cleanup and read-back required.
+## T-141 / Execution 2424 — single-record known-price regression after T-139/T-140 — PASS (12/12 checks)
+
+| Test ID | Execution ID | Scenario | Status |
+|---|---|---|---|
+| T-141 | 2424 | One matching row (`Price=89000`), success/complete retrieval, no open customer questions; all current prompt fixes active | PASS — 12/12 checks |
+
+CRM `ask_now=null`, `resolved_questions=[]`; Product Evidence emitted one candidate and no conflict limitation; Strategy/Writer answered `89,000 تومان` with status `complete`, price covered, unresolved empty; Guard passed and `crm_updates.resolved_questions=[]`. No external retrieval/data/send node ran. Snapshots: `backups/bale_crm_2_t141_single_record_price_preflight_2026-10-12.json`, `backups/bale_crm_2_t141_execution2424_postcleanup_2026-10-12.json`.
+
 ## T-140 / Execution 2423 — CRM `resolved_questions` contract on conflicting product price — PASS (11/11 checks)
 
 | Test ID | Execution ID | Scenario | Status |
@@ -111,7 +121,7 @@ Repository numbering note: T-130 remains assigned to the distinct multi-product/
 
 - Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
 - Leave Google Sheets/Qdrant data and configuration untouched; no CRM writeback. Use synthetic answer-layer envelopes for focused tests.
-- Current workflow state after T-140 cleanup: version `b4c1c69f-9145-4da2-b55d-808d349015a4`, updatedAt `2026-10-12T16:29:59.594Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, original input code/route restored, Response Guard disconnected. CRM T-137/T-140 overrides and Product Evidence T-139 conflict rule are preserved.
+- Current workflow state after T-141 cleanup: version `dd632558-2ff0-4c72-90d6-38ab7764fe13`, updatedAt `2026-10-12T16:36:31.945Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, original input code/route restored, Response Guard disconnected; T-137/T-140 CRM overrides and T-139 Product Evidence conflict rule remain live.
 - Latest results: T-124 disclosure refinement PASS; T-125 revealed a prompt-level unnecessary-question defect; T-126 full-retrieval control confirmed the trigger condition; T-127 passed after adding a service factual-query rule to CRM Question Prioritizer.
 - Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
 - Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
