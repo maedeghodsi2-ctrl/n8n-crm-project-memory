@@ -162,18 +162,19 @@
 - T-097 / 2361: clear-reference follow-up passed for one synthetic prior turn.
 - T-098 / 2362: ambiguity triggered clarification but Writer showed both known prices first; PASS WITH LIMITATIONS.
 - T-099 / 2363: downstream greeting reply passed; Request Validator direct-reply output remains disconnected.
-- T-100 / 2366 and T-101 / 2368: multipart Persian and English product requests passed after Guard scope/delimiter corrections.
+- T-100 / 2366 and T-101 / 2368: multipart Persian and English requests passed after Guard scope/delimiter corrections.
 - T-102 / 2369 and T-103 / 2370 exposed unnecessary questions and a false inventory gap.
-- T-104 / 2371 and T-106 / 2374 passed tested product phrasing with ask_now=null and correct attribute attribution.
-- T-105 / 2372 classified greeting as direct_reply/casual_message; no retrieval or writer ran.
-- T-107 / 2375 passed service cost+duration with specific service selection.
-- T-108 / 2377 passed missing-duration status handling: partial/review_required and unresolved service_duration.
-- T-109 / 2378 passed a service-availability query without booking intent when selected source record had Availability=موجود.
-- T-110 / 2380 errored in Guard, 2381 fell back to greeting, and 2382 retained a contradictory positive lead-in. T-110 / 2383 passed after further Guard correction: missing Availability on cited Service_ID 6401 remained unable_to_verify/review_required, positive lead-in removed, uncertainty disclosure preserved.
-- T-111 / 2384 positive control passed: cited Service_ID 6501 had Availability=موجود, unrelated Service_ID 6502 lacked it; answer complete/passed.
-- Guard now scopes availability to cited service IDs and preserves explicit uncertainty without a contradictory positive assertion. Missing requested service duration is also checked against relevant records.
-- Current workflow after cleanup: version 9d40af33-aa4f-4835-a1ad-456bf15b98c8, 71 nodes, inactive/unpublished; TEMP callers disabled/restored, Response Guard disconnected.
-- Remaining gaps: adversarial positive claim with missing Availability, broader empty/error/missing_result matrix review, conservative ambiguous-reference answer economy, generic-business wording, and exact token accounting (T-095 only measured character count). Answer System is NOT complete.
+- T-104 / 2371 and T-106 / 2374 passed tested product phrasing with ask_now=null and correct attribute mapping.
+- T-105 / 2372 classified a greeting as direct_reply/casual_message; no downstream reply route.
+- T-107 / 2375 passed service cost+duration with record-specific selection.
+- T-108 / 2377 passed missing-duration status handling.
+- T-109 / 2378 passed positive availability when selected record explicitly had Availability=موجود.
+- T-110 / 2380-2382 were diagnostic failures. T-110 / 2383 passed the negative attribution test.
+- T-111 / 2384 passed the positive availability control.
+- T-112 / 2385 passed an adversarial synthetic Writer claim: when Service_ID 6601 lacked Availability, Guard removed the forced positive claim and synthesized a truthful missing-field response; partial/review_required, unresolved service_availability, no greeting fallback.
+- Response Guard scopes availability to cited IDs and preserves truthful uncertainty when removing unsupported availability text leaves no answer. Missing requested service duration also remains scoped.
+- Latest live cleanup: version 1a5c7324-aca1-4b03-b30b-990f903d4c61, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected; original Writer prompt exactly restored.
+- Remaining gaps: ambiguous follow-up response economy, no-match/error/missing_result matrix re-review, business-generic wording, exact token accounting. Answer System is NOT complete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
