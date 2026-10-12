@@ -294,3 +294,13 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Structural-review trigger: if failures recur across independent domains/scenarios and cannot be resolved with a narrow, contract-preserving prompt/Guard correction, document the repeated failure mode and evaluate agent responsibilities, handoff schemas, evidence lineage and whether an explicit deterministic per-request/per-record coverage matrix is needed. Do not add agents or nodes based on a single narrow regression.
 - Known copy issue from T-129: missing-price Persian wording redundantly communicates absence/unverifiability; fix separately under a dedicated copy regression so it does not get mixed with contract behavior.
 
+
+
+## 8.3 Evidence T-130 — cross-product/cross-attribute contract
+
+- Synthetic partial-retrieval case asked for both Price and Inventory on two products with complementary missing fields. The final answer correctly attributed notebook Price=89000 and pen Inventory=12, while notebook Inventory and pen Price remained unresolved.
+- Baseline Execution 2411 showed the availability analogue of the T-128 duplicate: item-specific notebook Inventory unresolved plus generic `product_availability`. A targeted Response Guard change now preserves specific unresolved Inventory requests when every missing-Inventory row matches a specific request by normalized name/ID; otherwise it retains the generic fallback.
+- Execution 2412 passed 13 targeted checks: known fields remained covered, missing fields stayed attached to their own product, no generic price/availability duplicate, partial status, Guard review, no unnecessary question.
+- Two related Guard-level normalization defects were found across price and inventory. Both were corrected locally; this suggests reviewing the general per-record/per-attribute unresolved contract, but is not enough to conclude the six-agent architecture is inadequate or complete.
+- Next completeness probes should include similar variants, distinguishing model/size attributes, empty/error/partial retrieval, mixed domains, ambiguous follow-ups, conflicting evidence and exact identifiers. If related failures recur in independent agent handoffs, evaluate a deterministic coverage matrix or clearer output contract before considering more agents/nodes.
+
