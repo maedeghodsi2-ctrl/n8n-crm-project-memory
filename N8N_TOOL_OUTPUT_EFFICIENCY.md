@@ -79,12 +79,13 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-140 — updated 2026-10-12
+## Current known checkpoint after T-141 — updated 2026-10-12
 
-- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `b4c1c69f-9145-4da2-b55d-808d349015a4`, updatedAt `2026-10-12T16:29:59.594Z`, 71 nodes, inactive/unpublished, triggerCount=0.
-- Cleanup/read-back: TEMP nodes disabled; original input code and route to Identify Business restored; Response Guard disconnected. T-137 direct factual query override, T-139 Product Evidence conflict rule, and T-140 CRM resolved-question override are all preserved; old disconnected-node warnings unchanged.
-- T-137 / 2420 PASS: two same-price candidates; no optional brand ask; grounded price answered.
-- T-138 / 2421 FAIL: conflicting Price values not marked; both prices returned as complete answer; Guard passed.
-- T-139 / 2422 PASS WITH LIMITATIONS: Product Evidence now emits explicit conflict limitation/reason code and Strategy/Writer leave Price unresolved, but CRM resolved_questions still had stale 89000.
-- T-140 / 2423 PASS, 11 checks: on same conflict fixture and empty open_questions, CRM resolved_questions empty and Guard crm_updates.resolved_questions empty; Product Evidence conflict and partial unresolved answer retained.
-- Next T-141: replay T-134 single-row known-price fixture after latest patches; ensure simple direct price answer remains complete with empty resolved_questions. No node changes.
+- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `dd632558-2ff0-4c72-90d6-38ab7764fe13`, updatedAt `2026-10-12T16:36:31.945Z`, 71 nodes, inactive/unpublished, triggerCount=0.
+- Cleanup/read-back: both TEMP nodes disabled; original input code and route to Identify Business restored; Response Guard disconnected. T-137/T-140 CRM prompt overrides and T-139 Product Evidence conflict rule preserved; old DISCONNECTED_NODE warnings unchanged.
+- T-137 / 2420 PASS: multi-candidate same-price request answered without brand question.
+- T-138 / 2421 FAIL: inconsistent prices treated as complete response before conflict rule.
+- T-139 / 2422 PASS WITH LIMITATIONS: Product Evidence correctly emitted requested_field_conflict, but CRM Prioritizer still had stale resolved Price.
+- T-140 / 2423 PASS: resolved_questions and Guard crm_updates.resolved_questions empty on conflict; price unresolved/partial.
+- T-141 / 2424 PASS, 12 checks: one-row numeric Price=89000 after all patches still answered complete, covered price, unresolved empty, CRM resolved question arrays empty, Guard passed.
+- Next T-142: coverage/truncation test with result_count=6, five visible same-price rows, one omitted; verify answer status does not claim full verification. No prompt/node changes.
