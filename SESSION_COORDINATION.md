@@ -1,9 +1,9 @@
 # Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
 
-## Latest checkpoint — T-128 through T-132; Guard regressions and validator-path structural finding (2026-10-12)
+## Latest checkpoint — T-130-SP / Execution 2414; post-T-129 single-product regression (2026-10-12)
 
-- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `aa87d513-ed68-46c5-b64f-4f0e39c3fc94`, updatedAt `2026-10-12T14:41:02.931Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. No changes were made during T-132 audit. TEMP Caller nodes disabled, original input code/route restored, Response Guard disconnected.
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version ``f6b28405-14e3-4be8-af97-a5500193ff7a``, updatedAt ``2026-10-12T15:03:09.084Z``, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. After T-130-SP cleanup, read-back confirmed both TEMP nodes disabled, the exact original input code and route to `Identify Business` restored, and `Response Guard` disconnected.
 - **T-129 / Execution 2410 — PASS, 11 checks.** Correct per-product price attribution and no duplicate generic `product_price` when an item-specific missing-price request already represents the missing row.
 - **T-130 / Execution 2412 — PASS, 13 checks after Guard correction.** Two products with complementary missing Price/Inventory fields: known notebook price and pen inventory remained correctly attributed; only notebook Inventory and pen Price remained unresolved; no generic price/availability duplicates.
 - **T-131 / Execution 2413 — PASS, 11 checks.** Exact model G2 had Price=null; similar but distinct G2 Pro had Price=45000. Answer did not assign G2 Pro's price to G2; it explicitly labeled the similar variant's price. Exact G2 price remained unresolved.
@@ -12,12 +12,12 @@
 - **Other structural notes:** `Edit Fields` has no inbound connection and contains a hard-coded test message; it appears to be a legacy/manual test source but is not classified conclusively. The only trigger node in this workflow is the disabled TEMP Caller Test Trigger; no normal webhook/chat/execute-workflow trigger was found. The workflow is not verified as independently triggerable/production-ready. Do not delete/reconnect these nodes blindly.
 - T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
 - **Architecture status:** not proven complete or insufficient. Guard contract defects were locally corrected; one exact-vs-similar case passed. The validator graph disconnection is a separate structural issue and should be resolved before relying on full-path answer-system tests. Keep workflow inactive/unpublished; no real data writes, sender path, or outbound messages.
-- **Immediate next action:** ask the user to approve the single-edge validator repair, or hold at read-only audit. No workflow change has been made for T-132.
+- **Immediate next action:** continue the generic synthetic answer-layer matrix with **T-133: conflicting source values for the same requested product/attribute**. Make no prompt/node change before inspecting Input / Output / Expression / Error and the involved nodes; use one synthetic hypothesis, one run, then cleanup/read-back. Keep the T-132 validator-branch disconnection recorded as an orchestration issue and unpatched; do not activate/publish or touch real data/sending paths.
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets
 
 - Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
 - Leave Google Sheets/Qdrant data and configuration untouched; no CRM writeback. Use synthetic answer-layer envelopes for focused tests.
-- Current workflow state is the T-127 cleanup version shown above: inactive/unpublished, 71 nodes, zero production triggers, TEMP nodes disabled/restored, Response Guard disconnected.
+- Current workflow state after T-130-SP cleanup: version ``f6b28405-14e3-4be8-af97-a5500193ff7a``, updatedAt ``2026-10-12T15:03:09.084Z``; inactive/unpublished, 71 nodes, zero production triggers, TEMP nodes disabled with original code/route restored, Response Guard disconnected.
 - Latest results: T-124 disclosure refinement PASS; T-125 revealed a prompt-level unnecessary-question defect; T-126 full-retrieval control confirmed the trigger condition; T-127 passed after adding a service factual-query rule to CRM Question Prioritizer.
 - Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
 - Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
