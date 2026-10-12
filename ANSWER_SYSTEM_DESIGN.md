@@ -393,3 +393,11 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - The exact same run showed a separate cross-agent inconsistency: CRM Question Prioritizer still put `Price=89000` in `resolved_questions` despite the source conflict, and Response Guard copied that stale value into `crm_updates.resolved_questions` while Guard status remained passed. No CRM write occurred.
 - Classification: Product Evidence prompt issue was fixed in this test; remaining defect is CRM Question Prioritizer output contract/logic and Guard's lack of a consistency cross-check against product conflicts. Next T-140 changes only CRM Question Prioritizer's systemMessage to prohibit catalog facts in `resolved_questions` unless they answer an existing customer/open question.
 - Snapshots: `backups/bale_crm_2_t139_product_evidence_prepatch_2026-10-12.json`; `backups/bale_crm_2_t139_postpatch_pretest_2026-10-12.json`; `backups/bale_crm_2_t139_execution2422_postcleanup_2026-10-12.json`.
+
+
+## 8.14 Evidence T-140 — CRM resolved-question ledger contract (Execution 2423)
+
+- Patched only CRM Question Prioritizer `options.systemMessage` so `resolved_questions` may contain only an answer to a pre-existing open customer question, not catalog/source facts. With `open_questions=[]` and two conflicting Prices (89000/92000), CRM returned `ask_now=null` and `resolved_questions=[]`.
+- Product Evidence T-139 preserved conflict metadata; Strategy/Writer kept price unresolved and response partial; Guard `crm_updates.resolved_questions=[]`. **PASS, 11/11 checks.** No CRM write or sender executed.
+- Cleanup/snapshot: `backups/bale_crm_2_t140_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t140_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t140_execution2423_postcleanup_2026-10-12.json`.
+- Next T-141 is a single-record known-price regression; no prompt/node change.
