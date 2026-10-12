@@ -165,16 +165,17 @@
 - T-100 / 2366 and T-101 / 2368: multipart Persian and English requests passed after Guard scope/delimiter corrections.
 - T-102 / 2369 and T-103 / 2370 exposed unnecessary questions and a false inventory gap.
 - T-104 / 2371 and T-106 / 2374 passed tested product phrasing with ask_now=null and correct attribute mapping.
-- T-105 / 2372 classified a greeting as direct_reply/casual_message; no downstream reply route.
+- T-105 / 2372 classified greeting as direct_reply/casual_message; no downstream reply route.
 - T-107 / 2375 passed service cost+duration with record-specific selection.
 - T-108 / 2377 passed missing-duration status handling.
 - T-109 / 2378 passed positive availability when selected record explicitly had Availability=موجود.
 - T-110 / 2380-2382 were diagnostic failures. T-110 / 2383 passed the negative attribution test.
 - T-111 / 2384 passed the positive availability control.
 - T-112 / 2385 passed an adversarial synthetic Writer claim: when Service_ID 6601 lacked Availability, Guard removed the forced positive claim and synthesized a truthful missing-field response; partial/review_required, unresolved service_availability, no greeting fallback.
-- Response Guard scopes availability to cited IDs and preserves truthful uncertainty when removing unsupported availability text leaves no answer. Missing requested service duration also remains scoped.
-- Latest live cleanup: version 1a5c7324-aca1-4b03-b30b-990f903d4c61, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected; original Writer prompt exactly restored.
-- Remaining gaps: ambiguous follow-up response economy, no-match/error/missing_result matrix re-review, business-generic wording, exact token accounting. Answer System is NOT complete.
+- T-113 / 2386 failed: short price follow-up with two plausible product references disclosed both prices before the clarification. T-113 / 2387 failed diagnostically: Guard left a candidate fragment and duplicated the question. T-113 / 2388 passed: only the approved clarification was returned; no price was disclosed, status clarification_required, Guard passed.
+- The accepted T-113 case used synthetic Product_ID 7011 (battery) and 7012 (Castrol 10W40), with two recent turns. It verifies one ambiguous follow-up shape only; does not prove all ambiguity patterns.
+- Latest live cleanup: version aeedb4fe-6389-4499-9f1a-cd62a35bbe27, updatedAt 2026-10-12T07:54:25.445Z, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected.
+- Remaining gaps: broader no-match/error/missing_result matrix review, generic-business wording, broader ambiguity patterns, exact token accounting (T-095 measured characters only). Answer System is NOT complete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
