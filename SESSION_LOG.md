@@ -1,3 +1,11 @@
+## T-134 — direct factual price inquiry with one source row (Execution 2417) — PASS (2026-10-12)
+
+- Synthetic request «قیمت دفتر طراحی A3 چنده؟»; one matching record `SYNTH-PROD-A3`, Price=89000, Inventory=4, Brand=null; retrieval `success`/complete; configured unit تومان; customer preferences held only `language=Persian`, with no brand preference.
+- `CRM Question Prioritizer.ask_now=null`; Product Evidence returned one candidate and no limitations; Strategy objective=answer, `ask_question=null`, `answer_status=complete`, unresolved empty; Writer/Guard returned «قیمت دفتر طراحی A3 89,000 تومان است.» with `covered_requests=["price"]`, unresolved empty; Guard `passed`.
+- **PASS, 7/7 checks.** No fabricated value, unrelated question, external retrieval or sending nodes. No prompt/node changes were made. Cleanup read-back verified inactive/unpublished, 71 nodes, zero triggers, both TEMP nodes disabled, original code/route restored, Response Guard disconnected. Latest live version `643fdaf4-8469-4b77-a036-f225e5bb8046`, updatedAt `2026-10-12T15:25:10.721Z`.
+- Snapshots: `backups/bale_crm_2_t134_preflight_2026-10-12.json`; `backups/bale_crm_2_t134_execution2417_postcleanup_2026-10-12.json`.
+- **Next:** T-135 controlled multi-row consistency test: reuse T-133-R1 but change only the second duplicate-identity row's Price from 92000 to 89000; test if duplicate row count alone triggers the optional brand question.
+
 ## T-133 — conflicting same-product Price values; controlled replay (2026-10-12)
 
 - **Execution 2415 — FAIL (confounded final-answer test).** Synthetic request «قیمت دفتر طراحی A3 چنده؟» used two complete/successful source rows with the same Product_ID and Name, but Price=89000 vs Price=92000, with no timestamp/version/source-precedence metadata. No source or sender node ran.
