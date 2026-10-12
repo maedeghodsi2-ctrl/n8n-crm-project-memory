@@ -282,3 +282,15 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Final state: workflow version ae943831-65da-4f32-b73a-312554b8c61c, 71 nodes, inactive/unpublished, no production triggers; test callers disabled/restored, temporary source reader/trigger removed or archived, Response Guard disconnected. No business-data writes or outgoing messages.
 - Source limitation: exact Product_Code filtering cannot be proven until authoritative codes exist in source and are carried in the index payload. Do not populate P-206-55 without an authoritative mapping.
 - Next acceptance step: T-095 audit role-specific Answer System projections and character sizes on execution 2321. Character counts are proxies, not exact token usage.
+
+
+
+## 8.2 Evidence T-128/T-129 — multi-product attribute attribution and unresolved contract
+
+- T-128 synthetic case requested prices for two named products with required product retrieval marked partial. One matching row had numeric Price=89000 and the second row had Price=null. Correct per-record attribution and no invented price passed, but Response Guard emitted both a product-specific unresolved request and generic `product_price`.
+- T-129 changed only the partial-product-price branch in Response Guard. When every missing-price row already has a product-specific unresolved request matching the row's normalized name/ID, the generic unresolved alias is suppressed. Generic fallback remains for cases where a specific unresolved request is absent. Execution 2410 passed 11 targeted checks, including correct known-price coverage, item-specific missing-price uncertainty, partial status and Guard review.
+- This evidence isolates one local output-contract/normalization defect; it does **not** establish overall architecture completeness. It also does not demonstrate that six agents are inherently insufficient. The system remains under validation.
+- Generic completeness gates still need to cover, at minimum: two or more products with overlapping names, multiple requested attributes per product, different missing fields on different rows, price units/currency missing, partial/empty/error retrieval, mixed product/service requests, ambiguity and follow-up references, conflicting source records, duplicates/variants, and evidence attribution through the final Guard.
+- Structural-review trigger: if failures recur across independent domains/scenarios and cannot be resolved with a narrow, contract-preserving prompt/Guard correction, document the repeated failure mode and evaluate agent responsibilities, handoff schemas, evidence lineage and whether an explicit deterministic per-request/per-record coverage matrix is needed. Do not add agents or nodes based on a single narrow regression.
+- Known copy issue from T-129: missing-price Persian wording redundantly communicates absence/unverifiability; fix separately under a dedicated copy regression so it does not get mixed with contract behavior.
+
