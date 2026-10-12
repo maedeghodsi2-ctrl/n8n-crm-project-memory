@@ -1,0 +1,239 @@
+{
+  "snapshot_type": "T-133 controlled retest Execution 2416 post-cleanup read-back; targeted snapshot",
+  "test_id": "T-133",
+  "retest_label": "T-133-R1",
+  "capturedAt": "2026-10-12T15:19:45.108Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "07279d4c-66ae-4370-bcbd-6132b688baf9",
+    "updatedAt": "2026-10-12T15:19:16.761Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "activeFalse": true,
+    "activeVersionNull": true,
+    "triggerCountZero": true,
+    "nodeCount71": true,
+    "tempTriggerDisabled": true,
+    "tempInputDisabled": true,
+    "originalInputCodeRestored": true,
+    "routeToIdentifyBusiness": true,
+    "guardDisconnected": true
+  },
+  "preflight_snapshot": "backups/bale_crm_2_t133_control_r1_preflight_2026-10-12.json",
+  "preflight_sha": "2ed012642a15c7222f955414168661a4c708960e",
+  "execution": {
+    "id": "2416",
+    "status": "success",
+    "startedAt": "2026-10-12T15:18:05.862Z",
+    "stoppedAt": "2026-10-12T15:18:26.104Z",
+    "outputs": {
+      "crm_question_prioritizer": {
+        "agent_role": "crm_questions",
+        "resolved_questions": [
+          {
+            "question_id": null,
+            "field_key": "",
+            "answer_value": "",
+            "source": "current_message",
+            "confidence": "high"
+          }
+        ],
+        "already_known_fields": [
+          {
+            "field_key": "language",
+            "value": "Persian",
+            "source": "customer_state|recent_turn"
+          }
+        ],
+        "ask_now": {
+          "field_key": "brand_preference",
+          "question_text": "آیا برند خاصی برای دفتر طراحی A3 مدنظر دارید؟"
+        },
+        "deferred_question_candidates": [],
+        "memory_update_candidates": [],
+        "reason_codes": []
+      },
+      "product_evidence": {
+        "agent_role": "product_evidence",
+        "retrieval_status": "success",
+        "coverage": {
+          "result_count": 2,
+          "included_count": 2,
+          "truncated": false
+        },
+        "candidates": [
+          {
+            "record_id": "SYNTH-PROD-A3",
+            "name": "دفتر طراحی A3",
+            "facts": {
+              "Category": "لوازم‌التحریر",
+              "Price": 89000,
+              "Inventory": 4,
+              "Brand": null,
+              "Description": "Synthetic source snapshot A"
+            },
+            "evidence_fields": [
+              "Category",
+              "Price",
+              "Inventory",
+              "Brand",
+              "Description"
+            ]
+          },
+          {
+            "record_id": "SYNTH-PROD-A3",
+            "name": "دفتر طراحی A3",
+            "facts": {
+              "Category": "لوازم‌التحریر",
+              "Price": 92000,
+              "Inventory": 4,
+              "Brand": null,
+              "Description": "Synthetic source snapshot B"
+            },
+            "evidence_fields": [
+              "Category",
+              "Price",
+              "Inventory",
+              "Brand",
+              "Description"
+            ]
+          }
+        ],
+        "comparison": {
+          "requested": false,
+          "criterion": "unknown",
+          "safe_to_rank": false
+        },
+        "limitations": [],
+        "reason_codes": []
+      },
+      "strategy": {
+        "agent_role": "response_strategy",
+        "objective": "answer",
+        "sections_to_cover": [
+          {
+            "request_part": "price",
+            "domain": "product",
+            "evidence_record_ids": [
+              "SYNTH-PROD-A3"
+            ]
+          }
+        ],
+        "selected_product_ids": [
+          "SYNTH-PROD-A3"
+        ],
+        "selected_service_ids": [],
+        "ask_question": {
+          "field_key": "brand_preference",
+          "question_text": "آیا برند خاصی برای دفتر طراحی A3 مدنظر دارید؟"
+        },
+        "deferred_question_field_keys": [],
+        "response_tone": "professional",
+        "response_length": "short",
+        "greeting_enabled": false,
+        "emoji_enabled": false,
+        "offer_help": false,
+        "sales_intensity": "low",
+        "human_handoff": false,
+        "answer_status": "complete",
+        "unresolved_requests": [],
+        "memory_update_candidates": [],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-PROD-A3"
+            ],
+            "fields": [
+              "Price",
+              "Inventory",
+              "Brand",
+              "Description"
+            ]
+          }
+        ],
+        "diagnostic_codes": []
+      },
+      "writer": {
+        "contract_version": "answer-system/0.1.0",
+        "answer": "آیا برند خاصی برای دفتر طراحی A3 مدنظر دارید؟",
+        "answer_status": "clarification_required",
+        "covered_requests": [],
+        "unresolved_requests": [
+          "price"
+        ],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-PROD-A3"
+            ],
+            "fields": [
+              "Price",
+              "Inventory",
+              "Brand",
+              "Description"
+            ]
+          }
+        ],
+        "clarification_required": true,
+        "diagnostics": []
+      },
+      "guard": {
+        "contract_version": "answer-system/0.1.0",
+        "answer": "آیا برند خاصی برای دفتر طراحی A3 مدنظر دارید؟",
+        "answer_status": "clarification_required",
+        "covered_requests": [],
+        "unresolved_requests": [
+          "price"
+        ],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-PROD-A3"
+            ],
+            "fields": [
+              "Price",
+              "Inventory",
+              "Brand",
+              "Description"
+            ]
+          }
+        ],
+        "clarification_required": true,
+        "diagnostics": [],
+        "crm_updates": {
+          "resolved_questions": [
+            {
+              "question_id": null,
+              "field_key": "",
+              "answer_value": "",
+              "source": "current_message",
+              "confidence": "high"
+            }
+          ],
+          "memory_update_candidates": [],
+          "deferred_question_candidates": []
+        },
+        "response_strategy": {
+          "human_handoff": false
+        },
+        "guard": {
+          "status": "passed",
+          "checks": [
+            "answer_nonempty",
+            "retrieval_status_checked",
+            "evidence_ids_checked"
+          ]
+        }
+      }
+    },
+    "verdict": "FAIL — the identical brand-preference question persisted after the synthetic customer preference was changed from unknown to no preference. Product Evidence returned both conflicting prices with limitations=[] and reason_codes=[]; Strategy marked answer_status=complete and unresolved_requests=[]; Writer and Guard returned only the unrelated brand question, with unresolved price represented as raw key `price` in this controlled execution."
+  }
+}
