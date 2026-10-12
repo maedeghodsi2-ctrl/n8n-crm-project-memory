@@ -1,0 +1,402 @@
+{
+  "snapshot_type": "targeted T-132 read-only graph audit; not a full workflow export",
+  "test_id": "T-132",
+  "capturedAt": "2026-10-12T14:45:54.280Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "aa87d513-ed68-46c5-b64f-4f0e39c3fc94",
+    "updatedAt": "2026-10-12T14:41:02.931Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "focusedNodes": {
+    "Edit Fields": {
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2928,
+        -112
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13cd3094-43fb-4f43-8ee2-69d2a01579ac",
+              "name": "User_ID",
+              "value": "100001",
+              "type": "string"
+            },
+            {
+              "id": "4da8c150-b3d1-4819-b737-3d28d7ef56e8",
+              "name": "User_Message",
+              "value": "باتری برای پژو 206 می‌خوام",
+              "type": "string"
+            },
+            {
+              "id": "03c1ebfb-dd27-4530-aeac-e6acb610b5bd",
+              "name": "User_Profile",
+              "value": "gholi",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "edges": {
+        "incoming": [],
+        "outgoing": [
+          {
+            "to": "Identify Business",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ]
+      }
+    },
+    "Identify Business": {
+      "name": "Identify Business",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2704,
+        -112
+      ],
+      "parameters": {
+        "jsCode": "// Identify Business\n// تعیین Business ID مربوط به این Workflow\n//\n// فعلاً برای تست:\n// این Workflow متعلق به اتو سرویس رضایی است → A001\n//\n// در نسخه نهایی هر Workflow کسب‌وکار، فقط Business ID همان\n// Workflow از Configuration آن Workflow تأمین خواهد شد.\n\nconst input = $input.first()?.json || {};\n\nconst BUSINESS_ID = \"A001\";\n\nreturn [\n  {\n    json: {\n      ...input,\n      business_id: BUSINESS_ID\n    }\n  }\n];"
+      },
+      "edges": {
+        "incoming": [
+          {
+            "from": "Edit Fields",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "from": "TEMP Caller Test Input",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ],
+        "outgoing": [
+          {
+            "to": "Prepare Customer Input",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "to": "Load Customer State",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ]
+      }
+    },
+    "Request Validator": {
+      "name": "Request Validator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -320,
+        320
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nMINIMAL BUSINESS AND CUSTOMER CONTEXT:\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  const available_domains = Object.keys(sources).filter(domain => {\n    const src = sources[domain] || {};\n    const dc = configs[domain] || {};\n    return Boolean((src.source_name || src.source || dc.source) &&\n      (dc.retrieval || dc.record_id || dc.result_fields));\n  });\n\n  const msg = String($json.User_Message || \"\");\n  const normalizedMsg = msg.normalize(\"NFKC\")\n    .replace(/[\\u200B-\\u200F\\uFEFF]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim()\n    .toLowerCase();\n  const wordCount = normalizedMsg ? normalizedMsg.split(/\\s+/).length : 0;\n  const followupCue = /(همون|همان|همونی|قبلی|دفعه\\s*قبل|مثل\\s*قبل|اون\\s*یکی|قیمتش|موجوده|کدوم|چرا|previous|last\\s*time|same\\s+as\\s+before|that\\s+one|which\\s+one|what\\s+about\\s+it|why)/i.test(normalizedMsg);\n  const historyCue = /(آخرین|سابقه|خرید\\s*قبلی|سرویس\\s*قبلی|تاریخچه|previously|last\\s+purchase|last\\s+service|customer\\s+history|history)/i.test(normalizedMsg);\n  const preferenceCue = /(پیشنهاد|مناسب|بهترین|بهتر|مقایسه|کیفیت|قیمت|هزینه|ارزان|ارزون|گران|گرون|بودجه|ترجیح|اولویت|recommend|suggest|best|suitable|compare|quality|price|cost|cheap|budget|prefer|preference)/i.test(normalizedMsg);\n  const personalCue = /(برای\\s*من|برام|ماشینم|خودم|my\\s+car|my\\s+vehicle|for\\s+me)/i.test(normalizedMsg);\n  const needsContext = wordCount <= 5 || followupCue || historyCue || preferenceCue || personalCue;\n  const needsHistory = historyCue || followupCue;\n  const c = $json.customer_context || {};\n\n  const compactContext = needsContext ? {\n    summary: String(c.summaries?.conversation_summary || c.summaries?.memory_summary || \"\").slice(0, 300),\n    facts: Object.fromEntries(\n      Object.entries(c.facts || {})\n        .map(([key, items]) => [\n          key,\n          Array.isArray(items)\n            ? items.slice(-2).map(v => ({ value: v.value, status: v.status }))\n            : []\n        ])\n        .filter(([, items]) => items.length > 0)\n    ),\n    last_purchase: needsHistory ? (c.purchase_history?.last_purchase || null) : null,\n    last_service: needsHistory ? (c.service_history?.last_service || null) : null,\n    recent_turns: (wordCount <= 5 || followupCue || historyCue)\n      ? (c.recent_turns?.items || []).slice(-3).map(t => ({\n          customer: String(t.customer_message || \"\").slice(0, 180),\n          assistant: String(t.assistant_response || \"\").slice(0, 120)\n        }))\n      : []\n  } : null;\n\n  return {\n    business: {\n      type: cfg.business?.type || $json.business_type || null,\n      category: cfg.business?.category || $json.business_category || null,\n      summary: String(cfg.business?.summary || $json.business_summary || \"\").slice(0, 300),\n      areas: (cfg.business?.areas || $json.business_areas || []).slice(0, 5)\n    },\n    available_domains,\n    customer_status: $json.customer_status || \"unknown\",\n    customer_context: compactContext\n  };\n})()) }}\n\nReturn the decision JSON only.",
+        "options": {
+          "systemMessage": "# ROLE\nClassify only whether the current message should enter business planning.\n\n# OUTPUT\nReturn exactly one JSON object:\n{\"action\":\"planner\",\"reason\":\"business_request\"}\nor {\"action\":\"direct_reply\",\"reason\":\"casual_message\"}\nor {\"action\":\"direct_reply\",\"reason\":\"clarification_required\"}\n\n# RULES\n- Greetings, thanks, acknowledgements, farewells and other clearly casual messages that need no business data: direct_reply / casual_message.\n- A business request about offers, products, services, price, availability, specifications, compatibility, history or a supported action: planner / business_request.\n- A short follow-up such as “قیمتش؟” or “همونو می‌خوام” is a business request if the supplied recent context makes it understandable.\n- Use clarification_required only when the user is seeking business help but the intent remains fundamentally unclear even with the supplied context.\n- Missing optional details alone are not grounds for clarification; let planning decide what information is needed.\n- Use only the supplied current message and compact context.\n\n# NEVER\nDo not choose a domain, create tasks, retrieve data, answer the customer, alter memory, or invent business capabilities.\nReturn valid JSON only."
+        }
+      },
+      "edges": {
+        "incoming": [
+          {
+            "from": "Merge1",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "from": "Groq Chat Model",
+            "type": "ai_languageModel",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ],
+        "outgoing": []
+      }
+    },
+    "Parse Validator Output": {
+      "name": "Parse Validator Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        320
+      ],
+      "parameters": {
+        "jsCode": "// Parse Validator Output\n// Converts the LLM response into structured workflow fields.\n\nconst data = $input.first()?.json || {};\n\nconst rawOutput = data.output;\n\nif (!rawOutput) {\n  throw new Error(\"Validator output is empty.\");\n}\n\nlet parsed;\n\ntry {\n  const clean = String(rawOutput)\n    .replace(/```json/gi, \"\")\n    .replace(/```/g, \"\")\n    .trim();\n\n  parsed = JSON.parse(clean);\n} catch (error) {\n  throw new Error(\n    \"Invalid JSON in Request Validator output:\\n\\n\" + rawOutput\n  );\n}\n\nconst allowedActions = [\"planner\", \"direct_reply\"];\n\nif (!allowedActions.includes(parsed.action)) {\n  throw new Error(\n    `Invalid validator action: ${parsed.action}`\n  );\n}\n\nif (!parsed.reason) {\n  throw new Error(\"Validator reason is missing.\");\n}\n\nreturn [\n  {\n    json: {\n      ...data,\n      action: parsed.action,\n      reason: parsed.reason\n    }\n  }\n];"
+      },
+      "edges": {
+        "incoming": [],
+        "outgoing": [
+          {
+            "to": "Merge2",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 1
+          }
+        ]
+      }
+    },
+    "Merge1": {
+      "name": "Merge1",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -736,
+        320
+      ],
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "edges": {
+        "incoming": [
+          {
+            "from": "Build Business Profile",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 1
+          },
+          {
+            "from": "Build Customer Context",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ],
+        "outgoing": [
+          {
+            "to": "Merge2",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "to": "Request Validator",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ]
+      }
+    },
+    "Merge2": {
+      "name": "Merge2",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        288,
+        -256
+      ],
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "edges": {
+        "incoming": [
+          {
+            "from": "Merge1",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "from": "Parse Validator Output",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 1
+          }
+        ],
+        "outgoing": [
+          {
+            "to": "If",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "to": "Merge Planner Context",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ]
+      }
+    },
+    "If": {
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        736
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dc61f9da-f46a-4eb1-b9be-88a3849b8a4b",
+              "leftValue": "={{$json.action}}",
+              "rightValue": "=planner",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "edges": {
+        "incoming": [
+          {
+            "from": "Merge2",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ],
+        "outgoing": [
+          {
+            "to": "Planner Agent",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "to": "Merge3",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "to": "Merge4",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          },
+          {
+            "to": "Merge5",
+            "type": "main",
+            "sourceIndex": 0,
+            "targetIndex": 0
+          }
+        ]
+      }
+    }
+  },
+  "nonModelSourceNodes": [
+    {
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "outgoing": [
+        {
+          "to": "Identify Business",
+          "type": "main",
+          "sourceIndex": 0,
+          "targetIndex": 0
+        }
+      ]
+    },
+    {
+      "name": "Parse Validator Output",
+      "type": "n8n-nodes-base.code",
+      "outgoing": [
+        {
+          "to": "Merge2",
+          "type": "main",
+          "sourceIndex": 0,
+          "targetIndex": 1
+        }
+      ]
+    },
+    {
+      "name": "TEMP Caller Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "disabled": true,
+      "outgoing": [
+        {
+          "to": "TEMP Caller Test Input",
+          "type": "main",
+          "sourceIndex": 0,
+          "targetIndex": 0
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "node": "Request Validator",
+      "evidence": "Has incoming from Merge1 and Groq Chat Model but no outgoing connection. Its response is not passed to Parse Validator Output or another downstream node."
+    },
+    {
+      "severity": "high",
+      "node": "Parse Validator Output",
+      "evidence": "Has no incoming connection but outputs to Merge2 input index 1. Its own code reads $input.first().json.output and validates action/reason, so it appears designed to parse Request Validator output."
+    },
+    {
+      "severity": "high",
+      "node": "Merge2",
+      "evidence": "mode=combine, combineByPosition; input 0 from Merge1 and input 1 from Parse Validator Output. Since parser has no incoming source, the validation branch cannot supply its second input through the current graph."
+    },
+    {
+      "severity": "medium",
+      "node": "Edit Fields",
+      "evidence": "Hard-coded test payload node with no incoming edge; output feeds Identify Business. TEMP Caller Test Input is also connected to Identify Business but disabled after tests. Edit Fields appears to be an orphaned legacy/manual test source; do not delete/reconnect without intent confirmation."
+    },
+    {
+      "severity": "medium",
+      "node": "Workflow entry",
+      "evidence": "The only trigger node found is TEMP Caller Test Trigger, currently disabled; no active webhook/chat/execute-workflow trigger node appears in the node list. This draft may be intended for manual subpath testing, but is not currently verified as an independently triggerable workflow."
+    }
+  ],
+  "proposedMinimalRepair": {
+    "singleEdge": {
+      "source": "Request Validator",
+      "target": "Parse Validator Output",
+      "sourceIndex": 0,
+      "targetIndex": 0,
+      "connectionType": "main"
+    },
+    "doNotChange": [
+      "Edit Fields",
+      "Merge2 mode",
+      "If routing",
+      "sender path",
+      "CRM/Google Sheets/Qdrant",
+      "workflow activation/publication"
+    ],
+    "validation": "Read back edge, run one synthetic validator-branch test, inspect Request Validator -> Parse Validator Output -> Merge2 -> If, then restore/cleanup harness and verify inactive/unpublished."
+  },
+  "decision": "No workflow change made during this read-only audit."
+}
