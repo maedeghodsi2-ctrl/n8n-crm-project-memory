@@ -1,3 +1,12 @@
+## T-136 — distinct-ID same-name, same-price candidates (Execution 2419) — FAIL
+
+- Replayed the consistent-price two-candidate envelope from T-135, but changed only the second Product_ID from `SYNTH-PROD-A3` to `SYNTH-PROD-A3-B`; correlated `retrieval.domains.product.searches[0].record_ids` was kept consistent. Both rows had Name «دفتر طراحی A3», Price=89000, Inventory=4, Brand=null; complete successful retrieval; customer explicitly stated no brand preference.
+- CRM Question Prioritizer returned `ask_now.field_key=brand`, question «کدام برند دفتر طراحی A3 را مدنظر دارید؟», and reason `disambiguation_needed`. Product Evidence returned both distinct IDs and equal prices but `limitations=[]`, `reason_codes=[]`. Strategy switched to `objective=clarify`, marked `answer_status=clarification_required`, and did not identify a price field in evidence. Writer returned only the brand question with `unresolved_requests=["price"]`; Guard echoed it and reported `passed` despite `evidence.fields=[]` and raw unresolved key.
+- **Classification:** the failure persists with distinct IDs and equal prices, so duplicate identity and price conflict are not necessary causes. The evidence points to a general multi-candidate question-priority/prompt-following defect plus permissive Guard contract checks. It does not establish that the six-agent architecture is inherently insufficient. T-132's validator disconnection remains separate.
+- Cleanup read-back PASS: workflow inactive/unpublished, 71 nodes, triggerCount=0, both TEMP nodes disabled, exact original code/route restored, Response Guard disconnected. Current version `cdfc3a52-29b8-4f13-a6f6-964b646bd72e`, updatedAt `2026-10-12T15:35:01.944Z`.
+- Snapshots: `backups/bale_crm_2_t136_distinct_product_ids_preflight_2026-10-12.json`; `backups/bale_crm_2_t136_execution2419_postcleanup_2026-10-12.json`.
+- **Next:** T-137 — change only `CRM Question Prioritizer.options.systemMessage` with a strict override for a direct factual request where all matching candidates agree on the requested field, then replay the exact same T-136 synthetic envelope.
+
 ## T-135 — same-ID duplicate rows with consistent Price (Execution 2418) — FAIL for question suppression
 
 - Replayed the controlled T-133-R1 synthetic input (direct price request, successful/complete product retrieval, two rows with same `Product_ID=SYNTH-PROD-A3`, same name, `Brand=null`, explicit no-brand preference). The only test variable changed versus T-133-R1 was `knowledge.product[1].Price`: 92000→89000, making both prices 89000.
