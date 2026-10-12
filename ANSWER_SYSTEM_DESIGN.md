@@ -159,20 +159,11 @@
 
 ## 8.1 Runtime evidence update — 2026-10-12
 
-- T-097 / 2361: clear-reference follow-up passed for one synthetic prior turn.
-- T-098 / 2362: ambiguity triggered clarification but Writer showed both prices first; PASS WITH LIMITATIONS.
-- T-099 / 2363: downstream greeting response passed; direct-reply route remains disconnected.
-- T-100 / 2366 and T-101 / 2368: multipart Persian/English product requests passed after Guard scoping.
-- T-102 / 2369 and T-103 / 2370 revealed unnecessary questions and a false inventory gap.
-- T-104 / 2371 and T-106 / 2374 passed tested product attribution.
-- T-105 / 2372 classified greeting only; disconnected output, no downstream reply.
-- T-107 / 2375 and T-108 / 2377 passed service cost/duration scoping and missing-duration status.
-- T-109 / 2378 positive availability; T-110 / 2383 negative availability; T-111 / 2384 positive control; T-112 / 2385 adversarial Guard fallback all passed tested cases.
-- T-113 / 2386/2387 failed response economy; 2388 passed clarification-only response before candidate prices.
-- T-114 / 2389 passed one generic non-automotive product request.
-- **T-115 / Execution 2390 — n8n runtime success, response-quality issue.** `knowledge.product=[]`, Product Evidence `retrieval_status=empty`, count 0. Writer claimed “دفتر طراحی سایز A3 ... موجود نیست” and asked an unnecessary brand question. Guard added a correct empty-result disclaimer that no match does not itself prove out-of-stock and set clarification_required/review_required. No execution/node error; last node Response Guard.
-- Current workflow after cleanup: version 2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0, 71 nodes, inactive/unpublished, TEMP Caller nodes disabled, original code/route restored, Response Guard disconnected.
-- Next: harden empty/no-match handling so empty != unavailable/out-of-stock and no unnecessary brand question; then review error and missing_result cases. Answer System remains NOT complete.
+- T-115 / 2390 showed that empty retrieval was phrased too strongly as unavailable and generated an unnecessary brand question.
+- T-116 / 2394 passed after adding CRM/Strategy empty-result rules and deterministic Guard canonicalization. On a product-only `status=empty`, `result_count=0` request, CRM `ask_now=null`; Strategy retained unresolved `product_availability` and chose `unable_to_verify`; Writer produced a truthful no-match disclosure; Guard canonicalized exactly one sentence, removed current questions and duplicate caveats, left covered_requests empty, preserved unresolved product_availability, and marked review_required.
+- Final T-116 response: “در نتایج فعلی کالایی با این مشخصات پیدا نشد؛ این نتیجه به‌تنهایی به معنی ناموجود بودن کالا در انبار نیست.” This wording explicitly does not prove out-of-stock.
+- Latest live cleanup: version `8028ab58-21c7-4478-86d0-bbae25a0a308`, 71 nodes, inactive/unpublished, TEMP caller harness disabled/restored, Guard disconnected. No live business I/O or sending.
+- Next: T-117 tests error-vs-empty wording, then review missing_result/partial behavior. Exact token usage is not yet measured; T-095 used character count as proxy. Answer System remains incomplete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
