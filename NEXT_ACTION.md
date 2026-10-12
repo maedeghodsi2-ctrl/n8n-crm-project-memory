@@ -1,7 +1,15 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
 
-## Latest checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
+## Latest checkpoint — T-143 patched; execution BLOCKED (2026-10-12)
+
+- **Live read-back:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`.
+- **T-143 = BLOCKED, not PASS/FAIL.** The manual `execute_workflow` request was blocked before start and returned no execution ID. No execution output is attributed to T-143.
+- **Safety read-back:** both TEMP nodes disabled; original TEMP Input code restored; TEMP Input routes to `Identify Business`; Response Guard has no outgoing connection. T-137/T-140 CRM rules and T-139/T-143 Product Evidence rules remain in the live draft. The workflow remains inactive/unpublished.
+- **Next action:** do not add another patch or use another test method to bypass the block. Replay the exact synthetic T-142 fixture only when the manual execution tool is permitted; if blocked, keep T-143 BLOCKED. After any permitted run, inspect only relevant Input/Output/Expression/Error evidence, clean up TEMP, and read back the live state.
+- **Snapshots:** `backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json`, `backups/bale_crm_2_t143_product_evidence_prepatch_2026-10-12.json`, `backups/bale_crm_2_t143_product_evidence_postpatch_pretest_2026-10-12.json`, and `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
+
+## Previous test checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
 
 - **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, triggerCount=0; TEMP disabled/restored, Response Guard disconnected; T-143 Product Evidence coverage rule remains live but untested.
 - **T-142 / Execution 2425 — PASS WITH LIMITATIONS for Guard coverage signaling; FAIL for the upstream answer contract.** Evidence reported 6 results/5 included/truncated=true/retrieval partial but emitted no `limitations` or `reason_codes`; CRM asked about brand and Strategy/Writer marked complete. Guard appended an incomplete-results disclosure and returned `review_required`. No omitted-row price was invented.
