@@ -385,3 +385,11 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - **FAIL for conflict contract.** The system did not fabricate a value, but did not preserve the price request as unresolved/conflicted. This is not an issue with brand-question suppression any longer; it is conflict representation and downstream trust in resolved fields.
 - Product Evidence `systemMessage` currently covers missing attributes and retrieval/coverage, but inspection found no rule for different non-empty values for the same requested field across multiple matching candidates. T-139 will patch only this agent prompt to emit explicit limitations and `requested_field_conflict`, then repeat the same envelope.
 - Evidence: `backups/bale_crm_2_t138_conflicting_prices_preflight_2026-10-12.json`, `backups/bale_crm_2_t138_execution2421_postcleanup_2026-10-12.json`.
+
+
+## 8.13 Evidence T-139 — source conflict surfaced, but stale CRM resolution remains (Execution 2422)
+
+- A prompt-only patch to Product Evidence Analyst made it emit an explicit Price-conflict limitation with exact source IDs/values and `reason_codes=["requested_field_conflict"]`, without mislabeling the successful retrieval as an error. Strategy correctly marked price unresolved; Writer/Guard returned `partial`, covered empty, and did not present either value as definitive.
+- The exact same run showed a separate cross-agent inconsistency: CRM Question Prioritizer still put `Price=89000` in `resolved_questions` despite the source conflict, and Response Guard copied that stale value into `crm_updates.resolved_questions` while Guard status remained passed. No CRM write occurred.
+- Classification: Product Evidence prompt issue was fixed in this test; remaining defect is CRM Question Prioritizer output contract/logic and Guard's lack of a consistency cross-check against product conflicts. Next T-140 changes only CRM Question Prioritizer's systemMessage to prohibit catalog facts in `resolved_questions` unless they answer an existing customer/open question.
+- Snapshots: `backups/bale_crm_2_t139_product_evidence_prepatch_2026-10-12.json`; `backups/bale_crm_2_t139_postpatch_pretest_2026-10-12.json`; `backups/bale_crm_2_t139_execution2422_postcleanup_2026-10-12.json`.
