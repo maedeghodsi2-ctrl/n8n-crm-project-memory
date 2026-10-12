@@ -1,9 +1,12 @@
 # Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
 
-## Latest checkpoint — T-141 / Execution 2424; single-record price regression — PASS (2026-10-12)
+## Latest checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
 
-- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `dd632558-2ff0-4c72-90d6-38ab7764fe13`, updatedAt `2026-10-12T16:36:31.945Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-141 read-back verified both TEMP nodes disabled, original input code/route restored, Response Guard disconnected, and T-137/T-140 CRM overrides plus T-139 Product Evidence conflict rule preserved.
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `e051aa75-1012-4689-9a2a-05564b20e86f`, updatedAt `2026-10-12T16:57:28.133Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-142 read-back confirms TEMP disabled, original code/route restored, Response Guard disconnected, previous prompt patches preserved.
+- **T-142 / Execution 2425 — PASS WITH LIMITATIONS for Guard disclosure; FAIL for upstream agent contract.** Evidence reported six result IDs/five included/truncated, but no limitation/reason code; CRM asked brand and Strategy/Writer marked complete. Guard added incomplete-results disclosure and returned `review_required`. No omitted-row price was invented.
+- Snapshots: `backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json`; `backups/bale_crm_2_t142_execution2425_postcleanup_2026-10-12.json`.
+
 - **T-141 / Execution 2424 — PASS, 12/12 checks.** Replayed the stored T-134 single-record fixture without any prompt/node changes: one `SYNTH-PROD-A3` row, Price=89000, complete/success product retrieval, currency تومان, no open customer questions. CRM `ask_now=null`, `resolved_questions=[]`; Product Evidence had no conflict code; Strategy/Writer returned «قیمت دفتر طراحی A3 برابر با 89000 تومان است.» as `complete`, `covered_requests=["price"]`, unresolved empty; Guard passed and `crm_updates.resolved_questions=[]`. This confirms the CRM and conflict-rule patches did not regress the ordinary single-record price path.
 - T-141 snapshots: `backups/bale_crm_2_t141_single_record_price_preflight_2026-10-12.json` and `backups/bale_crm_2_t141_execution2424_postcleanup_2026-10-12.json` (post-cleanup JSON read-back passed).
 - **T-140 / Execution 2423 — PASS, 11/11 checks.** Only `CRM Question Prioritizer.options.systemMessage` changed; exact T-138 conflicting-price fixture replayed with `customer.context.open_questions=[]`. CRM returned `ask_now=null` and `resolved_questions=[]`; Product Evidence retained `requested_field_conflict` and both Price values; Strategy/Writer left the price unresolved with `answer_status=partial` and `covered_requests=[]`; Guard `crm_updates.resolved_questions=[]`. No brand question, no false CRM resolution, no external retrieval/CRM write/send node.
@@ -37,7 +40,7 @@
 
 - Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
 - Leave Google Sheets/Qdrant data and configuration untouched; no CRM writeback. Use synthetic answer-layer envelopes for focused tests.
-- Current workflow state after T-141 cleanup: version `dd632558-2ff0-4c72-90d6-38ab7764fe13`, updatedAt `2026-10-12T16:36:31.945Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, original input code/route restored, Response Guard disconnected; T-137/T-140 CRM overrides and T-139 Product Evidence conflict rule remain live.
+- Current state after T-142 cleanup: version `e051aa75-1012-4689-9a2a-05564b20e86f`, updatedAt `2026-10-12T16:57:28.133Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP disabled, original input code/route restored, Response Guard disconnected.
 - Latest results: T-124 disclosure refinement PASS; T-125 revealed a prompt-level unnecessary-question defect; T-126 full-retrieval control confirmed the trigger condition; T-127 passed after adding a service factual-query rule to CRM Question Prioritizer.
 - Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
 - Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
