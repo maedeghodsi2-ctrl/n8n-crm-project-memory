@@ -1,3 +1,12 @@
+## T-131 — exact-versus-similar product variant attribution (2026-10-12)
+
+- Synthetic required product retrieval was partial and returned two records: exact requested model `خودکار ژل آبی مدل G2` with `Price=null`, and distinct variant `خودکار ژل آبی مدل G2 Pro` with `Price=45000`, `Inventory=5`.
+- Execution 2413 — **PASS, 11/11 targeted checks**. Product Evidence preserved both record identities/fields. Writer said G2's price was not recorded and separately stated `45,000 تومان` only for “مدل مشابه G2 Pro”. Guard did not assign the variant price to G2; exact request remained unresolved as `product_price`, `answer_status=unable_to_verify`, Guard `review_required`, no unnecessary question.
+- Snapshot trail: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
+- Cleanup live-verified at version `aa87d513-ed68-46c5-b64f-4f0e39c3fc94`: inactive/unpublished, 71 nodes, zero triggers, TEMP nodes disabled, original code/route restored, Response Guard disconnected. No external data I/O or outbound messages.
+- Interpretation: this is one successful variant-attribution case, not proof that all similarity/variant cases are safe. Continue with overlapping names, model/size differences, partial/empty retrieval and evidence lineage.
+- **Next T-132:** read-only graph audit of the persistent `DISCONNECTED_NODE` warnings for `Edit Fields` and `Parse Validator Output`. Inspect parameters, inbound/outbound connections, references/expressions, and live answer-path dependency. Classify each as intentional orphan, dead legacy node, or possibly missing connection; do not reconnect/delete without evidence.
+
 ## T-130 — cross-product/cross-attribute coverage; availability Guard normalization (2026-10-12)
 
 - Baseline Execution 2411 — PASS WITH LIMITATION. Synthetic request asked price and inventory for two products with complementary missing fields: `دفتر طراحی A3` Price=89000 / Inventory=null; `خودکار ژل آبی مدل G2` Price=null / Inventory=12. Correct value attribution and no fabrication passed. Guard additionally emitted generic `product_availability` alongside the specific notebook Inventory unresolved request.
