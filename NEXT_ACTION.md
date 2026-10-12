@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2, ID 5JoiNHqrA5YFLnYS, latest post-cleanup live-verified version 9d40af33-aa4f-4835-a1ad-456bf15b98c8, updatedAt 2026-10-12T07:10:48.399Z, 71 nodes, active=false, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled; original test input and route to Identify Business restored; Response Guard disconnected. Guard now scopes availability to cited service IDs, preserves uncertainty without contradictory positive availability, and flags missing requested service duration as partial/review_required.
-- **Latest answer-system test: T-111 / Execution 2384 — PASS for positive service-availability control.** When the cited oil-change service row itself had Availability=موجود, Writer stated it was available and Guard passed/complete. An unrelated service record missing Availability did not affect the answer. T-110 / Execution 2383 passed the negative control: with Availability missing on the requested service but present on an unrelated service, Guard removed the contradictory positive lead-in and preserved cannot-confirm-current-availability, with unable_to_verify / review_required and unresolved service_availability.
+- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version 1a5c7324-aca1-4b03-b30b-990f903d4c61, updatedAt 2026-10-12T07:24:31.378Z, 71 nodes, inactive/unpublished, TEMP callers disabled and original route restored, Response Guard disconnected. Original Response Writer Agent parameters restored exactly after the T-112 adversarial test.
+- **Latest answer-system test: T-112 / Execution 2385 — PASS.** A temporary synthetic writer override emitted an unsupported positive service-availability claim while the cited row lacked Availability. Guard removed the claim, constructed truthful missing-field disclosure, returned partial/review_required with unresolved service_availability, and avoided a greeting fallback. Writer prompt was restored and read-back compared against snapshot.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** continue the answer acceptance matrix with no-match/error cases and generic wording; next targeted case is an adversarial availability answer where the selected row lacks Availability and Writer emits an unqualified positive claim. Verify Guard removes the claim without replacing the answer with a greeting. T-111 proves a positive-availability control only for one synthetic case; Answer System is still not complete. Keep Product Indexer, Google Sheets, and sender workflows out of scope.
+- **Next:** T-113 ambiguity economy test. Re-test a short price follow-up with two plausible recent product references and ensure the system asks which product before showing either candidate price; T-098 asked clarification but showed both prices first. Answer System remains incomplete. Keep Product Indexer, Google Sheets and sender workflows out of scope.
 
 
 
@@ -19,23 +19,24 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 ## NEXT ACTION — continue Answer System acceptance only (updated 2026-10-12)
 
 ### Closed synthetic acceptance cases
-- T-097 / 2361: short follow-up with one clear prior-product reference; Guard passed.
-- T-098 / 2362: ambiguous reference triggered clarification, but Writer showed both prices first — PASS WITH LIMITATIONS.
+- T-097 / 2361: clear prior-reference price follow-up; Guard passed.
+- T-098 / 2362: ambiguous reference triggered clarification, but both prices were shown first — PASS WITH LIMITATIONS.
 - T-099 / 2363: downstream greeting reply passed; upstream direct-reply output remains disconnected.
 - T-100 / 2366 and T-101 / 2368: multipart Persian and English two-product requests passed after Guard scope fixes.
-- T-102 / 2369 and T-103 / 2370: diagnostic failures exposed unnecessary questions and a false missing-inventory gap.
-- T-104 / 2371 and T-106 / 2374: product requests passed with no unasked-field questions.
+- T-102 / 2369 and T-103 / 2370: diagnostic failures exposed unnecessary questions and a false inventory gap.
+- T-104 / 2371 and T-106 / 2374: tested product requests passed with no unasked-field questions.
 - T-105 / 2372: greeting classified direct_reply/casual_message; classification-only pass.
 - T-107 / 2375: service cost+duration; only relevant service selected.
 - T-108 / 2377: missing requested duration marked partial/review_required.
-- T-109 / 2378: availability-only question, positive availability on cited record, no booking intent.
-- T-110 / 2380-2382: diagnostic failures (Guard error, greeting fallback and contradictory lead-in). T-110 / 2383 passed: missing cited-row Availability stayed unable_to_verify/review_required; contradictory positive lead-in removed.
-- T-111 / 2384 positive control: cited service Availability=موجود kept as complete/passed despite unrelated service lacking Availability.
+- T-109 / 2378: positive availability question, no booking intent — PASS.
+- T-110 / 2383: missing selected-service Availability safely reported unable_to_verify; Guard review_required.
+- T-111 / 2384: positive availability control — PASS.
+- T-112 / 2385: forced unsupported positive claim removed; Guard synthesized a truthful missing-Availability disclosure and avoided greeting fallback.
 
-### Next test — T-112: adversarial unsupported positive availability claim
-Use the patched Guard and static synthetic service evidence where the cited record lacks Availability. Simulate a Writer output that asserts the service is available with no caveat. Guard must remove the unsupported claim, preserve a useful truthful limitation rather than a greeting fallback, and mark review_required. Preflight/snapshot, one controlled run, inspect outputs, cleanup and live read-back.
+### Next test — T-113: ambiguous follow-up response economy
+Use synthetic recent-turn context with two plausible products and a short follow-up such as «قیمتش چنده؟». Check that the answer system asks one narrow clarification before revealing either candidate price, rather than listing both and then asking. Preflight, snapshot, one run, inspect CRM strategy/writer/Guard, cleanup and read back.
 
-Latest cleanup: version 9d40af33-aa4f-4835-a1ad-456bf15b98c8, 71 nodes, inactive/unpublished, TEMP callers disabled and original route restored, Response Guard disconnected. Answer System is NOT complete. Product Indexer, Google Sheets and sender workflows remain out of scope.
+Latest cleanup: version 1a5c7324-aca1-4b03-b30b-990f903d4c61, 71 nodes, inactive/unpublished, TEMP callers disabled and original route restored, Response Guard disconnected, original Writer prompt restored exactly. Answer System remains NOT complete. Product Indexer, Google Sheets and sender workflows remain out of scope.
 
 ## Latest continuation — exact Groq 120B smoke confirmed; answer path passed (2026-10-11T20:19:22.539Z UTC)
 
