@@ -1,0 +1,38 @@
+{
+  "test_id": "T-143",
+  "capturedAt": "2026-10-12T17:36:06.627Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "e051aa75-1012-4689-9a2a-05564b20e86f",
+    "updatedAt": "2026-10-12T16:57:28.133Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "target": {
+    "name": "Product Evidence Analyst",
+    "id": "d7c49dd1-ed18-4944-9b87-a7fc0d74cc55",
+    "type": "@n8n/n8n-nodes-langchain.agent",
+    "typeVersion": 3.1,
+    "systemMessageLength": 4015
+  },
+  "safe_state": {
+    "tempTriggerDisabled": true,
+    "tempInputDisabled": true,
+    "tempInputCodeRestored": true,
+    "route": "Identify Business",
+    "guardDisconnected": true,
+    "inactive": true,
+    "unpublished": true,
+    "triggerCountZero": true
+  },
+  "baseline_prompt_snapshot": "backups/bale_crm_2_t139_product_evidence_prepatch_2026-10-12.json",
+  "fixture": "backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json",
+  "notes": [
+    "T-143 has not modified the live workflow yet.",
+    "T-142 fixture was verified to contain five visible rows and six result IDs.",
+    "Product Evidence prompt unchanged since T-139; T-139 snapshot carries full baseline text."
+  ]
+}
