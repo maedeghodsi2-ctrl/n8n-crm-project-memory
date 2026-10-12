@@ -3,7 +3,7 @@
 
 ## Latest checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
 
-- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `e051aa75-1012-4689-9a2a-05564b20e86f`, updatedAt `2026-10-12T16:57:28.133Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-142 read-back confirms TEMP disabled, original code/route restored, Response Guard disconnected, previous prompt patches preserved.
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, triggerCount=0. T-143 coverage rule is patched but its run was blocked before starting; TEMP has been restored/disabled and Response Guard remains disconnected.
 - **T-142 / Execution 2425 — PASS WITH LIMITATIONS for Guard disclosure; FAIL for upstream agent contract.** Evidence reported six result IDs/five included/truncated, but no limitation/reason code; CRM asked brand and Strategy/Writer marked complete. Guard added incomplete-results disclosure and returned `review_required`. No omitted-row price was invented.
 - Snapshots: `backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json`; `backups/bale_crm_2_t142_execution2425_postcleanup_2026-10-12.json`.
 
@@ -35,7 +35,7 @@
 - **Other structural notes:** `Edit Fields` has no inbound connection and contains a hard-coded test message; it appears to be a legacy/manual test source but is not classified conclusively. The only trigger node in this workflow is the disabled TEMP Caller Test Trigger; no normal webhook/chat/execute-workflow trigger was found. The workflow is not verified as independently triggerable/production-ready. Do not delete/reconnect these nodes blindly.
 - T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
 - **Architecture status:** not proven complete or insufficient. Guard contract defects were locally corrected; one exact-vs-similar case passed. The validator graph disconnection is a separate structural issue and should be resolved before relying on full-path answer-system tests. Keep workflow inactive/unpublished; no real data writes, sender path, or outbound messages.
-- **Immediate next action:** T-142 — test upstream truncation/coverage with six matching source records but only five product rows passed into the answer layer. The five visible records will agree on `Price=89000`; retrieval metadata must indicate `result_count=6`, one omitted record and incomplete coverage. No prompt/node changes. Verify Product Evidence marks truncation and the system does not call the single price fully verified/complete solely because the five visible values agree.
+- **Immediate next action:** Retry T-143 only when the manual execution tool is permitted. The Product Evidence truncation rule is already patched/read back, but the execute request was blocked before an execution ID was returned. Do not apply another patch before replaying the exact T-142 fixture.
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets
 
 - Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
