@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version aeedb4fe-6389-4499-9f1a-cd62a35bbe27, updatedAt 2026-10-12T07:54:25.445Z, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/Identify Business route restored, Response Guard disconnected.
-- **Latest answer-system test: T-113 / Execution 2388 — PASS (narrow ambiguity-economy case).** Two plausible prior product references; Writer returned only the approved clarification, no prices; Guard passed. T-113 / 2386 and 2387 remain diagnostic failures.
+- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version 543f1453-0640-4205-b908-b45a8c01f422, updatedAt 2026-10-12T08:00:02.823Z, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected.
+- **Latest answer-system test: T-114 / Execution 2389 — PASS.** Synthetic non-automotive stationery shop: Product_ID 8101, Price=85000, Inventory=12; reply used only those source facts; Guard passed. Cleanup live-verified.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** T-114 generic-business wording outside automotive using synthetic catalog/service evidence. Answer System remains incomplete; Product Indexer, Sheets and sender workflows stay out of scope.
+- **Next:** T-115 explicit empty product retrieval, verify no matching data is not mistaken for out-of-stock. Answer System remains incomplete; Product Indexer, Sheets and sender workflows stay out of scope.
 
 
 
@@ -27,17 +27,17 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
-## Latest continuation — T-102 to T-113 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-114 Answer System acceptance (2026-10-12)
 
-- T-102 / 2369 and T-103 / 2370 — diagnostic fails exposed unnecessary follow-up questions.
-- T-104 / 2371 — pass for unpunctuated Persian product request; T-106 / 2374 — pass for Persian-digit battery-stock + Castrol-price request.
-- T-105 / 2372 — greeting classified direct_reply/casual_message; classification-only because output route is disconnected.
-- T-107 / 2375 — service cost/duration scope passed; T-108 / 2377 — missing requested duration correctly partial/review_required.
-- T-109 / 2378 — positive service availability/no booking intent passed.
-- T-110 / 2383 — missing-Availability negative case passed after Guard was tightened; T-111 / 2384 — positive availability control passed; T-112 / 2385 — adversarial unsupported availability claim removed and truthful fallback synthesized.
-- T-113 / 2386 — failed (prices shown before clarification); 2387 — failed diagnostic (dangling fragment + duplicate question); 2388 — accepted pass: short follow-up with two plausible products resulted in only the approved clarification, no price disclosure, Guard passed.
-- Cleanup live-verified at version aeedb4fe-6389-4499-9f1a-cd62a35bbe27 (2026-10-12T07:54:25.445Z), 71 nodes, inactive/unpublished; TEMP callers disabled, input/route restored, Guard disconnected. Latest version read directly from n8n, not inferred from GitHub memory.
-- Next T-114: business-generic wording on non-automotive synthetic catalog/service. Answer System not complete; no Product Indexer, Sheets or sender work.
+- T-102 / 2369 and T-103 / 2370 — diagnostic failures around unnecessary questions.
+- T-104 / 2371 — pass for unpunctuated Persian product request after source fact handling; T-106 / 2374 — pass for Persian-digit product price/stock attribution.
+- T-105 / 2372 — greeting classification-only pass because Request Validator output remains disconnected.
+- T-107 / 2375 — service cost/duration passed; T-108 / 2377 — missing duration correctly partial/review_required.
+- T-109 / 2378 positive availability; T-110 / 2383 negative missing-Availability attribution; T-111 / 2384 positive control; T-112 / 2385 adversarial positive claim removed safely.
+- T-113 / 2386 fail (both prices before clarification), 2387 diagnostic fail (duplicate fragment), 2388 pass (only approved clarification, no prices).
+- T-114 / 2389 — pass for non-automotive stationery catalog: asked notebook price and inventory, answer 85,000 تومان / 12 units for Product_ID 8101 only, no vehicle assumptions, Guard passed.
+- Cleanup verified live at version 543f1453-0640-4205-b908-b45a8c01f422 (2026-10-12T08:00:02.823Z), 71 nodes, inactive/unpublished, TEMP callers disabled, input restored, Response Guard disconnected.
+- Next T-115: explicit empty product result; verify no matching data is not called out-of-stock. Answer System remains incomplete.
 
 ## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
