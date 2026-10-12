@@ -1,0 +1,59 @@
+{
+  "test_id": "T-143",
+  "snapshot_type": "Product Evidence truncation-rule patch read-back before test",
+  "capturedAt": "2026-10-12T17:37:04.566Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "e03b0d8c-2303-403f-a847-d80830045ea9",
+    "updatedAt": "2026-10-12T17:37:04.566Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "verification": {
+    "patchReadback": true,
+    "systemMessageHasT143Rule": true,
+    "inputExpressionUnchangedFromT139Baseline": true,
+    "t137CrmOverridePreserved": true,
+    "t140CrmOverridePreserved": true,
+    "workflowInactive": true,
+    "unpublished": true,
+    "triggerCountZero": true,
+    "bothTempNodesDisabled": true,
+    "originalTempCodeRestored": true,
+    "tempInputRoute": "Identify Business",
+    "responseGuardDisconnected": true
+  },
+  "target": {
+    "name": "Product Evidence Analyst",
+    "id": "d7c49dd1-ed18-4944-9b87-a7fc0d74cc55",
+    "systemMessageLength": 5250,
+    "inputExpressionLength": 945,
+    "patchAdded": "INCOMPLETE COVERAGE / TRUNCATION RULE"
+  },
+  "prepatch_snapshot": "backups/bale_crm_2_t143_product_evidence_prepatch_2026-10-12.json",
+  "prompt_baseline": "backups/bale_crm_2_t139_product_evidence_prepatch_2026-10-12.json",
+  "fixture": "backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json",
+  "fixture_sha": "d26baa653edea3aaa6ec6f8cbc9cde13efe6e47a",
+  "fixture_summary": {
+    "visibleRows": 5,
+    "matchingResultIds": 6,
+    "omittedCount": 1,
+    "visiblePrices": [
+      89000,
+      89000,
+      89000,
+      89000,
+      89000
+    ],
+    "retrievalStatus": "partial",
+    "truncated": true
+  },
+  "notes": [
+    "Only Product Evidence Analyst.options.systemMessage changed for T-143; its input expression remained unchanged.",
+    "No TEMP node was enabled and no test execution has run since the patch read-back.",
+    "CRM, Strategy, Writer and Guard were not modified."
+  ]
+}
