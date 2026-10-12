@@ -1,0 +1,62 @@
+{
+  "captured_date": "2026-10-12",
+  "purpose": "Capture current T-115 synthetic harness state before cleanup",
+  "type": "targeted node/connection snapshot; not full workflow export",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "2e500c95-7e0e-4a28-8d39-a67df5e205a4",
+    "updatedAt": "2026-10-12T08:03:50.293Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "nodes": {
+    "TEMP Caller Test Trigger": {
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "disabled": false,
+      "parameters": {}
+    },
+    "TEMP Caller Test Input": {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "disabled": false,
+      "parameters": {
+        "jsCode": "const payload = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"synthetic-t115\",\"message\":\"دفتر طراحی A3 موجود دارید؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"product\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Tell the customer whether any matching A3 drawing notebook record was found in current product data. The lookup returned empty; do not claim out-of-stock unless an explicit inventory record says zero.\",\"filters\":{\"category\":\"لوازم‌التحریر\",\"name\":\"دفتر طراحی\",\"size\":\"A3\"},\"execution_route\":\"product\"}],\"requested_domains\":[\"product\"]},\"business\":{\"id\":\"SYNTH-T115\",\"name\":\"محیط آزمون مصنوعی\",\"type\":\"retail\",\"category\":\"لوازم‌التحریر\",\"price_currency_unit\":\"تومان\",\"summary\":\"Synthetic stationery retailer, explicit empty product lookup\",\"areas\":[\"دفتر طراحی\",\"نوشت‌افزار\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\"]},\"customer\":{\"user_id\":\"synthetic-t115\",\"exists\":true,\"status\":\"returning\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"Customer asks whether an A3 drawing notebook is available. Product lookup explicitly returned empty; no inventory record exists.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true}}},\"retrieval\":{\"status\":\"complete\",\"required_retrieval_complete\":true,\"requested_domains\":[\"product\"],\"required_domains\":[\"product\"],\"domains\":{\"product\":{\"status\":\"empty\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[{\"status\":\"empty\",\"query\":\"دفتر طراحی A3\",\"record_ids\":[],\"error\":\"\"}]},\"service\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]}},\"issues\":[]},\"knowledge\":{\"customer\":{},\"product\":[],\"service\":[],\"crm\":[],\"general\":[],\"technical_specs\":[],\"found_domains\":[],\"retrieval_diagnostics\":{\"input_item_count\":1,\"requested_domains\":[\"product\"],\"domain_attempt_counts\":{\"product\":1},\"domain_result_counts\":{\"product\":0}}}};\nreturn [{ json: payload }];"
+      }
+    }
+  },
+  "connections": {
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Build Answer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Guard": null
+  },
+  "safety": {
+    "workflow_inactive": true,
+    "unpublished": true,
+    "no_real_messages": true,
+    "no_sender_path": true
+  }
+}
