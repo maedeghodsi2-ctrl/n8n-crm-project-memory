@@ -368,3 +368,12 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - CRM Question Prioritizer still asked for brand with `reason_codes=["disambiguation_needed"]`; Product Evidence exposed both source records but no limitation/reason code; Strategy moved to `clarify` and omitted a usable `Price` evidence field; Writer returned only the question plus raw unresolved `price`; Guard reported `passed` despite that contract mismatch.
 - The defect is now correlated with multiple candidates generally, not just duplicate IDs or conflicting prices. First remediation hypothesis is prompt following/question priority in CRM Question Prioritizer, with insufficient Guard validation as a separate downstream gap. A one-node prompt patch and exact replay will test the first hypothesis. This is not proof of architectural insufficiency.
 - Snapshot evidence: `backups/bale_crm_2_t136_distinct_product_ids_preflight_2026-10-12.json`; `backups/bale_crm_2_t136_execution2419_postcleanup_2026-10-12.json`.
+
+
+## 8.11 Evidence T-137 — multi-candidate consistent-price question suppression (Execution 2420)
+
+- T-137 changed only `CRM Question Prioritizer.options.systemMessage`: a strict final override for direct factual requests when all matching candidates agree on the requested non-empty field. The original prompt and user-input expression remain unchanged before the appended suffix.
+- Exact T-136 fixture replayed: same name, two distinct IDs, both Price=89000, Brand=null, complete retrieval and explicit no-brand preference. CRM returned `ask_now=null`; Strategy answered with no question; Writer/Guard gave «قیمت دفتر طراحی A3 برابر با 89000 تومان است.», `covered_requests=["price"]`, no unresolved fields, no brand question; Guard passed. **PASS, 10/10 acceptance checks.**
+- Product Evidence still surfaced `Size not supplied in the product record`; that was non-blocking because price was the explicitly requested field. No external retrieval or sender node executed.
+- Prepatch and post-cleanup evidence: `backups/bale_crm_2_t137_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t137_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t137_execution2420_postcleanup_2026-10-12.json`.
+- Interpretation: the question-priority failure with consistent prices and multiple candidates was fixed by one prompt-level change in this controlled replay; this does not establish conflict handling, JSON/error paths, or overall system completeness. Next T-138 tests two disagreeing source Price values without modifying prompts.
