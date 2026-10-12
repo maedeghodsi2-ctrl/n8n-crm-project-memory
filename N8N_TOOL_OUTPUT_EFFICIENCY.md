@@ -79,11 +79,12 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-117 — updated 2026-10-12
+## Current known checkpoint after T-118 — updated 2026-10-12
 
 - Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`.
-- LIVE-VERIFIED cleanup: version `3de0fc8d-4f66-48ad-a341-c701e4a4e68b`, updatedAt `2026-10-12T11:05:49.931Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Trigger/Input disabled; original service-only input and route to `Identify Business` restored; Response Guard has no outgoing connection.
-- T-117 / Execution 2395 was a diagnostic quality failure: explicit lookup-error text but false coverage, no unresolved request and Guard passed.
-- T-117 / Execution 2396 passed after the targeted Response Guard fix: required product retrieval `status=error`, zero candidates; truthful lookup-error reply, `covered_requests=[]`, unresolved `product_availability`, Guard `review_required`. Snapshot paths are recorded in `CURRENT_STATE.md`, `TEST_INDEX.md` and `SESSION_LOG.md`.
-- Immediate next step: T-118, required product retrieval `missing_result` with zero candidates. Use one static synthetic envelope, one execution, targeted outputs and verified cleanup.
+- LIVE-VERIFIED cleanup: version `6320cbd8-eab2-4424-aa33-6b592e615675`, updatedAt `2026-10-12T11:22:48.272Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Trigger/Input disabled; original service-only input and route to `Identify Business` restored; Response Guard has no outgoing connection.
+- T-117 / Execution 2396 passed the required retrieval-error regression after a targeted Guard fix; Execution 2395 remains a diagnostic quality failure.
+- T-118 / Execution 2397 passed required product retrieval `missing_result`, zero candidates. The answer disclosed inability to verify inventory, did not claim no-match/out-of-stock, kept `product_availability` unresolved, and Guard returned `review_required`.
+- T-118 snapshots: `backups/bale_crm_2_t118_preflight_2026-10-12.json`; `backups/bale_crm_2_t118_execution2397_precleanup_2026-10-12.json`.
+- Immediate next step: T-119, required product retrieval `partial` with one matching product record but missing inventory. Use one static synthetic envelope, one execution, targeted outputs and verified cleanup.
 - Answer System remains incomplete. Keep Product Indexer, Google Sheets and sender paths out of scope; never publish/activate or send real messages in this phase.
