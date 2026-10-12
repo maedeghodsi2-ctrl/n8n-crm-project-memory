@@ -185,7 +185,7 @@
 
 ## 9. مسیر پیاده‌سازی و اعتبارسنجی — به‌روزشده پس از T-127
 1. پیش از هر تغییر، نسخهٔ زنده و safety metadata را بخوان؛ snapshot هدفمند ذخیره کن؛ فقط یک فرضیه و یک تغییر در هر تست.
-2. T-133: conflicting source values for the same canonical product/attribute with no explicit revision/precedence metadata; verify the system does not present one conflicting price as definitively correct.
+2. T-134: a single matching product with numeric Price and complete retrieval, with brand preference absent; verify that a direct price request does not trigger an optional brand question.
 3. سپس ماتریس generic را برای product-only, service-only, mixed-domain, multi-intent, multi-product, empty/error/missing_result/partial/truncation، reference ambiguity، CRM memory, malformed agent output و timeouts تکمیل کن؛ هر نتیجه PASS, PASS WITH LIMITATIONS, FAIL, BLOCKED یا UNTESTED ثبت شود.
 4. برای هر gap یک reproduction مستقل بساز؛ سپس به‌عنوان prompt/node defect، data contract issue، orchestration/merge defect یا demonstrated architectural limitation طبقه‌بندی کن. تنها دستهٔ آخر توجیه بحث بازطراحی ساختاری است؛ تعداد Agentها را از پیش کافی یا ناکافی اعلام نکن.
 5. تا تصمیم جداگانهٔ کاربر، workflow inactive/unpublished بماند؛ هیچ sender path، پیام واقعی، Sheet writeback یا Qdrant/CRM write وارد این مرحله نشود.
@@ -193,7 +193,7 @@
 - Design/runtime: اسکلت چندعامله در Draft پیاده‌سازی شده؛ آزمون‌های مصنوعی محدود T-116 تا T-122 به‌صورت runtime اجرا شده‌اند. این به معنی پوشش کامل یا آمادگی انتشار نیست.
 - Workflow publication/outbound: ممنوع تا اعلام جداگانه.
 - Retrieval contract: `retrieval-aggregation/1.0.0` ثابت و نقطهٔ ورودی پاسخ‌گو.
-- Open issues: T-129 left a separate Persian copy issue (redundant absence/unverifiability wording) for an independent writing-only regression; T-132 identified a Request Validator → Parse Validator Output graph disconnection that remains unpatched. T-133 will test how conflicting same-product facts are represented and handled. The six-agent architecture remains unproven sufficient or insufficient.
+- Open issues: T-129 left a separate Persian copy issue for an independent writing-only regression; T-132 identified an unpatched Request Validator → Parse Validator Output graph disconnection. T-133 / Executions 2415–2416 showed repeated optional brand questions and failure to represent conflicting Price values as unresolved. T-134 isolates the question-priority behavior; architecture sufficiency remains unproven.
 - Architectural sufficiency: نامشخص؛ فقط پس از ماتریس پذیرش generic و شواهد شکست/موفقیت قابل قضاوت است.
 
  
@@ -332,3 +332,13 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - **PASS, 9/9 checks:** no fabricated amount/currency; standard `product_price` unresolved; no duplicate or item-specific misclassification; no unrelated question; all relevant nodes successful. No Sheets/CRM/Qdrant/retrieval/send nodes executed. Post-cleanup read-back confirmed inactive/unpublished, zero triggers, 71 nodes, original TEMP code/route, TEMP nodes disabled and Response Guard disconnected.
 - Evidence: `backups/bale_crm_2_t129_postcleanup_verified_preT130_2026-10-12.json`; `backups/bale_crm_2_t130_sp_execution2414_postcleanup_2026-10-12.json`.
 - Interpretation: this confirms Guard-level status/coverage correction for one missing-price item; it does not establish end-to-end reliability or six-agent architectural sufficiency. Next: T-133 conflict-handling probe with synthetic same-product rows and no source precedence.
+
+
+## 8.7 Evidence T-133 — conflicting same-identity Price values and unrelated clarification (Executions 2415–2416)
+
+- The synthetic envelope contained two source rows sharing `Product_ID=SYNTH-PROD-A3` and name «دفتر طراحی A3», with Price=89000 vs Price=92000, successful/complete retrieval and no precedence metadata.
+- Both executions failed the expected response contract. Product Evidence preserved both values but exposed no `limitations` or `reason_codes`; Strategy marked the requested price `complete` with no unresolved request while forwarding a brand-preference question. Writer/Guard returned only that optional question. In Execution 2416, one input-only control was applied: `customer.context.preferences.brand_preference=none; no specific brand preference`. The same question persisted and Writer used raw unresolved key `price`; Guard still reported `passed`.
+- The CRM Question Prioritizer system prompt already explicitly prohibits brand questions on direct factual price requests unless the preference is genuinely necessary to distinguish candidates. The two outputs conflict with that instruction. The Guard only has explicit brand-question suppression for empty product results, not a general factual-request/question-relevance check.
+- Classification: a prompt-following/runtime issue plus a data-contract/evidence-lineage issue because identical record IDs make the conflicting rows indistinguishable downstream; additionally, Guard acceptance is too permissive for this case. These are local defects to test and classify, not proof that six agents are inherently insufficient.
+- Snapshot trail: `backups/bale_crm_2_t133_conflicting_price_preflight_2026-10-12.json`, `backups/bale_crm_2_t133_execution2415_postcleanup_2026-10-12.json`, `backups/bale_crm_2_t133_control_r1_preflight_2026-10-12.json`, `backups/bale_crm_2_t133_control_r1_execution2416_postcleanup_2026-10-12.json`.
+- Next: T-134 single-record, source-backed price with complete retrieval, specifically to test whether optional brand questions are suppressed when there is no candidate ambiguity.
