@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version 9d40af33-aa4f-4835-a1ad-456bf15b98c8, updatedAt 2026-10-12T07:10:48.399Z, 71 nodes, inactive/unpublished, TEMP callers disabled and original route restored, Response Guard disconnected. Availability checks use cited service IDs; missing requested duration/availability are scoped and marked unresolved.
-- **Latest answer-system test: T-111 / Execution 2384 — PASS positive service-availability control.** Cited service had Availability=موجود; Guard preserved the claim as complete/passed. T-110 / Execution 2383 passed the negative control: selected service Availability missing, unrelated service available; Guard removed the contradictory positive lead-in and returned unable_to_verify/review_required.
+- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, post-cleanup version 1a5c7324-aca1-4b03-b30b-990f903d4c61, updatedAt 2026-10-12T07:24:31.378Z, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected.
+- **Latest answer-system test: T-112 / Execution 2385 — PASS.** Adversarial synthetic Writer emitted an unsupported positive availability claim; Guard removed it, generated a truthful missing-Availability disclosure, marked partial/review_required, and avoided greeting fallback. Writer prompt restored exactly from snapshot.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** T-112 adversarial positive availability claim with missing Availability on the selected source row. Guard must remove the unsupported claim without replacing the response with a greeting. Answer System remains incomplete; Product Indexer, Sheets and sender paths remain out of scope.
+- **Next:** T-113 ambiguity economy test; ask which product before showing candidate prices. Answer System remains incomplete; keep Product Indexer, Sheets, and sender workflows out of scope.
 
 
 
@@ -35,6 +35,13 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 | T-107 | 2375 | Service cost+duration; unrelated service lacks duration; only relevant service selected | PASS — tested case |
 | T-108 | 2376 | Asked cost+duration; missing duration disclosed but Guard returned complete | FAIL — diagnostic |
 | T-108 | 2377 | Duration-aware Guard marks missing requested duration partial/review_required | PASS — safety/status check |
+| T-109 | 2378 | Availability-only inquiry; cited service had Availability=موجود; no booking question | PASS — synthetic case |
+| T-110 | 2380 | Guard error during missing-availability attribution test | FAIL — diagnostic |
+| T-110 | 2381 | Missing-availability uncertainty replaced with greeting fallback | FAIL — diagnostic |
+| T-110 | 2382 | Contradictory positive availability lead-in remained beside uncertainty | FAIL — diagnostic |
+| T-110 | 2383 | Guard removed positive lead-in; unable-to-verify for missing cited-row Availability | PASS — synthetic case |
+| T-111 | 2384 | Positive control: cited service available despite unrelated row missing Availability | PASS — synthetic case |
+| T-112 | 2385 | Forced unsupported Writer availability claim removed; truthful disclosure synthesized, no greeting fallback | PASS — adversarial Guard case |
 
 - Static synthetic envelope only; no Sheets/CRM/Qdrant lookup or writes. Run completed successfully through Response Guard.
 - Product_ID 1016, Price=3,200,000 تومان, Inventory=5 were preserved. Service retrieval stayed `error`, zero candidates; the service-cost request remained unresolved; answer status=`partial`; Guard status=`review_required` and error disclosure was added.
