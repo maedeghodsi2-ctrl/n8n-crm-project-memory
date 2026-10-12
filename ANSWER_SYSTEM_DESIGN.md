@@ -401,3 +401,12 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Product Evidence T-139 preserved conflict metadata; Strategy/Writer kept price unresolved and response partial; Guard `crm_updates.resolved_questions=[]`. **PASS, 11/11 checks.** No CRM write or sender executed.
 - Cleanup/snapshot: `backups/bale_crm_2_t140_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t140_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t140_execution2423_postcleanup_2026-10-12.json`.
 - Next T-141 is a single-record known-price regression; no prompt/node change.
+
+
+## 8.15 Evidence T-141 — single-record known-price regression (Execution 2424)
+
+- Replayed the T-134 single-row `Price=89000` fixture without prompt/node changes after T-139 Product Evidence conflict handling and T-140 CRM resolved_questions contract patches.
+- CRM `ask_now=null`, `resolved_questions=[]`; Product Evidence no conflict marker; Strategy/Writer complete with the source-backed answer «قیمت دفتر طراحی A3 برابر با 89000 تومان است.», `covered_requests=["price"]`, unresolved empty; Guard passed and CRM updates had no resolved question.
+- **PASS, 12/12 checks.** This closes the simple-price regression caused by the two contract patches, but does not establish behavior under truncated coverage.
+- Snapshots: `backups/bale_crm_2_t141_single_record_price_preflight_2026-10-12.json`; `backups/bale_crm_2_t141_execution2424_postcleanup_2026-10-12.json`.
+- Next T-142 targets coverage/truncation: six matching retrieval result IDs, five product rows passed to evidence analysis, one omitted.
