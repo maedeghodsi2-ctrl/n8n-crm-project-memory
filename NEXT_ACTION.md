@@ -1,9 +1,11 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
 
-## Latest checkpoint — T-135 / Execution 2418; consistent-price duplicate-row control — FAIL for question suppression (2026-10-12)
+## Latest checkpoint — T-136 / Execution 2419; distinct-ID same-name candidates — FAIL (2026-10-12)
 
-- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `76bde8a6-194d-444b-a760-95ad969219dd`, updatedAt `2026-10-12T15:30:20.559Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-135 read-back verified both TEMP nodes disabled, exact original input code and route to `Identify Business` restored, and `Response Guard` disconnected.
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `cdfc3a52-29b8-4f13-a6f6-964b646bd72e`, updatedAt `2026-10-12T15:35:01.944Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Post-T-136 read-back verified both TEMP nodes disabled, exact original input code/route restored, and Response Guard disconnected.
+- **T-136 / Execution 2419 — FAIL.** Two same-name candidates had distinct IDs (`SYNTH-PROD-A3`, `SYNTH-PROD-A3-B`), both Price=89000, Brand=null, successful/complete retrieval, and explicit no-brand preference. CRM Question Prioritizer asked brand with `reason_codes=["disambiguation_needed"]`; Product Evidence listed both source facts but no limitations/reason codes. Strategy set `objective=clarify`, Writer returned only the brand question and `unresolved_requests=["price"]`; Guard reported `passed` despite `evidence.fields=[]` and the raw unresolved key. This shows the defect is not specific to duplicate IDs or contradictory prices: the multi-candidate path suppresses an answerable factual price.
+- T-136 snapshots: `backups/bale_crm_2_t136_distinct_product_ids_preflight_2026-10-12.json` and `backups/bale_crm_2_t136_execution2419_postcleanup_2026-10-12.json` (re-read and JSON-validated).
 - **T-135 / Execution 2418 — FAIL for question suppression.** Replayed T-133-R1 with the same two duplicate-identity product rows, both `Price=89000`, `Inventory=4`, `Brand=null`, successful/complete retrieval, and explicit no-brand preference. Only the second row's Price changed (92000→89000). CRM Question Prioritizer still asked which brand the customer prefers; Product Evidence still returned `limitations=[]` / `reason_codes=[]`; Strategy carried the question; Writer supplied the grounded 89000 price plus the unrelated question; Guard changed status to `clarification_required` but still reported `passed`. The price itself remained source-backed and no extra amount was invented.
 - T-135 snapshots: `backups/bale_crm_2_t135_consistent_duplicate_price_preflight_2026-10-12.json` and `backups/bale_crm_2_t135_execution2418_postcleanup_2026-10-12.json` (re-read, valid JSON).
 - **T-129 / Execution 2410 — PASS, 11 checks.** Correct per-product price attribution and no duplicate generic `product_price` when an item-specific missing-price request already represents the missing row.
@@ -25,12 +27,12 @@
 
 - Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
 - Leave Google Sheets/Qdrant data and configuration untouched; no CRM writeback. Use synthetic answer-layer envelopes for focused tests.
-- Current workflow state after T-135 cleanup: version `76bde8a6-194d-444b-a760-95ad969219dd`, updatedAt `2026-10-12T15:30:20.559Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, exact original code/route restored, Response Guard disconnected.
+- Current workflow state after T-136 cleanup: version `cdfc3a52-29b8-4f13-a6f6-964b646bd72e`, updatedAt `2026-10-12T15:35:01.944Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, exact original code/route restored, Response Guard disconnected.
 - Latest results: T-124 disclosure refinement PASS; T-125 revealed a prompt-level unnecessary-question defect; T-126 full-retrieval control confirmed the trigger condition; T-127 passed after adding a service factual-query rule to CRM Question Prioritizer.
 - Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
 - Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
 
-## NEXT ACTION — continue generic Answer System validation only (updated after T-135, 2026-10-12)
+## NEXT ACTION — continue generic Answer System validation only (updated after T-136, 2026-10-12)
 
 ### Latest cases
 - T-127 / Execution 2408 — PASS after CRM Question Prioritizer prompt patch. Repeated T-125 partial-service case: ask_now=null, no unresolved service_price_and_duration, both request parts covered; service catalogue incompleteness disclosed, answer_status partial, Guard review_required.
@@ -42,9 +44,9 @@
 - T-121 / Execution 2402 — PASS WITH LIMITATIONS for numeric price with no currency metadata.
 - T-120 / Execution 2401 — PASS 8/8; T-119 / Execution 2399 — PASS 7/7; T-118 / Execution 2397 — PASS; T-117 / Execution 2396 — PASS (2395 remains diagnostic FAIL).
 
-### Next test — T-136: same-name consistent-price candidates with distinct record IDs
+### Next test — T-137: single-node question-suppression prompt patch
 
-Reuse the T-135 envelope: two rows with Name «دفتر طراحی A3», Price=89000 on both, Inventory=4, Brand=null, successful/complete product retrieval and `brand_preference="none; no specific brand preference"`. Change only the second row's `Product_ID` from `SYNTH-PROD-A3` to `SYNTH-PROD-A3-B`. Keep everything else identical, including description and retrieval metadata except the record_ids list must accurately reflect the unique ID. Expected: no optional brand question for a direct factual price request when the brand fields do not distinguish candidates. If the question disappears, duplicate Product_ID is implicated; if it persists, the issue is more generally triggered by multiple candidate rows. Record both CRM `ask_now` and final Guard result.
+Prepatch-read and snapshot the live `CRM Question Prioritizer` parameters and current T-136 synthetic envelope. Change only its `options.systemMessage` by adding a strict end-of-prompt override: for a direct factual query such as price, if every returned matching candidate has the same non-null requested value, `ask_now` MUST be null regardless of candidate count or IDs; do not ask brand when it is absent/null or the customer explicitly has no brand preference, unless the request asks for recommendation/choice or brand is required to resolve an explicitly requested distinction. Keep the rest of the prompt and all other nodes/configuration unchanged. Replay the exact T-136 envelope with both `Price=89000`, unique IDs, same name, Brand=null, complete retrieval. Measure CRM `ask_now`, Strategy, Writer and Guard; then cleanup/read back. This tests whether one prompt-level intervention fixes the proven multi-candidate question defect; it does not test conflicting-price handling yet.
 ### Coverage and architecture rule
 
 Do not mark the Answer System complete. Continue acceptance over product/service, mixed and multi-intent requests; success/empty/error/missing_result/partial/truncation; per-record missing fields; localized numbers/currency; conflicting evidence; ambiguous references; model timeout/invalid JSON; merge edge cases; and durable customer-memory changes. For each failure isolate one reproduction, then classify it as prompt-level, deterministic-node, data/contract, orchestration/merge or a demonstrated architecture limit. The T-125/127 example was fixed at prompt level; it is not evidence that adding/removing agents is required.
