@@ -1,3 +1,12 @@
+## T-140 — CRM `resolved_questions` ledger contract on conflicting-price envelope (Execution 2423) — PASS
+
+- Prepatch snapshot captured `CRM Question Prioritizer` parameters/systemMessage and user-input expression, Product Evidence systemMessage, and exact T-138 synthetic fixture. `customer.context.open_questions` was empty, product Prices were 89000 and 92000, and prior execution showed `resolved_questions` incorrectly contained source price 89000.
+- One prompt-only change to `CRM Question Prioritizer.options.systemMessage`: `resolved_questions` is exclusively for answers to actual pre-existing customer/open CRM questions; catalog/source facts must not be written there; when no matching open question exists, return an empty array; conflicting source values may not be marked resolved. Existing T-137 override preserved; Product Evidence T-139 conflict rule preserved.
+- Execution 2423 succeeded with exact T-138 fixture. CRM `ask_now=null`, `resolved_questions=[]`; Product Evidence emitted explicit conflicting Price limitation + `requested_field_conflict`; Strategy/Writer kept Price unresolved, `answer_status=partial`, `covered_requests=[]`; Guard `crm_updates.resolved_questions=[]`. No brand question. **PASS, 11/11 checks.**
+- Cleanup read-back PASS: workflow inactive/unpublished, 71 nodes, triggerCount=0, both TEMP nodes disabled, original code/route restored, Response Guard disconnected; prompt patches persisted. Live version `b4c1c69f-9145-4da2-b55d-808d349015a4`, updatedAt `2026-10-12T16:29:59.594Z`.
+- Snapshots: `backups/bale_crm_2_t140_crm_question_prioritizer_prepatch_2026-10-12.json`; `backups/bale_crm_2_t140_postpatch_pretest_2026-10-12.json`; `backups/bale_crm_2_t140_execution2423_postcleanup_2026-10-12.json`.
+- **Next:** T-141 single-record known-price regression with no customer open question, confirming the latest prompt contracts preserve the ordinary direct price answer.
+
 ## T-139 — Product Evidence requested-field conflict reporting (Execution 2422) — PASS WITH LIMITATIONS
 
 - Prepatch inspection: Product Evidence Analyst received the request, product status, product records and customer preferences through its current input expression, which was left unchanged. Existing prompt contained retrieval-status, missing-attribute and coverage rules, but no differing-value conflict rule.
