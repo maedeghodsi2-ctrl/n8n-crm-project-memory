@@ -79,15 +79,11 @@ Updated: 2026-10-12
 9. Do not publish/activate, send real customer messages, touch Google Sheets, or work on Product Indexer/sender paths unless the user explicitly changes scope.
 10. Keep output small but do not omit facts required for safe continuation: current live version, inactive state, exact TEMP node state and route, Guard connection state, last known execution IDs/statuses, current test status, and next action.
 
-## Current known checkpoint after T-137 — updated 2026-10-12
+## Current known checkpoint after T-138 — updated 2026-10-12
 
-- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `f216a366-6d4c-4be9-8dbd-777e2d63a21a`, updatedAt `2026-10-12T16:09:27.602Z`, 71 nodes, inactive/unpublished, triggerCount=0.
-- Post-T-137 read-back: both TEMP nodes disabled; exact original TEMP input code restored; TEMP Input → Identify Business restored; Response Guard disconnected. T-137 prompt override persists. Legacy DISCONNECTED_NODE warnings for Edit Fields and Parse Validator Output remain unchanged.
-- T-133 / 2415–2416 FAIL: conflicting prices 89000/92000 not represented as conflict; irrelevant brand question persists.
-- T-134 / 2417 PASS: one row Price=89000; answer 89,000 تومان, no brand question.
-- T-135 / 2418 FAIL: duplicate-identity rows with consistent price still asked brand.
-- T-136 / 2419 FAIL: distinct IDs, same name and same price still asked brand; price answer withheld.
-- T-137 / 2420 PASS, 10 checks: one prompt-only final override added to CRM Question Prioritizer; exact T-136 fixture now answers 89000 تومان without optional brand question; Strategy/Writer/Guard complete, covered price, no unresolved, Guard passed. Product Evidence noted Size was not a separate field, non-blocking for the requested price.
-- T-132 validator disconnection remains a separate unpatched orchestration finding. Architecture sufficiency remains unproven.
-- T-137 snapshots: `backups/bale_crm_2_t137_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t137_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t137_execution2420_postcleanup_2026-10-12.json`.
-- Next T-138: replay same two-candidate fixture but change only second Price 89000→92000; verify no brand question and source conflict remains unresolved. No further prompt change, one synthetic run, cleanup/read-back.
+- Workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, latest cleanup version `b69d8796-1032-4b6e-a73d-5a432accc23f`, updatedAt `2026-10-12T16:13:28.375Z`, 71 nodes, inactive/unpublished, triggerCount=0.
+- Post-T-138 read-back: TEMP nodes disabled, original input code/route restored, Response Guard disconnected, T-137 CRM Question Prioritizer override preserved; legacy disconnected warnings unchanged.
+- T-137 / 2420 PASS, 10 checks: exact T-136 fixture with both Prices 89000; CRM ask_now=null, Strategy/Writer/Guard answered 89000 تومان, price covered, Guard passed.
+- T-138 / 2421 FAIL: second Price changed to 92000. No brand question, but Prioritizer incorrectly marked 89000 resolved; Product Evidence no limitation/reason code; Strategy complete; Writer/Guard returned both 89000 and 92000 as a complete answer; Guard passed.
+- T-138 preflight/post-cleanup snapshots are in backups. No outside retrieval/data/send nodes ran.
+- Next T-139: patch only Product Evidence Analyst.systemMessage to report conflicting requested-field values as a limitation and `requested_field_conflict`; replay exact T-138 fixture. No other node changes.
