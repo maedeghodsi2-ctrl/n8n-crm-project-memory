@@ -6,12 +6,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 - **Current user priority:** finish and validate the answer-generation system in `bale_crm 2` first. The user has additional tasks after the answer system is complete; only later should message sending resume. Do not inspect, enable, connect, or test any sender path now.
 - **Google Sheets:** leave all Sheet access/configuration untouched for now. Do not add Sheet work as a performance optimization or validation step until the user explicitly returns to it later.
-- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, latest post-cleanup version aeedb4fe-6389-4499-9f1a-cd62a35bbe27, updatedAt 2026-10-12T07:54:25.445Z, 71 nodes, active=false, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled; original input code and route to Identify Business restored; Response Guard disconnected.
-- **Latest answer-system test: T-113 / Execution 2388 — PASS for ambiguity economy (narrow synthetic case).** With two plausible recent products (battery and Castrol 10W40), CRM Question Prioritizer/Strategy asked which product; Writer returned only the approved clarification, showing neither price; Guard passed. Execution 2386 failed by showing both prices before the question; 2387 had a malformed duplicate-fragment Guard output and is diagnostic, not accepted.
+- **LIVE main workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, latest post-cleanup version 543f1453-0640-4205-b908-b45a8c01f422, updatedAt 2026-10-12T08:00:02.823Z, 71 nodes, active=false, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled; original test input and route to Identify Business restored; Response Guard disconnected.
+- **Latest answer-system test: T-114 / Execution 2389 — PASS (synthetic non-automotive catalog).** For a stationery retailer, Writer answered A4 drawing notebook price 85,000 تومان and inventory 12, cited only Product_ID 8101, introduced no vehicle assumptions, and Guard passed/complete. Cleanup was live-verified.
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** test generic/business-agnostic wording using a synthetic non-automotive catalog or service with configured fields; ensure no automotive-specific assumptions leak into evidence or final answer. Answer System remains incomplete. Keep Product Indexer, Google Sheets and sender workflows out of scope.
+- **Next:** continue acceptance with generic business wording and explicit negative/error/no-match scenarios; next choose a controlled empty-product result and confirm no result is not mislabeled out-of-stock. Answer System remains incomplete. Keep Product Indexer, Google Sheets and sender workflows out of scope.
 
 
 
@@ -26,23 +26,22 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Next test candidate, not yet run: **T-097**, follow-up «قیمتش؟» with explicit synthetic recent-turn reference. This is an answer-layer coverage gap distinct from T-080's query-builder test. Continue one controlled scenario per turn; never publish/send or touch Sheets in this phase.
 
 
-## Latest continuation — T-102 to T-113 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-114 Answer System acceptance (2026-10-12)
 
-- T-102 / 2369 — diagnostic FAIL: unpunctuated Persian battery-stock + Castrol-price request caused an unnecessary store question and false oil-inventory unresolved item.
-- T-103 / 2370 — diagnostic FAIL: unnecessary battery-brand question.
-- T-104 / 2371 — PASS for the tested unpunctuated Persian product request after source-fact/conjunction handling; no unnecessary question; Guard complete/passed.
-- T-105 / 2372 — PASS WITH LIMITATION: greeting classified direct_reply/casual_message, but Request Validator output is disconnected so no downstream direct reply was delivered.
-- T-106 / 2373 — diagnostic FAIL for optional brand/package questions; T-106 / 2374 — PASS after Factual-Query policy.
-- T-107 / 2375 — PASS service cost+duration with record-specific selection.
-- T-108 / 2376 — diagnostic false-complete status; T-108 / 2377 — PASS after missing-duration Guard correction.
-- T-109 / 2378 — PASS when selected service had positive Availability and no booking intent.
-- T-110 / 2380-2382 — diagnostic failures; T-110 / 2383 — PASS negative control for missing selected-service Availability.
-- T-111 / 2384 — PASS positive availability control.
-- T-112 / 2385 — PASS adversarial Guard fallback: forced unsupported positive availability claim was removed and replaced with a truthful missing-field disclosure; partial/review_required.
-- T-113 / 2386 — FAIL because both candidate prices were disclosed before clarification. T-113 / 2387 — diagnostic fail: Guard returned a dangling candidate fragment plus a duplicated question. T-113 / 2388 — PASS: only approved clarification, no candidate prices, Guard passed.
-- Final cleanup LIVE-VERIFIED: workflow bale_crm 2 / 5JoiNHqrA5YFLnYS, version aeedb4fe-6389-4499-9f1a-cd62a35bbe27, updatedAt 2026-10-12T07:54:25.445Z, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled; original input and Identify Business route restored; Response Guard disconnected. No live Sheets/CRM/Qdrant I/O/writes, sender path, real messages, activation or publication.
-- T-113 live snapshot before cleanup: backups/bale_crm_2_t113_live_after_ambiguity_patch_precleanup_2026-10-12.json (commit 786501a016e1c0ee209783c767a30c1b47a90651).
-- Next: T-114 generic-business wording on synthetic non-automotive catalog/service; Answer System remains incomplete. Keep Product Indexer, Sheets and sender path out of scope.
+- T-102 / 2369 and T-103 / 2370 — diagnostic failures around unnecessary follow-up questions.
+- T-104 / 2371 — PASS for tested unpunctuated Persian product request after source-fact/conjunction handling.
+- T-105 / 2372 — PASS WITH LIMITATION: greeting classified direct_reply/casual_message, but Request Validator output route remains disconnected.
+- T-106 / 2373 — diagnostic FAIL; T-106 / 2374 — PASS for price/inventory attribute mapping and no unnecessary questions.
+- T-107 / 2375 — PASS service cost+duration scoped to the selected service.
+- T-108 / 2376 — diagnostic false-complete; T-108 / 2377 — PASS missing-duration status check.
+- T-109 / 2378 — PASS positive service availability without booking intent.
+- T-110 / 2380-2382 — diagnostic failures; T-110 / 2383 — PASS negative control for missing cited-service Availability.
+- T-111 / 2384 — PASS positive availability control; T-112 / 2385 — PASS adversarial unsupported claim removal with truthful fallback.
+- T-113 / 2386 — FAIL candidate prices shown before clarification; 2387 — diagnostic malformed duplicate question; 2388 — PASS only-clarification output with no price disclosure.
+- **T-114 / 2389 — PASS for tested non-automotive genericity.** Synthetic stationery shop; asked price and inventory for A4 drawing notebook. Product_ID 8101 price 85,000 تومان, inventory 12. Response contained only those facts, no automotive-specific assumptions, answer_status=complete, unresolved_requests=[], Guard passed.
+- Final cleanup LIVE-VERIFIED: workflow bale_crm 2 / 5JoiNHqrA5YFLnYS, version 543f1453-0640-4205-b908-b45a8c01f422, updatedAt 2026-10-12T08:00:02.823Z, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0. TEMP Caller nodes disabled, original input/route restored, Response Guard disconnected. No live Sheet/CRM/Qdrant I/O/writes, send path, real messages, activation or publication.
+- T-113 snapshot: backups/bale_crm_2_t113_live_after_ambiguity_patch_precleanup_2026-10-12.json (commit 786501a016e1c0ee209783c767a30c1b47a90651). T-114 snapshot: backups/bale_crm_2_t114_generic_catalog_preflight_2026-10-12.json (commit 9805718310ad7a7be08b1a10285d4869989b5bcb).
+- **Next:** test an explicit empty product retrieval and verify the response distinguishes no matching data from out-of-stock. Answer System remains incomplete.
 
 ## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
