@@ -185,7 +185,7 @@
 
 ## 9. مسیر پیاده‌سازی و اعتبارسنجی — به‌روزشده پس از T-127
 1. پیش از هر تغییر، نسخهٔ زنده و safety metadata را بخوان؛ snapshot هدفمند ذخیره کن؛ فقط یک فرضیه و یک تغییر در هر تست.
-2. T-135: preserve two duplicate-identity records and no-preference control from T-133-R1; change only the second Price from 92000 to 89000 to isolate conflict value from duplicate-row cardinality.
+2. T-136: preserve the same-name consistent-price two-row input from T-135; change only the second Product_ID to a distinct synthetic ID, to isolate duplicate identity from the presence of multiple candidates.
 3. سپس ماتریس generic را برای product-only, service-only, mixed-domain, multi-intent, multi-product, empty/error/missing_result/partial/truncation، reference ambiguity، CRM memory, malformed agent output و timeouts تکمیل کن؛ هر نتیجه PASS, PASS WITH LIMITATIONS, FAIL, BLOCKED یا UNTESTED ثبت شود.
 4. برای هر gap یک reproduction مستقل بساز؛ سپس به‌عنوان prompt/node defect، data contract issue، orchestration/merge defect یا demonstrated architectural limitation طبقه‌بندی کن. تنها دستهٔ آخر توجیه بحث بازطراحی ساختاری است؛ تعداد Agentها را از پیش کافی یا ناکافی اعلام نکن.
 5. تا تصمیم جداگانهٔ کاربر، workflow inactive/unpublished بماند؛ هیچ sender path، پیام واقعی، Sheet writeback یا Qdrant/CRM write وارد این مرحله نشود.
@@ -351,3 +351,12 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - Comparison with T-133 / 2415–2416: the optional brand question did not appear when there was one candidate; it appeared twice with two same-ID/name rows and did not disappear even when customer preference explicitly said none. This localizes the behavior to the multi-row/conflict case but does not yet distinguish candidate-count behavior from conflicting-price behavior.
 - Cleanup read-back and snapshot: `backups/bale_crm_2_t134_preflight_2026-10-12.json`, `backups/bale_crm_2_t134_execution2417_postcleanup_2026-10-12.json`. Workflow remains inactive/unpublished, 71 nodes, zero triggers, TEMP nodes disabled/restored, Response Guard disconnected.
 - Next T-135: keep two duplicate-identity rows from T-133-R1 and change only the second price 92000→89000. Determine whether the question is linked to duplicate candidate cardinality or the value conflict.
+
+
+## 8.9 Evidence T-135 — duplicate-identity rows with agreeing Price (Execution 2418)
+
+- Same synthetic request and two same-ID/name rows from T-133-R1, successful/complete product retrieval, both Price=89000, Brand=null, explicit `brand_preference="none; no specific brand preference"`. The only change versus T-133-R1 was the second row Price 92000→89000.
+- CRM Question Prioritizer still asked for brand preference. Product Evidence emitted both rows with no limitation/reason code. Strategy marked complete/no unresolved but carried the question. Writer produced the source-backed price plus the question; Guard downgraded status to `clarification_required` but returned `guard.status=passed`.
+- This rules out price conflict as the sole cause of the unrelated brand question. It correlates with duplicate/multiple candidate rows, but whether the duplicated Product_ID or cardinality in general triggers it is not yet distinguished. This is not proof of architectural insufficiency.
+- Snapshot evidence: `backups/bale_crm_2_t135_consistent_duplicate_price_preflight_2026-10-12.json`; `backups/bale_crm_2_t135_execution2418_postcleanup_2026-10-12.json`.
+- Next: T-136, same-name same-price multiple candidates but with distinct Product_IDs, changing only the second ID.
