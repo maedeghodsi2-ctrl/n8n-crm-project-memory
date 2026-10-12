@@ -77,7 +77,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - T-115 / 2390 — runtime pass, quality issue for empty/no-match.
 - **T-116 / 2394 — PASS:** zero-record product lookup now yields one canonical no-match sentence, no follow-up question, answer_status unable_to_verify, unresolved product_availability, Guard review_required.
 - **T-117 / 2395 → 2396 — PASS after targeted Guard fix.** Retrieval error remains distinct from empty/no-match; final answer avoids out-of-stock claim and optional brand question; unresolved `product_availability`, no covered request, Guard `review_required`. Cleanup is LIVE-VERIFIED at version `3de0fc8d-4f66-48ad-a341-c701e4a4e68b`. Next: T-118 `missing_result` with zero candidates.
-- Live cleanup: version `8028ab58-21c7-4478-86d0-bbae25a0a308`, 71 nodes, inactive/unpublished; TEMP callers disabled, original route restored, Response Guard disconnected, no Writer override.
+- Live cleanup after T-117: version `3de0fc8d-4f66-48ad-a341-c701e4a4e68b`, 71 nodes, inactive/unpublished; TEMP callers disabled, original route restored, Response Guard disconnected; Guard patch verified live.
 - T-117 is closed: Execution 2396 passed the retrieval-error regression after a targeted Guard fix. **Next T-118:** test required `missing_result` with zero candidates; do not conflate it with valid `empty` or out-of-stock.
 
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
