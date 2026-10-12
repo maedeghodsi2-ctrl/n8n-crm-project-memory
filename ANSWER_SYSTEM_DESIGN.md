@@ -159,14 +159,16 @@
 
 ## 8.1 Runtime evidence update — 2026-10-12
 
-- Acceptance item 7 (clear-reference short follow-up): PASS for one synthetic case, T-097 / Execution 2361. Product_ID 1016 and source price were preserved; Guard passed. Live CRM history remains unproven.
-- Acceptance item 8 (ambiguous reference must clarify): PASS WITH LIMITATIONS, T-098 / Execution 2362. Strategy requested clarification between two possible products rather than selecting one; Guard passed. Writer showed both known prices before asking.
-- Acceptance item 9 (greeting-only downstream behavior): PASS WITH LIMITATIONS, T-099 / Execution 2363. “سلام” was classified as greeting; product/service branches skipped, CRM ask_now=null, Writer replied “سلام، در خدمتم.” and Guard passed. Direct input entered at Build Answer Context, so upstream retrieval avoidance remains unproven.
-- Acceptance item 11 (multipart coverage): PASS for T-100 / Execution 2366 (battery price+stock, Castrol 10W40 price, 5W30 service cost+duration) and T-101 / Execution 2368 (English battery price+stock plus Castrol oil price). Both accepted runs reached Response Guard with complete/passed and no unresolved requests.
-- Guard false positive diagnosed in T-100: Inventory was required on every product row even though only battery stock was requested. Guard now scopes price/inventory/booking missing-field checks to relevant requested rows and clauses; splitting covers ASCII/Persian comma, semicolon variants including “؛”, newlines and sentence punctuation. Node configuration validation passed; executions 2366 and 2368 verify the tested variants.
-- Execution 2367 is diagnostic only; the Writer was right but Guard was partial because ASCII comma was not a clause separator. Accepted rerun 2368 passed.
-- Current workflow after cleanup: version 64d569f1-c657-4b15-9ab8-0ab8356a5779, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected. No live Sheets/CRM/Qdrant I/O or messages sent.
-- Remaining gaps: multiple product mentions in one unpunctuated clause, broader wording/language/business-generic behavior, and upstream greeting-only/no-unnecessary-retrieval. T-095 context reduction is a character-count proxy rather than exact tokens. Base Answer System is NOT complete.
+- T-097 / Execution 2361: clear-reference price follow-up passed for one synthetic prior turn.
+- T-098 / Execution 2362: ambiguity clarification passed with limitation that both prices were shown before asking.
+- T-099 / Execution 2363: downstream greeting-only reply passed; upstream classification not proven in that run.
+- T-100 / Execution 2366 and T-101 / Execution 2368: multipart and English two-product requests passed through Response Guard after targeted attribute-scoping and delimiter corrections.
+- T-102 / Execution 2369: unpunctuated Persian two-product request initially failed scope checks and created an unnecessary store-location question. T-103 / Execution 2370 was a diagnostic run that asked for battery brand unnecessarily.
+- T-104 / Execution 2371: after CRM Question Prioritizer received compact current source facts and a strict source-evidence rule, the same unpunctuated request passed. CRM ask_now=null; Writer answered price+stock for battery Product_ID 4011 and price for Castrol product 4012; Guard complete/passed with no unresolved requests.
+- T-105 / Execution 2372: Request Validator classified `سلام` as direct_reply/casual_message. Its main output remained disconnected, so the execution stopped at the classifier with no retrieval/planner/writer or send path. This is classification-only evidence.
+- Guard attribute checks scope to relevant request clauses/selected/evidenced rows; clause splitting handles commas, semicolons including Persian “؛”, sentence punctuation, newlines, and conjunctions before following price/cost terms. T-104 confirms the tested Persian conjunction case.
+- Latest workflow post-cleanup: version `04239d2f-1a74-4d13-aac2-2a23d891f52d`, 71 nodes, inactive/unpublished; TEMP callers disabled/restored, Response Guard disconnected.
+- Remaining gaps: alternate wording/business-generic behavior, ambiguity response economy, comprehensive error/partial/success matrix verification, and any uncovered design acceptance criteria. Context shrink evidence from T-095 is a character-count proxy, not exact tokens. Answer System is NOT complete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
