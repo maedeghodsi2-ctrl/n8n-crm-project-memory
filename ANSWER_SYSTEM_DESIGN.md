@@ -180,12 +180,12 @@
 - T-126 / Execution 2407 — PASS control: same message/records with service retrieval metadata success/full removed that ask; both domains covered and Guard passed. This isolates the question to partial retrieval behavior.
 - T-127 / Execution 2408 — PASS after one prompt-only change to CRM Question Prioritizer. Added a generic rule for source-backed service Price/Duration/Availability under partial retrieval and prohibited inferring page-count dependence without a source-backed policy or explicit request for a tailored estimate. The same partial scenario now has ask_now=null, both request parts covered, unresolved empty, incomplete service coverage disclosed, Guard review_required.
 - T-127 cleanup is live-verified at version fdb46765-95e9-40b6-9b12-728d868d1975; TEMP nodes disabled/restored, Response Guard disconnected, inactive/unpublished. No live business data was accessed or changed.
-- Next T-128: multi-product per-record field association with one numeric Price and one missing/null Price under partial required retrieval. Generic coverage remains incomplete. T-125 was resolved at prompt level; no structural limit has yet been demonstrated.
+- T-128/T-129 verified multi-product price attribution and suppression of duplicate generic `product_price`; the analogous inventory fix was covered in T-130 / Execution 2412. T-131 / 2413 passed one exact-versus-similar variant case. T-130-SP / Execution 2414 re-tested the stored T-120 single-product Price=null envelope: Guard correctly restored `unable_to_verify`, empty coverage and one standard `product_price` unresolved, even though Writer marked it complete. T-132 separately established a validator-branch graph disconnection (orchestration concern); it is not evidence on its own for or against six-agent sufficiency. Next probe: T-133 conflicting source values for one product/attribute.
 
 
 ## 9. مسیر پیاده‌سازی و اعتبارسنجی — به‌روزشده پس از T-127
 1. پیش از هر تغییر، نسخهٔ زنده و safety metadata را بخوان؛ snapshot هدفمند ذخیره کن؛ فقط یک فرضیه و یک تغییر در هر تست.
-2. T-128: دو محصول صریح با فیلد Price متفاوت را بررسی کن؛ اطمینان بده قیمت یک رکورد به رکورد دیگر منتقل نمی‌شود و unresolved part به محصول درست می‌ماند.
+2. T-133: conflicting source values for the same canonical product/attribute with no explicit revision/precedence metadata; verify the system does not present one conflicting price as definitively correct.
 3. سپس ماتریس generic را برای product-only, service-only, mixed-domain, multi-intent, multi-product, empty/error/missing_result/partial/truncation، reference ambiguity، CRM memory, malformed agent output و timeouts تکمیل کن؛ هر نتیجه PASS, PASS WITH LIMITATIONS, FAIL, BLOCKED یا UNTESTED ثبت شود.
 4. برای هر gap یک reproduction مستقل بساز؛ سپس به‌عنوان prompt/node defect، data contract issue، orchestration/merge defect یا demonstrated architectural limitation طبقه‌بندی کن. تنها دستهٔ آخر توجیه بحث بازطراحی ساختاری است؛ تعداد Agentها را از پیش کافی یا ناکافی اعلام نکن.
 5. تا تصمیم جداگانهٔ کاربر، workflow inactive/unpublished بماند؛ هیچ sender path، پیام واقعی، Sheet writeback یا Qdrant/CRM write وارد این مرحله نشود.
@@ -193,7 +193,7 @@
 - Design/runtime: اسکلت چندعامله در Draft پیاده‌سازی شده؛ آزمون‌های مصنوعی محدود T-116 تا T-122 به‌صورت runtime اجرا شده‌اند. این به معنی پوشش کامل یا آمادگی انتشار نیست.
 - Workflow publication/outbound: ممنوع تا اعلام جداگانه.
 - Retrieval contract: `retrieval-aggregation/1.0.0` ثابت و نقطهٔ ورودی پاسخ‌گو.
-- Open issues: T-121 caveat برای partial retrieval بیش از حد کلی بود؛ T-123 باید قالب‌های عددی محلی را آزمایش کند؛ سپس بررسی شود آیا به اصلاح Guard یا طراحی داده/ارکستراسیون نیاز است.
+- Open issues: T-129 left a separate Persian copy issue (redundant absence/unverifiability wording) for an independent writing-only regression; T-132 identified a Request Validator → Parse Validator Output graph disconnection that remains unpatched. T-133 will test how conflicting same-product facts are represented and handled. The six-agent architecture remains unproven sufficient or insufficient.
 - Architectural sufficiency: نامشخص؛ فقط پس از ماتریس پذیرش generic و شواهد شکست/موفقیت قابل قضاوت است.
 
  
@@ -322,3 +322,13 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - `Edit Fields` is another no-incoming node with a hard-coded test payload; the only trigger node is disabled TEMP Caller Test Trigger. The intended external entry point for this workflow is not established. Do not infer production readiness or activate this workflow.
 - Snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`.
 
+
+
+## 8.6 Evidence T-130-SP — single-product regression using the T-120 envelope (Execution 2414)
+
+- The project repository already uses test ID T-130 for the two-product/complementary-field test at Execution 2412. To preserve history, this re-run of the T-120 single-product case is named **T-130-SP**.
+- The stored synthetic envelope requested the price of one «دفتر طراحی A3» record (`Product_ID=SYNTH-PROD-A3`) with required product retrieval `partial`, `Price=null`, `Inventory=4` and configured currency unit تومان. Only the answer layer was executed.
+- Writer output was semantically truthful but contract-invalid: it said the price was not recorded while returning `answer_status=complete`, `covered_requests=["price_inquiry"]`, and no unresolved request. `Response Guard` normalized this to `answer_status=unable_to_verify`, `covered_requests=[]`, one standard unresolved `product_price`, `guard.status=review_required`; diagnostic `partial_product_price_canonicalized` appeared and the T-129 item-specific preservation branch did not activate.
+- **PASS, 9/9 checks:** no fabricated amount/currency; standard `product_price` unresolved; no duplicate or item-specific misclassification; no unrelated question; all relevant nodes successful. No Sheets/CRM/Qdrant/retrieval/send nodes executed. Post-cleanup read-back confirmed inactive/unpublished, zero triggers, 71 nodes, original TEMP code/route, TEMP nodes disabled and Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t129_postcleanup_verified_preT130_2026-10-12.json`; `backups/bale_crm_2_t130_sp_execution2414_postcleanup_2026-10-12.json`.
+- Interpretation: this confirms Guard-level status/coverage correction for one missing-price item; it does not establish end-to-end reliability or six-agent architectural sufficiency. Next: T-133 conflict-handling probe with synthetic same-product rows and no source precedence.
