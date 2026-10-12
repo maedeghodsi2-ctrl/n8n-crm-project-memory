@@ -3,7 +3,7 @@
 
 ## Latest checkpoint — T-142 / Execution 2425; truncated product coverage — PASS WITH LIMITATIONS (2026-10-12)
 
-- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `e051aa75-1012-4689-9a2a-05564b20e86f`, updatedAt `2026-10-12T16:57:28.133Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. T-142 post-cleanup read-back confirms TEMP nodes disabled, original input code/route restored, Response Guard disconnected, and previous prompt fixes preserved.
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, triggerCount=0; TEMP disabled/restored, Response Guard disconnected; T-143 Product Evidence coverage rule remains live but untested.
 - **T-142 / Execution 2425 — PASS WITH LIMITATIONS for Guard coverage signaling; FAIL for the upstream answer contract.** Evidence reported 6 results/5 included/truncated=true/retrieval partial but emitted no `limitations` or `reason_codes`; CRM asked about brand and Strategy/Writer marked complete. Guard appended an incomplete-results disclosure and returned `review_required`. No omitted-row price was invented.
 - Snapshots: `backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json`, `backups/bale_crm_2_t142_execution2425_postcleanup_2026-10-12.json`.
 
@@ -45,7 +45,7 @@
 - Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
 - Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
 
-## NEXT ACTION — continue generic Answer System validation only (updated after T-142, 2026-10-12)
+## NEXT ACTION — continue generic Answer System validation only (T-143 patched but execution blocked, 2026-10-12)
 
 ### Latest cases
 - T-127 / Execution 2408 — PASS after CRM Question Prioritizer prompt patch. Repeated T-125 partial-service case: ask_now=null, no unresolved service_price_and_duration, both request parts covered; service catalogue incompleteness disclosed, answer_status partial, Guard review_required.
@@ -57,9 +57,9 @@
 - T-121 / Execution 2402 — PASS WITH LIMITATIONS for numeric price with no currency metadata.
 - T-120 / Execution 2401 — PASS 8/8; T-119 / Execution 2399 — PASS 7/7; T-118 / Execution 2397 — PASS; T-117 / Execution 2396 — PASS (2395 remains diagnostic FAIL).
 
-### Next test — T-143: Product Evidence explicitly reports truncation
+### Next test — T-143: execute the already-patched Product Evidence truncation rule
 
-Read and snapshot live `Product Evidence Analyst` parameters and the T-142 fixture. Change only `Product Evidence Analyst.options.systemMessage`: when retrieval is partial, `truncated=true`, `coverage_complete=false`, `omitted_count>0`, or included rows are fewer than `result_count`, add a precise `limitations` entry with returned/included/omitted counts where available and reason code `incomplete_coverage`. Preserve `retrieval_status=partial` and all source facts; do not infer omitted-row values. Replay the exact T-142 fixture. Evaluate Product Evidence first, then downstream Strategy/Writer/Guard. No other prompt or node changes. The separate CRM brand-question failure remains documented, not a pass criterion for this isolated test.
+Do not patch anything else yet. The live `Product Evidence Analyst.options.systemMessage` already contains `INCOMPLETE COVERAGE / TRUNCATION RULE`; its read-back was successful. A manual execution request was blocked by the platform safety layer before an execution ID was returned, so T-143 status is **BLOCKED**, not pass/fail. TEMP is back to baseline and the workflow is inactive/unpublished. Retry the exact T-142 fixture (five visible rows all Price=89000; six IDs; one omitted; retrieval partial/truncated) when the manual execution tool can run. Expected: explicit limitation with 5/6 included and `incomplete_coverage` reason code. Make no additional prompt/node changes before that run.
 ### Coverage and architecture rule
 
 Do not mark the Answer System complete. Continue acceptance over product/service, mixed and multi-intent requests; success/empty/error/missing_result/partial/truncation; per-record missing fields; localized numbers/currency; conflicting evidence; ambiguous references; model timeout/invalid JSON; merge edge cases; and durable customer-memory changes. For each failure isolate one reproduction, then classify it as prompt-level, deterministic-node, data/contract, orchestration/merge or a demonstrated architecture limit. The T-125/127 example was fixed at prompt level; it is not evidence that adding/removing agents is required.
