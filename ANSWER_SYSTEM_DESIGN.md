@@ -160,18 +160,19 @@
 ## 8.1 Runtime evidence update — 2026-10-12
 
 - T-097 / 2361: clear-reference follow-up passed for one synthetic prior turn.
-- T-098 / 2362: ambiguity identified but Writer showed both known prices first; PASS WITH LIMITATIONS.
-- T-099 / 2363: downstream greeting reply passed, but direct-reply classifier route remains disconnected.
-- T-100 / 2366 and T-101 / 2368: multipart Persian/English product requests passed after Guard scoping fixes.
-- T-102 / 2369 and T-103 / 2370 exposed unnecessary questions and a false inventory gap.
-- T-104 / 2371 and T-106 / 2374 passed tested product phrasing without unasked-field questions.
-- T-105 / 2372 classified greeting as direct_reply/casual_message; no downstream reply route.
-- T-107 / 2375 passed service cost+duration with record-specific selection; T-108 / 2377 passed missing-duration status handling.
-- T-109 / 2378 positive Availability pass; T-110 / 2383 negative missing-Availability pass; T-111 / 2384 positive control; T-112 / 2385 adversarial unsupported Availability claim removed with truthful fallback.
-- T-113 / 2386 disclosed both candidate prices before clarification (FAIL); 2387 had a dangling candidate fragment + duplicate question (diagnostic FAIL); 2388 passed with only the approved clarification and no prices.
-- **T-114 / Execution 2389 — PASS for one synthetic non-automotive case.** Stationery retailer, Product_ID 8101 (دفتر طراحی A4), Price=85000, Inventory=12. Writer answered `85,000 تومان` and 12 units; used only requested record; did not inject vehicle/automotive assumptions; answer complete, unresolved empty, Guard passed. This is a narrow genericity smoke test, not proof of all business categories.
-- Latest cleanup: workflow version 543f1453-0640-4205-b908-b45a8c01f422, updatedAt 2026-10-12T08:00:02.823Z, 71 nodes, inactive/unpublished, TEMP callers disabled/restored, Response Guard disconnected.
-- Remaining gaps: explicit empty/no-match result behavior, broader error/missing_result matrix, broader generic-business wording, ambiguous-reference variations, and exact token accounting (T-095 measured characters only). Answer System is NOT complete.
+- T-098 / 2362: ambiguity triggered clarification but Writer showed both prices first; PASS WITH LIMITATIONS.
+- T-099 / 2363: downstream greeting response passed; direct-reply route remains disconnected.
+- T-100 / 2366 and T-101 / 2368: multipart Persian/English product requests passed after Guard scoping.
+- T-102 / 2369 and T-103 / 2370 revealed unnecessary questions and a false inventory gap.
+- T-104 / 2371 and T-106 / 2374 passed tested product attribution.
+- T-105 / 2372 classified greeting only; disconnected output, no downstream reply.
+- T-107 / 2375 and T-108 / 2377 passed service cost/duration scoping and missing-duration status.
+- T-109 / 2378 positive availability; T-110 / 2383 negative availability; T-111 / 2384 positive control; T-112 / 2385 adversarial Guard fallback all passed tested cases.
+- T-113 / 2386/2387 failed response economy; 2388 passed clarification-only response before candidate prices.
+- T-114 / 2389 passed one generic non-automotive product request.
+- **T-115 / Execution 2390 — n8n runtime success, response-quality issue.** `knowledge.product=[]`, Product Evidence `retrieval_status=empty`, count 0. Writer claimed “دفتر طراحی سایز A3 ... موجود نیست” and asked an unnecessary brand question. Guard added a correct empty-result disclaimer that no match does not itself prove out-of-stock and set clarification_required/review_required. No execution/node error; last node Response Guard.
+- Current workflow after cleanup: version 2ec7952b-b7c2-4e1e-9c15-4799cdfb9cd0, 71 nodes, inactive/unpublished, TEMP Caller nodes disabled, original code/route restored, Response Guard disconnected.
+- Next: harden empty/no-match handling so empty != unavailable/out-of-stock and no unnecessary brand question; then review error and missing_result cases. Answer System remains NOT complete.
 
 ## 9. مسیر پیاده‌سازی پیشنهادی
 1. این طرح v0.1 را به‌عنوان معیار کاری نگه دار و بازخورد کاربر را به نسخهٔ بعدی اعمال کن.
