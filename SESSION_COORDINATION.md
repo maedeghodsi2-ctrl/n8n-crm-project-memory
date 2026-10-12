@@ -14,7 +14,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - **T-095 / Execution 2357:** PASS WITH LIMITATIONS for a mocked mixed-domain answer-path regression. The saved successful `retrieval-aggregation/1.0.0` output from Execution 2321 was injected before `Build Answer Context`; all six answer agents, response strategy, writer and Response Guard completed. Product 1016; service IDs 2001/2002; complete evidence coverage and configured prices in تومان; no current CRM question; Guard passed. This was not a live Sheet/CRM/Qdrant retrieval test and sent no message.
 - **Groq connectivity:** execution 2357 completed against the main answer path; GitHub checkpoint records Execution 2358 as a successful isolated smoke using exact model `openai/gpt-oss-120b`, with 6/6 branches returning `OK`. The earlier 2349 connection/TLS transport failure has not been reproduced in these successful tests. Do not change credentials/model based only on the older transient error; this does not guarantee every future network call will succeed.
 - **Execution 2356** was an invalid harness run that bypassed `Build Answer Context`, not a Groq failure or acceptance verdict.
-- **Next:** recover T-117 safely: compact live read, inspect recent execution status, then run once only if no execution was created. Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`. Keep Product Indexer, Sheets, and sender workflows out of scope.
+- **Next:** T-118 tests required product retrieval `missing_result` with zero candidates using a synthetic answer-layer envelope. Expect no empty/no-match or out-of-stock claim, no irrelevant brand question, unresolved `product_availability`, and Guard `review_required`. Keep Product Indexer, Sheets and sender workflows out of scope.
 - **Historical access interruption (2026-10-12; user reports resolved after Docker update):** prior n8n MCP calls returned `UNAVAILABLE / McpServerError: Connection failed`; this is historical, not the current blocker. Do not assume a fresh live state from that earlier error—on resumption, make one compact read-only workflow check and summarize only safety metadata, relevant node fields, and recent execution IDs.
 
 
@@ -31,7 +31,7 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 
 
 
-## Latest continuation — T-102 to T-116 Answer System acceptance (2026-10-12)
+## Latest continuation — T-102 to T-117 Answer System acceptance (2026-10-12)
 
 - T-102 / 2369 — diagnostic FAIL: unpunctuated product question caused an unnecessary store question and false missing-inventory issue.
 - T-103 / 2370 — diagnostic FAIL: unnecessary brand clarification.
@@ -47,10 +47,11 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - T-114 / 2389 — PASS generic retail product request for A4 drawing notebook price/inventory, no automotive assumptions.
 - T-115 / 2390 — runtime success but response-quality issue: empty lookup wrongly described as unavailable and asked an unnecessary brand question.
 - **T-116 / 2394 — PASS.** For product status `empty` and zero records, CRM `ask_now=null`, Strategy set `unable_to_verify` with unresolved `product_availability`, Writer did not claim out-of-stock, and Guard forced exactly one no-match disclosure: «در نتایج فعلی کالایی با این مشخصات پیدا نشد؛ این نتیجه به‌تنهایی به معنی ناموجود بودن کالا در انبار نیست.» No follow-up question or duplicate caveat; Guard review_required.
+- **T-117 / 2395 → 2396 — PASS after targeted Guard fix.** 2395 was a runtime-success/quality-fail diagnostic; 2396 passes retrieval-error disclosure, unresolved-request handling and Guard review criteria. Next: T-118 `missing_result` with zero candidates.
 - Current no-match safeguards: CRM/Strategy prohibit questions for product-only empty results; Guard suppresses all current questions, canonicalizes the final reply, clears covered_requests and preserves the unresolved product request.
 - **Cleanup LIVE-VERIFIED:** workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `8028ab58-21c7-4478-86d0-bbae25a0a308`, updatedAt `2026-10-12T10:14:23.338Z`, 71 nodes, inactive/unpublished, TEMP callers disabled, original input/route restored, Response Guard disconnected, Writer has no test override. No real messages, Sheets/CRM/Qdrant I/O/writes, sender path, activation or publication.
 - T-116 snapshots: pre-patch `backups/bale_crm_2_t116_canonical_empty_result_prepatch_2026-10-12.json` (commit `23136cfbc7ab27180a42af2646cb804db2042db3`); post-patch/pretest `backups/bale_crm_2_t116_canonical_empty_result_postpatch_pretest_2026-10-12.json` (commit `0c0057725a10ff6e4934958b1a1f300492303722`); pre-cleanup accepted run `backups/bale_crm_2_t116_execution2394_precleanup_2026-10-12.json` (commit `a0f999ffd36333f8a2f2901bbebf74d3518f887b`).
-- **Next:** T-117 verifies error-versus-empty language. Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md` and return only relevant nodes/fields. User reports prior Docker/access issue resolved; make a compact fresh live read before mutation. Product Indexer, Google Sheets and sender workflow remain out of scope.
+- **T-117 / Execution 2396 — PASS:** retrieval `error`, zero candidates; final answer disclosed the lookup failure, preserved unresolved `product_availability`, kept `covered_requests=[]`, and Guard returned `review_required`. Execution 2395 is retained as a diagnostic failure that exposed the Guard gap.
 
 ## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
