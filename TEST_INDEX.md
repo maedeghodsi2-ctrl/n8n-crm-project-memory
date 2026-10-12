@@ -30,6 +30,12 @@ This checkpoint supersedes earlier notes below that say the next step is to insp
 - Observation: the standard service-error disclosure also mentions booking/availability, beyond the asked cost; no unsupported price/service data was asserted. Consider a separate targeted specificity test only if needed.
 
 
+## Current continuation blocker — 2026-10-12
+
+- T-096 / Execution 2359 remains PASS WITH LIMITATIONS as recorded above.
+- T-097 is NOT STARTED. n8n read-only MCP calls failed with internal connection errors; no new workflow run or mutation was attempted.
+- Next: regain read-only access and verify current workflow state before the next test. Remaining criteria: answer-layer short follow-up, truly ambiguous follow-up, greeting-only/no retrieval, longer multi-part coverage, phrasing/language variation. Do not mark the acceptance matrix complete yet.
+
 ## Continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
 
 - Execution 2358: synthetic smoke passed with Customer State branch temporarily set to `openai/gpt-oss-120b`, matching main workflow. All six branches returned `OK`; no Sheets or message path. Original 20B model was restored and read back; smoke workflow is inactive/unpublished, 14 nodes.
