@@ -627,10 +627,11 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Remaining limitation: technical_specs is structurally wired to fail-closed handling but has not yet been runtime-tested separately. No generic source-driven lookup contract has been established; do not redirect this domain to Product Lookup by assumption.
 
 
-## 8.33 T-164 — technical_specs route attempt blocked at manual trigger (Execution 2456; 2026-10-13)
+ 
+## 8.33 T-164 — technical_specs route attempt timed out before Switch (Execution 2456; 2026-10-13)
 
-- The test-only fixture configured synthetic `technical_specs` as the sole available domain and isolated normal Product/Service/CRM Lookup routes. It was designed to verify Switch output 3 → `Unsupported Domain Lookup` → retrieval aggregation → Strategy/Writer/Guard.
-- Execution 2456 was created and returned `started`, but repeated run reads showed `status=running`, empty `resultData.runData`, and the execution stack still at `TEMP Caller Test Trigger`. No downstream node or Guard result was captured. This attempt is BLOCKED / NOT RUN, not a successful or failed routing test.
-- Exact snapshots: `backups/bale_crm_2_t164_technical_specs_pretest_2026-10-13.json`, `backups/bale_crm_2_t164_execution2456_running_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t164_execution2456_live_postcleanup_2026-10-13.json`.
-- Cleanup was applied and verified: TEMP nodes disabled and restored; original input code/route restored; four normal Switch lookup branches restored; output 3 `technical_specs` and output 5 fallback stay fail-closed. Live version `f8af441d-4824-40c4-9ac8-052cfc48082e`, inactive/unpublished, 72 nodes, zero triggers. Last observed execution 2456 still running; no cancel action was available through the connected MCP tools.
-- Do not claim technical_specs runtime coverage or repeat the execution until 2456 is resolved. Preserve the fail-closed patch and do not route arbitrary domains to Product Lookup without a source contract.
+- A synthetic fixture set `technical_specs` as the only available domain and isolated Product/Service/CRM Lookup routes. Planner Agent successfully selected `technical_specs`.
+- Execution 2456 failed in `Task Generator Agent` with `NodeOperationError: Request timed out` at `2026-10-13T11:10:41.936Z`. Last executed node was Task Generator Agent; Switch and downstream nodes did not run. This attempt is BLOCKED for route coverage and does not test output 3.
+- Snapshots: `backups/bale_crm_2_t164_technical_specs_pretest_2026-10-13.json`, `backups/bale_crm_2_t164_execution2456_running_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t164_execution2456_live_postcleanup_2026-10-13.json`.
+- Cleanup verified in live version `f8af441d-4824-40c4-9ac8-052cfc48082e`: TEMP nodes disabled and restored, normal Switch branches and TEMP input route restored, fail-closed output 3/output 5 kept, no sender edge, inactive/unpublished. No real external I/O ran.
+- Next: separately exercise output 3 from a synthetic item entering Switch directly, avoiding Planner/Task Generator model timeout; first snapshot the exact live graph and keep real Lookup routes isolated.
