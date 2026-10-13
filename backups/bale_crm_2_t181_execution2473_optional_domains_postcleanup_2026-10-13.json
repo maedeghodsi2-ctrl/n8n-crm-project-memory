@@ -1,0 +1,193 @@
+{
+  "captured_at": "2026-10-13T13:30:30Z",
+  "purpose": "T-181 post-cleanup verification against pretest baseline.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "4da5e8e6-8fc7-4991-8020-1d3bd6c98d4c",
+    "updatedAt": "2026-10-13T13:30:05.109Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "5fc77c68-e623-466b-9d5e-927de7f971e2",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "temp": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+  },
+  "models": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosed": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    }
+  ],
+  "execution": {
+    "id": "2473",
+    "status": "success",
+    "startedAt": "2026-10-13T13:29:18.893Z",
+    "stoppedAt": "2026-10-13T13:29:21.236Z",
+    "lastNodeExecuted": "Task Generator Agent",
+    "input": {
+      "User_ID": "synthetic-t181",
+      "User_Message": "لطفاً کالای «دفتر آبی A5» رو پیدا کن و اگر امکان داره راهنمای «ارسال فوری» رو هم بررسی کن.",
+      "User_Profile": "synthetic_t181",
+      "customer_exists": false,
+      "customer_status": "new",
+      "crm_rows": 0,
+      "flow": "synthetic_test",
+      "action": "task_generator_optional_domains_repeat",
+      "reason": "synthetic_regression_only",
+      "output": "{\"planner_status\":\"ready\",\"required_domains\":[\"asset_catalog\"],\"optional_domains\":[\"help_catalog\"]}",
+      "customer_context": {
+        "profile": {
+          "test_only": true
+        },
+        "facts": {},
+        "preferences": {},
+        "needs": [],
+        "pain_points": [],
+        "current_state": {
+          "stage": "inquiry"
+        },
+        "active_cases": [],
+        "recent_turns": {
+          "count": 0,
+          "items": []
+        },
+        "summaries": {
+          "conversation_summary": "Synthetic two-domain optional list repeat fixture."
+        },
+        "open_questions": [],
+        "metadata": {
+          "test_only": true
+        }
+      },
+      "business_id": "SYNTH-T181",
+      "business_name": "Synthetic Generic Catalog and Help",
+      "business_type": "reference_catalog",
+      "business_config": {
+        "business_id": "SYNTH-T181",
+        "business": {
+          "name": "Synthetic Generic Catalog and Help",
+          "type": "reference_catalog",
+          "category": "test"
+        },
+        "data_sources": {
+          "asset_catalog": {
+            "source_name": "synthetic_assets",
+            "source": "synthetic_assets"
+          },
+          "help_catalog": {
+            "source_name": "synthetic_help",
+            "source": "synthetic_help"
+          }
+        },
+        "domain_configs": {
+          "asset_catalog": {
+            "source": "synthetic_assets",
+            "record_id": "Asset_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Asset_ID",
+              "Name",
+              "Category"
+            ],
+            "task_types": [
+              "search"
+            ]
+          },
+          "help_catalog": {
+            "source": "synthetic_help",
+            "record_id": "Guide_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Guide_ID",
+              "Name",
+              "Topic"
+            ],
+            "task_types": [
+              "search"
+            ]
+          }
+        },
+        "field_mappings": {
+          "asset_catalog": {
+            "Name": "Name"
+          },
+          "help_catalog": {
+            "Name": "Name"
+          }
+        },
+        "relation_rules": {},
+        "indexer_configs": {},
+        "capabilities": {
+          "domains": [
+            "asset_catalog",
+            "help_catalog"
+          ]
+        }
+      }
+    },
+    "agentRuns": [
+      {
+        "status": "success",
+        "executionTime": 2274,
+        "output": "{\n  \"tasks\": [\n    {\n      \"domain\": \"asset_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find asset with Name 'دفتر آبی A5'\",\n      \"filters\": {\n        \"Name\": \"دفتر آبی A5\"\n      }\n    },\n    {\n      \"domain\": \"help_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find help guide with Name 'ارسال فوری'\",\n      \"filters\": {\n        \"Name\": \"ارسال فوری\"\n      }\n    }\n  ],\n  \"optional_domains\": []\n}"
+      }
+    ],
+    "modelRuns": [
+      {
+        "status": "success",
+        "executionTime": 2242,
+        "output": "{\n  \"tasks\": [\n    {\n      \"domain\": \"asset_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find asset with Name 'دفتر آبی A5'\",\n      \"filters\": {\n        \"Name\": \"دفتر آبی A5\"\n      }\n    },\n    {\n      \"domain\": \"help_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find help guide with Name 'ارسال فوری'\",\n      \"filters\": {\n        \"Name\": \"ارسال فوری\"\n      }\n    }\n  ],\n  \"optional_domains\": []\n}"
+      }
+    ]
+  }
+}
