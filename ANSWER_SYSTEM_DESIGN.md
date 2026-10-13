@@ -656,3 +656,24 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Cleanup: TEMP nodes disabled/restored; TEMP→Build Answer Context edge removed; original TEMP→Identify Business restored; exact connection-set comparison had zero missing/extra edges; output 3 technical_specs and output 5 fallback still feed Unsupported Domain Lookup; Response Guard has no sender; workflow remains inactive/unpublished.
 - Snapshot paths: `backups/bale_crm_2_t166_mocked_answer_tail_pretest_2026-10-13.json`, `backups/bale_crm_2_t166_execution2458_mocked_answer_tail_precleanup_2026-10-13.json`, `backups/bale_crm_2_t166_execution2458_mocked_answer_tail_postcleanup_2026-10-13.json`.
 - This does not validate live LLM responses or a full Planner→retrieval→Guard execution. Next audit the installed Groq node schema and common ~60 s request timeout before attempting another live model run.
+
+
+## 8.36 T-167 — Customer State isolated model probe at 512 tokens (Execution 2459; 2026-10-13)
+
+- Synthetic `SYNTH-T167` request/context was routed directly through Build Answer Context to Customer State & Style Analyst. CRM question, product/service branches and downstream agents were isolated.
+- Only variable: `Groq - Customer State [GPT-OSS-120B].options.maxTokensToSample=512`. Model succeeded in 2,410 ms with 443 completion tokens, valid JSON; agent took 2,550 ms.
+- The response was close to the cap; not selected as a permanent value. Snapshot: `backups/bale_crm_2_t167_customer_state_token_cap_pretest_2026-10-13.json`.
+
+## 8.37 T-168 — Same Customer State fixture at default 4096 tokens timed out (Execution 2460; 2026-10-13)
+
+- Same synthetic fixture and graph as T-167, only `maxTokensToSample` changed to 4096 (Groq node-schema default).
+- The Groq model timed out after 60,000 ms. No downstream node ran. Snapshot: `backups/bale_crm_2_t168_customer_state_default_token_cap_pretest_2026-10-13.json`.
+- In combination with T-167 and T-169, this supports a bounded token budget for the Customer State model, but does not establish a universal cause for all timeouts.
+
+## 8.38 T-169 — Customer State model at 768 tokens succeeded; targeted setting retained (Execution 2461; 2026-10-13)
+
+- Same isolated synthetic input as T-167/T-168, only `maxTokensToSample=768`. Model succeeded in 2,681 ms and used 495 completion tokens; agent returned valid JSON with five relevant facts, no handoff and sales intensity none.
+- Persistent one-node change: `Groq - Customer State [GPT-OSS-120B].options.maxTokensToSample=768`. No other model or prompt was changed.
+- Cleanup verified in live version `92ef7c24-4cb1-4064-98a6-6b64ef1360fa`: TEMP nodes disabled/restored, direct test edge removed, full connections identical to clean baseline, fail-closed routes intact, no sender, inactive/unpublished.
+- Snapshots: `backups/bale_crm_2_t169_customer_state_768_token_cap_pretest_2026-10-13.json`, `backups/bale_crm_2_t169_execution2461_customer_state_768_precleanup_2026-10-13.json`, `backups/bale_crm_2_t169_execution2461_customer_state_768_postcleanup_2026-10-13.json`.
+- Next: test Task Generator separately with a synthetic planner output and 768 token budget. Do not generalize this node setting to other Groq nodes without evidence.
