@@ -1,0 +1,1048 @@
+{
+  "test_id": "T-163",
+  "snapshot_type": "prepatch_generic_lookup_failclosed",
+  "capturedAt": "2026-10-13T10:18:41.213Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "b29fb47e-9350-4f73-ae3d-7d012cd06ed9",
+    "updatedAt": "2026-10-13T10:12:52.708Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "nodes": {
+    "Switch": {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "product",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4ebf7484-0fbc-4dc1-94c1-90dcf855b757"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "22580bbf-9541-4319-909c-595029d8a9a9",
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "service",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "385989ae-534c-4160-b2a6-8007ecc399ba",
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "crm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0a0f48ef-5c21-4b24-916f-f5b2ee647998",
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "technical_specs",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0e7481a5-a81f-4cc4-953b-4a55b2703873",
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "crm_assisted",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        3024,
+        -64
+      ],
+      "id": "d001000c-5b74-4fd3-9149-fa4111ae76cd",
+      "name": "Switch"
+    },
+    "Knowledge Builder": {
+      "parameters": {
+        "jsCode": "// Knowledge Builder — deterministic retrieval aggregation contract v1.0.0\n// Output: exactly one item with stable request/business/customer/retrieval/knowledge envelopes.\n// It never writes business data and never generates customer-facing text.\n\nconst inputItems = $input.all();\nlet original = {};\ntry {\n  original = $(\"Build Final Tasks\").first()?.json || {};\n} catch (error) {\n  // The node reference may be unavailable in an isolated node test.\n}\nif (!original || typeof original !== \"object\") original = {};\nif (!original.User_ID) {\n  original = inputItems.find(item => item?.json?.User_ID && item?.json?.business_config)?.json || original;\n}\nif (!original.User_ID) {\n  throw new Error(\"Knowledge Builder requires the request context from Build Final Tasks.\");\n}\n\nconst plannerTasks = Array.isArray(original.planner_tasks)\n  ? original.planner_tasks\n  : (original.planner_tasks && typeof original.planner_tasks === \"object\" ? [original.planner_tasks] : []);\n\nconst domainFields = {\n  product: \"products\",\n  service: \"services\",\n  crm: \"customers\",\n  general: \"rows\",\n  technical_specs: \"technical_specs\"\n};\nconst domainIdFields = {\n  product: [\"Product_ID\", \"id\", \"ID\"],\n  service: [\"Service_ID\", \"id\", \"ID\"],\n  crm: [\"Turn_ID\", \"Inbound_Message_ID\", \"Message_ID\", \"row_number\", \"Record_ID\", \"id\", \"ID\"],\n  general: [\"Record_ID\", \"id\", \"ID\", \"row_number\"],\n  technical_specs: [\"Specification_ID\", \"Record_ID\", \"id\", \"ID\"]\n};\nconst nodeSources = [\n  { name: \"Call 'Product Lookup'\", domain: \"product\", field: \"products\" },\n  { name: \"Call 'Product Lookup'1\", domain: \"product\", field: \"products\" },\n  { name: \"Call 'Service Lookup'\", domain: \"service\", field: \"services\" },\n  { name: \"Call 'Service Lookup'1\", domain: \"service\", field: \"services\" },\n  { name: \"Call 'CRM Lookup'\", domain: \"crm\", field: \"customers\" },\n  { name: \"Call 'CRM Lookup'1\", domain: \"crm\", field: \"customers\" }\n];\n\nconst knowledge = {\n  customer: {},\n  product: [],\n  service: [],\n  crm: [],\n  general: [],\n  technical_specs: [],\n  found_domains: [],\n  retrieval_diagnostics: {}\n};\nconst attemptsByDomain = {};\nconst seenKeysByDomain = {};\nconst rawCountsByDomain = {};\nconst duplicateRowsRemoved = {};\nconst attemptSignaturesByDomain = {};\n\nfunction normalize(value) {\n  return String(value ?? \"\")\n    .normalize(\"NFKC\")\n    .replace(/[يى]/g, \"ی\")\n    .replace(/ك/g, \"ک\")\n    .replace(/[\\u200b-\\u200f\\uFEFF\\u00AD]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim()\n    .toLowerCase();\n}\n\nfunction stableRowKey(domain, row, fallbackIndex) {\n  const idFields = domainIdFields[domain] || [\"Record_ID\", \"id\", \"ID\"];\n  for (const field of idFields) {\n    const value = row?.[field];\n    if (value !== undefined && value !== null && String(value).trim() !== \"\") {\n      return field + \":\" + String(value).trim();\n    }\n  }\n  // Stable content key avoids duplicate rows when multiple lookups return the same record.\n  try {\n    return \"content:\" + JSON.stringify(row);\n  } catch (error) {\n    return \"fallback:\" + String(fallbackIndex);\n  }\n}\n\nfunction addRows(domain, rows) {\n  if (!Array.isArray(rows)) return;\n  if (!Array.isArray(knowledge[domain])) knowledge[domain] = [];\n  if (!seenKeysByDomain[domain]) seenKeysByDomain[domain] = new Set();\n  if (rawCountsByDomain[domain] === undefined) rawCountsByDomain[domain] = 0;\n  if (duplicateRowsRemoved[domain] === undefined) duplicateRowsRemoved[domain] = 0;\n  rawCountsByDomain[domain] += rows.length;\n\n  rows.forEach((row, index) => {\n    if (!row || typeof row !== \"object\" || Array.isArray(row)) return;\n    const key = stableRowKey(domain, row, index);\n    if (seenKeysByDomain[domain].has(key)) {\n      duplicateRowsRemoved[domain] += 1;\n      return;\n    }\n    seenKeysByDomain[domain].add(key);\n    knowledge[domain].push(row);\n  });\n}\n\nfunction safeNodeItems(nodeName) {\n  try {\n    const result = $(nodeName).all();\n    return Array.isArray(result) ? result.map(item => item?.json || {}) : [];\n  } catch (error) {\n    // An unexecuted branch is not an error by itself; the task/status logic below handles it.\n    return [];\n  }\n}\n\nfunction extractError(raw) {\n  if (!raw || typeof raw !== \"object\") return null;\n  const value = raw.error ?? raw.errorMessage ?? raw.error_message ?? null;\n  if (value !== null && value !== undefined) {\n    if (typeof value === \"string\") return value;\n    if (typeof value === \"object\") {\n      return String(value.message ?? value.description ?? value.name ?? JSON.stringify(value));\n    }\n    return String(value);\n  }\n  if (String(raw.executionStatus || raw.status || \"\").toLowerCase() === \"error\") {\n    return String(raw.message || raw.description || \"Lookup node reported an error.\");\n  }\n  if (raw.stack && raw.message) return String(raw.message);\n  return null;\n}\n\nfunction getRecordIds(rows, domain) {\n  const fields = domainIdFields[domain] || [\"Record_ID\", \"id\", \"ID\"];\n  return rows.map(row => {\n    for (const field of fields) {\n      if (row && row[field] !== undefined && row[field] !== null && String(row[field]).trim() !== \"\") {\n        return String(row[field]);\n      }\n    }\n    return null;\n  }).filter(value => value !== null);\n}\n\nfunction recordAttempt(domain, sourceNode, resultField, raw, fallback) {\n  if (!attemptsByDomain[domain]) attemptsByDomain[domain] = [];\n  if (!attemptSignaturesByDomain[domain]) attemptSignaturesByDomain[domain] = new Set();\n\n  const data = raw && typeof raw === \"object\" ? raw : {};\n  const resultIsArray = Array.isArray(data[resultField]);\n  const rows = resultIsArray ? data[resultField] : null;\n  const reportedCountValue = data.count;\n  const reportedCount = reportedCountValue !== undefined && reportedCountValue !== null && Number.isFinite(Number(reportedCountValue))\n    ? Number(reportedCountValue)\n    : null;\n  const errorMessage = extractError(data);\n\n  let status = \"missing_result\";\n  if (errorMessage) {\n    status = \"error\";\n  } else if (resultIsArray) {\n    status = rows.length > 0 ? \"success\" : \"empty\";\n  } else if (reportedCount === 0) {\n    status = \"empty\";\n  } else {\n    status = \"missing_result\";\n  }\n\n  const queryValue = data.query ?? data.search_query ?? data.semantic_query ?? null;\n  const query = queryValue === null ? null : String(queryValue);\n  const ids = rows ? getRecordIds(rows, domain) : [];\n  const signature = JSON.stringify([\n    domain, resultField, query, reportedCount, status, ids, errorMessage || null, sourceNode || null\n  ]);\n\n  // When the same successful result is also visible at the Merge input, don't count it twice.\n  if (fallback) {\n    const duplicateOfKnownSource = attemptsByDomain[domain].some(attempt =>\n      attempt.result_field === resultField &&\n      attempt.query === query &&\n      attempt.reported_count === reportedCount &&\n      attempt.status === status &&\n      JSON.stringify(attempt.record_ids) === JSON.stringify(ids) &&\n      attempt.error === (errorMessage || null)\n    );\n    if (duplicateOfKnownSource) {\n      // This is the same result mirrored through Merge; do not count its rows twice.\n      return;\n    }\n  }\n  if (attemptSignaturesByDomain[domain].has(signature)) {\n    // Exact repeat of an already-accounted attempt.\n    return;\n  }\n\n  attemptSignaturesByDomain[domain].add(signature);\n  if (rows) addRows(domain, rows);\n  attemptsByDomain[domain].push({\n    source_node: sourceNode || \"merged_input_fallback\",\n    status,\n    query,\n    reported_count: reportedCount,\n    returned_count: rows ? rows.length : null,\n    result_field: resultField,\n    record_ids: ids,\n    error: errorMessage\n  });\n}\n\n// Inspect the six configured lookup call nodes directly. Tagging their outputs this way\n// keeps failures attributed to a specific domain, even when the node emits an error item.\nfor (const source of nodeSources) {\n  const nodeItems = safeNodeItems(source.name);\n  for (const raw of nodeItems) {\n    recordAttempt(source.domain, source.name, source.field, raw, false);\n  }\n}\n\n// Fallback for known retrieval payloads that may arrive through Merge even if a direct\n// node reference was unavailable. Context-only input items are ignored.\nconst fallbackFields = [\n  { field: \"products\", domain: \"product\" },\n  { field: \"services\", domain: \"service\" },\n  { field: \"customers\", domain: \"crm\" },\n  { field: \"rows\", domain: \"general\" },\n  { field: \"technical_specs\", domain: \"technical_specs\" }\n];\nfor (const item of inputItems) {\n  const raw = item?.json || {};\n  for (const entry of fallbackFields) {\n    if (!Array.isArray(raw[entry.field])) continue;\n    // The attempt-level signature check distinguishes a true additional query from\n    // the same result merely mirrored through Merge.\n    recordAttempt(entry.domain, \"merged_input_fallback\", entry.field, raw, true);\n  }\n}\n\nconst taskSummary = task => ({\n  domain: String(task?.domain || \"\").trim().toLowerCase(),\n  task_role: String(task?.task_role || \"required\"),\n  task_type: String(task?.task_type || \"search\"),\n  mission: task?.mission ?? null,\n  filters: task?.filters && typeof task.filters === \"object\" && !Array.isArray(task.filters) ? task.filters : {},\n  execution_route: task?.execution_route ?? task?.domain ?? null\n});\nconst normalizedTasks = plannerTasks.map(taskSummary).filter(task => task.domain);\nconst requestedDomainNames = [...new Set(normalizedTasks.map(task => task.domain))];\nconst allDomainNames = [...new Set([\n  \"product\", \"service\", \"crm\", \"general\", \"technical_specs\",\n  ...requestedDomainNames,\n  ...Object.keys(attemptsByDomain)\n])];\n\nfor (const domain of allDomainNames) {\n  if (!Array.isArray(knowledge[domain])) knowledge[domain] = [];\n  if (!attemptsByDomain[domain]) attemptsByDomain[domain] = [];\n  if (rawCountsByDomain[domain] === undefined) rawCountsByDomain[domain] = 0;\n  if (duplicateRowsRemoved[domain] === undefined) duplicateRowsRemoved[domain] = 0;\n}\n\n// Apply only configured product-to-service relationships. Keep the existing safety rule:\n// if no configured match remains, do not erase the original service candidates.\nconst relationRules = Array.isArray(original?.business_config?.relation_rules?.product_to_service)\n  ? original.business_config.relation_rules.product_to_service\n  : [];\nconst relationDiagnostics = {\n  applied: false,\n  rule_count: relationRules.length,\n  product_count: knowledge.product.length,\n  service_count_before: knowledge.service.length,\n  service_count_after: knowledge.service.length\n};\n\nif (knowledge.product.length > 0 && knowledge.service.length > 0 && relationRules.length > 0) {\n  const productCategories = new Set(knowledge.product.map(row => normalize(row.Category)).filter(Boolean));\n  const productCars = new Set(knowledge.product.map(row => normalize(row.Car)).filter(Boolean));\n  const applicableRules = relationRules.filter(rule => {\n    const category = normalize(rule?.product_category);\n    return category && productCategories.has(category);\n  });\n\n  if (applicableRules.length > 0) {\n    const relatedServices = knowledge.service.filter(service => {\n      const serviceCar = normalize(service.Car);\n      if (serviceCar && productCars.size > 0 && !productCars.has(serviceCar)) return false;\n      return applicableRules.some(rule => {\n        if (normalize(service.Category) !== normalize(rule.service_category)) return false;\n        if (rule.related_product && normalize(service.Related_Product) !== normalize(rule.related_product)) return false;\n        if (rule.service_name && normalize(service.Name) !== normalize(rule.service_name)) return false;\n        return true;\n      });\n    });\n    if (relatedServices.length > 0) {\n      knowledge.service = relatedServices;\n      relationDiagnostics.applied = true;\n    }\n  }\n}\nrelationDiagnostics.service_count_after = knowledge.service.length;\n\nknowledge.found_domains = [\"product\", \"service\", \"crm\", \"general\", \"technical_specs\"]\n  .filter(domain => Array.isArray(knowledge[domain]) && knowledge[domain].length > 0);\n\nconst retrievalDomains = {};\nconst issues = [];\nfor (const domain of allDomainNames) {\n  const tasks = normalizedTasks.filter(task => task.domain === domain);\n  const attempts = attemptsByDomain[domain] || [];\n  const isRequested = tasks.length > 0;\n  const statuses = attempts.map(attempt => attempt.status);\n  const hasSuccess = statuses.includes(\"success\");\n  const hasEmpty = statuses.includes(\"empty\");\n  const hasError = statuses.includes(\"error\");\n  const hasMissing = statuses.includes(\"missing_result\");\n  const hasResolvedAttempt = hasSuccess || hasEmpty;\n  const coverageMissing = isRequested && attempts.length < tasks.length;\n  let status;\n\n  if (!isRequested && attempts.length === 0) {\n    status = \"not_requested\";\n  } else if (!isRequested && attempts.length > 0) {\n    status = \"unexpected_result\";\n  } else if (attempts.length === 0) {\n    status = \"missing_result\";\n  } else if (hasResolvedAttempt && (hasError || hasMissing || coverageMissing || (hasSuccess && hasEmpty))) {\n    status = \"partial\";\n  } else if (hasSuccess) {\n    status = \"success\";\n  } else if (hasEmpty && !hasError && !hasMissing && !coverageMissing) {\n    status = \"empty\";\n  } else if (hasError) {\n    status = \"error\";\n  } else {\n    status = \"missing_result\";\n  }\n\n  const hasFailure = hasError || hasMissing || coverageMissing || status === \"missing_result\" || status === \"error\";\n  const taskRoles = tasks.map(task => task.task_role);\n  const required = tasks.some(task => task.task_role === \"required\");\n  const finalResultCount = Array.isArray(knowledge[domain]) ? knowledge[domain].length : 0;\n  const rawResultCount = rawCountsByDomain[domain] || 0;\n\n  retrievalDomains[domain] = {\n    status,\n    requested: isRequested,\n    required,\n    task_count: tasks.length,\n    required_task_count: tasks.filter(task => task.task_role === \"required\").length,\n    optional_task_count: tasks.filter(task => task.task_role === \"optional\").length,\n    attempt_count: attempts.length,\n    coverage_complete: isRequested && attempts.length >= tasks.length && !hasError && !hasMissing,\n    has_failures: hasFailure,\n    result_count: finalResultCount,\n    raw_result_count: rawResultCount,\n    duplicate_rows_removed: duplicateRowsRemoved[domain] || 0,\n    tasks,\n    searches: attempts,\n    errors: attempts.filter(attempt => attempt.error).map(attempt => ({\n      source_node: attempt.source_node,\n      message: attempt.error\n    }))\n  };\n\n  for (const attempt of attempts) {\n    if (attempt.status === \"error\") {\n      issues.push({\n        code: \"lookup_error\",\n        domain,\n        required,\n        source_node: attempt.source_node,\n        message: attempt.error || \"Lookup failed.\"\n      });\n    } else if (attempt.status === \"missing_result\") {\n      issues.push({\n        code: \"missing_lookup_result\",\n        domain,\n        required,\n        source_node: attempt.source_node,\n        message: \"The lookup ran but did not return a recognized result array or an explicit zero count.\"\n      });\n    }\n  }\n  if (coverageMissing) {\n    issues.push({\n      code: \"task_output_missing\",\n      domain,\n      required,\n      message: \"Fewer lookup outputs were observed than planned tasks.\"\n    });\n  }\n}\n\n// Replace result counts with final, de-duplicated counts after relationship filtering.\nfor (const domain of Object.keys(retrievalDomains)) {\n  retrievalDomains[domain].result_count = Array.isArray(knowledge[domain]) ? knowledge[domain].length : 0;\n  retrievalDomains[domain].raw_result_count = rawCountsByDomain[domain] || 0;\n}\nif (retrievalDomains.service) {\n  retrievalDomains.service.relation_filter = {\n    applied: relationDiagnostics.applied,\n    raw_service_count_before: relationDiagnostics.service_count_before,\n    usable_service_count_after: relationDiagnostics.service_count_after,\n    rule_count: relationDiagnostics.rule_count\n  };\n}\n\nconst requiredTasks = normalizedTasks.filter(task => task.task_role === \"required\");\nconst requiredDomainNames = [...new Set(requiredTasks.map(task => task.domain))];\nconst requiredRetrievalComplete = requiredDomainNames.every(domain => {\n  const info = retrievalDomains[domain];\n  return !!info && info.coverage_complete && !info.has_failures &&\n    [\"success\", \"empty\", \"partial\"].includes(info.status);\n});\nconst requestedDomainStates = requestedDomainNames.map(domain => retrievalDomains[domain]?.status || \"missing_result\");\nconst anyFailure = requestedDomainNames.some(domain => retrievalDomains[domain]?.has_failures);\nconst anyUsableResult = requestedDomainNames.some(domain =>\n  (retrievalDomains[domain]?.result_count || 0) > 0 ||\n  [\"success\", \"empty\", \"partial\"].includes(retrievalDomains[domain]?.status)\n);\nlet overallStatus;\nif (requestedDomainNames.length === 0) {\n  overallStatus = \"not_requested\";\n} else if (anyFailure) {\n  overallStatus = anyUsableResult ? \"partial\" : \"failed\";\n} else {\n  overallStatus = \"complete\";\n}\n\nconst businessConfig = original.business_config || {};\nconst configuredBusiness = businessConfig.business || {};\nconst responseConfig = businessConfig.response || {};\n\nknowledge.retrieval_diagnostics = {\n  input_item_count: inputItems.length,\n  requested_domains: requestedDomainNames,\n  domain_attempt_counts: Object.fromEntries(allDomainNames.map(domain => [domain, (attemptsByDomain[domain] || []).length])),\n  domain_result_counts: Object.fromEntries(allDomainNames.map(domain => [domain, Array.isArray(knowledge[domain]) ? knowledge[domain].length : 0])),\n  duplicate_rows_removed: duplicateRowsRemoved,\n  service_relation_filter: relationDiagnostics\n};\n\nreturn [{\n  json: {\n    contract_version: \"retrieval-aggregation/1.0.0\",\n    request: {\n      user_id: original.User_ID ?? null,\n      message: original.User_Message ?? null,\n      user_profile: original.User_Profile ?? null,\n      action: original.action ?? null,\n      reason: original.reason ?? null,\n      tasks: normalizedTasks,\n      requested_domains: requestedDomainNames\n    },\n    business: {\n      id: original.business_id ?? businessConfig.business_id ?? null,\n      price_currency_unit: businessConfig.price_currency_unit ?? original.price_currency_unit ?? null,\n      name: original.business_name ?? configuredBusiness.name ?? null,\n      type: original.business_type ?? configuredBusiness.type ?? null,\n      category: original.business_category ?? configuredBusiness.category ?? null,\n      summary: original.business_summary ?? configuredBusiness.summary ?? null,\n      areas: original.business_areas ?? configuredBusiness.areas ?? [],\n      goals: original.business_goals ?? configuredBusiness.goals ?? [],\n      response_preferences: {\n        tone: original.response_tone ?? responseConfig.tone ?? null,\n        greeting_enabled: original.greeting_enabled ?? responseConfig.greeting_enabled ?? false,\n        emoji_enabled: original.emoji_enabled ?? responseConfig.emoji_enabled ?? false,\n        offer_help: original.offer_help ?? responseConfig.offer_help ?? false\n      },\n      supported_domains: Array.isArray(original.supported_domains)\n        ? original.supported_domains\n        : (Array.isArray(businessConfig.capabilities?.domains) ? businessConfig.capabilities.domains : [])\n    },\n    customer: {\n      user_id: original.User_ID ?? null,\n      exists: original.customer_exists ?? false,\n      status: original.customer_status ?? null,\n      flow: original.flow ?? null,\n      crm_rows_reported: original.crm_rows ?? 0,\n      crm_records_retrieved: knowledge.crm.length,\n      context: original.customer_context && typeof original.customer_context === \"object\"\n        ? original.customer_context\n        : {}\n    },\n    retrieval: {\n      status: overallStatus,\n      required_retrieval_complete: requiredRetrievalComplete,\n      requested_domains: requestedDomainNames,\n      required_domains: requiredDomainNames,\n      successful_domains: allDomainNames.filter(domain => [\"success\", \"empty\"].includes(retrievalDomains[domain]?.status)),\n      partial_domains: allDomainNames.filter(domain => retrievalDomains[domain]?.status === \"partial\"),\n      failed_domains: allDomainNames.filter(domain => [\"error\", \"missing_result\"].includes(retrievalDomains[domain]?.status)),\n      domains: retrievalDomains,\n      issues,\n      diagnostics: {\n        relation_filter: relationDiagnostics,\n        duplicate_rows_removed: duplicateRowsRemoved,\n        raw_result_counts: rawCountsByDomain\n      }\n    },\n    knowledge\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6352,
+        -944
+      ],
+      "id": "468a5e70-3875-486b-b9cf-5f4ecfd9c1d6",
+      "name": "Knowledge Builder"
+    },
+    "Merge Planner Context": {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5744,
+        -960
+      ],
+      "id": "08983e1f-7d37-47d5-9b4e-a8fb3d1dd79e",
+      "name": "Merge Planner Context"
+    }
+  },
+  "connections": {
+    "Planner Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Merge Planner Context",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Load Business Profile": {
+      "main": [
+        [
+          {
+            "node": "Build Business Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Request Validator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Business Profile": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse Validator Output": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Planner Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Request Validator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Planner Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Agent 1: Product Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agent 2: Service Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agent 3: CRM Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "CRM Assist Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Task Generator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 2: Service Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'Service Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 1: Product Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'Product Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 3: CRM Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'CRM Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Task Generator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge4": {
+      "main": [
+        [
+          {
+            "node": "CRM Dependency Check Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Final Tasks": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Business": {
+      "main": [
+        [
+          {
+            "node": "Prepare Customer Input",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Customer State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat product": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 1: Product Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat crm": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 3: CRM Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat service": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 2: Service Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Customer State": {
+      "main": [
+        [
+          {
+            "node": "Merge Customer State",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Build Customer Context": {
+      "main": [
+        [
+          {
+            "node": "Load Business Profile",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Customer Input": {
+      "main": [
+        [
+          {
+            "node": "Merge Customer State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Customer State": {
+      "main": [
+        [
+          {
+            "node": "Build Customer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Dependency Check Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Dependency Check Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge5": {
+      "main": [
+        [
+          {
+            "node": "Build Final Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Assist Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'CRM Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat CRM Assist": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Assist Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Resolved Lookup Items": {
+      "main": [
+        [
+          {
+            "node": "Resolved Domain Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'CRM Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Resolution Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Resolved Domain Switch": {
+      "main": [
+        [
+          {
+            "node": "Call 'Product Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'Service Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Planner Context": {
+      "main": [
+        [
+          {
+            "node": "Knowledge Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat CRM 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resolution Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolution Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Resolved Lookup Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task Generator Agent": {
+      "main": [
+        [
+          {
+            "node": "Enforce Configured Relation Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enforce Configured Relation Filters": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Knowledge Builder": {
+      "main": [
+        [
+          {
+            "node": "Build Answer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Answer Context": {
+      "main": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Product Requested",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Service Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Product Evidence [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Product Evidence Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Response Writer [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Response Writer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Product Requested": {
+      "main": [
+        [
+          {
+            "node": "Product Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Product Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Service Requested": {
+      "main": [
+        [
+          {
+            "node": "Service Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Service Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer State & Style Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Question Prioritizer": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Product Evidence Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Service Evidence Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Skip Service Evidence": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge Answer Analyses": {
+      "main": [
+        [
+          {
+            "node": "Build Response Planning Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Response Planning Context": {
+      "main": [
+        [
+          {
+            "node": "Response Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Response Writer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Response Writer Context": {
+      "main": [
+        [
+          {
+            "node": "Response Writer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Writer Agent": {
+      "main": [
+        [
+          {
+            "node": "Response Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - CRM Questions [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Response Strategy [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Response Strategy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Service Evidence [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Service Evidence Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Customer State [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Validator": {
+      "main": [
+        [
+          {
+            "node": "Parse Validator Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Product Evidence": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Planner Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Product Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Product Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Service Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Call 'Service Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Call 'CRM Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    }
+  },
+  "safety": {
+    "workflowInactive": true,
+    "workflowUnpublished": true,
+    "tempNodesDisabled": true,
+    "noRealIo": true
+  }
+}
