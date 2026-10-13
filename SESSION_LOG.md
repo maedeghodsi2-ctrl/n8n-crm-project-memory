@@ -1,3 +1,11 @@
+## T-186 — Required/optional overlap precedence (BLOCKED before execution; 2026-10-13)
+
+- Intended synthetic fixture: required domains `["asset_catalog","help_catalog"]`; optional domains `["help_catalog","policy_catalog"]`. Expected selected-domain projection should emit asset_catalog|required, help_catalog|required, policy_catalog|optional; expected Task Generator output `optional_domains=["policy_catalog"]`.
+- Full pretest snapshot saved: `backups/bale_crm_2_t186_required_optional_overlap_pretest_2026-10-13.json` (commit `0154c16d8c46361c1e907d5ff7a801c0e7bedb2b`). It contains the full sanitized workflow definition, graph, fixture baseline, prompts and model settings. At snapshot time the live version was `815ccf87-5056-4010-a652-e50c7b661482`, 72 nodes, inactive/unpublished, zero triggers, 90 edges, with both TEMP nodes disabled.
+- A first update request to configure the TEMP fixture/wiring returned a connection error. A subsequent live read confirmed that attempt had not committed. A second update request also returned a connection error; the next live `get_workflow_details` call failed. The state after the second request is **UNKNOWN**. Do not infer whether it committed.
+- No execution was launched; there is no T-186 result to score. No real customer records or external I/O were used.
+- Immediate continuation: retry only a fresh live read. Inspect workflow version, TEMP enabled states/code, all edges, Task Generator prompt/input expression, Task Generator model/temperature, Customer State 768-token cap and Response Guard sender edge. If current state is unchanged, reconcile to the pretest snapshot and then reapply the fixture once. If the fixture did commit, validate the terminal path and settings before executing. Do not write or execute until read-back succeeds.
+
 ## T-185 — Duplicate selected-domain normalization (Execution 2477; 2026-10-13)
 
 - **Pretest baseline:** live version `6dc5baf1-2864-4f52-815c-c13144a55d3f`, 72 nodes, inactive/unpublished, zero triggers, 90 edges. Full workflow snapshot: `backups/bale_crm_2_t185_duplicate_domain_selection_pretest_2026-10-13.json`.
