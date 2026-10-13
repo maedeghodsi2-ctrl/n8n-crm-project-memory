@@ -1,0 +1,93 @@
+{
+  "captured_at": "2026-10-13T12:53:10Z",
+  "purpose": "T-172 sanitized post-cleanup live read-back; no credentials/secrets included.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "be97dbb7-a731-44ef-9917-1fc3f10f1989",
+    "updatedAt": "2026-10-13T12:52:56.062Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "a0f35555-0da5-441f-92d9-f31e788ef997",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "tempNodes": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+  },
+  "modelParams": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosedEdges": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    }
+  ],
+  "taskGeneratorEdges": [
+    {
+      "source": "Groq Chat Model2",
+      "type": "ai_languageModel",
+      "sourceIndex": 0,
+      "target": "Task Generator Agent",
+      "targetIndex": 0
+    },
+    {
+      "source": "Merge3",
+      "type": "main",
+      "sourceIndex": 0,
+      "target": "Task Generator Agent",
+      "targetIndex": 0
+    },
+    {
+      "source": "Task Generator Agent",
+      "type": "main",
+      "sourceIndex": 0,
+      "target": "Enforce Configured Relation Filters",
+      "targetIndex": 0
+    }
+  ],
+  "execution": {
+    "executionId": "2464",
+    "status": "success",
+    "startedAt": "2026-10-13T12:51:48.866Z",
+    "stoppedAt": "2026-10-13T12:51:53.123Z",
+    "elapsedMs": 4257,
+    "lastNodeExecuted": "Task Generator Agent",
+    "agentExecutionMs": 2896,
+    "modelExecutionMs": 2721,
+    "output": "{\n  \"tasks\": [\n    {\n      \"domain\": \"inventory_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find catalog item named ZX-QUARTZ-731 Alpha Needle\",\n      \"filters\": {\n        \"Name\": \"ZX-QUARTZ-731 Alpha Needle\"\n      }\n    }\n  ],\n  \"optional_domains\": []\n}"
+  }
+}
