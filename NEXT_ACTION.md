@@ -1,14 +1,24 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
 
-## Latest checkpoint — T-143 / Execution 2427: target patch works, end-to-end contract still fails (2026-10-13)
+## Latest checkpoint — T-144 / Execution 2428 (2026-10-13)
+
+- Live workflow after cleanup: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f3fc19b2-c11d-4923-b4f2-294613e1b24d`, updatedAt `2026-10-13T04:22:14.949Z`, 71 nodes, inactive/unpublished, zero triggers.
+- **T-144 targeted PASS:** one prompt-only change to `CRM Question Prioritizer.options.systemMessage`. Exact T-142 fixture / Execution 2428: `ask_now=null`, `resolved_questions=[]`; no unrelated brand question.
+- Product Evidence still emits `partial`, 6 results / 5 included / truncated, explicit omitted-record limitation and `incomplete_coverage`; omitted price remains unknown.
+- Strategy and Writer still label the response `complete`; Guard changes the final status to `partial`, adds the incomplete-results disclosure and returns `review_required`. Keep this separate from the CRM result.
+- Cleanup/read-back PASS: TEMP disabled/restored, original route to `Identify Business`, Response Guard disconnected, inactive/unpublished, 71 nodes. No external retrieval or real I/O.
+- **Next action: T-145 — isolate Strategy's incomplete-coverage decision.** First snapshot the live workflow and exact Response Strategy Agent prompt. Keep CRM T-144, Product Evidence T-143, Writer, Guard, fixture and all connections unchanged. Apply one prompt-only Strategy rule: if any requested required domain has partial/truncated coverage or Product Evidence contains `incomplete_coverage`, do not set response `answer_status=complete`; preserve answerable visible facts, but require an explicit coverage limitation in the plan and keep any request whose requested fact cannot be verified across omitted candidates unresolved. Do not claim omitted facts are unknown beyond what the evidence says, and do not invent them. Replay the exact same T-142 fixture once; inspect Strategy input/output, Writer and Guard outputs. Then clean up and read back.
+- **Snapshots:** `backups/bale_crm_2_t144_crm_partial_coverage_prepatch_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_precleanup_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-143 / Execution 2427: target patch works, end-to-end contract still fails (2026-10-13)
 
 - Live read-back: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `8ed62fa0-0641-48c9-af91-cbe1eeed004b`, updatedAt `2026-10-13T04:14:22.835Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
 - Execution 2426 was blocked at `Customer State & Style Analyst` by a Groq HTTPS/TLS socket error before Product Evidence was reached. Retrying the exact same fixture without prompt changes succeeded as Execution 2427.
 - **T-143 Product Evidence subtest: PASS.** `retrieval_status=partial`, `coverage={result_count:6,included_count:5,truncated:true}`; `limitations` explicitly says 5 of 6 records were supplied and 1 was omitted; `reason_codes=["incomplete_coverage"]`. No facts were generated for the omitted record.
 - **Full answer contract: FAIL.** CRM still asks for brand; Strategy marks the request `complete` despite the incomplete-coverage limitation. Writer and Guard disclose incomplete results, but retain `covered_requests=["price"]` and no unresolved price; Guard is `review_required`.
 - Cleanup/read-back passed: TEMP nodes disabled, original input code/route restored, Response Guard disconnected, workflow inactive/unpublished, 71 nodes. T-137/T-140 CRM rules and T-139/T-143 Product Evidence rules remain.
-- **Next:** T-144 isolates the CRM brand-question behavior under partial/truncated coverage. After that, separately test Strategy's handling of Product Evidence `incomplete_coverage`. No Product Evidence patch and no multiple-prompt change in either test.
+- **Historical next action:** T-144 has now passed the isolated CRM-question criterion. T-145 is the current next action as defined above.
 - Snapshots: `backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json`.
 
 ## Historical checkpoint — T-143 initial attempt blocked before start (2026-10-12)
