@@ -589,4 +589,16 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - **Decision:** do not remove the fallback during a read-only audit. Removing it without updating the authoritative source/config and verifying a populated field would regress known A001 currency formatting. No live Sheets read/write or config mutation occurred.
 - **Entrypoint contract:** workflow search returned bale_crm (ID AmF6qbmcUcx46BqE), inactive and triggerCount=1, but availableInMCP=false. A read-only detail request was denied because the workflow is not available in MCP. Its graph and relationship to bale_crm 2 remain unknown. The target bale_crm 2 is inactive/unpublished and has triggerCount=0; do not infer production readiness.
 - **Audit snapshot:** backups/bale_crm_2_t160_readonly_currency_and_entrypoint_audit_2026-10-13.json.
-- **Next:** enable read-only MCP visibility for the candidate bale_crm workflow and inspect its trigger/caller graph. Do not activate or publish either workflow. A future currency cleanup requires authoritative configuration/schema evidence before changing the pilot override.
+- **Next (superseded by T-161):** the user clarified that `bale_crm` is an old workflow and out of scope; do not request MCP access to it. A future currency cleanup still requires authoritative configuration/schema evidence before changing the pilot override.
+
+
+## 8.30 T-161 — Scope correction and static routing audit (2026-10-13)
+
+- The user confirmed that `bale_crm` / `AmF6qbmcUcx46BqE` is a legacy workflow and explicitly declined MCP access to it. It is out of scope; no further inspection or MCP access request is needed. Continue on `bale_crm 2` only.
+- Read-only live graph check: target version `263c2b57-d714-43ec-8785-77b82abf85f0`, 71 nodes, inactive/unpublished, zero triggers. TEMP test nodes remain disabled. Response Guard remains without an outgoing connection by design until sending is handled later.
+- The answer-generation subgraph has targeted synthetic passes: T-158 Execution 2449 (mixed-domain, 25/25), Execution 2450 (truncated product coverage, 25/25 with expected partial/review_required), Execution 2451 (missing requested field, 17/17). These are meaningful answer-layer tests, not proof that Planner/retrieval and Writer have passed as one full runtime execution.
+- T-159 executions 2452/2453 tested Validator → Parser → Merge2 → If in isolation. Planner Agent and retrieval were not executed. Static graph reachability to Response Guard was confirmed but is not a runtime test.
+- **Confirmed routing gap:** the Switch has a `technical_specs` condition on output index 3, but that output has no outgoing main connection. `Build Final Tasks` can assign `execution_route=technical_specs`, and `Knowledge Builder` recognizes the domain, so this task currently has no configured lookup target. Do not connect it to Product Lookup by assumption. Define a source-driven lookup contract before editing the routing graph; test using synthetic/mocked retrieval data.
+- Audit record: `backups/bale_crm_2_t161_readonly_scope_and_routing_audit_2026-10-13.json`.
+- No T-161 workflow edit or execution, live Sheets/CRM/Qdrant I/O, external retrieval, outbound message, activation, or publication occurred.
+- Next: design/test the generic lookup routing contract and run a synthetic planner-to-Response-Guard validation with lookup outputs mocked. Input-channel and response-sender wiring remain deferred.
