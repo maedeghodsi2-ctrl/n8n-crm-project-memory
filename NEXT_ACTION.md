@@ -1,17 +1,19 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-190 projection confirmed; Groq call failed; cleanup verified (Execution 2482; 2026-10-13)
+## Latest checkpoint — T-190 PASS on retry; T-191 next (Execution 2483; 2026-10-13)
 
-The pre-model input projection accepted `service_catalog` through `domain_configs.service_catalog.source` even though service_catalog was absent from `data_sources`. The recorded model request included three domains with the expected roles. However, the Groq call failed on all three attempts with a TLS/network connection error, so task generation and final `optional_domains` remain unverified. Cleanup passed exact 72-node / 90-edge baseline comparison; workflow remains inactive/unpublished.
+T-190's positive `domain_configs[domain].source` fallback is now fully verified. Execution 2483 succeeded on the third Groq subrun and returned exactly three tasks: asset_catalog|required, service_catalog|required, policy_catalog|optional; `optional_domains=["policy_catalog"]`. The previous Execution 2482 was a TLS-blocked first attempt only and did not produce tasks.
 
-## Next action — retry T-190 after preflight, no prompt changes
+Cleanup/read-back PASS: version `b2508c58-bcbb-4da2-b093-d8d95cb757f0`, 72 nodes / 90 edges; all node configs and edges match pretest exactly. Inactive/unpublished; TEMP nodes disabled and original routes/code restored; prompt/model and Customer State cap 768 unchanged; fail-closed Switch routes intact; Response Guard disconnected.
 
-1. Read live `bale_crm 2` state and verify the original TEMP code/routes, disabled TEMP nodes, 72 nodes / 90 edges, no activation, and Response Guard disconnected.
-2. Reapply the same synthetic T-190 fixture (from the saved snapshots): required `["asset_catalog","service_catalog"]`, optional `["policy_catalog"]`; service_catalog absent from `data_sources`, but `domain_configs.service_catalog.source="synthetic_service_catalog"` with complete retrieval config.
-3. Before execution, read back the test wiring and confirm Task Generator Agent output is terminal. Do not change the prompt or model.
-4. Run one manual synthetic attempt and capture its model output. Accept only if exactly three tasks appear with asset_catalog|required, service_catalog|required, policy_catalog|optional and `optional_domains=["policy_catalog"]`.
-5. If TLS fails again, do not retry repeatedly or proceed to T-191; retain the error evidence, clean up and investigate Groq connectivity separately.
-6. On success or failure, restore the exact baseline and verify all nodes/edges against the saved T-190 pretest snapshot.
+## Next action — T-191 data_sources.source_name fallback
+Test the next term in the existing source-presence OR expression, with a synthetic fixture:
+- Required: `["asset_catalog","service_catalog"]`; optional: `["policy_catalog"]`.
+- Keep asset_catalog and policy_catalog fully configured.
+- Put service_catalog in `data_sources` with `source_name:"synthetic_service_catalog"` only. Deliberately omit `data_sources.service_catalog.source` and `domain_configs.service_catalog.source`; keep record_id/retrieval/filter_fields/result_fields/task_types complete in domain_configs.
+- Expected actual model input includes all three domains with required/required/optional roles; output has exactly three tasks and `optional_domains=["policy_catalog"]`.
+- Before changing anything, read the live workflow and save a full snapshot. Read back the fixture and terminal routing before execution. After run, restore exact TEMP code/disabled flags/routes and compare every node/edge to pretest. Keep inactive/unpublished; no real data or outbound message.
+
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
 
