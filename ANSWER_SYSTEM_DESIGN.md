@@ -726,3 +726,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Combined T-171–T-174 results: exact Name filter preserved under explicit English, ordinary English, Persian wrapper around Latin item name, and natural Persian with Persian-script item value. This still covers only a single Name field, not multi-field extraction or full answer-system sign-off.
 - Snapshots: backups/bale_crm_2_t174_task_generator_persian_value_pretest_2026-10-13.json; backups/bale_crm_2_t174_execution2466_persian_value_precleanup_2026-10-13.json; backups/bale_crm_2_t174_execution2466_persian_value_postcleanup_2026-10-13.json.
 - Cleanup/read-back pass: live version 31b6312a-2630-4629-96c3-7762accacace, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; 90 edges identical to pretest baseline; Customer State cap 768 retained; Task Generator no explicit cap; fail-closed routes intact; Response Guard no outgoing sender. No real external I/O, messaging, publication or activation.
+
+
+## 8.44 T-175 — Two configured text filters preserved together (Execution 2467; 2026-10-13)
+
+- Reused the generic synthetic inventory_catalog, adding Category alongside Name as allowed filters and declared field mappings. No relation rules or real retrieval path were present.
+- The natural Persian request was “لطفاً مداد آبی ۲۴ عددی ویژه از دسته نوشت‌افزار رو پیدا کن.” Task Generator prompt, Groq model and temperature stayed unchanged.
+- **PASS:** Execution 2467 completed in 2,319 ms; Agent took 2,221 ms and model 2,163 ms. One required search task returned both filters unchanged: Name = “مداد آبی ۲۴ عددی ویژه”; Category = “نوشت‌افزار”. Mission also represented both constraints.
+- This covers two concurrent textual filter constraints in one synthetic domain. Numeric filters, conflicts and end-to-end execution remain untested by this case.
+- Snapshots: backups/bale_crm_2_t175_task_generator_multi_filter_pretest_2026-10-13.json; backups/bale_crm_2_t175_execution2467_multi_filter_precleanup_2026-10-13.json; backups/bale_crm_2_t175_execution2467_multi_filter_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: live version 4bc1cfdd-1840-4dcf-9776-b5cd4071962c, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled, original input/routing restored; exactly 90 edges with zero missing/extra against baseline; Customer State cap 768 retained; Task Generator model remains unmodified; fail-closed routes remain; Response Guard has no sender edge. No real external I/O, sending, activation or publication.
