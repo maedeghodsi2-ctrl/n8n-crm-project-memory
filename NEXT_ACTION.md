@@ -1,16 +1,13 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-187 PASS; T-188 next (Execution 2479; 2026-10-13)
+## Latest checkpoint — T-188 PASS; T-189 next (Execution 2480; 2026-10-13)
 
-T-187 confirmed that a selected domain wholly absent from the supplied configuration is removed before the Task Generator model call. Execution 2479 emitted exactly two tasks for asset_catalog|required and policy_catalog|optional; ghost_catalog did not reach the model input. The cleanup/read-back is PASS: live version `1add1c7e-6086-447b-83c2-6640c02f8969`, 72 nodes, 90 edges identical to the full pretest baseline, inactive/unpublished, TEMP nodes disabled and original permanent routes restored. Full pretest/precleanup/postcleanup snapshots are listed in CURRENT_STATE.md and SESSION_LOG_T187.md.
+T-187 confirmed omission of a selected domain absent from configuration. T-188 confirmed omission of a domain present in both `data_sources` and `domain_configs` but not retrieval-ready because all of `retrieval`, `record_id`, and `result_fields` were absent. Both executions emitted exactly asset_catalog|required and policy_catalog|optional; `optional_domains=["policy_catalog"]`.
 
-## Next action — T-188 partial configuration readiness
-Test the second half of the Task Generator's availability predicate without changing prompt/model or touching business data:
-- Required Planner domains: `["asset_catalog","service_catalog"]`; optional: `["policy_catalog"]`.
-- Fully configure asset_catalog and policy_catalog using synthetic sources and Name filters.
-- Include service_catalog in both data_sources and domain_configs, but deliberately give its domain_config no `retrieval`, `record_id`, or `result_fields`. It has a declared source but is not retrieval-ready.
-- Expected: service_catalog excluded from `available_domains` and `selected_domains`; exactly two output tasks (asset_catalog|required, policy_catalog|optional); `optional_domains=["policy_catalog"]`.
-- Before writing: read live state and save a full pretest snapshot. Use only the TEMP input node and direct-to-Task-Generator route. Disconnect Task Generator output to keep it terminal. Keep workflow inactive/unpublished. After execution, restore TEMP code/disabled flags/connections, read back, compare all nodes and edges to baseline, and save post-cleanup snapshot. Do not run any real lookup or outgoing message.
+T-188 cleanup/read-back PASS: version `22ea72d8-bd4c-44ac-bcb2-b2809ba90556`, 72 nodes / 90 edges, inactive/unpublished. All nodes and all edges equal the full pretest snapshot. TEMP nodes disabled, original code/routes restored, Task Generator prompt/model and Customer State cap 768 unchanged, fail-closed Switch outputs intact, Response Guard disconnected.
+
+## Next action — T-189 source readiness gate
+Synthetic fixture: required `["asset_catalog","orphan_catalog"]`, optional `["policy_catalog"]`. Configure asset_catalog and policy_catalog normally. Put a fully retrieval-ready config for orphan_catalog in `domain_configs` (record_id, retrieval, filter_fields, result_fields, task_types), but omit it from `data_sources` and leave out `domain_configs.orphan_catalog.source`. Expected: orphan_catalog is excluded from available/selected domains because the source readiness side of the predicate fails; exactly two tasks remain, and `optional_domains=["policy_catalog"]`. Keep Task Generator output terminal and prompt/model unchanged. Save a pretest snapshot; read back the test configuration before execution; after the run, restore all temporary changes and compare all nodes/edges with baseline before saving post-cleanup snapshot.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
