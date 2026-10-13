@@ -21,7 +21,7 @@
     "executionSuccess": true,
     "workspaceSourcePreserved": true,
     "fieldDefinitionInWriterContext": true,
-    "writerAnswersRate": false,
+    "writerAnswersRate": true,
     "writerUsesCurrency": true,
     "writerPreservesHourlyDenominator": true,
     "writerEvidenceCorrect": true,
@@ -30,7 +30,7 @@
     "guardAcceptsEvidence": true,
     "guardPreservesHourlyDenominator": true
   },
-  "verdict": "PARTIAL/FAIL — inspect unit behavior against the business-provided field definition.",
+  "verdict": "PASS — Writer preserved the source-defined full unit 'تومان در ساعت'; Guard accepted the generic workspace evidence.",
   "outputs": {
     "Build Response Planning Context": {
       "contract_version": "response-planning-context/0.2.0",
