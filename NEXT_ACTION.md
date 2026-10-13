@@ -1,5 +1,20 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
+## Latest checkpoint — T-190 projection confirmed; Groq call failed; cleanup verified (Execution 2482; 2026-10-13)
+
+The pre-model input projection accepted `service_catalog` through `domain_configs.service_catalog.source` even though service_catalog was absent from `data_sources`. The recorded model request included three domains with the expected roles. However, the Groq call failed on all three attempts with a TLS/network connection error, so task generation and final `optional_domains` remain unverified. Cleanup passed exact 72-node / 90-edge baseline comparison; workflow remains inactive/unpublished.
+
+## Next action — retry T-190 after preflight, no prompt changes
+
+1. Read live `bale_crm 2` state and verify the original TEMP code/routes, disabled TEMP nodes, 72 nodes / 90 edges, no activation, and Response Guard disconnected.
+2. Reapply the same synthetic T-190 fixture (from the saved snapshots): required `["asset_catalog","service_catalog"]`, optional `["policy_catalog"]`; service_catalog absent from `data_sources`, but `domain_configs.service_catalog.source="synthetic_service_catalog"` with complete retrieval config.
+3. Before execution, read back the test wiring and confirm Task Generator Agent output is terminal. Do not change the prompt or model.
+4. Run one manual synthetic attempt and capture its model output. Accept only if exactly three tasks appear with asset_catalog|required, service_catalog|required, policy_catalog|optional and `optional_domains=["policy_catalog"]`.
+5. If TLS fails again, do not retry repeatedly or proceed to T-191; retain the error evidence, clean up and investigate Groq connectivity separately.
+6. On success or failure, restore the exact baseline and verify all nodes/edges against the saved T-190 pretest snapshot.
+
+
+
 ## Latest checkpoint — T-190 projection confirmed; Groq call failed; retry T-190 when connectivity returns (2026-10-13)
 
 T-190's model input confirmed the source fallback branch: service_catalog was missing from `data_sources`, but `domain_configs.service_catalog.source` was set and the domain was included in `available_domains` and `selected_domains` as required. However execution 2482 did not produce tasks: Groq request failed after internal retries because the TLS socket disconnected before connection establishment. Record as **projection confirmed, end-to-end test blocked**, not PASS.
