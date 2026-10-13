@@ -804,3 +804,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Snapshots: backups/bale_crm_2_t182_optional_domains_prompt_prepatch_2026-10-13.json; backups/bale_crm_2_t182_optional_domains_prompt_postpatch_pretest_2026-10-13.json; backups/bale_crm_2_t182_execution2474_optional_domains_fixed_precleanup_2026-10-13.json; backups/bale_crm_2_t182_execution2474_optional_domains_fixed_postcleanup_2026-10-13.json.
 - Cleanup/read-back pass: live version aa343a03-4638-4843-9616-298c8b593e02, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; all 90 edges identical to post-patch pretest; new systemMessage rule persists; Task Generator model/temperature unchanged; Customer State cap 768 retained; fail-closed routes intact; Response Guard remains disconnected from sender. No external I/O, sends, publish or activation.
 - Next T-183 checks the strict rule's no-optional control: no optional tasks must yield optional_domains=[].
+
+
+## 8.53 T-183 — Empty optional_domains retained when no optional task exists (Execution 2475; 2026-10-13)
+
+- Replay used one selected/available required domain asset_catalog with no optional domains and the T-182-patched systemMessage. Only the synthetic input/domain config differed; prompt/model/temperature unchanged.
+- **PASS negative control:** Execution 2475 took 1,594 ms; Agent 1,487 ms; model 1,466 ms. Returned exactly one required asset_catalog task with Name = “دفتر آبی A5” and optional_domains = []. No optional task was invented.
+- Snapshots: backups/bale_crm_2_t183_optional_domains_empty_control_pretest_2026-10-13.json; backups/bale_crm_2_t183_execution2475_optional_domains_empty_precleanup_2026-10-13.json; backups/bale_crm_2_t183_execution2475_optional_domains_empty_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: version 5ebd54b6-2074-4c02-8275-a03b7d8defd9, 72 nodes, inactive/unpublished, zero triggers; TEMP disabled/restored; all 90 edges identical; T-182 prompt rule retained; model/temperature unchanged; Customer State cap 768 retained; fail-closed routes intact; Response Guard has no outgoing sender.
+- Next T-184 verifies that two optional tasks generate optional_domains with both names, unique and ordered consistently with tasks.
