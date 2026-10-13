@@ -545,3 +545,16 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - **Regression still required:** T-157-R1 mixed-domain fixture is prepared but not executed during the continuation because the n8n MCP endpoint returned connection failure. Snapshot: `backups/bale_crm_2_t157_mixed_domain_regression_preflight_2026-10-13.json`; recovery checkpoint: `backups/bale_crm_2_t157_r1_mixed_domain_n8n_unavailable_checkpoint_2026-10-13.json`.
 - Before the next execution, re-read live workflow and confirm the expected version. Do not mutate or execute with the live version unavailable.
 
+
+
+## 8.25 Evidence T-157-R1 — mixed-domain answer composition
+
+- The same reusable answerer handled `workspace` and `course_session` in one request with no business-specific prompt change. Writer and Guard correctly produced `250000 تومان در ساعت` and `7 نفر`, citing `SYNTH-WS-R1/Hourly_Rate` and `SYNTH-COURSE-R1/Available_Seats`. Guard passed.
+- Limitation: Strategy’s `sections_to_cover` had the exact record IDs while its top-level `evidence` array was empty; downstream agents reconstructed the correct evidence ledger.
+- Snapshot paths are listed in CURRENT_STATE.md and SESSION_LOG.md.
+
+## 8.26 Evidence T-157-R2 — product truncation control after field-completeness rule
+
+- The T-142 truncated-product regression preserved 6 matching records / 5 supplied / 1 omitted and `incomplete_coverage`; Strategy/Writer stayed partial and Guard disclosed incompleteness and returned `review_required`. No omitted record facts were invented.
+- Limitation: Strategy’s `selected_product_ids` changed one source ID to `SYNTH-PROD-A4-R4`; the parallel section/evidence IDs and final Writer/Guard evidence kept the correct `SYNTH-PROD-A3-R4`. This justifies a Strategy-only exact-ID/ledger consistency rule in T-158.
+- No business/domain-specific prompt change. Workflow remained inactive/unpublished, test harness cleaned up, no real external I/O or outbound messages.
