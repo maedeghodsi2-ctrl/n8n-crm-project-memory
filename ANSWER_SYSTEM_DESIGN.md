@@ -881,3 +881,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Snapshots: `backups/bale_crm_2_t190_config_source_fallback_pretest_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_precleanup_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_postcleanup_2026-10-13.json`.
 - **Cleanup/read-back PASS:** final version `14508a9c-7d5b-45e1-8d78-20c14c39f0cd`, 72 nodes, 90 edges, inactive/unpublished; all nodes/edges exactly match pretest. TEMP nodes/code/routes restored; prompt/model unchanged; Customer State cap 768; fail-closed routes and disconnected Response Guard preserved.
 - Next: retry T-190 only after Groq connectivity recovers. Require a complete 3-task output to claim PASS; do not advance to T-191 first.
+
+## 8.61 T-190 retry — Configured-source fallback fully verified (Execution 2483; 2026-10-13)
+
+- The first run (Execution 2482) confirmed source fallback in the model input but was blocked by three Groq TLS failures and produced no tasks. It is retained as a failed attempt, not a test verdict.
+- **PASS on retry / Execution 2483:** required `["asset_catalog","service_catalog"]`, optional `["policy_catalog"]`; service_catalog was omitted from data_sources but had `domain_configs.service_catalog.source="synthetic_service_catalog"` and a complete retrieval-ready config.
+- Captured input included all three domains in `available_domains`, and selected_domains had asset_catalog|required, service_catalog|required, policy_catalog|optional. The model returned exactly three tasks, with Name filters `دفتر بنفش A4`, `خدمت تنظیم موتور`, and `سیاست گارانتی طلایی`. Top-level `optional_domains=["policy_catalog"]`.
+- Execution 2483 ran 2026-10-13T15:25:13.303Z–15:25:36.625Z (23,322 ms); Task Generator runtime 22,518 ms including retries. Groq attempts 1 and 2 failed TLS; attempt 3 succeeded in 4,571 ms (1,018 prompt / 746 completion tokens). Task Generator Agent was last node; no downstream node ran.
+- Retry snapshots: `backups/bale_crm_2_t190_retry_execution2483_config_source_fallback_precleanup_2026-10-13.json`; `backups/bale_crm_2_t190_retry_execution2483_config_source_fallback_postcleanup_2026-10-13.json`.
+- **Cleanup/read-back PASS:** final version `b2508c58-bcbb-4da2-b093-d8d95cb757f0`, 72 nodes / 90 edges, inactive/unpublished; every node config and edge matches T-190 pretest. TEMP nodes/code/routes restored; prompt/model and Customer State cap 768 unchanged; fail-closed routes and disconnected Response Guard preserved.
+- Next T-191 tests `data_sources.<domain>.source_name` while both `data_sources.<domain>.source` and `domain_configs.<domain>.source` are absent.
