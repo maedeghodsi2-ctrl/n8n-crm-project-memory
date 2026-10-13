@@ -1,0 +1,73 @@
+{
+  "snapshot_type": "prepatch_checkpoint",
+  "test_id": "T-148",
+  "capturedAt": "2026-10-13T05:05:39.318Z",
+  "purpose": "One-node adapter fix: remove the static domain allow-list from Build Answer Context and preserve per-domain coverage and business domain metadata. No evidence/strategy/writer/guard change.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "8bed6fee-2c91-42ca-af56-9ce57c2cbded",
+    "updatedAt": "2026-10-13T05:02:52.983Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "target": {
+    "name": "Build Answer Context",
+    "parameters": {
+      "jsCode": "\nconst x=$input.first()?.json||{};\nif(x.contract_version!==\"retrieval-aggregation/1.0.0\")throw new Error(\"Expected retrieval-aggregation/1.0.0\");\nconst O=v=>v&&typeof v===\"object\"&&!Array.isArray(v)?v:{},A=v=>Array.isArray(v)?v:[];\nconst S=(v,n=300)=>typeof v===\"string\"?v.slice(0,n):v;\nfunction C(v,d=0){if(v==null||typeof v===\"number\"||typeof v===\"boolean\")return v;if(typeof v===\"string\")return S(v);if(d>3)return Array.isArray(v)?v.length:\"[object]\";if(Array.isArray(v))return v.slice(-10).map(z=>C(z,d+1));const o={};for(const[k,z]of Object.entries(v).slice(0,35)){if(/raw_payload|embedding|stack_trace|intermediateSteps|retrieval_diagnostics|^diagnostics$/i.test(k))continue;o[k]=C(z,d+1)}return o}\nconst r=O(x.request),b=O(x.business),c=O(x.customer),cc=O(c.context),ret=O(x.retrieval),k=O(x.knowledge),requested=[...new Set(A(r.requested_domains).map(String))];\nconst facts={};for(const[key,val]of Object.entries(O(cc.facts)).slice(0,20))facts[key]=Array.isArray(val)?val.slice(-3).map(z=>C(z)):C(val);\nconst questions=A(cc.open_questions).filter(q=>!/^(answered|resolved|closed|cancelled|not_needed)$/i.test(String(O(q).status||\"\"))).slice(0,8).map(q=>C(q));\nconst cases=A(cc.active_cases).filter(q=>!/^(resolved|closed|cancelled|complete|completed)$/i.test(String(O(q).status||\"\"))).slice(-4).map(q=>C(q));\nconst turns=A(O(cc.recent_turns).items).slice(-4).map(t=>({turn_id:O(t).turn_id??null,customer_message:S(String(O(t).customer_message||\"\"),160),assistant_response:S(String(O(t).assistant_response||\"\"),120),created_at:O(t).created_at??null}));\nconst dm={};for(const d of[\"product\",\"service\",\"crm\",\"general\",\"technical_specs\"]){const m=O(O(ret.domains)[d]);dm[d]={status:m.status||(requested.includes(d)?\"missing_result\":\"not_requested\"),requested:requested.includes(d),required:!!m.required,coverage_complete:!!m.coverage_complete,has_failures:!!m.has_failures,result_count:m.result_count||0,searches:A(m.searches).slice(0,5).map(s=>({status:O(s).status,query:S(String(O(s).query||\"\"),150),record_ids:A(O(s).record_ids).slice(0,10),error:S(String(O(s).error||\"\"),150)}))}}\nconst know={};for(const d of[\"product\",\"service\",\"crm\",\"general\",\"technical_specs\"]){if(!requested.includes(d)){know[d]={records:[],result_count:dm[d].result_count,truncated:false};continue}const rows=A(k[d]);know[d]={records:rows.slice(0,12).map(z=>C(O(z))),result_count:rows.length,truncated:rows.length>12,omitted_count:Math.max(0,rows.length-12)}}\nreturn[{json:{contract_version:\"answer-context/0.1.0\",request:{user_id:r.user_id??null,message:String(r.message||\"\"),user_profile:r.user_profile??null,action:r.action??null,reason:r.reason??null,tasks:A(r.tasks),requested_domains:requested},business:{id:b.id??null,name:b.name??null,type:b.type??null,category:b.category??null,price_currency_unit:b.price_currency_unit??null,summary:S(String(b.summary||\"\"),350),areas:A(b.areas).slice(0,5),goals:A(b.goals).slice(0,6),response_preferences:O(b.response_preferences),supported_domains:A(b.supported_domains)},customer:{user_id:c.user_id??r.user_id??null,exists:!!c.exists,status:c.status??null,flow:c.flow??null,context:{profile:C(cc.profile),facts,preferences:C(cc.preferences),needs:A(cc.needs).slice(-5).map(z=>C(z)),pain_points:A(cc.pain_points).slice(-4).map(z=>C(z)),complaints:C(cc.complaints),current_state:C(cc.current_state),purchase_history:C(cc.purchase_history),service_history:C(cc.service_history),active_cases:cases,recent_turns:{count:turns.length,items:turns},summaries:{conversation_summary:S(String(O(cc.summaries).conversation_summary||\"\"),400),memory_summary:S(String(O(cc.summaries).memory_summary||\"\"),400),customer_insights:S(String(O(cc.summaries).customer_insights||\"\"),250)},open_questions:questions,priority_signals:C(cc.priority_signals),buying_signals:A(cc.buying_signals).slice(-4).map(z=>C(z)),risk_flags:A(cc.risk_flags).slice(-4).map(z=>C(z)),automation_state:C(cc.automation_state),metadata:C(cc.metadata)}},retrieval:{status:ret.status||\"missing_result\",required_retrieval_complete:!!ret.required_retrieval_complete,requested_domains:requested,required_domains:A(ret.required_domains),domains:dm,issues:A(ret.issues).slice(0,8).map(i=>({code:O(i).code||\"unknown_issue\",domain:O(i).domain||null,required:!!O(i).required}))},knowledge:know}}];\n"
+    },
+    "connections": {
+      "main": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Product Requested",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Service Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "safetyChecks": {
+    "baselineVersion": true,
+    "inactive": true,
+    "unpublished": true,
+    "triggerCountZero": true,
+    "nodeCount71": true,
+    "tempDisabled": true,
+    "originalTempCode": true,
+    "routeRestored": true,
+    "guardDisconnected": true
+  },
+  "priorTestSnapshot": "backups/bale_crm_2_t147_workspace_domain_baseline_execution2430_postcleanup_2026-10-13.json",
+  "workspaceFixture": "backups/bale_crm_2_t147_workspace_domain_baseline_preflight_2026-10-13.json",
+  "invariantNodes": [
+    "CRM Question Prioritizer",
+    "Product Evidence Analyst",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "invariants": "All invariant node parameters and prompts must remain unchanged. The T-145 generic coverage rule remains present."
+}
