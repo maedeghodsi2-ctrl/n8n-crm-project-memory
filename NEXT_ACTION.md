@@ -1,18 +1,16 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-190 PASS on retry; T-191 next (Execution 2483; 2026-10-13)
+## Latest checkpoint — T-191 projection confirmed, model blocked; cleanup verified (Execution 2484; 2026-10-13)
 
-T-190's positive `domain_configs[domain].source` fallback is now fully verified. Execution 2483 succeeded on the third Groq subrun and returned exactly three tasks: asset_catalog|required, service_catalog|required, policy_catalog|optional; `optional_domains=["policy_catalog"]`. The previous Execution 2482 was a TLS-blocked first attempt only and did not produce tasks.
+T-190 completed successfully on retry (Execution 2483). T-191 tested the next source fallback: service_catalog existed in data_sources with `source_name="synthetic_service_catalog"` only; both data_sources.source and domain_configs.source were absent. The actual model input admitted service_catalog in available/selected domains with the expected required role. However all three Groq calls failed TLS and no task JSON was produced. Record T-191 as **projection confirmed / end-to-end blocked**, not PASS.
 
-Cleanup/read-back PASS: version `b2508c58-bcbb-4da2-b093-d8d95cb757f0`, 72 nodes / 90 edges; all node configs and edges match pretest exactly. Inactive/unpublished; TEMP nodes disabled and original routes/code restored; prompt/model and Customer State cap 768 unchanged; fail-closed Switch routes intact; Response Guard disconnected.
+The controlled retry's workflow-update request was blocked by the tool's safety checks before applying any changes. A fresh read verified the workflow stayed clean. Cleanup/read-back PASS: version `7605d8eb-e2bf-4dd7-ad41-6326509325bd`, 72 nodes / 90 edges, inactive/unpublished; every node and edge matches the pretest baseline exactly. TEMP nodes disabled, original input/routes restored, prompt/model and Customer State cap 768 unchanged, fail-closed Switch routes intact, Response Guard disconnected.
 
-## Next action — T-191 data_sources.source_name fallback
-Test the next term in the existing source-presence OR expression, with a synthetic fixture:
-- Required: `["asset_catalog","service_catalog"]`; optional: `["policy_catalog"]`.
-- Keep asset_catalog and policy_catalog fully configured.
-- Put service_catalog in `data_sources` with `source_name:"synthetic_service_catalog"` only. Deliberately omit `data_sources.service_catalog.source` and `domain_configs.service_catalog.source`; keep record_id/retrieval/filter_fields/result_fields/task_types complete in domain_configs.
-- Expected actual model input includes all three domains with required/required/optional roles; output has exactly three tasks and `optional_domains=["policy_catalog"]`.
-- Before changing anything, read the live workflow and save a full snapshot. Read back the fixture and terminal routing before execution. After run, restore exact TEMP code/disabled flags/routes and compare every node/edge to pretest. Keep inactive/unpublished; no real data or outbound message.
+## Next action — resume T-191 safely
+1. Read live state for `5JoiNHqrA5YFLnYS` and compare against `backups/bale_crm_2_t191_source_name_fallback_pretest_2026-10-13.json`.
+2. Retry the same synthetic fixture only when the workflow update is allowed and Groq network connectivity is stable. Keep service_catalog configured with `data_sources.service_catalog.source_name` only; no `data_sources.service_catalog.source` and no `domain_configs.service_catalog.source`.
+3. Expected Task Generator output is exactly 3 tasks: asset_catalog|required, service_catalog|required, policy_catalog|optional; `optional_domains=["policy_catalog"]`.
+4. Read back the test wiring before execution; keep output terminal, do not change the prompt/model, and after execution restore the TEMP input code, disable TEMP nodes, restore permanent routes, and verify exact baseline equivalence. Do not advance to T-192 until T-191 has a valid three-task output. Do not bypass any tool safety block.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
