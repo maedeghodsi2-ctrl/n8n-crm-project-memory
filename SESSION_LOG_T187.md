@@ -3,24 +3,23 @@
 ## Objective
 Verify that Planner-selected domains absent from business configuration are filtered before the Task Generator model call.
 
-## Fixture
-Synthetic-only input. Required domains: `["asset_catalog","ghost_catalog"]`. Optional domains: `["policy_catalog","ghost_catalog"]`. Synthetic data_sources and domain_configs included only asset_catalog and policy_catalog; ghost_catalog was intentionally unconfigured. TEMP input routed directly to Task Generator Agent and the Agent output was terminal.
+## Fixture and execution
+- Required: `["asset_catalog","ghost_catalog"]`; optional: `["policy_catalog","ghost_catalog"]`. Only asset_catalog and policy_catalog were configured.
+- Execution 2479: manual, success; 2026-10-13T14:40:19.173Z–14:40:22.373Z; total 3,200 ms.
+- Captured model input contained selected_domains only asset_catalog|required and policy_catalog|optional, and available_domains only asset_catalog/policy_catalog. ghost_catalog did not reach the model.
+- Output JSON contained exactly two tasks: asset_catalog|required with Name `دفتر سبز A4`; policy_catalog|optional with Name `ضمانت سه‌ماهه`; `optional_domains=["policy_catalog"]`.
+- Task Generator runtime 3,000 ms; model 2,979 ms; 949 prompt / 604 completion tokens. Last node: Task Generator Agent. No downstream node or real-data I/O ran.
 
-## Result — Logic PASS
-- Execution: 2479, manual, success.
-- Start: 2026-10-13T14:40:19.173Z; stop: 2026-10-13T14:40:22.373Z; duration 3,200 ms.
-- Last executed node: Task Generator Agent. Confirmed data paths included TEMP Caller Test Input, Task Generator Agent and Groq Chat Model2.
-- Captured model input contained selected_domains only asset_catalog|required and policy_catalog|optional; available_domains contained only those configured domains. ghost_catalog was absent from the model input.
-- Output JSON: exactly two tasks; asset_catalog|required with Name filter `دفتر سبز A4`; policy_catalog|optional with Name filter `ضمانت سه‌ماهه`; top-level `optional_domains=["policy_catalog"]`.
-- Task Generator runtime: 3,000 ms. Model call: 2,979 ms, 949 prompt tokens / 604 completion tokens.
-- No real data, retrieval, relation enforcement, external message or publication path ran.
+## Snapshots
+- Pretest: `backups/bale_crm_2_t187_unconfigured_domain_omission_pretest_2026-10-13.json`.
+- Pre-cleanup: `backups/bale_crm_2_t187_unconfigured_domain_omission_precleanup_2026-10-13.json`.
+- Post-cleanup: `backups/bale_crm_2_t187_execution2479_unconfigured_domain_omission_postcleanup_2026-10-13.json`.
 
-## Recovery snapshots
-- Pretest: `backups/bale_crm_2_t187_unconfigured_domain_omission_pretest_2026-10-13.json`, baseline live version `7bdaa2dc-b5ce-4d4e-b734-c2dda809fae0`, 72 nodes / 90 edges, TEMP nodes disabled and original route restored.
-- Pre-cleanup: `backups/bale_crm_2_t187_unconfigured_domain_omission_precleanup_2026-10-13.json`, temporary version `3cd80205-2ce0-4a74-b482-ed842b720d5a`, 72 nodes / 89 edges, TEMP nodes enabled, input direct to Task Generator, Agent output disconnected.
+## Cleanup/read-back — PASS
+- Final live version: `1add1c7e-6086-447b-83c2-6640c02f8969`; updatedAt `2026-10-13T14:43:52.607Z`; 72 nodes, 90 edges; inactive/unpublished, activeVersionId=null, triggerCount=0.
+- All 90 connections matched the pretest snapshot exactly; all nodes and node parameters matched exactly. Both TEMP nodes disabled; original TEMP Input code restored; `TEMP Caller Test Input → Identify Business` restored; temporary input → Task Generator removed; `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` restored.
+- Prompt/model settings unchanged; Customer State cap 768; Switch outputs 3/5 fail-closed; Response Guard has no outgoing connection.
+- A prior cleanup attempt returned a connection error, but a successful fresh read proved it had not committed. A subsequent cleanup after that read applied six operations and passed full read-back. No write was repeated blindly.
 
-## Cleanup uncertainty — do not repeat blindly
-A cleanup write was requested to restore the exact original TEMP input code, disable both TEMP nodes, remove TEMP Input → Task Generator, restore TEMP Input → Identify Business, and restore Task Generator → Enforce Configured Relation Filters. The tool returned a connection error. Subsequent read-only workflow reads also failed. The cleanup may have committed despite the error, so the current live workflow state is UNKNOWN. Execution history still confirms 2479 success but does not reveal current draft graph.
-
-## Next action
-Read only: retrieve live details for `5JoiNHqrA5YFLnYS`. Compare live code, disabled flags, connections and version against the pretest snapshot. Do not rerun T-187 and do not resend cleanup before knowing the current state. If the workflow is already restored, verify baseline equivalence and save a post-cleanup snapshot. Otherwise apply only missing reversions, then verify 72 nodes / 90 baseline edges, TEMP disabled, original code, permanent route restored, fail-closed Switch outputs intact, Customer State token cap 768, and Response Guard disconnected. Keep inactive/unpublished.
+## Next action — T-188
+Test an incomplete but present domain config: required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Configure asset_catalog/policy_catalog fully; include service_catalog in both data_sources and domain_configs but omit `retrieval`, `record_id`, and `result_fields` from service_catalog. Expected: service_catalog excluded before the model, exactly two tasks, optional_domains=`["policy_catalog"]`. Snapshot before changes; direct TEMP input to Task Generator with output terminal; preserve prompt/model; cleanup and compare all graph/node configuration against baseline.
