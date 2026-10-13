@@ -1,0 +1,120 @@
+{
+  "test_id": "T-165",
+  "title": "Direct synthetic technical_specs Switch-route verification",
+  "date": "2026-10-13",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2"
+  },
+  "execution": {
+    "id": "2457",
+    "mode": "manual",
+    "status": "error",
+    "startedAt": "2026-10-13T11:17:59.564Z",
+    "stoppedAt": "2026-10-13T11:18:59.836Z",
+    "lastNodeExecuted": "Customer State & Style Analyst",
+    "error": {
+      "name": "NodeOperationError",
+      "message": "Request timed out.",
+      "node": "Customer State & Style Analyst"
+    }
+  },
+  "fixture": {
+    "User_ID": "synthetic-t165",
+    "User_Message": "فشار کاری استاندارد مدل X چقدر است؟",
+    "task": {
+      "domain": "technical_specs",
+      "task_role": "required",
+      "task_type": "search",
+      "mission": "Retrieve working pressure for model X",
+      "filters": {
+        "Model": "Model X",
+        "Specification": "working pressure"
+      },
+      "execution_route": "technical_specs"
+    },
+    "business_config_has_onlyDomain": "technical_specs",
+    "realUserData": false
+  },
+  "evidence": {
+    "switch": {
+      "status": "success",
+      "routeOutputIndex": 3,
+      "selectedOutputItemCount": 1,
+      "otherOutputItemCounts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "4": 0,
+        "5": 0
+      }
+    },
+    "unsupportedDomainLookup": {
+      "status": "success",
+      "sourceNode": "Switch",
+      "sourceOutputIndex": 3,
+      "domain": "technical_specs",
+      "lookup_route_status": "unsupported",
+      "count": 0,
+      "records": [],
+      "error": {
+        "code": "unsupported_lookup_route",
+        "domain": "technical_specs",
+        "message": "No configured lookup route exists for domain \"technical_specs\". No external lookup was attempted."
+      }
+    },
+    "knowledgeBuilder": {
+      "status": "success",
+      "contract_version": "retrieval-aggregation/1.0.0",
+      "retrievalStatus": "failed",
+      "requiredRetrievalComplete": false,
+      "requestedDomains": [
+        "technical_specs"
+      ],
+      "failedDomains": [
+        "technical_specs"
+      ],
+      "technicalSpecsStatus": "error",
+      "resultCount": 0,
+      "errors": [
+        "No configured lookup route exists for domain \"technical_specs\". No external lookup was attempted."
+      ]
+    },
+    "buildAnswerContext": {
+      "status": "success",
+      "contract_version": "answer-context/0.1.0",
+      "retrievalStatus": "failed",
+      "requestedDomains": [
+        "technical_specs"
+      ],
+      "requiredLookupError": true
+    },
+    "customerStateAndStyleAnalyst": {
+      "status": "error",
+      "executionTimeMs": 60017,
+      "error": "Request timed out."
+    },
+    "responseStrategyWriterGuard": {
+      "status": "not_reached"
+    }
+  },
+  "classification": {
+    "switchTechnicalSpecsRoute": "PASS",
+    "failClosedUnsupportedRetrieval": "PASS",
+    "fullTechnicalSpecsPlannerToGuard": "NOT_VERIFIED",
+    "reason": "Planner successfully selected technical_specs in Execution 2456, but Task Generator timed out before Switch. Execution 2457 directly tested the Switch route and reached Knowledge Builder, but downstream Customer State & Style Analyst timed out before Strategy/Writer/Guard."
+  },
+  "safety": {
+    "syntheticOnly": true,
+    "realLookupExecuted": false,
+    "googleSheetsCRMQdrantIO": false,
+    "outboundMessageSent": false,
+    "workflowPublishedOrActivated": false,
+    "temporaryLookupRoutesIsolatedDuringTest": true
+  },
+  "snapshots": [
+    "backups/bale_crm_2_t165_direct_switch_technical_specs_pretest_2026-10-13.json",
+    "backups/bale_crm_2_t165_execution2457_direct_switch_precleanup_2026-10-13.json",
+    "backups/bale_crm_2_t165_execution2457_live_postcleanup_2026-10-13.json"
+  ]
+}
