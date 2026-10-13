@@ -1,13 +1,13 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-188 PASS; T-189 next (Execution 2480; 2026-10-13)
+## Latest checkpoint — T-189 PASS; T-190 next (Execution 2481; 2026-10-13)
 
-T-187 confirmed omission of a selected domain absent from configuration. T-188 confirmed omission of a domain present in both `data_sources` and `domain_configs` but not retrieval-ready because all of `retrieval`, `record_id`, and `result_fields` were absent. Both executions emitted exactly asset_catalog|required and policy_catalog|optional; `optional_domains=["policy_catalog"]`.
+T-187, T-188 and T-189 each confirmed omission of an unavailable domain under a distinct condition: completely unconfigured; present but missing retrieval readiness; and retrieval-ready but missing any source declaration. Each returned only asset_catalog|required and policy_catalog|optional, with `optional_domains=["policy_catalog"]`.
 
-T-188 cleanup/read-back PASS: version `22ea72d8-bd4c-44ac-bcb2-b2809ba90556`, 72 nodes / 90 edges, inactive/unpublished. All nodes and all edges equal the full pretest snapshot. TEMP nodes disabled, original code/routes restored, Task Generator prompt/model and Customer State cap 768 unchanged, fail-closed Switch outputs intact, Response Guard disconnected.
+T-189 cleanup/read-back PASS: version `32a2e7b0-6dff-4e1e-b8ec-bb60fc14c6d4`, 72 nodes / 90 edges, inactive/unpublished. All nodes and edges match pretest exactly; TEMP nodes disabled, original code/routes restored, prompt/model and Customer State cap 768 unchanged, fail-closed Switch outputs intact, Response Guard disconnected.
 
-## Next action — T-189 source readiness gate
-Synthetic fixture: required `["asset_catalog","orphan_catalog"]`, optional `["policy_catalog"]`. Configure asset_catalog and policy_catalog normally. Put a fully retrieval-ready config for orphan_catalog in `domain_configs` (record_id, retrieval, filter_fields, result_fields, task_types), but omit it from `data_sources` and leave out `domain_configs.orphan_catalog.source`. Expected: orphan_catalog is excluded from available/selected domains because the source readiness side of the predicate fails; exactly two tasks remain, and `optional_domains=["policy_catalog"]`. Keep Task Generator output terminal and prompt/model unchanged. Save a pretest snapshot; read back the test configuration before execution; after the run, restore all temporary changes and compare all nodes/edges with baseline before saving post-cleanup snapshot.
+## Next action — T-190 configured-source fallback
+Synthetic fixture: required `["asset_catalog","service_catalog"]`, optional `["policy_catalog"]`. Configure asset_catalog/policy_catalog normally. Omit service_catalog from `data_sources`, but put a complete `domain_configs.service_catalog` containing `source:"synthetic_service_catalog"`, `record_id`, `retrieval`, `filter_fields`, `result_fields`, and `task_types`. The source-presence predicate should accept it via config.source, so expected model input includes asset_catalog|required, service_catalog|required, policy_catalog|optional; exactly three tasks; `optional_domains=["policy_catalog"]`. Keep the output terminal and prompt/model unchanged; snapshot before test, read back prior to execution, then restore and verify exact baseline graph/node configuration.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
