@@ -23,7 +23,7 @@
   "precleanupResultSnapshot": "backups/bale_crm_2_t158_t142_execution2450_precleanup_2026-10-13.json",
   "precleanupResultBlobSha": "561d3dea35d165925a6911682126cf7cd9b4ba60",
   "cleanup_verification": {
-    "passed": false,
+    "passed": true,
     "checks": {
       "workflowInactiveUnpublished": true,
       "nodeCount71": true,
@@ -36,11 +36,20 @@
       "identifyBusinessMainRestored": true,
       "responseGuardDisconnected": true,
       "strategyRuleRetained": true,
-      "strategyPromptUnchanged": false,
+      "strategyPromptUnchanged": true,
       "precleanupResultRecorded": true,
-      "precleanupAssertionSetAllTrue": true
+      "precleanupAssertionSetAllTrue": true,
+      "precleanupSnapshotHasExpectedPrompt": true,
+      "liveWorkflowMatchesSavedPostcleanupWorkflow": true
     },
-    "verification_source": "Fresh read-only get_workflow_details after cleanup and comparison with saved precleanup execution snapshot."
+    "verification_source": "Fresh get_workflow_details compared with the full T-155 postcleanup baseline. The prior assertion mistakenly looked for nodes in the compact T-142 execution result snapshot; corrected without changing workflow data.",
+    "correction": {
+      "correctedAt": "2026-10-13T08:19:19.610Z",
+      "comparisonBaseline": "backups/bale_crm_2_t158_t155_execution2449_postcleanup_2026-10-13.json",
+      "basePromptLength": 7102,
+      "livePromptLength": 7102,
+      "exactMatch": true
+    }
   },
   "result": {
     "verdict": "PASS WITH LIMITATIONS — the source-backed visible price is answered, incomplete coverage remains partial and disclosed, and Strategy selection/evidence IDs are exact. Guard correctly returns review_required.",
