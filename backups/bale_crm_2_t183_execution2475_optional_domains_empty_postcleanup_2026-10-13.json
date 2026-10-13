@@ -1,0 +1,170 @@
+{
+  "captured_at": "2026-10-13T13:38:00Z",
+  "purpose": "T-183 post-cleanup verification against pretest baseline.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "5ebd54b6-2074-4c02-8275-a03b7d8defd9",
+    "updatedAt": "2026-10-13T13:37:49.151Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "aa343a03-4638-4843-9616-298c8b593e02",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "temp": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+  },
+  "prompt": {
+    "taskGeneratorSystemMessageLength": 2941,
+    "optionalDomainContractPresent": true
+  },
+  "models": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosed": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    }
+  ],
+  "execution": {
+    "id": "2475",
+    "status": "success",
+    "startedAt": "2026-10-13T13:37:00.996Z",
+    "stoppedAt": "2026-10-13T13:37:02.590Z",
+    "lastNodeExecuted": "Task Generator Agent",
+    "input": {
+      "User_ID": "synthetic-t183",
+      "User_Message": "لطفاً دفتر آبی A5 رو پیدا کن.",
+      "User_Profile": "synthetic_t183",
+      "customer_exists": false,
+      "customer_status": "new",
+      "crm_rows": 0,
+      "flow": "synthetic_test",
+      "action": "task_generator_optional_domains_empty_control",
+      "reason": "synthetic_regression_only",
+      "output": "{\"planner_status\":\"ready\",\"required_domains\":[\"asset_catalog\"],\"optional_domains\":[]}",
+      "customer_context": {
+        "profile": {
+          "test_only": true
+        },
+        "facts": {},
+        "preferences": {},
+        "needs": [],
+        "pain_points": [],
+        "current_state": {
+          "stage": "inquiry"
+        },
+        "active_cases": [],
+        "recent_turns": {
+          "count": 0,
+          "items": []
+        },
+        "summaries": {
+          "conversation_summary": "Synthetic no-optional domain control."
+        },
+        "open_questions": [],
+        "metadata": {
+          "test_only": true
+        }
+      },
+      "business_id": "SYNTH-T183",
+      "business_name": "Synthetic Generic Catalog",
+      "business_type": "reference_catalog",
+      "business_config": {
+        "business_id": "SYNTH-T183",
+        "business": {
+          "name": "Synthetic Generic Catalog",
+          "type": "reference_catalog",
+          "category": "test"
+        },
+        "data_sources": {
+          "asset_catalog": {
+            "source_name": "synthetic_assets",
+            "source": "synthetic_assets"
+          }
+        },
+        "domain_configs": {
+          "asset_catalog": {
+            "source": "synthetic_assets",
+            "record_id": "Asset_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Asset_ID",
+              "Name",
+              "Category"
+            ],
+            "task_types": [
+              "search"
+            ]
+          }
+        },
+        "field_mappings": {
+          "asset_catalog": {
+            "Name": "Name"
+          }
+        },
+        "relation_rules": {},
+        "indexer_configs": {},
+        "capabilities": {
+          "domains": [
+            "asset_catalog"
+          ]
+        }
+      }
+    },
+    "agentRuns": [
+      {
+        "status": "success",
+        "executionTime": 1487,
+        "output": "{\"tasks\":[{\"domain\":\"asset_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Find the asset with Name matching \\\"دفتر آبی A5\\\"\",\"filters\":{\"Name\":\"دفتر آبی A5\"}}],\"optional_domains\":[]}"
+      }
+    ],
+    "modelRuns": [
+      {
+        "status": "success",
+        "executionTime": 1466,
+        "output": "{\"tasks\":[{\"domain\":\"asset_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Find the asset with Name matching \\\"دفتر آبی A5\\\"\",\"filters\":{\"Name\":\"دفتر آبی A5\"}}],\"optional_domains\":[]}"
+      }
+    ]
+  }
+}
