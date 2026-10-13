@@ -1,0 +1,82 @@
+{
+  "snapshot_type": "postcleanup_checkpoint",
+  "test_id": "T-154",
+  "execution_id": "2443",
+  "capturedAt": "2026-10-13T06:52:32.418Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "c710ba3f-017b-4157-9c62-29909ffa94bf",
+    "updatedAt": "2026-10-13T06:52:15.800Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalTempCode": true,
+      "routeRestored": true,
+      "testRouteRemoved": true,
+      "guardDisconnected": true,
+      "writerIntegrityRuleRetained": true,
+      "writerUnitRuleRetained": true,
+      "workspaceFixturePassed": true,
+      "productRegressionPassed": true,
+      "coursePlanningDomain": true,
+      "courseWriterAnswer": true,
+      "courseEvidenceId": true,
+      "courseEvidenceField": true,
+      "courseGuardPass": true,
+      "noEvidenceIdError": true,
+      "nonTargetNodesUnchanged": true
+    },
+    "invariant_node_parameters": {
+      "Build Answer Context": true,
+      "Build Response Planning Context": true,
+      "Response Strategy Agent": true,
+      "Build Response Writer Context": true,
+      "Response Writer Agent": true,
+      "Response Guard": true,
+      "CRM Question Prioritizer": true,
+      "Product Evidence Analyst": true,
+      "Service Evidence Analyst": true
+    }
+  },
+  "fixture": "backups/bale_crm_2_t154_course_session_nonprice_preflight_2026-10-13.json",
+  "execution_result": "backups/bale_crm_2_t154_course_session_execution2443_precleanup_2026-10-13.json",
+  "result": {
+    "assertions_corrected": {
+      "writerAnswersValue": "PASS — output contains Persian digit ۷ (or ASCII 7) and the requested unit نفر.",
+      "allOtherAssertions": "PASS"
+    },
+    "observed_answer": "کلاس سفالگری عصر جمعه ۷ نفر جای خالی دارد.",
+    "observed_evidence": [
+      {
+        "domain": "course_session",
+        "record_ids": [
+          "SYNTH-COURSE-R1"
+        ],
+        "fields": [
+          "Available_Seats"
+        ]
+      }
+    ],
+    "guard_status": "passed",
+    "guard_diagnostics": [],
+    "verdict": "PASS — unseen non-price domain course_session answered from supplied Available_Seats data; record/field evidence validated; Guard passed."
+  },
+  "safety": {
+    "noRealExternalIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
