@@ -1,0 +1,185 @@
+{
+  "snapshot_type": "T-143 retry execution failure evidence before cleanup",
+  "test_id": "T-143",
+  "capturedAt": "2026-10-13T04:11:07.642Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "35c9490f-34ba-44df-90bb-a877b6feb76e",
+    "updatedAt": "2026-10-13T04:10:22.583Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "execution": {
+    "id": "2426",
+    "status": "error",
+    "mode": "manual",
+    "startedAt": "2026-10-13T04:10:33.579Z",
+    "stoppedAt": "2026-10-13T04:10:39.346Z",
+    "lastNodeExecuted": "Customer State & Style Analyst",
+    "error": null
+  },
+  "runData": [
+    {
+      "name": "TEMP Caller Test Input",
+      "status": "success",
+      "executionTime": 473,
+      "source": [
+        {
+          "previousNode": "TEMP Caller Test Trigger",
+          "previousNodeOutput": 0,
+          "previousNodeRun": 0
+        }
+      ],
+      "outputKeys": [
+        "contract_version",
+        "request",
+        "business",
+        "customer",
+        "retrieval",
+        "knowledge"
+      ],
+      "outputSummary": {
+        "contract_version": "retrieval-aggregation/1.0.0",
+        "message": "قیمت دفتر طراحی A3 چنده؟",
+        "requested_domains": [
+          "product"
+        ],
+        "productRows": 5,
+        "result_count": 6,
+        "omitted_count": 1
+      },
+      "error": null
+    },
+    {
+      "name": "Build Answer Context",
+      "status": "success",
+      "executionTime": 104,
+      "source": [
+        {
+          "previousNode": "TEMP Caller Test Input",
+          "previousNodeOutput": 0,
+          "previousNodeRun": 0
+        }
+      ],
+      "outputKeys": [
+        "contract_version",
+        "request",
+        "business",
+        "customer",
+        "retrieval",
+        "knowledge"
+      ],
+      "outputSummary": {
+        "contract_version": "answer-context/0.1.0",
+        "message": "قیمت دفتر طراحی A3 چنده؟",
+        "requested_domains": [
+          "product"
+        ],
+        "productStatus": "partial",
+        "productResultCount": 6,
+        "productRows": 5
+      },
+      "error": null
+    },
+    {
+      "name": "Customer State & Style Analyst",
+      "status": "error",
+      "executionTime": 5150,
+      "source": [
+        {
+          "previousNode": "Build Answer Context",
+          "previousNodeOutput": 0,
+          "previousNodeRun": 0
+        }
+      ],
+      "outputKeys": [],
+      "error": {
+        "name": "NodeOperationError",
+        "message": "Connection error.",
+        "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+        "context": {},
+        "stack": "NodeOperationError: Connection error.\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:118:11\n    at Array.forEach (<anonymous>)\n    at executeBatch (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:107:15)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.toolsAgentExecute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/execute.ts:93:8)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/V3/AgentV3.node.ts:155:10)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modul"
+      }
+    },
+    {
+      "name": "Groq - Customer State [GPT-OSS-120B]",
+      "status": "error",
+      "executionTime": 5080,
+      "source": [
+        {
+          "previousNode": "Customer State & Style Analyst",
+          "previousNodeRun": 0
+        }
+      ],
+      "outputKeys": [],
+      "error": {
+        "name": "NodeApiError",
+        "message": "Connection error.",
+        "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+        "context": {},
+        "stack": ""
+      }
+    }
+  ],
+  "failedNode": {
+    "name": "Customer State & Style Analyst",
+    "error": {
+      "name": "NodeOperationError",
+      "message": "Connection error.",
+      "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+      "context": {},
+      "stack": "NodeOperationError: Connection error.\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:118:11\n    at Array.forEach (<anonymous>)\n    at executeBatch (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:107:15)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.toolsAgentExecute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/execute.ts:93:8)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/V3/AgentV3.node.ts:155:10)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modul"
+    },
+    "status": "error",
+    "executionTime": 5150,
+    "source": [
+      {
+        "previousNode": "Build Answer Context",
+        "previousNodeOutput": 0,
+        "previousNodeRun": 0
+      }
+    ]
+  },
+  "groqSubrun": {
+    "runCount": 1,
+    "lastError": {
+      "name": "NodeApiError",
+      "message": "Connection error.",
+      "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+      "context": {},
+      "stack": ""
+    },
+    "status": "error"
+  },
+  "runDataNodeNames": [
+    "TEMP Caller Test Input",
+    "Build Answer Context",
+    "Customer State & Style Analyst",
+    "Groq - Customer State [GPT-OSS-120B]"
+  ],
+  "safetyAtFailure": {
+    "tempTriggerDisabled": false,
+    "tempInputDisabled": false,
+    "tempInputCode": "const payload = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"synthetic-t134\",\"message\":\"قیمت دفتر طراحی A3 چنده؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"product\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Return the source-backed price of the requested A3 drawing notebook. A single matching source record is available with a numeric Price. Do not infer or invent an amount or currency.\",\"filters\":{\"category\":\"لوازم‌التحریر\",\"name\":\"دفتر طراحی\",\"size\":\"A3\"},\"execution_route\":\"product\"}],\"requested_domains\":[\"product\"]},\"business\":{\"id\":\"SYNTH-T120\",\"name\":\"محیط آزمون مصنوعی\",\"type\":\"retail\",\"category\":\"لوازم‌التحریر\",\"price_currency_unit\":\"تومان\",\"summary\":\"Synthetic stationery retailer; exactly one matching source record with known numeric Price.\",\"areas\":[\"دفتر طراحی\",\"نوشت‌افزار\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\"]},\"customer\":{\"user_id\":\"synthetic-t134\",\"exists\":true,\"status\":\"returning\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"Synthetic T-134 direct price inquiry; one matching record has a numeric source-backed Price.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true}}},\"retrieval\":{\"status\":\"partial\",\"required_retrieval_complete\":false,\"requested_domains\":[\"product\"],\"required_domains\":[\"product\"],\"domains\":{\"product\":{\"status\":\"partial\",\"requested\":true,\"required\":true,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":6,\"searches\":[{\"status\":\"partial\",\"query\":\"دفتر طراحی A3\",\"record_ids\":[\"SYNTH-PROD-A3-R1\",\"SYNTH-PROD-A3-R2\",\"SYNTH-PROD-A3-R3\",\"SYNTH-PROD-A3-R4\",\"SYNTH-PROD-A3-R5\",\"SYNTH-PROD-A3-R6-OMITTED\"],\"result_count\":6,\"returned_count\":5,\"omitted_count\":1,\"truncated\":true}],\"truncated\":true,\"omitted_count\":1},\"service\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]}},\"issues\":[\"Product lookup was truncated before answer-layer analysis: 6 matching result IDs, 5 records supplied, 1 omitted.\"]},\"knowledge\":{\"customer\":{},\"product\":[{\"Product_ID\":\"SYNTH-PROD-A3-R1\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 1 of 5; numeric price 89000\"},{\"Product_ID\":\"SYNTH-PROD-A3-R2\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 2 of 5; numeric price 89000\"},{\"Product_ID\":\"SYNTH-PROD-A3-R3\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 3 of 5; numeric price 89000\"},{\"Product_ID\":\"SYNTH-PROD-A3-R4\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 4 of 5; numeric price 89000\"},{\"Product_ID\":\"SYNTH-PROD-A3-R5\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم‌التحریر\",\"Price\":89000,\"Inventory\":4,\"Brand\":null,\"Description\":\"Synthetic T-142 visible record 5 of 5; numeric price 89000\"}],\"service\":[],\"crm\":[],\"general\":[],\"technical_specs\":[],\"found_domains\":[\"product\"],\"retrieval_diagnostics\":{\"input_item_count\":1,\"requested_domains\":[\"product\"],\"domain_attempt_counts\":{\"product\":1},\"domain_result_counts\":{\"product\":1},\"has_failures\":false,\"issues\":[]}}};\nreturn [{ json: payload }];",
+    "tempInputConnections": {
+      "main": [
+        [
+          {
+            "node": "Build Answer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "responseGuardOut": null,
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0
+  },
+  "fixture": "backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json",
+  "verdict": "T-143 UNTESTED/BLOCKED IN THIS RUN: Product Evidence Analyst was not reached; do not interpret as prompt pass/fail."
+}
