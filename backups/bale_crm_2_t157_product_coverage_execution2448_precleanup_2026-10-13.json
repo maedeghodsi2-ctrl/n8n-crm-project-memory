@@ -38,9 +38,12 @@
     "guardDisclosure": true,
     "guardReviewRequired": true,
     "guardNoInvalidEvidence": true,
-    "omittedRecordNotInvented": true
+    "omittedRecordNotInvented": true,
+    "strategySelectedProductIdsExact": false,
+    "strategySectionIdsExact": true,
+    "strategyEvidenceIdsExact": true
   },
-  "verdict": "PASS — requested-field completeness rule retained the established partial/truncated product contract.",
+  "verdict": "PASS WITH LIMITATION — final answer/Writer evidence/Guard passed the partial-coverage regression, but Strategy.selected_product_ids contains one unsupported ID (SYNTH-PROD-A4-R4) instead of the supplied SYNTH-PROD-A3-R4. Strategy sections/evidence and the Writer/Guard output contain the correct R4 ID. This remains a generic identifier-consistency defect.",
   "outputs": {
     "TEMP Caller Test Input": {
       "status": "success",
@@ -2060,5 +2063,8 @@
     "published": false,
     "guardDisconnected": true,
     "legacyDisconnectedWarningsUntouched": true
-  }
+  },
+  "notes": [
+    "Strategy identifier consistency finding: the source candidates are SYNTH-PROD-A3-R1 through SYNTH-PROD-A3-R5, but selected_product_ids includes SYNTH-PROD-A4-R4 at index 4. Strategy.sections_to_cover and Strategy.evidence, and the final Writer/Guard evidence list, retain the correct SYNTH-PROD-A3-R4. Guard passed because it validates the final evidence, but the internal selection list should be fixed in a separate Strategy-only test."
+  ]
 }
