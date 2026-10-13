@@ -794,3 +794,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Decision: a reversible one-prompt-only correction in T-182 will define optional_domains as the ordered, duplicate-free list of emitted task domains whose role is optional. Replay the same fixture with all else fixed.
 - Snapshots: backups/bale_crm_2_t181_optional_domains_repeat_pretest_2026-10-13.json; backups/bale_crm_2_t181_execution2473_optional_domains_precleanup_2026-10-13.json; backups/bale_crm_2_t181_execution2473_optional_domains_postcleanup_2026-10-13.json.
 - Cleanup/read-back pass: live version 4da5e8e6-8fc7-4991-8020-1d3bd6c98d4c, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; 90 edges identical; Customer State 768 cap remains; Task Generator unchanged; fail-closed routes intact; Response Guard has no sender connection.
+
+
+## 8.52 T-182 — Optional-domain list contract fixed and same-fixture regression passed (Execution 2474; 2026-10-13)
+
+- Reproduced output-contract gap in T-177/T-180/T-181: each emitted an optional task but sometimes returned optional_domains=[]. T-179 had returned the optional domain, proving inconsistent behavior.
+- Took a prepatch snapshot, then changed only Task Generator Agent.parameters.options.systemMessage by appending the strict OPTIONAL-DOMAIN OUTPUT CONTRACT. It requires optional_domains to be the ordered, duplicate-free list of domains from emitted tasks with task_role="optional", and [] if no optional tasks are emitted. The model, temperature, input expression, connections and other nodes were untouched.
+- **Execution 2474 PASS:** same two-domain synthetic fixture as T-181 returned the same required asset_catalog and optional help_catalog tasks, and now returned optional_domains = ["help_catalog"]. Execution 3,800 ms; Agent 3,708 ms; model 3,682 ms.
+- Snapshots: backups/bale_crm_2_t182_optional_domains_prompt_prepatch_2026-10-13.json; backups/bale_crm_2_t182_optional_domains_prompt_postpatch_pretest_2026-10-13.json; backups/bale_crm_2_t182_execution2474_optional_domains_fixed_precleanup_2026-10-13.json; backups/bale_crm_2_t182_execution2474_optional_domains_fixed_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: live version aa343a03-4638-4843-9616-298c8b593e02, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; all 90 edges identical to post-patch pretest; new systemMessage rule persists; Task Generator model/temperature unchanged; Customer State cap 768 retained; fail-closed routes intact; Response Guard remains disconnected from sender. No external I/O, sends, publish or activation.
+- Next T-183 checks the strict rule's no-optional control: no optional tasks must yield optional_domains=[].
