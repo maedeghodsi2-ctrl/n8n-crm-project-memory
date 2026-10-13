@@ -774,3 +774,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Snapshots: backups/bale_crm_2_t179_task_generator_relation_mapping_pretest_2026-10-13.json; backups/bale_crm_2_t179_execution2471_relation_mapping_precleanup_2026-10-13.json; backups/bale_crm_2_t179_execution2471_relation_mapping_postcleanup_2026-10-13.json.
 - Cleanup/read-back pass: version b48441a1-8c70-41b4-9a2b-66be6feb01b6, 72 nodes, inactive/unpublished, zero triggers; TEMP disabled/restored; all 90 edges identical to baseline; Customer State cap 768 retained; Task Generator has no explicit cap; fail-closed routes intact; Response Guard has no outgoing sender connection. No external I/O, sends, publish or activation.
 - Next T-180 tests that an explicit target constraint is not silently overridden by a conflicting configured relation rule.
+
+
+## 8.50 T-180 — Explicit user Category beats conflicting relation-rule Category (Execution 2472; 2026-10-13)
+
+- Reused synthetic workshop_catalog → room_catalog relation setup from T-179, with a single controlled difference in User_Message: user explicitly requested room Category “آرام”, while the configured relation rule proposed room_catalog_category “آموزشی”. No model, prompt or config changed.
+- **PASS for precedence:** Execution 2472 completed in 3,277 ms; Agent 2,827 ms; Groq model 2,767 ms. The optional room_catalog task used Category = “آرام” and preserved Related_Workshop = “کارگاه نقاشی”. It did not let the relation-rule value override the explicit current request. The required workshop task remained Name = “کارگاه نقاشی”.
+- Top-level optional_domains was empty in this run, repeating T-177’s discrepancy; T-179 had populated it. Build Final Tasks consumes parsed.tasks only and uses task_role, so downstream impact is not established. No prompt edit made.
+- Snapshots: backups/bale_crm_2_t180_task_generator_relation_conflict_pretest_2026-10-13.json; backups/bale_crm_2_t180_execution2472_relation_conflict_precleanup_2026-10-13.json; backups/bale_crm_2_t180_execution2472_relation_conflict_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: live version 5fc77c68-e623-466b-9d5e-927de7f971e2, 72 nodes, inactive/unpublished, zero triggers; TEMP disabled/restored; all 90 baseline edges identical; Customer State cap 768 remains; Task Generator no explicit token cap; fail-closed routes intact; Response Guard disconnected from sender. No real I/O, messages, publication or activation.
+- Next T-181 repeats the two-domain optional role scenario without relation rules to isolate whether optional_domains output is inconsistent independently of relation handling.
