@@ -1,14 +1,25 @@
 # CURRENT STATE — n8n CRM
 
 
-## Latest checkpoint — T-143 / Execution 2427 (2026-10-13)
+## Latest checkpoint — T-144 / Execution 2428 (2026-10-13)
+
+- **Live workflow after cleanup:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f3fc19b2-c11d-4923-b4f2-294613e1b24d`, updatedAt `2026-10-13T04:22:14.949Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- **T-144 targeted result — PASS.** Changed only `CRM Question Prioritizer.options.systemMessage`, adding the generic `PARTIAL/TRUNCATED LOOKUP QUESTION-SUPPRESSION RULE`. On the exact T-142 fixture, Execution 2428 returned `ask_now=null` and `resolved_questions=[]`; the unrelated brand question was suppressed.
+- **Product Evidence regression control — PASS.** Output retained `retrieval_status=partial`, `coverage={result_count:6,included_count:5,truncated:true}`, an explicit 5-of-6/one-omitted limitation and `reason_codes=["incomplete_coverage"]`. No fact or price was invented for the omitted record.
+- **Remaining answer-system defect:** Strategy and Writer still returned `answer_status=complete`, with `covered_requests=["price"]` and unresolved empty. Guard corrected the final response to `answer_status=partial`, appended the incomplete-results disclosure and returned `guard.status=review_required`. The Strategy/Writer contract remains open; this is separate from the T-144 CRM question hypothesis.
+- **Cleanup/read-back PASS:** both TEMP nodes disabled; original TEMP Input code/route to `Identify Business` restored; Response Guard disconnected; workflow remains inactive/unpublished; 71 nodes. T-137/T-140 CRM and T-139/T-143 Product Evidence rules remain. Legacy `DISCONNECTED_NODE` warnings unchanged.
+- No live Sheets/CRM/Qdrant read/write, external retrieval, or outbound-message node executed.
+- **Next:** T-145 — isolate Response Strategy Agent handling of explicit Product Evidence `incomplete_coverage`. Do not change CRM, Product Evidence, Writer or Guard in that test.
+- **Snapshots:** `backups/bale_crm_2_t144_crm_partial_coverage_prepatch_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-143 / Execution 2427 (2026-10-13)
 
 - **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `8ed62fa0-0641-48c9-af91-cbe1eeed004b`, updatedAt `2026-10-13T04:14:22.835Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
 - **T-143 Product Evidence contract — PASS for the targeted patch.** Execution 2427 preserved `result_count=6`, `included_count=5`, `truncated=true`, and `retrieval_status=partial`; it emitted the explicit limitation `5 of 6 matching records were supplied; 1 record omitted` and `reason_codes=["incomplete_coverage"]`. No candidate, price, brand or other fact was invented for the omitted record.
 - **End-to-end answer contract — FAIL.** CRM Question Prioritizer still asked an unrelated brand question; Response Strategy marked the answer `complete` despite incomplete Product Evidence coverage. Writer and Guard disclosed incomplete results, but still left `price` covered with no unresolved request; Guard ended at `review_required`.
 - Execution 2426 first stopped at Customer State & Style Analyst with a Groq HTTPS/TLS connection error before Product Evidence; no prompt conclusion was drawn from that attempt. The unchanged fixture then completed on Execution 2427 through Response Guard. No Sheets/CRM/Qdrant read/write or outbound-message node ran.
 - **Cleanup/read-back PASS:** TEMP nodes disabled; original TEMP Input code and route to `Identify Business` restored; Response Guard disconnected; workflow remains inactive/unpublished; 71 nodes; T-137/T-140 CRM rules and T-139/T-143 Product Evidence rules retained. Legacy `DISCONNECTED_NODE` warnings left unchanged.
-- **Next:** treat the CRM brand question and Strategy's incorrect `complete` status as separate downstream defects. Do not change Product Evidence again in the same test. First isolate CRM's behavior under partial coverage; then separately test Strategy's response to the explicit `incomplete_coverage` evidence.
+- **Historical next action:** T-144 isolated CRM's brand question and passed its targeted criterion. T-145 is now next for Strategy's `incomplete_coverage` handling, changing no other node.
 - **Snapshots:** `backups/bale_crm_2_t143_retry_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json`.
 
 ## Historical checkpoint — T-143 initial attempt blocked before start (2026-10-12)
@@ -46,7 +57,7 @@
 - **Other structural notes:** `Edit Fields` has no inbound connection and contains a hard-coded test message; it appears to be a legacy/manual test source but is not classified conclusively. The only trigger node in this workflow is the disabled TEMP Caller Test Trigger; no normal webhook/chat/execute-workflow trigger was found. The workflow is not verified as independently triggerable/production-ready. Do not delete/reconnect these nodes blindly.
 - T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
 - **Architecture status:** not proven complete or insufficient. T-130-SP passed the single-product missing-price Guard regression. T-133 found two current defects: (1) CRM Question Prioritizer asked an irrelevant brand question in two runs despite an explicit system rule and a no-preference control; (2) conflicting source prices for a repeated Product_ID were not represented as a limitation/unresolved fact, with Strategy marking the request complete. Treat these first as prompt/output-contract/Guard-coverage issues; T-132's validator disconnection remains a separate orchestration issue. Do not infer that six agents are inherently insufficient.
-- **Superseded next action:** The T-143 Product Evidence patch has now been tested in Execution 2427. See the latest checkpoint for the actual output and remaining CRM/Strategy defects.
+- **Historical next action:** T-143 was verified by Execution 2427; T-144 later corrected CRM question suppression. See the latest checkpoint for the current T-145 step.
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets
 
 - Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
