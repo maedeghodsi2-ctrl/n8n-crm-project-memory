@@ -1,0 +1,1355 @@
+{
+  "snapshot_type": "execution_result_precleanup",
+  "test_id": "T-157",
+  "execution_id": "2446",
+  "capturedAt": "2026-10-13T07:03:45.478Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "765193fa-cc51-49a8-bc88-d65afa6cf013",
+    "updatedAt": "2026-10-13T07:02:27.657Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "fixture": {
+    "path": "backups/bale_crm_2_t156_course_session_missing_field_preflight_2026-10-13.json",
+    "testId": "T-156"
+  },
+  "assertions": {
+    "executionSuccess": true,
+    "requestedFieldAbsentFromSource": true,
+    "requestedFieldAbsentFromDictionary": true,
+    "strategyNotComplete": true,
+    "strategyMarksUnresolved": true,
+    "strategyDoesNotClaimMissingFieldCovered": true,
+    "writerNotComplete": true,
+    "writerMarksUnresolved": true,
+    "writerAcknowledgesMissingFact": true,
+    "writerDoesNotInventName": true,
+    "evidenceIdExact": true,
+    "guardPreservesUnresolved": true,
+    "guardNoInvalidEvidenceId": true,
+    "guardPass": true,
+    "crmNoUnrelatedQuestion": true
+  },
+  "verdict": "PASS — Strategy now recognizes source-field absence and keeps the request unresolved.",
+  "outputs": {
+    "TEMP Caller Test Input": {
+      "status": "success",
+      "error": null,
+      "data": {
+        "contract_version": "retrieval-aggregation/1.0.0",
+        "request": {
+          "user_id": "synthetic-t156",
+          "message": "نام مربی کلاس سفالگری عصر جمعه چیست؟",
+          "user_profile": "synthetic_test",
+          "action": "planner",
+          "reason": "business_request",
+          "tasks": [
+            {
+              "domain": "course_session",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "Return the source-backed instructor name for the specified class session only if the field is present in the supplied record or business field definition. Do not infer a name or treat a missing field as proof that the class has no instructor.",
+              "filters": {
+                "Session_Name": "کلاس سفالگری عصر جمعه",
+                "attribute": "Instructor_Name"
+              },
+              "execution_route": "course_session"
+            }
+          ],
+          "requested_domains": [
+            "course_session"
+          ]
+        },
+        "business": {
+          "id": "SYNTH-T154",
+          "name": "آموزشگاه هنر نمونه",
+          "type": "education_provider",
+          "category": "کارگاه آموزشی",
+          "price_currency_unit": null,
+          "summary": "Synthetic education business for a domain-neutral non-price field test.",
+          "areas": [
+            "کارگاه‌ها"
+          ],
+          "goals": [],
+          "response_preferences": {
+            "tone": "professional",
+            "length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false
+          },
+          "supported_domains": [
+            "course_session"
+          ],
+          "domain_catalog": {
+            "course_session": {
+              "label": "جلسه‌های آموزشی",
+              "description": "Scheduled workshops with capacity and remaining open seats",
+              "record_name_field": "Session_Name",
+              "record_id_field": "Session_ID",
+              "fields": {
+                "Available_Seats": {
+                  "label": "جای خالی",
+                  "semantic_type": "count",
+                  "meaning": "number of seats currently open for registration",
+                  "unit": "نفر"
+                },
+                "Capacity": {
+                  "label": "ظرفیت کل",
+                  "semantic_type": "count",
+                  "unit": "نفر"
+                },
+                "Starts_At": {
+                  "label": "زمان شروع",
+                  "semantic_type": "datetime",
+                  "unit": "local date/time"
+                }
+              }
+            }
+          }
+        },
+        "customer": {
+          "user_id": "synthetic-t156",
+          "exists": false,
+          "status": "new",
+          "flow": "synthetic_test",
+          "context": {
+            "profile": {
+              "test_only": true
+            },
+            "facts": {},
+            "preferences": {
+              "language": "Persian"
+            },
+            "needs": [],
+            "pain_points": [],
+            "complaints": [],
+            "current_state": {
+              "stage": "inquiry"
+            },
+            "purchase_history": [],
+            "service_history": [],
+            "active_cases": [],
+            "recent_turns": {
+              "count": 0,
+              "items": []
+            },
+            "summaries": {
+              "conversation_summary": "Synthetic missing-field test: instructor name is intentionally absent from the record and business dictionary.",
+              "memory_summary": "",
+              "customer_insights": ""
+            },
+            "open_questions": [],
+            "priority_signals": [],
+            "buying_signals": [],
+            "risk_flags": [],
+            "automation_state": {},
+            "metadata": {
+              "test_only": true
+            }
+          }
+        },
+        "retrieval": {
+          "status": "success",
+          "required_retrieval_complete": true,
+          "requested_domains": [
+            "course_session"
+          ],
+          "required_domains": [
+            "course_session"
+          ],
+          "domains": {
+            "course_session": {
+              "status": "success",
+              "requested": true,
+              "required": true,
+              "coverage_complete": true,
+              "has_failures": false,
+              "result_count": 1,
+              "searches": [
+                {
+                  "status": "success",
+                  "query": "کلاس سفالگری عصر جمعه",
+                  "record_ids": [
+                    "SYNTH-COURSE-R1"
+                  ],
+                  "result_count": 1,
+                  "returned_count": 1,
+                  "omitted_count": 0,
+                  "truncated": false
+                }
+              ]
+            }
+          },
+          "issues": []
+        },
+        "knowledge": {
+          "course_session": [
+            {
+              "Session_ID": "SYNTH-COURSE-R1",
+              "Session_Name": "کلاس سفالگری عصر جمعه",
+              "Available_Seats": 7,
+              "Capacity": 16,
+              "Starts_At": "جمعه ۱۷:۰۰"
+            }
+          ],
+          "found_domains": [
+            "course_session"
+          ],
+          "retrieval_diagnostics": {
+            "input_item_count": 1,
+            "requested_domains": [
+              "course_session"
+            ],
+            "domain_attempt_counts": {
+              "course_session": 1
+            },
+            "domain_result_counts": {
+              "course_session": 1
+            },
+            "has_failures": false,
+            "issues": []
+          }
+        }
+      }
+    },
+    "Build Answer Context": {
+      "status": "success",
+      "error": null,
+      "data": {
+        "contract_version": "answer-context/0.1.0",
+        "request": {
+          "user_id": "synthetic-t156",
+          "message": "نام مربی کلاس سفالگری عصر جمعه چیست؟",
+          "user_profile": "synthetic_test",
+          "action": "planner",
+          "reason": "business_request",
+          "tasks": [
+            {
+              "domain": "course_session",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "Return the source-backed instructor name for the specified class session only if the field is present in the supplied record or business field definition. Do not infer a name or treat a missing field as proof that the class has no instructor.",
+              "filters": {
+                "Session_Name": "کلاس سفالگری عصر جمعه",
+                "attribute": "Instructor_Name"
+              },
+              "execution_route": "course_session"
+            }
+          ],
+          "requested_domains": [
+            "course_session"
+          ]
+        },
+        "business": {
+          "id": "SYNTH-T154",
+          "name": "آموزشگاه هنر نمونه",
+          "type": "education_provider",
+          "category": "کارگاه آموزشی",
+          "price_currency_unit": null,
+          "summary": "Synthetic education business for a domain-neutral non-price field test.",
+          "areas": [
+            "کارگاه‌ها"
+          ],
+          "goals": [],
+          "response_preferences": {
+            "tone": "professional",
+            "length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false
+          },
+          "supported_domains": [
+            "course_session"
+          ],
+          "domain_catalog": {
+            "course_session": {
+              "label": "جلسه‌های آموزشی",
+              "description": "Scheduled workshops with capacity and remaining open seats",
+              "record_name_field": "Session_Name",
+              "record_id_field": "Session_ID",
+              "fields": {
+                "Available_Seats": {
+                  "label": "جای خالی",
+                  "semantic_type": "count",
+                  "meaning": "number of seats currently open for registration",
+                  "unit": "نفر"
+                },
+                "Capacity": {
+                  "label": "ظرفیت کل",
+                  "semantic_type": "count",
+                  "unit": "نفر"
+                },
+                "Starts_At": {
+                  "label": "زمان شروع",
+                  "semantic_type": "datetime",
+                  "unit": "local date/time"
+                }
+              }
+            }
+          },
+          "locale": null
+        },
+        "customer": {
+          "user_id": "synthetic-t156",
+          "exists": false,
+          "status": "new",
+          "flow": "synthetic_test",
+          "context": {
+            "profile": {
+              "test_only": true
+            },
+            "facts": {},
+            "preferences": {
+              "language": "Persian"
+            },
+            "needs": [],
+            "pain_points": [],
+            "complaints": [],
+            "current_state": {
+              "stage": "inquiry"
+            },
+            "purchase_history": [],
+            "service_history": [],
+            "active_cases": [],
+            "recent_turns": {
+              "count": 0,
+              "items": []
+            },
+            "summaries": {
+              "conversation_summary": "Synthetic missing-field test: instructor name is intentionally absent from the record and business dictionary.",
+              "memory_summary": "",
+              "customer_insights": ""
+            },
+            "open_questions": [],
+            "priority_signals": [],
+            "buying_signals": [],
+            "risk_flags": [],
+            "automation_state": {},
+            "metadata": {
+              "test_only": true
+            }
+          }
+        },
+        "retrieval": {
+          "status": "success",
+          "required_retrieval_complete": true,
+          "requested_domains": [
+            "course_session"
+          ],
+          "required_domains": [
+            "course_session"
+          ],
+          "domains": {
+            "course_session": {
+              "status": "success",
+              "requested": true,
+              "required": true,
+              "coverage_complete": true,
+              "has_failures": false,
+              "result_count": 1,
+              "included_count": 1,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": [
+                {
+                  "status": "success",
+                  "query": "کلاس سفالگری عصر جمعه",
+                  "result_count": 1,
+                  "returned_count": 1,
+                  "omitted_count": 0,
+                  "truncated": false,
+                  "record_ids": [
+                    "SYNTH-COURSE-R1"
+                  ],
+                  "error": ""
+                }
+              ]
+            },
+            "found_domains": {
+              "status": "not_requested",
+              "requested": false,
+              "required": false,
+              "coverage_complete": false,
+              "has_failures": false,
+              "result_count": 1,
+              "included_count": 1,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": []
+            },
+            "retrieval_diagnostics": {
+              "status": "not_requested",
+              "requested": false,
+              "required": false,
+              "coverage_complete": false,
+              "has_failures": false,
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": []
+            }
+          },
+          "issues": []
+        },
+        "knowledge": {
+          "course_session": {
+            "records": [
+              {
+                "Session_ID": "SYNTH-COURSE-R1",
+                "Session_Name": "کلاس سفالگری عصر جمعه",
+                "Available_Seats": 7,
+                "Capacity": 16,
+                "Starts_At": "جمعه ۱۷:۰۰"
+              }
+            ],
+            "result_count": 1,
+            "source_result_count": 1,
+            "included_count": 1,
+            "truncated": false,
+            "omitted_count": 0
+          },
+          "found_domains": {
+            "records": [],
+            "result_count": 1,
+            "included_count": 0,
+            "truncated": false,
+            "omitted_count": 0
+          },
+          "retrieval_diagnostics": {
+            "records": [],
+            "result_count": 0,
+            "included_count": 0,
+            "truncated": false,
+            "omitted_count": 0
+          }
+        }
+      }
+    },
+    "CRM Question Prioritizer": {
+      "status": "success",
+      "error": null,
+      "data": {
+        "agent_role": "crm_questions",
+        "resolved_questions": [],
+        "already_known_fields": [],
+        "ask_now": null,
+        "deferred_question_candidates": [],
+        "memory_update_candidates": [],
+        "reason_codes": []
+      }
+    },
+    "Build Response Planning Context": {
+      "status": "success",
+      "error": null,
+      "data": {
+        "contract_version": "response-planning-context/0.2.0",
+        "request": {
+          "user_id": "synthetic-t156",
+          "message": "نام مربی کلاس سفالگری عصر جمعه چیست؟",
+          "user_profile": "synthetic_test",
+          "tasks": [
+            {
+              "domain": "course_session",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "Return the source-backed instructor name for the specified class session only if the field is present in the supplied record or business field definition. Do not infer a name or treat a missing field as proof that the class has no instructor.",
+              "filters": {
+                "Session_Name": "کلاس سفالگری عصر جمعه",
+                "attribute": "Instructor_Name"
+              },
+              "execution_route": "course_session"
+            }
+          ],
+          "requested_domains": [
+            "course_session"
+          ]
+        },
+        "business": {
+          "id": "SYNTH-T154",
+          "name": "آموزشگاه هنر نمونه",
+          "type": "education_provider",
+          "category": "کارگاه آموزشی",
+          "price_currency_unit": null,
+          "summary": "Synthetic education business for a domain-neutral non-price field test.",
+          "goals": [],
+          "response_preferences": {
+            "tone": "professional",
+            "length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false
+          },
+          "supported_domains": [
+            "course_session"
+          ],
+          "domain_catalog": {
+            "course_session": {
+              "label": "جلسه‌های آموزشی",
+              "description": "Scheduled workshops with capacity and remaining open seats",
+              "record_name_field": "Session_Name",
+              "record_id_field": "Session_ID",
+              "fields": {
+                "Available_Seats": {
+                  "label": "جای خالی",
+                  "semantic_type": "count",
+                  "meaning": "number of seats currently open for registration",
+                  "unit": "نفر"
+                },
+                "Capacity": {
+                  "label": "ظرفیت کل",
+                  "semantic_type": "count",
+                  "unit": "نفر"
+                },
+                "Starts_At": {
+                  "label": "زمان شروع",
+                  "semantic_type": "datetime",
+                  "unit": "local date/time"
+                }
+              }
+            }
+          },
+          "data_dictionary": null,
+          "field_semantics": null,
+          "capabilities": null,
+          "policies": null,
+          "configuration": null,
+          "units": null,
+          "locale": null,
+          "metadata": null
+        },
+        "customer": {
+          "user_id": "synthetic-t156",
+          "exists": false,
+          "status": "new",
+          "summary": {
+            "conversation_summary": "Synthetic missing-field test: instructor name is intentionally absent from the record and business dictionary.",
+            "memory_summary": "",
+            "customer_insights": ""
+          },
+          "open_questions": [],
+          "active_cases": [],
+          "metadata": {
+            "test_only": true
+          }
+        },
+        "retrieval": {
+          "status": "success",
+          "required_retrieval_complete": true,
+          "requested_domains": [
+            "course_session"
+          ],
+          "domains": {
+            "course_session": {
+              "status": "success",
+              "requested": true,
+              "required": true,
+              "coverage_complete": true,
+              "has_failures": false,
+              "result_count": 1,
+              "included_count": 1,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": [
+                {
+                  "status": "success",
+                  "query": "کلاس سفالگری عصر جمعه",
+                  "result_count": 1,
+                  "returned_count": 1,
+                  "omitted_count": 0,
+                  "truncated": false,
+                  "record_ids": [
+                    "SYNTH-COURSE-R1"
+                  ],
+                  "error": ""
+                }
+              ]
+            },
+            "found_domains": {
+              "status": "not_requested",
+              "requested": false,
+              "required": false,
+              "coverage_complete": false,
+              "has_failures": false,
+              "result_count": 1,
+              "included_count": 0,
+              "truncated": true,
+              "omitted_count": 1,
+              "searches": []
+            },
+            "retrieval_diagnostics": {
+              "status": "not_requested",
+              "requested": false,
+              "required": false,
+              "coverage_complete": false,
+              "has_failures": false,
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": []
+            }
+          },
+          "issues": []
+        },
+        "source_data": {
+          "contract_version": "generic-source-data/1.0.0",
+          "requested_domains": [
+            "course_session"
+          ],
+          "domains": {
+            "course_session": {
+              "domain": "course_session",
+              "definition": {
+                "label": "جلسه‌های آموزشی",
+                "description": "Scheduled workshops with capacity and remaining open seats",
+                "record_name_field": "Session_Name",
+                "record_id_field": "Session_ID",
+                "fields": {
+                  "Available_Seats": {
+                    "label": "جای خالی",
+                    "semantic_type": "count",
+                    "meaning": "number of seats currently open for registration",
+                    "unit": "نفر"
+                  },
+                  "Capacity": {
+                    "label": "ظرفیت کل",
+                    "semantic_type": "count",
+                    "unit": "نفر"
+                  },
+                  "Starts_At": {
+                    "label": "زمان شروع",
+                    "semantic_type": "datetime",
+                    "unit": "local date/time"
+                  }
+                }
+              },
+              "retrieval": {
+                "status": "success",
+                "requested": true,
+                "required": true,
+                "coverage_complete": true,
+                "has_failures": false,
+                "result_count": 1,
+                "included_count": 1,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": [
+                  {
+                    "status": "success",
+                    "query": "کلاس سفالگری عصر جمعه",
+                    "result_count": 1,
+                    "returned_count": 1,
+                    "omitted_count": 0,
+                    "truncated": false,
+                    "record_ids": [
+                      "SYNTH-COURSE-R1"
+                    ],
+                    "error": ""
+                  }
+                ]
+              },
+              "records": [
+                {
+                  "Session_ID": "SYNTH-COURSE-R1",
+                  "Session_Name": "کلاس سفالگری عصر جمعه",
+                  "Available_Seats": 7,
+                  "Capacity": 16,
+                  "Starts_At": "جمعه ۱۷:۰۰"
+                }
+              ],
+              "record_count": 1,
+              "source_record_count": 1,
+              "omitted_count": 0,
+              "truncated": false
+            },
+            "found_domains": {
+              "domain": "found_domains",
+              "definition": null,
+              "retrieval": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 1,
+                "included_count": 0,
+                "truncated": true,
+                "omitted_count": 1,
+                "searches": []
+              },
+              "records": [],
+              "record_count": 0,
+              "source_record_count": 0,
+              "omitted_count": 1,
+              "truncated": true
+            },
+            "retrieval_diagnostics": {
+              "domain": "retrieval_diagnostics",
+              "definition": null,
+              "retrieval": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "records": [],
+              "record_count": 0,
+              "source_record_count": 0,
+              "omitted_count": 0,
+              "truncated": false
+            }
+          }
+        },
+        "analyses": {
+          "customer_state": {
+            "agent_role": "customer_state",
+            "customer_stage": "new",
+            "conversation_stage": "exploring",
+            "current_intent": "inquire_instructor_name",
+            "current_emotional_state": "calm",
+            "communication_style": {
+              "tone": "formal",
+              "length": "short",
+              "basis": "observed",
+              "confidence": "high"
+            },
+            "known_relevant_facts": [
+              {
+                "field_key": "user_id",
+                "value": "synthetic-t156",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "language_preference",
+                "value": "Persian",
+                "certainty": "confirmed",
+                "source": "customer_state"
+              },
+              {
+                "field_key": "session_name",
+                "value": "کلاس سفالگری عصر جمعه",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "requested_attribute",
+                "value": "Instructor_Name",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "customer_status",
+                "value": "new",
+                "certainty": "confirmed",
+                "source": "customer_state"
+              }
+            ],
+            "active_issue": null,
+            "human_handoff_recommended": false,
+            "sales_intensity": "none",
+            "reason_codes": []
+          },
+          "crm_questions": {
+            "agent_role": "crm_questions",
+            "resolved_questions": [],
+            "already_known_fields": [],
+            "ask_now": null,
+            "deferred_question_candidates": [],
+            "memory_update_candidates": [],
+            "reason_codes": []
+          },
+          "product_evidence": {
+            "agent_role": "product_evidence",
+            "skipped": true,
+            "reason": "not_requested",
+            "retrieval_status": "not_requested",
+            "coverage": {
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false
+            },
+            "candidates": [],
+            "limitations": [],
+            "reason_codes": [
+              "domain_not_requested"
+            ]
+          },
+          "service_evidence": {
+            "agent_role": "service_evidence",
+            "skipped": true,
+            "reason": "not_requested",
+            "retrieval_status": "not_requested",
+            "coverage": {
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false
+            },
+            "candidates": [],
+            "limitations": [],
+            "reason_codes": [
+              "domain_not_requested"
+            ]
+          }
+        }
+      }
+    },
+    "Response Strategy Agent": {
+      "status": "success",
+      "error": null,
+      "data": {
+        "agent_role": "response_strategy",
+        "objective": "answer",
+        "sections_to_cover": [
+          {
+            "request_part": "Instructor_Name",
+            "domain": "course_session",
+            "evidence_record_ids": []
+          }
+        ],
+        "selected_product_ids": [],
+        "selected_service_ids": [],
+        "ask_question": null,
+        "deferred_question_field_keys": [],
+        "response_tone": "professional",
+        "response_length": "short",
+        "greeting_enabled": false,
+        "emoji_enabled": false,
+        "offer_help": false,
+        "sales_intensity": "none",
+        "human_handoff": false,
+        "answer_status": "unable_to_verify",
+        "unresolved_requests": [
+          {
+            "request_part": "Instructor_Name",
+            "reason": "requested_field_missing_from_source"
+          }
+        ],
+        "memory_update_candidates": [],
+        "evidence": [
+          {
+            "domain": "course_session",
+            "record_ids": [
+              "SYNTH-COURSE-R1"
+            ],
+            "fields": [
+              "Session_ID",
+              "Session_Name",
+              "Available_Seats",
+              "Capacity",
+              "Starts_At"
+            ]
+          }
+        ],
+        "diagnostic_codes": [
+          "requested_field_missing_from_source"
+        ]
+      }
+    },
+    "Build Response Writer Context": {
+      "status": "success",
+      "error": null,
+      "data": {
+        "contract_version": "response-writer-context/0.2.0",
+        "request": {
+          "user_id": "synthetic-t156",
+          "message": "نام مربی کلاس سفالگری عصر جمعه چیست؟",
+          "user_profile": "synthetic_test",
+          "tasks": [
+            {
+              "domain": "course_session",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "Return the source-backed instructor name for the specified class session only if the field is present in the supplied record or business field definition. Do not infer a name or treat a missing field as proof that the class has no instructor.",
+              "filters": {
+                "Session_Name": "کلاس سفالگری عصر جمعه",
+                "attribute": "Instructor_Name"
+              },
+              "execution_route": "course_session"
+            }
+          ],
+          "requested_domains": [
+            "course_session"
+          ]
+        },
+        "business": {
+          "id": "SYNTH-T154",
+          "name": "آموزشگاه هنر نمونه",
+          "type": "education_provider",
+          "category": "کارگاه آموزشی",
+          "summary": "Synthetic education business for a domain-neutral non-price field test.",
+          "response_preferences": {
+            "tone": "professional",
+            "length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false
+          },
+          "price_currency_unit": null,
+          "price_currency_policy": "No business currency unit is configured; do not invent or append a currency unit.",
+          "domain_catalog": {
+            "course_session": {
+              "label": "جلسه‌های آموزشی",
+              "description": "Scheduled workshops with capacity and remaining open seats",
+              "record_name_field": "Session_Name",
+              "record_id_field": "Session_ID",
+              "fields": {
+                "Available_Seats": {
+                  "label": "جای خالی",
+                  "semantic_type": "count",
+                  "meaning": "number of seats currently open for registration",
+                  "unit": "نفر"
+                },
+                "Capacity": {
+                  "label": "ظرفیت کل",
+                  "semantic_type": "count",
+                  "unit": "نفر"
+                },
+                "Starts_At": {
+                  "label": "زمان شروع",
+                  "semantic_type": "datetime",
+                  "unit": "local date/time"
+                }
+              }
+            }
+          },
+          "data_dictionary": null,
+          "field_semantics": null,
+          "capabilities": null,
+          "policies": null,
+          "configuration": null,
+          "units": null,
+          "locale": null,
+          "metadata": null
+        },
+        "retrieval": {
+          "status": "success",
+          "required_retrieval_complete": true,
+          "requested_domains": [
+            "course_session"
+          ],
+          "domains": {
+            "course_session": {
+              "status": "success",
+              "requested": true,
+              "required": true,
+              "coverage_complete": true,
+              "has_failures": false,
+              "result_count": 1,
+              "included_count": 1,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": [
+                {
+                  "status": "success",
+                  "query": "کلاس سفالگری عصر جمعه",
+                  "result_count": 1,
+                  "returned_count": 1,
+                  "omitted_count": 0,
+                  "truncated": false,
+                  "record_ids": [
+                    "SYNTH-COURSE-R1"
+                  ],
+                  "error": ""
+                }
+              ]
+            },
+            "found_domains": {
+              "status": "not_requested",
+              "requested": false,
+              "required": false,
+              "coverage_complete": false,
+              "has_failures": false,
+              "result_count": 1,
+              "included_count": 0,
+              "truncated": true,
+              "omitted_count": 1,
+              "searches": []
+            },
+            "retrieval_diagnostics": {
+              "status": "not_requested",
+              "requested": false,
+              "required": false,
+              "coverage_complete": false,
+              "has_failures": false,
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": []
+            }
+          },
+          "issues": []
+        },
+        "source_data": {
+          "contract_version": "generic-source-data/1.0.0",
+          "requested_domains": [
+            "course_session"
+          ],
+          "domains": {
+            "course_session": {
+              "domain": "course_session",
+              "definition": {
+                "label": "جلسه‌های آموزشی",
+                "description": "Scheduled workshops with capacity and remaining open seats",
+                "record_name_field": "Session_Name",
+                "record_id_field": "Session_ID",
+                "fields": {
+                  "Available_Seats": {
+                    "label": "جای خالی",
+                    "semantic_type": "count",
+                    "meaning": "number of seats currently open for registration",
+                    "unit": "نفر"
+                  },
+                  "Capacity": {
+                    "label": "ظرفیت کل",
+                    "semantic_type": "count",
+                    "unit": "نفر"
+                  },
+                  "Starts_At": {
+                    "label": "زمان شروع",
+                    "semantic_type": "datetime",
+                    "unit": "local date/time"
+                  }
+                }
+              },
+              "retrieval": {
+                "status": "success",
+                "requested": true,
+                "required": true,
+                "coverage_complete": true,
+                "has_failures": false,
+                "result_count": 1,
+                "included_count": 1,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": [
+                  {
+                    "status": "success",
+                    "query": "کلاس سفالگری عصر جمعه",
+                    "result_count": 1,
+                    "returned_count": 1,
+                    "omitted_count": 0,
+                    "truncated": false,
+                    "record_ids": [
+                      "SYNTH-COURSE-R1"
+                    ],
+                    "error": ""
+                  }
+                ]
+              },
+              "records": [
+                {
+                  "Session_ID": "SYNTH-COURSE-R1",
+                  "Session_Name": "کلاس سفالگری عصر جمعه",
+                  "Available_Seats": 7,
+                  "Capacity": 16,
+                  "Starts_At": "جمعه ۱۷:۰۰"
+                }
+              ],
+              "record_count": 1,
+              "source_record_count": 1,
+              "omitted_count": 0,
+              "truncated": false
+            },
+            "found_domains": {
+              "domain": "found_domains",
+              "definition": null,
+              "retrieval": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 1,
+                "included_count": 0,
+                "truncated": true,
+                "omitted_count": 1,
+                "searches": []
+              },
+              "records": [],
+              "record_count": 0,
+              "source_record_count": 0,
+              "omitted_count": 1,
+              "truncated": true
+            },
+            "retrieval_diagnostics": {
+              "domain": "retrieval_diagnostics",
+              "definition": null,
+              "retrieval": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "records": [],
+              "record_count": 0,
+              "source_record_count": 0,
+              "omitted_count": 0,
+              "truncated": false
+            }
+          }
+        },
+        "customer": {
+          "exists": false,
+          "status": "new",
+          "summary": {
+            "conversation_summary": "Synthetic missing-field test: instructor name is intentionally absent from the record and business dictionary.",
+            "memory_summary": "",
+            "customer_insights": ""
+          },
+          "active_cases": [],
+          "metadata": {
+            "test_only": true
+          }
+        },
+        "customer_analysis": {
+          "agent_role": "customer_state",
+          "customer_stage": "new",
+          "conversation_stage": "exploring",
+          "current_intent": "inquire_instructor_name",
+          "current_emotional_state": "calm",
+          "communication_style": {
+            "tone": "formal",
+            "length": "short",
+            "basis": "observed",
+            "confidence": "high"
+          },
+          "known_relevant_facts": [
+            {
+              "field_key": "user_id",
+              "value": "synthetic-t156",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "language_preference",
+              "value": "Persian",
+              "certainty": "confirmed",
+              "source": "customer_state"
+            },
+            {
+              "field_key": "session_name",
+              "value": "کلاس سفالگری عصر جمعه",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "requested_attribute",
+              "value": "Instructor_Name",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "customer_status",
+              "value": "new",
+              "certainty": "confirmed",
+              "source": "customer_state"
+            }
+          ],
+          "active_issue": null,
+          "human_handoff_recommended": false,
+          "sales_intensity": "none",
+          "reason_codes": []
+        },
+        "crm_question_decision": {
+          "agent_role": "crm_questions",
+          "resolved_questions": [],
+          "already_known_fields": [],
+          "ask_now": null,
+          "deferred_question_candidates": [],
+          "memory_update_candidates": [],
+          "reason_codes": []
+        },
+        "product_evidence": {
+          "agent_role": "product_evidence",
+          "skipped": true,
+          "reason": "not_requested",
+          "retrieval_status": "not_requested",
+          "coverage": {
+            "result_count": 0,
+            "included_count": 0,
+            "truncated": false
+          },
+          "candidates": [],
+          "limitations": [],
+          "reason_codes": [
+            "domain_not_requested"
+          ]
+        },
+        "service_evidence": {
+          "agent_role": "service_evidence",
+          "skipped": true,
+          "reason": "not_requested",
+          "retrieval_status": "not_requested",
+          "coverage": {
+            "result_count": 0,
+            "included_count": 0,
+            "truncated": false
+          },
+          "candidates": [],
+          "limitations": [],
+          "reason_codes": [
+            "domain_not_requested"
+          ]
+        },
+        "strategy": {
+          "agent_role": "response_strategy",
+          "objective": "answer",
+          "sections_to_cover": [
+            {
+              "request_part": "Instructor_Name",
+              "domain": "course_session",
+              "evidence_record_ids": []
+            }
+          ],
+          "selected_product_ids": [],
+          "selected_service_ids": [],
+          "ask_question": null,
+          "deferred_question_field_keys": [],
+          "response_tone": "professional",
+          "response_length": "short",
+          "greeting_enabled": false,
+          "emoji_enabled": false,
+          "offer_help": false,
+          "sales_intensity": "none",
+          "human_handoff": false,
+          "answer_status": "unable_to_verify",
+          "unresolved_requests": [
+            {
+              "request_part": "Instructor_Name",
+              "reason": "requested_field_missing_from_source"
+            }
+          ],
+          "memory_update_candidates": [],
+          "evidence": [
+            {
+              "domain": "course_session",
+              "record_ids": [
+                "SYNTH-COURSE-R1"
+              ],
+              "fields": [
+                "Session_ID",
+                "Session_Name",
+                "Available_Seats",
+                "Capacity",
+                "Starts_At"
+              ]
+            }
+          ],
+          "diagnostic_codes": [
+            "requested_field_missing_from_source"
+          ],
+          "complaint_suppression_applied": false
+        }
+      }
+    },
+    "Response Writer Agent": {
+      "status": "success",
+      "error": null,
+      "data": {
+        "contract_version": "answer-system/0.1.0",
+        "answer": "متأسفانه نام مربی برای کلاس سفالگری عصر جمعه در داده‌های موجود ثبت نشده است.",
+        "answer_status": "unable_to_verify",
+        "covered_requests": [],
+        "unresolved_requests": [
+          {
+            "request_part": "Instructor_Name",
+            "reason": "requested_field_missing_from_source"
+          }
+        ],
+        "evidence": [
+          {
+            "domain": "course_session",
+            "record_ids": [
+              "SYNTH-COURSE-R1"
+            ],
+            "fields": [
+              "Session_ID",
+              "Session_Name",
+              "Available_Seats",
+              "Capacity",
+              "Starts_At"
+            ]
+          }
+        ],
+        "clarification_required": false,
+        "diagnostics": []
+      }
+    },
+    "Response Guard": {
+      "status": "success",
+      "error": null,
+      "data": {
+        "contract_version": "answer-system/0.1.0",
+        "answer": "متأسفانه نام مربی برای کلاس سفالگری عصر جمعه در داده‌های موجود ثبت نشده است.",
+        "answer_status": "unable_to_verify",
+        "covered_requests": [],
+        "unresolved_requests": [
+          {
+            "request_part": "Instructor_Name",
+            "reason": "requested_field_missing_from_source"
+          }
+        ],
+        "evidence": [
+          {
+            "domain": "course_session",
+            "record_ids": [
+              "SYNTH-COURSE-R1"
+            ],
+            "fields": [
+              "Session_ID",
+              "Session_Name",
+              "Available_Seats",
+              "Capacity",
+              "Starts_At"
+            ]
+          }
+        ],
+        "clarification_required": false,
+        "diagnostics": [],
+        "crm_updates": {
+          "resolved_questions": [],
+          "memory_update_candidates": [],
+          "deferred_question_candidates": []
+        },
+        "response_strategy": {
+          "human_handoff": false
+        },
+        "guard": {
+          "status": "passed",
+          "checks": [
+            "answer_nonempty",
+            "retrieval_status_checked",
+            "evidence_ids_checked"
+          ]
+        }
+      }
+    }
+  },
+  "safety": {
+    "noRealSheetsCrmQdrantIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "guardDisconnected": true,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
