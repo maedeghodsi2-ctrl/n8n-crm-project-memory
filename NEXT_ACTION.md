@@ -1,15 +1,22 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
 
-## Latest checkpoint — T-144 / Execution 2428 (2026-10-13)
+## Latest checkpoint — T-145 / Execution 2429 (2026-10-13)
 
-- Live workflow after cleanup: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f3fc19b2-c11d-4923-b4f2-294613e1b24d`, updatedAt `2026-10-13T04:22:14.949Z`, 71 nodes, inactive/unpublished, zero triggers.
-- **T-144 targeted PASS:** one prompt-only change to `CRM Question Prioritizer.options.systemMessage`. Exact T-142 fixture / Execution 2428: `ask_now=null`, `resolved_questions=[]`; no unrelated brand question.
-- Product Evidence still emits `partial`, 6 results / 5 included / truncated, explicit omitted-record limitation and `incomplete_coverage`; omitted price remains unknown.
-- Strategy and Writer still label the response `complete`; Guard changes the final status to `partial`, adds the incomplete-results disclosure and returns `review_required`. Keep this separate from the CRM result.
-- Cleanup/read-back PASS: TEMP disabled/restored, original route to `Identify Business`, Response Guard disconnected, inactive/unpublished, 71 nodes. No external retrieval or real I/O.
-- **Next action: T-145 — isolate Strategy's incomplete-coverage decision.** First snapshot the live workflow and exact Response Strategy Agent prompt. Keep CRM T-144, Product Evidence T-143, Writer, Guard, fixture and all connections unchanged. Apply one prompt-only Strategy rule: if any requested required domain has partial/truncated coverage or Product Evidence contains `incomplete_coverage`, do not set response `answer_status=complete`; preserve answerable visible facts, but require an explicit coverage limitation in the plan and keep any request whose requested fact cannot be verified across omitted candidates unresolved. Do not claim omitted facts are unknown beyond what the evidence says, and do not invent them. Replay the exact same T-142 fixture once; inspect Strategy input/output, Writer and Guard outputs. Then clean up and read back.
-- **Snapshots:** `backups/bale_crm_2_t144_crm_partial_coverage_prepatch_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_precleanup_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_postcleanup_2026-10-13.json`.
+- **Live workflow after cleanup:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `4bc9778a-3a49-41f3-a607-bf79a40b1595`, updatedAt `2026-10-13T04:54:04.704Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- **T-145 targeted result — PASS, 10/10 assertions.** Changed only `Response Strategy Agent.options.systemMessage`, appending a business-agnostic `GENERIC SOURCE-COVERAGE RULE`. It uses request, business configuration, retrieval status, analysis and evidence rather than hardcoding a particular business, entity or field. CRM, Product Evidence, Writer and Guard were unchanged.
+- **Execution 2429:** successful, `2026-10-13T04:52:26.180Z`–`2026-10-13T04:53:13.050Z`; the synthetic T-142 fixture ran through Response Guard. Strategy returned `answer_status=partial`, `diagnostic_codes=["incomplete_coverage"]`, retained the visible source-backed Price evidence and asked no unrelated question. Writer preserved `partial` and the coverage diagnostic; Guard retained `partial`, added the coverage disclosure and returned `review_required`.
+- **What this proves / does not prove:** the targeted incomplete-coverage failure is corrected in this fixture. It does not prove the full responder is domain-agnostic. Existing nodes/prompts still contain product/service-specific schemas and fields; generic support for arbitrary business data remains open.
+- **Cleanup/read-back PASS:** both TEMP nodes disabled; original TEMP Input code and route to `Identify Business` restored; Response Guard disconnected; workflow remains inactive/unpublished; 71 nodes; zero triggers. CRM T-144 and Product Evidence T-143 rules remain. Legacy `DISCONNECTED_NODE` warnings were not modified.
+- No live Sheets/CRM/Qdrant read/write, real retrieval, sender or outbound-message node executed.
+- **Next:** T-146 — read-only audit the answer path for fixed domain/entity/field assumptions and derive a minimal domain-neutral answer contract, then design a synthetic non-product-domain test before changing more prompts/nodes. Keep one hypothesis/change per test.
+- **Snapshots:** `backups/bale_crm_2_t145_strategy_incomplete_coverage_prepatch_2026-10-13.json`, `backups/bale_crm_2_t145_strategy_incomplete_coverage_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t145_strategy_incomplete_coverage_execution2429_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t145_strategy_incomplete_coverage_execution2429_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-144 / Execution 2428 (2026-10-13)
+
+- T-144 changed only `CRM Question Prioritizer.options.systemMessage` to suppress unrelated customer questions when requested-source coverage is partial/truncated. Exact T-142 fixture returned `ask_now=null` and `resolved_questions=[]`.
+- Product Evidence reported six matches, five included, one omitted and `incomplete_coverage`. Strategy and Writer still said complete in that run; Guard corrected the final status to partial and `review_required`. T-145 now fixes Strategy/Writer status for that coverage signal.
+- T-144 snapshots are recorded in `SESSION_LOG.md` and `TEST_INDEX.md`.
 
 ## Historical checkpoint — T-143 / Execution 2427: target patch works, end-to-end contract still fails (2026-10-13)
 
