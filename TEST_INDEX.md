@@ -1,15 +1,16 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-190 projection confirmed; model call blocked by Groq TLS error (Execution 2482; cleanup verified; 2026-10-13)
+## Latest checkpoint — T-190 PASS on retry (Execution 2483; cleanup verified; 2026-10-13)
 
-- **T-187 PASS / Execution 2479:** absent `ghost_catalog` removed before the model call.
-- **T-188 PASS / Execution 2480:** `service_catalog` missing retrieval-readiness fields removed before the model call.
-- **T-189 PASS / Execution 2481:** retrieval-ready `orphan_catalog` without any source declaration removed before the model call.
-- **T-190 partial result / Execution 2482:** with `service_catalog` omitted from `data_sources` but `domain_configs.service_catalog.source="synthetic_service_catalog"` present, the recorded model request contained asset_catalog|required, service_catalog|required, policy_catalog|optional and all three in `available_domains`. This proves the source-fallback projection path.
-- **T-190 full-test status BLOCKED:** three Groq model attempts failed with TLS connection errors before producing output. No task JSON or final `optional_domains` was produced. Do not call the whole test PASS.
-- **Cleanup PASS:** version `14508a9c-7d5b-45e1-8d78-20c14c39f0cd`, 72 nodes / 90 edges, inactive/unpublished, zero triggers. Node configs and graph match the pretest snapshot exactly; TEMP disabled and restored; Agent prompt/model unchanged, Customer State cap 768, fail-closed routes and Response Guard disconnection intact.
-- Snapshots: `backups/bale_crm_2_t190_config_source_fallback_pretest_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_precleanup_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_postcleanup_2026-10-13.json`.
-- **Next:** retry T-190 after a clean read-only preflight and no code/prompt changes. If the TLS failure repeats, stop and address the connectivity issue before T-191.
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+- **T-190 objective:** test the third branch of source readiness, `src.source_name || src.source || dc.source`, by omitting `service_catalog` from `data_sources` and setting `domain_configs.service_catalog.source="synthetic_service_catalog"` with full retrieval settings.
+- **First attempt / Execution 2482:** projection worked, but Groq failed with TLS connection errors on all 3 subruns. No tasks were returned. Recorded as a blocked attempt, not a pass.
+- **Retry / Execution 2483 — PASS:** the actual model input contained `available_domains=["asset_catalog","service_catalog","policy_catalog"]` and selected domains `asset_catalog|required`, `service_catalog|required`, `policy_catalog|optional`, although `data_sources` only had asset_catalog and policy_catalog. Groq's first two subruns returned the same TLS socket error; the third succeeded. The Task Generator returned exactly 3 tasks, one per selected domain, with the expected roles and Name filters; `optional_domains=["policy_catalog"]`.
+- Execution 2483 ran 2026-10-13T15:25:13.303Z–15:25:36.625Z (23,322 ms total); Task Generator runtime 22,518 ms including retries; successful model subrun 4,571 ms, 1,018 prompt / 746 completion tokens. Last node: Task Generator Agent. Only TEMP Caller Test Input, Task Generator Agent, and Groq Chat Model2 ran.
+- **Retry snapshots:** `backups/bale_crm_2_t190_retry_execution2483_config_source_fallback_precleanup_2026-10-13.json` and `backups/bale_crm_2_t190_retry_execution2483_config_source_fallback_postcleanup_2026-10-13.json`. Original T-190 snapshots remain available for the blocked execution 2482.
+- **Cleanup/read-back PASS:** final live version `b2508c58-bcbb-4da2-b093-d8d95cb757f0`, updated `2026-10-13T15:26:16.530Z`, 72 nodes, 90 edges, inactive/unpublished, activeVersionId=null, zero triggers. All 90 connections and all node configurations match the T-190 pretest snapshot exactly. TEMP nodes disabled, original TEMP Input code and `TEMP Caller Test Input → Identify Business` restored, temporary input → Task Generator removed, and permanent `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` restored. Prompt/model unchanged; Customer State cap 768; Switch outputs 3/5 fail-closed; Response Guard disconnected.
+- **Next: T-191 — `data_sources.<domain>.source_name` fallback.** Required `["asset_catalog","service_catalog"]`, optional `["policy_catalog"]`. Keep service_catalog in data_sources with `source_name="synthetic_service_catalog"` only—no `source` property there and no `domain_configs.service_catalog.source`. Give the domain config full retrieval readiness. Expected three tasks with roles required/required/optional and `optional_domains=["policy_catalog"]`. Use synthetic-only input, terminal Task Generator output, unchanged prompt/model, pre/post snapshots, and exact cleanup comparison.
+
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
 
