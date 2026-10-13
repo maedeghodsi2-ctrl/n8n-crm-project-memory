@@ -1,0 +1,392 @@
+{
+  "snapshot_type": "read_only_architecture_audit",
+  "test_id": "T-146",
+  "capturedAt": "2026-10-13T05:00:44.878Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "4bc9778a-3a49-41f3-a607-bf79a40b1595",
+    "updatedAt": "2026-10-13T04:54:04.704Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "checks": {
+    "workflowVersionMatchesT145": true,
+    "inactive": true,
+    "unpublished": true,
+    "tempDisabled": true,
+    "tempRouteRestored": true,
+    "responseGuardDisconnected": true,
+    "buildAnswerContextEnumeratesFixedDomains": true,
+    "productBranchOnly": true,
+    "serviceBranchOnly": true,
+    "planningSlotsFixed": true,
+    "strategyTypedSelections": true,
+    "writerContextUsesDomainSpecificAnalyses": true,
+    "guardSourcesOnlyProductService": true
+  },
+  "findings": [
+    {
+      "severity": "blocking",
+      "area": "Build Answer Context",
+      "evidence": "Lines defining dm/know iterate the fixed list [\"product\",\"service\",\"crm\",\"general\",\"technical_specs\"]. Any novel key such as \"workspace\" or \"event\" in request/knowledge is not included in the emitted knowledge map.",
+      "impact": "Changing the business data shape alone cannot pass an arbitrary domain through to answer agents."
+    },
+    {
+      "severity": "blocking",
+      "area": "Evidence branch",
+      "evidence": "Only IF Product Requested and IF Service Requested decide whether Product Evidence Analyst / Service Evidence Analyst run. Skip nodes emit fixed product_evidence/service_evidence objects. There is no generic evidence branch for any other requested domain.",
+      "impact": "Unknown domains cannot receive evidence analysis through the existing graph."
+    },
+    {
+      "severity": "blocking",
+      "area": "CRM Question Prioritizer",
+      "evidence": "Its rendered input explicitly projects knowledge.product and knowledge.service with fixed field lists (Product_ID, Name, Category, Price, Inventory/Stock, Brand, Car, Location, Store; and Service_ID, Name, Category, Price, Duration, Availability, Location, Store).",
+      "impact": "Arbitrary business records and schema fields are not made available to the CRM question agent."
+    },
+    {
+      "severity": "blocking",
+      "area": "Product/Service Evidence Analyst",
+      "evidence": "Product Evidence filters tasks to domain=product and reads knowledge.product; Service Evidence reads knowledge.service. Their contracts use fixed product/service role names and candidate fields.",
+      "impact": "Evidence extraction is domain-specialized and will need to become generic or be selected through business-provided domain metadata."
+    },
+    {
+      "severity": "blocking",
+      "area": "Build Response Planning Context",
+      "evidence": "The aggregate object predeclares customer_state, crm_questions, product_evidence and service_evidence slots, even though retrieval domain status is looped from requested_domains.",
+      "impact": "Metadata can name a new domain, but there is no corresponding analysis evidence slot."
+    },
+    {
+      "severity": "blocking",
+      "area": "Response Strategy Agent",
+      "evidence": "The result shape has generic sections_to_cover/evidence domain labels, but selected record lists are typed as selected_product_ids and selected_service_ids and it has an absolute EMPTY-PRODUCT-RESULT override.",
+      "impact": "The strategist's contract mixes generic planning with product/service-specific selection."
+    },
+    {
+      "severity": "blocking",
+      "area": "Build Response Writer Context / Writer",
+      "evidence": "Writer context references product_evidence/service_evidence and adds service-booking-specific logic; Writer rules name Price, Inventory and Availability plus product/service exceptions.",
+      "impact": "The writer relies on typed evidence objects and selected field semantics rather than a general record/attribute contract."
+    },
+    {
+      "severity": "blocking",
+      "area": "Response Guard",
+      "evidence": "Guard's price-normalization and source-check rows are built from ctx.knowledge.product.records and ctx.knowledge.service.records; it recognizes known status codes and fields such as Price, Inventory, Duration and Availability.",
+      "impact": "Generic claims in novel domains cannot be independently checked from their records by Guard."
+    },
+    {
+      "severity": "missing_configuration",
+      "area": "Business configuration",
+      "evidence": "Current answer context has category, summary, areas, goals, response_preferences, supported_domains and a price currency unit, but no general per-domain schema/field descriptions, units/meaning, capability policy or relation rules.",
+      "impact": "For truly arbitrary records, data alone may be ambiguous; business metadata needs a structured data dictionary/policies rather than hardcoded prompt edits."
+    }
+  ],
+  "currentRelevantTopology": {
+    "BuildAnswerContext": {
+      "main": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Product Requested",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Service Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ProductRequested": {
+      "main": [
+        [
+          {
+            "node": "Product Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Product Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ServiceRequested": {
+      "main": [
+        [
+          {
+            "node": "Service Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Service Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MergeAnswerAnalyses": {
+      "main": [
+        [
+          {
+            "node": "Build Response Planning Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BuildPlanningContext": {
+      "main": [
+        [
+          {
+            "node": "Response Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strategy": {
+      "main": [
+        [
+          {
+            "node": "Build Response Writer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WriterContext": {
+      "main": [
+        [
+          {
+            "node": "Response Writer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer": {
+      "main": [
+        [
+          {
+            "node": "Response Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guard": null
+  },
+  "keyCodeSnippets": {
+    "BuildAnswerContext": "const dm={};for(const d of[\"product\",\"service\",\"crm\",\"general\",\"technical_specs\"]){const m=O(O(ret.domains)[d]);dm[d]={status:m.status||(requested.includes(d)?\"missing_result\":\"not_requested\"),requested:requested.includes(d),required:!!m.required,coverage_complete:!!m.coverage_complete,has_failures:!!m.has_failures,result_count:m.result_count||0,searches:A(m.searches).slice(0,5).map(s=>({status:O(s).status,query:S(String(O(s).query||\"\"),150),record_ids:A(O(s).record_ids).slice(0,10),error:S(String(O(s).error||\"\"),150)}))}}\nconst know={};for(const d of[\"product\",\"service\",\"crm\",\"general\",\"technical_specs\"]){if(!requested.includes(d)){know[d]={records:[],result_count:dm[d].result_count,truncated:false};continue}const rows=A(k[d]);know[d]={records:rows.slice(0,12).map(z=>C(O(z))),result_count:rows.length,truncated:rows.length>12,omitted_count:Math.max(0,rows.length-12)}}",
+    "ProductEvidenceInput": "=CURRENT REQUEST:\n{{ JSON.stringify((() => {\n  const r = $json.request || {};\n  const tasks = Array.isArray(r.tasks)\n    ? r.tasks\n        .filter(t => String(t?.domain || \"\").trim().toLowerCase() === \"product\")\n        .map(t => ({\n          domain: t.domain,\n          task_role: t.task_role,\n          task_type: t.task_type,\n          mission: t.mission,\n          filters: t.filters || {}\n        }))\n    : [];\n  return {\n    message: r.message || \"\",\n    requested_domains: Array.isArray(r.requested_domains) ? r.requested_domains : [],\n    tasks\n  };\n})()) }}\n\nPRODUCT STATUS:\n{{ JSON.stringify($json.retrieval?.domains?.product || {}) }}\n\nPRODUCT RECORDS:\n{{ JSON.stringify($json.knowledge?.product || {}) }}\n\nCUSTOMER PRIORITIES/FACTS:\n{{ JSON.stringify({preferences:$json.customer?.context?.preferences || {},facts:$json.customer?.context?.facts || {},needs:$json.customer?.context?.needs || []}) }}\n\nReturn product evidence JSON only.",
+    "ServiceEvidenceInput": "=CURRENT REQUEST:\n{{ JSON.stringify($json.request || {}) }}\n\nBUSINESS CONTEXT:\n{{ JSON.stringify({name:$json.business?.name,type:$json.business?.type,goals:$json.business?.goals,supported_domains:$json.business?.supported_domains}) }}\n\nSERVICE STATUS:\n{{ JSON.stringify($json.retrieval?.domains?.service || {}) }}\n\nSERVICE RECORDS:\n{{ JSON.stringify($json.knowledge?.service || {}) }}\n\nReturn service evidence JSON only.",
+    "CRMSourceProjection": "AVAILABLE SOURCE FACTS (current request; source-backed facts only):\n{{ JSON.stringify({\n  products: (Array.isArray($json.knowledge?.product) ? $json.knowledge.product : []).map(p => ({\n    Product_ID:p.Product_ID, Name:p.Name, Category:p.Category, Price:p.Price,\n    Inventory:p.Inventory ?? p.Stock ?? p.inventory ?? p.stock,\n    Brand:p.Brand, Car:p.Car, Location:p.Location, Store:p.Store\n  })),\n  services: (Array.isArray($json.knowledge?.service) ? $json.knowledge.service : []).map(s => ({\n    Service_ID:s.Service_ID, Name:s.Name, Category:s.Category, Price:s.Price,\n    Duration:s.Duration, Availability:s.Availability, Location:s.Location, Store:s.Store\n  }))\n}) }}\n\nCURRENT LOOKUP STATUS",
+    "PlanningContext": "\nconst c=$(\"Build Answer Context\").first()?.json||{},ins=$input.all().map(i=>i?.json||{});\nfunction P(i){const v=i?.output??i?.text??i;if(v&&typeof v===\"object\")return v;if(typeof v===\"string\"){try{return JSON.parse(v.trim())}catch{return {agent_role:\"unknown\",parse_error:true}}}return {agent_role:\"unknown\",parse_error:true}}\nconst a={customer_state:null,crm_questions:null,product_evidence:{agent_role:\"product_evidence\",skipped:true,reason:\"not_requested\"},service_evidence:{agent_role:\"service_evidence\",skipped:true,reason:\"not_requested\"}};\nfor(const i of ins){\n  const z=P(i);\n  // Normalize legacy string-form ask_now to the canonical object used downstream.\n  // This preserves the exact CRM-approved wording without inventing a field key.\n  if(z.agent_role===\"crm_questions\"&&typeof z.ask_now===\"string\"&&z.ask_now.trim()){\n    z.ask_now={field_key:\"\",question_text:z.ask_now.trim()};\n  }\n  if(Object.prototype.hasOwnProperty.call(a,z.agent_role))a[z.agent_role]=z;\n}\nconst dm={};for(const d of c.request?.requested_domains||[]){const m=c.retrieval?.domains?.[d]||{};dm[d]={status:m.status||\"missing_result\",required:!!m.required,coverage_complete:!!m.coverage_complete,result_count:m.result_count??0,truncated:!!c.knowledge?.[d]?.truncated,omitted_count:c.knowledge?.[d]?.omitted_count||0}}\nreturn[{json:{contract_version:\"response-planning-context/0.1.0\",request:{user_id:c.request?.user_id,message:c.request?.message,tasks:c.request?.tasks||[],requested_domains:c.request?.requested_domains||[]},business:{id:c.business?.id,name:c.business?.name,type:c.business?.type,category:c.business?.category,price_currency_unit:c.business?.price_currency_unit??null,summary:c.business?.summary,goals:c.business?.goals,response_preferences:c.business?.response_preferences,supported_domains:c.business?.supported_domains},customer:{user_id:c.customer?.user_id,exists:c.customer?.exists,status:c.customer?.status,summary:c.customer?.context?.summaries,open_questions:c.customer?.context?.open_questions||[],active_cases:c.customer?.context?.active_cases||[],metadata:c.customer?.context?.metadata||{}},retrieval:{status:c.retrieval?.status,required_retrieval_complete:c.retrieval?.required_retrieval_complete,domains:dm,issues:c.retrieval?.issues||[]},analyses:a}}];\n",
+    "WriterContext": "const serviceRequested=Array.isArray(p.request?.requested_domains)&&p.request.requested_domains.includes(\"service\");\nconst serviceCandidates=Array.isArray(a.service_evidence?.candidates)?a.service_evidence.candidates:[];\nconst hasPositiveAvailability=serviceCandidates.some(candidate=>{\nif(serviceRequested&&!hasPositiveAvailability&&bookingLogisticsQuestion)approvedQuestion=null;\nconst sourceCurrency=p.business?.price_currency_unit||p.business?.currency_unit||p.business?.currency||p.business?.price_currency||null;\n    price_currency_unit:sourceCurrency,\n    price_currency_policy:sourceCurrency?\"Use exactly this configured business-level unit for every displayed product/service Price value; do not convert the amount.\":\"No price currency unit is configured; do not invent or append a currency unit.\"\n  product_evidence:a.product_evidence||{},\n  service_evidence:a.service_evidence||{},",
+    "ResponseStrategySchema": "JSON only:\n{\"agent_role\":\"response_strategy\",\"objective\":\"answer|clarify|recommend|compare|resolve_complaint|handoff\",\"sections_to_cover\":[{\"request_part\":\"\",\"domain\":\"\",\"evidence_record_ids\":[]}],\"selected_product_ids\":[],\"selected_service_ids\":[],\"ask_question\":null,\"deferred_question_field_keys\":[],\"response_tone\":\"formal|professional|friendly|casual\",\"response_length\":\"very_short|short|medium|long\",\"greeting_enabled\":true,\"emoji_enabled\":false,\"offer_help\":true,\"sales_intensity\":\"none|low|moderate|high\",\"human_handoff\":false,\"answer_status\":\"complete|partial|clarification_required|unable_to_verify|casual\",\"unresolved_requests\":[{\"request_part\":\"\",\"reason\":\"\"}],\"memory_update_candidates\":[],\"evidence\":[{\"domain\":\"\",\"record_ids\":[],\"fields\":[]}],\"diagnostic_codes\":[]}\n",
+    "GuardRelevantLineSamples": [
+      {
+        "line": 15,
+        "text": "const priceRows=[...(ctx.knowledge?.product?.records||[]),...(ctx.knowledge?.service?.records||[])];"
+      },
+      {
+        "line": 102,
+        "text": "const rows=[...(ctx.knowledge?.product?.records||[]),...(ctx.knowledge?.service?.records||[])];"
+      },
+      {
+        "line": 120,
+        "text": "const serviceRequested=Array.isArray(ctx.retrieval?.requested_domains)&&ctx.retrieval.requested_domains.includes(\"service\");"
+      },
+      {
+        "line": 128,
+        "text": "? serviceRows.filter(row=>serviceEvidenceIds.has(String(recordIdForRow(row,\"service\"))))"
+      },
+      {
+        "line": 130,
+        "text": "const availabilityValue=row=>row?.Availability??row?.availability??row?.Service_Availability??row?.service_availability??row?.Booking_Availability??row?.booking_availability;"
+      },
+      {
+        "line": 181,
+        "text": "issue.push({code:\"unsupported_service_availability_claim_removed\",count:removedAvailability});"
+      },
+      {
+        "line": 183,
+        "text": "out.guard.checks.push(\"service_availability_requires_selected_source_record\");"
+      },
+      {
+        "line": 196,
+        "text": "addUnresolved(\"service_availability\",\"Availability is missing for one or more cited service records relevant to the user's availability question.\");"
+      },
+      {
+        "line": 197,
+        "text": "if(!issue.some(item=>item?.code===\"requested_service_availability_missing_from_source\")){"
+      },
+      {
+        "line": 198,
+        "text": "issue.push({code:\"requested_service_availability_missing_from_source\"});"
+      },
+      {
+        "line": 202,
+        "text": "if(!out.guard.checks.includes(\"requested_service_availability_checked\"))out.guard.checks.push(\"requested_service_availability_checked\");"
+      },
+      {
+        "line": 236,
+        "text": "const selectedProductIds=Array.isArray(approvedStrategy.selected_product_ids)?approvedStrategy.selected_product_ids:[];"
+      },
+      {
+        "line": 335,
+        "text": "const part=/(?:موجود|در دسترس|availability|available)/i.test(m)?\"product_availability\":/(?:قیمت|هزینه|price|cost)/i.test(m)?\"product_price\":\"product_match\";"
+      },
+      {
+        "line": 381,
+        "text": "if (/(?:موجود|موجودی|انبار|در دسترس|available|availability|stock|inventory)/i.test(message)) parts.push(\"product_availability\");"
+      },
+      {
+        "line": 382,
+        "text": "if (/(?:قیمت|هزینه|بها|price|cost)/i.test(message)) parts.push(\"product_price\");"
+      },
+      {
+        "line": 385,
+        "text": "if (/(?:رزرو|نوبت|قابل\\s?رزرو|booking|availability|در دسترس)/i.test(message)) parts.push(\"service_availability\");"
+      },
+      {
+        "line": 490,
+        "text": "function recordIdForRow(row,domain){"
+      },
+      {
+        "line": 520,
+        "text": "for(const id of (Array.isArray(approvedStrategy.selected_product_ids)?approvedStrategy.selected_product_ids:[]))ids.add(String(id));"
+      },
+      {
+        "line": 522,
+        "text": "for(const id of (Array.isArray(approvedStrategy.selected_service_ids)?approvedStrategy.selected_service_ids:[]))ids.add(String(id));"
+      },
+      {
+        "line": 529,
+        "text": "const cited=rows.filter(row=>ids.has(recordIdForRow(row,domain)));"
+      },
+      {
+        "line": 672,
+        "text": "\"product_price\", \"product_price_inquiry\", \"product_price_request\","
+      },
+      {
+        "line": 686,
+        "text": "request_part: \"product_price\","
+      },
+      {
+        "line": 694,
+        "text": "// generic product_price entry over precise per-item uncertainty."
+      },
+      {
+        "line": 713,
+        "text": "request_part: \"product_price\","
+      },
+      {
+        "line": 729,
+        "text": "if (!out.guard.checks.includes(\"partial_product_price_item_specific_unresolved_preserved\")) {"
+      },
+      {
+        "line": 730,
+        "text": "out.guard.checks.push(\"partial_product_price_item_specific_unresolved_preserved\");"
+      },
+      {
+        "line": 733,
+        "text": "code: \"partial_product_price_item_specific_unresolved_preserved\","
+      },
+      {
+        "line": 739,
+        "text": "if (!out.guard.checks.includes(\"partial_product_price_canonicalized\")) {"
+      },
+      {
+        "line": 740,
+        "text": "out.guard.checks.push(\"partial_product_price_canonicalized\");"
+      },
+      {
+        "line": 743,
+        "text": "code: \"partial_product_price_canonicalized\","
+      },
+      {
+        "line": 790,
+        "text": "// Keep the response unresolved under the canonical product_availability key."
+      },
+      {
+        "line": 820,
+        "text": "\"product_availability\", \"product_inventory\", \"product_stock\""
+      },
+      {
+        "line": 833,
+        "text": "request_part: \"product_availability\","
+      },
+      {
+        "line": 859,
+        "text": "request_part: \"product_availability\","
+      },
+      {
+        "line": 871,
+        "text": "if (!out.guard.checks.includes(\"partial_product_availability_item_specific_unresolved_preserved\")) {"
+      },
+      {
+        "line": 872,
+        "text": "out.guard.checks.push(\"partial_product_availability_item_specific_unresolved_preserved\");"
+      },
+      {
+        "line": 875,
+        "text": "code: \"partial_product_availability_item_specific_unresolved_preserved\","
+      },
+      {
+        "line": 881,
+        "text": "if (!out.guard.checks.includes(\"partial_product_availability_canonicalized\")) {"
+      },
+      {
+        "line": 882,
+        "text": "out.guard.checks.push(\"partial_product_availability_canonicalized\");"
+      },
+      {
+        "line": 885,
+        "text": "code: \"partial_product_availability_canonicalized\","
+      },
+      {
+        "line": 900,
+        "text": "issue.push({code:\"requested_service_availability_missing_from_source\"});"
+      }
+    ]
+  },
+  "verdict": "The response path is not business-agnostic today. T-145 fixed one reusable coverage-status rule, but domain/schema hardcoding spans the context adapter, evidence branches, CRM projection, planning context, strategy schema, writer context and guard. Do not try to solve this by editing a prompt separately for every business.",
+  "next": "T-147 baseline test: use one synthetic non-product/non-service domain (workspace) on the same answer-only harness, keep all answerer nodes/prompts unchanged, and observe where the domain/record/evidence disappears. Then design the smallest generic contract/data-dictionary change from runtime evidence.",
+  "noChangesMade": true,
+  "safety": {
+    "workflowInactive": true,
+    "unpublished": true,
+    "tempDisabled": true,
+    "guardDisconnected": true,
+    "noLiveDataOrOutboundActivity": true,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
