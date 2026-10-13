@@ -560,10 +560,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - No business/domain-specific prompt change. Workflow remained inactive/unpublished, test harness cleaned up, no real external I/O or outbound messages.
 
 
-## 8.27 T-158 — Strategy evidence ledger consistency (prepared, not yet applied)
+## 8.27 T-158 — Strategy evidence ledger consistency (prepared; live-version drift not reconciled)
 
-- T-157-R1 showed Strategy can correctly identify record IDs for each section yet leave `evidence=[]`; T-157-R2 showed an incorrect ID in `selected_product_ids` even though adjacent Strategy evidence and final Writer/Guard evidence were correct.
-- Proposed rule is generic and restricted to `Response Strategy Agent.options.systemMessage`: copy record IDs and field keys exactly from source data; never synthesize or normalize IDs; only use typed product/service selection arrays for those domains; keep `evidence` aligned with supported `sections_to_cover` and the actual supplied source records.
-- Snapshot with full proposed rule: `backups/bale_crm_2_t158_strategy_evidence_ledger_prepatch_2026-10-13.json`. The patch and tests remain **not applied/not run** because a fresh live workflow read repeatedly failed. Re-read and verify the workflow version before any mutation.
-- Acceptance suite after the isolated patch: (1) mixed-domain T-155 — both exact IDs and units, non-empty aligned evidence, Guard passed; (2) T-142 — partial coverage remains partial/disclosed and selected IDs remain byte-exact; (3) T-156 — absent instructor remains unresolved, no fabricated name.
+- T-157-R1 showed Strategy can identify exact record IDs for each section yet leave top-level `evidence=[]`; T-157-R2 showed `selected_product_ids` can contain an altered ID (`SYNTH-PROD-A4-R4`) while sections/evidence/Writer/Guard keep `SYNTH-PROD-A3-R4`. Executions 2447 and 2448 are the last confirmed regression evidence.
+- The fully inspected d35 workflow snapshot had the T-157 prompt rules but not the T-158 rule. A later live-details response reported version `834be97b-fc2c-4717-8cb5-9ba0ac704898` at `2026-10-13T07:54:23.033Z`; the current Strategy parameters and later execution list were not captured. Subsequent n8n reads failed with `UNAVAILABLE / Connection failed`.
+- **Status: BLOCKED / target state unknown at the newer version.** This continuation did not mutate the workflow or start a new execution. The prepared snapshot `backups/bale_crm_2_t158_strategy_evidence_ledger_prepatch_2026-10-13.json` belongs to the d35 checkpoint and is not a full snapshot of version 834be97b. Drift record: `backups/bale_crm_2_t158_live_version_drift_blocker_2026-10-13.json`.
+- Proposed rule remains generic and restricted to `Response Strategy Agent.options.systemMessage`: copy IDs/field keys exactly from supplied source evidence, use typed selection arrays only for corresponding domains, and reconcile `evidence` with supported sections and actual supplied records. Do not apply it until the current live version, exact target parameters, relevant node context and recent execution IDs are read and a full current-version prepatch snapshot is saved.
+- After reconciliation, if the rule is already present, inspect the exact prompt and post-drift runs; do not reapply or repeat proven tests. If absent, make only this single prompt change, read it back and test synthetic fixtures in order: T-155 mixed-domain, T-142 truncated-product, then T-156 missing-field. Assert exact IDs/fields, field units, truthful partial/unable-to-verify handling and Guard status. Keep workflow inactive/unpublished, do not call live Sheets/CRM/Qdrant or send messages, and leave legacy DISCONNECTED_NODE warnings unchanged.
+
+
 
