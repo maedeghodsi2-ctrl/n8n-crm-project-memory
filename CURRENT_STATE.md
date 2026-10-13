@@ -1,5 +1,17 @@
 # CURRENT STATE — n8n CRM
 
+## Latest checkpoint — T-187 logic PASS; cleanup verification pending (Execution 2479; 2026-10-13)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+- **T-187 / Execution 2479 — LOGIC PASS:** required domains were `["asset_catalog","ghost_catalog"]`; optional domains were `["policy_catalog","ghost_catalog"]`. Only `asset_catalog` and `policy_catalog` existed in the synthetic `data_sources` and `domain_configs`; `ghost_catalog` was not configured.
+- Task Generator Agent's recorded model input contained `selected_domains=[{domain:"asset_catalog",task_role:"required"},{domain:"policy_catalog",task_role:"optional"}]` and `available_domains=["asset_catalog","policy_catalog"]`; no ghost domain reached the model input.
+- Execution 2479 succeeded at 2026-10-13T14:40:19.173Z–14:40:22.373Z (3,200 ms). Last node: Task Generator Agent. Task Generator runtime 3,000 ms; model runtime 2,979 ms; token usage 949 prompt / 604 completion. Output JSON was valid and contained exactly two tasks: `asset_catalog|required`, filtering Name `دفتر سبز A4`; and `policy_catalog|optional`, filtering Name `ضمانت سه‌ماهه`. Top-level `optional_domains=["policy_catalog"]`.
+- Only the temporary input node, Task Generator Agent and Groq Chat Model2 were confirmed in the retrieved execution data; no downstream relation enforcement or retrieval paths ran. No live lookup, customer data, Sheets/CRM/Qdrant I/O, outbound message, activation or publication was part of the test.
+- **Snapshots saved:** `backups/bale_crm_2_t187_unconfigured_domain_omission_pretest_2026-10-13.json` (full pretest baseline, version `7bdaa2dc-b5ce-4d4e-b734-c2dda809fae0`) and `backups/bale_crm_2_t187_unconfigured_domain_omission_precleanup_2026-10-13.json` (full pre-cleanup snapshot, version `3cd80205-2ce0-4a74-b482-ed842b720d5a`, temporary output route disconnected and test input direct to Task Generator).
+- **Cleanup status is UNKNOWN, not PASS:** a cleanup write intended to restore the original TEMP code, disable both TEMP nodes, restore `TEMP Caller Test Input → Identify Business`, and restore `Task Generator Agent → Enforce Configured Relation Filters` returned a connection error. Subsequent live-workflow reads also returned connection errors. Execution history can still be read and confirms Execution 2479 succeeded, but it does not establish the present workflow graph. The cleanup request may or may not have committed.
+- **Next action:** read-only `get_workflow_details` on `5JoiNHqrA5YFLnYS`. Do not repeat the cleanup write until live state confirms which parts remain. Do not rerun T-187. If already restored, compare against the pretest baseline and save a post-cleanup snapshot; if not restored, apply only the missing reversions, then verify all invariants and update this checkpoint. Keep inactive/unpublished; no real-data I/O or sending.
+
+
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; the legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
