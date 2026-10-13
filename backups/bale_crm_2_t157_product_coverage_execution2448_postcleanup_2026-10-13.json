@@ -1,0 +1,79 @@
+{
+  "snapshot_type": "postcleanup_checkpoint",
+  "test_id": "T-157-R2",
+  "execution_id": "2448",
+  "capturedAt": "2026-10-13T07:44:30.014Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "d35dcd1b-991d-46ce-bb3c-550d1a6f335c",
+    "updatedAt": "2026-10-13T07:40:27.433Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalTempCode": true,
+      "routeRestored": true,
+      "testRouteRemoved": true,
+      "guardDisconnected": true,
+      "strategyCoverageRuleRetained": true,
+      "strategyFieldCompletenessRuleRetained": true
+    },
+    "verification_source": "Fresh get_workflow_details after cleanup immediately before this snapshot; the cleanup update returned appliedOperations=5. This snapshot stores the observed result and does not assert that all node parameters were byte-for-byte compared."
+  },
+  "preflight_snapshot": "backups/bale_crm_2_t157_product_coverage_regression_preflight_2026-10-13.json",
+  "execution_result_snapshot": "backups/bale_crm_2_t157_product_coverage_execution2448_precleanup_2026-10-13.json",
+  "result": {
+    "assertions": {
+      "executionSuccess": true,
+      "productContextPreserved": true,
+      "productPlanningCoverage": true,
+      "crmNoUnrelatedQuestion": true,
+      "evidencePartial": true,
+      "evidenceCoverage": true,
+      "evidenceLimitations": true,
+      "evidenceReason": true,
+      "strategyPartial": true,
+      "strategyDiagnostic": true,
+      "strategyNoUnrelatedAsk": true,
+      "writerPartial": true,
+      "writerDiagnostic": true,
+      "writerKeepsPrice": true,
+      "writerExactVisibleEvidence": true,
+      "guardPartial": true,
+      "guardDisclosure": true,
+      "guardReviewRequired": true,
+      "guardNoInvalidEvidence": true,
+      "omittedRecordNotInvented": true,
+      "strategySelectedProductIdsExact": false,
+      "strategySectionIdsExact": true,
+      "strategyEvidenceIdsExact": true
+    },
+    "verdict": "PASS WITH LIMITATION — partial coverage handling and final response/Guard behavior passed. Strategy.selected_product_ids contains unsupported ID SYNTH-PROD-A4-R4 instead of source ID SYNTH-PROD-A3-R4; Strategy sections/evidence and Writer/Guard evidence use the correct IDs.",
+    "writerAnswer": "قیمت دفتر طراحی A3 89000 تومان است.",
+    "guardStatus": "review_required",
+    "strategySelectedProductIds": [
+      "SYNTH-PROD-A3-R1",
+      "SYNTH-PROD-A3-R2",
+      "SYNTH-PROD-A3-R3",
+      "SYNTH-PROD-A4-R4",
+      "SYNTH-PROD-A3-R5"
+    ]
+  },
+  "safety": {
+    "noRealSheetsCrmQdrantIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
