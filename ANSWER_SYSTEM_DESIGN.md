@@ -602,3 +602,16 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Audit record: `backups/bale_crm_2_t161_readonly_scope_and_routing_audit_2026-10-13.json`.
 - No T-161 workflow edit or execution, live Sheets/CRM/Qdrant I/O, external retrieval, outbound message, activation, or publication occurred.
 - Next: design/test the generic lookup routing contract and run a synthetic planner-to-Response-Guard validation with lookup outputs mocked. Input-channel and response-sender wiring remain deferred.
+
+
+## 8.31 T-162 — Synthetic Planner-to-Response-Guard integration (Execution 2454; 2026-10-13)
+
+- The user clarified that `bale_crm` is legacy and out of scope. Only `bale_crm 2` is in-scope.
+- **Execution 2454 — PASS WITH LIMITATIONS:** synthetic request `قیمت دفتر طراحی A3 چنده؟` passed Planner Agent → Task Generator → deterministic task/routing → Knowledge Builder → answer analysts → Strategy → Writer → Guard. A mocked retrieval record `SYNTH-T162-P1` (Price=89000, unit تومان) produced `قیمت دفتر طراحی A3 برابر با 89,000 تومان است.`. Guard passed `answer_nonempty`, configured currency, retrieval status and exact evidence-ID checks.
+- The test temporarily reused `Skip Product Evidence` as the mock-output Code node, disconnected real Lookup branches and rewired the existing TEMP caller fixture. No live product/service gateway, Sheets, CRM/Qdrant, or outbound sender ran. Groq LLM calls ran against synthetic context.
+- **Cleanup verified:** live version `b29fb47e-9350-4f73-ae3d-7d012cd06ed9`, 71 nodes, inactive/unpublished, zero triggers; both TEMP nodes disabled and restored, mock code/edges removed, original routes and merge input count restored, Response Guard remains unsent/disconnected.
+- This is the first integrated Planner-to-Guard run with mocked lookup. Validator/Parser/If was tested separately in T-159; the two pieces were not executed in the same run.
+- **Remaining genericity blocker:** Switch output 3 is conditioned on `technical_specs` with no outgoing edge; arbitrary configured domains such as `workspace` also lack a generic route. Existing Product Lookup and Service Lookup have fixed domain-specific endpoints/result arrays. There is no grounded generic gateway contract in the visible workflow inventory; do not route arbitrary domains through the product endpoint by assumption.
+- Evidence: `backups/bale_crm_2_t162_planner_to_guard_pretest_2026-10-13.json` and `backups/bale_crm_2_t162_planner_to_guard_execution2454_postcleanup_2026-10-13.json`.
+- **Next:** establish source-driven generic retrieval, or at minimum a fail-closed unsupported-domain branch, then test it with a synthetic `technical_specs` request. Input and sender integration stay deferred.
+
