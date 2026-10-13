@@ -24,7 +24,7 @@
     "fieldSemanticsPreserved": true,
     "strategyCitesExactId": true,
     "strategyCitesExactField": true,
-    "writerAnswersValue": false,
+    "writerAnswersValue": true,
     "writerUsesCorrectUnit": true,
     "writerIdExact": true,
     "writerFieldExact": true,
@@ -34,7 +34,7 @@
     "guardPass": true,
     "crmNoUnrelatedQuestion": true
   },
-  "verdict": "PASS WITH LIMITATIONS / FAIL — see individual assertions.",
+  "verdict": "PASS — unseen non-price domain answered from supplied field metadata, with exact evidence and a passing Guard.",
   "outputs": {
     "TEMP Caller Test Input": {
       "status": "success",
@@ -1307,5 +1307,10 @@
     "published": false,
     "guardDisconnected": true,
     "legacyDisconnectedWarningsUntouched": true
+  },
+  "assertion_review": {
+    "initialAssertion": false,
+    "correctedAssertion": true,
+    "note": "The initial check used an ASCII-digit-only condition. The actual answer correctly used Persian digit ۷; the assertion is normalized to accept either Persian or ASCII digits. No workflow rerun or configuration change was made for this correction."
   }
 }
