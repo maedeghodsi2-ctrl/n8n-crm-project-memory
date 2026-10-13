@@ -1,7 +1,17 @@
 # Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
 
-## Latest checkpoint — T-143 patched; execution BLOCKED (2026-10-12)
+## Latest checkpoint — T-143 / Execution 2427 (2026-10-13)
+
+- Live read-back: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, version `8ed62fa0-0641-48c9-af91-cbe1eeed004b`, updatedAt `2026-10-13T04:14:22.835Z`, 71 nodes, inactive/unpublished, zero triggers.
+- Execution 2426 initially stopped at `Customer State & Style Analyst` on a Groq HTTPS/TLS connection error. An unchanged retry of the exact synthetic fixture succeeded as Execution 2427 and reached Response Guard.
+- Product Evidence output **passed the targeted coverage contract**: result_count=6, included_count=5, truncated=true, retrieval_status=partial; an explicit 5-of-6/one-omitted limitation and `incomplete_coverage` were returned. No omitted-record facts were invented.
+- The **end-to-end answer contract failed**: CRM still asked brand; Strategy marked the answer complete despite incomplete coverage; Writer/Guard disclosed partial results but left price covered with no unresolved request. Guard status is `review_required`.
+- Cleanup/read-back PASS: TEMP nodes disabled, original input code/route restored, Response Guard disconnected; workflow inactive/unpublished, 71 nodes; CRM T-137/T-140 and Product Evidence T-139/T-143 rules retained.
+- Next test: isolate CRM's unrelated brand question under partial coverage (T-144). Separately test Strategy's treatment of `incomplete_coverage`. No additional Product Evidence patch in these tests.
+- Snapshots: `backups/bale_crm_2_t143_retry_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-143 initial attempt blocked before start (2026-10-12)
 
 - **Live read-back:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
 - **T-143 status: BLOCKED.** The manual execution request was blocked before start, returned no Execution ID, and produced no result. Do not label it PASS or FAIL.
@@ -43,7 +53,7 @@
 - **Other structural notes:** `Edit Fields` has no inbound connection and contains a hard-coded test message; it appears to be a legacy/manual test source but is not classified conclusively. The only trigger node in this workflow is the disabled TEMP Caller Test Trigger; no normal webhook/chat/execute-workflow trigger was found. The workflow is not verified as independently triggerable/production-ready. Do not delete/reconnect these nodes blindly.
 - T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
 - **Architecture status:** not proven complete or insufficient. Guard contract defects were locally corrected; one exact-vs-similar case passed. The validator graph disconnection is a separate structural issue and should be resolved before relying on full-path answer-system tests. Keep workflow inactive/unpublished; no real data writes, sender path, or outbound messages.
-- **Immediate next action:** Retry T-143 only when the manual execution tool is permitted. The Product Evidence truncation rule is already patched/read back, but the execute request was blocked before an execution ID was returned. Do not apply another patch before replaying the exact T-142 fixture.
+- **Historical next action at that checkpoint, superseded by Execution 2427:** the exact fixture reached Product Evidence; its new limitation/reason code passed, while CRM and Strategy downstream behavior still failed. See the latest checkpoint above.
 ## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets
 
 - Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
