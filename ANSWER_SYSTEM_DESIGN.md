@@ -457,3 +457,25 @@ The product and service agents are guarded by IF nodes so a non-requested domain
 - The prompt change passed live read-back. The manual execution request was blocked before an execution ID was returned, so T-143 is BLOCKED, not pass/fail. TEMP was restored/disabled and workflow safety read-back passed.
 - Snapshot: `backups/bale_crm_2_t143_product_evidence_prepatch_2026-10-12.json`, `backups/bale_crm_2_t143_product_evidence_postpatch_pretest_2026-10-12.json`, `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
 - Next action: retry the exact T-142 fixture when execution is permitted. No further node or prompt change before the test.
+
+
+## 8.18 Evidence T-145 — generic source-coverage status (Execution 2429)
+
+- One prompt-only change appended a business-agnostic source-coverage rule to Response Strategy Agent. On the same synthetic T-142 truncated fixture, Strategy returned `answer_status=partial` with `diagnostic_codes=["incomplete_coverage"]`, while preserving source-backed Price evidence from the five included rows and asking no unrelated question.
+- Response Writer propagated the partial status and diagnostic; Response Guard retained partial, added a coverage disclosure and returned `review_required`. All 10 targeted assertions passed. No omitted-record facts were invented and no live external I/O or outbound messages ran.
+- This proves one coverage rule on one product fixture; it does not prove domain-neutral behavior or overall response-system readiness.
+- Snapshot trail: `backups/bale_crm_2_t145_strategy_incomplete_coverage_prepatch_2026-10-13.json`, `backups/bale_crm_2_t145_strategy_incomplete_coverage_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t145_strategy_incomplete_coverage_execution2429_precleanup_2026-10-13.json`, `backups/bale_crm_2_t145_strategy_incomplete_coverage_execution2429_postcleanup_2026-10-13.json`.
+
+## 8.19 Open design requirement — business-agnostic answer contract
+
+The user's architecture requirement is stronger than a generic wording rule: when switching business, the answer-generation core should be reusable and only the supplied business data/configuration should normally change. The current T-145 test does not establish that property.
+
+Before modifying further prompts/nodes, T-146 must perform a read-only trace of fixed assumptions in Build Answer Context, CRM Question Prioritizer, Product/Service Evidence analysis, Merge Answer Analyses, Build Response Planning Context, Response Strategy Agent, Build Response Writer Context, Response Writer Agent, and Response Guard. Specific audit questions:
+
+1. Which domains and keys are explicitly enumerated, and which schemas require product/service-specific IDs or fields?
+2. Can arbitrary business records and fields be represented as generic evidence objects with record identity, source fields, completeness/status and provenance, without a product/service-specific branch?
+3. Can the customer request be split into requested parts and matched to any source-backed fields, with explicit complete/partial/unable-to-verify state and no invented facts?
+4. Which business-specific details belong in a configuration/data envelope (tone, locale, currency/units, business facts, capabilities, restrictions), rather than in reusable system prompts?
+5. What is the smallest synthetic non-product-domain fixture that can demonstrate a new business/data shape using the same unchanged answerer prompt/schema?
+
+Only after this trace and a testable contract are agreed should one isolated node/schema change be made at a time. Do not claim business-agnosticity until a different-domain fixture passes without editing the reusable answer prompts for that business.
