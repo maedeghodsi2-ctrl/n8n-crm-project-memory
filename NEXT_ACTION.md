@@ -1,13 +1,17 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-194 PASS; T-195 next (Execution 2488; 2026-10-13)
+## Latest checkpoint — T-195 projection confirmed, model blocked; cleanup verified (Execution 2489; 2026-10-13)
 
-T-193 confirmed empty `source_name=""` and `source=""` (without config.source) exclude service_catalog before the model. T-194 confirmed that a nonempty source plus a domain config with only `record_id="Service_ID"` among the three readiness markers admits service_catalog under the live `retrieval || record_id || result_fields` condition. Three tasks were emitted with asset/service required, policy optional, and `optional_domains=["policy_catalog"]`.
+The captured messages for all three Groq subruns prove that service_catalog passed projection via `domain_configs.service_catalog.retrieval`: `available_domains` contained all three domains and selected roles were asset|required, service|required, policy|optional. All three Groq requests then failed TLS before returning task JSON. Record T-195 as **projection confirmed / end-to-end blocked**, not PASS.
 
-T-194 cleanup/read-back PASS at version `48d0613d-8ccc-4e96-bd5b-7eb4a4dcc590`: 72 nodes / 90 edges, inactive/unpublished; all nodes and edges match pretest exactly. TEMP nodes/code/routes restored, prompt/model and Customer State cap 768 unchanged, fail-closed Switch routes intact, Response Guard disconnected.
+Cleanup/read-back PASS at version `b2de8a35-be17-4e66-a974-f616b4d0fd1f`: 72 nodes / 90 edges, inactive/unpublished; all node configs and edges equal the full pretest baseline. TEMP nodes/code/routes restored; prompt/model and Customer State cap 768 unchanged; fail-closed Switch routes intact, Response Guard disconnected.
 
-## Next action — T-195 retrieval-only readiness marker
-Required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Fully configure asset_catalog and policy_catalog. For service_catalog, set a nonempty source declaration in data_sources and `retrieval:{mode:"synthetic_search"}`, filter_fields, task_types in domain_configs, but omit `record_id`, `result_fields`, and config.source. The current OR predicate should admit it via retrieval alone. Expected three tasks and `optional_domains=["policy_catalog"]`. Use a synthetic fixture, terminal Agent output, unchanged prompt/model, pre/post snapshots, and exact cleanup verification.
+## Next action — retry T-195 only after Groq TLS is stable
+1. Read live state for `5JoiNHqrA5YFLnYS` and compare against `backups/bale_crm_2_t195_retrieval_only_readiness_pretest_2026-10-13.json`.
+2. If clean, save a fresh pretest snapshot and reapply the exact same synthetic fixture: required asset_catalog/service_catalog; optional policy_catalog; source_name nonempty; service config retrieval-only (no record_id, result_fields or config.source).
+3. Keep Task Generator output terminal and prompt/model unchanged. Read wiring back before execution.
+4. After execution, restore TEMP code/disabled flags/permanent edges, verify exact 72-node/90-edge baseline, and save a post-cleanup snapshot.
+5. Require a valid three-task JSON output and `optional_domains=["policy_catalog"]` to close T-195. If all three Groq subruns fail TLS again, stop and keep T-195 blocked. Do not start T-196 or alter predicate/prompt to address the network error.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
