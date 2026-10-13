@@ -1,7 +1,17 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
 
-## Latest checkpoint — T-143 patched; execution BLOCKED (2026-10-12)
+## Latest checkpoint — T-143 / Execution 2427: target patch works, end-to-end contract still fails (2026-10-13)
+
+- Live read-back: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `8ed62fa0-0641-48c9-af91-cbe1eeed004b`, updatedAt `2026-10-13T04:14:22.835Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- Execution 2426 was blocked at `Customer State & Style Analyst` by a Groq HTTPS/TLS socket error before Product Evidence was reached. Retrying the exact same fixture without prompt changes succeeded as Execution 2427.
+- **T-143 Product Evidence subtest: PASS.** `retrieval_status=partial`, `coverage={result_count:6,included_count:5,truncated:true}`; `limitations` explicitly says 5 of 6 records were supplied and 1 was omitted; `reason_codes=["incomplete_coverage"]`. No facts were generated for the omitted record.
+- **Full answer contract: FAIL.** CRM still asks for brand; Strategy marks the request `complete` despite the incomplete-coverage limitation. Writer and Guard disclose incomplete results, but retain `covered_requests=["price"]` and no unresolved price; Guard is `review_required`.
+- Cleanup/read-back passed: TEMP nodes disabled, original input code/route restored, Response Guard disconnected, workflow inactive/unpublished, 71 nodes. T-137/T-140 CRM rules and T-139/T-143 Product Evidence rules remain.
+- **Next:** T-144 isolates the CRM brand-question behavior under partial/truncated coverage. After that, separately test Strategy's handling of Product Evidence `incomplete_coverage`. No Product Evidence patch and no multiple-prompt change in either test.
+- Snapshots: `backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-143 initial attempt blocked before start (2026-10-12)
 
 - **Live read-back:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`.
 - **T-143 = BLOCKED, not PASS/FAIL.** The manual `execute_workflow` request was blocked before start and returned no execution ID. No execution output is attributed to T-143.
@@ -53,7 +63,7 @@
 - Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
 - Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
 
-## NEXT ACTION — continue generic Answer System validation only (T-143 patched but execution blocked, 2026-10-12)
+## Historical action note — T-143 before Execution 2427 (2026-10-12)
 
 ### Latest cases
 - T-127 / Execution 2408 — PASS after CRM Question Prioritizer prompt patch. Repeated T-125 partial-service case: ask_now=null, no unresolved service_price_and_duration, both request parts covered; service catalogue incompleteness disclosed, answer_status partial, Guard review_required.
@@ -67,7 +77,7 @@
 
 ### Next test — T-143: execute the already-patched Product Evidence truncation rule
 
-Do not patch anything else yet. The live `Product Evidence Analyst.options.systemMessage` already contains `INCOMPLETE COVERAGE / TRUNCATION RULE`; its read-back was successful. A manual execution request was blocked by the platform safety layer before an execution ID was returned, so T-143 status is **BLOCKED**, not pass/fail. TEMP is back to baseline and the workflow is inactive/unpublished. Retry the exact T-142 fixture (five visible rows all Price=89000; six IDs; one omitted; retrieval partial/truncated) when the manual execution tool can run. Expected: explicit limitation with 5/6 included and `incomplete_coverage` reason code. Make no additional prompt/node changes before that run.
+This was the next action at the 2026-10-12 checkpoint. It was superseded by Execution 2427 on 2026-10-13: the Product Evidence limitation/reason code now appeared, but CRM still asked about brand and Strategy still marked the response complete. The current next action is recorded above.
 ### Coverage and architecture rule
 
 Do not mark the Answer System complete. Continue acceptance over product/service, mixed and multi-intent requests; success/empty/error/missing_result/partial/truncation; per-record missing fields; localized numbers/currency; conflicting evidence; ambiguous references; model timeout/invalid JSON; merge edge cases; and durable customer-memory changes. For each failure isolate one reproduction, then classify it as prompt-level, deterministic-node, data/contract, orchestration/merge or a demonstrated architecture limit. The T-125/127 example was fixed at prompt level; it is not evidence that adding/removing agents is required.
