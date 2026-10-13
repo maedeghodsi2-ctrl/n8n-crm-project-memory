@@ -1,0 +1,60 @@
+{
+  "snapshot_type": "T-144 post-cleanup live read-back",
+  "test_id": "T-144",
+  "execution_id": "2428",
+  "capturedAt": "2026-10-13T04:22:37.538Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "f3fc19b2-c11d-4923-b4f2-294613e1b24d",
+    "updatedAt": "2026-10-13T04:22:14.949Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalTempInputCode": true,
+      "routeRestored": true,
+      "guardDisconnected": true,
+      "t144CrmRulePersisted": true,
+      "productEvidenceT143Preserved": true,
+      "productEvidenceUnchangedSincePretest": true,
+      "strategyUnchangedSincePretest": true,
+      "writerUnchangedSincePretest": true,
+      "guardUnchangedSincePretest": true
+    }
+  },
+  "changed_node": {
+    "name": "CRM Question Prioritizer",
+    "id": "478266e6-1eca-4daf-99a8-9fa3ea4aab8a",
+    "changed_field": "parameters.options.systemMessage",
+    "systemMessageLength": 11554,
+    "rulePresent": true
+  },
+  "retained_rules": {
+    "productEvidenceT143": true,
+    "productEvidenceT139": true,
+    "crmT137": true,
+    "crmT140": true
+  },
+  "execution_result_snapshot": "backups/bale_crm_2_t144_crm_partial_coverage_execution2428_precleanup_2026-10-13.json",
+  "prepatch_snapshot": "backups/bale_crm_2_t144_crm_partial_coverage_prepatch_2026-10-13.json",
+  "postpatch_pretest_snapshot": "backups/bale_crm_2_t144_crm_partial_coverage_postpatch_pretest_2026-10-13.json",
+  "result": {
+    "status": "PASS for isolated CRM question-suppression criterion",
+    "crm_ask_now": null,
+    "resolved_questions": [],
+    "product_evidence_incomplete_coverage_preserved": true,
+    "downstream_limitations": "Response Strategy and Writer still returned complete, while Guard normalized final answer_status=partial and guard.status=review_required. Strategy-specific coverage handling remains a separate test."
+  },
+  "safety": "No real Sheets/CRM/Qdrant retrieval or write; no sender or outbound messages. Legacy DISCONNECTED_NODE warnings were not modified."
+}
