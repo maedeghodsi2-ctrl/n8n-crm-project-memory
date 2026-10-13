@@ -1,7 +1,17 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
 
-## Latest checkpoint — T-143 patched; execution BLOCKED (2026-10-12)
+## Latest checkpoint — T-143 / Execution 2427 — Product Evidence passes; end-to-end contract fails (2026-10-13)
+
+- Live version after cleanup: `8ed62fa0-0641-48c9-af91-cbe1eeed004b`, updatedAt `2026-10-13T04:14:22.835Z`, 71 nodes, inactive/unpublished, triggerCount=0.
+- Execution 2426: blocked at Customer State & Style Analyst by Groq HTTPS/TLS connection error before Product Evidence. The same fixture was retried without prompt changes as Execution 2427 and completed through Response Guard.
+- **Product Evidence targeted checks: PASS.** `result_count=6`, `included_count=5`, `truncated=true`, status `partial`; explicit limitation identifies 5 of 6 records and 1 omitted; `reason_codes=["incomplete_coverage"]`; no omitted-record fact invented.
+- **Full response contract: FAIL.** CRM still asks for brand; Strategy labels the answer `complete`; Writer/Guard disclose incomplete results but retain price covered and unresolved empty. Guard status `review_required`.
+- Cleanup read-back PASS: both TEMP nodes disabled, original code/route restored, Response Guard disconnected, workflow inactive/unpublished, 71 nodes. No external retrieval or sending nodes executed.
+- Next: T-144, isolate the CRM brand question under partial coverage. In a separate test, verify Strategy's handling of explicit `incomplete_coverage`. No new Product Evidence prompt change.
+- Snapshots: `backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-143 initial attempt blocked before start (2026-10-12)
 
 - Live workflow read-back: `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
 - **T-143 = BLOCKED:** manual execution request blocked before start with no Execution ID; no runtime result exists. The Product Evidence prompt rule is live but UNTESTED.
@@ -41,8 +51,8 @@
 - **Other structural notes:** `Edit Fields` has no inbound connection and contains a hard-coded test message; it appears to be a legacy/manual test source but is not classified conclusively. The only trigger node in this workflow is the disabled TEMP Caller Test Trigger; no normal webhook/chat/execute-workflow trigger was found. The workflow is not verified as independently triggerable/production-ready. Do not delete/reconnect these nodes blindly.
 - T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
 - **Architecture status:** not proven complete or insufficient. Guard contract defects were locally corrected; one exact-vs-similar case passed. The validator graph disconnection is a separate structural issue and should be resolved before relying on full-path answer-system tests. Keep workflow inactive/unpublished; no real data writes, sender path, or outbound messages.
-- **Immediate next action:** T-143 remains BLOCKED because the manual execution request returned no Execution ID. Do not patch further or invoke an alternate execution method to bypass the safety block. Replay the exact synthetic T-142 fixture only when manual execution is permitted; otherwise retain BLOCKED and do not claim a result.
-## T-143 — execution blocked (no execution ID)
+- **Immediate next action:** T-144 — isolate CRM Question Prioritizer's brand question under partial/truncated product coverage. Keep Product Evidence unchanged. Then run a separate Strategy contract test with the exact Product Evidence output containing `incomplete_coverage`.
+## T-143 initial attempt — execution blocked before start (2026-10-12)
 
 The Product Evidence Analyst prompt was patched to emit an explicit coverage limitation and `incomplete_coverage` for partial/truncated lookup results. The manual execution request was blocked before start; no result is claimed. Post-cleanup read-back confirmed baseline TEMP state and inactive/unpublished workflow. Snapshot: `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
 
