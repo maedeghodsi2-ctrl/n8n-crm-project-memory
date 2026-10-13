@@ -1,14 +1,24 @@
 # Session Continuity Protocol — ادامهٔ پروژه بدون مدیر مرکزی
 
 
-## Latest checkpoint — T-143 / Execution 2427 (2026-10-13)
+## Latest checkpoint — T-144 / Execution 2428 (2026-10-13)
+
+- Live workflow after cleanup: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, version `f3fc19b2-c11d-4923-b4f2-294613e1b24d`, updatedAt `2026-10-13T04:22:14.949Z`, 71 nodes, inactive/unpublished, zero triggers.
+- T-144 changed only `CRM Question Prioritizer.options.systemMessage`. Execution 2428 on the exact T-142 fixture passed the targeted criterion: CRM returned `ask_now=null` and `resolved_questions=[]`; no unrelated brand question.
+- Product Evidence remained partial (6 matching IDs, 5 visible, truncated) and emitted an explicit omitted-record limitation and `incomplete_coverage`. No fact was invented for the omitted record.
+- Strategy/Writer still marked the answer complete; Guard corrected final `answer_status=partial` and `guard.status=review_required`. Strategy's handling of the explicit coverage signal is the next isolated test.
+- Cleanup/read-back PASS: both TEMP nodes disabled; original code/route to `Identify Business` restored; Guard disconnected; workflow inactive/unpublished, 71 nodes. T-137/T-140 CRM and T-139/T-143 Product Evidence rules retained. No live external I/O or messages.
+- Next: T-145 Strategy-only prompt test, exact same fixture, no change to CRM/Product Evidence/Writer/Guard, then cleanup and live read-back.
+- Snapshots: `backups/bale_crm_2_t144_crm_partial_coverage_prepatch_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_precleanup_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-143 / Execution 2427 (2026-10-13)
 
 - Live read-back: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, version `8ed62fa0-0641-48c9-af91-cbe1eeed004b`, updatedAt `2026-10-13T04:14:22.835Z`, 71 nodes, inactive/unpublished, zero triggers.
 - Execution 2426 initially stopped at `Customer State & Style Analyst` on a Groq HTTPS/TLS connection error. An unchanged retry of the exact synthetic fixture succeeded as Execution 2427 and reached Response Guard.
 - Product Evidence output **passed the targeted coverage contract**: result_count=6, included_count=5, truncated=true, retrieval_status=partial; an explicit 5-of-6/one-omitted limitation and `incomplete_coverage` were returned. No omitted-record facts were invented.
 - The **end-to-end answer contract failed**: CRM still asked brand; Strategy marked the answer complete despite incomplete coverage; Writer/Guard disclosed partial results but left price covered with no unresolved request. Guard status is `review_required`.
 - Cleanup/read-back PASS: TEMP nodes disabled, original input code/route restored, Response Guard disconnected; workflow inactive/unpublished, 71 nodes; CRM T-137/T-140 and Product Evidence T-139/T-143 rules retained.
-- Next test: isolate CRM's unrelated brand question under partial coverage (T-144). Separately test Strategy's treatment of `incomplete_coverage`. No additional Product Evidence patch in these tests.
+- Historical next action: T-144 is complete for its targeted CRM criterion. T-145 Strategy-only coverage handling is next.
 - Snapshots: `backups/bale_crm_2_t143_retry_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json`.
 
 ## Historical checkpoint — T-143 initial attempt blocked before start (2026-10-12)
