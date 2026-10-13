@@ -1,6 +1,15 @@
-## T-160 read-only currency and entrypoint audit — BLOCKED on external configuration/access (2026-10-13)
+## T-162 — Synthetic Planner-to-Response-Guard integration — PASS WITH LIMITATIONS (2026-10-13)
 
-## Latest checkpoint — T-161 read-only scope and routing audit; Answer System still needs integrated synthetic validation (2026-10-13)
+- **Execution 2454:** manual execution succeeded, 10:11:26.718–10:11:44.423Z. Synthetic Persian price request was passed to the live Planner Agent. Planner selected product; Task Generator emitted exactly one required product search task; Build Final Tasks normalized its route to `product`; Switch reached the mocked lookup node; Knowledge Builder reported required retrieval complete/success with exact synthetic ID `SYNTH-T162-P1`; Strategy/Writer returned a complete answer and Guard passed.
+- **Final answer:** `قیمت دفتر طراحی A3 برابر با 89,000 تومان است.` Guard checks: answer_nonempty, configured_currency_applied_to_source_prices, retrieval_status_checked, evidence_ids_checked.
+- **Mocking/safety:** `Skip Product Evidence` was temporarily repurposed to return one synthetic record; Switch product output was redirected to it. Service/CRM/CRM-assisted Switch branches were temporarily disconnected so no real child Lookup workflow could execute. No Sheets reads/writes, Product/Service/CRM gateway, CRM/Qdrant, or outbound messages occurred; Groq LLM calls were used.
+- **Cleanup/read-back PASS:** current live version `b29fb47e-9350-4f73-ae3d-7d012cd06ed9`, 71 nodes, inactive/unpublished, zero triggers. Both TEMP nodes disabled; original TEMP input code and Identify Business route restored; original Skip Product Evidence code and Merge Answer Analyses route restored; Merge numberInputs=3; Lookup→Merge edges and Switch outputs 0/1/2/4 restored; all temporary edges removed; Response Guard still has no outgoing sender connection.
+- **Scope limitation:** this tests Planner-to-Guard with synthetic input and mocked product retrieval. It does not run Validator/Parser/If in the same execution (T-159 tested that decision branch separately) and does not test generic domain retrieval.
+- **Remaining route gap:** `technical_specs` Switch output 3 has no outgoing connection; arbitrary configured domains such as `workspace` have no generic route. Product and Service Lookup each use fixed endpoints/result schemas; do not route generic records into them by guess.
+- **Snapshots:** `backups/bale_crm_2_t162_planner_to_guard_pretest_2026-10-13.json`; `backups/bale_crm_2_t162_planner_to_guard_execution2454_postcleanup_2026-10-13.json`.
+- **Next:** define an evidence-backed source-driven generic Lookup/Gateway contract. In the meantime, implement a fail-closed unsupported-domain path so unsupported tasks do not silently vanish at Switch. Do not connect input or sender channels yet.
+
+## Historical checkpoint — T-161 read-only scope and routing audit (2026-10-13)
 
 - **Scope correction from user:** `bale_crm` / `AmF6qbmcUcx46BqE` is a legacy workflow and is explicitly out of scope. Do not request MCP access to it, inspect it, activate it or publish it. All remaining work is on `bale_crm 2` / `5JoiNHqrA5YFLnYS`.
 - **Current live target read-back:** version `263c2b57-d714-43ec-8785-77b82abf85f0`, updatedAt `2026-10-13T09:03:21.987Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Test Trigger/Input remain disabled; Response Guard has no outgoing connection, as final sending is deferred. No workflow mutation/execution occurred during T-161.
@@ -18,6 +27,9 @@
 - **Entrypoint finding:** read-only workflow search returned a candidate workflow named bale_crm (ID AmF6qbmcUcx46BqE), inactive, triggerCount=1, availableInMCP=false. get_workflow_details was rejected because this workflow is not available in MCP. The candidate may or may not call bale_crm 2; its graph was not inspectable, so no relationship is asserted. bale_crm 2 itself remains inactive/unpublished with zero triggers.
 - **Audit record:** backups/bale_crm_2_t160_readonly_currency_and_entrypoint_audit_2026-10-13.json.
 - **Next (superseded by T-161):** the user clarified that `bale_crm` is the old workflow and out of scope. Do not request MCP access to it. Keep the A001 fallback until authoritative currency configuration is established. No external I/O, messages or workflow execution occurred in T-160.
+
+## Historical checkpoint — T-160 read-only currency and entrypoint audit (2026-10-13)
+
 ## T-159 validator/parser structural repair and isolated branch tests — PASS WITH LIMITATIONS (2026-10-13)
 
 - **Read-only finding:** live Request Validator had no outgoing main edge and Parse Validator Output had no incoming edge, despite Parser feeding Merge2 input 1. The answer-layer tests had bypassed this path.
