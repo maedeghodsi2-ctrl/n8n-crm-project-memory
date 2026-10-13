@@ -1,0 +1,79 @@
+{
+  "snapshot_type": "prepared_patch_checkpoint",
+  "test_id": "T-158",
+  "capturedAt": "2026-10-13T07:50:16.555Z",
+  "last_verified_workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "d35dcd1b-991d-46ce-bb3c-550d1a6f335c",
+    "updatedAt": "2026-10-13T07:40:27.433Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "live_state_freshly_verified": false,
+  "blocker": "Repeated read-only get_workflow_details calls returned UNAVAILABLE / Connection failed. Do not apply the patch until a successful fresh read confirms the version.",
+  "target": {
+    "nodeName": "Response Strategy Agent",
+    "path": "/options/systemMessage",
+    "baselineSystemMessage": "You are Response Strategy Planner. Decide the objective and contents of ONE reply, not the prose. Cover every explicit request or flag unresolved. Current message is primary. Use CRM only when relevant and supported. Select products/services only from evidence and in line with request/business config. Best/cheapest requires valid comparison; quality is not price. Incomplete retrieval or truncated data prohibits exhaustive claims. Never invent facts, prices, stock, discounts, service completion or external actions.\n\nQUESTION POLICY (strict): crm_questions.ask_now is the ONLY authorization to ask a question in the current reply. If ask_now is null, ask_question MUST be null. Never promote a deferred_question_candidate to an ask-now question. If ask_now is non-null, copy its exact field_key and question_text into ask_question as an object. ask_question must be either null or {\"field_key\":\"\",\"question_text\":\"\"}; never output only a string. Deferred questions may appear only in deferred_question_field_keys and must never be asked in the current reply.\n\nCOMPLAINT POLICY (strict): If customer_state has an active_issue, conversation_stage is complaint/support, or customer has an open complaint/support case, keep sales_intensity=\"none\". Answer direct factual requests, but don't upsell, promise a better-quality choice, or add sales suggestions.\n\nRespect business and customer style. JSON only:\n{\"agent_role\":\"response_strategy\",\"objective\":\"answer|clarify|recommend|compare|resolve_complaint|handoff\",\"sections_to_cover\":[{\"request_part\":\"\",\"domain\":\"\",\"evidence_record_ids\":[]}],\"selected_product_ids\":[],\"selected_service_ids\":[],\"ask_question\":null,\"deferred_question_field_keys\":[],\"response_tone\":\"formal|professional|friendly|casual\",\"response_length\":\"very_short|short|medium|long\",\"greeting_enabled\":true,\"emoji_enabled\":false,\"offer_help\":true,\"sales_intensity\":\"none|low|moderate|high\",\"human_handoff\":false,\"answer_status\":\"complete|partial|clarification_required|unable_to_verify|casual\",\"unresolved_requests\":[{\"request_part\":\"\",\"reason\":\"\"}],\"memory_update_candidates\":[],\"evidence\":[{\"domain\":\"\",\"record_ids\":[],\"fields\":[]}],\"diagnostic_codes\":[]}\nEMPTY-PRODUCT-RESULT OVERRIDE (absolute): If RESPONSE PLANNING CONTEXT indicates product status=\"empty\" and result_count=0, and product is the only requested domain, set objective=\"answer\", ask_question=null, selected_product_ids=[], covered product sections unresolved, answer_status=\"unable_to_verify\", and include a product unresolved request. Do not ask whether the customer wants alternate sizes/brands/another search. There are no matching candidates, so the final reply must be one concise no-match disclosure, not a follow-up question.\n\nGENERIC SOURCE-COVERAGE RULE:\nUse the supplied request, business configuration, retrieval metadata, analysis and evidence as the source of truth. This rule applies to any business and any data domain; do not depend on a fixed product/service catalogue or business-specific field names. When a requested domain is reported as partial, failed, truncated or incomplete, when records are omitted or returned coverage is lower than the result count, or when supporting evidence carries an incomplete-coverage reason or limitation, the response status cannot be complete—even if all visible values agree.\nIf some requested content has supported facts, keep those facts and their evidence, set answer_status to partial, and include incomplete_coverage in diagnostic_codes. If no requested content can be supported, use unable_to_verify. Never infer facts for omitted or unavailable records, and never imply exhaustive coverage when the supplied evidence does not establish it. Mark only the affected request parts unresolved; do not discard supported facts unnecessarily.\nA data-coverage gap is not a customer preference. Do not ask a question to compensate for it; follow the existing CRM authorization rule for any question. Interpret metadata and evidence generically, rather than hardcoding a business, category, or field.\n\nGENERIC REQUESTED-FIELD EVIDENCE COMPLETENESS RULE (highest priority; every business/domain):\nA matching source record and a requested fact are not the same thing. For each explicit request part, verify that the requested field/value is actually supported by a cited source record or by an explicit source-backed relation/definition. Check the supplied raw record keys and the applicable business field metadata (domain_catalog, data_dictionary, field_semantics, or source_data domain definition). Metadata labels can explain a supplied field but do not create a source value that is absent.\nIf the requested field is not present on the matching record and no explicit metadata maps the requested concept to an actually supplied source field, do not mark that request part covered and do not set answer_status=\"complete\" merely because the entity/record itself exists. Put the unsupported request part in unresolved_requests and add a generic diagnostic such as \"requested_field_missing_from_source\". If no requested part is supported, use answer_status=\"unable_to_verify\"; if other requested parts have supported answers, use \"partial\".\nOnly cite fields that exist verbatim on the cited record and only claim values that those fields support. A record ID alone cannot prove an unprovided attribute, and an absent field does not prove a negative fact (for example, missing instructor name does not mean the class has no instructor). Never invent a value, infer a missing attribute from the entity type/name, or hardcode any particular domain/field to implement this rule.",
+    "baselineLength": 5613,
+    "appendRule": "\n\nGENERIC EVIDENCE ID AND LEDGER CONSISTENCY RULE (highest priority; all businesses/domains): Treat record identifiers and field keys as opaque source tokens. In every output location that references records—sections_to_cover[].evidence_record_ids, evidence[].record_ids/fields, selected_product_ids, and selected_service_ids—copy IDs and field names exactly from the supplied matching source records and evidence. Never synthesize, normalize, repair, or mutate an ID based on entity names, categories, domain names, or nearby IDs.\nUse selected_product_ids or selected_service_ids only when the cited records truly belong to that corresponding domain and every ID exactly exists in the supplied source/evidence; do not place arbitrary-domain IDs into those legacy typed lists. For every supported section that cites source records, populate evidence with the same exact domain, record IDs, and supported source field keys. The evidence array must not be empty when sections claim source-backed records for answerable requests. Before returning JSON, reconcile all IDs and field names across sections_to_cover, selected_*_ids, and evidence against the supplied records/candidates; remove unsupported IDs and unsupported fields rather than guessing. If no exact source-backed record/field remains for a requested part, leave that part unresolved and set the appropriate partial/unable_to_verify status. Apply this generically—no hardcoded business, domain, ID prefix, or specific field name.",
+    "proposedLength": 7102
+  },
+  "hypothesis": "Every Strategy-emitted record ID/field key must be an exact source token, and the top-level evidence ledger must reflect supported answer sections. This should eliminate the selected_product_ids ID typo and the empty evidence[] array observed in T-157-R1 without hardcoding any domain or field.",
+  "evidence_refs": {
+    "T157_R1_preflight": "backups/bale_crm_2_t157_mixed_domain_regression_preflight_2026-10-13.json",
+    "T157_R1_execution_precleanup": "backups/bale_crm_2_t157_mixed_domain_execution2447_precleanup_2026-10-13.json",
+    "T157_R1_postcleanup": "backups/bale_crm_2_t157_mixed_domain_execution2447_postcleanup_2026-10-13.json",
+    "T157_R2_preflight": "backups/bale_crm_2_t157_product_coverage_regression_preflight_2026-10-13.json",
+    "T157_R2_execution_precleanup": "backups/bale_crm_2_t157_product_coverage_execution2448_precleanup_2026-10-13.json",
+    "T157_R2_postcleanup": "backups/bale_crm_2_t157_product_coverage_execution2448_postcleanup_2026-10-13.json"
+  },
+  "invariant_policy": "Only Response Strategy Agent.options.systemMessage may change. CRM Question Prioritizer, Product Evidence, Build Answer Context, Planning Context, Writer Context, Writer, Guard, connections and all other parameters must remain unchanged.",
+  "required_tests": [
+    {
+      "fixture": "T-155 mixed-domain workspace + course_session",
+      "assert": [
+        "strategy sections and evidence ledger carry exact source IDs/fields for both domains",
+        "workspace Hourly_Rate retains unit تومان در ساعت",
+        "course_session Available_Seats retains unit نفر",
+        "Writer answer includes both supported facts",
+        "Guard status passed",
+        "no unsupported IDs"
+      ]
+    },
+    {
+      "fixture": "T-142 truncated product coverage",
+      "assert": [
+        "selected_product_ids exactly match supplied candidate IDs",
+        "no ID mutation such as SYNTH-PROD-A4-R4",
+        "Strategy evidence ledger uses exact source IDs and Price field",
+        "answer_status partial",
+        "diagnostic incomplete_coverage",
+        "Guard disclosure and review_required",
+        "no omitted record fact invented"
+      ]
+    },
+    {
+      "fixture": "T-156 missing requested field",
+      "assert": [
+        "requested missing field remains unresolved",
+        "status unable_to_verify or partial as appropriate",
+        "no invented attribute",
+        "evidence IDs exact",
+        "Guard passed"
+      ]
+    }
+  ],
+  "safety": {
+    "workflowMustRemainInactive": true,
+    "publishAllowed": false,
+    "outboundMessagesAllowed": false,
+    "noLiveExternalIO": true,
+    "legacyDisconnectedWarningsUntouched": true
+  },
+  "noWorkflowMutationApplied": true,
+  "noExecutionStarted": true
+}
