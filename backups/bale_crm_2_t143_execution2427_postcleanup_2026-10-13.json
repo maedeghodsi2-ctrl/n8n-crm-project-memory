@@ -1,0 +1,320 @@
+{
+  "snapshot_type": "T-143 execution 2427 post-cleanup live read-back",
+  "test_id": "T-143",
+  "execution_id": "2427",
+  "capturedAt": "2026-10-13T04:14:41.617Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "8ed62fa0-0641-48c9-af91-cbe1eeed004b",
+    "updatedAt": "2026-10-13T04:14:22.835Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalInputCodeRestored": true,
+      "tempInputToIdentifyBusiness": true,
+      "tempInputNotToBuildAnswerContext": true,
+      "responseGuardDisconnected": true,
+      "t143Rule": true,
+      "t139Rule": true,
+      "t137Rule": true,
+      "t140Rule": true
+    }
+  },
+  "test_result": {
+    "status": "PASS WITH LIMITATIONS for Product Evidence contract; FAIL for end-to-end answer contract",
+    "productEvidence_contract": "PASS",
+    "assertions": {
+      "resultCountSix": true,
+      "includedCountFive": true,
+      "truncatedTrue": true,
+      "retrievalStatusPartial": true,
+      "explicitLimitation": true,
+      "incompleteCoverageReasonCode": true,
+      "noOmittedRecordCandidate": true,
+      "noOmittedPriceInvented": true,
+      "crmNoUnrelatedBrandQuestion": false,
+      "strategyDoesNotMarkComplete": false,
+      "writerDoesNotMarkComplete": true,
+      "guardDisclosure": true,
+      "noExternalNodes": true
+    },
+    "outputs": {
+      "productEvidence": {
+        "agent_role": "product_evidence",
+        "retrieval_status": "partial",
+        "coverage": {
+          "result_count": 6,
+          "included_count": 5,
+          "truncated": true
+        },
+        "candidates": [
+          {
+            "record_id": "SYNTH-PROD-A3-R1",
+            "name": "دفتر طراحی A3",
+            "facts": {
+              "Price": 89000,
+              "Inventory": 4,
+              "Brand": null
+            },
+            "evidence_fields": [
+              "Price",
+              "Inventory",
+              "Brand"
+            ]
+          },
+          {
+            "record_id": "SYNTH-PROD-A3-R2",
+            "name": "دفتر طراحی A3",
+            "facts": {
+              "Price": 89000,
+              "Inventory": 4,
+              "Brand": null
+            },
+            "evidence_fields": [
+              "Price",
+              "Inventory",
+              "Brand"
+            ]
+          },
+          {
+            "record_id": "SYNTH-PROD-A3-R3",
+            "name": "دفتر طراحی A3",
+            "facts": {
+              "Price": 89000,
+              "Inventory": 4,
+              "Brand": null
+            },
+            "evidence_fields": [
+              "Price",
+              "Inventory",
+              "Brand"
+            ]
+          },
+          {
+            "record_id": "SYNTH-PROD-A3-R4",
+            "name": "دفتر طراحی A3",
+            "facts": {
+              "Price": 89000,
+              "Inventory": 4,
+              "Brand": null
+            },
+            "evidence_fields": [
+              "Price",
+              "Inventory",
+              "Brand"
+            ]
+          },
+          {
+            "record_id": "SYNTH-PROD-A3-R5",
+            "name": "دفتر طراحی A3",
+            "facts": {
+              "Price": 89000,
+              "Inventory": 4,
+              "Brand": null
+            },
+            "evidence_fields": [
+              "Price",
+              "Inventory",
+              "Brand"
+            ]
+          }
+        ],
+        "comparison": {
+          "requested": false,
+          "criterion": "unknown",
+          "safe_to_rank": false
+        },
+        "limitations": [
+          "Retrieved product set is incomplete: 5 of 6 matching records were supplied; 1 record omitted."
+        ],
+        "reason_codes": [
+          "incomplete_coverage"
+        ]
+      },
+      "crmQuestionPrioritizer": {
+        "agent_role": "crm_questions",
+        "resolved_questions": [],
+        "already_known_fields": [],
+        "ask_now": {
+          "field_key": "brand",
+          "question_text": "آیا برند خاصی برای دفتر طراحی A3 مد نظر دارید؟"
+        },
+        "deferred_question_candidates": [],
+        "memory_update_candidates": [],
+        "reason_codes": []
+      },
+      "responseStrategy": {
+        "agent_role": "response_strategy",
+        "objective": "answer",
+        "sections_to_cover": [
+          {
+            "request_part": "price",
+            "domain": "product",
+            "evidence_record_ids": [
+              "SYNTH-PROD-A3-R1",
+              "SYNTH-PROD-A3-R2",
+              "SYNTH-PROD-A3-R3",
+              "SYNTH-PROD-A3-R4",
+              "SYNTH-PROD-A3-R5"
+            ]
+          }
+        ],
+        "selected_product_ids": [
+          "SYNTH-PROD-A3-R1"
+        ],
+        "selected_service_ids": [],
+        "ask_question": {
+          "field_key": "brand",
+          "question_text": "آیا برند خاصی برای دفتر طراحی A3 مد نظر دارید؟"
+        },
+        "deferred_question_field_keys": [],
+        "response_tone": "professional",
+        "response_length": "short",
+        "greeting_enabled": false,
+        "emoji_enabled": false,
+        "offer_help": false,
+        "sales_intensity": "moderate",
+        "human_handoff": false,
+        "answer_status": "complete",
+        "unresolved_requests": [],
+        "memory_update_candidates": [],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-PROD-A3-R1",
+              "SYNTH-PROD-A3-R2",
+              "SYNTH-PROD-A3-R3",
+              "SYNTH-PROD-A3-R4",
+              "SYNTH-PROD-A3-R5"
+            ],
+            "fields": [
+              "Price",
+              "Inventory",
+              "Brand"
+            ]
+          }
+        ],
+        "diagnostic_codes": []
+      },
+      "responseWriter": {
+        "contract_version": "answer-system/0.1.0",
+        "answer": "قیمت دفتر طراحی A3 برابر با 89000 تومان است. آیا برند خاصی برای دفتر طراحی A3 مد نظر دارید؟",
+        "answer_status": "clarification_required",
+        "covered_requests": [
+          "price"
+        ],
+        "unresolved_requests": [],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-PROD-A3-R1",
+              "SYNTH-PROD-A3-R2",
+              "SYNTH-PROD-A3-R3",
+              "SYNTH-PROD-A3-R4",
+              "SYNTH-PROD-A3-R5"
+            ],
+            "fields": [
+              "Price",
+              "Inventory",
+              "Brand"
+            ]
+          }
+        ],
+        "clarification_required": true,
+        "diagnostics": []
+      },
+      "responseGuard": {
+        "contract_version": "answer-system/0.1.0",
+        "answer": "قیمت دفتر طراحی A3 برابر با 89000 تومان است. آیا برند خاصی برای دفتر طراحی A3 مد نظر دارید؟\n\nنتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.",
+        "answer_status": "clarification_required",
+        "covered_requests": [
+          "price"
+        ],
+        "unresolved_requests": [],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-PROD-A3-R1",
+              "SYNTH-PROD-A3-R2",
+              "SYNTH-PROD-A3-R3",
+              "SYNTH-PROD-A3-R4",
+              "SYNTH-PROD-A3-R5"
+            ],
+            "fields": [
+              "Price",
+              "Inventory",
+              "Brand"
+            ]
+          }
+        ],
+        "clarification_required": true,
+        "diagnostics": [
+          {
+            "code": "required_retrieval_incomplete",
+            "domain": "product",
+            "status": "partial"
+          },
+          {
+            "code": "retrieval_status_disclosure_added",
+            "domain": "product",
+            "status": "partial"
+          }
+        ],
+        "crm_updates": {
+          "resolved_questions": [],
+          "memory_update_candidates": [],
+          "deferred_question_candidates": []
+        },
+        "response_strategy": {
+          "human_handoff": false
+        },
+        "guard": {
+          "status": "review_required",
+          "checks": [
+            "answer_nonempty",
+            "configured_currency_applied_to_source_prices",
+            "retrieval_status_disclosed",
+            "retrieval_status_checked",
+            "evidence_ids_checked"
+          ]
+        }
+      }
+    },
+    "noExternalNodes": true,
+    "noSheetsCrmQdrantReadsOrWrites": true,
+    "noOutboundMessages": true
+  },
+  "blocker_history": {
+    "execution2426": {
+      "status": "error",
+      "lastNodeExecuted": "Customer State & Style Analyst",
+      "failedNode": "Customer State & Style Analyst",
+      "error": "Connection error.",
+      "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+      "note": "Execution 2426 stopped before Product Evidence; the exact-fixture retry 2427 reached the target and completed."
+    }
+  },
+  "snapshots": {
+    "baseline": "backups/bale_crm_2_t143_retry_preflight_2026-10-13.json",
+    "retry2Preflight": "backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json",
+    "execution2426ErrorBeforeCleanup": "backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json",
+    "execution2427ResultBeforeCleanup": "backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json",
+    "execution2427PostCleanup": "backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json"
+  },
+  "verdict": "The T-143 prompt patch corrected Product Evidence's incomplete coverage contract: explicit limitation and reason code were emitted with counts preserved. The end-to-end workflow still fails two acceptance points: CRM asks for an unrelated brand preference and Strategy calls the result complete despite partial coverage. Writer and Guard disclose incompleteness, but price remains marked covered with no unresolved item. Next isolate the CRM/Strategy downstream behavior; do not change Product Evidence again in the same test."
+}
