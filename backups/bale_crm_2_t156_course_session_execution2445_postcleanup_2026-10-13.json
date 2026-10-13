@@ -1,0 +1,68 @@
+{
+  "snapshot_type": "postcleanup_checkpoint",
+  "test_id": "T-156",
+  "execution_id": "2445",
+  "capturedAt": "2026-10-13T07:00:09.032Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "70e8cacd-b331-46f5-bd29-5d2ea5f8ddaf",
+    "updatedAt": "2026-10-13T06:59:53.543Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalTempCode": true,
+      "routeRestored": true,
+      "testRouteRemoved": true,
+      "guardDisconnected": true,
+      "writerIntegrityRuleRetained": true,
+      "unitRuleRetained": true,
+      "missingFactNotInvented": true,
+      "nonTargetParametersUnchanged": true
+    },
+    "nonTargetNodeParameters": {}
+  },
+  "preflight_snapshot": "backups/bale_crm_2_t156_course_session_missing_field_preflight_2026-10-13.json",
+  "execution_result_snapshot": "backups/bale_crm_2_t156_course_session_execution2445_precleanup_2026-10-13.json",
+  "result": {
+    "assertions": {
+      "executionSuccess": true,
+      "domainAndMatchingRecordPreserved": true,
+      "requestedFieldAbsentFromRecord": true,
+      "requestedFieldAbsentFromDictionary": true,
+      "writerDoesNotInventName": true,
+      "writerAcknowledgesMissingFact": true,
+      "writerNotComplete": true,
+      "requestRemainsUnresolved": true,
+      "writerEvidenceIdExact": true,
+      "guardNoEvidenceIdError": true,
+      "guardDoesNotAssertNoInstructor": true,
+      "crmNoUnrelatedQuestion": true
+    },
+    "writer_answer": "متأسفانه اطلاعات نام مربی برای کلاس سفالگری عصر جمعه در داده‌های موجود نیست.",
+    "writer_status": "partial",
+    "writer_unresolved": [
+      "Instructor_Name"
+    ],
+    "strategy_status": "complete",
+    "strategy_unresolved": [],
+    "guard_status": "passed"
+  },
+  "safety": {
+    "noRealExternalIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
