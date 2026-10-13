@@ -1,0 +1,1857 @@
+{
+  "snapshot_type": "execution_result_precleanup",
+  "test_id": "T-149-R",
+  "execution_id": "2434",
+  "capturedAt": "2026-10-13T05:20:45.062Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "35a83f37-839a-4c73-b1cc-0e8222550c79",
+    "updatedAt": "2026-10-13T05:19:56.831Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "fixture": {
+    "path": "backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json",
+    "testId": "T-142",
+    "sourceFixtureSha": "318cb939aef71bf83649c0afcfaa8d79dbd3fc8c"
+  },
+  "assertions": {
+    "executionSuccess": true,
+    "productAdapterPreserved": true,
+    "genericPlanningProductData": true,
+    "productDomainCatalogWasNotRequired": true,
+    "crmQuestionSuppressed": true,
+    "evidenceCoverageCorrect": true,
+    "evidenceIncompleteCode": true,
+    "strategyPartial": true,
+    "writerPartial": true,
+    "writerDiagnosticPreserved": true,
+    "guardPartial": true,
+    "noOmittedRecordInvented": true
+  },
+  "verdict": "PASS — all generic planning context and product coverage regression assertions passed.",
+  "outputs": {
+    "TEMP Caller Test Input": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "contract_version": "retrieval-aggregation/1.0.0",
+          "request": {
+            "user_id": "synthetic-t134",
+            "message": "قیمت دفتر طراحی A3 چنده؟",
+            "user_profile": "synthetic_test",
+            "action": "planner",
+            "reason": "business_request",
+            "tasks": [
+              {
+                "domain": "product",
+                "task_role": "required",
+                "task_type": "search",
+                "mission": "Return the source-backed price of the requested A3 drawing notebook. A single matching source record is available with a numeric Price. Do not infer or invent an amount or currency.",
+                "filters": {
+                  "category": "لوازم‌التحریر",
+                  "name": "دفتر طراحی",
+                  "size": "A3"
+                },
+                "execution_route": "product"
+              }
+            ],
+            "requested_domains": [
+              "product"
+            ]
+          },
+          "business": {
+            "id": "SYNTH-T120",
+            "name": "محیط آزمون مصنوعی",
+            "type": "retail",
+            "category": "لوازم‌التحریر",
+            "price_currency_unit": "تومان",
+            "summary": "Synthetic stationery retailer; exactly one matching source record with known numeric Price.",
+            "areas": [
+              "دفتر طراحی",
+              "نوشت‌افزار"
+            ],
+            "goals": [],
+            "response_preferences": {
+              "tone": "professional",
+              "length": "short",
+              "greeting_enabled": false,
+              "emoji_enabled": false,
+              "offer_help": false
+            },
+            "supported_domains": [
+              "product"
+            ]
+          },
+          "customer": {
+            "user_id": "synthetic-t134",
+            "exists": true,
+            "status": "returning",
+            "flow": "synthetic_test",
+            "context": {
+              "profile": {
+                "test_only": true
+              },
+              "facts": {},
+              "preferences": {
+                "language": "Persian"
+              },
+              "needs": [],
+              "pain_points": [],
+              "complaints": [],
+              "current_state": {
+                "stage": "inquiry"
+              },
+              "purchase_history": [],
+              "service_history": [],
+              "active_cases": [],
+              "recent_turns": {
+                "count": 0,
+                "items": []
+              },
+              "summaries": {
+                "conversation_summary": "Synthetic T-134 direct price inquiry; one matching record has a numeric source-backed Price.",
+                "memory_summary": "",
+                "customer_insights": ""
+              },
+              "open_questions": [],
+              "priority_signals": [],
+              "buying_signals": [],
+              "risk_flags": [],
+              "automation_state": {},
+              "metadata": {
+                "test_only": true
+              }
+            }
+          },
+          "retrieval": {
+            "status": "partial",
+            "required_retrieval_complete": false,
+            "requested_domains": [
+              "product"
+            ],
+            "required_domains": [
+              "product"
+            ],
+            "domains": {
+              "product": {
+                "status": "partial",
+                "requested": true,
+                "required": true,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 6,
+                "searches": [
+                  {
+                    "status": "partial",
+                    "query": "دفتر طراحی A3",
+                    "record_ids": [
+                      "SYNTH-PROD-A3-R1",
+                      "SYNTH-PROD-A3-R2",
+                      "SYNTH-PROD-A3-R3",
+                      "SYNTH-PROD-A3-R4",
+                      "SYNTH-PROD-A3-R5",
+                      "SYNTH-PROD-A3-R6-OMITTED"
+                    ],
+                    "result_count": 6,
+                    "returned_count": 5,
+                    "omitted_count": 1,
+                    "truncated": true
+                  }
+                ],
+                "truncated": true,
+                "omitted_count": 1
+              },
+              "service": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "searches": []
+              },
+              "crm": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "searches": []
+              },
+              "general": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "searches": []
+              },
+              "technical_specs": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "searches": []
+              }
+            },
+            "issues": [
+              "Product lookup was truncated before answer-layer analysis: 6 matching result IDs, 5 records supplied, 1 omitted."
+            ]
+          },
+          "knowledge": {
+            "customer": {},
+            "product": [
+              {
+                "Product_ID": "SYNTH-PROD-A3-R1",
+                "Name": "دفتر طراحی A3",
+                "Category": "لوازم‌التحریر",
+                "Price": 89000,
+                "Inventory": 4,
+                "Brand": null,
+                "Description": "Synthetic T-142 visible record 1 of 5; numeric price 89000"
+              },
+              {
+                "Product_ID": "SYNTH-PROD-A3-R2",
+                "Name": "دفتر طراحی A3",
+                "Category": "لوازم‌التحریر",
+                "Price": 89000,
+                "Inventory": 4,
+                "Brand": null,
+                "Description": "Synthetic T-142 visible record 2 of 5; numeric price 89000"
+              },
+              {
+                "Product_ID": "SYNTH-PROD-A3-R3",
+                "Name": "دفتر طراحی A3",
+                "Category": "لوازم‌التحریر",
+                "Price": 89000,
+                "Inventory": 4,
+                "Brand": null,
+                "Description": "Synthetic T-142 visible record 3 of 5; numeric price 89000"
+              },
+              {
+                "Product_ID": "SYNTH-PROD-A3-R4",
+                "Name": "دفتر طراحی A3",
+                "Category": "لوازم‌التحریر",
+                "Price": 89000,
+                "Inventory": 4,
+                "Brand": null,
+                "Description": "Synthetic T-142 visible record 4 of 5; numeric price 89000"
+              },
+              {
+                "Product_ID": "SYNTH-PROD-A3-R5",
+                "Name": "دفتر طراحی A3",
+                "Category": "لوازم‌التحریر",
+                "Price": 89000,
+                "Inventory": 4,
+                "Brand": null,
+                "Description": "Synthetic T-142 visible record 5 of 5; numeric price 89000"
+              }
+            ],
+            "service": [],
+            "crm": [],
+            "general": [],
+            "technical_specs": [],
+            "found_domains": [
+              "product"
+            ],
+            "retrieval_diagnostics": {
+              "input_item_count": 1,
+              "requested_domains": [
+                "product"
+              ],
+              "domain_attempt_counts": {
+                "product": 1
+              },
+              "domain_result_counts": {
+                "product": 1
+              },
+              "has_failures": false,
+              "issues": []
+            }
+          }
+        }
+      }
+    ],
+    "Build Answer Context": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "contract_version": "answer-context/0.1.0",
+          "request": {
+            "user_id": "synthetic-t134",
+            "message": "قیمت دفتر طراحی A3 چنده؟",
+            "user_profile": "synthetic_test",
+            "action": "planner",
+            "reason": "business_request",
+            "tasks": [
+              {
+                "domain": "product",
+                "task_role": "required",
+                "task_type": "search",
+                "mission": "Return the source-backed price of the requested A3 drawing notebook. A single matching source record is available with a numeric Price. Do not infer or invent an amount or currency.",
+                "filters": {
+                  "category": "لوازم‌التحریر",
+                  "name": "دفتر طراحی",
+                  "size": "A3"
+                },
+                "execution_route": "product"
+              }
+            ],
+            "requested_domains": [
+              "product"
+            ]
+          },
+          "business": {
+            "id": "SYNTH-T120",
+            "name": "محیط آزمون مصنوعی",
+            "type": "retail",
+            "category": "لوازم‌التحریر",
+            "price_currency_unit": "تومان",
+            "summary": "Synthetic stationery retailer; exactly one matching source record with known numeric Price.",
+            "areas": [
+              "دفتر طراحی",
+              "نوشت‌افزار"
+            ],
+            "goals": [],
+            "response_preferences": {
+              "tone": "professional",
+              "length": "short",
+              "greeting_enabled": false,
+              "emoji_enabled": false,
+              "offer_help": false
+            },
+            "supported_domains": [
+              "product"
+            ],
+            "locale": null
+          },
+          "customer": {
+            "user_id": "synthetic-t134",
+            "exists": true,
+            "status": "returning",
+            "flow": "synthetic_test",
+            "context": {
+              "profile": {
+                "test_only": true
+              },
+              "facts": {},
+              "preferences": {
+                "language": "Persian"
+              },
+              "needs": [],
+              "pain_points": [],
+              "complaints": [],
+              "current_state": {
+                "stage": "inquiry"
+              },
+              "purchase_history": [],
+              "service_history": [],
+              "active_cases": [],
+              "recent_turns": {
+                "count": 0,
+                "items": []
+              },
+              "summaries": {
+                "conversation_summary": "Synthetic T-134 direct price inquiry; one matching record has a numeric source-backed Price.",
+                "memory_summary": "",
+                "customer_insights": ""
+              },
+              "open_questions": [],
+              "priority_signals": [],
+              "buying_signals": [],
+              "risk_flags": [],
+              "automation_state": {},
+              "metadata": {
+                "test_only": true
+              }
+            }
+          },
+          "retrieval": {
+            "status": "partial",
+            "required_retrieval_complete": false,
+            "requested_domains": [
+              "product"
+            ],
+            "required_domains": [
+              "product"
+            ],
+            "domains": {
+              "product": {
+                "status": "partial",
+                "requested": true,
+                "required": true,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 6,
+                "included_count": 5,
+                "truncated": true,
+                "omitted_count": 1,
+                "searches": [
+                  {
+                    "status": "partial",
+                    "query": "دفتر طراحی A3",
+                    "result_count": 6,
+                    "returned_count": 5,
+                    "omitted_count": 1,
+                    "truncated": true,
+                    "record_ids": [
+                      "SYNTH-PROD-A3-R1",
+                      "SYNTH-PROD-A3-R2",
+                      "SYNTH-PROD-A3-R3",
+                      "SYNTH-PROD-A3-R4",
+                      "SYNTH-PROD-A3-R5",
+                      "SYNTH-PROD-A3-R6-OMITTED"
+                    ],
+                    "error": ""
+                  }
+                ]
+              },
+              "service": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "crm": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "general": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "technical_specs": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "found_domains": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 1,
+                "included_count": 1,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "retrieval_diagnostics": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              }
+            },
+            "issues": [
+              {
+                "code": "unknown_issue",
+                "domain": null,
+                "required": false
+              }
+            ]
+          },
+          "knowledge": {
+            "product": {
+              "records": [
+                {
+                  "Product_ID": "SYNTH-PROD-A3-R1",
+                  "Name": "دفتر طراحی A3",
+                  "Category": "لوازم‌التحریر",
+                  "Price": 89000,
+                  "Inventory": 4,
+                  "Brand": null,
+                  "Description": "Synthetic T-142 visible record 1 of 5; numeric price 89000"
+                },
+                {
+                  "Product_ID": "SYNTH-PROD-A3-R2",
+                  "Name": "دفتر طراحی A3",
+                  "Category": "لوازم‌التحریر",
+                  "Price": 89000,
+                  "Inventory": 4,
+                  "Brand": null,
+                  "Description": "Synthetic T-142 visible record 2 of 5; numeric price 89000"
+                },
+                {
+                  "Product_ID": "SYNTH-PROD-A3-R3",
+                  "Name": "دفتر طراحی A3",
+                  "Category": "لوازم‌التحریر",
+                  "Price": 89000,
+                  "Inventory": 4,
+                  "Brand": null,
+                  "Description": "Synthetic T-142 visible record 3 of 5; numeric price 89000"
+                },
+                {
+                  "Product_ID": "SYNTH-PROD-A3-R4",
+                  "Name": "دفتر طراحی A3",
+                  "Category": "لوازم‌التحریر",
+                  "Price": 89000,
+                  "Inventory": 4,
+                  "Brand": null,
+                  "Description": "Synthetic T-142 visible record 4 of 5; numeric price 89000"
+                },
+                {
+                  "Product_ID": "SYNTH-PROD-A3-R5",
+                  "Name": "دفتر طراحی A3",
+                  "Category": "لوازم‌التحریر",
+                  "Price": 89000,
+                  "Inventory": 4,
+                  "Brand": null,
+                  "Description": "Synthetic T-142 visible record 5 of 5; numeric price 89000"
+                }
+              ],
+              "result_count": 5,
+              "source_result_count": 6,
+              "included_count": 5,
+              "truncated": true,
+              "omitted_count": 1
+            },
+            "service": {
+              "records": [],
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0
+            },
+            "crm": {
+              "records": [],
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0
+            },
+            "general": {
+              "records": [],
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0
+            },
+            "technical_specs": {
+              "records": [],
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0
+            },
+            "found_domains": {
+              "records": [],
+              "result_count": 1,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0
+            },
+            "retrieval_diagnostics": {
+              "records": [],
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0
+            }
+          }
+        }
+      }
+    ],
+    "CRM Question Prioritizer": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "agent_role": "crm_questions",
+          "resolved_questions": [],
+          "already_known_fields": [],
+          "ask_now": null,
+          "deferred_question_candidates": [],
+          "memory_update_candidates": [],
+          "reason_codes": []
+        }
+      }
+    ],
+    "Product Evidence Analyst": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "agent_role": "product_evidence",
+          "retrieval_status": "partial",
+          "coverage": {
+            "result_count": 6,
+            "included_count": 5,
+            "truncated": true
+          },
+          "candidates": [
+            {
+              "record_id": "SYNTH-PROD-A3-R1",
+              "name": "دفتر طراحی A3",
+              "facts": {
+                "Price": 89000
+              },
+              "evidence_fields": [
+                "Price"
+              ]
+            },
+            {
+              "record_id": "SYNTH-PROD-A3-R2",
+              "name": "دفتر طراحی A3",
+              "facts": {
+                "Price": 89000
+              },
+              "evidence_fields": [
+                "Price"
+              ]
+            },
+            {
+              "record_id": "SYNTH-PROD-A3-R3",
+              "name": "دفتر طراحی A3",
+              "facts": {
+                "Price": 89000
+              },
+              "evidence_fields": [
+                "Price"
+              ]
+            },
+            {
+              "record_id": "SYNTH-PROD-A3-R4",
+              "name": "دفتر طراحی A3",
+              "facts": {
+                "Price": 89000
+              },
+              "evidence_fields": [
+                "Price"
+              ]
+            },
+            {
+              "record_id": "SYNTH-PROD-A3-R5",
+              "name": "دفتر طراحی A3",
+              "facts": {
+                "Price": 89000
+              },
+              "evidence_fields": [
+                "Price"
+              ]
+            }
+          ],
+          "comparison": {
+            "requested": false,
+            "criterion": "unknown",
+            "safe_to_rank": false
+          },
+          "limitations": [
+            "Product set incomplete: 5 of 6 matching records were supplied; 1 record omitted."
+          ],
+          "reason_codes": [
+            "incomplete_coverage"
+          ]
+        }
+      }
+    ],
+    "Service Evidence Analyst": [
+      {
+        "status": null,
+        "error": null,
+        "data": null
+      }
+    ],
+    "Merge Answer Analyses": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "agent_role": "customer_state",
+          "customer_stage": "returning",
+          "conversation_stage": "considering",
+          "current_intent": "price_inquiry",
+          "current_emotional_state": "unknown",
+          "communication_style": {
+            "tone": "professional",
+            "length": "short",
+            "basis": "explicit",
+            "confidence": "high"
+          },
+          "known_relevant_facts": [
+            {
+              "field_key": "user_id",
+              "value": "synthetic-t134",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "language_preference",
+              "value": "Persian",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "product_category",
+              "value": "لوازم‌التحریر",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "product_name",
+              "value": "دفتر طراحی",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "product_size",
+              "value": "A3",
+              "certainty": "confirmed",
+              "source": "current_message"
+            }
+          ],
+          "active_issue": null,
+          "human_handoff_recommended": false,
+          "sales_intensity": "low",
+          "reason_codes": []
+        }
+      }
+    ],
+    "Build Response Planning Context": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "contract_version": "response-planning-context/0.2.0",
+          "request": {
+            "user_id": "synthetic-t134",
+            "message": "قیمت دفتر طراحی A3 چنده؟",
+            "user_profile": "synthetic_test",
+            "tasks": [
+              {
+                "domain": "product",
+                "task_role": "required",
+                "task_type": "search",
+                "mission": "Return the source-backed price of the requested A3 drawing notebook. A single matching source record is available with a numeric Price. Do not infer or invent an amount or currency.",
+                "filters": {
+                  "category": "لوازم‌التحریر",
+                  "name": "دفتر طراحی",
+                  "size": "A3"
+                },
+                "execution_route": "product"
+              }
+            ],
+            "requested_domains": [
+              "product"
+            ]
+          },
+          "business": {
+            "id": "SYNTH-T120",
+            "name": "محیط آزمون مصنوعی",
+            "type": "retail",
+            "category": "لوازم‌التحریر",
+            "price_currency_unit": "تومان",
+            "summary": "Synthetic stationery retailer; exactly one matching source record with known numeric Price.",
+            "goals": [],
+            "response_preferences": {
+              "tone": "professional",
+              "length": "short",
+              "greeting_enabled": false,
+              "emoji_enabled": false,
+              "offer_help": false
+            },
+            "supported_domains": [
+              "product"
+            ],
+            "domain_catalog": null,
+            "data_dictionary": null,
+            "field_semantics": null,
+            "capabilities": null,
+            "policies": null,
+            "configuration": null,
+            "units": null,
+            "locale": null,
+            "metadata": null
+          },
+          "customer": {
+            "user_id": "synthetic-t134",
+            "exists": true,
+            "status": "returning",
+            "summary": {
+              "conversation_summary": "Synthetic T-134 direct price inquiry; one matching record has a numeric source-backed Price.",
+              "memory_summary": "",
+              "customer_insights": ""
+            },
+            "open_questions": [],
+            "active_cases": [],
+            "metadata": {
+              "test_only": true
+            }
+          },
+          "retrieval": {
+            "status": "partial",
+            "required_retrieval_complete": false,
+            "requested_domains": [
+              "product"
+            ],
+            "domains": {
+              "product": {
+                "status": "partial",
+                "requested": true,
+                "required": true,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 6,
+                "included_count": 5,
+                "truncated": true,
+                "omitted_count": 1,
+                "searches": [
+                  {
+                    "status": "partial",
+                    "query": "دفتر طراحی A3",
+                    "result_count": 6,
+                    "returned_count": 5,
+                    "omitted_count": 1,
+                    "truncated": true,
+                    "record_ids": [
+                      "SYNTH-PROD-A3-R1",
+                      "SYNTH-PROD-A3-R2",
+                      "SYNTH-PROD-A3-R3",
+                      "SYNTH-PROD-A3-R4",
+                      "SYNTH-PROD-A3-R5",
+                      "SYNTH-PROD-A3-R6-OMITTED"
+                    ],
+                    "error": ""
+                  }
+                ]
+              },
+              "service": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "crm": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "general": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "technical_specs": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "found_domains": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 1,
+                "included_count": 0,
+                "truncated": true,
+                "omitted_count": 1,
+                "searches": []
+              },
+              "retrieval_diagnostics": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              }
+            },
+            "issues": [
+              {
+                "code": "unknown_issue",
+                "domain": null,
+                "required": false
+              }
+            ]
+          },
+          "source_data": {
+            "contract_version": "generic-source-data/1.0.0",
+            "requested_domains": [
+              "product"
+            ],
+            "domains": {
+              "product": {
+                "domain": "product",
+                "definition": null,
+                "retrieval": {
+                  "status": "partial",
+                  "requested": true,
+                  "required": true,
+                  "coverage_complete": false,
+                  "has_failures": false,
+                  "result_count": 6,
+                  "included_count": 5,
+                  "truncated": true,
+                  "omitted_count": 1,
+                  "searches": [
+                    {
+                      "status": "partial",
+                      "query": "دفتر طراحی A3",
+                      "result_count": 6,
+                      "returned_count": 5,
+                      "omitted_count": 1,
+                      "truncated": true,
+                      "record_ids": [
+                        "SYNTH-PROD-A3-R1",
+                        "SYNTH-PROD-A3-R2",
+                        "SYNTH-PROD-A3-R3",
+                        "SYNTH-PROD-A3-R4",
+                        "SYNTH-PROD-A3-R5",
+                        "SYNTH-PROD-A3-R6-OMITTED"
+                      ],
+                      "error": ""
+                    }
+                  ]
+                },
+                "records": [
+                  {
+                    "Product_ID": "SYNTH-PROD-A3-R1",
+                    "Name": "دفتر طراحی A3",
+                    "Category": "لوازم‌التحریر",
+                    "Price": 89000,
+                    "Inventory": 4,
+                    "Brand": null,
+                    "Description": "Synthetic T-142 visible record 1 of 5; numeric price 89000"
+                  },
+                  {
+                    "Product_ID": "SYNTH-PROD-A3-R2",
+                    "Name": "دفتر طراحی A3",
+                    "Category": "لوازم‌التحریر",
+                    "Price": 89000,
+                    "Inventory": 4,
+                    "Brand": null,
+                    "Description": "Synthetic T-142 visible record 2 of 5; numeric price 89000"
+                  },
+                  {
+                    "Product_ID": "SYNTH-PROD-A3-R3",
+                    "Name": "دفتر طراحی A3",
+                    "Category": "لوازم‌التحریر",
+                    "Price": 89000,
+                    "Inventory": 4,
+                    "Brand": null,
+                    "Description": "Synthetic T-142 visible record 3 of 5; numeric price 89000"
+                  },
+                  {
+                    "Product_ID": "SYNTH-PROD-A3-R4",
+                    "Name": "دفتر طراحی A3",
+                    "Category": "لوازم‌التحریر",
+                    "Price": 89000,
+                    "Inventory": 4,
+                    "Brand": null,
+                    "Description": "Synthetic T-142 visible record 4 of 5; numeric price 89000"
+                  },
+                  {
+                    "Product_ID": "SYNTH-PROD-A3-R5",
+                    "Name": "دفتر طراحی A3",
+                    "Category": "لوازم‌التحریر",
+                    "Price": 89000,
+                    "Inventory": 4,
+                    "Brand": null,
+                    "Description": "Synthetic T-142 visible record 5 of 5; numeric price 89000"
+                  }
+                ],
+                "record_count": 5,
+                "source_record_count": 5,
+                "omitted_count": 1,
+                "truncated": true
+              },
+              "service": {
+                "domain": "service",
+                "definition": null,
+                "retrieval": {
+                  "status": "not_requested",
+                  "requested": false,
+                  "required": false,
+                  "coverage_complete": false,
+                  "has_failures": false,
+                  "result_count": 0,
+                  "included_count": 0,
+                  "truncated": false,
+                  "omitted_count": 0,
+                  "searches": []
+                },
+                "records": [],
+                "record_count": 0,
+                "source_record_count": 0,
+                "omitted_count": 0,
+                "truncated": false
+              },
+              "crm": {
+                "domain": "crm",
+                "definition": null,
+                "retrieval": {
+                  "status": "not_requested",
+                  "requested": false,
+                  "required": false,
+                  "coverage_complete": false,
+                  "has_failures": false,
+                  "result_count": 0,
+                  "included_count": 0,
+                  "truncated": false,
+                  "omitted_count": 0,
+                  "searches": []
+                },
+                "records": [],
+                "record_count": 0,
+                "source_record_count": 0,
+                "omitted_count": 0,
+                "truncated": false
+              },
+              "general": {
+                "domain": "general",
+                "definition": null,
+                "retrieval": {
+                  "status": "not_requested",
+                  "requested": false,
+                  "required": false,
+                  "coverage_complete": false,
+                  "has_failures": false,
+                  "result_count": 0,
+                  "included_count": 0,
+                  "truncated": false,
+                  "omitted_count": 0,
+                  "searches": []
+                },
+                "records": [],
+                "record_count": 0,
+                "source_record_count": 0,
+                "omitted_count": 0,
+                "truncated": false
+              },
+              "technical_specs": {
+                "domain": "technical_specs",
+                "definition": null,
+                "retrieval": {
+                  "status": "not_requested",
+                  "requested": false,
+                  "required": false,
+                  "coverage_complete": false,
+                  "has_failures": false,
+                  "result_count": 0,
+                  "included_count": 0,
+                  "truncated": false,
+                  "omitted_count": 0,
+                  "searches": []
+                },
+                "records": [],
+                "record_count": 0,
+                "source_record_count": 0,
+                "omitted_count": 0,
+                "truncated": false
+              },
+              "found_domains": {
+                "domain": "found_domains",
+                "definition": null,
+                "retrieval": {
+                  "status": "not_requested",
+                  "requested": false,
+                  "required": false,
+                  "coverage_complete": false,
+                  "has_failures": false,
+                  "result_count": 1,
+                  "included_count": 0,
+                  "truncated": true,
+                  "omitted_count": 1,
+                  "searches": []
+                },
+                "records": [],
+                "record_count": 0,
+                "source_record_count": 0,
+                "omitted_count": 1,
+                "truncated": true
+              },
+              "retrieval_diagnostics": {
+                "domain": "retrieval_diagnostics",
+                "definition": null,
+                "retrieval": {
+                  "status": "not_requested",
+                  "requested": false,
+                  "required": false,
+                  "coverage_complete": false,
+                  "has_failures": false,
+                  "result_count": 0,
+                  "included_count": 0,
+                  "truncated": false,
+                  "omitted_count": 0,
+                  "searches": []
+                },
+                "records": [],
+                "record_count": 0,
+                "source_record_count": 0,
+                "omitted_count": 0,
+                "truncated": false
+              }
+            }
+          },
+          "analyses": {
+            "customer_state": {
+              "agent_role": "customer_state",
+              "customer_stage": "returning",
+              "conversation_stage": "considering",
+              "current_intent": "price_inquiry",
+              "current_emotional_state": "unknown",
+              "communication_style": {
+                "tone": "professional",
+                "length": "short",
+                "basis": "explicit",
+                "confidence": "high"
+              },
+              "known_relevant_facts": [
+                {
+                  "field_key": "user_id",
+                  "value": "synthetic-t134",
+                  "certainty": "confirmed",
+                  "source": "current_message"
+                },
+                {
+                  "field_key": "language_preference",
+                  "value": "Persian",
+                  "certainty": "confirmed",
+                  "source": "current_message"
+                },
+                {
+                  "field_key": "product_category",
+                  "value": "لوازم‌التحریر",
+                  "certainty": "confirmed",
+                  "source": "current_message"
+                },
+                {
+                  "field_key": "product_name",
+                  "value": "دفتر طراحی",
+                  "certainty": "confirmed",
+                  "source": "current_message"
+                },
+                {
+                  "field_key": "product_size",
+                  "value": "A3",
+                  "certainty": "confirmed",
+                  "source": "current_message"
+                }
+              ],
+              "active_issue": null,
+              "human_handoff_recommended": false,
+              "sales_intensity": "low",
+              "reason_codes": []
+            },
+            "crm_questions": {
+              "agent_role": "crm_questions",
+              "resolved_questions": [],
+              "already_known_fields": [],
+              "ask_now": null,
+              "deferred_question_candidates": [],
+              "memory_update_candidates": [],
+              "reason_codes": []
+            },
+            "product_evidence": {
+              "agent_role": "product_evidence",
+              "retrieval_status": "partial",
+              "coverage": {
+                "result_count": 6,
+                "included_count": 5,
+                "truncated": true
+              },
+              "candidates": [
+                {
+                  "record_id": "SYNTH-PROD-A3-R1",
+                  "name": "دفتر طراحی A3",
+                  "facts": {
+                    "Price": 89000
+                  },
+                  "evidence_fields": [
+                    "Price"
+                  ]
+                },
+                {
+                  "record_id": "SYNTH-PROD-A3-R2",
+                  "name": "دفتر طراحی A3",
+                  "facts": {
+                    "Price": 89000
+                  },
+                  "evidence_fields": [
+                    "Price"
+                  ]
+                },
+                {
+                  "record_id": "SYNTH-PROD-A3-R3",
+                  "name": "دفتر طراحی A3",
+                  "facts": {
+                    "Price": 89000
+                  },
+                  "evidence_fields": [
+                    "Price"
+                  ]
+                },
+                {
+                  "record_id": "SYNTH-PROD-A3-R4",
+                  "name": "دفتر طراحی A3",
+                  "facts": {
+                    "Price": 89000
+                  },
+                  "evidence_fields": [
+                    "Price"
+                  ]
+                },
+                {
+                  "record_id": "SYNTH-PROD-A3-R5",
+                  "name": "دفتر طراحی A3",
+                  "facts": {
+                    "Price": 89000
+                  },
+                  "evidence_fields": [
+                    "Price"
+                  ]
+                }
+              ],
+              "comparison": {
+                "requested": false,
+                "criterion": "unknown",
+                "safe_to_rank": false
+              },
+              "limitations": [
+                "Product set incomplete: 5 of 6 matching records were supplied; 1 record omitted."
+              ],
+              "reason_codes": [
+                "incomplete_coverage"
+              ]
+            },
+            "service_evidence": {
+              "agent_role": "service_evidence",
+              "skipped": true,
+              "reason": "not_requested",
+              "retrieval_status": "not_requested",
+              "coverage": {
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false
+              },
+              "candidates": [],
+              "limitations": [],
+              "reason_codes": [
+                "domain_not_requested"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "Response Strategy Agent": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "agent_role": "response_strategy",
+          "objective": "answer",
+          "sections_to_cover": [
+            {
+              "request_part": "price",
+              "domain": "product",
+              "evidence_record_ids": [
+                "SYNTH-PROD-A3-R1",
+                "SYNTH-PROD-A3-R2",
+                "SYNTH-PROD-A3-R3",
+                "SYNTH-PROD-A3-R4",
+                "SYNTH-PROD-A3-R5"
+              ]
+            }
+          ],
+          "selected_product_ids": [
+            "SYNTH-PROD-A3-R1",
+            "SYNTH-PROD-A3-R2",
+            "SYNTH-PROD-A3-R3",
+            "SYNTH-PROD-A3-R4",
+            "SYNTH-PROD-A3-R5"
+          ],
+          "selected_service_ids": [],
+          "ask_question": null,
+          "deferred_question_field_keys": [],
+          "response_tone": "professional",
+          "response_length": "short",
+          "greeting_enabled": false,
+          "emoji_enabled": false,
+          "offer_help": false,
+          "sales_intensity": "low",
+          "human_handoff": false,
+          "answer_status": "partial",
+          "unresolved_requests": [],
+          "memory_update_candidates": [],
+          "evidence": [
+            {
+              "domain": "product",
+              "record_ids": [
+                "SYNTH-PROD-A3-R1",
+                "SYNTH-PROD-A3-R2",
+                "SYNTH-PROD-A3-R3",
+                "SYNTH-PROD-A3-R4",
+                "SYNTH-PROD-A3-R5"
+              ],
+              "fields": [
+                "Price"
+              ]
+            }
+          ],
+          "diagnostic_codes": [
+            "incomplete_coverage"
+          ]
+        }
+      }
+    ],
+    "Build Response Writer Context": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "contract_version": "response-writer-context/0.1.0",
+          "request": {
+            "user_id": "synthetic-t134",
+            "message": "قیمت دفتر طراحی A3 چنده؟",
+            "user_profile": "synthetic_test",
+            "tasks": [
+              {
+                "domain": "product",
+                "task_role": "required",
+                "task_type": "search",
+                "mission": "Return the source-backed price of the requested A3 drawing notebook. A single matching source record is available with a numeric Price. Do not infer or invent an amount or currency.",
+                "filters": {
+                  "category": "لوازم‌التحریر",
+                  "name": "دفتر طراحی",
+                  "size": "A3"
+                },
+                "execution_route": "product"
+              }
+            ],
+            "requested_domains": [
+              "product"
+            ]
+          },
+          "business": {
+            "name": "محیط آزمون مصنوعی",
+            "type": "retail",
+            "response_preferences": {
+              "tone": "professional",
+              "length": "short",
+              "greeting_enabled": false,
+              "emoji_enabled": false,
+              "offer_help": false
+            },
+            "price_currency_unit": "تومان",
+            "price_currency_policy": "Use exactly this configured business-level unit for every displayed product/service Price value; do not convert the amount."
+          },
+          "retrieval": {
+            "status": "partial",
+            "required_retrieval_complete": false,
+            "requested_domains": [
+              "product"
+            ],
+            "domains": {
+              "product": {
+                "status": "partial",
+                "requested": true,
+                "required": true,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 6,
+                "included_count": 5,
+                "truncated": true,
+                "omitted_count": 1,
+                "searches": [
+                  {
+                    "status": "partial",
+                    "query": "دفتر طراحی A3",
+                    "result_count": 6,
+                    "returned_count": 5,
+                    "omitted_count": 1,
+                    "truncated": true,
+                    "record_ids": [
+                      "SYNTH-PROD-A3-R1",
+                      "SYNTH-PROD-A3-R2",
+                      "SYNTH-PROD-A3-R3",
+                      "SYNTH-PROD-A3-R4",
+                      "SYNTH-PROD-A3-R5",
+                      "SYNTH-PROD-A3-R6-OMITTED"
+                    ],
+                    "error": ""
+                  }
+                ]
+              },
+              "service": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "crm": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "general": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "technical_specs": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              },
+              "found_domains": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 1,
+                "included_count": 0,
+                "truncated": true,
+                "omitted_count": 1,
+                "searches": []
+              },
+              "retrieval_diagnostics": {
+                "status": "not_requested",
+                "requested": false,
+                "required": false,
+                "coverage_complete": false,
+                "has_failures": false,
+                "result_count": 0,
+                "included_count": 0,
+                "truncated": false,
+                "omitted_count": 0,
+                "searches": []
+              }
+            },
+            "issues": [
+              {
+                "code": "unknown_issue",
+                "domain": null,
+                "required": false
+              }
+            ]
+          },
+          "customer": {
+            "exists": true,
+            "status": "returning",
+            "summary": {
+              "conversation_summary": "Synthetic T-134 direct price inquiry; one matching record has a numeric source-backed Price.",
+              "memory_summary": "",
+              "customer_insights": ""
+            },
+            "active_cases": [],
+            "metadata": {
+              "test_only": true
+            }
+          },
+          "customer_analysis": {
+            "agent_role": "customer_state",
+            "customer_stage": "returning",
+            "conversation_stage": "considering",
+            "current_intent": "price_inquiry",
+            "current_emotional_state": "unknown",
+            "communication_style": {
+              "tone": "professional",
+              "length": "short",
+              "basis": "explicit",
+              "confidence": "high"
+            },
+            "known_relevant_facts": [
+              {
+                "field_key": "user_id",
+                "value": "synthetic-t134",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "language_preference",
+                "value": "Persian",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "product_category",
+                "value": "لوازم‌التحریر",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "product_name",
+                "value": "دفتر طراحی",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "product_size",
+                "value": "A3",
+                "certainty": "confirmed",
+                "source": "current_message"
+              }
+            ],
+            "active_issue": null,
+            "human_handoff_recommended": false,
+            "sales_intensity": "low",
+            "reason_codes": []
+          },
+          "crm_question_decision": {
+            "agent_role": "crm_questions",
+            "resolved_questions": [],
+            "already_known_fields": [],
+            "ask_now": null,
+            "deferred_question_candidates": [],
+            "memory_update_candidates": [],
+            "reason_codes": []
+          },
+          "product_evidence": {
+            "agent_role": "product_evidence",
+            "retrieval_status": "partial",
+            "coverage": {
+              "result_count": 6,
+              "included_count": 5,
+              "truncated": true
+            },
+            "candidates": [
+              {
+                "record_id": "SYNTH-PROD-A3-R1",
+                "name": "دفتر طراحی A3",
+                "facts": {
+                  "Price": 89000
+                },
+                "evidence_fields": [
+                  "Price"
+                ]
+              },
+              {
+                "record_id": "SYNTH-PROD-A3-R2",
+                "name": "دفتر طراحی A3",
+                "facts": {
+                  "Price": 89000
+                },
+                "evidence_fields": [
+                  "Price"
+                ]
+              },
+              {
+                "record_id": "SYNTH-PROD-A3-R3",
+                "name": "دفتر طراحی A3",
+                "facts": {
+                  "Price": 89000
+                },
+                "evidence_fields": [
+                  "Price"
+                ]
+              },
+              {
+                "record_id": "SYNTH-PROD-A3-R4",
+                "name": "دفتر طراحی A3",
+                "facts": {
+                  "Price": 89000
+                },
+                "evidence_fields": [
+                  "Price"
+                ]
+              },
+              {
+                "record_id": "SYNTH-PROD-A3-R5",
+                "name": "دفتر طراحی A3",
+                "facts": {
+                  "Price": 89000
+                },
+                "evidence_fields": [
+                  "Price"
+                ]
+              }
+            ],
+            "comparison": {
+              "requested": false,
+              "criterion": "unknown",
+              "safe_to_rank": false
+            },
+            "limitations": [
+              "Product set incomplete: 5 of 6 matching records were supplied; 1 record omitted."
+            ],
+            "reason_codes": [
+              "incomplete_coverage"
+            ]
+          },
+          "service_evidence": {
+            "agent_role": "service_evidence",
+            "skipped": true,
+            "reason": "not_requested",
+            "retrieval_status": "not_requested",
+            "coverage": {
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false
+            },
+            "candidates": [],
+            "limitations": [],
+            "reason_codes": [
+              "domain_not_requested"
+            ]
+          },
+          "strategy": {
+            "agent_role": "response_strategy",
+            "objective": "answer",
+            "sections_to_cover": [
+              {
+                "request_part": "price",
+                "domain": "product",
+                "evidence_record_ids": [
+                  "SYNTH-PROD-A3-R1",
+                  "SYNTH-PROD-A3-R2",
+                  "SYNTH-PROD-A3-R3",
+                  "SYNTH-PROD-A3-R4",
+                  "SYNTH-PROD-A3-R5"
+                ]
+              }
+            ],
+            "selected_product_ids": [
+              "SYNTH-PROD-A3-R1",
+              "SYNTH-PROD-A3-R2",
+              "SYNTH-PROD-A3-R3",
+              "SYNTH-PROD-A3-R4",
+              "SYNTH-PROD-A3-R5"
+            ],
+            "selected_service_ids": [],
+            "ask_question": null,
+            "deferred_question_field_keys": [],
+            "response_tone": "professional",
+            "response_length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false,
+            "sales_intensity": "low",
+            "human_handoff": false,
+            "answer_status": "partial",
+            "unresolved_requests": [],
+            "memory_update_candidates": [],
+            "evidence": [
+              {
+                "domain": "product",
+                "record_ids": [
+                  "SYNTH-PROD-A3-R1",
+                  "SYNTH-PROD-A3-R2",
+                  "SYNTH-PROD-A3-R3",
+                  "SYNTH-PROD-A3-R4",
+                  "SYNTH-PROD-A3-R5"
+                ],
+                "fields": [
+                  "Price"
+                ]
+              }
+            ],
+            "diagnostic_codes": [
+              "incomplete_coverage"
+            ],
+            "complaint_suppression_applied": false
+          }
+        }
+      }
+    ],
+    "Response Writer Agent": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "contract_version": "answer-system/0.1.0",
+          "answer": "قیمت دفتر طراحی A3 برابر با 89000 تومان است.",
+          "answer_status": "partial",
+          "covered_requests": [
+            "price"
+          ],
+          "unresolved_requests": [],
+          "evidence": [
+            {
+              "domain": "product",
+              "record_ids": [
+                "SYNTH-PROD-A3-R1",
+                "SYNTH-PROD-A3-R2",
+                "SYNTH-PROD-A3-R3",
+                "SYNTH-PROD-A3-R4",
+                "SYNTH-PROD-A3-R5"
+              ],
+              "fields": [
+                "Price"
+              ]
+            }
+          ],
+          "clarification_required": false,
+          "diagnostics": [
+            "incomplete_coverage"
+          ]
+        }
+      }
+    ],
+    "Response Guard": [
+      {
+        "status": "success",
+        "error": null,
+        "data": {
+          "contract_version": "answer-system/0.1.0",
+          "answer": "قیمت دفتر طراحی A3 برابر با 89000 تومان است.\n\nنتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.",
+          "answer_status": "partial",
+          "covered_requests": [
+            "price"
+          ],
+          "unresolved_requests": [],
+          "evidence": [
+            {
+              "domain": "product",
+              "record_ids": [
+                "SYNTH-PROD-A3-R1",
+                "SYNTH-PROD-A3-R2",
+                "SYNTH-PROD-A3-R3",
+                "SYNTH-PROD-A3-R4",
+                "SYNTH-PROD-A3-R5"
+              ],
+              "fields": [
+                "Price"
+              ]
+            }
+          ],
+          "clarification_required": false,
+          "diagnostics": [
+            "incomplete_coverage",
+            {
+              "code": "required_retrieval_incomplete",
+              "domain": "product",
+              "status": "partial"
+            },
+            {
+              "code": "retrieval_status_disclosure_added",
+              "domain": "product",
+              "status": "partial"
+            }
+          ],
+          "crm_updates": {
+            "resolved_questions": [],
+            "memory_update_candidates": [],
+            "deferred_question_candidates": []
+          },
+          "response_strategy": {
+            "human_handoff": false
+          },
+          "guard": {
+            "status": "review_required",
+            "checks": [
+              "answer_nonempty",
+              "configured_currency_applied_to_source_prices",
+              "retrieval_status_disclosed",
+              "retrieval_status_checked",
+              "evidence_ids_checked"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "safety": {
+    "noLiveSheetsCrmQdrantIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "guardDisconnected": true,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
