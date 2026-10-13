@@ -499,3 +499,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Cleanup/read-back: live version `90c92201-0941-44a4-baaa-b5c8794b48ca`, inactive/unpublished, 71 nodes, TEMP disabled/restored, Response Guard disconnected, no real I/O or sending. Snapshot paths are recorded in CURRENT_STATE.md and SESSION_LOG.md.
 - **Next T-149:** one-node Build Response Planning Context adapter for generic domain records and field catalog; validate workspace plus T-142 regression. Do not claim genericity until evidence/Strategy/Writer/Guard can complete a novel-domain response using unchanged reusable logic.
 
+
+
+## 8.22 Evidence T-149 — generic data in response planning (Executions 2433–2434)
+
+- One-node change to `Build Response Planning Context` introduced `response-planning-context/0.2.0` and `source_data/generic-source-data/1.0.0`, a dynamic domain-to-definition/retrieval/records map. Business-provided `domain_catalog`, `data_dictionary`, field semantics, units, policies and configuration now travel into the planning output.
+- **Workspace test:** Strategy successfully cited `SYNTH-WS-R1` and `Hourly_Rate` from `workspace` evidence and preserved record identity. Writer could not answer because the writer context did not include the generic source data; Guard rejected the workspace evidence ID because it verifies only product/service rows. End-to-end still fails until those handoff/validation stages are generalized.
+- **Product regression:** T-142, Execution 2434, all 12 assertions passed, including incomplete-coverage propagation to Writer and Guard. No omitted-row data was invented.
+- Snapshot trail is listed in CURRENT_STATE.md and SESSION_LOG.md. Workflow remained draft, inactive/unpublished, TEMP harness cleaned up, no external I/O or outgoing messages.
+- **Next T-150:** pass the generic source-data map and business field definitions through Build Response Writer Context. Only one node changes in that test.
+
