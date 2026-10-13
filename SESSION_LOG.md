@@ -1,3 +1,20 @@
+## T-147 — novel workspace domain baseline — Execution 2430 — FAIL for genericity (2026-10-13)
+
+- **Hypothesis:** the existing answer path can answer a new domain from input data and business field metadata without any prompt/node change.
+- **Preflight:** synthetic business `مرکز جلسات نمونه`, domain `workspace`; request `اجاره ساعتی اتاق جلسه آبی چقدر است؟`; one source record `SYNTH-WS-R1` with `Hourly_Rate=250000`, `Capacity=8`, facilities and a domain_catalog field definition of `تومان در ساعت`. Input code/fixture is saved in `backups/bale_crm_2_t147_workspace_domain_baseline_preflight_2026-10-13.json`.
+- **Execution 2430:** success, `2026-10-13T05:01:55.012Z`–`2026-10-13T05:02:03.187Z`. No prompt/node changes; only answer-layer nodes executed.
+- **Failure evidence:** Build Answer Context dropped `knowledge.workspace`, `retrieval.domains.workspace`, and `business.domain_catalog.workspace`, because its loops only emit `product/service/crm/general/technical_specs`. Both existing evidence branches skipped. Build Response Planning Context later marked `workspace` as `missing_result`, despite the incoming success state and one source record. Strategy/Writer/Guard returned `unable_to_verify` and said the rate was not found. No amount was invented.
+- **Verdict:** genericity FAIL; safe no-fabrication behavior held, but valid source evidence was lost upstream. The defect is in domain/data routing and schema, not a single prompt phrase.
+- **Cleanup/read-back PASS:** live version `8bed6fee-2c91-42ca-af56-9ce57c2cbded`, updatedAt `2026-10-13T05:02:52.983Z`; inactive/unpublished, zero triggers, 71 nodes, both TEMP nodes disabled, original TEMP code/route restored, Response Guard disconnected; no live external I/O or sender.
+- **Snapshots:** `backups/bale_crm_2_t147_workspace_domain_baseline_preflight_2026-10-13.json`; `backups/bale_crm_2_t147_workspace_domain_baseline_execution2430_precleanup_2026-10-13.json`; `backups/bale_crm_2_t147_workspace_domain_baseline_execution2430_postcleanup_2026-10-13.json`.
+- **Next T-148:** one-node Build Answer Context generalization (dynamic domain keys and business domain metadata) on this fixture; then same T-142 product coverage regression. No evidence-agent or writer/Guard changes in T-148.
+
+## T-146 — read-only answer-path genericity audit (2026-10-13)
+
+- Captured live node parameters and topology in `backups/bale_crm_2_t146_business_agnosticity_readonly_audit_2026-10-13.json`. No workflow changes, execution or external I/O.
+- Confirmed static assumptions: Build Answer Context allow-lists five domains; IF branches exist only for product and service; CRM input explicitly projects product/service named fields; Product/Service evidence are domain-specific; planning context has fixed evidence slots; Strategy has selected_product_ids/selected_service_ids and an empty-product override; Writer context and Guard validate product/service fields.
+- Finding: the current response system is not yet suitable for business changes by data/configuration alone. Need a generic request/evidence contract and business-provided domain/field metadata. Next T-147 baseline tested the claim and failed as documented above.
+
 ## T-145 — Response Strategy generic coverage rule — Execution 2429 — PASS (2026-10-13)
 
 - **Hypothesis:** when requested source coverage is explicitly partial/truncated or an evidence analysis reports `incomplete_coverage`, Strategy must not mark the response complete. It should preserve supported facts and evidence, carry the coverage limitation in diagnostics, and not ask a question to compensate for a system/data gap. The rule must not hardcode a business/domain/field.
