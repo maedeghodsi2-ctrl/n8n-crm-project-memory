@@ -1,0 +1,1395 @@
+{
+  "test_id": "T-162",
+  "snapshot_type": "pretest_targeted_mutation_snapshot",
+  "capturedAt": "2026-10-13T10:03:04.568Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "263c2b57-d714-43ec-8785-77b82abf85f0",
+    "updatedAt": "2026-10-13T09:03:21.987Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "nodes": {
+    "TEMP Caller Test Trigger": {
+      "parameters": {},
+      "id": "60056ff7-ab40-4e99-949b-923c61002863",
+      "name": "TEMP Caller Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3488,
+        -528
+      ],
+      "disabled": true,
+      "notes": "TEMP ONLY: remove after one caller diagnostic. Not for production."
+    },
+    "TEMP Caller Test Input": {
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      },
+      "id": "fd60c5ae-5403-4a9a-a811-a04bc01be0e4",
+      "name": "TEMP Caller Test Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3264,
+        -528
+      ],
+      "disabled": true,
+      "notes": "TEMP ONLY: controlled input to bypass Edit Fields for one diagnostic. Remove after test."
+    },
+    "Planner Agent": {
+      "parameters": {
+        "promptType": "define",
+        "text": "=CURRENT REQUEST:\n{{ $json.User_Message || \"\" }}\n\nBUSINESS CAPABILITIES (only domains with a configured source):\n{{ JSON.stringify((() => {\n  const cfg = $json.business_config || {};\n  const sources = cfg.data_sources || {};\n  const configs = cfg.domain_configs || {};\n  const available_domains = Object.keys(sources).filter(domain => {\n    const src = sources[domain] || {};\n    const dc = configs[domain] || {};\n    return Boolean((src.source_name || src.source || dc.source) &&\n      (dc.retrieval || dc.record_id || dc.result_fields));\n  });\n  return {\n    business: {\n      type: cfg.business?.type || $json.business_type || null,\n      category: cfg.business?.category || $json.business_category || null,\n      summary: String(cfg.business?.summary || $json.business_summary || \"\").slice(0, 300),\n      areas: (cfg.business?.areas || $json.business_areas || []).slice(0, 5)\n    },\n    available_domains\n  };\n})()) }}\n\nCONDITIONAL CUSTOMER CONTEXT (only when needed to interpret this request):\n{{ JSON.stringify((() => {\n  const msg = String($json.User_Message || \"\");\n  const normalizedMsg = msg.normalize(\"NFKC\")\n    .replace(/[\\u200B-\\u200F\\uFEFF]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim()\n    .toLowerCase();\n  const wordCount = normalizedMsg ? normalizedMsg.split(/\\s+/).length : 0;\n  const followupCue = /(همون|همان|همونی|قبلی|دفعه\\s*قبل|مثل\\s*قبل|اون\\s*یکی|قیمتش|موجوده|کدوم|چرا|previous|last\\s*time|same\\s+as\\s+before|that\\s+one|which\\s+one|what\\s+about\\s+it|why)/i.test(normalizedMsg);\n  const historyCue = /(آخرین|سابقه|تاریخچه|خرید\\s*قبلی|سرویس\\s*قبلی|دفعه\\s*قبل|previously|last\\s+purchase|last\\s+service|customer\\s+history|history)/i.test(normalizedMsg);\n  const personalCue = /(برای\\s*من|برام|ماشینم|خودم|ترجیحم|علاقه‌م|my\\s+car|my\\s+vehicle|for\\s+me|my\\s+preference)/i.test(normalizedMsg);\n  const needsContext = wordCount <= 5 || followupCue || historyCue || personalCue;\n  if (!needsContext) return null;\n\n  const c = $json.customer_context || {};\n  const needsHistory = followupCue || historyCue;\n  return {\n    summary: String(c.summaries?.conversation_summary || c.summaries?.memory_summary || \"\").slice(0, 300),\n    vehicles: (c.facts?.vehicles || []).slice(-2).map(v => ({value:v.value,status:v.status})),\n    last_purchase: needsHistory ? (c.purchase_history?.last_purchase || null) : null,\n    last_purchase_date: needsHistory ? (c.purchase_history?.last_purchase_date || null) : null,\n    last_service: needsHistory ? (c.service_history?.last_service || null) : null,\n    last_service_date: needsHistory ? (c.service_history?.last_service_date || null) : null,\n    recent_turns: (wordCount <= 5 || followupCue || historyCue)\n      ? (c.recent_turns?.items || []).slice(-3).map(t => ({\n          customer: String(t.customer_message || \"\").slice(0, 160),\n          assistant: String(t.assistant_response || \"\").slice(0, 100)\n        }))\n      : []\n  };\n})()) }}\n\nChoose required domains for the main request and optional domains only for genuinely relevant complementary offerings. Return JSON only.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# ROLE\nSelect the knowledge domains required for the current request. Planning only; do not create tasks or retrieve data.\n\n# OUTPUT\nReturn exactly a JSON object with planner_status, required_domains and optional_domains.\n\n# DOMAIN AVAILABILITY\nUse only exact domain names from available_domains supplied in the current input. Select a domain only when its source and retrieval capability are configured.\n\n# REQUIRED DOMAINS\nA required domain is necessary to satisfy the user's main request. Select multiple required domains only when the request genuinely needs information from multiple sources.\n\n# OPTIONAL DOMAINS\nAn optional domain is additional, not necessary for the main request. Select it only when the current message explicitly asks for a related/complementary item, comparison, bundle or dependent service/action, or when it is logically necessary to fulfill the requested action.\nDo NOT select an optional domain merely because the business offers it, a relation rule exists, or it is commonly sold together with the requested item.\nIf the user asks only for a service's name and price, do not add product retrieval. If the user asks only for a product's price or availability, do not add a service unless they also ask for installation or another service.\nWhen the current request concerns one entity and contains no explicit request for a complement, set optional_domains to an empty array.\n\n# CUSTOMER HISTORY\nSelect CRM/history as required when the current request depends on customer-specific purchases, services, orders, dates or interactions. Do not select CRM merely because customer context exists.\n\n# CONTEXT\nThe current message is primary. Use only compact context needed to interpret a short follow-up. Do not convert old preferences into current tasks without evidence.\n\n# NEVER\nDo not create missions, filters or queries. Do not invent capabilities, retrieve data, recommend or answer. Required and optional domains must be unique and disjoint. JSON only."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1152,
+        48
+      ],
+      "id": "8e24f99d-7dc0-4623-a76a-a7fd0f3d0721",
+      "name": "Planner Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    "Merge3": {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1440,
+        -288
+      ],
+      "id": "b04b93b9-0093-47c3-825b-c15dab2ac261",
+      "name": "Merge3"
+    },
+    "Merge4": {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2000,
+        -160
+      ],
+      "id": "5b20be05-d5b5-4738-a35d-f93b9e94008c",
+      "name": "Merge4"
+    },
+    "Merge5": {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2416,
+        -336
+      ],
+      "id": "b1e5dd68-0aea-4e68-860c-a53e8e4d8db0",
+      "name": "Merge5"
+    },
+    "If": {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dc61f9da-f46a-4eb1-b9be-88a3849b8a4b",
+              "leftValue": "={{$json.action}}",
+              "rightValue": "=planner",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        736
+      ],
+      "id": "47c4de9c-068f-413f-b89a-1c074b15f35a",
+      "name": "If"
+    },
+    "Merge2": {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        288,
+        -256
+      ],
+      "id": "0b7c5b64-70f1-4836-af22-9bd9926ec69e",
+      "name": "Merge2"
+    },
+    "Switch": {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "product",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4ebf7484-0fbc-4dc1-94c1-90dcf855b757"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "22580bbf-9541-4319-909c-595029d8a9a9",
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "service",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "385989ae-534c-4160-b2a6-8007ecc399ba",
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "crm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0a0f48ef-5c21-4b24-916f-f5b2ee647998",
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "technical_specs",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0e7481a5-a81f-4cc4-953b-4a55b2703873",
+                    "leftValue": "={{ $json.planner_tasks.execution_route || $json.planner_tasks.domain }}",
+                    "rightValue": "crm_assisted",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        3024,
+        -64
+      ],
+      "id": "d001000c-5b74-4fd3-9149-fa4111ae76cd",
+      "name": "Switch"
+    },
+    "Skip Product Evidence": {
+      "parameters": {
+        "jsCode": "return[{json:{agent_role:\"product_evidence\",skipped:true,reason:\"not_requested\",retrieval_status:\"not_requested\",coverage:{result_count:0,included_count:0,truncated:false},candidates:[],limitations:[],reason_codes:[\"domain_not_requested\"]}}];"
+      },
+      "id": "3dd47dd5-4617-497a-b4c4-8acea151a2a0",
+      "name": "Skip Product Evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7408,
+        -368
+      ],
+      "notes": "Avoid unnecessary product model calls."
+    },
+    "Merge": {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5456,
+        -96
+      ],
+      "id": "d86d8df8-507b-4dea-b940-d5f985c55b32",
+      "name": "Merge"
+    },
+    "Merge Planner Context": {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5744,
+        -960
+      ],
+      "id": "08983e1f-7d37-47d5-9b4e-a8fb3d1dd79e",
+      "name": "Merge Planner Context"
+    },
+    "Merge Answer Analyses": {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "16d959fb-cf55-41a2-bd10-85b179e6bbd0",
+      "name": "Merge Answer Analyses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        7712,
+        -800
+      ]
+    },
+    "Call 'Product Lookup'": {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "=Sos2bwKzNFh1Bnoq"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3904,
+        -464
+      ],
+      "id": "979ad04e-72ae-43f4-9436-42fc5018b531",
+      "name": "Call 'Product Lookup'"
+    },
+    "Call 'Product Lookup'1": {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "=Sos2bwKzNFh1Bnoq"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        4800,
+        608
+      ],
+      "id": "44855ebc-c7b5-40d8-b787-f2e86f666792",
+      "name": "Call 'Product Lookup'1"
+    },
+    "Call 'Service Lookup'": {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gONgzHHGqdCHDDge",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gONgzHHGqdCHDDge",
+          "cachedResultName": "Service Lookup"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3920,
+        -48
+      ],
+      "id": "7b66dfc5-967b-4329-b27f-106a44f36c4e",
+      "name": "Call 'Service Lookup'"
+    },
+    "Call 'Service Lookup'1": {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gONgzHHGqdCHDDge",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gONgzHHGqdCHDDge",
+          "cachedResultName": "Service Lookup"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        4800,
+        864
+      ],
+      "id": "5cb816ac-e7e8-49f4-a876-646af24fec45",
+      "name": "Call 'Service Lookup'1"
+    },
+    "Call 'CRM Lookup'": {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gYngKOS3UiiGj9l2",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gYngKOS3UiiGj9l2",
+          "cachedResultName": "CRM Lookup"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3920,
+        336
+      ],
+      "id": "a9add5f2-568e-4911-a1bd-058df35758d5",
+      "name": "Call 'CRM Lookup'"
+    },
+    "Call 'CRM Lookup'1": {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gYngKOS3UiiGj9l2",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gYngKOS3UiiGj9l2",
+          "cachedResultName": "CRM Lookup"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3728,
+        720
+      ],
+      "id": "65d22ad8-8452-4118-a84f-89ea11ff72d5",
+      "name": "Call 'CRM Lookup'1"
+    }
+  },
+  "fullConnections": {
+    "Planner Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Call 'Service Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Call 'CRM Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Merge Planner Context",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Load Business Profile": {
+      "main": [
+        [
+          {
+            "node": "Build Business Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Request Validator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Business Profile": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse Validator Output": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Planner Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Request Validator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Planner Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Agent 1: Product Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agent 2: Service Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agent 3: CRM Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "CRM Assist Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Task Generator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Product Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 2: Service Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'Service Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 1: Product Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'Product Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 3: CRM Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'CRM Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Task Generator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge4": {
+      "main": [
+        [
+          {
+            "node": "CRM Dependency Check Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Final Tasks": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Business": {
+      "main": [
+        [
+          {
+            "node": "Prepare Customer Input",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Customer State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat product": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 1: Product Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat crm": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 3: CRM Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat service": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 2: Service Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Customer State": {
+      "main": [
+        [
+          {
+            "node": "Merge Customer State",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Build Customer Context": {
+      "main": [
+        [
+          {
+            "node": "Load Business Profile",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Customer Input": {
+      "main": [
+        [
+          {
+            "node": "Merge Customer State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Customer State": {
+      "main": [
+        [
+          {
+            "node": "Build Customer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Dependency Check Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Dependency Check Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge5": {
+      "main": [
+        [
+          {
+            "node": "Build Final Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Assist Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'CRM Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat CRM Assist": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Assist Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Resolved Lookup Items": {
+      "main": [
+        [
+          {
+            "node": "Resolved Domain Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'CRM Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          },
+          {
+            "node": "Resolution Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolved Domain Switch": {
+      "main": [
+        [
+          {
+            "node": "Call 'Product Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'Service Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Planner Context": {
+      "main": [
+        [
+          {
+            "node": "Knowledge Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Product Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Service Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Groq Chat CRM 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resolution Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolution Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Resolved Lookup Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task Generator Agent": {
+      "main": [
+        [
+          {
+            "node": "Enforce Configured Relation Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enforce Configured Relation Filters": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Knowledge Builder": {
+      "main": [
+        [
+          {
+            "node": "Build Answer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Answer Context": {
+      "main": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Product Requested",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Service Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Product Evidence [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Product Evidence Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Response Writer [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Response Writer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Product Requested": {
+      "main": [
+        [
+          {
+            "node": "Product Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Product Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Service Requested": {
+      "main": [
+        [
+          {
+            "node": "Service Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Service Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer State & Style Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Question Prioritizer": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Product Evidence Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Skip Product Evidence": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Service Evidence Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Skip Service Evidence": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge Answer Analyses": {
+      "main": [
+        [
+          {
+            "node": "Build Response Planning Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Response Planning Context": {
+      "main": [
+        [
+          {
+            "node": "Response Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Response Writer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Response Writer Context": {
+      "main": [
+        [
+          {
+            "node": "Response Writer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Writer Agent": {
+      "main": [
+        [
+          {
+            "node": "Response Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - CRM Questions [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Response Strategy [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Response Strategy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Service Evidence [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Service Evidence Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Customer State [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Validator": {
+      "main": [
+        [
+          {
+            "node": "Parse Validator Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Planner Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "intent": "One synthetic end-to-end test from Planner Agent through Response Guard. Only TEMP test input is source; Product Lookup output is mocked by temporarily repurposing Skip Product Evidence code. No real Sheets/CRM/Qdrant/gateway lookup, no message sending, no publication/activation. Full restoration required immediately after run.",
+  "safety": {
+    "noLegacyWorkflowAccess": true,
+    "noLiveBusinessIO": true,
+    "noOutboundMessages": true,
+    "noPublish": true,
+    "noActivate": true
+  }
+}
