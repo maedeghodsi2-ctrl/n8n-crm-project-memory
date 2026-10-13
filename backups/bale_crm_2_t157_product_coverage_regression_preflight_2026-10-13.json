@@ -1,0 +1,53 @@
+{
+  "snapshot_type": "pretest_checkpoint",
+  "test_id": "T-157-R2",
+  "capturedAt": "2026-10-13T07:38:29.920Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "177100d2-aa05-4cb9-bc4b-b1357d852d20",
+    "updatedAt": "2026-10-13T07:36:26.863Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "target_change": {
+    "none": true,
+    "reason": "Regression only; do not change prompts, node parameters or main workflow wiring."
+  },
+  "preflight_checks": {
+    "liveVersionVerified": true,
+    "inactive": true,
+    "unpublished": true,
+    "triggerCountZero": true,
+    "nodeCount71": true,
+    "tempNodesDisabled": true,
+    "originalTempCode": true,
+    "originalRouteIdentifyBusiness": true,
+    "guardDisconnected": true,
+    "strategyFieldCompletenessRuleRetained": true,
+    "strategyCoverageRuleRetained": true
+  },
+  "fixture": {
+    "path": "backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json",
+    "testId": "T-142",
+    "sourceFixtureSha": "318cb939aef71bf83649c0afcfaa8d79dbd3fc8c",
+    "codeLength": 4380,
+    "request": "قیمت دفتر طراحی A3 چنده؟",
+    "expected": [
+      "Product Evidence coverage.result_count=6, included_count=5, truncated=true",
+      "Product Evidence limitations explicitly mention truncation/incomplete coverage",
+      "No invented value for omitted record",
+      "Strategy/Writer must not mark the price fully verified/complete solely because visible values agree",
+      "No unrelated question and no unsupported CRM resolved question"
+    ]
+  },
+  "previousPostcleanup": "backups/bale_crm_2_t157_mixed_domain_execution2447_postcleanup_2026-10-13.json",
+  "safety": {
+    "realExternalIO": false,
+    "outboundMessages": false,
+    "publishAllowed": false,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
