@@ -1,0 +1,97 @@
+{
+  "schema": "n8n-crm-readonly-audit/v1",
+  "audit_id": "T-160",
+  "recorded_at_utc": "2026-10-13T09:11:04.935Z",
+  "scope": "Read-only audit of the pilot-only currency fallback and the unknown production entrypoint after T-159. No workflow mutation, execution, live Sheet read/write, retrieval, CRM/Qdrant operation, publication, or outbound message was performed during this audit.",
+  "current_target": {
+    "workflow_id": "5JoiNHqrA5YFLnYS",
+    "workflow_name": "bale_crm 2",
+    "version_id": "263c2b57-d714-43ec-8785-77b82abf85f0",
+    "updated_at": "2026-10-13T09:03:21.987Z",
+    "active": false,
+    "active_version_id": null,
+    "trigger_count": 0,
+    "node_count": 71,
+    "permanent_validator_parser_edge": "Request Validator main output 0 → Parse Validator Output input 0",
+    "temp_nodes_disabled": true,
+    "original_temp_input_code_and_route_restored": true
+  },
+  "currency_contract": {
+    "node": "Build Business Profile",
+    "current_logic": {
+      "configured_unit_expression": "String(row.price_currency_unit ?? \"\").trim()",
+      "pilot_fallback_expression": "String(row.business_id ?? \"\").trim() === \"A001\" ? \"تومان\" : null",
+      "precedence": "explicit row.price_currency_unit wins; otherwise only A001 receives تومان; other unconfigured businesses stay null"
+    },
+    "prior_evidence": {
+      "report": "backups/bale_crm_2_t088_currency_test_2026-10-11.json",
+      "report_sha": "00afc0b70e87b80f8db30feec9523e3f1f752ec6",
+      "finding": "T-088 identifies the fallback as explicitly approved for the A001 pilot, says Business_Config_Master was not written, and classifies the currency test PASS WITH LIMITATIONS.",
+      "execution_id": "2287",
+      "execution_status": "success",
+      "source_node": "Load Business Profile",
+      "observed_row_keys": [
+        "row_number",
+        "business_id",
+        "business_name",
+        "business_type",
+        "business_category",
+        "business_summary",
+        "business_areas",
+        "business_goals",
+        "supported_domains",
+        "response_tone",
+        "greeting_enabled",
+        "emoji_enabled",
+        "offer_help",
+        "domain_configs",
+        "field_mappings",
+        "relation_rules",
+        "indexer_configs",
+        "data_sources",
+        "config_version",
+        "config_status",
+        "config_updated_at"
+      ],
+      "observed_business_id": "A001",
+      "observed_price_currency_unit_key": "absent",
+      "resulting_profile_currency": "تومان",
+      "resulting_product_price": "3200000",
+      "resulting_service_price": "250000",
+      "final_prices": [
+        "3,200,000 تومان",
+        "250,000 تومان"
+      ]
+    },
+    "decision": "Do not remove the fallback in this audit. The saved execution evidence shows price_currency_unit was absent from the returned Business_Config_Master row, and prior evidence explicitly says the sheet/schema was not written. Removing the fallback now would regress the verified A001 pilot path unless the authoritative configuration source is updated first.",
+    "limitation": "The saved execution is historical evidence from 2026-10-11, not proof of the source schema as of the current date. This audit intentionally did not re-read the live Google Sheet."
+  },
+  "entrypoint_audit": {
+    "candidate_workflow": {
+      "id": "AmF6qbmcUcx46BqE",
+      "name": "bale_crm",
+      "active": false,
+      "trigger_count": 1,
+      "available_in_mcp": false,
+      "updated_at": "2026-10-09T11:29:22.773Z"
+    },
+    "read_attempt": "get_workflow_details returned INVALID_ARGUMENT: Workflow is not available in MCP; enable MCP access from the workflow card or workflow settings.",
+    "decision": "The intended production/caller relationship between bale_crm and bale_crm 2 remains UNKNOWN. Do not assume the candidate workflow calls bale_crm 2 without graph evidence. The target workflow itself has zero trigger nodes and the only TEMP trigger is disabled.",
+    "next_required_read": "Make the candidate workflow available for read-only MCP inspection, then inspect its trigger, Execute Workflow nodes and connections to determine whether it calls bale_crm 2 and what production entrypoint it establishes. Do not activate or publish either workflow."
+  },
+  "verdict": {
+    "currency_fallback_removal": "BLOCKED — explicit config field absent in saved profile row; no authoritative current schema confirmation and no Sheet change permitted in this audit.",
+    "production_entrypoint": "BLOCKED / UNVERIFIED — candidate bale_crm workflow metadata exists but its graph is inaccessible through current MCP permissions.",
+    "architecture": "No broader business-agnosticity claim is made from this audit."
+  },
+  "safety": {
+    "workflow_mutations": 0,
+    "workflow_executions": 0,
+    "live_google_sheets_reads": 0,
+    "live_google_sheets_writes": 0,
+    "crm_qdrant_io": 0,
+    "external_retrieval": 0,
+    "outbound_messages": 0,
+    "workflows_published_or_activated": 0
+  }
+}
