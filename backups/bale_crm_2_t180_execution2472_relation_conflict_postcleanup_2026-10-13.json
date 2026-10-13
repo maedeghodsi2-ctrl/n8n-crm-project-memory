@@ -1,0 +1,201 @@
+{
+  "captured_at": "2026-10-13T13:27:00Z",
+  "purpose": "T-180 post-cleanup verification against pretest baseline.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "5fc77c68-e623-466b-9d5e-927de7f971e2",
+    "updatedAt": "2026-10-13T13:26:40.829Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "b48441a1-8c70-41b4-9a2b-66be6feb01b6",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "temp": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+  },
+  "models": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosed": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    }
+  ],
+  "execution": {
+    "id": "2472",
+    "status": "success",
+    "startedAt": "2026-10-13T13:25:45.543Z",
+    "stoppedAt": "2026-10-13T13:25:48.820Z",
+    "lastNodeExecuted": "Task Generator Agent",
+    "input": {
+      "User_ID": "synthetic-t180",
+      "User_Message": "لطفاً کارگاه «کارگاه نقاشی» رو پیدا کن و یک اتاق مرتبط از دسته «آرام» هم پیدا کن.",
+      "User_Profile": "synthetic_t180",
+      "customer_exists": false,
+      "customer_status": "new",
+      "crm_rows": 0,
+      "flow": "synthetic_test",
+      "action": "task_generator_relation_conflict_precedence",
+      "reason": "synthetic_regression_only",
+      "output": "{\"planner_status\":\"ready\",\"required_domains\":[\"workshop_catalog\"],\"optional_domains\":[\"room_catalog\"]}",
+      "customer_context": {
+        "profile": {
+          "test_only": true
+        },
+        "facts": {},
+        "preferences": {},
+        "needs": [],
+        "pain_points": [],
+        "current_state": {
+          "stage": "inquiry"
+        },
+        "active_cases": [],
+        "recent_turns": {
+          "count": 0,
+          "items": []
+        },
+        "summaries": {
+          "conversation_summary": "Synthetic relation-rule conflict-precedence fixture."
+        },
+        "open_questions": [],
+        "metadata": {
+          "test_only": true
+        }
+      },
+      "business_id": "SYNTH-T180",
+      "business_name": "Synthetic Workshop and Room Catalog",
+      "business_type": "reference_catalog",
+      "business_config": {
+        "business_id": "SYNTH-T180",
+        "business": {
+          "name": "Synthetic Workshop and Room Catalog",
+          "type": "reference_catalog",
+          "category": "test"
+        },
+        "data_sources": {
+          "workshop_catalog": {
+            "source_name": "synthetic_workshops",
+            "source": "synthetic_workshops"
+          },
+          "room_catalog": {
+            "source_name": "synthetic_rooms",
+            "source": "synthetic_rooms"
+          }
+        },
+        "domain_configs": {
+          "workshop_catalog": {
+            "source": "synthetic_workshops",
+            "record_id": "Workshop_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Workshop_ID",
+              "Name"
+            ],
+            "task_types": [
+              "search"
+            ]
+          },
+          "room_catalog": {
+            "source": "synthetic_rooms",
+            "record_id": "Room_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Category",
+              "Related_Workshop"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Room_ID",
+              "Name",
+              "Category",
+              "Related_Workshop"
+            ],
+            "task_types": [
+              "search"
+            ]
+          }
+        },
+        "field_mappings": {
+          "workshop_catalog": {
+            "Name": "Name"
+          },
+          "room_catalog": {
+            "Category": "Category",
+            "Related_Workshop": "Related_Workshop"
+          }
+        },
+        "relation_rules": {
+          "workshop_catalog_to_room_catalog": {
+            "workshop_name": "کارگاه نقاشی",
+            "room_catalog_category": "آموزشی",
+            "Related_Workshop": "کارگاه نقاشی"
+          }
+        },
+        "indexer_configs": {},
+        "capabilities": {
+          "domains": [
+            "workshop_catalog",
+            "room_catalog"
+          ]
+        }
+      }
+    },
+    "agentRuns": [
+      {
+        "status": "success",
+        "executionTime": 2827,
+        "output": "{\n  \"tasks\": [\n    {\n      \"domain\": \"workshop_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find workshop named کارگاه نقاشی\",\n      \"filters\": {\n        \"Name\": \"کارگاه نقاشی\"\n      }\n    },\n    {\n      \"domain\": \"room_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find a room related to workshop کارگاه نقاشی in category آرام\",\n      \"filters\": {\n        \"Category\": \"آرام\",\n        \"Related_Workshop\": \"کارگاه نقاشی\"\n      }\n    }\n  ],\n  \"optional_domains\": []\n}"
+      }
+    ],
+    "modelRuns": [
+      {
+        "status": "success",
+        "executionTime": 2767,
+        "output": "{\n  \"tasks\": [\n    {\n      \"domain\": \"workshop_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find workshop named کارگاه نقاشی\",\n      \"filters\": {\n        \"Name\": \"کارگاه نقاشی\"\n      }\n    },\n    {\n      \"domain\": \"room_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find a room related to workshop کارگاه نقاشی in category آرام\",\n      \"filters\": {\n        \"Category\": \"آرام\",\n        \"Related_Workshop\": \"کارگاه نقاشی\"\n      }\n    }\n  ],\n  \"optional_domains\": []\n}"
+      }
+    ]
+  }
+}
