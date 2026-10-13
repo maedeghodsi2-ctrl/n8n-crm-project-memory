@@ -1,0 +1,120 @@
+{
+  "captured_at": "2026-10-13T14:04:11.891Z",
+  "purpose": "T-185 post-cleanup verification after duplicate selected-domain normalization. Compared against a full sanitized pretest workflow snapshot; includes synthetic execution evidence.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "815ccf87-5056-4010-a652-e50c7b661482",
+    "updatedAt": "2026-10-13T14:03:23.639Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "6dc5baf1-2864-4f52-815c-c13144a55d3f",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "temp": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];",
+    "restoredRoute": true
+  },
+  "prompt": {
+    "taskGeneratorSystemMessageLength": 2941,
+    "optionalDomainContractPresent": true
+  },
+  "models": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosed": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": [
+        "Unsupported Domain Lookup"
+      ]
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": [
+        "Unsupported Domain Lookup"
+      ]
+    }
+  ],
+  "execution": {
+    "id": "2477",
+    "status": "success",
+    "mode": "manual",
+    "startedAt": "2026-10-13T14:02:02.419Z",
+    "stoppedAt": "2026-10-13T14:02:05.885Z",
+    "runtimeMs": 3466,
+    "lastNodeExecuted": "Task Generator Agent",
+    "error": null,
+    "input": {
+      "User_ID": "synthetic-t185",
+      "User_Message": "لطفاً کالای «دفتر آبی A5» رو پیدا کن، راهنمای «ارسال فوری» و سیاست «بازگشت کالا» رو هم بررسی کن.",
+      "planner_output": "{\"planner_status\":\"ready\",\"required_domains\":[\"asset_catalog\"],\"optional_domains\":[\"help_catalog\",\"help_catalog\",\"policy_catalog\",\"help_catalog\",\"policy_catalog\"]}",
+      "business_id": "SYNTH-T185",
+      "domainConfigs": [
+        "asset_catalog",
+        "help_catalog",
+        "policy_catalog"
+      ]
+    },
+    "agentOutput": "{\n  \"tasks\": [\n    {\n      \"domain\": \"asset_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find asset with Name 'دفتر آبی A5'\",\n      \"filters\": {\n        \"Name\": \"دفتر آبی A5\"\n      }\n    },\n    {\n      \"domain\": \"help_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find help guide with Name 'ارسال فوری'\",\n      \"filters\": {\n        \"Name\": \"ارسال فوری\"\n      }\n    },\n    {\n      \"domain\": \"policy_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find policy with Name 'بازگشت کالا'\",\n      \"filters\": {\n        \"Name\": \"بازگشت کالا\"\n      }\n    }\n  ],\n  \"optional_domains\": [\n    \"help_catalog\",\n    \"policy_catalog\"\n  ]\n}",
+    "agentRuntimeMs": 2907,
+    "modelOutput": "{\n  \"tasks\": [\n    {\n      \"domain\": \"asset_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find asset with Name 'دفتر آبی A5'\",\n      \"filters\": {\n        \"Name\": \"دفتر آبی A5\"\n      }\n    },\n    {\n      \"domain\": \"help_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find help guide with Name 'ارسال فوری'\",\n      \"filters\": {\n        \"Name\": \"ارسال فوری\"\n      }\n    },\n    {\n      \"domain\": \"policy_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Find policy with Name 'بازگشت کالا'\",\n      \"filters\": {\n        \"Name\": \"بازگشت کالا\"\n      }\n    }\n  ],\n  \"optional_domains\": [\n    \"help_catalog\",\n    \"policy_catalog\"\n  ]\n}",
+    "modelRuntimeMs": 2834,
+    "tokenUsage": {
+      "completionTokens": 533,
+      "promptTokens": 1049,
+      "totalTokens": 1582
+    },
+    "executedNodes": [
+      "TEMP Caller Test Input",
+      "Task Generator Agent",
+      "Groq Chat Model2"
+    ]
+  },
+  "verdict": {
+    "requiredDomains": [
+      "asset_catalog"
+    ],
+    "optionalTaskDomains": [
+      "help_catalog",
+      "policy_catalog"
+    ],
+    "optionalDomains": [
+      "help_catalog",
+      "policy_catalog"
+    ],
+    "taskCount": 3,
+    "expectedUniqueOptionalDomains": [
+      "help_catalog",
+      "policy_catalog"
+    ],
+    "passed": true
+  }
+}
