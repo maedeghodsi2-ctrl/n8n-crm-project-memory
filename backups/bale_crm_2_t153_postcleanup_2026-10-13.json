@@ -1,0 +1,62 @@
+{
+  "snapshot_type": "postcleanup_checkpoint",
+  "test_id": "T-153",
+  "workspace_execution_id": "2441",
+  "product_regression_execution_id": "2442",
+  "capturedAt": "2026-10-13T06:47:58.153Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "c596fcef-a443-4ecc-8482-1eca6aa9306e",
+    "updatedAt": "2026-10-13T06:45:36.154Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "inactive": true,
+    "unpublished": true,
+    "triggerCountZero": true,
+    "nodeCount71": true,
+    "tempTriggerDisabled": true,
+    "tempInputDisabled": true,
+    "originalInputCodeRestored": true,
+    "originalRouteIdentifyBusiness": true,
+    "testRouteRemoved": true,
+    "responseGuardDisconnected": true,
+    "writerEvidenceIntegrityRuleRetained": true,
+    "writerFieldUnitRuleRetained": true,
+    "nonTargetNodeParametersUnchanged": true
+  },
+  "result": {
+    "workspace": {
+      "snapshot": "backups/bale_crm_2_t153_workspace_execution2441_precleanup_2026-10-13.json",
+      "allAssertionsPassed": true,
+      "writerUsedExactId": "SYNTH-WS-R1",
+      "writerUsedExactField": "Hourly_Rate",
+      "unitPreserved": "تومان در ساعت",
+      "guardStatus": "passed"
+    },
+    "productRegression": {
+      "snapshot": "backups/bale_crm_2_t153_product_regression_execution2442_precleanup_2026-10-13.json",
+      "allAssertionsPassed": true,
+      "matchCount": 6,
+      "includedCount": 5,
+      "omittedCount": 1,
+      "writerAnswerStatus": "partial",
+      "writerDiagnostics": [
+        "incomplete_coverage"
+      ],
+      "writerIdsExact": true,
+      "guardStatus": "review_required",
+      "disclosurePreserved": true
+    }
+  },
+  "safety": {
+    "noRealExternalIO": true,
+    "noOutboundMessages": true,
+    "workflowNotPublished": true,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
