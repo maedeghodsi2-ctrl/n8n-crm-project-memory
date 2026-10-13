@@ -509,3 +509,11 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Snapshot trail is listed in CURRENT_STATE.md and SESSION_LOG.md. Workflow remained draft, inactive/unpublished, TEMP harness cleaned up, no external I/O or outgoing messages.
 - **Next T-150:** pass the generic source-data map and business field definitions through Build Response Writer Context. Only one node changes in that test.
 
+
+
+## 8.23 Evidence T-150 — generic Writer handoff (Executions 2435–2436)
+
+- The Writer Context adapter now forwards `source_data/generic-source-data/1.0.0`, domain field definitions and business configuration. A synthetic workspace request successfully produced the source-backed answer `نرخ اجاره ساعتی اتاق جلسه آبی 250,000 تومان در ساعت است.` with evidence `workspace / SYNTH-WS-R1 / Hourly_Rate` and unit from the business's own domain catalog. No per-business Writer prompt was created or changed.
+- Response Guard still marked `evidence_id_not_found` and `review_required` because it searches only product/service record arrays. Next change should generalize evidence-ID lookup against generic source data, retaining existing product/service checks and coverage/currency rules.
+- T-142 regression on Execution 2436 passed all 11 assertions, including Writer's incomplete-coverage diagnostic and Guard's disclosure/review-required status. Snapshot trail in SESSION_LOG.md. No live external I/O, publication or outbound message.
+
