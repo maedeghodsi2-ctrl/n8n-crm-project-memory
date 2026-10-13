@@ -1,13 +1,13 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-189 PASS; T-190 next (Execution 2481; 2026-10-13)
+## Latest checkpoint — T-190 projection confirmed; Groq call failed; retry T-190 when connectivity returns (2026-10-13)
 
-T-187, T-188 and T-189 each confirmed omission of an unavailable domain under a distinct condition: completely unconfigured; present but missing retrieval readiness; and retrieval-ready but missing any source declaration. Each returned only asset_catalog|required and policy_catalog|optional, with `optional_domains=["policy_catalog"]`.
+T-190's model input confirmed the source fallback branch: service_catalog was missing from `data_sources`, but `domain_configs.service_catalog.source` was set and the domain was included in `available_domains` and `selected_domains` as required. However execution 2482 did not produce tasks: Groq request failed after internal retries because the TLS socket disconnected before connection establishment. Record as **projection confirmed, end-to-end test blocked**, not PASS.
 
-T-189 cleanup/read-back PASS: version `32a2e7b0-6dff-4e1e-b8ec-bb60fc14c6d4`, 72 nodes / 90 edges, inactive/unpublished. All nodes and edges match pretest exactly; TEMP nodes disabled, original code/routes restored, prompt/model and Customer State cap 768 unchanged, fail-closed Switch outputs intact, Response Guard disconnected.
+Cleanup and full live read-back passed. Current version `14508a9c-7d5b-45e1-8d78-20c14c39f0cd`, 72 nodes / 90 edges, inactive/unpublished; all nodes and edges match the full pretest snapshot. TEMP nodes disabled, original code/routes restored, prompt/model and Customer State cap 768 unchanged, fail-closed Switch outputs intact, Response Guard disconnected. See the T-190 pretest, precleanup and postcleanup snapshots in CURRENT_STATE.md and `SESSION_LOG_T190.md`.
 
-## Next action — T-190 configured-source fallback
-Synthetic fixture: required `["asset_catalog","service_catalog"]`, optional `["policy_catalog"]`. Configure asset_catalog/policy_catalog normally. Omit service_catalog from `data_sources`, but put a complete `domain_configs.service_catalog` containing `source:"synthetic_service_catalog"`, `record_id`, `retrieval`, `filter_fields`, `result_fields`, and `task_types`. The source-presence predicate should accept it via config.source, so expected model input includes asset_catalog|required, service_catalog|required, policy_catalog|optional; exactly three tasks; `optional_domains=["policy_catalog"]`. Keep the output terminal and prompt/model unchanged; snapshot before test, read back prior to execution, then restore and verify exact baseline graph/node configuration.
+## Next action — T-190 retry after Groq network recovery
+Do not proceed to T-191. Re-read the workflow live first, verify it remains at the clean version above, and then reapply the exact T-190 synthetic fixture and terminal Task Generator route from `backups/bale_crm_2_t190_execution2482_config_source_fallback_precleanup_2026-10-13.json` only when Groq connectivity is usable. Required expected behavior: model input contains asset_catalog|required, service_catalog|required via `domain_configs.service_catalog.source`, policy_catalog|optional; output emits exactly three tasks and `optional_domains=["policy_catalog"]`. After execution, always restore TEMP node code/disabled flags/connections and verify exact 72-node/90-edge baseline equivalence before recording a result.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
