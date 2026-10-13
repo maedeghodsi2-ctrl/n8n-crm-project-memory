@@ -1,3 +1,13 @@
+## 8.60 T-190 — Configured-source fallback (Execution 2482; 2026-10-13)
+
+- Synthetic plan: required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. service_catalog was absent from data_sources but had a fully configured `domain_configs.service_catalog.source="synthetic_service_catalog"` plus record_id/retrieval/filter_fields/result_fields/task_types.
+- **Projection confirmed:** recorded model input contained available_domains asset_catalog/service_catalog/policy_catalog and selected_domains asset_catalog|required, service_catalog|required, policy_catalog|optional.
+- **Status: BLOCKED, not full PASS.** Execution 2482 started at 2026-10-13T14:58:36.695Z, stopped at 14:58:49.666Z with error. The Groq chat completion request failed with `Client network socket disconnected before secure TLS connection was established`; model node attempted three subruns. No task output was produced, so the positive fallback is confirmed up to model input but emission of the service task remains unverified.
+- Snapshots: `backups/bale_crm_2_t190_config_source_fallback_pretest_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_precleanup_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_postcleanup_2026-10-13.json`.
+- **Cleanup/read-back PASS:** final version `14508a9c-7d5b-45e1-8d78-20c14c39f0cd`, updatedAt `2026-10-13T14:59:14.682Z`, 72 nodes / 90 edges, inactive/unpublished; all node configs and edges exactly match pretest. TEMP nodes disabled, original code/routes restored, prompt/model unchanged, Customer State cap 768, fail-closed Switch routes and disconnected Response Guard intact.
+- Next: read current clean workflow, then retry T-190 only after Groq network recovery. Do not advance to T-191 until output contains all three expected tasks. No real-data I/O or outgoing message occurred.
+
+
 ## 8.59 T-189 — Source readiness gate (Execution 2481; 2026-10-13)
 
 - Synthetic Planner plan: required `["asset_catalog","orphan_catalog"]`; optional `["policy_catalog"]`. orphan_catalog had a complete retrieval-ready domain config (record_id, retrieval, filter_fields, result_fields, task_types), but no entry in data_sources and no source property on its domain config.
