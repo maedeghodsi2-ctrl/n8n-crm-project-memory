@@ -558,3 +558,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - The T-142 truncated-product regression preserved 6 matching records / 5 supplied / 1 omitted and `incomplete_coverage`; Strategy/Writer stayed partial and Guard disclosed incompleteness and returned `review_required`. No omitted record facts were invented.
 - Limitation: Strategy’s `selected_product_ids` changed one source ID to `SYNTH-PROD-A4-R4`; the parallel section/evidence IDs and final Writer/Guard evidence kept the correct `SYNTH-PROD-A3-R4`. This justifies a Strategy-only exact-ID/ledger consistency rule in T-158.
 - No business/domain-specific prompt change. Workflow remained inactive/unpublished, test harness cleaned up, no real external I/O or outbound messages.
+
+
+## 8.27 T-158 — Strategy evidence ledger consistency (prepared, not yet applied)
+
+- T-157-R1 showed Strategy can correctly identify record IDs for each section yet leave `evidence=[]`; T-157-R2 showed an incorrect ID in `selected_product_ids` even though adjacent Strategy evidence and final Writer/Guard evidence were correct.
+- Proposed rule is generic and restricted to `Response Strategy Agent.options.systemMessage`: copy record IDs and field keys exactly from source data; never synthesize or normalize IDs; only use typed product/service selection arrays for those domains; keep `evidence` aligned with supported `sections_to_cover` and the actual supplied source records.
+- Snapshot with full proposed rule: `backups/bale_crm_2_t158_strategy_evidence_ledger_prepatch_2026-10-13.json`. The patch and tests remain **not applied/not run** because a fresh live workflow read repeatedly failed. Re-read and verify the workflow version before any mutation.
+- Acceptance suite after the isolated patch: (1) mixed-domain T-155 — both exact IDs and units, non-empty aligned evidence, Guard passed; (2) T-142 — partial coverage remains partial/disclosed and selected IDs remain byte-exact; (3) T-156 — absent instructor remains unresolved, no fabricated name.
+
