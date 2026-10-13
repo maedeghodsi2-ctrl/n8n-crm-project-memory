@@ -203,6 +203,18 @@
 
 
 
+
+## 8.4 T-144 runtime evidence — CRM question suppression under partial coverage (2026-10-13)
+
+- **Execution 2428 — PASS for the isolated CRM hypothesis.** Changed only `CRM Question Prioritizer.options.systemMessage`, adding a generic rule that system-side partial/truncated retrieval must not be compensated for by an unrelated customer preference question. The exact T-142 fixture was replayed without changes to CRM input Expression, Product Evidence, Strategy, Writer, Guard, or graph outside the temporary test route.
+- CRM returned `ask_now=null`, `resolved_questions=[]`; the unrelated brand question present in Execution 2427 was suppressed.
+- Product Evidence regression control remained correct: `retrieval_status=partial`, result_count=6, included_count=5, truncated=true; explicit one-omitted limitation and `reason_codes=["incomplete_coverage"]`; no omitted-record fact invented.
+- **Known separate issue:** Response Strategy and Writer still marked the answer complete with price covered, despite the incomplete-coverage evidence. Response Guard normalized final `answer_status=partial`, appended the incomplete-results notice and returned `review_required`. T-145 will isolate Strategy's handling of `incomplete_coverage`; don't change Product Evidence or CRM during that test.
+- Cleanup/read-back: workflow `5JoiNHqrA5YFLnYS`, version `f3fc19b2-c11d-4923-b4f2-294613e1b24d`, inactive/unpublished, 71 nodes, zero triggers; TEMP disabled/restored, Response Guard disconnected. No real external I/O or messages.
+- Snapshots: `backups/bale_crm_2_t144_crm_partial_coverage_prepatch_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_precleanup_2026-10-13.json`, `backups/bale_crm_2_t144_crm_partial_coverage_execution2428_postcleanup_2026-10-13.json`.
+
+
+
 ## 9. مسیر پیاده‌سازی و اعتبارسنجی — به‌روزشده پس از T-127
 1. پیش از هر تغییر، نسخهٔ زنده و safety metadata را بخوان؛ snapshot هدفمند ذخیره کن؛ فقط یک فرضیه و یک تغییر در هر تست.
 2. T-137: patch only CRM Question Prioritizer's systemMessage with a strict final override for direct factual queries whose matching candidate values agree; replay exact T-136 envelope. Do not change Product Evidence/Strategy/Writer/Guard in this test.
