@@ -615,3 +615,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Evidence: `backups/bale_crm_2_t162_planner_to_guard_pretest_2026-10-13.json` and `backups/bale_crm_2_t162_planner_to_guard_execution2454_postcleanup_2026-10-13.json`.
 - **Next:** establish source-driven generic retrieval, or at minimum a fail-closed unsupported-domain branch, then test it with a synthetic `technical_specs` request. Input and sender integration stay deferred.
 
+
+
+## 8.32 T-163 — Unsupported-domain fail-closed route and live cleanup (Execution 2455; 2026-10-13)
+
+- Execution 2455 tested a synthetic `workspace` request. Planner selected one required workspace task, the Switch catch-all output index 5 reached `Unsupported Domain Lookup`, and no external lookup ran.
+- Retrieval aggregation reported required workspace lookup status `error`, result count 0 and `unsupported_lookup_route`. Strategy/Writer retained `unable_to_verify`; Guard added an explicit retrieval-failure disclosure and returned `review_required`. This is a correct fail-closed outcome; it is not a successful lookup.
+- The initial test cleanup was incomplete: both TEMP nodes were enabled, fixture fan-out remained, and 16 baseline edges were absent. A pre-cleanup live snapshot was captured before restoration.
+- Cleanup used one atomic 24-operation update: removed five test-only direct fan-out edges, restored TEMP input code/Identify Business route and disabled both TEMP nodes; restored the 16 baseline edges. The newer patch was preserved: `Unsupported Domain Lookup` node, Switch `fallbackOutput=extra`, output 3 (`technical_specs`) and output 5 (fallback) routed to the fail-closed node, which feeds Merge Planner Context.
+- Post-cleanup live read-back: version `22da85e7-ad71-4ea6-91c4-c638a092f0ab`, 72 nodes, inactive/unpublished, zero triggers; normal Product/Service/CRM routes and Merge edges restored; Response Guard remains disconnected from a sender. Post-cleanup snapshot: `backups/bale_crm_2_t163_execution2455_live_postcleanup_2026-10-13.json`.
+- Remaining limitation: technical_specs is structurally wired to fail-closed handling but has not yet been runtime-tested separately. No generic source-driven lookup contract has been established; do not redirect this domain to Product Lookup by assumption.
