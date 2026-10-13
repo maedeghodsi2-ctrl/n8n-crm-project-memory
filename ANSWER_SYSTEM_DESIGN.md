@@ -784,3 +784,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Snapshots: backups/bale_crm_2_t180_task_generator_relation_conflict_pretest_2026-10-13.json; backups/bale_crm_2_t180_execution2472_relation_conflict_precleanup_2026-10-13.json; backups/bale_crm_2_t180_execution2472_relation_conflict_postcleanup_2026-10-13.json.
 - Cleanup/read-back pass: live version 5fc77c68-e623-466b-9d5e-927de7f971e2, 72 nodes, inactive/unpublished, zero triggers; TEMP disabled/restored; all 90 baseline edges identical; Customer State cap 768 remains; Task Generator no explicit token cap; fail-closed routes intact; Response Guard disconnected from sender. No real I/O, messages, publication or activation.
 - Next T-181 repeats the two-domain optional role scenario without relation rules to isolate whether optional_domains output is inconsistent independently of relation handling.
+
+
+## 8.51 T-181 — Optional domain list inconsistency reproduced without relation rules (Execution 2473; 2026-10-13)
+
+- Repeated the T-177-style fixture: required asset_catalog and optional help_catalog, both available with Name filters, no relation rules, same user message and unchanged Task Generator prompt/model/temperature. Only synthetic identity/action metadata differed.
+- **PASS for tasks, FAIL for top-level output-field consistency:** Execution 2473 completed in 2,343 ms; Agent took 2,274 ms and model 2,242 ms. It returned both correct tasks with task_role required/optional and exact Name values, but optional_domains was empty again. T-177 and T-180 showed the same; T-179 populated the list.
+- Read-only Build Final Tasks review confirms downstream consumes parsed.tasks and task_role, not optional_domains, so no downstream issue has been proven. However, the output contract is explicitly declared with optional_domains and its value is inconsistent across otherwise similar examples.
+- Decision: a reversible one-prompt-only correction in T-182 will define optional_domains as the ordered, duplicate-free list of emitted task domains whose role is optional. Replay the same fixture with all else fixed.
+- Snapshots: backups/bale_crm_2_t181_optional_domains_repeat_pretest_2026-10-13.json; backups/bale_crm_2_t181_execution2473_optional_domains_precleanup_2026-10-13.json; backups/bale_crm_2_t181_execution2473_optional_domains_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: live version 4da5e8e6-8fc7-4991-8020-1d3bd6c98d4c, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; 90 edges identical; Customer State 768 cap remains; Task Generator unchanged; fail-closed routes intact; Response Guard has no sender connection.
