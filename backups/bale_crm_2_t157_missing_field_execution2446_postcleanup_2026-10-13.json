@@ -1,0 +1,83 @@
+{
+  "snapshot_type": "postcleanup_checkpoint",
+  "test_id": "T-157",
+  "execution_id": "2446",
+  "capturedAt": "2026-10-13T07:04:36.248Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "444a70ca-4732-4372-a8fe-6b73ea5bb75e",
+    "updatedAt": "2026-10-13T07:04:17.085Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalTempCode": true,
+      "routeRestored": true,
+      "testRouteRemoved": true,
+      "guardDisconnected": true,
+      "strategyFieldRuleRetained": true,
+      "strategyCoverageRuleRetained": true,
+      "missingFieldTestPassed": true,
+      "nonTargetNodesUnchanged": true
+    },
+    "invariant_node_parameters": {
+      "Build Answer Context": true,
+      "Build Response Planning Context": true,
+      "CRM Question Prioritizer": true,
+      "Product Evidence Analyst": true,
+      "Service Evidence Analyst": true,
+      "Build Response Writer Context": true,
+      "Response Writer Agent": true,
+      "Response Guard": true
+    }
+  },
+  "prepatch_snapshot": "backups/bale_crm_2_t157_strategy_field_completeness_prepatch_2026-10-13.json",
+  "postpatch_pretest_snapshot": "backups/bale_crm_2_t157_strategy_field_completeness_postpatch_pretest_2026-10-13.json",
+  "execution_result": "backups/bale_crm_2_t157_missing_field_execution2446_precleanup_2026-10-13.json",
+  "result": {
+    "assertions": {
+      "executionSuccess": true,
+      "requestedFieldAbsentFromSource": true,
+      "requestedFieldAbsentFromDictionary": true,
+      "strategyNotComplete": true,
+      "strategyMarksUnresolved": true,
+      "strategyDoesNotClaimMissingFieldCovered": true,
+      "writerNotComplete": true,
+      "writerMarksUnresolved": true,
+      "writerAcknowledgesMissingFact": true,
+      "writerDoesNotInventName": true,
+      "evidenceIdExact": true,
+      "guardPreservesUnresolved": true,
+      "guardNoInvalidEvidenceId": true,
+      "guardPass": true,
+      "crmNoUnrelatedQuestion": true
+    },
+    "strategy_status": "unable_to_verify",
+    "strategy_unresolved": [
+      {
+        "request_part": "Instructor_Name",
+        "reason": "requested_field_missing_from_source"
+      }
+    ],
+    "writer_status": "unable_to_verify",
+    "writer_answer": "متأسفانه نام مربی برای کلاس سفالگری عصر جمعه در داده‌های موجود ثبت نشده است.",
+    "guard_status": "passed"
+  },
+  "safety": {
+    "noRealExternalIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
