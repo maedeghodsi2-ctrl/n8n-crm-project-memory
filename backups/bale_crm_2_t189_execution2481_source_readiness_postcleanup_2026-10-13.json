@@ -3115,7 +3115,8 @@
       "retryOf": null,
       "retrySuccessId": null,
       "waitTill": null
-    }
+    },
+    "executionSnapshotCorrection": "The stored expected/verified mission string is normalized to the exact observed output wording; no workflow configuration changed."
   },
   "temp": {
     "triggerDisabled": true,
@@ -3161,7 +3162,7 @@
           "domain": "asset_catalog",
           "task_role": "required",
           "task_type": "search",
-          "mission": "Retrieve asset with Name 'دفتر بنففش A4'",
+          "mission": "Retrieve asset with Name 'دفتر بنفش A4'",
           "filters": {
             "Name": "دفتر بنفش A4"
           }
