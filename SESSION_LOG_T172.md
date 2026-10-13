@@ -19,3 +19,8 @@ Status: PASS (narrow, synthetic)
 - Live version be97dbb7-a731-44ef-9917-1fc3f10f1989; updatedAt 2026-10-13T12:52:56.062Z; 72 nodes; inactive/unpublished; zero triggers; all 90 edges exactly match baseline; zero missing/extra; Response Guard has no outgoing sender connection; fail-closed Switch outputs 3/5 retained.
 - Customer State maxTokensToSample=768 retained; Task Generator model config restored to openai/gpt-oss-120b, temperature 0.1, no explicit token cap. No real lookup, Sheets/CRM/Qdrant I/O, customer message, publish or activation.
 - Next test T-173: keep the same synthetic configuration and all model/prompt settings; change only User_Message to “لطفاً کالای با نام ZX-QUARTZ-731 Alpha Needle رو پیدا کن.” and inspect whether the exact Name filter is retained. Do not patch prompt before observing result.
+
+
+## Follow-up note — T-173 completed; next is T-174
+
+T-173 / Execution 2465 passed the same Name-filter fixture with only User_Message changed to natural Persian wrapper text “لطفاً کالای با نام ZX-QUARTZ-731 Alpha Needle رو پیدا کن.” The exact Name value was preserved. Post-cleanup live version 1c0f2fe7-4377-4c2f-af39-b4c9a9723ddb, 72 nodes, inactive/unpublished, zero triggers; all 90 baseline edges match; TEMP nodes disabled/restored; Response Guard has no outgoing sender connection. Pretest snapshot commit 6fa78132861e89ffc3c61daeb50a31f6d93f9ff5; precleanup commit 9b0b461686e7927b3fa846f8c0c3b36a06d17ddc; postcleanup commit db5712bddb1d3ecf9d9c46d931a9e3d1735ee209. Next T-174 uses a Persian-script item name, changing only User_Message.
