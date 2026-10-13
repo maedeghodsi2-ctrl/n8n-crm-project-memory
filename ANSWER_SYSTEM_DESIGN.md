@@ -479,3 +479,12 @@ Before modifying further prompts/nodes, T-146 must perform a read-only trace of 
 5. What is the smallest synthetic non-product-domain fixture that can demonstrate a new business/data shape using the same unchanged answerer prompt/schema?
 
 Only after this trace and a testable contract are agreed should one isolated node/schema change be made at a time. Do not claim business-agnosticity until a different-domain fixture passes without editing the reusable answer prompts for that business.
+
+
+## 8.20 Evidence T-147 — arbitrary non-product domain baseline fails (Execution 2430)
+
+- Synthetic workspace-rental data was supplied with requested domain `workspace`, record `SYNTH-WS-R1`, `Hourly_Rate=250000`, plus a business-provided `domain_catalog` describing the field as `تومان در ساعت`. No answer prompts/nodes were changed during the baseline.
+- **FAIL for genericity:** the input had the rate and domain configuration, but Build Answer Context dropped `knowledge.workspace`, `retrieval.domains.workspace`, and `business.domain_catalog.workspace` because its output loops over a fixed five-domain list. The only evidence branches (Product/Service) skipped; planning reported `workspace` as `missing_result`. Strategy/Writer/Guard could not cite the rate and replied unable to verify. No amount was invented.
+- This confirms that adding generic language to Strategy is insufficient. The answer context and downstream evidence schemas need a data-driven domain map. Business-provided field definitions should travel with the domain records so the generic core can interpret names/units and distinguish them from absent facts.
+- Snapshots: `backups/bale_crm_2_t147_workspace_domain_baseline_preflight_2026-10-13.json`, `backups/bale_crm_2_t147_workspace_domain_baseline_execution2430_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t147_workspace_domain_baseline_execution2430_postcleanup_2026-10-13.json`.
+- **T-148 candidate:** make only Build Answer Context enumerate requested/retrieved/knowledge domain keys dynamically and preserve business domain metadata. Verify adapter output on the workspace fixture and regression-test T-142. This is only the first adapter step, not end-to-end genericity.
