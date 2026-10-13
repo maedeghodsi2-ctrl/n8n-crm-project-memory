@@ -536,3 +536,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Product regression T-152-R is **not a full pass**: partial coverage/disclosure remained, but Writer produced one malformed evidence ID (`SYNTH-PROD-A5-R5`), which Guard rejected. This supports adding exact evidence-ID copying as a separate Writer contract.
 - Snapshots listed in CURRENT_STATE.md and SESSION_LOG.md. No real I/O/publication/sends.
 
+
+
+## 8.24 Evidence T-157 — generic requested-field completeness
+
+- Strategy now checks each requested part against the matching record's actual keys and supplied business field metadata. A matching record does not automatically prove an arbitrary requested attribute exists.
+- T-157 / Execution 2446 passed 15/15 assertions on the T-156 synthetic `course_session` fixture: the requested `Instructor_Name` was absent from record and dictionary, Strategy returned `unable_to_verify` with a generic `requested_field_missing_from_source` unresolved reason, Writer did not invent a name, and Guard passed the exact evidence ID. A missing attribute was not treated as proof of a negative fact.
+- **Regression still required:** T-157-R1 mixed-domain fixture is prepared but not executed during the continuation because the n8n MCP endpoint returned connection failure. Snapshot: `backups/bale_crm_2_t157_mixed_domain_regression_preflight_2026-10-13.json`; recovery checkpoint: `backups/bale_crm_2_t157_r1_mixed_domain_n8n_unavailable_checkpoint_2026-10-13.json`.
+- Before the next execution, re-read live workflow and confirm the expected version. Do not mutate or execute with the live version unavailable.
+
