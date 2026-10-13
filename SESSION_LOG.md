@@ -1,10 +1,19 @@
-## T-157-R1 — mixed-domain regression blocked before setup (2026-10-13)
+## T-157-R2 — product incomplete-coverage regression — Execution 2448 — PASS WITH LIMITATION (2026-10-13)
 
-- Prepared preflight: `backups/bale_crm_2_t157_mixed_domain_regression_preflight_2026-10-13.json`, based on `backups/bale_crm_2_t155_mixed_domain_preflight_2026-10-13.json`. It tests both `workspace` and `course_session` in one message, including correct record IDs and field-specific units.
-- Before starting the harness, read-only calls to the n8n MCP server (`get_workflow_details` twice and `search_workflows` once) returned `UNAVAILABLE / Connection failed`. **No harness mutation and no execution were attempted.**
-- Last known safe checkpoint remains T-157 post-cleanup version `444a70ca-4732-4372-a8fe-6b73ea5bb75e`, from `backups/bale_crm_2_t157_missing_field_execution2446_postcleanup_2026-10-13.json`: inactive/unpublished, 71 nodes, zero triggers, TEMP nodes disabled, original route restored, Guard disconnected. This has not been re-verified live during this continuation.
-- Recovery record: `backups/bale_crm_2_t157_r1_mixed_domain_n8n_unavailable_checkpoint_2026-10-13.json`.
-- **Resume:** recover n8n connectivity, fresh-read the live workflow, verify its version before touching the harness, then run the prepared mixed-domain regression without changing prompts/nodes. Never infer live state solely from the backup.
+- **Fixture:** exact T-142 synthetic truncation envelope; six matching IDs, five records supplied, one omitted.
+- **Execution 2448:** success, `2026-10-13T07:39:16.678Z`–`2026-10-13T07:39:28.565Z`; all partial-coverage assertions passed. Product Evidence retained `result_count=6`, `included_count=5`, `truncated=true`, explicit limitation and `incomplete_coverage`. Strategy/Writer stayed `partial`; Writer retained the visible price and diagnostic; Guard added the disclosure and returned `review_required`. No omitted-row facts invented.
+- **Strategy ID limitation:** `selected_product_ids` included `SYNTH-PROD-A4-R4` instead of source ID `SYNTH-PROD-A3-R4`. The Strategy `sections_to_cover` and `evidence`, plus Writer/Guard evidence, used the correct ID; Guard found no invalid final ID. Next generic Strategy rule should align selected-ID arrays with source-backed evidence IDs.
+- **Cleanup/read-back PASS:** version `d35dcd1b-991d-46ce-bb3c-550d1a6f335c`, updatedAt `2026-10-13T07:40:27.433Z`; inactive/unpublished, zero triggers, TEMP disabled/restored, original route restored, Guard disconnected.
+- **Snapshots:** `backups/bale_crm_2_t157_product_coverage_regression_preflight_2026-10-13.json`, `backups/bale_crm_2_t157_product_coverage_execution2448_precleanup_2026-10-13.json`, `backups/bale_crm_2_t157_product_coverage_execution2448_postcleanup_2026-10-13.json`.
+
+## T-157-R1 — mixed-domain regression — Execution 2447 — PASS WITH LIMITATION (2026-10-13)
+
+- **Fixture:** `backups/bale_crm_2_t155_mixed_domain_preflight_2026-10-13.json`; request asks for workspace hourly rate and course-session available seats in one message.
+- **Execution 2447:** success, `2026-10-13T07:34:40.900Z`–`2026-10-13T07:34:52.608Z`. Generic domain records and field definitions arrived at Planning and Writer for both domains. Writer answered `نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. کلاس سفالگری عصر جمعه 7 نفر جای خالی دارد.`; evidence used exact IDs/fields for both domains; Guard status `passed`, no invalid ID.
+- **Limitation:** Strategy’s `sections_to_cover[].evidence_record_ids` contained `SYNTH-WS-R1` and `SYNTH-COURSE-R1`, but its top-level `evidence` array was empty. Downstream Writer still produced complete, exact evidence.
+- The first API calls to n8n were unavailable; after the connection recovered, live version matched T-157 cleanup checkpoint and the test ran safely with no prompt/node changes.
+- **Cleanup/read-back PASS:** version `177100d2-aa05-4cb9-bc4b-b1357d852d20` immediately after test cleanup, inactive/unpublished, zero triggers, both TEMP nodes disabled, original input and route restored, Guard disconnected. Current verified post-cleanup checkpoint is `d35dcd1b-991d-46ce-bb3c-550d1a6f335c`.
+- **Snapshots:** `backups/bale_crm_2_t157_mixed_domain_regression_preflight_2026-10-13.json`, `backups/bale_crm_2_t157_mixed_domain_execution2447_precleanup_2026-10-13.json`, `backups/bale_crm_2_t157_mixed_domain_execution2447_postcleanup_2026-10-13.json`.
 
 ## T-157 — generic requested-field completeness in Strategy — Execution 2446 — PASS (2026-10-13)
 
