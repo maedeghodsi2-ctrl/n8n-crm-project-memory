@@ -635,3 +635,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Snapshots: `backups/bale_crm_2_t164_technical_specs_pretest_2026-10-13.json`, `backups/bale_crm_2_t164_execution2456_running_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t164_execution2456_live_postcleanup_2026-10-13.json`.
 - Cleanup verified in live version `f8af441d-4824-40c4-9ac8-052cfc48082e`: TEMP nodes disabled and restored, normal Switch branches and TEMP input route restored, fail-closed output 3/output 5 kept, no sender edge, inactive/unpublished. No real external I/O ran.
 - Next: separately exercise output 3 from a synthetic item entering Switch directly, avoiding Planner/Task Generator model timeout; first snapshot the exact live graph and keep real Lookup routes isolated.
+
+
+## 8.34 T-165 — technical_specs output-3 route confirmed; downstream answer agents timed out (Execution 2457; 2026-10-13)
+
+- A direct synthetic task (`SYNTH-T165`) entered Switch with `execution_route=technical_specs` to bypass the two AI planning nodes after Execution 2456’s Task Generator timeout.
+- Switch emitted the item on output index 3 only. The runData source confirms `Unsupported Domain Lookup` received it from Switch output 3 and returned `unsupported_lookup_route`, count 0, no records and an explicit statement that no external lookup was attempted.
+- Knowledge Builder and Build Answer Context both completed. Required technical_specs retrieval was marked `error/failed`, count 0; `lookup_error` was preserved. This verifies the technical_specs branch is connected to the fail-closed route and does not silently drop the request.
+- Full downstream answer integration is **not verified**: `Customer State & Style Analyst` timed out after 60,017 ms; Strategy, Writer and Guard were not reached. Execution 2457 is an error/partial test, not a full planner-to-Guard pass. Execution 2456 separately confirmed Planner chose technical_specs but Task Generator timed out before Switch.
+- Cleanup and read-back confirmed version `24b9bf51-210b-4033-bedc-81210cdcece2`, 72 nodes, inactive/unpublished, zero triggers; test-only edges removed, TEMP nodes disabled/restored; Switch outputs 0/1/2/4 and existing Lookup edges restored; fail-closed output 3 and fallback 5 kept; no sender edge. Snapshot/result records are under the T-165 backups list in `CURRENT_STATE.md`.
+- Decision: leave the route unchanged. Next, address intermittent model timeouts or build a fully isolated synthetic test with validated mocked agent outputs; do not relabel T-165 as end-to-end Guard success.
