@@ -708,3 +708,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - No prompt, model or temperature change; Task Generator has no explicit token cap; the Customer State 768-token cap remains.
 - Snapshots: backups/bale_crm_2_t172_task_generator_ordinary_name_pretest_2026-10-13.json; backups/bale_crm_2_t172_execution2464_ordinary_name_precleanup_2026-10-13.json; backups/bale_crm_2_t172_execution2464_ordinary_name_postcleanup_2026-10-13.json.
 - Cleanup/read-back: version be97dbb7-a731-44ef-9917-1fc3f10f1989, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; graph has 90 edges with zero missing/extra vs baseline; fail-closed routes intact; Response Guard has no outgoing sender connection. No real external I/O, message send, publication or activation.
+
+
+## 8.42 T-173 — Persian wording preserves the full Latin-script Name filter (Execution 2465; 2026-10-13)
+
+- Reused the same synthetic inventory_catalog one-field Name configuration as T-171/T-172. Only User_Message changed to natural Persian wrapper text: “لطفاً کالای با نام ZX-QUARTZ-731 Alpha Needle رو پیدا کن.” No prompt, model, temperature or domain configuration changed.
+- **PASS, narrow:** Execution 2465 completed in 3,795 ms; Task Generator Agent took 3,264 ms and Groq Chat Model2 took 3,180 ms. Output was one required search task, mission “Find product with name ZX-QUARTZ-731 Alpha Needle”, and filters.Name exactly equaled ZX-QUARTZ-731 Alpha Needle.
+- Together, T-171 (explicit instruction), T-172 (ordinary English wording) and T-173 (ordinary Persian wrapper around Latin item value) all passed the exact Name filter assertion. T-173 does not test a Persian-script value itself; T-174 will use “مداد آبی ۲۴ عددی ویژه” as the configured item name while keeping the same single allowed alias and unchanged prompt/model.
+- Snapshots: backups/bale_crm_2_t173_task_generator_persian_name_pretest_2026-10-13.json; backups/bale_crm_2_t173_execution2465_persian_name_precleanup_2026-10-13.json; backups/bale_crm_2_t173_execution2465_persian_name_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: current version 1c0f2fe7-4377-4c2f-af39-b4c9a9723ddb, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; all 90 graph edges exactly match T-173 pretest baseline; Customer State token cap 768 remains; Task Generator has no explicit cap; fail-closed routes intact; Response Guard has no outgoing sender connection. No real external I/O, message send, publish or activation.
