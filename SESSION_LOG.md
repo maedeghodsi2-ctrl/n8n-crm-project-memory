@@ -1,3 +1,10 @@
+## T-160 read-only currency and entrypoint audit — BLOCKED on external configuration/access (2026-10-13)
+
+- **Currency finding:** historical Execution 2287 input from Load Business Profile contained business_id=A001 but no price_currency_unit key. Build Business Profile then injected تومان via its pilot-only fallback. The T-088 report explicitly labels this fallback user-approved for A001 and says Business_Config_Master was not written. This confirms the fallback is currently carrying the pilot behavior in that saved execution; it does not prove the sheet schema today.
+- **Decision:** do not remove the fallback. Without an authoritative schema/config update and populated price_currency_unit value, removing it would cause A001 prices to become unresolved. No live Google Sheet was read or modified during this audit.
+- **Entrypoint finding:** read-only workflow search returned a candidate workflow named bale_crm (ID AmF6qbmcUcx46BqE), inactive, triggerCount=1, availableInMCP=false. get_workflow_details was rejected because this workflow is not available in MCP. The candidate may or may not call bale_crm 2; its graph was not inspectable, so no relationship is asserted. bale_crm 2 itself remains inactive/unpublished with zero triggers.
+- **Audit record:** backups/bale_crm_2_t160_readonly_currency_and_entrypoint_audit_2026-10-13.json.
+- **Next:** obtain read-only MCP visibility for bale_crm; inspect its trigger and Execute Workflow nodes to determine whether it invokes bale_crm 2. Do not enable, publish or activate either workflow. Keep the A001 fallback until the authoritative currency configuration is established. No external I/O, messages or workflow execution occurred in T-160.
 ## T-159 validator/parser structural repair and isolated branch tests — PASS WITH LIMITATIONS (2026-10-13)
 
 - **Read-only finding:** live Request Validator had no outgoing main edge and Parse Validator Output had no incoming edge, despite Parser feeding Merge2 input 1. The answer-layer tests had bypassed this path.
