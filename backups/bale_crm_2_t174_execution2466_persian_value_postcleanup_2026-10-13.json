@@ -1,0 +1,69 @@
+{
+  "captured_at": "2026-10-13T13:01:00Z",
+  "purpose": "T-174 sanitized post-cleanup read-back.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "31b6312a-2630-4629-96c3-7762accacace",
+    "updatedAt": "2026-10-13T13:01:19.076Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "1c0f2fe7-4377-4c2f-af39-b4c9a9723ddb",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "tempNodes": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+  },
+  "modelParams": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosedEdges": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    }
+  ],
+  "execution": {
+    "id": "2466",
+    "status": "success",
+    "startedAt": "2026-10-13T13:00:10.076Z",
+    "stoppedAt": "2026-10-13T13:00:12.966Z",
+    "elapsedMs": 2890,
+    "agentMs": 2758,
+    "modelMs": 2731,
+    "output": "{\"tasks\":[{\"domain\":\"inventory_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Find inventory items with the given name\",\"filters\":{\"Name\":\"مداد آبی ۲۴ عددی ویژه\"}}],\"optional_domains\":[]}"
+  }
+}
