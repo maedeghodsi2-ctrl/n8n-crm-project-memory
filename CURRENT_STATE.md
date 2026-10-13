@@ -11,21 +11,6 @@
 - No real customer data, retrieval path, Sheets/CRM/Qdrant I/O, outbound messages, activation, or publication.
 - **Next:** retry T-190 with the same synthetic fixture only after a read-only preflight confirms the workflow is clean. Do not alter prompt/model or fixture to work around the TLS error. If the Groq TLS failure repeats, stop and treat it as an integration/connectivity blocker; do not advance to T-191 until the three-task output is captured and verified.
 
-
-
-## Latest checkpoint — T-190 projection confirmed; model call blocked by Groq network error (Execution 2482; 2026-10-13)
-
-- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
-- **T-187 PASS / Execution 2479:** a domain absent from both data_sources and domain_configs (`ghost_catalog`) was excluded before model input; two tasks emitted and `optional_domains=["policy_catalog"]`.
-- **T-188 PASS / Execution 2480:** a configured domain with source but no retrieval, record_id or result_fields (`service_catalog`) was excluded; two tasks emitted and `optional_domains=["policy_catalog"]`.
-- **T-189 PASS / Execution 2481:** a retrieval-ready domain_config lacking any data-source declaration or config source (`orphan_catalog`) was excluded; two tasks emitted and `optional_domains=["policy_catalog"]`.
-- **T-190 / Execution 2482 — PROJECTION CONFIRMED, END-TO-END BLOCKED:** `service_catalog` was absent from data_sources but had `domain_configs.service_catalog.source="synthetic_service_catalog"` and complete retrieval config. The recorded Task Generator model input included service_catalog in available_domains and selected_domains with role required, alongside asset_catalog|required and policy_catalog|optional. The model request then failed after automatic connection retries: `Client network socket disconnected before secure TLS connection was established` to Groq chat completions. No output tasks were produced. Do not label T-190 a full PASS; the positive source fallback expression is evidenced, but model task emission remains unverified.
-- Execution 2482 ran 2026-10-13T14:58:36.695Z–14:58:49.666Z and ended `error`; the model node recorded three failed subruns. No downstream node or real retrieval path ran.
-- **T-190 snapshots:** `backups/bale_crm_2_t190_config_source_fallback_pretest_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_precleanup_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_postcleanup_2026-10-13.json`.
-- **Current live post-cleanup state:** version `14508a9c-7d5b-45e1-8d78-20c14c39f0cd`, updated `2026-10-13T14:59:14.682Z`, 72 nodes, inactive/unpublished, activeVersionId=null, zero triggers. All 90 graph edges and all node configs match the T-190 pretest baseline exactly. TEMP nodes disabled, original code and permanent routes restored; prompt/model unchanged, Customer State cap 768, fail-closed Switch outputs 3/5 intact, Response Guard disconnected.
-- **Next action:** once Groq connectivity is available, retry T-190 from the saved pretest snapshot to verify that service_catalog yields an actual required task, then clean up and compare baseline exactly. Do not change prompt/model, do not proceed to T-191 before this positive fallback test completes, and do not rerun while Groq TLS is unavailable. No real customer data, retrieval, CRM/Sheets/Qdrant I/O, outbound message, publication or activation occurred.
-
-
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; the legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
