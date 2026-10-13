@@ -1,40 +1,40 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-149 / generic planning data contract (Executions 2433–2434, 2026-10-13)
+## Latest checkpoint — T-150 / generic Writer handoff (Executions 2435–2436, 2026-10-13)
 
-- **Live workflow after cleanup:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `657fd704-a614-41c4-81db-9f2c218ec3a2`, updatedAt `2026-10-13T05:21:06.731Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
-- **T-149 one-node change:** only `Build Response Planning Context.parameters.jsCode` changed. Output contract is now `response-planning-context/0.2.0` and adds `source_data.contract_version="generic-source-data/1.0.0"` with a dynamic domain→definition/retrieval/records map. Business-provided domain catalog, field semantics and units now pass through planning. All other answer-path node parameters are unchanged.
-- **Workspace Execution 2433 — planning contract PASS; end-to-end answer still blocked:** Strategy received `workspace`, record `SYNTH-WS-R1`, `Hourly_Rate=250000`, field meaning/unit `تومان در ساعت`, and complete retrieval status. Strategy selected `domain=workspace`, record ID `SYNTH-WS-R1`, field `Hourly_Rate`. Writer still returned `unable_to_verify` because Build Response Writer Context did not forward the generic source-data map; Guard then reported `evidence_id_not_found` because it validates only product/service rows.
-- **T-149-R / Execution 2434 product regression — PASS (12/12 checks):** Product source data preserved 6 matches / 5 included / 1 omitted / truncated; Product Evidence and Strategy kept `incomplete_coverage` and partial status; Writer carried partial plus the diagnostic; Guard disclosed incomplete coverage and returned `review_required`. No omitted-record facts were invented.
-- **Cleanup/read-back PASS:** TEMP nodes disabled, original TEMP input and route to `Identify Business` restored, Response Guard disconnected; inactive/unpublished, zero triggers, 71 nodes. No real Sheets/CRM/Qdrant I/O, no outbound messages, legacy disconnection warnings untouched.
-- **Next T-150:** one-node change to `Build Response Writer Context` to pass generic `source_data` and business domain/field definitions into the Writer while preserving the existing product/service evidence slots. Do not change Writer systemMessage or Guard in that test. Re-test workspace, then T-142 regression.
-- **Snapshots:** `backups/bale_crm_2_t149_planning_context_generic_data_prepatch_2026-10-13.json`, `backups/bale_crm_2_t149_planning_context_generic_data_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t149_workspace_execution2433_precleanup_2026-10-13.json`, `backups/bale_crm_2_t149_workspace_execution2433_postcleanup_2026-10-13.json`, `backups/bale_crm_2_t149_product_regression_preflight_2026-10-13.json`, `backups/bale_crm_2_t149_product_regression_execution2434_precleanup_2026-10-13.json`, `backups/bale_crm_2_t149_product_regression_execution2434_postcleanup_2026-10-13.json`.
+- **Live workflow after cleanup:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `a601224d-f227-4237-bd3a-5c2783284951`, updatedAt `2026-10-13T05:27:52.240Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- **T-150 one-node change:** only `Build Response Writer Context.parameters.jsCode` changed. Contract `response-writer-context/0.2.0` now forwards `source_data/generic-source-data/1.0.0`, the dynamic domain map and definitions, plus business `domain_catalog`, `data_dictionary`, field semantics, capabilities, policies, configuration and units. Existing product/service evidence slots were retained.
+- **Workspace Execution 2435 — Writer answer PASS; Guard validation still blocks:** with no Writer prompt change, Writer produced `نرخ اجاره ساعتی اتاق جلسه آبی 250,000 تومان در ساعت است.`, status `complete`, and evidence `workspace / SYNTH-WS-R1 / Hourly_Rate`. Guard retained the answer but reported `evidence_id_not_found` and `review_required` because its record lookup checks only product/service data.
+- **T-150-R / Execution 2436 product regression — PASS, 11/11 checks:** generic source data flowed into Writer Context; the product coverage case retained 6 matches / 5 included / 1 omitted / truncated, CRM question remained null, Product Evidence and Strategy stayed partial with `incomplete_coverage`, Writer carried partial plus the diagnostic, and Guard disclosed incomplete coverage with `review_required`. No omitted-record facts were invented.
+- **Cleanup/read-back PASS:** TEMP nodes disabled; original TEMP input code and route to `Identify Business` restored; Response Guard disconnected; workflow inactive/unpublished, 71 nodes, zero triggers. No real retrieval or Sheets/CRM/Qdrant I/O, no outbound messages; legacy `DISCONNECTED_NODE` warnings untouched.
+- **Next T-151:** one-node, read-only-baselined Guard change so evidence-ID validation resolves a claim against the generic `source_data.domains[domain].records` map and the existing product/service rows, rather than rejecting every new domain. Preserve all current price/currency and coverage rules; test workspace (evidence ID must be accepted) and T-142 regression (coverage disclosure and product currency still work). Do not change Writer prompt or response shape in that test.
+- **Snapshots:** `backups/bale_crm_2_t150_writer_context_generic_data_prepatch_2026-10-13.json`, `backups/bale_crm_2_t150_writer_context_generic_data_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t150_workspace_execution2435_precleanup_2026-10-13.json`, `backups/bale_crm_2_t150_workspace_execution2435_postcleanup_2026-10-13.json`, `backups/bale_crm_2_t150_product_regression_preflight_2026-10-13.json`, `backups/bale_crm_2_t150_product_regression_execution2436_precleanup_2026-10-13.json`, `backups/bale_crm_2_t150_product_regression_execution2436_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-149 / generic planning data contract (Executions 2433–2434, 2026-10-13)
+
+- Planning context v0.2.0 carried `source_data/generic-source-data/1.0.0` and business field definitions. Strategy cited workspace record `SYNTH-WS-R1` / `Hourly_Rate`, but Writer lacked raw generic evidence and could not answer. T-149-R T-142 regression passed 12/12 checks.
+- Snapshots are listed in `backups/bale_crm_2_t149_*` and SESSION_LOG.md.
 
 ## Historical checkpoint — T-148 / generic answer-context adapter (Executions 2431–2432, 2026-10-13)
 
-- One-node `Build Answer Context` change removed the hardcoded five-domain allow-list, dynamically preserved requested-domain records/coverage, and forwarded business domain/field metadata. Workspace adapter check passed, but end-to-end answering still failed because Planning Context/evidence remained typed.
-- T-142 regression in T-148-R passed with limitations (12/13 checks): Strategy/Guard kept partial coverage semantics, but Writer's diagnostics array omitted `incomplete_coverage` in that particular run. T-149-R later passed all 12 current regression checks.
-- Snapshots: `backups/bale_crm_2_t148_build_answer_context_prepatch_2026-10-13.json`, `backups/bale_crm_2_t148_build_answer_context_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t148_workspace_execution2431_precleanup_2026-10-13.json`, `backups/bale_crm_2_t148_workspace_execution2431_postcleanup_2026-10-13.json`, `backups/bale_crm_2_t148_product_regression_preflight_2026-10-13.json`, `backups/bale_crm_2_t148_product_regression_execution2432_precleanup_2026-10-13.json`, `backups/bale_crm_2_t148_product_regression_execution2432_postcleanup_2026-10-13.json`.
+- Build Answer Context dynamically preserved domain keys, source rows/coverage and business domain metadata. Workspace adapter test passed; end-to-end answer initially failed because the planning/writer handoff remained typed. T-142 regression in T-148-R passed with limitations (12/13 checks: Writer's diagnostic array was empty in that run).
+- Snapshots are listed in `backups/bale_crm_2_t148_*` and SESSION_LOG.md.
 
 ## Historical checkpoint — T-147 / Execution 2430 — new-domain baseline FAIL (2026-10-13)
 
-- Synthetic meeting-space business sent `workspace` with one record `SYNTH-WS-R1`, `Hourly_Rate=250000`, `Capacity=8`, facilities and a business `domain_catalog` defining the hourly-rate unit as `تومان در ساعت`.
-- With no prompt/node changes, the original Build Answer Context dropped `knowledge.workspace`, its retrieval status and the business domain catalog due to a fixed five-domain list. The responder did not fabricate a rate.
-- Snapshots: `backups/bale_crm_2_t147_workspace_domain_baseline_preflight_2026-10-13.json`, `backups/bale_crm_2_t147_workspace_domain_baseline_execution2430_precleanup_2026-10-13.json`, `backups/bale_crm_2_t147_workspace_domain_baseline_execution2430_postcleanup_2026-10-13.json`. T-148 corrected only the adapter loss.
+- Synthetic `workspace` input had `Hourly_Rate=250000` and field unit `تومان در ساعت`, but the original Build Answer Context dropped the novel domain and its metadata. T-148 repaired only this adapter loss. Snapshots: `backups/bale_crm_2_t147_*`.
 
 ## Historical checkpoint — T-146 / read-only genericity audit (2026-10-13)
 
-- Snapshot: `backups/bale_crm_2_t146_business_agnosticity_readonly_audit_2026-10-13.json`.
-- Confirmed hardcoded domains/schema assumptions across context building, product/service branches, CRM projections, evidence analysis, planning slots, Strategy, Writer Context/Writer, and Guard. No workflow change in T-146.
+- Read-only audit found fixed domains, Product/Service-only evidence branches, named field projections, typed selection slots and product/service-specific Guard checks. Snapshot: `backups/bale_crm_2_t146_business_agnosticity_readonly_audit_2026-10-13.json`.
 
 ## Historical checkpoint — T-145 / Execution 2429 — source-coverage handling PASS (2026-10-13)
 
-- Strategy's generic coverage rule produced `answer_status=partial` and `diagnostic_codes=["incomplete_coverage"]` on T-142; Writer preserved partial and Guard added the disclosure with `review_required`. 10/10 assertions passed for that targeted fixture.
-- Detailed snapshots are in the four `backups/bale_crm_2_t145_*` files and SESSION_LOG.md.
+- Strategy carried `answer_status=partial` and `incomplete_coverage` for truncated T-142 evidence; Writer and Guard preserved the incomplete-coverage semantics. 10/10 targeted checks passed.
 
 ## Historical checkpoint — T-144 / Execution 2428 — CRM question suppression PASS (2026-10-13)
 
-- CRM Question Prioritizer returned `ask_now=null` and `resolved_questions=[]` under partial/truncated coverage. Product Evidence preserved the six-result/five-included/one-omitted limitation and `incomplete_coverage`.
+- CRM returned `ask_now=null` and `resolved_questions=[]` for the partial-coverage fixture; no unrelated brand question.
 
 ## Historical checkpoint — T-143 / Execution 2427 (2026-10-13)
 
