@@ -1,6 +1,17 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-161 read-only scope and routing audit; Answer System still needs integrated synthetic validation (2026-10-13)
+## Latest checkpoint — T-162 Planner-to-Response-Guard synthetic integration passed; generic lookup route remains unresolved (2026-10-13)
+
+- **User scope:** `bale_crm` is the legacy workflow and is out of scope. Continue only on `bale_crm 2` / `5JoiNHqrA5YFLnYS`.
+- **Current verified live state:** version `b29fb47e-9350-4f73-ae3d-7d012cd06ed9`, updatedAt `2026-10-13T10:12:52.708Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- **T-162 / Execution 2454 — PASS WITH LIMITATIONS:** synthetic request `قیمت دفتر طراحی A3 چنده؟` passed through Planner Agent, Task Generator Agent, relation-filter enforcement, CRM Dependency Check, Build Final Tasks, Switch, Knowledge Builder, answer context, Strategy, Writer and Response Guard. Lookup result was mocked with `SYNTH-T162-P1`, Price=89000, unit تومان. Final response was `قیمت دفتر طراحی A3 برابر با 89,000 تومان است.`; Strategy/Writer status `complete`, Guard `passed`, exact evidence ID/fields preserved.
+- **Isolation:** no Product/Service/CRM Lookup subworkflow, live search gateway, Sheets, CRM/Qdrant I/O, or sending node executed. Groq LLM nodes did execute. The test began at a synthetic fixture entering Planner and therefore does not count as one runtime execution from Validator/Parser/If through Guard; T-159 separately validated Validator→Parser→Merge2→If.
+- **Cleanup/read-back PASS:** TEMP Caller Test Trigger/Input are disabled; original test-input code and route to Identify Business restored; Skip Product Evidence code/route restored; Merge has its original 3 inputs; all original Lookup-to-Merge and Switch routes restored; temporary test edges absent; Response Guard remains disconnected from any sender. No publish/activate.
+- **Confirmed generic-routing gap:** Switch output index 3 is conditioned on `technical_specs` but has no outgoing connection. Generic domains such as `workspace` also have no matching route. Existing Product Lookup and Service Lookup workflows use fixed category-specific endpoints/output keys; no generic lookup workflow/interface is established in the current workflow inventory. Do not wire other domains to Product Lookup by assumption.
+- **T-162 artifacts:** `backups/bale_crm_2_t162_planner_to_guard_pretest_2026-10-13.json`; `backups/bale_crm_2_t162_planner_to_guard_execution2454_postcleanup_2026-10-13.json`.
+- **Next action:** establish a source-driven generic lookup/gateway contract or provide a supported endpoint/schema. Until that exists, add a fail-closed path for unsupported domains rather than letting them disappear at Switch. Input-channel and final-sender wiring remain deferred.
+
+## Historical checkpoint — T-161 read-only scope and routing audit (2026-10-13)
 
 - **Scope correction from user:** `bale_crm` / `AmF6qbmcUcx46BqE` is a legacy workflow and is explicitly out of scope. Do not request MCP access to it, inspect it, activate it or publish it. All remaining work is on `bale_crm 2` / `5JoiNHqrA5YFLnYS`.
 - **Current live target read-back:** version `263c2b57-d714-43ec-8785-77b82abf85f0`, updatedAt `2026-10-13T09:03:21.987Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Test Trigger/Input remain disabled; Response Guard has no outgoing connection, as final sending is deferred. No workflow mutation/execution occurred during T-161.
@@ -11,7 +22,6 @@
 - **T-161 audit record:** `backups/bale_crm_2_t161_readonly_scope_and_routing_audit_2026-10-13.json`.
 - **Safety:** no Sheets reads/writes, CRM/Qdrant I/O, external retrieval, outbound messages, publishing, activating, or workflow edits during T-161.
 - **Next action:** continue only on `bale_crm 2`. Define and test the lookup contract for `technical_specs` and any intended generic domains before changing routing; then run a synthetic planner-to-Response-Guard validation with lookup outputs mocked. Keep real input-channel and sender wiring deferred.
-
 
 ## Historical checkpoint — T-160 read-only currency and entrypoint audit (2026-10-13)
 
