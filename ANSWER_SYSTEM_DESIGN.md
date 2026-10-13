@@ -184,11 +184,23 @@
 
 
 
-## 8.2 Latest runtime evidence — T-142/T-143 (2026-10-12)
+## 8.2 Historical runtime evidence — T-142 and initial T-143 attempt (2026-10-12)
 
 - **T-142 / Execution 2425 — PASS WITH LIMITATIONS for Guard disclosure; FAIL for upstream answer contract.** The synthetic fixture declared six matching product IDs and supplied five rows with Price=89000; retrieval status was partial/truncated with one omitted candidate. Product Evidence preserved counts but emitted no `limitations` or `reason_codes`; CRM asked an unrelated brand question and Strategy/Writer treated the price request as complete. Guard disclosed incomplete results and returned `review_required`. No fact or price was invented for the omitted record.
-- **T-143 — BLOCKED, no execution ID.** A single prompt-only rule was added to Product Evidence Analyst requiring an explicit incomplete-coverage limitation and `incomplete_coverage` reason code on partial/truncated results. The manual execution request was blocked before starting. The patch is present in the live draft but its runtime effect remains UNTESTED.
-- **Interpretation:** T-142 demonstrates an upstream output-contract gap; T-143 has not yet tested whether the patch closes it. These results do not establish that the six-agent architecture is sufficient or insufficient. Replay the exact synthetic fixture only when the execution tool is permitted; do not use an alternate test path to bypass a safety block.
+- **Initial T-143 attempt — BLOCKED before execution start.** A prompt-only rule was added to Product Evidence Analyst for explicit incomplete-coverage limitations and `incomplete_coverage`. The tool returned no execution ID on 2026-10-12; its outcome is superseded by the exact-fixture retry documented in Section 8.3.
+- **Historical interpretation:** T-142 demonstrated the upstream output-contract gap; the successful T-143 target-node result is recorded in Section 8.3. Neither test establishes that the six-agent architecture is sufficient or insufficient.
+
+
+
+## 8.3 T-143 retry runtime evidence — Execution 2426/2427 (2026-10-13)
+
+- **Execution 2426 — BLOCKED before Product Evidence.** `Customer State & Style Analyst` failed when the Groq HTTPS request socket disconnected before secure TLS was established. No conclusion about the T-143 prompt was drawn from that failed run.
+- **Execution 2427 — Product Evidence targeted PASS.** With the exact T-142 synthetic fixture and no prompt changes, the node preserved `retrieval_status=partial`, `coverage.result_count=6`, `coverage.included_count=5`, `coverage.truncated=true`, and emitted the explicit limitation “5 of 6 matching records were supplied; 1 record omitted” with `reason_codes=["incomplete_coverage"]`. No fact or price was inferred for the omitted record.
+- **End-to-end answer contract FAIL.** CRM Question Prioritizer still asked an unrelated brand question; Response Strategy marked the response `complete` despite the incomplete-coverage limitation. Writer and Guard disclosed incomplete results, but kept price covered and unresolved requests empty; Guard ended `review_required`. Product Evidence and CRM are parallel branches from Build Answer Context, while Strategy receives merged analyses; these outputs identify distinct branch/strategy contract defects, not proof of a six-agent architectural limit.
+- **Cleanup verified:** workflow `bale_crm 2` remains inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, original input code/route restored, Response Guard disconnected; CRM T-137/T-140 and Product Evidence T-139/T-143 rules persist.
+- Snapshot chain: `backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json`.
+- Next tests must isolate CRM’s unnecessary brand question and Strategy’s incomplete-coverage decision separately, without changing Product Evidence in either test.
+
 
 
 ## 9. مسیر پیاده‌سازی و اعتبارسنجی — به‌روزشده پس از T-127
