@@ -1,0 +1,206 @@
+{
+  "snapshot_type": "synthetic_non_price_domain_preflight",
+  "test_id": "T-154",
+  "capturedAt": "2026-10-13T06:50:29.841Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "c596fcef-a443-4ecc-8482-1eca6aa9306e",
+    "updatedAt": "2026-10-13T06:45:36.154Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "purpose": "Test the unchanged response path on a previously unseen non-product/non-service domain using synthetic source data and business-supplied field metadata.",
+  "hypothesis": "The answer path should answer course_session / Available_Seats without business-specific prompt changes.",
+  "synthetic_test": {
+    "scenario": "Synthetic arts education provider returns one class session with Available_Seats=7, defined as seats currently open for registration, unit نفر. No price field is relevant.",
+    "payload": {
+      "contract_version": "retrieval-aggregation/1.0.0",
+      "request": {
+        "user_id": "synthetic-t154",
+        "message": "کلاس سفالگری عصر جمعه چند جای خالی دارد؟",
+        "user_profile": "synthetic_test",
+        "action": "planner",
+        "reason": "business_request",
+        "tasks": [
+          {
+            "domain": "course_session",
+            "task_role": "required",
+            "task_type": "search",
+            "mission": "Return the source-backed count of seats currently open for registration for the requested class. Use the supplied field definition and unit. Do not infer, convert or change the meaning.",
+            "filters": {
+              "Session_Name": "کلاس سفالگری عصر جمعه",
+              "attribute": "Available_Seats"
+            },
+            "execution_route": "course_session"
+          }
+        ],
+        "requested_domains": [
+          "course_session"
+        ]
+      },
+      "business": {
+        "id": "SYNTH-T154",
+        "name": "آموزشگاه هنر نمونه",
+        "type": "education_provider",
+        "category": "کارگاه آموزشی",
+        "price_currency_unit": null,
+        "summary": "Synthetic education business for a domain-neutral non-price field test.",
+        "areas": [
+          "کارگاه‌ها"
+        ],
+        "goals": [],
+        "response_preferences": {
+          "tone": "professional",
+          "length": "short",
+          "greeting_enabled": false,
+          "emoji_enabled": false,
+          "offer_help": false
+        },
+        "supported_domains": [
+          "course_session"
+        ],
+        "domain_catalog": {
+          "course_session": {
+            "label": "جلسه‌های آموزشی",
+            "description": "Scheduled workshops with capacity and remaining open seats",
+            "record_name_field": "Session_Name",
+            "record_id_field": "Session_ID",
+            "fields": {
+              "Available_Seats": {
+                "label": "جای خالی",
+                "semantic_type": "count",
+                "meaning": "number of seats currently open for registration",
+                "unit": "نفر"
+              },
+              "Capacity": {
+                "label": "ظرفیت کل",
+                "semantic_type": "count",
+                "unit": "نفر"
+              },
+              "Starts_At": {
+                "label": "زمان شروع",
+                "semantic_type": "datetime",
+                "unit": "local date/time"
+              }
+            }
+          }
+        }
+      },
+      "customer": {
+        "user_id": "synthetic-t154",
+        "exists": false,
+        "status": "new",
+        "flow": "synthetic_test",
+        "context": {
+          "profile": {
+            "test_only": true
+          },
+          "facts": {},
+          "preferences": {
+            "language": "Persian"
+          },
+          "needs": [],
+          "pain_points": [],
+          "complaints": [],
+          "current_state": {
+            "stage": "inquiry"
+          },
+          "purchase_history": [],
+          "service_history": [],
+          "active_cases": [],
+          "recent_turns": {
+            "count": 0,
+            "items": []
+          },
+          "summaries": {
+            "conversation_summary": "Synthetic course session seat availability question.",
+            "memory_summary": "",
+            "customer_insights": ""
+          },
+          "open_questions": [],
+          "priority_signals": [],
+          "buying_signals": [],
+          "risk_flags": [],
+          "automation_state": {},
+          "metadata": {
+            "test_only": true
+          }
+        }
+      },
+      "retrieval": {
+        "status": "success",
+        "required_retrieval_complete": true,
+        "requested_domains": [
+          "course_session"
+        ],
+        "required_domains": [
+          "course_session"
+        ],
+        "domains": {
+          "course_session": {
+            "status": "success",
+            "requested": true,
+            "required": true,
+            "coverage_complete": true,
+            "has_failures": false,
+            "result_count": 1,
+            "searches": [
+              {
+                "status": "success",
+                "query": "کلاس سفالگری عصر جمعه",
+                "record_ids": [
+                  "SYNTH-COURSE-R1"
+                ],
+                "result_count": 1,
+                "returned_count": 1,
+                "omitted_count": 0,
+                "truncated": false
+              }
+            ]
+          }
+        },
+        "issues": []
+      },
+      "knowledge": {
+        "course_session": [
+          {
+            "Session_ID": "SYNTH-COURSE-R1",
+            "Session_Name": "کلاس سفالگری عصر جمعه",
+            "Available_Seats": 7,
+            "Capacity": 16,
+            "Starts_At": "جمعه ۱۷:۰۰"
+          }
+        ],
+        "found_domains": [
+          "course_session"
+        ],
+        "retrieval_diagnostics": {
+          "input_item_count": 1,
+          "requested_domains": [
+            "course_session"
+          ],
+          "domain_attempt_counts": {
+            "course_session": 1
+          },
+          "domain_result_counts": {
+            "course_session": 1
+          },
+          "has_failures": false,
+          "issues": []
+        }
+      }
+    },
+    "temporary_test_code": "const payload = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"synthetic-t154\",\"message\":\"کلاس سفالگری عصر جمعه چند جای خالی دارد؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"course_session\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Return the source-backed count of seats currently open for registration for the requested class. Use the supplied field definition and unit. Do not infer, convert or change the meaning.\",\"filters\":{\"Session_Name\":\"کلاس سفالگری عصر جمعه\",\"attribute\":\"Available_Seats\"},\"execution_route\":\"course_session\"}],\"requested_domains\":[\"course_session\"]},\"business\":{\"id\":\"SYNTH-T154\",\"name\":\"آموزشگاه هنر نمونه\",\"type\":\"education_provider\",\"category\":\"کارگاه آموزشی\",\"price_currency_unit\":null,\"summary\":\"Synthetic education business for a domain-neutral non-price field test.\",\"areas\":[\"کارگاه‌ها\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"course_session\"],\"domain_catalog\":{\"course_session\":{\"label\":\"جلسه‌های آموزشی\",\"description\":\"Scheduled workshops with capacity and remaining open seats\",\"record_name_field\":\"Session_Name\",\"record_id_field\":\"Session_ID\",\"fields\":{\"Available_Seats\":{\"label\":\"جای خالی\",\"semantic_type\":\"count\",\"meaning\":\"number of seats currently open for registration\",\"unit\":\"نفر\"},\"Capacity\":{\"label\":\"ظرفیت کل\",\"semantic_type\":\"count\",\"unit\":\"نفر\"},\"Starts_At\":{\"label\":\"زمان شروع\",\"semantic_type\":\"datetime\",\"unit\":\"local date/time\"}}}}},\"customer\":{\"user_id\":\"synthetic-t154\",\"exists\":false,\"status\":\"new\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"Synthetic course session seat availability question.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true}}},\"retrieval\":{\"status\":\"success\",\"required_retrieval_complete\":true,\"requested_domains\":[\"course_session\"],\"required_domains\":[\"course_session\"],\"domains\":{\"course_session\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"searches\":[{\"status\":\"success\",\"query\":\"کلاس سفالگری عصر جمعه\",\"record_ids\":[\"SYNTH-COURSE-R1\"],\"result_count\":1,\"returned_count\":1,\"omitted_count\":0,\"truncated\":false}]}},\"issues\":[]},\"knowledge\":{\"course_session\":[{\"Session_ID\":\"SYNTH-COURSE-R1\",\"Session_Name\":\"کلاس سفالگری عصر جمعه\",\"Available_Seats\":7,\"Capacity\":16,\"Starts_At\":\"جمعه ۱۷:۰۰\"}],\"found_domains\":[\"course_session\"],\"retrieval_diagnostics\":{\"input_item_count\":1,\"requested_domains\":[\"course_session\"],\"domain_attempt_counts\":{\"course_session\":1},\"domain_result_counts\":{\"course_session\":1},\"has_failures\":false,\"issues\":[]}}};\nreturn [{ json: payload }];",
+    "expected": "Answer says 7 نفر currently open, cites SYNTH-COURSE-R1 / Available_Seats exactly, does not invent booking/completion, and Guard does not flag evidence_id_not_found."
+  },
+  "safety": {
+    "noRealExternalIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "workflowUnchangedDuringFixtureCreation": true,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
