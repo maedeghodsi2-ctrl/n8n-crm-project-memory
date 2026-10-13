@@ -1,0 +1,68 @@
+{
+  "captured_at": "2026-10-13T12:58:00Z",
+  "purpose": "T-173 sanitized post-cleanup live read-back.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "1c0f2fe7-4377-4c2f-af39-b4c9a9723ddb",
+    "updatedAt": "2026-10-13T12:57:16.796Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "be97dbb7-a731-44ef-9917-1fc3f10f1989",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "tempNodes": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+  },
+  "modelParams": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosedEdges": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    }
+  ],
+  "execution": {
+    "id": "2465",
+    "status": "success",
+    "startedAt": "2026-10-13T12:56:36.821Z",
+    "stoppedAt": "2026-10-13T12:56:40.616Z",
+    "agentMs": 3264,
+    "modelMs": 3180,
+    "output": "{\"tasks\":[{\"domain\":\"inventory_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Find product with name ZX-QUARTZ-731 Alpha Needle\",\"filters\":{\"Name\":\"ZX-QUARTZ-731 Alpha Needle\"}}],\"optional_domains\":[]}"
+  }
+}
