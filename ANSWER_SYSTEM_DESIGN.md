@@ -745,3 +745,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Prompt, model (openai/gpt-oss-120b), and temperature (0.1) were unchanged. No real lookup or downstream path was connected.
 - Snapshots: backups/bale_crm_2_t176_task_generator_numeric_bound_pretest_2026-10-13.json; backups/bale_crm_2_t176_execution2468_numeric_bound_precleanup_2026-10-13.json; backups/bale_crm_2_t176_execution2468_numeric_bound_postcleanup_2026-10-13.json.
 - Cleanup verified at version b485e1a8-6012-4a87-b20c-c3df17bb7d3e, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; all 90 edges identical to baseline; Customer State cap 768 retained; Task Generator has no explicit cap; fail-closed routes remain; Response Guard has no outgoing sender connection. No real I/O, messages, publication or activation.
+
+
+## 8.46 T-177 — One task per selected available domain; required/optional roles retained (Execution 2469; 2026-10-13)
+
+- Synthetic request selected required asset_catalog and optional help_catalog. Both were configured and available, each with a Name filter. Message: “لطفاً کالای «دفتر آبی A5» رو پیدا کن و اگر امکان داره راهنمای «ارسال فوری» رو هم بررسی کن.” Task Generator prompt/model/temp were unchanged.
+- **PASS for task count, domain and role:** Execution 2469 finished in 2,773 ms; Agent 2,476 ms, model 2,439 ms. Exactly two tasks were returned, no extra domains: asset_catalog / required / Name “دفتر آبی A5”; help_catalog / optional / Name “ارسال فوری”.
+- Contract note: the top-level optional_domains array was empty, despite the optional task. Read-only Build Final Tasks inspection shows downstream logic consumes parsed.tasks and uses each task's task_role; it does not read parsed.optional_domains. This has not been shown to affect downstream behavior. Do not patch prompt until the separate array’s intended role is defined.
+- Snapshots: backups/bale_crm_2_t177_task_generator_two_domains_pretest_2026-10-13.json; backups/bale_crm_2_t177_execution2469_two_domains_precleanup_2026-10-13.json; backups/bale_crm_2_t177_execution2469_two_domains_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: live version 7316b959-e837-43e1-9aca-33d642ea6991, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; all 90 edges match baseline; Customer State cap 768 remains; Task Generator unchanged; fail-closed routes intact; Response Guard has no outgoing sender. No real retrieval, writes, sends, publication or activation.
