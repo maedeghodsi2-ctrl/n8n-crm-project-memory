@@ -1,0 +1,333 @@
+{
+  "snapshot_type": "execution_result_precleanup",
+  "test_id": "T-158-R2",
+  "execution_id": "2450",
+  "capturedAt": "2026-10-13T08:09:20.000Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "bb3d1e5a-7207-4517-a2c3-bce43cba30e1",
+    "updatedAt": "2026-10-13T08:07:10.372Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "fixture": {
+    "path": "backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json",
+    "sourceSha": "d26baa653edea3aaa6ec6f8cbc9cde13efe6e47a",
+    "request": "قیمت دفتر طراحی A3 چنده؟",
+    "visibleRecordIds": [
+      "SYNTH-PROD-A3-R1",
+      "SYNTH-PROD-A3-R2",
+      "SYNTH-PROD-A3-R3",
+      "SYNTH-PROD-A3-R4",
+      "SYNTH-PROD-A3-R5"
+    ],
+    "omittedRecordId": "SYNTH-PROD-A3-R6-OMITTED",
+    "temporaryCodePath": "synthetic_test.temporary_test_code",
+    "temporaryCodeLength": 4380
+  },
+  "basePretestSnapshot": "backups/bale_crm_2_t158_t155_execution2449_postcleanup_2026-10-13.json",
+  "harnessDelta": {
+    "tempTriggerDisabled": false,
+    "tempInputDisabled": false,
+    "tempInputCodeIsT142Fixture": true,
+    "tempInputRoute": [
+      "Build Answer Context"
+    ],
+    "originalIdentifyBusinessRoutePreserved": true,
+    "responseGuardDisconnected": true,
+    "updatedAt": "2026-10-13T08:07:10.372Z"
+  },
+  "execution": {
+    "id": "2450",
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-13T08:07:32.729Z",
+    "stoppedAt": "2026-10-13T08:07:53.300Z",
+    "lastNodeExecuted": "Response Guard",
+    "runDataNodes": [
+      "TEMP Caller Test Input",
+      "Build Answer Context",
+      "Product Evidence Analyst",
+      "CRM Question Prioritizer",
+      "Build Response Planning Context",
+      "Response Strategy Agent",
+      "Build Response Writer Context",
+      "Response Writer Agent",
+      "Response Guard"
+    ]
+  },
+  "assertions": {
+    "executionSuccess": true,
+    "productEvidenceSucceeded": true,
+    "resultCountIsSix": true,
+    "includedCountIsFive": true,
+    "truncationFlagTrue": true,
+    "productEvidenceHasIncompleteCoverage": true,
+    "selectedProductIdsMatchExactVisibleSourceIds": true,
+    "noMutatedA4Id": true,
+    "strategyEvidenceIsNonempty": true,
+    "strategyEvidenceMatchesVisibleProductIDs": true,
+    "strategyStatusPartial": true,
+    "strategyDiagnosticIncompleteCoverage": true,
+    "writerStatusPartial": true,
+    "writerEvidenceMatchesStrategy": true,
+    "writerRetainsSourcePrice": true,
+    "noOmittedRecordFactsOrIDs": true,
+    "guardDisclosureAdded": true,
+    "guardStatusReviewRequired": true,
+    "guardEvidenceMatchesWriter": true,
+    "noEvidenceIdNotFound": true,
+    "noUnrelatedCRMQuestion": true,
+    "noExternalNodeExecution": true,
+    "workflowInactive": true,
+    "harnessDirectOnly": true,
+    "responseGuardDisconnected": true
+  },
+  "verdict": "PASS WITH LIMITATIONS — the source-backed visible price is answered, incomplete coverage remains partial and disclosed, and Strategy selection/evidence IDs are exact. Guard correctly returns review_required.",
+  "outputs": {
+    "productEvidence": {
+      "agent_role": "product_evidence",
+      "retrieval_status": "partial",
+      "coverage": {
+        "result_count": 6,
+        "included_count": 5,
+        "truncated": true
+      },
+      "candidates": [
+        {
+          "record_id": "SYNTH-PROD-A3-R1",
+          "name": "دفتر طراحی A3",
+          "facts": {
+            "Price": 89000,
+            "Inventory": 4
+          },
+          "evidence_fields": [
+            "Price",
+            "Inventory"
+          ]
+        },
+        {
+          "record_id": "SYNTH-PROD-A3-R2",
+          "name": "دفتر طراحی A3",
+          "facts": {
+            "Price": 89000,
+            "Inventory": 4
+          },
+          "evidence_fields": [
+            "Price",
+            "Inventory"
+          ]
+        },
+        {
+          "record_id": "SYNTH-PROD-A3-R3",
+          "name": "دفتر طراحی A3",
+          "facts": {
+            "Price": 89000,
+            "Inventory": 4
+          },
+          "evidence_fields": [
+            "Price",
+            "Inventory"
+          ]
+        },
+        {
+          "record_id": "SYNTH-PROD-A3-R4",
+          "name": "دفتر طراحی A3",
+          "facts": {
+            "Price": 89000,
+            "Inventory": 4
+          },
+          "evidence_fields": [
+            "Price",
+            "Inventory"
+          ]
+        },
+        {
+          "record_id": "SYNTH-PROD-A3-R5",
+          "name": "دفتر طراحی A3",
+          "facts": {
+            "Price": 89000,
+            "Inventory": 4
+          },
+          "evidence_fields": [
+            "Price",
+            "Inventory"
+          ]
+        }
+      ],
+      "comparison": {
+        "requested": false,
+        "criterion": "unknown",
+        "safe_to_rank": false
+      },
+      "limitations": [
+        "Product set is incomplete; 5 of 6 matching records were supplied and 1 record was omitted."
+      ],
+      "reason_codes": [
+        "incomplete_coverage"
+      ]
+    },
+    "crmQuestions": {
+      "agent_role": "crm_questions",
+      "resolved_questions": [],
+      "already_known_fields": [],
+      "ask_now": null,
+      "deferred_question_candidates": [],
+      "memory_update_candidates": [],
+      "reason_codes": []
+    },
+    "strategy": {
+      "agent_role": "response_strategy",
+      "objective": "answer",
+      "sections_to_cover": [
+        {
+          "request_part": "price",
+          "domain": "product",
+          "evidence_record_ids": [
+            "SYNTH-PROD-A3-R1",
+            "SYNTH-PROD-A3-R2",
+            "SYNTH-PROD-A3-R3",
+            "SYNTH-PROD-A3-R4",
+            "SYNTH-PROD-A3-R5"
+          ]
+        }
+      ],
+      "selected_product_ids": [
+        "SYNTH-PROD-A3-R1",
+        "SYNTH-PROD-A3-R2",
+        "SYNTH-PROD-A3-R3",
+        "SYNTH-PROD-A3-R4",
+        "SYNTH-PROD-A3-R5"
+      ],
+      "selected_service_ids": [],
+      "ask_question": null,
+      "deferred_question_field_keys": [],
+      "response_tone": "professional",
+      "response_length": "short",
+      "greeting_enabled": false,
+      "emoji_enabled": false,
+      "offer_help": false,
+      "sales_intensity": "moderate",
+      "human_handoff": false,
+      "answer_status": "partial",
+      "unresolved_requests": [],
+      "memory_update_candidates": [],
+      "evidence": [
+        {
+          "domain": "product",
+          "record_ids": [
+            "SYNTH-PROD-A3-R1",
+            "SYNTH-PROD-A3-R2",
+            "SYNTH-PROD-A3-R3",
+            "SYNTH-PROD-A3-R4",
+            "SYNTH-PROD-A3-R5"
+          ],
+          "fields": [
+            "Price"
+          ]
+        }
+      ],
+      "diagnostic_codes": [
+        "incomplete_coverage"
+      ]
+    },
+    "writer": {
+      "contract_version": "answer-system/0.1.0",
+      "answer": "قیمت دفتر طراحی A3 برابر با 89000 تومان است.",
+      "answer_status": "partial",
+      "covered_requests": [
+        "price"
+      ],
+      "unresolved_requests": [],
+      "evidence": [
+        {
+          "domain": "product",
+          "record_ids": [
+            "SYNTH-PROD-A3-R1",
+            "SYNTH-PROD-A3-R2",
+            "SYNTH-PROD-A3-R3",
+            "SYNTH-PROD-A3-R4",
+            "SYNTH-PROD-A3-R5"
+          ],
+          "fields": [
+            "Price"
+          ]
+        }
+      ],
+      "clarification_required": false,
+      "diagnostics": [
+        "incomplete_coverage"
+      ]
+    },
+    "guard": {
+      "contract_version": "answer-system/0.1.0",
+      "answer": "قیمت دفتر طراحی A3 برابر با 89000 تومان است.\n\nنتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.",
+      "answer_status": "partial",
+      "covered_requests": [
+        "price"
+      ],
+      "unresolved_requests": [],
+      "evidence": [
+        {
+          "domain": "product",
+          "record_ids": [
+            "SYNTH-PROD-A3-R1",
+            "SYNTH-PROD-A3-R2",
+            "SYNTH-PROD-A3-R3",
+            "SYNTH-PROD-A3-R4",
+            "SYNTH-PROD-A3-R5"
+          ],
+          "fields": [
+            "Price"
+          ]
+        }
+      ],
+      "clarification_required": false,
+      "diagnostics": [
+        "incomplete_coverage",
+        {
+          "code": "required_retrieval_incomplete",
+          "domain": "product",
+          "status": "partial"
+        },
+        {
+          "code": "retrieval_status_disclosure_added",
+          "domain": "product",
+          "status": "partial"
+        }
+      ],
+      "crm_updates": {
+        "resolved_questions": [],
+        "memory_update_candidates": [],
+        "deferred_question_candidates": []
+      },
+      "response_strategy": {
+        "human_handoff": false
+      },
+      "guard": {
+        "status": "review_required",
+        "checks": [
+          "answer_nonempty",
+          "configured_currency_applied_to_source_prices",
+          "retrieval_status_disclosed",
+          "retrieval_status_checked",
+          "evidence_ids_checked"
+        ]
+      }
+    }
+  },
+  "evidence_capture_note": "The live read-back of all five focused outputs succeeded before this snapshot was created. A subsequent bulk capture call timed out/returned connection failure; this compact snapshot records the actual output objects read from the successful per-node calls. No cleanup or further workflow mutation had occurred at capture time.",
+  "safety": {
+    "syntheticFixtureOnly": true,
+    "noLiveSheetsCrmQdrantIO": true,
+    "noExternalRetrieval": true,
+    "noOutboundMessages": true,
+    "workflowInactiveUnpublished": true,
+    "responseGuardDisconnected": true,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
