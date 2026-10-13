@@ -1,0 +1,71 @@
+{
+  "snapshot_type": "live_version_drift_blocker",
+  "test_id": "T-158",
+  "capturedAt": "2026-10-13T07:57:31.318Z",
+  "workflow_id": "5JoiNHqrA5YFLnYS",
+  "workflow_name": "bale_crm 2",
+  "status": "BLOCKED_BEFORE_PATCH_OR_TEST",
+  "last_fully_inspected_checkpoint": {
+    "versionId": "d35dcd1b-991d-46ce-bb3c-550d1a6f335c",
+    "updatedAt": "2026-10-13T07:40:27.433Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71,
+    "strategySystemMessageLength": 5613,
+    "strategyLedgerRuleAppliedAtThatCheckpoint": false,
+    "proof": "T-157 prepatch prompt snapshot plus T-157-R1 postcleanup exact parameter comparison and connection graph match."
+  },
+  "newer_partial_live_read": {
+    "versionId": "834be97b-fc2c-4717-8cb5-9ba0ac704898",
+    "updatedAt": "2026-10-13T07:54:23.033Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71,
+    "tempTriggerDisabled": true,
+    "tempInputDisabled": true,
+    "originalTempInputCodeRestored": true,
+    "tempInputRouteRestoredToIdentifyBusiness": true,
+    "responseGuardHasNoOutgoingConnection": true,
+    "identifyBusinessMainRouteRestored": true,
+    "limitation": "This read returned full workflow details to the caller, but only selected metadata/invariants were captured. The Response Strategy Agent parameters/systemMessage and post-drift execution list were not recorded, so T-158 patch state is UNKNOWN at this version."
+  },
+  "connection_errors": [
+    "A subsequent get_workflow_details call returned UNAVAILABLE / McpServerError: Connection failed.",
+    "A subsequent search_executions call returned UNAVAILABLE / McpServerError: Connection failed.",
+    "A further get_workflow_details retry also returned UNAVAILABLE / McpServerError: Connection failed."
+  ],
+  "historical_execution_latest_before_drift": {
+    "executionId": "2448",
+    "status": "success",
+    "mode": "manual",
+    "startedAt": "2026-10-13T07:39:16.678Z",
+    "stoppedAt": "2026-10-13T07:39:28.565Z",
+    "result": "PASS WITH LIMITATION",
+    "knownIssue": "Strategy.selected_product_ids contains SYNTH-PROD-A4-R4 instead of source ID SYNTH-PROD-A3-R4; sections/evidence/Writer/Guard use the correct ID."
+  },
+  "existingPreparedCheckpoint": "backups/bale_crm_2_t158_strategy_evidence_ledger_prepatch_2026-10-13.json",
+  "existingPreparedCheckpointCapturedAt": "2026-10-13T07:50:16.555Z",
+  "existingPreparedCheckpointScope": "Stores the baseline Strategy systemMessage and intended generic append rule, not a full 71-node snapshot of version 834be97b-fc2c-4717-8cb5-9ba0ac704898.",
+  "actionTaken": {
+    "workflowMutation": false,
+    "newExecutionStarted": false,
+    "externalIO": false,
+    "reason": "The live version differs from the checkpoint and current target-node parameters could not be re-read after version drift. Patching or executing would violate the required read-back/snapshot precondition."
+  },
+  "recovery_required": [
+    "Re-establish read-only n8n connection.",
+    "Read full current workflow and exact Response Strategy Agent parameters, Input/Output/Expression/Error context, connections and recent execution IDs.",
+    "If version 834be97b-fc2c-4717-8cb5-9ba0ac704898 or another version is returned, capture a full current-version prepatch snapshot and compare every relevant node/connection against the existing checkpoints.",
+    "Only when T-158 is confirmed absent and a current-version recovery snapshot exists, apply the Strategy-only rule and run the synthetic T-155, T-142 and T-156 fixtures."
+  ],
+  "safety": {
+    "noWorkflowMutationByThisContinuation": true,
+    "noTestExecutionByThisContinuation": true,
+    "workflowObservedInactiveUnpublished": true,
+    "tempNodesObservedDisabled": true,
+    "responseGuardObservedDisconnected": true,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
