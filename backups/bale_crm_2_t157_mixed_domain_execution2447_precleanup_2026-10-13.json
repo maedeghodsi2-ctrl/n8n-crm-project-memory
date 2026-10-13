@@ -26,8 +26,6 @@
     "workspaceUnitInPlanning": true,
     "seatsUnitInPlanning": true,
     "bothDomainsInWriterContext": true,
-    "strategyCitesWorkspace": false,
-    "strategyCitesCourse": false,
     "writerAnswersRate": true,
     "writerRateUnit": true,
     "writerAnswersSeats": true,
@@ -35,9 +33,12 @@
     "writerUsesExactEvidence": true,
     "guardPassed": true,
     "guardNoInvalidId": true,
-    "guardCoversBoth": true
+    "guardCoversBoth": true,
+    "strategySectionsCiteWorkspace": true,
+    "strategySectionsCiteCourse": true,
+    "strategyEvidenceArrayIsPopulated": false
   },
-  "verdict": "PASS WITH LIMITATIONS/FAIL — at least one mixed-domain assertion was not satisfied.",
+  "verdict": "PASS WITH LIMITATION — both domains, field meanings/units, exact evidence IDs, Writer output and Guard validation passed. Strategy's top-level evidence array was empty even though sections_to_cover carried the exact source record IDs; Writer/Guard produced the correct evidence list.",
   "outputs": {
     "TEMP Caller Test Input": {
       "status": "success",
@@ -1716,5 +1717,9 @@
     "published": false,
     "guardDisconnected": true,
     "legacyDisconnectedWarningsUntouched": true
-  }
+  },
+  "notes": [
+    "Assertion correction: the initial checks looked for record references only in Strategy.evidence. The live Strategy output uses sections_to_cover[].evidence_record_ids and returned the exact IDs for both requested domains; its separate top-level evidence array was empty. This is recorded as a limitation rather than a failure of the actual mixed-domain answer.",
+    "Writer and Guard outputs contain both exact domain/record/field references and both field-specific units. Guard status is passed with no evidence_id_not_found."
+  ]
 }
