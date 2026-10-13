@@ -1,0 +1,128 @@
+{
+  "audit_id": "T-161",
+  "date": "2026-10-13",
+  "type": "read_only_scope_and_routing_audit",
+  "user_scope_clarification": {
+    "legacy_workflow": "bale_crm / AmF6qbmcUcx46BqE",
+    "status": "out_of_scope",
+    "reason": "User clarified this is an old workflow and explicitly declined MCP access; no further access is needed.",
+    "target_workflow": "bale_crm 2 / 5JoiNHqrA5YFLnYS"
+  },
+  "live_workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "263c2b57-d714-43ec-8785-77b82abf85f0",
+    "updatedAt": "2026-10-13T09:03:21.987Z",
+    "nodeCount": 71,
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "tempCallerTestTriggerDisabled": true,
+    "tempCallerTestInputDisabled": true,
+    "responseGuardOutgoingConnections": []
+  },
+  "answer_layer_tests_already_recorded": [
+    {
+      "executionId": "2449",
+      "scope": "mixed-domain workspace + course_session response",
+      "result": "PASS",
+      "assertions": "25/25"
+    },
+    {
+      "executionId": "2450",
+      "scope": "truncated product coverage regression",
+      "result": "PASS_WITH_LIMITATIONS",
+      "assertions": "25/25",
+      "limitation": "Expected partial answer and review_required guard for incomplete retrieval."
+    },
+    {
+      "executionId": "2451",
+      "scope": "requested field absent from source",
+      "result": "PASS",
+      "assertions": "17/17"
+    }
+  ],
+  "t159_validator_tests": [
+    {
+      "executionId": "2452",
+      "scope": "Request Validator -> Parser -> Merge2 -> If, casual/direct_reply",
+      "result": "PASS",
+      "limitation": "Planner and retrieval not executed."
+    },
+    {
+      "executionId": "2453",
+      "scope": "Request Validator -> Parser -> Merge2 -> If, planner/business_request",
+      "result": "PASS",
+      "limitation": "Planner and retrieval not executed."
+    }
+  ],
+  "static_graph_checks": {
+    "requestValidatorToResponseGuardReachable": true,
+    "ifToResponseGuardReachable": true,
+    "routeFromIf": [
+      "If",
+      "Merge5",
+      "Build Final Tasks",
+      "Split Out",
+      "Switch",
+      "Agent 1: Product Query Builder",
+      "Call 'Product Lookup'",
+      "Merge",
+      "Merge Planner Context",
+      "Knowledge Builder",
+      "Build Answer Context",
+      "Customer State & Style Analyst",
+      "Merge Answer Analyses",
+      "Build Response Planning Context",
+      "Response Strategy Agent",
+      "Build Response Writer Context",
+      "Response Writer Agent",
+      "Response Guard"
+    ],
+    "switchRoutes": [
+      {
+        "index": 0,
+        "value": "product",
+        "target": "Agent 1: Product Query Builder"
+      },
+      {
+        "index": 1,
+        "value": "service",
+        "target": "Agent 2: Service Query Builder"
+      },
+      {
+        "index": 2,
+        "value": "crm",
+        "target": "Agent 3: CRM Query Builder"
+      },
+      {
+        "index": 3,
+        "value": "technical_specs",
+        "target": null
+      },
+      {
+        "index": 4,
+        "value": "crm_assisted",
+        "target": "CRM Assist Query Builder"
+      }
+    ],
+    "identifiedGap": "The Switch has a technical_specs condition on output index 3 but no main connection from that output. Build Final Tasks can normalize the route to technical_specs, and Knowledge Builder explicitly defines technical_specs, but that task has no retrieval-route target.",
+    "genericDomainLimitation": "Static reachability does not establish a runtime end-to-end pass. T-159 executions did not run Planner Agent, task generation, retrieval or answer creation."
+  },
+  "status": "PASS_WITH_LIMITATIONS",
+  "disposition": {
+    "answerGenerationLayer": "Multiple synthetic tests passed through Response Guard for mixed-domain evidence, incomplete retrieval, and missing requested fields.",
+    "entireAnswerSystem": "Not yet complete/verified end-to-end. The planner/retrieval-to-answer runtime path has not been executed as one synthetic test after the validator/parser repair.",
+    "senderAndInputIntegration": "Deferred by user; do not wire Telegram/Bale input or response sending as part of this phase.",
+    "currencyFallback": "Leave the approved A001-to-تومان fallback unchanged; no Sheet read/write performed.",
+    "restrictionsObserved": [
+      "No access to the legacy bale_crm workflow.",
+      "No workflow mutation during T-161.",
+      "No workflow execution during T-161.",
+      "No live Google Sheets, CRM or Qdrant I/O.",
+      "No outbound messages.",
+      "No publish or activate."
+    ]
+  },
+  "next_action": "Continue on bale_crm 2 only. Before changing graph routing, define/test how configured technical_specs and any other supported generic domain should execute; do not connect technical_specs to Product Lookup by assumption. Then run a synthetic, non-side-effect planner-to-Response Guard test with lookup outputs mocked, while keeping input-channel and sender wiring deferred."
+}
