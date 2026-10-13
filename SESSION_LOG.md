@@ -1,3 +1,30 @@
+## T-169 — Customer State model with 768-token budget succeeded; cleanup verified (Execution 2461; 2026-10-13)
+
+- **Before-state Snapshot:** version `623c31ec-1444-4e58-9d86-a301542ed160` at the start of the 768-token comparison, 72 nodes, inactive/unpublished. Snapshot `backups/bale_crm_2_t169_customer_state_768_token_cap_pretest_2026-10-13.json`.
+- **Hypothesis:** test an intermediate `maxTokensToSample=768` on the same synthetic Customer State input after 512 succeeded and 4096 timed out. No prompt, temperature, request or graph behavior changed during this parameter comparison.
+- **Execution 2461 — PASS:** started 11:43:20.185Z, stopped 11:43:22.931Z. `Groq - Customer State [GPT-OSS-120B]` completed in 2,681 ms with 495 completion tokens (615 prompt, 1,110 total). `Customer State & Style Analyst` completed in 2,690 ms and returned valid JSON with five relevant facts, no human handoff and sales intensity none.
+- **Comparison evidence:** Execution 2459 at 512 completed in 2,410 ms with 443 completion tokens; Execution 2460 at 4096 failed after 60,000 ms with `Request timed out`. Same synthetic request and context, same model and temperature. This supports the token-budget hypothesis for this node, but does not establish that all future timeouts have the same cause.
+- **Decision:** retain only `Groq - Customer State [GPT-OSS-120B].options.maxTokensToSample=768`. The output was under budget and valid; this gives more headroom than 512. No prompt, temperature, or other model was changed.
+- **Cleanup/read-back:** 9-operation atomic update removed TEMP Input→Build Answer Context, restored TEMP Input→Identify Business and three Build Answer Context branches (CRM Question Prioritizer, IF Product Requested, IF Service Requested), restored Customer State→Merge Answer Analyses and original TEMP code, and disabled TEMP nodes. Live version `92ef7c24-4cb1-4064-98a6-6b64ef1360fa`, updatedAt `2026-10-13T11:44:08.248Z`, 72 nodes, inactive/unpublished. Connection-set diff against clean baseline: no missing/extra edges. Snapshot `backups/bale_crm_2_t169_execution2461_customer_state_768_postcleanup_2026-10-13.json`.
+- **Safety:** only synthetic input; no lookup/Sheets/CRM/Qdrant I/O, outbound messages, publish or activation.
+- **Next:** independently test `Task Generator Agent` with max token budget 768 and synthetic Planner output, no downstream retrieval branch, before any other model settings are changed.
+
+## T-168 — Customer State default 4096-token comparison timed out (Execution 2460; 2026-10-13)
+
+- Same direct synthetic fixture and graph as T-167; changed only `Groq - Customer State [GPT-OSS-120B].options.maxTokensToSample` from 512 to 4096 (node-schema default).
+- Execution 2460 started at 11:41:12.820Z and stopped at 11:42:12.933Z with error `Request timed out` in `Customer State & Style Analyst` / `Groq - Customer State [GPT-OSS-120B]`; model execution time was 60,000 ms.
+- No other model, agent, Lookup, sender or I/O path ran. This is the default-budget comparison for T-167/T-169 and supports a bounded output-token test on this node; not proof of general causality on its own.
+- Pretest snapshot: `backups/bale_crm_2_t168_customer_state_default_token_cap_pretest_2026-10-13.json`. The test setup was retained for the next 768-token probe and subsequently cleaned up under T-169.
+
+
+## T-167 — Customer State model with 512-token budget succeeded (Execution 2459; 2026-10-13)
+
+- One-variable probe on synthetic input `SYNTH-T167`, routed directly through Build Answer Context to Customer State & Style Analyst; CRM Question Prioritizer, product/service branches and all downstream agents were disconnected for this isolated test.
+- Changed only `Groq - Customer State [GPT-OSS-120B].options.maxTokensToSample=512`. The model call succeeded in 2,410 ms, returned valid JSON, and used 443 completion tokens (615 prompt, 1,058 total). Agent completed in 2,550 ms.
+- This success was not yet treated as a durable fix: the answer nearly filled the token limit. T-168 compared 4096 on the same fixture and timed out; T-169 then tested 768.
+- Pretest snapshot: `backups/bale_crm_2_t167_customer_state_token_cap_pretest_2026-10-13.json`.
+
+
 ## T-166 — Mocked answer-tail validation from Build Answer Context through Response Guard (Execution 2458; 2026-10-13)
 
 - **Before-state snapshot:** live version `24b9bf51-210b-4033-bedc-81210cdcece2`, 72 nodes, inactive/unpublished. `backups/bale_crm_2_t166_mocked_answer_tail_pretest_2026-10-13.json`.
