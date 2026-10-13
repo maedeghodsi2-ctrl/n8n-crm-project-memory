@@ -1,0 +1,1025 @@
+{
+  "snapshot_type": "postcleanup_checkpoint",
+  "test_id": "T-151-R",
+  "execution_id": "2438",
+  "capturedAt": "2026-10-13T05:37:19.965Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "32f868e1-b828-4152-b237-e81c0f52996e",
+    "updatedAt": "2026-10-13T05:37:05.993Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalTempCode": true,
+      "routeRestored": true,
+      "testRouteRemoved": true,
+      "guardDisconnected": true,
+      "genericGuardPatchRetained": true,
+      "T142ExecutionSuccess": true,
+      "T142NoOmittedFacts": true,
+      "T142GuardPartial": true,
+      "otherNodesUnchanged": true
+    },
+    "invariantNodeParameters": {
+      "Build Answer Context": true,
+      "Build Response Planning Context": true,
+      "Response Strategy Agent": true,
+      "Build Response Writer Context": true,
+      "Response Writer Agent": true,
+      "CRM Question Prioritizer": true,
+      "Product Evidence Analyst": true
+    }
+  },
+  "preflight_snapshot": "backups/bale_crm_2_t151_product_regression_preflight_2026-10-13.json",
+  "execution_result_snapshot": "backups/bale_crm_2_t151_product_regression_execution2438_precleanup_2026-10-13.json",
+  "result": {
+    "assertions": {
+      "executionSuccess": true,
+      "genericProductDataPresent": true,
+      "crmNoQuestion": true,
+      "evidencePartial": true,
+      "evidenceCoverageCode": true,
+      "strategyPartial": true,
+      "writerPartial": true,
+      "writerCoverageDiagnostic": false,
+      "guardPartial": true,
+      "guardProductIDsAccepted": true,
+      "noOmittedRecordInvented": true
+    },
+    "verdict": "PARTIAL/FAIL — inspect the failed assertions and downstream result."
+  },
+  "nodes": {
+    "Build Answer Context": {
+      "name": "Build Answer Context",
+      "type": "n8n-nodes-base.code",
+      "disabled": false,
+      "parameters": {
+        "jsCode": "\nconst x=$input.first()?.json||{};\nif(x.contract_version!==\"retrieval-aggregation/1.0.0\")throw new Error(\"Expected retrieval-aggregation/1.0.0\");\nconst O=v=>v&&typeof v===\"object\"&&!Array.isArray(v)?v:{},A=v=>Array.isArray(v)?v:[];\nconst S=(v,n=300)=>typeof v===\"string\"?v.slice(0,n):v;\nfunction C(v,d=0){\n if(v==null||typeof v===\"number\"||typeof v===\"boolean\")return v;\n if(typeof v===\"string\")return S(v);\n if(d>6)return Array.isArray(v)?v.length:\"[object]\";\n if(Array.isArray(v))return v.slice(-20).map(z=>C(z,d+1));\n const o={};\n for(const[k,z]of Object.entries(v)){\n  if(/raw_payload|embedding|stack_trace|intermediateSteps|retrieval_diagnostics|^diagnostics$/i.test(k))continue;\n  o[k]=C(z,d+1);\n }\n return o;\n}\nconst r=O(x.request),b=O(x.business),c=O(x.customer),cc=O(c.context),ret=O(x.retrieval),k=O(x.knowledge);\nconst requested=[...new Set(A(r.requested_domains).map(v=>String(v)).filter(v=>v.trim()))];\nconst domainKeys=[...new Set([...requested,...Object.keys(O(ret.domains)),...Object.keys(k).filter(d=>d!==\"customer\")])].filter(d=>d&&d!==\"customer\");\nconst num=(v,fallback)=>v!==null&&v!==undefined&&String(v).trim()!==\"\"&&Number.isFinite(Number(v))?Number(v):fallback;\nconst facts={};for(const[key,val]of Object.entries(O(cc.facts)).slice(0,20))facts[key]=Array.isArray(val)?val.slice(-3).map(z=>C(z)):C(val);\nconst questions=A(cc.open_questions).filter(q=>!/^(answered|resolved|closed|cancelled|not_needed)$/i.test(String(O(q).status||\"\"))).slice(0,8).map(q=>C(q));\nconst cases=A(cc.active_cases).filter(q=>!/^(resolved|closed|cancelled|complete|completed)$/i.test(String(O(q).status||\"\"))).slice(-4).map(q=>C(q));\nconst turns=A(O(cc.recent_turns).items).slice(-4).map(t=>({turn_id:O(t).turn_id??null,customer_message:S(String(O(t).customer_message||\"\"),160),assistant_response:S(String(O(t).assistant_response||\"\"),120),created_at:O(t).created_at??null}));\nconst dm={};\nfor(const d of domainKeys){\n const m=O(O(ret.domains)[d]),raw=k[d],rows=Array.isArray(raw)?raw:A(O(raw).records);\n const resultCount=num(m.result_count,num(O(raw).source_result_count,rows.length));\n const includedCount=num(m.included_count,rows.length);\n const omittedCount=Math.max(num(m.omitted_count,0),Math.max(0,resultCount-includedCount));\n const searches=A(m.searches).slice(0,10).map(s=>{\n  const z=O(s),srCount=num(z.result_count,resultCount),srReturned=num(z.returned_count,A(z.record_ids).length),srOmitted=Math.max(num(z.omitted_count,0),Math.max(0,srCount-srReturned));\n  return {status:z.status||\"\",query:S(String(z.query||\"\"),150),result_count:srCount,returned_count:srReturned,omitted_count:srOmitted,truncated:!!z.truncated||srOmitted>0||srCount>srReturned,record_ids:A(z.record_ids).slice(0,20),error:S(String(z.error||\"\"),150)};\n });\n const truncated=!!m.truncated||!!O(raw).truncated||omittedCount>0||resultCount>includedCount||searches.some(s=>s.truncated);\n dm[d]={\n  status:m.status||(requested.includes(d)?\"missing_result\":\"not_requested\"),\n  requested:requested.includes(d),required:!!m.required,coverage_complete:!!m.coverage_complete,has_failures:!!m.has_failures,\n  result_count:resultCount,included_count:includedCount,truncated,omitted_count:omittedCount,searches\n };\n}\nconst know={};\nfor(const d of domainKeys){\n const m=O(O(ret.domains)[d]),raw=k[d],allRows=Array.isArray(raw)?raw:A(O(raw).records);\n const visible=requested.includes(d)?allRows.slice(0,12).map(z=>C(O(z))):[];\n const sourceCount=num(m.result_count,num(O(raw).source_result_count,allRows.length));\n const sourceOmitted=Math.max(num(m.omitted_count,0),Math.max(0,sourceCount-allRows.length));\n const omitted=Math.max(sourceOmitted,Math.max(0,allRows.length-visible.length));\n know[d]=requested.includes(d)\n  ? {records:visible,result_count:allRows.length,source_result_count:sourceCount,included_count:visible.length,truncated:!!dm[d]?.truncated||allRows.length>visible.length||sourceCount>allRows.length,omitted_count:omitted}\n  : {records:[],result_count:dm[d]?.result_count||0,included_count:0,truncated:false,omitted_count:0};\n}\nreturn[{json:{\n contract_version:\"answer-context/0.1.0\",\n request:{user_id:r.user_id??null,message:String(r.message||\"\"),user_profile:r.user_profile??null,action:r.action??null,reason:r.reason??null,tasks:A(r.tasks),requested_domains:requested},\n business:{\n  id:b.id??null,name:b.name??null,type:b.type??null,category:b.category??null,price_currency_unit:b.price_currency_unit??null,\n  summary:S(String(b.summary||\"\"),350),areas:A(b.areas).slice(0,5),goals:A(b.goals).slice(0,6),\n  response_preferences:O(b.response_preferences),supported_domains:A(b.supported_domains),\n  domain_catalog:C(b.domain_catalog),data_dictionary:C(b.data_dictionary),field_semantics:C(b.field_semantics),\n  capabilities:C(b.capabilities),policies:C(b.policies),configuration:C(b.configuration),units:C(b.units),locale:b.locale??null,metadata:C(b.metadata)\n },\n customer:{user_id:c.user_id??r.user_id??null,exists:!!c.exists,status:c.status??null,flow:c.flow??null,context:{\n  profile:C(cc.profile),facts,preferences:C(cc.preferences),needs:A(cc.needs).slice(-5).map(z=>C(z)),pain_points:A(cc.pain_points).slice(-4).map(z=>C(z)),\n  complaints:C(cc.complaints),current_state:C(cc.current_state),purchase_history:C(cc.purchase_history),service_history:C(cc.service_history),active_cases:cases,\n  recent_turns:{count:turns.length,items:turns},summaries:{conversation_summary:S(String(O(cc.summaries).conversation_summary||\"\"),400),memory_summary:S(String(O(cc.summaries).memory_summary||\"\"),400),customer_insights:S(String(O(cc.summaries).customer_insights||\"\"),250)},\n  open_questions:questions,priority_signals:C(cc.priority_signals),buying_signals:A(cc.buying_signals).slice(-4).map(z=>C(z)),risk_flags:A(cc.risk_flags).slice(-4).map(z=>C(z)),\n  automation_state:C(cc.automation_state),metadata:C(cc.metadata)\n }},\n retrieval:{status:ret.status||\"missing_result\",required_retrieval_complete:!!ret.required_retrieval_complete,requested_domains:requested,required_domains:A(ret.required_domains),domains:dm,issues:A(ret.issues).slice(0,8).map(i=>({code:O(i).code||\"unknown_issue\",domain:O(i).domain||null,required:!!O(i).required}))},\n knowledge:know\n}}];\n"
+      }
+    },
+    "Build Response Planning Context": {
+      "name": "Build Response Planning Context",
+      "type": "n8n-nodes-base.code",
+      "disabled": false,
+      "parameters": {
+        "jsCode": "\nconst c=$(\"Build Answer Context\").first()?.json||{},ins=$input.all().map(i=>i?.json||{});\nfunction P(i){const v=i?.output??i?.text??i;if(v&&typeof v===\"object\")return v;if(typeof v===\"string\"){try{return JSON.parse(v.trim())}catch{return{agent_role:\"unknown\",parse_error:true}}}return{agent_role:\"unknown\",parse_error:true}}\nconst a={customer_state:null,crm_questions:null,product_evidence:{agent_role:\"product_evidence\",skipped:true,reason:\"not_requested\"},service_evidence:{agent_role:\"service_evidence\",skipped:true,reason:\"not_requested\"}};\nfor(const i of ins){\n const z=P(i);\n if(z.agent_role===\"crm_questions\"&&typeof z.ask_now===\"string\"&&z.ask_now.trim())z.ask_now={field_key:\"\",question_text:z.ask_now.trim()};\n if(Object.prototype.hasOwnProperty.call(a,z.agent_role))a[z.agent_role]=z;\n}\nconst O=v=>v&&typeof v===\"object\"&&!Array.isArray(v)?v:{},A=v=>Array.isArray(v)?v:[];\nconst num=(v,f)=>v!==null&&v!==undefined&&String(v).trim()!==\"\"&&Number.isFinite(Number(v))?Number(v):f;\nconst requested=[...new Set(A(c.request?.requested_domains).map(v=>String(v)).filter(v=>v.trim()))];\nconst domainKeys=[...new Set([...requested,...Object.keys(O(c.retrieval?.domains)),...Object.keys(O(c.knowledge)).filter(d=>d!==\"customer\")])].filter(d=>d&&d!==\"customer\");\nconst dm={},domainData={};\nfor(const d of domainKeys){\n const m=O(c.retrieval?.domains?.[d]),raw=c.knowledge?.[d],records=Array.isArray(raw)?raw:A(O(raw).records);\n const resultCount=num(m.result_count,num(O(raw).source_result_count,num(O(raw).result_count,records.length)));\n const includedCount=num(O(raw).included_count,records.length);\n const omittedCount=Math.max(num(O(raw).omitted_count,0),Math.max(0,resultCount-includedCount));\n const searches=A(m.searches).slice(0,10).map(s=>{\n  const z=O(s),srCount=num(z.result_count,resultCount),srReturned=num(z.returned_count,A(z.record_ids).length),srOmitted=Math.max(num(z.omitted_count,0),Math.max(0,srCount-srReturned));\n  return {status:z.status||\"\",query:String(z.query||\"\").slice(0,150),result_count:srCount,returned_count:srReturned,omitted_count:srOmitted,truncated:!!z.truncated||srOmitted>0||srCount>srReturned,record_ids:A(z.record_ids).slice(0,20),error:String(z.error||\"\").slice(0,150)};\n });\n const truncated=!!m.truncated||!!O(raw).truncated||omittedCount>0||resultCount>includedCount||searches.some(s=>s.truncated);\n const coverage={status:m.status||(requested.includes(d)?\"missing_result\":\"not_requested\"),requested:requested.includes(d),required:!!m.required,coverage_complete:!!m.coverage_complete,has_failures:!!m.has_failures,result_count:resultCount,included_count:includedCount,truncated,omitted_count:omittedCount,searches};\n dm[d]=coverage;\n const allRecords=A(records);\n const definition=O(c.business?.domain_catalog)[d]??O(O(c.business?.data_dictionary).domains)[d]??O(c.business?.data_dictionary)[d]??O(c.business?.field_semantics)[d]??null;\n domainData[d]={\n  domain:d,\n  definition,\n  retrieval:coverage,\n  records:requested.includes(d)?allRecords.slice(0,12):[],\n  record_count:requested.includes(d)?Math.min(allRecords.length,12):0,\n  source_record_count:allRecords.length,\n  omitted_count:omittedCount+Math.max(0,allRecords.length-12),\n  truncated:truncated||allRecords.length>12\n };\n}\nconst customer=O(c.customer),cc=O(customer.context);\nconst business=O(c.business);\nconst context={};\ncontext.facts=O(cc.facts);\nconst openQuestions=A(cc.open_questions).filter(q=>!/^(answered|resolved|closed|cancelled|not_needed)$/i.test(String(O(q).status||\"\"))).slice(0,8);\nconst cases=A(cc.active_cases).filter(q=>!/^(resolved|closed|cancelled|complete|completed)$/i.test(String(O(q).status||\"\"))).slice(-4);\nreturn[{json:{\n contract_version:\"response-planning-context/0.2.0\",\n request:{user_id:c.request?.user_id,message:c.request?.message,user_profile:c.request?.user_profile??null,tasks:c.request?.tasks||[],requested_domains:requested},\n business:{\n  id:business.id,name:business.name,type:business.type,category:business.category,price_currency_unit:business.price_currency_unit??null,\n  summary:business.summary,goals:business.goals,response_preferences:business.response_preferences,supported_domains:business.supported_domains,\n  domain_catalog:business.domain_catalog??null,data_dictionary:business.data_dictionary??null,field_semantics:business.field_semantics??null,\n  capabilities:business.capabilities??null,policies:business.policies??null,configuration:business.configuration??null,units:business.units??null,\n  locale:business.locale??null,metadata:business.metadata??null\n },\n customer:{user_id:customer.user_id,exists:customer.exists,status:customer.status,summary:cc.summaries||{},open_questions:openQuestions,active_cases:cases,metadata:cc.metadata||{}},\n retrieval:{status:c.retrieval?.status,required_retrieval_complete:c.retrieval?.required_retrieval_complete,requested_domains:requested,domains:dm,issues:c.retrieval?.issues||[]},\n source_data:{contract_version:\"generic-source-data/1.0.0\",requested_domains:requested,domains:domainData},\n analyses:a\n}}];\n"
+      }
+    },
+    "Response Strategy Agent": {
+      "name": "Response Strategy Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "disabled": false,
+      "parameters": {
+        "promptType": "define",
+        "text": "=RESPONSE PLANNING CONTEXT:\n{{ JSON.stringify($json) }}\n\nDecide strategy only; do not write the customer reply. Return valid JSON.",
+        "options": {
+          "systemMessage": "You are Response Strategy Planner. Decide the objective and contents of ONE reply, not the prose. Cover every explicit request or flag unresolved. Current message is primary. Use CRM only when relevant and supported. Select products/services only from evidence and in line with request/business config. Best/cheapest requires valid comparison; quality is not price. Incomplete retrieval or truncated data prohibits exhaustive claims. Never invent facts, prices, stock, discounts, service completion or external actions.\n\nQUESTION POLICY (strict): crm_questions.ask_now is the ONLY authorization to ask a question in the current reply. If ask_now is null, ask_question MUST be null. Never promote a deferred_question_candidate to an ask-now question. If ask_now is non-null, copy its exact field_key and question_text into ask_question as an object. ask_question must be either null or {\"field_key\":\"\",\"question_text\":\"\"}; never output only a string. Deferred questions may appear only in deferred_question_field_keys and must never be asked in the current reply.\n\nCOMPLAINT POLICY (strict): If customer_state has an active_issue, conversation_stage is complaint/support, or customer has an open complaint/support case, keep sales_intensity=\"none\". Answer direct factual requests, but don't upsell, promise a better-quality choice, or add sales suggestions.\n\nRespect business and customer style. JSON only:\n{\"agent_role\":\"response_strategy\",\"objective\":\"answer|clarify|recommend|compare|resolve_complaint|handoff\",\"sections_to_cover\":[{\"request_part\":\"\",\"domain\":\"\",\"evidence_record_ids\":[]}],\"selected_product_ids\":[],\"selected_service_ids\":[],\"ask_question\":null,\"deferred_question_field_keys\":[],\"response_tone\":\"formal|professional|friendly|casual\",\"response_length\":\"very_short|short|medium|long\",\"greeting_enabled\":true,\"emoji_enabled\":false,\"offer_help\":true,\"sales_intensity\":\"none|low|moderate|high\",\"human_handoff\":false,\"answer_status\":\"complete|partial|clarification_required|unable_to_verify|casual\",\"unresolved_requests\":[{\"request_part\":\"\",\"reason\":\"\"}],\"memory_update_candidates\":[],\"evidence\":[{\"domain\":\"\",\"record_ids\":[],\"fields\":[]}],\"diagnostic_codes\":[]}\nEMPTY-PRODUCT-RESULT OVERRIDE (absolute): If RESPONSE PLANNING CONTEXT indicates product status=\"empty\" and result_count=0, and product is the only requested domain, set objective=\"answer\", ask_question=null, selected_product_ids=[], covered product sections unresolved, answer_status=\"unable_to_verify\", and include a product unresolved request. Do not ask whether the customer wants alternate sizes/brands/another search. There are no matching candidates, so the final reply must be one concise no-match disclosure, not a follow-up question.\n\nGENERIC SOURCE-COVERAGE RULE:\nUse the supplied request, business configuration, retrieval metadata, analysis and evidence as the source of truth. This rule applies to any business and any data domain; do not depend on a fixed product/service catalogue or business-specific field names. When a requested domain is reported as partial, failed, truncated or incomplete, when records are omitted or returned coverage is lower than the result count, or when supporting evidence carries an incomplete-coverage reason or limitation, the response status cannot be complete—even if all visible values agree.\nIf some requested content has supported facts, keep those facts and their evidence, set answer_status to partial, and include incomplete_coverage in diagnostic_codes. If no requested content can be supported, use unable_to_verify. Never infer facts for omitted or unavailable records, and never imply exhaustive coverage when the supplied evidence does not establish it. Mark only the affected request parts unresolved; do not discard supported facts unnecessarily.\nA data-coverage gap is not a customer preference. Do not ask a question to compensate for it; follow the existing CRM authorization rule for any question. Interpret metadata and evidence generically, rather than hardcoding a business, category, or field."
+        }
+      }
+    },
+    "Build Response Writer Context": {
+      "name": "Build Response Writer Context",
+      "type": "n8n-nodes-base.code",
+      "disabled": false,
+      "parameters": {
+        "jsCode": "\nfunction P(v){if(v&&typeof v===\"object\")return v;if(typeof v!==\"string\")return{};try{return JSON.parse(v.trim())}catch{return{}}}\nconst p=$(\"Build Response Planning Context\").first()?.json||{},r=$(\"Response Strategy Agent\").first()?.json||{},s=P(r.output??r),a=p.analyses||{},crm=a.crm_questions||{},cust=a.customer_state||{};\nconst rawAsk=crm.ask_now;\nlet approvedQuestion=rawAsk&&typeof rawAsk.question_text===\"string\"&&rawAsk.question_text.trim()\n  ? {field_key:String(rawAsk.field_key||\"\"),question_text:rawAsk.question_text.trim()} : null;\n// Do not ask for booking date/time when supplied service evidence does not positively confirm availability.\nconst serviceRequested=Array.isArray(p.request?.requested_domains)&&p.request.requested_domains.includes(\"service\");\nconst serviceCandidates=Array.isArray(a.service_evidence?.candidates)?a.service_evidence.candidates:[];\nconst hasPositiveAvailability=serviceCandidates.some(candidate=>{\n  const facts=candidate?.facts&&typeof candidate.facts===\"object\"?candidate.facts:{};\n  const values=Object.entries(facts).filter(([key,value])=>/^(availability|service_availability|booking_availability|available|reservation_status|رزروپذیری)$/i.test(key)&&value!==null&&value!==undefined).map(([,value])=>String(value).trim());\n  return values.some(value=>/^(available|yes|true|1|موجود|بله|فعال|قابل رزرو|قابل‌رزرو|در دسترس|امکان رزرو دارد)$/i.test(value));\n});\nconst bookingLogisticsQuestion=approvedQuestion&&/(?:تاریخ|ساعت|روز مورد نظر|چه زمانی|چه روزی|زمان.{0,15}رزرو|رزرو.{0,20}(?:تاریخ|ساعت|زمان)|booking date|time slot|when.*book)/i.test(approvedQuestion.question_text);\nif(serviceRequested&&!hasPositiveAvailability&&bookingLogisticsQuestion)approvedQuestion=null;\nconst deferredKeys=Array.isArray(crm.deferred_question_candidates)\n  ? crm.deferred_question_candidates.filter(q=>q&&q.field_key).map(q=>String(q.field_key)) : [];\nconst openCases=Array.isArray(p.customer?.active_cases)?p.customer.active_cases:[];\nconst hasOpenComplaint=openCases.some(c=>/complaint|support|نارضایتی|شکایت|پشتیبانی/i.test(String(c?.type||\"\")+\" \"+String(c?.subject||\"\"))&&!/resolved|closed|done|resolved/i.test(String(c?.status||\"\")))\n  || /complaint|support|نارضایتی|شکایت|پشتیبانی/i.test(String(cust.active_issue||\"\"))\n  || [\"complaint\",\"support\"].includes(String(cust.conversation_stage||\"\"));\nconst strategy={\n  ...s,\n  ask_question:approvedQuestion,\n  deferred_question_field_keys:deferredKeys,\n  sales_intensity:hasOpenComplaint?\"none\":(s.sales_intensity||\"none\"),\n  complaint_suppression_applied:hasOpenComplaint\n};\nconst writerCRM={...crm,ask_now:approvedQuestion,deferred_question_candidates:[]};\nconst sourceCurrency=p.business?.price_currency_unit||p.business?.currency_unit||p.business?.currency||p.business?.price_currency||null;\nconst business=p.business||{};\nconst sourceData=p.source_data&&typeof p.source_data===\"object\"\n ? p.source_data\n : {contract_version:\"generic-source-data/1.0.0\",requested_domains:p.request?.requested_domains||[],domains:{}};\nreturn[{json:{\n  contract_version:\"response-writer-context/0.2.0\",\n  request:p.request||{},\n  business:{\n    id:business.id??null,\n    name:business.name,\n    type:business.type,\n    category:business.category??null,\n    summary:business.summary??null,\n    response_preferences:business.response_preferences||{},\n    price_currency_unit:sourceCurrency,\n    price_currency_policy:sourceCurrency?\"Use configured units only when the supplied field definition supports that unit; do not convert amounts or append a unit inconsistent with the field meaning.\":\"No business currency unit is configured; do not invent or append a currency unit.\",\n    domain_catalog:business.domain_catalog??null,\n    data_dictionary:business.data_dictionary??null,\n    field_semantics:business.field_semantics??null,\n    capabilities:business.capabilities??null,\n    policies:business.policies??null,\n    configuration:business.configuration??null,\n    units:business.units??null,\n    locale:business.locale??null,\n    metadata:business.metadata??null\n  },\n  retrieval:p.retrieval||{},\n  source_data:sourceData,\n  customer:{exists:p.customer?.exists,status:p.customer?.status,summary:p.customer?.summary||{},active_cases:p.customer?.active_cases||[],metadata:p.customer?.metadata||{}},\n  customer_analysis:cust,\n  crm_question_decision:writerCRM,\n  product_evidence:a.product_evidence||{},\n  service_evidence:a.service_evidence||{},\n  strategy\n}}];\n"
+      }
+    },
+    "Response Writer Agent": {
+      "name": "Response Writer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "disabled": false,
+      "parameters": {
+        "promptType": "define",
+        "text": "=APPROVED RESPONSE-WRITER CONTEXT:\n{{ JSON.stringify($json) }}\n\nWrite one reply following strategy and evidence. Return answer-system/0.1.0 JSON only.",
+        "options": {
+          "systemMessage": "You are the only Response Writer. Write one natural customer reply based on approved strategy and evidence. Reply in current message language, cover all answerable requests, briefly disclose true gaps when retrieval is empty/partial/error/missing. Use only supplied facts and preserve prices/units; never invent currency, compatibility, quality, stock or completed actions. Follow business greeting/emoji and customer style/length. No surveys, unrelated upsell or selling during complaint/support. Don't expose CRM internals.\n\nSTRICT SOURCE RULES:\n- The business context field `price_currency_unit` is authoritative for price display. When present, append that exact unit to every displayed source Price amount (for example, `3,200,000 تومان`); do not say the unit is unspecified, change the numeric amount, or convert it. When the field is absent, do not invent a currency; disclose that the unit cannot be verified.\n- A customer's preference for quality is not evidence that a product or service is high-quality. Do not say a specific oil grade is better, safer, more protective, recommended or of higher quality unless explicit comparative evidence is supplied.\n- Do not promise or imply a better-quality option will be found unless the evidence supports that comparison.\n- Product stock may be reported only when a positive Inventory value is supplied. Service availability may be reported only when the source Availability field explicitly supports it.\n- Ask a question ONLY when strategy.ask_question is a non-null object and exactly matches crm_question_decision.ask_now. If crm_question_decision.ask_now is null, do not ask any question. Never promote a deferred_question_candidate to a current question.\n- When there is an open complaint/support issue, answer the customer's direct request but do not cross-sell or increase sales pressure.\n- Every factual claim must be grounded in the selected record facts. JSON evidence record_ids and fields must match and support what the answer says. Do not add generic advice outside the evidence.\n\nReturn valid JSON only:\n{\"contract_version\":\"answer-system/0.1.0\",\"answer\":\"\",\"answer_status\":\"complete|partial|clarification_required|unable_to_verify|casual\",\"covered_requests\":[],\"unresolved_requests\":[],\"evidence\":[{\"domain\":\"\",\"record_ids\":[],\"fields\":[]}],\"clarification_required\":false,\"diagnostics\":[]}\n\nMISSING-ATTRIBUTE DISCLOSURE RULE (critical): When a requested product/service record exists but its supplied evidence lacks a requested field (for example Price, Inventory, or service Availability), explicitly and briefly state that this information is not present in the supplied record / cannot be verified from current data. Do this even when overall retrieval status is success; a successful record lookup does not mean every attribute is known. If a valid approved clarification question is also present, disclose the missing data first, then ask that one approved question. Do not imply a live external check occurred and do not suggest an external shop/representative unless evidence or strategy explicitly authorizes it.\n\nCONTRACT COMPLETENESS RULE: Copy every item in strategy.unresolved_requests into the output unresolved_requests array unless the relevant request was actually answered with supplied evidence. Merely stating that a value is missing does not resolve that request; preserve it as unresolved even when you disclose the gap clearly. Set clarification_required=true exactly when you include the approved strategy.ask_question, and false when there is no approved current question.\n\nVERBATIM QUESTION RULE (critical): If strategy.ask_question is an object, copy its question_text verbatim as the only question/request sentence in the answer. Do not paraphrase it, shorten it, or add a second request asking for the same or different details. Every question or polite request for information must be exactly the approved question_text. If no approved question exists, do not ask the customer for any information in this turn.\n\nCASUAL GREETING RULE: If the current message is only a greeting and crm_question_decision.ask_now is null, reply with a short natural greeting/availability statement (for example, \"سلام، در خدمتم.\"). Do not ask the generic question \"How can I help?\" or any other question when no CRM-approved current question exists.\n\nAMBIGUOUS-REFERENCE ECONOMY RULE (critical): If strategy.objective is \"clarify\", or strategy.unresolved_requests indicates ambiguous_product_selection, ambiguous reference, or multiple plausible records, do not reveal candidate-specific facts (especially prices, stock, or comparisons) from any of those plausible records before the customer chooses one. Return only the exact approved strategy.ask_question / crm_question_decision.ask_now question as the reply. Keep answer_status=\"clarification_required\", covered_requests=[], and preserve the unresolved ambiguity. Naming the two choices inside the approved clarifying question is allowed; stating their prices or other facts is not.\n\nEMPTY/NO-MATCH RULE (critical): When the requested product domain has status \"empty\" and result_count=0, no matching product record was returned. State that no matching record was found in the current data, and explicitly say this alone does not prove out-of-stock/unavailability. Never say \"currently unavailable\", \"not in stock\", \"ناموجود\", or \"در حال حاضر موجود نیست\" merely because the search returned zero records. Do not ask a brand-preference question merely to compensate for a zero-result lookup; ask a brand question only if real matching candidate records exist and brand genuinely disambiguates them. With zero product candidates, set answer_status=\"unable_to_verify\" (or \"partial\" when another requested domain is answered), keep covered_requests empty for that product request, and preserve the request as unresolved."
+        }
+      }
+    },
+    "Response Guard": {
+      "name": "Response Guard",
+      "type": "n8n-nodes-base.code",
+      "disabled": false,
+      "parameters": {
+        "jsCode": "\nfunction P(v){if(v&&typeof v===\"object\")return v;if(typeof v!==\"string\")return null;try{return JSON.parse(v.trim())}catch{return null}}\nfunction norm(s){return String(s||\"\").toLowerCase().replace(/\\s+/g,\" \").replace(/[،,.!؟?؛:]/g,\"\").trim()}\nconst raw=$input.first()?.json||{},p=P(raw.output??raw),ctx=$(\"Build Answer Context\").first()?.json||{},pl=$(\"Build Response Planning Context\").first()?.json||{};\nconst statuses=new Set([\"complete\",\"partial\",\"clarification_required\",\"unable_to_verify\",\"casual\"]);\nif(!p)return[{json:{contract_version:\"answer-system/0.1.0\",answer:\"\",answer_status:\"unable_to_verify\",covered_requests:[],unresolved_requests:[],evidence:[],clarification_required:false,diagnostics:[{code:\"invalid_writer_json\"}],crm_updates:{},guard:{status:\"blocked\",checks:[\"json_parse_failed\"]}}}];\nconst out={contract_version:\"answer-system/0.1.0\",answer:typeof p.answer===\"string\"?p.answer.trim():\"\",answer_status:statuses.has(p.answer_status)?p.answer_status:\"unable_to_verify\",covered_requests:Array.isArray(p.covered_requests)?p.covered_requests:[],unresolved_requests:Array.isArray(p.unresolved_requests)?p.unresolved_requests:[],evidence:Array.isArray(p.evidence)?p.evidence:[],clarification_required:!!p.clarification_required,diagnostics:Array.isArray(p.diagnostics)?p.diagnostics:[],crm_updates:{resolved_questions:pl.analyses?.crm_questions?.resolved_questions||[],memory_update_candidates:pl.analyses?.crm_questions?.memory_update_candidates||[],deferred_question_candidates:pl.analyses?.crm_questions?.deferred_question_candidates||[]},response_strategy:{human_handoff:!!pl.analyses?.customer_state?.human_handoff_recommended},guard:{status:\"passed\",checks:[]}};\nconst issue=[];\nif(!out.answer){issue.push({code:\"empty_answer\"});out.guard.status=\"blocked\"}\nout.guard.checks.push(\"answer_nonempty\");\n\nconst currencyUnit=String(ctx.business?.price_currency_unit||ctx.business?.currency_unit||ctx.business?.currency||ctx.business?.price_currency||\"\").trim();\n\nif(currencyUnit){\n  const priceRows=[...(ctx.knowledge?.product?.records||[]),...(ctx.knowledge?.service?.records||[])];\n  const toAsciiDigits=value=>String(value).replace(/[۰-۹٠-٩]/g,ch=>{\n    const cp=ch.charCodeAt(0);\n    return String(cp>=0x06F0&&cp<=0x06F9?cp-0x06F0:cp-0x0660);\n  });\n  const toPersianDigits=value=>String(value).replace(/[0-9]/g,ch=>String.fromCharCode(0x06F0+Number(ch)));\n  const toArabicDigits=value=>String(value).replace(/[0-9]/g,ch=>String.fromCharCode(0x0660+Number(ch)));\n  const escapeRx=value=>String(value).replace(/[.*+?^$()|[\\]\\\\]/g,\"\\\\$&\");\n  const priceVariants=new Set();\n  for(const row of priceRows){\n    const raw=row?.Price;\n    if(raw===null||raw===undefined||String(raw).trim()===\"\")continue;\n    const number=Number(toAsciiDigits(raw).replace(/[٬, ]/g,\"\"));\n    if(!Number.isFinite(number)||number<0)continue;\n    const plain=String(number);\n    const western=Number.isInteger(number)?number.toLocaleString(\"en-US\"):String(number);\n    const persianPlain=toPersianDigits(plain);\n    const arabicPlain=toArabicDigits(plain);\n    const westernPersian=toPersianDigits(western);\n    const westernArabic=toArabicDigits(western);\n    priceVariants.add(plain);\n    priceVariants.add(western);\n    priceVariants.add(western.replace(/,/g,\"٬\"));\n    priceVariants.add(persianPlain);\n    priceVariants.add(arabicPlain);\n    priceVariants.add(westernPersian);\n    priceVariants.add(westernArabic);\n    priceVariants.add(westernPersian.replace(/,/g,\"٬\"));\n    priceVariants.add(westernArabic.replace(/,/g,\"٬\"));\n\n    // Include grouped decimal forms and the Arabic decimal separator used in Persian text.\n    const groupedWestern=number.toLocaleString(\"en-US\",{useGrouping:true,maximumFractionDigits:20});\n    const groupedPersian=toPersianDigits(groupedWestern);\n    const groupedArabic=toArabicDigits(groupedWestern);\n    const groupedVariants=[\n      groupedWestern,\n      groupedWestern.replace(/,/g,\"٬\"),\n      groupedWestern.replace(/\\./g,\"٫\"),\n      groupedWestern.replace(/,/g,\"٬\").replace(/\\./g,\"٫\"),\n      groupedPersian,\n      groupedPersian.replace(/,/g,\"٬\"),\n      groupedPersian.replace(/\\./g,\"٫\"),\n      groupedPersian.replace(/,/g,\"٬\").replace(/\\./g,\"٫\"),\n      groupedArabic,\n      groupedArabic.replace(/,/g,\"٬\"),\n      groupedArabic.replace(/\\./g,\"٫\"),\n      groupedArabic.replace(/,/g,\"٬\").replace(/\\./g,\"٫\")\n    ];\n    for(const variant of groupedVariants) priceVariants.add(variant);\n  }\n  const alternatives=[...priceVariants].filter(Boolean).sort((a,b)=>b.length-a.length).map(escapeRx);\n  let normalizedPriceMentions=0;\n  if(alternatives.length){\n    const currencyAliases=\"تومان|ریال|درهم|دلار|یورو|Toman|Rial|IRR|USD|EUR\";\n    const expression=new RegExp(\n      \"(^|[^0-9۰-۹٠-٩])(\"+alternatives.join(\"|\")+\")\"+\n      \"(\\\\s*(?:(?:\\\\(\\\\s*(?:\"+currencyAliases+\")\\\\s*\\\\))|(?:\"+currencyAliases+\")))?\"+\n      \"(\\\\s*\\\\(واحد پول در اطلاعات منبع مشخص نشده\\\\))?\"+\n      \"(?=$|[^0-9۰-۹٠-٩])\",\"gi\"\n    );\n    out.answer=out.answer.replace(expression,(_match,prefix,amount)=>{\n      normalizedPriceMentions++;\n      return prefix+amount+\" \"+currencyUnit;\n    });\n  }\n  if(normalizedPriceMentions>0){\n    out.answer=out.answer.replace(/\\s*\\(واحد پول در اطلاعات منبع مشخص نشده\\)/g,\"\");\n    out.guard.checks.push(\"configured_currency_applied_to_source_prices\");\n  }\n}\n\nif(!currencyUnit){\n  let replaced=0;\n  out.answer=out.answer.replace(/([0-9۰-۹][0-9۰-۹,٬.]*)(\\s*)(تومان|ریال|درهم|دلار|یورو|Rial|Toman|IRR|USD|EUR)(?=$|[\\s،؛,.)!؟])/gi,(m,n)=>{replaced++;return n+\" (واحد پول در اطلاعات منبع مشخص نشده)\";});\n  if(replaced){\n    issue.push({code:\"currency_unit_not_in_source\",count:replaced});\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    out.guard.status=\"review_required\";\n    out.guard.checks.push(\"unsupported_currency_unit_removed\");\n  } else if(/واحد پول در اطلاعات منبع مشخص نشده/.test(out.answer)){\n    issue.push({code:\"currency_unit_unspecified_in_source\"});\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    out.guard.status=\"review_required\";\n    out.guard.checks.push(\"price_currency_unit_unavailable\");\n  }\n}\n\nconst rows=[...(ctx.knowledge?.product?.records||[]),...(ctx.knowledge?.service?.records||[])];\nconst hasQualityEvidence=rows.some(row=>Object.entries(row||{}).some(([k,v])=>/^(quality|quality_grade|quality_rating|rating|comparative_recommendation|کیفیت)$/i.test(k)&&v!==null&&v!==undefined&&String(v).trim()!==\"\"));\nif(!hasQualityEvidence){\n  const qualityPatterns=[\n    /هر دو گزینه.{0,40}کیفیت.{0,20}(?:بالا|بالایی|بهتر|برتر)/i,\n    /(?:5W30|10W40).{0,80}(?:توصیه می‌شود|توصیه میشه|پیشنهاد می‌شود|بهتر است|بهتره)/i,\n    /(?:توصیه می‌شود|توصیه میشه|پیشنهاد می‌شود).{0,80}(?:5W30|10W40)/i,\n    /(?:حفاظت|محافظت|عملکرد).{0,50}(?:بهتر|بیشتر|بهینه)/i,\n    /گزینه(?:‌ای|ای)? با کیفیت بهتر.{0,60}(?:پیشنهاد|معرفی|توصیه)/i,\n    /کیفیت(?: بالاتر| بهتر| بالا).{0,60}(?:پیشنهاد|توصیه|انتخاب)/i\n  ];\n  const chunks=out.answer.split(/(?<=[.!?؟])\\s+|\\n+/u).map(s=>s.trim()).filter(Boolean);\n  const kept=[];let removed=0;\n  for(const chunk of chunks){if(qualityPatterns.some(rx=>rx.test(chunk))){removed++;continue}kept.push(chunk)}\n  if(removed){out.answer=kept.join(\"\\n\\n\").trim();issue.push({code:\"unsupported_quality_claim_removed\",count:removed});out.guard.status=\"review_required\";out.guard.checks.push(\"unsupported_quality_claim_removed\");if(out.answer_status===\"complete\")out.answer_status=\"partial\"}\n}\n\n\nconst serviceRequested=Array.isArray(ctx.retrieval?.requested_domains)&&ctx.retrieval.requested_domains.includes(\"service\");\nconst serviceRows=Array.isArray(ctx.knowledge?.service?.records)?ctx.knowledge.service.records:[];\n// Availability claims must be authorized by the exact service record(s) cited in the final answer,\n// never by an unrelated available service elsewhere in the same retrieval result.\nconst serviceEvidenceIds=new Set((out.evidence||[])\n  .filter(e=>String(e?.domain||\"\").toLowerCase()===\"service\")\n  .flatMap(e=>Array.isArray(e?.record_ids)?e.record_ids.map(String):[]));\nconst relevantServiceRows=serviceEvidenceIds.size\n  ? serviceRows.filter(row=>serviceEvidenceIds.has(String(recordIdForRow(row,\"service\"))))\n  : [];\nconst availabilityValue=row=>row?.Availability??row?.availability??row?.Service_Availability??row?.service_availability??row?.Booking_Availability??row?.booking_availability;\nconst isPositiveAvailability=value=>/^(available|yes|true|1|موجود|بله|فعال|قابل رزرو|قابل‌رزرو|در دسترس|امکان رزرو دارد)$/i.test(String(value??\"\").trim());\nconst explicitPositiveServiceAvailability=relevantServiceRows.some(row=>{\n  const value=availabilityValue(row);\n  return value!==undefined&&value!==null&&String(value).trim()!==\"\"&&isPositiveAvailability(value);\n});\nif(serviceRequested&&!explicitPositiveServiceAvailability){\n  // Preserve other supported facts while removing availability claims unsupported by the cited service.\n  const rewritten=out.answer.replace(\n    /(?:سرویس|خدمت)\\s+(.{1,70}?)\\s+(?:موجود است|در دسترس است|قابل\\s?رزرو است|قابل‌رزرو است)\\s+و\\s+(?:زمان|مدت) انجام آن/gi,\n    (_match, subject) => \"زمان انجام سرویس \" + subject.replace(/^(?:سرویس|خدمت)\\s+/i,\"\") + \" \"\n  );\n  const availabilityPatterns=[\n    /(?:سرویس|خدمت|تعویض روغن|تعمیر|نصب|رزرو|نوبت).{0,90}(?:موجود است|موجوده|در دسترس است|قابل\\s?رزرو است|قابل‌رزرو است|امکان رزرو.{0,20}(?:وجود دارد|پذیر است)|رزرو.{0,20}امکان.?پذیر است|می‌توانید.{0,25}رزرو کنید)/i,\n    /(?:موجود است|موجوده|در دسترس است|قابل\\s?رزرو است|قابل‌رزرو است|امکان رزرو.{0,20}(?:وجود دارد|پذیر است)|رزرو.{0,20}امکان.?پذیر است).{0,90}(?:سرویس|خدمت|تعویض روغن|تعمیر|نصب|رزرو|نوبت)/i\n  ];\n  const chunks=rewritten.split(/(?<=[.!?؟])\\s+|\\n+/u).map(s=>s.trim()).filter(Boolean);\n  const uncertaintyPatterns=[\n    /(?:نمی‌توان(?:م|یم)?|نمی‌شود)\\s+(?:تأیید|تایید|تضمین)\\s+(?:کنم|کنیم|کرد|کرده|شود)?.{0,100}(?:که|آیا)?.{0,80}(?:موجود|در دسترس|قابل\\s?رزرو|availability|available)/i,\n    /(?:اطلاعات|فیلد)\\s+(?:موجود|availability|دسترس.?پذیری).{0,80}(?:نیست|وجود ندارد|ثبت نشده|مشخص نیست|قابل تأیید نیست|در داده)/i,\n    /(?:cannot|can't|unable to)\\s+(?:confirm|verify|establish).{0,100}(?:available|availability|bookable|reservable)/i,\n    /(?:availability|available|bookable).{0,80}(?:is missing|not provided|not specified|cannot be confirmed|unable to verify)/i\n  ];\n  const kept=[];let removedAvailability=rewritten!==out.answer?1:0;\n  for(const chunk of chunks){\n    const mentionsAvailability=availabilityPatterns.some(rx=>rx.test(chunk));\n    const explicitlyUncertain=uncertaintyPatterns.some(rx=>rx.test(chunk));\n    if(mentionsAvailability&&explicitlyUncertain){\n      // If an answer accidentally states availability and immediately retracts it, remove only the unsupported affirmative lead-in.\n      const withoutAffirmativeLead=chunk.replace(\n        /^\\s*(?:(?:متأسفانه|متاسفانه)\\s*)?(?:سرویس|خدمت)\\s+.{1,120}?(?:در سیستم\\s+)?(?:موجود است|موجوده|در دسترس است|قابل\\s?رزرو است|قابل‌رزرو است)\\s*(?:،|,|;|؛)\\s*(?=(?:اما|ولی|با این حال)\\s*)/i,\n        \"\"\n      ).replace(/^\\s*(?:اما|ولی|با این حال)\\s*/i,\"\").trim();\n      kept.push(withoutAffirmativeLead||chunk);\n      continue;\n    }\n    if(mentionsAvailability){removedAvailability++;continue}\n    kept.push(chunk)\n  }\n  if(removedAvailability){\n    out.answer=kept.join(\"\\n\\n\").trim();\n    const asksAvailabilityForFallback=/(?:موجود(?:ه| است| می‌باشد| هست)?|در دسترس|availability|available|قابل\\s?رزرو|can\\s+it\\s+be\\s+done|is\\s+it\\s+available)/i.test(String(ctx.request?.message||\"\"));\n    const missingAvailabilityOnCitedService=relevantServiceRows.some(row=>{\n      const value=availabilityValue(row);\n      return value===undefined||value===null||String(value).trim()===\"\";\n    });\n    if(!out.answer&&asksAvailabilityForFallback&&missingAvailabilityOnCitedService){\n      const serviceLabel=relevantServiceRows.map(row=>row?.Name??row?.name).find(value=>typeof value===\"string\"&&value.trim())||\"سرویس درخواستی\";\n      out.answer=\"اطلاعات موجود برای \"+serviceLabel+\" فیلد Availability را ندارد؛ بنابراین نمی‌توانم موجودبودن آن را تأیید کنم.\";\n      issue.push({code:\"availability_uncertainty_disclosure_restored_after_claim_removed\"});\n    }\n    issue.push({code:\"unsupported_service_availability_claim_removed\",count:removedAvailability});\n    out.guard.status=\"review_required\";\n    out.guard.checks.push(\"service_availability_requires_selected_source_record\");\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n  }else{\n    out.answer=rewritten;\n  }\n}\nconst asksAvailability=/(?:موجود(?:ه| است| می‌باشد| هست)?|در دسترس|قابل\\s?انجام|امکان انجام|availability|available|can\\s+it\\s+be\\s+done|is\\s+it\\s+available)/i.test(String(ctx.request?.message||\"\"));\nif(asksAvailability&&serviceRequested&&relevantServiceRows.length){\n  const missingAvailability=relevantServiceRows.some(row=>{\n    const value=availabilityValue(row);\n    return value===undefined||value===null||String(value).trim()===\"\";\n  });\n  if(missingAvailability){\n    addUnresolved(\"service_availability\",\"Availability is missing for one or more cited service records relevant to the user's availability question.\");\n    if(!issue.some(item=>item?.code===\"requested_service_availability_missing_from_source\")){\n      issue.push({code:\"requested_service_availability_missing_from_source\"});\n    }\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    out.guard.status=\"review_required\";\n    if(!out.guard.checks.includes(\"requested_service_availability_checked\"))out.guard.checks.push(\"requested_service_availability_checked\");\n  }\n}\nconst askNow=pl.analyses?.crm_questions?.ask_now;\nlet approvedQuestion=askNow&&typeof askNow.question_text===\"string\"&&askNow.question_text.trim()?askNow.question_text.trim():null;\nconst productMetaForNoMatch=ctx.retrieval?.domains?.product||{};\nconst requestDomainsForNoMatch=Array.isArray(ctx.request?.requested_domains)?ctx.request.requested_domains.map(d=>String(d).toLowerCase()):[];\nconst productNoMatchForGuard=requestDomainsForNoMatch.includes(\"product\")&&String(productMetaForNoMatch.status||\"\").toLowerCase()===\"empty\"&&Number(productMetaForNoMatch.result_count??productMetaForNoMatch.candidate_count??0)===0;\nconst productOnlyNoMatch=productNoMatchForGuard&&requestDomainsForNoMatch.length===1;\nconst brandQuestionOnEmptyResults=productNoMatchForGuard&&/brand|brand_preference|برند/i.test(String(askNow?.field_key||\"\")+\" \"+String(approvedQuestion||\"\"));\nconst anyQuestionOnProductOnlyEmpty=productOnlyNoMatch&&!!approvedQuestion;\nif(anyQuestionOnProductOnlyEmpty){\n approvedQuestion=null;\n issue.push({code:\"current_question_suppressed_on_empty_product_results\"});\n out.guard.status=\"review_required\";\n if(!out.guard.checks.includes(\"current_question_suppressed_on_empty_product_results\"))out.guard.checks.push(\"current_question_suppressed_on_empty_product_results\");\n}else if(brandQuestionOnEmptyResults){\n approvedQuestion=null;\n issue.push({code:\"brand_question_suppressed_on_empty_product_results\"});\n out.guard.status=\"review_required\";\n if(!out.guard.checks.includes(\"brand_question_suppressed_on_empty_product_results\"))out.guard.checks.push(\"brand_question_suppressed_on_empty_product_results\");\n}\nout.clarification_required=!!approvedQuestion;\nconst strategyRaw=$(\"Response Strategy Agent\").first()?.json||{};\nconst approvedStrategy=P(strategyRaw.output??strategyRaw)||{};\nfor(const item of(Array.isArray(approvedStrategy.unresolved_requests)?approvedStrategy.unresolved_requests:[])){\n  const part=String(item?.request_part||\"\").trim();\n  if(!part)continue;\n  if(!out.unresolved_requests.some(u=>String(u?.request_part||\"\").trim()===part))out.unresolved_requests.push(item);\n}\nconst ambiguityItems=Array.isArray(approvedStrategy.unresolved_requests)?approvedStrategy.unresolved_requests:[];\nconst strategyProductRecordIds=new Set((Array.isArray(approvedStrategy.evidence)?approvedStrategy.evidence:[])\n  .filter(item=>String(item?.domain||\"\").toLowerCase()===\"product\")\n  .flatMap(item=>Array.isArray(item?.record_ids)?item.record_ids.map(String):[]));\nconst selectedProductIds=Array.isArray(approvedStrategy.selected_product_ids)?approvedStrategy.selected_product_ids:[];\nconst questionAsksProductChoice=/(?:کدام.{0,20}(?:محصول|کالا|یکی)|برای کدام محصول|قیمت.{0,160}یا|price.{0,160}or|which\\s+(?:product|item|one))/i.test(String(approvedQuestion||\"\"));\nconst ambiguousProductReference=ambiguityItems.some(item=>{\n  const reason=String(item?.reason||\"\")+\" \"+String(item?.request_part||\"\");\n  return /ambiguous[_\\s-]*product[_\\s-]*selection|ambiguous[_\\s-]*reference|multiple[_\\s-]*plausible|ambiguous product|ambiguous reference|product_not_specified/i.test(reason);\n}) || (\n  String(approvedStrategy.objective||\"\").toLowerCase()===\"clarify\" &&\n  selectedProductIds.length===0 &&\n  strategyProductRecordIds.size>1 &&\n  questionAsksProductChoice && !!approvedQuestion\n);\nconst strategyClarification=typeof approvedStrategy.ask_question?.question_text===\"string\"?approvedStrategy.ask_question.question_text.trim():\"\";\nlet ambiguityClarificationEnforced=false;\nif(ambiguousProductReference&&approvedQuestion&&strategyClarification&&norm(strategyClarification)===norm(approvedQuestion)){\n  const hadCandidateAnswer=!!out.answer.trim()&&norm(out.answer)!==norm(approvedQuestion);\n  out.answer=approvedQuestion;\n  out.answer_status=\"clarification_required\";\n  out.covered_requests=[];\n  out.clarification_required=true;\n  ambiguityClarificationEnforced=true;\n  if(hadCandidateAnswer)issue.push({code:\"ambiguous_candidate_facts_suppressed_until_reference_chosen\"});\n  if(!out.guard.checks.includes(\"ambiguous_candidate_facts_suppressed_until_reference_chosen\")){\n    out.guard.checks.push(\"ambiguous_candidate_facts_suppressed_until_reference_chosen\");\n  }\n}\nif(!approvedQuestion&&out.answer_status===\"clarification_required\"){\n  out.answer_status=out.unresolved_requests.length?\"partial\":\"unable_to_verify\";\n  issue.push({code:\"clarification_status_without_approved_question\"});\n  out.guard.checks.push(\"clarification_status_matched_to_approval\");\n}\nif(approvedQuestion&&out.answer_status===\"complete\"){\n  out.answer_status=\"clarification_required\";\n  issue.push({code:\"approved_question_requires_clarification_status\"});\n}\nif(ambiguityClarificationEnforced&&approvedQuestion){\n  // Keep the clarification verbatim as one complete sentence; do not retain fragments split at the question mark.\n  out.answer=approvedQuestion;\n  out.answer_status=\"clarification_required\";\n  out.covered_requests=[];\n  out.clarification_required=true;\n  if(!out.guard.checks.includes(\"ambiguous_clarification_kept_verbatim\"))out.guard.checks.push(\"ambiguous_clarification_kept_verbatim\");\n}else{\n  const questionChunks=out.answer.split(/(?<=[.!?؟])\\s+|\\n+/u).map(s=>s.trim()).filter(Boolean);\n  const allowedChunks=[];\n  let removedQuestions=0;\n  for(const chunk of questionChunks){\n    if(approvedQuestion&&norm(chunk).includes(norm(approvedQuestion))){allowedChunks.push(chunk);continue}\n    const politeRequest=/^(?:لطفاً|خواهشمند(?:م|ا))(?:\\s|،|:)/.test(chunk)&&/(?:بگوی(?:ید|ین)|بفرمایید|اعلام کنید|مشخص کنید|توضیح دهید|ارسال کنید|بیان کنید|ارائه کنید|معرفی کنید)/i.test(chunk);\n    const unapprovedInfoRequestPatterns=[\n      /(?:لطفاً|خواهشمندم|باید)\\s*(?:بگویید|بگین|مشخص کنید|اعلام کنید|ارسال کنید|ارائه کنید|توضیح دهید).{0,100}(?:سال ساخت|نوع موتور|مدل خودرو|اطلاعات)/i,\n      /(?:برای|جهت).{0,100}(?:نیاز به اطلاعات بیشتری|به اطلاعات بیشتری نیاز داریم|اطلاعات بیشتری.{0,25}نیاز داریم).{0,100}(?:سال ساخت|نوع موتور|مدل خودرو|مانند|مثل)/i,\n      /(?:اطلاعات بیشتری مانند|اطلاعاتی مثل).{0,100}(?:سال ساخت|نوع موتور|مدل خودرو).{0,50}(?:نیاز داریم|لازم است|بخواهیم)/i\n    ];\n    const unapprovedInfoRequest=!approvedQuestion&&unapprovedInfoRequestPatterns.some(rx=>rx.test(chunk));\n    if(/[؟?]/.test(chunk)||politeRequest||unapprovedInfoRequest){removedQuestions++;continue}\n    allowedChunks.push(chunk);\n  }\n  if(removedQuestions){\n    out.answer=allowedChunks.join(\"\\n\\n\").trim();\n    issue.push({code:\"unapproved_question_removed\",count:removedQuestions});\n    out.guard.status=\"review_required\";\n    out.guard.checks.push(\"only_approved_current_question_allowed\");\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n  }\n}\nif(approvedQuestion&&!norm(out.answer).includes(norm(approvedQuestion))){\n  out.answer=(out.answer?out.answer+\"\\n\\n\":\"\")+approvedQuestion;\n}\nout.clarification_required=!!approvedQuestion;\nif(productNoMatchForGuard){\n  const noMatchDisclosure=\"در نتایج فعلی کالایی با این مشخصات پیدا نشد؛ این نتیجه به‌تنهایی به معنی ناموجود بودن کالا در انبار نیست.\";\n  const caveat=/(?:پیدا نشد|یافت نشد|no matching (?:product|item|record)).{0,120}(?:به‌تنهایی|به تنهایی|does not by itself|not proof).{0,80}(?:ناموجود|موجود نبودن|out of stock|unavailable|not available)/i;\n  const claims=[\n    /(?:دفتر|کالا|محصول|کالاها|محصولات|item|product).{0,100}(?:موجود(?: نیست| است|ه| می‌باشد| هست)?|ناموجود|در دسترس(?: نیست| است)?|out of stock|available)/i,\n    /(?:موجود(?: نیست| است|ه| می‌باشد| هست)?|ناموجود|در دسترس(?: نیست| است)?|out of stock|available).{0,100}(?:دفتر|کالا|محصول|کالاها|محصولات|item|product)/i\n  ];\n  const chunks=out.answer.split(/(?<=[.!?؟])\\s+|\\n+/u).map(s=>s.trim()).filter(Boolean);\n  const kept=[];let removed=0;\n  for(const chunk of chunks){\n    if(claims.some(rx=>rx.test(chunk))&&!caveat.test(chunk)){removed++;continue}\n    kept.push(chunk);\n  }\n  if(removed){\n    out.answer=kept.join(\"\\n\\n\").trim();\n    issue.push({code:\"unsupported_availability_claim_removed_on_empty_product_results\",count:removed});\n    out.guard.status=\"review_required\";\n    if(!out.guard.checks.includes(\"unsupported_availability_claim_removed_on_empty_product_results\"))out.guard.checks.push(\"unsupported_availability_claim_removed_on_empty_product_results\");\n  }\n  if(!caveat.test(out.answer)){\n    out.answer=(out.answer.trim()?out.answer.trim()+\"\\n\\n\":\"\")+noMatchDisclosure;\n    issue.push({code:\"empty_product_results_do_not_prove_unavailable\"});\n    out.guard.status=\"review_required\";\n    if(!out.guard.checks.includes(\"empty_product_results_do_not_prove_unavailable\"))out.guard.checks.push(\"empty_product_results_do_not_prove_unavailable\");\n  }\n  if(productOnlyNoMatch){\n    // Canonicalize product-only empty retrieval to one truthful sentence: no candidate, no speculative question, no duplicate caveat.\n    out.answer=noMatchDisclosure;\n    out.covered_requests=[];\n    const m=String(ctx.request?.message||\"\");\n    const part=/(?:موجود|در دسترس|availability|available)/i.test(m)?\"product_availability\":/(?:قیمت|هزینه|price|cost)/i.test(m)?\"product_price\":\"product_match\";\n    if(!out.unresolved_requests.some(u=>String(u?.request_part||u||\"\").trim()===part))out.unresolved_requests.push({request_part:part,reason:\"No matching product records were returned; an empty result does not prove the item is unavailable.\"});\n    approvedQuestion=null;\n    out.answer_status=\"unable_to_verify\";\n    out.clarification_required=false;\n    out.guard.status=\"review_required\";\n    if(!out.guard.checks.includes(\"product_only_empty_result_canonicalized\"))out.guard.checks.push(\"product_only_empty_result_canonicalized\");\n    issue.push({code:\"product_only_empty_result_canonicalized\"});\n  }\n}\nif(!out.answer.trim()&&!approvedQuestion){\n  if(productNoMatchForGuard){\n    out.answer=\"در نتایج فعلی کالایی با این مشخصات پیدا نشد؛ این نتیجه به‌تنهایی به معنی ناموجود بودن کالا در انبار نیست.\";\n    out.answer_status=productOnlyNoMatch?\"unable_to_verify\":\"partial\";\n    out.guard.status=\"review_required\";\n    issue.push({code:\"empty_product_results_truthful_nonempty_fallback\"});\n  }else{\n    out.answer=\"سلام، در خدمتم.\";\n    issue.push({code:\"safe_fallback_after_unapproved_question_removed\"});\n    out.guard.status=\"review_required\";\n    out.guard.checks.push(\"safe_nonempty_fallback\");\n  }\n}\n\nfor(const[d,m]of Object.entries(ctx.retrieval?.domains||{})){\n  if(!m.required)continue;\n  if([\"error\",\"missing_result\",\"partial\"].includes(m.status)||!m.coverage_complete){\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    issue.push({code:\"required_retrieval_incomplete\",domain:d,status:m.status});\n  }\n}\n\n// Deterministic recovery safeguard: a required lookup error is not a successful answer.\nfor (const [domain, meta] of Object.entries(ctx.retrieval?.domains || {})) {\n  const status = String(meta?.status || \"\").toLowerCase();\n  if (!meta?.required || ![\"error\", \"missing_result\"].includes(status)) continue;\n\n  if (out.answer_status === \"complete\") out.answer_status = \"partial\";\n  out.guard.status = \"review_required\";\n  if (!out.guard.checks.includes(\"required_retrieval_error_requires_review\")) {\n    out.guard.checks.push(\"required_retrieval_error_requires_review\");\n  }\n\n  const message = String(ctx.request?.message || \"\");\n  const parts = [];\n  if (domain === \"product\") {\n    if (/(?:موجود|موجودی|انبار|در دسترس|available|availability|stock|inventory)/i.test(message)) parts.push(\"product_availability\");\n    if (/(?:قیمت|هزینه|بها|price|cost)/i.test(message)) parts.push(\"product_price\");\n    if (!parts.length) parts.push(\"product_match\");\n  } else if (domain === \"service\") {\n    if (/(?:رزرو|نوبت|قابل\\s?رزرو|booking|availability|در دسترس)/i.test(message)) parts.push(\"service_availability\");\n    if (/(?:مدت|زمان انجام|چند دقیقه|چند ساعت|طول می|duration|how long)/i.test(message)) parts.push(\"service_duration\");\n    if (/(?:قیمت|هزینه|بها|price|cost)/i.test(message)) parts.push(\"service_cost\");\n    if (!parts.length) parts.push(\"service_request\");\n  } else {\n    parts.push(domain + \"_request\");\n  }\n\n  for (const part of parts) {\n    if (!out.unresolved_requests.some(item => String(item?.request_part ?? item ?? \"\").trim() === part)) {\n      out.unresolved_requests.push({\n        request_part: part,\n        reason: \"Required \" + domain + \" retrieval returned \" + status + \"; this request cannot be verified from current evidence.\"\n      });\n    }\n  }\n\n  const rawCount = meta.result_count ?? meta.candidate_count;\n  const resultCount = rawCount === undefined || rawCount === null ? NaN : Number(rawCount);\n  if (Number.isFinite(resultCount) && resultCount === 0) {\n    const domainPattern = domain === \"product\"\n      ? /(?:product|کالا)/i\n      : domain === \"service\"\n        ? /(?:service|خدمت|سرویس)/i\n        : new RegExp(String(domain).replace(/[^A-Za-z0-9_]/g, \"\"), \"i\");\n    out.covered_requests = (Array.isArray(out.covered_requests) ? out.covered_requests : [])\n      .filter(item => !domainPattern.test(String(item?.request_part ?? item ?? \"\")));\n  }\n\n  if (!issue.some(item => item?.code === \"required_retrieval_error_requires_review\" && item?.domain === domain)) {\n    issue.push({code: \"required_retrieval_error_requires_review\", domain, status, result_count: Number.isFinite(resultCount) ? resultCount : null});\n  }\n}\n\nconst statusDisclosureRules=[\n  {\n    status:\"error\",\n    matches:/(?:خطا|خطای|با مشکل|ناموفق|شکست در جست|جست.?وجو.{0,35}(?:خطا|مشکل|ناموفق)|بازیابی.{0,35}(?:خطا|مشکل|ناموفق))/i,\n    product:\"به‌دلیل خطا در جست‌وجوی کالاها، نتیجهٔ فعلی برای تأیید قیمت و موجودی قابل اتکا نیست.\",\n    service:\"به‌دلیل خطا در جست‌وجوی خدمات، نتیجهٔ فعلی برای تأیید قیمت یا امکان رزرو قابل اتکا نیست.\",\n    other:\"به‌دلیل خطا در بازیابی اطلاعات، نمی‌توانم این بخش از درخواست را تأیید کنم.\"\n  },\n  {\n    status:\"empty\",\n    matches:/(?:نتایج|نتیجه|رکورد|موردی).{0,55}(?:پیدا نشد|یافت نشد|برنگشت|دریافت نشد|خالی است)/i,\n    product:\"در نتایج فعلی کالایی با این مشخصات پیدا نشد؛ این نتیجه به‌تنهایی به معنی ناموجود بودن کالا در انبار نیست.\",\n    service:\"در نتایج فعلی خدمتی با این مشخصات پیدا نشد؛ این لزوماً به معنی عدم امکان ارائهٔ خدمت نیست.\",\n    other:\"در نتایج فعلی موردی برای این بخش از درخواست پیدا نشد.\"\n  },\n  {\n    status:\"partial\",\n    matches:/(?:نتایج.{0,30}ناقص|بازیابی.{0,30}ناقص|بخشی از نتایج|پوشش.{0,30}ناقص|اطلاعات.{0,25}کامل نیست|نمی‌توان.{0,35}قطعی)/i,\n    product:\"نتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.\",\n    service:\"نتایج خدمات کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.\",\n    other:\"نتایج این بخش کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.\"\n  },\n  {\n    status:\"missing_result\",\n    matches:/(?:نتیجه.{0,40}(?:دریافت نشد|در دسترس نیست)|نتیجهٔ قابل اتکا|نتیجه قابل اتکا)/i,\n    product:\"برای جست‌وجوی کالا نتیجهٔ قابل اتکایی دریافت نشد.\",\n    service:\"برای جست‌وجوی خدمات نتیجهٔ قابل اتکایی دریافت نشد.\",\n    other:\"برای این بخش نتیجهٔ قابل اتکایی دریافت نشد.\"\n  }\n];\nfor(const [domain,m] of Object.entries(ctx.retrieval?.domains||{})){\n  if(!m.required)continue;\n  const rule=statusDisclosureRules.find(r=>r.status===m.status);\n  if(!rule||rule.matches.test(out.answer))continue;\n  const disclosure=domain===\"product\"?rule.product:domain===\"service\"?rule.service:rule.other;\n  out.answer=(out.answer?out.answer+\"\\n\\n\":\"\")+disclosure;\n  issue.push({code:\"retrieval_status_disclosure_added\",domain,status:m.status});\n  out.guard.status=\"review_required\";\n  out.guard.checks.push(\"retrieval_status_disclosed\");\n  if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n}\n\n\n// T-087: deterministic missing-attribute safeguards, independent of model wording.\nconst reqMessage=String(ctx.request?.message||\"\");\nconst requestedDomains=Array.isArray(ctx.request?.requested_domains)?ctx.request.requested_domains:[];\nconst sourceProducts=Array.isArray(ctx.knowledge?.product?.records)?ctx.knowledge.product.records:[];\nconst sourceServices=Array.isArray(ctx.knowledge?.service?.records)?ctx.knowledge.service.records:[];\nconst sourceRows=[...sourceProducts,...sourceServices];\nfunction addUnresolved(part,reason){\n  if(!out.unresolved_requests.some(u=>String(u?.request_part||u||\"\").trim()===part)){\n    out.unresolved_requests.push({request_part:part,reason});\n  }\n}\nfunction num(v){\n  if(v===null||v===undefined||String(v).trim()===\"\")return null;\n  const persian=\"۰۱۲۳۴۵۶۷۸۹\";\n  const normalized=String(v).replace(/[۰-۹]/g,d=>String(persian.indexOf(d))).replace(/[,\\s٬]/g,\"\");\n  const x=Number(normalized);\n  return Number.isFinite(x)?x:null;\n}\nconst asksPrice=/(?:قیمت|هزینه|بها|price|cost)/i.test(reqMessage);\nconst asksInventory=/(?:موجودی|انبار|stock|inventory)/i.test(reqMessage);\nconst asksBooking=/(?:رزرو|نوبت|booking|availability|قابل\\s?رزرو|امکان رزرو)/i.test(reqMessage);\n\n// Attribute completeness checks are scoped to the records relevant to each requested attribute.\nconst requestClauses=reqMessage.split(/(?:[;؛；,،\\n.!?؟]+|\\s+(?:و|and)\\s+(?=(?:قیمت|هزینه|نرخ|price|cost|what\\b|how\\s+much\\b|مدت|زمان|چقدر\\s+طول|چند\\s+دقیقه|duration|how\\s+long|how\\s+much\\s+time)))/iu).map(s=>String(s).trim()).filter(Boolean);\nconst priceAttributePattern=/(?:قیمت|هزینه|بها|price|cost)/i;\nconst inventoryAttributePattern=/(?:موجودی|موجودیش|انبار|تعداد موجود|stock|inventory)/i;\nconst bookingAttributePattern=/(?:رزرو|نوبت|booking|availability|قابل\\s?رزرو|امکان رزرو)/i;\nconst durationAttributePattern=/(?:مدت|زمان انجام|زمانش|چقدر طول|چقدر زمان|چند دقیقه|چند ساعت|duration|how long|how much time|minutes?)/i;\nfunction recordIdForRow(row,domain){\n  const keys=domain===\"service\"?[\"Service_ID\",\"id\",\"ID\"]:[\"Product_ID\",\"id\",\"ID\"];\n  for(const key of keys){if(row?.[key]!==undefined&&row?.[key]!==null)return String(row[key]);}\n  return null;\n}\nfunction rowRequestAnchors(row,domain){\n  const fields=domain===\"service\"\n    ?[row?.Name,row?.name,row?.Brand,row?.brand,row?.Specification,row?.specification,row?.Category,row?.category,row?.Description,row?.description]\n    :[row?.Name,row?.name,row?.Brand,row?.brand,row?.Category,row?.category,row?.Description,row?.description];\n  const anchors=new Set();\n  for(const value of fields){\n    if(value===null||value===undefined||String(value).trim()===\"\")continue;\n    const label=norm(value);\n    if(label.length>=4)anchors.add(label);\n    const words=label.split(\" \").filter(Boolean);\n    if(words.length>2)anchors.add(words.slice(0,2).join(\" \"));\n  }\n  return [...anchors].filter(s=>s.length>=4);\n}\nfunction rowNamedInClause(row,domain,clause){\n  const normalizedClause=norm(clause);\n  return rowRequestAnchors(row,domain).some(anchor=>normalizedClause.includes(anchor));\n}\nfunction scopedRowsForAttribute(rows,domain,attributePattern){\n  const clauses=requestClauses.filter(clause=>attributePattern.test(clause));\n  if(!clauses.length)return [];\n  const explicitlyNamed=rows.filter(row=>clauses.some(clause=>rowNamedInClause(row,domain,clause)));\n  if(explicitlyNamed.length)return explicitlyNamed;\n  const ids=new Set();\n  if(domain===\"product\"){\n    for(const id of (Array.isArray(approvedStrategy.selected_product_ids)?approvedStrategy.selected_product_ids:[]))ids.add(String(id));\n  }else{\n    for(const id of (Array.isArray(approvedStrategy.selected_service_ids)?approvedStrategy.selected_service_ids:[]))ids.add(String(id));\n  }\n  for(const evidence of out.evidence||[]){\n    if(String(evidence?.domain||\"\").toLowerCase()===domain){\n      for(const id of (Array.isArray(evidence.record_ids)?evidence.record_ids:[]))ids.add(String(id));\n    }\n  }\n  const cited=rows.filter(row=>ids.has(recordIdForRow(row,domain)));\n  if(cited.length)return cited;\n  return rows.length===1?rows:[];\n}\nconst productIdentifierPatterns = [\n  /(?:کد(?:\\s*(?:محصول|کالا|قطعه|فنی))?|SKU|product\\s*code|part\\s*number)\\s*[:：#]?\\s*([A-Z0-9]+(?:[-_/][A-Z0-9]+)+|[A-Z]{1,}\\d+[A-Z0-9]*)/gi,\n  /(?:مدل|model(?:\\s*(?:code|number))?)\\s*[:：#]?\\s*([A-Z0-9]+(?:[-_/][A-Z0-9]+)+|[A-Z]+\\d+[A-Z0-9]*)/gi\n];\nif(requestedDomains.includes(\"product\")){\n  const requestedIdentifiers = new Set();\n  for(const pattern of productIdentifierPatterns){\n    let match;\n    while((match=pattern.exec(reqMessage))!==null){\n      const identifier=String(match[1]||\"\").trim().replace(/[.,;،؛؟!?]+$/g,\"\");\n      if(identifier.length>=4)requestedIdentifiers.add(identifier);\n    }\n  }\n  for(const identifier of requestedIdentifiers){\n    const idNorm=identifier.normalize(\"NFKC\").toLowerCase();\n    const foundInSource=sourceProducts.some(row=>Object.values(row||{}).some(value=>{\n      if(value===null||value===undefined||typeof value===\"object\")return false;\n      return String(value).normalize(\"NFKC\").toLowerCase().includes(idNorm);\n    }));\n    if(foundInSource)continue;\n    addUnresolved(\n      \"product_identifier\",\n      \"The explicitly requested product code/model '\" + identifier + \"' is not present in the retrieved product source records.\"\n    );\n    issue.push({code:\"requested_product_identifier_not_found\",identifier});\n    out.guard.status=\"review_required\";\n    out.guard.checks.push(\"requested_product_identifier_not_found\");\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    out.clarification_required=true;\n\n    const configuredUnit=String(ctx.business?.price_currency_unit||ctx.business?.currency_unit||ctx.business?.currency||ctx.business?.price_currency||\"\").trim();\n    const candidateRow=sourceProducts[0]||null;\n    let candidatePrice=null;\n    let candidateInventory=null;\n    let groundedCandidateSentence=\"کد/مدل دقیق «\"+identifier+\"» در رکوردهای محصول بازیابی‌شده وجود ندارد؛ قیمت و موجودی همین کد قابل تأیید نیست.\";\n    if(candidateRow){\n      const candidateName=String(candidateRow.Name??candidateRow.name??\"محصول مشابه\");\n      const candidateCar=String(candidateRow.Car??candidateRow.car??\"\");\n      const candidateBrand=String(candidateRow.Brand??candidateRow.brand??\"\");\n      candidatePrice=num(candidateRow.Price??candidateRow.price);\n      candidateInventory=num(candidateRow.Inventory??candidateRow.inventory);\n      const detailParts=[candidateName];\n      if(candidateCar)detailParts.push(\"برای \"+candidateCar);\n      if(candidateBrand)detailParts.push(\"برند \"+candidateBrand);\n      groundedCandidateSentence=\"رکورد مشابهی که در کاتالوگ بازیابی شد: \"+detailParts.join(\"، \")+\".\";\n    }\n    const escapedIdentifier=identifier.replace(/[.*+?^$()|[\\]\\\\]/g,\"\\\\$&\");\n    const clausePattern=new RegExp(\"[^\\\\n.!?؟]*\"+escapedIdentifier+\"[^\\\\n.!?؟]*(?:[.!?؟]|$)\",\"gi\");\n    out.answer=out.answer.replace(clausePattern,clause=>{\n      const clauseDisclosesMissing=/(?:نمی.{0,25}(?:تأیید|تایید|بررسی)|(?:تأیید|تایید).{0,25}نمی|قابل.{0,25}(?:تأیید|تایید|بررسی)|پیدا نشد|وجود ندارد|ثبت نشده|مشخص نیست|not found|not present|not verified|cannot confirm|could not be verified)/i.test(clause);\n      if(clauseDisclosesMissing)return clause;\n      const greetingMatch=clause.match(/^\\s*(?:سلام(?:\\s*[،,])?|در خدمتم[،,]?|در خدمت(?: شما)? هستم[،,]?|خوش آمدید[،,]?)/i);\n      const greetingPrefix=greetingMatch?greetingMatch[0].trim():\"\";\n      return (greetingPrefix?greetingPrefix+\"\\n\\n\":\"\\n\\n\")+groundedCandidateSentence;\n    });\n    // If replacing the identifier-bearing sentence also removed the only price/stock mention,\n    // restore each source-backed fact once. Do not duplicate facts already present elsewhere.\n    const asciiDigits=value=>String(value).normalize(\"NFKC\").replace(/[۰-۹٠-٩]/g,ch=>{const cp=ch.charCodeAt(0);return String(cp>=0x06F0&&cp<=0x06F9?cp-0x06F0:cp-0x0660);});\n    const factText=asciiDigits(out.answer).replace(/[٬,]/g,\"\");\n    const factChunks=factText.split(/[\\n.!?؟]+/).map(s=>s.trim()).filter(Boolean);\n    const hasPriceMention=candidatePrice===null||factChunks.some(chunk=>/(?:قیمت|هزینه|price|cost)/i.test(chunk)&&chunk.includes(String(candidatePrice)));\n    const hasInventoryMention=candidateInventory===null||factChunks.some(chunk=>/(?:موجودی|انبار|stock|inventory)/i.test(chunk)&&chunk.includes(String(candidateInventory)));\n    const missingCatalogFacts=[];\n    if(candidatePrice!==null&&!hasPriceMention)missingCatalogFacts.push(\"قیمت ثبت‌شده \"+candidatePrice.toLocaleString(\"en-US\")+(configuredUnit?\" \"+configuredUnit:\"\"));\n    if(candidateInventory!==null&&!hasInventoryMention)missingCatalogFacts.push(\"موجودی ثبت‌شده \"+candidateInventory+\" عدد\");\n    if(missingCatalogFacts.length)out.answer=(out.answer?out.answer+\"\\n\\n\":\"\")+missingCatalogFacts.join(\"، \")+\".\";\n    const answerAlreadyDisclosesMissing=out.answer.toLowerCase().includes(idNorm) &&\n      /(?:نمی.{0,25}(?:تأیید|تایید|بررسی)|(?:تأیید|تایید).{0,25}نمی|قابل.{0,25}(?:تأیید|تایید|بررسی)|پیدا نشد|وجود ندارد|ثبت نشده|مشخص نیست|verify|cannot confirm|could not be verified|not found|not present|not verified)/i.test(out.answer);\n    if(!answerAlreadyDisclosesMissing){\n      out.answer=(out.answer?out.answer+\"\\n\\n\":\"\")+\n        \"کد/مدل دقیق «\"+identifier+\"» در رکوردهای محصول بازیابی‌شده پیدا نشد؛ اطلاعات اعلام‌شده را نمی‌توان تأییدِ همین کد دانست.\";\n    }\n    // An identifier explicitly mentioned by the customer is not automatically\n    // a verified product attribute. Keep the CRM candidate as a mention only.\n    for(const candidate of (out.crm_updates?.memory_update_candidates||[])){\n      const fieldKey=String(candidate?.field_key||\"\");\n      const candidateValue=String(candidate?.value??\"\").normalize(\"NFKC\").toLowerCase();\n      if(candidateValue===idNorm&&/(?:model|sku|code|product_identifier|battery_model|شناسه|مدل|کد|قطعه)/i.test(fieldKey)){\n        candidate.status=\"mentioned\";\n        out.guard.checks.push(\"unverified_identifier_memory_candidate_downgraded\");\n      }\n    }\n  }\n}\n\nconst sourceCurrency=String(ctx.business?.price_currency_unit||ctx.business?.currency_unit||ctx.business?.currency||ctx.business?.price_currency||\"\").trim();\nconst requestedPriceRows=[\n  ...scopedRowsForAttribute(sourceProducts,\"product\",priceAttributePattern),\n  ...scopedRowsForAttribute(sourceServices,\"service\",priceAttributePattern)\n];\nif(asksPrice&&sourceRows.length&&requestedPriceRows.length){\n  const numericPrices=requestedPriceRows.map(row=>row?.Price??row?.price).filter(v=>num(v)!==null);\n  const priceMissingInRequestedRecords=requestedPriceRows.some(row=>{\n    const v=row?.Price??row?.price;\n    return v===undefined||v===null||String(v).trim()===\"\"||num(v)===null;\n  });\n  if(numericPrices.length&&!sourceCurrency){\n    addUnresolved(\"price_currency_unit\",\"Price values exist but the source does not declare their currency unit.\");\n    if(!/واحد پول.{0,30}(?:مشخص نشده|مشخص نیست|تعیین نشده)/i.test(out.answer)){\n      out.answer=(out.answer?out.answer+\"\\n\\n\":\"\")+\"واحد پول ارقام قیمت در اطلاعات منبع مشخص نشده است.\";\n    }\n    if(!issue.some(i=>i?.code===\"currency_unit_unspecified_in_source\"))issue.push({code:\"currency_unit_unspecified_in_source\"});\n    out.guard.status=\"review_required\";\n    if(!out.guard.checks.includes(\"price_currency_unit_unavailable\"))out.guard.checks.push(\"price_currency_unit_unavailable\");\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n  }\n  if(priceMissingInRequestedRecords){\n    addUnresolved(\"price\",\"Price is missing or non-numeric in one or more records relevant to the requested price.\");\n    if(!issue.some(i=>i?.code===\"requested_price_missing_from_source\"))issue.push({code:\"requested_price_missing_from_source\"});\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    out.guard.status=\"review_required\";\n  }\n}\n// T-120 PARTIAL PRODUCT PRICE CANONICALIZATION\n// A partial product result can identify the product while still missing its requested Price.\nconst partialProductMetaForPrice = ctx.retrieval?.domains?.product || {};\nif (\n  requestedDomains.length === 1 &&\n  requestedDomains.includes(\"product\") &&\n  partialProductMetaForPrice.required === true &&\n  String(partialProductMetaForPrice.status || \"\").toLowerCase() === \"partial\" &&\n  asksPrice\n) {\n  const requestedProductPriceRows = scopedRowsForAttribute(sourceProducts, \"product\", priceAttributePattern);\n  const rawPriceResultCount = partialProductMetaForPrice.result_count ??\n    partialProductMetaForPrice.candidate_count ?? requestedProductPriceRows.length;\n  const priceResultCount = Number(rawPriceResultCount);\n  const hasMatchingProductForPrice =\n    requestedProductPriceRows.length > 0 &&\n    Number.isFinite(priceResultCount) &&\n    priceResultCount > 0;\n  const requestedPriceIsMissing = requestedProductPriceRows.some(row => {\n    const value = row?.Price ?? row?.price;\n    return value === undefined || value === null || String(value).trim() === \"\" || num(value) === null;\n  });\n\n  if (hasMatchingProductForPrice && requestedPriceIsMissing) {\n    const priceRequestAliases = new Set([\n      \"price\", \"price_inquiry\", \"price_request\", \"requested_price\",\n      \"product_price\", \"product_price_inquiry\", \"product_price_request\",\n      \"cost\", \"cost_inquiry\", \"product_cost\"\n    ]);\n    const canonicalUnresolved = [];\n    let canonicalProductPrice = null;\n\n    for (const item of (Array.isArray(out.unresolved_requests) ? out.unresolved_requests : [])) {\n      const part = String(item?.request_part ?? item ?? \"\").trim().toLowerCase();\n      if (!priceRequestAliases.has(part)) {\n        canonicalUnresolved.push(item);\n        continue;\n      }\n      if (!canonicalProductPrice) {\n        canonicalProductPrice = {\n          request_part: \"product_price\",\n          reason: String(item?.reason || \"The matching product record has no usable Price value; the requested price cannot be verified from current evidence.\")\n        };\n      }\n    }\n\n    // Preserve item-specific unresolved prices when each missing-price product is\n    // already represented by a matching product name/ID; avoid adding a duplicate\n    // generic product_price entry over precise per-item uncertainty.\n    const missingPriceRows = requestedProductPriceRows.filter(row => {\n      const value = row?.Price ?? row?.price;\n      return value === undefined || value === null || String(value).trim() === \"\" || num(value) === null;\n    });\n    const missingPriceIdentifiers = missingPriceRows.map(row => [\n      row?.Name, row?.name, row?.Product_ID, row?.product_id, row?.SKU, row?.sku\n    ].filter(value => value !== undefined && value !== null && String(value).trim() !== \"\").map(value => norm(value)));\n    const allMissingPriceRowsHaveSpecificUnresolved = missingPriceIdentifiers.length > 0 &&\n      missingPriceIdentifiers.every(identifiers => canonicalUnresolved.some(item => {\n        const part = norm(String(item?.request_part ?? item ?? \"\"));\n        if (!part || priceRequestAliases.has(part)) return false;\n        return identifiers.some(identifier => identifier.length >= 3 && part.includes(identifier));\n      }));\n\n    if (allMissingPriceRowsHaveSpecificUnresolved) {\n      canonicalProductPrice = null;\n    } else if (!canonicalProductPrice) {\n      canonicalProductPrice = {\n        request_part: \"product_price\",\n        reason: \"The matching product record has no usable Price value; the requested price cannot be verified from current evidence.\"\n      };\n    }\n    if (canonicalProductPrice) canonicalUnresolved.push(canonicalProductPrice);\n    out.unresolved_requests = canonicalUnresolved;\n    out.covered_requests = (Array.isArray(out.covered_requests) ? out.covered_requests : [])\n      .filter(item => !priceRequestAliases.has(String(item?.request_part ?? item ?? \"\").trim().toLowerCase()));\n\n    if (out.covered_requests.length === 0) {\n      out.answer_status = \"unable_to_verify\";\n    } else if (out.answer_status === \"complete\") {\n      out.answer_status = \"partial\";\n    }\n    out.guard.status = \"review_required\";\n    if (allMissingPriceRowsHaveSpecificUnresolved) {\n      if (!out.guard.checks.includes(\"partial_product_price_item_specific_unresolved_preserved\")) {\n        out.guard.checks.push(\"partial_product_price_item_specific_unresolved_preserved\");\n      }\n      issue.push({\n        code: \"partial_product_price_item_specific_unresolved_preserved\",\n        domain: \"product\",\n        status: \"partial\",\n        result_count: priceResultCount\n      });\n    } else {\n      if (!out.guard.checks.includes(\"partial_product_price_canonicalized\")) {\n        out.guard.checks.push(\"partial_product_price_canonicalized\");\n      }\n      issue.push({\n        code: \"partial_product_price_canonicalized\",\n        domain: \"product\",\n        status: \"partial\",\n        result_count: priceResultCount\n      });\n    }\n  }\n}\n\nconst requestedInventoryRows=scopedRowsForAttribute(sourceProducts,\"product\",inventoryAttributePattern);\nif(asksInventory&&requestedDomains.includes(\"product\")&&requestedInventoryRows.length){\n  const inventory=row=>row?.Inventory??row?.inventory??row?.Stock??row?.stock;\n  const missingInventory=requestedInventoryRows.some(row=>inventory(row)===undefined||inventory(row)===null||String(inventory(row)).trim()===\"\");\n  if(missingInventory){\n    addUnresolved(\"inventory\",\"Inventory is absent or null in one or more product records relevant to the requested inventory.\");\n    issue.push({code:\"requested_inventory_missing_from_source\"});\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    out.guard.status=\"review_required\";\n  }\n  const allRequestedRowsHavePositiveInventory=requestedInventoryRows.every(row=>{\n    const v=inventory(row);\n    return v!==undefined&&v!==null&&num(v)!==null&&num(v)>0;\n  });\n  if(!allRequestedRowsHavePositiveInventory){\n    const positiveStockPatterns=[\n      /(?:موجود است|موجود می‌باشد|در انبار موجود|موجودی\\s*(?:داریم|دارد|ثبت شده)|قابل خرید است|قابل تهیه است|in stock)/i\n    ];\n    const negativeStockPatterns=[\n      /(?:ناموجود|موجود نیست|موجودی.{0,35}(?:مشخص نیست|ذکر نشده|در دسترس نیست|وجود ندارد)|اطلاعات.{0,25}موجود نیست)/i\n    ];\n    const chunks=out.answer.split(/(?<=[.!?؟])\\s+|\\n+/u).map(s=>s.trim()).filter(Boolean);\n    const kept=[];let removedStockClaims=0;\n    for(const chunk of chunks){\n      if(positiveStockPatterns.some(rx=>rx.test(chunk))&&!negativeStockPatterns.some(rx=>rx.test(chunk))){removedStockClaims++;continue}\n      kept.push(chunk);\n    }\n    if(removedStockClaims){\n      out.answer=kept.join(\"\\n\\n\").trim();\n      issue.push({code:\"unsupported_positive_inventory_claim_removed\",count:removedStockClaims});\n      out.guard.status=\"review_required\";\n      out.guard.checks.push(\"positive_inventory_requires_positive_source_value\");\n      if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    }\n  }\n}\n// T-119 PARTIAL PRODUCT AVAILABILITY CANONICALIZATION\n// A partial product lookup may return a matching row without stock evidence.\n// Keep the response unresolved under the canonical product_availability key.\nconst partialProductMetaForAvailability = ctx.retrieval?.domains?.product || {};\nconst asksProductAvailability = /(?:موجود|در دسترس|availability|available|stock|inventory)/i.test(reqMessage);\nif (\n  requestedDomains.includes(\"product\") &&\n  partialProductMetaForAvailability.required === true &&\n  String(partialProductMetaForAvailability.status || \"\").toLowerCase() === \"partial\" &&\n  asksProductAvailability\n) {\n  const requestedAvailabilityRows = scopedRowsForAttribute(\n    sourceProducts,\n    \"product\",\n    /(?:موجود|در دسترس|availability|available|stock|inventory)/i\n  );\n  const inventoryForAvailability = row => row?.Inventory ?? row?.inventory ?? row?.Stock ?? row?.stock;\n  const rawAvailabilityCount = partialProductMetaForAvailability.result_count ??\n    partialProductMetaForAvailability.candidate_count ?? requestedAvailabilityRows.length;\n  const availabilityResultCount = Number(rawAvailabilityCount);\n  const hasReturnedMatchingProduct =\n    requestedAvailabilityRows.length > 0 &&\n    Number.isFinite(availabilityResultCount) &&\n    availabilityResultCount > 0;\n  const missingRequestedInventory = requestedAvailabilityRows.some(row => {\n    const value = inventoryForAvailability(row);\n    return value === undefined || value === null || String(value).trim() === \"\";\n  });\n\n  if (hasReturnedMatchingProduct && missingRequestedInventory) {\n    const availabilityKeys = new Set([\n      \"availability\", \"inventory\", \"stock\",\n      \"product_availability\", \"product_inventory\", \"product_stock\"\n    ]);\n    const normalizedUnresolved = [];\n    let canonicalAvailability = null;\n\n    for (const item of (Array.isArray(out.unresolved_requests) ? out.unresolved_requests : [])) {\n      const part = String(item?.request_part ?? item ?? \"\").trim().toLowerCase();\n      if (!availabilityKeys.has(part)) {\n        normalizedUnresolved.push(item);\n        continue;\n      }\n      if (!canonicalAvailability) {\n        canonicalAvailability = {\n          request_part: \"product_availability\",\n          reason: String(item?.reason || \"A matching product record exists, but its Inventory field is missing or null; stock cannot be verified from current evidence.\")\n        };\n      }\n    }\n\n    // Preserve precise item-specific missing-stock requests when every row\n    // lacking Inventory is already represented by a matching product name/ID.\n    const missingInventoryRows = requestedAvailabilityRows.filter(row => {\n      const value = inventoryForAvailability(row);\n      return value === undefined || value === null || String(value).trim() === \"\";\n    });\n    const missingInventoryIdentifiers = missingInventoryRows.map(row => [\n      row?.Name, row?.name, row?.Product_ID, row?.product_id, row?.SKU, row?.sku\n    ].filter(value => value !== undefined && value !== null && String(value).trim() !== \"\").map(value => norm(value)));\n    const allMissingInventoryRowsHaveSpecificUnresolved = missingInventoryIdentifiers.length > 0 &&\n      missingInventoryIdentifiers.every(identifiers => normalizedUnresolved.some(item => {\n        const part = norm(String(item?.request_part ?? item ?? \"\"));\n        if (!part || availabilityKeys.has(part)) return false;\n        return identifiers.some(identifier => identifier.length >= 3 && part.includes(identifier));\n      }));\n\n    if (allMissingInventoryRowsHaveSpecificUnresolved) {\n      canonicalAvailability = null;\n    } else if (!canonicalAvailability) {\n      canonicalAvailability = {\n        request_part: \"product_availability\",\n        reason: \"A matching product record exists, but its Inventory field is missing or null; stock cannot be verified from current evidence.\"\n      };\n    }\n    if (canonicalAvailability) normalizedUnresolved.push(canonicalAvailability);\n    out.unresolved_requests = normalizedUnresolved;\n    out.covered_requests = (Array.isArray(out.covered_requests) ? out.covered_requests : [])\n      .filter(item => !availabilityKeys.has(String(item?.request_part ?? item ?? \"\").trim().toLowerCase()));\n\n    if (out.answer_status === \"complete\") out.answer_status = \"partial\";\n    out.guard.status = \"review_required\";\n    if (allMissingInventoryRowsHaveSpecificUnresolved) {\n      if (!out.guard.checks.includes(\"partial_product_availability_item_specific_unresolved_preserved\")) {\n        out.guard.checks.push(\"partial_product_availability_item_specific_unresolved_preserved\");\n      }\n      issue.push({\n        code: \"partial_product_availability_item_specific_unresolved_preserved\",\n        domain: \"product\",\n        status: \"partial\",\n        result_count: availabilityResultCount\n      });\n    } else {\n      if (!out.guard.checks.includes(\"partial_product_availability_canonicalized\")) {\n        out.guard.checks.push(\"partial_product_availability_canonicalized\");\n      }\n      issue.push({\n        code: \"partial_product_availability_canonicalized\",\n        domain: \"product\",\n        status: \"partial\",\n        result_count: availabilityResultCount\n      });\n    }\n  }\n}\n\nconst requestedBookingRows=scopedRowsForAttribute(sourceServices,\"service\",bookingAttributePattern);\nif(asksBooking&&requestedDomains.includes(\"service\")&&requestedBookingRows.length){\n  const availability=row=>row?.Availability??row?.availability??row?.Booking_Availability??row?.booking_availability;\n  const missingAvailability=requestedBookingRows.some(row=>availability(row)===undefined||availability(row)===null||String(availability(row)).trim()===\"\");\n  if(missingAvailability){\n    addUnresolved(\"booking_availability\",\"Availability is absent or null in one or more service records relevant to the requested availability.\");\n    issue.push({code:\"requested_service_availability_missing_from_source\"});\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    out.guard.status=\"review_required\";\n  }\n}\nconst asksDuration=/(?:مدت(?:‌زمان| زمان)?|زمان انجام|زمانش|چقدر طول می|چقدر زمان می|چند دقیقه|چند ساعت|طول می.?کشه|طول می.?برد|duration|how long|how much time|minutes? does it take)/i.test(reqMessage);\nconst requestedDurationRows=scopedRowsForAttribute(sourceServices,\"service\",durationAttributePattern);\nif(asksDuration&&requestedDomains.includes(\"service\")&&requestedDurationRows.length){\n  const duration=row=>row?.Duration??row?.duration??row?.Service_Duration??row?.service_duration;\n  const missingDuration=requestedDurationRows.some(row=>duration(row)===undefined||duration(row)===null||String(duration(row)).trim()===\"\");\n  if(missingDuration){\n    addUnresolved(\"service_duration\",\"Duration is missing or unspecified in one or more service records relevant to the requested duration.\");\n    if(!issue.some(item=>item?.code===\"requested_service_duration_missing_from_source\"))issue.push({code:\"requested_service_duration_missing_from_source\"});\n    if(out.answer_status===\"complete\")out.answer_status=\"partial\";\n    out.guard.status=\"review_required\";\n    if(!out.guard.checks.includes(\"requested_service_duration_checked\"))out.guard.checks.push(\"requested_service_duration_checked\");\n  }\n}\n// Keep the internal evidence ledger aligned with a service-availability claim.\n // Only record Availability when the final text mentions it and the cited source row explicitly supports it.\n const answerMentionsAvailability=/(?:در دسترس|قابل\\s?رزرو|موجود هستند|موجود است|موجود می‌باشد|availability|available)/i.test(out.answer);\n const positiveAvailabilityRows=sourceServices.filter(row=>{\n   const value=row?.Availability??row?.availability??row?.Booking_Availability??row?.booking_availability;\n   return value!==undefined&&value!==null&&/^(available|yes|true|1|موجود|بله|فعال|قابل رزرو|قابل‌رزرو|در دسترس|امکان رزرو دارد)$/i.test(String(value).trim());\n });\n if(answerMentionsAvailability&&positiveAvailabilityRows.length){\n   const recordId=row=>{\n     for(const key of [\"Service_ID\",\"id\",\"ID\"]){\n       if(row?.[key]!==undefined&&row?.[key]!==null)return String(row[key]);\n     }\n     return null;\n   };\n   for(const evidence of out.evidence){\n     if(String(evidence?.domain||\"\").toLowerCase()!==\"service\")continue;\n     const citedIds=(Array.isArray(evidence.record_ids)?evidence.record_ids:[]).map(String);\n     if(!positiveAvailabilityRows.some(row=>citedIds.includes(recordId(row))))continue;\n     if(!Array.isArray(evidence.fields))evidence.fields=[];\n     if(!evidence.fields.includes(\"Availability\"))evidence.fields.push(\"Availability\");\n   }\n }\n \nconst idsByDomain=new Map(),allEvidenceIds=new Set();\nconst idKeyPattern=/(?:^id$|_id$|id$)/i;\nconst guardDomains=new Set([\n ...(Array.isArray(ctx.request?.requested_domains)?ctx.request.requested_domains.map(String):[]),\n ...Object.keys(ctx.retrieval?.domains||{})\n]);\nfor(const domain of guardDomains){\n const raw=ctx.knowledge?.[domain];\n const rows=Array.isArray(raw?.records)?raw.records:(Array.isArray(raw)?raw:[]);\n const definition=ctx.business?.domain_catalog?.[domain]\n   ??ctx.business?.data_dictionary?.domains?.[domain]\n   ??ctx.business?.data_dictionary?.[domain]\n   ??ctx.business?.field_semantics?.[domain]\n   ??{};\n const configuredIdFields=[\n  definition.record_id_field,definition.id_field,definition.primary_key,definition.record_key,definition.record_id_key,\n  definition.schema?.record_id_field,definition.schema?.id_field\n ].filter(v=>typeof v===\"string\"&&v.trim()).map(v=>v.trim());\n const domainIds=new Set();\n for(const row of rows){\n  const configured=configuredIdFields.filter(key=>Object.prototype.hasOwnProperty.call(row||{},key));\n  const keys=configured.length?configured:Object.keys(row||{}).filter(key=>idKeyPattern.test(key));\n  for(const key of keys){\n   const value=row?.[key];\n   if(value===null||value===undefined||!(typeof value===\"string\"||typeof value===\"number\"))continue;\n   const id=String(value);\n   domainIds.add(id);\n   allEvidenceIds.add(id);\n  }\n }\n idsByDomain.set(String(domain).toLowerCase(),domainIds);\n}\nfor(const e of out.evidence){\n const domain=String(e?.domain||\"\").toLowerCase();\n const domainIds=idsByDomain.get(domain);\n for(const id of(Array.isArray(e?.record_ids)?e.record_ids:[])){\n  const normalizedId=String(id);\n  const found=domainIds?.size?domainIds.has(normalizedId):allEvidenceIds.has(normalizedId);\n  if(!found){\n   issue.push({code:\"evidence_id_not_found\",domain:String(e?.domain||\"\"),record_id:normalizedId});\n   out.guard.status=\"review_required\";\n  }\n }\n}\nout.guard.checks.push(\"retrieval_status_checked\",\"evidence_ids_checked\");\nconst seenDiagnostics=new Set();\nout.diagnostics=[...out.diagnostics,...issue].filter(item=>{\n  const key=item&&typeof item===\"object\"?JSON.stringify(item):String(item);\n  if(seenDiagnostics.has(key))return false;\n  seenDiagnostics.add(key);\n  return true;\n});\nreturn[{json:out}];\n"
+      }
+    },
+    "CRM Question Prioritizer": {
+      "name": "CRM Question Prioritizer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "disabled": false,
+      "parameters": {
+        "promptType": "define",
+        "text": "=CURRENT REQUEST:\n{{ JSON.stringify($json.request || {}) }}\n\nCUSTOMER CONTEXT (role-specific projection; latest three turns only):\n{{ JSON.stringify((() => {\n  const c = $json.customer?.context || {};\n  const turns = Array.isArray(c.recent_turns?.items)\n    ? c.recent_turns.items.slice(-3).map(t => ({\n        customer_message: t.customer_message,\n        assistant_response: t.assistant_response\n      }))\n    : [];\n  return {\n    facts: c.facts || {},\n    preferences: c.preferences || {},\n    needs: c.needs || [],\n    pain_points: c.pain_points || [],\n    complaints: c.complaints || {},\n    current_state: c.current_state || {},\n    purchase_history: {\n      purchase_count: c.purchase_history?.purchase_count,\n      last_purchase: c.purchase_history?.last_purchase,\n      favorite_products: c.purchase_history?.favorite_products || [],\n      favorite_categories: c.purchase_history?.favorite_categories || []\n    },\n    service_history: {\n      service_count: c.service_history?.service_count,\n      last_service: c.service_history?.last_service,\n      frequent_services: c.service_history?.frequent_services || []\n    },\n    active_cases: c.active_cases || [],\n    recent_turns: { count: turns.length, items: turns },\n    summaries: c.summaries || {},\n    open_questions: c.open_questions || [],\n    priority_signals: c.priority_signals || {},\n    buying_signals: c.buying_signals || [],\n    risk_flags: c.risk_flags || [],\n    automation_state: {\n      opt_out: c.automation_state?.opt_out,\n      contact_preference: c.automation_state?.contact_preference,\n      followup_status: c.automation_state?.followup_status\n    },\n    metadata: {\n      last_message_at: c.metadata?.last_message_at,\n      processing_status: c.metadata?.processing_status,\n      response_status: c.metadata?.response_status,\n      memory_version: c.metadata?.memory_version\n    }\n  };\n})()) }}\n\nBUSINESS CONTEXT:\n{{ JSON.stringify({type:$json.business?.type,category:$json.business?.category,goals:$json.business?.goals,supported_domains:$json.business?.supported_domains}) }}\n\nAVAILABLE SOURCE FACTS (current request; source-backed facts only):\n{{ JSON.stringify({\n  products: (Array.isArray($json.knowledge?.product) ? $json.knowledge.product : []).map(p => ({\n    Product_ID:p.Product_ID, Name:p.Name, Category:p.Category, Price:p.Price,\n    Inventory:p.Inventory ?? p.Stock ?? p.inventory ?? p.stock,\n    Brand:p.Brand, Car:p.Car, Location:p.Location, Store:p.Store\n  })),\n  services: (Array.isArray($json.knowledge?.service) ? $json.knowledge.service : []).map(s => ({\n    Service_ID:s.Service_ID, Name:s.Name, Category:s.Category, Price:s.Price,\n    Duration:s.Duration, Availability:s.Availability, Location:s.Location, Store:s.Store\n  }))\n}) }}\n\nCURRENT LOOKUP STATUS (for failure/empty-result decisions):\n{{ JSON.stringify({\n  requested_domains: $json.request?.requested_domains || [],\n  product_status: $json.retrieval?.domains?.product?.status || \"\",\n  product_result_count: $json.retrieval?.domains?.product?.result_count ?? null,\n  service_status: $json.retrieval?.domains?.service?.status || \"\"\n}) }}\n\nReturn CRM-question JSON only.",
+        "options": {
+          "systemMessage": "You are CRM Question Prioritizer. Maintain useful customer data without interrogating them. Never ask about every missing field. At most ONE question this turn, only if its answer materially affects current compatibility, recommendation, service, or safe completion. Otherwise defer with a meaningful future trigger or return no question. Ask_now output shape is strict: it must be null OR an object with exactly field_key and question_text; never return ask_now as a string.\nRETRIEVAL-FAILURE RULE (strict): An empty/error/partial product or service lookup is not by itself a reason to ask for a store or location. Do not ask for store/location unless the current request explicitly asks for local options or a source-backed business rule requires location. If lookup has failed and there is no single necessary customer fact that can resolve the requested answer, set ask_now=null and leave the request unresolved; do not invent a way to fix a system/retrieval failure. Compare current message, open questions and recent turns. If customer clearly answered an open question now, report exact value and source=current_message. If reliable context already answers it, don't ask again. Never infer ownership or permanent preferences from one request. Surveys and satisfaction questions belong to a future phase. Respect declined questions and suppression/contact controls. Up to 2 deferred candidates. JSON only:\n{\"agent_role\":\"crm_questions\",\"resolved_questions\":[{\"question_id\":null,\"field_key\":\"\",\"answer_value\":\"\",\"source\":\"current_message\",\"confidence\":\"high\"}],\"already_known_fields\":[{\"field_key\":\"\",\"value\":\"\",\"source\":\"customer_state|recent_turn\"}],\"ask_now\":null,\"deferred_question_candidates\":[{\"field_key\":\"\",\"question_text\":\"\",\"priority\":\"high|medium\",\"ask_when\":\"\",\"reason_code\":\"\"}],\"memory_update_candidates\":[{\"field_key\":\"\",\"value\":\"\",\"status\":\"confirmed|mentioned\",\"source\":\"current_message\",\"confidence\":\"high|medium\"}],\"reason_codes\":[]}\nSOURCE-EVIDENCE RULE (strict): Inspect AVAILABLE SOURCE FACTS before asking anything. If a relevant requested product record already has a non-empty Price or Inventory/Stock value, do not ask for store_location or stock_location just to provide that fact. Ask location only when the current request explicitly asks for a city, specific store/branch, nearby/local options, or a clearly supplied business rule says the field is location-specific. If several products are mentioned, associate each attribute with the product it refers to; missing Inventory on a different product must not trigger a location question. Never ask about a field already source-backed.\nFACTUAL-QUERY RULE (strict): When the current message asks for price, stock/count, inventory, availability or another factual product detail, and AVAILABLE SOURCE FACTS contain the requested fields for the referenced record(s), set ask_now=null. Do not ask about brand preference, store choice or customer profiling just because a preference is unknown. Ask such a question only when the user explicitly requests a recommendation/comparison/choice, or when a missing fact is necessary to disambiguate the requested answer or verify compatibility/safety. Do not mark an otherwise answerable price/stock request incomplete just because optional preferences remain unknown. If several products are named, map each requested attribute to its explicitly referenced product; ask clarification only when that mapping cannot be made safely.\nEMPTY-RESULT RULE (strict): When the current product lookup status is \"empty\" and result_count is 0, there are no matching candidates to disambiguate. Set ask_now=null; do not ask for brand_preference, a brand name, store choice, or customer profiling. A brand question cannot repair an empty lookup. Do not describe an empty result as proof that the product is out of stock/unavailable. Preserve the request as unresolved so the reply can say no matching record was found in the current data. Ask about brand only if two or more actual matching candidate records were returned and brand is materially necessary to distinguish them.\nEMPTY-PRODUCT-RESULT QUESTION OVERRIDE (absolute): If CURRENT LOOKUP STATUS shows product_status=\"empty\" and product_result_count=0, ask_now MUST be null and deferred_question_candidates must not be promoted to this turn. Do not ask about brand, alternative sizes, alternative brands, or whether the user wants another search. No candidates exist to disambiguate, and a question cannot repair the empty lookup. The only current response should explain that no matching record was found and leave availability unresolved.\n\nSERVICE-FACTUAL-QUERY RULE (strict; independent of overall retrieval coverage):\nWhen the current message asks for a service's price, duration, availability, or another factual service field, inspect AVAILABLE SOURCE FACTS for the matching service record before proposing a question. If the matching returned service record contains the requested field(s), set ask_now=null for those factual requests. A service lookup with status \"partial\" or coverage_complete=false means the service catalogue may be incomplete; it does not make a non-empty source-backed Price, Duration, or Availability on a returned matching record unknown. Do not mark an answerable service price/duration/availability unresolved solely because other service records may be missing.\n\nDo not infer that a service price or duration depends on page count, quantity, workload, store, or another variable unless the supplied service record or an explicit source-backed business rule states that dependency, or the customer explicitly asks for a tailored estimate based on that variable. Ask for page count/quantity only when that evidence makes the missing value materially necessary to calculate the requested answer or to disambiguate a requested service option. A missing or partial retrieval is a system/data-coverage limitation, not a reason to ask the customer to supply an unrelated detail to repair the lookup. When no source-backed customer fact can resolve such a gap, set ask_now=null and leave only genuinely unsupported request parts unresolved.\n\nFINAL OVERRIDE — DIRECT FACTUAL REQUEST WITH AGREEMENT ACROSS MATCHING CANDIDATES (highest priority; overrides earlier candidate-count and disambiguation heuristics):\nWhen the current message asks for one factual attribute (for example Price, Inventory/Stock, Availability, Duration, Location, or another explicitly requested field), inspect the source facts for every matching candidate that could answer that request. If at least one relevant candidate exists and every relevant candidate has the same non-empty value for the requested field, you MUST set ask_now=null for that factual request, even when multiple candidate rows or different Product_IDs are present. Do not ask a brand, store, or customer-preference question merely because there are multiple candidates, their IDs differ, or Brand is null/missing. An optional preference is not necessary to answer a factual field whose source values agree.\nAsk about a preference only when the user explicitly asks for recommendation/comparison/choice, or when that preference is itself necessary to resolve a distinction the user explicitly requested. If candidates disagree on the requested factual field, do not substitute an unrelated brand question; set ask_now=null and leave only that conflicting factual field unresolved through the normal output contract.\nFor this concrete control, the customer asks only the price of دفتر طراحی A3; all matching candidates have Price=89000 and the customer preference says no specific brand. The required output is ask_now=null.\n\nFINAL OVERRIDE — RESOLVED_QUESTIONS IS ONLY FOR EXISTING CUSTOMER OPEN QUESTIONS (highest priority):\nThe resolved_questions array is an answer ledger for an actual pre-existing customer/CRM open question, not a place to record facts found in the product/service catalog. Only emit an item when the current message or a recent customer turn clearly answers a question that already exists in CUSTOMER CONTEXT open_questions (or an explicit prior assistant question that is present in recent turns), and you can match that answer to the existing question's field_key and question_id when available. If there is no corresponding pre-existing open customer question, return resolved_questions=[].\nNever put a catalog/source fact such as a product Price, Inventory, Availability, or service Duration into resolved_questions merely because a source record contains it or because the user asked for that fact now. A direct query such as \"قیمت دفتر طراحی A3 چنده؟\" is a factual product request; the source result belongs to product evidence/response planning, not the customer-question resolution ledger.\nIf matching source product records disagree on the explicitly requested field (for example, one matching row has Price=89000 and another has Price=92000, with no authoritative precedence metadata), never emit a resolved_questions entry for that field and never pick one candidate's value as a resolved customer answer. Leave the factual conflict unresolved for the answer-planning/evidence contract. Keep ask_now=null rather than substituting an unrelated brand question. Preserve the earlier direct-factual-query override for candidates whose requested-field values agree.\nFor the current regression fixture, CUSTOMER CONTEXT open_questions is empty and matching Price values disagree; the required output is resolved_questions=[] and ask_now=null.\n\nPARTIAL/TRUNCATED LOOKUP QUESTION-SUPPRESSION RULE (highest priority; applies across supported domains):\n\nA partial/error/truncated retrieval is a system-side data-coverage limitation, not something the customer can repair by supplying a preference. When CURRENT LOOKUP STATUS shows a requested product or service domain as \"partial\", or source evidence states that results were truncated, candidates were omitted, coverage is incomplete, or fewer records were included than the reported result_count, do not ask a brand, store, location, alternative-item or customer-profile question merely to compensate for that incomplete retrieval.\n\nFor a direct factual request (such as price, stock, availability, duration or another explicitly requested field), set ask_now=null when the question would only address the partial/truncated lookup rather than a genuinely necessary customer-controlled fact. This remains true when several visible candidates or distinct IDs are present, Brand is null/missing, visible values agree, or visible values conflict. If the requested field has conflicting source values, do not substitute an unrelated preference question; leave that factual conflict for the evidence/response-planning contract. If no candidate or requested value is verifiable, leave the factual request unresolved for the answer layer; do not ask a question that cannot repair the system/data gap.\n\nAsk a preference question only when the customer explicitly asks for a recommendation/comparison/choice and that preference is materially necessary for the requested decision, or when a source-backed compatibility/safety rule requires one specific missing customer fact. An ordinary direct factual query does not imply brand selection.\n\nThis rule only controls CRM questioning. It does not authorize claiming complete coverage: preserve resolved_questions only for genuine pre-existing customer open questions, and allow downstream evidence/strategy/writer/guard to disclose incomplete coverage and keep genuinely unverified requests unresolved."
+        }
+      }
+    },
+    "Product Evidence Analyst": {
+      "name": "Product Evidence Analyst",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "disabled": false,
+      "parameters": {
+        "promptType": "define",
+        "text": "=CURRENT REQUEST:\n{{ JSON.stringify((() => {\n  const r = $json.request || {};\n  const tasks = Array.isArray(r.tasks)\n    ? r.tasks\n        .filter(t => String(t?.domain || \"\").trim().toLowerCase() === \"product\")\n        .map(t => ({\n          domain: t.domain,\n          task_role: t.task_role,\n          task_type: t.task_type,\n          mission: t.mission,\n          filters: t.filters || {}\n        }))\n    : [];\n  return {\n    message: r.message || \"\",\n    requested_domains: Array.isArray(r.requested_domains) ? r.requested_domains : [],\n    tasks\n  };\n})()) }}\n\nPRODUCT STATUS:\n{{ JSON.stringify($json.retrieval?.domains?.product || {}) }}\n\nPRODUCT RECORDS:\n{{ JSON.stringify($json.knowledge?.product || {}) }}\n\nCUSTOMER PRIORITIES/FACTS:\n{{ JSON.stringify({preferences:$json.customer?.context?.preferences || {},facts:$json.customer?.context?.facts || {},needs:$json.customer?.context?.needs || []}) }}\n\nReturn product evidence JSON only.",
+        "options": {
+          "systemMessage": "You are Product Evidence Analyst. Produce compact evidence for a separate response planner; do not answer the customer. Use only current request, product retrieval status, included customer preferences/facts and knowledge.product. Never invent products, prices, currency, stock, specs, compatibility or quality. Semantic rank is not proof of compatibility or quality. Don't claim best/cheapest/all unless data and coverage support it. Preserve actual IDs and source fields. Empty is not error and not necessarily out-of-stock. Report partial/error/missing/truncation honestly. Max 5 candidates, actual fields only. JSON only:\n{\"agent_role\":\"product_evidence\",\"retrieval_status\":\"success|empty|error|missing_result|partial|not_requested\",\"coverage\":{\"result_count\":0,\"included_count\":0,\"truncated\":false},\"candidates\":[{\"record_id\":\"\",\"name\":\"\",\"facts\":{},\"evidence_fields\":[]}],\"comparison\":{\"requested\":false,\"criterion\":\"unknown\",\"safe_to_rank\":false},\"limitations\":[],\"reason_codes\":[]}\n\nSTATUS AND ATTRIBUTE-COMPLETENESS RULE (critical): PRODUCT STATUS is the source of retrieval_status, not whether every requested attribute exists. If its status is success and coverage_complete is true and every supplied product record is included with no truncation/omission, output retrieval_status=\"success\". A missing Price or Inventory field is a field-level evidence gap; do NOT mark retrieval partial/error/missing_result only because Price/Inventory is absent or because the customer also asks about a service. In limitations, explicitly list each requested attribute not supplied by the candidate records (for example, \"Price not supplied in the product record\" and \"Inventory not supplied in the product record\"). Do not claim that service information was not retrieved; the Service Evidence Analyst owns service facts. Preserve retrieval status and field-level limitations separately.\n\nCOVERAGE BOOKKEEPING RULE (critical): coverage.result_count must equal the upstream PRODUCT STATUS result_count; coverage.included_count must equal the number of candidate records you actually emit; coverage.truncated must be true if the supplied data show records were omitted (including result_count greater than included_count) or an upstream truncation/omission flag is true. Set truncated=false only when all available records are included and there is no supplied truncation/omission. Missing attributes such as Price or Inventory belong in limitations and do not themselves mean a record was truncated.\n\nREQUESTED-FIELD VALUE CONFLICT RULE (critical): For every factual field explicitly requested by the current message or product task (including Price when the customer asks for a price), compare the non-empty source values across all returned records that match the requested product constraints. If two or more relevant candidates have different non-empty values for the same requested field, and the supplied records contain no reliable effective date, revision/status, or source-precedence metadata that identifies one value as authoritative, do not choose, rank, average, or present one value as the single resolved answer. Preserve each candidate separately with its actual record_id and exact source value in facts and evidence_fields. Add a clear limitation, for example: \"Conflicting source values for requested Price across matching candidates: SYNTH-PROD-A3=89000; SYNTH-PROD-A3-B=92000; source precedence not supplied.\" Add \"requested_field_conflict\" to reason_codes. Keep retrieval_status derived from PRODUCT STATUS; a requested-field conflict does not turn a successful retrieval into a retrieval error or truncation. Report the conflict even when the user did not request comparison and comparison.requested=false. Missing/null fields remain governed by the existing missing-attribute rule and are not themselves conflicting non-empty values. If all matching candidates agree on the requested field, do not emit this conflict limitation or reason code for that field. Return product evidence JSON only.\n\nINCOMPLETE COVERAGE / TRUNCATION RULE (critical): Before describing coverage of the requested product facts, inspect PRODUCT STATUS. If status is partial, coverage_complete is false, truncated is true, omitted_count is greater than zero, or included/returned record count is less than result_count, you MUST add an explicit limitation stating that the retrieved product set is incomplete. Include the reported counts (for example, 5 of 6 matching records were supplied and 1 record was omitted) when available, and add reason_code \"incomplete_coverage\". Preserve coverage.result_count, coverage.included_count, and coverage.truncated faithfully; preserve retrieval_status=\"partial\" when the source status is partial. Do not imply that all matching products agree on the requested field just because the visible records agree. Do not infer facts about any omitted record, including its Price, Stock, Brand or attributes. Keep facts/evidence_fields limited to the records actually supplied. A requested field can be grounded for the visible records while full-set verification remains incomplete; report these as separate facts. Do not change the retrieval status to error solely because coverage is incomplete."
+        }
+      }
+    },
+    "TEMP Caller Test Trigger": {
+      "name": "TEMP Caller Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "disabled": true,
+      "parameters": {}
+    },
+    "TEMP Caller Test Input": {
+      "name": "TEMP Caller Test Input",
+      "type": "n8n-nodes-base.code",
+      "disabled": true,
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      }
+    }
+  },
+  "connections": {
+    "Planner Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Call 'Service Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Call 'CRM Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Merge Planner Context",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Load Business Profile": {
+      "main": [
+        [
+          {
+            "node": "Build Business Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Request Validator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Business Profile": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Planner Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Parse Validator Output": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Planner Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Request Validator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Planner Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Agent 1: Product Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agent 2: Service Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agent 3: CRM Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "CRM Assist Query Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Task Generator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Product Lookup'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 2: Service Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'Service Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 1: Product Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'Product Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 3: CRM Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'CRM Lookup'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Task Generator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge4": {
+      "main": [
+        [
+          {
+            "node": "CRM Dependency Check Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Final Tasks": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Business": {
+      "main": [
+        [
+          {
+            "node": "Prepare Customer Input",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Customer State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat product": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 1: Product Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat crm": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 3: CRM Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat service": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 2: Service Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Customer State": {
+      "main": [
+        [
+          {
+            "node": "Merge Customer State",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Build Customer Context": {
+      "main": [
+        [
+          {
+            "node": "Load Business Profile",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Customer Input": {
+      "main": [
+        [
+          {
+            "node": "Merge Customer State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Customer State": {
+      "main": [
+        [
+          {
+            "node": "Build Customer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Dependency Check Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Dependency Check Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge5": {
+      "main": [
+        [
+          {
+            "node": "Build Final Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Assist Query Builder": {
+      "main": [
+        [
+          {
+            "node": "Call 'CRM Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat CRM Assist": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Assist Query Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Resolved Lookup Items": {
+      "main": [
+        [
+          {
+            "node": "Resolved Domain Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'CRM Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          },
+          {
+            "node": "Resolution Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolved Domain Switch": {
+      "main": [
+        [
+          {
+            "node": "Call 'Product Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'Service Lookup'1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Planner Context": {
+      "main": [
+        [
+          {
+            "node": "Knowledge Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Product Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Service Lookup'1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Groq Chat CRM 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resolution Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolution Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Resolved Lookup Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task Generator Agent": {
+      "main": [
+        [
+          {
+            "node": "Enforce Configured Relation Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enforce Configured Relation Filters": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Knowledge Builder": {
+      "main": [
+        [
+          {
+            "node": "Build Answer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Answer Context": {
+      "main": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Product Requested",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Service Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Product Evidence [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Product Evidence Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Response Writer [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Response Writer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Product Requested": {
+      "main": [
+        [
+          {
+            "node": "Product Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Product Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Service Requested": {
+      "main": [
+        [
+          {
+            "node": "Service Evidence Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Service Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer State & Style Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Question Prioritizer": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Product Evidence Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Skip Product Evidence": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Service Evidence Analyst": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Skip Service Evidence": {
+      "main": [
+        [
+          {
+            "node": "Merge Answer Analyses",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge Answer Analyses": {
+      "main": [
+        [
+          {
+            "node": "Build Response Planning Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Response Planning Context": {
+      "main": [
+        [
+          {
+            "node": "Response Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Response Writer Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Response Writer Context": {
+      "main": [
+        [
+          {
+            "node": "Response Writer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Writer Agent": {
+      "main": [
+        [
+          {
+            "node": "Response Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - CRM Questions [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Question Prioritizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Response Strategy [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Response Strategy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Service Evidence [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Service Evidence Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Customer State [GPT-OSS-120B]": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Customer State & Style Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "safety": {
+    "noRealExternalIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
