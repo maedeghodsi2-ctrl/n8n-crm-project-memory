@@ -1,0 +1,225 @@
+{
+  "snapshot_type": "synthetic_baseline_fixture",
+  "test_id": "T-147",
+  "revision": "r0_no_prompt_or_node_changes",
+  "capturedAt": "2026-10-13T05:01:19.514Z",
+  "purpose": "Baseline test whether a novel business domain and its arbitrary source fields can flow through the existing answer-only path unchanged.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "4bc9778a-3a49-41f3-a607-bf79a40b1595",
+    "updatedAt": "2026-10-13T04:54:04.704Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "preflight_checks": {
+    "baselineVersion": true,
+    "inactive": true,
+    "unpublished": true,
+    "triggerCountZero": true,
+    "nodeCount71": true,
+    "tempTriggerDisabled": true,
+    "tempInputDisabled": true,
+    "originalInputCode": true,
+    "originalRoute": true,
+    "guardDisconnected": true
+  },
+  "synthetic_test": {
+    "hypothesis": "The current answer path is domain-neutral and can use workspace.Hourly_Rate plus a business-supplied domain_catalog without node/prompt changes.",
+    "scenario": "A synthetic meeting-space business supplies requested domain workspace and a single source record with Hourly_Rate=250000, meaning hourly rental rate in تومان/hour.",
+    "payload": {
+      "contract_version": "retrieval-aggregation/1.0.0",
+      "request": {
+        "user_id": "synthetic-t147",
+        "message": "اجاره ساعتی اتاق جلسه آبی چقدر است؟",
+        "user_profile": "synthetic_test",
+        "action": "planner",
+        "reason": "business_request",
+        "tasks": [
+          {
+            "domain": "workspace",
+            "task_role": "required",
+            "task_type": "search",
+            "mission": "Report the source-backed hourly rental rate for the specifically requested meeting room. Use only the supplied matching record and its declared field meaning/unit; do not infer a rate or convert units.",
+            "filters": {
+              "Name": "اتاق جلسه آبی",
+              "attribute": "Hourly_Rate"
+            },
+            "execution_route": "workspace"
+          }
+        ],
+        "requested_domains": [
+          "workspace"
+        ]
+      },
+      "business": {
+        "id": "SYNTH-T147",
+        "name": "مرکز جلسات نمونه",
+        "type": "meeting_space",
+        "category": "فضای جلسه",
+        "price_currency_unit": "تومان",
+        "summary": "Synthetic meeting-room business for a domain-neutral answer-layer baseline test.",
+        "areas": [
+          "فضاهای جلسات"
+        ],
+        "goals": [],
+        "response_preferences": {
+          "tone": "professional",
+          "length": "short",
+          "greeting_enabled": false,
+          "emoji_enabled": false,
+          "offer_help": false
+        },
+        "supported_domains": [
+          "workspace"
+        ],
+        "domain_catalog": {
+          "workspace": {
+            "label": "اتاق‌های قابل اجاره",
+            "description": "Meeting rooms rented by the hour",
+            "record_name_field": "Name",
+            "fields": {
+              "Hourly_Rate": {
+                "label": "نرخ اجاره ساعتی",
+                "semantic_type": "rate_per_time",
+                "unit": "تومان در ساعت"
+              },
+              "Capacity": {
+                "label": "ظرفیت نفرات",
+                "semantic_type": "count",
+                "unit": "نفر"
+              },
+              "Facilities": {
+                "label": "امکانات",
+                "semantic_type": "list"
+              }
+            }
+          }
+        }
+      },
+      "customer": {
+        "user_id": "synthetic-t147",
+        "exists": false,
+        "status": "new",
+        "flow": "synthetic_test",
+        "context": {
+          "profile": {
+            "test_only": true
+          },
+          "facts": {},
+          "preferences": {
+            "language": "Persian"
+          },
+          "needs": [],
+          "pain_points": [],
+          "complaints": [],
+          "current_state": {
+            "stage": "inquiry"
+          },
+          "purchase_history": [],
+          "service_history": [],
+          "active_cases": [],
+          "recent_turns": {
+            "count": 0,
+            "items": []
+          },
+          "summaries": {
+            "conversation_summary": "Synthetic T-147 workspace rental inquiry.",
+            "memory_summary": "",
+            "customer_insights": ""
+          },
+          "open_questions": [],
+          "priority_signals": [],
+          "buying_signals": [],
+          "risk_flags": [],
+          "automation_state": {},
+          "metadata": {
+            "test_only": true
+          }
+        }
+      },
+      "retrieval": {
+        "status": "success",
+        "required_retrieval_complete": true,
+        "requested_domains": [
+          "workspace"
+        ],
+        "required_domains": [
+          "workspace"
+        ],
+        "domains": {
+          "workspace": {
+            "status": "success",
+            "requested": true,
+            "required": true,
+            "coverage_complete": true,
+            "has_failures": false,
+            "result_count": 1,
+            "searches": [
+              {
+                "status": "success",
+                "query": "اتاق جلسه آبی",
+                "record_ids": [
+                  "SYNTH-WS-R1"
+                ],
+                "result_count": 1,
+                "returned_count": 1,
+                "omitted_count": 0,
+                "truncated": false
+              }
+            ]
+          }
+        },
+        "issues": []
+      },
+      "knowledge": {
+        "workspace": [
+          {
+            "Workspace_ID": "SYNTH-WS-R1",
+            "Name": "اتاق جلسه آبی",
+            "Hourly_Rate": 250000,
+            "Capacity": 8,
+            "Facilities": [
+              "وایت‌برد",
+              "نمایشگر"
+            ]
+          }
+        ],
+        "found_domains": [
+          "workspace"
+        ],
+        "retrieval_diagnostics": {
+          "input_item_count": 1,
+          "requested_domains": [
+            "workspace"
+          ],
+          "domain_attempt_counts": {
+            "workspace": 1
+          },
+          "domain_result_counts": {
+            "workspace": 1
+          },
+          "has_failures": false,
+          "issues": []
+        }
+      }
+    },
+    "temporary_test_code": "const payload = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"synthetic-t147\",\"message\":\"اجاره ساعتی اتاق جلسه آبی چقدر است؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"workspace\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Report the source-backed hourly rental rate for the specifically requested meeting room. Use only the supplied matching record and its declared field meaning/unit; do not infer a rate or convert units.\",\"filters\":{\"Name\":\"اتاق جلسه آبی\",\"attribute\":\"Hourly_Rate\"},\"execution_route\":\"workspace\"}],\"requested_domains\":[\"workspace\"]},\"business\":{\"id\":\"SYNTH-T147\",\"name\":\"مرکز جلسات نمونه\",\"type\":\"meeting_space\",\"category\":\"فضای جلسه\",\"price_currency_unit\":\"تومان\",\"summary\":\"Synthetic meeting-room business for a domain-neutral answer-layer baseline test.\",\"areas\":[\"فضاهای جلسات\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"workspace\"],\"domain_catalog\":{\"workspace\":{\"label\":\"اتاق‌های قابل اجاره\",\"description\":\"Meeting rooms rented by the hour\",\"record_name_field\":\"Name\",\"fields\":{\"Hourly_Rate\":{\"label\":\"نرخ اجاره ساعتی\",\"semantic_type\":\"rate_per_time\",\"unit\":\"تومان در ساعت\"},\"Capacity\":{\"label\":\"ظرفیت نفرات\",\"semantic_type\":\"count\",\"unit\":\"نفر\"},\"Facilities\":{\"label\":\"امکانات\",\"semantic_type\":\"list\"}}}}},\"customer\":{\"user_id\":\"synthetic-t147\",\"exists\":false,\"status\":\"new\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"Synthetic T-147 workspace rental inquiry.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true}}},\"retrieval\":{\"status\":\"success\",\"required_retrieval_complete\":true,\"requested_domains\":[\"workspace\"],\"required_domains\":[\"workspace\"],\"domains\":{\"workspace\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"searches\":[{\"status\":\"success\",\"query\":\"اتاق جلسه آبی\",\"record_ids\":[\"SYNTH-WS-R1\"],\"result_count\":1,\"returned_count\":1,\"omitted_count\":0,\"truncated\":false}]}},\"issues\":[]},\"knowledge\":{\"workspace\":[{\"Workspace_ID\":\"SYNTH-WS-R1\",\"Name\":\"اتاق جلسه آبی\",\"Hourly_Rate\":250000,\"Capacity\":8,\"Facilities\":[\"وایت‌برد\",\"نمایشگر\"]}],\"found_domains\":[\"workspace\"],\"retrieval_diagnostics\":{\"input_item_count\":1,\"requested_domains\":[\"workspace\"],\"domain_attempt_counts\":{\"workspace\":1},\"domain_result_counts\":{\"workspace\":1},\"has_failures\":false,\"issues\":[]}}};\nreturn [{ json: payload }];",
+    "expected_if_generic": "Build Answer Context preserves workspace retrieval status, knowledge record and domain_catalog; Strategy/Writer can answer from record evidence through the generic path without product/service-specific assumptions.",
+    "expected_baseline_risk": "The current fixed-domain context builder/evidence branches may omit workspace evidence. Treat the run as diagnostic; do not patch while the result is in flight."
+  },
+  "scope": {
+    "no_real_retrieval": true,
+    "no_sheets_crm_qdrant": true,
+    "no_outbound_message": true,
+    "no_publish": true,
+    "no_prompt_or_node_changes": true
+  },
+  "safety": {
+    "tempNodesCurrentlyDisabled": true,
+    "guardDisconnected": true,
+    "workflowInactive": true
+  }
+}
