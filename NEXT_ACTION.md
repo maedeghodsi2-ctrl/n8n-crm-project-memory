@@ -1,13 +1,13 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-192 PASS; T-193 next (Execution 2486; 2026-10-13)
+## Latest checkpoint — T-193 PASS; T-194 next (Execution 2487; 2026-10-13)
 
-T-190, T-191 (retry 2485) and T-192 have now verified the three nonempty source fallbacks: `domain_configs.<domain>.source`, `data_sources.<domain>.source_name`, and `data_sources.<domain>.source`. All three emitted the expected three-task JSON and `optional_domains=["policy_catalog"]`.
+T-190, T-191 retry 2485 and T-192 verified each nonempty source fallback. T-193 verified the negative boundary: source_name and source both set to empty strings, with config.source absent, caused service_catalog to be excluded before model input. Output had exactly asset_catalog|required and policy_catalog|optional; `optional_domains=["policy_catalog"]`.
 
-T-192 cleanup/read-back PASS: version `f9d5c552-0b58-4540-a09a-99d4416bf10f`, 72 nodes / 90 edges, inactive/unpublished. All node configurations and edges match pretest exactly; TEMP nodes/code/routes restored; prompt/model and Customer State cap 768 unchanged; fail-closed Switch routes intact, Response Guard disconnected.
+Cleanup/read-back PASS at version `ba6e8db3-af24-45ad-87aa-4e5fd8cc36e8`: 72 nodes / 90 edges, inactive/unpublished; all node configs and graph edges match pretest exactly. TEMP nodes/code/routes restored; prompt/model unchanged, Customer State cap 768, fail-closed Switch routes intact, Response Guard disconnected.
 
-## Next action — T-193 empty-source truthiness
-Required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Configure asset_catalog/policy_catalog normally. For service_catalog, keep a complete retrieval-ready domain config but omit `domain_configs.service_catalog.source`. In `data_sources.service_catalog`, set `source_name=""` and `source=""` (both present but empty). Expected: the source predicate rejects service_catalog before model input, leaving exactly asset_catalog|required and policy_catalog|optional; `optional_domains=["policy_catalog"]`. Save a full pretest snapshot, use the direct TEMP→Task Generator path with terminal output, keep prompt/model fixed, and restore/compare all nodes/edges after execution.
+## Next action — T-194 record_id-only readiness marker
+Required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Fully configure asset_catalog/policy_catalog. For service_catalog, define a nonempty source in data_sources, and in domain_configs include `record_id="Service_ID"`, filter_fields and task_types, but omit `retrieval`, `result_fields`, and config.source. The current projection predicate treats `dc.record_id` as an independent readiness marker, so expected selected/available domain includes service_catalog and output has three tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`. This tests existing predicate behavior; do not change the prompt or predicate. Save pretest snapshot, read back terminal wiring before run, then restore and verify exact baseline.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
