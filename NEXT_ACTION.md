@@ -1,16 +1,15 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-191 projection confirmed, model blocked; cleanup verified (Execution 2484; 2026-10-13)
+## Latest checkpoint — T-191 PASS on retry; T-192 next (Execution 2485; 2026-10-13)
 
-T-190 completed successfully on retry (Execution 2483). T-191 tested the next source fallback: service_catalog existed in data_sources with `source_name="synthetic_service_catalog"` only; both data_sources.source and domain_configs.source were absent. The actual model input admitted service_catalog in available/selected domains with the expected required role. However all three Groq calls failed TLS and no task JSON was produced. Record T-191 as **projection confirmed / end-to-end blocked**, not PASS.
+Execution 2484 tested the source_name-only fallback but Groq failed TLS three times. The same T-191 fixture was safely retried as Execution 2485; Groq attempt 3 succeeded and returned exactly three valid tasks: asset_catalog|required, service_catalog|required, policy_catalog|optional, with `optional_domains=["policy_catalog"]`. This is the full T-191 PASS.
 
-The controlled retry's workflow-update request was blocked by the tool's safety checks before applying any changes. A fresh read verified the workflow stayed clean. Cleanup/read-back PASS: version `7605d8eb-e2bf-4dd7-ad41-6326509325bd`, 72 nodes / 90 edges, inactive/unpublished; every node and edge matches the pretest baseline exactly. TEMP nodes disabled, original input/routes restored, prompt/model and Customer State cap 768 unchanged, fail-closed Switch routes intact, Response Guard disconnected.
+Cleanup/read-back PASS at version `5fc366f7-0175-4a4a-8e06-1ab1c0f4cbe1`: 72 nodes, 90 edges, inactive/unpublished; all edges and node configs equal the fresh pretest snapshot, TEMP nodes/code/routes restored, prompt/model unchanged, Customer State cap 768, fail-closed Switch routes intact, Response Guard disconnected.
 
-## Next action — resume T-191 safely
-1. Read live state for `5JoiNHqrA5YFLnYS` and compare against `backups/bale_crm_2_t191_source_name_fallback_pretest_2026-10-13.json`.
-2. Retry the same synthetic fixture only when the workflow update is allowed and Groq network connectivity is stable. Keep service_catalog configured with `data_sources.service_catalog.source_name` only; no `data_sources.service_catalog.source` and no `domain_configs.service_catalog.source`.
-3. Expected Task Generator output is exactly 3 tasks: asset_catalog|required, service_catalog|required, policy_catalog|optional; `optional_domains=["policy_catalog"]`.
-4. Read back the test wiring before execution; keep output terminal, do not change the prompt/model, and after execution restore the TEMP input code, disable TEMP nodes, restore permanent routes, and verify exact baseline equivalence. Do not advance to T-192 until T-191 has a valid three-task output. Do not bypass any tool safety block.
+## Next action — T-192 data_sources.source fallback
+Required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Configure asset_catalog and policy_catalog completely. For service_catalog, set only `data_sources.service_catalog.source="synthetic_service_catalog"`; omit `data_sources.service_catalog.source_name` and `domain_configs.service_catalog.source`. Keep service_catalog domain config retrieval-ready (record_id, retrieval, filter_fields, result_fields, task_types). Expected Task Generator input and output include all three domains, with asset/service required and policy optional; `optional_domains=["policy_catalog"]`.
+
+Before changes, read live state and save a full snapshot. Use only synthetic data, direct TEMP input to Task Generator and terminal Agent output. Do not change prompt/model. Verify wiring before execution; then restore original TEMP code, disable TEMP nodes, restore permanent routes, compare all 72 node configurations and 90 edges to baseline, and save a post-cleanup snapshot. Keep workflow inactive/unpublished and do not use real retrieval/senders.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
