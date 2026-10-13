@@ -21,15 +21,22 @@
     "executionSuccess": true,
     "sourceDataHasWorkspaceId": true,
     "strategyEvidenceCorrect": true,
-    "writerAnswersSourceRate": false,
+    "writerAmountPresent": true,
+    "writerCurrencyPresent": true,
+    "writerHourlyUnitIncluded": false,
     "writerEvidenceCorrect": true,
     "guardDoesNotFlagMissingEvidenceId": true,
     "guardAcceptsEvidence": true,
-    "guardAnswerContainsRate": false,
+    "guardAnswerContainsAmount": true,
+    "guardAnswerIncludesHourlyUnit": false,
     "answerStatusComplete": true,
     "guardChecksIncludeEvidence": true
   },
-  "verdict": "PARTIAL/FAIL — review output/identity matching before generalizing further.",
+  "verdict": {
+    "targetedGuardIdentifierValidation": "PASS — Guard accepted the generic Workspace_ID-backed evidence and did not emit evidence_id_not_found.",
+    "answerSemantics": "PARTIAL — Writer included the source-backed amount and currency but omitted the configured per-hour unit; the answer is therefore not fully semantically complete.",
+    "architecture": "The Guard identifier check is generic for IDs ending in _ID/id and supports configured record_id_field/primary_key metadata. More validation may be needed for businesses whose identifiers use a different key convention."
+  },
   "outputs": {
     "Build Response Planning Context": {
       "contract_version": "response-planning-context/0.2.0",
