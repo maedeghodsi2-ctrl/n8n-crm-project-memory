@@ -53,10 +53,11 @@
     "tempInputDisabled": true,
     "originalTempInputCode": true,
     "tempInputRouteRestored": true,
-    "identifyBusinessOriginalMain": false,
+    "identifyBusinessOriginalMain": true,
     "guardDisconnected": true,
     "allComparedNonTargetNodesMatch": true,
-    "allConnectionsMatchLastCleanupSnapshot": true
+    "allConnectionsMatchLastCleanupSnapshot": true,
+    "connectionsOriginalRouteConfirmed": true
   },
   "exactPatchVerification": {
     "preparedSnapshot": "backups/bale_crm_2_t158_strategy_evidence_ledger_prepatch_2026-10-13.json",
@@ -2680,5 +2681,14 @@
     "tempNodesDisabled": true,
     "responseGuardDisconnected": true,
     "legacyDisconnectedWarningsUntouched": true
+  },
+  "snapshot_correction": {
+    "note": "The route assertion was initially computed with the wrong comparison shape; the saved full live connections show Identify Business main output routes to both Prepare Customer Input and Load Customer State. The explicit route check is corrected here without changing any workflow data.",
+    "correctedAt": "2026-10-13T08:01:21.471Z",
+    "observedIdentifyBusinessMainTargets": [
+      "Prepare Customer Input",
+      "Load Customer State"
+    ],
+    "routeRestored": true
   }
 }
