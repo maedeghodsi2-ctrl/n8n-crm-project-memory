@@ -1,0 +1,169 @@
+{
+  "captured_at": "2026-10-13T13:12:00Z",
+  "purpose": "T-176 post-cleanup verification against pretest baseline.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "b485e1a8-6012-4a87-b20c-c3df17bb7d3e",
+    "updatedAt": "2026-10-13T13:11:59.311Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "4bc1cfdd-1840-4dcf-9776-b5cd4071962c",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "temp": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+  },
+  "models": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosed": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    }
+  ],
+  "execution": {
+    "id": "2468",
+    "status": "success",
+    "startedAt": "2026-10-13T13:11:16.464Z",
+    "stoppedAt": "2026-10-13T13:11:20.856Z",
+    "lastNodeExecuted": "Task Generator Agent",
+    "input": {
+      "User_ID": "synthetic-t176",
+      "User_Message": "لطفاً محصولی از دسته نوشت‌افزار پیدا کن که وزن آن حداکثر ۲۰۰ گرم باشد.",
+      "User_Profile": "synthetic_t176",
+      "customer_exists": false,
+      "customer_status": "new",
+      "crm_rows": 0,
+      "flow": "synthetic_test",
+      "action": "task_generator_numeric_bound_fidelity",
+      "reason": "synthetic_regression_only",
+      "output": "{\"planner_status\":\"ready\",\"required_domains\":[\"inventory_catalog\"],\"optional_domains\":[]}",
+      "customer_context": {
+        "profile": {
+          "test_only": true
+        },
+        "facts": {},
+        "preferences": {},
+        "needs": [],
+        "pain_points": [],
+        "current_state": {
+          "stage": "inquiry"
+        },
+        "active_cases": [],
+        "recent_turns": {
+          "count": 0,
+          "items": []
+        },
+        "summaries": {
+          "conversation_summary": "Synthetic numeric upper-bound filter fixture."
+        },
+        "open_questions": [],
+        "metadata": {
+          "test_only": true
+        }
+      },
+      "business_id": "SYNTH-T176",
+      "business_name": "Synthetic Generic Catalog",
+      "business_type": "reference_catalog",
+      "business_config": {
+        "business_id": "SYNTH-T176",
+        "business": {
+          "name": "Synthetic Generic Catalog",
+          "type": "reference_catalog",
+          "category": "test"
+        },
+        "data_sources": {
+          "inventory_catalog": {
+            "source_name": "synthetic_catalog",
+            "source": "synthetic_catalog"
+          }
+        },
+        "domain_configs": {
+          "inventory_catalog": {
+            "source": "synthetic_catalog",
+            "record_id": "Record_ID",
+            "retrieval": {
+              "mode": "synthetic_exact_lookup"
+            },
+            "filter_fields": [
+              "Category",
+              "Max_Weight_g"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Record_ID",
+              "Name",
+              "Category",
+              "Weight_g"
+            ],
+            "task_types": [
+              "search"
+            ]
+          }
+        },
+        "field_mappings": {
+          "inventory_catalog": {
+            "Category": "Category",
+            "Max_Weight_g": "Numeric upper bound for item weight, in grams"
+          }
+        },
+        "indexer_configs": {},
+        "relation_rules": {},
+        "capabilities": {
+          "domains": [
+            "inventory_catalog"
+          ]
+        }
+      }
+    },
+    "agentRuns": [
+      {
+        "status": "success",
+        "executionTime": 3525,
+        "output": "{\"tasks\":[{\"domain\":\"inventory_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Find inventory catalog items in category نوشت‌افزار with weight up to 200 grams\",\"filters\":{\"Category\":\"نوشت‌افزار\",\"Max_Weight_g\":200}}],\"optional_domains\":[]}"
+      }
+    ],
+    "modelRuns": [
+      {
+        "status": "success",
+        "executionTime": 3413,
+        "output": "{\"tasks\":[{\"domain\":\"inventory_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Find inventory catalog items in category نوشت‌افزار with weight up to 200 grams\",\"filters\":{\"Category\":\"نوشت‌افزار\",\"Max_Weight_g\":200}}],\"optional_domains\":[]}"
+      }
+    ]
+  }
+}
