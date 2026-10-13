@@ -1,0 +1,84 @@
+{
+  "snapshot_type": "postcleanup_checkpoint",
+  "test_id": "T-155",
+  "execution_id": "2444",
+  "capturedAt": "2026-10-13T06:57:24.996Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "70194c95-27c4-4260-af52-f235d9ad48f6",
+    "updatedAt": "2026-10-13T06:56:47.002Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalInputCode": true,
+      "routeRestored": true,
+      "testRouteRemoved": true,
+      "guardDisconnected": true,
+      "writerIntegrityRuleRetained": true,
+      "writerUnitRuleRetained": true,
+      "allMixedDomainAssertionsPass": true
+    }
+  },
+  "preflight_snapshot": "backups/bale_crm_2_t155_mixed_domain_preflight_2026-10-13.json",
+  "execution_result_snapshot": "backups/bale_crm_2_t155_mixed_domain_execution2444_precleanup_2026-10-13.json",
+  "test_result": {
+    "assertions": {
+      "executionSuccess": true,
+      "bothRequestedDomainsPreserved": true,
+      "workspaceRecordPreserved": true,
+      "courseRecordPreserved": true,
+      "fieldMetadataPreserved": true,
+      "strategyCitesBothExact": true,
+      "writerAnswersHourlyRate": true,
+      "writerAnswersSeatCount": true,
+      "writerHasBothEvidence": true,
+      "writerStatusesBothCovered": true,
+      "writerIDsExact": true,
+      "guardHasBothEvidence": true,
+      "guardNoEvidenceIdError": true,
+      "guardPass": true,
+      "crmNoUnrelatedQuestion": true
+    },
+    "verdict": "PASS — one reply correctly combines two novel domains with distinct field types, units and source evidence.",
+    "writer_answer": "نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. کلاس سفالگری عصر جمعه 7 نفر جای خالی دارد.",
+    "writer_evidence": [
+      {
+        "domain": "workspace",
+        "record_ids": [
+          "SYNTH-WS-R1"
+        ],
+        "fields": [
+          "Hourly_Rate"
+        ]
+      },
+      {
+        "domain": "course_session",
+        "record_ids": [
+          "SYNTH-COURSE-R1"
+        ],
+        "fields": [
+          "Available_Seats"
+        ]
+      }
+    ],
+    "guard_status": "passed"
+  },
+  "safety": {
+    "noRealSheetsCrmQdrantIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "legacyDisconnectedWarningsUntouched": true
+  }
+}
