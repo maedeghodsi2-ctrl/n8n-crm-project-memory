@@ -1,14 +1,21 @@
-# SESSION LOG — T-172 blocked pending live read-back
+# SESSION LOG — T-172 ordinary wording filter extraction (Execution 2464)
 
 Date: 2026-10-13
-Workflow scope: bale_crm 2 / 5JoiNHqrA5YFLnYS only
-Test ID: T-172 — ordinary-wording extraction of a configured Name filter
-Status: BLOCKED_PENDING_LIVE_READBACK (no T-172 execution was started)
+Workflow: bale_crm 2 / 5JoiNHqrA5YFLnYS
+Status: PASS (narrow, synthetic)
 
-Last confirmed clean live version before attempting T-172 setup: a0f35555-0da5-441f-92d9-f31e788ef997, updatedAt 2026-10-13T12:01:57.601Z, 72 nodes, inactive/unpublished, zero triggers. Both TEMP nodes were disabled and restored; graph had 90 edges with no difference from the T-171 pretest baseline.
+## Controlled test
+- Baseline: version a0f35555-0da5-441f-92d9-f31e788ef997; 72 nodes; inactive/unpublished; 90 graph edges; TEMP nodes disabled and original TEMP input restored.
+- Pretest snapshot: backups/bale_crm_2_t172_task_generator_ordinary_name_pretest_2026-10-13.json (commit a4b78e0fa8bd8747cda9630766a2f7d3a6847d50).
+- Domain: synthetic inventory_catalog. Allowed filter alias only Name; result fields Record_ID/Name/Category; one selected required domain; task type search; no relation rules.
+- Single changed variable compared with T-171: User_Message. Ordinary wording was: “Please find the catalog item named ZX-QUARTZ-731 Alpha Needle.” No explicit “exact”, “preserve”, or “use Name as a filter” command was given. Prompt, model, temperature and domain configuration were unchanged.
+- Execution 2464: success from 2026-10-13T12:51:48.866Z to 12:51:53.123Z (4,257 ms). Task Generator Agent took 2,896 ms; Groq Chat Model2 took 2,721 ms.
+- Output: one required search task for inventory_catalog; mission “Find catalog item named ZX-QUARTZ-731 Alpha Needle”; filters.Name exactly “ZX-QUARTZ-731 Alpha Needle”. **PASS** for ordinary English phrasing in this synthetic one-field scenario.
+- Snapshot before cleanup: backups/bale_crm_2_t172_execution2464_ordinary_name_precleanup_2026-10-13.json (commit 12663296be926ad12e117d44b66a82ba585203b1).
 
-A fresh pretest snapshot was saved before T-172: backups/bale_crm_2_t172_task_generator_ordinary_name_pretest_2026-10-13.json (commit a4b78e0fa8bd8747cda9630766a2f7d3a6847d50).
-
-T-172 changed only the synthetic User_Message compared with T-171: “Please find the catalog item named ZX-QUARTZ-731 Alpha Needle.” The request to configure this fixture returned an n8n MCP connection error. A subsequent get_workflow_details call also returned a connection error, so it is unknown whether the update operation committed. No execute_workflow call was issued for T-172.
-
-Recovery instruction: Do not replay the update blindly and do not execute a workflow while its state is unknown. Once n8n access returns, read the live workflow version, TEMP Caller Test Input code and disabled state, graph edges, Task Generator parameters, and Customer State cap. If no test mutation was applied, run the isolated T-172 setup once. If any part was applied, compare against the pretest snapshot and restore the clean baseline first. Then inspect the real execution input/output/error and clean up with post-cleanup read-back. Keep the workflow inactive/unpublished; no lookup, Sheets/CRM/Qdrant I/O, sender, publish, or activation.
+## Cleanup / live verification
+- Restored TEMP Caller Test Input → Identify Business; restored Merge3 → Task Generator Agent and Task Generator Agent → Enforce Configured Relation Filters; restored original TEMP input code and disabled both TEMP nodes.
+- Post-cleanup snapshot: backups/bale_crm_2_t172_execution2464_ordinary_name_postcleanup_2026-10-13.json (commit 3f42cf36cd25deed62234494b68161087dfb389e).
+- Live version be97dbb7-a731-44ef-9917-1fc3f10f1989; updatedAt 2026-10-13T12:52:56.062Z; 72 nodes; inactive/unpublished; zero triggers; all 90 edges exactly match baseline; zero missing/extra; Response Guard has no outgoing sender connection; fail-closed Switch outputs 3/5 retained.
+- Customer State maxTokensToSample=768 retained; Task Generator model config restored to openai/gpt-oss-120b, temperature 0.1, no explicit token cap. No real lookup, Sheets/CRM/Qdrant I/O, customer message, publish or activation.
+- Next test T-173: keep the same synthetic configuration and all model/prompt settings; change only User_Message to “لطفاً کالای با نام ZX-QUARTZ-731 Alpha Needle رو پیدا کن.” and inspect whether the exact Name filter is retained. Do not patch prompt before observing result.
