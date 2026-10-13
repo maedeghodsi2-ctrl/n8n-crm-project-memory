@@ -3169,5 +3169,59 @@
     ],
     "output": null,
     "verdict": "BLOCKED_AFTER_RETRIEVAL_PROJECTION — all three Groq TLS subruns failed before a task JSON was produced. The model-input projection evidence must be inspected from recorded messages before claiming retrieval-only admission."
+  },
+  "verdict": {
+    "status": "PROJECTION_CONFIRMED_END_TO_END_BLOCKED",
+    "readinessPredicate": "(src.source_name || src.source || dc.source) && (dc.retrieval || dc.record_id || dc.result_fields)",
+    "projectionEvidenceConfirmed": true,
+    "observedModelInput": {
+      "available_domains": [
+        "asset_catalog",
+        "service_catalog",
+        "policy_catalog"
+      ],
+      "selected_domains": [
+        {
+          "domain": "asset_catalog",
+          "task_role": "required"
+        },
+        {
+          "domain": "service_catalog",
+          "task_role": "required"
+        },
+        {
+          "domain": "policy_catalog",
+          "task_role": "optional"
+        }
+      ],
+      "service_config": {
+        "source_name": "synthetic_service_catalog",
+        "retrieval": {
+          "mode": "synthetic_search"
+        },
+        "filter_fields": [
+          "Name"
+        ],
+        "task_types": [
+          "search"
+        ],
+        "record_id_absent": true,
+        "result_fields_absent": true,
+        "config_source_absent": true
+      }
+    },
+    "expectedTaskOutputNotProduced": true,
+    "reason": "All three Groq chat-completion subruns failed before TLS establishment; no Task Generator JSON output was produced. The recorded model messages nevertheless prove that service_catalog passed projection using the retrieval-only readiness marker."
+  },
+  "projectionEvidence": {
+    "confirmed": true,
+    "available_domains": [
+      "asset_catalog",
+      "service_catalog",
+      "policy_catalog"
+    ],
+    "serviceCatalogSelectedRole": "required",
+    "readinessMarker": "domain_configs.service_catalog.retrieval",
+    "outputTasksProduced": false
   }
 }
