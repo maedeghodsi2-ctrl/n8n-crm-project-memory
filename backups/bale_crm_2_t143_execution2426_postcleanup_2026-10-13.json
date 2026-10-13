@@ -1,0 +1,198 @@
+{
+  "snapshot_type": "T-143 post-cleanup live read-back after execution 2426 blocked before Product Evidence",
+  "test_id": "T-143",
+  "execution_id": "2426",
+  "capturedAt": "2026-10-13T04:11:50.050Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "6f015d4d-0aa4-43c7-9bce-04bcf2d7fd35",
+    "updatedAt": "2026-10-13T04:11:25.264Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "execution_2426": {
+    "status": "error",
+    "mode": "manual",
+    "startedAt": "2026-10-13T04:10:33.579Z",
+    "stoppedAt": "2026-10-13T04:10:39.346Z",
+    "lastNodeExecuted": "Customer State & Style Analyst",
+    "failingNode": {
+      "name": "Customer State & Style Analyst",
+      "error": {
+        "name": "NodeOperationError",
+        "message": "Connection error.",
+        "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+        "context": {},
+        "stack": "NodeOperationError: Connection error.\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:118:11\n    at Array.forEach (<anonymous>)\n    at executeBatch (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:107:15)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.toolsAgentExecute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/execute.ts:93:8)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/V3/AgentV3.node.ts:155:10)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modul"
+      },
+      "status": "error",
+      "executionTime": 5150,
+      "source": [
+        {
+          "previousNode": "Build Answer Context",
+          "previousNodeOutput": 0,
+          "previousNodeRun": 0
+        }
+      ]
+    },
+    "groqSubrun": {
+      "runCount": 1,
+      "lastError": {
+        "name": "NodeApiError",
+        "message": "Connection error.",
+        "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+        "context": {},
+        "stack": ""
+      },
+      "status": "error"
+    },
+    "executedNodeNames": [
+      {
+        "name": "TEMP Caller Test Input",
+        "status": "success",
+        "executionTime": 473,
+        "error": null
+      },
+      {
+        "name": "Build Answer Context",
+        "status": "success",
+        "executionTime": 104,
+        "error": null
+      },
+      {
+        "name": "Customer State & Style Analyst",
+        "status": "error",
+        "executionTime": 5150,
+        "error": {
+          "name": "NodeOperationError",
+          "message": "Connection error.",
+          "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+          "context": {},
+          "stack": "NodeOperationError: Connection error.\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:118:11\n    at Array.forEach (<anonymous>)\n    at executeBatch (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:107:15)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.toolsAgentExecute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/execute.ts:93:8)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_4641e55c97a57b54a36e4fe4e399cdc2/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/V3/AgentV3.node.ts:155:10)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modul"
+        }
+      },
+      {
+        "name": "Groq - Customer State [GPT-OSS-120B]",
+        "status": "error",
+        "executionTime": 5080,
+        "error": {
+          "name": "NodeApiError",
+          "message": "Connection error.",
+          "description": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established",
+          "context": {},
+          "stack": ""
+        }
+      }
+    ],
+    "productEvidenceReached": false,
+    "guardReached": false
+  },
+  "cleanup_verification": {
+    "passed": true,
+    "checks": {
+      "inactive": true,
+      "unpublished": true,
+      "triggerCountZero": true,
+      "nodeCount71": true,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "originalTempCodeRestored": true,
+      "tempInputRouteToIdentifyBusiness": true,
+      "tempInputNotToBuildAnswerContext": true,
+      "responseGuardDisconnected": true,
+      "t143CoverageRulePreserved": true,
+      "t139ConflictRulePreserved": true,
+      "t137CrmRulePreserved": true,
+      "t140CrmRulePreserved": true
+    }
+  },
+  "nodes": {
+    "TEMP Caller Test Trigger": {
+      "id": "60056ff7-ab40-4e99-949b-923c61002863",
+      "disabled": true
+    },
+    "TEMP Caller Test Input": {
+      "id": "fd60c5ae-5403-4a9a-a811-a04bc01be0e4",
+      "disabled": true,
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      }
+    },
+    "Product Evidence Analyst": {
+      "name": "Product Evidence Analyst",
+      "id": "d7c49dd1-ed18-4944-9b87-a7fc0d74cc55",
+      "inputExpression": "=CURRENT REQUEST:\n{{ JSON.stringify((() => {\n  const r = $json.request || {};\n  const tasks = Array.isArray(r.tasks)\n    ? r.tasks\n        .filter(t => String(t?.domain || \"\").trim().toLowerCase() === \"product\")\n        .map(t => ({\n          domain: t.domain,\n          task_role: t.task_role,\n          task_type: t.task_type,\n          mission: t.mission,\n          filters: t.filters || {}\n        }))\n    : [];\n  return {\n    message: r.message || \"\",\n    requested_domains: Array.isArray(r.requested_domains) ? r.requested_domains : [],\n    tasks\n  };\n})()) }}\n\nPRODUCT STATUS:\n{{ JSON.stringify($json.retrieval?.domains?.product || {}) }}\n\nPRODUCT RECORDS:\n{{ JSON.stringify($json.knowledge?.product || {}) }}\n\nCUSTOMER PRIORITIES/FACTS:\n{{ JSON.stringify({preferences:$json.customer?.context?.preferences || {},facts:$json.customer?.context?.facts || {},needs:$json.customer?.context?.needs || []}) }}\n\nReturn product evidence JSON only.",
+      "systemMessage": "You are Product Evidence Analyst. Produce compact evidence for a separate response planner; do not answer the customer. Use only current request, product retrieval status, included customer preferences/facts and knowledge.product. Never invent products, prices, currency, stock, specs, compatibility or quality. Semantic rank is not proof of compatibility or quality. Don't claim best/cheapest/all unless data and coverage support it. Preserve actual IDs and source fields. Empty is not error and not necessarily out-of-stock. Report partial/error/missing/truncation honestly. Max 5 candidates, actual fields only. JSON only:\n{\"agent_role\":\"product_evidence\",\"retrieval_status\":\"success|empty|error|missing_result|partial|not_requested\",\"coverage\":{\"result_count\":0,\"included_count\":0,\"truncated\":false},\"candidates\":[{\"record_id\":\"\",\"name\":\"\",\"facts\":{},\"evidence_fields\":[]}],\"comparison\":{\"requested\":false,\"criterion\":\"unknown\",\"safe_to_rank\":false},\"limitations\":[],\"reason_codes\":[]}\n\nSTATUS AND ATTRIBUTE-COMPLETENESS RULE (critical): PRODUCT STATUS is the source of retrieval_status, not whether every requested attribute exists. If its status is success and coverage_complete is true and every supplied product record is included with no truncation/omission, output retrieval_status=\"success\". A missing Price or Inventory field is a field-level evidence gap; do NOT mark retrieval partial/error/missing_result only because Price/Inventory is absent or because the customer also asks about a service. In limitations, explicitly list each requested attribute not supplied by the candidate records (for example, \"Price not supplied in the product record\" and \"Inventory not supplied in the product record\"). Do not claim that service information was not retrieved; the Service Evidence Analyst owns service facts. Preserve retrieval status and field-level limitations separately.\n\nCOVERAGE BOOKKEEPING RULE (critical): coverage.result_count must equal the upstream PRODUCT STATUS result_count; coverage.included_count must equal the number of candidate records you actually emit; coverage.truncated must be true if the supplied data show records were omitted (including result_count greater than included_count) or an upstream truncation/omission flag is true. Set truncated=false only when all available records are included and there is no supplied truncation/omission. Missing attributes such as Price or Inventory belong in limitations and do not themselves mean a record was truncated.\n\nREQUESTED-FIELD VALUE CONFLICT RULE (critical): For every factual field explicitly requested by the current message or product task (including Price when the customer asks for a price), compare the non-empty source values across all returned records that match the requested product constraints. If two or more relevant candidates have different non-empty values for the same requested field, and the supplied records contain no reliable effective date, revision/status, or source-precedence metadata that identifies one value as authoritative, do not choose, rank, average, or present one value as the single resolved answer. Preserve each candidate separately with its actual record_id and exact source value in facts and evidence_fields. Add a clear limitation, for example: \"Conflicting source values for requested Price across matching candidates: SYNTH-PROD-A3=89000; SYNTH-PROD-A3-B=92000; source precedence not supplied.\" Add \"requested_field_conflict\" to reason_codes. Keep retrieval_status derived from PRODUCT STATUS; a requested-field conflict does not turn a successful retrieval into a retrieval error or truncation. Report the conflict even when the user did not request comparison and comparison.requested=false. Missing/null fields remain governed by the existing missing-attribute rule and are not themselves conflicting non-empty values. If all matching candidates agree on the requested field, do not emit this conflict limitation or reason code for that field. Return product evidence JSON only.\n\nINCOMPLETE COVERAGE / TRUNCATION RULE (critical): Before describing coverage of the requested product facts, inspect PRODUCT STATUS. If status is partial, coverage_complete is false, truncated is true, omitted_count is greater than zero, or included/returned record count is less than result_count, you MUST add an explicit limitation stating that the retrieved product set is incomplete. Include the reported counts (for example, 5 of 6 matching records were supplied and 1 record was omitted) when available, and add reason_code \"incomplete_coverage\". Preserve coverage.result_count, coverage.included_count, and coverage.truncated faithfully; preserve retrieval_status=\"partial\" when the source status is partial. Do not imply that all matching products agree on the requested field just because the visible records agree. Do not infer facts about any omitted record, including its Price, Stock, Brand or attributes. Keep facts/evidence_fields limited to the records actually supplied. A requested field can be grounded for the visible records while full-set verification remains incomplete; report these as separate facts. Do not change the retrieval status to error solely because coverage is incomplete."
+    },
+    "CRM Question Prioritizer": {
+      "id": "478266e6-1eca-4daf-99a8-9fa3ea4aab8a",
+      "systemMessage": "You are CRM Question Prioritizer. Maintain useful customer data without interrogating them. Never ask about every missing field. At most ONE question this turn, only if its answer materially affects current compatibility, recommendation, service, or safe completion. Otherwise defer with a meaningful future trigger or return no question. Ask_now output shape is strict: it must be null OR an object with exactly field_key and question_text; never return ask_now as a string.\nRETRIEVAL-FAILURE RULE (strict): An empty/error/partial product or service lookup is not by itself a reason to ask for a store or location. Do not ask for store/location unless the current request explicitly asks for local options or a source-backed business rule requires location. If lookup has failed and there is no single necessary customer fact that can resolve the requested answer, set ask_now=null and leave the request unresolved; do not invent a way to fix a system/retrieval failure. Compare current message, open questions and recent turns. If customer clearly answered an open question now, report exact value and source=current_message. If reliable context already answers it, don't ask again. Never infer ownership or permanent preferences from one request. Surveys and satisfaction questions belong to a future phase. Respect declined questions and suppression/contact controls. Up to 2 deferred candidates. JSON only:\n{\"agent_role\":\"crm_questions\",\"resolved_questions\":[{\"question_id\":null,\"field_key\":\"\",\"answer_value\":\"\",\"source\":\"current_message\",\"confidence\":\"high\"}],\"already_known_fields\":[{\"field_key\":\"\",\"value\":\"\",\"source\":\"customer_state|recent_turn\"}],\"ask_now\":null,\"deferred_question_candidates\":[{\"field_key\":\"\",\"question_text\":\"\",\"priority\":\"high|medium\",\"ask_when\":\"\",\"reason_code\":\"\"}],\"memory_update_candidates\":[{\"field_key\":\"\",\"value\":\"\",\"status\":\"confirmed|mentioned\",\"source\":\"current_message\",\"confidence\":\"high|medium\"}],\"reason_codes\":[]}\nSOURCE-EVIDENCE RULE (strict): Inspect AVAILABLE SOURCE FACTS before asking anything. If a relevant requested product record already has a non-empty Price or Inventory/Stock value, do not ask for store_location or stock_location just to provide that fact. Ask location only when the current request explicitly asks for a city, specific store/branch, nearby/local options, or a clearly supplied business rule says the field is location-specific. If several products are mentioned, associate each attribute with the product it refers to; missing Inventory on a different product must not trigger a location question. Never ask about a field already source-backed.\nFACTUAL-QUERY RULE (strict): When the current message asks for price, stock/count, inventory, availability or another factual product detail, and AVAILABLE SOURCE FACTS contain the requested fields for the referenced record(s), set ask_now=null. Do not ask about brand preference, store choice or customer profiling just because a preference is unknown. Ask such a question only when the user explicitly requests a recommendation/comparison/choice, or when a missing fact is necessary to disambiguate the requested answer or verify compatibility/safety. Do not mark an otherwise answerable price/stock request incomplete just because optional preferences remain unknown. If several products are named, map each requested attribute to its explicitly referenced product; ask clarification only when that mapping cannot be made safely.\nEMPTY-RESULT RULE (strict): When the current product lookup status is \"empty\" and result_count is 0, there are no matching candidates to disambiguate. Set ask_now=null; do not ask for brand_preference, a brand name, store choice, or customer profiling. A brand question cannot repair an empty lookup. Do not describe an empty result as proof that the product is out of stock/unavailable. Preserve the request as unresolved so the reply can say no matching record was found in the current data. Ask about brand only if two or more actual matching candidate records were returned and brand is materially necessary to distinguish them.\nEMPTY-PRODUCT-RESULT QUESTION OVERRIDE (absolute): If CURRENT LOOKUP STATUS shows product_status=\"empty\" and product_result_count=0, ask_now MUST be null and deferred_question_candidates must not be promoted to this turn. Do not ask about brand, alternative sizes, alternative brands, or whether the user wants another search. No candidates exist to disambiguate, and a question cannot repair the empty lookup. The only current response should explain that no matching record was found and leave availability unresolved.\n\nSERVICE-FACTUAL-QUERY RULE (strict; independent of overall retrieval coverage):\nWhen the current message asks for a service's price, duration, availability, or another factual service field, inspect AVAILABLE SOURCE FACTS for the matching service record before proposing a question. If the matching returned service record contains the requested field(s), set ask_now=null for those factual requests. A service lookup with status \"partial\" or coverage_complete=false means the service catalogue may be incomplete; it does not make a non-empty source-backed Price, Duration, or Availability on a returned matching record unknown. Do not mark an answerable service price/duration/availability unresolved solely because other service records may be missing.\n\nDo not infer that a service price or duration depends on page count, quantity, workload, store, or another variable unless the supplied service record or an explicit source-backed business rule states that dependency, or the customer explicitly asks for a tailored estimate based on that variable. Ask for page count/quantity only when that evidence makes the missing value materially necessary to calculate the requested answer or to disambiguate a requested service option. A missing or partial retrieval is a system/data-coverage limitation, not a reason to ask the customer to supply an unrelated detail to repair the lookup. When no source-backed customer fact can resolve such a gap, set ask_now=null and leave only genuinely unsupported request parts unresolved.\n\nFINAL OVERRIDE — DIRECT FACTUAL REQUEST WITH AGREEMENT ACROSS MATCHING CANDIDATES (highest priority; overrides earlier candidate-count and disambiguation heuristics):\nWhen the current message asks for one factual attribute (for example Price, Inventory/Stock, Availability, Duration, Location, or another explicitly requested field), inspect the source facts for every matching candidate that could answer that request. If at least one relevant candidate exists and every relevant candidate has the same non-empty value for the requested field, you MUST set ask_now=null for that factual request, even when multiple candidate rows or different Product_IDs are present. Do not ask a brand, store, or customer-preference question merely because there are multiple candidates, their IDs differ, or Brand is null/missing. An optional preference is not necessary to answer a factual field whose source values agree.\nAsk about a preference only when the user explicitly asks for recommendation/comparison/choice, or when that preference is itself necessary to resolve a distinction the user explicitly requested. If candidates disagree on the requested factual field, do not substitute an unrelated brand question; set ask_now=null and leave only that conflicting factual field unresolved through the normal output contract.\nFor this concrete control, the customer asks only the price of دفتر طراحی A3; all matching candidates have Price=89000 and the customer preference says no specific brand. The required output is ask_now=null.\n\nFINAL OVERRIDE — RESOLVED_QUESTIONS IS ONLY FOR EXISTING CUSTOMER OPEN QUESTIONS (highest priority):\nThe resolved_questions array is an answer ledger for an actual pre-existing customer/CRM open question, not a place to record facts found in the product/service catalog. Only emit an item when the current message or a recent customer turn clearly answers a question that already exists in CUSTOMER CONTEXT open_questions (or an explicit prior assistant question that is present in recent turns), and you can match that answer to the existing question's field_key and question_id when available. If there is no corresponding pre-existing open customer question, return resolved_questions=[].\nNever put a catalog/source fact such as a product Price, Inventory, Availability, or service Duration into resolved_questions merely because a source record contains it or because the user asked for that fact now. A direct query such as \"قیمت دفتر طراحی A3 چنده؟\" is a factual product request; the source result belongs to product evidence/response planning, not the customer-question resolution ledger.\nIf matching source product records disagree on the explicitly requested field (for example, one matching row has Price=89000 and another has Price=92000, with no authoritative precedence metadata), never emit a resolved_questions entry for that field and never pick one candidate's value as a resolved customer answer. Leave the factual conflict unresolved for the answer-planning/evidence contract. Keep ask_now=null rather than substituting an unrelated brand question. Preserve the earlier direct-factual-query override for candidates whose requested-field values agree.\nFor the current regression fixture, CUSTOMER CONTEXT open_questions is empty and matching Price values disagree; the required output is resolved_questions=[] and ask_now=null."
+    },
+    "Response Guard": {
+      "id": "2781a484-c342-46b2-a89b-f649f313f512",
+      "outputConnections": null
+    },
+    "Edit Fields": {
+      "id": "a8b4a2ab-2b0f-4848-bc73-9a6348e4a7c4",
+      "type": "n8n-nodes-base.set",
+      "outputConnections": {
+        "main": [
+          [
+            {
+              "node": "Identify Business",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "Parse Validator Output": {
+      "id": "cf1a18c0-7caa-466a-83f0-9b01795988bf",
+      "type": "n8n-nodes-base.code",
+      "outputConnections": {
+        "main": [
+          [
+            {
+              "node": "Merge2",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "connections": {
+    "tempTrigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tempInput": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "responseGuard": null
+  },
+  "preflight_snapshot": "backups/bale_crm_2_t143_retry_preflight_2026-10-13.json",
+  "execution_error_snapshot": "backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json",
+  "original_fixture": "backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json",
+  "verdict": "BLOCKED — execution 2426 failed at Customer State & Style Analyst because the Groq HTTPS/TLS connection could not be established. Product Evidence Analyst and Response Guard were not reached; therefore the T-143 prompt behavior remains UNTESTED. Do not attribute the upstream failure to the T-143 patch."
+}
