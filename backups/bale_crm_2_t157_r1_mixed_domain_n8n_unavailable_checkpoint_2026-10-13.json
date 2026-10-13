@@ -1,0 +1,116 @@
+{
+  "snapshot_type": "execution_blocked_checkpoint",
+  "test_id": "T-157-R1",
+  "capturedAt": "2026-10-13T07:30:57.159Z",
+  "status": "BLOCKED_BEFORE_TEST_SETUP",
+  "workflow_last_verified": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "444a70ca-4732-4372-a8fe-6b73ea5bb75e",
+    "updatedAt": "2026-10-13T07:04:17.085Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 71
+  },
+  "source_preflight": "backups/bale_crm_2_t157_mixed_domain_regression_preflight_2026-10-13.json",
+  "fixture_source": "backups/bale_crm_2_t155_mixed_domain_preflight_2026-10-13.json",
+  "previous_test_cleanup": "backups/bale_crm_2_t157_missing_field_execution2446_postcleanup_2026-10-13.json",
+  "preflight_checks": {
+    "baselineVersion": true,
+    "inactive": true,
+    "unpublished": true,
+    "triggerCountZero": true,
+    "nodeCount71": true,
+    "tempNodesDisabled": true,
+    "originalInputCode": true,
+    "originalRoute": true,
+    "guardDisconnected": true,
+    "strategyFieldRule": true,
+    "strategyCoverageRule": true,
+    "previousCleanup": true
+  },
+  "previous_cleanup_checks": {
+    "inactive": true,
+    "unpublished": true,
+    "triggerCountZero": true,
+    "nodeCount71": true,
+    "tempTriggerDisabled": true,
+    "tempInputDisabled": true,
+    "originalTempCode": true,
+    "routeRestored": true,
+    "testRouteRemoved": true,
+    "guardDisconnected": true,
+    "strategyFieldRuleRetained": true,
+    "strategyCoverageRuleRetained": true,
+    "missingFieldTestPassed": true,
+    "nonTargetNodesUnchanged": true
+  },
+  "planned_assertions": {
+    "bothDomainsReachContext": [
+      "workspace",
+      "course_session"
+    ],
+    "requestedFactsPreserved": {
+      "workspace": "Hourly_Rate=250000",
+      "course_session": "Available_Seats=7"
+    },
+    "unitsCorrect": {
+      "Hourly_Rate": "تومان در ساعت",
+      "Available_Seats": "نفر"
+    },
+    "strategyCitesExactRecords": {
+      "workspace": "SYNTH-WS-R1",
+      "course_session": "SYNTH-COURSE-R1"
+    },
+    "writerCoversBothRequestedParts": true,
+    "writerDoesNotInventOrRenameEvidenceIds": true,
+    "guardStatus": "passed",
+    "noInvalidEvidenceIds": true
+  },
+  "safety": {
+    "workflowInactiveAndUnpublishedAtLastRead": true,
+    "allTempNodesDisabledAtLastRead": true,
+    "originalInputAndRouteRestoredAtLastRead": true,
+    "responseGuardDisconnectedAtLastRead": true,
+    "noWorkflowMutationAttemptedDuringConnectionFailure": true,
+    "noExecutionStartedForT157R1": true,
+    "noExternalIOOrOutboundMessages": true
+  },
+  "blocker": {
+    "attempts": [
+      "get_workflow_details twice",
+      "search_workflows once"
+    ],
+    "error": "MCP server returned UNAVAILABLE / Connection failed.",
+    "liveStateFreshlyVerified": false,
+    "nextAction": "Retry read-only get_workflow_details for workflow 5JoiNHqrA5YFLnYS. Require versionId to match this checkpoint before touching the harness. Then run the already-prepared T-157-R1 mixed-domain fixture; do not alter any prompt/node for that regression."
+  },
+  "fixture_summary": {
+    "test_id": "T-155",
+    "message": "نرخ اجاره ساعتی اتاق جلسه آبی چقدر است و کلاس سفالگری عصر جمعه چند جای خالی دارد؟",
+    "requested_domains": [
+      "workspace",
+      "course_session"
+    ],
+    "workspaceRecord": {
+      "Workspace_ID": "SYNTH-WS-R1",
+      "Name": "اتاق جلسه آبی",
+      "Hourly_Rate": 250000,
+      "Capacity": 8,
+      "Facilities": [
+        "وایت‌برد",
+        "نمایشگر"
+      ]
+    },
+    "courseSessionRecord": {
+      "Session_ID": "SYNTH-COURSE-R1",
+      "Session_Name": "کلاس سفالگری عصر جمعه",
+      "Available_Seats": 7,
+      "Capacity": 16,
+      "Starts_At": "جمعه ۱۷:۰۰"
+    },
+    "expected": "One answer covers both fields with units `تومان در ساعت` and `نفر`; evidence references remain workspace/SYNTH-WS-R1/Hourly_Rate and course_session/SYNTH-COURSE-R1/Available_Seats; Guard passes without evidence_id_not_found.",
+    "codeLength": 4362
+  }
+}
