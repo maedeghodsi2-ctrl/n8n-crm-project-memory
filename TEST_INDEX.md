@@ -1,5 +1,18 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
+## Latest checkpoint — T-190 projection PASS; model call blocked by Groq TLS error (Execution 2482; cleanup verified; 2026-10-13)
+
+- **T-187 PASS / Execution 2479:** absent `ghost_catalog` removed before the model call.
+- **T-188 PASS / Execution 2480:** `service_catalog` missing retrieval-readiness fields removed before the model call.
+- **T-189 PASS / Execution 2481:** retrieval-ready `orphan_catalog` without any source declaration removed before the model call.
+- **T-190 partial result / Execution 2482:** with `service_catalog` omitted from `data_sources` but `domain_configs.service_catalog.source="synthetic_service_catalog"` present, the recorded model request contained asset_catalog|required, service_catalog|required, policy_catalog|optional and all three in `available_domains`. This proves the source-fallback projection path.
+- **T-190 full-test status BLOCKED:** three Groq model attempts failed with TLS connection errors before producing output. No task JSON or final `optional_domains` was produced. Do not call the whole test PASS.
+- **Cleanup PASS:** version `14508a9c-7d5b-45e1-8d78-20c14c39f0cd`, 72 nodes / 90 edges, inactive/unpublished, zero triggers. Node configs and graph match the pretest snapshot exactly; TEMP disabled and restored; Agent prompt/model unchanged, Customer State cap 768, fail-closed routes and Response Guard disconnection intact.
+- Snapshots: `backups/bale_crm_2_t190_config_source_fallback_pretest_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_precleanup_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_postcleanup_2026-10-13.json`.
+- **Next:** retry T-190 after a clean read-only preflight and no code/prompt changes. If the TLS failure repeats, stop and address the connectivity issue before T-191.
+
+
+
 ## Latest checkpoint — T-190 projection confirmed; model call blocked by Groq network error (Execution 2482; 2026-10-13)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
