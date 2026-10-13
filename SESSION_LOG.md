@@ -1,3 +1,12 @@
+## T-158 — Strategy evidence ID/ledger consistency prepared; patch blocked on live read (2026-10-13)
+
+- **Defect observed:** T-157-R1 / Execution 2447 returned a correct two-domain answer, but Strategy's top-level `evidence` array was empty while `sections_to_cover[].evidence_record_ids` named both supported records. T-157-R2 / Execution 2448 preserved partial coverage and final evidence, but `selected_product_ids` included `SYNTH-PROD-A4-R4` instead of source ID `SYNTH-PROD-A3-R4`.
+- **Proposed one-node patch:** `Response Strategy Agent.options.systemMessage` only; append `GENERIC EVIDENCE ID AND LEDGER CONSISTENCY RULE`. It requires IDs/field keys copied exactly from evidence, typed product/service ID lists used only for those domains, and top-level `evidence` aligned with supported sections. No hardcoded domain or field names.
+- **Prepared snapshot:** `backups/bale_crm_2_t158_strategy_evidence_ledger_prepatch_2026-10-13.json` stores the target baseline prompt and proposed rule. It is preparatory only.
+- **Connection blocker:** repeated calls to `get_workflow_details` returned `UNAVAILABLE / Connection failed` after the last successful cleanup read. Therefore **no T-158 workflow mutation and no T-158 execution has occurred**. The last verified safe version is `d35dcd1b-991d-46ce-bb3c-550d1a6f335c`; the server must be freshly read and match before patching.
+- **Next tests:** after patch, run T-155 mixed-domain, T-142 truncated-product, and T-156 missing-field fixtures; retain pre/post snapshots and cleanup each harness.
+- **Safety:** workflow stays inactive/unpublished; no real external data I/O or outbound messages; preserve legacy disconnection warnings.
+
 ## T-157-R2 — product incomplete-coverage regression — Execution 2448 — PASS WITH LIMITATION (2026-10-13)
 
 - **Fixture:** exact T-142 synthetic truncation envelope; six matching IDs, five records supplied, one omitted.
