@@ -1,0 +1,967 @@
+{
+  "snapshot_type": "execution_result_precleanup",
+  "test_id": "T-148",
+  "execution_id": "2431",
+  "capturedAt": "2026-10-13T05:09:41.261Z",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "645b2153-a864-48cd-88f0-116bcc6cf504",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 71
+  },
+  "fixture_path": "backups/bale_crm_2_t147_workspace_domain_baseline_preflight_2026-10-13.json",
+  "assertions": {
+    "executionSuccess": true,
+    "rawInputWorkspaceRecord": true,
+    "genericContextKeepsWorkspaceDomain": true,
+    "genericContextKeepsRecord": true,
+    "genericContextKeepsStatus": true,
+    "genericContextKeepsFieldMetadata": true,
+    "coverageMetadataPreserved": true,
+    "planningContextStillLacksGenericRecords": true,
+    "endToEndAnswerStillUnableToVerify": true
+  },
+  "verdict": {
+    "adapter": "PASS — Build Answer Context now preserves the arbitrary workspace domain, source record, status and field dictionary.",
+    "endToEnd": "NOT YET GENERIC — known Product/Service evidence branches still skip, and Build Response Planning Context does not carry arbitrary source records/field metadata to Strategy/Writer.",
+    "notedRisk": "The adapter change proves data preservation only. The next required change is a generic evidence analysis/hand-off contract; do not claim that a business can switch by data alone yet."
+  },
+  "outputs": {
+    "TEMP Caller Test Input": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "contract_version": "retrieval-aggregation/1.0.0",
+        "request": {
+          "user_id": "synthetic-t147",
+          "message": "اجاره ساعتی اتاق جلسه آبی چقدر است؟",
+          "user_profile": "synthetic_test",
+          "action": "planner",
+          "reason": "business_request",
+          "tasks": [
+            {
+              "domain": "workspace",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "Report the source-backed hourly rental rate for the specifically requested meeting room. Use only the supplied matching record and its declared field meaning/unit; do not infer a rate or convert units.",
+              "filters": {
+                "Name": "اتاق جلسه آبی",
+                "attribute": "Hourly_Rate"
+              },
+              "execution_route": "workspace"
+            }
+          ],
+          "requested_domains": [
+            "workspace"
+          ]
+        },
+        "business": {
+          "id": "SYNTH-T147",
+          "name": "مرکز جلسات نمونه",
+          "type": "meeting_space",
+          "category": "فضای جلسه",
+          "price_currency_unit": "تومان",
+          "summary": "Synthetic meeting-room business for a domain-neutral answer-layer baseline test.",
+          "areas": [
+            "فضاهای جلسات"
+          ],
+          "goals": [],
+          "response_preferences": {
+            "tone": "professional",
+            "length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false
+          },
+          "supported_domains": [
+            "workspace"
+          ],
+          "domain_catalog": {
+            "workspace": {
+              "label": "اتاق‌های قابل اجاره",
+              "description": "Meeting rooms rented by the hour",
+              "record_name_field": "Name",
+              "fields": {
+                "Hourly_Rate": {
+                  "label": "نرخ اجاره ساعتی",
+                  "semantic_type": "rate_per_time",
+                  "unit": "تومان در ساعت"
+                },
+                "Capacity": {
+                  "label": "ظرفیت نفرات",
+                  "semantic_type": "count",
+                  "unit": "نفر"
+                },
+                "Facilities": {
+                  "label": "امکانات",
+                  "semantic_type": "list"
+                }
+              }
+            }
+          }
+        },
+        "customer": {
+          "user_id": "synthetic-t147",
+          "exists": false,
+          "status": "new",
+          "flow": "synthetic_test",
+          "context": {
+            "profile": {
+              "test_only": true
+            },
+            "facts": {},
+            "preferences": {
+              "language": "Persian"
+            },
+            "needs": [],
+            "pain_points": [],
+            "complaints": [],
+            "current_state": {
+              "stage": "inquiry"
+            },
+            "purchase_history": [],
+            "service_history": [],
+            "active_cases": [],
+            "recent_turns": {
+              "count": 0,
+              "items": []
+            },
+            "summaries": {
+              "conversation_summary": "Synthetic T-147 workspace rental inquiry.",
+              "memory_summary": "",
+              "customer_insights": ""
+            },
+            "open_questions": [],
+            "priority_signals": [],
+            "buying_signals": [],
+            "risk_flags": [],
+            "automation_state": {},
+            "metadata": {
+              "test_only": true
+            }
+          }
+        },
+        "retrieval": {
+          "status": "success",
+          "required_retrieval_complete": true,
+          "requested_domains": [
+            "workspace"
+          ],
+          "required_domains": [
+            "workspace"
+          ],
+          "domains": {
+            "workspace": {
+              "status": "success",
+              "requested": true,
+              "required": true,
+              "coverage_complete": true,
+              "has_failures": false,
+              "result_count": 1,
+              "searches": [
+                {
+                  "status": "success",
+                  "query": "اتاق جلسه آبی",
+                  "record_ids": [
+                    "SYNTH-WS-R1"
+                  ],
+                  "result_count": 1,
+                  "returned_count": 1,
+                  "omitted_count": 0,
+                  "truncated": false
+                }
+              ]
+            }
+          },
+          "issues": []
+        },
+        "knowledge": {
+          "workspace": [
+            {
+              "Workspace_ID": "SYNTH-WS-R1",
+              "Name": "اتاق جلسه آبی",
+              "Hourly_Rate": 250000,
+              "Capacity": 8,
+              "Facilities": [
+                "وایت‌برد",
+                "نمایشگر"
+              ]
+            }
+          ],
+          "found_domains": [
+            "workspace"
+          ],
+          "retrieval_diagnostics": {
+            "input_item_count": 1,
+            "requested_domains": [
+              "workspace"
+            ],
+            "domain_attempt_counts": {
+              "workspace": 1
+            },
+            "domain_result_counts": {
+              "workspace": 1
+            },
+            "has_failures": false,
+            "issues": []
+          }
+        }
+      }
+    },
+    "Build Answer Context": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "contract_version": "answer-context/0.1.0",
+        "request": {
+          "user_id": "synthetic-t147",
+          "message": "اجاره ساعتی اتاق جلسه آبی چقدر است؟",
+          "user_profile": "synthetic_test",
+          "action": "planner",
+          "reason": "business_request",
+          "tasks": [
+            {
+              "domain": "workspace",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "Report the source-backed hourly rental rate for the specifically requested meeting room. Use only the supplied matching record and its declared field meaning/unit; do not infer a rate or convert units.",
+              "filters": {
+                "Name": "اتاق جلسه آبی",
+                "attribute": "Hourly_Rate"
+              },
+              "execution_route": "workspace"
+            }
+          ],
+          "requested_domains": [
+            "workspace"
+          ]
+        },
+        "business": {
+          "id": "SYNTH-T147",
+          "name": "مرکز جلسات نمونه",
+          "type": "meeting_space",
+          "category": "فضای جلسه",
+          "price_currency_unit": "تومان",
+          "summary": "Synthetic meeting-room business for a domain-neutral answer-layer baseline test.",
+          "areas": [
+            "فضاهای جلسات"
+          ],
+          "goals": [],
+          "response_preferences": {
+            "tone": "professional",
+            "length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false
+          },
+          "supported_domains": [
+            "workspace"
+          ],
+          "domain_catalog": {
+            "workspace": {
+              "label": "اتاق‌های قابل اجاره",
+              "description": "Meeting rooms rented by the hour",
+              "record_name_field": "Name",
+              "fields": {
+                "Hourly_Rate": {
+                  "label": "نرخ اجاره ساعتی",
+                  "semantic_type": "rate_per_time",
+                  "unit": "تومان در ساعت"
+                },
+                "Capacity": {
+                  "label": "ظرفیت نفرات",
+                  "semantic_type": "count",
+                  "unit": "نفر"
+                },
+                "Facilities": {
+                  "label": "امکانات",
+                  "semantic_type": "list"
+                }
+              }
+            }
+          },
+          "locale": null
+        },
+        "customer": {
+          "user_id": "synthetic-t147",
+          "exists": false,
+          "status": "new",
+          "flow": "synthetic_test",
+          "context": {
+            "profile": {
+              "test_only": true
+            },
+            "facts": {},
+            "preferences": {
+              "language": "Persian"
+            },
+            "needs": [],
+            "pain_points": [],
+            "complaints": [],
+            "current_state": {
+              "stage": "inquiry"
+            },
+            "purchase_history": [],
+            "service_history": [],
+            "active_cases": [],
+            "recent_turns": {
+              "count": 0,
+              "items": []
+            },
+            "summaries": {
+              "conversation_summary": "Synthetic T-147 workspace rental inquiry.",
+              "memory_summary": "",
+              "customer_insights": ""
+            },
+            "open_questions": [],
+            "priority_signals": [],
+            "buying_signals": [],
+            "risk_flags": [],
+            "automation_state": {},
+            "metadata": {
+              "test_only": true
+            }
+          }
+        },
+        "retrieval": {
+          "status": "success",
+          "required_retrieval_complete": true,
+          "requested_domains": [
+            "workspace"
+          ],
+          "required_domains": [
+            "workspace"
+          ],
+          "domains": {
+            "workspace": {
+              "status": "success",
+              "requested": true,
+              "required": true,
+              "coverage_complete": true,
+              "has_failures": false,
+              "result_count": 1,
+              "included_count": 1,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": [
+                {
+                  "status": "success",
+                  "query": "اتاق جلسه آبی",
+                  "result_count": 1,
+                  "returned_count": 1,
+                  "omitted_count": 0,
+                  "truncated": false,
+                  "record_ids": [
+                    "SYNTH-WS-R1"
+                  ],
+                  "error": ""
+                }
+              ]
+            },
+            "found_domains": {
+              "status": "not_requested",
+              "requested": false,
+              "required": false,
+              "coverage_complete": false,
+              "has_failures": false,
+              "result_count": 1,
+              "included_count": 1,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": []
+            },
+            "retrieval_diagnostics": {
+              "status": "not_requested",
+              "requested": false,
+              "required": false,
+              "coverage_complete": false,
+              "has_failures": false,
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false,
+              "omitted_count": 0,
+              "searches": []
+            }
+          },
+          "issues": []
+        },
+        "knowledge": {
+          "workspace": {
+            "records": [
+              {
+                "Workspace_ID": "SYNTH-WS-R1",
+                "Name": "اتاق جلسه آبی",
+                "Hourly_Rate": 250000,
+                "Capacity": 8,
+                "Facilities": [
+                  "وایت‌برد",
+                  "نمایشگر"
+                ]
+              }
+            ],
+            "result_count": 1,
+            "source_result_count": 1,
+            "included_count": 1,
+            "truncated": false,
+            "omitted_count": 0
+          },
+          "found_domains": {
+            "records": [],
+            "result_count": 1,
+            "included_count": 0,
+            "truncated": false,
+            "omitted_count": 0
+          },
+          "retrieval_diagnostics": {
+            "records": [],
+            "result_count": 0,
+            "included_count": 0,
+            "truncated": false,
+            "omitted_count": 0
+          }
+        }
+      }
+    },
+    "CRM Question Prioritizer": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "agent_role": "crm_questions",
+        "resolved_questions": [],
+        "already_known_fields": [],
+        "ask_now": null,
+        "deferred_question_candidates": [],
+        "memory_update_candidates": [],
+        "reason_codes": []
+      }
+    },
+    "Product Evidence Analyst": {
+      "executionStatus": null,
+      "error": null,
+      "output": null
+    },
+    "Service Evidence Analyst": {
+      "executionStatus": null,
+      "error": null,
+      "output": null
+    },
+    "Skip Product Evidence": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "agent_role": "product_evidence",
+        "skipped": true,
+        "reason": "not_requested",
+        "retrieval_status": "not_requested",
+        "coverage": {
+          "result_count": 0,
+          "included_count": 0,
+          "truncated": false
+        },
+        "candidates": [],
+        "limitations": [],
+        "reason_codes": [
+          "domain_not_requested"
+        ]
+      }
+    },
+    "Skip Service Evidence": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "agent_role": "service_evidence",
+        "skipped": true,
+        "reason": "not_requested",
+        "retrieval_status": "not_requested",
+        "coverage": {
+          "result_count": 0,
+          "included_count": 0,
+          "truncated": false
+        },
+        "candidates": [],
+        "limitations": [],
+        "reason_codes": [
+          "domain_not_requested"
+        ]
+      }
+    },
+    "Merge Answer Analyses": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "agent_role": "customer_state",
+        "customer_stage": "new",
+        "conversation_stage": "exploring",
+        "current_intent": "inquire_rate",
+        "current_emotional_state": "calm",
+        "communication_style": {
+          "tone": "professional",
+          "length": "short",
+          "basis": "explicit",
+          "confidence": "high"
+        },
+        "known_relevant_facts": [
+          {
+            "field_key": "user_id",
+            "value": "synthetic-t147",
+            "certainty": "confirmed",
+            "source": "current_message"
+          },
+          {
+            "field_key": "language_preference",
+            "value": "Persian",
+            "certainty": "confirmed",
+            "source": "current_message"
+          },
+          {
+            "field_key": "requested_meeting_room",
+            "value": "اتاق جلسه آبی",
+            "certainty": "confirmed",
+            "source": "current_message"
+          }
+        ],
+        "active_issue": null,
+        "human_handoff_recommended": false,
+        "sales_intensity": "none",
+        "reason_codes": []
+      }
+    },
+    "Build Response Planning Context": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "contract_version": "response-planning-context/0.1.0",
+        "request": {
+          "user_id": "synthetic-t147",
+          "message": "اجاره ساعتی اتاق جلسه آبی چقدر است؟",
+          "tasks": [
+            {
+              "domain": "workspace",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "Report the source-backed hourly rental rate for the specifically requested meeting room. Use only the supplied matching record and its declared field meaning/unit; do not infer a rate or convert units.",
+              "filters": {
+                "Name": "اتاق جلسه آبی",
+                "attribute": "Hourly_Rate"
+              },
+              "execution_route": "workspace"
+            }
+          ],
+          "requested_domains": [
+            "workspace"
+          ]
+        },
+        "business": {
+          "id": "SYNTH-T147",
+          "name": "مرکز جلسات نمونه",
+          "type": "meeting_space",
+          "category": "فضای جلسه",
+          "price_currency_unit": "تومان",
+          "summary": "Synthetic meeting-room business for a domain-neutral answer-layer baseline test.",
+          "goals": [],
+          "response_preferences": {
+            "tone": "professional",
+            "length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false
+          },
+          "supported_domains": [
+            "workspace"
+          ]
+        },
+        "customer": {
+          "user_id": "synthetic-t147",
+          "exists": false,
+          "status": "new",
+          "summary": {
+            "conversation_summary": "Synthetic T-147 workspace rental inquiry.",
+            "memory_summary": "",
+            "customer_insights": ""
+          },
+          "open_questions": [],
+          "active_cases": [],
+          "metadata": {
+            "test_only": true
+          }
+        },
+        "retrieval": {
+          "status": "success",
+          "required_retrieval_complete": true,
+          "domains": {
+            "workspace": {
+              "status": "success",
+              "required": true,
+              "coverage_complete": true,
+              "result_count": 1,
+              "truncated": false,
+              "omitted_count": 0
+            }
+          },
+          "issues": []
+        },
+        "analyses": {
+          "customer_state": {
+            "agent_role": "customer_state",
+            "customer_stage": "new",
+            "conversation_stage": "exploring",
+            "current_intent": "inquire_rate",
+            "current_emotional_state": "calm",
+            "communication_style": {
+              "tone": "professional",
+              "length": "short",
+              "basis": "explicit",
+              "confidence": "high"
+            },
+            "known_relevant_facts": [
+              {
+                "field_key": "user_id",
+                "value": "synthetic-t147",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "language_preference",
+                "value": "Persian",
+                "certainty": "confirmed",
+                "source": "current_message"
+              },
+              {
+                "field_key": "requested_meeting_room",
+                "value": "اتاق جلسه آبی",
+                "certainty": "confirmed",
+                "source": "current_message"
+              }
+            ],
+            "active_issue": null,
+            "human_handoff_recommended": false,
+            "sales_intensity": "none",
+            "reason_codes": []
+          },
+          "crm_questions": {
+            "agent_role": "crm_questions",
+            "resolved_questions": [],
+            "already_known_fields": [],
+            "ask_now": null,
+            "deferred_question_candidates": [],
+            "memory_update_candidates": [],
+            "reason_codes": []
+          },
+          "product_evidence": {
+            "agent_role": "product_evidence",
+            "skipped": true,
+            "reason": "not_requested",
+            "retrieval_status": "not_requested",
+            "coverage": {
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false
+            },
+            "candidates": [],
+            "limitations": [],
+            "reason_codes": [
+              "domain_not_requested"
+            ]
+          },
+          "service_evidence": {
+            "agent_role": "service_evidence",
+            "skipped": true,
+            "reason": "not_requested",
+            "retrieval_status": "not_requested",
+            "coverage": {
+              "result_count": 0,
+              "included_count": 0,
+              "truncated": false
+            },
+            "candidates": [],
+            "limitations": [],
+            "reason_codes": [
+              "domain_not_requested"
+            ]
+          }
+        }
+      }
+    },
+    "Response Strategy Agent": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "agent_role": "response_strategy",
+        "objective": "answer",
+        "sections_to_cover": [
+          {
+            "request_part": "Hourly_Rate",
+            "domain": "workspace",
+            "evidence_record_ids": []
+          }
+        ],
+        "selected_product_ids": [],
+        "selected_service_ids": [],
+        "ask_question": null,
+        "deferred_question_field_keys": [],
+        "response_tone": "professional",
+        "response_length": "short",
+        "greeting_enabled": false,
+        "emoji_enabled": false,
+        "offer_help": false,
+        "sales_intensity": "none",
+        "human_handoff": false,
+        "answer_status": "complete",
+        "unresolved_requests": [],
+        "memory_update_candidates": [],
+        "evidence": [
+          {
+            "domain": "workspace",
+            "record_ids": [],
+            "fields": []
+          }
+        ],
+        "diagnostic_codes": []
+      }
+    },
+    "Build Response Writer Context": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "contract_version": "response-writer-context/0.1.0",
+        "request": {
+          "user_id": "synthetic-t147",
+          "message": "اجاره ساعتی اتاق جلسه آبی چقدر است؟",
+          "tasks": [
+            {
+              "domain": "workspace",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "Report the source-backed hourly rental rate for the specifically requested meeting room. Use only the supplied matching record and its declared field meaning/unit; do not infer a rate or convert units.",
+              "filters": {
+                "Name": "اتاق جلسه آبی",
+                "attribute": "Hourly_Rate"
+              },
+              "execution_route": "workspace"
+            }
+          ],
+          "requested_domains": [
+            "workspace"
+          ]
+        },
+        "business": {
+          "name": "مرکز جلسات نمونه",
+          "type": "meeting_space",
+          "response_preferences": {
+            "tone": "professional",
+            "length": "short",
+            "greeting_enabled": false,
+            "emoji_enabled": false,
+            "offer_help": false
+          },
+          "price_currency_unit": "تومان",
+          "price_currency_policy": "Use exactly this configured business-level unit for every displayed product/service Price value; do not convert the amount."
+        },
+        "retrieval": {
+          "status": "success",
+          "required_retrieval_complete": true,
+          "domains": {
+            "workspace": {
+              "status": "success",
+              "required": true,
+              "coverage_complete": true,
+              "result_count": 1,
+              "truncated": false,
+              "omitted_count": 0
+            }
+          },
+          "issues": []
+        },
+        "customer": {
+          "exists": false,
+          "status": "new",
+          "summary": {
+            "conversation_summary": "Synthetic T-147 workspace rental inquiry.",
+            "memory_summary": "",
+            "customer_insights": ""
+          },
+          "active_cases": [],
+          "metadata": {
+            "test_only": true
+          }
+        },
+        "customer_analysis": {
+          "agent_role": "customer_state",
+          "customer_stage": "new",
+          "conversation_stage": "exploring",
+          "current_intent": "inquire_rate",
+          "current_emotional_state": "calm",
+          "communication_style": {
+            "tone": "professional",
+            "length": "short",
+            "basis": "explicit",
+            "confidence": "high"
+          },
+          "known_relevant_facts": [
+            {
+              "field_key": "user_id",
+              "value": "synthetic-t147",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "language_preference",
+              "value": "Persian",
+              "certainty": "confirmed",
+              "source": "current_message"
+            },
+            {
+              "field_key": "requested_meeting_room",
+              "value": "اتاق جلسه آبی",
+              "certainty": "confirmed",
+              "source": "current_message"
+            }
+          ],
+          "active_issue": null,
+          "human_handoff_recommended": false,
+          "sales_intensity": "none",
+          "reason_codes": []
+        },
+        "crm_question_decision": {
+          "agent_role": "crm_questions",
+          "resolved_questions": [],
+          "already_known_fields": [],
+          "ask_now": null,
+          "deferred_question_candidates": [],
+          "memory_update_candidates": [],
+          "reason_codes": []
+        },
+        "product_evidence": {
+          "agent_role": "product_evidence",
+          "skipped": true,
+          "reason": "not_requested",
+          "retrieval_status": "not_requested",
+          "coverage": {
+            "result_count": 0,
+            "included_count": 0,
+            "truncated": false
+          },
+          "candidates": [],
+          "limitations": [],
+          "reason_codes": [
+            "domain_not_requested"
+          ]
+        },
+        "service_evidence": {
+          "agent_role": "service_evidence",
+          "skipped": true,
+          "reason": "not_requested",
+          "retrieval_status": "not_requested",
+          "coverage": {
+            "result_count": 0,
+            "included_count": 0,
+            "truncated": false
+          },
+          "candidates": [],
+          "limitations": [],
+          "reason_codes": [
+            "domain_not_requested"
+          ]
+        },
+        "strategy": {
+          "agent_role": "response_strategy",
+          "objective": "answer",
+          "sections_to_cover": [
+            {
+              "request_part": "Hourly_Rate",
+              "domain": "workspace",
+              "evidence_record_ids": []
+            }
+          ],
+          "selected_product_ids": [],
+          "selected_service_ids": [],
+          "ask_question": null,
+          "deferred_question_field_keys": [],
+          "response_tone": "professional",
+          "response_length": "short",
+          "greeting_enabled": false,
+          "emoji_enabled": false,
+          "offer_help": false,
+          "sales_intensity": "none",
+          "human_handoff": false,
+          "answer_status": "complete",
+          "unresolved_requests": [],
+          "memory_update_candidates": [],
+          "evidence": [
+            {
+              "domain": "workspace",
+              "record_ids": [],
+              "fields": []
+            }
+          ],
+          "diagnostic_codes": [],
+          "complaint_suppression_applied": false
+        }
+      }
+    },
+    "Response Writer Agent": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "contract_version": "answer-system/0.1.0",
+        "answer": "متأسفانه اطلاعات نرخ ساعتی اجارهٔ اتاق جلسه آبی در داده‌های فعلی موجود نیست.",
+        "answer_status": "unable_to_verify",
+        "covered_requests": [],
+        "unresolved_requests": [],
+        "evidence": [
+          {
+            "domain": "workspace",
+            "record_ids": [],
+            "fields": []
+          }
+        ],
+        "clarification_required": false,
+        "diagnostics": []
+      }
+    },
+    "Response Guard": {
+      "executionStatus": "success",
+      "error": null,
+      "output": {
+        "contract_version": "answer-system/0.1.0",
+        "answer": "متأسفانه اطلاعات نرخ ساعتی اجارهٔ اتاق جلسه آبی در داده‌های فعلی موجود نیست.",
+        "answer_status": "unable_to_verify",
+        "covered_requests": [],
+        "unresolved_requests": [],
+        "evidence": [
+          {
+            "domain": "workspace",
+            "record_ids": [],
+            "fields": []
+          }
+        ],
+        "clarification_required": false,
+        "diagnostics": [],
+        "crm_updates": {
+          "resolved_questions": [],
+          "memory_update_candidates": [],
+          "deferred_question_candidates": []
+        },
+        "response_strategy": {
+          "human_handoff": false
+        },
+        "guard": {
+          "status": "passed",
+          "checks": [
+            "answer_nonempty",
+            "retrieval_status_checked",
+            "evidence_ids_checked"
+          ]
+        }
+      }
+    }
+  },
+  "safety": {
+    "noLiveSheetsCrmQdrantIO": true,
+    "noOutboundMessages": true,
+    "published": false,
+    "guardDisconnected": true
+  }
+}
