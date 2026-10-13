@@ -1,3 +1,19 @@
+## T-185 — Duplicate selected-domain normalization (Execution 2477; 2026-10-13)
+
+- **Pretest baseline:** live version `6dc5baf1-2864-4f52-815c-c13144a55d3f`, 72 nodes, inactive/unpublished, zero triggers, 90 edges. Full workflow snapshot: `backups/bale_crm_2_t185_duplicate_domain_selection_pretest_2026-10-13.json`.
+- **Fixture:** synthetic `User_ID=synthetic-t185`, required domain `asset_catalog`, optional domains deliberately repeated as `help_catalog, help_catalog, policy_catalog, help_catalog, policy_catalog`. All three generic catalog domains were configured with only a Name filter; no relation rules. The TEMP Input output was connected directly to Task Generator Agent, with the Agent output terminal.
+- **Execution 2477 — PASS:** start 2026-10-13T14:02:02.419Z; stop 2026-10-13T14:02:05.885Z; 3,466 ms. Task Generator Agent 3,120 ms; Groq model call 3,097 ms; token usage 1,049 prompt / 533 completion. Execution status success, no errors, last executed node Task Generator Agent; only TEMP Caller Test Input, Task Generator Agent and Groq Chat Model2 ran.
+- **Raw result contract:** valid JSON, exactly three tasks in order:
+  1. `asset_catalog`, `required`, `Name="دفتر آبی A5"`
+  2. `help_catalog`, `optional`, `Name="ارسال فوری"`
+  3. `policy_catalog`, `optional`, `Name="بازگشت کالا"`
+  `optional_domains=["help_catalog","policy_catalog"]`. The existing input projection's Set-based deduplication removed repeated selected names before the LLM call; no duplicated tasks/domains were emitted.
+- No Task Generator prompt, model, temperature, or token configuration changed. No downstream node, real retrieval, live data I/O or sender path ran.
+- Pre-cleanup snapshot: `backups/bale_crm_2_t185_execution2477_duplicate_domains_precleanup_2026-10-13.json`. Post-cleanup snapshot: `backups/bale_crm_2_t185_execution2477_duplicate_domains_postcleanup_2026-10-13.json`.
+- **Cleanup and live read-back PASS:** version `815ccf87-5056-4010-a652-e50c7b661482`, updatedAt `2026-10-13T14:03:23.639Z`, 72 nodes, inactive/unpublished, `activeVersionId=null`, zero triggers. All 90 edges exactly matched the full pretest snapshot, no missing or extra edges. TEMP Caller Test Trigger and Input disabled; original Input code restored exactly to `return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];`; Input → Identify Business restored; temporary Input → Task Generator edge removed; `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` restored. Prompt/Agent parameters and both model settings matched the pretest baseline. Task Generator remains `openai/gpt-oss-120b`, temperature 0.1, no dedicated token cap; Customer State cap remains 768. Switch outputs 3 and 5 still fail closed to Unsupported Domain Lookup; Response Guard has no outgoing sender edge. No live customer records, Sheets/CRM/Qdrant I/O, outbound messages, publication or activation.
+- **Next T-186:** generic required/optional overlap precedence. Use the same synthetic three-domain fixture with required `asset_catalog, help_catalog` and optional `help_catalog, policy_catalog`; verify `help_catalog` appears once as required and top-level `optional_domains` contains only `policy_catalog`. Keep prompt/model/config fixed, take a pretest snapshot, keep output terminal, and clean up/read back immediately.
+
+
 ## T-184 — Two optional domains retain order and uniqueness (Execution 2476; 2026-10-13)
 
 - **Pretest baseline:** version `5ebd54b6-2074-4c02-8275-a03b7d8defd9`, 72 nodes, inactive/unpublished, zero triggers, 90 permanent graph edges. Snapshot: `backups/bale_crm_2_t184_optional_domains_order_pretest_2026-10-13.json`.
