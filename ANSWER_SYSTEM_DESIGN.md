@@ -754,3 +754,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Contract note: the top-level optional_domains array was empty, despite the optional task. Read-only Build Final Tasks inspection shows downstream logic consumes parsed.tasks and uses each task's task_role; it does not read parsed.optional_domains. This has not been shown to affect downstream behavior. Do not patch prompt until the separate array’s intended role is defined.
 - Snapshots: backups/bale_crm_2_t177_task_generator_two_domains_pretest_2026-10-13.json; backups/bale_crm_2_t177_execution2469_two_domains_precleanup_2026-10-13.json; backups/bale_crm_2_t177_execution2469_two_domains_postcleanup_2026-10-13.json.
 - Cleanup/read-back pass: live version 7316b959-e837-43e1-9aca-33d642ea6991, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; all 90 edges match baseline; Customer State cap 768 remains; Task Generator unchanged; fail-closed routes intact; Response Guard has no outgoing sender. No real retrieval, writes, sends, publication or activation.
+
+
+## 8.48 T-178 — Unsupported filter alias omitted; request intent retained in mission (Execution 2470; 2026-10-13)
+
+- Synthetic inventory_catalog config allowed only Name; Category was not in filter_fields, optional_filter_fields, or field_mappings. Request: “لطفاً مداد آبی ۲۴ عددی ویژه از دسته نوشت‌افزار رو پیدا کن.”
+- **PASS:** Execution 2470 completed in 2,659 ms; Agent 2,555 ms; model 2,532 ms. Output filters contained only Name = “مداد آبی ۲۴ عددی ویژه”; Category was not fabricated as a filter. Mission retained the category meaning (“from the stationery category”). Prompt, model and temperature unchanged.
+- This is one positive negative-control case for one disallowed field alias; it does not cover all malformed or ambiguous constraints.
+- Snapshots: backups/bale_crm_2_t178_task_generator_unsupported_filter_pretest_2026-10-13.json; backups/bale_crm_2_t178_execution2470_unsupported_filter_precleanup_2026-10-13.json; backups/bale_crm_2_t178_execution2470_unsupported_filter_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: live version d77e3e9b-8bf9-4a32-afde-9edf13966a1d, 72 nodes, inactive/unpublished, zero triggers; TEMP disabled/restored; 90 graph edges identical to baseline; Customer State 768 cap retained; Task Generator config unchanged; fail-closed routes intact; Response Guard no sender edge. No live I/O or messages.
