@@ -1,0 +1,121 @@
+{
+  "test_id": "T-162",
+  "date": "2026-10-13",
+  "result": "PASS_WITH_LIMITATIONS",
+  "execution": {
+    "id": "2454",
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-13T10:11:26.718Z",
+    "stoppedAt": "2026-10-13T10:11:44.423Z",
+    "assertionSummary": {
+      "planner_selected_onlyConfiguredProductDomain": true,
+      "taskGeneratorProducedOneRequiredSearchTask": true,
+      "buildFinalTasksNormalizedExecutionRouteToProduct": true,
+      "switchUsedProductRoute": true,
+      "lookupRowsCameFromSyntheticMock": true,
+      "knowledgeBuilderStatus": "complete",
+      "productRetrievalStatus": "success",
+      "recordIdPreserved": "SYNTH-T162-P1",
+      "strategyStatus": "complete",
+      "writerStatus": "complete",
+      "finalAnswer": "قیمت دفتر طراحی A3 برابر با 89,000 تومان است.",
+      "guardStatus": "passed",
+      "guardChecks": [
+        "answer_nonempty",
+        "configured_currency_applied_to_source_prices",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    },
+    "fixture": {
+      "userId": "synthetic-t162",
+      "message": "قیمت دفتر طراحی A3 چنده؟",
+      "businessId": "SYNTH-T162",
+      "syntheticRecord": {
+        "Product_ID": "SYNTH-T162-P1",
+        "Name": "دفتر طراحی A3",
+        "Price": 89000,
+        "Price_Currency_Unit": "تومان",
+        "Inventory": 5,
+        "Category": "دفتر طراحی"
+      }
+    },
+    "executedNodes": [
+      "TEMP Caller Test Trigger",
+      "TEMP Caller Test Input",
+      "Planner Agent",
+      "Task Generator Agent",
+      "Enforce Configured Relation Filters",
+      "CRM Dependency Check Agent",
+      "Build Final Tasks",
+      "Split Out",
+      "Switch",
+      "Skip Product Evidence (temporarily repurposed as mock)",
+      "Merge",
+      "Merge Planner Context",
+      "Knowledge Builder",
+      "Build Answer Context",
+      "Customer State & Style Analyst",
+      "CRM Question Prioritizer",
+      "Product Evidence Analyst",
+      "Service Evidence Analyst",
+      "Merge Answer Analyses",
+      "Build Response Planning Context",
+      "Response Strategy Agent",
+      "Build Response Writer Context",
+      "Response Writer Agent",
+      "Response Guard"
+    ],
+    "nonExecutedBusinessIo": [
+      "Product Lookup",
+      "Service Lookup",
+      "CRM Lookup",
+      "Google Sheets / business configuration load",
+      "CRM/Qdrant/live search gateway",
+      "outbound sender"
+    ]
+  },
+  "cleanup": {
+    "result": "PASS",
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "finalVersionId": "b29fb47e-9350-4f73-ae3d-7d012cd06ed9",
+    "updatedAt": "2026-10-13T10:12:52.708Z",
+    "nodeCount": 71,
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "temporaryTriggerDisabled": true,
+    "temporaryInputDisabled": true,
+    "originalTemporaryInputCodeRestored": true,
+    "originalSkipProductEvidenceCodeRestored": true,
+    "mergeNumberInputsRestored": 3,
+    "originalIdentifyBusinessRouteRestored": true,
+    "originalIfAndMerge2RoutesRestored": true,
+    "allOriginalLookupToMergeEdgesRestored": true,
+    "switchProductServiceCrmAndCrmAssistedRoutesRestored": true,
+    "noTemporaryEdgesRemain": true,
+    "responseGuardStillHasNoOutgoingConnection": true
+  },
+  "confirmedRemainingGap": {
+    "code": "generic_lookup_route_missing",
+    "detail": "The Switch has a technical_specs condition on output index 3 but no outgoing connection. Domain-configured generic domains such as workspace also have no matching Switch route. Product Lookup and Service Lookup are separate subworkflows with fixed product/service-specific HTTP endpoints and result keys. No generic lookup workflow was found in the current lookup workflow inventory.",
+    "decision": "Do not connect technical_specs or arbitrary domains to Product Lookup. A real generic route needs an established source-driven lookup/gateway contract. Synthetic validation proves the supported product path only, not generic-domain retrieval."
+  },
+  "auditReferences": {
+    "pretestSnapshot": "backups/bale_crm_2_t162_planner_to_guard_pretest_2026-10-13.json",
+    "commitOfPretestSnapshot": "2c63d66540990feed4dcaca59b31c0a9c93c9b29"
+  },
+  "safety": {
+    "workflowNeverActivated": true,
+    "workflowNeverPublished": true,
+    "noRealLookupCalls": true,
+    "noLiveSheetsReadWrite": true,
+    "noCrmOrQdrantIO": true,
+    "noOutboundMessage": true,
+    "noLegacyBaleCrmAccess": true
+  },
+  "next": "Design a generic lookup contract only after the gateway/source interface is specified; until then, prevent unsupported domains from being silently routed nowhere. Run a synthetic negative route test after a safe failure path is implemented."
+}
