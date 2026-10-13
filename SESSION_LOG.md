@@ -1,3 +1,13 @@
+## 8.58 T-188 — Partial domain configuration readiness (Execution 2480; 2026-10-13)
+
+- Synthetic Planner plan: required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. service_catalog existed in `data_sources` and `domain_configs`, and had a source; its domain config deliberately lacked `retrieval`, `record_id`, and `result_fields`.
+- **PASS:** Execution 2480 ran 2026-10-13T14:48:45.054Z–14:48:47.666Z (2,612 ms). Captured model input contained only asset_catalog|required and policy_catalog|optional, with available_domains exactly those two domains. service_catalog did not reach the model. Output JSON had exactly two tasks, and `optional_domains=["policy_catalog"]`.
+- Task Generator runtime 2,526 ms; model runtime 2,509 ms; 943 prompt / 556 completion tokens. Last node: Task Generator Agent. No downstream node or real I/O ran.
+- Snapshots: `backups/bale_crm_2_t188_partial_domain_config_pretest_2026-10-13.json`; `backups/bale_crm_2_t188_execution2480_partial_domain_config_precleanup_2026-10-13.json`; `backups/bale_crm_2_t188_execution2480_partial_domain_config_postcleanup_2026-10-13.json`.
+- **Cleanup/read-back PASS:** final version `22ea72d8-bd4c-44ac-bcb2-b2809ba90556`, updatedAt `2026-10-13T14:49:02.149Z`, 72 nodes / 90 edges, inactive/unpublished. All nodes and edges match pretest exactly; TEMP nodes disabled, original code/permanent routes restored, prompt/model unchanged, Customer State cap 768, fail-closed routes intact and Response Guard disconnected.
+- Next T-189 independently tests source readiness: orphan_catalog appears in domain_configs with record_id/retrieval/result_fields but has no data_sources entry and no config source; expected exclusion before the model call.
+
+
 # Session Log — T-187
 
 ## Objective
