@@ -863,3 +863,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Snapshots: `backups/bale_crm_2_t188_partial_domain_config_pretest_2026-10-13.json`; `backups/bale_crm_2_t188_execution2480_partial_domain_config_precleanup_2026-10-13.json`; `backups/bale_crm_2_t188_execution2480_partial_domain_config_postcleanup_2026-10-13.json`.
 - **Cleanup/read-back PASS:** version `22ea72d8-bd4c-44ac-bcb2-b2809ba90556`, 72 nodes, 90 edges, inactive/unpublished; all nodes and edges match pretest exactly. TEMP nodes/code/routes restored; prompt/model, Customer State cap 768, fail-closed Switch routes and disconnected Response Guard preserved.
 - Next T-189 tests the independent source-presence predicate: `orphan_catalog` has a complete retrieval-ready domain config but no entry in `data_sources` and no `domain_configs.orphan_catalog.source`; expected exclusion before the model call.
+
+## 8.59 T-189 — Retrieval-ready domain without any source declaration (Execution 2481; 2026-10-13)
+
+- Synthetic Planner plan: required `["asset_catalog","orphan_catalog"]`; optional `["policy_catalog"]`. orphan_catalog had record_id, retrieval, filter_fields, result_fields and task_types in domain_configs, but was absent from data_sources and had no `domain_configs.orphan_catalog.source`.
+- **PASS:** Execution 2481 ran 2026-10-13T14:53:33.242Z–14:53:35.657Z (2,415 ms). Captured model input contained only asset_catalog|required and policy_catalog|optional, with available_domains limited to those configured source domains. orphan_catalog was excluded before the model call. Output JSON contained exactly those two tasks; `optional_domains=["policy_catalog"]`.
+- Task Generator runtime 2,356 ms; model 2,335 ms; 940 prompt / 602 completion tokens. Last node: Task Generator Agent; no downstream node ran.
+- Snapshots: `backups/bale_crm_2_t189_source_readiness_pretest_2026-10-13.json`; `backups/bale_crm_2_t189_execution2481_source_readiness_precleanup_2026-10-13.json`; `backups/bale_crm_2_t189_execution2481_source_readiness_postcleanup_2026-10-13.json`.
+- **Cleanup/read-back PASS:** version `32a2e7b0-6dff-4e1e-b8ec-bb60fc14c6d4`, 72 nodes / 90 edges, inactive/unpublished; all nodes/edges match pretest exactly. TEMP nodes/code/routes restored; prompt/model, Customer State cap 768, fail-closed Switch routes and disconnected Response Guard preserved.
+- Next T-190 tests the positive fallback branch: service_catalog absent from data_sources but present in domain_configs with `source` and complete retrieval configuration; expected to remain available.
