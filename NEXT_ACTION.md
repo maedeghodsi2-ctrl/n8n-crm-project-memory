@@ -1,15 +1,13 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-191 PASS on retry; T-192 next (Execution 2485; 2026-10-13)
+## Latest checkpoint — T-192 PASS; T-193 next (Execution 2486; 2026-10-13)
 
-Execution 2484 tested the source_name-only fallback but Groq failed TLS three times. The same T-191 fixture was safely retried as Execution 2485; Groq attempt 3 succeeded and returned exactly three valid tasks: asset_catalog|required, service_catalog|required, policy_catalog|optional, with `optional_domains=["policy_catalog"]`. This is the full T-191 PASS.
+T-190, T-191 (retry 2485) and T-192 have now verified the three nonempty source fallbacks: `domain_configs.<domain>.source`, `data_sources.<domain>.source_name`, and `data_sources.<domain>.source`. All three emitted the expected three-task JSON and `optional_domains=["policy_catalog"]`.
 
-Cleanup/read-back PASS at version `5fc366f7-0175-4a4a-8e06-1ab1c0f4cbe1`: 72 nodes, 90 edges, inactive/unpublished; all edges and node configs equal the fresh pretest snapshot, TEMP nodes/code/routes restored, prompt/model unchanged, Customer State cap 768, fail-closed Switch routes intact, Response Guard disconnected.
+T-192 cleanup/read-back PASS: version `f9d5c552-0b58-4540-a09a-99d4416bf10f`, 72 nodes / 90 edges, inactive/unpublished. All node configurations and edges match pretest exactly; TEMP nodes/code/routes restored; prompt/model and Customer State cap 768 unchanged; fail-closed Switch routes intact, Response Guard disconnected.
 
-## Next action — T-192 data_sources.source fallback
-Required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Configure asset_catalog and policy_catalog completely. For service_catalog, set only `data_sources.service_catalog.source="synthetic_service_catalog"`; omit `data_sources.service_catalog.source_name` and `domain_configs.service_catalog.source`. Keep service_catalog domain config retrieval-ready (record_id, retrieval, filter_fields, result_fields, task_types). Expected Task Generator input and output include all three domains, with asset/service required and policy optional; `optional_domains=["policy_catalog"]`.
-
-Before changes, read live state and save a full snapshot. Use only synthetic data, direct TEMP input to Task Generator and terminal Agent output. Do not change prompt/model. Verify wiring before execution; then restore original TEMP code, disable TEMP nodes, restore permanent routes, compare all 72 node configurations and 90 edges to baseline, and save a post-cleanup snapshot. Keep workflow inactive/unpublished and do not use real retrieval/senders.
+## Next action — T-193 empty-source truthiness
+Required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Configure asset_catalog/policy_catalog normally. For service_catalog, keep a complete retrieval-ready domain config but omit `domain_configs.service_catalog.source`. In `data_sources.service_catalog`, set `source_name=""` and `source=""` (both present but empty). Expected: the source predicate rejects service_catalog before model input, leaving exactly asset_catalog|required and policy_catalog|optional; `optional_domains=["policy_catalog"]`. Save a full pretest snapshot, use the direct TEMP→Task Generator path with terminal output, keep prompt/model fixed, and restore/compare all nodes/edges after execution.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
