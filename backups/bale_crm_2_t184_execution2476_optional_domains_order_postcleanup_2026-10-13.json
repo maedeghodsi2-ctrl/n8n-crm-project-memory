@@ -1,0 +1,224 @@
+{
+  "captured_at": "2026-10-13T13:43:00Z",
+  "purpose": "T-184 post-cleanup verification against patched pretest baseline.",
+  "workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "6dc5baf1-2864-4f52-815c-c13144a55d3f",
+    "updatedAt": "2026-10-13T13:42:06.882Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72
+  },
+  "graph": {
+    "baselineVersionId": "5ebd54b6-2074-4c02-8275-a03b7d8defd9",
+    "baselineEdgeCount": 90,
+    "currentEdgeCount": 90,
+    "missing": [],
+    "extra": [],
+    "identical": true
+  },
+  "temp": {
+    "triggerDisabled": true,
+    "inputDisabled": true,
+    "inputCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+  },
+  "prompt": {
+    "taskGeneratorSystemMessageLength": 2941,
+    "optionalDomainContractPresent": true
+  },
+  "models": {
+    "taskGenerator": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1
+      }
+    },
+    "customerState": {
+      "model": "openai/gpt-oss-120b",
+      "options": {
+        "temperature": 0.1,
+        "maxTokensToSample": 768
+      }
+    }
+  },
+  "responseGuardOutgoing": [],
+  "failClosed": [
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 3,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    },
+    {
+      "source": "Switch",
+      "type": "main",
+      "sourceIndex": 5,
+      "target": "Unsupported Domain Lookup",
+      "targetIndex": 0
+    }
+  ],
+  "execution": {
+    "id": "2476",
+    "status": "success",
+    "startedAt": "2026-10-13T13:41:13.742Z",
+    "stoppedAt": "2026-10-13T13:41:16.981Z",
+    "lastNodeExecuted": "Task Generator Agent",
+    "input": {
+      "User_ID": "synthetic-t184",
+      "User_Message": "لطفاً کالای «دفتر آبی A5» رو پیدا کن، راهنمای «ارسال فوری» و سیاست «بازگشت کالا» رو هم بررسی کن.",
+      "User_Profile": "synthetic_t184",
+      "customer_exists": false,
+      "customer_status": "new",
+      "crm_rows": 0,
+      "flow": "synthetic_test",
+      "action": "task_generator_optional_domains_order",
+      "reason": "synthetic_regression_only",
+      "output": "{\"planner_status\":\"ready\",\"required_domains\":[\"asset_catalog\"],\"optional_domains\":[\"help_catalog\",\"policy_catalog\"]}",
+      "customer_context": {
+        "profile": {
+          "test_only": true
+        },
+        "facts": {},
+        "preferences": {},
+        "needs": [],
+        "pain_points": [],
+        "current_state": {
+          "stage": "inquiry"
+        },
+        "active_cases": [],
+        "recent_turns": {
+          "count": 0,
+          "items": []
+        },
+        "summaries": {
+          "conversation_summary": "Synthetic three-domain optional order fixture."
+        },
+        "open_questions": [],
+        "metadata": {
+          "test_only": true
+        }
+      },
+      "business_id": "SYNTH-T184",
+      "business_name": "Synthetic Generic Catalog, Help and Policy",
+      "business_type": "reference_catalog",
+      "business_config": {
+        "business_id": "SYNTH-T184",
+        "business": {
+          "name": "Synthetic Generic Catalog, Help and Policy",
+          "type": "reference_catalog",
+          "category": "test"
+        },
+        "data_sources": {
+          "asset_catalog": {
+            "source_name": "synthetic_assets",
+            "source": "synthetic_assets"
+          },
+          "help_catalog": {
+            "source_name": "synthetic_help",
+            "source": "synthetic_help"
+          },
+          "policy_catalog": {
+            "source_name": "synthetic_policies",
+            "source": "synthetic_policies"
+          }
+        },
+        "domain_configs": {
+          "asset_catalog": {
+            "source": "synthetic_assets",
+            "record_id": "Asset_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Asset_ID",
+              "Name",
+              "Category"
+            ],
+            "task_types": [
+              "search"
+            ]
+          },
+          "help_catalog": {
+            "source": "synthetic_help",
+            "record_id": "Guide_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Guide_ID",
+              "Name",
+              "Topic"
+            ],
+            "task_types": [
+              "search"
+            ]
+          },
+          "policy_catalog": {
+            "source": "synthetic_policies",
+            "record_id": "Policy_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Policy_ID",
+              "Name",
+              "Topic"
+            ],
+            "task_types": [
+              "search"
+            ]
+          }
+        },
+        "field_mappings": {
+          "asset_catalog": {
+            "Name": "Name"
+          },
+          "help_catalog": {
+            "Name": "Name"
+          },
+          "policy_catalog": {
+            "Name": "Name"
+          }
+        },
+        "relation_rules": {},
+        "indexer_configs": {},
+        "capabilities": {
+          "domains": [
+            "asset_catalog",
+            "help_catalog",
+            "policy_catalog"
+          ]
+        }
+      }
+    },
+    "agentRuns": [
+      {
+        "status": "success",
+        "executionTime": 3120,
+        "output": "{\n  \"tasks\": [\n    {\n      \"domain\": \"asset_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Retrieve asset record for \\\"دفتر آبی A5\\\"\",\n      \"filters\": {\n        \"Name\": \"دفتر آبی A5\"\n      }\n    },\n    {\n      \"domain\": \"help_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Retrieve help guide for \\\"ارسال فوری\\\"\",\n      \"filters\": {\n        \"Name\": \"ارسال فوری\"\n      }\n    },\n    {\n      \"domain\": \"policy_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Retrieve policy for \\\"بازگشت کالا\\\"\",\n      \"filters\": {\n        \"Name\": \"بازگشت کالا\"\n      }\n    }\n  ],\n  \"optional_domains\": [\n    \"help_catalog\",\n    \"policy_catalog\"\n  ]\n}"
+      }
+    ],
+    "modelRuns": [
+      {
+        "status": "success",
+        "executionTime": 3097,
+        "output": "{\n  \"tasks\": [\n    {\n      \"domain\": \"asset_catalog\",\n      \"task_role\": \"required\",\n      \"task_type\": \"search\",\n      \"mission\": \"Retrieve asset record for \\\"دفتر آبی A5\\\"\",\n      \"filters\": {\n        \"Name\": \"دفتر آبی A5\"\n      }\n    },\n    {\n      \"domain\": \"help_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Retrieve help guide for \\\"ارسال فوری\\\"\",\n      \"filters\": {\n        \"Name\": \"ارسال فوری\"\n      }\n    },\n    {\n      \"domain\": \"policy_catalog\",\n      \"task_role\": \"optional\",\n      \"task_type\": \"search\",\n      \"mission\": \"Retrieve policy for \\\"بازگشت کالا\\\"\",\n      \"filters\": {\n        \"Name\": \"بازگشت کالا\"\n      }\n    }\n  ],\n  \"optional_domains\": [\n    \"help_catalog\",\n    \"policy_catalog\"\n  ]\n}"
+      }
+    ]
+  }
+}
