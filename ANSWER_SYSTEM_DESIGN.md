@@ -688,3 +688,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Cleanup verified in live version `93cd467d-ec56-403e-8fe0-a2cab4fa547b`, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; exact connection set matches clean baseline; customer-state token cap 768 retained; fail-closed outputs 3/5 remain; no sender edge.
 - Snapshots: `backups/bale_crm_2_t170_task_generator_token_cap_pretest_2026-10-13.json`, `backups/bale_crm_2_t170_execution2462_task_generator_768_precleanup_2026-10-13.json`, `backups/bale_crm_2_t170_execution2462_task_generator_768_postcleanup_2026-10-13.json`.
 - Next: investigate Task Generator's exact filter/mission fidelity on one synthetic input, holding prompt and model configuration fixed.
+
+
+## 8.40 T-171 — Task Generator preserves a quoted exact name when explicitly instructed (Execution 2463; 2026-10-13)
+
+- Synthetic generic domain inventory_catalog was configured with one allowed filter alias Name, one required selected domain, no relation rules, and no retrieval path execution. TEMP input went directly to Task Generator Agent; output was terminal.
+- User message: Find the catalog record with the exact Name "ZX-QUARTZ-731 Alpha Needle". Use the full exact name as a Name filter; do not shorten or normalize it.
+- **Execution 2463 PASS (narrow):** Agent finished in 4,130 ms; Groq model in 4,090 ms. It returned one required search task and filters.Name = "ZX-QUARTZ-731 Alpha Needle"; mission also retained the full name. Prompt, model, and temperature were unchanged. No cap was added to Task Generator's Groq node.
+- This is not evidence that the name will be extracted as a filter from ordinary phrasing without explicit instructions. T-172 should repeat with the same config and model but a natural request like “Please find the catalog item named ZX-QUARTZ-731 Alpha Needle.”, changing only the user message. Do not modify the prompt unless that controlled comparison demonstrates a consistent contract failure.
+- Snapshots: backups/bale_crm_2_t171_task_generator_exact_filter_pretest_2026-10-13.json, backups/bale_crm_2_t171_execution2463_exact_filter_precleanup_2026-10-13.json, backups/bale_crm_2_t171_execution2463_exact_filter_postcleanup_2026-10-13.json.
+- Cleanup verified: live version a0f35555-0da5-441f-92d9-f31e788ef997, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; connection set identical to baseline (90 edges, no missing/extra); Customer State cap 768 retained; Task Generator default cap unconfigured; fail-closed routes intact; Response Guard has no outgoing sender connection. No live I/O, messages, publish or activation.
