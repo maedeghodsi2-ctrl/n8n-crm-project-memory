@@ -677,3 +677,14 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Cleanup verified in live version `92ef7c24-4cb1-4064-98a6-6b64ef1360fa`: TEMP nodes disabled/restored, direct test edge removed, full connections identical to clean baseline, fail-closed routes intact, no sender, inactive/unpublished.
 - Snapshots: `backups/bale_crm_2_t169_customer_state_768_token_cap_pretest_2026-10-13.json`, `backups/bale_crm_2_t169_execution2461_customer_state_768_precleanup_2026-10-13.json`, `backups/bale_crm_2_t169_execution2461_customer_state_768_postcleanup_2026-10-13.json`.
 - Next: test Task Generator separately with a synthetic planner output and 768 token budget. Do not generalize this node setting to other Groq nodes without evidence.
+
+
+## 8.39 T-170 — Task Generator model retry behavior at 768 tokens (Execution 2462; 2026-10-13)
+
+- A direct synthetic Planner output (`SYNTH-T170`) entered Task Generator Agent; its output was disconnected to prevent any retrieval or downstream effects. Only `Groq Chat Model2.options.maxTokensToSample=768` differed from the clean baseline.
+- Execution 2462 workflow status was success after retry: the first Groq request failed after 59,996 ms with `Request timed out`, the second run succeeded after 2,054 ms with 385 completion tokens, and Task Generator Agent finished in 67,085 ms.
+- The lower token cap did not prevent the first attempt from timing out. No token cap is retained on Groq Chat Model2; original model/temperature parameters are restored. This does not establish a permanent fix for Task Generator latency.
+- Output was a valid one-task JSON shape for the sole selected domain but may have normalized the filters lossily (`Model="X"` vs full `Model X`, `Specification="Standard Pressure"` vs the full requested phrase). This deserves a separate exact-field fidelity regression; no prompt was changed in T-170.
+- Cleanup verified in live version `93cd467d-ec56-403e-8fe0-a2cab4fa547b`, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; exact connection set matches clean baseline; customer-state token cap 768 retained; fail-closed outputs 3/5 remain; no sender edge.
+- Snapshots: `backups/bale_crm_2_t170_task_generator_token_cap_pretest_2026-10-13.json`, `backups/bale_crm_2_t170_execution2462_task_generator_768_precleanup_2026-10-13.json`, `backups/bale_crm_2_t170_execution2462_task_generator_768_postcleanup_2026-10-13.json`.
+- Next: investigate Task Generator's exact filter/mission fidelity on one synthetic input, holding prompt and model configuration fixed.
