@@ -527,3 +527,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Snapshots are listed in CURRENT_STATE.md / SESSION_LOG.md. No real external I/O, publication or outbound messages.
 - **Next:** T-152 generic Writer unit/semantic type adherence; no `Hourly_Rate`-specific rule.
 
+
+
+## 8.25 Evidence T-152 — generic field semantics and units (Executions 2439–2440)
+
+- One-node change appended a business-agnostic field semantics/unit rule to Response Writer Agent's system message. The rule gives business field metadata precedence over general currency and preserves full units/denominators rather than hardcoding a domain or field.
+- Workspace Execution 2439 produced a source-backed answer with full unit `250000 تومان در ساعت`, cited `workspace/SYNTH-WS-R1/Hourly_Rate`, and Guard accepted the ID. Numeric display assertion was corrected to allow either `250000` or `250,000`; the unit assertion passes.
+- Product regression T-152-R is **not a full pass**: partial coverage/disclosure remained, but Writer produced one malformed evidence ID (`SYNTH-PROD-A5-R5`), which Guard rejected. This supports adding exact evidence-ID copying as a separate Writer contract.
+- Snapshots listed in CURRENT_STATE.md and SESSION_LOG.md. No real I/O/publication/sends.
+
