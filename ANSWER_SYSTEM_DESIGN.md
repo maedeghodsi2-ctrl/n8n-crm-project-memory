@@ -736,3 +736,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - This covers two concurrent textual filter constraints in one synthetic domain. Numeric filters, conflicts and end-to-end execution remain untested by this case.
 - Snapshots: backups/bale_crm_2_t175_task_generator_multi_filter_pretest_2026-10-13.json; backups/bale_crm_2_t175_execution2467_multi_filter_precleanup_2026-10-13.json; backups/bale_crm_2_t175_execution2467_multi_filter_postcleanup_2026-10-13.json.
 - Cleanup/read-back pass: live version 4bc1cfdd-1840-4dcf-9776-b5cd4071962c, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled, original input/routing restored; exactly 90 edges with zero missing/extra against baseline; Customer State cap 768 retained; Task Generator model remains unmodified; fail-closed routes remain; Response Guard has no sender edge. No real external I/O, sending, activation or publication.
+
+
+## 8.45 T-176 — Numeric upper-bound emitted as JSON number (Execution 2468; 2026-10-13)
+
+- Synthetic inventory_catalog domain declared two allowed filters: Category and Max_Weight_g. The second alias was configured as a numeric upper bound expressed in grams. The natural Persian request was “لطفاً محصولی از دسته نوشت‌افزار پیدا کن که وزن آن حداکثر ۲۰۰ گرم باشد.”
+- **PASS, narrow:** Execution 2468 finished in 4,392 ms; Task Generator Agent took 3,525 ms and Groq model call 3,413 ms. The agent emitted one required search task with Category = “نوشت‌افزار” and Max_Weight_g = 200. The latter was a numeric JSON number, not a quoted string. Mission retained the category and “up to 200 grams” intent.
+- Prompt, model (openai/gpt-oss-120b), and temperature (0.1) were unchanged. No real lookup or downstream path was connected.
+- Snapshots: backups/bale_crm_2_t176_task_generator_numeric_bound_pretest_2026-10-13.json; backups/bale_crm_2_t176_execution2468_numeric_bound_precleanup_2026-10-13.json; backups/bale_crm_2_t176_execution2468_numeric_bound_postcleanup_2026-10-13.json.
+- Cleanup verified at version b485e1a8-6012-4a87-b20c-c3df17bb7d3e, 72 nodes, inactive/unpublished, zero triggers; TEMP nodes disabled/restored; all 90 edges identical to baseline; Customer State cap 768 retained; Task Generator has no explicit cap; fail-closed routes remain; Response Guard has no outgoing sender connection. No real I/O, messages, publication or activation.
