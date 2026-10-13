@@ -763,3 +763,14 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - This is one positive negative-control case for one disallowed field alias; it does not cover all malformed or ambiguous constraints.
 - Snapshots: backups/bale_crm_2_t178_task_generator_unsupported_filter_pretest_2026-10-13.json; backups/bale_crm_2_t178_execution2470_unsupported_filter_precleanup_2026-10-13.json; backups/bale_crm_2_t178_execution2470_unsupported_filter_postcleanup_2026-10-13.json.
 - Cleanup/read-back pass: live version d77e3e9b-8bf9-4a32-afde-9edf13966a1d, 72 nodes, inactive/unpublished, zero triggers; TEMP disabled/restored; 90 graph edges identical to baseline; Customer State 768 cap retained; Task Generator config unchanged; fail-closed routes intact; Response Guard no sender edge. No live I/O or messages.
+
+
+## 8.49 T-179 — Generic configured relation mapping into target filters (Execution 2471; 2026-10-13)
+
+- Synthetic source domain workshop_catalog was required; target room_catalog was optional. Both were available and configured. Relation rule key workshop_catalog_to_room_catalog contained source workshop name, target-prefixed room_catalog_category, and Related_Workshop; the target allowlist contained Category and Related_Workshop.
+- Request: “لطفاً کارگاه «کارگاه نقاشی» و اتاق مرتبط با آن را پیدا کن؛ اتاق از دسته «آموزشی» باشد.”
+- **PASS for this configured rule:** Execution 2471 completed in 15,037 ms; Agent 8,563 ms; Groq model 4,471 ms. The required workshop task kept Name = “کارگاه نقاشی”. The optional room task emitted both supported target filters: Category = “آموزشی” and Related_Workshop = “کارگاه نقاشی”; output optional_domains correctly contained room_catalog.
+- The input/output uses only a generic synthetic workshop/room catalog. No real lookup was reachable; Task Generator prompt/model/temperature unchanged.
+- Snapshots: backups/bale_crm_2_t179_task_generator_relation_mapping_pretest_2026-10-13.json; backups/bale_crm_2_t179_execution2471_relation_mapping_precleanup_2026-10-13.json; backups/bale_crm_2_t179_execution2471_relation_mapping_postcleanup_2026-10-13.json.
+- Cleanup/read-back pass: version b48441a1-8c70-41b4-9a2b-66be6feb01b6, 72 nodes, inactive/unpublished, zero triggers; TEMP disabled/restored; all 90 edges identical to baseline; Customer State cap 768 retained; Task Generator has no explicit cap; fail-closed routes intact; Response Guard has no outgoing sender connection. No external I/O, sends, publish or activation.
+- Next T-180 tests that an explicit target constraint is not silently overridden by a conflicting configured relation rule.
