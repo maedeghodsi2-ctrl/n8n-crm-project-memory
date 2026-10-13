@@ -517,3 +517,13 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - Response Guard still marked `evidence_id_not_found` and `review_required` because it searches only product/service record arrays. Next change should generalize evidence-ID lookup against generic source data, retaining existing product/service checks and coverage/currency rules.
 - T-142 regression on Execution 2436 passed all 11 assertions, including Writer's incomplete-coverage diagnostic and Guard's disclosure/review-required status. Snapshot trail in SESSION_LOG.md. No live external I/O, publication or outbound message.
 
+
+
+## 8.24 Evidence T-151 — generic evidence-ID validation (Executions 2437–2438)
+
+- Response Guard's final evidence-ID index now enumerates requested/retrieved domain records generically, honors business-configured record identity fields and supports a fallback convention for keys ending in `_ID`/`id`. Existing product/service and coverage/currency safeguards were left intact.
+- On the synthetic workspace case, Guard accepted `SYNTH-WS-R1` / `Hourly_Rate`, produced no `evidence_id_not_found`, and reported guard status passed. The answer still omitted the source-configured hourly denominator `در ساعت`; this is a Writer semantic-unit issue for a separate test.
+- T-142 regression: 10/11 checks passed; the sole observed failure was Writer's stochastic omission of `incomplete_coverage` from its own diagnostics in that run. Guard nevertheless downgraded to partial, disclosed incomplete coverage, kept `review_required`, and accepted product IDs. No omitted-row fact was invented.
+- Snapshots are listed in CURRENT_STATE.md / SESSION_LOG.md. No real external I/O, publication or outbound messages.
+- **Next:** T-152 generic Writer unit/semantic type adherence; no `Hourly_Rate`-specific rule.
+
