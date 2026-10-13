@@ -844,3 +844,12 @@ Only after this trace and a testable contract are agreed should one isolated nod
 - No live lookup, customer data, Sheets/CRM/Qdrant I/O, outbound message, publication or activation.
 - **Next T-187:** verify unconfigured selected domains are removed by the input projection before the Agent. Required `asset_catalog, ghost_catalog`; optional `policy_catalog, ghost_catalog`; configure only asset_catalog and policy_catalog. Expected two tasks and `optional_domains=["policy_catalog"]`. Keep prompt/model unchanged and output terminal.
 
+
+
+## 8.57 T-187 — Omission of unconfigured selected domains (Execution 2479; 2026-10-13)
+
+- Synthetic Planner plan: required `["asset_catalog","ghost_catalog"]`; optional `["policy_catalog","ghost_catalog"]`. The fixture configured only `asset_catalog` and `policy_catalog` in `data_sources` and `domain_configs`; `ghost_catalog` was absent.
+- **Logic PASS:** Execution 2479 ran successfully at 2026-10-13T14:40:19.173Z–14:40:22.373Z (3,200 ms). The captured model input showed only asset_catalog|required and policy_catalog|optional in `selected_domains`, with `available_domains=["asset_catalog","policy_catalog"]`. The model emitted exactly those two tasks, with Name filters `دفتر سبز A4` and `ضمانت سه‌ماهه`; top-level `optional_domains=["policy_catalog"]`. Output JSON valid. Task Generator Agent was the last executed node; no downstream node ran.
+- Runtime: Task Generator 3,000 ms; model 2,979 ms; 949 prompt / 604 completion tokens. No real customer data or external retrieval/send path used.
+- Snapshots: `backups/bale_crm_2_t187_unconfigured_domain_omission_pretest_2026-10-13.json`; `backups/bale_crm_2_t187_unconfigured_domain_omission_precleanup_2026-10-13.json`.
+- **Cleanup verification pending:** the restore write returned a connection error, as did subsequent live workflow reads. The current draft state is unknown. Before any further mutation, read the live workflow and compare to the pretest snapshot. Do not repeat T-187. Once cleanup is confirmed, save a full post-cleanup snapshot and record version/edge equivalence.
