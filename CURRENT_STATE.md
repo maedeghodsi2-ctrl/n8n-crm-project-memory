@@ -1,5 +1,18 @@
 # CURRENT STATE — n8n CRM
 
+## Latest checkpoint — T-190 projection confirmed; task generation blocked by Groq TLS error (Execution 2482; cleanup verified; 2026-10-13)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+- **T-190 objective:** test the source fallback `src.source_name || src.source || dc.source`. The synthetic fixture omitted `service_catalog` from `data_sources`, while `domain_configs.service_catalog` had `source:"synthetic_service_catalog"` and retrieval-ready fields.
+- **Projection PASS:** Execution 2482's recorded model request included `selected_domains` with `asset_catalog|required`, `service_catalog|required`, and `policy_catalog|optional`; `available_domains` contained all three. This confirms the configured `dc.source` fallback admitted service_catalog before the model call.
+- **Task generation NOT VERIFIED:** Execution 2482 ended with status `error` at 2026-10-13T14:58:49.666Z after starting at 14:58:36.695Z. Three model attempts returned `request to https://api.groq.com/openai/v1/chat/completions failed, reason: Client network socket disconnected before secure TLS connection was established`. Task Generator output was absent, so the expected three task objects and `optional_domains=["policy_catalog"]` were not verified. Do not mark the whole T-190 test PASS.
+- **Snapshots:** `backups/bale_crm_2_t190_config_source_fallback_pretest_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_precleanup_2026-10-13.json`; `backups/bale_crm_2_t190_execution2482_config_source_fallback_postcleanup_2026-10-13.json`.
+- **Cleanup/read-back PASS:** live version `14508a9c-7d5b-45e1-8d78-20c14c39f0cd`, updated `2026-10-13T14:59:14.682Z`, 72 nodes / 90 edges, inactive/unpublished, zero triggers. All node configurations and all connections exactly match the T-190 pretest baseline. TEMP nodes disabled, original TEMP input code and `TEMP Caller Test Input → Identify Business` route restored, temporary input→Task Generator removed, permanent `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` restored. Prompt/model unchanged; Customer State cap 768; fail-closed Switch outputs 3/5 intact; Response Guard disconnected.
+- No real customer data, retrieval path, Sheets/CRM/Qdrant I/O, outbound messages, activation, or publication.
+- **Next:** retry T-190 with the same synthetic fixture only after a read-only preflight confirms the workflow is clean. Do not alter prompt/model or fixture to work around the TLS error. If the Groq TLS failure repeats, stop and treat it as an integration/connectivity blocker; do not advance to T-191 until the three-task output is captured and verified.
+
+
+
 ## Latest checkpoint — T-190 projection confirmed; model call blocked by Groq network error (Execution 2482; 2026-10-13)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
