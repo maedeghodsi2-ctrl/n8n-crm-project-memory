@@ -1,3 +1,20 @@
+## T-157-R1 — mixed-domain regression blocked before setup (2026-10-13)
+
+- Prepared preflight: `backups/bale_crm_2_t157_mixed_domain_regression_preflight_2026-10-13.json`, based on `backups/bale_crm_2_t155_mixed_domain_preflight_2026-10-13.json`. It tests both `workspace` and `course_session` in one message, including correct record IDs and field-specific units.
+- Before starting the harness, read-only calls to the n8n MCP server (`get_workflow_details` twice and `search_workflows` once) returned `UNAVAILABLE / Connection failed`. **No harness mutation and no execution were attempted.**
+- Last known safe checkpoint remains T-157 post-cleanup version `444a70ca-4732-4372-a8fe-6b73ea5bb75e`, from `backups/bale_crm_2_t157_missing_field_execution2446_postcleanup_2026-10-13.json`: inactive/unpublished, 71 nodes, zero triggers, TEMP nodes disabled, original route restored, Guard disconnected. This has not been re-verified live during this continuation.
+- Recovery record: `backups/bale_crm_2_t157_r1_mixed_domain_n8n_unavailable_checkpoint_2026-10-13.json`.
+- **Resume:** recover n8n connectivity, fresh-read the live workflow, verify its version before touching the harness, then run the prepared mixed-domain regression without changing prompts/nodes. Never infer live state solely from the backup.
+
+## T-157 — generic requested-field completeness in Strategy — Execution 2446 — PASS (2026-10-13)
+
+- **Hypothesis:** finding a matching record does not prove every requested field exists. A field missing from both record and business field dictionary must remain unresolved; the answerer must not invent the value or imply the entity lacks the attribute.
+- **One-node change:** appended `GENERIC REQUESTED-FIELD EVIDENCE COMPLETENESS RULE` to `Response Strategy Agent.options.systemMessage`. T-145 generic source coverage rule and all other node parameters remained unchanged.
+- **Fixture:** T-156 synthetic `course_session` record `SYNTH-COURSE-R1` had `Available_Seats=7`, `Capacity=16`, and `Starts_At="جمعه ۱۷:۰۰"`; the request asked for `Instructor_Name`, intentionally absent from both record and `domain_catalog`.
+- **Execution 2446:** success, `2026-10-13T07:02:27.657Z` updated workflow time; all 15 assertions passed. Strategy emitted `answer_status=unable_to_verify`, unresolved `Instructor_Name` with reason `requested_field_missing_from_source`, and did not claim the field was covered. Writer answered `متأسفانه نام مربی برای کلاس سفالگری عصر جمعه در داده‌های موجود ثبت نشده است.`; no name was invented. Evidence ID stayed exact, Guard passed, CRM asked no unrelated question.
+- **Cleanup/read-back PASS:** version `444a70ca-4732-4372-a8fe-6b73ea5bb75e`, updatedAt `2026-10-13T07:04:17.085Z`; inactive/unpublished, zero triggers, 71 nodes, TEMP disabled and restored, Guard disconnected, no external I/O or sending.
+- **Snapshots:** `backups/bale_crm_2_t157_strategy_field_completeness_prepatch_2026-10-13.json`, `backups/bale_crm_2_t157_strategy_field_completeness_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t157_missing_field_execution2446_precleanup_2026-10-13.json`, `backups/bale_crm_2_t157_missing_field_execution2446_postcleanup_2026-10-13.json`.
+
 ## T-152 — generic field semantics and units — Executions 2439–2440 (2026-10-13)
 
 - **Hypothesis:** Writer must preserve the semantic type and complete unit defined for any requested source field by the business, not reduce compound units to a general currency unit. Rule must work across arbitrary business domains and not name a particular field.
