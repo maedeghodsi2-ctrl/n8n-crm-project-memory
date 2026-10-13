@@ -1,13 +1,13 @@
 # NEXT ACTION — complete Answer System validation; defer sending and Sheets
 
-## Latest checkpoint — T-193 PASS; T-194 next (Execution 2487; 2026-10-13)
+## Latest checkpoint — T-194 PASS; T-195 next (Execution 2488; 2026-10-13)
 
-T-190, T-191 retry 2485 and T-192 verified each nonempty source fallback. T-193 verified the negative boundary: source_name and source both set to empty strings, with config.source absent, caused service_catalog to be excluded before model input. Output had exactly asset_catalog|required and policy_catalog|optional; `optional_domains=["policy_catalog"]`.
+T-193 confirmed empty `source_name=""` and `source=""` (without config.source) exclude service_catalog before the model. T-194 confirmed that a nonempty source plus a domain config with only `record_id="Service_ID"` among the three readiness markers admits service_catalog under the live `retrieval || record_id || result_fields` condition. Three tasks were emitted with asset/service required, policy optional, and `optional_domains=["policy_catalog"]`.
 
-Cleanup/read-back PASS at version `ba6e8db3-af24-45ad-87aa-4e5fd8cc36e8`: 72 nodes / 90 edges, inactive/unpublished; all node configs and graph edges match pretest exactly. TEMP nodes/code/routes restored; prompt/model unchanged, Customer State cap 768, fail-closed Switch routes intact, Response Guard disconnected.
+T-194 cleanup/read-back PASS at version `48d0613d-8ccc-4e96-bd5b-7eb4a4dcc590`: 72 nodes / 90 edges, inactive/unpublished; all nodes and edges match pretest exactly. TEMP nodes/code/routes restored, prompt/model and Customer State cap 768 unchanged, fail-closed Switch routes intact, Response Guard disconnected.
 
-## Next action — T-194 record_id-only readiness marker
-Required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Fully configure asset_catalog/policy_catalog. For service_catalog, define a nonempty source in data_sources, and in domain_configs include `record_id="Service_ID"`, filter_fields and task_types, but omit `retrieval`, `result_fields`, and config.source. The current projection predicate treats `dc.record_id` as an independent readiness marker, so expected selected/available domain includes service_catalog and output has three tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`. This tests existing predicate behavior; do not change the prompt or predicate. Save pretest snapshot, read back terminal wiring before run, then restore and verify exact baseline.
+## Next action — T-195 retrieval-only readiness marker
+Required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. Fully configure asset_catalog and policy_catalog. For service_catalog, set a nonempty source declaration in data_sources and `retrieval:{mode:"synthetic_search"}`, filter_fields, task_types in domain_configs, but omit `record_id`, `result_fields`, and config.source. The current OR predicate should admit it via retrieval alone. Expected three tasks and `optional_domains=["policy_catalog"]`. Use a synthetic fixture, terminal Agent output, unchanged prompt/model, pre/post snapshots, and exact cleanup verification.
 
 
 ## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
