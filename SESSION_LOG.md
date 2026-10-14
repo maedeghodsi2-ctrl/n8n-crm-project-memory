@@ -1,4 +1,17 @@
-## T-197 — empty source_name with valid data_sources.source fallback — PASS; cleanup verified (Execution 2505; 2026-10-14)
+## T-198 — data_sources source fields empty; domain_configs.source fallback — PASS; cleanup verified (Execution 2506; 2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- Fresh live state matched the T-197 post-cleanup baseline exactly (72 nodes / 90 edges, all node objects and connections equal, inactive/unpublished, zero triggers, both TEMP nodes disabled). Fresh T-198 baseline: `backups/bale_crm_2_t198_pretest_clean_baseline_2026-10-14.json`.
+- Fixture: required `asset_catalog/service_catalog`, optional `policy_catalog`; `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`; `domain_configs.service_catalog.source="synthetic_service_catalog"`, plus record_id, retrieval, filter_fields, result_fields and task_types. Synthetic-only; no integration data.
+- Pre-execution fixture and isolated graph passed read-back, including unchanged Task Generator prompt/model, terminal output, fail-closed Switch outputs, disconnected Response Guard, and inactive/unpublished state. Snapshot: `backups/bale_crm_2_t198_preexecution_fixture_applied_2026-10-14.json`.
+- **Execution 2506 — PASS:** manual run 2026-10-14T12:02:13.165Z–12:02:16.093Z (2.928 s). Valid JSON with exactly three tasks: asset_catalog|required / Name `دفتر سبز A4`; service_catalog|required / Name `بررسی سیستم ترمز`; policy_catalog|optional / Name `سیاست بازپرداخت`. `optional_domains=["policy_catalog"]`.
+- Last executed node: Task Generator Agent. Only TEMP trigger/input, Groq Chat Model2, Task Generator Agent ran. No downstream lookups, CRM/Google Sheets/Qdrant access, external messages, activation or publication. Pre-cleanup snapshot: `backups/bale_crm_2_t198_execution2506_precleanup_2026-10-14.json`.
+- **Cleanup/read-back PASS:** final live version `6798dd2b-6d68-494f-bbd1-a70cc7c797c8`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match the fresh T-198 baseline exactly; both TEMP nodes disabled, original code/routes restored, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected. Snapshot: `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`.
+- **Next proposed test T-199 (not run):** characterize whitespace-only `source_name` truthiness; synthetic-only, terminal Agent output, no prompt/model change. Confirm behavior before deciding whether a predicate fix is warranted.
+
+---
+
+## Prior test — T-197 empty source_name with valid data_sources.source fallback — PASS; cleanup verified (Execution 2505; 2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`. The legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` was not touched.
 - Fresh live n8n read after connector recovery matched the clean T-197 pretest snapshot exactly: 72 node objects and all 90 graph edges matched; inactive/unpublished, zero triggers, TEMP nodes disabled, original harness code/routes restored. Snapshot: `backups/bale_crm_2_t197_fresh_pretest_before_fixture_2026-10-14.json`.
