@@ -1,16 +1,16 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-196 PASS / Execution 2504; cleanup verified (2026-10-14)
+## Latest checkpoint — T-197 PASS / Execution 2505; cleanup verified (2026-10-14)
 
-- **T-190 PASS / Execution 2483 reverified:** domain_configs.service_catalog.source fallback passed end-to-end; exactly three expected tasks and `optional_domains=["policy_catalog"]`.
-- **T-195 PASS / Execution 2492:** retrieval-only readiness marker passed; valid three-task JSON and exact optional_domains. Execution 2489 remains the earlier TLS-blocked attempt.
-- **T-196 PASS / Execution 2504:** `data_sources.service_catalog.source_name="synthetic_service_catalog"`; config had only `result_fields`, `filter_fields`, `task_types` (no `source`, `record_id`, `retrieval`). Execution succeeded 2026-10-14T05:36:50.268Z–05:36:53.541Z. Groq model 3,129 ms; Task Generator Agent 3,222 ms. Exactly three tasks: asset_catalog|required / Name `دفتر سفید A4`; service_catalog|required / Name `خدمت تعویض تسمه`; policy_catalog|optional / Name `سیاست تعویض کالا`. Valid JSON; `optional_domains=["policy_catalog"]`.
-- Last executed nodes: TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2. Agent output terminal; no downstream retrieval, real customer data, CRM/Sheets/Qdrant I/O, outbound message or publication.
-- **T-196 cleanup PASS:** live version `ad46d033-4acb-4164-b514-9ede9bc62064`, inactive/unpublished, 72 nodes / 90 edges, zero triggers. Nodes and connections exactly matched the T-196 pretest snapshot after cleanup. Both TEMP nodes disabled, original code/routes restored, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
-- Snapshots: `backups/bale_crm_2_t196_result_fields_only_pretest_2026-10-14.json`; `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`.
-- Next: **T-197 — empty source_name with valid data_sources.source fallback**, as specified at the top of `NEXT_ACTION.md`.
+- **T-197 PASS / Execution 2505:** tested `data_sources.service_catalog.source_name=""` with `data_sources.service_catalog.source="synthetic_service_catalog"`; `domain_configs.service_catalog.source` was absent, while record_id, retrieval, filter_fields, result_fields and task_types were present.
+- Execution 2505 succeeded in manual mode, 2026-10-14T11:53:05.315Z–11:53:10.356Z. Valid JSON had exactly three tasks: asset_catalog|required / Name `دفتر نارنجی A4`; service_catalog|required / Name `خدمت سرویس دوره‌ای`; policy_catalog|optional / Name `سیاست ضمانت طلایی`; `optional_domains=["policy_catalog"]`.
+- Last executed node was Task Generator Agent; only the temporary trigger/input and model/Agent nodes ran. No downstream retrieval, real customer data, CRM/Sheets/Qdrant I/O, outbound message or publication occurred.
+- **Cleanup PASS:** live version `a75fb022-d8e6-4257-ba96-558bdb6ad387`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match the clean pretest baseline exactly; TEMP nodes disabled and original code/routes restored; Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Snapshots: `backups/bale_crm_2_t197_fresh_pretest_before_fixture_2026-10-14.json`; `backups/bale_crm_2_t197_preexecution_fixture_applied_2026-10-14.json`; `backups/bale_crm_2_t197_execution2505_precleanup_2026-10-14.json`; `backups/bale_crm_2_t197_execution2505_postcleanup_2026-10-14.json`.
+- The connector outage in earlier interim notes was resolved. T-197 is PASS, not blocked.
+- **Next proposed test T-198 (not run):** empty `data_sources.service_catalog.source_name/source` plus valid `domain_configs.service_catalog.source`, testing the final configured-source fallback. See `NEXT_ACTION.md`.
 
-## Latest checkpoint — T-195 PASS / Execution 2492; cleanup verified (2026-10-14)
+## Prior checkpoint — T-195 PASS / Execution 2492; cleanup verified (2026-10-14)
 
 - Scope is only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains excluded.
 - **T-190 PASS / Execution 2483 reverified:** `domain_configs.service_catalog.source` fallback admitted service_catalog although it was absent from data_sources; actual output was valid JSON with exactly three tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`.
@@ -18,7 +18,7 @@
 - **T-195 retry PASS / Execution 2492:** valid JSON, exactly three tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`. Fixture had service_catalog source_name only plus retrieval/filter_fields/task_types, and no record_id/result_fields/config.source. Run duration 4.272 seconds; Task Generator 4.231 seconds, Groq Chat Model2 successful 2.969 seconds. Last executed nodes were TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2. Agent output was terminal; no downstream retrieval, real data, outbound send or publication.
 - **Cleanup PASS:** user restored both original edges manually. Live version `8fb96d51-eb3c-4629-8861-4cd71c01cf66`, updatedAt `2026-10-14T05:29:28.788Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Both TEMP nodes disabled, original TEMP Input code restored, all 90 connections exactly match the clean baseline. Functional node configurations match after normalizing n8n defaults; three node canvas positions differ and were retained as layout-only user adjustments. Customer State maxTokensToSample=768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
 - Post-cleanup snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
-- Next: T-196 — result_fields-only readiness marker, per `NEXT_ACTION.md`. No prompt/model/architecture changes and no real integrations.
+- At that time T-196 was next; this checkpoint is superseded by the T-196 and T-197 results above.
 
 ## Latest checkpoint — T-195 projection confirmed; Groq model call blocked; cleanup verified (Execution 2489; 2026-10-13)
 
