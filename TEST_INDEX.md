@@ -1,6 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-205 PASS; source fallback matrix after generic fixes (2026-10-14)
+## Latest checkpoint — T-206 PASS; configured relation filters preserved after domain isolation (2026-10-14)
+
+- **T-206 / Execution 2516 PASS:** reused the established T-179 relation-rule mapping pattern with synthetic asset_catalog|required, service_catalog|required, policy_catalog|optional.
+- Actual model input retained all three domains and the rule. Service task contained `category="تعویض و سرویس"`, `car="پژو 206"`, and `related_product="روغن موتور"`. Asset and policy tasks did not inherit service-only filters; missions remained domain-specific. Valid output had exactly three tasks and `optional_domains=["policy_catalog"]`.
+- Last node was Task Generator Agent; no downstream retrieval or live integrations ran.
+- **Cleanup PASS:** version `986a0185-5a85-413a-a3a4-c2acc2a7f844`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node and connection parity, TEMP nodes disabled/original paths restored, trim predicate and domain-isolation instruction preserved, fail-closed guards intact.
+- Snapshots: `backups/bale_crm_2_t206_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t206_preexecution_relation_fixture_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_precleanup_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_postcleanup_2026-10-14.json`.
+- Next T-207 (not run): explicit current-request category should win over a conflicting relation-rule default, using the T-180 conflict-precedence fixture pattern. See `NEXT_ACTION.md`.
+
+## Prior checkpoint — T-205 PASS; source fallback matrix after generic fixes (2026-10-14)
 
 - **T-205 / Execution 2515 PASS:** non-empty `data_sources.service_catalog.source_name="synthetic_service_catalog"`, `data_sources.source=""`, no domain-config source. Actual model projection included asset_catalog, service_catalog and policy_catalog. Valid JSON had exactly asset|required, service|required, policy|optional tasks and `optional_domains=["policy_catalog"]`. Asset mission did not contain service language.
 - Other post-fix source coverage: T-202-R / Execution 2512 passed valid `domain_configs.source`; T-203 / Execution 2513 passed valid `data_sources.source`; T-204 / Execution 2514 excluded service when all source declarations were empty/absent.
