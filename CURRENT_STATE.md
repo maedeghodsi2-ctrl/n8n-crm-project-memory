@@ -1,6 +1,18 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-213 PARTIAL PASS; category default preserved, asset-to-policy mission leakage observed; cleanup verified (2026-10-14)
+## Latest checkpoint — T-214 PASS on repeat; one intermittent T-213 mission-leakage mismatch; cleanup verified (2026-10-14)
+
+- Scope stayed only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- T-212 / Execution 2523 honored explicit `car="پژو 405"` and preserved related_product, but returned `category="تعویض روغن"` instead of the relation default `تعویض و سرویس`; original User_Message contained the phrase “خدمت تعویض روغن”.
+- T-213 removed that phrase and left category/name unspecified. It passed service category default `تعویض و سرویس`, explicit car `پژو 405`, and related_product `روغن موتور`; **however**, it put `دفتر طراحی A4` in the policy mission and left the policy filters empty.
+- **T-214 / Execution 2525 PASS on exact repeat** with identical User_Message, roles, relation defaults and unchanged systemMessage/model. The Agent covered motor oil + design office A4 in asset mission; policy mission was warranty only and `filters.Name="سیاست ضمانت"`. Service retained `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`; task roles and `optional_domains=["service_catalog","policy_catalog"]` were correct.
+- Interpretation: the selected-domain mission leak was seen in 1 of 2 identical trials; treat it as intermittent output variance for now. **No prompt/model change made.**
+- Cleanup/read-back PASS after T-214 at live version `3c501eea-1cfe-4442-89ea-0f376928c8d7`, updatedAt `2026-10-14T16:10:26.783Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections match the clean baseline; TEMP nodes disabled, original code/routes restored; source trim, domain-isolation and explicit-precedence instructions preserved; Customer State cap 768; fail-closed Switch; Response Guard disconnected.
+- T-213 evidence: `backups/bale_crm_2_t213_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t213_preexecution_category_default_diagnostic_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_precleanup_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_postcleanup_2026-10-14.json`.
+- T-214 evidence: `backups/bale_crm_2_t214_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t214_preexecution_same_fixture_repeat_2026-10-14.json`; `backups/bale_crm_2_t214_execution2525_precleanup_2026-10-14.json`; `backups/bale_crm_2_t214_execution2525_postcleanup_2026-10-14.json`.
+- **Next T-215:** combined optional-service precedence regression: explicitly request category `نصب و تعویض` and car `پژو 405`, each conflicting with the relation defaults, while retaining `related_product="روغن موتور"`. No prompt/model change planned.
+
+## Prior checkpoint — T-213 PARTIAL PASS; category default preserved, asset-to-policy mission leakage observed; cleanup verified (2026-10-14)
 
 - Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
 - T-213 used required `asset_catalog`, optional `service_catalog` and `policy_catalog`, valid sources, relation defaults category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`, and explicit current-request car `پژو 405`. The message did not use the phrase `تعویض روغن` and explicitly left the service category/name unspecified.
