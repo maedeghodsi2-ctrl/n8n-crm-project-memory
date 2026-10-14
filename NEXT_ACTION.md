@@ -1,18 +1,16 @@
-# NEXT ACTION — T-224: generic regression before integrating Planner assignment handoff further
+# NEXT ACTION — T-225: fail-closed assignment for an unsupported request type
 
-## Latest state — T-223 PASS; Planner now assigns request owners and required/optional roles correctly; cleanup verified (Execution 2534; 2026-10-14)
+## Latest state — T-224 PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535; 2026-10-14)
 
-- One Planner systemMessage change retained the T-222 `request_assignments` rule and added strict main-vs-ancillary role semantics. Actual Planner selected asset|required and service/policy|optional and returned four correct owner assignments.
-- Merge3 passed the actual Planner output to unchanged Task Generator; final tasks/filters passed all 15 assertions. No retrieval/CRM/Sheet/Qdrant/other external integration ran.
-- Cleanup PASS at version `ba811aa0-8eda-4119-89bd-0bca369e733a`, inactive/unpublished, 72 nodes / 90 edges, exact config/node/connection parity with the post-prompt baseline, TEMP disabled and original code/routes restored.
-- Evidence: `backups/bale_crm_2_t223_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_postprompt_pretest_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_preexecution_role_classification_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_precleanup_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_postcleanup_2026-10-14.json`.
+- A generic fixture with a new primary asset, separately requested service and separate policy passed all 18 assertions. Explicit `related_product="قطعه مرتبط D2"` overrode the default `کالای نمونه C1`; service category/car, asset Name filter, policy Name filter, required/optional roles and optional_domains were correct.
+- Actual Planner → Merge3 → unchanged Task Generator ran; no retrieval or integration executed.
+- Cleanup PASS at live version `b129aaf1-4acc-454a-9b34-2c06e8838a33`, inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity with T-223 baseline, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
 
-## Next action — T-224 (diagnostic / regression only)
+## T-225 hypothesis
 
-1. Read the latest live workflow, T-223 post-cleanup snapshot, and existing execution history. Preserve the approved Planner systemMessage and unchanged Task Generator prompt/model.
-2. Choose a generic regression fixture that does not reuse the oil/Peugeot/A4/guarantee content verbatim. Cover one primary request plus at least one optional standalone record and a related service constraint; use only synthetic domains and records.
-3. Add no nodes and change no domain config, mappings, model, or projection. First verify the Planner returns one owner assignment per distinct request, correct required/optional roles, and the existing Merge3 handoff preserves them.
-4. Keep the existing TEMP harness, Task Generator output terminal, all side-effecting routes disconnected from the test path. Save full pre-execution and pre-cleanup evidence. After run, restore TEMP code/routes, disable both TEMP nodes, and require 72 nodes / 90 connections, exact graph/config parity except the approved Planner prompt, inactive/unpublished workflow.
-5. If the generic regression passes, record the validated Planner contract and next assess whether Planner needs domain metadata in its input projection. Do not change the projection until a test demonstrates that it is a remaining failure source.
+The validated Planner rules now work for supported domains. Next test fail-closed behavior for an independently requested record type that none of the selected/available domains clearly owns. The Planner contract says such a request must be assigned `owner_domain=null` and `assignment_status="unresolved"`; Task Generator must not attach it to a related but unrelated domain.
 
-No T-224 fixture or execution has been started.
+Use a new generic synthetic fixture with a supported primary asset record plus a separate unsupported record type; optionally include a supported policy or service request. Keep prompts, models, projection, domain configs, mappings, and graph unchanged. Do not invent a domain or create a task for the unsupported record. Assertions: valid owner assignments for supported records, explicit unresolved/null for the unsupported request, no task mission/filter includes the unsupported record, expected roles/optional_domains, exactly one task per selected available domain, terminal output.
+
+Before executing: read live state and existing executions, save a full pretest snapshot, use the existing TEMP harness only. After the run, save raw Planner/Task Generator inputs and outputs; restore TEMP code/routes and disable both nodes; verify 72 nodes / 90 connections and exact baseline parity except the approved Planner systemMessage. No real CRM/Sheets/Qdrant I/O, external messages, new nodes, activation or publication.
