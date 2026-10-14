@@ -1,6 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-215 PASS; combined explicit category/car precedence (Execution 2526; cleanup verified)
+## Latest checkpoint — T-216 partial pass; related_product precedence passed, cross-domain mission assignment failed (Execution 2527; cleanup verified)
+
+- Execution 2527 / manual success: explicit `related_product="فیلتر هوا"` beat rule default `روغن موتور`. Category `تعویض و سرویس`, car `پژو 206`, correct roles and `optional_domains=["service_catalog","policy_catalog"]` retained.
+- **Semantic assertion failed:** asset mission included only motor oil; policy mission included design office A4 and warranty with empty filters. Classification: PARTIAL PASS / cross-domain mission leakage. Prompt/model unchanged.
+- Cleanup PASS at version `32288498-c141-4e83-9b7d-8a88cf0d8bc0`, inactive/unpublished, 72 nodes / 90 edges, full node/config/connection parity, TEMP disabled/original routes restored, source trim and all current generic rules preserved.
+- Evidence: `backups/bale_crm_2_t216_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t216_preexecution_related_product_precedence_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_precleanup_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_postcleanup_2026-10-14.json`.
+- Next T-217: exact repeat of the T-216 message/config without prompt/model changes; decide whether leakage is reproducible.
+
+## Prior checkpoint — T-215 PASS; combined explicit category/car precedence (Execution 2526; cleanup verified)
 
 - Current message explicitly requested service category `نصب و تعویض` and car `پژو 405` against relation defaults `تعویض و سرویس` and `پژو 206`; relation-related product default was `روغن موتور`.
 - Execution 2526 returned service filters `category="نصب و تعویض"`, `car="پژو 405"`, and `related_product="روغن موتور"`. Exactly three tasks with asset|required, service|optional, policy|optional; `optional_domains=["service_catalog","policy_catalog"]`. Asset covered oil and design office A4; policy task was warranty-only with `Name="سیاست ضمانت"`. No service filters leaked.
