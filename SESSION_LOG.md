@@ -2,8 +2,8 @@
 
 - User explicitly specified D2, category `سرویس صریح U4`, and car `مدل صریح V8`; two service-targeting relation rules supplied conflicting defaults.
 - PASS 22/22. Planner returned one assigned service_request; Task Generator produced the three explicit values and Enforcer preserved them unchanged.
-- Only TEMP, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
-- Cleanup PASS at `63584417-0ab7-470e-a6ee-83fceab36303`, 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity, TEMP disabled and original paths restored.
+- Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
+- Cleanup PASS at `63584417-0ab7-470e-a6ee-83fceab36303`, 72 nodes / 90 edges, inactive/unpublished, exact baseline parity, TEMP disabled and original paths restored.
 - Evidence: `backups/bale_crm_2_t241_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t241_preexecution_explicit_filter_precedence_2026-10-14.json`; `backups/bale_crm_2_t241_execution2552_precleanup_2026-10-14.json`; `backups/bale_crm_2_t241_execution2552_postcleanup_2026-10-14.json`.
 
 ---
