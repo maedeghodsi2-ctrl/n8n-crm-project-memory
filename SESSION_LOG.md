@@ -1,4 +1,15 @@
-## T-216 — explicit related_product value versus conflicting relation-rule default — PARTIAL PASS; asset-to-policy mission leakage; cleanup verified (Execution 2527; 2026-10-14)
+## T-217 — exact repeat of T-216 reproduced asset-to-policy mission leakage; cleanup verified (Execution 2528; 2026-10-14)
+
+- Fresh baseline matched T-216 post-cleanup exactly: 72 node objects / 90 graph edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t217_pretest_clean_baseline_2026-10-14.json`.
+- Reused exact T-216 User_Message, planner roles, source/config, field mappings, relation rule and unchanged prompt/model. Pre-execution readback: `backups/bale_crm_2_t217_preexecution_exact_repeat_2026-10-14.json`.
+- **Execution 2528 succeeded** 2026-10-14T16:23:11.442Z–16:23:15.958Z. Actual model input retained the conflicting relation default `related_product="روغن موتور"`. Output correctly selected `related_product="فیلتر هوا"`, retained category `تعویض و سرویس` and car `پژو 206`, and returned three roles with `optional_domains=["service_catalog","policy_catalog"]`.
+- **Repeated semantic failure:** asset mission only covered motor oil; policy mission contained design office A4 plus warranty; policy Name filter was missing. This exactly repeated T-216's output issue. Classification `PARTIAL_PASS_WITH_REPRODUCED_ASSET_TO_POLICY_MISSION_LEAKAGE`; no prompt/model change in T-217.
+- Pre-cleanup output: `backups/bale_crm_2_t217_execution2528_precleanup_2026-10-14.json`.
+- **Cleanup/readback PASS:** final version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, updatedAt 2026-10-14T16:24:21.463Z, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections matched clean baseline; TEMP nodes disabled, original code/routes restored, source trim/systemMessage/model preserved, fail-closed Switch, Response Guard disconnected. Post-cleanup snapshot: `backups/bale_crm_2_t217_execution2528_postcleanup_2026-10-14.json`.
+
+---
+
+## Prior test — T-216 explicit related_product value versus conflicting relation-rule default — PARTIAL PASS; asset-to-policy mission leakage; cleanup verified (Execution 2527; 2026-10-14)
 
 - Clean baseline matched T-215 post-cleanup, 72 nodes / 90 edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t216_pretest_clean_baseline_2026-10-14.json`.
 - Synthetic request explicitly asked for related_product `فیلتر هوا` while the relation rule default remained `روغن موتور`. Required asset, optional service and policy. Other service values were non-conflicting: category `تعویض و سرویس`, car `پژو 206`.
