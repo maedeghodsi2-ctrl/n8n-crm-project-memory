@@ -1,5 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
+## Latest checkpoint — T-195 PASS / Execution 2492; cleanup verified (2026-10-14)
+
+- Scope is only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains excluded.
+- **T-190 PASS / Execution 2483 reverified:** `domain_configs.service_catalog.source` fallback admitted service_catalog although it was absent from data_sources; actual output was valid JSON with exactly three tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`.
+- **T-195 Execution 2489:** projection confirmed, but all Groq calls failed TLS; blocked attempt, no task JSON.
+- **T-195 retry PASS / Execution 2492:** valid JSON, exactly three tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`. Fixture had service_catalog source_name only plus retrieval/filter_fields/task_types, and no record_id/result_fields/config.source. Run duration 4.272 seconds; Task Generator 4.231 seconds, Groq Chat Model2 successful 2.969 seconds. Last executed nodes were TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2. Agent output was terminal; no downstream retrieval, real data, outbound send or publication.
+- **Cleanup PASS:** user restored both original edges manually. Live version `8fb96d51-eb3c-4629-8861-4cd71c01cf66`, updatedAt `2026-10-14T05:29:28.788Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Both TEMP nodes disabled, original TEMP Input code restored, all 90 connections exactly match the clean baseline. Functional node configurations match after normalizing n8n defaults; three node canvas positions differ and were retained as layout-only user adjustments. Customer State maxTokensToSample=768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Post-cleanup snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
+- Next: T-196 — result_fields-only readiness marker, per `NEXT_ACTION.md`. No prompt/model/architecture changes and no real integrations.
+
 ## Latest checkpoint — T-195 projection confirmed; Groq model call blocked; cleanup verified (Execution 2489; 2026-10-13)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
