@@ -1,23 +1,24 @@
-# NEXT ACTION — T-226: relation-only constraint must not select its related asset domain
+# NEXT ACTION — T-228: isolate Task Generator relation-filter completeness
 
-## Latest state — T-225 PASS; unsupported request fails closed; cleanup verified (Execution 2536; 2026-10-14)
+## Latest state — T-227 partial pass; request_kind fixed, relation-derived category/car omitted; cleanup verified (Execution 2538; 2026-10-14)
 
-- A generic request contained a supported asset, a supported policy and a separate unsupported record. Planner returned `owner_domain=null`, `assignment_status="unresolved"` for the unsupported record; Task Generator emitted only supported asset/policy tasks. All 16 assertions passed.
-- Cleanup PASS at `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-224 baseline, TEMP disabled and original code/routes restored.
-- Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
+- Planner now labels the service-only assignment `request_kind="service_request"`, selects only `service_catalog|required`, and returns empty optional_domains. One service task is created with the explicit related_product; no asset/policy task is created.
+- **17/19 assertions passed.** Task Generator omitted relation-derived `category="سرویس عمومی"` and `car="مدل X7"` even though both values and their mappings were present in the actual model input. The explicit related_product passed.
+- Cleanup PASS at version `eed063ef-9cff-44de-ad37-f5fef2dbe02a`, inactive/unpublished, 72 nodes / 90 edges, full graph/config parity with T-226 clean baseline except the approved Planner systemMessage change, TEMP disabled and original routes/code restored.
+- Evidence: `backups/bale_crm_2_t227_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t227_preexecution_planner_request_kind_2026-10-14.json`; `backups/bale_crm_2_t227_execution2538_precleanup_2026-10-14.json`; `backups/bale_crm_2_t227_execution2538_postcleanup_2026-10-14.json`.
 
-## T-226 hypothesis
+## T-228 diagnostic hypothesis
 
-The Planner ownership-assignment and fail-closed behaviors now pass. Test the relation-only edge case: if the user requests only a service and mentions a product solely as the service's explicit `related_product` constraint, the Planner must not invent an independent asset request or select `asset_catalog` solely because that product appears in the relationship.
+The Task Generator's existing relation-filter rule should have emitted category and car, but they were omitted in T-227. T-226 with the same user message, config, relation rule and Task Generator prompt emitted both. The key structured-input difference is that T-226's Planner assignment had `request_kind="record_request"`, while T-227's corrected assignment has `request_kind="service_request"`. It is not yet known whether this changed interpretation or the LLM output varied.
 
-Use a generic synthetic service-only message, with `related_product` explicitly conflicting with the relation-rule default. Expected Planner output: `required_domains=["service_catalog"]`, `optional_domains=[]`, one assigned `service_request`, no independent asset request assignment. Expected Task Generator output: exactly one `service_catalog|required` task; `related_product` equals the explicit value; category/car keep configured rule values; `optional_domains=[]`.
+Test the Task Generator in isolation with the same service-only payload and `request_kind="service_request"`, without invoking Planner. Keep the current Planner/Task Generator prompts and models unchanged. If category/car are again omitted despite being present in the model input, the Task Generator relation rule needs a distinct, generic per-target-field enforcement instruction; if they appear, inspect the precise merged input difference rather than changing prompts prematurely.
 
-## Execution rules
+## T-228 execution rules
 
-1. Read live state and execution history; verify the clean T-225 baseline and confirm no T-226 execution exists.
-2. Save a full pretest snapshot. Use only the existing TEMP harness. Do not change Planner/Task Generator prompts or models for this fixture.
-3. Route TEMP input to Planner and Merge3 input 0; keep Planner → Merge3 input 1 and Merge3 → Task Generator intact. Keep Task Generator output terminal; do not connect retrieval/integration nodes.
-4. Assert Planner ownership/roles and Task Generator tasks independently. Creating an asset task from a relation-only mention is FAIL, even if the service filter is correct.
-5. Restore original TEMP code/routes, disable both TEMP nodes, and verify 72 nodes / 90 edges, full node/config parity, inactive/unpublished state and fail-closed guards.
+1. Read the live workflow and history; verify clean version `eed063ef-9cff-44de-ad37-f5fef2dbe02a`, 72 nodes / 90 edges, inactive/unpublished and no T-228 execution. Save a full pretest snapshot.
+2. Reuse the existing TEMP input; supply a synthetic item containing only selected domain `service_catalog|required`, one assigned `service_request`, the T-226/T-227 message, same service config/mappings/relation rule, and `request_assignments` owner `service_catalog`. Keep all other values identical to the recorded T-227 model input.
+3. Temporarily route TEMP input directly to Task Generator Agent as its terminal input. Do not run Planner, Merge3, Enforce Configured Relation Filters or any retrieval/integration node. Do not change either prompt or model in this diagnostic.
+4. Assert the actual model input includes category `سرویس عمومی`, car `مدل X7`, explicit related_product `قطعه مرتبط D2`, exact selected domain/role, and request_kind service_request; evaluate each output filter independently.
+5. Save pre-cleanup evidence, then restore the original TEMP code and original graph routes, disable both TEMP nodes, and verify 72 nodes / 90 connections and full parity except the approved Planner prompt change.
 
 No real CRM/Sheets/Qdrant I/O, external messages, new nodes, activation or publication.
