@@ -1,12 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-244 PASS: case-insensitive alias canonicalization (Execution 2555; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-245 PASS: conflicting aliases fail closed (Execution 2556; 2026-10-14)
 
-Enforcer received one synthetic service task with duplicate aliases `Related_Product="قطعه مرتبط D2"` and `related_product="قطعه مرتبط D2"`, plus `Category="سرویس صریح U4"` and `Car="مدل صریح V8"`. It emitted exactly canonical target aliases `related_product`, `category`, `car`, kept all values, removed raw-case variants, and collapsed the same-value duplicate. PASS 14/14. Only TEMP Trigger/Input, Merge3 and Enforcer ran; no planner/model or downstream retrieval/integration ran.
+The Enforcer received `Related_Product="قطعه مرتبط Z9"` and canonical `related_product="قطعه مرتبط D2"`. It raised the intended error naming `service_catalog` and `related_product` rather than arbitrarily selecting one value. PASS 6/6. Only TEMP Trigger/Input, Merge3 and Enforcer executed. No model or downstream integration ran.
 
-Cleanup passed at version `f8f83667-013a-4493-a223-65afb1e741c9`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-243 post-cleanup baseline; TEMP disabled and original paths restored.
+Cleanup passed at live version `2f1d5039-100a-4398-8e21-24762c05e851`, 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with the T-244 baseline and both TEMP nodes disabled.
 
-Next T-245 should verify the opposite branch: when mixed-case and canonical aliases resolve to the same field but carry conflicting normalized values, Enforcer must fail closed with an explicit conflict error. Change only one synthetic fixture value; do not edit Enforcer code unless the test reproduces an actual defect.
+Next T-246 tests equivalent values that differ only by Unicode Yeh normalization: Arabic Yeh U+064A versus Persian Yeh U+06CC. Equal normalized values should collapse to one canonical alias; there is no need to change code unless that test fails.
+
+## Prior relation-enforcement diagnostic — T-244 PASS: case-insensitive alias canonicalization (Execution 2555)
 
 ## Prior relation-enforcement diagnostic — T-243 PASS: unsupported relation target fields excluded (Execution 2554)
 
