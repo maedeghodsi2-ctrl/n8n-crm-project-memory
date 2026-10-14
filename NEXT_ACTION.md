@@ -11,7 +11,7 @@
 
 Hypothesis: a whitespace-only `data_sources.service_catalog.source_name="   "` may pass the current source check because JavaScript treats non-empty whitespace strings as truthy. Characterize this in one isolated synthetic run before changing any predicate:
 1. Read live state and compare against `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`; save a fresh baseline.
-2. Keep `data_sources.service_catalog.source=" "` and `domain_configs.service_catalog.source` absent, while `source_name="   "`; retain full readiness markers (`record_id`, `retrieval`, `filter_fields`, `result_fields`, `task_types`). Do not mix another source declaration into this fixture.
+2. Keep `data_sources.service_catalog.source=""` and `domain_configs.service_catalog.source` absent, while `source_name="   "`; retain full readiness markers (`record_id`, `retrieval`, `filter_fields`, `result_fields`, `task_types`). Do not mix another source declaration into this fixture.
 3. Use the TEMP harness; preserve Task Generator prompt/systemMessage/model/temperature and keep its output terminal. Run once after exact read-back.
 4. Record the observed task inclusion/exclusion as characterization; **do not modify production predicate** in this test. The intended business contract (whether whitespace-only should count as configured) must be decided from evidence and config expectations before any fix.
 5. Restore original TEMP code/routes, disable both TEMP nodes, and verify full parity against the clean baseline: 72 nodes / 90 edges, no node/config drift, inactive/unpublished, fail-closed Switch, Response Guard disconnected.
