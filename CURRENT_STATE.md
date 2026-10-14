@@ -1,12 +1,19 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-243 PASS: unsupported relation fields are excluded from full-path output; cleanup verified (Execution 2554; 2026-10-14)
+## Latest checkpoint — T-244 PASS: case-insensitive filter alias canonicalization; cleanup verified (Execution 2555; 2026-10-14)
 
-- The unique highest-scoring relation candidate supplied allowed target constraints `category="سرویس برنده W1"`, `car="خودروی برنده C1"`, plus unsupported `service_catalog_unmapped="غیرمجاز Q8"`. Two lower candidates supplied only related_* relevance signals.
-- **PASS — 23/23 assertions.** Task Generator preserved `related_product="قطعه مرتبط D2"`. Enforcer added the two allowed fields from the winning rule; `service_catalog_unmapped` and the invented alias `unmapped` were absent from final filters.
-- Execution 2554 succeeded (2026-10-14T22:31:33.323Z–22:31:36.968Z). Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
-- Pretest: `backups/bale_crm_2_t243_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t243_preexecution_relation_alias_allowlist_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t243_execution2554_precleanup_2026-10-14.json`.
-- **Cleanup PASS:** final version `014897f4-dc78-4bb4-83f8-83eada5b58b6`, updatedAt `2026-10-14T22:33:32.204Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, exact node/connection parity with T-242 post-cleanup baseline, original If.main order/routes restored, TEMP disabled/code restored, fail-closed switches and Response Guard state preserved. Post-cleanup snapshot: `backups/bale_crm_2_t243_execution2554_postcleanup_2026-10-14.json`.
+- The synthetic service task supplied `Related_Product="قطعه مرتبط D2"` and `related_product="قطعه مرتبط D2"` plus mixed-case `Category="سرویس صریح U4"` and `Car="مدل صریح V8"`.
+- **PASS — 14/14 assertions.** Enforcer emitted exactly the canonical allowed keys `related_product`, `category`, `car`; preserved all explicit values; collapsed the duplicate related_product alias with equal normalized value; removed the raw-case variants; and emitted no unsupported keys.
+- Execution 2555 succeeded (2026-10-14T23:24:23.830Z–23:24:24.409Z). Only TEMP Trigger, TEMP Input, Merge3, and Enforcer ran. No Planner/LLM, retrieval, CRM, search, or downstream integration node ran.
+- Pretest snapshot: `backups/bale_crm_2_t244_pretest_live_snapshot_2026-10-14.json`; exact pre-execution snapshot: `backups/bale_crm_2_t244_preexecution_case_insensitive_alias_2026-10-14.json`; pre-cleanup output evidence: `backups/bale_crm_2_t244_execution2555_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** live version `f8f83667-013a-4493-a223-65afb1e741c9`, updatedAt `2026-10-14T23:25:35.363Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges. Node objects and connections match T-243 post-cleanup baseline exactly (including `If.main` order); TEMP nodes disabled, original code/routes restored, Enforcer code unchanged, fail-closed Switch outputs and Response Guard state preserved. Post-cleanup snapshot: `backups/bale_crm_2_t244_execution2555_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-243 PASS: unsupported relation target fields excluded (Execution 2554; 2026-10-14)
+
+- The unique highest-scoring relation candidate had allowed category/car constraints plus unsupported `service_catalog_unmapped`; two lower candidates contained only related_* signals. Enforcer preserved explicit D2, added the two allowed constraints, and excluded both the unsupported key and invented alias.
+- PASS — 23/23 assertions. Cleanup PASS at `014897f4-dc78-4bb4-83f8-83eada5b58b6`, inactive/unpublished, 72 nodes / 90 edges, exact parity with T-242 baseline.
+- Evidence: `backups/bale_crm_2_t243_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t243_preexecution_relation_alias_allowlist_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_precleanup_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_postcleanup_2026-10-14.json`.
+
 
 
 ## Prior checkpoint — T-242 PASS: highest-score relation candidate wins in full path; cleanup verified (Execution 2553; 2026-10-14)
