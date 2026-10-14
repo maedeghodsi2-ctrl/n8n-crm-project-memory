@@ -1,3 +1,14 @@
+## Latest checkpoint — T-245 PASS: conflicting case-insensitive aliases fail closed; cleanup verified (Execution 2556; 2026-10-14)
+
+- The synthetic service task contained `Related_Product="قطعه مرتبط Z9"` and canonical `related_product="قطعه مرتبط D2"`. This was the single semantic fixture change from T-244.
+- Execution 2556 stopped at Enforcer with the explicit error: `Conflicting values for domain 'service_catalog' filter alias 'related_product' after case-insensitive normalization.`
+- **PASS — 6/6 fail-closed assertions.** Enforcer was reached; the conflict was explicitly identified; only TEMP Trigger/Input, Merge3 and Enforcer ran; no Planner, Task Generator, CRM, search, retrieval or integration node ran.
+- Pretest snapshot: `backups/bale_crm_2_t245_pretest_live_snapshot_2026-10-14.json`; pre-execution snapshot: `backups/bale_crm_2_t245_preexecution_conflicting_aliases_2026-10-14.json`; raw error evidence: `backups/bale_crm_2_t245_execution2556_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** version `2f1d5039-100a-4398-8e21-24762c05e851`, updatedAt `2026-10-14T23:31:48.023Z`; inactive/unpublished, 72 nodes / 90 edges; exact node and connection parity against clean T-244 baseline, `If.main` order restored, both TEMP nodes disabled, original TEMP code/routes restored, Enforcer unchanged and guards intact. Post-cleanup snapshot: `backups/bale_crm_2_t245_execution2556_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## Latest checkpoint — T-244 PASS: case-insensitive filter alias canonicalization; cleanup verified (Execution 2555; 2026-10-14)
 
 - The synthetic service task supplied `Related_Product="قطعه مرتبط D2"` and `related_product="قطعه مرتبط D2"` plus mixed-case `Category="سرویس صریح U4"` and `Car="مدل صریح V8"`.
