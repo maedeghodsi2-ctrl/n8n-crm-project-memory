@@ -1,6 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-206 PASS; configured relation filters preserved after domain isolation (2026-10-14)
+## Latest checkpoint — T-207 PASS; explicit category beats relation default; cleanup verified (2026-10-14)
+
+- T-207 / Execution 2517 PASS: required asset_catalog/service_catalog; optional policy_catalog. Relation rule default proposed category `تعویض و سرویس`, while the current request explicitly specified `نصب و تعویض`. Actual model input retained all domains and the relation rule.
+- Service task selected `category="نصب و تعویض"`, retained `car="پژو 206"` and `related_product="روغن موتور"`. Exactly three valid tasks; roles required/required/optional; `optional_domains=["policy_catalog"]`. Asset/policy missions and filters remained isolated.
+- Only TEMP trigger/input, Groq Chat Model2, and Task Generator Agent ran; no retrieval or real integrations. Last node: Task Generator Agent.
+- Cleanup PASS at version `935580b2-799f-4b6b-92eb-6bda8d00cc4e`, inactive/unpublished, 72 nodes / 90 edges; full node/connection parity, TEMP nodes disabled and original code/routes restored, both generic changes and fail-closed guards retained.
+- Snapshots: `backups/bale_crm_2_t207_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t207_preexecution_relation_conflict_2026-10-14.json`; `backups/bale_crm_2_t207_execution2517_precleanup_2026-10-14.json`; `backups/bale_crm_2_t207_execution2517_postcleanup_2026-10-14.json`.
+- Next T-208 (not run): exercise the same explicit category precedence with service_catalog optional and assert `optional_domains=["service_catalog","policy_catalog"]`.
+
+## Prior checkpoint — T-206 PASS; configured relation filters preserved after domain isolation (2026-10-14)
 
 - **T-206 / Execution 2516 PASS:** reused the established T-179 relation-rule mapping pattern with synthetic asset_catalog|required, service_catalog|required, policy_catalog|optional.
 - Actual model input retained all three domains and the rule. Service task contained `category="تعویض و سرویس"`, `car="پژو 206"`, and `related_product="روغن موتور"`. Asset and policy tasks did not inherit service-only filters; missions remained domain-specific. Valid output had exactly three tasks and `optional_domains=["policy_catalog"]`.
