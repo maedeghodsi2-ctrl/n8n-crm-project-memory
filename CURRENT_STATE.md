@@ -24,18 +24,6 @@
 
 
 
-## Prior checkpoint — T-235 PASS: highest-score relation candidate wins over lower ties; cleanup verified (Execution 2546; 2026-10-14)
-
-- Three synthetic rules targeted `service_catalog`. The winning rule's source name occurred in the message (+5) and its explicit non-empty related_* target filter scored +3; it outranked two lower candidates (score 3 each).
-- **PASS 17/17 assertions.** Enforcer applied only winning category `سرویس ویژه A` and car `مدل منتخب M1`, preserved explicit `related_product="قطعه مرتبط D2"`, and ignored both lower candidates.
-- Cleanup PASS at `67aa3151-6047-4a7b-85cf-5055b57030a4`: inactive/unpublished, 72 nodes / 90 connections, exact baseline parity, TEMP disabled and original routes/code restored.
-- Evidence: `backups/bale_crm_2_t235_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t235_preexecution_candidate_score_precedence_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_precleanup_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_postcleanup_2026-10-14.json`.
-
-- T-235 used three synthetic rules in an Enforcer-only fixture. The winning rule's `asset_catalog_name="عنصر مصنوعی منتخب A1"` occurred in the message (+5) and the explicit non-empty related_product target filter signaled relevance (+3), scoring 8. Two weaker rules scored 3 each.
-- **PASS — 17/17 assertions.** Enforcer applied only the winning rule's `category="سرویس ویژه A"` and `car="مدل منتخب M1"`, preserved explicit `related_product="قطعه مرتبط D2"`, and ignored both lower candidates' category/car. Only TEMP Trigger/Input, Merge3 and Enforcer executed; no model or downstream integration ran.
-- Cleanup PASS at version `67aa3151-6047-4a7b-85cf-5055b57030a4`, updatedAt `2026-10-14T21:20:48.649Z`; inactive/unpublished, 72 nodes / 90 connections, exact node/connection parity with T-234 post-cleanup baseline, If.main order restored, TEMP disabled and original code/routes restored.
-- Evidence: `backups/bale_crm_2_t235_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t235_preexecution_candidate_score_precedence_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_precleanup_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_postcleanup_2026-10-14.json`.
-
 ## Prior checkpoint — T-234 PASS: inverse tie adds shared car and omits conflicting category; cleanup verified (Execution 2545; 2026-10-14)
 
 - Two synthetic service relation rules tied while category differed (`سرویس عمومی A` vs `سرویس عمومی B`) and car matched (`مدل X7`). Enforcer preserved `related_product="قطعه مرتبط D2"`, added only the shared car and omitted category.
