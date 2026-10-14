@@ -1,3 +1,14 @@
+## T-197 setup blocked before execution; live read confirmed no mutation (2026-10-14)
+
+- T-196 / Execution 2504 and cleanup remain PASS.
+- Full T-197 pretest snapshot: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
+- The fixture update request returned a connection error twice. Fresh live read after each failure verified no mutation applied; latest confirmed version remains `ad46d033-4acb-4164-b514-9ede9bc62064`, inactive/unpublished, 72 nodes / 90 edges, both TEMP nodes disabled, original TEMP Input code and both original graph edges restored.
+- No T-197 execution call was made. Status is **BLOCKED before execution**, not PASS/FAIL.
+- Do not continue write attempts until n8n connectivity stabilizes. Then read live, compare against the T-197 pretest snapshot, and only afterward retry fixture setup once. All T-197 inputs remain synthetic; no real integration was used.
+- See `CURRENT_STATE.md`, `NEXT_ACTION.md`, and `backups/bale_crm_2_t197_setup_blocked_2026-10-14.md`.
+
+---
+
 ## T-197 attempt blocked before execution — n8n connection unavailable (2026-10-14)
 
 - T-196 remains PASS; see the T-196 entry below.
