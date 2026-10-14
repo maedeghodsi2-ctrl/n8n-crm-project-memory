@@ -1,6 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-206 configured relation mapping after domain-isolation rule (Execution 2516; 2026-10-14)
+## Latest task-generation validation — T-207 explicit category precedence against a relation default (Execution 2517; 2026-10-14)
+
+T-207 reused the synthetic asset_catalog → service_catalog relation fixture with policy_catalog optional. The configured rule proposed service category `تعویض و سرویس`, while the current user request explicitly asked for `نصب و تعویض`. The actual model input retained all three available domains and the conflicting relation rule.
+
+Execution 2517 passed in manual mode (2026-10-14T14:45:50.077Z–14:45:54.663Z). The Agent returned exactly three tasks with asset|required, service|required, policy|optional. The service task honored the explicit category `category="نصب و تعویض"` and retained `car="پژو 206"` plus `related_product="روغن موتور"`. Asset and policy tasks received no service-only filters; missions remained domain-specific; `optional_domains=["policy_catalog"]`.
+
+Cleanup/read-back matched the fresh T-207 baseline: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, source trim and domain-isolation changes retained, Customer State cap 768, fail-closed Switch outputs and disconnected Response Guard. Final version: `935580b2-799f-4b6b-92eb-6bda8d00cc4e`. No downstream retrieval or customer-facing response generation was exercised.
+
+Next T-208 is planned to verify the same precedence when service_catalog is optional; not yet run.
+
+## Prior task-generation validation — T-206 configured relation mapping after domain-isolation rule (Execution 2516; 2026-10-14)
 
 The isolated Task Generator test reused the known T-179 relation-mapping structure with generic domains `asset_catalog`, `service_catalog`, and `policy_catalog`. The actual model input retained all three domains and the configured asset-to-service relation rule.
 
