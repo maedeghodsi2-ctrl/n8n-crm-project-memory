@@ -1,4 +1,17 @@
-## T-215 — combined explicit category and car filter precedence — PASS; cleanup verified (Execution 2526; 2026-10-14)
+## T-216 — explicit related_product value versus conflicting relation-rule default — PARTIAL PASS; asset-to-policy mission leakage; cleanup verified (Execution 2527; 2026-10-14)
+
+- Clean baseline matched T-215 post-cleanup, 72 nodes / 90 edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t216_pretest_clean_baseline_2026-10-14.json`.
+- Synthetic request explicitly asked for related_product `فیلتر هوا` while the relation rule default remained `روغن موتور`. Required asset, optional service and policy. Other service values were non-conflicting: category `تعویض و سرویس`, car `پژو 206`.
+- Pre-execution readback: `backups/bale_crm_2_t216_preexecution_related_product_precedence_2026-10-14.json`.
+- **Execution 2527 technically succeeded** 2026-10-14T16:17:31.691Z–16:17:37.401Z. Actual model input contained all domains and the conflict. Service filters correctly used `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; roles and `optional_domains=["service_catalog","policy_catalog"]` correct.
+- **Semantic failure:** the asset mission only mentioned motor oil; policy mission included design office A4 and warranty together, with empty policy filters. Classification `PARTIAL_PASS_WITH_ASSET_TO_POLICY_MISSION_LEAKAGE`. No prompt/model change made.
+- Pre-cleanup evidence: `backups/bale_crm_2_t216_execution2527_precleanup_2026-10-14.json`.
+- **Cleanup/read-back PASS:** final version `32288498-c141-4e83-9b7d-8a88cf0d8bc0`, updatedAt 2026-10-14T16:19:21.727Z, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node and connection parity with baseline; TEMP nodes disabled, original code/routes restored, source trim/domain isolation/explicit precedence instructions preserved, Customer State cap 768, fail-closed Switch, Response Guard disconnected. Snapshot: `backups/bale_crm_2_t216_execution2527_postcleanup_2026-10-14.json`.
+- Next T-217: repeat this exact fixture once without prompt/model changes to test reproducibility.
+
+---
+
+## Prior test — T-215 combined explicit category and car filter precedence — PASS; cleanup verified (Execution 2526; 2026-10-14)
 
 - Fresh clean baseline matched T-214 post-cleanup exactly: 72 nodes / 90 edges, inactive/unpublished, all nodes and connections equal. Snapshot: `backups/bale_crm_2_t215_pretest_clean_baseline_2026-10-14.json`.
 - Synthetic fixture: required asset_catalog; optional service_catalog and policy_catalog. Relation defaults: category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`; current message explicitly requested category `نصب و تعویض` and car `پژو 405`. Sources/filter mappings remained valid.
