@@ -1,13 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-218 rule received by model; filter precedence passed; domain mission leakage failed; cleanup verified (Execution 2529)
+## Latest checkpoint — T-219 inventory rule did not resolve domain leakage; cleanup verified (Execution 2530)
 
-- The actual model message included `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)`, exact User_Message, selected roles/domains, source/domain configs, mappings and the relation-rule default. No missing-input/network issue.
-- PASS: valid JSON; exactly three tasks in expected role order; `optional_domains=["service_catalog","policy_catalog"]`; service filters `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; no service-only filter leakage.
-- FAIL: asset mission omitted `دفتر طراحی A4`; policy mission combined design office A4 with warranty; policy `Name="سیاست ضمانت"` missing. Classification: `PARTIAL_PASS_WITH_REPRODUCED_ASSET_TO_POLICY_MISSION_LEAKAGE`.
-- Execution 2529 ended at Task Generator Agent. No retrieval or integration downstream node ran. Model: `openai/gpt-oss-120b`, temperature 0.1.
-- Cleanup PASS at version `91bf14eb-6622-428f-9f2d-2017065b5875`, inactive/unpublished, 72 nodes / 90 edges, TEMP disabled/original code and routes restored, full connection parity and only approved systemMessage delta.
-- Evidence files: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
+- Actual input included both domain-assignment instructions, exact synthetic request, all three domains/roles, mappings and relation rule. Model `openai/gpt-oss-120b`, temperature 0.1.
+- PASS: valid JSON; exactly three tasks and correct roles; `optional_domains=["service_catalog","policy_catalog"]`; service `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`; no service filters leaked.
+- FAIL: asset mission omitted `دفتر طراحی A4`; policy mission combined it with `سیاست ضمانت`; policy `Name="سیاست ضمانت"` missing. Classification `PARTIAL_PASS_WITH_REPEATED_ASSET_TO_POLICY_MISSION_LEAKAGE`, 10/14 assertions passed.
+- Execution 2530 stopped at Task Generator Agent; no downstream retrieval/integration nodes ran.
+- Cleanup PASS: version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, inactive/unpublished, 72 nodes / 90 edges, TEMP disabled/code/routes restored, full parity except planned systemMessage change.
+- Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-218 rule received by model; filter precedence passed; domain mission leakage failed; cleanup verified (Execution 2529)
 
 ## Prior checkpoint — T-217 reproduced T-216 asset-to-policy mission leakage; cleanup verified (Execution 2528)
 
