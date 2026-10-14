@@ -1,3 +1,13 @@
+## Latest checkpoint — T-242 PASS: highest-score relation candidate wins in full path; cleanup complete (Execution 2553; 2026-10-14)
+
+- Three synthetic relation candidates targeted service_catalog: one source-name match plus a related_* signal, two related_* only candidates.
+- PASS 22/22. Planner assigned one service_request; Task Generator preserved explicit D2; Enforcer chose winner category `سرویس برنده W1` and car `خودروی برنده C1`, with no lower-candidate leakage.
+- Only TEMP, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
+- Cleanup PASS at `191121d1-8e01-4e81-8a0b-fb1d74f53d4d`, 72 nodes / 90 edges, inactive/unpublished, exact T-241 parity, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t242_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t242_preexecution_highest_score_relation_candidate_2026-10-14.json`; `backups/bale_crm_2_t242_execution2553_precleanup_2026-10-14.json`; `backups/bale_crm_2_t242_execution2553_postcleanup_2026-10-14.json`.
+
+---
+
 ## Latest checkpoint — T-241 PASS: explicit filter precedence preserved in full path; cleanup complete (Execution 2552; 2026-10-14)
 
 - User explicitly specified D2, category `سرویس صریح U4`, and car `مدل صریح V8`; two service-targeting relation rules supplied conflicting defaults.
