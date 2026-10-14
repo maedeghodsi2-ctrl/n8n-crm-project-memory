@@ -1,4 +1,15 @@
-## T-213 — category default and car precedence passed; asset request leaked into policy mission — PARTIAL PASS; cleanup verified (Execution 2524; 2026-10-14)
+## T-214 — exact repeat of T-213; domain separation PASS on repeat; cleanup verified (Execution 2525; 2026-10-14)
+
+- Fresh baseline matched T-213 post-cleanup at version `761c6f4e-ad04-474c-a010-f1e04da0de1c`, 72 nodes / 90 edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t214_pretest_clean_baseline_2026-10-14.json`.
+- Reused the exact T-213 User_Message, roles and rule (asset|required, service|optional, policy|optional; service car default 206, category default `تعویض و سرویس`, related_product oil; user explicitly car 405, leaves category/name unspecified). No prompt/model/predicate changes.
+- **Execution 2525 PASS:** actual model input contained all domains and the conflicting rule. Valid JSON returned exactly three tasks, optional_domains=[service_catalog, policy_catalog]. Service filters were `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`. Asset mission covered motor oil and design office A4; policy mission covered warranty only with `filters.Name="سیاست ضمانت"`. Domain roles and service filter isolation were correct.
+- T-213 had moved design office A4 to the policy mission and left policy filters empty; exact repeat T-214 did not. Record as intermittent leakage in 1 of 2 trials. No systemMessage change planned on that evidence alone.
+- Pre-execution fixture snapshot: `backups/bale_crm_2_t214_preexecution_same_fixture_repeat_2026-10-14.json`; pre-cleanup output: `backups/bale_crm_2_t214_execution2525_precleanup_2026-10-14.json`.
+- **Cleanup/readback PASS:** final version `3c501eea-1cfe-4442-89ea-0f376928c8d7`, updatedAt 2026-10-14T16:10:26.783Z, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node and connection parity, TEMP nodes disabled and original code/routes restored, source trim/domain-isolation/precedence instructions preserved, Customer State cap 768, fail-closed Switch and Response Guard disconnected. Post-cleanup snapshot: `backups/bale_crm_2_t214_execution2525_postcleanup_2026-10-14.json`.
+
+---
+
+## Prior test — T-213 category default and car precedence passed; asset request leaked into policy mission — PARTIAL PASS; cleanup verified (Execution 2524; 2026-10-14)
 
 - Clean baseline matched T-212 post-cleanup at version `13970098-c0e6-45f3-904b-6e9cdb4c1484`, 72 nodes / 90 edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t213_pretest_clean_baseline_2026-10-14.json`.
 - Fixture roles asset|required, service|optional, policy|optional. Relation defaults: `category="تعویض و سرویس"`, `car="پژو 206"`, `related_product="روغن موتور"`; user explicitly requested Peugeot 405 and stated service category/name were unspecified, avoiding the phrase “تعویض روغن”. Pre-execution readback: `backups/bale_crm_2_t213_preexecution_category_default_diagnostic_2026-10-14.json`.
