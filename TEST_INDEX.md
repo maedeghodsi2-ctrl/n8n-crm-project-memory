@@ -1,14 +1,17 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-236 PASS: no relation signal means no default filters; cleanup verified (Execution 2547)
+## Latest checkpoint — T-237 PASS: tied candidates emit only constraints common to every best candidate (Execution 2548)
 
-- The one required synthetic service task had generic message/mission, empty filters and no relation values. A configured rule existed, but Enforcer correctly found no supported candidate and left filters empty.
-- PASS 16/16. Only TEMP Trigger/Input, Merge3 and Enforcer ran; no Planner, Task Generator, retrieval or integration executed.
-- Cleanup PASS at `394faf87-55dd-4a33-b5db-17d47dc3dc94`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-235 baseline, TEMP disabled and original routes restored.
-- A transient MCP connection failure was resolved; the live workflow and Execution 2547 were reread before confirming the result.
+- Two equal-score synthetic relation rules both targeted service_catalog, shared car `مدل X7`, and both had a related_* relevance signal; only one supplied a category. Enforcer preserved explicit `related_product="قطعه مرتبط D2"`, added car `مدل X7`, and omitted category.
+- PASS 17/17. Only TEMP Trigger/Input, Merge3 and Enforcer ran; no model or integration node ran.
+- Cleanup PASS at `2c160f01-7b3d-4e57-9b0e-64099705ba64`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity and TEMP disabled.
+- Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-236 PASS: no relation signal means no default filters (Execution 2547)
+
+- Generic required service task with empty filters; no relation values in user message or mission. Despite a configured rule, Enforcer preserved `filters={}`. PASS 16/16.
+- Cleanup PASS at `394faf87-55dd-4a33-b5db-17d47dc3dc94`, inactive/unpublished, 72 nodes / 90 edges, exact parity, TEMP disabled and original routes restored.
 - Evidence: `backups/bale_crm_2_t236_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_precleanup_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_postcleanup_2026-10-14.json`.
-
-
 
 ## Latest checkpoint — T-233 PASS: tied relation rules emit only shared constraints; cleanup verified (Execution 2544)
 
