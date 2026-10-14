@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-211 strict explicit-filter precedence (Executions 2521–2522; 2026-10-14)
+## Latest task-generation diagnostic — T-212 explicit car precedence; category value differed from relation default (Execution 2523; 2026-10-14)
+
+The actual model input retained all three domains and the relation rule with `service_catalog_car="پژو 206"`, `service_catalog_category="تعویض و سرویس"`, and `related_product="روغن موتور"`. User_Message explicitly specified Peugeot 405 for the service's car. Execution 2523 returned valid JSON with the expected three roles and `optional_domains=["service_catalog","policy_catalog"]`; the service task correctly used `car="پژو 405"` and preserved `related_product="روغن موتور"`.
+
+One assertion did not pass: service `category="تعویض روغن"` instead of `تعویض و سرویس`. The message used the phrase “خدمت تعویض روغن”, which may have been interpreted as a category-like instruction even though no explicit category value was given. No prompt/model change was made in T-212. A follow-up T-213 will remove the explicit oil-change wording and state that category/name are unspecified, then retest the relation default. Downstream retrieval and final answer generation were not exercised.
+
+Cleanup/readback passed at live version `13970098-c0e6-45f3-904b-6e9cdb4c1484`, inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled, original routes restored, both source trim and domain-isolation plus precedence rules retained, fail-closed Switch outputs and Response Guard disconnection intact.
+
+## Prior task-generation validation — T-211 strict explicit-filter precedence (Executions 2521–2522; 2026-10-14)
 
 The optional-target category conflict was inconsistent before clarification: T-208 used the relation default despite the user explicitly asking for `نصب و تعویض`, while identical T-209/T-210 repeats honored the explicit category. This prompted one generic systemMessage-only rule: explicit values for allowed target filters take precedence over conflicting relation-rule defaults, independent of task role; non-conflicting relation-derived filters remain applicable.
 
