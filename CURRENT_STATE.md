@@ -1,17 +1,32 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-219 inventory rule did not resolve domain mission leakage; cleanup verified (Execution 2530; 2026-10-14)
+## Latest checkpoint — T-221 PASS: structured request-owner handoff resolves the leak; cleanup verified (Execution 2532; 2026-10-14)
 
-- T-219 started from clean T-218 version `91bf14eb-6622-428f-9f2d-2017065b5875`; 72 nodes / 90 edges, inactive/unpublished. A single systemMessage change added a required distinct-request inventory and owner assignment stage (4846 → 6820 chars). No model, projection, mappings, graph or config changes.
-- Actual Groq input contained the new inventory rule, prior domain-assignment rule, exact synthetic message, all selected domains/roles, mappings and relation rule. Execution 2530 succeeded; only TEMP Trigger, TEMP Input, Groq Chat Model2 and Task Generator Agent ran, with Agent output terminal.
-- **Partial pass (10/14 assertions):** valid JSON, three task contract, role order, optional_domains, explicit `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`, oil asset request and filter isolation passed.
-- **Persistent failure:** `دفتر طراحی A4` remained missing from `asset_catalog` and was combined with warranty in `policy_catalog`; policy `Name="سیاست ضمانت"` filter remained absent. This is the fourth consecutive failed output on the T-216/T-217/T-218/T-219 fixture (T-216/217 used the previous prompt; T-218/219 successive prompt additions did not change the bad assignment).
+- With the T-219 Task Generator systemMessage and model unchanged, T-221 added only a synthetic `request_assignments` array to the fixture's Planner output. Relation default `related_product="فیلتر هوا"` already matched the explicit request, holding T-220's variable constant.
+- The actual Task Generator model input included explicit owner assignments: motor oil → `asset_catalog`, design office A4 → `asset_catalog`, warranty policy → `policy_catalog`, separate related service → `service_catalog`. The existing projection carried the extra key into `planner_output`.
+- **PASS — 14/14 assertions.** The asset mission covered motor oil and design office A4; policy mission was warranty-only with `filters.Name="سیاست ضمانت"`; service filters were `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; three tasks, roles, optional_domains, filter isolation and terminal output were correct.
+- Execution 2532 succeeded (2026-10-14T18:41:11.344Z–18:41:15.899Z). Only TEMP Trigger, TEMP Input, Groq Chat Model2 and Task Generator Agent ran. No retrieval or integration node executed.
+- **Cleanup PASS:** live version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, updatedAt `2026-10-14T18:42:01.794Z`; inactive/unpublished, 72 nodes / 90 edges, all node objects and connections exactly match T-220 baseline, both TEMP nodes disabled and original code/routes restored. Task Generator prompt and model unchanged.
+- Evidence: `backups/bale_crm_2_t221_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t221_preexecution_structured_owner_handoff_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_precleanup_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_postcleanup_2026-10-14.json`.
+
+## Next checkpoint — T-222 Planner handoff experiment blocked before edits
+
+The live Planner currently outputs only `planner_status`, `required_domains`, and `optional_domains`; its input projection provides the current message, compact business summary and `available_domains`, but not domain_configs or field_mappings. A T-222 attempt to change the existing Planner Agent systemMessage was blocked by tool safety checks before any workflow mutation. A fresh live read confirmed the workflow remains at version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, with 72/90, inactive/unpublished and TEMP nodes disabled. Execution 2533 was not started. Pretest snapshot: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`.
+## Prior checkpoint — T-220 relation-conflict ablation did not fix leakage; cleanup verified (Execution 2531; 2026-10-14)
+
+- T-220 changed only the synthetic relation-rule default `related_product` from `روغن موتور` to the explicitly requested `فیلتر هوا`; User_Message, task roles, T-219 systemMessage, model, mappings and graph logic remained unchanged.
+- Execution 2531 received the non-conflicting relation value but still moved `دفتر طراحی A4` into the policy mission and omitted `Name="سیاست ضمانت"`. Classification: `PARTIAL_PASS_RELATION_CONFLICT_NOT_SUFFICIENT_TO_EXPLAIN_DOMAIN_LEAKAGE` (10/14 assertions).
+- Cleanup PASS at version `b72fc865-ff16-4433-95eb-1e2a9e29b572`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-219 baseline, TEMP nodes disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t220_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t220_preexecution_relation_conflict_ablation_2026-10-14.json`; `backups/bale_crm_2_t220_execution2531_precleanup_2026-10-14.json`; `backups/bale_crm_2_t220_execution2531_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-219 inventory rule did not resolve mission leakage; cleanup verified (Execution 2530; 2026-10-14)
+
+- T-219 added one systemMessage-only request-inventory/owner-assignment rule (4846 → 6820 chars); actual Groq input included it, but output still moved design office A4 to the policy mission and omitted `Name="سیاست ضمانت"`. Service precedence and 3-task contract passed; 10/14 assertions passed.
+- Cleanup PASS at version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, original code/routes restored, no model/config/graph changes.
 - Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
-- **Cleanup PASS:** final version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, inactive/unpublished, 72 nodes / 90 edges. All node parameters and graph connections match T-218 post-cleanup except the planned Task Generator systemMessage change; TEMP disabled and original code/routes restored; model unchanged; guards preserved.
 
-## Next checkpoint — T-220 diagnosis before any edit
 
-T-219 shows that adding another natural-language planning step did not fix ownership assignment even though the model received it. Do **not** append another equivalent prompt rule or repeat T-219 unchanged. Before editing anything, inspect the exact domain semantics actually available to the model and compare the successful prior fixture outputs (especially T-214/T-215) with the four failed runs. Determine whether the next controlled variable should be the existing input projection's domain metadata or whether another prompt-only trial has a genuinely different hypothesis. Keep the path generic: no assumptions tied to oil, Peugeot 206, A4, or particular customer requests. Make one change at a time, save a full pretest snapshot, check existing executions, keep the Agent terminal, and perform the same cleanup/parity verification.
+
 ## Prior checkpoint — T-218 request-to-domain rule confirmed in actual input; leakage persisted (Execution 2529; 2026-10-14)
 
 - The live rule `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` existed before T-218; live prompt was 4846 chars versus 3852 in clean T-217 baseline. It was not applied twice. No other node/config/connection differences were found before test setup.
