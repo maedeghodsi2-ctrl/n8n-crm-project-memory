@@ -3168,14 +3168,14 @@
         "serviceOptionalRole": false,
         "policyOptionalRole": false,
         "optionalDomainsExact": false,
-        "assetMissionHasOilAndOffice": false,
+        "assetMissionHasOilAndOffice": true,
         "policyMissionWarrantyOnly": true,
         "policyNameFilterExact": true,
         "serviceFiltersCorrect": true,
         "noServiceFiltersOnAssetOrPolicy": true,
-        "taskOutputTerminal": false
+        "taskOutputTerminal": true
       },
-      "passCount": 11,
+      "passCount": 13,
       "assertionCount": 17
     },
     "preexecutionSnapshot": "backups/bale_crm_2_t222_preexecution_planner_task_handoff_2026-10-14.json",
