@@ -1,11 +1,21 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-237 PASS: only constraints present in every tied best candidate are emitted; cleanup verified (Execution 2548; 2026-10-14)
+## Latest checkpoint — T-238 PASS: full Planner → Task Generator → Enforcer tie-intersection regression; cleanup verified (Execution 2549; 2026-10-14)
+
+- Reused T-237's two synthetic relation rules targeting `service_catalog`: both had non-empty related_* relevance signals and shared `car="مدل X7"`; only the asset-origin rule supplied `category="سرویس عمومی A"`. User request was explicitly only for service related to `قطعه مرتبط D2`.
+- **PASS — 20/20 assertions.** Planner emitted `service_catalog|required` and one assigned `service_request`; Task Generator emitted exactly one service task, preserved explicit `related_product="قطعه مرتبط D2"`, and did not invent category. Enforcer added shared `car="مدل X7"` and omitted one-sided category.
+- Execution 2549 succeeded (2026-10-14T21:53:47.083Z–21:53:52.059Z). Executed only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2, Task Generator Agent and Enforcer. Enforcer output was terminal; no retrieval/integration ran.
+- Pretest snapshot: `backups/bale_crm_2_t238_pretest_live_snapshot_2026-10-14.json`; pre-execution snapshot: `backups/bale_crm_2_t238_preexecution_full_path_partial_relation_intersection_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t238_execution2549_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final live version `02435a71-68ac-4b42-9856-a41a6a2ac4b5`, updatedAt `2026-10-14T21:55:55.580Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node/connection parity with T-237 post-cleanup baseline including exact If.main order, TEMP disabled/original code/routes restored, Enforcer→Merge4 restored, fail-closed Switch outputs intact and Response Guard output disconnected. Post-cleanup snapshot: `backups/bale_crm_2_t238_execution2549_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-237 PASS: only constraints present in every tied best candidate are emitted; cleanup verified (Execution 2548; 2026-10-14)
 
 - Two synthetic rules tied for a required service task with explicit `related_product="قطعه مرتبط D2"`. Both rules targeted `service_catalog`, had the same car `مدل X7` and non-empty relation signal, but only one supplied a category.
 - **PASS — 17/17 assertions.** Enforcer preserved explicit D2, added shared car `مدل X7`, omitted the one-sided category and returned the original one-task/empty-optional-domains contract. Only TEMP Trigger/Input, Merge3 and Enforcer ran.
 - Cleanup PASS at version `2c160f01-7b3d-4e57-9b0e-64099705ba64`, updatedAt `2026-10-14T21:43:49.594Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-236 baseline, TEMP disabled, original code/routes restored, fail-closed Switch outputs and Response Guard preserved.
 - Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+
+
 
 ## Prior checkpoint — T-236 PASS: no relation signal means no relation defaults are injected; cleanup verified (Execution 2547; 2026-10-14)
 
