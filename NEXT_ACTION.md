@@ -1,20 +1,21 @@
-# NEXT ACTION — T-216: explicit related_product precedence vs relation default
+# NEXT ACTION — T-217: exact repeat of T-216 selected-domain mission/filter behavior
 
-## Latest state — T-215 PASS; combined category/car precedence and cleanup verified (2026-10-14)
+## Latest state — T-216 partial pass; cleanup verified (2026-10-14)
 
-- Execution 2526 confirmed the actual input contained conflicting defaults category `تعویض و سرویس` and car `پژو 206`; the current request explicitly asked for category `نصب و تعویض` and car `پژو 405`.
-- Output had exactly three correct roles and `optional_domains=["service_catalog","policy_catalog"]`; service filters correctly used category `نصب و تعویض`, car `پژو 405`, related_product `روغن موتور`. Asset request coverage and policy warranty Name filter stayed in their respective tasks. **PASS.**
-- Cleanup/read-back PASS at version `2c67f754-b783-4191-bba3-18232765794e`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity, TEMP nodes disabled/original routes restored, all generic rules preserved.
-- T-215 snapshots: `backups/bale_crm_2_t215_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t215_preexecution_combined_precedence_2026-10-14.json`; `backups/bale_crm_2_t215_execution2526_precleanup_2026-10-14.json`; `backups/bale_crm_2_t215_execution2526_postcleanup_2026-10-14.json`.
+- Execution 2527 / T-216 passed source/projection and explicit `related_product="فیلتر هوا"` precedence against relation default `روغن موتور`; category `تعویض و سرویس`, car `پژو 206`, task roles, and `optional_domains=["service_catalog","policy_catalog"]` remained correct.
+- **Semantic assertion failed:** asset mission only mentioned motor oil; policy mission contained design office A4 plus warranty and had empty filters. No prompt/model change was made.
+- Similar but not identical issue in T-213; exact T-214 repeat passed. This remains evidence of intermittent output variance; do not alter prompt until T-217 repeats the same T-216 fixture.
+- Cleanup PASS at version `32288498-c141-4e83-9b7d-8a88cf0d8bc0`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity, TEMP disabled/original routes restored, current source-trim/domain-isolation/precedence rules preserved.
+- T-216 snapshots: `backups/bale_crm_2_t216_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t216_preexecution_related_product_precedence_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_precleanup_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_postcleanup_2026-10-14.json`.
 
-## Next action — T-216 (single target-field precedence test; no prompt/model change)
+## Next action — T-217 (repeat only, no prompt/model change)
 
-1. Read live `5JoiNHqrA5YFLnYS` and compare against `backups/bale_crm_2_t215_execution2526_postcleanup_2026-10-14.json`; save a fresh clean baseline and stop if unexplained drift appears.
-2. Use existing TEMP harness; required `asset_catalog`, optional `service_catalog` and `policy_catalog`; all data sources valid. Keep target filter allowlist and mappings unchanged.
-3. Relation defaults: category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`. In the synthetic current message, explicitly request a service for `فیلتر هوا` and explicitly set `related_product="فیلتر هوا"`; do not explicitly set category or contradict the default car. Keep motor-oil asset, design office A4 and warranty policy as separate requests.
-4. Do not change systemMessage, prompt text, model, temperature, source predicate, mappings or graph architecture. Verify exact fixture/wiring and guards; keep Agent output terminal and execute once manually.
-5. PASS requires service `related_product="فیلتر هوا"` (explicit request beats rule default), category stays `تعویض و سرویس`, car stays `پژو 206`, exactly three correctly-role-assigned tasks, `optional_domains=["service_catalog","policy_catalog"]`, correct asset/policy mission isolation, and no service-only filters on asset/policy.
-6. Capture pre-cleanup evidence, restore original TEMP code/routes, disable TEMP nodes, verify all 72 node objects / 90 edges against the fresh baseline, and save post-cleanup snapshot.
+1. Read live workflow `5JoiNHqrA5YFLnYS`, compare against `backups/bale_crm_2_t216_execution2527_postcleanup_2026-10-14.json`, and save a fresh clean baseline. Stop if unexplained drift appears.
+2. Replay the exact T-216 synthetic User_Message, roles, source config, relation rule, field mappings and task configs. Keep all prompt/model/temp settings identical; change only synthetic test identity/action from T-216 to T-217 if required for clear traceability.
+3. Preflight: verify both TEMP nodes/fixture, required asset + optional service/policy, default related_product oil, explicit requested filter air, Agent terminal output, inactive/unpublished and safety guards.
+4. Run exactly once manually and inspect actual model input plus task JSON. Compare asset mission/filters to motor oil **and** design office A4; policy must be warranty-only with `Name="سیاست ضمانت"`; service must have `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; correct roles and optional_domains expected.
+5. Capture pre-cleanup evidence, restore original TEMP code/routes and disable both TEMP nodes. Verify all 72 node objects / 90 edges, full parity, source trim/systemMessage/model unchanged, fail-closed Switch and disconnected Response Guard. Save post-cleanup snapshot.
+6. If T-217 matches the T-216 leak, treat it as reproduced; then plan one narrowly scoped generic systemMessage-only domain-assignment instruction change in a separate test. If it passes, record intermittent leakage and do not change prompt yet.
 
 No live customer data, CRM/Google Sheets/Qdrant I/O, outbound messages, activation/publication, new nodes or architecture changes. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
 
