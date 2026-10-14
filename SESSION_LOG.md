@@ -1,3 +1,14 @@
+## Latest checkpoint — T-228 partial pass: Task Generator independently omits mapped relation category/car; cleanup verified (Execution 2539; 2026-10-14)
+
+- T-228 passed the same service-only payload directly from TEMP input to Task Generator, bypassing Planner and Merge3. The input explicitly contained `request_kind="service_request"`, selected `service_catalog|required`, relation rule category `سرویس عمومی`, car `مدل X7`, and related_product default `کالای نمونه C1`; the current message explicitly requested `قطعه مرتبط D2`.
+- **12/14 assertions passed.** Task Generator emitted exactly one required service task, preserved explicit related_product and empty optional_domains, but omitted both `category="سرویس عمومی"` and `car="مدل X7"`. The actual model input contained both values and the mappings, so this omission reproduces without Planner or Merge3 in the executed path.
+- Execution 2539 succeeded (2026-10-14T19:48:05.978Z–19:48:09.044Z). Only TEMP Trigger/Input, Groq Chat Model2 and Task Generator Agent ran; no Planner, Merge3, enforcement, retrieval or integration node ran.
+- Cleanup PASS at version `51e96e7f-7590-4048-95ef-b202664e4946`, updatedAt `2026-10-14T19:49:02.831Z`: inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity with T-227 baseline, both TEMP nodes disabled, original input code/routes and Task Generator route restored.
+- Evidence: `backups/bale_crm_2_t228_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t228_preexecution_task_generator_relation_filter_isolation_2026-10-14.json`; `backups/bale_crm_2_t228_execution2539_precleanup_2026-10-14.json`; `backups/bale_crm_2_t228_execution2539_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## Latest checkpoint — T-227 partial pass: request kind fixed; relation-derived filters inconsistently omitted; cleanup verified (Execution 2538; 2026-10-14)
 
 - T-227 changed only Planner `parameters.options.systemMessage` (4128 → 5090 chars) to define request_kind by user intent rather than storage domain. The same service-only synthetic message and relation config from T-226 were reused; Task Generator prompt/model and mappings/config were unchanged.
