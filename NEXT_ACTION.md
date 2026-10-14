@@ -1,22 +1,24 @@
-# NEXT ACTION — T-218: generic request-to-domain assignment rule
+# NEXT ACTION — T-219: diagnose the remaining request-to-domain ownership ambiguity
 
-## Latest state — T-217 reproduced T-216's cross-domain mission leakage; cleanup verified (2026-10-14)
+## Latest state — T-218 partial pass; request-to-domain leakage persisted; cleanup verified (Execution 2529; 2026-10-14)
 
-- T-216 / Execution 2527 and exact repeat T-217 / Execution 2528 had the same User_Message, roles, relation rule and unchanged prompt/model.
-- Both passed explicit `related_product="فیلتر هوا"` against default `روغن موتور`, while category `تعویض و سرویس`, car `پژو 206`, three task roles and `optional_domains=["service_catalog","policy_catalog"]` stayed correct.
-- **Both runs reproduced the same semantic failure:** asset mission covered only oil; design office A4 moved into the policy mission; policy filters omitted `Name="سیاست ضمانت"`. Treat the leakage as reproducible on this exact fixture. T-213 had a similar failure and T-214 passed its exact repeat, so the existing domain-isolation instruction is not sufficiently deterministic for all selected-domain combinations.
-- T-217 cleanup PASS at version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, complete node/connection parity, TEMP disabled/original routes restored, no other node/prompt/model changes.
+- The live prompt already contained `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` before fixture setup (4846 chars vs 3852 in clean T-217 baseline). It was present in actual Groq messages during Execution 2529. No duplicate rule was applied.
+- The exact synthetic T-216/T-217 message and source/config/mapping/relation values were reused. Explicit service `related_product="فیلتر هوا"`, default category/car, three valid task roles and optional_domains contract passed.
+- The semantic defect persisted: `دفتر طراحی A4` remained absent from `asset_catalog` and was bundled into `policy_catalog`; policy filter `Name="سیاست ضمانت"` was missing. Execution 2529 is a real successful model response, not a network block.
+- Cleanup PASS at live version `91bf14eb-6622-428f-9f2d-2017065b5875`: inactive/unpublished, 72 nodes / 90 edges, full configuration/connection parity with baseline except the intended systemMessage delta, TEMP nodes disabled, exact original TEMP code/routes restored, guards intact.
+- Evidence: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
 
-## Next action — T-218 (one generic systemMessage-only change, then exact-fixture regression)
+## Next action — T-219 (hypothesis only; no changes made)
 
-1. Read live workflow and compare it to `backups/bale_crm_2_t217_execution2528_postcleanup_2026-10-14.json`. Save a full prepatch snapshot; stop if unexplained drift.
-2. Change only `Task Generator Agent.options.systemMessage`, adding a generic **REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)** rule: map each distinct requested record/item to the selected and available domain whose configured record type/result fields/field mappings represent it; don't transfer or merge that request into another domain's mission/filters merely because a relation mentions it. Values needed as allowed relation-derived target filters remain on the target task and do not authorize moving a separately requested record to that domain. Ensure each explicit requested record is represented in its matching task and no task contains a separate request owned by another domain.
-3. Do not change `parameters.text`, model, temperature, mappings, source config, roles, task graph or architecture. Preserve the existing source-trim, domain-isolation and explicit-filter-precedence instructions. Save/read back systemMessage and compare every other node/config/connection against the prepatch snapshot before testing.
-4. Run once with the exact T-216/T-217 synthetic fixture: asset|required, service|optional, policy|optional; explicit related_product air filter vs rule default motor oil; keep the design office A4 and warranty-policy requests separate. Task Generator output terminal, no live integrations.
-5. PASS requires service `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`; asset mission covers motor oil and design office A4; policy mission covers warranty only with `Name="سیاست ضمانت"`; three correct roles and `optional_domains=["service_catalog","policy_catalog"]`; no cross-domain filters or missions.
-6. Capture pre-cleanup output, restore original TEMP code/routes, disable both TEMP nodes, and verify complete 72-node/90-edge parity with the prepatch baseline; save a fresh post-cleanup snapshot. If prompt change or execution fails, preserve evidence and don't modify other parameters.
+**Hypothesis:** the model receives the rule but still groups the standalone design-office request with the warranty-policy request because both `asset_catalog` and `policy_catalog` expose a generic `Name` filter, while the projected config provides only limited domain semantics beyond keys, source names, IDs and result fields. The failure is therefore not missing prompt input; the ownership classification is not being made explicit before mission composition.
 
-No real customer data, CRM/Google Sheets/Qdrant I/O, outbound messages, activation/publication, new nodes or architecture changes. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+1. Re-read the live `Task Generator Agent.parameters.text`, the current systemMessage and the domain config/mappings from the T-218 evidence. Confirm whether the existing prompt projection contains unique semantic ownership signals for each domain.
+2. If the hypothesis is supported, propose one generic systemMessage-only change requiring an internal request inventory: enumerate each distinct requested record, assign it to one selected/available owner domain before writing task missions, and forbid combining requests assigned to different domains. If a unique supported owner cannot be identified, do not append the request to a different task.
+3. Use the same exact synthetic fixture for one T-219 run. Do not change model, task prompt projection, mappings, readiness/source config or graph in the same test. Do not execute until an updated pretest snapshot, existing-execution check, and single change hypothesis are recorded.
+4. Keep TEMP-only execution, terminal Task Generator output, no external integrations, no activation/publication. Cleanup must again verify 72 nodes / 90 edges and compare every node/config/connection against the T-218 post-cleanup baseline, allowing only the specifically approved prompt delta.
+
+No T-219 prompt change has been applied. The current live workflow is clean and ready for the next hypothesis review.
+
 
 ---
 
