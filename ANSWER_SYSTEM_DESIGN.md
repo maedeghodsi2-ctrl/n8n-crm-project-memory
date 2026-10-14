@@ -1,6 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-216 related_product precedence; asset-to-policy mission leakage (Execution 2527; 2026-10-14)
+## Latest task-generation diagnostic — T-217 reproduced selected-domain mission leakage (Execution 2528; 2026-10-14)
+
+T-217 exactly repeated T-216's synthetic message, roles, service mappings, relation defaults, and unchanged prompt/model. The actual input included all selected domains. The service task correctly applied `related_product="فیلتر هوا"` over default `روغن موتور`; category `تعویض و سرویس`, car `پژو 206` and optional_domains were correct.
+
+The cross-domain output defect repeated: the asset mission omitted `دفتر طراحی A4`; the policy mission included both A4 asset and warranty; policy filters were empty. This is now a repeated issue under the same fixture (Executions 2527 and 2528), although T-213/T-214 showed one similar mismatch followed by a correct repeat. No prompt change was made during T-217.
+
+Cleanup/readback passed at final version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original routes restored, model/prompt unchanged, fail-closed Switch outputs and disconnected Response Guard intact.
+
+Next T-218 will add one generic request-to-domain assignment rule to systemMessage only, then run the exact same synthetic fixture. It must preserve relation-derived values that belong as target filters, but not move a separately requested item into another domain's mission.
+
+## Prior task-generation diagnostic — T-216 related_product precedence; asset-to-policy mission leakage (Execution 2527; 2026-10-14)
 
 Execution 2527 correctly honored explicit `related_product="فیلتر هوا"` over the relation default `روغن موتور`. Non-conflicting category `تعویض و سرویس` and car `پژو 206` remained; task roles and `optional_domains=["service_catalog","policy_catalog"]` were correct.
 
