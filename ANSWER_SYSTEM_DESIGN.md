@@ -1,18 +1,18 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-218 rule reached the model but did not resolve cross-domain mission leakage (Execution 2529; 2026-10-14)
+## Latest task-generation diagnostic — T-219 inventory rule did not resolve cross-domain mission leakage (Execution 2530; 2026-10-14)
 
-T-218 started from the actual live version. The `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` rule was already present in `Task Generator Agent.parameters.options.systemMessage` (4846 characters vs 3852 in the clean T-217 baseline); no duplicate edit was made. The rest of the node parameters and the 90-edge graph matched the baseline. The exact synthetic T-216/T-217 fixture was reused.
+T-219 added one required private request-inventory and owner-assignment stage to the systemMessage only. The actual model call received the new rule, prior domain-assignment rule, exact synthetic request, selected domains/roles, mappings and relation rule. Model, temperature, source/config mappings, input projection and graph were unchanged.
 
-The actual Groq input contained the rule, all three selected domains/roles, current request, mappings and relation rule. The service task honored explicit `related_product="فیلتر هوا"` over default `روغن موتور`, and preserved category `تعویض و سرویس` and car `پژو 206`. Three valid tasks, expected roles and `optional_domains=["service_catalog","policy_catalog"]` passed.
+Execution 2530 returned valid JSON with exactly three tasks, expected roles and optional_domains. Explicit service `related_product="فیلتر هوا"` beat default `روغن موتور`; category `تعویض و سرویس` and car `پژو 206` remained. Yet the asset mission omitted design office A4 while the policy mission bundled A4 and warranty; policy `Name="سیاست ضمانت"` filter remained absent. Classification: `PARTIAL_PASS_WITH_REPEATED_ASSET_TO_POLICY_MISSION_LEAKAGE` (10/14 assertions passed).
 
-The domain assignment still failed: asset mission omitted design office A4, policy mission combined design office A4 and warranty, and the policy Name filter was absent. This is a prompt-following/ownership-classification failure, not missing context. The projected schemas give both asset and policy a generic `Name` filter and limited explicit semantic metadata.
+Cleanup passed at live version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, connections and all node settings matched the T-218 cleanup baseline except the approved systemMessage delta. No downstream retrieval/integration ran.
 
-Cleanup passed at version `91bf14eb-6622-428f-9f2d-2017065b5875`: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, all connections match baseline and every node matches except the approved Task Generator systemMessage change. The model/source projection remains unchanged and the workflow is not published.
+Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
 
-Evidence: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
+Next: T-220 should be a diagnosis, not another near-duplicate prompt edit. Compare successful T-214/T-215 raw model inputs/outputs against the four T-216–T-219 executions and inspect whether the current generic projection communicates enough owner-domain semantics. No T-220 change is selected yet.
 
-Next hypothesis for T-219: require a distinct-request inventory and unique owner-domain assignment before composing missions, after confirming whether the existing projection supplies enough semantic ownership cues. Make only one generic systemMessage change if that diagnosis is supported; do not change graph, mappings or model simultaneously.
+## Prior task-generation diagnostic — T-218 rule reached the model but did not resolve cross-domain mission leakage (Execution 2529; 2026-10-14)
 
 ## Prior task-generation diagnostic — T-217 reproduced selected-domain mission leakage (Execution 2528; 2026-10-14)
 
