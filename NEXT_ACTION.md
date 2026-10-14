@@ -1,18 +1,22 @@
-# NEXT ACTION — T-232: full-path regression after Enforcer fix
+# NEXT ACTION — T-233: relation-rule ambiguity/tie regression after Enforcer fix
 
-## Latest state — T-231 PASS; Enforcer code fix retained; cleanup verified (Execution 2542; 2026-10-14)
+## Latest state — T-232 PASS; full-path Enforcer fix confirmed; cleanup verified (Execution 2543; 2026-10-14)
 
-- Direct isolated T-230 failure was fixed by one generic change to the existing Enforcer code: a present mapped `related_*` target filter can identify the relation despite an explicit-value/default conflict, and target-prefixed constraints score against targetDomain.
-- T-231 reused the exact incomplete synthetic task and passed 10/10 assertions: explicit related_product was preserved; relation-derived category/car were added. Only TEMP Trigger/Input, Merge3 and Enforcer executed.
-- Cleanup PASS at `41e1c07f-a216-4329-ac61-36f2f5b8400e`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity with T-230 clean baseline except approved Enforcer JS change, TEMP disabled and original code/routes restored.
-- Evidence: `backups/bale_crm_2_t231_pretest_enforcer_candidate_selection_2026-10-14.json`; `backups/bale_crm_2_t231_postpatch_preexecution_snapshot_2026-10-14.json`; `backups/bale_crm_2_t231_preexecution_enforcer_fix_verification_2026-10-14.json`; `backups/bale_crm_2_t231_execution2542_precleanup_2026-10-14.json`; `backups/bale_crm_2_t231_execution2542_postcleanup_2026-10-14.json`.
+- Planner correctly returned service_catalog|required, no optional domains, and one assigned service_request. Task Generator preserved explicit `related_product="قطعه مرتبط D2"` but omitted category/car; patched Enforcer added `category="سرویس عمومی"` and `car="مدل X7"`.
+- **PASS 15/15 assertions.** Only TEMP Trigger/Input, both model/agent pairs, Merge3 and Enforcer ran. No retrieval/integration nodes ran.
+- Cleanup PASS at `260f1654-e0d5-409b-af9c-0e773f595a96`, inactive/unpublished, 72 nodes / 90 connections, exact node and graph parity with T-232 pretest except the approved Enforcer change. TEMP disabled and original routes/code restored.
+- Evidence: `backups/bale_crm_2_t232_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t232_preexecution_full_path_enforcer_fix_2026-10-14.json`; `backups/bale_crm_2_t232_execution2543_precleanup_2026-10-14.json`; `backups/bale_crm_2_t232_execution2543_postcleanup_2026-10-14.json`.
 
-## T-232 plan — verify fix in the existing Planner → Task Generator → Enforcer path
+## T-233 hypothesis
 
-1. Re-read the live workflow, T-231 cleanup snapshot and execution history. Confirm no T-232 Execution exists; save a full clean snapshot.
-2. Reuse the existing synthetic T-229 service-only request with explicit `related_product="قطعه مرتبط D2"` versus relation default `کالای نمونه C1`, category `سرویس عمومی`, car `مدل X7`. Do not modify prompts/models/configs in this test.
-3. Wire TEMP input to Planner and Merge3 input 0; Planner → Merge3 input 1; Merge3 → Task Generator → Enforcer. Disconnect only Enforcer → Merge4 so Enforcer output is terminal. No retrieval/integration node may execute.
-4. Assert Planner assignment correctness, Task Generator valid JSON and role, Enforcer final filters (explicit related_product preserved, category/car present), and that no other nodes ran. Save pre-cleanup execution evidence.
-5. Cleanup must restore TEMP code/nodes/routes; verify exactly 72 nodes / 90 connections, inactive/unpublished, every node/config and connection equal T-231 clean baseline except the approved Enforcer code change. Save the post-cleanup snapshot.
+The T-231 change treats any existing non-empty configured `related_*` target filter as a signal for relation rules that target that domain. With multiple configured rules targeting the same domain, this may admit multiple candidates. The existing tie logic should apply only constraints identical across all highest-scoring candidates and fail closed on conflicting category/car values. Test that behavior before considering the Enforcer fix complete.
 
-If T-232 fails despite T-231's direct pass, compare exact Task Generator output against Enforcer input and form one new hypothesis; do not make a second change in the same test.
+## T-233 plan
+
+1. Re-read live workflow, T-232 clean snapshot and execution history; confirm 72 nodes / 90 connections, inactive/unpublished, TEMP disabled and latest execution 2543. Save the full pretest snapshot.
+2. Use a new synthetic fixture that has two relation rules targeting `service_catalog` with different category/car values, and a partial service task containing only explicit related_product D2. Add no nodes and do not change Enforcer code, prompts or model.
+3. Run direct TEMP → Merge3 inputs 0/1 → Enforcer with Enforcer output terminal. No Planner/Task Generator model or downstream integrations should run.
+4. Assert explicit related_product is preserved, no arbitrary conflicting category/car is chosen, and only constraints identical across top candidates are emitted. Record the actual candidate tie behavior.
+5. Restore the exact T-232 baseline routes/code, disable TEMP nodes, and verify 72 nodes / 90 connections; all node/config/connection parity except the approved Enforcer change. Save pre-cleanup and post-cleanup evidence.
+
+No code change is authorized in T-233 unless the ambiguity test proves a separate specific defect.
