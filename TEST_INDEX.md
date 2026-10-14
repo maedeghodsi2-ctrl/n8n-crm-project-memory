@@ -1,5 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
+## Latest checkpoint — T-196 PASS / Execution 2504; cleanup verified (2026-10-14)
+
+- **T-190 PASS / Execution 2483 reverified:** domain_configs.service_catalog.source fallback passed end-to-end; exactly three expected tasks and `optional_domains=["policy_catalog"]`.
+- **T-195 PASS / Execution 2492:** retrieval-only readiness marker passed; valid three-task JSON and exact optional_domains. Execution 2489 remains the earlier TLS-blocked attempt.
+- **T-196 PASS / Execution 2504:** `data_sources.service_catalog.source_name="synthetic_service_catalog"`; config had only `result_fields`, `filter_fields`, `task_types` (no `source`, `record_id`, `retrieval`). Execution succeeded 2026-10-14T05:36:50.268Z–05:36:53.541Z. Groq model 3,129 ms; Task Generator Agent 3,222 ms. Exactly three tasks: asset_catalog|required / Name `دفتر سفید A4`; service_catalog|required / Name `خدمت تعویض تسمه`; policy_catalog|optional / Name `سیاست تعویض کالا`. Valid JSON; `optional_domains=["policy_catalog"]`.
+- Last executed nodes: TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2. Agent output terminal; no downstream retrieval, real customer data, CRM/Sheets/Qdrant I/O, outbound message or publication.
+- **T-196 cleanup PASS:** live version `ad46d033-4acb-4164-b514-9ede9bc62064`, inactive/unpublished, 72 nodes / 90 edges, zero triggers. Nodes and connections exactly matched the T-196 pretest snapshot after cleanup. Both TEMP nodes disabled, original code/routes restored, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Snapshots: `backups/bale_crm_2_t196_result_fields_only_pretest_2026-10-14.json`; `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`.
+- Next: **T-197 — empty source_name with valid data_sources.source fallback**, as specified at the top of `NEXT_ACTION.md`.
+
 ## Latest checkpoint — T-195 PASS / Execution 2492; cleanup verified (2026-10-14)
 
 - Scope is only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains excluded.
