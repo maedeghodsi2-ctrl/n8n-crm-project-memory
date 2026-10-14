@@ -1,5 +1,15 @@
 # CURRENT STATE — n8n CRM
 
+## Latest checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+- **T-190 PASS / Execution 2483:** confirmed by rereading actual execution output: config.source fallback admitted service_catalog; exactly three valid tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`.
+- **T-195 retry / Execution 2492 — PASS:** execution succeeded on 2026-10-14 05:08:06–05:08:10 UTC. Exact recorded synthetic fixture: required asset_catalog/service_catalog; optional policy_catalog; service_catalog has source_name only plus retrieval/filter_fields/task_types, without record_id/result_fields/config.source. Agent returned valid JSON with exactly three tasks (asset|required, service|required, policy|optional) and `optional_domains=["policy_catalog"]`. Last executed nodes were TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2; output was terminal. No downstream lookup, real customer data retrieval, CRM/Sheets/Qdrant access, outbound message or publication occurred.
+- **T-195 cleanup/read-back — PASS:** user restored both baseline edges manually. Fresh live read: version `8fb96d51-eb3c-4629-8861-4cd71c01cf66`, updatedAt `2026-10-14T05:29:28.788Z`, inactive, activeVersionId=null, 72 nodes / 90 edges, zero triggers. Both TEMP nodes disabled; original TEMP Input code restored; `TEMP Caller Test Input → Identify Business`, `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` all restored. All connections exactly match baseline; functional node configurations match after normalizing defaults. Three canvas positions differ (Groq Chat Model2, Task Generator Agent, Enforce Configured Relation Filters) and are retained as layout-only changes from the user's manual adjustment.
+- Customer State model `maxTokensToSample=768`; Switch outputs 3 and 5 remain fail-closed to Unsupported Domain Lookup; Response Guard has no outgoing connection.
+- Full live post-cleanup snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
+- **Testing-method note:** don't add or relocate test nodes unnecessarily. For isolated Task Generator tests, keep the model input synthetic and the Agent output terminal so no downstream lookup fires. The existing Edit Fields path runs through Identify Business/customer/business context and may touch upstream integrations if Execute Step traverses them; use it for full-path tests only after upstream side effects are explicitly controlled. Keep canvas routing tidy and avoid long crossing edges.
+
 ## Latest checkpoint — T-195 projection confirmed; Groq model call blocked; cleanup verified (Execution 2489; 2026-10-13)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
