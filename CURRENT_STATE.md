@@ -1,13 +1,19 @@
 # CURRENT STATE — n8n CRM
 
-## T-222 — real Planner handoff produced correct owner assignments; domain-role contract mismatch; cleanup verified (Execution 2533; 2026-10-14)
+## T-223 — PASS: Planner role split corrected; request ownership and task contract both correct; cleanup verified (Execution 2534; 2026-10-14)
 
-- T-222 changed only the existing Planner Agent `parameters.options.systemMessage` (1982 → 2767 chars) to add `request_assignments`. Actual end-to-end synthetic route: TEMP Input → Planner Agent and Merge3 input 0; Planner Agent output → Merge3 input 1; Merge3 → unchanged Task Generator. Execution 2533 succeeded; no external retrieval/integration ran.
-- Actual Planner input included the exact synthetic user message and available domain names, but no `domain_configs` or `field_mappings` in the projected JSON.
-- Planner emitted four correct assignment entries: motor oil → `asset_catalog`; related service → `service_catalog`; design office A4 → `asset_catalog`; warranty policy → `policy_catalog`. Merge3 passed `request_assignments` to Task Generator; missions/filters were correctly separated: asset mission had oil + A4; policy mission had only warranty with `Name="سیاست ضمانت"`; service filters were correct.
-- **Partial pass (13/17 assertions):** assignment handoff and mission/filter assertions passed, but Planner selected all three domains as `required_domains`, returned `optional_domains=[]`, and Task Generator consequently marked service and policy tasks required instead of optional. Remaining issue is domain-role classification, not request ownership.
-- Cleanup PASS at version `a87a5111-9433-4bac-a7aa-4ffb7d4e90b5`, updatedAt `2026-10-14T18:57:35.998Z`: inactive/unpublished, 72 nodes / 90 edges, complete node/connection parity with T-221 baseline, TEMP disabled and original code/routes restored, Planner prompt restored to pre-T-222 form and Task Generator prompt/model unchanged.
-- Evidence: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t222_preexecution_planner_assignments_2026-10-14.json`; `backups/bale_crm_2_t222_preexecution_planner_task_handoff_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_precleanup_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_postcleanup_2026-10-14.json`.
+- Starting from clean T-222 baseline, changed only `Planner Agent.parameters.options.systemMessage`: retained the tested `request_assignments` output contract and added `MAIN ACTION VS ANCILLARY DOMAIN ROLES (STRICT)`.
+- Actual Planner input included both assignment and role rules and the exact synthetic request. Planner emitted `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]`, with correct assignments for motor oil → asset, separate service → service, design office A4 → asset, and warranty policy → policy.
+- **PASS — 15/15 assertions.** Task Generator received the actual Planner output via Merge3 and produced exactly three tasks: asset|required with oil + design office A4, service|optional with `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`, policy|optional with `Name="سیاست ضمانت"`. `optional_domains=["service_catalog","policy_catalog"]` was correct; output stayed terminal.
+- Execution 2534 succeeded (2026-10-14T19:04:43.995Z–19:04:52.468Z). Only TEMP Trigger, TEMP Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2 and Task Generator Agent executed.
+- **Cleanup PASS:** final live version `ba811aa0-8eda-4119-89bd-0bca369e733a`, updatedAt `2026-10-14T19:06:22.622Z`, inactive/unpublished, 72 nodes / 90 edges, exact node/config/connection parity with the post-prompt test baseline, both TEMP nodes disabled, original TEMP code/routes restored, Switch fail-closed routes and Response Guard state preserved. The validated Planner systemMessage change is retained; Task Generator/model unchanged.
+- Evidence: `backups/bale_crm_2_t223_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_postprompt_pretest_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_preexecution_role_classification_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_precleanup_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-222 partial pass: correct request assignments, role classification wrong; cleanup verified (Execution 2533; 2026-10-14)
+
+- Planner's actual `request_assignments` and the final task missions/filters were correct. However, it marked every selected domain required and returned an empty optional_domains array; 13/17 assertions passed.
+- Cleanup PASS at `a87a5111-9433-4bac-a7aa-4ffb7d4e90b5`, inactive/unpublished, 72 nodes / 90 edges, all node/config/connection state restored, TEMP disabled, Planner prompt reset.
+- Evidence: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t222_preexecution_planner_task_handoff_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_precleanup_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_postcleanup_2026-10-14.json`.
 
 ## Prior checkpoint — T-221 PASS: structured request-owner handoff resolves cross-domain leakage; cleanup verified (Execution 2532; 2026-10-14)
 
@@ -22,9 +28,10 @@
 - **Cleanup PASS:** live version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, updatedAt `2026-10-14T18:42:01.794Z`; inactive/unpublished, 72 nodes / 90 edges, all node objects and connections exactly match T-220 baseline, both TEMP nodes disabled and original code/routes restored. Task Generator prompt and model unchanged.
 - Evidence: `backups/bale_crm_2_t221_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t221_preexecution_structured_owner_handoff_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_precleanup_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_postcleanup_2026-10-14.json`.
 
-## Next checkpoint — T-222 Planner handoff experiment blocked before edits
+## Next checkpoint — T-224 generic regression (not started)
 
-The live Planner currently outputs only `planner_status`, `required_domains`, and `optional_domains`; its input projection provides the current message, compact business summary and `available_domains`, but not domain_configs or field_mappings. A T-222 attempt to change the existing Planner Agent systemMessage was blocked by tool safety checks before any workflow mutation. A fresh live read confirmed the workflow remains at version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, with 72/90, inactive/unpublished and TEMP nodes disabled. Execution 2533 was not started. Pretest snapshot: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`.
+T-223 confirms the Planner can return request_assignments and classify required/optional roles correctly using only the current message and available domain names. The next action is a generic synthetic regression to confirm that behavior beyond the specific oil/Peugeot/A4 test. No new fixture or execution has been created.
+
 ## Prior checkpoint — T-220 relation-conflict ablation did not fix leakage; cleanup verified (Execution 2531; 2026-10-14)
 
 - T-220 changed only the synthetic relation-rule default `related_product` from `روغن موتور` to the explicitly requested `فیلتر هوا`; User_Message, task roles, T-219 systemMessage, model, mappings and graph logic remained unchanged.
