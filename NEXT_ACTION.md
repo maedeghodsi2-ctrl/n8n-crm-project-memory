@@ -1,4 +1,25 @@
-# NEXT ACTION — complete Answer System validation; defer sending and Sheets
+# NEXT ACTION — continue the retrieval-readiness test sequence; defer sending and real Sheets access
+
+## Latest checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
+
+T-190 was confirmed PASS by Execution 2483. T-195's prior Execution 2489 was blocked by Groq TLS; the controlled retry, Execution 2492, succeeded with valid JSON containing exactly three tasks (asset|required, service|required, policy|optional) and `optional_domains=["policy_catalog"]`. The Agent output was terminal; no downstream retrieval ran.
+
+Cleanup is verified from live n8n read-back and a new full snapshot: version `8fb96d51-eb3c-4629-8861-4cd71c01cf66`, inactive/unpublished, 72 nodes / 90 edges, both TEMP nodes disabled, original TEMP code and both original graph paths restored, all connections equal baseline, and functional node settings unchanged. Three canvas positions were manually adjusted by the user and are retained. Snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
+
+## Next action — T-196: result_fields-only readiness marker
+
+Test the third configured-readiness alternative in the deterministic availability predicate, without changing production code or prompt:
+- Keep Planner synthetic: required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`.
+- Keep asset_catalog and policy_catalog fully configured.
+- For service_catalog, keep `data_sources.service_catalog.source_name="synthetic_service_catalog"`; in `domain_configs.service_catalog`, provide `result_fields` plus `filter_fields` and `task_types`, but omit `source`, `record_id`, and `retrieval`.
+- Use the existing TEMP Input test harness only if needed; don't add nodes. Keep its output terminal at Task Generator Agent by temporarily disconnecting the Agent's normal output. Keep the two TEMP nodes disabled except for the controlled test window. Don't change systemMessage, prompt text, model, temperature, or other parameters.
+- Before any write, read live state, compare to `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`, and save a fresh pretest snapshot. Read back all fixture fields, paths, disabled flags and terminal Agent output before execution.
+- Run once only after the read-back passes. Expected model/Agent result: exactly three tasks (asset|required, service|required, policy|optional), valid JSON, `optional_domains=["policy_catalog"]`, and last executed node Task Generator Agent. If Groq returns a TLS/network/service error, record BLOCKED and stop without prompt or architecture changes.
+- Always restore original TEMP code, keep both TEMP nodes disabled, restore `TEMP Caller Test Input → Identify Business` and `Task Generator Agent → Enforce Configured Relation Filters`, then read back all 72 nodes / 90 edges and compare functional settings and connections to the clean snapshot. Save a fresh post-cleanup snapshot only after passing the full comparison.
+- **No actual user message, customer data read, CRM/Sheets/Qdrant lookup, send, or publication.** Test the Agent in isolation; changing only Edit Fields and executing downstream may walk upstream context nodes and touch integrations unless those inputs are safely simulated/pinned.
+- Canvas organization: avoid node clutter and long crossing edges; do not reposition nodes unless needed, and log any layout-only edits separately.
+
+---
 
 ## Latest checkpoint — T-195 projection confirmed, model blocked; cleanup verified (Execution 2489; 2026-10-13)
 
