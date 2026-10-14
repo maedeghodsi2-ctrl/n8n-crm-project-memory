@@ -1,14 +1,20 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-217 reproduced selected-domain mission leakage (Execution 2528; 2026-10-14)
+## Latest task-generation diagnostic — T-218 rule reached the model but did not resolve cross-domain mission leakage (Execution 2529; 2026-10-14)
 
-T-217 exactly repeated T-216's synthetic message, roles, service mappings, relation defaults, and unchanged prompt/model. The actual input included all selected domains. The service task correctly applied `related_product="فیلتر هوا"` over default `روغن موتور`; category `تعویض و سرویس`, car `پژو 206` and optional_domains were correct.
+T-218 started from the actual live version. The `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` rule was already present in `Task Generator Agent.parameters.options.systemMessage` (4846 characters vs 3852 in the clean T-217 baseline); no duplicate edit was made. The rest of the node parameters and the 90-edge graph matched the baseline. The exact synthetic T-216/T-217 fixture was reused.
 
-The cross-domain output defect repeated: the asset mission omitted `دفتر طراحی A4`; the policy mission included both A4 asset and warranty; policy filters were empty. This is now a repeated issue under the same fixture (Executions 2527 and 2528), although T-213/T-214 showed one similar mismatch followed by a correct repeat. No prompt change was made during T-217.
+The actual Groq input contained the rule, all three selected domains/roles, current request, mappings and relation rule. The service task honored explicit `related_product="فیلتر هوا"` over default `روغن موتور`, and preserved category `تعویض و سرویس` and car `پژو 206`. Three valid tasks, expected roles and `optional_domains=["service_catalog","policy_catalog"]` passed.
 
-Cleanup/readback passed at final version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original routes restored, model/prompt unchanged, fail-closed Switch outputs and disconnected Response Guard intact.
+The domain assignment still failed: asset mission omitted design office A4, policy mission combined design office A4 and warranty, and the policy Name filter was absent. This is a prompt-following/ownership-classification failure, not missing context. The projected schemas give both asset and policy a generic `Name` filter and limited explicit semantic metadata.
 
-Next T-218 will add one generic request-to-domain assignment rule to systemMessage only, then run the exact same synthetic fixture. It must preserve relation-derived values that belong as target filters, but not move a separately requested item into another domain's mission.
+Cleanup passed at version `91bf14eb-6622-428f-9f2d-2017065b5875`: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, all connections match baseline and every node matches except the approved Task Generator systemMessage change. The model/source projection remains unchanged and the workflow is not published.
+
+Evidence: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
+
+Next hypothesis for T-219: require a distinct-request inventory and unique owner-domain assignment before composing missions, after confirming whether the existing projection supplies enough semantic ownership cues. Make only one generic systemMessage change if that diagnosis is supported; do not change graph, mappings or model simultaneously.
+
+## Prior task-generation diagnostic — T-217 reproduced selected-domain mission leakage (Execution 2528; 2026-10-14)
 
 ## Prior task-generation diagnostic — T-216 related_product precedence; asset-to-policy mission leakage (Execution 2527; 2026-10-14)
 
