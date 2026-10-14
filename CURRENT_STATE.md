@@ -1,6 +1,16 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-212 PARTIAL PASS; explicit car precedence passed, category default mismatch; cleanup verified (2026-10-14)
+## Latest checkpoint — T-213 PARTIAL PASS; category default preserved, asset-to-policy mission leakage observed; cleanup verified (2026-10-14)
+
+- Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- T-213 used required `asset_catalog`, optional `service_catalog` and `policy_catalog`, valid sources, relation defaults category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`, and explicit current-request car `پژو 405`. The message did not use the phrase `تعویض روغن` and explicitly left the service category/name unspecified.
+- **Execution 2524 technically succeeded.** Category default behavior was now correct: service filters were `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`; three task roles and `optional_domains=["service_catalog","policy_catalog"]` were correct.
+- **New semantic assertion failure:** `دفتر طراحی A4` was placed in the `policy_catalog` mission, while the `asset_catalog` mission contained only motor oil; policy filters were empty instead of isolating `سیاست ضمانت`. Service-only filters still did not leak. No prompt/model change was made.
+- Cleanup/read-back PASS at version `761c6f4e-ad04-474c-a010-f1e04da0de1c`, updatedAt `2026-10-14T16:06:24.985Z`: inactive/unpublished, zero triggers, 72 nodes / 90 edges; every node object and connection matches the clean T-213 baseline, TEMP nodes disabled, original code/routes restored, current source trim, domain-isolation and explicit-filter precedence instructions retained, fail-closed guards intact.
+- Evidence: `backups/bale_crm_2_t213_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t213_preexecution_category_default_diagnostic_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_precleanup_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_postcleanup_2026-10-14.json`.
+- **Next T-214:** repeat the same synthetic message/roles/relation rule once with no prompt/model change to see whether asset-to-policy mission leakage reproduces. Only then decide if the generic domain-separation instruction needs strengthening.
+
+## Prior checkpoint — T-212 PARTIAL PASS; explicit car precedence passed, category default mismatch; cleanup verified (2026-10-14)
 
 - Scope: only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
 - **Execution 2523 succeeded technically** in manual mode (2026-10-14T15:12:24.621Z–15:12:29.773Z). Actual model input contained all three domains and the configured relation rule with `service_catalog_car="پژو 206"`.
