@@ -1,6 +1,17 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-197 PASS (Execution 2505; 2026-10-14)
+## Latest task-generation validation — T-198 PASS (Execution 2506; 2026-10-14)
+
+The Task Generator source fallback passed the synthetic case where both `data_sources.service_catalog.source_name` and `data_sources.service_catalog.source` were empty strings, while `domain_configs.service_catalog.source="synthetic_service_catalog"` was truthy. The config retained record_id, retrieval, filter_fields, result_fields and task_types. The Agent emitted valid JSON with exactly three tasks (asset|required, service|required, policy|optional), and `optional_domains=["policy_catalog"]`.
+
+Execution 2506 succeeded from 2026-10-14T12:02:13.165Z to 2026-10-14T12:02:16.093Z. Task Generator output was terminal; no downstream retrieval or customer-facing response generation ran. This validates the tested source-fallback case only, not the Answer System end-to-end.
+
+Cleanup matched the fresh pretest snapshot: 72 nodes / 90 edges, inactive/unpublished, both TEMP nodes disabled, original code/routes restored; Customer State cap 768, fail-closed Switch outputs, Response Guard disconnected. Final version: `6798dd2b-6d68-494f-bbd1-a70cc7c797c8`. Snapshots are listed in `NEXT_ACTION.md`.
+
+Next diagnostic T-199 is a characterization of whitespace-only source values, not a planned production change. The question is whether whitespace-only should count as a configured source; do not change the readiness predicate without an explicit evidence-based contract decision.
+
+
+## Prior task-generation validation — T-197 PASS (Execution 2505; 2026-10-14)
 
 The existing Task Generator source-readiness predicate passed the synthetic case where `data_sources.service_catalog.source_name=""` but `data_sources.service_catalog.source="synthetic_service_catalog"` was valid; `domain_configs.service_catalog.source` was absent. The service domain had full readiness metadata. The Agent returned valid JSON with exactly three tasks (asset|required, service|required, policy|optional) and `optional_domains=["policy_catalog"]`.
 
