@@ -1,6 +1,14 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
+## Latest checkpoint — T-199 whitespace-only source_name characterization (Execution 2507); cleanup verified (2026-10-14)
+
+- Observed: with service_catalog source_name consisting of three spaces, data_sources.source empty and domain_configs.service_catalog.source absent, the current expression admitted service_catalog because JavaScript treats whitespace strings as truthy. The recorded model input included service_catalog in available_domains and the Agent emitted its task.
+- No production predicate, prompt or model change was made. This is a characterization, not a contract PASS/FAIL; whitespace-only source identifiers should be treated as missing unless the project schema documents otherwise.
+- Cleanup is verified: version 0d840d00-9dd1-4816-9bc3-c4d25805f34e, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node/connection parity; TEMP nodes disabled and original code/routes restored; fail-closed guards preserved.
+- Snapshots: backups/bale_crm_2_t199_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t199_preexecution_fixture_applied_2026-10-14.json; backups/bale_crm_2_t199_execution2507_precleanup_2026-10-14.json; backups/bale_crm_2_t199_execution2507_postcleanup_2026-10-14.json.
+- Next T-200: trim-check source declaration strings before applying the source fallback, then verify whitespace-only rejection and regress T-198. Keep the change generic and limited to the existing readiness expression.
+
+## Prior checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
 
 - **T-198 PASS / Execution 2506:** tested both `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, with truthy `domain_configs.service_catalog.source="synthetic_service_catalog"`. The service domain retained record_id, retrieval, filter_fields, result_fields and task_types.
 - Execution succeeded in manual mode at 2026-10-14T12:02:13.165Z–12:02:16.093Z (2.928 seconds). Valid JSON contained exactly three tasks: `asset_catalog|required` / Name `دفتر سبز A4`; `service_catalog|required` / Name `بررسی سیستم ترمز`; `policy_catalog|optional` / Name `سیاست بازپرداخت`. `optional_domains=["policy_catalog"]`.
