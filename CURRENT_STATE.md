@@ -1,6 +1,14 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-238 PASS: full Planner → Task Generator → Enforcer tie-intersection regression; cleanup verified (Execution 2549; 2026-10-14)
+## Latest checkpoint — T-239 PASS: full-path inverse relation intersection preserves shared category only; cleanup verified (Execution 2550; 2026-10-14)
+
+- Two tied synthetic rules targeted `service_catalog`, both had non-empty related_* signals and shared `category="سرویس عمومی مشترک"`, but their car constraints conflicted (`مدل X7` vs `مدل Y9`). Request: only service related to explicit `قطعه مرتبط D2`.
+- **PASS — 23/23 assertions.** Planner returned service|required and one assigned service_request. Task Generator preserved D2 and did not select a category or car. Enforcer added shared category and did not select either conflicting car.
+- Execution 2550 succeeded (2026-10-14T22:00:53.638Z–22:00:58.919Z). Only TEMP Trigger/Input, both model nodes, Planner, Merge3, Task Generator and Enforcer ran. Enforcer output terminal; no retrieval/integration.
+- Pretest: `backups/bale_crm_2_t239_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t239_preexecution_inverse_partial_relation_intersection_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t239_execution2550_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `026b7e68-1ac5-4bed-b4bd-18a0f6e3f568`, updatedAt `2026-10-14T22:02:34.458Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, all node objects and connections exactly equal to T-238 post-cleanup baseline, exact If.main order, TEMP disabled/code/routes restored, guards intact. Snapshot: `backups/bale_crm_2_t239_execution2550_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-238 PASS: full Planner → Task Generator → Enforcer tie-intersection regression; cleanup verified (Execution 2549; 2026-10-14)
 
 - Reused T-237's two synthetic relation rules targeting `service_catalog`: both had non-empty related_* relevance signals and shared `car="مدل X7"`; only the asset-origin rule supplied `category="سرویس عمومی A"`. User request was explicitly only for service related to `قطعه مرتبط D2`.
 - **PASS — 20/20 assertions.** Planner emitted `service_catalog|required` and one assigned `service_request`; Task Generator emitted exactly one service task, preserved explicit `related_product="قطعه مرتبط D2"`, and did not invent category. Enforcer added shared `car="مدل X7"` and omitted one-sided category.
