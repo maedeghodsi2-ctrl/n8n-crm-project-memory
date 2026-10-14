@@ -1,6 +1,16 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-215 PASS; combined explicit category/car precedence verified; cleanup complete (2026-10-14)
+## Latest checkpoint — T-216 partial pass; related_product precedence passed, asset-to-policy mission leak observed; cleanup verified (2026-10-14)
+
+- T-216 / Execution 2527 succeeded in manual mode. Actual model input contained all three domains and the relation rule with `related_product="روغن موتور"`.
+- **Filter precedence passed:** service task used explicit `related_product="فیلتر هوا"`; non-conflicting defaults remained `category="تعویض و سرویس"` and `car="پژو 206"`. Three roles and `optional_domains=["service_catalog","policy_catalog"]` were correct; service-only filters did not leak.
+- **Semantic assertion failed:** asset mission only covered motor oil, while the policy mission included both design office A4 and warranty and had empty filters. Classification: `PARTIAL_PASS_WITH_ASSET_TO_POLICY_MISSION_LEAKAGE`; no prompt/model change made.
+- Similar intermittent selected-domain leakage: T-213 moved design office A4 into policy; exact repeat T-214 did not. T-216 is a different fixture/related_product conflict. Do not overstate deterministic reproducibility.
+- **Cleanup/read-back PASS:** final live version `32288498-c141-4e83-9b7d-8a88cf0d8bc0`, updatedAt `2026-10-14T16:19:21.727Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node/config/connection parity with T-215 baseline, TEMP nodes disabled, original code/routes restored, source trim and all current generic instructions preserved, Customer State cap 768, fail-closed Switch, Response Guard disconnected.
+- T-216 evidence: `backups/bale_crm_2_t216_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t216_preexecution_related_product_precedence_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_precleanup_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_postcleanup_2026-10-14.json`.
+- **Next T-217:** repeat the exact T-216 synthetic message/rule/roles with no prompt/model change to determine if this asset-to-policy mission/filter omission reproduces.
+
+## Prior checkpoint — T-215 PASS; combined explicit category/car precedence verified; cleanup complete (2026-10-14)
 
 - **T-215 / Execution 2526 PASS:** the actual model input retained the conflicting relation defaults: category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`; current User_Message explicitly selected category `نصب و تعویض` and car `پژو 405`.
 - Agent returned exactly asset|required, service|optional, policy|optional; `optional_domains=["service_catalog","policy_catalog"]`. Service filters were `category="نصب و تعویض"`, `car="پژو 405"`, `related_product="روغن موتور"`; both explicit values beat the conflicting defaults while related_product was preserved. Asset mission covered motor oil and design office A4; policy mission/filter stayed warranty-only with `Name="سیاست ضمانت"`. No service-only filters leaked into asset/policy.
