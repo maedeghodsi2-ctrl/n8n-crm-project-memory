@@ -1,3 +1,15 @@
+## T-224 — PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535; 2026-10-14)
+
+- Used a generic synthetic message with primary record `کالای نمونه C1`, optional service related to `قطعه مرتبط D2`, and optional policy `بازگشت نمونه R1`; relation default `related_product="کالای نمونه C1"` conflicted with the explicit request.
+- Actual Planner returned `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]`, with three correct assignments. This used the validated T-223 role/assignment prompt; Planner projection still omitted domain_configs and field_mappings.
+- **PASS — 18/18 assertions.** Exactly three tasks with correct roles; asset `Name="کالای نمونه C1"`; service `related_product="قطعه مرتبط D2"`, `category="سرویس عمومی"`, `car="مدل X7"`; policy `Name="سیاست بازگشت نمونه R1"`; correct optional_domains and no cross-domain leakage.
+- Execution 2535 succeeded (2026-10-14T19:11:34.846Z–19:11:41.341Z). Only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2 and Task Generator Agent ran; no retrieval/integration node ran.
+- **Cleanup PASS:** final version `b129aaf1-4acc-454a-9b34-2c06e8838a33`, updatedAt `2026-10-14T19:13:13.605Z`, inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity with T-223 baseline, TEMP disabled, original code/routes and If connection order restored. Approved Planner systemMessage remains; Task Generator/model unchanged.
+- Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## T-223 — PASS: Planner role split corrected; request ownership and task contract both correct; cleanup verified (Execution 2534; 2026-10-14)
 
 - Starting from clean T-222 baseline, changed only `Planner Agent.parameters.options.systemMessage`: retained the tested `request_assignments` output contract and added `MAIN ACTION VS ANCILLARY DOMAIN ROLES (STRICT)`.
