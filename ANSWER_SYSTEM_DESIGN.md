@@ -1,12 +1,22 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-237 PASS: partial intersection emits only shared constraints (Execution 2548; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-238 PASS: full-path partial intersection behavior confirmed (Execution 2549; 2026-10-14)
 
-T-237 used two equal-score relation rules targeting `service_catalog`. Both had an explicit related_* relevance signal and shared `car="مدل X7"`, but only one provided `category="سرویس عمومی A"`. The Enforcer preserved explicit `related_product="قطعه مرتبط D2"`, added the shared car and omitted the one-sided category. All 17 assertions passed. Only TEMP Trigger/Input, Merge3, and Enforcer executed; no model or retrieval/integration node ran.
+T-238 exercised the current Planner → Merge3 → Task Generator → Enforcer path with two tied relation rules targeting `service_catalog`. Both had a non-empty related_* signal and shared `car="مدل X7"`, but only one supplied `category="سرویس عمومی A"`. The Planner selected only service|required and returned one service_request assignment. Task Generator emitted `related_product="قطعه مرتبط D2"` without choosing a category; Enforcer added the shared car and omitted the one-sided category. PASS 20/20; Enforcer output was terminal and no retrieval/integration ran.
+
+Cleanup passed at `02435a71-68ac-4b42-9856-a41a6a2ac4b5`: 72 nodes / 90 edges, inactive/unpublished, exact node/settings/connection parity with T-237 post-cleanup baseline, original TEMP code/routes restored, TEMP disabled and fail-closed paths intact.
+
+Evidence: `backups/bale_crm_2_t238_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t238_preexecution_full_path_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t238_execution2549_precleanup_2026-10-14.json`; `backups/bale_crm_2_t238_execution2549_postcleanup_2026-10-14.json`.
+
+## Prior relation-enforcement diagnostic — T-237 PASS: partial intersection emits only shared constraints (Execution 2548; 2026-10-14)
+
+T-237 used two equal-score relation rules targeting `service_catalog`. Both had explicit related_* relevance and shared `car="مدل X7"`, but only one provided `category="سرویس عمومی A"`. Enforcer preserved explicit `related_product="قطعه مرتبط D2"`, added shared car and omitted the one-sided category. All 17 assertions passed. Only TEMP Trigger/Input, Merge3, and Enforcer ran; no model or retrieval/integration node ran.
 
 Cleanup passed at `2c160f01-7b3d-4e57-9b0e-64099705ba64`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-236 post-cleanup baseline, TEMP disabled, original routes/code restored and fail-closed routes intact.
 
 Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+
+
 
 ## Prior relation-enforcement diagnostic — T-236 PASS: no relation signal means no defaults are injected (Execution 2547; 2026-10-14)
 
