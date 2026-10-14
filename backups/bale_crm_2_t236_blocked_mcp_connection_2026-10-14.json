@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-10-14T21:31:05.135Z",
+  "status": "BLOCKED_MCP_CONNECTION",
+  "purpose": "Record T-236 manual execution attempt and failed verification calls. No claim is made that Execution 2547 started or that cleanup occurred after the connection failure.",
+  "workflowId": "5JoiNHqrA5YFLnYS",
+  "workflowName": "bale_crm 2",
+  "lastVerifiedVersion": "5c8fdbfe-4915-4cb8-8ee0-6c2edd0c349b",
+  "lastVerifiedUpdatedAt": "2026-10-14T21:25:40.399Z",
+  "lastVerifiedActive": false,
+  "lastVerifiedActiveVersionId": null,
+  "lastVerifiedNodeCount": 72,
+  "lastVerifiedEdgeCount": 86,
+  "lastVerifiedTemps": [
+    {
+      "name": "TEMP Caller Test Trigger",
+      "disabled": false
+    },
+    {
+      "name": "TEMP Caller Test Input",
+      "disabled": false
+    }
+  ],
+  "lastVerifiedTestConnections": {
+    "tempInput": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "merge3": {
+      "main": [
+        [
+          {
+            "node": "Enforce Configured Relation Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalIf": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "lastKnownExecutionId": "2546",
+  "executionAttempt": {
+    "requestedMode": "manual",
+    "intendedNextExecutionId": "2547",
+    "toolError": "UNAVAILABLE: McpServerError: Connection failed; no execution ID returned"
+  },
+  "followupReadErrors": [
+    "get_workflow_details failed with UNAVAILABLE: McpServerError: Connection failed",
+    "search_executions failed with UNAVAILABLE: McpServerError: Connection failed",
+    "search_workflows failed with UNAVAILABLE: McpServerError: Connection failed"
+  ],
+  "noExecutionOrCleanupClaimed": true,
+  "nextSafeAction": "When MCP connection is restored, read live workflow and search executions first. If Execution 2547 exists, inspect it before any repeat. Regardless, restore the exact T-235 post-cleanup baseline routes and TEMP code/state, then verify 72 nodes / 90 connections, inactive/unpublished and save a post-cleanup snapshot. Do not blindly rerun."
+}
