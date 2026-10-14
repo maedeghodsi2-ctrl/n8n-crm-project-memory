@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-214 exact repeat; precedence and domain assignment passed (Execution 2525; 2026-10-14)
+## Latest task-generation validation — T-215 combined explicit filter precedence (Execution 2526; 2026-10-14)
+
+The optional-service task was given two explicit current-request values that conflicted with relation defaults: category `نصب و تعویض` over default `تعویض و سرویس`, and car `پژو 405` over default `پژو 206`. The related-product value `روغن موتور` was non-conflicting. The Agent output correctly used all three service filters, returned exactly three tasks (asset|required, service|optional, policy|optional), and `optional_domains=["service_catalog","policy_catalog"]`.
+
+Domain assignment remained correct in this trial: asset mission included motor oil and design office A4, policy mission was warranty-only with `Name="سیاست ضمانت"`, and no service-only filters leaked to asset/policy. Cleanup/readback passed at version `2c67f754-b783-4191-bba3-18232765794e`, 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled and original code/routes restored. Source trim, domain-isolation, explicit-precedence rules, fail-closed Switch and Response Guard isolation remained.
+
+Next planned T-216 tests explicit related_product precedence against a conflicting relation default. No prompt/model change is planned unless a new issue is confirmed.
+
+## Prior task-generation validation — T-214 exact repeat; precedence and domain assignment passed (Execution 2525; 2026-10-14)
 
 Execution 2525 used the exact T-213 synthetic User_Message and relation rules, with no systemMessage/model change. The actual input included the three selected domains and relation defaults. The Agent returned three valid tasks and `optional_domains=["service_catalog","policy_catalog"]`: the asset mission covered motor oil and design office A4, the service filters were `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`, and policy mission/filter were warranty-only with `Name="سیاست ضمانت"`.
 
