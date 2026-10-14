@@ -1,6 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-221 PASS: structured Planner assignment handoff fixes cross-domain leakage; cleanup verified (Execution 2532)
+## Latest checkpoint — T-222 partial pass: correct request assignments, wrong domain roles; cleanup verified (Execution 2533)
+
+- The actual Planner emitted four correct request assignments; Merge3 delivered them to Task Generator. Ownership/missions/filters were correct: asset oil + A4, warranty-only policy with `Name="سیاست ضمانت"`, service related_product/category/car correct.
+- Planner incorrectly chose all three domains as required and returned empty optional_domains. Final service/policy roles were therefore wrong. 13/17 assertions passed; classification `PARTIAL_PASS_ASSIGNMENT_HANDOFF_WORKS_BUT_PLANNER_DOMAIN_ROLES_MISMATCH`.
+- Cleanup PASS at `a87a5111-9433-4bac-a7aa-4ffb7d4e90b5`, inactive/unpublished, 72 nodes / 90 edges, exact parity with T-221 baseline; TEMP disabled and code/routes restored.
+- Evidence: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t222_preexecution_planner_task_handoff_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_precleanup_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-221 PASS: structured Planner assignment handoff fixes cross-domain leakage (Execution 2532)
 
 - Added only synthetic `request_assignments` to Planner output; Task Generator prompt/model/config remained unchanged.
 - Actual model input included owners for oil → asset, design office A4 → asset, warranty → policy and separate related service → service.
