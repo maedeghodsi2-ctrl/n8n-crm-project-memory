@@ -1,12 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-224 PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535)
+## Latest checkpoint — T-225 PASS: unsupported record type fails closed; cleanup verified (Execution 2536)
 
-- Generic synthetic request used primary asset `کالای نمونه C1`, related service with explicit `related_product="قطعه مرتبط D2"`, and policy `بازگشت نمونه R1`; relation default conflicted with the explicit related_product.
-- Planner output: asset|required, service/policy|optional, three correct assignments. Task Generator output passed 18/18 assertions.
-- Service category/car and related_product, asset Name filter, policy Name filter, optional_domains and domain isolation all passed.
-- Cleanup PASS at `b129aaf1-4acc-454a-9b34-2c06e8838a33`, inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity, TEMP disabled and original routes restored.
-- Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
+- Planner assigned supported asset/policy requests and returned `owner_domain=null`, `assignment_status="unresolved"` for unsupported `رویداد رهگیری محموله R9`.
+- Task Generator emitted only supported asset/policy tasks; unsupported request appeared in no mission/filter. Roles and optional_domains correct. **16/16 assertions passed.**
+- Only synthetic TEMP → Planner → Merge3 → Task Generator ran; no retrieval/integration nodes ran.
+- Cleanup PASS at `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`, inactive/unpublished, 72 nodes / 90 edges, exact parity, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-224 PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535)
 
 ## Prior checkpoint — T-223 PASS: Planner owner assignments and domain roles in actual handoff path (Execution 2534)
 
