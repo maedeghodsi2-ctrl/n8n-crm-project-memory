@@ -1,6 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-197 PASS / Execution 2505; cleanup verified (2026-10-14)
+## Latest checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
+
+- **T-198 PASS:** `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, while `domain_configs.service_catalog.source="synthetic_service_catalog"` was truthy; readiness metadata fully present.
+- Execution 2506 succeeded in manual mode at 2026-10-14T12:02:13.165Z–12:02:16.093Z. Valid JSON contained exactly asset_catalog|required / Name `دفتر سبز A4`, service_catalog|required / Name `بررسی سیستم ترمز`, policy_catalog|optional / Name `سیاست بازپرداخت`; `optional_domains=["policy_catalog"]`.
+- Last node was Task Generator Agent; only TEMP trigger/input and Groq model/Agent ran. No downstream retrieval, real data access, external message or publication.
+- **Cleanup PASS:** final live version `6798dd2b-6d68-494f-bbd1-a70cc7c797c8`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Complete node and connection parity with the fresh clean baseline; TEMP nodes disabled and original code/routes restored; Customer State cap 768, fail-closed Switch outputs, Response Guard disconnected.
+- Snapshots: `backups/bale_crm_2_t198_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t198_preexecution_fixture_applied_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_precleanup_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`.
+- **Next diagnostic T-199 (not run):** characterize whitespace-only source-name truthiness without changing the predicate. See `NEXT_ACTION.md`.
+
+## Prior checkpoint — T-197 PASS / Execution 2505; cleanup verified (2026-10-14)
 
 - **T-197 PASS / Execution 2505:** tested `data_sources.service_catalog.source_name=""` with `data_sources.service_catalog.source="synthetic_service_catalog"`; `domain_configs.service_catalog.source` was absent, while record_id, retrieval, filter_fields, result_fields and task_types were present.
 - Execution 2505 succeeded in manual mode, 2026-10-14T11:53:05.315Z–11:53:10.356Z. Valid JSON had exactly three tasks: asset_catalog|required / Name `دفتر نارنجی A4`; service_catalog|required / Name `خدمت سرویس دوره‌ای`; policy_catalog|optional / Name `سیاست ضمانت طلایی`; `optional_domains=["policy_catalog"]`.
