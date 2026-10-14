@@ -1,10 +1,12 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-246 PASS: Unicode-equivalent duplicate aliases collapse (Execution 2557; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-247 PASS: zero-width and repeated whitespace values normalize equivalently (Execution 2558; 2026-10-14)
 
-The duplicate values differed only in the Unicode Yeh codepoint: alias `Related_Product="قطعه يدکی D2"` used Arabic Yeh U+064A and canonical `related_product="قطعه یدکی D2"` used Persian Yeh U+06CC. The Enforcer's normalize function equated them, collapsed the duplicate alias and preserved the canonical value. PASS 13/13. Category/car values stayed intact; only TEMP Trigger/Input, Merge3 and Enforcer ran.
+Enforcer received `Related_Product="قطعه​ یدکی   D2"` and canonical `related_product="قطعه یدکی D2"`. Its normalization replaced the zero-width character with a space, collapsed repeated whitespace and trimmed, so both values compared equal. PASS 13/13. Exactly canonical keys `related_product`, `category`, `car` were emitted; explicit values were preserved; no raw case aliases or unsupported keys remained.
 
-Cleanup passed at `1527061f-fd49-4ae4-bec7-b54ce67bd8a0`: 72 nodes / 90 edges, inactive/unpublished, exact T-245 node/connection parity, TEMP off and original route restored. Next T-247 tests zero-width plus repeated-whitespace normalization.
+Cleanup passed at `d2199fab-c524-4a3a-a125-72feb3c27ec3`: 72 nodes / 90 edges, inactive/unpublished, exact T-246 node/connection parity, TEMP disabled and original routing restored. Next T-248 verifies NFKC compatibility normalization of full-width `Ｄ２` against ASCII `D2`.
+
+## Prior relation-enforcement diagnostic — T-246 PASS: Unicode-equivalent alias values collapse (Execution 2557)
 
 ## Prior relation-enforcement diagnostic — T-245 PASS: conflicting aliases fail closed (Execution 2556)
 
