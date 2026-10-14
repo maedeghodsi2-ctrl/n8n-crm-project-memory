@@ -1,14 +1,22 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-225 PASS: unsupported record requests fail closed (Execution 2536; 2026-10-14)
+## Latest task-generation diagnostic — T-227 partial pass: service request kind fixed; relation-derived filters omitted (Execution 2538)
 
-T-225 tested a supported asset request, a supported policy request and a separate unsupported record type. The actual Planner emitted assigned owner domains for supported records and `owner_domain=null` plus `assignment_status="unresolved"` for the unsupported request. The unchanged Task Generator omitted that request entirely and created only the two supported tasks. All 16 assertions passed.
+T-226 correctly selected only `service_catalog|required`, created one service task, used explicit `related_product="قطعه مرتبط D2"` and applied the relation-derived category/car. Its sole assignment was wrongly labeled `record_request`, motivating a one-node Planner systemMessage clarification.
 
-Cleanup passed at version `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`: 72 nodes / 90 edges, inactive/unpublished, exact node/config/connection parity with T-224 baseline, TEMP disabled, original code/routes and If connection order restored, fail-closed guards intact.
+T-227 used the same service-only fixture and changed only the Planner systemMessage to define request_kind by user intent. Planner now correctly emitted `service_request`. Task Generator still created one service task with the explicit related_product and no asset/policy task, but omitted the mapped relation-derived `category="سرویس عمومی"` and `car="مدل X7"` even though these values and mappings were present in the model input. **17/19 assertions passed.** This is a separate filter-completeness issue; the prompt/model of Task Generator was not changed.
 
-Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
+Cleanup passed at version `eed063ef-9cff-44de-ad37-f5fef2dbe02a`: 72 nodes / 90 edges, inactive/unpublished, exact graph parity and all non-Planner node settings match T-226 baseline, TEMP disabled and original routes restored. Evidence is recorded in the four `backups/bale_crm_2_t227_...` files.
 
-Next test T-226 should verify that a product mentioned solely as a service's related_product constraint does not create an independent asset-domain request.
+Next: isolate Task Generator with the same service-only payload and `request_kind="service_request"` before considering any Task Generator prompt change. Determine whether the missing fields reproduce with a direct terminal Agent input.
+
+## Prior task-generation diagnostic — T-226 partial pass: service-only domain selection correct; request_kind misclassified (Execution 2537)
+
+T-226 produced one service task only, explicit related_product and correct category/car defaults. The single failing assertion was Planner's `request_kind="record_request"` instead of `service_request`; cleanup passed at `ee973158-2472-4da8-9fbd-38c8c0f7f6f7`.
+
+## Prior task-generation diagnostic — T-225 unsupported request fails closed (Execution 2536)
+
+
 
 ## Prior task-generation diagnostic — T-224 generic supported-domain regression (Execution 2535)
 
