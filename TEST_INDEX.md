@@ -1,6 +1,16 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-200 source trim normalization; T-200-R fallback regression; cleanup verified (2026-10-14)
+## Latest checkpoint — T-204 PASS; source normalization/domain isolation and fallback regressions (2026-10-14)
+
+- **T-204 / Execution 2514 PASS:** all service source declarations empty/absent. Actual model input available_domains=["asset_catalog","policy_catalog"]; output exactly asset|required and policy|optional, no service task or service language in asset mission. optional_domains=["policy_catalog"].
+- **T-202 / Execution 2511 PASS:** generic DOMAIN ISOLATION (STRICT) systemMessage rule stopped reproduced mission leakage when the service domain is unavailable. Output had exactly asset|required and policy|optional tasks with clean missions.
+- **Fallback regressions PASS:** T-202-R / Execution 2512 confirmed valid domain_configs.source fallback; T-203 / Execution 2513 confirmed valid data_sources.source fallback, after both generic changes. Both produced three correct tasks and optional_domains=["policy_catalog"] with no mission leakage.
+- T-200 preserved source readiness behavior by trimming strings before source declaration truthiness. Current Task Generator has two changes: trim normalization in parameters.text and one generic domain-isolation instruction in options.systemMessage. No new nodes or model changes.
+- Cleanup/read-back PASS after every execution. Final version `868fcac1-e855-4af9-85d6-565795bdc573`, inactive/unpublished, zero triggers, 72 nodes / 90 edges; all node objects/connections match clean baseline, TEMP nodes disabled/original routes restored, fail-closed Switch, Response Guard disconnected, Customer State cap 768.
+- Latest snapshot set: backups/bale_crm_2_t204_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t204_preexecution_fixture_2026-10-14.json; backups/bale_crm_2_t204_execution2514_precleanup_2026-10-14.json; backups/bale_crm_2_t204_execution2514_postcleanup_2026-10-14.json.
+- Next T-205 (not run): retest the non-empty source_name fallback after both changes, with data_sources.source empty and config.source absent. See NEXT_ACTION.md.
+
+## Historical checkpoint — T-200 source trim normalization; T-200-R fallback regression; cleanup verified (2026-10-14)
 
 - T-200 changed only the source-presence calculation in Task Generator Agent.parameters.text. String source declarations are checked after trim(); non-string truthiness behavior is preserved.
 - Execution 2508: source_name was three spaces, source empty, and config.source absent. Actual model input excluded service_catalog; output had only asset|required and policy|optional tasks with optional_domains=["policy_catalog"]. However, asset mission incorrectly mentioned the service request and filters were empty. **Status: source gate pass with Agent-output semantic limitation.** No prompt change yet. Evidence: backups/bale_crm_2_t200_execution2508_precleanup_2026-10-14.json and postcleanup snapshot.
