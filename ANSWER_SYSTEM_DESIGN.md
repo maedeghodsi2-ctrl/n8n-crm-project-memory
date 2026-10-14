@@ -1,15 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest status — T-236 blocked by MCP connection failure (2026-10-14)
+## Latest relation-enforcement diagnostic — T-236 PASS: no signal means no relation defaults (Execution 2547; 2026-10-14)
 
-The no-relation-signal Enforcer fixture was staged with one required service task, empty filters, and a generic message/mission that contain none of the configured relation values. The intended assertion is that Enforcer should not insert defaults when no candidate is supported.
+A generic synthetic service task had empty filters; neither its User_Message nor its mission contained configured source names or rule default/target values. Despite a configured relation rule, Enforcer found no supported candidate and left the task and its filters unchanged. All 16 assertions passed. Only TEMP Trigger/Input, Merge3 and Enforcer executed.
 
-The manual execution request failed with `UNAVAILABLE: McpServerError: Connection failed` before an execution ID was returned. Subsequent live workflow and execution history reads also failed, so Execution 2547 status and post-attempt cleanup are unconfirmed. The last verified staging version was `5c8fdbfe-4915-4cb8-8ee0-6c2edd0c349b`, inactive/unpublished, 72 nodes / 86 staged edges, TEMP enabled and direct TEMP → Merge3 → Enforcer terminal. No Enforcer code change was made.
+A transient n8n MCP connection failure interrupted the first execution attempt. After the service reconnected, live workflow and recent executions were reread; Execution 2547 was then run once, inspected and confirmed. The fixture was not repeated.
 
-Snapshot: `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`. Recovery record: `backups/bale_crm_2_t236_blocked_mcp_connection_2026-10-14.json`.
+Cleanup passed at version `394faf87-55dd-4a33-b5db-17d47dc3dc94`: inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-235 post-cleanup baseline, TEMP disabled and original code/routes restored; Enforcer patch unchanged.
 
-Reconnect sequence: read live workflow and execution history first; inspect Execution 2547 if present; restore exact T-235 post-cleanup state and verify 72/90 and TEMP disabled before attempting any repeat. Do not infer a test result from the connection failure.
+Evidence: `backups/bale_crm_2_t236_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_precleanup_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_postcleanup_2026-10-14.json`.
 
+## Prior relation-enforcement diagnostic — T-233 PASS: tied rules emit only shared target constraints (Execution 2544; 2026-10-14)
 
 ## Latest relation-enforcement diagnostic — T-233 PASS: tied rules emit only shared target constraints (Execution 2544; 2026-10-14)
 
