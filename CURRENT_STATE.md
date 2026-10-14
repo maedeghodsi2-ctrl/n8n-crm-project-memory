@@ -29,7 +29,7 @@
 - A T-197 fixture update request returned `UNAVAILABLE: Connection failed`; subsequent n8n reads and workflow search also failed. No T-197 execution was started. **Do not assume the update did or did not apply until a fresh live read succeeds.**
 - Next action: read-only inspect live `5JoiNHqrA5YFLnYS`; if fixture is present, clean it up. If the baseline is still clean, take a new pretest snapshot before any retry. See `NEXT_ACTION.md`. Do not execute, publish, access real integrations, or repeat the update blindly.
 
-## Latest checkpoint — T-196 PASS; cleanup verified (Execution 2504; 2026-10-14)
+## Prior checkpoint — T-196 PASS; cleanup verified (Execution 2504; 2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains excluded.
 - **T-196 objective:** verify result_fields-only configured readiness for service_catalog, with `data_sources.service_catalog.source_name="synthetic_service_catalog"` and `domain_configs.service_catalog.result_fields/filter_fields/task_types`, while omitting `source`, `record_id`, and `retrieval` from that domain config.
@@ -39,7 +39,7 @@
 - T-190 PASS / Execution 2483 and T-195 PASS / Execution 2492 remain confirmed; see `TEST_INDEX.md` and `SESSION_LOG.md`.
 - **Next:** T-197 — empty `data_sources.service_catalog.source_name` with a valid `data_sources.service_catalog.source` fallback, as the next single-hypothesis readiness test. Synthetic-only; terminal Task Generator output; no real integrations.
 
-## Latest checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
+## Prior checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
 - **T-190 PASS / Execution 2483:** confirmed by rereading actual execution output: config.source fallback admitted service_catalog; exactly three valid tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`.
@@ -49,7 +49,7 @@
 - Full live post-cleanup snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
 - **Testing-method note:** don't add or relocate test nodes unnecessarily. For isolated Task Generator tests, keep the model input synthetic and the Agent output terminal so no downstream lookup fires. The existing Edit Fields path runs through Identify Business/customer/business context and may touch upstream integrations if Execute Step traverses them; use it for full-path tests only after upstream side effects are explicitly controlled. Keep canvas routing tidy and avoid long crossing edges.
 
-## Latest checkpoint — T-195 projection confirmed; Groq model call blocked; cleanup verified (Execution 2489; 2026-10-13)
+## Historical checkpoint — T-195 projection confirmed; Groq model call blocked; cleanup verified (Execution 2489; 2026-10-13)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
 - **T-190 PASS / Execution 2483:** `domain_configs.service_catalog.source` fallback passed end-to-end.
@@ -64,7 +64,7 @@
 - **Next action:** T-195 remains pending end-to-end. After Groq TLS/network is stable, read live state first, capture a fresh pretest snapshot and retry the same retrieval-only fixture through the permitted update path. Require exactly three tasks (asset|required, service|required, policy|optional) and `optional_domains=["policy_catalog"]`. If all three model subruns fail again, record as blocked and stop; do not start T-196 or change the prompt/predicate.
 
 
-## Latest checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
+## Historical checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; the legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
 - **T-178 / Execution 2470 — PASS:** when `Name` was the only allowed filter, `Category` was excluded from filters while the category meaning remained in mission.
