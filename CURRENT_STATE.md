@@ -1,6 +1,16 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-211 PASS; explicit filter precedence clarified and verified for optional + required targets (2026-10-14)
+## Latest checkpoint — T-212 PARTIAL PASS; explicit car precedence passed, category default mismatch; cleanup verified (2026-10-14)
+
+- Scope: only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- **Execution 2523 succeeded technically** in manual mode (2026-10-14T15:12:24.621Z–15:12:29.773Z). Actual model input contained all three domains and the configured relation rule with `service_catalog_car="پژو 206"`.
+- The Agent correctly honored the explicit current-request vehicle `car="پژو 405"`, preserved `related_product="روغن موتور"`, emitted exactly asset|required, service|optional, policy|optional tasks, and set `optional_domains=["service_catalog","policy_catalog"]`. Service-only filters remained on service_catalog.
+- **One assertion failed:** output service `category="تعویض روغن"` instead of the relation default `category="تعویض و سرویس"`. The user asked for an oil-change service in the wording but did not provide an explicit category value. Do not mark T-212 full PASS; treat it as a category-default mismatch requiring an isolated follow-up. No prompt/model changes were made during T-212.
+- **Cleanup/read-back PASS:** live version `13970098-c0e6-45f3-904b-6e9cdb4c1484`, updatedAt `2026-10-14T16:01:52.032Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match the clean T-211-R baseline; both TEMP nodes disabled, original code/routes restored, source trim and strict domain-isolation/explicit-precedence instructions preserved, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t212_preexecution_car_conflict_2026-10-14.json`; `backups/bale_crm_2_t212_execution2523_precleanup_2026-10-14.json`; `backups/bale_crm_2_t212_execution2523_postcleanup_2026-10-14.json`.
+- **Next T-213:** without changing code or prompt, rerun the optional-service fixture but avoid naming the service as “تعویض روغن”; explicitly say category/name are not specified and should come from the configured relation rule. Keep `car="پژو 405"` explicit against the conflicting default `پژو 206`. This determines whether T-212's category was inferred from wording or the Agent is improperly overriding an uncontradicted relation default.
+
+## Prior checkpoint — T-211 PASS; explicit filter precedence clarified and verified for optional + required targets (2026-10-14)
 
 - Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` was untouched.
 - T-208–T-210 exposed intermittent category precedence for an optional `service_catalog` task: one of three identical runs used rule default `تعویض و سرویس` despite explicit `نصب و تعویض`; the other two honored the user value.
