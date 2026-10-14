@@ -1,10 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-247 PASS: zero-width and repeated whitespace values normalize equivalently (Execution 2558; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-248 PASS: NFKC full-width alias values collapse (Execution 2559; 2026-10-14)
 
-Enforcer received `Related_Product="قطعه​ یدکی   D2"` and canonical `related_product="قطعه یدکی D2"`. Its normalization replaced the zero-width character with a space, collapsed repeated whitespace and trimmed, so both values compared equal. PASS 13/13. Exactly canonical keys `related_product`, `category`, `car` were emitted; explicit values were preserved; no raw case aliases or unsupported keys remained.
+The Enforcer received `Related_Product="قطعه یدکی Ｄ２"` alongside canonical `related_product="قطعه یدکی D2"`. NFKC converted full-width D and 2 to ASCII, so the values compared equal. PASS 13/13; canonical filter values were preserved, aliases collapsed and no unsupported keys appeared. Only TEMP Trigger/Input, Merge3 and Enforcer executed.
 
-Cleanup passed at `d2199fab-c524-4a3a-a125-72feb3c27ec3`: 72 nodes / 90 edges, inactive/unpublished, exact T-246 node/connection parity, TEMP disabled and original routing restored. Next T-248 verifies NFKC compatibility normalization of full-width `Ｄ２` against ASCII `D2`.
+Cleanup passed at `f9241767-8092-47a8-a445-49dc039d3dec`: 72 nodes / 90 edges, inactive/unpublished, exact T-247 node/connection parity, TEMP disabled and original routes restored.
+
+Next T-249 verifies case-insensitive mapping of uppercase target-prefixed relation keys such as `SERVICE_CATALOG_CATEGORY` to allowed aliases `category` and `car`.
+
+## Prior relation-enforcement diagnostic — T-247 PASS: zero-width and repeated whitespace normalize equivalently (Execution 2558)
 
 ## Prior relation-enforcement diagnostic — T-246 PASS: Unicode-equivalent alias values collapse (Execution 2557)
 
