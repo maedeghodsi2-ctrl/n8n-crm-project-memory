@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-199 whitespace-only source_name accepted (Execution 2507; 2026-10-14)
+## Latest task-generation validation — T-200 source normalization and valid fallback regression (Executions 2508–2509; 2026-10-14)
+
+The source readiness calculation now requires string source declarations to remain non-empty after trim(); non-string truthiness behavior is unchanged. T-200 Execution 2508 confirmed that a whitespace-only data_sources.source_name is excluded from available_domains when source is empty and domain-config source is absent. The model input contained only asset_catalog and policy_catalog. However, Agent output still moved the service request text into the asset task mission (with empty filters); this is a semantic limitation, not a source-gate failure. No Agent systemMessage change has been made yet; T-201 will reproduce the behavior before any prompt change.
+
+T-200-R / Execution 2509 regression passed with data_sources source_name/source empty and a valid domain_configs.service_catalog.source. The actual model input included service_catalog, and valid output contained all three expected tasks and optional_domains=["policy_catalog"].
+
+Cleanup after both runs matched the patched pretest baseline: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, source-normalization expression retained, fail-closed Switch outputs and disconnected Response Guard. Final version 7bf5c57b-d122-4601-b679-7fa6bbd5af1e. No downstream retrieval or final answer generation was exercised.
+
+## Prior task-generation diagnostic — T-199 whitespace-only source_name accepted (Execution 2507; 2026-10-14)
 
 The isolated Task Generator test used data_sources.service_catalog.source_name="   ", data_sources.service_catalog.source="", and no domain-config source, with the remaining readiness markers present. Recorded model input explicitly retained service_catalog in available_domains, and the Agent returned a service task. This confirms the current raw JavaScript truthiness behavior; it does not establish that whitespace-only should be considered a valid source under the intended configuration contract.
 
