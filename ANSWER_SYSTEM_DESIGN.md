@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-215 combined explicit filter precedence (Execution 2526; 2026-10-14)
+## Latest task-generation diagnostic — T-216 related_product precedence; asset-to-policy mission leakage (Execution 2527; 2026-10-14)
+
+Execution 2527 correctly honored explicit `related_product="فیلتر هوا"` over the relation default `روغن موتور`. Non-conflicting category `تعویض و سرویس` and car `پژو 206` remained; task roles and `optional_domains=["service_catalog","policy_catalog"]` were correct.
+
+However, the Agent moved `دفتر طراحی A4` into the policy mission along with warranty, omitted it from the asset mission, and returned empty policy filters. No prompt/model change was made. This may be intermittent: T-213 had similar asset-to-policy leakage but its exact repeat T-214 passed. T-217 will repeat the exact T-216 fixture before any adjustment to generic domain-isolation wording.
+
+Cleanup/readback passed at version `32288498-c141-4e83-9b7d-8a88cf0d8bc0`, 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, current prompt/predicate/model preserved, fail-closed Switch outputs and disconnected Response Guard intact.
+
+## Prior task-generation validation — T-215 combined explicit filter precedence (Execution 2526; 2026-10-14)
 
 The optional-service task was given two explicit current-request values that conflicted with relation defaults: category `نصب و تعویض` over default `تعویض و سرویس`, and car `پژو 405` over default `پژو 206`. The related-product value `روغن موتور` was non-conflicting. The Agent output correctly used all three service filters, returned exactly three tasks (asset|required, service|optional, policy|optional), and `optional_domains=["service_catalog","policy_catalog"]`.
 
