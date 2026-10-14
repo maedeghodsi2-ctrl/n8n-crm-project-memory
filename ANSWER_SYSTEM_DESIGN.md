@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-239 PASS: inverse partial intersection preserved shared category only (Execution 2550; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-240 PASS: no relation signal leaves filters empty through the full path (Execution 2551; 2026-10-14)
+
+T-240 used a generic service request with no product/entity/relation signal while retaining one configured relation rule (category `سرویس عمومی`, car `مدل X7`, related product `کالای نمونه C1`). The actual Planner selected service|required and assigned one service_request. Task Generator emitted a generic service task with `filters={}`; Enforcer returned the same empty filters. PASS 19/19, only expected Planner → Merge3 → Task Generator → Enforcer nodes ran, and no retrieval/integration ran.
+
+Cleanup passed at `7b18855c-30ac-49a5-bb6e-1ec93b544d39`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-239 post-cleanup baseline, TEMP disabled and original routes/code restored.
+
+Evidence: `backups/bale_crm_2_t240_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t240_preexecution_full_path_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_precleanup_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_postcleanup_2026-10-14.json`.
+
+## Prior relation-enforcement diagnostic — T-239 PASS: inverse partial intersection preserved shared category only (Execution 2550; 2026-10-14)
 
 T-239 validated the inverse of T-238 in the full Planner → Merge3 → Task Generator → Enforcer path. Two equal-score relation rules targeted `service_catalog`, shared `category="سرویس عمومی مشترک"`, and disagreed on car (`مدل X7` versus `مدل Y9`). The user supplied only `related_product="قطعه مرتبط D2"`. Planner returned one service request, Task Generator preserved D2 without choosing category or car, and Enforcer added only the shared category. Neither car was selected. PASS 23/23; no retrieval/integration ran.
 
