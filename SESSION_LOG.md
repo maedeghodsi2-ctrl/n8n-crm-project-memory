@@ -1,3 +1,18 @@
+## T-195 retry — Execution 2492 PASS; cleanup and snapshot verified (2026-10-14)
+
+- Workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` not touched.
+- Before test, live version `b2de8a35-be17-4e66-a974-f616b4d0fd1f` was read. All 72 node objects/configs and the full connections object matched the clean T-195 postcleanup baseline. A full fresh pretest snapshot could not be created through the connector at that moment; an explicit pretest audit note points to the exact full snapshot used for parity verification.
+- Synthetic fixture: required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. service_catalog had `data_sources.service_catalog.source_name="synthetic_service_catalog"`, and `domain_configs.service_catalog` contained retrieval/filter_fields/task_types but not record_id, result_fields or config.source.
+- Execution 2492: success, started `2026-10-14T05:08:06.255Z`, stopped `2026-10-14T05:08:10.527Z`. Model node successful (2,969 ms), Task Generator Agent run 4,231 ms. Output parsed as valid JSON with exactly three tasks: asset_catalog|required / Name `دفتر زرشکی A4`; service_catalog|required / Name `تعویض تسمه`; policy_catalog|optional / Name `ضمانت طلایی`. `optional_domains=["policy_catalog"]`.
+- Last executed nodes: TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2. Agent output was terminal, so Enforce Configured Relation Filters and all downstream retrieval nodes did not execute. No actual customer data, CRM, Google Sheets/Qdrant retrieval, outbound message, or publication occurred.
+- Cleanup initially became incomplete because the connector repeatedly failed/blocked connection-add operations. The user manually restored both baseline edges in the n8n canvas. Subsequent live read confirmed version `8fb96d51-eb3c-4629-8861-4cd71c01cf66`, updatedAt `2026-10-14T05:29:28.788Z`, inactive, activeVersionId=null, triggerCount=0, 72 nodes / 90 edges.
+- Final live connections equal the clean baseline exactly. Functional node configurations match after normalizing n8n defaults; three node positions differ from the prior snapshot and were kept as the user's layout adjustments: Groq Chat Model2 `[1616,336]`, Task Generator Agent `[1616,112]`, Enforce Configured Relation Filters `[1888,-16]`. Prompt/systemMessage, model and temperature unchanged; Customer State cap=768; Switch outputs 3/5 fail-closed; Response Guard disconnected. Both TEMP nodes disabled and original TEMP Input code restored.
+- Full post-cleanup live snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
+- Next test: T-196 result_fields-only readiness marker; see `NEXT_ACTION.md`. Keep fixture synthetic, Agent output terminal, no prompts/model/architecture changes, and capture pre/post full snapshots. Don't test through Edit Fields if doing so might traverse unmocked customer/business integrations.
+- Note for future assistants: don't unnecessarily add/reposition nodes. Use existing input/test harness where it provides deterministic synthetic data, and keep paths tidy. In the production Edit Fields path, execution may traverse upstream nodes; only use it for integrated testing after side effects and inputs are controlled.
+
+---
+
 ## T-195 — Retrieval-only readiness marker (Execution 2489; 2026-10-13)
 
 - Synthetic plan: required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`. service_catalog had source_name `synthetic_service_catalog`, and domain_config retrieval/filter_fields/task_types, but no record_id, result_fields or config.source.
