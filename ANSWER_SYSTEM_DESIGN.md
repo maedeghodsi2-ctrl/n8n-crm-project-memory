@@ -1,14 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-228 confirms relation-filter omission is inside Task Generator (Execution 2539; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-231 PASS (Execution 2542; 2026-10-14)
 
-T-228 bypassed Planner and Merge3 and sent the same effective service-only payload directly to Task Generator. The input included `request_kind="service_request"`, target domain `service_catalog`, relation category `سرویس عمومی`, car `مدل X7`, explicit related_product `قطعه مرتبط D2`, and mappings. The agent returned one required service task and preserved the explicit related_product, but omitted category and car. **12/14 assertions passed.** This reproduces the omission inside Task Generator, not only as a consequence of Planner/Merge3.
+T-230 passed an incomplete synthetic task directly into Merge3 and the existing Enforcer. It contained only explicit `related_product="قطعه مرتبط D2"`; the relation default was `کالای نمونه C1`, and the configured category/car were `سرویس عمومی` and `مدل X7`. Enforcer left the task unchanged. The code required a relation default/source name to appear in searchableText and also scored `service_catalog_category` against the source domain prefix `asset_catalog_`, so no candidate was selected.
 
-Cleanup passed at version `51e96e7f-7590-4048-95ef-b202664e4946`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with the T-227 clean baseline, TEMP disabled, original routes/code and downstream Task Generator→Enforcer path restored.
+T-231 changed only `Enforce Configured Relation Filters.parameters.jsCode`. A configured non-empty related_* target filter can now identify the relation even when its explicit value differs from the default; target-prefixed rule fields are scored against the target domain. With the exact same incomplete task, Execution 2542 passed 10/10 assertions: category/car were added, explicit related_product preserved, output remained valid, and only TEMP Trigger/Input, Merge3 and Enforcer ran.
 
-Evidence: `backups/bale_crm_2_t228_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t228_preexecution_task_generator_relation_filter_isolation_2026-10-14.json`; `backups/bale_crm_2_t228_execution2539_precleanup_2026-10-14.json`; `backups/bale_crm_2_t228_execution2539_postcleanup_2026-10-14.json`.
+Cleanup PASS at `41e1c07f-a216-4329-ac61-36f2f5b8400e`, 72 nodes / 90 edges, inactive/unpublished, every node/config and connection matched T-230 clean baseline except the approved Enforcer code change. Evidence is in the T-230/T-231 pretest, preexecution, precleanup and postcleanup snapshots.
 
-Next T-229: inspect/test the existing `Enforce Configured Relation Filters` node with a full synthetic TEMP→Planner→Merge3→Task Generator→Enforcer path, but disconnect Enforcer's output so no retrieval/integration runs. Its current scoring picks a relation rule only when rule values already appear in the request/mission/filter; this may fail when an explicit related_product conflicts with the rule default. Test before editing its code or Task Generator prompt.
+Next: T-232 full synthetic Planner → Merge3 → Task Generator → Enforcer regression with Enforcer output terminal. Verify the fix survives the full task handoff; do not edit prompts/models in the same test.
+
+## Prior task-generation diagnostic — T-228 confirms Task Generator independently omits mapped relation category/car (Execution 2539)
 
 ## Prior task-generation diagnostic — T-227 partial pass: request kind fixed; relation-derived category/car omitted (Execution 2538)
 
