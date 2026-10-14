@@ -1,6 +1,16 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-206 PASS; configured relation filters preserved after domain isolation; cleanup verified (2026-10-14)
+## Latest checkpoint — T-207 PASS; explicit category overrides conflicting relation rule; cleanup verified (2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- **T-207 / Execution 2517 PASS:** current User_Message explicitly requested service category `نصب و تعویض`; configured relation rule proposed `تعویض و سرویس`. Actual model input retained all three domains and the conflicting relation rule. The service task selected the explicit value `category="نصب و تعویض"`, not the relation default.
+- Service filter preservation: `car="پژو 206"` and `related_product="روغن موتور"` both remained. Exactly three tasks were returned with asset|required, service|required, policy|optional, and `optional_domains=["policy_catalog"]`. Asset/policy did not receive service filters; missions remained domain-specific.
+- Task Generator output was terminal; only TEMP trigger/input, Groq Chat Model2 and Task Generator Agent ran. No downstream retrieval, real customer/CRM/Google Sheets/Qdrant I/O, outbound message, activation or publication occurred.
+- **Cleanup/read-back PASS:** final live version `935580b2-799f-4b6b-92eb-6bda8d00cc4e`, updatedAt `2026-10-14T14:46:57.834Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Full node-object and connection parity with the clean T-207 baseline; TEMP nodes disabled, original input code/routes restored, source trim predicate and domain-isolation instruction preserved, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- T-207 snapshots: `backups/bale_crm_2_t207_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t207_preexecution_relation_conflict_2026-10-14.json`; `backups/bale_crm_2_t207_execution2517_precleanup_2026-10-14.json`; `backups/bale_crm_2_t207_execution2517_postcleanup_2026-10-14.json`.
+- **Next T-208 (not run):** repeat explicit-category precedence with `service_catalog` selected as optional rather than required. Keep `asset_catalog` required and `policy_catalog` optional; same conflict `نصب و تعویض` vs relation default `تعویض و سرویس`, with the vehicle and related-product filters preserved. Expected `optional_domains=["service_catalog","policy_catalog"]` in task order. Keep prompt/model/predicate unchanged and verify full cleanup.
+
+## Prior checkpoint — T-206 PASS; configured relation filters preserved after domain isolation; cleanup verified (2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
 - Both generic changes remain: string source declarations are checked after `trim()`; Task Generator systemMessage enforces `DOMAIN ISOLATION (STRICT)`, preventing unavailable-domain requests from being moved into another domain’s mission or filters.
