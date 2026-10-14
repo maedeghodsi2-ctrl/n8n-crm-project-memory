@@ -1,5 +1,16 @@
 # Answer System Design — Draft v0.5
 
+## Latest status — T-236 blocked by MCP connection failure (2026-10-14)
+
+The no-relation-signal Enforcer fixture was staged with one required service task, empty filters, and a generic message/mission that contain none of the configured relation values. The intended assertion is that Enforcer should not insert defaults when no candidate is supported.
+
+The manual execution request failed with `UNAVAILABLE: McpServerError: Connection failed` before an execution ID was returned. Subsequent live workflow and execution history reads also failed, so Execution 2547 status and post-attempt cleanup are unconfirmed. The last verified staging version was `5c8fdbfe-4915-4cb8-8ee0-6c2edd0c349b`, inactive/unpublished, 72 nodes / 86 staged edges, TEMP enabled and direct TEMP → Merge3 → Enforcer terminal. No Enforcer code change was made.
+
+Snapshot: `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`. Recovery record: `backups/bale_crm_2_t236_blocked_mcp_connection_2026-10-14.json`.
+
+Reconnect sequence: read live workflow and execution history first; inspect Execution 2547 if present; restore exact T-235 post-cleanup state and verify 72/90 and TEMP disabled before attempting any repeat. Do not infer a test result from the connection failure.
+
+
 ## Latest relation-enforcement diagnostic — T-233 PASS: tied rules emit only shared target constraints (Execution 2544; 2026-10-14)
 
 T-233 passed a synthetic service task with only explicit `related_product="قطعه مرتبط D2"` into the existing Enforcer. Two relation rules targeted `service_catalog` and tied at score 3 because the non-empty related_* target filter signaled relevance. Both rules shared category `سرویس عمومی`; their cars conflicted (`مدل X7` vs `مدل Y9`). The Enforcer added only the common category, preserved D2, and omitted car. All 16 assertions passed. Only TEMP Trigger/Input, Merge3, and Enforcer executed; no models or retrieval/integration nodes ran.
