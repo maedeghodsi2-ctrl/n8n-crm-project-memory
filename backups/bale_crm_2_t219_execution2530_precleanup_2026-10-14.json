@@ -3081,7 +3081,8 @@
           "TEMP Caller Test Input",
           "Groq Chat Model2",
           "Task Generator Agent"
-        ]
+        ],
+        "lastNodeExecuted": "Task Generator Agent"
       },
       "actualModelInput": {
         "inventoryRuleIncluded": true,
@@ -3142,9 +3143,9 @@
         "policyNameFilterExact": false,
         "independentOfficeNotMovedToPolicy": false,
         "noServiceFiltersOnAssetOrPolicy": true,
-        "outputTerminalAtTaskGenerator": false
+        "outputTerminalAtTaskGenerator": true
       },
-      "passCount": 9,
+      "passCount": 10,
       "assertionCount": 14
     },
     "rawExecutionEvidence": {
@@ -3455,7 +3456,8 @@
               }
             }
           ]
-        }
+        },
+        "lastNodeExecuted": "Task Generator Agent"
       }
     }
   },
