@@ -1,6 +1,18 @@
 # CURRENT STATE — n8n CRM
 
-## Immediate checkpoint — T-197 not executed; fixture not applied; baseline remains clean (2026-10-14)
+## Latest checkpoint — T-197 PASS / Execution 2505; cleanup verified (2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remained untouched.
+- **T-197 PASS / Execution 2505:** empty `data_sources.service_catalog.source_name` plus valid `data_sources.service_catalog.source="synthetic_service_catalog"`; `domain_configs.service_catalog.source` absent, all other readiness metadata present.
+- Valid JSON contained exactly three tasks: `asset_catalog|required` / Name `دفتر نارنجی A4`; `service_catalog|required` / Name `خدمت سرویس دوره‌ای`; `policy_catalog|optional` / Name `سیاست ضمانت طلایی`. `optional_domains=["policy_catalog"]`. Runtime: 2026-10-14T11:53:05.315Z–11:53:10.356Z; model and Agent succeeded; last executed node was Task Generator Agent.
+- Only TEMP Caller Test Trigger, TEMP Caller Test Input, Groq Chat Model2 and Task Generator Agent ran. No downstream retrieval, real CRM/Sheets/Qdrant access, or external message.
+- **Cleanup/read-back PASS:** live version `a75fb022-d8e6-4257-ba96-558bdb6ad387`, updatedAt `2026-10-14T11:54:02.774Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match the clean pretest snapshot exactly; TEMP nodes disabled, original code/routes restored, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Snapshots: `backups/bale_crm_2_t197_fresh_pretest_before_fixture_2026-10-14.json`, `backups/bale_crm_2_t197_preexecution_fixture_applied_2026-10-14.json`, `backups/bale_crm_2_t197_execution2505_precleanup_2026-10-14.json`, `backups/bale_crm_2_t197_execution2505_postcleanup_2026-10-14.json`.
+- The earlier MCP outage is resolved; T-197 is PASS, not blocked.
+- **Next proposed test T-198 (not run):** empty `data_sources.service_catalog.source_name` and `data_sources.service_catalog.source`, while `domain_configs.service_catalog.source="synthetic_service_catalog"` remains truthy; retain full readiness metadata. Expect all three tasks and `optional_domains=["policy_catalog"]`. Use synthetic data and terminal Task Generator output only; no prompt/model edits, live retrieval, activation or publication.
+
+
+## Historical checkpoint — T-197 fixture not applied during initial connection outage (2026-10-14)
 
 - T-196 / Execution 2504 passed and cleanup was verified at version `ad46d033-4acb-4164-b514-9ede9bc62064`.
 - A full T-197 pretest snapshot exists: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
@@ -8,7 +20,9 @@
 - **Do not make another write while n8n is unstable.** Resume T-197 only after the connector stabilizes and a fresh state read passes; compare the live graph with the saved T-197 pretest snapshot before attempting a single fixture update. T-197 has not passed or failed; it is blocked before execution.
 - Detailed record: `backups/bale_crm_2_t197_setup_blocked_2026-10-14.md`; next steps at `NEXT_ACTION.md`.
 
-## Immediate checkpoint — T-197 mutation outcome unknown; n8n connector unavailable (2026-10-14)
+## Historical checkpoint — T-197 mutation state temporarily unknown during connector outage (2026-10-14)
+
+> Historical interim status only. After connectivity returned, live read-back confirmed the clean baseline, T-197 was run successfully, and cleanup was verified; see the latest checkpoint above.
 
 - T-196 / Execution 2504 remains PASS and cleanup was verified at live version `ad46d033-4acb-4164-b514-9ede9bc62064`: inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled, original code/routes restored.
 - Fresh full pretest snapshot for planned T-197 was saved: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
