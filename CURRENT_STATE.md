@@ -1,6 +1,17 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-204 PASS; source normalization and domain isolation verified; cleanup complete (2026-10-14)
+## Latest checkpoint — T-205 PASS; source fallback matrix verified after generic fixes; cleanup complete (2026-10-14)
+
+- Scope: only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; the legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` was not touched.
+- Two generic changes remain: (1) string source declarations are checked after `trim()` inside `Task Generator Agent.parameters.text`; (2) `Task Generator Agent.options.systemMessage` contains the generic `DOMAIN ISOLATION (STRICT)` rule forbidding transfer of requests from unavailable/unselected domains into another task's mission or filters.
+- **T-205 / Execution 2515 PASS:** non-empty `data_sources.service_catalog.source_name="synthetic_service_catalog"`, `data_sources.source=""`, and no `domain_configs.service_catalog.source`. Actual model input included all three domains; output contained exactly asset|required, service|required, policy|optional tasks, with `optional_domains=["policy_catalog"]`. Asset mission did not contain the service request.
+- Positive fallback regressions after both changes: T-202-R / Execution 2512 passed valid `domain_configs.source`; T-203 / Execution 2513 passed valid `data_sources.source`; T-205 passed non-empty `source_name`.
+- Negative/source-quality tests: T-202 / Execution 2511 stopped the previously reproduced cross-domain mission leakage; T-204 / Execution 2514 confirmed empty/absent service source declarations exclude the domain and no service request is moved into the asset mission.
+- **Cleanup/read-back PASS:** final live version `5eb18be0-efb1-4242-861d-02b2a2c72eaa`, updatedAt `2026-10-14T12:35:29.943Z`, inactive/unpublished, triggerCount 0, 72 nodes / 90 edges. All node objects and connections matched the clean T-205 baseline; both TEMP nodes disabled, original code/routes restored, trim predicate and domain-isolation instruction retained, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- T-205 snapshots: `backups/bale_crm_2_t205_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t205_preexecution_fixture_2026-10-14.json`; `backups/bale_crm_2_t205_execution2515_precleanup_2026-10-14.json`; `backups/bale_crm_2_t205_execution2515_postcleanup_2026-10-14.json`.
+- **Next T-206 (not run):** inspect the established relation-rule fixture from the existing regression artifacts, then run one isolated synthetic test to confirm the domain-isolation rule still preserves configured relation constraints in a selected, available service task. Keep model unchanged, Agent output terminal, and verify full cleanup.
+
+## Prior checkpoint — T-204 PASS; source normalization and domain isolation verified; cleanup complete (2026-10-14)
 
 - Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` was not touched.
 - **Two generic changes are retained:** (1) Task Generator source declarations that are strings must be non-empty after `trim()`; non-strings keep Boolean truthiness. (2) Task Generator systemMessage contains the generic `DOMAIN ISOLATION (STRICT)` rule: never move a request from a domain missing in `selected_domains/available_domains` into another domain's mission or filters.
