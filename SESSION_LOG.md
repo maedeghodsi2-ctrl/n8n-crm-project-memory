@@ -1,4 +1,17 @@
-## T-206 — configured relation filters preserved after domain-isolation rule — PASS; cleanup verified (Execution 2516; 2026-10-14)
+## T-207 — explicit current-request service category beats conflicting relation-rule default — PASS; cleanup verified (Execution 2517; 2026-10-14)
+
+- Clean baseline matched T-206 post-cleanup exactly: 72 node objects / 90 graph edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, both generic fixes and model unchanged. Snapshot: `backups/bale_crm_2_t207_pretest_clean_baseline_2026-10-14.json`.
+- Synthetic fixture used required asset_catalog/service_catalog and optional policy_catalog; all sources valid. Service filters allowed and mapped `category`, `car`, and `related_product`. Relation rule default was `service_catalog_category="تعویض و سرویس"`; the current request explicitly selected `نصب و تعویض`. User also requested oil for Peugeot 206, the design office A4 asset, and warranty policy.
+- Pre-execution fixture and graph read-back passed, with Task Generator output terminal, prompt/model unchanged, fail-closed guards preserved. Snapshot: `backups/bale_crm_2_t207_preexecution_relation_conflict_2026-10-14.json`.
+- **Execution 2517 PASS:** manual success 2026-10-14T14:45:50.077Z–14:45:54.663Z. Actual model input contained all three available domains and the conflicting relation rule. Valid JSON contained exactly three tasks with roles asset|required, service|required, policy|optional. Service filters were `category="نصب و تعویض"`, `car="پژو 206"`, and `related_product="روغن موتور"`. Explicit category won; relation-supported vehicle/product filters survived. Asset/policy did not receive service-only filters; missions remained domain-specific; `optional_domains=["policy_catalog"]`.
+- Only TEMP Caller Test Trigger/Input, Groq Chat Model2 and Task Generator Agent ran. Last node: Task Generator Agent; no downstream retrieval, live data I/O, outbound message, activation or publication.
+- Pre-cleanup execution evidence: `backups/bale_crm_2_t207_execution2517_precleanup_2026-10-14.json`.
+- **Cleanup/read-back PASS:** final version `935580b2-799f-4b6b-92eb-6bda8d00cc4e`, updatedAt 2026-10-14T14:46:57.834Z, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections matched the fresh T-207 baseline; both TEMP nodes disabled, original code/routes restored; source trim predicate, domain-isolation rule, Customer State cap 768, fail-closed Switch and disconnected Response Guard retained. Snapshot: `backups/bale_crm_2_t207_execution2517_postcleanup_2026-10-14.json`.
+- Next T-208 (not run): repeat explicit category precedence with service_catalog optional, expecting optional_domains=["service_catalog","policy_catalog"].
+
+---
+
+## Prior test — T-206 configured relation filters preserved after domain-isolation rule — PASS; cleanup verified (Execution 2516; 2026-10-14)
 
 - Fresh baseline matched T-205 post-cleanup: 72 nodes / 90 edges, inactive/unpublished, complete node/config/connection parity. Snapshot: `backups/bale_crm_2_t206_pretest_clean_baseline_2026-10-14.json`.
 - Reused the established T-179 relation-rule fixture structure, adapted to synthetic asset_catalog → service_catalog, with policy_catalog optional. Request covered motor oil for Peugeot 206, oil-change labor, a design-office A4 notebook, and warranty policy. The configured rule declared `asset_catalog_name="روغن موتور"`, `service_catalog_category="تعویض و سرویس"`, `related_product="روغن موتور"`; target filter aliases were category, car, related_product.
