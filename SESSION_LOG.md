@@ -1,15 +1,27 @@
-## T-208 — explicit category precedence with optional service target — FAIL (Execution 2518; 2026-10-14)
+## T-211 — explicit filter precedence instruction; optional and required target variants PASS; cleanup verified (2026-10-14)
+
+- Observed before the change: T-208–T-210 ran the same optional-service category conflict three times. T-208 selected the relation default `تعویض و سرویس` against explicit user request `نصب و تعویض`; T-209 and T-210 honored the explicit category. One mismatch in three trials showed intermittent precedence output.
+- Took a clean prepatch snapshot: `backups/bale_crm_2_t211_prepatch_clean_baseline_2026-10-14.json`.
+- **One prompt-only change:** appended generic `EXPLICIT FILTER PRECEDENCE (STRICT)` to `Task Generator Agent.options.systemMessage`. If the current message states a value for an allowed target filter, that value wins over a conflicting relation rule regardless of task role; other non-conflicting relation-derived filters must still be applied. Source predicate, model, temperature, graph and all other node properties remained unchanged. Postpatch baseline: `backups/bale_crm_2_t211_postpatch_clean_pretest_2026-10-14.json`.
+- **T-211 optional-target / Execution 2521 PASS:** asset|required, service|optional, policy|optional. Service selected category `نصب و تعویض`, preserved car `پژو 206` and related_product `روغن موتور`; optional_domains was [service_catalog, policy_catalog]. Asset/policy filters were isolated. Pre-execution: `backups/bale_crm_2_t211_preexecution_optional_target_2026-10-14.json`; pre-cleanup and post-cleanup: `backups/bale_crm_2_t211_execution2521_optional_precleanup_2026-10-14.json`, `backups/bale_crm_2_t211_execution2521_optional_postcleanup_2026-10-14.json`.
+- **T-211-R required-target / Execution 2522 PASS:** asset|required, service|required, policy|optional. Service again used `category="نصب و تعویض"`, `car="پژو 206"`, `related_product="روغن موتور"`, and optional_domains=[policy_catalog]. Evidence: `backups/bale_crm_2_t211r_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t211r_preexecution_required_target_2026-10-14.json`; `backups/bale_crm_2_t211r_execution2522_required_precleanup_2026-10-14.json`; `backups/bale_crm_2_t211r_execution2522_required_postcleanup_2026-10-14.json`.
+- Cleanup/readback PASS at final version `c616e296-a7b7-4a6a-99aa-d4747a65e3c3`, updated 2026-10-14T15:08:13.899Z, inactive/unpublished, zero triggers, 72 nodes / 90 edges; full baseline parity, TEMP disabled and original code/routes restored, source trim predicate and domain-isolation/prompt precedence rules retained, Customer State cap 768, fail-closed Switch and disconnected Response Guard.
+- Next T-212: test the same precedence rule on an explicit current-request vehicle filter against a conflicting relation-rule `service_catalog_car` default; preserve non-conflicting relation-derived fields. No prompt changes unless evidence reveals a new defect.
+
+---
+
+## Prior test — T-208 explicit category precedence with optional service target — FAIL (Execution 2518; 2026-10-14)
 
 - Fixture: required asset_catalog; optional service_catalog and policy_catalog. All sources valid. Relation rule proposed `service_catalog_category="تعویض و سرویس"`; current user request explicitly requested `نصب و تعویض`.
 - Execution 2518 succeeded technically and returned three correct task roles plus `optional_domains=["service_catalog","policy_catalog"]`; relation-derived `car="پژو 206"` and `related_product="روغن موتور"` survived. **Assertion failed:** the service category was `تعویض و سرویس` instead of explicit `نصب و تعویض`.
 - Snapshot: `backups/bale_crm_2_t208_execution2518_precleanup_2026-10-14.json`; post-cleanup snapshot: `backups/bale_crm_2_t208_execution2518_postcleanup_2026-10-14.json`.
 
-## T-209 — same optional-target category conflict repeated — PASS (Execution 2519; 2026-10-14)
+## Prior test — T-209 same optional-target category conflict repeated — PASS (Execution 2519; 2026-10-14)
 
 - Same fixture and unchanged prompt/model; explicit request `نصب و تعویض` was honored, `car="پژو 206"` and `related_product="روغن موتور"` survived, and optional_domains was exactly [service_catalog, policy_catalog].
 - Cleanup/readback PASS at version `a77cd405-7df9-4463-843a-fa3d7dea9397`, 72 nodes / 90 edges. Snapshots: `backups/bale_crm_2_t209_execution2519_precleanup_2026-10-14.json`; `backups/bale_crm_2_t209_execution2519_postcleanup_2026-10-14.json`.
 
-## T-210 — third identical optional-target category-conflict trial — PASS (Execution 2520; 2026-10-14)
+## Prior test — T-210 third identical optional-target category-conflict trial — PASS (Execution 2520; 2026-10-14)
 
 - Same fixture and unchanged prompt/model; explicit category was honored again, car and related_product filters were preserved, and `optional_domains=["service_catalog","policy_catalog"]`.
 - This leaves one wrong-category result in three identical trials; classify as intermittent output inconsistency.
