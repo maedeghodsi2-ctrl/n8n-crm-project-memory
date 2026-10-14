@@ -1,6 +1,14 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-239 PASS: full-path inverse relation intersection preserves shared category only; cleanup verified (Execution 2550; 2026-10-14)
+## Latest checkpoint — T-240 PASS: full-path no-relation-signal case fails closed; cleanup verified (Execution 2551; 2026-10-14)
+
+- Generic user request: `یک خدمت عمومی را پیدا کن؛ هیچ محصول مرتبط، دارایی یا مشخصهٔ رابطه‌ای تعیین نشده است.` One relation rule remained in Business Config with category `سرویس عمومی`, car `مدل X7`, related product `کالای نمونه C1`.
+- **PASS — 19/19 assertions.** Planner selected service|required with one assigned service_request. Task Generator produced one generic service task with `filters={}`; Enforcer preserved the empty filter object and injected no defaults.
+- Execution 2551 succeeded (2026-10-14T22:07:26.208Z–22:07:30.344Z). Only TEMP Trigger/Input, both model nodes, Planner, Merge3, Task Generator and Enforcer ran; no retrieval/integration.
+- Evidence: `backups/bale_crm_2_t240_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t240_preexecution_full_path_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `7b18855c-30ac-49a5-bb6e-1ec93b544d39`, updatedAt `2026-10-14T22:09:03.026Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, exact node/connection parity with T-239 post-cleanup baseline, If.main order restored, TEMP disabled/code/routes restored, guards unchanged. Post-cleanup snapshot: `backups/bale_crm_2_t240_execution2551_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-239 PASS: full-path inverse relation intersection preserves shared category only; cleanup verified (Execution 2550; 2026-10-14)
 
 - Two tied synthetic rules targeted `service_catalog`, both had non-empty related_* signals and shared `category="سرویس عمومی مشترک"`, but their car constraints conflicted (`مدل X7` vs `مدل Y9`). Request: only service related to explicit `قطعه مرتبط D2`.
 - **PASS — 23/23 assertions.** Planner returned service|required and one assigned service_request. Task Generator preserved D2 and did not select a category or car. Enforcer added shared category and did not select either conflicting car.
