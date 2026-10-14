@@ -1,4 +1,25 @@
-## T-199 — whitespace-only source_name truthiness characterization — OBSERVED; cleanup verified (Execution 2507; 2026-10-14)
+## T-200 — whitespace normalization on source declaration — SOURCE GATE PASS WITH AGENT OUTPUT LIMITATION (Execution 2508; 2026-10-14)
+
+- Fresh clean prepatch state matched T-199 post-cleanup baseline exactly, 72 nodes / 90 edges, inactive/unpublished. Snapshot: backups/bale_crm_2_t200_prepatch_clean_baseline_2026-10-14.json.
+- One change only in Task Generator Agent.parameters.text: source declarations now use string.trim().length > 0 when a declaration is a string; non-strings retain Boolean truthiness. systemMessage/model/temperature and graph unchanged. Clean post-patch snapshot: backups/bale_crm_2_t200_postpatch_clean_pretest_2026-10-14.json.
+- Synthetic whitespace fixture: service source_name="   ", data_sources.source="", config.source absent, full readiness markers retained. Pre-execution readback passed; snapshot backups/bale_crm_2_t200_preexecution_whitespace_fixture_2026-10-14.json.
+- Execution 2508 succeeded 2026-10-14T12:12:34.805Z–12:12:37.894Z. Actual model input projection had available_domains=["asset_catalog","policy_catalog"] and selected_domains omitted service_catalog; thus source gate behaved as intended. Output was valid JSON with only asset|required and policy|optional tasks and optional_domains=["policy_catalog"].
+- **Output limitation:** the Asset task mission nevertheless mentioned the requested service name (“Find assets named دفتر زرد A4 and خدمت تست ترمز”) and had no filters. Classification is SOURCE GATE PASS WITH AGENT OUTPUT SEMANTIC LIMITATION, not full PASS. Do not patch the prompt until a reproduction run confirms this.
+- Pre-cleanup snapshot: backups/bale_crm_2_t200_execution2508_precleanup_2026-10-14.json. Cleanup/readback PASS at version dd459e86-02d7-42b5-80b9-63775cba2820; 72 nodes / 90 edges, all node objects/connections match patched baseline, both TEMP nodes disabled, original code/routes restored, patched predicate retained, fail-closed switches, disconnected Response Guard. Post-cleanup: backups/bale_crm_2_t200_execution2508_postcleanup_2026-10-14.json.
+
+## T-200-R — valid domain_configs.source fallback regression after source normalization — PASS (Execution 2509; 2026-10-14)
+
+- Fresh patched clean baseline: backups/bale_crm_2_t200r_pretest_clean_baseline_2026-10-14.json.
+- Fixture: data_sources.service_catalog.source_name="" and source="", with domain_configs.service_catalog.source="synthetic_service_catalog"; full readiness metadata retained.
+- Pre-execution snapshot: backups/bale_crm_2_t200r_preexecution_fixture_applied_2026-10-14.json.
+- Execution 2509 succeeded 2026-10-14T12:14:51.447Z–12:14:54.132Z. Actual model input included service_catalog in available_domains and selected_domains. Valid JSON contained exactly three tasks: asset|required / Name دفتر سبز A4; service|required / Name بررسی سیستم ترمز; policy|optional / Name سیاست بازپرداخت. optional_domains=["policy_catalog"].
+- Pre-cleanup evidence: backups/bale_crm_2_t200r_execution2509_precleanup_2026-10-14.json.
+- Cleanup/read-back PASS at version 7bf5c57b-d122-4601-b679-7fa6bbd5af1e: 72 nodes / 90 edges, all node objects/connections match patched baseline, TEMP nodes disabled, original code/routes restored, source-normalization patch retained, workflow inactive/unpublished. Post-cleanup snapshot: backups/bale_crm_2_t200r_execution2509_postcleanup_2026-10-14.json.
+- Next T-201: reproduce whether the unavailable service request is improperly folded into another task's mission. Do not change prompt without reproduction.
+
+---
+
+## Prior test — T-199 whitespace-only source_name truthiness characterization — OBSERVED; cleanup verified (Execution 2507; 2026-10-14)
 
 - Scope: only bale_crm 2 / 5JoiNHqrA5YFLnYS; legacy workflow untouched. No production predicate or model prompt was changed.
 - Fixture: data_sources.service_catalog.source_name="   " (three spaces), data_sources.service_catalog.source=""; domain_configs.service_catalog.source absent; full readiness metadata present. All values synthetic.
