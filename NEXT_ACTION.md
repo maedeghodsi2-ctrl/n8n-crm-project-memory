@@ -1,22 +1,22 @@
-# NEXT ACTION — T-206: regression-test configured relation filters after domain isolation change
+# NEXT ACTION — T-207: explicit request wins over conflicting relation-rule category
 
-## Latest state — T-205 PASS; source fallback matrix verified; cleanup complete (2026-10-14)
+## Latest state — T-206 PASS; relation filters preserved and cleanup verified (2026-10-14)
 
-- Both generic changes are retained: string source values are checked after trim(); the Agent systemMessage forbids moving unavailable-domain requests into another domain's mission or filters.
-- T-205 / Execution 2515 PASS: non-empty source_name admitted service_catalog when data_sources.source was empty and config.source absent. Actual model input included all three domains; exactly three valid tasks and optional_domains=["policy_catalog"], with clean domain-specific missions.
-- T-202-R / Execution 2512 and T-203 / Execution 2513 also confirmed valid domain_configs.source and data_sources.source fallbacks. T-204 / Execution 2514 confirmed that all-empty/absent source declarations exclude service_catalog without cross-domain mission leakage.
-- Cleanup/read-back PASS at final version `5eb18be0-efb1-4242-861d-02b2a2c72eaa`: inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node and connection parity, TEMP nodes disabled/original paths restored, fail-closed guards preserved.
-- T-205 evidence: `backups/bale_crm_2_t205_pretest_clean_baseline_2026-10-14.json`, `backups/bale_crm_2_t205_preexecution_fixture_2026-10-14.json`, `backups/bale_crm_2_t205_execution2515_precleanup_2026-10-14.json`, `backups/bale_crm_2_t205_execution2515_postcleanup_2026-10-14.json`.
+- T-206 / Execution 2516 passed on `bale_crm 2`. The actual model input included asset_catalog|required, service_catalog|required and policy_catalog|optional plus the configured asset-to-service relation rule.
+- Service output retained all three expected filters: `category="تعویض و سرویس"`, `car="پژو 206"`, `related_product="روغن موتور"`. Asset/policy tasks did not inherit service-only filters; missions stayed domain-specific; `optional_domains=["policy_catalog"]`.
+- Cleanup/read-back PASS at version `986a0185-5a85-413a-a3a4-c2acc2a7f844`: inactive/unpublished, zero triggers, 72 nodes / 90 edges, complete node/connection parity, TEMP nodes disabled/original routes restored. Source normalization and domain-isolation changes remain.
+- T-206 evidence: `backups/bale_crm_2_t206_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t206_preexecution_relation_fixture_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_precleanup_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_postcleanup_2026-10-14.json`.
 
-## Next action — T-206 (planned, not run)
+## Next action — T-207 (planned, not run)
 
-1. Read the prior configured relation-rule regression artifacts (the relation-filter scenario in the existing test index/snapshots) to reuse a known-good synthetic fixture rather than inventing a new contract.
-2. Capture and verify a fresh clean baseline against `backups/bale_crm_2_t205_execution2515_postcleanup_2026-10-14.json`.
-3. Run one terminal Task Generator test with asset_catalog and service_catalog selected and available, policy_catalog optional, and the established relation rule/config/mappings from the prior regression. Keep all inputs synthetic and the model/prompt otherwise unchanged.
-4. Verify the service task retains every justified, configured relation filter; the asset/policy tasks do not inherit service-only constraints; exactly one task per selected available domain; valid JSON; and `optional_domains=["policy_catalog"]`.
-5. Save pre-cleanup evidence, restore original TEMP input/wiring, disable both TEMP nodes, and verify complete parity (72 nodes / 90 edges) plus fail-closed guards before logging PASS.
+Reuse the known T-180 relation-conflict test pattern without changing Task Generator prompt/model:
+1. Read live state and compare it to `backups/bale_crm_2_t206_execution2516_postcleanup_2026-10-14.json`; save a fresh baseline and stop if there is unexplained drift.
+2. Use the same three synthetic selected domains: asset_catalog|required, service_catalog|required, policy_catalog|optional. Keep every source declaration valid and retain the same target filters/mappings. Configure the relation rule's default `service_catalog_category="تعویض و سرویس"`, but make the current user message explicitly request the other valid configured category `"نصب و تعویض"` for the service.
+3. Include the same unambiguous oil/Peugeot 206 relation cue so `related_product="روغن موتور"` remains justified, and request the asset/policy records separately. Keep Task Generator output terminal.
+4. Read back the fixture/wiring and execute once manually. PASS requires the service task to keep the explicit current-request category `"نصب و تعویض"` rather than the conflicting rule default, retain `car="پژو 206"` and `related_product="روغن موتور"`, keep asset/policy missions and filters isolated, produce exactly three tasks, and return `optional_domains=["policy_catalog"]`.
+5. Save pre-cleanup evidence, restore original TEMP input code/routes, disable both TEMP nodes, and verify all 72 nodes / 90 edges plus exact parity against the fresh baseline before logging PASS.
 
-No new nodes, publish/activation, real CRM/Sheets/Qdrant activity or outbound message. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+No prompt/model/predicate changes, no new nodes, no activation/publication, no live customer, CRM, Google Sheets/Qdrant access, or outbound messages. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
 
 ---
 
