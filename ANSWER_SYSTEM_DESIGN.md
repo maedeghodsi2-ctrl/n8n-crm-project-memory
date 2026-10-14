@@ -1,5 +1,13 @@
 # Answer System Design — Draft v0.5
 
+## Latest task-generation validation — T-196 PASS (Execution 2504; 2026-10-14)
+
+The existing Task Generator readiness check passed the synthetic `result_fields`-only case: service_catalog had `data_sources.source_name="synthetic_service_catalog"` and configured result_fields/filter_fields/task_types, but no domain-config source, record_id, or retrieval. The Agent returned valid JSON with exactly three tasks (asset|required, service|required, policy|optional) and `optional_domains=["policy_catalog"]`. Only the test input, Task Generator Agent and Groq Chat Model2 executed; the Agent output was terminal. No downstream lookup or customer-facing response generation ran. This verifies one readiness-predicate case, not the whole Answer System.
+
+Cleanup has been verified against the T-196 full pretest snapshot: 72 nodes / 90 edges, inactive/unpublished, both TEMP nodes disabled, original code/routes restored; Customer State cap 768, fail-closed Switch routes and disconnected Response Guard preserved. Snapshot: `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`. No answer-system prompts, model settings or architecture were changed.
+
+Next test is T-197, empty source_name with valid data_sources.source fallback; track the isolated fixture and cleanup in `NEXT_ACTION.md`. Keep retrieval tests distinct from Answer System validation; do not imply this test exercised downstream retrieval or final responses.
+
 
 ## Current validation checkpoint — T-195 retry / Execution 2492 (2026-10-14)
 
