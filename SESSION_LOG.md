@@ -1,3 +1,13 @@
+## Latest checkpoint — T-239 PASS: full-path inverse partial-intersection behavior verified; cleanup complete (Execution 2550; 2026-10-14)
+
+- Two tied synthetic rules targeted service_catalog, shared category `سرویس عمومی مشترک`, and conflicted on car (`مدل X7` vs `مدل Y9`). User explicitly asked only for a service related to D2.
+- PASS 23/23 assertions. Planner returned one assigned service_request; Task Generator preserved D2 and selected no category/car; Enforcer emitted D2 + shared category and selected neither car.
+- Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer executed. No retrieval/integration ran.
+- Cleanup PASS at `026b7e68-1ac5-4bed-b4bd-18a0f6e3f568`, 72 nodes / 90 edges, inactive/unpublished, exact T-238 baseline parity, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t239_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t239_preexecution_inverse_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t239_execution2550_precleanup_2026-10-14.json`; `backups/bale_crm_2_t239_execution2550_postcleanup_2026-10-14.json`.
+
+---
+
 ## Latest checkpoint — T-238 PASS: full Planner → Task Generator → Enforcer tie-intersection regression; cleanup verified (Execution 2549; 2026-10-14)
 
 - Reused T-237's two synthetic relation rules targeting `service_catalog`: both had non-empty related_* relevance signals and shared `car="مدل X7"`; only the asset-origin rule supplied `category="سرویس عمومی A"`. User request was explicitly only for service related to `قطعه مرتبط D2`.
