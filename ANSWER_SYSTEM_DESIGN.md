@@ -1,6 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-205 PASS; source_name fallback after generic fixes (Execution 2515; 2026-10-14)
+## Latest task-generation validation — T-206 configured relation mapping after domain-isolation rule (Execution 2516; 2026-10-14)
+
+The isolated Task Generator test reused the known T-179 relation-mapping structure with generic domains `asset_catalog`, `service_catalog`, and `policy_catalog`. The actual model input retained all three domains and the configured asset-to-service relation rule.
+
+Execution 2516 returned valid JSON with exactly three tasks and `optional_domains=["policy_catalog"]`. The service task retained every expected supported target filter: `category="تعویض و سرویس"`, `car="پژو 206"`, and `related_product="روغن موتور"`. Asset/policy tasks did not inherit service-only filters, and their missions stayed within their respective domains. This supports Task Generator relation mapping after the domain-isolation rule for this fixture; it does not validate downstream retrieval or the full response system.
+
+Cleanup/read-back matched the clean T-206 baseline: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, source trim predicate and domain-isolation systemMessage retained, Customer State cap 768, fail-closed Switch, disconnected Response Guard. Final version `986a0185-5a85-413a-a3a4-c2acc2a7f844`.
+
+Next planned T-207 tests explicit current-request category precedence when a configured relation rule proposes a conflicting default. It has not run; keep prompt/model unchanged.
+
+## Prior task-generation validation — T-205 PASS; source_name fallback after generic fixes (Execution 2515; 2026-10-14)
 
 The Task Generator source-presence calculation uses trim() for string source declarations, and the Agent systemMessage includes the generic DOMAIN ISOLATION (STRICT) rule.
 
