@@ -1,11 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-247 PASS: zero-width and repeated whitespace normalization (Execution 2558)
+## Latest checkpoint — T-248 PASS: NFKC full-width alias normalization (Execution 2559)
 
-- `Related_Product="قطعه​ یدکی   D2"` and `related_product="قطعه یدکی D2"` normalized equally; Enforcer collapsed the duplicate and preserved canonical value. PASS 13/13.
+- `Related_Product="قطعه یدکی Ｄ２"` normalized to canonical `related_product="قطعه یدکی D2"`; one canonical key remained. PASS 13/13.
 - Only TEMP Trigger/Input, Merge3 and Enforcer ran; no retrieval/integration.
-- Cleanup PASS at `d2199fab-c524-4a3a-a125-72feb3c27ec3`, inactive/unpublished, 72 nodes / 90 edges, exact T-246 baseline parity, TEMP disabled.
-- Evidence: `backups/bale_crm_2_t247_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t247_preexecution_zero_width_whitespace_2026-10-14.json`; `backups/bale_crm_2_t247_execution2558_precleanup_2026-10-14.json`; `backups/bale_crm_2_t247_execution2558_postcleanup_2026-10-14.json`.
+- Cleanup PASS at `f9241767-8092-47a8-a445-49dc039d3dec`, inactive/unpublished, 72 nodes / 90 edges, exact T-247 parity, TEMP disabled.
+- Evidence: `backups/bale_crm_2_t248_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t248_preexecution_nfkc_fullwidth_alias_2026-10-14.json`; `backups/bale_crm_2_t248_execution2559_precleanup_2026-10-14.json`; `backups/bale_crm_2_t248_execution2559_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-247 PASS: zero-width/whitespace normalization (Execution 2558)
 
 ## Prior checkpoint — T-246 PASS: Unicode Yeh-equivalent alias values collapse (Execution 2557)
 
