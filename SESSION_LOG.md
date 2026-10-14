@@ -1,3 +1,14 @@
+## Latest checkpoint — T-247 PASS: zero-width and repeated whitespace normalize equivalently; cleanup verified (Execution 2558; 2026-10-14)
+
+- Duplicate alias values differed by a zero-width space and repeated spaces: `Related_Product="قطعه​ یدکی   D2"`, while canonical `related_product="قطعه یدکی D2"`. Enforcer normalized both to `قطعه یدکی d2`.
+- **PASS — 13/13 assertions.** Execution succeeded; one required service task remained; canonical keys `related_product`, `category`, `car` and all values were preserved; raw-case aliases and unsupported keys were absent.
+- Execution 2558 ran only TEMP Trigger/Input, Merge3 and Enforcer. No Planner/model/retrieval/integration ran.
+- Pretest: `backups/bale_crm_2_t247_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t247_preexecution_zero_width_whitespace_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t247_execution2558_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** version `d2199fab-c524-4a3a-a125-72feb3c27ec3`, updatedAt `2026-10-14T23:41:57.248Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-246 baseline, TEMP disabled/code/routes restored, Enforcer unchanged, guards intact. Post-cleanup snapshot: `backups/bale_crm_2_t247_execution2558_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## Latest checkpoint — T-246 PASS: Unicode-equivalent alias values collapse; cleanup verified (Execution 2557; 2026-10-14)
 
 - The duplicate alias values differed at one codepoint: `Related_Product="قطعه يدکی D2"` used Arabic Yeh U+064A, while canonical `related_product="قطعه یدکی D2"` used Persian Yeh U+06CC. Enforcer normalization mapped them to the same normalized value.
