@@ -1,3 +1,14 @@
+## Latest checkpoint — T-244 PASS: case-insensitive filter alias canonicalization; cleanup verified (Execution 2555; 2026-10-14)
+
+- The synthetic service task supplied `Related_Product="قطعه مرتبط D2"` and `related_product="قطعه مرتبط D2"` plus mixed-case `Category="سرویس صریح U4"` and `Car="مدل صریح V8"`.
+- **PASS — 14/14 assertions.** Enforcer emitted exactly the canonical allowed keys `related_product`, `category`, `car`; preserved all explicit values; collapsed the duplicate related_product alias with equal normalized value; removed the raw-case variants; and emitted no unsupported keys.
+- Execution 2555 succeeded (2026-10-14T23:24:23.830Z–23:24:24.409Z). Only TEMP Trigger, TEMP Input, Merge3, and Enforcer ran. No Planner/LLM, retrieval, CRM, search, or downstream integration node ran.
+- Pretest snapshot: `backups/bale_crm_2_t244_pretest_live_snapshot_2026-10-14.json`; exact pre-execution snapshot: `backups/bale_crm_2_t244_preexecution_case_insensitive_alias_2026-10-14.json`; pre-cleanup output evidence: `backups/bale_crm_2_t244_execution2555_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** live version `f8f83667-013a-4493-a223-65afb1e741c9`, updatedAt `2026-10-14T23:25:35.363Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges. Node objects and connections match T-243 post-cleanup baseline exactly (including `If.main` order); TEMP nodes disabled, original code/routes restored, Enforcer code unchanged, fail-closed Switch outputs and Response Guard state preserved. Post-cleanup snapshot: `backups/bale_crm_2_t244_execution2555_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## Latest checkpoint — T-243 PASS: unsupported relation target fields excluded; cleanup complete (Execution 2554; 2026-10-14)
 
 - The winning rule contained supported category/car aliases plus unsupported `service_catalog_unmapped="غیرمجاز Q8"`; two lower candidates were present.
