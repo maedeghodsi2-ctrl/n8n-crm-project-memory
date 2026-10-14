@@ -1,4 +1,16 @@
-## T-211 — explicit filter precedence instruction; optional and required target variants PASS; cleanup verified (2026-10-14)
+## T-212 — explicit car filter vs relation-rule default — PARTIAL PASS; category default mismatch; cleanup verified (Execution 2523; 2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow untouched. Fixture was synthetic.
+- Fresh pre-execution readback matched live version `e495233b-c90f-4d86-b167-0640405f388a`, inactive/unpublished, 72 nodes, 89 edges while isolated TEMP harness was enabled; snapshot `backups/bale_crm_2_t212_preexecution_car_conflict_2026-10-14.json`. Actual recent execution lookup showed Execution 2523 already existed, so no duplicate run was launched.
+- User_Message explicitly requested car Peugeot 405; relation rule defaulted car to Peugeot 206 and category to `تعویض و سرویس`, with related_product `روغن موتور`. Service was optional; asset was required; policy optional. All service source/readiness/filter mapping values were valid.
+- **Execution 2523 technically succeeded** 2026-10-14T15:12:24.621Z–15:12:29.773Z. The captured model input contained all domains and the conflicting rule. Valid JSON contained exactly three correctly-role-assigned tasks and `optional_domains=["service_catalog","policy_catalog"]`. Service filters: `car="پژو 405"`, `related_product="روغن موتور"`, but `category="تعویض روغن"` instead of expected uncontradicted relation default `تعویض و سرویس`. Asset and policy did not inherit service-only filters. Classification: **PARTIAL PASS / explicit car precedence passed; category-default assertion failed**.
+- Pre-cleanup evidence: `backups/bale_crm_2_t212_execution2523_precleanup_2026-10-14.json`.
+- **Cleanup/read-back PASS:** final version `13970098-c0e6-45f3-904b-6e9cdb4c1484`, updatedAt `2026-10-14T16:01:52.032Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match the clean T-211-R baseline; TEMP nodes disabled, original code/routes restored, source trim, domain isolation and explicit-filter precedence prompt retained, Customer State cap 768, fail-closed Switch outputs, Response Guard disconnected. Post-cleanup snapshot `backups/bale_crm_2_t212_execution2523_postcleanup_2026-10-14.json`.
+- **Next T-213:** diagnostic only; remove the “تعویض روغن” wording, state that category/name are not specified, retain explicit car Peugeot 405 vs rule default Peugeot 206, and check whether relation category `تعویض و سرویس` remains. No prompt/model change until observed.
+
+---
+
+## Prior test — T-211 explicit filter precedence instruction; optional and required target variants PASS; cleanup verified (2026-10-14)
 
 - Observed before the change: T-208–T-210 ran the same optional-service category conflict three times. T-208 selected the relation default `تعویض و سرویس` against explicit user request `نصب و تعویض`; T-209 and T-210 honored the explicit category. One mismatch in three trials showed intermittent precedence output.
 - Took a clean prepatch snapshot: `backups/bale_crm_2_t211_prepatch_clean_baseline_2026-10-14.json`.
