@@ -1,4 +1,29 @@
-# NEXT ACTION — continue the retrieval-readiness test sequence; defer sending and real Sheets access
+# NEXT ACTION — continue isolated retrieval-readiness validation; defer real integrations and sending
+
+## Latest checkpoint — T-196 PASS / Execution 2504; cleanup verified (2026-10-14)
+
+T-196 tested the `result_fields`-only readiness marker. service_catalog had `data_sources.source_name="synthetic_service_catalog"`; its domain config had `result_fields`, `filter_fields`, and `task_types`, but no `source`, `record_id`, or `retrieval`. Actual output was valid JSON with exactly asset_catalog|required, service_catalog|required, policy_catalog|optional and `optional_domains=["policy_catalog"]`. Model and Agent succeeded. Execution was terminal at Task Generator Agent.
+
+Cleanup/read-back PASS: live version `ad46d033-4acb-4164-b514-9ede9bc62064`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full connections and node objects equal the T-196 pretest snapshot after fixture cleanup. Both TEMP nodes disabled, original code and routes restored, Customer State cap 768, fail-closed Switch outputs 3/5 and disconnected Response Guard preserved. Snapshot: `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`.
+
+## Next action — T-197: empty source_name with valid data_sources.source fallback
+
+Test one distinct property of the source predicate: empty `source_name` must not block a valid `data_sources.service_catalog.source`.
+- Planner: required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`.
+- Fully configure asset_catalog and policy_catalog.
+- service_catalog `data_sources` entry must be exactly `{source_name:"", source:"synthetic_service_catalog"}`.
+- service_catalog `domain_configs` must include normal readiness metadata (record_id, retrieval, filter_fields, result_fields, task_types), with **no `domain_configs.service_catalog.source`**. This isolates the data_sources.source fallback; the only intentional absence/empty condition is source_name.
+- Use the existing TEMP test input; do not add nodes. Keep synthetic fixture and Task Generator output terminal, prompt/systemMessage/model/temperature unchanged.
+- Read live state and compare to `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`; save a fresh full pretest snapshot before any mutation. Apply fixture only after checks pass. Read back the exact fixture, wiring, disabled flags, terminal Agent output and protected settings before executing once.
+- PASS requires model success and exactly three tasks (asset|required, service|required, policy|optional), valid JSON, `optional_domains=["policy_catalog"]`, last executed node Task Generator Agent.
+- If the model call fails due network/TLS/service, record BLOCKED and stop; don't change prompt or architecture. Restore original TEMP code and both original edges, disable both TEMP nodes, verify all 72 nodes / 90 edges and exact pre/post config/connection parity, and save a full post-cleanup snapshot.
+- Do not publish/activate; do not access real customer records, CRM, Google Sheets, Qdrant, or send messages.
+
+## Testing-method / layout rule
+
+Do not create new test nodes or reposition nodes unnecessarily. Keep canvas paths tidy; preserve the current user-arranged positions unless a clear crossing/overlap requires a separately logged layout change. Editing Edit Fields and executing a downstream node can traverse upstream customer/business context nodes. Use that pattern only for full-path tests with inputs and side effects safely controlled. For isolated readiness predicates, continue using the existing synthetic TEMP input and terminal Agent output.
+
+---
 
 ## Latest checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
 
