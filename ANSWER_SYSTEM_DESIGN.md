@@ -16,6 +16,10 @@ Next hypothesis for T-219: require a distinct-request inventory and unique owner
 
 ## Prior task-generation diagnostic — T-217 reproduced selected-domain mission leakage (Execution 2528; 2026-10-14)
 
+T-217 exactly repeated the T-216 synthetic message, roles, relation rule and source/config/mappings with no prompt/model change. Explicit `related_product="فیلتر هوا"` beat the rule default `روغن موتور`; category `تعویض و سرویس`, car `پژو 206`, roles and optional_domains were correct. However, asset mission omitted design office A4, policy mission included A4 with warranty, and policy filters omitted `Name="سیاست ضمانت"`. This reproduced T-216's exact-fixture defect.
+
+Cleanup/read-back passed at version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored and node/connection parity with baseline. T-217 evidence is recorded in the four `backups/bale_crm_2_t217_...` snapshots.
+
 ## Prior task-generation diagnostic — T-216 related_product precedence; asset-to-policy mission leakage (Execution 2527; 2026-10-14)
 
 Execution 2527 correctly honored explicit `related_product="فیلتر هوا"` over the relation default `روغن موتور`. Non-conflicting category `تعویض و سرویس` and car `پژو 206` remained; task roles and `optional_domains=["service_catalog","policy_catalog"]` were correct.
