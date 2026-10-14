@@ -1,4 +1,15 @@
-# NEXT ACTION — recover/read live T-197 state before any further write
+# NEXT ACTION — restore n8n connectivity before retrying T-197
+
+## Immediate state — T-197 is BLOCKED before execution; live baseline is clean (2026-10-14)
+
+- T-196 / Execution 2504 PASS and cleanup/read-back PASS.
+- T-197 pretest snapshot: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
+- Two attempts to apply the T-197 fixture returned `UNAVAILABLE: Connection failed`. After each failed request, a fresh live read confirmed the update did not apply. Last confirmed state: version `ad46d033-4acb-4164-b514-9ede9bc62064`, inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled, original TEMP code and both original graph edges intact. No T-197 execution was made.
+- **Stop all writes while n8n returns connection errors; do not keep retrying.** When connectivity is stable again, read live state, compare with the pretest snapshot, and only then apply the T-197 synthetic fixture once. If the update fails, read again before deciding next action.
+- T-197 fixture target remains: required asset_catalog/service_catalog, optional policy_catalog; service_catalog data source has `source_name=""` and `source="synthetic_service_catalog"`; its domain config is fully retrieval-ready but has no `source`. Require valid three-task JSON and `optional_domains=["policy_catalog"]`, with Task Generator output terminal.
+- No publication, real customer/CRM/Sheets/Qdrant retrieval, or outbound message.
+
+---
 
 ## Immediate blocker — T-197 fixture update returned connection error (2026-10-14)
 
