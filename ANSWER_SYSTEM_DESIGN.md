@@ -1,6 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-207 explicit category precedence against a relation default (Execution 2517; 2026-10-14)
+## Latest task-generation diagnostic — T-208–T-210 optional-target category precedence variability (2026-10-14)
+
+The optional-target fixture used asset_catalog|required, service_catalog|optional, policy_catalog|optional. The configured relation default was `category="تعویض و سرویس"`; the current user request explicitly asked for `category="نصب و تعویض"`. Service allowlist and mappings supported category, car and related_product.
+
+- T-208 / Execution 2518 returned `category="تعویض و سرویس"` despite the explicit user value. This failed the precedence assertion; car, related_product, task roles and optional_domains were otherwise correct.
+- T-209 / Execution 2519 and T-210 / Execution 2520 repeated the exact fixture with unchanged prompt/model. Both returned `category="نصب و تعویض"` and preserved `car="پژو 206"`, `related_product="روغن موتور"`, and `optional_domains=["service_catalog","policy_catalog"]`.
+- Conclusion: one mismatch in three trials indicates an intermittent output inconsistency for optional target tasks, not a deterministic failure. No prompt/model change was made during these trials.
+- Cleanup verified after all trials; latest version `5a55546d-0f31-427b-b97f-5df9941fa92f`, inactive/unpublished, 72 nodes / 90 edges, TEMP harness restored, both generic changes preserved, fail-closed guards intact.
+- Next T-211 is planned to add a single generic precedence statement to systemMessage and regress the optional target and required-target T-207 fixture. It has not been run.
+
+## Prior task-generation validation — T-207 explicit category precedence against a relation default (Execution 2517; 2026-10-14)
 
 T-207 reused the synthetic asset_catalog → service_catalog relation fixture with policy_catalog optional. The configured rule proposed service category `تعویض و سرویس`, while the current user request explicitly asked for `نصب و تعویض`. The actual model input retained all three available domains and the conflicting relation rule.
 
