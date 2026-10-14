@@ -1,12 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-236 PASS: no signal means no relation defaults (Execution 2547; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-237 PASS: partial intersection emits only shared constraints (Execution 2548; 2026-10-14)
 
-A generic synthetic service task had empty filters; neither its User_Message nor its mission contained configured source names or rule default/target values. Despite a configured relation rule, Enforcer found no supported candidate and left the task and its filters unchanged. All 16 assertions passed. Only TEMP Trigger/Input, Merge3 and Enforcer executed.
+T-237 used two equal-score relation rules targeting `service_catalog`. Both had an explicit related_* relevance signal and shared `car="مدل X7"`, but only one provided `category="سرویس عمومی A"`. The Enforcer preserved explicit `related_product="قطعه مرتبط D2"`, added the shared car and omitted the one-sided category. All 17 assertions passed. Only TEMP Trigger/Input, Merge3, and Enforcer executed; no model or retrieval/integration node ran.
 
-A transient n8n MCP connection failure interrupted the first execution attempt. After the service reconnected, live workflow and recent executions were reread; Execution 2547 was then run once, inspected and confirmed. The fixture was not repeated.
+Cleanup passed at `2c160f01-7b3d-4e57-9b0e-64099705ba64`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-236 post-cleanup baseline, TEMP disabled, original routes/code restored and fail-closed routes intact.
 
-Cleanup passed at version `394faf87-55dd-4a33-b5db-17d47dc3dc94`: inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-235 post-cleanup baseline, TEMP disabled and original code/routes restored; Enforcer patch unchanged.
+Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+
+## Prior relation-enforcement diagnostic — T-236 PASS: no relation signal means no defaults are injected (Execution 2547; 2026-10-14)
+
+T-236 supplied a generic service request with empty filters and no configured relation values in the current message or mission. Although a relation rule existed, Enforcer left `filters={}` unchanged. PASS 16/16. Only TEMP Trigger/Input, Merge3, and Enforcer ran. Cleanup passed at `394faf87-55dd-4a33-b5db-17d47dc3dc94`, 72 nodes / 90 edges, inactive/unpublished, with full parity and original routes restored.
 
 Evidence: `backups/bale_crm_2_t236_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_precleanup_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_postcleanup_2026-10-14.json`.
 
