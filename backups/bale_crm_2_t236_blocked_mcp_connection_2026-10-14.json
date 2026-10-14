@@ -1,6 +1,6 @@
 {
   "captured_at": "2026-10-14T21:31:05.135Z",
-  "status": "BLOCKED_MCP_CONNECTION",
+  "status": "RECOVERED_AND_RESOLVED",
   "purpose": "Record T-236 manual execution attempt and failed verification calls. No claim is made that Execution 2547 started or that cleanup occurred after the connection failure.",
   "workflowId": "5JoiNHqrA5YFLnYS",
   "workflowName": "bale_crm 2",
@@ -76,6 +76,15 @@
     "search_executions failed with UNAVAILABLE: McpServerError: Connection failed",
     "search_workflows failed with UNAVAILABLE: McpServerError: Connection failed"
   ],
-  "noExecutionOrCleanupClaimed": true,
-  "nextSafeAction": "When MCP connection is restored, read live workflow and search executions first. If Execution 2547 exists, inspect it before any repeat. Regardless, restore the exact T-235 post-cleanup baseline routes and TEMP code/state, then verify 72 nodes / 90 connections, inactive/unpublished and save a post-cleanup snapshot. Do not blindly rerun."
+  "noExecutionOrCleanupClaimed": false,
+  "nextSafeAction": "When MCP connection is restored, read live workflow and search executions first. If Execution 2547 exists, inspect it before any repeat. Regardless, restore the exact T-235 post-cleanup baseline routes and TEMP code/state, then verify 72 nodes / 90 connections, inactive/unpublished and save a post-cleanup snapshot. Do not blindly rerun.",
+  "resolution": {
+    "executionId": "2547",
+    "executionStatus": "success",
+    "startedAt": "2026-10-14T21:33:41.465Z",
+    "stoppedAt": "2026-10-14T21:33:41.641Z",
+    "finalWorkflowVersion": "394faf87-55dd-4a33-b5db-17d47dc3dc94",
+    "cleanupPassed": true,
+    "evidence": "backups/bale_crm_2_t236_execution2547_postcleanup_2026-10-14.json"
+  }
 }
