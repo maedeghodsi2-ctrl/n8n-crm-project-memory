@@ -1,6 +1,16 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-204 PASS; source normalization/domain isolation and fallback regressions (2026-10-14)
+## Latest checkpoint — T-205 PASS; source fallback matrix after generic fixes (2026-10-14)
+
+- **T-205 / Execution 2515 PASS:** non-empty `data_sources.service_catalog.source_name="synthetic_service_catalog"`, `data_sources.source=""`, no domain-config source. Actual model projection included asset_catalog, service_catalog and policy_catalog. Valid JSON had exactly asset|required, service|required, policy|optional tasks and `optional_domains=["policy_catalog"]`. Asset mission did not contain service language.
+- Other post-fix source coverage: T-202-R / Execution 2512 passed valid `domain_configs.source`; T-203 / Execution 2513 passed valid `data_sources.source`; T-204 / Execution 2514 excluded service when all source declarations were empty/absent.
+- T-202 / Execution 2511 PASS after one generic DOMAIN ISOLATION systemMessage rule; it stopped the mission leakage reproduced in T-201 / Execution 2510.
+- Two retained generic changes: trim-normalized string source presence in Task Generator parameters.text; domain-isolation rule in systemMessage. Model unchanged; no new nodes.
+- **Cleanup PASS:** final version `5eb18be0-efb1-4242-861d-02b2a2c72eaa`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full parity, TEMP nodes disabled/original routes restored, fail-closed Switch outputs, Response Guard disconnected.
+- T-205 snapshots: `backups/bale_crm_2_t205_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t205_preexecution_fixture_2026-10-14.json`; `backups/bale_crm_2_t205_execution2515_precleanup_2026-10-14.json`; `backups/bale_crm_2_t205_execution2515_postcleanup_2026-10-14.json`.
+- Next T-206 (not run): reuse established relation-rule regression artifacts to verify that selected/available service tasks retain all configured related filters after the new domain-isolation instruction. See `NEXT_ACTION.md`.
+
+## Prior checkpoint — T-204 PASS; source normalization/domain isolation and fallback regressions (2026-10-14)
 
 - **T-204 / Execution 2514 PASS:** all service source declarations empty/absent. Actual model input available_domains=["asset_catalog","policy_catalog"]; output exactly asset|required and policy|optional, no service task or service language in asset mission. optional_domains=["policy_catalog"].
 - **T-202 / Execution 2511 PASS:** generic DOMAIN ISOLATION (STRICT) systemMessage rule stopped reproduced mission leakage when the service domain is unavailable. Output had exactly asset|required and policy|optional tasks with clean missions.
