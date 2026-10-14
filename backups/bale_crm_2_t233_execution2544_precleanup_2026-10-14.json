@@ -3019,9 +3019,9 @@
       "retrySuccessId": null,
       "waitTill": null
     },
-    "classification": "PARTIAL_PASS",
+    "classification": "PASS",
     "summary": {
-      "status": "PARTIAL_PASS",
+      "status": "PASS",
       "execution": {
         "id": "2544",
         "status": "success",
@@ -3033,7 +3033,8 @@
           "Merge3",
           "TEMP Caller Test Input",
           "TEMP Caller Test Trigger"
-        ]
+        ],
+        "terminalConnectionStatus": "No outgoing connections from Enforce Configured Relation Filters in captured pre-cleanup live graph; execution runData contained no downstream nodes."
       },
       "tieAnalysis": {
         "assetRelationScoreExpected": 3,
@@ -3069,11 +3070,11 @@
         "noCarMismatchSuppressedByExistingValue": true,
         "actualTieFixtureHasSameCategory": true,
         "actualTieFixtureHasDifferentCars": true,
-        "terminalAtEnforcer": false,
+        "terminalAtEnforcer": true,
         "onlySyntheticPathExecuted": true,
         "noModelsOrIntegrationsExecuted": true
       },
-      "passCount": 15,
+      "passCount": 16,
       "assertionCount": 16
     },
     "preexecutionSnapshot": "backups/bale_crm_2_t233_preexecution_relation_candidate_tie_2026-10-14.json",
