@@ -1,6 +1,16 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-213 partial pass; category default restored, asset-to-policy mission leakage observed (Execution 2524; cleanup verified)
+## Latest checkpoint — T-214 PASS on exact repeat; cleanup verified (Execution 2525; 2026-10-14)
+
+- Reused the exact T-213 user message/roles/relation rule without a prompt/model change. The actual LLM projection included all three domains and the relation rule.
+- Output correctly assigned motor oil + design office A4 to asset_catalog; warranty only to policy_catalog with `filters.Name="سیاست ضمانت"`; service filters were `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`.
+- Exactly three tasks and `optional_domains=["service_catalog","policy_catalog"]`; service-only filters stayed on service.
+- T-213 had moved design office A4 to the policy mission; exact repeat T-214 did not. Treat this as intermittent (1/2 observed), not a deterministic failure. No prompt edit.
+- Cleanup PASS at version `3c501eea-1cfe-4442-89ea-0f376928c8d7`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node/connection parity, TEMP disabled/original routes restored, generic rules and model preserved.
+- Evidence: `backups/bale_crm_2_t214_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t214_preexecution_same_fixture_repeat_2026-10-14.json`; `backups/bale_crm_2_t214_execution2525_precleanup_2026-10-14.json`; `backups/bale_crm_2_t214_execution2525_postcleanup_2026-10-14.json`.
+- Next T-215: combined explicit category and car overrides vs conflicting relation defaults, while preserving related_product and task isolation. See NEXT_ACTION.md.
+
+## Prior checkpoint — T-213 partial pass; category default restored, asset-to-policy mission leakage observed (Execution 2524; cleanup verified)
 
 - T-213 used the same selected domains/roles and conflicting relation rule, but avoided the phrase “تعویض روغن” and specified that service category/name were unspecified.
 - Execution 2524 correctly returned service `category="تعویض و سرویس"`, explicit `car="پژو 405"`, and `related_product="روغن موتور"`; roles asset|required/service|optional/policy|optional and `optional_domains=["service_catalog","policy_catalog"]` were correct.
