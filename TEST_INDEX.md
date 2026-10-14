@@ -1,12 +1,20 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-225 PASS: unsupported record type fails closed; cleanup verified (Execution 2536)
+## Latest checkpoint — T-227 partial pass: request kind fixed; relation-derived fields missing (Execution 2538)
 
-- Planner assigned supported asset/policy requests and returned `owner_domain=null`, `assignment_status="unresolved"` for unsupported `رویداد رهگیری محموله R9`.
-- Task Generator emitted only supported asset/policy tasks; unsupported request appeared in no mission/filter. Roles and optional_domains correct. **16/16 assertions passed.**
-- Only synthetic TEMP → Planner → Merge3 → Task Generator ran; no retrieval/integration nodes ran.
-- Cleanup PASS at `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`, inactive/unpublished, 72 nodes / 90 edges, exact parity, TEMP disabled and original routes restored.
-- Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
+- Single Planner systemMessage clarification fixed `request_kind="service_request"`. Required/optional domains, owner assignment, one required service task, explicit `related_product` and no asset/policy task passed.
+- **17/19 assertions passed.** Task Generator omitted category `سرویس عمومی` and car `مدل X7`, though both were present with mappings in the actual input.
+- Cleanup PASS at `eed063ef-9cff-44de-ad37-f5fef2dbe02a`, inactive/unpublished, 72 nodes / 90 edges, exact parity except the approved Planner prompt delta, TEMP disabled/routes restored.
+- Evidence: `backups/bale_crm_2_t227_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t227_preexecution_request_kind_2026-10-14.json`; `backups/bale_crm_2_t227_execution2538_precleanup_2026-10-14.json`; `backups/bale_crm_2_t227_execution2538_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-226 partial pass: service-only ownership correct; request_kind wrong (Execution 2537)
+
+- Planner selected only service_catalog|required and Task Generator produced one service task with explicit related_product plus category/car defaults; no asset/policy task.
+- 18/19 assertions passed because Planner returned `request_kind="record_request"` instead of `service_request`; T-227 clarified the Planner prompt.
+- Cleanup PASS at `ee973158-2472-4da8-9fbd-38c8c0f7f6f7`, 72 nodes / 90 edges, clean inactive/unpublished.
+- Evidence: `backups/bale_crm_2_t226_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t226_preexecution_service_only_relation_constraint_2026-10-14.json`; `backups/bale_crm_2_t226_execution2537_precleanup_2026-10-14.json`; `backups/bale_crm_2_t226_execution2537_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-225 PASS: unsupported request fails closed (Execution 2536)
 
 ## Prior checkpoint — T-224 PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535)
 
