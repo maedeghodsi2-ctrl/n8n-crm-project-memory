@@ -1,19 +1,26 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-218 assignment rule confirmed in live prompt; domain leakage remains; cleanup verified (Execution 2529; 2026-10-14)
+## Latest checkpoint — T-219 inventory rule did not resolve domain mission leakage; cleanup verified (Execution 2530; 2026-10-14)
 
-- T-218 began from the live workflow, not an assumed historical state. Version `522f1fa4-1c34-403c-b98f-049d18e9bfd3` had 72 nodes / 90 edges and was inactive/unpublished. Against the clean T-217 baseline, the only node difference was `Task Generator Agent.parameters.options.systemMessage` (3852 vs 4846 characters); the strict request-to-domain rule was already present. It was not added again.
-- Actual model input in Execution 2529 included the rule, all three selected/available domains and roles, exact current request, domain configs, mappings, and relation rule; Groq model was `openai/gpt-oss-120b`, temperature 0.1.
-- **Partial pass:** explicit service `related_product="فیلتر هوا"` overrode the default `روغن موتور`; category `تعویض و سرویس`, car `پژو 206`, 3 valid JSON tasks, roles in expected order and `optional_domains=["service_catalog","policy_catalog"]` passed. Service filters did not leak into asset/policy.
-- **Semantic failure persists:** asset mission omitted `دفتر طراحی A4`; policy mission bundled design office A4 with warranty; policy filter `Name="سیاست ضمانت"` was missing. Execution: 2529; classification `PARTIAL_PASS_WITH_REPRODUCED_ASSET_TO_POLICY_MISSION_LEAKAGE`. The prompt rule reached the model, so repeating the same instruction is not a valid next step.
-- Snapshots/evidence: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
-- **Cleanup/read-back PASS:** final live version `91bf14eb-6622-428f-9f2d-2017065b5875`, updatedAt `2026-10-14T18:22:36.715Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Full node/connection parity with clean T-217 baseline except the approved Task Generator systemMessage change; TEMP nodes disabled, original input code/routes restored, model unchanged, fail-closed Switch outputs intact, Response Guard has no outgoing connection as in baseline.
+- T-219 started from clean T-218 version `91bf14eb-6622-428f-9f2d-2017065b5875`; 72 nodes / 90 edges, inactive/unpublished. A single systemMessage change added a required distinct-request inventory and owner assignment stage (4846 → 6820 chars). No model, projection, mappings, graph or config changes.
+- Actual Groq input contained the new inventory rule, prior domain-assignment rule, exact synthetic message, all selected domains/roles, mappings and relation rule. Execution 2530 succeeded; only TEMP Trigger, TEMP Input, Groq Chat Model2 and Task Generator Agent ran, with Agent output terminal.
+- **Partial pass (10/14 assertions):** valid JSON, three task contract, role order, optional_domains, explicit `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`, oil asset request and filter isolation passed.
+- **Persistent failure:** `دفتر طراحی A4` remained missing from `asset_catalog` and was combined with warranty in `policy_catalog`; policy `Name="سیاست ضمانت"` filter remained absent. This is the fourth consecutive failed output on the T-216/T-217/T-218/T-219 fixture (T-216/217 used the previous prompt; T-218/219 successive prompt additions did not change the bad assignment).
+- Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, inactive/unpublished, 72 nodes / 90 edges. All node parameters and graph connections match T-218 post-cleanup except the planned Task Generator systemMessage change; TEMP disabled and original code/routes restored; model unchanged; guards preserved.
 
-## Next checkpoint — T-219 hypothesis (no change applied yet)
+## Next checkpoint — T-220 diagnosis before any edit
 
-The T-218 prompt rule was present in the actual model messages but did not change the cross-domain assignment. In the projected configuration, `asset_catalog` and `policy_catalog` both expose a generic `Name` filter, and their schemas do not carry a richer explicit entity-description field; the model may be relying on contextual association instead of assigning each named request independently.
+T-219 shows that adding another natural-language planning step did not fix ownership assignment even though the model received it. Do **not** append another equivalent prompt rule or repeat T-219 unchanged. Before editing anything, inspect the exact domain semantics actually available to the model and compare the successful prior fixture outputs (especially T-214/T-215) with the four failed runs. Determine whether the next controlled variable should be the existing input projection's domain metadata or whether another prompt-only trial has a genuinely different hypothesis. Keep the path generic: no assumptions tied to oil, Peugeot 206, A4, or particular customer requests. Make one change at a time, save a full pretest snapshot, check existing executions, keep the Agent terminal, and perform the same cleanup/parity verification.
+## Prior checkpoint — T-218 request-to-domain rule confirmed in actual input; leakage persisted (Execution 2529; 2026-10-14)
 
-Next: inspect the existing generic prompt projection and schema one more time, then design **one** systemMessage-only experiment that requires a separate internal request inventory and a unique domain-owner assignment for every distinct requested record before composing task missions. Keep the same fixture, model, mappings and graph; do not repeat T-218 unchanged or add nodes. If ownership cannot be supported by the selected configuration, the request must not be moved to a different domain.
+- The live rule `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` existed before T-218; live prompt was 4846 chars versus 3852 in clean T-217 baseline. It was not applied twice. No other node/config/connection differences were found before test setup.
+- Actual Groq input included the rule, exact message, selected domains/roles, configurations, mappings and relation rule.
+- Service precedence, three valid tasks/roles and optional_domains passed, but design office A4 moved from asset to policy; policy `Name="سیاست ضمانت"` was missing. Execution 2529; partial pass.
+- Cleanup PASS at version `91bf14eb-6622-428f-9f2d-2017065b5875`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and original paths restored.
+- Evidence: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
+
+
 
 ## Prior checkpoint — T-217 exact repeat reproduced the T-216 asset-to-policy mission leak (Execution 2528; 2026-10-14)
 
