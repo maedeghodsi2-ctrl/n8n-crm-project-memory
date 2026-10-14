@@ -1,3 +1,15 @@
+## T-218 — request-to-domain assignment rule present; regression remains partial; cleanup verified (Execution 2529; 2026-10-14)
+
+- Before any T-218 fixture change, live version `522f1fa4-1c34-403c-b98f-049d18e9bfd3` differed from clean T-217 baseline only at `Task Generator Agent.parameters.options.systemMessage`: 3852 → 4846 characters. The exact `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` rule was already present, so it was not re-applied. All other node objects/parameters and all 90 connections matched baseline.
+- Saved the full pre-test live snapshot: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`.
+- Execution 2529 succeeded in manual mode (2026-10-14T18:20:28.799Z–18:20:34.545Z). Actual Groq input included the strict rule, exact synthetic User_Message, selected domains and roles, all three data-source/domain configs, field mappings and relation rule. Model `openai/gpt-oss-120b`, temperature 0.1. Executed path was TEMP Trigger → TEMP Input → Groq Chat Model2 / Task Generator Agent; the last executed node was Task Generator Agent. No retrieval/integration downstream node ran.
+- Filter/contract assertions passed: explicit service `related_product="فیلتر هوا"` won against default `روغن موتور`; `category="تعویض و سرویس"` and `car="پژو 206"` were retained; exactly three valid tasks, correct ordered roles, `optional_domains=["service_catalog","policy_catalog"]`, and no service-only filters leaked into asset/policy.
+- **Domain-assignment assertions failed:** asset mission covered motor oil but omitted `دفتر طراحی A4`; policy mission included both design office A4 and warranty; policy `filters.Name` was absent instead of `سیاست ضمانت`. Classification: `PARTIAL_PASS_WITH_REPRODUCED_ASSET_TO_POLICY_MISSION_LEAKAGE`. Rule receipt is confirmed, so this is not a missing-prompt-input failure.
+- Pre-execution fixture snapshot: `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; pre-cleanup execution/output evidence: `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** live version `91bf14eb-6622-428f-9f2d-2017065b5875`, updated `2026-10-14T18:22:36.715Z`; inactive/unpublished, zero triggers, 72 nodes / 90 connections, node and connection parity with clean baseline except the approved Task Generator systemMessage delta. Both TEMP nodes disabled, original TEMP code and both original routes restored, Switch outputs 3 and 5 fail-closed to Unsupported Domain Lookup, Response Guard output remains disconnected as in baseline, model/source projection preserved. Post-cleanup snapshot: `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
+
+---
+
 ## T-217 — exact repeat of T-216 reproduced asset-to-policy mission leakage; cleanup verified (Execution 2528; 2026-10-14)
 
 - Fresh baseline matched T-216 post-cleanup exactly: 72 node objects / 90 graph edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t217_pretest_clean_baseline_2026-10-14.json`.
