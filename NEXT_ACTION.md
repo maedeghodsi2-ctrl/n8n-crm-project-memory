@@ -1,19 +1,20 @@
-# NEXT ACTION — T-238: full-path partial relation intersection regression
+# NEXT ACTION — T-239: full-path inverse partial-intersection regression
 
-## Latest state — T-237 PASS; one-sided relation constraints omitted; cleanup verified (Execution 2548; 2026-10-14)
+## Latest state — T-238 PASS; full Planner → Task Generator → Enforcer path verified; cleanup complete (Execution 2549; 2026-10-14)
 
-- Two tied synthetic rules shared car `مدل X7`, but only one supplied category. Enforcer preserved explicit `related_product="قطعه مرتبط D2"`, added the shared car and omitted category. PASS 17/17.
-- Cleanup PASS at `2c160f01-7b3d-4e57-9b0e-64099705ba64`, inactive/unpublished, 72 nodes / 90 edges, exact baseline parity, TEMP disabled and original routes restored.
-- Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+- Planner returned `service_catalog|required` with one service_request assignment. Task Generator preserved explicit `related_product="قطعه مرتبط D2"` and did not generate a category. Enforcer added the one shared field `car="مدل X7"` and omitted the category present in only one tied rule.
+- PASS 20/20 assertions. Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer ran; Enforcer output terminal, no retrieval/integration.
+- Cleanup PASS at `02435a71-68ac-4b42-9856-a41a6a2ac4b5`, inactive/unpublished, 72 nodes / 90 edges, full node/config/connection parity with T-237 post-cleanup baseline, exact If.main order, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t238_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t238_preexecution_full_path_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t238_execution2549_precleanup_2026-10-14.json`; `backups/bale_crm_2_t238_execution2549_postcleanup_2026-10-14.json`.
 
 ## Hypothesis
 
-T-237 proved the Enforcer intersection logic in isolation. T-238 reuses the same partial-intersection relation setup through the full Planner → Merge3 → Task Generator → Enforcer path to verify the handoff and ensure upstream agents do not invent a one-sided category.
+T-238 verified a tied-candidate intersection where the rules shared a car but only one had a category. T-239 will test the inverse in the same full path: two tied rules share the same category but have conflicting car values. The expected Enforcer result is the explicit related_product plus the shared category, with no car selected.
 
 ## Plan
 
-1. Re-read live workflow, T-237 post-cleanup snapshot and execution history. Require version `2c160f01-7b3d-4e57-9b0e-64099705ba64`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and latest Execution 2548. Check for an existing T-238 run and save a full pretest snapshot.
-2. Reuse an existing generic service-only fixture. Keep the message focused on explicit `related_product="قطعه مرتبط D2"`. Configure two rules targeting `service_catalog`, both with car `مدل X7` and non-empty related_* signals, but only one with a category.
-3. Do not change prompts, models, Enforcer JS or field mappings. TEMP Caller Test Input branches to Planner and Merge3 input 0; Planner output goes to Merge3 input 1; Merge3 → Task Generator → Enforcer; Enforcer output terminal.
-4. Assert Planner outputs `service_catalog|required` with one service request assignment; Task Generator preserves D2 and does not promote the one-sided category; Enforcer yields D2 + shared car only. Only TEMP, Planner/model, Merge3, Task Generator/model and Enforcer may execute; no retrieval/integration.
-5. Save pre-cleanup evidence, restore exact T-237 baseline routes and TEMP code/state, verify 72 nodes / 90 connections, full parity, inactive/unpublished and guards unchanged; save post-cleanup snapshot. No production code change unless a new defect is reproduced.
+1. Re-read live workflow and T-238 post-cleanup snapshot. Require version `02435a71-68ac-4b42-9856-a41a6a2ac4b5`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and latest Execution 2549. Check for existing T-239 execution and save a full pretest snapshot.
+2. Reuse a generic service-only fixture and the exact user message `فقط خدمت مرتبط با «قطعه مرتبط D2» را پیدا کن.`. Configure two tied relation rules that both target `service_catalog`, both have non-empty related_* signals and the same category `سرویس عمومی مشترک`, but different cars `مدل X7` / `مدل Y9`. Do not change prompts, models, Enforcer code or field mappings.
+3. Route TEMP input to Planner and Merge3 input 0; Planner to Merge3 input 1; Merge3 → Task Generator → Enforcer. Keep Enforcer output terminal.
+4. Assert Planner selects only service|required with one service_request assignment; Task Generator preserves D2 and does not arbitrarily choose one conflicting car; Enforcer emits D2 + the shared category and no car. Only intended TEMP/model/Planner/Merge/TaskGen/Enforcer nodes may run.
+5. Save pre-cleanup execution evidence; restore exact T-238 baseline input code, disabled TEMP nodes and original routes. Verify 72 nodes / 90 edges, exact node/settings/connections parity including If.main order, inactive/unpublished and guards unchanged; save post-cleanup snapshot. No production Enforcer/prompt edits unless a new defect is reproduced.
