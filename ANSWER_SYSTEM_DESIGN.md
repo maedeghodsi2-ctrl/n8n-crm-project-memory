@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-208–T-210 optional-target category precedence variability (2026-10-14)
+## Latest task-generation validation — T-211 strict explicit-filter precedence (Executions 2521–2522; 2026-10-14)
+
+The optional-target category conflict was inconsistent before clarification: T-208 used the relation default despite the user explicitly asking for `نصب و تعویض`, while identical T-209/T-210 repeats honored the explicit category. This prompted one generic systemMessage-only rule: explicit values for allowed target filters take precedence over conflicting relation-rule defaults, independent of task role; non-conflicting relation-derived filters remain applicable.
+
+After this change, the optional-target variant (Execution 2521) passed with `category="نصب و تعویض"`, `car="پژو 206"`, `related_product="روغن موتور"`, and `optional_domains=["service_catalog","policy_catalog"]`. The required-target variant (Execution 2522) passed with the same filters and `optional_domains=["policy_catalog"]`. Both returned exactly three tasks with correct roles and domain-isolated filters/missions.
+
+Cleanup/read-back passed after both runs. Final live version `c616e296-a7b7-4a6a-99aa-d4747a65e3c3`, inactive/unpublished, zero triggers, 72 nodes / 90 edges; TEMP nodes disabled, original code/routes restored, source trim/domain isolation preserved, fail-closed Switch outputs and disconnected Response Guard intact. T-212 is planned to test precedence on the explicit vehicle filter against a conflicting `service_catalog_car` relation default; it has not run.
+
+## Prior task-generation diagnostic — T-208–T-210 optional-target category precedence variability (2026-10-14)
 
 The optional-target fixture used asset_catalog|required, service_catalog|optional, policy_catalog|optional. The configured relation default was `category="تعویض و سرویس"`; the current user request explicitly asked for `category="نصب و تعویض"`. Service allowlist and mappings supported category, car and related_product.
 
