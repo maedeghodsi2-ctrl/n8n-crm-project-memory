@@ -1,4 +1,37 @@
-## T-200 — whitespace normalization on source declaration — SOURCE GATE PASS WITH AGENT OUTPUT LIMITATION (Execution 2508; 2026-10-14)
+## T-204 — all service source declarations empty; negative regression PASS; cleanup verified (Execution 2514; 2026-10-14)
+
+- Fresh baseline snapshot: `backups/bale_crm_2_t204_pretest_clean_baseline_2026-10-14.json`; clean state before test was 72 nodes / 90 edges, inactive/unpublished, full config/connection parity.
+- Synthetic fixture: source_name="", data_sources.source="", domain_configs.service_catalog.source absent; record_id, retrieval, filter_fields, result_fields and task_types present. Required domains asset_catalog/service_catalog; optional policy_catalog. The patched trim predicate and generic DOMAIN ISOLATION rule were retained.
+- Pre-execution read-back passed: `backups/bale_crm_2_t204_preexecution_fixture_2026-10-14.json`.
+- **Execution 2514 PASS:** 2026-10-14T12:29:02.907Z–12:29:06.210Z. Actual model input had available_domains=["asset_catalog","policy_catalog"] and selected_domains omitted service_catalog. Valid JSON contained exactly asset|required (yellow A4 notebook) and policy|optional (return policy); no service task and no service language in asset mission. optional_domains=["policy_catalog"].
+- Pre-cleanup evidence: `backups/bale_crm_2_t204_execution2514_precleanup_2026-10-14.json`.
+- **Cleanup/read-back PASS:** final version `868fcac1-e855-4af9-85d6-565795bdc573`, updatedAt 2026-10-14T12:30:46.979Z, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections match clean baseline; both TEMP nodes disabled, original input code/routes restored, source trim predicate and domain-isolation systemMessage retained, Customer State cap 768, fail-closed Switch outputs, Response Guard disconnected. Snapshot: `backups/bale_crm_2_t204_execution2514_postcleanup_2026-10-14.json`.
+
+## T-203 — non-empty data_sources.source fallback after both generic fixes — PASS (Execution 2513; 2026-10-14)
+
+- Fixture: service source_name empty, data_sources.source="synthetic_service_catalog", no domain-config source, full readiness markers.
+- Actual model input retained service_catalog. Output had exactly asset|required / دفتر سبز A4, service|required / بررسی سیستم ترمز, policy|optional / سیاست بازپرداخت, and optional_domains=["policy_catalog"]. No cross-domain mission leakage.
+- Execution 2513 succeeded 2026-10-14T12:26:44.666Z–12:26:47.425Z. Cleanup PASS at version `6a652f95-d86f-4ecc-9eb7-0f524a33dfd7`, 72 nodes / 90 edges, inactive/unpublished. Post-cleanup snapshot: `backups/bale_crm_2_t203_execution2513_postcleanup_2026-10-14.json`.
+
+## T-202-R — valid domain_configs.source fallback after domain-isolation rule — PASS (Execution 2512; 2026-10-14)
+
+- Both data_sources source fields empty; domain_configs.source valid. Actual input retained service_catalog; valid three-task JSON with optional_domains=["policy_catalog"].
+- Execution 2512 succeeded 2026-10-14T12:24:22.822Z–12:24:25.911Z. Cleanup PASS at version `e24417f3-267e-4317-a6ba-cd9e43945909`, 72 nodes / 90 edges. Snapshot: `backups/bale_crm_2_t202r_execution2512_postcleanup_2026-10-14.json`.
+
+## T-202 — domain-isolated Agent missions after T-201 reproduction — PASS (Execution 2511; 2026-10-14)
+
+- One generic strict rule was added to `Task Generator Agent.options.systemMessage`: requests for domains absent from selected_domains/available_domains must not be transferred into another task's mission or filters.
+- With service_catalog excluded by whitespace source normalization, the actual model input omitted it; Agent output contained only asset|required and policy|optional, and the asset mission remained only about the notebook. This fixed the reproduced T-201/T-200 semantic leakage in the tested case.
+- Execution 2511 succeeded 2026-10-14T12:22:02.882Z–12:22:05.958Z. Cleanup PASS at version `8d2798bc-17f8-448b-9bc8-05f3219279dd`, 72 nodes / 90 edges. Snapshot: `backups/bale_crm_2_t202_execution2511_postcleanup_2026-10-14.json`.
+
+## T-201 — unavailable-domain mission leakage reproduced (Execution 2510; 2026-10-14)
+
+- Actual model input excluded service_catalog, but Agent mission for asset was “Find the yellow A4 notebook and the brake test service.” Reproduced cross-domain mission leakage; no production prompt change during T-201.
+- Execution 2510 succeeded 2026-10-14T12:18:35.313Z–12:18:38.420Z. Cleanup PASS at version `c82f8c4a-b7d9-4545-ab66-fb3d91d9bbf4`, 72 nodes / 90 edges. Snapshot: `backups/bale_crm_2_t201_execution2510_postcleanup_2026-10-14.json`.
+
+---
+
+## Prior test — T-200 whitespace normalization on source declaration — SOURCE GATE PASS WITH AGENT OUTPUT LIMITATION (Execution 2508; 2026-10-14)
 
 - Fresh clean prepatch state matched T-199 post-cleanup baseline exactly, 72 nodes / 90 edges, inactive/unpublished. Snapshot: backups/bale_crm_2_t200_prepatch_clean_baseline_2026-10-14.json.
 - One change only in Task Generator Agent.parameters.text: source declarations now use string.trim().length > 0 when a declaration is a string; non-strings retain Boolean truthiness. systemMessage/model/temperature and graph unchanged. Clean post-patch snapshot: backups/bale_crm_2_t200_postpatch_clean_pretest_2026-10-14.json.
@@ -7,7 +40,7 @@
 - **Output limitation:** the Asset task mission nevertheless mentioned the requested service name (“Find assets named دفتر زرد A4 and خدمت تست ترمز”) and had no filters. Classification is SOURCE GATE PASS WITH AGENT OUTPUT SEMANTIC LIMITATION, not full PASS. Do not patch the prompt until a reproduction run confirms this.
 - Pre-cleanup snapshot: backups/bale_crm_2_t200_execution2508_precleanup_2026-10-14.json. Cleanup/readback PASS at version dd459e86-02d7-42b5-80b9-63775cba2820; 72 nodes / 90 edges, all node objects/connections match patched baseline, both TEMP nodes disabled, original code/routes restored, patched predicate retained, fail-closed switches, disconnected Response Guard. Post-cleanup: backups/bale_crm_2_t200_execution2508_postcleanup_2026-10-14.json.
 
-## T-200-R — valid domain_configs.source fallback regression after source normalization — PASS (Execution 2509; 2026-10-14)
+## Prior test — T-200-R valid domain_configs.source fallback regression after source normalization — PASS (Execution 2509; 2026-10-14)
 
 - Fresh patched clean baseline: backups/bale_crm_2_t200r_pretest_clean_baseline_2026-10-14.json.
 - Fixture: data_sources.service_catalog.source_name="" and source="", with domain_configs.service_catalog.source="synthetic_service_catalog"; full readiness metadata retained.
