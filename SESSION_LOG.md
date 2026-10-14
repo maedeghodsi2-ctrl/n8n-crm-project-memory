@@ -1,3 +1,13 @@
+## Latest checkpoint — T-238 PASS: full Planner → Task Generator → Enforcer tie-intersection regression; cleanup verified (Execution 2549; 2026-10-14)
+
+- Reused T-237's two synthetic relation rules targeting `service_catalog`: both had non-empty related_* relevance signals and shared `car="مدل X7"`; only the asset-origin rule supplied `category="سرویس عمومی A"`. User request was explicitly only for service related to `قطعه مرتبط D2`.
+- **PASS — 20/20 assertions.** Planner emitted `service_catalog|required` and one assigned `service_request`; Task Generator emitted exactly one service task, preserved explicit `related_product="قطعه مرتبط D2"`, and did not invent category. Enforcer added shared `car="مدل X7"` and omitted one-sided category.
+- Execution 2549 succeeded (2026-10-14T21:53:47.083Z–21:53:52.059Z). Executed only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2, Task Generator Agent and Enforcer. Enforcer output was terminal; no retrieval/integration ran.
+- Pretest snapshot: `backups/bale_crm_2_t238_pretest_live_snapshot_2026-10-14.json`; pre-execution snapshot: `backups/bale_crm_2_t238_preexecution_full_path_partial_relation_intersection_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t238_execution2549_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final live version `02435a71-68ac-4b42-9856-a41a6a2ac4b5`, updatedAt `2026-10-14T21:55:55.580Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node/connection parity with T-237 post-cleanup baseline including exact If.main order, TEMP disabled/original code/routes restored, Enforcer→Merge4 restored, fail-closed Switch outputs intact and Response Guard output disconnected. Post-cleanup snapshot: `backups/bale_crm_2_t238_execution2549_postcleanup_2026-10-14.json`.
+
+---
+
 ## Latest checkpoint — T-237 PASS: only constraints common to tied candidates are emitted; cleanup verified (Execution 2548; 2026-10-14)
 
 - The synthetic service task had explicit `related_product="قطعه مرتبط D2"`. Two best relation candidates shared car `مدل X7` but only one had category `سرویس عمومی A`.
