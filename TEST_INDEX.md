@@ -1,12 +1,17 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-231 PASS: Enforcer recovers missing relation filters; cleanup verified (Execution 2542)
+## Latest checkpoint — T-233 PASS: tied relation rules emit only shared constraints; cleanup verified (Execution 2544)
 
-- T-230 isolated Enforcer with a synthetic task containing only `related_product="قطعه مرتبط D2"`; it omitted relation-derived category `سرویس عمومی` and car `مدل X7` because no candidate scored. The category scorer incorrectly matched against sourceDomain; the related-product default conflicted with the explicit target value.
-- T-231 changed only Enforcer JS. It now treats a non-empty mapped `related_*` target filter as a relation signal even when its explicit value differs from the rule default and scores target-prefixed fields using targetDomain.
-- PASS 10/10: Enforcer added category/car, preserved explicit related_product, returned valid JSON with one required service task and empty optional_domains. Only TEMP input, Merge3 and Enforcer ran.
-- Cleanup PASS at `41e1c07f-a216-4329-ac61-36f2f5b8400e`, 72 nodes / 90 edges, inactive/unpublished, full baseline parity except approved Enforcer code change, TEMP disabled and original routes restored.
-- Evidence: `backups/bale_crm_2_t231_pretest_enforcer_candidate_selection_2026-10-14.json`; `backups/bale_crm_2_t231_postpatch_preexecution_snapshot_2026-10-14.json`; `backups/bale_crm_2_t231_preexecution_enforcer_fix_verification_2026-10-14.json`; `backups/bale_crm_2_t231_execution2542_precleanup_2026-10-14.json`; `backups/bale_crm_2_t231_execution2542_postcleanup_2026-10-14.json`.
+- Two synthetic relation rules targeted `service_catalog` and tied via explicit `related_product="قطعه مرتبط D2"`. Both shared category `سرویس عمومی`, while car conflicted (`مدل X7` vs `مدل Y9`).
+- PASS 16/16: Enforcer added shared category, preserved explicit related_product, left car absent, returned one valid required service task and empty optional_domains. Only TEMP input, Merge3 and Enforcer ran.
+- Cleanup PASS at `ec025ffe-fd43-4c9e-8db7-464e2bda5d1a`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t233_preexecution_relation_candidate_tie_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_precleanup_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-232 PASS: full Planner→Task Generator→Enforcer path preserves relation defaults (Execution 2543)
+
+- Planner selected service_catalog|required. Task Generator preserved explicit `related_product="قطعه مرتبط D2"` but omitted category/car; Enforcer supplied `category="سرویس عمومی"` and `car="مدل X7"`.
+- PASS 15/15. No retrieval/integration nodes ran. Cleanup PASS at `260f1654-e0d5-409b-af9c-0e773f595a96`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t232_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t232_preexecution_full_path_enforcer_fix_2026-10-14.json`; `backups/bale_crm_2_t232_execution2543_precleanup_2026-10-14.json`; `backups/bale_crm_2_t232_execution2543_postcleanup_2026-10-14.json`.
 
 ## Prior checkpoint — T-230 Enforcer failed to recover missing relation filters; cleanup verified (Execution 2541)
 
