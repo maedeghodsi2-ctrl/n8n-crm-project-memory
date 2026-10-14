@@ -1,6 +1,19 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-207 PASS; explicit category overrides conflicting relation rule; cleanup verified (2026-10-14)
+## Latest checkpoint — T-208–T-210: optional-target category precedence inconsistent in 1 of 3 trials; cleanup verified (2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched. No prompt/model change was made during T-208–T-210.
+- The tested optional-target fixture had `asset_catalog|required`, `service_catalog|optional`, `policy_catalog|optional`; all sources were valid. The relation rule proposed `category="تعویض و سرویس"` while the current User_Message explicitly requested `category="نصب و تعویض"`.
+- **T-208 / Execution 2518 — FAIL:** task roles, filters `car="پژو 206"` and `related_product="روغن موتور"`, and `optional_domains=["service_catalog","policy_catalog"]` were correct, but the service category incorrectly followed the rule default `تعویض و سرویس`.
+- **T-209 / Execution 2519 — PASS on repeat:** same fixture, unchanged prompt/model; explicit category won and car/related_product plus optional_domains were correct.
+- **T-210 / Execution 2520 — PASS on third trial:** same fixture and unchanged prompt/model; explicit category won again and all expected filters/roles were correct.
+- Conclusion: this is an observed output inconsistency (one mismatch in three identical trials), not a deterministic result. Source trim and domain-isolation rules remain unchanged. Next T-211 is a single systemMessage-only clarification of precedence: explicit current-request values win over conflicting relation-rule defaults for both required and optional target tasks; non-conflicting relation-derived filters must remain. Then test optional and required target variants.
+- **Cleanup/read-back PASS after every trial:** latest live version `5a55546d-0f31-427b-b97f-5df9941fa92f`, updatedAt `2026-10-14T14:58:25.058Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node/connection parity; TEMP nodes disabled and original code/routes restored; source trim and domain-isolation changes preserved; Customer State cap 768, fail-closed Switch outputs, Response Guard disconnected.
+- T-208 evidence: `backups/bale_crm_2_t208_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t208_preexecution_optional_target_2026-10-14.json`; `backups/bale_crm_2_t208_execution2518_precleanup_2026-10-14.json`; `backups/bale_crm_2_t208_execution2518_postcleanup_2026-10-14.json`.
+- T-209 evidence: `backups/bale_crm_2_t209_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t209_preexecution_repeat_optional_conflict_2026-10-14.json`; `backups/bale_crm_2_t209_execution2519_precleanup_2026-10-14.json`; `backups/bale_crm_2_t209_execution2519_postcleanup_2026-10-14.json`.
+- T-210 evidence: `backups/bale_crm_2_t210_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t210_preexecution_third_optional_conflict_2026-10-14.json`; `backups/bale_crm_2_t210_execution2520_precleanup_2026-10-14.json`; `backups/bale_crm_2_t210_execution2520_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-207 PASS; explicit category overrides conflicting relation rule; cleanup verified (2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
 - **T-207 / Execution 2517 PASS:** current User_Message explicitly requested service category `نصب و تعویض`; configured relation rule proposed `تعویض و سرویس`. Actual model input retained all three domains and the conflicting relation rule. The service task selected the explicit value `category="نصب و تعویض"`, not the relation default.
