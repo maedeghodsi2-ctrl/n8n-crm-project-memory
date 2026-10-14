@@ -1,6 +1,17 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-199 whitespace-only source_name characterization (Execution 2507); cleanup verified (2026-10-14)
+## Latest checkpoint — T-200 whitespace normalization applied; T-200-R fallback regression PASS; cleanup verified (2026-10-14)
+
+- T-200 made one generic change to Task Generator Agent.parameters.text: source declarations that are strings are checked after trim(); non-string values retain Boolean truthiness. Task Generator systemMessage, model, temperature, graph architecture and other nodes were unchanged.
+- Execution 2508 confirmed the patched source gate excludes service_catalog from available_domains when source_name contains only spaces, source is empty, and domain-config source is absent.
+- **Semantic limitation in Agent output:** although the actual model input excluded service_catalog and there was no service task, the Asset task mission still mentioned both the asset and the unavailable service; its filters were empty. Classification: source-gate behavior verified, but Agent output is not a full PASS. No prompt change has been made; next T-201 is a single reproduction test before any prompt adjustment.
+- T-200-R / Execution 2509 passed the valid-fallback regression: source_name/source both empty while domain_configs.service_catalog.source is valid. The model input included service_catalog and the Agent returned exactly three valid tasks with optional_domains=["policy_catalog"].
+- Cleanup verified after both executions. Latest live version: 7bf5c57b-d122-4601-b679-7fa6bbd5af1e; inactive/unpublished, zero triggers, 72 nodes / 90 edges. Complete node/connection parity with the patched clean baseline; both TEMP nodes disabled, original code/routes restored, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected. The source-normalization patch remains.
+- T-200 snapshots: backups/bale_crm_2_t200_prepatch_clean_baseline_2026-10-14.json; backups/bale_crm_2_t200_postpatch_clean_pretest_2026-10-14.json; backups/bale_crm_2_t200_preexecution_whitespace_fixture_2026-10-14.json; backups/bale_crm_2_t200_execution2508_precleanup_2026-10-14.json; backups/bale_crm_2_t200_execution2508_postcleanup_2026-10-14.json.
+- T-200-R snapshots: backups/bale_crm_2_t200r_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t200r_preexecution_fixture_applied_2026-10-14.json; backups/bale_crm_2_t200r_execution2509_precleanup_2026-10-14.json; backups/bale_crm_2_t200r_execution2509_postcleanup_2026-10-14.json.
+- Next T-201: repeat the same synthetic request once with service_catalog excluded by source normalization; inspect the actual input projection and output mission. Do not change systemMessage until the leakage is reproduced.
+
+## Historical checkpoint — T-199 whitespace-only source_name characterization (Execution 2507); cleanup verified (2026-10-14)
 
 - Observed: with service_catalog source_name consisting of three spaces, data_sources.source empty and domain_configs.service_catalog.source absent, the current expression admitted service_catalog because JavaScript treats whitespace strings as truthy. The recorded model input included service_catalog in available_domains and the Agent emitted its task.
 - No production predicate, prompt or model change was made. This is a characterization, not a contract PASS/FAIL; whitespace-only source identifiers should be treated as missing unless the project schema documents otherwise.
@@ -8,7 +19,7 @@
 - Snapshots: backups/bale_crm_2_t199_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t199_preexecution_fixture_applied_2026-10-14.json; backups/bale_crm_2_t199_execution2507_precleanup_2026-10-14.json; backups/bale_crm_2_t199_execution2507_postcleanup_2026-10-14.json.
 - Next T-200: trim-check source declaration strings before applying the source fallback, then verify whitespace-only rejection and regress T-198. Keep the change generic and limited to the existing readiness expression.
 
-## Prior checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
+## Historical checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
 
 - **T-198 PASS / Execution 2506:** tested both `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, with truthy `domain_configs.service_catalog.source="synthetic_service_catalog"`. The service domain retained record_id, retrieval, filter_fields, result_fields and task_types.
 - Execution succeeded in manual mode at 2026-10-14T12:02:13.165Z–12:02:16.093Z (2.928 seconds). Valid JSON contained exactly three tasks: `asset_catalog|required` / Name `دفتر سبز A4`; `service_catalog|required` / Name `بررسی سیستم ترمز`; `policy_catalog|optional` / Name `سیاست بازپرداخت`. `optional_domains=["policy_catalog"]`.
