@@ -1,6 +1,20 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-200 source normalization and valid fallback regression (Executions 2508–2509; 2026-10-14)
+## Latest task-generation validation — T-202 through T-204; source normalization and domain isolation (2026-10-14)
+
+The Task Generator now normalizes string source declarations with trim() before treating them as configured. It also has one generic DOMAIN ISOLATION (STRICT) systemMessage rule: a request for an unavailable/unselected domain must not be transferred into another task's mission or filters.
+
+T-201 / Execution 2510 reproduced mission leakage: the actual input excluded service_catalog, but its request was moved into the asset mission. T-202 / Execution 2511 passed after adding the single generic systemMessage rule: the same whitespace-only source case produced only asset|required and policy|optional tasks, and the asset mission contained only asset intent.
+
+Negative and positive source-readiness regressions after both changes:
+- T-204 / Execution 2514 PASS: all service source declarations empty/absent; actual model input excluded service_catalog, and output contained only asset|required and policy|optional with no mission leakage.
+- T-202-R / Execution 2512 PASS: valid domain_configs.source admitted service_catalog when data_sources fields were empty.
+- T-203 / Execution 2513 PASS: valid data_sources.source admitted service_catalog when source_name was empty and domain-config source absent.
+All positive regressions returned three valid tasks with roles preserved and optional_domains=["policy_catalog"].
+
+Every test output stopped at Task Generator Agent; no retrieval or customer-facing final response was exercised. Cleanup/read-back PASS at final version `868fcac1-e855-4af9-85d6-565795bdc573`: 72 nodes / 90 edges, inactive/unpublished, both TEMP nodes disabled, original code/routes restored, Customer State cap 768, fail-closed Switch outputs, disconnected Response Guard. Next planned test T-205 rechecks non-empty source_name fallback after these two changes; it has not been run.
+
+## Prior task-generation validation — T-200 source normalization and valid fallback regression (Executions 2508–2509; 2026-10-14)
 
 The source readiness calculation now requires string source declarations to remain non-empty after trim(); non-string truthiness behavior is unchanged. T-200 Execution 2508 confirmed that a whitespace-only data_sources.source_name is excluded from available_domains when source is empty and domain-config source is absent. The model input contained only asset_catalog and policy_catalog. However, Agent output still moved the service request text into the asset task mission (with empty filters); this is a semantic limitation, not a source-gate failure. No Agent systemMessage change has been made yet; T-201 will reproduce the behavior before any prompt change.
 
