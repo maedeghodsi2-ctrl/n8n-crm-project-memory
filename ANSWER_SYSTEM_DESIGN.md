@@ -1,14 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-224 PASS: generic regression validates Planner request ownership and role semantics (Execution 2535; 2026-10-14)
+## Latest task-generation diagnostic — T-225 PASS: unsupported record requests fail closed (Execution 2536; 2026-10-14)
 
-T-224 used a new synthetic vocabulary rather than the prior oil/vehicle/A4/warranty items. The validated Planner systemMessage produced correct assignments for a generic primary asset, related service, and separate policy; required/optional roles were correct as well. The unchanged Task Generator emitted exactly three tasks and passed all 18 assertions. Explicit service related_product overrode the conflicting relation default, while the category/car and asset/policy Name filters were exact.
+T-225 tested a supported asset request, a supported policy request and a separate unsupported record type. The actual Planner emitted assigned owner domains for supported records and `owner_domain=null` plus `assignment_status="unresolved"` for the unsupported request. The unchanged Task Generator omitted that request entirely and created only the two supported tasks. All 16 assertions passed.
 
-Cleanup passed at version `b129aaf1-4acc-454a-9b34-2c06e8838a33`: 72 nodes / 90 connections, inactive/unpublished, exact node/config/connection parity with T-223 post-cleanup baseline, TEMP disabled, original code/routes and If connection order restored. The approved Planner systemMessage remains; Task Generator/model unchanged.
+Cleanup passed at version `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`: 72 nodes / 90 edges, inactive/unpublished, exact node/config/connection parity with T-224 baseline, TEMP disabled, original code/routes and If connection order restored, fail-closed guards intact.
 
-Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
+Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
 
-Next: T-225 should test fail-closed ownership for an unsupported independent request type; no request should be reassigned to an unrelated domain.
+Next test T-226 should verify that a product mentioned solely as a service's related_product constraint does not create an independent asset-domain request.
+
+## Prior task-generation diagnostic — T-224 generic supported-domain regression (Execution 2535)
 
 ## Prior task-generation diagnostic — T-223 PASS: Planner generates correct owner assignments and domain roles in the real handoff path (Execution 2534)
 
