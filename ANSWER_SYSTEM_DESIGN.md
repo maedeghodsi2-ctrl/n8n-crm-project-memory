@@ -1,14 +1,18 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-222: ownership handoff works; required/optional role classification mismatches (Execution 2533; 2026-10-14)
+## Latest task-generation diagnostic — T-223 PASS: Planner generates correct owner assignments and domain roles in the real handoff path (Execution 2534; 2026-10-14)
 
-T-222 changed only Planner's systemMessage to require `request_assignments`, then exercised the actual Planner → Merge3 → Task Generator path using synthetic data. The model received the full current message and available domains, produced the correct owner assignments for oil, separate service, design office A4 and warranty policy, and the unchanged Task Generator produced correctly separated missions/filters including `Name="سیاست ضمانت"`.
+T-223 preserved the request-assignment behavior from T-222 and added a generic main-action-vs-ancillary role rule to the Planner systemMessage. In the actual Planner → Merge3 → Task Generator path, Planner returned `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]` and four correct request-owner assignments.
 
-The remaining mismatch is role classification: Planner returned all three domains as required and no optional domains, so Task Generator faithfully marked service and policy as required. The input projection does not provide `domain_configs` or `field_mappings` to Planner, but the assignment names still came out correctly. This is a new, narrower defect than the T-216–T-220 mission leakage.
+The unchanged Task Generator produced exactly three valid tasks, with asset mission covering motor oil and design office A4, service role optional with `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`, and policy role optional with exact `Name="سیاست ضمانت"`. All 15 assertions passed. Actual input did not include domain_configs or field_mappings in the Planner projection, yet ownership and role classification passed this fixture.
 
-Cleanup passed at version `a87a5111-9433-4bac-a7aa-4ffb7d4e90b5`: 72 nodes / 90 connections, inactive/unpublished, exact node/connection parity with T-221 baseline, TEMP disabled and original code/routes restored; Planner prompt was reverted and Task Generator prompt/model were untouched. Evidence is in the five `backups/bale_crm_2_t222_...` snapshots.
+Cleanup passed at version `ba811aa0-8eda-4119-89bd-0bca369e733a`: inactive/unpublished, 72 nodes / 90 connections, exact node/config/connection parity with the post-prompt baseline, TEMP disabled and original routes/code restored. Only the approved Planner systemMessage change remains; Task Generator prompt/model are unchanged.
 
-T-223 should make only a Planner systemMessage role-semantics change: required means necessary for the main action; independently requested extras are optional unless needed to complete the main action. Preserve request ownership behavior and do not change Task Generator/model/graph.
+Evidence: `backups/bale_crm_2_t223_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_postprompt_pretest_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_preexecution_role_classification_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_precleanup_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_postcleanup_2026-10-14.json`.
+
+Next: use a generic regression fixture in T-224 to confirm ownership and role semantics across a different main/ancillary request shape before changing the Planner input projection.
+
+## Prior task-generation diagnostic — T-222: ownership handoff works; required/optional role classification mismatches (Execution 2533; 2026-10-14)
 
 ## Prior task-generation diagnostic — T-221 PASS: explicit request owner handoff fixes cross-domain mission assignment (Execution 2532)
 
