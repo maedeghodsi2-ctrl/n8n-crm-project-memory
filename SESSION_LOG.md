@@ -1,4 +1,17 @@
-## T-205 — non-empty data_sources.source_name fallback after generic fixes — PASS; cleanup verified (Execution 2515; 2026-10-14)
+## T-206 — configured relation filters preserved after domain-isolation rule — PASS; cleanup verified (Execution 2516; 2026-10-14)
+
+- Fresh baseline matched T-205 post-cleanup: 72 nodes / 90 edges, inactive/unpublished, complete node/config/connection parity. Snapshot: `backups/bale_crm_2_t206_pretest_clean_baseline_2026-10-14.json`.
+- Reused the established T-179 relation-rule fixture structure, adapted to synthetic asset_catalog → service_catalog, with policy_catalog optional. Request covered motor oil for Peugeot 206, oil-change labor, a design-office A4 notebook, and warranty policy. The configured rule declared `asset_catalog_name="روغن موتور"`, `service_catalog_category="تعویض و سرویس"`, `related_product="روغن موتور"`; target filter aliases were category, car, related_product.
+- Pre-execution fixture and terminal Agent wiring read-back passed: `backups/bale_crm_2_t206_preexecution_relation_fixture_2026-10-14.json`.
+- **Execution 2516 PASS:** manual success 2026-10-14T14:29:45.930Z–14:29:50.847Z. Actual model input retained all three selected/available domains and the relation rule. Valid JSON contained exactly asset|required, service|required, policy|optional tasks; service filters were `category="تعویض و سرویس"`, `car="پژو 206"`, `related_product="روغن موتور"`; `optional_domains=["policy_catalog"]`. Asset and policy did not inherit service-only filters and task missions remained domain-specific.
+- Last executed node was Task Generator Agent. Only TEMP trigger/input, Groq Chat Model2 and Task Generator Agent ran. No downstream retrieval, real CRM/Sheets/Qdrant I/O, outbound message, activation or publication.
+- Pre-cleanup execution snapshot: `backups/bale_crm_2_t206_execution2516_precleanup_2026-10-14.json`.
+- **Cleanup/read-back PASS:** final version `986a0185-5a85-413a-a3a4-c2acc2a7f844`, updatedAt `2026-10-14T14:30:58.707Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections match the clean baseline; both TEMP nodes disabled, original input code/routes restored, source trim predicate and domain-isolation systemMessage retained, Customer State cap 768, fail-closed Switch outputs, Response Guard disconnected. Post-cleanup snapshot: `backups/bale_crm_2_t206_execution2516_postcleanup_2026-10-14.json`.
+- **Next T-207 (not run):** explicit current-request service category vs conflicting configured relation-rule category; reuse the T-180 conflict-precedence pattern, no prompt/model edits.
+
+---
+
+## Prior test — T-205 non-empty data_sources.source_name fallback after generic fixes — PASS; cleanup verified (Execution 2515; 2026-10-14)
 
 - Fresh clean baseline matched T-204 post-cleanup exactly, 72 nodes / 90 edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t205_pretest_clean_baseline_2026-10-14.json`.
 - Synthetic fixture: `data_sources.service_catalog.source_name="synthetic_service_catalog"`, `data_sources.source=""`, and `domain_configs.service_catalog.source` absent; full readiness metadata retained.
