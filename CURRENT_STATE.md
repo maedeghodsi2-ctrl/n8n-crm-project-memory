@@ -1,13 +1,22 @@
 # CURRENT STATE — n8n CRM
 
-## T-224 — PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535; 2026-10-14)
+## Latest checkpoint — T-225 PASS: unsupported request fails closed; cleanup verified (Execution 2536; 2026-10-14)
 
-- Used a generic synthetic message with primary record `کالای نمونه C1`, optional service related to `قطعه مرتبط D2`, and optional policy `بازگشت نمونه R1`; relation default `related_product="کالای نمونه C1"` conflicted with the explicit request.
-- Actual Planner returned `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]`, with three correct assignments. This used the validated T-223 role/assignment prompt; Planner projection still omitted domain_configs and field_mappings.
-- **PASS — 18/18 assertions.** Exactly three tasks with correct roles; asset `Name="کالای نمونه C1"`; service `related_product="قطعه مرتبط D2"`, `category="سرویس عمومی"`, `car="مدل X7"`; policy `Name="سیاست بازگشت نمونه R1"`; correct optional_domains and no cross-domain leakage.
-- Execution 2535 succeeded (2026-10-14T19:11:34.846Z–19:11:41.341Z). Only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2 and Task Generator Agent ran; no retrieval/integration node ran.
-- **Cleanup PASS:** final version `b129aaf1-4acc-454a-9b34-2c06e8838a33`, updatedAt `2026-10-14T19:13:13.605Z`, inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity with T-223 baseline, TEMP disabled, original code/routes and If connection order restored. Approved Planner systemMessage remains; Task Generator/model unchanged.
+- Generic synthetic request contained a supported primary asset, a separate supported policy and unsupported record type `رویداد رهگیری محموله R9`.
+- Planner returned correct owner assignments for supported records and `owner_domain=null`, `assignment_status="unresolved"` for the unsupported record. Task Generator emitted only two supported tasks; the unsupported record appeared in no mission/filter.
+- **PASS — 16/16 assertions.** Correct assignments, null/unresolved handling, no invented owner, task roles, optional_domains, exact asset/policy Name filters and terminal Task Generator output.
+- Execution 2536 succeeded (2026-10-14T19:19:12.993Z–19:19:18.144Z). Only TEMP Trigger/Input, Planner model/agent, Merge3 and Task Generator model/agent ran; no retrieval/integration node executed.
+- Cleanup PASS at live version `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`, updatedAt `2026-10-14T19:27:27.267Z`: inactive/unpublished, 72 nodes / 90 edges, all node objects/connections match T-224 clean baseline, both TEMP nodes disabled, original TEMP code/routes and original If connection order restored, fail-closed Switch outputs intact.
+- Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-224 PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535; 2026-10-14)
+
+- Generic synthetic request used primary asset `کالای نمونه C1`, separately requested service related to `قطعه مرتبط D2`, and policy `بازگشت نمونه R1`.
+- Planner returned three correct owner assignments and roles; Task Generator passed 18/18 assertions, including explicit related_product precedence, category/car relation defaults, exact asset/policy filters, optional_domains and no cross-domain leakage.
+- Cleanup PASS at version `b129aaf1-4acc-454a-9b34-2c06e8838a33`, inactive/unpublished, 72 nodes / 90 edges, exact configuration/graph parity, TEMP disabled and original code/routes restored.
 - Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
+
+
 
 ## Prior checkpoint — T-223 PASS: Planner generates correct owner assignments and required/optional roles (Execution 2534; 2026-10-14)
 
