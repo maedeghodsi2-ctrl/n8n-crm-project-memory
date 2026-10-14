@@ -1,12 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-228 partial pass: relation-derived category/car omitted by direct Task Generator run (Execution 2539)
+## Latest checkpoint — T-231 PASS: Enforcer recovers missing relation filters; cleanup verified (Execution 2542)
 
-- The Task Generator received a direct synthetic input with only `service_catalog|required`, `request_kind="service_request"`, relation rule category `سرویس عمومی`, car `مدل X7`, explicit related_product `قطعه مرتبط D2` and default `کالای نمونه C1`.
-- **12/14 assertions passed.** One service task and explicit related_product were correct, but category/car were omitted even though both values and mappings were present in the actual model input.
-- Only TEMP Trigger/Input, Groq Chat Model2 and Task Generator ran. No Planner, Merge3, Enforcer or retrieval/integration node ran.
-- Cleanup PASS at `51e96e7f-7590-4048-95ef-b202664e4946`, inactive/unpublished, 72 nodes / 90 edges, exact baseline parity, TEMP disabled and original routes restored.
-- Evidence: `backups/bale_crm_2_t228_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t228_preexecution_task_generator_relation_filter_isolation_2026-10-14.json`; `backups/bale_crm_2_t228_execution2539_precleanup_2026-10-14.json`; `backups/bale_crm_2_t228_execution2539_postcleanup_2026-10-14.json`.
+- T-230 isolated Enforcer with a synthetic task containing only `related_product="قطعه مرتبط D2"`; it omitted relation-derived category `سرویس عمومی` and car `مدل X7` because no candidate scored. The category scorer incorrectly matched against sourceDomain; the related-product default conflicted with the explicit target value.
+- T-231 changed only Enforcer JS. It now treats a non-empty mapped `related_*` target filter as a relation signal even when its explicit value differs from the rule default and scores target-prefixed fields using targetDomain.
+- PASS 10/10: Enforcer added category/car, preserved explicit related_product, returned valid JSON with one required service task and empty optional_domains. Only TEMP input, Merge3 and Enforcer ran.
+- Cleanup PASS at `41e1c07f-a216-4329-ac61-36f2f5b8400e`, 72 nodes / 90 edges, inactive/unpublished, full baseline parity except approved Enforcer code change, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t231_pretest_enforcer_candidate_selection_2026-10-14.json`; `backups/bale_crm_2_t231_postpatch_preexecution_snapshot_2026-10-14.json`; `backups/bale_crm_2_t231_preexecution_enforcer_fix_verification_2026-10-14.json`; `backups/bale_crm_2_t231_execution2542_precleanup_2026-10-14.json`; `backups/bale_crm_2_t231_execution2542_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-230 Enforcer failed to recover missing relation filters; cleanup verified (Execution 2541)
 
 ## Prior checkpoint — T-227 partial pass: request kind fixed; relation-derived filters omitted; cleanup verified (Execution 2538; 2026-10-14)
 
