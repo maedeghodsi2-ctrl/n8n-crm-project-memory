@@ -1,4 +1,16 @@
-## T-198 — data_sources source fields empty; domain_configs.source fallback — PASS; cleanup verified (Execution 2506; 2026-10-14)
+## T-199 — whitespace-only source_name truthiness characterization — OBSERVED; cleanup verified (Execution 2507; 2026-10-14)
+
+- Scope: only bale_crm 2 / 5JoiNHqrA5YFLnYS; legacy workflow untouched. No production predicate or model prompt was changed.
+- Fixture: data_sources.service_catalog.source_name="   " (three spaces), data_sources.service_catalog.source=""; domain_configs.service_catalog.source absent; full readiness metadata present. All values synthetic.
+- Observed behavior: current source predicate accepted service_catalog. The recorded model input had available_domains=["asset_catalog","service_catalog","policy_catalog"] and retained the whitespace-only source_name. Agent output also included service_catalog|required. Execution 2507 succeeded in manual mode 2026-10-14T12:06:51.616Z–12:06:55.207Z; last node Task Generator Agent. Only TEMP trigger/input, Groq Chat Model2, and Task Generator Agent ran.
+- This is a characterization result, not a contract PASS/FAIL. JavaScript truthiness treats a whitespace-only string as true, so the current predicate can consider it configured. The intended config contract should treat a whitespace-only source identifier as absent unless there is explicit evidence that whitespace is meaningful. No predicate change was made in T-199.
+- Pretest baseline: backups/bale_crm_2_t199_pretest_clean_baseline_2026-10-14.json; fixture/pre-execution readback: backups/bale_crm_2_t199_preexecution_fixture_applied_2026-10-14.json; pre-cleanup execution evidence: backups/bale_crm_2_t199_execution2507_precleanup_2026-10-14.json; post-cleanup snapshot: backups/bale_crm_2_t199_execution2507_postcleanup_2026-10-14.json.
+- Cleanup/read-back PASS: final live version 0d840d00-9dd1-4816-9bc3-c4d25805f34e, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match the clean T-199 baseline exactly; TEMP nodes disabled and original code/routes restored; Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Next T-200: one generic source-declaration normalization change so whitespace-only strings count as empty, followed by a whitespace rejection test and a T-198 valid fallback regression.
+
+---
+
+## Prior test — T-198 data_sources source fields empty; domain_configs.source fallback — PASS; cleanup verified (Execution 2506; 2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
 - Fresh live state matched the T-197 post-cleanup baseline exactly (72 nodes / 90 edges, all node objects and connections equal, inactive/unpublished, zero triggers, both TEMP nodes disabled). Fresh T-198 baseline: `backups/bale_crm_2_t198_pretest_clean_baseline_2026-10-14.json`.
