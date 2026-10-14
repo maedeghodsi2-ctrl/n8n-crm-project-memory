@@ -1,6 +1,18 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-202 through T-204; source normalization and domain isolation (2026-10-14)
+## Latest task-generation validation — T-205 PASS; source_name fallback after generic fixes (Execution 2515; 2026-10-14)
+
+The Task Generator source-presence calculation uses trim() for string source declarations, and the Agent systemMessage includes the generic DOMAIN ISOLATION (STRICT) rule.
+
+T-205 / Execution 2515 tested a non-empty data_sources.service_catalog.source_name with data_sources.source empty and domain_configs.service_catalog.source absent. The actual model input included asset_catalog, service_catalog and policy_catalog. Output was valid JSON with exactly three tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`, and the service request remained out of the asset mission.
+
+The source fallback matrix after the two changes is covered by T-202-R (valid domain_configs.source), T-203 (valid data_sources.source), T-205 (non-empty source_name), and T-204 (all service source declarations empty/absent). T-202 fixed cross-domain mission leakage reproduced in T-201 by adding one generic systemMessage instruction. Each test used a terminal Task Generator output; this validates task projection/generation only, not actual retrieval or final customer-facing response behavior.
+
+Cleanup/read-back PASS after T-205 at version `5eb18be0-efb1-4242-861d-02b2a2c72eaa`: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled/original routes restored, source normalization and domain-isolation rule retained, fail-closed Switch outputs and disconnected Response Guard.
+
+Next planned test T-206 reuses the prior configured relation-rule fixture to verify filter preservation after domain isolation. It has not been run.
+
+## Prior task-generation validation — T-202 through T-204; source normalization and domain isolation (2026-10-14)
 
 The Task Generator now normalizes string source declarations with trim() before treating them as configured. It also has one generic DOMAIN ISOLATION (STRICT) systemMessage rule: a request for an unavailable/unselected domain must not be transferred into another task's mission or filters.
 
