@@ -24,3 +24,16 @@ An empty `data_sources.service_catalog.source_name` should not block the domain 
 5. Execute only after exact fixture, terminal Agent output, unchanged prompt/model, and all fail-closed guards pass read-back.
 
 Never publish/activate or access real customer data, CRM, Google Sheets, Qdrant, or send messages.
+
+
+## Subsequent read-back — baseline is clean; mutation did not apply
+
+After the first update error, a fresh live read confirmed the original baseline was still present. One controlled retry was attempted only after that read-back, but it also returned `UNAVAILABLE: Connection failed`. A further live read then confirmed:
+- live version remains `ad46d033-4acb-4164-b514-9ede9bc62064`
+- inactive / unpublished, 72 nodes / 90 edges
+- TEMP nodes still disabled
+- original TEMP Input code restored
+- `TEMP Caller Test Input → Identify Business` and `Task Generator Agent → Enforce Configured Relation Filters` both present
+- no T-197 execution was started
+
+Thus the T-197 fixture **was not applied**. Stop further writes until the n8n connection stabilizes; then start with a fresh read and compare to the stored pretest snapshot. T-197 remains blocked before execution.
