@@ -1,25 +1,22 @@
-# NEXT ACTION — T-198: valid configured-source fallback when higher-priority source values are empty
+# NEXT ACTION — T-199: whitespace-only source declaration characterization
 
-## Latest state — T-197 PASS / Execution 2505; cleanup verified (2026-10-14)
+## Latest state — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
 
-- **T-197 PASS / Execution 2505:** `data_sources.service_catalog.source_name=""` with valid `data_sources.service_catalog.source="synthetic_service_catalog"`; `domain_configs.service_catalog.source` absent. Full readiness metadata was present.
-- Execution succeeded in manual mode at 2026-10-14T11:53:05.315Z–11:53:10.356Z. Exactly three valid tasks were returned (asset|required, service|required, policy|optional), and `optional_domains=["policy_catalog"]`.
-- Last node: Task Generator Agent; no downstream retrieval or real integration ran.
-- Cleanup/read-back PASS at version `a75fb022-d8e6-4257-ba96-558bdb6ad387`: inactive/unpublished, 72 nodes / 90 edges, zero triggers, both TEMP nodes disabled, original code/routes restored, Customer State cap 768, fail-closed Switch routes, disconnected Response Guard.
-- Snapshots: `backups/bale_crm_2_t197_fresh_pretest_before_fixture_2026-10-14.json`; `backups/bale_crm_2_t197_preexecution_fixture_applied_2026-10-14.json`; `backups/bale_crm_2_t197_execution2505_precleanup_2026-10-14.json`; `backups/bale_crm_2_t197_execution2505_postcleanup_2026-10-14.json`.
-- Earlier MCP connection errors are resolved; T-197 is PASS, not blocked.
+- **T-198 PASS / Execution 2506:** when both `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, the truthy `domain_configs.service_catalog.source="synthetic_service_catalog"` fallback admitted the service domain. Required asset/service and optional policy domains each produced one correct task; `optional_domains=["policy_catalog"]`.
+- Runtime: 2026-10-14T12:02:13.165Z–12:02:16.093Z, manual success; last node Task Generator Agent. No downstream retrieval or real integration ran.
+- **Cleanup/read-back PASS:** final live version `6798dd2b-6d68-494f-bbd1-a70cc7c797c8`, inactive/unpublished, 72 nodes / 90 edges, zero triggers. All node objects/connections match the fresh T-198 clean baseline; TEMP nodes disabled, original code/routes restored, fail-closed guards preserved.
+- Snapshots: `backups/bale_crm_2_t198_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t198_preexecution_fixture_applied_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_precleanup_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`.
 
-## Next action — T-198 (planned, not executed)
+## Next action — T-199 (diagnostic only; not executed)
 
-Test the final source-declaration fallback with a single synthetic fixture: both `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, while `domain_configs.service_catalog.source="synthetic_service_catalog"` is truthy. Keep the full retrieval-ready metadata (record_id, retrieval, filter_fields, result_fields, task_types), required domains `asset_catalog/service_catalog`, and optional domain `policy_catalog`.
+Hypothesis: a whitespace-only `data_sources.service_catalog.source_name="   "` may pass the current source check because JavaScript treats non-empty whitespace strings as truthy. Characterize this in one isolated synthetic run before changing any predicate:
+1. Read live state and compare against `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`; save a fresh baseline.
+2. Keep `data_sources.service_catalog.source=" "` and `domain_configs.service_catalog.source` absent, while `source_name="   "`; retain full readiness markers (`record_id`, `retrieval`, `filter_fields`, `result_fields`, `task_types`). Do not mix another source declaration into this fixture.
+3. Use the TEMP harness; preserve Task Generator prompt/systemMessage/model/temperature and keep its output terminal. Run once after exact read-back.
+4. Record the observed task inclusion/exclusion as characterization; **do not modify production predicate** in this test. The intended business contract (whether whitespace-only should count as configured) must be decided from evidence and config expectations before any fix.
+5. Restore original TEMP code/routes, disable both TEMP nodes, and verify full parity against the clean baseline: 72 nodes / 90 edges, no node/config drift, inactive/unpublished, fail-closed Switch, Response Guard disconnected.
 
-1. Read live `5JoiNHqrA5YFLnYS` and compare with `backups/bale_crm_2_t197_execution2505_postcleanup_2026-10-14.json`; save a fresh pretest snapshot before any mutation.
-2. Use the existing TEMP harness only; no new nodes. Change only the synthetic fixture and required temporary wiring. Keep Task Generator prompt/systemMessage/model/temperature unchanged and output terminal.
-3. Read back source values, config fallback, disabled states during setup, wiring, and safety guards before one manual execution.
-4. PASS requires valid JSON with exactly asset_catalog|required, service_catalog|required, policy_catalog|optional and `optional_domains=["policy_catalog"]`. If model/network fails, record BLOCKED and stop; do not change the prompt/predicate for transport failures.
-5. Restore original TEMP code/routes, disable both TEMP nodes, and verify exactly 72 nodes / 90 edges plus full node/config/connection parity with the fresh clean baseline before marking cleanup PASS.
-
-No publish/activation, live customer records, CRM/Google Sheets/Qdrant I/O or outbound messages. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains outside scope.
+No activation/publishing, live customer records, CRM/Google Sheets/Qdrant I/O, or outbound messages. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains outside scope.
 
 ---
 
@@ -29,7 +26,7 @@ Do not create new test nodes or reposition nodes unnecessarily. Keep canvas path
 
 ---
 
-## Prior checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
+## Historical checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
 
 T-190 was confirmed PASS by Execution 2483. T-195's prior Execution 2489 was blocked by Groq TLS; the controlled retry, Execution 2492, succeeded with valid JSON containing exactly three tasks (asset|required, service|required, policy|optional) and `optional_domains=["policy_catalog"]`. The Agent output was terminal; no downstream retrieval ran.
 
