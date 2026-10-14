@@ -1,12 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-217 reproduced T-216 asset-to-policy mission leakage; cleanup verified (Execution 2528)
+## Latest checkpoint — T-218 rule received by model; filter precedence passed; domain mission leakage failed; cleanup verified (Execution 2529)
 
-- Exact repeat of T-216 fixture with no prompt/model changes. Explicit `related_product="فیلتر هوا"` beat the rule default `روغن موتور`; category `تعویض و سرویس`, car `پژو 206`, roles and optional_domains were correct.
-- **Semantic failure reproduced:** asset mission only covered motor oil; policy mission included design office A4 and warranty; policy `Name="سیاست ضمانت"` filter was missing. T-216 and T-217 both failed this exact assignment/filter check.
-- Cleanup PASS at version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity, TEMP disabled/original paths restored, no prompt/model changes.
-- Evidence: `backups/bale_crm_2_t217_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t217_preexecution_exact_repeat_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_precleanup_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_postcleanup_2026-10-14.json`.
-- Next T-218: single generic systemMessage-only assignment rule, then exact-fixture regression. Preserve current predicate/model and existing rules.
+- The actual model message included `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)`, exact User_Message, selected roles/domains, source/domain configs, mappings and the relation-rule default. No missing-input/network issue.
+- PASS: valid JSON; exactly three tasks in expected role order; `optional_domains=["service_catalog","policy_catalog"]`; service filters `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; no service-only filter leakage.
+- FAIL: asset mission omitted `دفتر طراحی A4`; policy mission combined design office A4 with warranty; policy `Name="سیاست ضمانت"` missing. Classification: `PARTIAL_PASS_WITH_REPRODUCED_ASSET_TO_POLICY_MISSION_LEAKAGE`.
+- Execution 2529 ended at Task Generator Agent. No retrieval or integration downstream node ran. Model: `openai/gpt-oss-120b`, temperature 0.1.
+- Cleanup PASS at version `91bf14eb-6622-428f-9f2d-2017065b5875`, inactive/unpublished, 72 nodes / 90 edges, TEMP disabled/original code and routes restored, full connection parity and only approved systemMessage delta.
+- Evidence files: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-217 reproduced T-216 asset-to-policy mission leakage; cleanup verified (Execution 2528)
 
 ## Prior checkpoint — T-216 partial pass; related_product precedence passed, cross-domain mission assignment failed (Execution 2527; cleanup verified)
 
