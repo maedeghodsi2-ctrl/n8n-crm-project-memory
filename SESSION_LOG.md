@@ -1,3 +1,15 @@
+## T-222 — real Planner handoff produced correct owner assignments; domain-role contract mismatch; cleanup verified (Execution 2533; 2026-10-14)
+
+- T-222 changed only the existing Planner Agent `parameters.options.systemMessage` (1982 → 2767 chars) to add `request_assignments`. Actual end-to-end synthetic route: TEMP Input → Planner Agent and Merge3 input 0; Planner Agent output → Merge3 input 1; Merge3 → unchanged Task Generator. Execution 2533 succeeded; no external retrieval/integration ran.
+- Actual Planner input included the exact synthetic user message and available domain names, but no `domain_configs` or `field_mappings` in the projected JSON.
+- Planner emitted four correct assignment entries: motor oil → `asset_catalog`; related service → `service_catalog`; design office A4 → `asset_catalog`; warranty policy → `policy_catalog`. Merge3 passed `request_assignments` to Task Generator; missions/filters were correctly separated: asset mission had oil + A4; policy mission had only warranty with `Name="سیاست ضمانت"`; service filters were correct.
+- **Partial pass (13/17 assertions):** assignment handoff and mission/filter assertions passed, but Planner selected all three domains as `required_domains`, returned `optional_domains=[]`, and Task Generator consequently marked service and policy tasks required instead of optional. Remaining issue is domain-role classification, not request ownership.
+- Cleanup PASS at version `a87a5111-9433-4bac-a7aa-4ffb7d4e90b5`, updatedAt `2026-10-14T18:57:35.998Z`: inactive/unpublished, 72 nodes / 90 edges, complete node/connection parity with T-221 baseline, TEMP disabled and original code/routes restored, Planner prompt restored to pre-T-222 form and Task Generator prompt/model unchanged.
+- Evidence: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t222_preexecution_planner_assignments_2026-10-14.json`; `backups/bale_crm_2_t222_preexecution_planner_task_handoff_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_precleanup_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## Latest checkpoint — T-221 PASS: structured request-owner handoff resolves the leak; cleanup verified (Execution 2532; 2026-10-14)
 
 - With the T-219 Task Generator systemMessage and model unchanged, T-221 added only a synthetic `request_assignments` array to the fixture's Planner output. Relation default `related_product="فیلتر هوا"` already matched the explicit request, holding T-220's variable constant.
