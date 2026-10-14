@@ -1,11 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-245 PASS: conflicting aliases fail closed (Execution 2556)
+## Latest checkpoint — T-246 PASS: Unicode Yeh-equivalent aliases collapse (Execution 2557)
 
-- `Related_Product="قطعه مرتبط Z9"` conflicted with canonical `related_product="قطعه مرتبط D2"`. Enforcer raised the expected explicit conflict error. PASS 6/6.
-- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no Planner/Task Generator/retrieval/integration.
-- Cleanup PASS at `2f1d5039-100a-4398-8e21-24762c05e851`, inactive/unpublished, 72 nodes / 90 edges, exact T-244 node/connection parity, TEMP disabled/code/routes restored.
-- Evidence: `backups/bale_crm_2_t245_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t245_preexecution_conflicting_aliases_2026-10-14.json`; `backups/bale_crm_2_t245_execution2556_precleanup_2026-10-14.json`; `backups/bale_crm_2_t245_execution2556_postcleanup_2026-10-14.json`.
+- Alias value used Arabic Yeh U+064A; canonical value used Persian Yeh U+06CC. Enforcer normalized both as equal and emitted one canonical `related_product` key.
+- PASS 13/13; category/car values preserved; raw-case duplicate keys removed; only TEMP Trigger/Input, Merge3 and Enforcer ran.
+- Cleanup PASS at `1527061f-fd49-4ae4-bec7-b54ce67bd8a0`, inactive/unpublished, 72 nodes / 90 edges, exact T-245 baseline parity, TEMP off.
+- Evidence: `backups/bale_crm_2_t246_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t246_preexecution_unicode_alias_equivalence_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_precleanup_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-245 PASS: conflicting aliases fail closed (Execution 2556)
 
 ## Prior checkpoint — T-244 PASS: case-insensitive alias canonicalization (Execution 2555)
 
