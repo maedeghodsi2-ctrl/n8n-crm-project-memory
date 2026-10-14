@@ -1,11 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-222 partial pass: correct request assignments, wrong domain roles; cleanup verified (Execution 2533)
+## Latest checkpoint — T-223 PASS: actual Planner owner assignments and required/optional roles correct; cleanup verified (Execution 2534)
 
-- The actual Planner emitted four correct request assignments; Merge3 delivered them to Task Generator. Ownership/missions/filters were correct: asset oil + A4, warranty-only policy with `Name="سیاست ضمانت"`, service related_product/category/car correct.
-- Planner incorrectly chose all three domains as required and returned empty optional_domains. Final service/policy roles were therefore wrong. 13/17 assertions passed; classification `PARTIAL_PASS_ASSIGNMENT_HANDOFF_WORKS_BUT_PLANNER_DOMAIN_ROLES_MISMATCH`.
-- Cleanup PASS at `a87a5111-9433-4bac-a7aa-4ffb7d4e90b5`, inactive/unpublished, 72 nodes / 90 edges, exact parity with T-221 baseline; TEMP disabled and code/routes restored.
-- Evidence: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t222_preexecution_planner_task_handoff_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_precleanup_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_postcleanup_2026-10-14.json`.
+- Planner emitted `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]`, and four correct owner assignments. Merge3 passed the map to Task Generator.
+- PASS: 15/15 assertions; exact three task roles, asset oil + A4 mission, service filters, warranty-only policy with `Name="سیاست ضمانت"`, correct optional_domains, no service-filter leakage, terminal output.
+- Execution 2534 ran only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2 and Task Generator Agent; no retrieval/integration.
+- Cleanup PASS at `ba811aa0-8eda-4119-89bd-0bca369e733a`, inactive/unpublished, 72 nodes / 90 edges, exact node/config/connection parity except the approved Planner systemMessage change; TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t223_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_postprompt_pretest_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_preexecution_role_classification_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_precleanup_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-222 partial pass: request assignments correct, roles wrong (Execution 2533)
 
 ## Prior checkpoint — T-221 PASS: structured Planner assignment handoff fixes cross-domain leakage (Execution 2532)
 
