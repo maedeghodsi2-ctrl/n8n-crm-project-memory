@@ -1,5 +1,12 @@
 # CURRENT STATE — n8n CRM
 
+## Immediate checkpoint — T-197 mutation outcome unknown; n8n connector unavailable (2026-10-14)
+
+- T-196 / Execution 2504 remains PASS and cleanup was verified at live version `ad46d033-4acb-4164-b514-9ede9bc62064`: inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled, original code/routes restored.
+- Fresh full pretest snapshot for planned T-197 was saved: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
+- A T-197 fixture update request returned `UNAVAILABLE: Connection failed`; subsequent n8n reads and workflow search also failed. No T-197 execution was started. **Do not assume the update did or did not apply until a fresh live read succeeds.**
+- Next action: read-only inspect live `5JoiNHqrA5YFLnYS`; if fixture is present, clean it up. If the baseline is still clean, take a new pretest snapshot before any retry. See `NEXT_ACTION.md`. Do not execute, publish, access real integrations, or repeat the update blindly.
+
 ## Latest checkpoint — T-196 PASS; cleanup verified (Execution 2504; 2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains excluded.
