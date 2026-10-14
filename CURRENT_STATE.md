@@ -1,12 +1,18 @@
 # CURRENT STATE — n8n CRM
 
-## T-223 — PASS: Planner role split corrected; request ownership and task contract both correct; cleanup verified (Execution 2534; 2026-10-14)
+## T-224 — PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535; 2026-10-14)
 
-- Starting from clean T-222 baseline, changed only `Planner Agent.parameters.options.systemMessage`: retained the tested `request_assignments` output contract and added `MAIN ACTION VS ANCILLARY DOMAIN ROLES (STRICT)`.
-- Actual Planner input included both assignment and role rules and the exact synthetic request. Planner emitted `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]`, with correct assignments for motor oil → asset, separate service → service, design office A4 → asset, and warranty policy → policy.
-- **PASS — 15/15 assertions.** Task Generator received the actual Planner output via Merge3 and produced exactly three tasks: asset|required with oil + design office A4, service|optional with `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`, policy|optional with `Name="سیاست ضمانت"`. `optional_domains=["service_catalog","policy_catalog"]` was correct; output stayed terminal.
-- Execution 2534 succeeded (2026-10-14T19:04:43.995Z–19:04:52.468Z). Only TEMP Trigger, TEMP Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2 and Task Generator Agent executed.
-- **Cleanup PASS:** final live version `ba811aa0-8eda-4119-89bd-0bca369e733a`, updatedAt `2026-10-14T19:06:22.622Z`, inactive/unpublished, 72 nodes / 90 edges, exact node/config/connection parity with the post-prompt test baseline, both TEMP nodes disabled, original TEMP code/routes restored, Switch fail-closed routes and Response Guard state preserved. The validated Planner systemMessage change is retained; Task Generator/model unchanged.
+- Used a generic synthetic message with primary record `کالای نمونه C1`, optional service related to `قطعه مرتبط D2`, and optional policy `بازگشت نمونه R1`; relation default `related_product="کالای نمونه C1"` conflicted with the explicit request.
+- Actual Planner returned `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]`, with three correct assignments. This used the validated T-223 role/assignment prompt; Planner projection still omitted domain_configs and field_mappings.
+- **PASS — 18/18 assertions.** Exactly three tasks with correct roles; asset `Name="کالای نمونه C1"`; service `related_product="قطعه مرتبط D2"`, `category="سرویس عمومی"`, `car="مدل X7"`; policy `Name="سیاست بازگشت نمونه R1"`; correct optional_domains and no cross-domain leakage.
+- Execution 2535 succeeded (2026-10-14T19:11:34.846Z–19:11:41.341Z). Only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2 and Task Generator Agent ran; no retrieval/integration node ran.
+- **Cleanup PASS:** final version `b129aaf1-4acc-454a-9b34-2c06e8838a33`, updatedAt `2026-10-14T19:13:13.605Z`, inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity with T-223 baseline, TEMP disabled, original code/routes and If connection order restored. Approved Planner systemMessage remains; Task Generator/model unchanged.
+- Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-223 PASS: Planner generates correct owner assignments and required/optional roles (Execution 2534; 2026-10-14)
+
+- One Planner systemMessage change retained `request_assignments` and added strict main-vs-ancillary role semantics. Actual Planner returned asset|required and service/policy|optional with four correct owner assignments. Task Generator output passed 15/15 assertions.
+- Cleanup PASS at `ba811aa0-8eda-4119-89bd-0bca369e733a`, inactive/unpublished, 72 nodes / 90 edges, exact parity with post-prompt baseline, TEMP disabled and original paths restored.
 - Evidence: `backups/bale_crm_2_t223_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_postprompt_pretest_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_preexecution_role_classification_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_precleanup_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_postcleanup_2026-10-14.json`.
 
 ## Prior checkpoint — T-222 partial pass: correct request assignments, role classification wrong; cleanup verified (Execution 2533; 2026-10-14)
@@ -28,9 +34,9 @@
 - **Cleanup PASS:** live version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, updatedAt `2026-10-14T18:42:01.794Z`; inactive/unpublished, 72 nodes / 90 edges, all node objects and connections exactly match T-220 baseline, both TEMP nodes disabled and original code/routes restored. Task Generator prompt and model unchanged.
 - Evidence: `backups/bale_crm_2_t221_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t221_preexecution_structured_owner_handoff_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_precleanup_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_postcleanup_2026-10-14.json`.
 
-## Next checkpoint — T-224 generic regression (not started)
+## Next checkpoint — T-225 unsupported-request fail-closed regression (not started)
 
-T-223 confirms the Planner can return request_assignments and classify required/optional roles correctly using only the current message and available domain names. The next action is a generic synthetic regression to confirm that behavior beyond the specific oil/Peugeot/A4 test. No new fixture or execution has been created.
+T-224 generalized Planner request ownership and role classification across a new synthetic vocabulary. The next test verifies that a request with no selected/available owner remains unresolved and is never folded into an unrelated task. No T-225 fixture or execution has been started.
 
 ## Prior checkpoint — T-220 relation-conflict ablation did not fix leakage; cleanup verified (Execution 2531; 2026-10-14)
 
