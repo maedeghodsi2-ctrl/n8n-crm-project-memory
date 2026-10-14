@@ -1,21 +1,24 @@
-# Runtime State Override — 2026-10-14
+# Runtime State — T-195 cleanup resolved (2026-10-14)
 
-**This note overrides stale clean-state assumptions in CURRENT_STATE.md and NEXT_ACTION.md until the workflow is restored and fully read back.**
+The earlier incomplete-cleanup warning for Execution 2492 is resolved. The user manually restored the two original graph edges in n8n, then a fresh live read and baseline comparison verified the graph.
 
-## Confirmed test evidence
-- T-190 remains PASS, Execution 2483. Actual Agent output was valid JSON with exactly asset_catalog|required, service_catalog|required, policy_catalog|optional and `optional_domains=["policy_catalog"]`.
-- T-195 Execution 2492 succeeded (2026-10-14T05:08:06.255Z–05:08:10.527Z). Valid output: exactly three tasks (asset_catalog|required, service_catalog|required, policy_catalog|optional), and `optional_domains=["policy_catalog"]`. Last executed nodes were TEMP Caller Test Input, Task Generator Agent and Groq Chat Model2; output was terminal, so no downstream retrieval ran.
+## Confirmed live state
+- Workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` excluded.
+- Version: `8fb96d51-eb3c-4629-8861-4cd71c01cf66`, updatedAt `2026-10-14T05:29:28.788Z`.
+- Inactive, `activeVersionId=null`, zero triggers, 72 nodes / 90 edges.
+- Exact graph connections match `backups/bale_crm_2_t195_execution2489_retrieval_only_postcleanup_2026-10-13.json`.
+- Functional node configurations match the baseline after normalizing default code-node settings. Three canvas positions differ and are retained as user layout adjustments: Groq Chat Model2 `[1616,336]`, Task Generator Agent `[1616,112]`, Enforce Configured Relation Filters `[1888,-16]`.
+- TEMP nodes disabled; original TEMP Input code restored; `TEMP Caller Test Input → Identify Business` restored; `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` restored.
+- Customer State model cap 768; Switch outputs 3 and 5 remain fail-closed to Unsupported Domain Lookup; Response Guard disconnected.
+- Full live snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
 
-## Current workflow state — cleanup incomplete
-Latest successful read of live workflow `5JoiNHqrA5YFLnYS`:
-- versionId `cb81e6da-d815-47c8-b68d-f28f5591695a`, updatedAt `2026-10-14T05:12:07.201Z`
-- inactive, `activeVersionId=null`, 72 nodes / **88 edges** (baseline requires 72 nodes / 90 edges)
-- both TEMP nodes disabled
-- TEMP Input code restored exactly to: `return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];`
-- two baseline edges are still missing: `TEMP Caller Test Input → Identify Business` and `Task Generator Agent → Enforce Configured Relation Filters`
-- Customer State model `maxTokensToSample=768`; Switch outputs 3 and 5 still target `Unsupported Domain Lookup`; Response Guard remains disconnected.
+## Test results
+- T-190 PASS / Execution 2483 reverified: source fallback via `domain_configs.service_catalog.source`.
+- T-195 first attempt / Execution 2489 was TLS-blocked.
+- T-195 retry / Execution 2492 PASS: exactly three tasks with asset|required, service|required, policy|optional; `optional_domains=["policy_catalog"]`; valid JSON. No downstream lookup or real integration ran.
 
-Attempts to add the two original edges were blocked by tool safety checks. Do not bypass those checks or run another test. First read live state again. If edge restoration remains blocked, stop and report incomplete cleanup. Do not start T-196 or publish/activate the workflow.
+## Next action
+T-196 is the result_fields-only readiness marker test per `NEXT_ACTION.md`. Capture a new full pretest snapshot, use synthetic data and keep Task Generator output terminal, then restore original code/routes, keep TEMP nodes disabled, and require 72 nodes / 90 edges plus full read-back before calling cleanup PASS. Do not publish, send, or access real customer/CRM/Sheets/Qdrant data.
 
-Detailed record: `backups/bale_crm_2_t195_execution2492_cleanup_blocked_2026-10-14.md`.
-Verified pretest-baseline audit: `backups/bale_crm_2_t195_retry_pretest_audit_2026-10-14.md`.
+## Workflow layout / test method
+The user manually arranged the affected nodes to restore the two edges. Preserve this layout unless a specific overlap/crossing edge justifies a deliberate, separately logged position adjustment. Avoid unnecessary node additions. For isolated readiness tests, use deterministic synthetic input; using Edit Fields and executing downstream nodes can traverse unmocked business/customer context integrations, so only do that for full-path tests with side effects controlled.
