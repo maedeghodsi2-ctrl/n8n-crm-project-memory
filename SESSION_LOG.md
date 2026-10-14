@@ -1,3 +1,14 @@
+## Latest checkpoint — T-236 BLOCKED: MCP connection failed before execution could be confirmed (2026-10-14)
+
+- The no-relation-signal test fixture and terminal Enforcer-only TEMP path were staged and a full pre-execution snapshot was saved: `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`.
+- Last verified pre-execution state: live version `5c8fdbfe-4915-4cb8-8ee0-6c2edd0c349b`, 72 nodes / 86 test-staged connections, inactive/unpublished. Both TEMP nodes were enabled; TEMP input was connected to Merge3 inputs 0 and 1; Merge3 → Enforcer; Enforcer output terminal. Planner, Task Generator and integrations were bypassed.
+- A manual execution request returned `UNAVAILABLE: McpServerError: Connection failed` and did not return an execution ID. Subsequent `get_workflow_details`, `search_executions`, and `search_workflows` calls failed with the same connection error. Therefore Execution 2547 status is **unconfirmed**; no test PASS/FAIL result or post-attempt cleanup is claimed.
+- Recovery record: `backups/bale_crm_2_t236_blocked_mcp_connection_2026-10-14.json`.
+- **Required next action:** when n8n MCP reconnects, read the live workflow and search recent executions first. If 2547 exists, inspect it rather than repeating. Restore exact T-235 post-cleanup routes, original TEMP code and disabled TEMP states, then verify 72 nodes / 90 connections, node/connection parity, inactive/unpublished and save a post-cleanup snapshot. Do not stage or execute another test before this reconciliation.
+
+
+---
+
 ## Latest checkpoint — T-233 PASS: tied relation rules add only shared constraints; cleanup verified (Execution 2544; 2026-10-14)
 
 - T-233 used the existing Enforcer directly, bypassing Planner/Task Generator. The synthetic service task had only `related_product="قطعه مرتبط D2"`. Two configured relation rules both targeted `service_catalog`; both scored 3 via explicit non-empty related_* target filter presence.
