@@ -1,23 +1,19 @@
-# NEXT ACTION — Recover T-236 staging after n8n MCP connection failure
+# NEXT ACTION — T-237: tied candidates with only partially shared constraints
 
-## Status — T-236 BLOCKED; execution and cleanup unconfirmed
+## Latest state — T-236 PASS; Enforcer fails closed when there is no relation signal; cleanup verified (Execution 2547; 2026-10-14)
 
-The test used a synthetic generic service task with empty filters and no relation/source/default/target values in the message or mission. The Enforcer was isolated through the existing TEMP harness; no model or retrieval/integration node was on the test path.
+- Generic synthetic service task had empty filters and no relation values in current message or mission despite a configured relation rule. Enforcer left the task unchanged; PASS 16/16.
+- Cleanup PASS at `394faf87-55dd-4a33-b5db-17d47dc3dc94`: inactive/unpublished, 72 nodes / 90 edges, exact parity with T-235 baseline, TEMP disabled and original paths restored.
+- Evidence: `backups/bale_crm_2_t236_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_precleanup_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_postcleanup_2026-10-14.json`.
 
-The manual execute call failed with `UNAVAILABLE: McpServerError: Connection failed` before returning an execution ID. Follow-up live workflow and execution-history reads also failed. Therefore do not assume Execution 2547 did or did not run.
+## T-237 hypothesis
 
-- Last verified version: `5c8fdbfe-4915-4cb8-8ee0-6c2edd0c349b`
-- Last verified: 72 nodes / 86 staged edges, inactive/unpublished, TEMP trigger/input enabled, synthetic T-236 code staged, TEMP input → Merge3 input 0 & 1 → Enforcer, Enforcer terminal.
-- Last known execution before T-236 attempt: 2546.
-- Pre-execution snapshot: `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`
-- Block record: `backups/bale_crm_2_t236_blocked_mcp_connection_2026-10-14.json`
+T-233/T-234 tested two tied candidates with both shared and conflicting values; T-235 tested a unique higher-scoring winner; T-236 tested no applicable relation. T-237 tests partial intersection: two equal-score relation candidates both provide the same car, but only one provides a usable category. The Enforcer should add only the car common to every best candidate and omit the category rather than applying a one-sided constraint.
 
-## First action when the connector reconnects
+## T-237 plan
 
-1. Read live `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) and search its recent executions. Do not repeat execution blindly.
-2. If Execution 2547 exists, retrieve its actual input/output. If it does not exist, still clean up the staged harness before deciding whether to retry.
-3. Restore the exact T-235 post-cleanup baseline from `backups/bale_crm_2_t235_execution2546_postcleanup_2026-10-14.json`: restore TEMP caller code; disable both TEMP nodes; restore TEMP Caller Test Input → Identify Business; restore If.main ordering; Planner Agent → Merge3 input 1; If → Planner Agent and Merge3; Merge3 → Task Generator Agent → Enforce Configured Relation Filters → Merge4 input 1. Remove TEMP → Merge3 test edges.
-4. Verify 72 nodes / 90 connections, exact node/config/connection parity with T-235 baseline (retaining the approved Enforcer patch), TEMP disabled, inactive/unpublished, fail-closed Switch outputs 3/5 intact and Response Guard unchanged. Save the post-cleanup snapshot.
-5. Only after clean-state verification, evaluate Execution 2547 if present, or re-stage T-236 from its saved snapshot and repeat it if no execution occurred and the connector is healthy. Before any repeat, re-save a fresh pre-execution snapshot and check execution history again.
-
-Do not alter Enforcer code, prompts, models or mappings for T-236. No real CRM/Sheets/Qdrant I/O, new nodes, external messages, Activate or Publish.
+1. Re-read live workflow, T-236 post-cleanup snapshot and execution history. Require version `394faf87-55dd-4a33-b5db-17d47dc3dc94`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and latest Execution 2547. Check no T-237 execution and save a full pretest snapshot.
+2. Reuse the direct TEMP → Merge3 inputs 0/1 → Enforcer-only harness with one synthetic required service task containing explicit `related_product="قطعه مرتبط D2"`.
+3. Provide two equal-score target rules: both have a configured related_* value and the same car `مدل X7`; one has category `سرویس عمومی A`, the other leaves category empty/absent. Do not change Enforcer JS, prompts, models, or mapping.
+4. Assert the shared car is added, category remains absent, explicit related_product is preserved, valid task contract remains unchanged and only the four synthetic nodes execute.
+5. Save pre-cleanup evidence; restore exact T-236 baseline code/routes, disable TEMP nodes and verify 72 nodes / 90 connections, full node/connection parity, inactive/unpublished, fail-closed Switch and Response Guard unchanged. Save post-cleanup snapshot.
