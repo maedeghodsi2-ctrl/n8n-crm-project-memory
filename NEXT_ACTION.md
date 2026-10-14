@@ -1,17 +1,15 @@
-# NEXT ACTION — T-247: zero-width and repeated-whitespace normalization
+# NEXT ACTION — T-248: NFKC compatibility normalization of full-width Latin/numeric characters
 
-## Latest state — T-246 PASS and cleanup verified (Execution 2557; 2026-10-14)
+## Latest state — T-247 PASS; zero-width/repeated whitespace aliases normalize equivalently (Execution 2558; 2026-10-14)
 
-- Arabic Yeh U+064A and Persian Yeh U+06CC variants normalized to equivalent values; Enforcer collapsed the duplicate aliases and preserved the canonical value. PASS 13/13.
-- Cleanup PASS at version `1527061f-fd49-4ae4-bec7-b54ce67bd8a0`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-245 baseline, TEMP disabled and original code/routes restored.
-- Evidence: `backups/bale_crm_2_t246_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t246_preexecution_unicode_alias_equivalence_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_precleanup_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_postcleanup_2026-10-14.json`.
+- `Related_Product="قطعه​ یدکی   D2"` normalized equal to `related_product="قطعه یدکی D2"`. PASS 13/13.
+- Cleanup PASS at version `d2199fab-c524-4a3a-a125-72feb3c27ec3`, inactive/unpublished, 72 nodes / 90 edges, exact T-246 node/connection parity, TEMP disabled and original routes/code restored.
+- Evidence: `backups/bale_crm_2_t247_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t247_preexecution_zero_width_whitespace_2026-10-14.json`; `backups/bale_crm_2_t247_execution2558_precleanup_2026-10-14.json`; `backups/bale_crm_2_t247_execution2558_postcleanup_2026-10-14.json`.
 
-## T-247 hypothesis and controlled fixture
+## T-248 hypothesis and test
 
-The remaining normalization transformations explicitly coded in Enforcer include replacing zero-width characters with spaces, collapsing repeated whitespace, and trimming. T-247 checks that these transformations also permit equivalent duplicate values.
+Enforcer's `normalize` applies NFKC before alias-conflict comparison. Verify compatibility normalization by using `related_product="قطعه یدکی D2"` and `Related_Product="قطعه یدکی Ｄ２"` (full-width U+FF24/U+FF12 for D2). Both should normalize equivalently, collapse into one canonical alias and preserve the existing canonical key value.
 
-- Reuse the same synthetic one-task TEMP → Merge3 → Enforcer harness.
-- Canonical `related_product="قطعه یدکی D2"`; alias `Related_Product="قطعه\u200B یدکی   D2"` (zero-width space plus repeated whitespace). These should normalize identically.
-- Leave Category, Car, domain config, Enforcer code and graph logic unchanged.
-- Expected: successful Enforcer output with exactly canonical `related_product`, `category`, `car` keys, canonical related_product value retained and no duplicate/unsupported keys.
-- Save pretest and pre-execution snapshots, check latest execution before launch, capture output before cleanup, and restore exact T-246 baseline (72 nodes / 90 edges, inactive/unpublished, TEMP disabled, exact graph order/parity). No production code edit unless the test fails.
+Reuse the existing direct TEMP → Merge3 → Enforcer harness. Change only the two values that form the test's equivalent alias pair; leave category, car, configs, Enforcer code and routing logic unchanged. Expected output: exactly canonical `related_product`, `category`, `car` keys, no raw case variants, original canonical value preserved, and no downstream nodes.
+
+Save the clean pretest and full pre-execution snapshots after checking execution history. Capture output before cleanup; restore exact T-247 baseline and verify 72 nodes / 90 edges, exact node/connection parity including If.main order, inactive/unpublished, TEMP disabled and guards intact.
