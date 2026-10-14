@@ -1,12 +1,22 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-242 PASS: highest-score relation candidate wins in full path; cleanup verified (Execution 2553; 2026-10-14)
+## Latest checkpoint — T-243 PASS: unsupported relation fields are excluded from full-path output; cleanup verified (Execution 2554; 2026-10-14)
+
+- The unique highest-scoring relation candidate supplied allowed target constraints `category="سرویس برنده W1"`, `car="خودروی برنده C1"`, plus unsupported `service_catalog_unmapped="غیرمجاز Q8"`. Two lower candidates supplied only related_* relevance signals.
+- **PASS — 23/23 assertions.** Task Generator preserved `related_product="قطعه مرتبط D2"`. Enforcer added the two allowed fields from the winning rule; `service_catalog_unmapped` and the invented alias `unmapped` were absent from final filters.
+- Execution 2554 succeeded (2026-10-14T22:31:33.323Z–22:31:36.968Z). Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
+- Pretest: `backups/bale_crm_2_t243_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t243_preexecution_relation_alias_allowlist_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t243_execution2554_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `014897f4-dc78-4bb4-83f8-83eada5b58b6`, updatedAt `2026-10-14T22:33:32.204Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, exact node/connection parity with T-242 post-cleanup baseline, original If.main order/routes restored, TEMP disabled/code restored, fail-closed switches and Response Guard state preserved. Post-cleanup snapshot: `backups/bale_crm_2_t243_execution2554_postcleanup_2026-10-14.json`.
+
+
+## Prior checkpoint — T-242 PASS: highest-score relation candidate wins in full path; cleanup verified (Execution 2553; 2026-10-14)
 
 - T-242 used three synthetic relation candidates targeting `service_catalog`: one had a unique source-name match `عنصر مصنوعی منتخب A1` in the request plus a related_* signal; two lower candidates had only related_* signals. Planner returned one assigned `service_request`.
 - **PASS — 22/22 assertions.** Task Generator preserved explicit `related_product="قطعه مرتبط D2"`. Enforcer selected the uniquely highest-scoring rule and added only `category="سرویس برنده W1"` and `car="خودروی برنده C1"`; no lower candidate's category/car/product defaults appeared.
 - Execution 2553 succeeded (2026-10-14T22:24:14.695Z–22:24:19.576Z). Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
 - Pretest: `backups/bale_crm_2_t242_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t242_preexecution_highest_score_relation_candidate_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t242_execution2553_precleanup_2026-10-14.json`.
 - **Cleanup PASS:** final version `191121d1-8e01-4e81-8a0b-fb1d74f53d4d`, updatedAt `2026-10-14T22:25:50.766Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, exact node/connection parity with T-241 post-cleanup baseline, original If.main order/routes restored, TEMP disabled/code restored and fail-closed/Response Guard paths preserved. Post-cleanup snapshot: `backups/bale_crm_2_t242_execution2553_postcleanup_2026-10-14.json`.
+
 
 
 ## Prior checkpoint — T-241 PASS: explicit service filters survive conflicting relation defaults; cleanup verified (Execution 2552; 2026-10-14)
