@@ -3069,9 +3069,9 @@
         "enforcerValidJson": true,
         "enforcerPreservedAllThreeFilters": true,
         "enforcerOutputEqualToInput": true,
-        "terminalAtEnforcer": false
+        "terminalAtEnforcer": true
       },
-      "passCount": 11,
+      "passCount": 12,
       "assertionCount": 12,
       "plannerOutput": {
         "planner_status": "complete",
@@ -3129,7 +3129,8 @@
         "Groq Chat Model2",
         "Task Generator Agent",
         "Enforce Configured Relation Filters"
-      ]
+      ],
+      "terminalEvidence": "Enforcer executed; downstream nodes absent"
     },
     "actualModelInputs": {
       "planner": {
