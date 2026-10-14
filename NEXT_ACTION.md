@@ -2,7 +2,7 @@
 
 ## Latest state — T-241 PASS; explicit filters preserved over conflicting defaults; cleanup complete (Execution 2552; 2026-10-14)
 
-- User explicitly specified `related_product="قطعه مرتبط D2"`, `category="سرویس صریح U4"` and `car="مدل صریح V8"`; both service-targeting relation rules had conflicting defaults.
+- User explicitly specified `related_product="قطعه مرتبط D2"`, `category="سرویس صریح U4"` and `car="مدل صریح V8"`; two service-targeting relation rules had conflicting defaults.
 - PASS 22/22. Planner selected one assigned service_request; Task Generator emitted the explicit values; Enforcer preserved all three unchanged.
 - Cleanup PASS at `63584417-0ab7-470e-a6ee-83fceab36303`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-240 baseline, TEMP disabled and original paths restored.
 - Evidence: `backups/bale_crm_2_t241_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t241_preexecution_explicit_filter_precedence_2026-10-14.json`; `backups/bale_crm_2_t241_execution2552_precleanup_2026-10-14.json`; `backups/bale_crm_2_t241_execution2552_postcleanup_2026-10-14.json`.
