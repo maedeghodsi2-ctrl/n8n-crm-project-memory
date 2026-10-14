@@ -1,13 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-219 inventory rule did not resolve domain leakage; cleanup verified (Execution 2530)
+## Latest checkpoint — T-221 PASS: structured Planner assignment handoff fixes cross-domain leakage; cleanup verified (Execution 2532)
 
-- Actual input included both domain-assignment instructions, exact synthetic request, all three domains/roles, mappings and relation rule. Model `openai/gpt-oss-120b`, temperature 0.1.
-- PASS: valid JSON; exactly three tasks and correct roles; `optional_domains=["service_catalog","policy_catalog"]`; service `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`; no service filters leaked.
-- FAIL: asset mission omitted `دفتر طراحی A4`; policy mission combined it with `سیاست ضمانت`; policy `Name="سیاست ضمانت"` missing. Classification `PARTIAL_PASS_WITH_REPEATED_ASSET_TO_POLICY_MISSION_LEAKAGE`, 10/14 assertions passed.
-- Execution 2530 stopped at Task Generator Agent; no downstream retrieval/integration nodes ran.
-- Cleanup PASS: version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, inactive/unpublished, 72 nodes / 90 edges, TEMP disabled/code/routes restored, full parity except planned systemMessage change.
-- Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
+- Added only synthetic `request_assignments` to Planner output; Task Generator prompt/model/config remained unchanged.
+- Actual model input included owners for oil → asset, design office A4 → asset, warranty → policy and separate related service → service.
+- PASS: 14/14 assertions. Asset mission had oil + A4; policy mission was warranty-only with `Name="سیاست ضمانت"`; service filters used `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`; roles, optional_domains and terminal output were correct.
+- Cleanup PASS at `df21d1fb-d03e-47b0-87a8-91311c674b4e`, inactive/unpublished, 72 nodes / 90 edges, exact baseline parity, TEMP disabled/original routes restored.
+- Evidence: `backups/bale_crm_2_t221_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t221_preexecution_structured_owner_handoff_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_precleanup_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-220 relation-rule conflict ablation did not fix leakage (Execution 2531)
 
 ## Prior checkpoint — T-218 rule received by model; filter precedence passed; domain mission leakage failed; cleanup verified (Execution 2529)
 
