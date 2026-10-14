@@ -1,14 +1,21 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-231 PASS (Execution 2542; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-233 PASS: tied rules emit only shared target constraints (Execution 2544; 2026-10-14)
 
-T-230 passed an incomplete synthetic task directly into Merge3 and the existing Enforcer. It contained only explicit `related_product="قطعه مرتبط D2"`; the relation default was `کالای نمونه C1`, and the configured category/car were `سرویس عمومی` and `مدل X7`. Enforcer left the task unchanged. The code required a relation default/source name to appear in searchableText and also scored `service_catalog_category` against the source domain prefix `asset_catalog_`, so no candidate was selected.
+T-233 passed a synthetic service task with only explicit `related_product="قطعه مرتبط D2"` into the existing Enforcer. Two relation rules targeted `service_catalog` and tied at score 3 because the non-empty related_* target filter signaled relevance. Both rules shared category `سرویس عمومی`; their cars conflicted (`مدل X7` vs `مدل Y9`). The Enforcer added only the common category, preserved D2, and omitted car. All 16 assertions passed. Only TEMP Trigger/Input, Merge3, and Enforcer executed; no models or retrieval/integration nodes ran.
 
-T-231 changed only `Enforce Configured Relation Filters.parameters.jsCode`. A configured non-empty related_* target filter can now identify the relation even when its explicit value differs from the default; target-prefixed rule fields are scored against the target domain. With the exact same incomplete task, Execution 2542 passed 10/10 assertions: category/car were added, explicit related_product preserved, output remained valid, and only TEMP Trigger/Input, Merge3 and Enforcer ran.
+Cleanup passed at `ec025ffe-fd43-4c9e-8db7-464e2bda5d1a`: 72 nodes / 90 edges, inactive/unpublished, exact connection and node parity with T-232 post-cleanup baseline, If.main order exact, TEMP disabled, original code/routes restored, Enforcer patch retained. T-233 made no production code change.
 
-Cleanup PASS at `41e1c07f-a216-4329-ac61-36f2f5b8400e`, 72 nodes / 90 edges, inactive/unpublished, every node/config and connection matched T-230 clean baseline except the approved Enforcer code change. Evidence is in the T-230/T-231 pretest, preexecution, precleanup and postcleanup snapshots.
+Evidence: `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t233_preexecution_relation_candidate_tie_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_precleanup_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_postcleanup_2026-10-14.json`.
 
-Next: T-232 full synthetic Planner → Merge3 → Task Generator → Enforcer regression with Enforcer output terminal. Verify the fix survives the full task handoff; do not edit prompts/models in the same test.
+## Prior relation-enforcement regression — T-232 PASS: Enforcer fix held on full Planner→Task Generator handoff (Execution 2543)
+
+The complete synthetic service-only path confirmed the T-231 Enforcer fix. Planner selected service_catalog|required; Task Generator omitted relation-derived category/car but preserved explicit `related_product="قطعه مرتبط D2"`; Enforcer supplied `category="سرویس عمومی"` and `car="مدل X7"`. All 15 assertions passed. Cleanup was verified at `260f1654-e0d5-409b-af9c-0e773f595a96`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and baseline graph restored.
+
+## Prior relation-enforcement diagnostic — T-231 PASS: target-prefixed relation constraints can be recovered when explicit related_product overrides a default (Execution 2542)
+
+T-230 isolated Enforcer with a partial task. The earlier scorer required rule default/source text to appear and incorrectly scored target-prefixed category keys against the source domain. T-231 changed only Enforcer JS: a configured non-empty related_* target filter can signal relevance when its explicit value differs from the rule default, and target-prefixed constraints score against the target domain. With the same partial task, Enforcer filled category/car and preserved the explicit relation value; 10/10 assertions passed. Cleanup and baseline parity were verified.
+
 
 ## Prior task-generation diagnostic — T-228 confirms Task Generator independently omits mapped relation category/car (Execution 2539)
 
