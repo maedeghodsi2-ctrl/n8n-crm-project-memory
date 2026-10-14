@@ -1,19 +1,23 @@
-# NEXT ACTION — T-220: diagnose persistent request ownership before changing anything
+# NEXT ACTION — T-222: controlled Planner request-assignment handoff
 
-## Latest state — T-219 partial pass; inventory prompt rule did not fix domain leakage; cleanup verified (Execution 2530; 2026-10-14)
+## Latest state — T-221 PASS; structured assignment input fixed Task Generator ownership; cleanup verified (Execution 2532; 2026-10-14)
 
-- T-219 added one systemMessage-only rule for a private distinct-request inventory and owner assignment (4846 → 6820 chars). The actual Groq input included it, the earlier assignment rule, exact synthetic User_Message, all three domains/roles, mappings and relation rule. Model, temperature, projection, configs and graph remained unchanged.
-- Execution 2530 returned three valid tasks with the right roles and optional_domains. Service filters passed: `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`.
-- The same semantic failure persisted: asset mission omitted `دفتر طراحی A4`; policy mission grouped it with `سیاست ضمانت`; policy `Name="سیاست ضمانت"` was missing. Classification `PARTIAL_PASS_WITH_REPEATED_ASSET_TO_POLICY_MISSION_LEAKAGE`; 10/14 assertions passed.
-- Cleanup PASS at live version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, inactive/unpublished, 72 nodes / 90 edges, complete parity against T-218 post-cleanup except the planned systemMessage delta, TEMP nodes disabled and original routes/code restored.
-- Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
+- The T-221 test added only synthetic `request_assignments` to Planner output; Task Generator's prompt, projection and model were unchanged. The actual model saw the owner map and correctly separated all three domains: asset mission included motor oil + design office A4; policy mission contained only warranty with `Name="سیاست ضمانت"`; service filters were correct. All 14 assertions passed.
+- Cleanup PASS at version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity with T-220 baseline, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t221_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t221_preexecution_structured_owner_handoff_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_precleanup_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_postcleanup_2026-10-14.json`.
 
-## Next action — T-220 diagnosis only; no prompt/config changes authorized yet
+## Current blocker — Planner Agent systemMessage edit
 
-1. Read the existing successful T-214/T-215 pre-cleanup evidence and compare it to T-216 through T-219 actual model inputs/outputs. Distinguish a prompt-following issue from information-model ambiguity using the *actual input and raw model output*, not only the summary.
-2. Inspect the live generic projection and relevant config fields for their type/scope semantics. Asset and policy both expose `Name`, while their IDs and domain keys differ; determine exactly which semantic signals the model received and whether those signals are sufficient for a generic ownership decision.
-3. Based on that comparison, name one falsifiable hypothesis before selecting a single variable to test. Do not add another near-duplicate natural-language rule by default: the T-219 inventory rule reached the model but the output did not change. No change has yet been selected for T-220.
-4. If a future controlled run is justified, first save a full live snapshot, check that the fixture has not already run, use only the existing TEMP harness and synthetic data, keep Task Generator output terminal, and restore/verify 72 nodes / 90 edges after the run. No real CRM/Sheets/Qdrant I/O, external messages, new nodes, activation or publication.
+The live Planner emits only `planner_status`, `required_domains`, and `optional_domains`. Its current input projection passes the message, business summary and available domain names but not `domain_configs` or `field_mappings`. The attempted T-222 Planner systemMessage update was blocked by tool safety checks before any write; a fresh live read confirmed no changes and no Execution 2533. Current live version remains `df21d1fb-d03e-47b0-87a8-91311c674b4e`, inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled. Snapshot: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`.
+
+## Next steps when an authorized Planner edit path is available
+
+1. Do not change Task Generator prompt or model. Use one existing Planner Agent `systemMessage` change to return `request_assignments` alongside domain roles; ownership entries must use exact selected domains and keep relation-only mentions separate from independent record requests.
+2. Test through existing TEMP input → Planner Agent and TEMP input → Merge3 input 0; keep Planner Agent output at existing Merge3 input 1, Merge3 → Task Generator intact, and Task Generator output terminal. Remove only the two normal If inputs to Planner/Merge3 for this isolated run. No new nodes or live integrations.
+3. Before any retry, reread the live workflow and T-222 snapshot; check execution history, save a new full pre-execution snapshot, and verify that only the approved Planner systemMessage plus TEMP harness changes exist.
+4. If the tool again blocks the edit, record BLOCKED and stop. After a successful run, restore both TEMP nodes, code and original routes; require exact 72-node/90-edge parity and full inactive/unpublished readback.
+
+No T-222 change or execution has been applied. No real CRM/Sheets/Qdrant I/O or external messages.
 
 
 ---
