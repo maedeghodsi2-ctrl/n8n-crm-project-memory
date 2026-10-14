@@ -1,6 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-214 PASS on exact repeat; cleanup verified (Execution 2525; 2026-10-14)
+## Latest checkpoint — T-215 PASS; combined explicit category/car precedence (Execution 2526; cleanup verified)
+
+- Current message explicitly requested service category `نصب و تعویض` and car `پژو 405` against relation defaults `تعویض و سرویس` and `پژو 206`; relation-related product default was `روغن موتور`.
+- Execution 2526 returned service filters `category="نصب و تعویض"`, `car="پژو 405"`, and `related_product="روغن موتور"`. Exactly three tasks with asset|required, service|optional, policy|optional; `optional_domains=["service_catalog","policy_catalog"]`. Asset covered oil and design office A4; policy task was warranty-only with `Name="سیاست ضمانت"`. No service filters leaked.
+- Cleanup PASS at version `2c67f754-b783-4191-bba3-18232765794e`, inactive/unpublished, 72 nodes / 90 edges, full node/config/connection parity, TEMP disabled/original routes restored, source trim/domain isolation/precedence rules preserved, fail-closed guards intact.
+- Snapshots: `backups/bale_crm_2_t215_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t215_preexecution_combined_precedence_2026-10-14.json`; `backups/bale_crm_2_t215_execution2526_precleanup_2026-10-14.json`; `backups/bale_crm_2_t215_execution2526_postcleanup_2026-10-14.json`.
+- Next T-216 tests explicit `related_product="فیلتر هوا"` against relation default `روغن موتور` without changing prompt/model.
+
+## Prior checkpoint — T-214 PASS on exact repeat; cleanup verified (Execution 2525; 2026-10-14)
 
 - Reused the exact T-213 user message/roles/relation rule without a prompt/model change. The actual LLM projection included all three domains and the relation rule.
 - Output correctly assigned motor oil + design office A4 to asset_catalog; warranty only to policy_catalog with `filters.Name="سیاست ضمانت"`; service filters were `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`.
