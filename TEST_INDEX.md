@@ -11,6 +11,11 @@
 
 ## Prior checkpoint — T-217 reproduced T-216 asset-to-policy mission leakage; cleanup verified (Execution 2528)
 
+- Exact repeat of T-216 fixture with no prompt/model change. Explicit `related_product="فیلتر هوا"` beat default `روغن موتور`; default category/car, three task roles and optional_domains passed.
+- Semantic failure reproduced: asset mission omitted design office A4, policy mission included design office A4 and warranty together, and policy `Name="سیاست ضمانت"` filter was missing.
+- Cleanup PASS at `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity, TEMP disabled and original paths restored.
+- Evidence: `backups/bale_crm_2_t217_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t217_preexecution_exact_repeat_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_precleanup_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_postcleanup_2026-10-14.json`.
+
 ## Prior checkpoint — T-216 partial pass; related_product precedence passed, cross-domain mission assignment failed (Execution 2527; cleanup verified)
 
 - Execution 2527 / manual success: explicit `related_product="فیلتر هوا"` beat rule default `روغن موتور`. Category `تعویض و سرویس`, car `پژو 206`, correct roles and `optional_domains=["service_catalog","policy_catalog"]` retained.
