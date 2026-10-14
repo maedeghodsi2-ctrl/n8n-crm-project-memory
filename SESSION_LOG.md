@@ -1,3 +1,28 @@
+## Latest checkpoint — T-221 PASS: structured request-owner handoff resolves the leak; cleanup verified (Execution 2532; 2026-10-14)
+
+- With the T-219 Task Generator systemMessage and model unchanged, T-221 added only a synthetic `request_assignments` array to the fixture's Planner output. Relation default `related_product="فیلتر هوا"` already matched the explicit request, holding T-220's variable constant.
+- The actual Task Generator model input included explicit owner assignments: motor oil → `asset_catalog`, design office A4 → `asset_catalog`, warranty policy → `policy_catalog`, separate related service → `service_catalog`. The existing projection carried the extra key into `planner_output`.
+- **PASS — 14/14 assertions.** The asset mission covered motor oil and design office A4; policy mission was warranty-only with `filters.Name="سیاست ضمانت"`; service filters were `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; three tasks, roles, optional_domains, filter isolation and terminal output were correct.
+- Execution 2532 succeeded (2026-10-14T18:41:11.344Z–18:41:15.899Z). Only TEMP Trigger, TEMP Input, Groq Chat Model2 and Task Generator Agent ran. No retrieval or integration node executed.
+- **Cleanup PASS:** live version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, updatedAt `2026-10-14T18:42:01.794Z`; inactive/unpublished, 72 nodes / 90 edges, all node objects and connections exactly match T-220 baseline, both TEMP nodes disabled and original code/routes restored. Task Generator prompt and model unchanged.
+- Evidence: `backups/bale_crm_2_t221_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t221_preexecution_structured_owner_handoff_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_precleanup_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_postcleanup_2026-10-14.json`.
+
+## Next checkpoint — T-222 Planner handoff experiment blocked before edits
+
+The live Planner currently outputs only `planner_status`, `required_domains`, and `optional_domains`; its input projection provides the current message, compact business summary and `available_domains`, but not domain_configs or field_mappings. A T-222 attempt to change the existing Planner Agent systemMessage was blocked by tool safety checks before any workflow mutation. A fresh live read confirmed the workflow remains at version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, with 72/90, inactive/unpublished and TEMP nodes disabled. Execution 2533 was not started. Pretest snapshot: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`.
+
+---
+
+## Prior checkpoint — T-220 relation-conflict ablation did not fix leakage; cleanup verified (Execution 2531; 2026-10-14)
+
+- T-220 changed only the synthetic relation-rule default `related_product` from `روغن موتور` to the explicitly requested `فیلتر هوا`; User_Message, task roles, T-219 systemMessage, model, mappings and graph logic remained unchanged.
+- Execution 2531 received the non-conflicting relation value but still moved `دفتر طراحی A4` into the policy mission and omitted `Name="سیاست ضمانت"`. Classification: `PARTIAL_PASS_RELATION_CONFLICT_NOT_SUFFICIENT_TO_EXPLAIN_DOMAIN_LEAKAGE` (10/14 assertions).
+- Cleanup PASS at version `b72fc865-ff16-4433-95eb-1e2a9e29b572`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-219 baseline, TEMP nodes disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t220_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t220_preexecution_relation_conflict_ablation_2026-10-14.json`; `backups/bale_crm_2_t220_execution2531_precleanup_2026-10-14.json`; `backups/bale_crm_2_t220_execution2531_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## T-219 — request inventory rule did not resolve mission leakage; cleanup verified (Execution 2530; 2026-10-14)
 
 - T-219 started from verified T-218 post-cleanup baseline version `91bf14eb-6622-428f-9f2d-2017065b5875`, 72 nodes / 90 edges, inactive/unpublished. No T-219 execution existed before the test. Full pre-test snapshot: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`.
