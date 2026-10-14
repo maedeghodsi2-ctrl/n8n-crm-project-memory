@@ -1,6 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-211 explicit filter precedence; optional + required service target PASS (2026-10-14)
+## Latest checkpoint — T-212 PARTIAL PASS; explicit car precedence passed, category default mismatch (Execution 2523; cleanup verified)
+
+- Execution 2523 succeeded in manual mode. Actual model input retained the conflicting relation defaults and all three domains.
+- Output had exactly asset|required, service|optional, policy|optional and `optional_domains=["service_catalog","policy_catalog"]`. Explicit service `car="پژو 405"` overrode relation default `پژو 206`; `related_product="روغن موتور"` remained; asset/policy did not inherit service filters.
+- **Assertion failure:** service category output `تعویض روغن`, not relation default `تعویض و سرویس`. The prompt said “خدمت تعویض روغن”, so T-213 will remove that wording and specify that category/name were not provided, without changing the Agent prompt/model.
+- Cleanup/read-back PASS, live version `13970098-c0e6-45f3-904b-6e9cdb4c1484`, inactive/unpublished, 72 nodes / 90 edges, full parity with clean baseline, TEMP nodes disabled/original routes restored, current source-trim/domain-isolation/precedence instructions preserved.
+- Evidence: `backups/bale_crm_2_t212_preexecution_car_conflict_2026-10-14.json`; `backups/bale_crm_2_t212_execution2523_precleanup_2026-10-14.json`; `backups/bale_crm_2_t212_execution2523_postcleanup_2026-10-14.json`.
+- Next T-213: isolate category-default behavior with an explicit car conflict but no explicit category/service-name wording. See NEXT_ACTION.md.
+
+## Prior checkpoint — T-211 explicit filter precedence; optional + required service target PASS (2026-10-14)
 
 - One change was made in `Task Generator Agent.options.systemMessage`: explicit current-message values for allowed target filters now strictly override conflicting relation-rule defaults, regardless of required/optional task role; supported non-conflicting relation filters must remain. Model, predicate, temperature and graph unchanged.
 - T-211 optional target / Execution 2521 PASS: asset|required, service|optional, policy|optional. Service filters: category `نصب و تعویض`, car `پژو 206`, related_product `روغن موتور`; optional_domains=[service_catalog, policy_catalog].
