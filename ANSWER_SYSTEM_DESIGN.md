@@ -1,5 +1,14 @@
 # Answer System Design — Draft v0.5
 
+
+## Current validation checkpoint — T-195 retry / Execution 2492 (2026-10-14)
+
+The retrieval task-generation readiness check now has a successful end-to-end Agent output for the synthetic retrieval-only fixture. Execution 2492 returned valid JSON with exactly three tasks (asset_catalog|required, service_catalog|required, policy_catalog|optional) and `optional_domains=["policy_catalog"]`. This is a test of the existing Task Generator projection/readiness behavior, not evidence that actual lookup or customer-facing response generation ran. Only TEMP Caller Test Input, Task Generator Agent and Groq Chat Model2 executed; the Agent output was terminal. No real customer data or downstream integration was used. Execution 2489 remains a prior TLS-blocked attempt; retry 2492 is the successful result.
+
+Cleanup verified from live n8n: 72 nodes / 90 connections, inactive/unpublished, both TEMP nodes disabled, original TEMP code/routes restored. All connections match the clean baseline; functional node parameters match after normalizing n8n defaults. The user manually adjusted three canvas positions; those layout-only changes are retained. No answer-system prompt, model or architecture change was made for this test. Full live snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
+
+The next retrieval-readiness test is T-196 (result_fields-only readiness marker), tracked in `NEXT_ACTION.md`. Do not claim the Answer System is fully validated from these task-generation tests; continue keeping retrieval status, model status and downstream answer validation distinct.
+
 ## هدف و وضعیت
 این سند طراحی و وضعیت زندهٔ سیستم پاسخ‌گوی چندعامله در Draft workflow را ثبت می‌کند. شش نقش Agent و نودهای کمکی در n8n پیاده‌سازی شده‌اند و پس از تنظیم Credentialهای Groq چند آزمون مصنوعیِ کنترل‌شده تا Response Guard اجرا شده است. این آزمون‌ها فقط سناریوهای مشخص را پوشش می‌دهند؛ سیستم هنوز کامل ارزیابی نشده و کافی‌بودن معماری شش‌عامله اثبات نشده است. Workflow همچنان inactive و unpublished است. شواهد تازه در بخش 8.1 آمده‌اند.
 
