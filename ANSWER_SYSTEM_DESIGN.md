@@ -20,7 +20,7 @@ Cleanup has been verified against the T-196 full pretest snapshot: 72 nodes / 90
 At the time of this checkpoint, T-197 was next. It subsequently passed as Execution 2505 (empty source_name plus valid data_sources.source fallback), with cleanup verified; see the latest checkpoint above. Keep retrieval task-generation tests distinct from Answer System validation: T-197 did not exercise downstream retrieval or final responses.
 
 
-## Current validation checkpoint — T-195 retry / Execution 2492 (2026-10-14)
+## Prior validation checkpoint — T-195 retry / Execution 2492 (2026-10-14)
 
 The retrieval task-generation readiness check now has a successful end-to-end Agent output for the synthetic retrieval-only fixture. Execution 2492 returned valid JSON with exactly three tasks (asset_catalog|required, service_catalog|required, policy_catalog|optional) and `optional_domains=["policy_catalog"]`. This is a test of the existing Task Generator projection/readiness behavior, not evidence that actual lookup or customer-facing response generation ran. Only TEMP Caller Test Input, Task Generator Agent and Groq Chat Model2 executed; the Agent output was terminal. No real customer data or downstream integration was used. Execution 2489 remains a prior TLS-blocked attempt; retry 2492 is the successful result.
 
