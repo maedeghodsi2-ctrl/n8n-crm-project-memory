@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-212 explicit car precedence; category value differed from relation default (Execution 2523; 2026-10-14)
+## Latest task-generation diagnostic — T-213 category default correct; selected-domain mission leakage (Execution 2524; 2026-10-14)
+
+T-213 intentionally removed the phrase “تعویض روغن” and stated that service category/name were unspecified, while explicitly requesting car Peugeot 405. The actual model input retained the relation defaults category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`, and selected roles asset|required, service|optional, policy|optional.
+
+Execution 2524 correctly produced service filters `category="تعویض و سرویس"`, `car="پژو 405"`, and `related_product="روغن موتور"`. However, the Agent omitted “دفتر طراحی A4” from the asset mission and moved that asset request into the policy mission; the policy task had empty filters. This shows the existing domain isolation guidance is not sufficient in every case where both domains are available. No prompt/model change was made during T-213. T-214 will repeat the exact fixture before any further clarification.
+
+Cleanup/readback passed at version `761c6f4e-ad04-474c-a010-f1e04da0de1c`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity, TEMP nodes disabled and original routes restored. No retrieval or customer-facing answer generation was exercised.
+
+## Prior task-generation diagnostic — T-212 explicit car precedence; category value differed from relation default (Execution 2523; 2026-10-14)
 
 The actual model input retained all three domains and the relation rule with `service_catalog_car="پژو 206"`, `service_catalog_category="تعویض و سرویس"`, and `related_product="روغن موتور"`. User_Message explicitly specified Peugeot 405 for the service's car. Execution 2523 returned valid JSON with the expected three roles and `optional_domains=["service_catalog","policy_catalog"]`; the service task correctly used `car="پژو 405"` and preserved `related_product="روغن موتور"`.
 
