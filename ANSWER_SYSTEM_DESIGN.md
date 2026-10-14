@@ -1,16 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-223 PASS: Planner generates correct owner assignments and domain roles in the real handoff path (Execution 2534; 2026-10-14)
+## Latest task-generation diagnostic — T-224 PASS: generic regression validates Planner request ownership and role semantics (Execution 2535; 2026-10-14)
 
-T-223 preserved the request-assignment behavior from T-222 and added a generic main-action-vs-ancillary role rule to the Planner systemMessage. In the actual Planner → Merge3 → Task Generator path, Planner returned `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]` and four correct request-owner assignments.
+T-224 used a new synthetic vocabulary rather than the prior oil/vehicle/A4/warranty items. The validated Planner systemMessage produced correct assignments for a generic primary asset, related service, and separate policy; required/optional roles were correct as well. The unchanged Task Generator emitted exactly three tasks and passed all 18 assertions. Explicit service related_product overrode the conflicting relation default, while the category/car and asset/policy Name filters were exact.
 
-The unchanged Task Generator produced exactly three valid tasks, with asset mission covering motor oil and design office A4, service role optional with `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`, and policy role optional with exact `Name="سیاست ضمانت"`. All 15 assertions passed. Actual input did not include domain_configs or field_mappings in the Planner projection, yet ownership and role classification passed this fixture.
+Cleanup passed at version `b129aaf1-4acc-454a-9b34-2c06e8838a33`: 72 nodes / 90 connections, inactive/unpublished, exact node/config/connection parity with T-223 post-cleanup baseline, TEMP disabled, original code/routes and If connection order restored. The approved Planner systemMessage remains; Task Generator/model unchanged.
 
-Cleanup passed at version `ba811aa0-8eda-4119-89bd-0bca369e733a`: inactive/unpublished, 72 nodes / 90 connections, exact node/config/connection parity with the post-prompt baseline, TEMP disabled and original routes/code restored. Only the approved Planner systemMessage change remains; Task Generator prompt/model are unchanged.
+Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
 
-Evidence: `backups/bale_crm_2_t223_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_postprompt_pretest_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_preexecution_role_classification_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_precleanup_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_postcleanup_2026-10-14.json`.
+Next: T-225 should test fail-closed ownership for an unsupported independent request type; no request should be reassigned to an unrelated domain.
 
-Next: use a generic regression fixture in T-224 to confirm ownership and role semantics across a different main/ancillary request shape before changing the Planner input projection.
+## Prior task-generation diagnostic — T-223 PASS: Planner generates correct owner assignments and domain roles in the real handoff path (Execution 2534)
 
 ## Prior task-generation diagnostic — T-222: ownership handoff works; required/optional role classification mismatches (Execution 2533; 2026-10-14)
 
