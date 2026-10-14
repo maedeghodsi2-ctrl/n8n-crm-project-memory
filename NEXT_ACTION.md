@@ -1,23 +1,22 @@
-# NEXT ACTION — T-205: regress non-empty source_name fallback after generic fixes
+# NEXT ACTION — T-206: regression-test configured relation filters after domain isolation change
 
-## Latest state — T-204 PASS; cleanup verified (2026-10-14)
+## Latest state — T-205 PASS; source fallback matrix verified; cleanup complete (2026-10-14)
 
-- Two generic changes remain on `bale_crm 2`: trim-normalized source-presence check in `Task Generator Agent.parameters.text`; generic `DOMAIN ISOLATION (STRICT)` instruction in `Task Generator Agent.options.systemMessage`.
-- T-202 / Execution 2511 passed the whitespace-source rejection plus mission-isolation check. T-202-R / Execution 2512 passed valid `domain_configs.source` fallback. T-203 / Execution 2513 passed valid `data_sources.source` fallback. T-204 / Execution 2514 passed when all service source declarations were empty/absent: service_catalog was excluded and its request was not moved into the asset mission.
-- Cleanup/read-back PASS at version `868fcac1-e855-4af9-85d6-565795bdc573`: inactive/unpublished, zero triggers, 72 nodes / 90 edges; all node objects and connections match the clean T-204 baseline, TEMP nodes disabled and original routes/code restored; source trim and domain-isolation changes preserved, fail-closed Switch routes and disconnected Response Guard intact.
-- T-204 evidence: `backups/bale_crm_2_t204_pretest_clean_baseline_2026-10-14.json`, `backups/bale_crm_2_t204_preexecution_fixture_2026-10-14.json`, `backups/bale_crm_2_t204_execution2514_precleanup_2026-10-14.json`, `backups/bale_crm_2_t204_execution2514_postcleanup_2026-10-14.json`.
+- Both generic changes are retained: string source values are checked after trim(); the Agent systemMessage forbids moving unavailable-domain requests into another domain's mission or filters.
+- T-205 / Execution 2515 PASS: non-empty source_name admitted service_catalog when data_sources.source was empty and config.source absent. Actual model input included all three domains; exactly three valid tasks and optional_domains=["policy_catalog"], with clean domain-specific missions.
+- T-202-R / Execution 2512 and T-203 / Execution 2513 also confirmed valid domain_configs.source and data_sources.source fallbacks. T-204 / Execution 2514 confirmed that all-empty/absent source declarations exclude service_catalog without cross-domain mission leakage.
+- Cleanup/read-back PASS at final version `5eb18be0-efb1-4242-861d-02b2a2c72eaa`: inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node and connection parity, TEMP nodes disabled/original paths restored, fail-closed guards preserved.
+- T-205 evidence: `backups/bale_crm_2_t205_pretest_clean_baseline_2026-10-14.json`, `backups/bale_crm_2_t205_preexecution_fixture_2026-10-14.json`, `backups/bale_crm_2_t205_execution2515_precleanup_2026-10-14.json`, `backups/bale_crm_2_t205_execution2515_postcleanup_2026-10-14.json`.
 
-## Next action — T-205 (planned, not run)
+## Next action — T-206 (planned, not run)
 
-Re-test the third source declaration path after both generic changes:
-1. Read live workflow `5JoiNHqrA5YFLnYS` and compare it against `backups/bale_crm_2_t204_execution2514_postcleanup_2026-10-14.json`. Save a fresh full pretest snapshot; stop if node/connection/config drift is unexplained.
-2. Use the existing TEMP input only. Synthetic Planner: required `asset_catalog` and `service_catalog`, optional `policy_catalog`. For service_catalog, set `data_sources.source_name="synthetic_service_catalog"`, `data_sources.source=""`; omit `domain_configs.service_catalog.source`, while retaining record_id, retrieval, filter_fields, result_fields and task_types.
-3. Keep asset/policy configured, model and temperature unchanged, and use the retained domain-isolation systemMessage. Read back fixture, prompt/model identity, routes and guards; keep Task Generator output terminal.
-4. Run once manually. PASS requires service_catalog in the actual model input projection and exactly three valid tasks (asset|required, service|required, policy|optional), with `optional_domains=["policy_catalog"]`; service request must not appear in asset mission.
-5. Save pre-cleanup evidence, restore original TEMP code/routes, disable both TEMP nodes, and verify all 72 node objects / 90 connections against the fresh clean baseline. Save post-cleanup snapshot only after full parity.
-6. If the model/network fails, record BLOCKED and stop rather than changing prompt/predicate. No activation/publication; no live customer, CRM, Google Sheets/Qdrant I/O or outbound messages.
+1. Read the prior configured relation-rule regression artifacts (the relation-filter scenario in the existing test index/snapshots) to reuse a known-good synthetic fixture rather than inventing a new contract.
+2. Capture and verify a fresh clean baseline against `backups/bale_crm_2_t205_execution2515_postcleanup_2026-10-14.json`.
+3. Run one terminal Task Generator test with asset_catalog and service_catalog selected and available, policy_catalog optional, and the established relation rule/config/mappings from the prior regression. Keep all inputs synthetic and the model/prompt otherwise unchanged.
+4. Verify the service task retains every justified, configured relation filter; the asset/policy tasks do not inherit service-only constraints; exactly one task per selected available domain; valid JSON; and `optional_domains=["policy_catalog"]`.
+5. Save pre-cleanup evidence, restore original TEMP input/wiring, disable both TEMP nodes, and verify complete parity (72 nodes / 90 edges) plus fail-closed guards before logging PASS.
 
-No new nodes or architectural changes. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` stays out of scope.
+No new nodes, publish/activation, real CRM/Sheets/Qdrant activity or outbound message. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
 
 ---
 
