@@ -1,12 +1,22 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-233 PASS: tied relation rules add only shared constraints; cleanup verified (Execution 2544; 2026-10-14)
+## Latest checkpoint — T-235 PASS: highest-score relation candidate wins over lower ties; cleanup verified (Execution 2546; 2026-10-14)
 
-- T-233 used the existing Enforcer directly, bypassing Planner/Task Generator. The synthetic service task had only `related_product="قطعه مرتبط D2"`. Two configured relation rules both targeted `service_catalog`; both scored 3 via explicit non-empty related_* target filter presence.
-- Rule A: shared category `سرویس عمومی`, car `مدل X7`; Rule B: same category, conflicting car `مدل Y9`. The tie logic added only the common category, kept explicit related_product D2, and did not choose either conflicting car.
-- **PASS — 16/16 assertions.** Valid JSON, one required service task, empty optional_domains, allowed fields, exact shared/conflicting constraints, and test isolation all passed. Execution 2544 ran only TEMP Trigger/Input, Merge3, and Enforcer (2026-10-14T21:01:26.160Z–21:01:26.782Z); no model, retrieval or integration node ran.
-- **Cleanup PASS:** live version `ec025ffe-fd43-4c9e-8db7-464e2bda5d1a`, updatedAt `2026-10-14T21:06:49.457Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-232 post-cleanup baseline, If.main order exact, both TEMP nodes disabled, original code/routes restored. Enforcer patch retained; no code change in T-233.
-- Evidence: `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t233_preexecution_relation_candidate_tie_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_precleanup_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_postcleanup_2026-10-14.json`.
+- T-235 used three synthetic rules in an Enforcer-only fixture. The winning rule's `asset_catalog_name="عنصر مصنوعی منتخب A1"` occurred in the message (+5) and the explicit non-empty related_product target filter signaled relevance (+3), scoring 8. Two weaker rules scored 3 each.
+- **PASS — 17/17 assertions.** Enforcer applied only the winning rule's `category="سرویس ویژه A"` and `car="مدل منتخب M1"`, preserved explicit `related_product="قطعه مرتبط D2"`, and ignored both lower candidates' category/car. Only TEMP Trigger/Input, Merge3 and Enforcer executed; no model or downstream integration ran.
+- Cleanup PASS at version `67aa3151-6047-4a7b-85cf-5055b57030a4`, updatedAt `2026-10-14T21:20:48.649Z`; inactive/unpublished, 72 nodes / 90 connections, exact node/connection parity with T-234 post-cleanup baseline, If.main order restored, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t235_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t235_preexecution_candidate_score_precedence_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_precleanup_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-234 PASS: inverse tie adds shared car and omits conflicting category; cleanup verified (Execution 2545; 2026-10-14)
+
+- Two synthetic service relation rules tied while category differed (`سرویس عمومی A` vs `سرویس عمومی B`) and car matched (`مدل X7`). Enforcer preserved `related_product="قطعه مرتبط D2"`, added only the shared car and omitted category.
+- PASS 16/16 assertions. Only TEMP Trigger/Input, Merge3 and Enforcer executed. Cleanup PASS at `27495e9b-4450-4945-b828-959837f27110`, inactive/unpublished, 72 nodes / 90 edges, exact baseline parity, TEMP disabled and routes restored.
+- Evidence: `backups/bale_crm_2_t234_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t234_preexecution_inverse_relation_tie_2026-10-14.json`; `backups/bale_crm_2_t234_execution2545_precleanup_2026-10-14.json`; `backups/bale_crm_2_t234_execution2545_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-233 PASS: tied relation rules emit only shared constraints; cleanup verified (Execution 2544; 2026-10-14)
+
+- Two synthetic rules tied on the explicit related_product relevance signal. Both shared category `سرویس عمومی`, but car conflicted (`مدل X7` vs `مدل Y9`). Enforcer added the common category, preserved explicit D2 and left car absent.
+- PASS 16/16 assertions. Cleanup PASS at `ec025ffe-fd43-4c9e-8db7-464e2bda5d1a`, inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity and TEMP disabled.
 
 ## Prior checkpoint — T-232 PASS: Enforcer fix holds on full Planner→Task Generator path; cleanup verified (Execution 2543; 2026-10-14)
 
