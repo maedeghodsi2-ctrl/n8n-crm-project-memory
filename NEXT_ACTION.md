@@ -1,19 +1,19 @@
-# NEXT ACTION — T-240: full-path no-relation-signal fail-closed regression
+# NEXT ACTION — T-241: full-path explicit-filter precedence over conflicting relation defaults
 
-## Latest state — T-239 PASS; full-path inverse tie verified; cleanup complete (Execution 2550; 2026-10-14)
+## Latest state — T-240 PASS; configured relation rules did not inject defaults without a current signal (Execution 2551; 2026-10-14)
 
-- Two tied rules shared category `سرویس عمومی مشترک` but conflicted on car (`مدل X7` / `مدل Y9`). Task Generator preserved explicit D2 with no category/car; Enforcer added only the shared category. PASS 23/23.
-- Cleanup PASS at `026b7e68-1ac5-4bed-b4bd-18a0f6e3f568`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-238 baseline, TEMP disabled and original routes restored.
-- Evidence: `backups/bale_crm_2_t239_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t239_preexecution_inverse_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t239_execution2550_precleanup_2026-10-14.json`; `backups/bale_crm_2_t239_execution2550_postcleanup_2026-10-14.json`.
+- Generic user request had no relation/entity signal, while one relation rule remained in Business Config. Planner selected service|required; Task Generator produced a generic service task with `filters={}`; Enforcer preserved empty filters. PASS 19/19.
+- Cleanup PASS at `7b18855c-30ac-49a5-bb6e-1ec93b544d39`: inactive/unpublished, 72 nodes / 90 edges, exact parity with T-239 post-cleanup baseline, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t240_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t240_preexecution_full_path_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_precleanup_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_postcleanup_2026-10-14.json`.
 
 ## Hypothesis
 
-T-236 showed in an isolated Enforcer test that no relation signal should yield no default filters. T-240 tests the full Planner → Task Generator → Enforcer path with a generic service request that contains no relation/entity signal, while relation rules still exist in Business Config. This verifies that upstream models also refrain from hallucinating a relation signal or injecting rule defaults.
+Test the complementary case where the user explicitly supplies all three allowed service filter values and both configured relation rules offer conflicting defaults for them. The full path must preserve `related_product="قطعه مرتبط D2"`, `category="سرویس صریح U4"`, and `car="مدل صریح V8"`; Enforcer must not overwrite any explicit filter while matching relation candidates.
 
 ## Plan
 
-1. Read T-239 post-cleanup and live workflow. Require version `026b7e68-1ac5-4bed-b4bd-18a0f6e3f568`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and latest Execution 2550. Check for existing T-240 execution and save a full pretest snapshot.
-2. Reuse T-236's generic request: `یک خدمت عمومی را پیدا کن؛ هیچ محصول مرتبط، دارایی یا مشخصهٔ رابطه‌ای تعیین نشده است.` Keep all configured relation rules, mappings and prompts unchanged; do not seed a task output so Planner and Task Generator execute normally.
-3. Use the existing TEMP input → Planner and TEMP input → Merge3 input 0; Planner → Merge3 input 1; Merge3 → Task Generator → Enforcer. Enforcer output terminal.
-4. Assert Planner selects service|required with one service_request assignment; Task Generator produces one generic service task with `filters={}`; Enforcer leaves `filters={}` and mission unchanged despite configured relation rules. Only intended synthetic path nodes may execute.
-5. Save pre-cleanup evidence, restore exact T-239 baseline TEMP code/state and routes, verify 72 nodes / 90 edges and exact node/settings/connection parity including If.main order, inactive/unpublished and guards intact. Save post-cleanup snapshot. No production code edits unless the test reproduces a defect.
+1. Read live workflow and T-240 post-cleanup snapshot. Require version `7b18855c-30ac-49a5-bb6e-1ec93b544d39`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and latest Execution 2551. Check for existing T-241 execution and save a full pretest snapshot.
+2. Reuse the same generic service-only setup with a synthetic message explicitly specifying related_product D2, category `سرویس صریح U4`, and car `مدل صریح V8`. Configure two service-targeting relation rules whose category/car defaults conflict with those explicit values; keep all prompts, models, Enforcer JS and field mappings unchanged.
+3. Route existing TEMP input to Planner and Merge3 input 0; Planner → Merge3 input 1; Merge3 → Task Generator → Enforcer. Keep Enforcer output terminal.
+4. Assert Planner selects one service_request; Task Generator uses exact explicit values for all three allowed filters; Enforcer preserves every explicit value and does not replace it with any relation default. Only expected synthetic path nodes may run.
+5. Save pre-cleanup evidence and restore exact T-240 baseline code/state/routes. Verify 72 nodes / 90 edges, exact node/settings/connection parity including If.main order, inactive/unpublished and guards unchanged; save post-cleanup snapshot. No production logic edits unless a defect is reproduced.
