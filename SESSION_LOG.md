@@ -1,3 +1,15 @@
+## Latest checkpoint — T-225 PASS: unsupported request fails closed; cleanup verified (Execution 2536; 2026-10-14)
+
+- Generic synthetic request contained a supported primary asset, a separate supported policy and unsupported record type `رویداد رهگیری محموله R9`.
+- Planner returned correct owner assignments for supported records and `owner_domain=null`, `assignment_status="unresolved"` for the unsupported record. Task Generator emitted only two supported tasks; the unsupported record appeared in no mission/filter.
+- **PASS — 16/16 assertions.** Correct assignments, null/unresolved handling, no invented owner, task roles, optional_domains, exact asset/policy Name filters and terminal Task Generator output.
+- Execution 2536 succeeded (2026-10-14T19:19:12.993Z–19:19:18.144Z). Only TEMP Trigger/Input, Planner model/agent, Merge3 and Task Generator model/agent ran; no retrieval/integration node executed.
+- Cleanup PASS at live version `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`, updatedAt `2026-10-14T19:27:27.267Z`: inactive/unpublished, 72 nodes / 90 edges, all node objects/connections match T-224 clean baseline, both TEMP nodes disabled, original TEMP code/routes and original If connection order restored, fail-closed Switch outputs intact.
+- Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## T-224 — PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535; 2026-10-14)
 
 - Used a generic synthetic message with primary record `کالای نمونه C1`, optional service related to `قطعه مرتبط D2`, and optional policy `بازگشت نمونه R1`; relation default `related_product="کالای نمونه C1"` conflicted with the explicit request.
