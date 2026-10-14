@@ -1,3 +1,16 @@
+## T-197 attempt blocked before execution — n8n connection unavailable (2026-10-14)
+
+- T-196 remains PASS; see the T-196 entry below.
+- Fresh clean pretest snapshot for proposed T-197 was saved as `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
+- Proposed T-197 fixture tests an empty `data_sources.service_catalog.source_name` while `data_sources.service_catalog.source="synthetic_service_catalog"`, with no `domain_configs.service_catalog.source`.
+- The request to apply this fixture returned `UNAVAILABLE: Connection failed`. Fresh `get_workflow_details` and `search_workflows` reads also failed. No execution call for T-197 was made.
+- Mutation outcome remains unknown because no read-back was obtainable after the failed update request. Do not retry the mutation blindly; first read the exact workflow live. If T-197 fixture is applied, clean it up and read back before any execution; if live state remains the clean baseline, snapshot again before applying the fixture once.
+- Last confirmed live state before this attempted write: version `ad46d033-4acb-4164-b514-9ede9bc62064`, inactive/unpublished, 72 nodes / 90 edges, TEMP nodes off, original TEMP code and routes restored.
+- Current status: T-197 **NOT EXECUTED / MUTATION STATE UNKNOWN**. No prompt/model/architecture modifications intended. No actual customer data or integrations accessed.
+- See `CURRENT_STATE.md` and `NEXT_ACTION.md` for the required next step.
+
+---
+
 ## T-196 — result_fields-only readiness marker PASS; cleanup verified (Execution 2504; 2026-10-14)
 
 - Workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` remains out of scope.
