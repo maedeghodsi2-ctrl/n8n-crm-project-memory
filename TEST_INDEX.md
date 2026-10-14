@@ -1,11 +1,12 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-237 PASS: tied candidates emit only constraints common to every best candidate (Execution 2548)
+## Latest checkpoint — T-238 PASS: full-path partial relation intersection verified; cleanup verified (Execution 2549)
 
-- Two equal-score synthetic relation rules both targeted service_catalog, shared car `مدل X7`, and both had a related_* relevance signal; only one supplied a category. Enforcer preserved explicit `related_product="قطعه مرتبط D2"`, added car `مدل X7`, and omitted category.
-- PASS 17/17. Only TEMP Trigger/Input, Merge3 and Enforcer ran; no model or integration node ran.
-- Cleanup PASS at `2c160f01-7b3d-4e57-9b0e-64099705ba64`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity and TEMP disabled.
-- Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+- Full synthetic path: TEMP → Planner → Merge3 → Task Generator → Enforcer. Planner returned service|required with one service_request assignment.
+- Task Generator preserved `related_product="قطعه مرتبط D2"` and did not invent the one-sided category. Enforcer added shared `car="مدل X7"`; no category was emitted.
+- PASS 20/20 assertions; only intended nodes executed and Enforcer output was terminal. No retrieval or integration node ran.
+- Cleanup PASS at `02435a71-68ac-4b42-9856-a41a6a2ac4b5`: inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-237 post-cleanup baseline, TEMP disabled and original routes/code restored.
+- Evidence: `backups/bale_crm_2_t238_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t238_preexecution_full_path_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t238_execution2549_precleanup_2026-10-14.json`; `backups/bale_crm_2_t238_execution2549_postcleanup_2026-10-14.json`.
 
 ## Prior checkpoint — T-236 PASS: no relation signal means no default filters (Execution 2547)
 
