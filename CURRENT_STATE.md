@@ -1,6 +1,16 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-197 PASS / Execution 2505; cleanup verified (2026-10-14)
+## Latest checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
+
+- **T-198 PASS / Execution 2506:** tested both `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, with truthy `domain_configs.service_catalog.source="synthetic_service_catalog"`. The service domain retained record_id, retrieval, filter_fields, result_fields and task_types.
+- Execution succeeded in manual mode at 2026-10-14T12:02:13.165Z–12:02:16.093Z (2.928 seconds). Valid JSON contained exactly three tasks: `asset_catalog|required` / Name `دفتر سبز A4`; `service_catalog|required` / Name `بررسی سیستم ترمز`; `policy_catalog|optional` / Name `سیاست بازپرداخت`. `optional_domains=["policy_catalog"]`.
+- Last executed node: Task Generator Agent. Only TEMP Caller Test Trigger/Input, Groq Chat Model2 and Task Generator Agent ran. No downstream retrieval, real CRM/Sheets/Qdrant access, or outbound message.
+- **Cleanup/read-back PASS:** final live version `6798dd2b-6d68-494f-bbd1-a70cc7c797c8`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and all connections exactly matched the fresh clean pretest baseline. TEMP nodes disabled; original input code/routes restored; Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Snapshots: `backups/bale_crm_2_t198_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t198_preexecution_fixture_applied_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_precleanup_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`.
+- T-198 confirms the configured-source fallback when both higher-priority data_sources source fields are empty. It does not validate actual retrieval or final customer-facing answers.
+- **Next proposed test T-199 (not run):** determine whether a whitespace-only `data_sources.service_catalog.source_name` is incorrectly treated as a configured source when `source` fields are otherwise absent. Use only a synthetic fixture, preserve prompt/model, keep Task Generator output terminal, and decide the expected contract before any implementation change.
+
+## Prior checkpoint — T-197 PASS / Execution 2505; cleanup verified (2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remained untouched.
 - **T-197 PASS / Execution 2505:** empty `data_sources.service_catalog.source_name` plus valid `data_sources.service_catalog.source="synthetic_service_catalog"`; `domain_configs.service_catalog.source` absent, all other readiness metadata present.
