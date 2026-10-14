@@ -1,13 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-243 PASS: unsupported relation target fields are excluded in full path (Execution 2554)
+## Latest checkpoint — T-244 PASS: case-insensitive alias canonicalization (Execution 2555)
 
-- The highest-score rule carried allowed category/car constraints plus unsupported `service_catalog_unmapped="غیرمجاز Q8"`; two lower candidates were present.
-- PASS 23/23. Enforcer preserved D2, added winner category/car, and did not emit `service_catalog_unmapped` or a made-up `unmapped` alias.
-- Only the expected TEMP → Planner → Merge3 → Task Generator → Enforcer nodes ran; no retrieval/integration.
-- Cleanup PASS at `014897f4-dc78-4bb4-83f8-83eada5b58b6`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-242 baseline, TEMP disabled and original routes restored.
-- Evidence: `backups/bale_crm_2_t243_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t243_preexecution_relation_alias_allowlist_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_precleanup_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_postcleanup_2026-10-14.json`.
+- Input duplicate `Related_Product`/`related_product` aliases carried the same value; `Category` and `Car` were mixed-case. Enforcer returned exactly canonical keys `related_product`, `category`, `car` and preserved values. PASS 14/14.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no model/retrieval/integration.
+- Cleanup PASS at `f8f83667-013a-4493-a223-65afb1e741c9`, inactive/unpublished, 72 nodes / 90 edges, exact T-243 node/connection parity, TEMP off and original routes/code restored.
+- Evidence: `backups/bale_crm_2_t244_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t244_preexecution_case_insensitive_alias_2026-10-14.json`; `backups/bale_crm_2_t244_execution2555_precleanup_2026-10-14.json`; `backups/bale_crm_2_t244_execution2555_postcleanup_2026-10-14.json`.
 
+## Prior checkpoint — T-243 PASS: unsupported relation target fields excluded (Execution 2554)
 
 ## Prior checkpoint — T-242 PASS: highest-score relation candidate selected in full path (Execution 2553)
 
