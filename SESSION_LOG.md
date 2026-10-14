@@ -1,3 +1,15 @@
+## T-219 — request inventory rule did not resolve mission leakage; cleanup verified (Execution 2530; 2026-10-14)
+
+- T-219 started from verified T-218 post-cleanup baseline version `91bf14eb-6622-428f-9f2d-2017065b5875`, 72 nodes / 90 edges, inactive/unpublished. No T-219 execution existed before the test. Full pre-test snapshot: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`.
+- One systemMessage-only change added `REQUEST INVENTORY BEFORE TASK COMPOSITION (STRICT)` (prompt length 4846 → 6820 chars). Existing TEMP harness was reused; source configs, field mappings, relation rule, model `openai/gpt-oss-120b`, temperature 0.1, task prompt projection and graph were otherwise unchanged.
+- Execution 2530 succeeded (2026-10-14T18:32:01.558Z–18:32:06.208Z). Actual model input included both request-assignment rules, the exact synthetic message, all three domains/roles, field mappings and relation rule. Only TEMP Trigger, TEMP Input, Groq Chat Model2 and Task Generator Agent executed; Task Generator output was terminal and no retrieval/integration ran.
+- **Partial pass (10/14 assertions):** valid JSON, exactly three tasks, roles/order, optional_domains, service `related_product="فیلتر هوا"`, category `تعویض و سرویس`, car `پژو 206`, oil asset request and no service-only filter leakage passed.
+- **Domain assignment still failed:** `دفتر طراحی A4` was omitted from the asset mission and combined with `سیاست ضمانت` in the policy mission; policy `filters.Name="سیاست ضمانت"` was absent. Classification `PARTIAL_PASS_WITH_REPEATED_ASSET_TO_POLICY_MISSION_LEAKAGE`. The inventory rule reached the model but did not change this defect.
+- Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, updatedAt `2026-10-14T18:33:10.950Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, exact node/connection parity with T-218 post-cleanup except the approved Task Generator systemMessage delta. Both TEMP nodes disabled, original input code/routes restored, model/source projection untouched, fail-closed Switch outputs preserved, Response Guard outgoing edge still absent as in baseline.
+
+---
+
 ## T-218 — request-to-domain assignment rule present; regression remains partial; cleanup verified (Execution 2529; 2026-10-14)
 
 - Before any T-218 fixture change, live version `522f1fa4-1c34-403c-b98f-049d18e9bfd3` differed from clean T-217 baseline only at `Task Generator Agent.parameters.options.systemMessage`: 3852 → 4846 characters. The exact `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` rule was already present, so it was not re-applied. All other node objects/parameters and all 90 connections matched baseline.
