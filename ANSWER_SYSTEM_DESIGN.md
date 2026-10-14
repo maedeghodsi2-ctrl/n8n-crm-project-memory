@@ -1,12 +1,22 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-241 PASS: explicit filter precedence preserved in full path (Execution 2552; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-242 PASS: highest-score candidate selected in full path (Execution 2553; 2026-10-14)
+
+T-242 ran the full Planner → Merge3 → Task Generator → Enforcer path with three synthetic service-targeting relation candidates. The request included the source-name clue `عنصر مصنوعی منتخب A1` and explicit related_product D2. The candidate with the matching source name scored above two related_* only candidates. Planner selected one service_request, Task Generator preserved D2, and Enforcer added only the winning rule's category `سرویس برنده W1` and car `خودروی برنده C1`. No losing candidate constraints appeared. PASS 22/22; no retrieval/integration ran.
+
+Cleanup passed at `191121d1-8e01-4e81-8a0b-fb1d74f53d4d`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-241 baseline, TEMP disabled and original routes/code restored.
+
+Evidence: `backups/bale_crm_2_t242_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t242_preexecution_highest_score_relation_candidate_2026-10-14.json`; `backups/bale_crm_2_t242_execution2553_precleanup_2026-10-14.json`; `backups/bale_crm_2_t242_execution2553_postcleanup_2026-10-14.json`.
+
+
+## Prior relation-enforcement diagnostic — T-241 PASS: explicit filter precedence preserved in full path (Execution 2552; 2026-10-14)
 
 T-241's current message explicitly specified three allowed service values: `related_product="قطعه مرتبط D2"`, `category="سرویس صریح U4"`, and `car="مدل صریح V8"`. Two configured service-targeting relation rules had different defaults for all three filter fields. Planner selected one required service_request, Task Generator produced exactly the explicit values, and Enforcer preserved all values without replacing them. PASS 22/22. Only the synthetic full path through Enforcer ran.
 
 Cleanup passed at `63584417-0ab7-470e-a6ee-83fceab36303`: 72 nodes / 90 edges, inactive/unpublished, exact parity with T-240 post-cleanup baseline, TEMP disabled, original code/routes restored and fail-closed paths intact.
 
 Evidence: `backups/bale_crm_2_t241_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t241_preexecution_explicit_filter_precedence_2026-10-14.json`; `backups/bale_crm_2_t241_execution2552_precleanup_2026-10-14.json`; `backups/bale_crm_2_t241_execution2552_postcleanup_2026-10-14.json`.
+
 
 
 ## Prior relation-enforcement diagnostic — T-240 PASS: no relation signal leaves filters empty through the full path (Execution 2551; 2026-10-14)
