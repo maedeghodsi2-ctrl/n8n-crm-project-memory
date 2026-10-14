@@ -1,6 +1,21 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-200 whitespace normalization applied; T-200-R fallback regression PASS; cleanup verified (2026-10-14)
+## Latest checkpoint — T-204 PASS; source normalization and domain isolation verified; cleanup complete (2026-10-14)
+
+- Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` was not touched.
+- **Two generic changes are retained:** (1) Task Generator source declarations that are strings must be non-empty after `trim()`; non-strings keep Boolean truthiness. (2) Task Generator systemMessage contains the generic `DOMAIN ISOLATION (STRICT)` rule: never move a request from a domain missing in `selected_domains/available_domains` into another domain's mission or filters.
+- T-201 reproduced mission leakage before the prompt rule: service_catalog was excluded from model input, but its request was folded into the asset mission.
+- **T-202 / Execution 2511 PASS:** with whitespace-only source_name and service_catalog excluded by the source gate, the Agent produced only asset|required and policy|optional tasks; the asset mission had no service request.
+- **T-202-R / Execution 2512 PASS:** empty data_sources source fields plus valid `domain_configs.service_catalog.source` retained service_catalog and produced three correct tasks.
+- **T-203 / Execution 2513 PASS:** empty source_name plus valid `data_sources.service_catalog.source`, with config.source absent, retained service_catalog and produced three correct tasks; no mission leakage.
+- **T-204 / Execution 2514 PASS:** all source declarations for service_catalog empty/absent excluded the service from actual model input; the Agent emitted only asset|required and policy|optional. No service request leaked into the asset mission. `optional_domains=["policy_catalog"]`.
+- **Cleanup/read-back PASS:** final live version `868fcac1-e855-4af9-85d6-565795bdc573`, updatedAt `2026-10-14T12:30:46.979Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Every node object and connection matches the clean T-204 baseline; both TEMP nodes disabled, original code/routes restored, source trim patch and domain-isolation rule retained, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Latest evidence: `backups/bale_crm_2_t204_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t204_preexecution_fixture_2026-10-14.json`; `backups/bale_crm_2_t204_execution2514_precleanup_2026-10-14.json`; `backups/bale_crm_2_t204_execution2514_postcleanup_2026-10-14.json`.
+- T-202/T-202-R evidence: `backups/bale_crm_2_t202_execution2511_postcleanup_2026-10-14.json`; `backups/bale_crm_2_t202r_execution2512_postcleanup_2026-10-14.json`.
+- T-203 evidence: `backups/bale_crm_2_t203_execution2513_postcleanup_2026-10-14.json`.
+- **Next T-205 (not run):** regression-test a non-empty `data_sources.service_catalog.source_name` with source empty and `domain_configs.source` absent, after both generic changes. Confirm service_catalog remains selected and the mission remains domain-isolated; then cleanup and verify baseline parity.
+
+## Historical checkpoint — T-200 whitespace normalization applied; T-200-R fallback regression PASS; cleanup verified (2026-10-14)
 
 - T-200 made one generic change to Task Generator Agent.parameters.text: source declarations that are strings are checked after trim(); non-string values retain Boolean truthiness. Task Generator systemMessage, model, temperature, graph architecture and other nodes were unchanged.
 - Execution 2508 confirmed the patched source gate excludes service_catalog from available_domains when source_name contains only spaces, source is empty, and domain-config source is absent.
