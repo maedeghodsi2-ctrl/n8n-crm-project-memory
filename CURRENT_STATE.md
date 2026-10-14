@@ -1,5 +1,15 @@
 # CURRENT STATE — n8n CRM
 
+## Latest checkpoint — T-196 PASS; cleanup verified (Execution 2504; 2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains excluded.
+- **T-196 objective:** verify result_fields-only configured readiness for service_catalog, with `data_sources.service_catalog.source_name="synthetic_service_catalog"` and `domain_configs.service_catalog.result_fields/filter_fields/task_types`, while omitting `source`, `record_id`, and `retrieval` from that domain config.
+- **T-196 PASS / Execution 2504:** started `2026-10-14T05:36:50.268Z`, stopped `2026-10-14T05:36:53.541Z`. Groq model call succeeded in 3,129 ms; Task Generator Agent completed in 3,222 ms. Actual output was valid JSON with exactly three tasks (asset_catalog|required / Name `دفتر سفید A4`; service_catalog|required / Name `خدمت تعویض تسمه`; policy_catalog|optional / Name `سیاست تعویض کالا`), and `optional_domains=["policy_catalog"]`. Last executed nodes were TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2; Agent output was terminal. No downstream lookup or real integration ran.
+- **T-196 cleanup/read-back PASS:** live version `ad46d033-4acb-4164-b514-9ede9bc62064`, updatedAt `2026-10-14T05:37:16.174Z`, inactive, activeVersionId=null, zero triggers, 72 nodes / 90 edges. Node objects and all connections match the T-196 pretest snapshot exactly after cleanup; both TEMP nodes disabled, original TEMP code/routes restored. Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Full snapshots: `backups/bale_crm_2_t196_result_fields_only_pretest_2026-10-14.json`; `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`.
+- T-190 PASS / Execution 2483 and T-195 PASS / Execution 2492 remain confirmed; see `TEST_INDEX.md` and `SESSION_LOG.md`.
+- **Next:** T-197 — empty `data_sources.service_catalog.source_name` with a valid `data_sources.service_catalog.source` fallback, as the next single-hypothesis readiness test. Synthetic-only; terminal Task Generator output; no real integrations.
+
 ## Latest checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
