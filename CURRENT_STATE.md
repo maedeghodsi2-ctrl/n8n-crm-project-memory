@@ -1,12 +1,21 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-244 PASS: case-insensitive filter alias canonicalization; cleanup verified (Execution 2555; 2026-10-14)
+## Latest checkpoint — T-245 PASS: conflicting case-insensitive aliases fail closed; cleanup verified (Execution 2556; 2026-10-14)
 
-- The synthetic service task supplied `Related_Product="قطعه مرتبط D2"` and `related_product="قطعه مرتبط D2"` plus mixed-case `Category="سرویس صریح U4"` and `Car="مدل صریح V8"`.
-- **PASS — 14/14 assertions.** Enforcer emitted exactly the canonical allowed keys `related_product`, `category`, `car`; preserved all explicit values; collapsed the duplicate related_product alias with equal normalized value; removed the raw-case variants; and emitted no unsupported keys.
-- Execution 2555 succeeded (2026-10-14T23:24:23.830Z–23:24:24.409Z). Only TEMP Trigger, TEMP Input, Merge3, and Enforcer ran. No Planner/LLM, retrieval, CRM, search, or downstream integration node ran.
-- Pretest snapshot: `backups/bale_crm_2_t244_pretest_live_snapshot_2026-10-14.json`; exact pre-execution snapshot: `backups/bale_crm_2_t244_preexecution_case_insensitive_alias_2026-10-14.json`; pre-cleanup output evidence: `backups/bale_crm_2_t244_execution2555_precleanup_2026-10-14.json`.
-- **Cleanup PASS:** live version `f8f83667-013a-4493-a223-65afb1e741c9`, updatedAt `2026-10-14T23:25:35.363Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges. Node objects and connections match T-243 post-cleanup baseline exactly (including `If.main` order); TEMP nodes disabled, original code/routes restored, Enforcer code unchanged, fail-closed Switch outputs and Response Guard state preserved. Post-cleanup snapshot: `backups/bale_crm_2_t244_execution2555_postcleanup_2026-10-14.json`.
+- The synthetic service task contained `Related_Product="قطعه مرتبط Z9"` and canonical `related_product="قطعه مرتبط D2"`. This was the single semantic fixture change from T-244.
+- Execution 2556 stopped at Enforcer with the explicit error: `Conflicting values for domain 'service_catalog' filter alias 'related_product' after case-insensitive normalization.`
+- **PASS — 6/6 fail-closed assertions.** Enforcer was reached; the conflict was explicitly identified; only TEMP Trigger/Input, Merge3 and Enforcer ran; no Planner, Task Generator, CRM, search, retrieval or integration node ran.
+- Pretest snapshot: `backups/bale_crm_2_t245_pretest_live_snapshot_2026-10-14.json`; pre-execution snapshot: `backups/bale_crm_2_t245_preexecution_conflicting_aliases_2026-10-14.json`; raw error evidence: `backups/bale_crm_2_t245_execution2556_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** version `2f1d5039-100a-4398-8e21-24762c05e851`, updatedAt `2026-10-14T23:31:48.023Z`; inactive/unpublished, 72 nodes / 90 edges; exact node and connection parity against clean T-244 baseline, `If.main` order restored, both TEMP nodes disabled, original TEMP code/routes restored, Enforcer unchanged and guards intact. Post-cleanup snapshot: `backups/bale_crm_2_t245_execution2556_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-244 PASS: case-insensitive alias canonicalization; cleanup verified (Execution 2555; 2026-10-14)
+
+- Enforcer collapsed `Related_Product` and `related_product` when values normalized identically, and canonicalized mixed-case Category/Car keys; exactly canonical filter keys and all explicit values were preserved. PASS 14/14.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no retrieval/integration.
+- Cleanup PASS at `f8f83667-013a-4493-a223-65afb1e741c9`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-243 baseline.
+- Evidence: `backups/bale_crm_2_t244_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t244_preexecution_case_insensitive_alias_2026-10-14.json`; `backups/bale_crm_2_t244_execution2555_precleanup_2026-10-14.json`; `backups/bale_crm_2_t244_execution2555_postcleanup_2026-10-14.json`.
+
+
 
 ## Prior checkpoint — T-243 PASS: unsupported relation target fields excluded (Execution 2554; 2026-10-14)
 
