@@ -1,13 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-243 PASS: unsupported target relation fields are excluded (Execution 2554; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-244 PASS: case-insensitive alias canonicalization (Execution 2555; 2026-10-14)
 
-T-243 used a unique highest-score relation candidate with allowed target constraints category `سرویس برنده W1` and car `خودروی برنده C1`, plus unsupported target-prefixed field `service_catalog_unmapped="غیرمجاز Q8"`. The current request supplied explicit D2. Two lower candidates were present. Planner selected one service_request, Task Generator preserved D2, and Enforcer emitted only the three configured aliases `related_product`, `category`, and `car`. Neither the unsupported key nor a fabricated alias appeared. PASS 23/23 and no retrieval/integration ran.
+Enforcer received one synthetic service task with duplicate aliases `Related_Product="قطعه مرتبط D2"` and `related_product="قطعه مرتبط D2"`, plus `Category="سرویس صریح U4"` and `Car="مدل صریح V8"`. It emitted exactly canonical target aliases `related_product`, `category`, `car`, kept all values, removed raw-case variants, and collapsed the same-value duplicate. PASS 14/14. Only TEMP Trigger/Input, Merge3 and Enforcer ran; no planner/model or downstream retrieval/integration ran.
 
-Cleanup passed at `014897f4-dc78-4bb4-83f8-83eada5b58b6`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-242 baseline, TEMP disabled and original routes/code restored.
+Cleanup passed at version `f8f83667-013a-4493-a223-65afb1e741c9`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-243 post-cleanup baseline; TEMP disabled and original paths restored.
 
-Evidence: `backups/bale_crm_2_t243_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t243_preexecution_relation_alias_allowlist_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_precleanup_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_postcleanup_2026-10-14.json`.
+Next T-245 should verify the opposite branch: when mixed-case and canonical aliases resolve to the same field but carry conflicting normalized values, Enforcer must fail closed with an explicit conflict error. Change only one synthetic fixture value; do not edit Enforcer code unless the test reproduces an actual defect.
 
+## Prior relation-enforcement diagnostic — T-243 PASS: unsupported relation target fields excluded (Execution 2554)
 
 ## Prior relation-enforcement diagnostic — T-242 PASS: highest-score candidate selected in full path (Execution 2553; 2026-10-14)
 
