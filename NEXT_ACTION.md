@@ -1,21 +1,23 @@
-# NEXT ACTION — T-211: explicit filter values outrank relation defaults for all task roles
+# NEXT ACTION — T-212: explicit car filter overrides conflicting relation-rule car default
 
-## Latest state — T-208–T-210 showed inconsistent optional-target category precedence; cleanup verified (2026-10-14)
+## Latest state — T-211 PASS for optional and required service targets; cleanup verified (2026-10-14)
 
-- T-208 / Execution 2518 failed the category-precedence assertion once: service_catalog was optional and output used the relation default `تعویض و سرویس` despite the explicit request `نصب و تعویض`.
-- T-209 / Execution 2519 and T-210 / Execution 2520 passed on repeats with the exact same fixture and unchanged Task Generator prompt/model. Both honored `نصب و تعویض`, retained `car="پژو 206"`, `related_product="روغن موتور"`, and returned `optional_domains=["service_catalog","policy_catalog"]`.
-- Interpretation: intermittent contract violation (1/3 trials), not a stable deterministic branch. Cleanup/read-back passed after every run. Latest live version `5a55546d-0f31-427b-b97f-5df9941fa92f`; inactive/unpublished, 72 nodes / 90 edges, exact parity and original TEMP code/routes restored.
+- T-211 added one generic strict precedence sentence in `Task Generator Agent.options.systemMessage`: explicit current-request values for allowed target filters override conflicting relation-rule values regardless of target role, while non-conflicting relation-derived filters remain.
+- Optional variant / Execution 2521 PASS: explicit `category="نصب و تعویض"` beat the relation default `تعویض و سرویس`; `car="پژو 206"` and `related_product="روغن موتور"` were retained; optional_domains was exactly [service_catalog, policy_catalog].
+- Required variant / Execution 2522 PASS: same category precedence and relation filters, with roles asset|required, service|required, policy|optional and optional_domains=[policy_catalog].
+- T-208–T-210 history: one mismatch and two passes with the same optional-target category fixture before the systemMessage clarification. Do not misclassify the single mismatch as a deterministic failure; it motivated the generic precedence rule.
+- Cleanup/readback after T-211-R PASS at version `c616e296-a7b7-4a6a-99aa-d4747a65e3c3`: inactive/unpublished, zero triggers, 72 nodes / 90 edges; exact node/config/connection parity; TEMP nodes disabled, original routes restored; source trim and domain-isolation rules preserved, fail-closed Switch and Response Guard isolation intact.
 
-## Next action — T-211 (one generic systemMessage-only change)
+## Next action — T-212 (planned, not run; no new prompt edit planned)
 
-1. Read live workflow and compare with `backups/bale_crm_2_t210_execution2520_postcleanup_2026-10-14.json`; save a fresh prepatch snapshot. Stop if node/connection/config drift is unexplained.
-2. Change only `Task Generator Agent.options.systemMessage`: add a generic strict precedence rule stating that if the current user message explicitly supplies a value for an allowed target-domain filter, that exact value overrides any conflicting value proposed by a relation rule. Relation rules may fill only target filters not explicitly specified by the current request; preserve other non-conflicting relation-derived filters. Apply this whether the target task is required or optional.
-3. Do not change `parameters.text` source normalization, model, temperature, node graph, filter mappings or relation fixture. Read back that the only changed property is systemMessage.
-4. Run one synthetic optional-target regression first (the T-208/T-209 fixture): required asset_catalog, optional service_catalog/policy_catalog, relation default `تعویض و سرویس`, explicit request `نصب و تعویض`. Require category explicit value, car Peugeot 206, related_product motor oil and optional_domains [service_catalog, policy_catalog].
-5. If optional case passes, separately run the required-target version used in T-207. Require the same explicit category precedence and preserved car/product filters, roles and `optional_domains=["policy_catalog"]`.
-6. Capture evidence, then after each run restore TEMP code/routes and disable both TEMP nodes. Verify full 72-node/90-edge parity to the fresh baseline (with only the planned systemMessage difference), preserve source normalization, fail-closed Switch outputs and disconnected Response Guard. Never publish/activate.
+1. Read live workflow `5JoiNHqrA5YFLnYS` and compare with `backups/bale_crm_2_t211r_execution2522_required_postcleanup_2026-10-14.json`; save a fresh baseline and stop on unexplained drift.
+2. Use the existing TEMP harness only, with asset_catalog|required, service_catalog|optional, policy_catalog|optional. Keep all source declarations valid and target service filters `category`, `car`, `related_product` allowed and mapped.
+3. Configure relation rule defaults `service_catalog_category="تعویض و سرویس"`, `service_catalog_car="پژو 206"`, and `related_product="روغن موتور"`. In the current User_Message explicitly request a different valid configured vehicle filter, `پژو 405`, for the service; still mention motor oil and the Peugeot vehicle relationship clearly, plus the asset and policy records separately.
+4. Do not change prompt, model, temperature, source predicate, mappings or architecture. Read back fixture/wiring and guards, keep Task Generator output terminal, and execute once manually.
+5. PASS requires service `car="پژو 405"` (explicit current request beats rule default), `related_product="روغن موتور"` remains, category retains the rule value `تعویض و سرویس` because the user did not contradict it, exactly three tasks with asset|required/service|optional/policy|optional, `optional_domains=["service_catalog","policy_catalog"]`, and no cross-domain filter/mission leakage.
+6. Save pre-cleanup output, restore original TEMP code/routes, disable both TEMP nodes, and verify exact baseline parity: 72 nodes / 90 edges, no unexplained node/config/connection drift. If a distinct issue appears, record evidence and isolate it before any new prompt edits.
 
-No real customer, CRM/Google Sheets/Qdrant access, outbound messages, new nodes or architecture changes. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+No real customer records, CRM/Google Sheets/Qdrant I/O, outbound messages, activation/publication, new nodes or architecture changes. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
 
 ---
 
