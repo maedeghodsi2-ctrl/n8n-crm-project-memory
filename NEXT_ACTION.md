@@ -1,21 +1,21 @@
-# NEXT ACTION — T-213: isolate category-default mismatch after T-212
+# NEXT ACTION — T-214: reproduce cross-domain mission leakage between selected domains
 
-## Latest state — T-212 partial pass; cleanup verified (2026-10-14)
+## Latest state — T-213 partial pass; cleanup verified (2026-10-14)
 
-- Execution 2523 succeeded. Actual model input included asset|required, service|optional, policy|optional and relation defaults: category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`.
-- T-212 passed explicit vehicle precedence: service `car="پژو 405"`; `related_product="روغن موتور"` survived; roles and `optional_domains=["service_catalog","policy_catalog"]` were correct; service filters did not leak to asset/policy.
-- **T-212 was not a full PASS:** service category returned as `تعویض روغن` instead of configured relation default `تعویض و سرویس`. The User_Message said “خدمت تعویض روغن” but did not explicitly name a category; that phrase might have caused category inference. No prompt/model changes were made.
-- Cleanup verified at live version `13970098-c0e6-45f3-904b-6e9cdb4c1484`, inactive/unpublished, zero triggers, 72 nodes / 90 edges; full node and connection parity with clean T-211-R baseline, TEMP nodes disabled, original routes/code restored, current generic fixes retained.
-- Evidence: `backups/bale_crm_2_t212_preexecution_car_conflict_2026-10-14.json`; `backups/bale_crm_2_t212_execution2523_precleanup_2026-10-14.json`; `backups/bale_crm_2_t212_execution2523_postcleanup_2026-10-14.json`.
+- T-212 / Execution 2523 correctly honored explicit `car="پژو 405"` and preserved related_product, but returned category `تعویض روغن` rather than rule default `تعویض و سرویس`; original message had said “خدمت تعویض روغن”.
+- T-213 / Execution 2524 removed that wording and explicitly left category/name unspecified. It passed category default `تعویض و سرویس`, explicit car `پژو 405`, related_product `روغن موتور`, task roles and `optional_domains=["service_catalog","policy_catalog"]`.
+- **T-213 was not a full PASS:** the `asset_catalog` mission only mentioned motor oil; `دفتر طراحی A4` was moved into the `policy_catalog` mission, and policy filters were empty. No prompt/model change has been made in response yet.
+- Cleanup/readback PASS at version `761c6f4e-ad04-474c-a010-f1e04da0de1c`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node/connection parity, TEMP nodes disabled, original code/routes restored, source trim and existing domain-isolation/explicit-precedence instructions retained.
+- T-213 snapshots: `backups/bale_crm_2_t213_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t213_preexecution_category_default_diagnostic_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_precleanup_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_postcleanup_2026-10-14.json`.
 
-## Next action — T-213 (diagnostic fixture only; no prompt/model change)
+## Next action — T-214 (exact reproduction; no prompt/model change)
 
-1. Read live `5JoiNHqrA5YFLnYS` and compare with `backups/bale_crm_2_t212_execution2523_postcleanup_2026-10-14.json`; save a fresh full clean baseline. Stop if any unplanned drift appears.
-2. Use existing TEMP harness only; required `asset_catalog`, optional `service_catalog` and `policy_catalog`; all source declarations valid. Service filter allowlist/mappings remain `category`, `car`, `related_product`.
-3. Retain relation defaults `service_catalog_category="تعویض و سرویس"`, `service_catalog_car="پژو 206"`, `related_product="روغن موتور"`. Explicitly request car `پژو 405`, but do **not** name the service as “تعویض روغن” or supply a category value; say the category/name are unspecified and should be taken from configuration/relation rule. Keep asset and policy requests separate.
-4. Read back exact fixture, live Agent systemMessage/model, input/output graph and safety checks. Do not change prompt, model, temperature, source predicate, mappings or architecture. Keep Task Generator output terminal; execute once manually.
-5. PASS: service `car="پژو 405"`, `related_product="روغن موتور"`, category stays `تعویض و سرویس`; exactly three tasks asset|required/service|optional/policy|optional; `optional_domains=["service_catalog","policy_catalog"]`; no cross-domain filter/mission leakage.
-6. Capture execution evidence then restore original TEMP code/routes and disable both TEMP nodes. Verify 72 nodes / 90 edges and exact node/config/connection parity with T-213 clean baseline. Save post-cleanup snapshot and record result. If category still changes, record a reproduced issue; don't make a prompt edit in this diagnostic run.
+1. Read live `bale_crm 2` and compare against `backups/bale_crm_2_t213_execution2524_postcleanup_2026-10-14.json`; save a fresh clean baseline. Stop if unexplained drift appears.
+2. Reuse the same synthetic User_Message and domain roles as T-213: asset|required, service|optional, policy|optional; sources valid; relation rule category `تعویض و سرویس`, car default `پژو 206`, related_product `روغن موتور`; message explicitly requests car `پژو 405`, says category/name are unspecified, and separately requests `دفتر طراحی A4` and `سیاست ضمانت`.
+3. Do not change systemMessage, Task Generator expression, model, temperature, mappings, architecture or node count. Use existing TEMP harness, keep Agent output terminal, and verify fixture/wiring/guards before one manual execution.
+4. PASS requires service category `تعویض و سرویس`, car `پژو 405`, related_product `روغن موتور`; asset mission covers the motor-oil and office A4 requests; policy mission covers warranty only and has the correct policy Name filter; three task roles and `optional_domains=["service_catalog","policy_catalog"]`; no cross-domain mission/filter leakage.
+5. Capture execution evidence, restore original TEMP code/routes, disable both TEMP nodes, compare all 72 node objects / 90 edges to the clean baseline, save post-cleanup snapshot and update docs.
+6. If asset-to-policy leakage reproduces again, treat it as supported evidence of a semantic gap in the current domain-isolation rule and plan one generic systemMessage-only clarification in the next test; do not combine that prompt patch with T-214.
 
 No real customer data, CRM/Google Sheets/Qdrant I/O, outbound messages, activation/publication, new nodes or architecture changes. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
 
