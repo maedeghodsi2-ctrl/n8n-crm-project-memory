@@ -1,3 +1,20 @@
+## T-196 — result_fields-only readiness marker PASS; cleanup verified (Execution 2504; 2026-10-14)
+
+- Workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` remains out of scope.
+- Before test, live state exactly matched the fresh full baseline snapshot `backups/bale_crm_2_t196_result_fields_only_pretest_2026-10-14.json`: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes off, original code/routes restored.
+- Synthetic Planner: required `["asset_catalog","service_catalog"]`; optional `["policy_catalog"]`.
+- service_catalog fixture: `data_sources.service_catalog.source_name="synthetic_service_catalog"`; `domain_configs.service_catalog.result_fields=["Service_ID","Name"]`, `filter_fields=["Name"]`, `task_types=["search"]`; deliberately no `source`, `record_id`, or `retrieval`.
+- Fixture code and wiring were read back before execution. TEMP Caller Test Input was connected directly to Task Generator Agent, original Identify Business edge was temporarily removed, and Task Generator's main output was disconnected so no downstream node could run. The Agent prompt/systemMessage and Groq model parameters were unchanged.
+- Execution 2504 succeeded: started `2026-10-14T05:36:50.268Z`, stopped `2026-10-14T05:36:53.541Z`. Groq Chat Model2 success (3,129 ms), Task Generator Agent success (3,222 ms).
+- Valid JSON with exactly three tasks: asset_catalog|required / Name `دفتر سفید A4`; service_catalog|required / Name `خدمت تعویض تسمه`; policy_catalog|optional / Name `سیاست تعویض کالا`. `optional_domains=["policy_catalog"]`.
+- Last executed nodes: TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2. No downstream retrieval, actual customer records, CRM/Google Sheets/Qdrant activity, outbound message or publishing occurred.
+- Cleanup update call timed out, so no blind retry was sent. A fresh read-back verified cleanup had applied: version `ad46d033-4acb-4164-b514-9ede9bc62064`, updatedAt `2026-10-14T05:37:16.174Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. The complete node objects and connections exactly matched the T-196 pretest snapshot after cleanup. Both TEMP nodes disabled; original TEMP Input code and original edges restored; Customer State cap 768; Switch outputs 3/5 fail-closed; Response Guard disconnected.
+- Full snapshots: `backups/bale_crm_2_t196_result_fields_only_pretest_2026-10-14.json` and `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`.
+- Next T-197: test empty `data_sources.service_catalog.source_name` with a valid `data_sources.service_catalog.source` fallback and no `domain_configs.service_catalog.source`. Only one hypothesis; see `NEXT_ACTION.md`.
+- Layout/process note: no new nodes were created. The existing TEMP harness isolated the model and prevented upstream real integrations. Preserve user-arranged canvas positions; avoid needless node movement and long crossing edges.
+
+---
+
 ## T-195 retry — Execution 2492 PASS; cleanup and snapshot verified (2026-10-14)
 
 - Workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` not touched.
