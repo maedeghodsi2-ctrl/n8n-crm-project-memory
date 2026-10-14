@@ -1,13 +1,29 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-225 PASS: unsupported request fails closed; cleanup verified (Execution 2536; 2026-10-14)
+## Latest checkpoint — T-227 partial pass: request kind fixed; relation-derived filters inconsistently omitted; cleanup verified (Execution 2538; 2026-10-14)
 
-- Generic synthetic request contained a supported primary asset, a separate supported policy and unsupported record type `رویداد رهگیری محموله R9`.
-- Planner returned correct owner assignments for supported records and `owner_domain=null`, `assignment_status="unresolved"` for the unsupported record. Task Generator emitted only two supported tasks; the unsupported record appeared in no mission/filter.
-- **PASS — 16/16 assertions.** Correct assignments, null/unresolved handling, no invented owner, task roles, optional_domains, exact asset/policy Name filters and terminal Task Generator output.
-- Execution 2536 succeeded (2026-10-14T19:19:12.993Z–19:19:18.144Z). Only TEMP Trigger/Input, Planner model/agent, Merge3 and Task Generator model/agent ran; no retrieval/integration node executed.
-- Cleanup PASS at live version `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`, updatedAt `2026-10-14T19:27:27.267Z`: inactive/unpublished, 72 nodes / 90 edges, all node objects/connections match T-224 clean baseline, both TEMP nodes disabled, original TEMP code/routes and original If connection order restored, fail-closed Switch outputs intact.
+- T-227 changed only Planner `parameters.options.systemMessage` (4128 → 5090 chars) to define request_kind by user intent rather than storage domain. The same service-only synthetic message and relation config from T-226 were reused; Task Generator prompt/model and mappings/config were unchanged.
+- Planner now correctly returned `required_domains=["service_catalog"]`, `optional_domains=[]`, and one assigned `service_request` owned by `service_catalog`.
+- **Partial pass: 17/19 assertions.** Task Generator emitted exactly one required service task with explicit `related_product="قطعه مرتبط D2"`, no asset/policy task and empty optional_domains. However, it omitted `category="سرویس عمومی"` and `car="مدل X7"` even though both were present in the actual model input's relation rule and field mappings.
+- Execution 2538 succeeded (2026-10-14T19:39:32.460Z–19:39:38.210Z). Only TEMP Trigger/Input, Planner model/agent, Merge3, Task Generator model/agent ran; no downstream retrieval/integration ran.
+- Cleanup PASS at version `eed063ef-9cff-44de-ad37-f5fef2dbe02a`: inactive/unpublished, 72 nodes / 90 edges, exact graph parity with T-226 clean baseline except the approved Planner systemMessage delta, TEMP disabled and original routes/code restored.
+- Evidence: `backups/bale_crm_2_t227_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t227_preexecution_planner_request_kind_2026-10-14.json`; `backups/bale_crm_2_t227_execution2538_precleanup_2026-10-14.json`; `backups/bale_crm_2_t227_execution2538_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-226 partial pass: service-only domain selection correct; request_kind misclassified; cleanup verified (Execution 2537; 2026-10-14)
+
+- Service-only request with product mentioned solely as `related_product` produced `required_domains=["service_catalog"]`, `optional_domains=[]`, and exactly one required service task; no asset or policy task was created. Explicit related_product, relation category and car were correct.
+- **18/19 assertions passed.** Planner incorrectly labeled the service assignment `request_kind="record_request"` instead of `service_request`; this motivated the single Planner prompt clarification in T-227.
+- Cleanup PASS at version `ee973158-2472-4da8-9fbd-38c8c0f7f6f7`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity and TEMP routes restored.
+- Evidence: `backups/bale_crm_2_t226_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t226_preexecution_service_only_relation_constraint_2026-10-14.json`; `backups/bale_crm_2_t226_execution2537_precleanup_2026-10-14.json`; `backups/bale_crm_2_t226_execution2537_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-225 PASS: unsupported request fails closed; cleanup verified (Execution 2536; 2026-10-14)
+
+- Generic synthetic request contained a supported asset, supported policy and unsupported record type `رویداد رهگیری محموله R9`.
+- Planner assigned supported owners and returned `owner_domain=null`, `assignment_status="unresolved"` for the unsupported request. Task Generator emitted only two supported tasks; unsupported record appeared in no mission/filter. **16/16 assertions passed.**
+- Cleanup PASS at `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`, inactive/unpublished, 72 nodes / 90 edges, exact baseline parity, TEMP disabled and original graph restored.
 - Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
+
+
 
 ## Prior checkpoint — T-224 PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535; 2026-10-14)
 
