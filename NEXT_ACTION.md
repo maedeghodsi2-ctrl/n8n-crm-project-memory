@@ -1,4 +1,15 @@
-# NEXT ACTION — continue isolated retrieval-readiness validation; defer real integrations and sending
+# NEXT ACTION — recover/read live T-197 state before any further write
+
+## Immediate blocker — T-197 fixture update returned connection error (2026-10-14)
+
+- T-196 execution 2504 and cleanup are PASS; the full T-196 post-cleanup snapshot exists at `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`.
+- A full T-197 pretest snapshot was saved at `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
+- The request to apply the T-197 fixture to `5JoiNHqrA5YFLnYS` returned `UNAVAILABLE: Connection failed`. Fresh n8n reads and workflow search also returned connection failures. **The mutation state is unknown and T-197 was not executed. Do not repeat the write blindly and do not execute the workflow.**
+- Last confirmed live state before the T-197 write attempt was version `ad46d033-4acb-4164-b514-9ede9bc62064`: inactive/unpublished, 72 nodes / 90 edges; both TEMP nodes disabled; original TEMP code and both original routes restored.
+- Next step: read `get_workflow_details` for exactly `5JoiNHqrA5YFLnYS` until a successful fresh read is available. Inspect TEMP Input code/disabled flag, TEMP Input route, Task Generator output route, node count and edge count. If clean baseline still holds, re-capture a fresh pretest snapshot before applying T-197 once. If T-197 fixture was applied, restore the baseline and verify cleanup before anything else. No T-197 execution until exact fixture + terminal Agent + all safety guards are read back.
+- Keep `bale_crm` / `AmF6qbmcUcx46BqE` out of scope. Don't publish, activate, access real customer records, run CRM/Sheets/Qdrant lookups, or send a message.
+
+---
 
 ## Latest checkpoint — T-196 PASS / Execution 2504; cleanup verified (2026-10-14)
 
