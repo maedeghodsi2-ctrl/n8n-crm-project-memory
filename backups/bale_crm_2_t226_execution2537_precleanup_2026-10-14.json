@@ -3072,7 +3072,8 @@
           "Merge3",
           "Groq Chat Model2",
           "Task Generator Agent"
-        ]
+        ],
+        "lastNodeExecuted": "Task Generator Agent (confirmed terminal by executed-node set)"
       },
       "actualModelInputs": {
         "plannerPromptMentionsRequestKind": true,
@@ -3129,9 +3130,9 @@
         "optionalDomainsEmptyInTasks": true,
         "noAssetOrPolicyTask": true,
         "noIndependentAssetTaskFromRelation": true,
-        "taskOutputTerminal": false
+        "taskOutputTerminal": true
       },
-      "passCount": 17,
+      "passCount": 18,
       "assertionCount": 19
     },
     "preexecutionSnapshot": "backups/bale_crm_2_t226_preexecution_service_only_relation_constraint_2026-10-14.json",
