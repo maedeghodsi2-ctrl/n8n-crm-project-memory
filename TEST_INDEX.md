@@ -1,6 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-212 PARTIAL PASS; explicit car precedence passed, category default mismatch (Execution 2523; cleanup verified)
+## Latest checkpoint — T-213 partial pass; category default restored, asset-to-policy mission leakage observed (Execution 2524; cleanup verified)
+
+- T-213 used the same selected domains/roles and conflicting relation rule, but avoided the phrase “تعویض روغن” and specified that service category/name were unspecified.
+- Execution 2524 correctly returned service `category="تعویض و سرویس"`, explicit `car="پژو 405"`, and `related_product="روغن موتور"`; roles asset|required/service|optional/policy|optional and `optional_domains=["service_catalog","policy_catalog"]` were correct.
+- **Semantic failure:** asset mission only covered motor oil while `دفتر طراحی A4` was moved into the policy mission; policy filters were empty rather than identifying `سیاست ضمانت`. No prompt/model change yet. This is leakage between selected domains.
+- Cleanup/readback PASS at version `761c6f4e-ad04-474c-a010-f1e04da0de1c`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity, TEMP nodes disabled, original code/routes restored, current generic rules retained.
+- Snapshots: `backups/bale_crm_2_t213_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t213_preexecution_category_default_diagnostic_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_precleanup_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_postcleanup_2026-10-14.json`.
+- Next T-214: rerun exact fixture once with no prompt/model changes; confirm reproducibility before changing the generic domain-isolation rule.
+
+## Prior checkpoint — T-212 PARTIAL PASS; explicit car precedence passed, category default mismatch (Execution 2523; cleanup verified)
 
 - Execution 2523 succeeded in manual mode. Actual model input retained the conflicting relation defaults and all three domains.
 - Output had exactly asset|required, service|optional, policy|optional and `optional_domains=["service_catalog","policy_catalog"]`. Explicit service `car="پژو 405"` overrode relation default `پژو 206`; `related_product="روغن موتور"` remained; asset/policy did not inherit service filters.
