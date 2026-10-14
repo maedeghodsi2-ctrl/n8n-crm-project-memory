@@ -1,6 +1,19 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-235 PASS: highest-score relation candidate wins over lower ties; cleanup verified (Execution 2546; 2026-10-14)
+## Latest checkpoint — T-236 BLOCKED: MCP connection failed before execution could be confirmed (2026-10-14)
+
+- The no-relation-signal test fixture and terminal Enforcer-only TEMP path were staged and a full pre-execution snapshot was saved: `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`.
+- Last verified pre-execution state: live version `5c8fdbfe-4915-4cb8-8ee0-6c2edd0c349b`, 72 nodes / 86 test-staged connections, inactive/unpublished. Both TEMP nodes were enabled; TEMP input was connected to Merge3 inputs 0 and 1; Merge3 → Enforcer; Enforcer output terminal. Planner, Task Generator and integrations were bypassed.
+- A manual execution request returned `UNAVAILABLE: McpServerError: Connection failed` and did not return an execution ID. Subsequent `get_workflow_details`, `search_executions`, and `search_workflows` calls failed with the same connection error. Therefore Execution 2547 status is **unconfirmed**; no test PASS/FAIL result or post-attempt cleanup is claimed.
+- Recovery record: `backups/bale_crm_2_t236_blocked_mcp_connection_2026-10-14.json`.
+- **Required next action:** when n8n MCP reconnects, read the live workflow and search recent executions first. If 2547 exists, inspect it rather than repeating. Restore exact T-235 post-cleanup routes, original TEMP code and disabled TEMP states, then verify 72 nodes / 90 connections, node/connection parity, inactive/unpublished and save a post-cleanup snapshot. Do not stage or execute another test before this reconciliation.
+
+## Prior checkpoint — T-235 PASS: highest-score relation candidate wins over lower ties; cleanup verified (Execution 2546; 2026-10-14)
+
+- Three synthetic rules targeted `service_catalog`. The winning rule's source name occurred in the message (+5) and its explicit non-empty related_* target filter scored +3; it outranked two lower candidates (score 3 each).
+- **PASS 17/17 assertions.** Enforcer applied only winning category `سرویس ویژه A` and car `مدل منتخب M1`, preserved explicit `related_product="قطعه مرتبط D2"`, and ignored both lower candidates.
+- Cleanup PASS at `67aa3151-6047-4a7b-85cf-5055b57030a4`: inactive/unpublished, 72 nodes / 90 connections, exact baseline parity, TEMP disabled and original routes/code restored.
+- Evidence: `backups/bale_crm_2_t235_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t235_preexecution_candidate_score_precedence_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_precleanup_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_postcleanup_2026-10-14.json`.
 
 - T-235 used three synthetic rules in an Enforcer-only fixture. The winning rule's `asset_catalog_name="عنصر مصنوعی منتخب A1"` occurred in the message (+5) and the explicit non-empty related_product target filter signaled relevance (+3), scoring 8. Two weaker rules scored 3 each.
 - **PASS — 17/17 assertions.** Enforcer applied only the winning rule's `category="سرویس ویژه A"` and `car="مدل منتخب M1"`, preserved explicit `related_product="قطعه مرتبط D2"`, and ignored both lower candidates' category/car. Only TEMP Trigger/Input, Merge3 and Enforcer executed; no model or downstream integration ran.
