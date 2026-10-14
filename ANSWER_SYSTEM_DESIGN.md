@@ -1,20 +1,22 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-227 partial pass: service request kind fixed; relation-derived filters omitted (Execution 2538)
+## Latest task-generation diagnostic — T-228 confirms relation-filter omission is inside Task Generator (Execution 2539; 2026-10-14)
 
-T-226 correctly selected only `service_catalog|required`, created one service task, used explicit `related_product="قطعه مرتبط D2"` and applied the relation-derived category/car. Its sole assignment was wrongly labeled `record_request`, motivating a one-node Planner systemMessage clarification.
+T-228 bypassed Planner and Merge3 and sent the same effective service-only payload directly to Task Generator. The input included `request_kind="service_request"`, target domain `service_catalog`, relation category `سرویس عمومی`, car `مدل X7`, explicit related_product `قطعه مرتبط D2`, and mappings. The agent returned one required service task and preserved the explicit related_product, but omitted category and car. **12/14 assertions passed.** This reproduces the omission inside Task Generator, not only as a consequence of Planner/Merge3.
 
-T-227 used the same service-only fixture and changed only the Planner systemMessage to define request_kind by user intent. Planner now correctly emitted `service_request`. Task Generator still created one service task with the explicit related_product and no asset/policy task, but omitted the mapped relation-derived `category="سرویس عمومی"` and `car="مدل X7"` even though these values and mappings were present in the model input. **17/19 assertions passed.** This is a separate filter-completeness issue; the prompt/model of Task Generator was not changed.
+Cleanup passed at version `51e96e7f-7590-4048-95ef-b202664e4946`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with the T-227 clean baseline, TEMP disabled, original routes/code and downstream Task Generator→Enforcer path restored.
 
-Cleanup passed at version `eed063ef-9cff-44de-ad37-f5fef2dbe02a`: 72 nodes / 90 edges, inactive/unpublished, exact graph parity and all non-Planner node settings match T-226 baseline, TEMP disabled and original routes restored. Evidence is recorded in the four `backups/bale_crm_2_t227_...` files.
+Evidence: `backups/bale_crm_2_t228_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t228_preexecution_task_generator_relation_filter_isolation_2026-10-14.json`; `backups/bale_crm_2_t228_execution2539_precleanup_2026-10-14.json`; `backups/bale_crm_2_t228_execution2539_postcleanup_2026-10-14.json`.
 
-Next: isolate Task Generator with the same service-only payload and `request_kind="service_request"` before considering any Task Generator prompt change. Determine whether the missing fields reproduce with a direct terminal Agent input.
+Next T-229: inspect/test the existing `Enforce Configured Relation Filters` node with a full synthetic TEMP→Planner→Merge3→Task Generator→Enforcer path, but disconnect Enforcer's output so no retrieval/integration runs. Its current scoring picks a relation rule only when rule values already appear in the request/mission/filter; this may fail when an explicit related_product conflicts with the rule default. Test before editing its code or Task Generator prompt.
+
+## Prior task-generation diagnostic — T-227 partial pass: request kind fixed; relation-derived category/car omitted (Execution 2538)
+
+T-227 clarified request_kind classification and correctly returned service_request, but Task Generator dropped category/car even though the relation values and mappings were in its input. The test passed 17/19 assertions and cleanup was verified at `eed063ef-9cff-44de-ad37-f5fef2dbe02a`.
 
 ## Prior task-generation diagnostic — T-226 partial pass: service-only domain selection correct; request_kind misclassified (Execution 2537)
 
-T-226 produced one service task only, explicit related_product and correct category/car defaults. The single failing assertion was Planner's `request_kind="record_request"` instead of `service_request`; cleanup passed at `ee973158-2472-4da8-9fbd-38c8c0f7f6f7`.
-
-## Prior task-generation diagnostic — T-225 unsupported request fails closed (Execution 2536)
+T-226 correctly selected only `service_catalog|required` and applied explicit related_product plus category/car defaults; the single failure was request_kind=`record_request`.
 
 
 
