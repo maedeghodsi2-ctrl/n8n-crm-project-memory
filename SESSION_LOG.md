@@ -1,4 +1,19 @@
-## T-197 setup blocked before execution; live read confirmed no mutation (2026-10-14)
+## T-197 — empty source_name with valid data_sources.source fallback — PASS; cleanup verified (Execution 2505; 2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`. The legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` was not touched.
+- Fresh live n8n read after connector recovery matched the clean T-197 pretest snapshot exactly: 72 node objects and all 90 graph edges matched; inactive/unpublished, zero triggers, TEMP nodes disabled, original harness code/routes restored. Snapshot: `backups/bale_crm_2_t197_fresh_pretest_before_fixture_2026-10-14.json`.
+- Fixture set required domains `asset_catalog` and `service_catalog`, optional domain `policy_catalog`. `data_sources.service_catalog` had `source_name=""` and `source="synthetic_service_catalog"`; `domain_configs.service_catalog.source` was absent. The domain config retained record_id, retrieval, filter_fields, result_fields and task_types. Input was synthetic; no real integration.
+- Pre-execution read-back passed and was saved to `backups/bale_crm_2_t197_preexecution_fixture_applied_2026-10-14.json`.
+- **Execution 2505 — PASS:** manual run 2026-10-14T11:53:05.315Z–11:53:10.356Z (5.041 seconds), status success. Groq Chat Model2 and Task Generator Agent succeeded. Agent output parsed as valid JSON with exactly three tasks: asset_catalog|required / Name `دفتر نارنجی A4`; service_catalog|required / Name `خدمت سرویس دوره‌ای`; policy_catalog|optional / Name `سیاست ضمانت طلایی`. `optional_domains=["policy_catalog"]`.
+- Last executed node was Task Generator Agent. Only TEMP Caller Test Trigger, TEMP Caller Test Input, Groq Chat Model2 and Task Generator Agent ran. No downstream retrieval, CRM/Google Sheets/Qdrant access, send, activation or publication.
+- Pre-cleanup execution snapshot: `backups/bale_crm_2_t197_execution2505_precleanup_2026-10-14.json`.
+- **Cleanup/read-back PASS:** cleanup update applied six operations; a fresh live read confirmed version `a75fb022-d8e6-4257-ba96-558bdb6ad387`, updatedAt `2026-10-14T11:54:02.774Z`, 72 nodes / 90 edges, inactive/unpublished, activeVersionId=null, triggerCount=0. Every node object and all connections match the fresh pretest snapshot exactly. Both TEMP nodes disabled, original code/routes restored; Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected. Post-cleanup snapshot: `backups/bale_crm_2_t197_execution2505_postcleanup_2026-10-14.json`.
+- The earlier connection outage was resolved before setup; do not retain the interim T-197 blocked status as current.
+- **Next planned test T-198 (not run):** falsey `data_sources.source_name` and `data_sources.source` with valid `domain_configs.service_catalog.source`, testing the final source fallback. Keep full readiness metadata, model/prompt unchanged, synthetic fixture only, Agent output terminal, and verify full cleanup.
+
+---
+
+## Historical interim checkpoint — T-197 setup blocked before execution; live read confirmed no mutation (2026-10-14)
 
 - T-196 / Execution 2504 and cleanup remain PASS.
 - Full T-197 pretest snapshot: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
@@ -9,7 +24,7 @@
 
 ---
 
-## T-197 attempt blocked before execution — n8n connection unavailable (2026-10-14)
+## Historical interim checkpoint — T-197 attempt blocked before execution; n8n connection unavailable (2026-10-14)
 
 - T-196 remains PASS; see the T-196 entry below.
 - Fresh clean pretest snapshot for proposed T-197 was saved as `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
