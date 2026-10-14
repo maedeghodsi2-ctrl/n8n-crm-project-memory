@@ -1,3 +1,11 @@
+## Latest checkpoint — T-237 PASS: only constraints common to tied candidates are emitted; cleanup verified (Execution 2548; 2026-10-14)
+
+- The synthetic service task had explicit `related_product="قطعه مرتبط D2"`. Two best relation candidates shared car `مدل X7` but only one had category `سرویس عمومی A`.
+- PASS 17/17 assertions. Enforcer preserved D2, added the shared car and did not apply the one-sided category. Only TEMP Trigger/Input, Merge3 and Enforcer executed.
+- Cleanup PASS at `2c160f01-7b3d-4e57-9b0e-64099705ba64`, 72 nodes / 90 connections, inactive/unpublished, full node/connection parity and TEMP disabled.
+- Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+
+---
 ## Latest checkpoint — T-236 PASS: no relation signal means no relation defaults are injected; cleanup verified (Execution 2547; 2026-10-14)
 
 - The synthetic request was generic and its sole required `service_catalog` task had `mission="Find a generic service record."` and `filters={}`. A relation rule was configured, but none of its source/default/target values appeared in User_Message or mission, and the task had no explicit non-empty mapped `related_*` filter.
