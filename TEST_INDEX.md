@@ -1,6 +1,17 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-207 PASS; explicit category beats relation default; cleanup verified (2026-10-14)
+## Latest checkpoint — T-208–T-210 optional-target category precedence inconsistent; all cleanup verified (2026-10-14)
+
+- Same fixture: asset_catalog|required, service_catalog|optional, policy_catalog|optional. Relation default `تعویض و سرویس`; current request explicitly asked for `نصب و تعویض`.
+- T-208 / Execution 2518 — **FAIL assertion:** output selected `category="تعویض و سرویس"`, contrary to explicit request. Roles, car and related_product filters and `optional_domains=["service_catalog","policy_catalog"]` were otherwise correct.
+- T-209 / Execution 2519 — PASS repeat with the same fixture and unchanged prompt/model: explicit category won; car and related_product retained; optional_domains correct.
+- T-210 / Execution 2520 — PASS third trial under the same conditions with the same correct category and filters.
+- Conclusion: one mismatch out of three trials, so the optional-target category precedence has an intermittent inconsistency. No prompt/model change was made in T-208–T-210.
+- Cleanup/readback PASS after each run. Latest version `5a55546d-0f31-427b-b97f-5df9941fa92f`, inactive/unpublished, 72 nodes / 90 edges, full parity, TEMP nodes disabled and original routes restored, source trim/domain isolation retained.
+- Evidence: T-208 `backups/bale_crm_2_t208_execution2518_postcleanup_2026-10-14.json`; T-209 `backups/bale_crm_2_t209_execution2519_postcleanup_2026-10-14.json`; T-210 `backups/bale_crm_2_t210_execution2520_postcleanup_2026-10-14.json`.
+- Next T-211: one generic systemMessage-only precedence clarification, followed by optional and required target regression tests.
+
+## Prior checkpoint — T-207 PASS; explicit category beats relation default; cleanup verified (2026-10-14)
 
 - T-207 / Execution 2517 PASS: required asset_catalog/service_catalog; optional policy_catalog. Relation rule default proposed category `تعویض و سرویس`, while the current request explicitly specified `نصب و تعویض`. Actual model input retained all domains and the relation rule.
 - Service task selected `category="نصب و تعویض"`, retained `car="پژو 206"` and `related_product="روغن موتور"`. Exactly three valid tasks; roles required/required/optional; `optional_domains=["policy_catalog"]`. Asset/policy missions and filters remained isolated.
