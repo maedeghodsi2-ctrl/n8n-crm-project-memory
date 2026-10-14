@@ -15,6 +15,13 @@ The T-218 prompt rule was present in the actual model messages but did not chang
 
 Next: inspect the existing generic prompt projection and schema one more time, then design **one** systemMessage-only experiment that requires a separate internal request inventory and a unique domain-owner assignment for every distinct requested record before composing task missions. Keep the same fixture, model, mappings and graph; do not repeat T-218 unchanged or add nodes. If ownership cannot be supported by the selected configuration, the request must not be moved to a different domain.
 
+## Prior checkpoint — T-217 exact repeat reproduced the T-216 asset-to-policy mission leak (Execution 2528; 2026-10-14)
+
+- T-217 reused the exact T-216 synthetic message, roles, source/config mappings, relation rule, and unchanged prompt/model. Service filter precedence passed: `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; the three task roles and optional_domains contract were correct.
+- The semantic defect repeated: asset mission covered only motor oil, the policy mission included design office A4 plus warranty, and policy filters omitted `Name="سیاست ضمانت"`.
+- Cleanup PASS at version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, updated `2026-10-14T16:24:21.463Z`, inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled, original code/routes restored and all node objects/connections matched baseline.
+- Snapshots: `backups/bale_crm_2_t217_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t217_preexecution_exact_repeat_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_precleanup_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_postcleanup_2026-10-14.json`.
+
 ## Prior checkpoint — T-216 partial pass; related_product precedence passed, asset-to-policy mission leak observed; cleanup verified (2026-10-14)
 
 - T-216 / Execution 2527 succeeded in manual mode. Actual model input contained all three domains and the relation rule with `related_product="روغن موتور"`.
