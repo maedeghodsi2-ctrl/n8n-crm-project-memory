@@ -1,22 +1,22 @@
-# NEXT ACTION — T-199: whitespace-only source declaration characterization
+# NEXT ACTION — T-200: treat whitespace-only source declarations as empty
 
-## Latest state — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
+## Latest state — T-199 characterized whitespace-only source_name; cleanup verified (Execution 2507; 2026-10-14)
 
-- **T-198 PASS / Execution 2506:** when both `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, the truthy `domain_configs.service_catalog.source="synthetic_service_catalog"` fallback admitted the service domain. Required asset/service and optional policy domains each produced one correct task; `optional_domains=["policy_catalog"]`.
-- Runtime: 2026-10-14T12:02:13.165Z–12:02:16.093Z, manual success; last node Task Generator Agent. No downstream retrieval or real integration ran.
-- **Cleanup/read-back PASS:** final live version `6798dd2b-6d68-494f-bbd1-a70cc7c797c8`, inactive/unpublished, 72 nodes / 90 edges, zero triggers. All node objects/connections match the fresh T-198 clean baseline; TEMP nodes disabled, original code/routes restored, fail-closed guards preserved.
-- Snapshots: `backups/bale_crm_2_t198_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t198_preexecution_fixture_applied_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_precleanup_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`.
+- Current Task Generator expression uses Boolean((src.source_name || src.source || dc.source) && readinessMarker).
+- T-199 used source_name="   ", source="", and no config source. The recorded model input confirmed service_catalog was still in available_domains; the Agent emitted its task. This is expected under raw JavaScript truthiness but is unsafe if source declarations must identify a real configured source.
+- No code/prompt/model change was made during T-199. Cleanup and full parity are verified: final version 0d840d00-9dd1-4816-9bc3-c4d25805f34e, inactive/unpublished, 72 nodes / 90 edges, both TEMP nodes disabled, original input code/routes restored, fail-closed Switch and disconnected Response Guard.
+- Snapshots: backups/bale_crm_2_t199_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t199_preexecution_fixture_applied_2026-10-14.json; backups/bale_crm_2_t199_execution2507_precleanup_2026-10-14.json; backups/bale_crm_2_t199_execution2507_postcleanup_2026-10-14.json.
 
-## Next action — T-199 (diagnostic only; not executed)
+## Next action — T-200 (one generic expression change, then tests)
 
-Hypothesis: a whitespace-only `data_sources.service_catalog.source_name="   "` may pass the current source check because JavaScript treats non-empty whitespace strings as truthy. Characterize this in one isolated synthetic run before changing any predicate:
-1. Read live state and compare against `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`; save a fresh baseline.
-2. Keep `data_sources.service_catalog.source=""` and `domain_configs.service_catalog.source` absent, while `source_name="   "`; retain full readiness markers (`record_id`, `retrieval`, `filter_fields`, `result_fields`, `task_types`). Do not mix another source declaration into this fixture.
-3. Use the TEMP harness; preserve Task Generator prompt/systemMessage/model/temperature and keep its output terminal. Run once after exact read-back.
-4. Record the observed task inclusion/exclusion as characterization; **do not modify production predicate** in this test. The intended business contract (whether whitespace-only should count as configured) must be decided from evidence and config expectations before any fix.
-5. Restore original TEMP code/routes, disable both TEMP nodes, and verify full parity against the clean baseline: 72 nodes / 90 edges, no node/config drift, inactive/unpublished, fail-closed Switch, Response Guard disconnected.
+1. Freshly read the live workflow and compare it to backups/bale_crm_2_t199_execution2507_postcleanup_2026-10-14.json. Save a clean pre-change snapshot.
+2. Change only the source-presence calculation inside Task Generator Agent.parameters.text: trim strings before treating them as configured; non-string values retain existing Boolean truthiness behavior. Do not change systemMessage, model, temperature, business domains or graph architecture.
+3. Use the T-199 synthetic fixture (source_name="   ", source="", no config source). Expected available_domains excludes service_catalog and its task must be omitted; asset|required and policy|optional remain, with optional_domains=["policy_catalog"].
+4. Verify by reading the actual model input projection, not only the stochastic Agent output. Then run one manual execution with Task Generator Agent terminal.
+5. Separately regress T-198 with empty data_sources source fields and valid domain_configs.service_catalog.source; service_catalog must remain available. Save snapshots and do full cleanup/readback after each test.
+6. If the expression change or test fails, stop after preserving a safe state. Never activate/publish. No real customer, CRM/Sheets/Qdrant access or outbound message.
 
-No activation/publishing, live customer records, CRM/Google Sheets/Qdrant I/O, or outbound messages. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains outside scope.
+The intended generic contract for T-200 is that a source declaration containing only whitespace is equivalent to an empty string. The fix is limited to string normalization; valid non-empty source fallbacks must continue to work. Legacy workflow bale_crm / AmF6qbmcUcx46BqE remains out of scope.
 
 ---
 
