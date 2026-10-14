@@ -1,5 +1,13 @@
 # CURRENT STATE — n8n CRM
 
+## Immediate checkpoint — T-197 not executed; fixture not applied; baseline remains clean (2026-10-14)
+
+- T-196 / Execution 2504 passed and cleanup was verified at version `ad46d033-4acb-4164-b514-9ede9bc62064`.
+- A full T-197 pretest snapshot exists: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
+- The T-197 fixture update was attempted twice; both requests returned `UNAVAILABLE: Connection failed`. A fresh read after each failed request confirmed no mutation: current version remains `ad46d033-4acb-4164-b514-9ede9bc62064`, inactive/unpublished, 72 nodes / 90 edges, both TEMP nodes disabled, original TEMP code restored, `TEMP Caller Test Input → Identify Business` and `Task Generator Agent → Enforce Configured Relation Filters` present. No T-197 execution call was made.
+- **Do not make another write while n8n is unstable.** Resume T-197 only after the connector stabilizes and a fresh state read passes; compare the live graph with the saved T-197 pretest snapshot before attempting a single fixture update. T-197 has not passed or failed; it is blocked before execution.
+- Detailed record: `backups/bale_crm_2_t197_setup_blocked_2026-10-14.md`; next steps at `NEXT_ACTION.md`.
+
 ## Immediate checkpoint — T-197 mutation outcome unknown; n8n connector unavailable (2026-10-14)
 
 - T-196 / Execution 2504 remains PASS and cleanup was verified at live version `ad46d033-4acb-4164-b514-9ede9bc62064`: inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled, original code/routes restored.
