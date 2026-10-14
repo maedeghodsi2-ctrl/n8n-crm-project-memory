@@ -1,4 +1,15 @@
-## T-214 — exact repeat of T-213; domain separation PASS on repeat; cleanup verified (Execution 2525; 2026-10-14)
+## T-215 — combined explicit category and car filter precedence — PASS; cleanup verified (Execution 2526; 2026-10-14)
+
+- Fresh clean baseline matched T-214 post-cleanup exactly: 72 nodes / 90 edges, inactive/unpublished, all nodes and connections equal. Snapshot: `backups/bale_crm_2_t215_pretest_clean_baseline_2026-10-14.json`.
+- Synthetic fixture: required asset_catalog; optional service_catalog and policy_catalog. Relation defaults: category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`; current message explicitly requested category `نصب و تعویض` and car `پژو 405`. Sources/filter mappings remained valid.
+- Pre-execution readback passed: `backups/bale_crm_2_t215_preexecution_combined_precedence_2026-10-14.json`.
+- **Execution 2526 PASS:** manual success 2026-10-14T16:13:42.582Z–16:13:48.371Z; actual model input retained conflicting relation defaults. Valid JSON had exactly three tasks with roles asset|required, service|optional, policy|optional and `optional_domains=["service_catalog","policy_catalog"]`. Service filters correctly used `category="نصب و تعویض"`, `car="پژو 405"`, `related_product="روغن موتور"`; explicit category and car both won, non-conflicting related_product stayed. Asset mission included motor oil and design office A4; policy task had warranty-only mission and `Name="سیاست ضمانت"`; no service filter leakage.
+- Pre-cleanup output: `backups/bale_crm_2_t215_execution2526_precleanup_2026-10-14.json`.
+- **Cleanup/readback PASS:** final version `2c67f754-b783-4191-bba3-18232765794e`, updatedAt 2026-10-14T16:14:45.921Z, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node/connection parity; TEMP disabled/original paths restored; source trim/domain-isolation/filter-precedence rules preserved, Customer State cap 768, fail-closed Switch, Response Guard disconnected. Snapshot: `backups/bale_crm_2_t215_execution2526_postcleanup_2026-10-14.json`.
+
+---
+
+## Prior test — T-214 exact repeat of T-213; domain separation PASS on repeat; cleanup verified (Execution 2525; 2026-10-14)
 
 - Fresh baseline matched T-213 post-cleanup at version `761c6f4e-ad04-474c-a010-f1e04da0de1c`, 72 nodes / 90 edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t214_pretest_clean_baseline_2026-10-14.json`.
 - Reused the exact T-213 User_Message, roles and rule (asset|required, service|optional, policy|optional; service car default 206, category default `تعویض و سرویس`, related_product oil; user explicitly car 405, leaves category/name unspecified). No prompt/model/predicate changes.
