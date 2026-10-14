@@ -1,6 +1,15 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
+## Latest checkpoint — T-199 whitespace-only source_name characterization (Execution 2507); cleanup verified (2026-10-14)
+
+- Fixture: service_catalog source_name was three spaces, data_sources.source empty, and domain_configs.service_catalog.source absent; remaining readiness metadata was present.
+- Observed: current JS truthiness predicate admitted service_catalog. Recorded model input included all three domains, and the Agent emitted a service|required task. This characterizes current behavior; it is not a business-contract PASS/FAIL.
+- Execution 2507 succeeded at 2026-10-14T12:06:51.616Z–12:06:55.207Z; last node Task Generator Agent. Only TEMP trigger/input, Groq model and Agent ran. No downstream lookup or outbound message.
+- Cleanup PASS: version 0d840d00-9dd1-4816-9bc3-c4d25805f34e, inactive/unpublished, 72 nodes / 90 edges. Node and connection parity with baseline; TEMP nodes disabled and original code/routes restored; fail-closed Switch outputs and disconnected Response Guard preserved.
+- Snapshots: backups/bale_crm_2_t199_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t199_preexecution_fixture_applied_2026-10-14.json; backups/bale_crm_2_t199_execution2507_precleanup_2026-10-14.json; backups/bale_crm_2_t199_execution2507_postcleanup_2026-10-14.json.
+- Next T-200: normalize whitespace-only source declaration strings as empty in the one readiness expression, test exclusion, then regress T-198. No prompt/model edits.
+
+## Prior checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
 
 - **T-198 PASS:** `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, while `domain_configs.service_catalog.source="synthetic_service_catalog"` was truthy; readiness metadata fully present.
 - Execution 2506 succeeded in manual mode at 2026-10-14T12:02:13.165Z–12:02:16.093Z. Valid JSON contained exactly asset_catalog|required / Name `دفتر سبز A4`, service_catalog|required / Name `بررسی سیستم ترمز`, policy_catalog|optional / Name `سیاست بازپرداخت`; `optional_domains=["policy_catalog"]`.
