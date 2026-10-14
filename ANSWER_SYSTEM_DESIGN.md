@@ -1,6 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-221 PASS: explicit request owner handoff fixes cross-domain mission assignment (Execution 2532; 2026-10-14)
+## Latest task-generation diagnostic — T-222: ownership handoff works; required/optional role classification mismatches (Execution 2533; 2026-10-14)
+
+T-222 changed only Planner's systemMessage to require `request_assignments`, then exercised the actual Planner → Merge3 → Task Generator path using synthetic data. The model received the full current message and available domains, produced the correct owner assignments for oil, separate service, design office A4 and warranty policy, and the unchanged Task Generator produced correctly separated missions/filters including `Name="سیاست ضمانت"`.
+
+The remaining mismatch is role classification: Planner returned all three domains as required and no optional domains, so Task Generator faithfully marked service and policy as required. The input projection does not provide `domain_configs` or `field_mappings` to Planner, but the assignment names still came out correctly. This is a new, narrower defect than the T-216–T-220 mission leakage.
+
+Cleanup passed at version `a87a5111-9433-4bac-a7aa-4ffb7d4e90b5`: 72 nodes / 90 connections, inactive/unpublished, exact node/connection parity with T-221 baseline, TEMP disabled and original code/routes restored; Planner prompt was reverted and Task Generator prompt/model were untouched. Evidence is in the five `backups/bale_crm_2_t222_...` snapshots.
+
+T-223 should make only a Planner systemMessage role-semantics change: required means necessary for the main action; independently requested extras are optional unless needed to complete the main action. Preserve request ownership behavior and do not change Task Generator/model/graph.
+
+## Prior task-generation diagnostic — T-221 PASS: explicit request owner handoff fixes cross-domain mission assignment (Execution 2532)
 
 T-220 changed only the synthetic related_product rule default to match the current explicit request. The defect persisted, showing that the conflicting default alone does not explain the leak (10/14 assertions; cleanup passed).
 
