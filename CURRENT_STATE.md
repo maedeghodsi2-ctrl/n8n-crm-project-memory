@@ -1,6 +1,18 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-208–T-210: optional-target category precedence inconsistent in 1 of 3 trials; cleanup verified (2026-10-14)
+## Latest checkpoint — T-211 PASS; explicit filter precedence clarified and verified for optional + required targets (2026-10-14)
+
+- Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` was untouched.
+- T-208–T-210 exposed intermittent category precedence for an optional `service_catalog` task: one of three identical runs used rule default `تعویض و سرویس` despite explicit `نصب و تعویض`; the other two honored the user value.
+- **T-211 change:** one generic instruction was added to `Task Generator Agent.options.systemMessage`: an explicitly stated value for an allowed target filter wins over a conflicting relation-rule value regardless of required/optional task role; all non-conflicting supported relation filters should remain. No model, temperature, source predicate, mappings, nodes or graph changed.
+- **T-211 optional target / Execution 2521 PASS:** with asset required and service/policy optional, service filters used `category="نصب و تعویض"`, `car="پژو 206"`, `related_product="روغن موتور"`; `optional_domains=["service_catalog","policy_catalog"]`. Asset/policy filters stayed isolated.
+- **T-211-R required target / Execution 2522 PASS:** required asset/service and optional policy; service filters again honored `category="نصب و تعویض"`, preserved car/product values, and `optional_domains=["policy_catalog"]`.
+- Both runs stopped at Task Generator Agent; no downstream retrieval, real CRM/Sheets/Qdrant I/O, outbound messages, activation or publication occurred.
+- **Cleanup/read-back PASS after both runs:** final live version `c616e296-a7b7-4a6a-99aa-d4747a65e3c3`, updatedAt `2026-10-14T15:08:13.899Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node/connection parity with the patched baseline; TEMP nodes disabled, original code/routes restored; source trim and domain-isolation rules retained; Customer State cap 768; Switch outputs 3/5 fail-closed; Response Guard disconnected.
+- T-211 evidence: prepatch baseline `backups/bale_crm_2_t211_prepatch_clean_baseline_2026-10-14.json`; patched baseline `backups/bale_crm_2_t211_postpatch_clean_pretest_2026-10-14.json`; optional fixture/output/cleanup `backups/bale_crm_2_t211_preexecution_optional_target_2026-10-14.json`, `backups/bale_crm_2_t211_execution2521_optional_precleanup_2026-10-14.json`, `backups/bale_crm_2_t211_execution2521_optional_postcleanup_2026-10-14.json`; required baseline/fixture/output/cleanup `backups/bale_crm_2_t211r_pretest_clean_baseline_2026-10-14.json`, `backups/bale_crm_2_t211r_preexecution_required_target_2026-10-14.json`, `backups/bale_crm_2_t211r_execution2522_required_precleanup_2026-10-14.json`, `backups/bale_crm_2_t211r_execution2522_required_postcleanup_2026-10-14.json`.
+- **Next T-212 (not run):** test the same generic precedence rule on a different allowed target field: explicit current-request `car="پژو 405"` against a conflicting relation default `service_catalog_car="پژو 206"`. Preserve relation-supported `related_product="روغن موتور"`, retain the existing valid category/default where not explicitly contradicted, keep service optional, and keep all other domains isolated. No further prompt change unless this test reveals a distinct issue.
+
+## Prior checkpoint — T-208–T-210: optional-target category precedence inconsistent in 1 of 3 trials; cleanup verified (2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched. No prompt/model change was made during T-208–T-210.
 - The tested optional-target fixture had `asset_catalog|required`, `service_catalog|optional`, `policy_catalog|optional`; all sources were valid. The relation rule proposed `category="تعویض و سرویس"` while the current User_Message explicitly requested `category="نصب و تعویض"`.
