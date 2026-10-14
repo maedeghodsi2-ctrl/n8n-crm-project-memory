@@ -1,16 +1,17 @@
-# NEXT ACTION — T-246: Unicode/whitespace-equivalent duplicate aliases
+# NEXT ACTION — T-247: zero-width and repeated-whitespace normalization
 
-## Latest state — T-245 PASS; conflicting aliases fail closed and cleanup verified (Execution 2556; 2026-10-14)
+## Latest state — T-246 PASS and cleanup verified (Execution 2557; 2026-10-14)
 
-- Conflicting `Related_Product="قطعه مرتبط Z9"` and `related_product="قطعه مرتبط D2"` caused the expected Enforcer error instead of silently choosing one. PASS 6/6.
-- Cleanup PASS at live version `2f1d5039-100a-4398-8e21-24762c05e851`, inactive/unpublished, 72 nodes / 90 edges, exact T-244 node/connection parity, TEMP disabled and original routes/code restored.
-- Evidence: `backups/bale_crm_2_t245_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t245_preexecution_conflicting_aliases_2026-10-14.json`; `backups/bale_crm_2_t245_execution2556_precleanup_2026-10-14.json`; `backups/bale_crm_2_t245_execution2556_postcleanup_2026-10-14.json`.
+- Arabic Yeh U+064A and Persian Yeh U+06CC variants normalized to equivalent values; Enforcer collapsed the duplicate aliases and preserved the canonical value. PASS 13/13.
+- Cleanup PASS at version `1527061f-fd49-4ae4-bec7-b54ce67bd8a0`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-245 baseline, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t246_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t246_preexecution_unicode_alias_equivalence_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_precleanup_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_postcleanup_2026-10-14.json`.
 
-## T-246 hypothesis and one-variable fixture
+## T-247 hypothesis and controlled fixture
 
-T-244 proved same-value aliases collapse; T-245 proved truly conflicting values fail closed. T-246 checks the boundary between those behaviors: two byte-different values that normalize to the same value must be treated as equivalent and not throw.
+The remaining normalization transformations explicitly coded in Enforcer include replacing zero-width characters with spaces, collapsing repeated whitespace, and trimming. T-247 checks that these transformations also permit equivalent duplicate values.
 
-- Reuse the direct TEMP → Merge3 → Enforcer harness; keep Enforcer terminal.
-- Keep `related_product="قطعه یدکی D2"` (Persian Yeh U+06CC) as the canonical key's value. Set only `Related_Product="قطعه يدکی D2"` (Arabic Yeh U+064A), with identical remaining words; this single field value differs before normalization but should normalize to the same string. Keep Category, Car, domain config, prompt, Enforcer code and graph logic unchanged.
-- Expected: execution succeeds; output has exactly canonical `related_product`, `category`, `car` keys; no `Related_Product` duplicate remains; canonical value `قطعه یدکی D2` is preserved; no downstream retrieval/integration runs.
-- Save the full pretest and pre-execution snapshots, check execution history first, then capture raw output before cleanup. Restore exact T-245 clean baseline; require 72 nodes / 90 connections, exact node/connection parity including If.main order, inactive/unpublished and TEMP disabled. Do not edit Enforcer code unless the assertion fails.
+- Reuse the same synthetic one-task TEMP → Merge3 → Enforcer harness.
+- Canonical `related_product="قطعه یدکی D2"`; alias `Related_Product="قطعه\u200B یدکی   D2"` (zero-width space plus repeated whitespace). These should normalize identically.
+- Leave Category, Car, domain config, Enforcer code and graph logic unchanged.
+- Expected: successful Enforcer output with exactly canonical `related_product`, `category`, `car` keys, canonical related_product value retained and no duplicate/unsupported keys.
+- Save pretest and pre-execution snapshots, check latest execution before launch, capture output before cleanup, and restore exact T-246 baseline (72 nodes / 90 edges, inactive/unpublished, TEMP disabled, exact graph order/parity). No production code edit unless the test fails.
