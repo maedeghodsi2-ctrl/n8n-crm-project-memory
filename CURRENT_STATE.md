@@ -1,13 +1,20 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-236 PASS: no relation signal means no relation defaults are injected; cleanup verified (Execution 2547; 2026-10-14)
+## Latest checkpoint — T-237 PASS: only constraints present in every tied best candidate are emitted; cleanup verified (Execution 2548; 2026-10-14)
 
-- The synthetic request was generic and its sole required `service_catalog` task had `mission="Find a generic service record."` and `filters={}`. A relation rule was configured, but none of its source/default/target values appeared in User_Message or mission, and the task had no explicit non-empty mapped `related_*` filter.
-- **PASS — 16/16 assertions.** Enforcer returned valid JSON with the same one required service task, empty `optional_domains`, unchanged mission and `filters={}`. It did not inject category, car, or related_product from a merely configured rule.
-- Execution 2547 succeeded (2026-10-14T21:33:41.465Z–21:33:41.641Z). Only TEMP Trigger/Input, Merge3 and Enforcer ran; no Planner, Task Generator, retrieval or integration node ran.
-- A transient n8n MCP connection failure delayed the run. After reconnection, live workflow and execution history were reread; Execution 2547 was confirmed and not repeated.
-- **Cleanup PASS:** final version `394faf87-55dd-4a33-b5db-17d47dc3dc94`, updatedAt `2026-10-14T21:35:50.806Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-235 post-cleanup baseline, TEMP disabled, original code/routes restored, Enforcer patch retained.
+- Two synthetic rules tied for a required service task with explicit `related_product="قطعه مرتبط D2"`. Both rules targeted `service_catalog`, had the same car `مدل X7` and non-empty relation signal, but only one supplied a category.
+- **PASS — 17/17 assertions.** Enforcer preserved explicit D2, added shared car `مدل X7`, omitted the one-sided category and returned the original one-task/empty-optional-domains contract. Only TEMP Trigger/Input, Merge3 and Enforcer ran.
+- Cleanup PASS at version `2c160f01-7b3d-4e57-9b0e-64099705ba64`, updatedAt `2026-10-14T21:43:49.594Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-236 baseline, TEMP disabled, original code/routes restored, fail-closed Switch outputs and Response Guard preserved.
+- Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-236 PASS: no relation signal means no relation defaults are injected; cleanup verified (Execution 2547; 2026-10-14)
+
+- Generic synthetic service request; one required `service_catalog` task with empty filters; no configured relation values in the current message or mission. Despite a configured rule, Enforcer left the task and `filters={}` unchanged.
+- PASS 16/16 assertions. Only TEMP Trigger/Input, Merge3 and Enforcer ran; no model or retrieval/integration node ran.
+- Cleanup PASS at `394faf87-55dd-4a33-b5db-17d47dc3dc94`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-235 baseline, TEMP disabled and original code/routes restored.
 - Evidence: `backups/bale_crm_2_t236_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_precleanup_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_postcleanup_2026-10-14.json`.
+
+
 
 ## Prior checkpoint — T-235 PASS: highest-score relation candidate wins over lower ties; cleanup verified (Execution 2546; 2026-10-14)
 
