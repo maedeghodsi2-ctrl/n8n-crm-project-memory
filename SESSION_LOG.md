@@ -1,4 +1,15 @@
-## T-204 — all service source declarations empty; negative regression PASS; cleanup verified (Execution 2514; 2026-10-14)
+## T-205 — non-empty data_sources.source_name fallback after generic fixes — PASS; cleanup verified (Execution 2515; 2026-10-14)
+
+- Fresh clean baseline matched T-204 post-cleanup exactly, 72 nodes / 90 edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t205_pretest_clean_baseline_2026-10-14.json`.
+- Synthetic fixture: `data_sources.service_catalog.source_name="synthetic_service_catalog"`, `data_sources.source=""`, and `domain_configs.service_catalog.source` absent; full readiness metadata retained.
+- Pre-execution fixture/wiring read-back passed; snapshot: `backups/bale_crm_2_t205_preexecution_fixture_2026-10-14.json`.
+- **Execution 2515 PASS:** manual success 2026-10-14T12:34:38.121Z–12:34:40.707Z. Actual model input contained all three available/selected domains. Valid JSON had exactly asset|required / دفتر بنفش A4, service|required / خدمت تنظیم ترمز, policy|optional / سیاست ضمانت, and `optional_domains=["policy_catalog"]`. The asset mission did not include the service request.
+- Pre-cleanup evidence: `backups/bale_crm_2_t205_execution2515_precleanup_2026-10-14.json`.
+- **Cleanup/read-back PASS:** final live version `5eb18be0-efb1-4242-861d-02b2a2c72eaa`, updatedAt `2026-10-14T12:35:29.943Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections matched clean baseline; TEMP nodes disabled, original code/routes restored; trim source check and domain-isolation rule retained; Customer State cap 768, fail-closed Switch outputs, Response Guard disconnected. Snapshot: `backups/bale_crm_2_t205_execution2515_postcleanup_2026-10-14.json`.
+
+---
+
+## Prior test — T-204 all service source declarations empty; negative regression PASS; cleanup verified (Execution 2514; 2026-10-14)
 
 - Fresh baseline snapshot: `backups/bale_crm_2_t204_pretest_clean_baseline_2026-10-14.json`; clean state before test was 72 nodes / 90 edges, inactive/unpublished, full config/connection parity.
 - Synthetic fixture: source_name="", data_sources.source="", domain_configs.service_catalog.source absent; record_id, retrieval, filter_fields, result_fields and task_types present. Required domains asset_catalog/service_catalog; optional policy_catalog. The patched trim predicate and generic DOMAIN ISOLATION rule were retained.
