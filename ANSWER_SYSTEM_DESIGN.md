@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation validation — T-198 PASS (Execution 2506; 2026-10-14)
+## Latest task-generation diagnostic — T-199 whitespace-only source_name accepted (Execution 2507; 2026-10-14)
+
+The isolated Task Generator test used data_sources.service_catalog.source_name="   ", data_sources.service_catalog.source="", and no domain-config source, with the remaining readiness markers present. Recorded model input explicitly retained service_catalog in available_domains, and the Agent returned a service task. This confirms the current raw JavaScript truthiness behavior; it does not establish that whitespace-only should be considered a valid source under the intended configuration contract.
+
+No production predicate, Agent systemMessage, model or temperature was changed in T-199. Cleanup matched the T-199 clean baseline: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled and original code/routes restored. Final version 0d840d00-9dd1-4816-9bc3-c4d25805f34e. No retrieval or final answer generation was exercised.
+
+T-200 is planned to normalize whitespace-only source strings to empty in the single source-presence expression, then test rejection and regress the valid configured-source fallback. Keep the change generic and preserve non-empty fallback behavior.
+
+## Prior task-generation validation — T-198 PASS (Execution 2506; 2026-10-14)
 
 The Task Generator source fallback passed the synthetic case where both `data_sources.service_catalog.source_name` and `data_sources.service_catalog.source` were empty strings, while `domain_configs.service_catalog.source="synthetic_service_catalog"` was truthy. The config retained record_id, retrieval, filter_fields, result_fields and task_types. The Agent emitted valid JSON with exactly three tasks (asset|required, service|required, policy|optional), and `optional_domains=["policy_catalog"]`.
 
