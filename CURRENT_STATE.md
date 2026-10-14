@@ -1,6 +1,16 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-216 partial pass; related_product precedence passed, asset-to-policy mission leak observed; cleanup verified (2026-10-14)
+## Latest checkpoint — T-217 confirms recurring mission leakage on exact T-216 repeat; cleanup verified (2026-10-14)
+
+- T-216 / Execution 2527 and exact repeat T-217 / Execution 2528 used the same synthetic message, roles, source/config mappings, relation rule and unchanged systemMessage/model.
+- In both runs, the service task correctly honored explicit `related_product="فیلتر هوا"`, while non-conflicting category `تعویض و سرویس`, car `پژو 206`, roles and `optional_domains=["service_catalog","policy_catalog"]` remained correct.
+- **Repeated semantic failure:** asset mission covered only motor oil; the independent request `دفتر طراحی A4` moved into the policy mission; policy filters were empty rather than `Name="سیاست ضمانت"`. This reproduced across two identical trials; classification `PARTIAL_PASS_WITH_REPRODUCED_ASSET_TO_POLICY_MISSION_LEAKAGE`. T-213 showed a similar issue and T-214 did not, indicating variable behavior but now repeat evidence exists for T-216 fixture.
+- T-217 cleanup/read-back PASS at live version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, updatedAt `2026-10-14T16:24:21.463Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections match the clean baseline, TEMP nodes disabled/original routes restored, source trim/current systemMessage/model preserved, Customer State cap 768, fail-closed Switch, Response Guard disconnected.
+- T-216 snapshots: `backups/bale_crm_2_t216_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t216_preexecution_related_product_precedence_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_precleanup_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_postcleanup_2026-10-14.json`.
+- T-217 snapshots: `backups/bale_crm_2_t217_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t217_preexecution_exact_repeat_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_precleanup_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_postcleanup_2026-10-14.json`.
+- **Next T-218:** add one generic systemMessage-only REQUEST-TO-DOMAIN ASSIGNMENT rule. Each distinct request must stay in the selected/available domain whose configured record type and mappings represent it; related-entity values needed as supported target filters should remain as target filters and must not reassign a separately requested record. Re-run the exact synthetic T-216 fixture. No model/predicate/mapping/graph changes.
+
+## Prior checkpoint — T-216 partial pass; related_product precedence passed, asset-to-policy mission leak observed; cleanup verified (2026-10-14)
 
 - T-216 / Execution 2527 succeeded in manual mode. Actual model input contained all three domains and the relation rule with `related_product="روغن موتور"`.
 - **Filter precedence passed:** service task used explicit `related_product="فیلتر هوا"`; non-conflicting defaults remained `category="تعویض و سرویس"` and `car="پژو 206"`. Three roles and `optional_domains=["service_catalog","policy_catalog"]` were correct; service-only filters did not leak.
