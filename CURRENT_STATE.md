@@ -1,12 +1,21 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-232 PASS: Enforcer fix holds on full Planner→Task Generator path; cleanup verified (Execution 2543; 2026-10-14)
+## Latest checkpoint — T-233 PASS: tied relation rules add only shared constraints; cleanup verified (Execution 2544; 2026-10-14)
 
-- T-232 reused the exact synthetic service-only T-229 message and relation rule (explicit `related_product="قطعه مرتبط D2"` conflicts with relation default `کالای نمونه C1`; defaults `category="سرویس عمومی"`, `car="مدل X7"`). The T-231 Enforcer code patch was the only approved production logic change.
-- Actual Planner output: `required_domains=["service_catalog"]`, `optional_domains=[]`, one assigned `service_request` owner `service_catalog`. Task Generator emitted one required service task with explicit related_product and omitted category/car. The Enforcer appended category and car and preserved explicit related_product.
-- **PASS — 15/15 assertions.** Only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2, Task Generator Agent and Enforcer ran. Execution 2543 succeeded (2026-10-14T20:42:02.303Z–20:42:09.001Z); no retrieval or integration node ran.
-- **Cleanup PASS:** final live version `260f1654-e0d5-409b-af9c-0e773f595a96`, updatedAt `2026-10-14T20:43:42.522Z`; inactive/unpublished, 72 nodes / 90 connections. Every node object and connection matches the T-232 pretest baseline, except that the approved Enforcer fix is retained relative to the older pre-fix T-230 baseline. TEMP nodes disabled, original code/routes restored, Switch outputs 3/5 fail-closed and Response Guard unchanged.
+- T-233 used the existing Enforcer directly, bypassing Planner/Task Generator. The synthetic service task had only `related_product="قطعه مرتبط D2"`. Two configured relation rules both targeted `service_catalog`; both scored 3 via explicit non-empty related_* target filter presence.
+- Rule A: shared category `سرویس عمومی`, car `مدل X7`; Rule B: same category, conflicting car `مدل Y9`. The tie logic added only the common category, kept explicit related_product D2, and did not choose either conflicting car.
+- **PASS — 16/16 assertions.** Valid JSON, one required service task, empty optional_domains, allowed fields, exact shared/conflicting constraints, and test isolation all passed. Execution 2544 ran only TEMP Trigger/Input, Merge3, and Enforcer (2026-10-14T21:01:26.160Z–21:01:26.782Z); no model, retrieval or integration node ran.
+- **Cleanup PASS:** live version `ec025ffe-fd43-4c9e-8db7-464e2bda5d1a`, updatedAt `2026-10-14T21:06:49.457Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-232 post-cleanup baseline, If.main order exact, both TEMP nodes disabled, original code/routes restored. Enforcer patch retained; no code change in T-233.
+- Evidence: `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t233_preexecution_relation_candidate_tie_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_precleanup_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-232 PASS: Enforcer fix holds on full Planner→Task Generator path; cleanup verified (Execution 2543; 2026-10-14)
+
+- Reused the synthetic service-only T-229 case with explicit `related_product="قطعه مرتبط D2"`, rule default `کالای نمونه C1`, category `سرویس عمومی`, car `مدل X7`. Planner selected service_catalog|required; Task Generator omitted category/car; patched Enforcer added both and preserved the explicit relation.
+- PASS 15/15 assertions. Only TEMP Trigger/Input, both model/agent pairs, Merge3 and Enforcer ran; no retrieval/integration node ran.
+- Cleanup PASS at `260f1654-e0d5-409b-af9c-0e773f595a96`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity, TEMP disabled and original routes restored.
 - Evidence: `backups/bale_crm_2_t232_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t232_preexecution_full_path_enforcer_fix_2026-10-14.json`; `backups/bale_crm_2_t232_execution2543_precleanup_2026-10-14.json`; `backups/bale_crm_2_t232_execution2543_postcleanup_2026-10-14.json`.
+
+
 
 ## Prior checkpoint — T-231 PASS: Enforcer now restores relation-derived category/car when related_product explicitly overrides its default (Execution 2542; 2026-10-14)
 
