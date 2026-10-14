@@ -1,5 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
+## Latest checkpoint — T-236 BLOCKED: MCP connection failed before execution confirmation
+
+- Pre-execution synthetic no-relation-signal fixture staged with empty service filters. Expected output: no relation-derived defaults should be inserted.
+- Manual execution request returned `UNAVAILABLE: McpServerError: Connection failed` without an execution ID. Live workflow and execution-history rereads also failed. Execution 2547 and cleanup are unconfirmed; do not report PASS/FAIL.
+- Last verified version `5c8fdbfe-4915-4cb8-8ee0-6c2edd0c349b`, 72 nodes / 86 test-staged edges, inactive/unpublished, TEMP enabled; direct TEMP → Merge3 → Enforcer and Enforcer terminal.
+- Recovery record: `backups/bale_crm_2_t236_blocked_mcp_connection_2026-10-14.json`; pre-execution snapshot: `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`.
+- Next: when MCP reconnects, inspect live version and Execution 2547 first; then restore exact T-235 baseline and verify 72 nodes / 90 connections before any repeat.
+
 ## Latest checkpoint — T-233 PASS: tied relation rules emit only shared constraints; cleanup verified (Execution 2544)
 
 - Two synthetic relation rules targeted `service_catalog` and tied via explicit `related_product="قطعه مرتبط D2"`. Both shared category `سرویس عمومی`, while car conflicted (`مدل X7` vs `مدل Y9`).
