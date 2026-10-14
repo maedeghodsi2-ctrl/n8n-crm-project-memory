@@ -1,11 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-244 PASS: case-insensitive alias canonicalization (Execution 2555)
+## Latest checkpoint — T-245 PASS: conflicting aliases fail closed (Execution 2556)
 
-- Input duplicate `Related_Product`/`related_product` aliases carried the same value; `Category` and `Car` were mixed-case. Enforcer returned exactly canonical keys `related_product`, `category`, `car` and preserved values. PASS 14/14.
-- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no model/retrieval/integration.
-- Cleanup PASS at `f8f83667-013a-4493-a223-65afb1e741c9`, inactive/unpublished, 72 nodes / 90 edges, exact T-243 node/connection parity, TEMP off and original routes/code restored.
-- Evidence: `backups/bale_crm_2_t244_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t244_preexecution_case_insensitive_alias_2026-10-14.json`; `backups/bale_crm_2_t244_execution2555_precleanup_2026-10-14.json`; `backups/bale_crm_2_t244_execution2555_postcleanup_2026-10-14.json`.
+- `Related_Product="قطعه مرتبط Z9"` conflicted with canonical `related_product="قطعه مرتبط D2"`. Enforcer raised the expected explicit conflict error. PASS 6/6.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no Planner/Task Generator/retrieval/integration.
+- Cleanup PASS at `2f1d5039-100a-4398-8e21-24762c05e851`, inactive/unpublished, 72 nodes / 90 edges, exact T-244 node/connection parity, TEMP disabled/code/routes restored.
+- Evidence: `backups/bale_crm_2_t245_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t245_preexecution_conflicting_aliases_2026-10-14.json`; `backups/bale_crm_2_t245_execution2556_precleanup_2026-10-14.json`; `backups/bale_crm_2_t245_execution2556_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-244 PASS: case-insensitive alias canonicalization (Execution 2555)
 
 ## Prior checkpoint — T-243 PASS: unsupported relation target fields excluded (Execution 2554)
 
