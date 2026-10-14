@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-213 category default correct; selected-domain mission leakage (Execution 2524; 2026-10-14)
+## Latest task-generation validation — T-214 exact repeat; precedence and domain assignment passed (Execution 2525; 2026-10-14)
+
+Execution 2525 used the exact T-213 synthetic User_Message and relation rules, with no systemMessage/model change. The actual input included the three selected domains and relation defaults. The Agent returned three valid tasks and `optional_domains=["service_catalog","policy_catalog"]`: the asset mission covered motor oil and design office A4, the service filters were `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`, and policy mission/filter were warranty-only with `Name="سیاست ضمانت"`.
+
+T-213 had assigned design office A4 to the policy mission and omitted the policy Name filter, but this exact repeat passed; record the leakage as intermittent rather than deterministic (one observed mismatch in two runs). No prompt change was made. Cleanup/readback passed at version `3c501eea-1cfe-4442-89ea-0f376928c8d7`: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original routes restored, current generic rules and model retained, fail-closed Switch outputs and disconnected Response Guard intact.
+
+Next T-215 combines explicit category and car overrides against conflicting defaults, with related_product preservation; not yet run.
+
+## Prior task-generation diagnostic — T-213 category default correct; selected-domain mission leakage (Execution 2524; 2026-10-14)
 
 T-213 intentionally removed the phrase “تعویض روغن” and stated that service category/name were unspecified, while explicitly requesting car Peugeot 405. The actual model input retained the relation defaults category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`, and selected roles asset|required, service|optional, policy|optional.
 
