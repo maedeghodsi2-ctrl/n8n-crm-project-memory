@@ -1,12 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-223 PASS: actual Planner owner assignments and required/optional roles correct; cleanup verified (Execution 2534)
+## Latest checkpoint — T-224 PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535)
 
-- Planner emitted `required_domains=["asset_catalog"]`, `optional_domains=["service_catalog","policy_catalog"]`, and four correct owner assignments. Merge3 passed the map to Task Generator.
-- PASS: 15/15 assertions; exact three task roles, asset oil + A4 mission, service filters, warranty-only policy with `Name="سیاست ضمانت"`, correct optional_domains, no service-filter leakage, terminal output.
-- Execution 2534 ran only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2 and Task Generator Agent; no retrieval/integration.
-- Cleanup PASS at `ba811aa0-8eda-4119-89bd-0bca369e733a`, inactive/unpublished, 72 nodes / 90 edges, exact node/config/connection parity except the approved Planner systemMessage change; TEMP disabled and original code/routes restored.
-- Evidence: `backups/bale_crm_2_t223_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_postprompt_pretest_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_preexecution_role_classification_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_precleanup_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_postcleanup_2026-10-14.json`.
+- Generic synthetic request used primary asset `کالای نمونه C1`, related service with explicit `related_product="قطعه مرتبط D2"`, and policy `بازگشت نمونه R1`; relation default conflicted with the explicit related_product.
+- Planner output: asset|required, service/policy|optional, three correct assignments. Task Generator output passed 18/18 assertions.
+- Service category/car and related_product, asset Name filter, policy Name filter, optional_domains and domain isolation all passed.
+- Cleanup PASS at `b129aaf1-4acc-454a-9b34-2c06e8838a33`, inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-223 PASS: Planner owner assignments and domain roles in actual handoff path (Execution 2534)
 
 ## Prior checkpoint — T-222 partial pass: request assignments correct, roles wrong (Execution 2533)
 
