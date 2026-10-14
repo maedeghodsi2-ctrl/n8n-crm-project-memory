@@ -1,23 +1,19 @@
-# NEXT ACTION — T-219: diagnose the remaining request-to-domain ownership ambiguity
+# NEXT ACTION — T-220: diagnose persistent request ownership before changing anything
 
-## Latest state — T-218 partial pass; request-to-domain leakage persisted; cleanup verified (Execution 2529; 2026-10-14)
+## Latest state — T-219 partial pass; inventory prompt rule did not fix domain leakage; cleanup verified (Execution 2530; 2026-10-14)
 
-- The live prompt already contained `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` before fixture setup (4846 chars vs 3852 in clean T-217 baseline). It was present in actual Groq messages during Execution 2529. No duplicate rule was applied.
-- The exact synthetic T-216/T-217 message and source/config/mapping/relation values were reused. Explicit service `related_product="فیلتر هوا"`, default category/car, three valid task roles and optional_domains contract passed.
-- The semantic defect persisted: `دفتر طراحی A4` remained absent from `asset_catalog` and was bundled into `policy_catalog`; policy filter `Name="سیاست ضمانت"` was missing. Execution 2529 is a real successful model response, not a network block.
-- Cleanup PASS at live version `91bf14eb-6622-428f-9f2d-2017065b5875`: inactive/unpublished, 72 nodes / 90 edges, full configuration/connection parity with baseline except the intended systemMessage delta, TEMP nodes disabled, exact original TEMP code/routes restored, guards intact.
-- Evidence: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
+- T-219 added one systemMessage-only rule for a private distinct-request inventory and owner assignment (4846 → 6820 chars). The actual Groq input included it, the earlier assignment rule, exact synthetic User_Message, all three domains/roles, mappings and relation rule. Model, temperature, projection, configs and graph remained unchanged.
+- Execution 2530 returned three valid tasks with the right roles and optional_domains. Service filters passed: `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`.
+- The same semantic failure persisted: asset mission omitted `دفتر طراحی A4`; policy mission grouped it with `سیاست ضمانت`; policy `Name="سیاست ضمانت"` was missing. Classification `PARTIAL_PASS_WITH_REPEATED_ASSET_TO_POLICY_MISSION_LEAKAGE`; 10/14 assertions passed.
+- Cleanup PASS at live version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, inactive/unpublished, 72 nodes / 90 edges, complete parity against T-218 post-cleanup except the planned systemMessage delta, TEMP nodes disabled and original routes/code restored.
+- Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
 
-## Next action — T-219 (hypothesis only; no changes made)
+## Next action — T-220 diagnosis only; no prompt/config changes authorized yet
 
-**Hypothesis:** the model receives the rule but still groups the standalone design-office request with the warranty-policy request because both `asset_catalog` and `policy_catalog` expose a generic `Name` filter, while the projected config provides only limited domain semantics beyond keys, source names, IDs and result fields. The failure is therefore not missing prompt input; the ownership classification is not being made explicit before mission composition.
-
-1. Re-read the live `Task Generator Agent.parameters.text`, the current systemMessage and the domain config/mappings from the T-218 evidence. Confirm whether the existing prompt projection contains unique semantic ownership signals for each domain.
-2. If the hypothesis is supported, propose one generic systemMessage-only change requiring an internal request inventory: enumerate each distinct requested record, assign it to one selected/available owner domain before writing task missions, and forbid combining requests assigned to different domains. If a unique supported owner cannot be identified, do not append the request to a different task.
-3. Use the same exact synthetic fixture for one T-219 run. Do not change model, task prompt projection, mappings, readiness/source config or graph in the same test. Do not execute until an updated pretest snapshot, existing-execution check, and single change hypothesis are recorded.
-4. Keep TEMP-only execution, terminal Task Generator output, no external integrations, no activation/publication. Cleanup must again verify 72 nodes / 90 edges and compare every node/config/connection against the T-218 post-cleanup baseline, allowing only the specifically approved prompt delta.
-
-No T-219 prompt change has been applied. The current live workflow is clean and ready for the next hypothesis review.
+1. Read the existing successful T-214/T-215 pre-cleanup evidence and compare it to T-216 through T-219 actual model inputs/outputs. Distinguish a prompt-following issue from information-model ambiguity using the *actual input and raw model output*, not only the summary.
+2. Inspect the live generic projection and relevant config fields for their type/scope semantics. Asset and policy both expose `Name`, while their IDs and domain keys differ; determine exactly which semantic signals the model received and whether those signals are sufficient for a generic ownership decision.
+3. Based on that comparison, name one falsifiable hypothesis before selecting a single variable to test. Do not add another near-duplicate natural-language rule by default: the T-219 inventory rule reached the model but the output did not change. No change has yet been selected for T-220.
+4. If a future controlled run is justified, first save a full live snapshot, check that the fixture has not already run, use only the existing TEMP harness and synthetic data, keep Task Generator output terminal, and restore/verify 72 nodes / 90 edges after the run. No real CRM/Sheets/Qdrant I/O, external messages, new nodes, activation or publication.
 
 
 ---
