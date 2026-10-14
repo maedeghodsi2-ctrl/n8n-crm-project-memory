@@ -1,6 +1,17 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-205 PASS; source fallback matrix verified after generic fixes; cleanup complete (2026-10-14)
+## Latest checkpoint — T-206 PASS; configured relation filters preserved after domain isolation; cleanup verified (2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- Both generic changes remain: string source declarations are checked after `trim()`; Task Generator systemMessage enforces `DOMAIN ISOLATION (STRICT)`, preventing unavailable-domain requests from being moved into another domain’s mission or filters.
+- **T-206 / Execution 2516 PASS:** adapted the established T-179 relation-rule fixture pattern to synthetic `asset_catalog → service_catalog`, with `policy_catalog` optional. The actual model input retained all three domains and the configured rule.
+- Service task emitted all expected configured filters: `category="تعویض و سرویس"`, `car="پژو 206"`, and `related_product="روغن موتور"`. Asset and policy tasks did not inherit service-only filters; missions remained domain-specific; exactly three tasks and `optional_domains=["policy_catalog"]` were returned in valid JSON.
+- Task Generator output was terminal. Only TEMP trigger/input, Groq Chat Model2, and Task Generator Agent ran. No downstream lookup, CRM/Sheets/Qdrant I/O, outbound message, activation or publication occurred.
+- **Cleanup/read-back PASS:** final live version `986a0185-5a85-413a-a3a4-c2acc2a7f844`, updatedAt `2026-10-14T14:30:58.707Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections matched the fresh T-206 clean baseline; both TEMP nodes disabled, original code/routes restored, source trim predicate and domain-isolation rule retained, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- T-206 snapshots: `backups/bale_crm_2_t206_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t206_preexecution_relation_fixture_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_precleanup_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_postcleanup_2026-10-14.json`.
+- **Next T-207 (not run):** use the established T-180 conflict-precedence pattern in the current asset/service/policy fixture. Explicit user-requested service category must beat a conflicting relation-rule category; retain the relation-supported `related_product`, direct vehicle filter, clean missions, exact optional_domains, unchanged prompt/model, and full cleanup parity.
+
+## Prior checkpoint — T-205 PASS; source fallback matrix verified after generic fixes; cleanup complete (2026-10-14)
 
 - Scope: only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; the legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` was not touched.
 - Two generic changes remain: (1) string source declarations are checked after `trim()` inside `Task Generator Agent.parameters.text`; (2) `Task Generator Agent.options.systemMessage` contains the generic `DOMAIN ISOLATION (STRICT)` rule forbidding transfer of requests from unavailable/unselected domains into another task's mission or filters.
