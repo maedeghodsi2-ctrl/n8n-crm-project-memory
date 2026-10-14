@@ -1,4 +1,24 @@
-## T-207 — explicit current-request service category beats conflicting relation-rule default — PASS; cleanup verified (Execution 2517; 2026-10-14)
+## T-208 — explicit category precedence with optional service target — FAIL (Execution 2518; 2026-10-14)
+
+- Fixture: required asset_catalog; optional service_catalog and policy_catalog. All sources valid. Relation rule proposed `service_catalog_category="تعویض و سرویس"`; current user request explicitly requested `نصب و تعویض`.
+- Execution 2518 succeeded technically and returned three correct task roles plus `optional_domains=["service_catalog","policy_catalog"]`; relation-derived `car="پژو 206"` and `related_product="روغن موتور"` survived. **Assertion failed:** the service category was `تعویض و سرویس` instead of explicit `نصب و تعویض`.
+- Snapshot: `backups/bale_crm_2_t208_execution2518_precleanup_2026-10-14.json`; post-cleanup snapshot: `backups/bale_crm_2_t208_execution2518_postcleanup_2026-10-14.json`.
+
+## T-209 — same optional-target category conflict repeated — PASS (Execution 2519; 2026-10-14)
+
+- Same fixture and unchanged prompt/model; explicit request `نصب و تعویض` was honored, `car="پژو 206"` and `related_product="روغن موتور"` survived, and optional_domains was exactly [service_catalog, policy_catalog].
+- Cleanup/readback PASS at version `a77cd405-7df9-4463-843a-fa3d7dea9397`, 72 nodes / 90 edges. Snapshots: `backups/bale_crm_2_t209_execution2519_precleanup_2026-10-14.json`; `backups/bale_crm_2_t209_execution2519_postcleanup_2026-10-14.json`.
+
+## T-210 — third identical optional-target category-conflict trial — PASS (Execution 2520; 2026-10-14)
+
+- Same fixture and unchanged prompt/model; explicit category was honored again, car and related_product filters were preserved, and `optional_domains=["service_catalog","policy_catalog"]`.
+- This leaves one wrong-category result in three identical trials; classify as intermittent output inconsistency.
+- Cleanup/readback PASS at version `5a55546d-0f31-427b-b97f-5df9941fa92f`, 72 nodes / 90 edges. Snapshots: `backups/bale_crm_2_t210_execution2520_precleanup_2026-10-14.json`; `backups/bale_crm_2_t210_execution2520_postcleanup_2026-10-14.json`.
+- Next T-211: add one generic systemMessage precedence instruction, then test optional and required target variants separately.
+
+---
+
+## Prior test — T-207 explicit current-request service category beats conflicting relation-rule default — PASS; cleanup verified (Execution 2517; 2026-10-14)
 
 - Clean baseline matched T-206 post-cleanup exactly: 72 node objects / 90 graph edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, both generic fixes and model unchanged. Snapshot: `backups/bale_crm_2_t207_pretest_clean_baseline_2026-10-14.json`.
 - Synthetic fixture used required asset_catalog/service_catalog and optional policy_catalog; all sources valid. Service filters allowed and mapped `category`, `car`, and `related_product`. Relation rule default was `service_catalog_category="تعویض و سرویس"`; the current request explicitly selected `نصب و تعویض`. User also requested oil for Peugeot 206, the design office A4 asset, and warranty policy.
