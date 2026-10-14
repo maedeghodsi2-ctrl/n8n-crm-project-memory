@@ -1,6 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-238 PASS: full-path partial relation intersection verified; cleanup verified (Execution 2549)
+## Latest checkpoint — T-239 PASS: shared-category/conflicting-car intersection verified in the full path (Execution 2550)
+
+- Planner selected service|required and returned one service_request assignment. Task Generator preserved `related_product="قطعه مرتبط D2"` and did not choose a category/car.
+- Two tied relation rules shared category `سرویس عمومی مشترک` but had conflicting car values `مدل X7` / `مدل Y9`. Enforcer added only the shared category and selected neither car.
+- PASS 23/23 assertions. Only the TEMP → Planner → Merge3 → Task Generator → Enforcer path ran; Enforcer output was terminal.
+- Cleanup PASS at `026b7e68-1ac5-4bed-b4bd-18a0f6e3f568`, inactive/unpublished, 72 nodes / 90 edges, exact parity with T-238 baseline, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t239_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t239_preexecution_inverse_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t239_execution2550_precleanup_2026-10-14.json`; `backups/bale_crm_2_t239_execution2550_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-238 PASS: full-path partial relation intersection verified; cleanup verified (Execution 2549)
 
 - Full synthetic path: TEMP → Planner → Merge3 → Task Generator → Enforcer. Planner returned service|required with one service_request assignment.
 - Task Generator preserved `related_product="قطعه مرتبط D2"` and did not invent the one-sided category. Enforcer added shared `car="مدل X7"`; no category was emitted.
