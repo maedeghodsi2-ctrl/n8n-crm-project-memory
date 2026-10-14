@@ -1,16 +1,16 @@
 # Answer System Design — Draft v0.5
 
-## Latest task-generation diagnostic — T-219 inventory rule did not resolve cross-domain mission leakage (Execution 2530; 2026-10-14)
+## Latest task-generation diagnostic — T-221 PASS: explicit request owner handoff fixes cross-domain mission assignment (Execution 2532; 2026-10-14)
 
-T-219 added one required private request-inventory and owner-assignment stage to the systemMessage only. The actual model call received the new rule, prior domain-assignment rule, exact synthetic request, selected domains/roles, mappings and relation rule. Model, temperature, source/config mappings, input projection and graph were unchanged.
+T-220 changed only the synthetic related_product rule default to match the current explicit request. The defect persisted, showing that the conflicting default alone does not explain the leak (10/14 assertions; cleanup passed).
 
-Execution 2530 returned valid JSON with exactly three tasks, expected roles and optional_domains. Explicit service `related_product="فیلتر هوا"` beat default `روغن موتور`; category `تعویض و سرویس` and car `پژو 206` remained. Yet the asset mission omitted design office A4 while the policy mission bundled A4 and warranty; policy `Name="سیاست ضمانت"` filter remained absent. Classification: `PARTIAL_PASS_WITH_REPEATED_ASSET_TO_POLICY_MISSION_LEAKAGE` (10/14 assertions passed).
+T-221 then restored the same non-conflicting synthetic relation default and added one `request_assignments` array to the fixture's Planner output. The Task Generator systemMessage, projection, model, mappings and graph were unchanged. The actual model input contained the explicit ownership entries; the agent produced all three valid tasks with exact role/optional_domains contract, asset mission for motor oil + design office A4, warranty-only policy with `Name="سیاست ضمانت"`, and correct service filters. All 14 assertions passed.
 
-Cleanup passed at live version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`: 72 nodes / 90 edges, inactive/unpublished, TEMP nodes disabled, original code/routes restored, connections and all node settings matched the T-218 cleanup baseline except the approved systemMessage delta. No downstream retrieval/integration ran.
+Cleanup passed at version `df21d1fb-d03e-47b0-87a8-91311c674b4e`: 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, original code/routes restored and node/connection parity with T-220 baseline. Evidence is stored in the four `backups/bale_crm_2_t221_...` snapshots.
 
-Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
+Planner Agent's current contract still outputs only selected domains, not per-request ownership. The current Planner input projection does not include domain_configs or field_mappings. An attempted T-222 systemMessage write was blocked by tool safety checks before mutation; live state was re-read and remains unchanged. Next step is to continue the Planner handoff test only through an authorized edit path, using the existing TEMP harness and without changing Task Generator prompt/model or adding nodes.
 
-Next: T-220 should be a diagnosis, not another near-duplicate prompt edit. Compare successful T-214/T-215 raw model inputs/outputs against the four T-216–T-219 executions and inspect whether the current generic projection communicates enough owner-domain semantics. No T-220 change is selected yet.
+## Prior task-generation diagnostic — T-219 inventory rule did not resolve cross-domain mission leakage (Execution 2530)
 
 ## Prior task-generation diagnostic — T-218 rule reached the model but did not resolve cross-domain mission leakage (Execution 2529; 2026-10-14)
 
