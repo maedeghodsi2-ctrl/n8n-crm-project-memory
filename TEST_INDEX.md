@@ -1,6 +1,16 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-199 whitespace-only source_name characterization (Execution 2507); cleanup verified (2026-10-14)
+## Latest checkpoint — T-200 source trim normalization; T-200-R fallback regression; cleanup verified (2026-10-14)
+
+- T-200 changed only the source-presence calculation in Task Generator Agent.parameters.text. String source declarations are checked after trim(); non-string truthiness behavior is preserved.
+- Execution 2508: source_name was three spaces, source empty, and config.source absent. Actual model input excluded service_catalog; output had only asset|required and policy|optional tasks with optional_domains=["policy_catalog"]. However, asset mission incorrectly mentioned the service request and filters were empty. **Status: source gate pass with Agent-output semantic limitation.** No prompt change yet. Evidence: backups/bale_crm_2_t200_execution2508_precleanup_2026-10-14.json and postcleanup snapshot.
+- T-200-R / Execution 2509 regression PASS: data_sources source_name/source empty but config.source valid. Actual input included service_catalog and valid JSON contained exactly three tasks (asset|required, service|required, policy|optional), optional_domains=["policy_catalog"].
+- Cleanup/readback after both runs PASS; final version 7bf5c57b-d122-4601-b679-7fa6bbd5af1e, inactive/unpublished, 72 nodes / 90 edges, full node and connection parity with patched baseline, TEMP nodes disabled/original routes restored, source normalization patch retained.
+- T-200 snapshots: backups/bale_crm_2_t200_prepatch_clean_baseline_2026-10-14.json; backups/bale_crm_2_t200_postpatch_clean_pretest_2026-10-14.json; backups/bale_crm_2_t200_preexecution_whitespace_fixture_2026-10-14.json; backups/bale_crm_2_t200_execution2508_precleanup_2026-10-14.json; backups/bale_crm_2_t200_execution2508_postcleanup_2026-10-14.json.
+- T-200-R snapshots: backups/bale_crm_2_t200r_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t200r_preexecution_fixture_applied_2026-10-14.json; backups/bale_crm_2_t200r_execution2509_precleanup_2026-10-14.json; backups/bale_crm_2_t200r_execution2509_postcleanup_2026-10-14.json.
+- Next T-201: reproduce the unavailable-domain mission leakage without changing prompt; inspect actual model projection and Agent output, then cleanup/readback.
+
+## Prior checkpoint — T-199 whitespace-only source_name characterization (Execution 2507); cleanup verified (2026-10-14)
 
 - Fixture: service_catalog source_name was three spaces, data_sources.source empty, and domain_configs.service_catalog.source absent; remaining readiness metadata was present.
 - Observed: current JS truthiness predicate admitted service_catalog. Recorded model input included all three domains, and the Agent emitted a service|required task. This characterizes current behavior; it is not a business-contract PASS/FAIL.
