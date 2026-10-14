@@ -1,11 +1,13 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-246 PASS: Unicode Yeh-equivalent aliases collapse (Execution 2557)
+## Latest checkpoint — T-247 PASS: zero-width and repeated whitespace normalization (Execution 2558)
 
-- Alias value used Arabic Yeh U+064A; canonical value used Persian Yeh U+06CC. Enforcer normalized both as equal and emitted one canonical `related_product` key.
-- PASS 13/13; category/car values preserved; raw-case duplicate keys removed; only TEMP Trigger/Input, Merge3 and Enforcer ran.
-- Cleanup PASS at `1527061f-fd49-4ae4-bec7-b54ce67bd8a0`, inactive/unpublished, 72 nodes / 90 edges, exact T-245 baseline parity, TEMP off.
-- Evidence: `backups/bale_crm_2_t246_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t246_preexecution_unicode_alias_equivalence_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_precleanup_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_postcleanup_2026-10-14.json`.
+- `Related_Product="قطعه​ یدکی   D2"` and `related_product="قطعه یدکی D2"` normalized equally; Enforcer collapsed the duplicate and preserved canonical value. PASS 13/13.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no retrieval/integration.
+- Cleanup PASS at `d2199fab-c524-4a3a-a125-72feb3c27ec3`, inactive/unpublished, 72 nodes / 90 edges, exact T-246 baseline parity, TEMP disabled.
+- Evidence: `backups/bale_crm_2_t247_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t247_preexecution_zero_width_whitespace_2026-10-14.json`; `backups/bale_crm_2_t247_execution2558_precleanup_2026-10-14.json`; `backups/bale_crm_2_t247_execution2558_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-246 PASS: Unicode Yeh-equivalent alias values collapse (Execution 2557)
 
 ## Prior checkpoint — T-245 PASS: conflicting aliases fail closed (Execution 2556)
 
