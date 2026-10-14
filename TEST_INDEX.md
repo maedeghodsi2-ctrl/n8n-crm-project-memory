@@ -1,6 +1,16 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-208–T-210 optional-target category precedence inconsistent; all cleanup verified (2026-10-14)
+## Latest checkpoint — T-211 explicit filter precedence; optional + required service target PASS (2026-10-14)
+
+- One change was made in `Task Generator Agent.options.systemMessage`: explicit current-message values for allowed target filters now strictly override conflicting relation-rule defaults, regardless of required/optional task role; supported non-conflicting relation filters must remain. Model, predicate, temperature and graph unchanged.
+- T-211 optional target / Execution 2521 PASS: asset|required, service|optional, policy|optional. Service filters: category `نصب و تعویض`, car `پژو 206`, related_product `روغن موتور`; optional_domains=[service_catalog, policy_catalog].
+- T-211-R required target / Execution 2522 PASS: asset|required, service|required, policy|optional. Service kept the same explicit category and relation-supported car/product filters; optional_domains=[policy_catalog].
+- This follows T-208–T-210's variability (one wrong category in three optional-role trials before clarification). The added instruction reduced the tested optional and required cases to PASS.
+- Cleanup/readback after T-211-R PASS at version `c616e296-a7b7-4a6a-99aa-d4747a65e3c3`, inactive/unpublished, 72 nodes / 90 edges, full node/connection parity, TEMP nodes disabled and original code/routes restored, source trim and domain isolation retained.
+- Latest snapshots: `backups/bale_crm_2_t211_postpatch_clean_pretest_2026-10-14.json`; `backups/bale_crm_2_t211_execution2521_optional_postcleanup_2026-10-14.json`; `backups/bale_crm_2_t211r_execution2522_required_postcleanup_2026-10-14.json`.
+- Next T-212 (not run): test explicit `car="پژو 405"` against conflicting relation default `service_catalog_car="پژو 206"`, preserving category and related_product from the rule.
+
+## Prior checkpoint — T-208–T-210 optional-target category precedence inconsistent; all cleanup verified (2026-10-14)
 
 - Same fixture: asset_catalog|required, service_catalog|optional, policy_catalog|optional. Relation default `تعویض و سرویس`; current request explicitly asked for `نصب و تعویض`.
 - T-208 / Execution 2518 — **FAIL assertion:** output selected `category="تعویض و سرویس"`, contrary to explicit request. Roles, car and related_product filters and `optional_domains=["service_catalog","policy_catalog"]` were otherwise correct.
