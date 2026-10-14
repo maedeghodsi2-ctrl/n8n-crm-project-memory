@@ -1,3 +1,12 @@
+## Latest checkpoint — T-240 PASS: full-path no-relation-signal fail-closed behavior verified; cleanup complete (Execution 2551; 2026-10-14)
+
+- Generic request had no product/relation signal, while a rule remained configured. Planner selected service|required, Task Generator returned empty filters, and Enforcer preserved `filters={}`. PASS 19/19.
+- Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
+- Cleanup PASS at `7b18855c-30ac-49a5-bb6e-1ec93b544d39`, 72 nodes / 90 edges, inactive/unpublished, exact baseline parity, TEMP disabled and routes restored.
+- Evidence: `backups/bale_crm_2_t240_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t240_preexecution_full_path_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_precleanup_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_postcleanup_2026-10-14.json`.
+
+---
+
 ## Latest checkpoint — T-239 PASS: full-path inverse partial-intersection behavior verified; cleanup complete (Execution 2550; 2026-10-14)
 
 - Two tied synthetic rules targeted service_catalog, shared category `سرویس عمومی مشترک`, and conflicted on car (`مدل X7` vs `مدل Y9`). User explicitly asked only for a service related to D2.
