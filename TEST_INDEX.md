@@ -1,6 +1,14 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-239 PASS: shared-category/conflicting-car intersection verified in the full path (Execution 2550)
+## Latest checkpoint — T-240 PASS: no-relation-signal fail-closed behavior confirmed in full path (Execution 2551)
+
+- Current message expressly had no relation signal; one configured relation rule remained in Business Config.
+- Planner selected service|required and returned one service_request. Task Generator generated one service task with `filters={}`; Enforcer left filters empty.
+- PASS 19/19 assertions. Only TEMP, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
+- Cleanup PASS at `7b18855c-30ac-49a5-bb6e-1ec93b544d39`, inactive/unpublished, 72 nodes / 90 edges, exact parity with T-239 post-cleanup baseline, TEMP disabled and routes restored.
+- Evidence: `backups/bale_crm_2_t240_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t240_preexecution_full_path_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_precleanup_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-239 PASS: shared-category/conflicting-car intersection verified in the full path (Execution 2550)
 
 - Planner selected service|required and returned one service_request assignment. Task Generator preserved `related_product="قطعه مرتبط D2"` and did not choose a category/car.
 - Two tied relation rules shared category `سرویس عمومی مشترک` but had conflicting car values `مدل X7` / `مدل Y9`. Enforcer added only the shared category and selected neither car.
