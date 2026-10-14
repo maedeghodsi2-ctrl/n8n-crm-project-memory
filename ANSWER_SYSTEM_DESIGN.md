@@ -1,6 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-238 PASS: full-path partial intersection behavior confirmed (Execution 2549; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-239 PASS: inverse partial intersection preserved shared category only (Execution 2550; 2026-10-14)
+
+T-239 validated the inverse of T-238 in the full Planner → Merge3 → Task Generator → Enforcer path. Two equal-score relation rules targeted `service_catalog`, shared `category="سرویس عمومی مشترک"`, and disagreed on car (`مدل X7` versus `مدل Y9`). The user supplied only `related_product="قطعه مرتبط D2"`. Planner returned one service request, Task Generator preserved D2 without choosing category or car, and Enforcer added only the shared category. Neither car was selected. PASS 23/23; no retrieval/integration ran.
+
+Cleanup passed at `026b7e68-1ac5-4bed-b4bd-18a0f6e3f568`: 72 nodes / 90 edges, inactive/unpublished, full node/connection parity with T-238 baseline, TEMP disabled and original routes/code restored.
+
+Evidence: `backups/bale_crm_2_t239_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t239_preexecution_inverse_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t239_execution2550_precleanup_2026-10-14.json`; `backups/bale_crm_2_t239_execution2550_postcleanup_2026-10-14.json`.
+
+## Prior relation-enforcement diagnostic — T-238 PASS: full-path partial intersection behavior confirmed (Execution 2549; 2026-10-14)
 
 T-238 exercised the current Planner → Merge3 → Task Generator → Enforcer path with two tied relation rules targeting `service_catalog`. Both had a non-empty related_* signal and shared `car="مدل X7"`, but only one supplied `category="سرویس عمومی A"`. The Planner selected only service|required and returned one service_request assignment. Task Generator emitted `related_product="قطعه مرتبط D2"` without choosing a category; Enforcer added the shared car and omitted the one-sided category. PASS 20/20; Enforcer output was terminal and no retrieval/integration ran.
 
