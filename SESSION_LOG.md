@@ -1,3 +1,12 @@
+## Latest checkpoint — T-243 PASS: unsupported relation target fields excluded; cleanup complete (Execution 2554; 2026-10-14)
+
+- The winning rule contained supported category/car aliases plus unsupported `service_catalog_unmapped="غیرمجاز Q8"`; two lower candidates were present.
+- PASS 23/23. Enforcer preserved D2, emitted winner category/car only, and excluded both unsupported key and invented alias.
+- Only TEMP, Planner/model, Merge3, Task Generator/model and Enforcer ran. Cleanup PASS at `014897f4-dc78-4bb4-83f8-83eada5b58b6`, 72 nodes / 90 edges, inactive/unpublished, exact baseline parity and TEMP disabled.
+- Evidence: `backups/bale_crm_2_t243_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t243_preexecution_relation_alias_allowlist_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_precleanup_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_postcleanup_2026-10-14.json`.
+
+---
+
 ## Latest checkpoint — T-242 PASS: highest-score relation candidate wins in full path; cleanup complete (Execution 2553; 2026-10-14)
 
 - Three synthetic relation candidates targeted service_catalog: one source-name match plus a related_* signal, two related_* only candidates.
