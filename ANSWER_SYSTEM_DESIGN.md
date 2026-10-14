@@ -1,12 +1,12 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-245 PASS: conflicting aliases fail closed (Execution 2556; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-246 PASS: Unicode-equivalent duplicate aliases collapse (Execution 2557; 2026-10-14)
 
-The Enforcer received `Related_Product="قطعه مرتبط Z9"` and canonical `related_product="قطعه مرتبط D2"`. It raised the intended error naming `service_catalog` and `related_product` rather than arbitrarily selecting one value. PASS 6/6. Only TEMP Trigger/Input, Merge3 and Enforcer executed. No model or downstream integration ran.
+The duplicate values differed only in the Unicode Yeh codepoint: alias `Related_Product="قطعه يدکی D2"` used Arabic Yeh U+064A and canonical `related_product="قطعه یدکی D2"` used Persian Yeh U+06CC. The Enforcer's normalize function equated them, collapsed the duplicate alias and preserved the canonical value. PASS 13/13. Category/car values stayed intact; only TEMP Trigger/Input, Merge3 and Enforcer ran.
 
-Cleanup passed at live version `2f1d5039-100a-4398-8e21-24762c05e851`, 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with the T-244 baseline and both TEMP nodes disabled.
+Cleanup passed at `1527061f-fd49-4ae4-bec7-b54ce67bd8a0`: 72 nodes / 90 edges, inactive/unpublished, exact T-245 node/connection parity, TEMP off and original route restored. Next T-247 tests zero-width plus repeated-whitespace normalization.
 
-Next T-246 tests equivalent values that differ only by Unicode Yeh normalization: Arabic Yeh U+064A versus Persian Yeh U+06CC. Equal normalized values should collapse to one canonical alias; there is no need to change code unless that test fails.
+## Prior relation-enforcement diagnostic — T-245 PASS: conflicting aliases fail closed (Execution 2556)
 
 ## Prior relation-enforcement diagnostic — T-244 PASS: case-insensitive alias canonicalization (Execution 2555)
 
