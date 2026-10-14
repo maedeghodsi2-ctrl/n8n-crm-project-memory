@@ -1,3 +1,14 @@
+## Latest checkpoint — T-233 PASS: tied relation rules add only shared constraints; cleanup verified (Execution 2544; 2026-10-14)
+
+- T-233 used the existing Enforcer directly, bypassing Planner/Task Generator. The synthetic service task had only `related_product="قطعه مرتبط D2"`. Two configured relation rules both targeted `service_catalog`; both scored 3 via explicit non-empty related_* target filter presence.
+- Rule A: shared category `سرویس عمومی`, car `مدل X7`; Rule B: same category, conflicting car `مدل Y9`. The tie logic added only the common category, kept explicit related_product D2, and did not choose either conflicting car.
+- **PASS — 16/16 assertions.** Valid JSON, one required service task, empty optional_domains, allowed fields, exact shared/conflicting constraints, and test isolation all passed. Execution 2544 ran only TEMP Trigger/Input, Merge3, and Enforcer (2026-10-14T21:01:26.160Z–21:01:26.782Z); no model, retrieval or integration node ran.
+- **Cleanup PASS:** live version `ec025ffe-fd43-4c9e-8db7-464e2bda5d1a`, updatedAt `2026-10-14T21:06:49.457Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-232 post-cleanup baseline, If.main order exact, both TEMP nodes disabled, original code/routes restored. Enforcer patch retained; no code change in T-233.
+- Evidence: `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t233_preexecution_relation_candidate_tie_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_precleanup_2026-10-14.json`; `backups/bale_crm_2_t233_execution2544_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## Latest checkpoint — T-231 PASS: Enforcer now restores relation-derived category/car when related_product explicitly overrides its default (Execution 2542; 2026-10-14)
 
 - T-230 isolated the existing `Enforce Configured Relation Filters` with an incomplete synthetic service task containing only `related_product="قطعه مرتبط D2"`. The relation rule supplied category `سرویس عمومی`, car `مدل X7`, and conflicting product default `کالای نمونه C1`. Enforcer selected no candidate and left category/car missing; **9/9 diagnostic assertions correctly confirmed the defect**.
