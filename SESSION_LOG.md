@@ -1,4 +1,15 @@
-## T-212 — explicit car filter vs relation-rule default — PARTIAL PASS; category default mismatch; cleanup verified (Execution 2523; 2026-10-14)
+## T-213 — category default and car precedence passed; asset request leaked into policy mission — PARTIAL PASS; cleanup verified (Execution 2524; 2026-10-14)
+
+- Clean baseline matched T-212 post-cleanup at version `13970098-c0e6-45f3-904b-6e9cdb4c1484`, 72 nodes / 90 edges, inactive/unpublished. Snapshot: `backups/bale_crm_2_t213_pretest_clean_baseline_2026-10-14.json`.
+- Fixture roles asset|required, service|optional, policy|optional. Relation defaults: `category="تعویض و سرویس"`, `car="پژو 206"`, `related_product="روغن موتور"`; user explicitly requested Peugeot 405 and stated service category/name were unspecified, avoiding the phrase “تعویض روغن”. Pre-execution readback: `backups/bale_crm_2_t213_preexecution_category_default_diagnostic_2026-10-14.json`.
+- **Execution 2524 PASS on precedence fields, semantic failure on domain assignment:** actual model input contained all three domains/rule. Valid output had correct roles and optional_domains. Service filters were `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`. But asset mission only covered motor oil; `دفتر طراحی A4` appeared inside the policy mission, and policy filters were empty instead of a Name filter for `سیاست ضمانت`. This is cross-domain mission leakage among selected/available domains, distinct from unavailable-domain leakage in T-201.
+- Pre-cleanup output evidence: `backups/bale_crm_2_t213_execution2524_precleanup_2026-10-14.json`.
+- **Cleanup/readback PASS:** final version `761c6f4e-ad04-474c-a010-f1e04da0de1c`, updatedAt 2026-10-14T16:06:24.985Z, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match clean baseline; TEMP nodes disabled and original code/routes restored, source trim/domain isolation/filter precedence instructions retained, fail-closed Switch outputs, Response Guard disconnected. Snapshot: `backups/bale_crm_2_t213_execution2524_postcleanup_2026-10-14.json`.
+- Next T-214: rerun exact same fixture once without prompt/model changes to characterize reproducibility; then decide whether the existing generic domain-isolation instruction needs explicit selected-domain-to-task assignment.
+
+---
+
+## Prior test — T-212 explicit car filter vs relation-rule default — PARTIAL PASS; category default mismatch; cleanup verified (Execution 2523; 2026-10-14)
 
 - **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow untouched. Fixture was synthetic.
 - Fresh pre-execution readback matched live version `e495233b-c90f-4d86-b167-0640405f388a`, inactive/unpublished, 72 nodes, 89 edges while isolated TEMP harness was enabled; snapshot `backups/bale_crm_2_t212_preexecution_car_conflict_2026-10-14.json`. Actual recent execution lookup showed Execution 2523 already existed, so no duplicate run was launched.
