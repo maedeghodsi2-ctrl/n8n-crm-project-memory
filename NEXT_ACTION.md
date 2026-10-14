@@ -1,22 +1,24 @@
-# NEXT ACTION — T-207: explicit request wins over conflicting relation-rule category
+# NEXT ACTION — T-208: explicit category precedence when relation target is optional
 
-## Latest state — T-206 PASS; relation filters preserved and cleanup verified (2026-10-14)
+## Latest state — T-207 PASS; cleanup verified (2026-10-14)
 
-- T-206 / Execution 2516 passed on `bale_crm 2`. The actual model input included asset_catalog|required, service_catalog|required and policy_catalog|optional plus the configured asset-to-service relation rule.
-- Service output retained all three expected filters: `category="تعویض و سرویس"`, `car="پژو 206"`, `related_product="روغن موتور"`. Asset/policy tasks did not inherit service-only filters; missions stayed domain-specific; `optional_domains=["policy_catalog"]`.
-- Cleanup/read-back PASS at version `986a0185-5a85-413a-a3a4-c2acc2a7f844`: inactive/unpublished, zero triggers, 72 nodes / 90 edges, complete node/connection parity, TEMP nodes disabled/original routes restored. Source normalization and domain-isolation changes remain.
-- T-206 evidence: `backups/bale_crm_2_t206_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t206_preexecution_relation_fixture_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_precleanup_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_postcleanup_2026-10-14.json`.
+- T-207 / Execution 2517 passed. The actual model input included asset_catalog|required, service_catalog|required and policy_catalog|optional with a relation rule default `service_catalog_category="تعویض و سرویس"`; User_Message explicitly requested `نصب و تعویض`.
+- The service task chose the explicit current-request category `category="نصب و تعویض"`, retained `car="پژو 206"` and `related_product="روغن موتور"`, and did not use the conflicting default. Exactly three valid tasks; `optional_domains=["policy_catalog"]`. Asset/policy remained domain-isolated.
+- Cleanup/readback PASS at final live version `935580b2-799f-4b6b-92eb-6bda8d00cc4e`: inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node/config/connection parity; TEMP nodes disabled and original paths restored; source trim and domain-isolation fixes preserved, fail-closed Switch and disconnected Response Guard intact.
+- Evidence: `backups/bale_crm_2_t207_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t207_preexecution_relation_conflict_2026-10-14.json`; `backups/bale_crm_2_t207_execution2517_precleanup_2026-10-14.json`; `backups/bale_crm_2_t207_execution2517_postcleanup_2026-10-14.json`.
 
-## Next action — T-207 (planned, not run)
+## Next action — T-208 (planned, not run)
 
-Reuse the known T-180 relation-conflict test pattern without changing Task Generator prompt/model:
-1. Read live state and compare it to `backups/bale_crm_2_t206_execution2516_postcleanup_2026-10-14.json`; save a fresh baseline and stop if there is unexplained drift.
-2. Use the same three synthetic selected domains: asset_catalog|required, service_catalog|required, policy_catalog|optional. Keep every source declaration valid and retain the same target filters/mappings. Configure the relation rule's default `service_catalog_category="تعویض و سرویس"`, but make the current user message explicitly request the other valid configured category `"نصب و تعویض"` for the service.
-3. Include the same unambiguous oil/Peugeot 206 relation cue so `related_product="روغن موتور"` remains justified, and request the asset/policy records separately. Keep Task Generator output terminal.
-4. Read back the fixture/wiring and execute once manually. PASS requires the service task to keep the explicit current-request category `"نصب و تعویض"` rather than the conflicting rule default, retain `car="پژو 206"` and `related_product="روغن موتور"`, keep asset/policy missions and filters isolated, produce exactly three tasks, and return `optional_domains=["policy_catalog"]`.
-5. Save pre-cleanup evidence, restore original TEMP input code/routes, disable both TEMP nodes, and verify all 72 nodes / 90 edges plus exact parity against the fresh baseline before logging PASS.
+Check that explicit-category precedence remains correct when the target domain has role `optional`, not `required`. This is a role-coverage regression; do not change prompt/model/predicate.
 
-No prompt/model/predicate changes, no new nodes, no activation/publication, no live customer, CRM, Google Sheets/Qdrant access, or outbound messages. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+1. Read live `5JoiNHqrA5YFLnYS` and compare with `backups/bale_crm_2_t207_execution2517_postcleanup_2026-10-14.json`. Save a fresh baseline and stop on unexplained drift.
+2. Use only the existing TEMP harness. Required domains: `asset_catalog`; optional domains: `service_catalog` and `policy_catalog`. Keep all source declarations valid and preserve the service filter allowlist/mappings.
+3. Keep the relation default `service_catalog_category="تعویض و سرویس"`, but explicitly request `category="نصب و تعویض"` in the current message. Retain an unambiguous oil/Peugeot 206 relation cue so `related_product="روغن موتور"` and `car="پژو 206"` remain justified. Request the asset and policy records separately.
+4. Keep Task Generator prompt/systemMessage/model/temperature and source predicate unchanged; output terminal. Read back fixture and guards before one manual execution.
+5. PASS requires exactly three tasks; asset|required, service|optional, policy|optional; service filters use `category="نصب و تعویض"`, `car="پژو 206"`, `related_product="روغن موتور"`; `optional_domains=["service_catalog","policy_catalog"]` in task order. Asset/policy missions/filters must stay isolated.
+6. Save pre-cleanup execution evidence; restore original TEMP code/routes, disable both TEMP nodes, then verify all 72 node objects / 90 connections and complete parity with the fresh baseline before recording PASS.
+
+No new nodes or architecture changes, no real customer/CRM/Google Sheets/Qdrant access, no outbound messages, no activation/publication. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains outside scope.
 
 ---
 
