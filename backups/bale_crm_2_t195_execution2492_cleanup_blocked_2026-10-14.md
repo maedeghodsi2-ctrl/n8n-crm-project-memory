@@ -24,3 +24,16 @@ Workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS` only. The legacy `bale_crm` / `AmF6q
 - The attempts to re-add `TEMP Caller Test Input → Identify Business` and `Task Generator Agent → Enforce Configured Relation Filters` were blocked by tool safety checks. No alternate mutation route was used.
 - Last confirmed read: version `cb81e6da-d815-47c8-b68d-f28f5591695a`, updatedAt `2026-10-14T05:12:07.201Z`, inactive, activeVersionId=null, 72 nodes / 88 edges. Both TEMP nodes disabled, code original, TEMP Input has no outgoing connection, and Task Generator Agent has no outgoing connection. Subsequent workflow reads may need to be retried before any further mutation.
 - This is not a clean baseline. Do not run any more tests or T-196. Next session must first read live state and restore both original edges, then verify exact 72 nodes / 90 edges and all node configurations against the full clean baseline. Only after a full read-back should it save the post-cleanup snapshot and update the project status documents.
+
+
+## Resolution — cleanup subsequently verified (2026-10-14)
+
+The user manually restored the two original connections in the live n8n canvas after connector writes were blocked. A fresh `get_workflow_details` plus baseline comparison then verified:
+- Live version `8fb96d51-eb3c-4629-8861-4cd71c01cf66`; inactive/unpublished, zero triggers, 72 nodes / 90 edges.
+- Connections exactly match the clean baseline; no missing or extra edges.
+- Functional node configurations match after normalizing n8n defaults. Three canvas positions were changed by the user and retained: Groq Chat Model2 `[1616,336]`, Task Generator Agent `[1616,112]`, Enforce Configured Relation Filters `[1888,-16]`.
+- Both TEMP nodes disabled, original TEMP Input code restored, both original paths present.
+- Customer State cap 768, fail-closed Switch outputs 3/5 and disconnected Response Guard preserved.
+- Full post-cleanup snapshot saved as `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
+
+The heading/status above documents the initial interruption, not the final state. The cleanup blocker is resolved. See `RUNTIME_STATE_OVERRIDE_2026-10-14.md` and the latest checkpoint in `CURRENT_STATE.md`.
