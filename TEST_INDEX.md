@@ -1,12 +1,22 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-242 PASS: highest-score relation candidate selected in full path (Execution 2553)
+## Latest checkpoint — T-243 PASS: unsupported relation target fields are excluded in full path (Execution 2554)
+
+- The highest-score rule carried allowed category/car constraints plus unsupported `service_catalog_unmapped="غیرمجاز Q8"`; two lower candidates were present.
+- PASS 23/23. Enforcer preserved D2, added winner category/car, and did not emit `service_catalog_unmapped` or a made-up `unmapped` alias.
+- Only the expected TEMP → Planner → Merge3 → Task Generator → Enforcer nodes ran; no retrieval/integration.
+- Cleanup PASS at `014897f4-dc78-4bb4-83f8-83eada5b58b6`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-242 baseline, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t243_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t243_preexecution_relation_alias_allowlist_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_precleanup_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_postcleanup_2026-10-14.json`.
+
+
+## Prior checkpoint — T-242 PASS: highest-score relation candidate selected in full path (Execution 2553)
 
 - Three synthetic candidates targeted service_catalog. One source-name match plus related_* signal outscored two related_* only candidates. Planner returned one assigned service_request.
 - PASS 22/22: Task Generator preserved explicit `related_product="قطعه مرتبط D2"`; Enforcer applied winner category `سرویس برنده W1` and car `خودروی برنده C1`; no losing candidate constraints leaked.
 - Only intended TEMP → Planner → Merge3 → Task Generator → Enforcer nodes ran; no retrieval/integration.
 - Cleanup PASS at `191121d1-8e01-4e81-8a0b-fb1d74f53d4d`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-241 baseline and TEMP disabled.
 - Evidence: `backups/bale_crm_2_t242_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t242_preexecution_highest_score_relation_candidate_2026-10-14.json`; `backups/bale_crm_2_t242_execution2553_precleanup_2026-10-14.json`; `backups/bale_crm_2_t242_execution2553_postcleanup_2026-10-14.json`.
+
 
 
 ## Prior checkpoint — T-241 PASS: explicit filters preserved over conflicting relation defaults in full path (Execution 2552)
