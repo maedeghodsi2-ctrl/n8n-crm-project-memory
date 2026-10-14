@@ -1,3 +1,24 @@
+## Latest checkpoint — T-236 PASS: no relation signal means no relation defaults are injected; cleanup verified (Execution 2547; 2026-10-14)
+
+- The synthetic request was generic and its sole required `service_catalog` task had `mission="Find a generic service record."` and `filters={}`. A relation rule was configured, but none of its source/default/target values appeared in User_Message or mission, and the task had no explicit non-empty mapped `related_*` filter.
+- **PASS — 16/16 assertions.** Enforcer returned valid JSON with the same one required service task, empty `optional_domains`, unchanged mission and `filters={}`. It did not inject category, car, or related_product from a merely configured rule.
+- Execution 2547 succeeded (2026-10-14T21:33:41.465Z–21:33:41.641Z). Only TEMP Trigger/Input, Merge3 and Enforcer ran; no Planner, Task Generator, retrieval or integration node ran.
+- A transient n8n MCP connection failure delayed the run. After reconnection, live workflow and execution history were reread; Execution 2547 was confirmed and not repeated.
+- **Cleanup PASS:** final version `394faf87-55dd-4a33-b5db-17d47dc3dc94`, updatedAt `2026-10-14T21:35:50.806Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-235 post-cleanup baseline, TEMP disabled, original code/routes restored, Enforcer patch retained.
+- Evidence: `backups/bale_crm_2_t236_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_precleanup_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_postcleanup_2026-10-14.json`.
+
+
+---
+
+## Prior checkpoint — T-235 PASS: highest-score relation candidate wins over lower ties; cleanup verified (Execution 2546; 2026-10-14)
+
+- Three synthetic rules targeted `service_catalog`. The winning source-name match scored +5 plus the related_* relevance signal +3; two lower candidates scored 3 each. Enforcer applied only the winner's category `سرویس ویژه A` and car `مدل منتخب M1`, preserving explicit D2. PASS 17/17.
+- Cleanup PASS at `67aa3151-6047-4a7b-85cf-5055b57030a4`: inactive/unpublished, 72 nodes / 90 edges, exact baseline parity, TEMP disabled and routes/code restored.
+- Evidence: `backups/bale_crm_2_t235_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t235_preexecution_candidate_score_precedence_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_precleanup_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_postcleanup_2026-10-14.json`.
+
+
+---
+
 ## Latest checkpoint — T-236 BLOCKED: MCP connection failed before execution could be confirmed (2026-10-14)
 
 - The no-relation-signal test fixture and terminal Enforcer-only TEMP path were staged and a full pre-execution snapshot was saved: `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`.
