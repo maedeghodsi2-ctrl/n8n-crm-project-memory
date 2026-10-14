@@ -1,6 +1,16 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-214 PASS on repeat; one intermittent T-213 mission-leakage mismatch; cleanup verified (2026-10-14)
+## Latest checkpoint — T-215 PASS; combined explicit category/car precedence verified; cleanup complete (2026-10-14)
+
+- **T-215 / Execution 2526 PASS:** the actual model input retained the conflicting relation defaults: category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`; current User_Message explicitly selected category `نصب و تعویض` and car `پژو 405`.
+- Agent returned exactly asset|required, service|optional, policy|optional; `optional_domains=["service_catalog","policy_catalog"]`. Service filters were `category="نصب و تعویض"`, `car="پژو 405"`, `related_product="روغن موتور"`; both explicit values beat the conflicting defaults while related_product was preserved. Asset mission covered motor oil and design office A4; policy mission/filter stayed warranty-only with `Name="سیاست ضمانت"`. No service-only filters leaked into asset/policy.
+- Prompt, model, temperature, source predicate, field mappings and graph were unchanged.
+- **Cleanup/read-back PASS:** final live version `2c67f754-b783-4191-bba3-18232765794e`, updatedAt `2026-10-14T16:14:45.921Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections match the clean T-215 baseline; both TEMP nodes disabled, original code/routes restored, source trim and domain-isolation/filter-precedence rules preserved, Customer State cap 768, fail-closed Switch, Response Guard disconnected.
+- T-215 evidence: `backups/bale_crm_2_t215_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t215_preexecution_combined_precedence_2026-10-14.json`; `backups/bale_crm_2_t215_execution2526_precleanup_2026-10-14.json`; `backups/bale_crm_2_t215_execution2526_postcleanup_2026-10-14.json`.
+- T-213/T-214 mission-isolation note: cross-domain asset-to-policy leakage occurred in T-213 but did not repeat in the identical T-214 trial. Keep as intermittent output variance; no prompt change has been made.
+- **Next T-216:** test explicit `related_product="فیلتر هوا"` against rule default `related_product="روغن موتور"`, while leaving category unspecified and car non-conflicting. Keep the existing prompt/model unchanged.
+
+## Prior checkpoint — T-214 PASS on repeat; one intermittent T-213 mission-leakage mismatch; cleanup verified (2026-10-14)
 
 - Scope stayed only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
 - T-212 / Execution 2523 honored explicit `car="پژو 405"` and preserved related_product, but returned `category="تعویض روغن"` instead of the relation default `تعویض و سرویس`; original User_Message contained the phrase “خدمت تعویض روغن”.
