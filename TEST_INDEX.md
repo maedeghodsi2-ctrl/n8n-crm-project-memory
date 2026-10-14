@@ -1,12 +1,22 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-241 PASS: explicit filters preserved over conflicting relation defaults in full path (Execution 2552)
+## Latest checkpoint — T-242 PASS: highest-score relation candidate selected in full path (Execution 2553)
+
+- Three synthetic candidates targeted service_catalog. One source-name match plus related_* signal outscored two related_* only candidates. Planner returned one assigned service_request.
+- PASS 22/22: Task Generator preserved explicit `related_product="قطعه مرتبط D2"`; Enforcer applied winner category `سرویس برنده W1` and car `خودروی برنده C1`; no losing candidate constraints leaked.
+- Only intended TEMP → Planner → Merge3 → Task Generator → Enforcer nodes ran; no retrieval/integration.
+- Cleanup PASS at `191121d1-8e01-4e81-8a0b-fb1d74f53d4d`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-241 baseline and TEMP disabled.
+- Evidence: `backups/bale_crm_2_t242_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t242_preexecution_highest_score_relation_candidate_2026-10-14.json`; `backups/bale_crm_2_t242_execution2553_precleanup_2026-10-14.json`; `backups/bale_crm_2_t242_execution2553_postcleanup_2026-10-14.json`.
+
+
+## Prior checkpoint — T-241 PASS: explicit filters preserved over conflicting relation defaults in full path (Execution 2552)
 
 - User explicitly specified D2, category `سرویس صریح U4`, car `مدل صریح V8`; two relation rules contained different category/car/related_product defaults.
 - PASS 22/22: Planner assigned one service_request; Task Generator emitted the three exact explicit filter values; Enforcer preserved all values without injecting/replacing with defaults.
 - Only intended TEMP → Planner → Merge3 → Task Generator → Enforcer nodes executed; no retrieval/integration.
 - Cleanup PASS at `63584417-0ab7-470e-a6ee-83fceab36303`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-240 baseline, TEMP disabled and original routes restored.
 - Evidence: `backups/bale_crm_2_t241_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t241_preexecution_explicit_filter_precedence_2026-10-14.json`; `backups/bale_crm_2_t241_execution2552_precleanup_2026-10-14.json`; `backups/bale_crm_2_t241_execution2552_postcleanup_2026-10-14.json`.
+
 
 
 ## Prior checkpoint — T-240 PASS: no-relation-signal fail-closed behavior confirmed in full path (Execution 2551)
