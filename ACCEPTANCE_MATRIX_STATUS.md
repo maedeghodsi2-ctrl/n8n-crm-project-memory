@@ -1,6 +1,6 @@
 # Acceptance Matrix Status — CRM Answer System
 
-Updated: 2026-10-15 (T-278 adapter audit; T-277/T-279/T-280 evidence retained). This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
+Updated: 2026-10-15 (T-281/T-282 retrieval evidence; T-278 adapter blocker retained).
 
 ## Status definitions
 
@@ -32,12 +32,18 @@ Updated: 2026-10-15 (T-278 adapter audit; T-277/T-279/T-280 evidence retained). 
 | Area | Status | Evidence / open condition |
 |---|---|---|
 | A. Source/index data coverage and freshness | **PASS with historical snapshot boundary** | Product IDs 1001–1020 remain a previously accepted read-back. T-280 / Execution 2102 independently recomputed paired source/index results for 2026-10-10: 50 rows/points, exact IDs 2001–2050, no missing/extra/duplicate IDs, point IDs match payload Service_ID, 0 mismatches across 550 field comparisons. Full data/ledger: `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. Does not prove freshness after the paired read. |
-| B. Semantic search without filters | **PASS on smoke set / PARTIAL specificity** | Four product queries T-2168–T-2171 and three service queries T-2172/T-2174/T-2175 produced expected high-ranked targets. The query sample is narrow; semantic rank is not exhaustive truth. |
-| C. Exact structured filters | **PASS in tested cases / PARTIAL as universal claim** | Product brand/vehicle/category/numeric filters and service vehicle/category/attribute/related_product tests exist; T-250–T-256 strengthened Enforcer allowlisting and generic mapping. No-match service answer remains open under matrix item 4. |
+| B. Semantic search without filters | **PARTIAL — smoke set passes; breadth/top-k criteria unproven** | Product T-2168–T-2171 (4 queries) and Service T-2172/T-2174/T-2175 (3 queries) provide bounded smoke evidence. Additional diverse top-3/top-10 probes lack a safe live Qdrant route; audit `backups/bale_crm_2_t281_live_retrieval_safety_audit_2026-10-15.json`. |
+| C. Exact structured filters | **PARTIAL — builder/parser contract PASS; live matching unproven** | **T-282 / Executions 2606–2613 PASS 52/52** across 3 Product + 3 Service filter cases, pinned empty-result control, and unsupported-domain rejection before HTTP. All HTTP nodes pinned; Product Indexer unchanged. This verifies constructed filters/parser behavior only, not live Qdrant membership/ranking. Summary: `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`. |
 | D. Config-driven relation rules and genericity | **PASS on examples / PARTIAL universal genericity** | Original relation scenarios T-2188/T-2194/T-2203; relation tests T-231–T-256. T-256 added a policy_catalog alias test. Future domain/adapter combinations are not proven by these cases. |
 | E. Context/token optimization | **PASS (scoped fixed comparison)** | T-279 Candidate D / Execution 2595: provider prompt tokens 4,382→3,830 (−12.60%) with four-part answer quality intact and cleanup parity verified. Candidate A/B/C measurements remain as diagnostics. This is a fixed-request comparison, not a universal optimization ratio for all future inputs. |
 
-## Latest status update — T-278 BLOCKED: additional configured-domain adapter unavailable
+## Latest status update — T-282 PARTIAL; T-281 live-query extension limited
+
+T-282 / Executions 2606–2613 passed 52/52 assertions across eight pinned Product/Service cases. Exact filter keys/ranges reached `qdrant_filter.must`; the pinned empty response remained count=0; unsupported `policy_catalog` was rejected before HTTP. Every HTTP node was pinned, no external request/write occurred, and Product Indexer definition was unchanged. This proves filter construction/parser behavior only; actual Qdrant matching/ranking remains unproven. Summary: `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`.
+
+T-281 remains PARTIAL: the existing 4 Product / 3 Service smoke queries remain valid, but broader top-3/top-10 ranking evidence lacks a safe live query invocation. Audit: `backups/bale_crm_2_t281_live_retrieval_safety_audit_2026-10-15.json`.
+
+## Prior status update — T-278 BLOCKED: additional configured-domain adapter unavailable
 
 T-256 / Execution 2568 is terminal Enforcer-only synthetic evidence: it maps `POLICY_CATALOG_NAME` to configured `Name=Policy Z1`; it did not invoke a policy_catalog lookup or indexer. Read-only inventory found no existing non-Product/Service adapter. Product Indexer accepts only product/service, and the available main-workflow lookup callers are Product/Service/CRM. No workflow was changed or executed during the audit. R-278 remains BLOCKED for end-to-end genericity unless an existing permitted adapter becomes available. Evidence: `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json`.
 
