@@ -1,8 +1,18 @@
-## Latest Answer System acceptance result — T-279 PASS: measured input-token reduction with output quality preserved (Candidate D / Execution 2595; 2026-10-15)
+## Latest Answer System acceptance result — T-277 PASS: mixed-domain error/empty/partial outcomes preserve valid facts (Executions 2602–2604; 2026-10-15)
+
+T-277 passed 35/35 independent assertions across three fixed four-part synthetic cases. In all cases the `course_session` record `SYNTH-COURSE-T267-R1` retained `Available_Seats=7` and `Starts_At=جمعه ۱۷:۰۰`, attributed to the correct fields. T277-1 / Execution 2602: workspace error + course success, answer partial / Guard review_required, workspace fields and error context unresolved, error not converted to no-match. T277-2 / Execution 2603: valid-empty workspace + course success; empty remained distinct from error and did not imply actual service unavailability. T277-3 / Execution 2604: workspace partial/truncated (2 candidates, 1 included, 1 omitted) + course success; all four source values returned once with partial disclosure and review_required Guard. Cleanup restored exact node/connection parity; the workflow remains inactive/unpublished, TEMP disabled and Response Guard disconnected. Evidence is indexed in `PROJECT_TASK_ROADMAP.md`.
+
+## Next acceptance probe — T-278: configuration-driven genericity on an additional configured domain
+
+Inspect existing `policy_catalog` configuration and T-256 / Execution 2568 evidence, then establish which non-Product/Service domain adapter is actually configured and safe to invoke in a synthetic isolated test. Do not add a domain/adapter or rely on a fixture-only schema. Verify field mapping, aliases, units, relations and fail-closed unsupported-filter behavior from existing configuration.
+
+---
+
+## Prior Answer System acceptance result — T-279 PASS: measured input-token reduction with output quality preserved (Candidate D / Execution 2595; 2026-10-15)
 
 Candidate D passed 9/9 independent assertions on the fixed four-part synthetic T-267 request. Response Writer provider `promptTokens` fell from 4,382 (baseline Execution 2591) to 3,830 (−552 / −12.60%); Writer-context JSON fell from 10,194 to 7,702 characters (−24.45%). All four values were reported once with correct source record IDs, fields and configured units; `answer_status=complete`, no unresolved requests and Guard passed. The accepted projection omits nested `request.tasks`, removes duplicate `business.domain_catalog` while retaining `source_data.domains` definitions, omits empty optional config placeholders, and removes only current-message-derived `customer_analysis.known_relevant_facts`; other customer-analysis fields remain. Candidates A/B/C are retained as sub-threshold diagnostics. Cleanup passed; workflow remains inactive/unpublished, TEMP nodes disabled, and Guard disconnected. Ten `backups/bale_crm_2_t279_*` snapshots retain raw comparisons and cleanup proof. This is a scoped fixed-request result, not a universal savings guarantee.
 
-## Next acceptance probe — T-280: full Service source/index reconciliation for one snapshot
+## Historical acceptance probe — T-280 (closed on a paired historical snapshot)
 
 Reconcile source Service rows against indexed point IDs and relevant key fields using a paired, bounded snapshot. Existing notes report 50 source rows / 50 indexed points and IDs 2001–2050, but equal counts do not prove set equality or field consistency. Read current source/index workflow configuration and existing paired snapshots before doing any reads; do not mutate source rows, embeddings or index state.
 
