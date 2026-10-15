@@ -1,20 +1,25 @@
-# NEXT ACTION — T-270: six-part multi-domain answer coverage without duplication
+# NEXT ACTION — T-271: eight-part long/multipart answer without duplication
 
 ## Latest verified state
 
-T-269 PASS (Execution 2582), 17/17, closed the tested variant of Answer System acceptance matrix item 6. Workspace retrieval succeeded and returned `Hourly_Rate=250000` for `SYNTH-WS-T269-R1`; required course_session retrieval errored with zero records. Response preserved/cited the successful rate, left course-session seats unresolved, disclosed retrieval error rather than valid no-match, and returned `answer_status=partial` with Guard `review_required`.
+T-270 PASS, Execution 2583, **20/20 assertions** after correction of two faulty assertion-oracle checks (without rerunning the workflow). The six fields were covered once with correct evidence: workspace rate=250000 تومان در ساعت, capacity=8, facilities=وایت‌برد/نمایشگر; course open seats=7, total capacity=16, start time=جمعه ۱۷:۰۰. Status complete; Guard passed.
 
-Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `ff687650-6264-443c-9f1d-a0fb0e7394e4`, updated `2026-10-15T09:33:43.490Z`; inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with T-268 clean baseline, all Guard fixes retained. See four T-269 snapshots.
+Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `86bbd992-4e69-4c46-b733-c2aaf46b1aa3`, updated `2026-10-15T09:40:28.887Z`; inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with T-269 clean baseline, prior Guard fixes retained. See four T-270 snapshots.
 
 ## Objective — acceptance matrix item 11
 
-Expand the existing T-267 four-part success case into **six explicit request parts**, while retaining the same static two-domain rows:
-- workspace: `Hourly_Rate=250000`, `Capacity=8`, `Facilities=[وایت‌برد، نمایشگر]`;
-- course_session: `Available_Seats=7`, `Capacity=16`, `Starts_At=جمعه ۱۷:۰۰`.
+Six-part input passed, but long/multipart coverage is still sampled. Use the same two synthetic records and request eight fact parts in one long natural-language message:
+1. workspace room name;
+2. hourly rate;
+3. room total capacity;
+4. facilities;
+5. course-session name;
+6. currently open registration seats;
+7. total course capacity;
+8. recorded start time.
 
-Use synthetic input only and route TEMP directly into the Answer System. Disconnect Knowledge Builder and keep Response Guard outbound disconnected. Do not change model prompts or Guard code unless the output demonstrates a specific failure.
+Use exact fields already configured in the fixture (`Name`, `Hourly_Rate`, `Capacity`, `Facilities`; `Session_Name`, `Available_Seats`, `Capacity`, `Starts_At`). Static source only. Keep TEMP→Answer System path, Knowledge Builder disconnected, Response Guard outbound disconnected. No live retrieval, CRM/Sheets/Qdrant write, integration or message send.
 
-## Assertions
+## Acceptance checks
 
-Each of the six explicit request parts must be answered once; cite `SYNTH-WS-T267-R1` for all workspace fields and `SYNTH-COURSE-T267-R1` for all course fields; keep room capacity (8) distinct from course capacity (16) and open seats (7); return exact configured units and start time; no invented facts; `answer_status=complete`; Guard `passed`; no live lookup or external side effects. Save the full pretest and raw execution evidence, cleanup, and verify exact node/connection parity with the T-269 clean snapshot.
-
+Every one of the eight parts answered exactly once; field values and units correct; workspace record `SYNTH-WS-T270-R1` and course record `SYNTH-COURSE-T270-R1` each cited for the appropriate fields; room capacity (8), course capacity (16) and open seats (7) not conflated; start time unchanged; answer complete, no unresolved requests, Guard passed. Save full pretest and raw execution evidence, cleanup, verify exact node/connection parity and update matrix from actual output.
