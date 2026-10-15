@@ -2,7 +2,7 @@
 
 `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` reconciles all 13 Answer System gates and Retrieval Baseline A–E. After the T-279 strict comparability revalidation, 11 of 18 goal groups have scoped positive PASS evidence and seven remain PARTIAL: Answer System gates 10/12/13 and Retrieval B/C/D/E. Candidate D / Execution 2595 measured a 12.60% raw provider-token drop and passed 9/9 candidate assertions, but upstream model outputs varied across saved Writer contexts; R-279 is PARTIAL pending a supported frozen-output controlled comparison. T-280 proves source/index parity only at a 2026-10-10 historical snapshot. T-282 passes its pinned builder/parser matrix 52/52 but does not prove live Qdrant matching. R-276 remains PARTIAL, R-278 BLOCKED, and R-281/R-282 PARTIAL. This is not production readiness.
 
-No new Answer System execution is queued. A fresh live n8n workflow detail read failed internally during closeout; use the last recorded safety evidence and perform a read-only state refresh before any new test. Production actions remain outside scope.
+No new Answer System execution is queued. The latest fresh read-only workflow details verified the main graph and cleanup parity; no new test is safe until the R-279 upstream outputs can be frozen through a supported harness. Production actions remain outside scope.
 
 ---
 
