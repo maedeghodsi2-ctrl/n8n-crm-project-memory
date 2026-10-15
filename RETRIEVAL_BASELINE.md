@@ -40,6 +40,10 @@
 - در queryهای دارای شرط دقیق، نتیجه باید همهٔ شروط صریح را رعایت کند؛ اگر هیچ موردی منطبق نیست، خروجی خالی درست است و نباید فیلتر برای گرفتن نتیجه ضعیف شود.
 - فیلتر فقط از task تأییدشده و فیلدهای مجاز config بیاید؛ query معنایی ابزار تولید مقدار قطعی برای filter نیست.
 
+#### Checkpoint T-282 — pinned structured-filter matrix (2026-10-15)
+
+Eight Product Indexer test-mode executions passed 52/52 assertions (Executions 2606–2613). The cases covered Product brand/category, vehicle/Price numeric bounds, Product_ID/Inventory lower bound; Service vehicle/category, aliases `model`/`service_type`/related_product, and model/specification/availability; pinned empty response preserved `count=0`; unsupported `policy_catalog` on the product-only search route failed before HTTP. Every HTTP node was pinned, no live network request or external write occurred, and Product Indexer definition remained unchanged. These tests establish query-construction/parser behavior only; they do **not** prove live Qdrant matching, true no-match, ranking or freshness. Summary: `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`.
+
 ### D. Generic بودن
 - هیچ prompt عمومی نباید خودرو، برند، category یا مقدار کسب‌وکار خاصی را ثابت فرض کند.
 - فیلدها، source، relation rule و فیلترهای مجاز از Business Config خوانده شوند.
@@ -206,9 +210,9 @@
 |---|---|---|
 | A. پوشش دادهٔ محصول | PASS | شناسه‌های محصول 1001–1020 پیش‌تر read-back شدند و فیلدهای کلیدی با منبع تطبیق داشتند؛ تکرار بی‌دلیل ممنوع. |
 | A. پوشش دادهٔ خدمت | PASS (paired historical snapshot, reproducible) | T-280 / Execution 2102: 50 source rows and 50 Qdrant points; Service_ID 2001–2050 exact set; missing/extra/duplicate=0; point.id vs payload ID mismatch=0; 11 fields × 50 rows = 550 comparisons, mismatches=0. Full raw data + ledger: `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. Read window 2026-10-10; current freshness after that is not asserted. |
-| B. بازیابی معنایی محصول | PASS روی smoke set / PARTIAL برای specificity | چهار query محصول (2168–2171) اهداف را در رتبه‌های بالا آوردند؛ نتایج بدون فیلتر هنوز موارد دیگر خودرو/دسته را هم شامل می‌شوند. |
-| B. بازیابی معنایی خدمت | PASS روی smoke set / PARTIAL برای specificity | 2172: هدف‌های 2001/2002 رتبه 1–2؛ 2174: Service_ID 2006 رتبه 1؛ 2175: Service_ID 2030 رتبه 1. تعداد queryها محدود است. |
-| C. structured filters | PASS در سناریوهای آزموده‌شده | برند/خودرو/دسته/شرط عددی محصول و فیلترهای خودرو/دسته/مشخصه/related_product خدمت در آزمون‌های ثبت‌شده درست عمل کردند؛ عدم تطابق باید نتیجهٔ خالی بدهد، نه کاهش فیلتر. |
+| B. بازیابی معنایی محصول | **PARTIAL — smoke set passes; broader rank criteria unproven** | T-2168–T-2171 چهار query ثبت‌شده را پوشش می‌دهند؛ top-3/top-10 برای queryهای جدید و متنوع اثبات نشده است. بررسی محدودیت اجرای امن: `backups/bale_crm_2_t281_live_retrieval_safety_audit_2026-10-15.json`. |
+| B. بازیابی معنایی خدمت | **PARTIAL — smoke set passes; broader rank criteria unproven** | T-2172/T-2174/T-2175 اهداف مشخص را در رتبه‌های بالا آورده‌اند، اما نمونه محدود است و گسترش رتبه‌بندی زنده از مسیر امن متصل قابل اجرا نبود؛ audit فوق را ببینید. |
+| C. structured filters | **PARTIAL — builder/parser PASS; live matching unproven** | T-282 / Executions 2606–2613: 52/52 assertions, all HTTP responses pinned; 3 Product + 3 Service filter cases, empty control, unsupported domain fail-closed. This proves outgoing filter construction and parser behavior only, not live Qdrant filtering/no-match. Aggregate `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`. |
 | D. config-driven relation rules | PASS روی 3 مثال / PARTIAL برای universal generic claim | 2188 روغن موتور، 2194 فیلتر روغن و 2203 نصب باتری. Enforcer constraintهای مجاز را از config/map/filter allowlist تکمیل می‌کند، بدون overwrite. دامنه‌ها و adapterهای آینده هنوز تست نشده‌اند. |
 | E. context/token optimization | PASS برای آزمون‌های نماینده / PARTIAL برای اندازه‌گیری token واقعی | Context gating مسیر مستقیم (2191/2200) و follow-up (2197/2212) را حفظ کرد. Character proxy برای چهار JSON payload درخواست مستقیم 4596→2613 کاراکتر شد (−43.1%); شمار واقعی token در خروجی مدل موجود نبود. |
 | Product Query Builder follow-up | PASS در نمونهٔ آزموده‌شده | 2197 کوئری عمومی داشت؛ 2209 query دقیق‌تر و Product_ID 1004 رتبه 1؛ 2212 همان رفتار را با SystemMessage فشردهٔ 1445 کاراکتری نگه داشت. |
