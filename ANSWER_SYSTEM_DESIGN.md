@@ -1,3 +1,13 @@
+## Latest relation-enforcement diagnostic — T-250 PASS: unsupported target-prefixed relation field ignored (Execution 2562; 2026-10-15)
+
+The exact T-249 synthetic fixture was changed in one place only by adding `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"` to the existing relation rule. Execution 2562 passed all 9 checks: exactly one required service_catalog task, explicit `related_product="قطعه مرتبط D2"` preserved, canonical `category="سرویس عمومی"` and `car="مدل X7"` preserved, unknown key and unsupported filters omitted. Only TEMP Trigger/Input, Merge3 and Enforcer ran; Enforcer output was terminal. No code change was required.
+
+Cleanup verified at `3aed1ccf-1821-4c89-b9ee-3d469b1c24dc`: inactive/unpublished, 72 nodes, TEMP disabled, original routes/code restored and exact canonical node/connection parity with the T-249 clean snapshot. Evidence: `backups/bale_crm_2_t250_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t250_execution2562_precleanup_2026-10-15.json`, `backups/bale_crm_2_t250_execution2562_postcleanup_2026-10-15.json`.
+
+Next: review uncovered cases before defining T-251; do not alter Enforcer code based on this passing result.
+
+---
+
 # Answer System Design — Draft v0.5
 
 ## Latest relation-enforcement diagnostic — T-249 PASS: uppercase target-prefixed relation keys map case-insensitively (Execution 2561; 2026-10-14)
