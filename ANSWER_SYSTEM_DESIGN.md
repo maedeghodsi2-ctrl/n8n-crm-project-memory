@@ -1,3 +1,13 @@
+## Latest Answer System acceptance result — T-259 PASS: service retrieval error vs empty distinction enforced in Guard (Execution 2572; 2026-10-15)
+
+T-258 (Execution 2570) showed that the Writer sometimes described a failed service lookup as if no record had been found. T-259 added a deterministic Response Guard correction scoped to required retrieval `error` / `missing_result` statuses. Rerun Execution 2572 forced the relevant phrasing: «... در داده‌های فعلی یافت نشد». The Guard replaced that sentence with an explicit statement that retrieval failed and record existence cannot be confirmed, kept the disclaimer that the service is not necessarily unavailable, retained `unable_to_verify` / unresolved status and `review_required`. PASS 15/15. Cleanup restored exact graph parity; workflow stays inactive/unpublished and Response Guard remains disconnected from sending. Evidence is in `backups/bale_crm_2_t259_*`.
+
+## Next Answer System acceptance gap — T-260
+
+Matrix item 9 is still partial: greeting-only / social messages need a safe direct response without unnecessary retrieval. Prior T-099/T-105/T-132 notes suggest the direct-reply route may have a disconnected output. Inspect those actual execution records and current routing before staging any test; do not connect an external sender or publish the workflow. Use a synthetic greeting, prove no retrieval/lookup node runs and the answer returns in the supported output contract, then restore exact graph state.
+
+---
+
 ## Latest Answer System acceptance result — T-257 PASS: service-only empty/no-match (Execution 2569; 2026-10-15)
 
 T-257 closed the open service-only side of acceptance matrix item 4 on a static `retrieval-aggregation/1.0.0` envelope with service status `empty`, count 0 and no service records. PASS 13/13. The final answer said no matching service record was found in the current data and that this does not mean the service is unavailable; `answer_status=unable_to_verify`, covered empty, unresolved service record existence, no price/duration invented. Response Guard structural checks passed. Only Answer System nodes through Response Guard ran; no live retrieval or external writes. Cleanup restored exact graph parity and kept the workflow inactive/unpublished. Evidence is in `backups/bale_crm_2_t257_*`.
