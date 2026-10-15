@@ -1,3 +1,28 @@
+## Latest checkpoint — T-256 PASS: config-driven relation alias mapping verified on policy_catalog (Execution 2568; 2026-10-15)
+
+- Used a generic synthetic task targeting `policy_catalog|required`, whose only configured filter alias is `Name`. Relation rule `POLICY_CATALOG_NAME="Policy Z1"` mapped to `filters.Name="Policy Z1"`.
+- PASS 8/8: exactly one policy task; only `Name` emitted; no service-specific category/car/related_product keys; `optional_domains=[]`; only TEMP Trigger/Input, Merge3 and Enforcer ran; Enforcer terminal.
+- Cleanup PASS: version `60ca6f72-2906-40b1-b54c-9a7946fc1fd7`, updated `2026-10-15T06:04:22.671Z`; inactive/unpublished, zero triggers, 72 nodes / 90 total edges, both TEMP nodes disabled, original input and routes restored, exact node/connection parity with T-255 baseline. T-252/T-254 Enforcer fixes remain.
+- Evidence: `backups/bale_crm_2_t256_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t256_preexecution_policy_catalog_alias_2026-10-15.json`; `backups/bale_crm_2_t256_execution2568_precleanup_2026-10-15.json`; `backups/bale_crm_2_t256_execution2568_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-255 PASS: case-insensitive supported filter survives unknown-filter deletion (Execution 2567; 2026-10-15)
+
+- Input carried both `RelAtEd_PrOdUcT="قطعه مرتبط D2"` and `UNRECOGNIZED_FILTER="SHOULD_NOT_APPEAR"`. PASS 9/9: mixed-case supported alias canonicalized to `related_product`, unknown filter removed, category/car relation values retained, and Enforcer stayed terminal.
+- Cleanup PASS: workflow inactive/unpublished, 72 nodes / 90 edges, TEMP disabled, exact baseline graph/node parity; T-252 and T-254 fixes retained.
+- Evidence: `backups/bale_crm_2_t255_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t255_preexecution_case_insensitive_plus_unknown_2026-10-15.json`; `backups/bale_crm_2_t255_execution2567_precleanup_2026-10-15.json`; `backups/bale_crm_2_t255_execution2567_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-254 PASS: unsupported incoming task filter removed (Execution 2566; 2026-10-15)
+
+- T-253's exact fixture was replayed after a minimal Enforcer change. PASS 9/9: unsupported `UNRECOGNIZED_FILTER` was removed; `related_product`, `category`, and `car` retained expected values; no downstream node ran.
+- Exact input `UNRECOGNIZED_FILTER="SHOULD_NOT_APPEAR"` was present before Enforcer. Cleanup PASS with both TEMP nodes disabled, exact connection parity and only intended Enforcer code changes versus the prior clean baseline.
+- Evidence: `backups/bale_crm_2_t254_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t254_preexecution_filter_allowlist_fix_2026-10-15.json`; `backups/bale_crm_2_t254_execution2566_precleanup_2026-10-15.json`; `backups/bale_crm_2_t254_execution2566_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-253 PARTIAL FAIL: unsupported incoming task filter leaked (Execution 2565; 2026-10-15)
+
+- PASS 7/9. One required service task and all supported fields survived; but `UNRECOGNIZED_FILTER="SHOULD_NOT_APPEAR"` remained in the outgoing filters. This is the failure T-254 fixed.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no retrieval/integration/CRM/Sheets/messaging ran. Cleanup PASS restored the exact T-252 graph/code baseline.
+- Evidence: `backups/bale_crm_2_t253_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t253_preexecution_unsupported_task_filter_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_precleanup_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_postcleanup_2026-10-15.json`.
+
 ## Latest checkpoint — T-252 PASS: unsupported target-prefixed fields no longer influence score (Execution 2564; 2026-10-15)
 
 ## T-252 — PASS (Execution 2564; 2026-10-15)
