@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-15T19:10:00Z",
+  "capturedAt": "2026-10-15T19:14:00Z",
   "taskIds": [
     "T281",
     "T282"
@@ -353,6 +353,70 @@
       "count": 0,
       "parsedCount": 0,
       "result": "PASS"
+    },
+    {
+      "id": "T281-SERVICE-005-LIVE-SEMANTIC-NO-FILTER",
+      "executionId": "2625",
+      "startedAt": "2026-10-15T19:12:47.540Z",
+      "stoppedAt": "2026-10-15T19:12:51.254Z",
+      "query": "بررسی سیستم ترمز پژو 206",
+      "domain": "service",
+      "filters": {},
+      "qdrantStatus": "ok",
+      "count": 10,
+      "expectedServiceId": 2045,
+      "criterion": "Expected single-target service must appear in top 3.",
+      "targetRank": 1,
+      "targetScore": 0.8460463,
+      "topIds": [
+        2045,
+        2046,
+        2033,
+        2047,
+        2019,
+        2034,
+        2048,
+        2016,
+        2042,
+        2049
+      ],
+      "recallAt10": 1,
+      "targetRankCriterion": "PASS",
+      "exactTaskPrecisionAt10ForSingleTarget": 0.1,
+      "result": "PASS_FOR_QUERY",
+      "note": "Target ranks first, but identical brake-inspection service for Peugeot 207 and Pride also ranks high, so no-filter vehicle specificity remains partial."
+    },
+    {
+      "id": "T281-PRODUCT-005-LIVE-SEMANTIC-NO-FILTER",
+      "executionId": "2626",
+      "startedAt": "2026-10-15T19:13:04.513Z",
+      "stoppedAt": "2026-10-15T19:13:05.451Z",
+      "query": "روغن موتور برای پژو 405",
+      "domain": "product",
+      "filters": {},
+      "qdrantStatus": "ok",
+      "count": 10,
+      "expectedProductId": 1009,
+      "criterion": "Expected single-target product must appear in top 3.",
+      "targetRank": 1,
+      "targetScore": 0.82050455,
+      "topIds": [
+        1009,
+        1015,
+        1001,
+        1008,
+        1004,
+        1005,
+        1007,
+        1006,
+        1013,
+        1010
+      ],
+      "recallAt10": 1,
+      "targetRankCriterion": "PASS",
+      "exactTaskPrecisionAt10ForSingleTarget": 0.1,
+      "result": "PASS_FOR_QUERY",
+      "note": "Correct Peugeot 405 engine-oil target ranks first. Unfiltered results include a 405 oil filter and engine oils for 206/207; exact vehicle/category filters remain useful for strict constraints."
     }
   ],
   "acceptance": {
@@ -428,9 +492,9 @@
     }
   },
   "next": {
-    "r281": "Continue with additional previously untested semantic queries; keep status PARTIAL until the wider ranking/specificity plan is covered.",
-    "r276": "Still PARTIAL; parent Execute Workflow calls remain unsafe to test until child HTTP can be isolated.",
-    "r278": "Still BLOCKED; no existing authorized extra-domain adapter.",
-    "r282": "Scoped live filter matrix now passed; do not replay these identical cases."
+    "r281": "PARTIAL; new live unfiltered semantic queries now include target Service_ID=2042 rank #1 (Execution 2616), Service_ID=2045 rank #1 (2625), and Product_ID=1009 rank #1 (2626). Broader benchmark design and no-filter specificity remain open.",
+    "r282": "PASS for the scoped live Product/Service filter matrix from executions 2617–2624 plus 52/52 pinned contract assertions; don't replay the same cases unchanged.",
+    "r276": "PARTIAL; parent Execute Workflow caller isolation not yet proven.",
+    "r278": "BLOCKED; no existing authorized extra-domain adapter."
   }
 }
