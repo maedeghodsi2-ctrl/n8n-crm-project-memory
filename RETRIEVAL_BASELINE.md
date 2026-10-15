@@ -143,13 +143,13 @@
 - Top-10 IDs: 2030, 2031, 2032, 2002, 2001, 2033, 2006, 2042, 2003, 2004. Exact-task precision@10=1/10; adjacent service types and other-car records remain in results.
 - Execution 2175 succeeded on the live Product Indexer path with filters empty and pinData absent; no workflow/prompt/embedding/topK/data changes were made.
 - Service semantic smoke set now has three requests with targets ranked #1: engine-oil change (2001/2002 top 2), oil-filter change (2006 #1), gearbox-oil change (2030 #1). This is a small benchmark, not comprehensive proof of all semantic queries or complete collection coverage.
-- Coverage parity was already audited in Execution 2101/2102 (50 source rows, 50 Qdrant points, IDs 2001–2050; zero missing/extra/duplicate IDs and zero mismatch across 11 key fields). Because searches 2172–2175 did not write data, do not repeat that PASS without new contradictory evidence. Next: focused token/context audit starting with Task Generator Agent.
+- Coverage parity is reproducibly documented by T-280 / Execution 2102: 50 source rows and 50 Qdrant `services` points; IDs 2001–2050 exactly match; missing/extra/duplicate=0; `point.id` matches `payload.metadata.Service_ID`; 550 comparisons over 11 fields yielded zero mismatches. Full paired rows, indexed points, assertions and timestamp are stored in `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. The paired read is historical (2026-10-10), so it proves snapshot parity, not current freshness. Do not repeat the accepted Product ID 1001–1020 check or run index mode.
 
 
 
 ## Audit-order correction — 2026-10-11
-- Service source/index parity PASS is already documented in Execution 2102; it should not be repeated solely because the session continued. The recent semantic executions were read-only and provide no evidence of index drift.
-- Continue with a bottleneck-first context audit: begin at Task Generator Agent, inspect only its live prompt projection and relevant execution input/output. Preserve relation rules needed by single-domain tasks. Make no change until the exact oversized/unneeded fields and a fixed retest criterion are identified.
+- Service source/index parity PASS is reproducibly captured by T-280 / Execution 2102 for its 2026-10-10 paired snapshot; see `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. This does not establish current freshness after the snapshot.
+- Next: T-276 caller-level error-vs-empty matrix across the in-scope Product/Service paths. Reuse existing T-257/T-259 controls; do not repeat accepted fixtures unchanged. Keep CRM-history and technical_specs out of scope.
 
 
 ## Checkpoint — Task Generator input/context audit (2026-10-11)
@@ -205,7 +205,7 @@
 | معیار | وضعیت | شواهد / مرز نتیجه |
 |---|---|---|
 | A. پوشش دادهٔ محصول | PASS | شناسه‌های محصول 1001–1020 پیش‌تر read-back شدند و فیلدهای کلیدی با منبع تطبیق داشتند؛ تکرار بی‌دلیل ممنوع. |
-| A. پوشش دادهٔ خدمت | PASS (snapshot) | Execution 2101/2102: 50 ردیف/50 point با Service_ID 2001–2050؛ missing/extra/duplicate=0 و mismatch فیلدهای کلیدی=0 در آن snapshot. |
+| A. پوشش دادهٔ خدمت | PASS (paired historical snapshot, reproducible) | T-280 / Execution 2102: 50 source rows and 50 Qdrant points; Service_ID 2001–2050 exact set; missing/extra/duplicate=0; point.id vs payload ID mismatch=0; 11 fields × 50 rows = 550 comparisons, mismatches=0. Full raw data + ledger: `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. Read window 2026-10-10; current freshness after that is not asserted. |
 | B. بازیابی معنایی محصول | PASS روی smoke set / PARTIAL برای specificity | چهار query محصول (2168–2171) اهداف را در رتبه‌های بالا آوردند؛ نتایج بدون فیلتر هنوز موارد دیگر خودرو/دسته را هم شامل می‌شوند. |
 | B. بازیابی معنایی خدمت | PASS روی smoke set / PARTIAL برای specificity | 2172: هدف‌های 2001/2002 رتبه 1–2؛ 2174: Service_ID 2006 رتبه 1؛ 2175: Service_ID 2030 رتبه 1. تعداد queryها محدود است. |
 | C. structured filters | PASS در سناریوهای آزموده‌شده | برند/خودرو/دسته/شرط عددی محصول و فیلترهای خودرو/دسته/مشخصه/related_product خدمت در آزمون‌های ثبت‌شده درست عمل کردند؛ عدم تطابق باید نتیجهٔ خالی بدهد، نه کاهش فیلتر. |
