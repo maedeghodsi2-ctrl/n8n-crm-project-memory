@@ -1,3 +1,26 @@
+## Latest checkpoint — T-256 PASS: configured target-prefixed key maps on policy_catalog (Execution 2568)
+
+- PASS 8/8: `POLICY_CATALOG_NAME="Policy Z1"` → allowed `Name="Policy Z1"`; exactly one policy|required task, no service-only filters, optional_domains unchanged, Enforcer terminal.
+- Cleanup PASS at `60ca6f72-2906-40b1-b54c-9a7946fc1fd7`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, exact graph parity.
+- Evidence: T-256 pretest, pre-execution and post-cleanup snapshots under `backups/bale_crm_2_t256_*`.
+
+## Prior checkpoint — T-255 PASS: known mixed-case filter preserved while unknown filter removed (Execution 2567)
+
+- PASS 9/9. `RelAtEd_PrOdUcT` canonicalized, `UNRECOGNIZED_FILTER` removed, related_product/category/car preserved, no downstream run. Cleanup PASS; exact graph parity.
+- Evidence: `backups/bale_crm_2_t255_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t255_preexecution_case_insensitive_plus_unknown_2026-10-15.json`; `backups/bale_crm_2_t255_execution2567_precleanup_2026-10-15.json`; `backups/bale_crm_2_t255_execution2567_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-254 PASS: unknown incoming filter deleted (Execution 2566)
+
+- PASS 9/9. Removed `UNRECOGNIZED_FILTER` from incoming task.filters while preserving valid filters. T-254 fixed T-253's observed 7/9 leak. Cleanup PASS and exact graph parity.
+- Evidence: `backups/bale_crm_2_t254_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t254_preexecution_filter_allowlist_fix_2026-10-15.json`; `backups/bale_crm_2_t254_execution2566_precleanup_2026-10-15.json`; `backups/bale_crm_2_t254_execution2566_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-253 PARTIAL FAIL: unsupported task filter leaked (Execution 2565)
+
+- PASS 7/9. The unsupported incoming key appeared in Enforcer output. This was fixed and verified by T-254. Cleanup PASS.
+- Evidence: `backups/bale_crm_2_t253_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t253_preexecution_unsupported_task_filter_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_precleanup_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_postcleanup_2026-10-15.json`.
+
+## Next checkpoint — T-257: service-only empty/no-match response (Answer System acceptance matrix item 4)
+
 ## Latest checkpoint — T-252 PASS: unsupported target-prefixed value excluded from candidate scoring (Execution 2564)
 
 - One-line fix makes target-prefixed keys contribute +2 only when the key maps to a configured allowed alias.
@@ -21,7 +44,7 @@
 - Cleanup PASS at `3aed1ccf-1821-4c89-b9ee-3d469b1c24dc`: inactive/unpublished, 72 nodes, both TEMP nodes disabled, original routes/code restored, exact node/connection parity with T-249 clean baseline.
 - Evidence: `backups/bale_crm_2_t250_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t250_execution2562_precleanup_2026-10-15.json`; `backups/bale_crm_2_t250_execution2562_postcleanup_2026-10-15.json`.
 
-## Next checkpoint — T-251: choose one uncovered generic regression after reviewing the current index/design
+## Historical checkpoint — T-251 planning note (superseded by T-252–T-256)
 
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
