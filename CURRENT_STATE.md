@@ -1,3 +1,11 @@
+## Latest checkpoint — T-268 PARTIAL FAIL: context reduction did not reduce measured end-to-end size (Execution 2581; 2026-10-15)
+
+- Same fixed synthetic fixture as T-267; the `Build Response Writer Context` projection correctly omitted the unrequested `product_evidence` and `service_evidence` skip placeholders. Source data, field definitions/units, strategy evidence, record IDs, and all four answer parts remained intact; quality/status/Guard checks passed.
+- **No context-size PASS:** the serialized writer context increased from 9,540 to 9,794 characters (+254; +2.66%); provider-reported response-writer prompt tokens rose from 4,255 to 4,304 (+49; +1.15%). Completion tokens varied 760→684. Other LLM-generated fields (especially `customer_analysis`) differed across runs, so this single end-to-end pair does not show a measured reduction. On the exact recorded T-267 context object, removing only those two 248-character blocks would have reduced 9,540 to 9,004 characters (536; 5.62%), but that counterfactual alone is not proof of lower actual prompt size.
+- Verdict **PARTIAL_FAIL** for acceptance item 13; no optimization retained. `Build Response Writer Context` reverted to the verified prior code.
+- Cleanup PASS at `e5b4a8f5-399e-484a-b3d4-0b66dfbda56a`, updated `2026-10-15T09:26:27.365Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact node and connection parity with T-266 clean baseline, booking-capability Guard fix retained.
+- Evidence: `backups/bale_crm_2_t268_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t268_preexecution_nonrequested_context_2026-10-15.json`; `backups/bale_crm_2_t268_execution2581_precleanup_2026-10-15.json`; `backups/bale_crm_2_t268_execution2581_postcleanup_2026-10-15.json`.
+
 ## Latest checkpoint — T-267 PASS: four requested fields covered across workspace and course_session (Execution 2580; 2026-10-15)
 
 - Static synthetic two-domain fixture; four required tasks: `workspace.Hourly_Rate`, `workspace.Capacity`, `course_session.Available_Seats`, and `course_session.Starts_At`.
