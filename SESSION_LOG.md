@@ -1,3 +1,13 @@
+## Latest checkpoint — T-250 PASS: unknown target-prefixed relation key ignored; cleanup verified (Execution 2562; 2026-10-15)
+
+- Starting baseline was read live: version `8a74984b-7325-45ec-9ab0-0aec92476c37`, inactive/unpublished, 72 nodes, TEMP disabled. Fresh pretest snapshot saved before staging.
+- Added exactly one field to the T-249 fixture relation rule: `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"`. Known relation values, message, task, role, mappings, domain config, Enforcer code and other settings remained unchanged.
+- Execution 2562 succeeded at 2026-10-15T04:44:39.436Z–04:44:39.731Z UTC. PASS 9/9: one required service task; explicit related_product preserved; canonical category/car values preserved; unknown key absent; no unsupported filters; only TEMP Trigger/Input, Merge3, Enforcer ran; Enforcer terminal.
+- Pre-cleanup evidence saved to `backups/bale_crm_2_t250_execution2562_precleanup_2026-10-15.json`. Cleanup restored exact TEMP input code, disabled both TEMP nodes, restored TEMP→Identify Business and Merge3→Task Generator Agent→Enforcer→Merge4 routing.
+- Post-cleanup snapshot `backups/bale_crm_2_t250_execution2562_postcleanup_2026-10-15.json`; live version `3aed1ccf-1821-4c89-b9ee-3d469b1c24dc`; inactive/unpublished, 72 nodes, triggerCount=0. Canonical full comparison confirmed exact node/connection parity with T-249 clean snapshot. No retrieval/integration/external side effects; no code fix required.
+
+---
+
 ## Latest checkpoint — T-249 PASS: case-insensitive target-prefixed relation keys map to canonical service filters; cleanup verified (Execution 2561; 2026-10-14)
 
 - Recovered from the earlier n8n MCP read interruption. A related exploratory Execution 2560 ran the same alias behavior with stale T244 fixture metadata; it is recorded separately and is not treated as official T249. The official test then ran the exact saved `synthetic-t249` fixture.
