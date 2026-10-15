@@ -1,27 +1,24 @@
-# NEXT ACTION — T-279: controlled context reduction with provider token measurement
+# NEXT ACTION — T-280: full Service source/index reconciliation for one snapshot
 
 ## Latest verified state
 
-T-275 PASS, final confirmation Execution 2590, 13/13 assertions. Selected synthetic service record 6601 had `Duration=25 دقیقه` and no `Availability`, while unrelated record 6602 had `Availability=موجود`. The answer retained the duration with source attribution, did not leak unrelated availability, and kept the missing field unresolved exactly once as `service_availability`. Final status `partial`, Guard `review_required`.
+T-279 PASS, Candidate D Execution 2595, 9/9 assertions. On the same fixed four-part synthetic T-267 request, provider-reported Writer `promptTokens` went from 4,382 (baseline Execution 2591) to 3,830 (Candidate D Execution 2595): 552 fewer tokens / 12.60%. Writer-context JSON size reduced from 10,194 to 7,702 characters (-24.45%). The answer kept the four values exactly once with correct field/domain evidence, correct configured units, complete status and Guard passed. Candidate A/B/C were diagnostic near-misses (<10%) and remain documented.
 
-The final-stage Response Guard normalization fixed the duplicate unresolved alias that remained after the first targeted attempt. Executions 2588 and 2589 remain documented as partial diagnostic attempts; Execution 2590 confirms the final fix. Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `4843c869-29cb-47ce-bdfe-d988765c0f68`, updated `2026-10-15T11:52:53.423Z`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP route restored, Knowledge Builder route restored and Response Guard disconnected. Only the tested Response Guard `jsCode` normalization differs from the clean pretest node parameters.
+Cleanup PASS and live read-back exactly matches `backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json`: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `600eb1c8-c4db-4d9b-903e-a69a08ca1226`, inactive/unpublished, 72 nodes / 91 edges, zero triggers, TEMP nodes disabled, original test route restored, Knowledge Builder route restored, Response Guard disconnected. Intended Writer-context projection and T-275 Guard normalization remain; no temporary wiring remains.
 
-Do not rerun T-275 unchanged.
+## Objective — Retrieval Baseline area A
 
-## Objective — Answer System gate 13 and Retrieval Baseline area E
-
-Demonstrate at least 10% reduction in provider-reported input tokens on a fixed, comparable request while preserving response quality. T-268 / Execution 2581 failed: writer context grew from 9,540 to 9,794 characters and provider-reported prompt tokens from 4,255 to 4,304. The change was rolled back.
+Reconcile Service source rows and Qdrant indexed points as one bounded snapshot. Existing records report 50 source rows / 50 points and IDs 2001–2050, but count equality alone is not sufficient to prove exact coverage.
 
 ## First action
 
-Read T-268 pretest/preexecution/precleanup snapshots and raw model-node telemetry. Inspect actual provider `tokenUsage.promptTokens`, rendered Response Writer messages/context, and quality assertions. Select one removable context projection/prompt variable only after raw evidence shows it is not required for the fixed request. Record the exact baseline fixture and expected evidence/coverage/status/Guard output before changing anything.
+Read the existing Service source/index snapshot artifacts and the current Service Lookup / Indexer workflow configurations. Identify the supported read-only source path, Qdrant collection/payload ID field and schema, and most recent paired snapshot boundary. Do not re-run Product IDs 1001–1020; they already passed. Do not change source rows, embeddings, indexed records, or workflow architecture.
 
 ## Definition of Done
 
-- At least 10% fewer provider-reported input tokens on a like-for-like comparison.
-- All requested parts, evidence IDs/fields, unresolved state, answer status, language/style, and Guard checks stay equivalent or improve.
-- Use provider token counts, not character counts as a substitute.
-- If comparable provider token metrics are unavailable, mark measurement BLOCKED with the exact evidence gap; do not claim PASS from context length alone.
-- Change one projection/prompt variable only; save before/after snapshots and raw executions; roll back if quality regresses.
-- Restore temporary input/routes after the test and verify workflow remains inactive/unpublished, both TEMP nodes disabled, Knowledge Builder route restored, and Response Guard disconnected.
-- No live retrieval, CRM/Sheets/Qdrant writes, integration, sender, publication, or real delivery.
+- Record source row count, unique `Service_ID` set, Qdrant point count and unique indexed ID set for the same stated snapshot boundary.
+- List missing IDs, extra IDs, duplicate IDs, and per-key-field mismatches; assert equality only when both sets and selected fields match.
+- Validate the configured key fields from source/schema evidence instead of assuming field names.
+- Capture timestamps/read paths and the actual returned data or immutable summaries; no mutation or upsert.
+- Keep `bale_crm 2` inactive/unpublished and do not invoke any sending path.
+- If either read-only dataset cannot be retrieved or a common snapshot boundary cannot be established, record the precise evidence gap and mark R-280 BLOCKED rather than inferring equality from counts.
