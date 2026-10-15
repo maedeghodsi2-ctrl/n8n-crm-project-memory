@@ -1,3 +1,10 @@
+## T-271 — PASS (Execution 2584; 2026-10-15)
+
+- Eight explicit parts in one long Persian request across `workspace` and `course_session`: room name, hourly rate, room capacity, facilities; class name, open seats, total capacity, exact recorded start time. PASS 21/21.
+- Every part answered once with correct values/units and domain-specific evidence; capacity 8, class capacity 16, open seats 7 remained distinct; exact start time `جمعه ۱۷:۰۰`. `answer_status=complete`, Guard passed.
+- No live retrieval/writes/sender. Cleanup PASS at `2b0f762a-f8d4-4e1f-b273-0a546b691a0c`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact node/connection parity.
+- Evidence in the four `backups/bale_crm_2_t271_*` files.
+
 ## T-270 — PASS (Execution 2583; 2026-10-15)
 
 - Six explicit request parts across `workspace` and `course_session`: rate 250000 تومان/ساعت, room capacity 8, facilities whiteboard/display; course open seats 7, total capacity 16, start time جمعه ۱۷:۰۰. PASS 20/20 after correcting two faulty checks in the assertion oracle without rerunning the workflow.
