@@ -1,4 +1,10 @@
-## Latest checkpoint — T-269 PASS: successful domain retained beside required domain retrieval error (Execution 2582)
+## Latest checkpoint — T-270 PASS: six requested fields covered once across two configured domains (Execution 2583)
+
+- PASS 20/20 after correcting two flawed assertion-oracle checks without re-running Execution 2583. Six facts: workspace hourly rate/capacity/facilities; course open seats/total capacity/start time. Correct source IDs/fields attributed; no conflation between room capacity 8, class capacity 16 and open seats 7.
+- `answer_status=complete`, Guard passed, all requested parts covered once. No live retrieval or external write/send ran. Cleanup PASS at `86bbd992-4e69-4c46-b733-c2aaf46b1aa3`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact node/connection parity.
+- Evidence: `backups/bale_crm_2_t270_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t270_preexecution_six_part_answer_2026-10-15.json`; `backups/bale_crm_2_t270_execution2583_precleanup_2026-10-15.json`; `backups/bale_crm_2_t270_execution2583_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-269 PASS: successful domain retained beside required domain retrieval error (Execution 2582)
 
 - PASS 17/17. Workspace `Hourly_Rate=250000` survived with `SYNTH-WS-T269-R1`; failed course_session `Available_Seats` stayed unresolved; error did not become valid empty/no-match or an unavailability claim. `answer_status=partial`, Guard `review_required`.
 - No live lookup or external write/send nodes ran. Cleanup PASS at `ff687650-6264-443c-9f1d-a0fb0e7394e4`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact graph parity.
