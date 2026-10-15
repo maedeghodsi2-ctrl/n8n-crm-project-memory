@@ -1,0 +1,214 @@
+{
+  "capturedAt": "2026-10-15",
+  "taskId": "T281",
+  "testId": "T281-SERVICE-004-LIVE-SEMANTIC-NO-FILTER",
+  "status": "PASS_FOR_THIS_QUERY",
+  "acceptanceDisposition": "R281 remains PARTIAL; this supplemental query passes its target-rank criterion but does not close the broader semantic-ranking coverage gap.",
+  "workflow": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "active": true,
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "draftVersionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "triggerCount": 3
+  },
+  "execution": {
+    "id": "2616",
+    "mode": "webhook",
+    "status": "success",
+    "startedAt": "2026-10-15T19:04:01.610Z",
+    "stoppedAt": "2026-10-15T19:04:08.274Z",
+    "durationMs": 6664,
+    "pinData": {}
+  },
+  "input": {
+    "method": "POST",
+    "body": {
+      "mode": "search",
+      "domain": "service",
+      "query": "سرویس دوره‌ای برای پژو 206",
+      "filters": {},
+      "user_id": null
+    }
+  },
+  "expected": {
+    "source": "Service_ID 2042 from the paired Execution 2102 source/index audit",
+    "Service_ID": 2042,
+    "criterion": "The single intended service record must rank in the top 3; query must run without filters."
+  },
+  "result": {
+    "operation": "search",
+    "domain": "service",
+    "collection": "services",
+    "qdrantFilter": {
+      "must": []
+    },
+    "qdrantStatus": "ok",
+    "qdrantSearchTimeSeconds": 0.826356069,
+    "topK": 10,
+    "results": [
+      {
+        "rank": 1,
+        "pointId": 2042,
+        "Service_ID": 2042,
+        "score": 0.87953734,
+        "Name": "سرویس دوره‌ای",
+        "Category": "سرویس دوره‌ای",
+        "Car": "پژو 206",
+        "Related_Product": "کیت سرویس",
+        "Specification": "استاندارد",
+        "Price": 750000,
+        "Duration": "90 دقیقه"
+      },
+      {
+        "rank": 2,
+        "pointId": 2043,
+        "Service_ID": 2043,
+        "score": 0.83354884,
+        "Name": "سرویس دوره‌ای",
+        "Category": "سرویس دوره‌ای",
+        "Car": "پژو 207",
+        "Related_Product": "کیت سرویس",
+        "Specification": "استاندارد",
+        "Price": 800000,
+        "Duration": "90 دقیقه"
+      },
+      {
+        "rank": 3,
+        "pointId": 2002,
+        "Service_ID": 2002,
+        "score": 0.7737286,
+        "Name": "تعویض روغن موتور",
+        "Category": "تعویض و سرویس",
+        "Car": "پژو 206",
+        "Related_Product": "روغن موتور"
+      },
+      {
+        "rank": 4,
+        "pointId": 2001,
+        "Service_ID": 2001,
+        "score": 0.7715092,
+        "Name": "تعویض روغن موتور",
+        "Category": "تعویض و سرویس",
+        "Car": "پژو 206",
+        "Related_Product": "روغن موتور"
+      },
+      {
+        "rank": 5,
+        "pointId": 2044,
+        "Service_ID": 2044,
+        "score": 0.76918334,
+        "Name": "سرویس دوره‌ای",
+        "Category": "سرویس دوره‌ای",
+        "Car": "سمند",
+        "Related_Product": "کیت سرویس"
+      },
+      {
+        "rank": 6,
+        "pointId": 2006,
+        "Service_ID": 2006,
+        "score": 0.76746947,
+        "Name": "تعویض فیلتر روغن",
+        "Category": "تعویض و سرویس",
+        "Car": "پژو 206",
+        "Related_Product": "فیلتر روغن"
+      },
+      {
+        "rank": 7,
+        "pointId": 2030,
+        "Service_ID": 2030,
+        "score": 0.7673128,
+        "Name": "تعویض روغن گیربکس",
+        "Category": "تعویض و سرویس",
+        "Car": "پژو 206",
+        "Related_Product": "روغن گیربکس"
+      },
+      {
+        "rank": 8,
+        "pointId": 2009,
+        "Service_ID": 2009,
+        "score": 0.7670673,
+        "Name": "تعویض فیلتر هوا",
+        "Category": "تعویض و سرویس",
+        "Car": "پژو 206",
+        "Related_Product": "فیلتر هوا"
+      },
+      {
+        "rank": 9,
+        "pointId": 2045,
+        "Service_ID": 2045,
+        "score": 0.76585937,
+        "Name": "بازدید سیستم ترمز",
+        "Category": "عیب‌یابی و بررسی",
+        "Car": "پژو 206",
+        "Related_Product": "سیستم ترمز"
+      },
+      {
+        "rank": 10,
+        "pointId": 2033,
+        "Service_ID": 2033,
+        "score": 0.7624135,
+        "Name": "تعویض مایع ترمز",
+        "Category": "تعویض و سرویس",
+        "Car": "پژو 206",
+        "Related_Product": "مایع ترمز"
+      }
+    ],
+    "recallAt10": 1,
+    "targetRank": 1,
+    "targetScore": 0.87953734,
+    "targetRankCriterion": "PASS",
+    "exactTaskPrecisionAt10ForSingleTarget": 0.1,
+    "specificity": "PARTIAL without exact filters: related services and same-named services for other cars remain in top-10."
+  },
+  "branchEvidence": {
+    "Default Data Loader1": {
+      "executionStatus": "success",
+      "operation": "search",
+      "domain": "service",
+      "collection": "services",
+      "query": "سرویس دوره‌ای برای پژو 206",
+      "qdrant_filter": {
+        "must": []
+      }
+    },
+    "Product Operation Switch": {
+      "executionStatus": "success",
+      "searchOutputItemCount": 1,
+      "indexOutputItemCount": 0
+    },
+    "HTTP Qdrant Product Search": {
+      "executionStatus": "success",
+      "method": "POST",
+      "pathSuffix": "/collections/services/points/search"
+    },
+    "HTTP Qdrant1": {
+      "executionStatus": "not_executed",
+      "method": "PUT",
+      "purpose": "Index/upsert write branch"
+    },
+    "Parse Product Search Results": {
+      "executionStatus": "success",
+      "count": 10,
+      "lastNodeExecuted": true
+    }
+  },
+  "safety": {
+    "workflowMutated": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantWriteOrUpsert": false,
+    "externalSearchCalls": [
+      "Gemini embedding API POST",
+      "Qdrant collection search POST (read-only)"
+    ],
+    "messagesSent": false,
+    "workflowPublishedOrToggled": false
+  },
+  "notes": [
+    "This is a new unfiltered service query; it does not repeat semantic queries 2172, 2174, or 2175.",
+    "The operation field was explicitly set to search in the request body; the switch routed only to the search output.",
+    "Historical source/index comparison proves paired parity only for the 2026-10-10 snapshot, not fresh source/index parity on 2026-10-15.",
+    "R282 is unchanged because this query had no structured filters and does not test live filter matching or no-match behavior."
+  ]
+}
