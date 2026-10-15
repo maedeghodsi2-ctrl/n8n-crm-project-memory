@@ -1,17 +1,17 @@
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after T-275 / final Execution 2590 and cleanup read-back. This goal-linked plan derives from `ANSWER_SYSTEM_DESIGN.md` §§1 and 8, `RETRIEVAL_BASELINE.md` areas A–E, and `ACCEPTANCE_MATRIX_STATUS.md`.
+Updated: 2026-10-15 after T-279 / Candidate D Execution 2595 and cleanup read-back.
 
 ## Executive progress snapshot
 
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
-- **Groups with scoped positive evidence:** 11/18 (61.1% evidence coverage): 10 of 13 Answer System gates have scoped passing evidence; Retrieval A has a snapshot-bounded pass. PASS with representative-sample limitations is not a universal claim.
-- **Groups still PARTIAL:** 7/18 (38.9%): Answer System gates 10, 12, 13, and Retrieval areas B, C, D, E. T-275 closes the tested combined service-field branch; gate 10 remains partial because broader currency/inventory/duration/availability/capability combinations remain unproven.
-- **Executable base-phase tasks defined:** 10 (R-274 through R-283); R-274 and R-275 are PASS, with 8 tasks remaining.
-- **BLOCKED / NOT_STARTED at acceptance-group level:** 0 / 0 in the source matrix. This does not mean all work is done: seven groups remain partial and 10 concrete tasks are not yet completed. An individual task can become BLOCKED if the required live/source evidence or provider token metrics are unavailable.
-- **Progress calculation:** group-based, equally weighted evidence coverage only: 11 ÷ 18 = 61.1% of goal groups have at least one scoped positive result. It is **not** a production-readiness percentage. PARTIAL groups remain in the denominator; repeated tests, assertion counts, and the number of closed sub-tasks do not raise this ratio. No universal release/production pass is claimed.
-- **Main dependencies:** R-274/T-274 and R-275/T-275 scoped field semantics are PASS; next is R-279/T-279 controlled token comparison; R-280 source/index reconciliation is also P1 and should follow or be selected if provider token evidence blocks R-279; R-283 depends on remaining in-scope tasks being resolved or explicitly limited.
-- **Highest-value next task:** **R-279 / T-279 — controlled context reduction with provider token measurement**. T-268 failed to demonstrate savings; first re-evaluate its raw telemetry and establish a like-for-like measurement before changing a projection.
+- **Groups with scoped positive evidence:** 13/18 (72.2%): 11 of 13 Answer System gates have scoped passing evidence; Retrieval areas A and E have snapshot-/comparison-bounded passes. This is evidence coverage, not production readiness.
+- **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, and Retrieval areas B, C, D. T-275 closes the tested combined service-field branch; T-279 closes the fixed provider-token comparison; broader applicability remains sample-bounded.
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); R-274, R-275 and R-279 are PASS, with 7 tasks remaining.
+- **BLOCKED / NOT_STARTED at acceptance-group level:** 0 / 0 in the source matrix. This does not mean all work is done: five acceptance groups remain partial and seven concrete tasks remain. An individual task can become BLOCKED if its read-only source or snapshot prerequisite is unavailable.
+- **Progress calculation:** group-based, equally weighted evidence coverage only: 13 ÷ 18 = 72.2% of goal groups have scoped positive evidence. It is **not** a production-readiness percentage. PARTIAL groups remain in the denominator; repeated tests, assertion counts, and task count do not raise this ratio. No universal release/production pass is claimed.
+- **Main dependencies:** R-274/T-274, R-275/T-275 and R-279/T-279 scoped acceptance criteria are PASS; next is R-280/T-280 source/index reconciliation; R-276–R-278 and R-281–R-283 remain open for caller error matrix, mixed-domain coverage, genericity, semantic search breadth, filter matrix and closeout.
+- **Highest-value next task:** **R-280 / T-280 — full Service source/index reconciliation for one snapshot**. Earlier evidence showed 50 source rows and 50 Qdrant points, but that count match needs paired ID/key-field reconciliation.
 
 ## Status vocabulary
 
@@ -97,10 +97,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-279
 - **Title:** Demonstrate lower provider-reported input-token use without a response-quality regression.
 - **Project goal:** Answer System gate 13; Retrieval Baseline area E; success principles 8 and 9.
-- **Status:** IN_PROGRESS — fresh clean live baseline saved; fixed four-part synthetic fixture selected; baseline token measurement next.
+- **Status:** PASS (scoped fixed four-part comparison; Candidate D Execution 2595; 9/9; cleanup verified)
 - **Existing evidence:** T-268/Execution 2581 failed its end-to-end size criterion (writer context 9540→9794 chars; reported prompt tokens 4255→4304); Task Generator and Query Builder character-proxy reductions in Retrieval Baseline; T-2191/T-2200 context gating and T-2197/T-2212 follow-up behavior.
-- **Exact gap:** Current measurements do not prove a repeatable token reduction on a fixed comparison while holding answer quality stable.
-- **Next action:** Completed historical evidence review; T-268 is inadequate as a like-for-like positive result. Save fresh pretest snapshot, run baseline once with exact T-267 fixture, measure Response Writer provider promptTokens, then test the single request.tasks projection change on the same fixture.
+- **Exact gap:** Closed for the fixed four-part comparison; broader performance across future prompt shapes is not claimed.
+- **Next action:** Completed. Candidate D recorded 4,382→3,830 provider prompt tokens (−12.60%), with all requested values/evidence/status and Guard quality preserved. Candidate A/B/C remain diagnostic sub-threshold attempts. Ten `backups/bale_crm_2_t279_*` artifacts preserve baseline, candidate and cleanup evidence.
 - **Definition of Done:** At least 10% fewer provider-reported input tokens on a like-for-like comparison; no loss in requested-part coverage, evidence attribution, uncertainty/unresolved handling, language/style, answer status, or Guard checks; record prompt/context bytes and token usage on both sides; if token usage cannot be obtained, set BLOCKED for measurement instead of using character count as a substitute; rollback if quality fails; cleanup parity passes.
 - **Dependencies:** Provider token usage must be readable; accepted fixed scenario and exact before snapshot required.
 - **Risk / limitation:** Character count is not token count; upstream LLM variability can invalidate an uncontrolled one-pair comparison.
@@ -110,7 +110,7 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-280
 - **Title:** Reconcile Service source rows against indexed points and relevant key fields.
 - **Project goal:** Retrieval Baseline area A; supporting Answer System gate 2.
-- **Status:** NOT_STARTED
+- **Status:** NEXT — start after fresh source/index read-only preflight
 - **Existing evidence:** Service snapshot was reported as 50 source rows / 50 Qdrant points, `Service_ID` 2001–2050, with no mismatch across 11 key fields; Product IDs 1001–1020 have already passed their read-back.
 - **Exact gap:** The service coverage proof must be explicitly reproducible with paired snapshot IDs and a missing/duplicate/mismatch listing, not inferred from count equality or search successes alone.
 - **Next action:** Capture a source snapshot and indexed payload snapshot close enough to compare as one stated checkpoint; do not rewrite records or embeddings.
@@ -214,15 +214,15 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 | Gate 10 — currency, inventory, duration/availability/capability | PARTIAL; T-273 currency subcase passes | R-274, R-275 |
 | Gate 11 — multipart coverage | PASS on 2/4/6/8 part and truncated examples | No redundant replay without a changed variable |
 | Gate 12 — varied structures, generic configuration | PARTIAL | R-278, R-282 |
-| Gate 13 — context reduction with preserved quality | PARTIAL | R-279 |
+| Gate 13 — context reduction with preserved quality | PASS (scoped fixed comparison; generalization sample-bounded) | R-279 Candidate D met the ≥10% provider-token threshold with quality preserved. |
 | Retrieval A — source/index coverage | PASS at a bounded snapshot | R-280 |
 | Retrieval B — semantic ranking | PASS on smoke set; specificity/breadth partial | R-281 |
 | Retrieval C — exact filters | Tested cases pass; broader matrix partial | R-276, R-282 |
 | Retrieval D — config-driven relations/genericity | Representative examples pass; universal claim partial | R-278, R-282 |
-| Retrieval E — context/token efficiency | Character proxies only; token proof partial | R-279 |
+| Retrieval E — context/token efficiency | PASS (scoped fixed provider-token comparison; broader prompt coverage still sample-bounded) | R-279 Candidate D / Execution 2595. |
 
 ## Live checkpoint handoff
 
 At current handoff, the clean live baseline is workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f0bffdbd-68f9-46cc-a1e5-9d63d2ac1a27`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, Response Guard disconnected. T-274 / Execution 2587 PASS 10/10; cleanup matches the exact T-274 pretest graph and the T-273 clean graph. Raw evidence is stored in the four `backups/bale_crm_2_t274_*` snapshots.
 
-**Next operation:** R-279/T-279. Inspect T-268's raw before/after telemetry and provider-reported token usage first; design one fixed, comparable experiment before changing any context projection. Current live baseline is version `4843c869-29cb-47ce-bdfe-d988765c0f68`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected; only the verified Guard normalization differs from the clean pretest node parameters.
+**Next operation:** R-280/T-280. Reconcile Service source rows and indexed Qdrant point IDs/key fields for a stated paired snapshot; read-only only, no writes or architecture changes. Current workflow is version `600eb1c8-c4db-4d9b-903e-a69a08ca1226`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected. T-279 projection and T-275 Guard normalization are the only intentional retained code changes.
