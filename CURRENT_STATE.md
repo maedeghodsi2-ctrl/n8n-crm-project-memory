@@ -1,4 +1,13 @@
-## Latest checkpoint — T-279 PASS: controlled provider-token reduction with answer quality preserved (Execution 2595; 2026-10-15)
+## Latest checkpoint — T-280 PASS: paired Service source/index snapshot reconciled (raw Execution 2102; 2026-10-15 audit)
+
+- **PASS 11/11 independently recomputed assertions** from the successful historical read-only Execution `2102` (workflow `Service Indexer` / `mEad1xwhDxR63Mmg`, 2026-10-10 19:19:02–19:19:06 UTC). This reuses the exact source and Qdrant outputs already captured in that single execution; it did not re-run indexing or mutate either store.
+- Source: Google Sheet `Bale_CRM_Test`, tab `Services`, 50 rows. `Service_ID` contains 50 unique IDs, exactly 2001–2050; no duplicates.
+- Qdrant audit: 50 points, status `ok`, `next_page_offset=null`; 50 unique payload `metadata.Service_ID` values, exactly 2001–2050. No duplicate IDs, missing IDs, extra IDs, or mismatches between Qdrant `point.id` and `payload.metadata.Service_ID`.
+- Compared 11 source fields across all 50 matched records (550 field comparisons): `Service_ID`, `Name`, `Category`, `Car`, `Related_Product`, `Brand`, `Specification`, `Price`, `Duration`, `Availability`, `Description`. **Mismatches: 0.**
+- Read-only boundary: only manual trigger, `Get Service Rows`, and `AUDIT Qdrant Service Points (TEMP)` ran in Execution 2102; no embedding/upsert node ran in that execution. Full source rows and full indexed point payloads plus the independent comparison ledger are saved in `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`.
+- **Snapshot limitation:** the paired data was read on 2026-10-10, not refreshed on 2026-10-15. This proves parity for that four-second historical read window only; it does not assert live freshness since then. Do not re-run Product IDs 1001–1020 or run Product Indexer in index mode to refresh this audit.
+
+## Prior checkpoint — T-279 PASS: controlled provider-token reduction with answer quality preserved (Execution 2595; 2026-10-15)
 
 - **PASS 9/9 independently evaluated assertions.** Fixed four-part synthetic T-267 request repeated as the comparison fixture. Baseline Execution 2591: Response Writer provider-reported `promptTokens=4,382`, writer-context JSON 10,194 characters. Candidate D Execution 2595: `promptTokens=3,830`, context JSON 7,702 characters.
 - **Input-token reduction: 12.60%** (552 fewer tokens); writer-context character reduction: 24.45%. Token usage comes from the model provider's actual `tokenUsage.promptTokens`, not a character-to-token estimate.
