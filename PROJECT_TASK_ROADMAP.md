@@ -32,7 +32,7 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-274
 - **Title:** Answer the recorded inventory count without converting it into a stronger availability claim.
 - **Project goal:** Answer System gate 10; success principles 1, 2, 3, 7.
-- **Status:** NOT_STARTED
+- **Status:** IN_PROGRESS — pretest snapshot saved; workflow setup not yet executed
 - **Existing evidence:** T-273 / Execution 2586 and source record `SYNTH-PROD-A3` contain `Inventory=4`, but T-273 asked about price and did not assert that Inventory was answered. Baseline: `backups/bale_crm_2_t273_execution2586_postcleanup_2026-10-15.json`, version `1fc849ae-b96e-4ab8-8176-2065dbac4e30`.
 - **Exact gap:** The existence of `Inventory=4` in context is not proof that a direct inventory question is answered, covered, attributed, and guarded correctly.
 - **Next action:** Snapshot the clean live graph; reuse only synthetic `SYNTH-PROD-A3`; change the test message/mission to ask for the recorded inventory field; route TEMP to Build Answer Context only and isolate Knowledge Builder and downstream delivery.
