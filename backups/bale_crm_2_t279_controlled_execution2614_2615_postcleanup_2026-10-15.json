@@ -2468,7 +2468,7 @@
     "pretest_snapshot_path": "backups/bale_crm_2_t279_controlled_pretest_live_snapshot_2026-10-15.json",
     "pretest_version_id": "559539c0-c563-432d-8aca-3a7d1e2afb6d",
     "pretest_to_postcleanup_node_differences": [],
-    "connections_exact": false,
+    "connections_exact": true,
     "node_count": 72,
     "connection_count": 91,
     "active": false,
@@ -2488,6 +2488,10 @@
     "candidate_d_code_preserved": true,
     "response_guard_outgoing": null,
     "old_workflow_touched": false,
-    "external_writes_or_real_messages": false
+    "external_writes_or_real_messages": false,
+    "connections_key_order_only_diff": true,
+    "edge_count": 91,
+    "parity_method": "canonical deep equality of all node objects and all connections after sorting object keys; array order preserved",
+    "connection_order_note": "Serialized object property order differs because the TEMP edge was removed and re-added; canonical graph edges are exact and no connection content differs."
   }
 }
