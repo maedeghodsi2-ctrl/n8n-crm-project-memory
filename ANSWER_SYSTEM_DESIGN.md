@@ -1,3 +1,13 @@
+## Latest Answer System acceptance result — T-271 PASS: eight-part long/multipart answer coverage (Execution 2584; 2026-10-15)
+
+T-271 tested one long Persian request with eight fact requests across workspace and course_session. PASS 21/21; each fact was reported once with correct units/values and evidence IDs `SYNTH-WS-T271-R1` / `SYNTH-COURSE-T271-R1`. Room capacity 8, course total capacity 16 and open seats 7 remained distinct; exact start time `جمعه ۱۷:۰۰`; status complete, Guard passed. No live retrieval or external write ran. Cleanup restored exact T-270 clean graph parity (72 nodes/91 edges; inactive/unpublished, TEMP disabled). Evidence lives in four `backups/bale_crm_2_t271_*` files.
+
+## Next acceptance probe — T-272
+
+Run a no-code-change integration regression of the historical T-142/T-143 partial/truncated product fixture through the current Answer System. In old Execution 2427, Product Evidence correctly emitted `incomplete_coverage`, but CRM still asked an unrelated brand question and Strategy marked the answer `complete`; T-144 and T-145 separately addressed those branches. T-272 must verify the fixes compose: no unrelated brand question, Strategy/Writer/Guard must not call the requested answer complete if one matching record was omitted, price claims remain supported by visible records only, and the omission remains unresolved/reviewable. Use the exact stored synthetic fixture; no prompt/node changes unless an output assertion actually fails.
+
+---
+
 ## Latest Answer System acceptance result — T-270 PASS: six-part mixed-domain answer coverage (Execution 2583; 2026-10-15)
 
 T-270 increased the prior four-part case to six explicit source-backed fields: `workspace.Hourly_Rate=250000`, room `Capacity=8`, `Facilities=[وایت‌برد، نمایشگر]`; course-session `Available_Seats=7`, total `Capacity=16`, `Starts_At=جمعه ۱۷:۰۰`. PASS 20/20 after correcting two assertion-oracle errors without rerunning Execution 2583. All six parts were reported once; evidence was attributed to `SYNTH-WS-T270-R1` and `SYNTH-COURSE-T270-R1`; three counts remained distinct; answer complete and Guard passed. No live retrieval/write ran. Cleanup restored exact T269 clean graph parity, leaving 72 nodes / 91 edges, inactive/unpublished and TEMP disabled. Evidence lives in four `backups/bale_crm_2_t270_*` files.
