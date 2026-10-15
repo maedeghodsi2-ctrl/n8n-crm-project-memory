@@ -1,3 +1,17 @@
+## Latest Answer System acceptance result — T-264 PASS: two-domain multipart response with config-defined domains (Execution 2577; 2026-10-15)
+
+T-264 tested a Persian two-part request across `workspace` and `course_session` using static synthetic rows. PASS 15/15: `Hourly_Rate=250000` was returned as `تومان در ساعت` for `SYNTH-WS-R1`, and `Available_Seats=7` as `نفر` for `SYNTH-COURSE-R1`; each field was attributed to its correct domain/record ID, both request parts covered, answer complete, Guard passed. No live retrieval or external side effect occurred. Cleanup restored the T-263 baseline exactly: 72 nodes / 91 edges, inactive/unpublished, TEMP disabled.
+
+## Recent routing acceptance — T-260 through T-263 (2026-10-15)
+
+T-260 (Execution 2573) correctly classified `سلام` as `direct_reply/casual_message` but stopped before producing a response. T-261 (2574) exposed a stale Edit Fields output and an unnecessary Knowledge Builder/Answer System path. T-262 fixed and verified the scoped behavior: «سلام، در خدمتم.» without Knowledge Builder/retrieval/sender (14/14). T-263 confirmed a normal planner/business request still followed Planner Agent and the gated Knowledge Builder without task generation or lookup (10/10). Evidence is recorded under the respective T-260–T-263 backup files.
+
+## Next acceptance probe — T-265
+
+Acceptance matrix item 10 remains partial. Verify that a request to book/reserve seats is not reported as booked when only a static `Available_Seats` value is available and the business configuration does not expose a reservation capability. Use static synthetic input, no booking/sender/lookup path, require capability-bound wording and no unverified scheduling claim.
+
+---
+
 ## Latest Answer System acceptance result — T-259 PASS: service retrieval error vs empty distinction enforced in Guard (Execution 2572; 2026-10-15)
 
 T-258 (Execution 2570) showed that the Writer sometimes described a failed service lookup as if no record had been found. T-259 added a deterministic Response Guard correction scoped to required retrieval `error` / `missing_result` statuses. Rerun Execution 2572 forced the relevant phrasing: «... در داده‌های فعلی یافت نشد». The Guard replaced that sentence with an explicit statement that retrieval failed and record existence cannot be confirmed, kept the disclaimer that the service is not necessarily unavailable, retained `unable_to_verify` / unresolved status and `review_required`. PASS 15/15. Cleanup restored exact graph parity; workflow stays inactive/unpublished and Response Guard remains disconnected from sending. Evidence is in `backups/bale_crm_2_t259_*`.
