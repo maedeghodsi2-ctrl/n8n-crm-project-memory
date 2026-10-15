@@ -1,4 +1,13 @@
-## Latest checkpoint — T-283 PASS: base-phase evidence closeout (2026-10-15)
+## Latest checkpoint — read-only live-state refresh PASS; no safe new runtime route (2026-10-15 13:07)
+
+- Live `get_workflow_details` succeeded for `bale_crm 2` / `5JoiNHqrA5YFLnYS`. Fresh version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, updated `2026-10-15T13:00:10.602Z`; matches the main-workflow safety metadata recorded in T-282.
+- **13/13 read-only safety checks PASS:** inactive, unpublished, zero production triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP route points to `Identify Business`, `Response Guard` has no outgoing connection, Product Indexer definition/version matches the T-282 record.
+- The live main-workflow pin-preparation read shows all six `Execute Workflow` lookup callers in `nodesSkipped` (execute normally, not mocked by default pin prep). Thus a main-workflow `test_workflow` would not safely isolate T-276 from child HTTP calls.
+- Product Indexer remains active at recorded version `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`; its search node is an HTTP POST to Qdrant and its index path includes an HTTP PUT/upsert. No connected direct read-only Qdrant query tool is exposed. T-282 already passed 52/52 pinned builder/parser assertions, which do not prove live matching/ranking.
+- **No execution or workflow mutation was performed during this refresh.** R-276 and R-281 remain PARTIAL due safe invocation boundaries; R-282 remains PARTIAL (pinned builder/parser only); R-278 remains BLOCKED (no existing extra-domain adapter). Do not invoke parent lookup callers, unpin HTTP, write external stores, publish, or send messages.
+- Durable audit: `backups/bale_crm_2_readonly_route_safety_refresh_2026-10-15_1307.json` (commit `845f675bc888b68a3d2e005ae644fc8c1c93d551`).
+
+## Prior checkpoint — T-283 PASS: base-phase evidence closeout (2026-10-15)
 
 - Created `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` and reconciled all 18 goal groups: 13/18 (72.2%) have scoped positive PASS evidence; 5/18 remain PARTIAL (Answer System gates 10 and 12; Retrieval Baseline B, C and D). This ratio is evidence coverage, not production readiness.
 - Roadmap task states after closeout: six PASS (R-274, R-275, R-277, R-279, R-280, R-283), three PARTIAL (R-276, R-281, R-282), one BLOCKED (R-278). CRM based on genuine customer history remains DEFERRED; `technical_specs` and production activation/delivery/unapproved writes remain OUT_OF_SCOPE.
