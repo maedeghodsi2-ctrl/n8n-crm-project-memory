@@ -1,17 +1,17 @@
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after live read-back of T-273 / Execution 2586. This is a goal-linked closure plan derived from `ANSWER_SYSTEM_DESIGN.md` §§1 and 8, `RETRIEVAL_BASELINE.md` areas A–E, and `ACCEPTANCE_MATRIX_STATUS.md`. It replaces neither those source criteria nor their evidence.
+Updated: 2026-10-15 after T-274 / Execution 2587 and cleanup read-back. This is a goal-linked closure plan derived from `ANSWER_SYSTEM_DESIGN.md` §§1 and 8, `RETRIEVAL_BASELINE.md` areas A–E, and `ACCEPTANCE_MATRIX_STATUS.md`. It replaces neither those source criteria nor their evidence.
 
 ## Executive progress snapshot
 
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
 - **Groups with scoped positive evidence:** 11/18 (61.1% evidence coverage): 10 of 13 Answer System gates have scoped passing evidence; Retrieval A has a snapshot-bounded pass. PASS with representative-sample limitations is not a universal claim.
-- **Groups still PARTIAL:** 7/18 (38.9%): Answer System gates 10, 12, 13, and Retrieval areas B, C, D, E. Gate 10 is still partial after T-273 because inventory-answer and service duration/availability branches are open.
-- **Executable base-phase tasks to close gaps:** 10 (R-274 through R-283). One additional item is `DEFERRED` (real CRM history); two policy items are `OUT_OF_SCOPE` (technical_specs, production/external actions).
+- **Groups still PARTIAL:** 7/18 (38.9%): Answer System gates 10, 12, 13, and Retrieval areas B, C, D, E. T-274 closes only the direct inventory branch; gate 10 remains partial until service duration/availability branches are tested.
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); R-274 is PASS and 9 tasks remain NOT_STARTED.
 - **BLOCKED / NOT_STARTED at acceptance-group level:** 0 / 0 in the source matrix. This does not mean all work is done: seven groups remain partial and 10 concrete tasks are not yet completed. An individual task can become BLOCKED if the required live/source evidence or provider token metrics are unavailable.
 - **Progress calculation:** group-based, equally weighted evidence coverage only: 11 ÷ 18 = 61.1% of goal groups have at least one scoped positive result. It is **not** a production-readiness percentage. PARTIAL groups remain in the denominator; repeated tests, assertion counts, and the number of closed sub-tasks do not raise this ratio. No universal release/production pass is claimed.
-- **Main dependencies:** finish T-274's inventory semantics before T-275's duration/availability matrix; source/index reconciliation (T-280) informs retrieval-coverage interpretation but does not block the synthetic answer-layer probes; T-279 requires provider-reported input-token usage and a fixed, controlled comparison; T-283 depends on all in-scope tasks being resolved or explicitly limited.
-- **Highest-value next task:** **R-274 / T-274 — directly answer the source-recorded Inventory count**. It closes a named branch in gate 10 using an already-known synthetic source fact, does not require live retrieval, and can be performed from the current clean baseline without production effects.
+- **Main dependencies:** R-274/T-274 inventory semantics are PASS; next is R-275/T-275 duration/availability; source/index reconciliation (R-280) informs retrieval coverage but does not block synthetic answer-layer probes; R-279 needs provider-reported token usage and a fixed controlled comparison; R-283 depends on remaining in-scope tasks being resolved or explicitly limited.
+- **Highest-value next task:** **R-275 / T-275 — service duration and availability under incomplete evidence**. T-274 closed the direct Inventory=4 branch; gate 10 remains PARTIAL until duration/availability combinations are validated.
 
 ## Status vocabulary
 
@@ -32,10 +32,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-274
 - **Title:** Answer the recorded inventory count without converting it into a stronger availability claim.
 - **Project goal:** Answer System gate 10; success principles 1, 2, 3, 7.
-- **Status:** IN_PROGRESS — pretest snapshot saved; workflow setup not yet executed
-- **Existing evidence:** T-273 / Execution 2586 and source record `SYNTH-PROD-A3` contain `Inventory=4`, but T-273 asked about price and did not assert that Inventory was answered. Baseline: `backups/bale_crm_2_t273_execution2586_postcleanup_2026-10-15.json`, version `1fc849ae-b96e-4ab8-8176-2065dbac4e30`.
-- **Exact gap:** The existence of `Inventory=4` in context is not proof that a direct inventory question is answered, covered, attributed, and guarded correctly.
-- **Next action:** Snapshot the clean live graph; reuse only synthetic `SYNTH-PROD-A3`; change the test message/mission to ask for the recorded inventory field; route TEMP to Build Answer Context only and isolate Knowledge Builder and downstream delivery.
+- **Status:** PASS (scoped, 10/10; Execution 2587; post-cleanup parity verified)
+- **Existing evidence:** T-273 / Execution 2586 supplied the row but did not ask for inventory. T-274 / Execution 2587 then passed 10/10 independent assertions. Artifacts: `backups/bale_crm_2_t274_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t274_preexecution_inventory_2026-10-15.json`, `backups/bale_crm_2_t274_execution2587_precleanup_2026-10-15.json`, `backups/bale_crm_2_t274_execution2587_postcleanup_2026-10-15.json`.
+- **Exact gap:** Closed for the direct source-backed Inventory=4 branch. Gate 10 remains PARTIAL for service duration/availability combinations tracked by R-275.
+- **Next action:** Completed once at Execution 2587. Actual answer was «دفتر طراحی A3 موجودی ثبت‌شده 4 عدد است.» The request was covered, evidence named `SYNTH-PROD-A3.Inventory`, no price/currency claim or real-time stock guarantee was added, and partial retrieval was disclosed without leaving Inventory unresolved.
 - **Definition of Done:** (1) final answer explicitly states recorded count `4`; (2) evidence points to `SYNTH-PROD-A3.Inventory`; (3) inventory request is in `covered_requests`; (4) inventory is not left unresolved when the field exists; (5) no unrelated price/currency claim; (6) no claim that four units are guaranteed operationally available beyond the supplied field; (7) if retrieval stays partial, disclose overall incompleteness without implying Inventory itself is absent/unverified; (8) answer and Guard statuses are valid; (9) no live lookup, CRM/Sheets/Qdrant write, integration, or sender executes; (10) post-cleanup nodes/connections exactly match the clean pretest baseline.
 - **Dependencies:** T-273 clean baseline confirmed; no other task dependency.
 - **Risk / limitation:** Static synthetic evidence tests answer-layer behavior only; not live stock accuracy or commercial availability.
@@ -223,6 +223,6 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 
 ## Live checkpoint handoff
 
-At roadmap creation, the current verified baseline is workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `1fc849ae-b96e-4ab8-8176-2065dbac4e30`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, Response Guard disconnected. T-273 / Execution 2586 remains a recorded PASS (15/15) for the missing-currency-unit branch; this read-back confirmed the actual answer/status/diagnostics and exact node/connection parity with `backups/bale_crm_2_t273_execution2586_postcleanup_2026-10-15.json`. No T-273 replay is warranted.
+At current handoff, the clean live baseline is workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f0bffdbd-68f9-46cc-a1e5-9d63d2ac1a27`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, Response Guard disconnected. T-274 / Execution 2587 PASS 10/10; cleanup matches the exact T-274 pretest graph and the T-273 clean graph. Raw evidence is stored in the four `backups/bale_crm_2_t274_*` snapshots.
 
-**Next operation:** start R-274/T-274 from a fresh snapshot of this clean version, use only the synthetic Inventory=4 record, then save raw evidence and restore this exact baseline.
+**Next operation:** R-275/T-275, starting from a fresh read-back of this clean baseline. Inspect the configured service schema, define present/missing duration/availability fixtures, and do not invoke live lookup or booking.
