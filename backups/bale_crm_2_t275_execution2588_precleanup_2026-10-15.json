@@ -5498,9 +5498,9 @@
       2,
       10
     ],
-    "result": "PASS",
+    "result": "PARTIAL",
     "passedAssertions": 12,
-    "totalAssertions": 12,
+    "totalAssertions": 13,
     "assertions": [
       {
         "id": "A01",
@@ -5650,6 +5650,22 @@
           ],
           "forbiddenThatRan": []
         }
+      },
+      {
+        "id": "A13",
+        "description": "Unresolved status uses one canonical service_availability entry rather than duplicating the same missing field as both availability and service_availability",
+        "pass": false,
+        "actual": [
+          {
+            "request_part": "availability",
+            "reason": "requested_field_missing_from_source"
+          },
+          {
+            "request_part": "service_availability",
+            "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+          }
+        ],
+        "reason": "Execution 2588 correctly disclosed missing availability, but unresolved_requests contains both generic 'availability' from Writer/Strategy and canonical 'service_availability' appended by Guard. This violates canonical unresolved representation and is a real remaining gap, not an assertion-oracle problem."
       }
     ],
     "preexecutionFixturePath": "backups/bale_crm_2_t275_preexecution_duration_available_missing_2026-10-15.json",
@@ -5808,9 +5824,12 @@
       "T-108/Execution 2377 already covers duration-missing + Availability-present.",
       "T-110/Execution 2383 and T-112/Execution 2385 already cover selected Availability-missing cases.",
       "T-275 covers the combined request where the selected service has duration but no Availability while an unrelated service has Availability=موجود.",
-      "Assertion A02 initially failed because the assertion oracle treated Response Strategy Agent output JSON string as an object. Parsed the recorded output on the same Execution 2588; selected_service_ids=[\"6601\"] as required, so the corrected oracle is 12/12. No workflow replay was performed."
+      "Assertion A02 initially failed because the assertion oracle treated Response Strategy Agent output JSON string as an object. Parsed the recorded output on the same Execution 2588; selected_service_ids=[\"6601\"] as required, so the corrected oracle is 12/12. No workflow replay was performed.",
+      "Post-run review added A13 as a contract-level assertion: the same missing availability request is represented twice (generic and canonical). The actual answer text is correct; this ledger remains PARTIAL pending a narrowly scoped Response Guard normalization and same-fixture confirmation."
     ],
-    "failureIds": []
+    "failureIds": [
+      "A13"
+    ]
   },
   "cleanupStatus": "pending"
 }
