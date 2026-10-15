@@ -1,3 +1,18 @@
+## Latest checkpoint — T-252 PASS: unsupported target-prefixed value excluded from candidate scoring (Execution 2564)
+
+- One-line fix makes target-prefixed keys contribute +2 only when the key maps to a configured allowed alias.
+- PASS 9/9 using the exact T-251 fixture: one required service task; preserved D2/category/car; unknown key and unsupported filters absent; only TEMP → Merge3 → Enforcer ran; Enforcer terminal.
+- Cleanup PASS at `31a30411-4be3-4013-84bd-9364c4c9f818`; inactive/unpublished, 72 nodes / 90 edges, TEMP disabled, exact connection parity; only intended Enforcer line differs from T-250 baseline.
+- Evidence: `backups/bale_crm_2_t252_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t252_preexecution_unknown_target_score_fix_2026-10-15.json`; `backups/bale_crm_2_t252_execution2564_precleanup_2026-10-15.json`; `backups/bale_crm_2_t252_execution2564_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-251 PARTIAL FAIL: unsupported target-prefixed value tied rule candidates (Execution 2563)
+
+- PASS 8/9. Unknown key was excluded from output but its matching value still contributed +2 to rule score; this tied two candidates and suppressed expected category. Other required fields and terminal harness assertions passed.
+- Cleanup PASS and exact clean-graph parity restored before applying the T-252 fix.
+- Evidence: `backups/bale_crm_2_t251_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t251_preexecution_unknown_target_score_2026-10-15.json`; `backups/bale_crm_2_t251_execution2563_precleanup_2026-10-15.json`; `backups/bale_crm_2_t251_execution2563_postcleanup_2026-10-15.json`.
+
+## Next checkpoint — T-253: verify behavior for unsupported keys already present in the task's incoming filters
+
 ## Latest checkpoint — T-250 PASS: unknown target-prefixed relation key excluded (Execution 2562)
 
 - Added one unknown field to the T-249 synthetic relation rule: `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"`; all known fixture values stayed fixed.
