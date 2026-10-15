@@ -1,3 +1,26 @@
+## T-256 — PASS (Execution 2568; 2026-10-15)
+
+- Config-driven alias mapping verified on `policy_catalog`: `POLICY_CATALOG_NAME="Policy Z1"` became allowed `Name="Policy Z1"`; no service-specific filters were injected. PASS 8/8.
+- Only TEMP Trigger/Input, Merge3, and Enforcer ran; Enforcer was terminal. Cleanup PASS at `60ca6f72-2906-40b1-b54c-9a7946fc1fd7`, 72 nodes / 90 edges, inactive/unpublished, both TEMP nodes disabled, exact graph parity.
+- Evidence: `backups/bale_crm_2_t256_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t256_preexecution_policy_catalog_alias_2026-10-15.json`; `backups/bale_crm_2_t256_execution2568_precleanup_2026-10-15.json`; `backups/bale_crm_2_t256_execution2568_postcleanup_2026-10-15.json`.
+
+## T-255 — PASS (Execution 2567; 2026-10-15)
+
+- Mixed-case configured filter plus unknown filter: PASS 9/9. `RelAtEd_PrOdUcT` canonicalized to `related_product`; unknown filter deleted; category/car remained intact. Cleanup PASS and graph parity verified.
+- Evidence: `backups/bale_crm_2_t255_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t255_preexecution_case_insensitive_plus_unknown_2026-10-15.json`; `backups/bale_crm_2_t255_execution2567_precleanup_2026-10-15.json`; `backups/bale_crm_2_t255_execution2567_postcleanup_2026-10-15.json`.
+
+## T-254 — PASS (Execution 2566; 2026-10-15)
+
+- Minimal Enforcer allowlist correction removed unsupported keys already present in incoming `task.filters`. PASS 9/9, with D2/category/car retained and no downstream nodes executed.
+- Evidence: `backups/bale_crm_2_t254_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t254_preexecution_filter_allowlist_fix_2026-10-15.json`; `backups/bale_crm_2_t254_execution2566_precleanup_2026-10-15.json`; `backups/bale_crm_2_t254_execution2566_postcleanup_2026-10-15.json`.
+
+## T-253 — PARTIAL FAIL (Execution 2565; 2026-10-15)
+
+- Unsupported incoming `UNRECOGNIZED_FILTER` leaked into output; 7/9 assertions passed. This finding directly triggered T-254. Cleanup PASS.
+- Evidence: `backups/bale_crm_2_t253_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t253_preexecution_unsupported_task_filter_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_precleanup_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_postcleanup_2026-10-15.json`.
+
+---
+
 ## T-252 — PASS (Execution 2564; 2026-10-15)
 
 - Applied one-line Enforcer correction: target-prefixed relation fields now contribute to candidate scoring only when `mapRuleFieldToAlias(targetDomain, field, allowed)` resolves the field to a configured alias.
