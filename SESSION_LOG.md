@@ -1,3 +1,10 @@
+## T-269 — PASS (Execution 2582; 2026-10-15)
+
+- Mixed-domain partial retrieval: workspace success `SYNTH-WS-T269-R1.Hourly_Rate=250000`; required course_session retrieval error/zero records. PASS 17/17.
+- Final answer retained `250000 تومان در ساعت`, workspace evidence ID/field, explicit error disclosure, unresolved `Available_Seats`, `partial` status and Guard `review_required`; no valid no-match/unavailability claim or invented seats/time.
+- Only TEMP → Answer System → Response Guard ran; no live lookup/integration/CRM/Sheets/Qdrant writes/sender. Cleanup PASS at `ff687650-6264-443c-9f1d-a0fb0e7394e4`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact graph parity.
+- Evidence: the four `backups/bale_crm_2_t269_*` files listed in `CURRENT_STATE.md`.
+
 ## T-268 — PARTIAL FAIL (Execution 2581; 2026-10-15)
 
 - On the same four-part synthetic fixture as T-267, conditionally omitted the unrequested `product_evidence` and `service_evidence` skip placeholders. All four answer parts, source IDs/fields, field units, complete status, and Guard passed (11/13 assertions overall).
