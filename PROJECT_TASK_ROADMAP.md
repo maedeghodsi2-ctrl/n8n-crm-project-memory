@@ -149,10 +149,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-283
 - **Title:** Reconcile all Answer System gates, Retrieval areas, task statuses and scope limits into one readiness decision.
 - **Project goal:** All 9 success principles; all 13 Answer System gates; Retrieval Baseline A–E.
-- **Status:** PASS (documentation/evidence scope); fresh live n8n state refresh separately unverified
+- **Status:** PASS (documentation/evidence scope); amended by the fresh T-279/T-280 revalidation
 - **Existing evidence:** `ACCEPTANCE_MATRIX_STATUS.md`, this roadmap, `TEST_INDEX.md`, `SESSION_LOG.md`, all linked execution and snapshot artifacts.
 - **Exact gap:** Closed for evidence reconciliation: all 18 goal groups, nine success principles, ten task states and residual limitations are recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. Seven goal groups remain PARTIAL and R-278 remains BLOCKED; these are not silently marked PASS.
-- **Next action:** Completed and recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`, with updates to tracker, roadmap, matrix, current state, test index and next-action handoff. The fresh live workflow read failed internally and is explicitly not claimed.
+- **Next action:** Evidence reconciliation and status amendment are complete across tracker, roadmap, matrix, current state, test index and next-action handoff. Fresh live workflow state and exact cleanup parity were re-read successfully; R-279 itself remains PARTIAL pending safe controlled isolation.
 - **Definition of Done:** Every one of the 18 goal groups has a PASS/PARTIAL/BLOCKED/DEFERRED/OUT_OF_SCOPE status and linked evidence; every partial item has a concrete residual gap or explicit accepted limitation; every in-scope test has Test ID, Execution ID, assertion results, cleanup status, and baseline parity; CRM history remains deferred until real data exists; technical_specs and prohibited external actions remain out of scope; no workflow publication or real send is implied.
 - **Dependencies:** All R-274–R-282 tasks have PASS, PARTIAL or BLOCKED status with linked evidence and explicit limits.
 - **Risk / limitation:** Closeout is evidence readiness for the current base phase, not authorization to publish or send messages.
