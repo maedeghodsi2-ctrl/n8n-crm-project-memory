@@ -1,3 +1,13 @@
+## Latest Answer System acceptance result — T-267 PASS: four-part answer across two configured domains (Execution 2580; 2026-10-15)
+
+T-267 extended T-264's two-part synthetic control to four requested fields on the same two configured domains. PASS 20/20: `workspace.Hourly_Rate=250000` was returned as `250000 تومان در ساعت`; `workspace.Capacity=8` as `8 نفر`; `course_session.Available_Seats=7` as `7 نفر جای خالی`; and `course_session.Starts_At` as `جمعه ۱۷:۰۰`. All four appeared exactly once, each source ID/field was attributed to the correct domain, total capacity was not confused with open seats, and status was complete with Guard passed. Only synthetic data and Answer System nodes ran. Cleanup restored exact graph parity with T-266 clean baseline while preserving the T-266 booking-capability safeguard. Evidence is in the four `backups/bale_crm_2_t267_*` files.
+
+## Next probe — T-268
+
+Answer System acceptance matrix item 13 remains partial: available context reductions are mostly measured with character-count proxies, without a controlled fixed-input before/after pair that demonstrates response quality did not regress. First audit the existing context-optimization evidence and current agent input/output telemetry; define one representative fixture and measurable size/quality assertions before changing any context-building prompt. Do not optimize by deleting CRM memory, unresolved requests, capabilities, or evidence needed for traceability.
+
+---
+
 ## Latest Answer System acceptance result — T-266 PASS: unsupported booking capability is disclosed deterministically (Execution 2579; 2026-10-15)
 
 T-265 showed that a request to reserve seats was silently dropped even though the model correctly reported `Available_Seats=7`. The answer was marked complete with no unresolved booking request, despite the business config explicitly setting booking/reservation/payment/scheduling to false. T-266 added a generic capability-aware Response Guard correction and reran the exact fixture. PASS 16/16: the seven-seat fact and evidence ID/field survived; the answer explicitly states the workflow cannot book and no reservation was made; `booking_request` remains unresolved, `answer_status=partial`, Guard `review_required`. No booking API, sender, live retrieval or external write ran. Cleanup confirmed exact graph parity with T-265 clean baseline, with only the intended Guard code difference. Evidence lives in the four `backups/bale_crm_2_t266_*` files.
