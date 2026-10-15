@@ -5498,8 +5498,8 @@
       2,
       10
     ],
-    "result": "PARTIAL",
-    "passedAssertions": 11,
+    "result": "PASS",
+    "passedAssertions": 12,
     "totalAssertions": 12,
     "assertions": [
       {
@@ -5515,8 +5515,11 @@
       {
         "id": "A02",
         "description": "Strategy selects only the intended oil-change service, not the unrelated air-filter row",
-        "pass": false,
-        "actual": []
+        "pass": true,
+        "actual": [
+          "6601"
+        ],
+        "oracleCorrection": "Initial assertion read selected_service_ids from the wrapper instead of parsing its JSON-string output. Parsed the unchanged actual Response Strategy Agent output from Execution 2588. Corrected oracle only; workflow not rerun."
       },
       {
         "id": "A03",
@@ -5804,8 +5807,10 @@
       "T-107/Execution 2375 already covers duration-present + Availability-present.",
       "T-108/Execution 2377 already covers duration-missing + Availability-present.",
       "T-110/Execution 2383 and T-112/Execution 2385 already cover selected Availability-missing cases.",
-      "T-275 covers the combined request where the selected service has duration but no Availability while an unrelated service has Availability=موجود."
-    ]
+      "T-275 covers the combined request where the selected service has duration but no Availability while an unrelated service has Availability=موجود.",
+      "Assertion A02 initially failed because the assertion oracle treated Response Strategy Agent output JSON string as an object. Parsed the recorded output on the same Execution 2588; selected_service_ids=[\"6601\"] as required, so the corrected oracle is 12/12. No workflow replay was performed."
+    ],
+    "failureIds": []
   },
   "cleanupStatus": "pending"
 }
