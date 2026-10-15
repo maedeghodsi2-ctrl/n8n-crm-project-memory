@@ -1,6 +1,14 @@
-## T-249 — fixture prepared, BLOCKED before staging due n8n MCP internal read errors (2026-10-14)
+## Latest checkpoint — T-249 PASS: case-insensitive target-prefixed relation keys map to canonical service filters; cleanup verified (Execution 2561; 2026-10-14)
 
-Exact synthetic fixture and assertions saved at `backups/bale_crm_2_t249_fixture_blueprint_2026-10-14.json`. The planned test maps uppercase `SERVICE_CATALOG_CATEGORY` and `SERVICE_CATALOG_CAR` to canonical `category` and `car`, preserving explicit `related_product="قطعه مرتبط D2"`. Current live `get_workflow_details`, `search_executions`, and `search_workflows` calls repeatedly failed internally; no workflow writes and no T-249 execution were attempted. Resume only after current live version/history reads work and match the clean T-249 baseline.
+- Recovered from the earlier n8n MCP read interruption. A related exploratory Execution 2560 ran the same alias behavior with stale T244 fixture metadata; it is recorded separately and is not treated as official T249. The official test then ran the exact saved `synthetic-t249` fixture.
+- Execution 2561 succeeded (2026-10-15T03:52:52.024Z–03:52:53.046Z UTC). Enforcer mapped `SERVICE_CATALOG_CATEGORY="سرویس عمومی"` → canonical `category="سرویس عمومی"`, and `SERVICE_CATALOG_CAR="مدل X7"` → canonical `car="مدل X7"`; it preserved explicit `related_product="قطعه مرتبط D2"`.
+- **PASS — all 10 blueprint assertions.** Exactly one `service_catalog|required` task, no raw uppercase keys, no unsupported filters, no downstream nodes executed; last node was Enforce Configured Relation Filters.
+- Official pre-execution snapshot: `backups/bale_crm_2_t249_preexecution_case_insensitive_target_prefix_2026-10-14.json`; pre-cleanup output/input evidence: `backups/bale_crm_2_t249_execution2561_precleanup_2026-10-14.json`; post-cleanup full snapshot: `backups/bale_crm_2_t249_execution2561_postcleanup_2026-10-14.json`. The separate exploratory run files are `backups/bale_crm_2_t249_related_probe_execution2560_precleanup_2026-10-14.json` and `backups/bale_crm_2_t249_related_probe_execution2560_postcleanup_2026-10-14.json`.
+- **Cleanup PASS:** final live version `8a74984b-7325-45ec-9ab0-0aec92476c37`, updatedAt `2026-10-15T03:54:09.337Z`; 72 nodes / 90 connections; all node objects and connections exactly match the clean T249 baseline; workflow inactive/unpublished, zero triggers, TEMP nodes disabled, original TEMP code and routes restored, `If.main` order restored, Switch outputs 3 and 5 fail-closed, Response Guard outbound disconnected.
+
+## Session detail — T-249 exploratory probe identity correction
+
+Execution 2560 was completed with an input fixture still labeled `synthetic-t244`, so its output was retained as related evidence only. The exact T249 blueprint was subsequently staged and executed as 2561; the official fixture and all 10 expected assertions passed. Both runs' pre-cleanup evidence was captured, and the official run was cleaned back to the baseline.
 
 ---
 
