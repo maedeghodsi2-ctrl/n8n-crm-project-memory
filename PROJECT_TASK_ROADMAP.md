@@ -45,7 +45,7 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-275
 - **Title:** Keep recorded service duration distinct from availability and missing fields.
 - **Project goal:** Answer System gates 2 and 10; success principles 1–4, 7.
-- **Status:** NOT_STARTED
+- **Status:** IN_PROGRESS — T-275 pretest snapshot saved; synthetic combined-field fixture being staged
 - **Existing evidence:** T-107/T-094 scoped service evidence; T-265/T-266 (Executions 2578/2579) booking-capability boundary; T-257/T-259 service empty/error controls; source matrix gate 10 remains PARTIAL.
 - **Exact gap:** Representative booking-capability and retrieval-error tests do not cover the complementary service duration-present/missing and availability-present/missing combinations.
 - **Next action:** Build synthetic service fixtures that vary one field/status at a time; do not perform a real booking or lookup.
