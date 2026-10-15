@@ -17,8 +17,6 @@ No finite total test count or global acceptance checklist is defined in the curr
 
 ---
 
----
-
 # NEXT ACTION — T-250: reject unsupported target-prefixed relation fields
 
 ## Latest state — T-249 PASS and cleanup verified (Execution 2561; 2026-10-14)
