@@ -1,8 +1,16 @@
-## Latest Answer System acceptance result — T-277 PASS: mixed-domain error/empty/partial outcomes preserve valid facts (Executions 2602–2604; 2026-10-15)
+## Latest project acceptance closeout — T-283 PASS (evidence scope; 2026-10-15)
+
+`BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` reconciles all 13 Answer System gates and Retrieval Baseline A–E. Thirteen of 18 goal groups have scoped positive evidence and five remain PARTIAL: gates 10/12 and Retrieval B/C/D. T-279 passes its fixed provider-token comparison (Execution 2595, −12.60%, 9/9). T-280 proves source/index parity only at a 2026-10-10 historical snapshot. T-282 passes its pinned builder/parser matrix 52/52 but does not prove live Qdrant matching. R-276 remains PARTIAL, R-278 BLOCKED, and R-281/R-282 PARTIAL. This is not production readiness.
+
+No new Answer System execution is queued. A fresh live n8n workflow detail read failed internally during closeout; use the last recorded safety evidence and perform a read-only state refresh before any new test. Production actions remain outside scope.
+
+---
+
+## Prior Answer System acceptance result — T-277 PASS: mixed-domain error/empty/partial outcomes preserve valid facts (Executions 2602–2604; 2026-10-15)
 
 T-277 passed 35/35 independent assertions across three fixed four-part synthetic cases. In all cases the `course_session` record `SYNTH-COURSE-T267-R1` retained `Available_Seats=7` and `Starts_At=جمعه ۱۷:۰۰`, attributed to the correct fields. T277-1 / Execution 2602: workspace error + course success, answer partial / Guard review_required, workspace fields and error context unresolved, error not converted to no-match. T277-2 / Execution 2603: valid-empty workspace + course success; empty remained distinct from error and did not imply actual service unavailability. T277-3 / Execution 2604: workspace partial/truncated (2 candidates, 1 included, 1 omitted) + course success; all four source values returned once with partial disclosure and review_required Guard. Cleanup restored exact node/connection parity; the workflow remains inactive/unpublished, TEMP disabled and Response Guard disconnected. Evidence is indexed in `PROJECT_TASK_ROADMAP.md`.
 
-## Next acceptance probe — T-282: exact structured-filter matrix with pinned retrieval responses
+## Historical next-probe note — T-282 (completed with PARTIAL live-semantics status)
 
 Use the existing Product Indexer in test mode only; do not edit or publish it. Pin every HTTP Request node, especially the HTTP Qdrant PUT/upsert node, so no real network request or data write can occur. Verify exact outgoing Product/Service filter keys and operators in `Default Data Loader1`, parser counts/IDs under pinned responses, and one supported exact-filter empty result. An unsupported domain on the product-only route should fail closed. These tests establish request construction/parser behavior only; do not claim live Qdrant match/ranking/freshness.
  
