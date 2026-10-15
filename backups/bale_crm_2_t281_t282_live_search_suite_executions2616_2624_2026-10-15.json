@@ -1,0 +1,436 @@
+{
+  "capturedAt": "2026-10-15T19:10:00Z",
+  "taskIds": [
+    "T281",
+    "T282"
+  ],
+  "title": "Live Product/Service semantic ranking and structured-filter validation",
+  "workflows": {
+    "productIndexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "name": "Product Indexer",
+      "draftVersionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active": true
+    },
+    "mainAnswerWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "triggerCount": 0,
+      "nodeCount": 72,
+      "connectionCount": 91
+    }
+  },
+  "executionMethod": {
+    "executionModeRequested": "production",
+    "actualMode": "webhook",
+    "inputKind": "explicit webhook body",
+    "allBodiesSetMode": "search",
+    "qdrantOperationForAll": "POST /collections/{products|services}/points/search",
+    "embeddingCallForAll": "POST Gemini embedding API",
+    "noPinData": true
+  },
+  "tests": [
+    {
+      "id": "T281-SERVICE-004-LIVE-SEMANTIC-NO-FILTER",
+      "executionId": "2616",
+      "startedAt": "2026-10-15T19:04:01.610Z",
+      "stoppedAt": "2026-10-15T19:04:08.274Z",
+      "query": "سرویس دوره‌ای برای پژو 206",
+      "domain": "service",
+      "filters": {},
+      "qdrantStatus": "ok",
+      "count": 10,
+      "expectedServiceId": 2042,
+      "targetRank": 1,
+      "targetScore": 0.87953734,
+      "topIds": [
+        2042,
+        2043,
+        2002,
+        2001,
+        2044,
+        2006,
+        2030,
+        2009,
+        2045,
+        2033
+      ],
+      "result": "PASS_FOR_QUERY",
+      "note": "Target rank passes; unfiltered specificity remains partial because same-named services for other cars and related services appear."
+    },
+    {
+      "id": "T282-S1-LIVE-CAR",
+      "executionId": "2617",
+      "startedAt": "2026-10-15T19:05:16.934Z",
+      "stoppedAt": "2026-10-15T19:05:18.633Z",
+      "query": "سرویس دوره‌ای برای پژو 206",
+      "domain": "service",
+      "filters": {
+        "car": "پژو 206"
+      },
+      "qdrantMust": [
+        {
+          "key": "metadata.Car",
+          "match": {
+            "value": "پژو 206"
+          }
+        }
+      ],
+      "qdrantStatus": "ok",
+      "count": 10,
+      "resultIds": [
+        2042,
+        2002,
+        2001,
+        2006,
+        2030,
+        2009,
+        2045,
+        2033,
+        2021,
+        2036
+      ],
+      "assertions": [
+        "all returned Service metadata.Car values equal پژو 206",
+        "top-ranked target Service_ID 2042 retained at rank 1"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "T282-S-N1-LIVE-NO-MATCH",
+      "executionId": "2618",
+      "startedAt": "2026-10-15T19:05:34.658Z",
+      "stoppedAt": "2026-10-15T19:05:36.037Z",
+      "query": "سرویس دوره‌ای برای پژو 206",
+      "domain": "service",
+      "filters": {
+        "car": "__T281_NO_MATCH_20261015__"
+      },
+      "qdrantMust": [
+        {
+          "key": "metadata.Car",
+          "match": {
+            "value": "__T281_NO_MATCH_20261015__"
+          }
+        }
+      ],
+      "qdrantStatus": "ok",
+      "count": 0,
+      "parsedCount": 0,
+      "result": "PASS"
+    },
+    {
+      "id": "T282-S2-LIVE-CAR-CATEGORY",
+      "executionId": "2619",
+      "startedAt": "2026-10-15T19:06:27.572Z",
+      "stoppedAt": "2026-10-15T19:06:29.188Z",
+      "query": "سرویس دوره‌ای برای پژو 206",
+      "domain": "service",
+      "filters": {
+        "car": "پژو 206",
+        "category": "سرویس دوره‌ای"
+      },
+      "qdrantMust": [
+        {
+          "key": "metadata.Category",
+          "match": {
+            "value": "سرویس دوره‌ای"
+          }
+        },
+        {
+          "key": "metadata.Car",
+          "match": {
+            "value": "پژو 206"
+          }
+        }
+      ],
+      "qdrantStatus": "ok",
+      "count": 1,
+      "resultIds": [
+        2042
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "T282-S3-LIVE-CAR-SPECIFICATION",
+      "executionId": "2620",
+      "startedAt": "2026-10-15T19:06:55.310Z",
+      "stoppedAt": "2026-10-15T19:06:56.816Z",
+      "query": "سرویس دوره‌ای برای پژو 206",
+      "domain": "service",
+      "filters": {
+        "car": "پژو 206",
+        "specification": "استاندارد"
+      },
+      "qdrantMust": [
+        {
+          "key": "metadata.Car",
+          "match": {
+            "value": "پژو 206"
+          }
+        },
+        {
+          "key": "metadata.Specification",
+          "match": {
+            "value": "استاندارد"
+          }
+        }
+      ],
+      "qdrantStatus": "ok",
+      "count": 10,
+      "resultIds": [
+        2042,
+        2030,
+        2045,
+        2033,
+        2021,
+        2036,
+        2039,
+        2027,
+        2048,
+        2024
+      ],
+      "assertions": [
+        "all 10 returned records have Car=پژو 206",
+        "all 10 returned records have Specification=استاندارد"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "T282-P1-LIVE-BRAND",
+      "executionId": "2621",
+      "startedAt": "2026-10-15T19:07:49.736Z",
+      "stoppedAt": "2026-10-15T19:07:50.794Z",
+      "query": "محصولات برند کاسترول",
+      "domain": "product",
+      "filters": {
+        "brand": "کاسترول"
+      },
+      "qdrantMust": [
+        {
+          "key": "metadata.Brand",
+          "match": {
+            "value": "کاسترول"
+          }
+        }
+      ],
+      "qdrantStatus": "ok",
+      "count": 4,
+      "resultIds": [
+        1004,
+        1005,
+        1009,
+        1008
+      ],
+      "assertions": [
+        "all returned records have Brand=کاسترول"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "T282-P2-LIVE-CAR-CATEGORY",
+      "executionId": "2622",
+      "startedAt": "2026-10-15T19:08:03.157Z",
+      "stoppedAt": "2026-10-15T19:08:04.743Z",
+      "query": "روغن مناسب پژو 206",
+      "domain": "product",
+      "filters": {
+        "car": "پژو 206",
+        "category": "روغن موتور"
+      },
+      "qdrantMust": [
+        {
+          "key": "metadata.Car",
+          "match": {
+            "value": "پژو 206"
+          }
+        },
+        {
+          "key": "metadata.Category",
+          "match": {
+            "value": "روغن موتور"
+          }
+        }
+      ],
+      "qdrantStatus": "ok",
+      "count": 4,
+      "resultIds": [
+        1001,
+        1006,
+        1005,
+        1004
+      ],
+      "assertions": [
+        "all returned records have Car=پژو 206",
+        "all returned records have Category=روغن موتور"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "T282-P3-LIVE-PRICE-RANGE",
+      "executionId": "2623",
+      "startedAt": "2026-10-15T19:08:19.192Z",
+      "stoppedAt": "2026-10-15T19:08:20.261Z",
+      "query": "روغن مناسب پژو 206",
+      "domain": "product",
+      "filters": {
+        "car": "پژو 206",
+        "category": "روغن موتور",
+        "min_price": "1000000",
+        "max_price": "1400000"
+      },
+      "qdrantMust": [
+        {
+          "key": "metadata.Car",
+          "match": {
+            "value": "پژو 206"
+          }
+        },
+        {
+          "key": "metadata.Category",
+          "match": {
+            "value": "روغن موتور"
+          }
+        },
+        {
+          "key": "metadata.Price",
+          "range": {
+            "gte": 1000000,
+            "lte": 1400000
+          }
+        }
+      ],
+      "qdrantStatus": "ok",
+      "count": 3,
+      "results": [
+        {
+          "Product_ID": 1001,
+          "Price": 1400000
+        },
+        {
+          "Product_ID": 1006,
+          "Price": 1180000
+        },
+        {
+          "Product_ID": 1005,
+          "Price": 1250000
+        }
+      ],
+      "excludedExpected": {
+        "Product_ID": 1004,
+        "Price": 999999,
+        "reason": "Below min_price 1000000"
+      },
+      "assertions": [
+        "all returned records satisfy vehicle/category/price constraints",
+        "1004 is excluded because 999999 is below the minimum"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "T282-P-N1-LIVE-NO-MATCH",
+      "executionId": "2624",
+      "startedAt": "2026-10-15T19:08:41.305Z",
+      "stoppedAt": "2026-10-15T19:08:42.275Z",
+      "query": "محصولات برند کاسترول",
+      "domain": "product",
+      "filters": {
+        "brand": "__T282_NO_MATCH_20261015__"
+      },
+      "qdrantMust": [
+        {
+          "key": "metadata.Brand",
+          "match": {
+            "value": "__T282_NO_MATCH_20261015__"
+          }
+        }
+      ],
+      "qdrantStatus": "ok",
+      "count": 0,
+      "parsedCount": 0,
+      "result": "PASS"
+    }
+  ],
+  "acceptance": {
+    "pinnedBuilderParserMatrix": {
+      "passed": 52,
+      "total": 52,
+      "executions": [
+        2606,
+        2607,
+        2608,
+        2609,
+        2610,
+        2611,
+        2612,
+        2613
+      ]
+    },
+    "liveFilterCases": {
+      "product": {
+        "passed": 3,
+        "total": 3,
+        "types": [
+          "brand",
+          "car+category",
+          "car+category+numeric price range"
+        ]
+      },
+      "service": {
+        "passed": 3,
+        "total": 3,
+        "types": [
+          "car exact",
+          "car+category",
+          "car+specification exact"
+        ]
+      }
+    },
+    "liveNoMatchCases": {
+      "passed": 2,
+      "total": 2,
+      "domains": [
+        "product",
+        "service"
+      ]
+    },
+    "r282Disposition": "PASS_FOR_SCOPED_BASELINE_MATRIX",
+    "r281Disposition": "PARTIAL_BROADER_SEMANTIC_COVERAGE",
+    "limitation": "This scoped matrix validates the required representative filter cases and no-match behavior; it does not exhaust every alias, field combination, business/domain, collection freshness, or all possible queries."
+  },
+  "safety": {
+    "productIndexerDefinitionModified": false,
+    "mainWorkflowModified": false,
+    "qdrantWriteNodeExecuted": false,
+    "qdrantPointUpsertPerformed": false,
+    "sourceRowsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "externalCallsMade": [
+      "Gemini embedding POST for each live search",
+      "Qdrant read-only POST search for each live search"
+    ],
+    "messagesSent": false,
+    "workflowPublishedOrToggled": false,
+    "qdrantWriteNodeRunDataCountByExecution": {
+      "2616": 0,
+      "2617": 0,
+      "2618": 0,
+      "2619": 0,
+      "2620": 0,
+      "2621": 0,
+      "2622": 0,
+      "2623": 0,
+      "2624": 0
+    }
+  },
+  "next": {
+    "r281": "Continue with additional previously untested semantic queries; keep status PARTIAL until the wider ranking/specificity plan is covered.",
+    "r276": "Still PARTIAL; parent Execute Workflow calls remain unsafe to test until child HTTP can be isolated.",
+    "r278": "Still BLOCKED; no existing authorized extra-domain adapter.",
+    "r282": "Scoped live filter matrix now passed; do not replay these identical cases."
+  }
+}
