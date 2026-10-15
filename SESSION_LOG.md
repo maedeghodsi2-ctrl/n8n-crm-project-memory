@@ -1,3 +1,10 @@
+## T-257 — PASS (Execution 2569; 2026-10-15)
+
+- Static service-only `retrieval-aggregation/1.0.0` envelope; status empty, zero records. Answer explicitly disclosed no matching service record in current data and said this does not mean the service is unavailable. `answer_status=unable_to_verify`, covered empty, unresolved service record existence, no invented price/duration. PASS 13/13.
+- Only synthetic input and Answer System path through Response Guard ran; no Knowledge Builder/retrieval/CRM/Sheets/Qdrant/send nodes. Guard outbound stayed disconnected.
+- Cleanup PASS at `d6078828-415e-46a2-8c35-0919459ce86a`: inactive/unpublished, 72 nodes / 90 edges, both TEMP nodes disabled, exact parity with T-256 baseline and original routes/input restored.
+- Evidence: `backups/bale_crm_2_t257_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t257_preexecution_service_empty_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_precleanup_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_postcleanup_2026-10-15.json`.
+
 ## T-256 — PASS (Execution 2568; 2026-10-15)
 
 - Config-driven alias mapping verified on `policy_catalog`: `POLICY_CATALOG_NAME="Policy Z1"` became allowed `Name="Policy Z1"`; no service-specific filters were injected. PASS 8/8.
