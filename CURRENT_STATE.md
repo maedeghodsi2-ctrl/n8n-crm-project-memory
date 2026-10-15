@@ -1,3 +1,24 @@
+## Latest checkpoint — T-252 PASS: unsupported target-prefixed fields no longer influence score (Execution 2564; 2026-10-15)
+
+## T-252 — PASS (Execution 2564; 2026-10-15)
+
+- Applied one-line Enforcer correction: target-prefixed relation fields now contribute to candidate scoring only when `mapRuleFieldToAlias(targetDomain, field, allowed)` resolves the field to a configured alias.
+- Reused the exact T-251 fixture to verify the change. PASS 9/9: one `service_catalog|required` task; `related_product="قطعه مرتبط D2"`, `category="T251_ALLOWED_CATEGORY_TOKEN"` and `car="T251_SHARED_CAR"` all survived; unknown/unsupported filters were absent.
+- Only TEMP Trigger, TEMP Input, Merge3 and Enforcer ran; Enforcer terminal. No retrieval, integration or external side effect.
+- Evidence: `backups/bale_crm_2_t252_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t252_preexecution_unknown_target_score_fix_2026-10-15.json`; `backups/bale_crm_2_t252_execution2564_precleanup_2026-10-15.json`; `backups/bale_crm_2_t252_execution2564_postcleanup_2026-10-15.json`.
+- Cleanup PASS at version `31a30411-4be3-4013-84bd-9364c4c9f818`, updated `2026-10-15T05:03:22.882Z`: inactive/unpublished, zero triggers, 72 nodes / 90 total edges, TEMP disabled, original TEMP input restored, exact connection parity and `If.main` order. The only node difference vs T-250 clean baseline is the intended one-line Enforcer scoring guard.
+
+## Prior checkpoint — T-251 PARTIAL FAIL: unsupported target-prefixed value affected rule score (Execution 2563; 2026-10-15)
+
+## T-251 — PARTIAL FAIL (Execution 2563; 2026-10-15)
+
+- Hypothesis: an unsupported target-prefixed relation key must not score a relation candidate just because its value appears in the current request.
+- PASS 8/9. Exactly one `service_catalog|required` task remained; explicit `related_product="قطعه مرتبط D2"` and shared `car="T251_SHARED_CAR"` were preserved; unsupported key stayed out of filters; no unsupported filters or downstream nodes appeared.
+- FAILED assertion: expected `category="T251_ALLOWED_CATEGORY_TOKEN"`, but category was omitted. Both rules tied because `ruleScore` awarded +2 for the unknown `SERVICE_CATALOG_UNRECOGNIZED_FIELD="T251_UNKNOWN_TOKEN"` when its value appeared in `User_Message`.
+- Only TEMP Trigger, TEMP Input, Merge3 and Enforcer ran; Enforcer terminal. No retrieval/integration/CRM/Sheets/messaging ran.
+- Evidence: `backups/bale_crm_2_t251_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t251_preexecution_unknown_target_score_2026-10-15.json`; `backups/bale_crm_2_t251_execution2563_precleanup_2026-10-15.json`; `backups/bale_crm_2_t251_execution2563_postcleanup_2026-10-15.json`.
+- Cleanup PASS at the clean T-250 graph: 72 nodes / 90 total edges; TEMP disabled; inactive/unpublished; exact node/connection parity; original Enforcer code still present before the T-252 patch.
+
 ## Latest checkpoint — T-250 PASS: unsupported target-prefixed relation field ignored; cleanup verified (Execution 2562; 2026-10-15)
 
 - T-250 used the exact saved synthetic T-249 fixture with exactly one fixture delta: added `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"` to `asset_catalog_to_service_catalog`. Existing `related_product="قطعه مرتبط D2"`, `SERVICE_CATALOG_CATEGORY="سرویس عمومی"`, and `SERVICE_CATALOG_CAR="مدل X7"` remained unchanged.
