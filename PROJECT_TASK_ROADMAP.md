@@ -7,11 +7,11 @@ Updated: 2026-10-15 after T-282 filter-builder matrix and T-281 safety audit.
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
 - **Groups with scoped positive evidence:** 13/18 (72.2% evidence coverage): 11 of 13 Answer System gates have scoped passing evidence; Retrieval A and E have scoped passes. This is goal-group evidence coverage, not production readiness.
 - **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, plus Retrieval areas B, C and D. Gate 13 and Retrieval E have scoped fixed-comparison PASS from T-279; Retrieval A is a historical snapshot-bounded PASS from T-280.
-- **Executable base-phase tasks defined:** 10 (R-274 through R-283); five PASS (R-274, R-275, R-277, R-279, R-280), three PARTIAL (R-276, R-281, R-282), one BLOCKED (R-278), and one IN_PROGRESS (R-283 evidence closeout).
-- **BLOCKED / NOT_STARTED at acceptance-group level:** No entire acceptance group is wholly BLOCKED or NOT_STARTED; blocked/partial items remain scoped task areas. Five goal groups remain PARTIAL; R-283 is in progress as documentation/evidence reconciliation.
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); six PASS (R-274, R-275, R-277, R-279, R-280, R-283), three PARTIAL (R-276, R-281, R-282), one BLOCKED (R-278), zero IN_PROGRESS.
+- **BLOCKED / NOT_STARTED at acceptance-group level:** No entire goal group is wholly BLOCKED or NOT_STARTED; five goal groups remain PARTIAL. R-283 documentation/evidence reconciliation is complete; residual execution-level limits remain explicit.
 - **Progress calculation:** 13 ÷ 18 = 72.2% of goal groups have at least scoped passing evidence (11 Answer System gates + Retrieval A and E); 5/18 remain PARTIAL. Task status is distinct: 5/10 PASS, 3/10 PARTIAL, 1/10 BLOCKED, 1/10 IN_PROGRESS. Neither ratio is production readiness.
-- **Main dependencies:** R-278 remains BLOCKED because no additional-domain adapter exists; R-281 remains PARTIAL because safe live top-3/top-10 expansion is unavailable; R-282 remains PARTIAL because 52/52 pinned filter-builder/parser assertions do not prove live Qdrant behavior. R-283 reconciles these exact limits and evidence without release claims.
-- **Highest-value next task:** **R-283 / T-283 — evidence-based acceptance closeout**. T-282's safe builder/parser matrix and T-281's live-query safety boundary are documented; remaining claims must stay bounded to their evidence.
+- **Main dependencies:** R-278 remains BLOCKED because no additional-domain adapter exists; R-281 remains PARTIAL because safe live top-3/top-10 expansion is unavailable; R-282 remains PARTIAL because 52/52 pinned builder/parser assertions do not prove live Qdrant behavior. R-276 parent-caller testing likewise needs supported HTTP isolation. No further live test is safe until a read-only n8n state refresh succeeds and a supported invocation boundary is confirmed.
+- **Highest-value next action:** perform a read-only refresh of the main workflow state when the n8n connector responds, then select a test only if a safe supported route is available. Do not unpin HTTP, invoke parent callers with live gateways, or invent an extra-domain adapter.
 
 ## Status vocabulary
 
@@ -149,12 +149,12 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-283
 - **Title:** Reconcile all Answer System gates, Retrieval areas, task statuses and scope limits into one readiness decision.
 - **Project goal:** All 9 success principles; all 13 Answer System gates; Retrieval Baseline A–E.
-- **Status:** IN_PROGRESS — reconciling all 18 goal groups and ten task states against current evidence
+- **Status:** PASS (documentation/evidence scope); fresh live n8n state refresh separately unverified
 - **Existing evidence:** `ACCEPTANCE_MATRIX_STATUS.md`, this roadmap, `TEST_INDEX.md`, `SESSION_LOG.md`, all linked execution and snapshot artifacts.
-- **Exact gap:** The project has scoped passes and partial branches; there is no final evidence-based closure review resolving each open task and recording remaining limitations.
-- **Next action:** Reconcile completed tasks to actual raw execution outputs/assertions and cleanup snapshots; update the acceptance matrix, task roadmap, current state and test index without inflating status based solely on execution count.
+- **Exact gap:** Closed for evidence reconciliation: all 18 goal groups, nine success principles, ten task states and residual limitations are recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. Five goal groups remain PARTIAL and R-278 remains BLOCKED; these are not silently marked PASS.
+- **Next action:** Completed and recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`, with updates to tracker, roadmap, matrix, current state, test index and next-action handoff. The fresh live workflow read failed internally and is explicitly not claimed.
 - **Definition of Done:** Every one of the 18 goal groups has a PASS/PARTIAL/BLOCKED/DEFERRED/OUT_OF_SCOPE status and linked evidence; every partial item has a concrete residual gap or explicit accepted limitation; every in-scope test has Test ID, Execution ID, assertion results, cleanup status, and baseline parity; CRM history remains deferred until real data exists; technical_specs and prohibited external actions remain out of scope; no workflow publication or real send is implied.
-- **Dependencies:** All in-scope R-274–R-282 tasks resolved or explicitly BLOCKED/accepted as limits.
+- **Dependencies:** All R-274–R-282 tasks have PASS, PARTIAL or BLOCKED status with linked evidence and explicit limits.
 - **Risk / limitation:** Closeout is evidence readiness for the current base phase, not authorization to publish or send messages.
 
 ## Explicitly deferred / outside the current base phase
