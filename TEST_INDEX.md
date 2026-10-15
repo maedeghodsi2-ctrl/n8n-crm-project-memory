@@ -1,4 +1,10 @@
-## Latest checkpoint — T-270 PASS: six requested fields covered once across two configured domains (Execution 2583)
+## Latest checkpoint — T-271 PASS: eight-part long/multipart Answer System request (Execution 2584)
+
+- PASS 21/21. Eight facts across workspace/course_session each covered once; source IDs `SYNTH-WS-T271-R1` and `SYNTH-COURSE-T271-R1` attributed to the correct fields; room capacity 8, course capacity 16 and open seats 7 distinguished; correct units and exact recorded start time.
+- `answer_status=complete`, Guard passed; no live lookup or external side effects. Cleanup PASS at `2b0f762a-f8d4-4e1f-b273-0a546b691a0c`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact graph parity.
+- Evidence: the four `backups/bale_crm_2_t271_*` files named in `CURRENT_STATE.md`.
+
+## Prior checkpoint — T-270 PASS: six requested fields covered once across two configured domains (Execution 2583)
 
 - PASS 20/20 after correcting two flawed assertion-oracle checks without re-running Execution 2583. Six facts: workspace hourly rate/capacity/facilities; course open seats/total capacity/start time. Correct source IDs/fields attributed; no conflation between room capacity 8, class capacity 16 and open seats 7.
 - `answer_status=complete`, Guard passed, all requested parts covered once. No live retrieval or external write/send ran. Cleanup PASS at `86bbd992-4e69-4c46-b733-c2aaf46b1aa3`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact node/connection parity.
