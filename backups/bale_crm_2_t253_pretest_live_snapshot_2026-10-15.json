@@ -1,6 +1,6 @@
 {
-  "captured_at": "2026-10-15T05:54:38.353Z",
-  "purpose": "Fresh T-253 pretest snapshot. Confirms clean live state after T252 and documents acceptance-goal linkage before one-variable test.",
+  "captured_at": "2026-10-15T05:55:33.664Z",
+  "purpose": "Fresh T-253 full live snapshot before staging. Current live matches clean T-252 graph/code baseline.",
   "workflow": {
     "id": "5JoiNHqrA5YFLnYS",
     "name": "bale_crm 2",
@@ -2459,172 +2459,178 @@
   },
   "preflight": {
     "workflowId": "5JoiNHqrA5YFLnYS",
-    "workflowName": "bale_crm 2",
+    "name": "bale_crm 2",
     "versionId": "31a30411-4be3-4013-84bd-9364c4c9f818",
     "updatedAt": "2026-10-15T05:03:22.882Z",
     "active": false,
     "activeVersionId": null,
     "triggerCount": 0,
     "nodeCount": 72,
-    "edges": {
-      "total": 90,
-      "byType": {
-        "main": 75,
-        "ai_languageModel": 15
-      },
-      "connectionObjects": 71
-    },
-    "bothTempsDisabled": true,
+    "tempNodesDisabled": true,
     "nodeParity": true,
     "nodeDiffs": [],
     "connectionParity": true,
     "connectionDiffs": []
   },
-  "projectGoalReference": {
-    "source": "ANSWER_SYSTEM_DESIGN.md",
-    "goal": "Base version must only emit supported/configured filters and not invent unsupported facts or behavior.",
-    "acceptanceDimensions": [
-      "1. یک درخواست سادهٔ محصول با یک یا چند رکورد معتبر.",
-      "2. یک درخواست سادهٔ خدمت با فیلدهای موردنیاز.",
-      "3. درخواست چنددامنه‌ای محصول+خدمت؛ همهٔ زیرسؤال‌ها پوشش داده شوند.",
-      "4. درخواست محصول/خدمت با فیلتر دقیق و هیچ نتیجهٔ منطبق؛ پاسخ باید empty را درست توضیح دهد.",
-      "5. lookup error؛ پاسخ نباید نتیجهٔ ساختگی یا «ناموجود» بسازد.",
-      "6. یک دامنه success و دامنهٔ دیگر error/empty؛ قسمت معتبر حفظ و بخش ناموفق روشن شود.",
-      "7. درخواست follow-up کوتاه مانند «قیمتش؟» با context قبلی مشخص؛ مرجع به‌درستی وصل شود.",
-      "8. follow-up واقعاً مبهم با چند مرجع ممکن؛ clarification به‌جای حدس.",
-      "9. پیام غیرتجاری/سلام؛ پاسخ طبیعی بدون retrieval اضافه.",
-      "10. کنترل واحد پول، موجودی، زمان‌بندی، رزرو و قابلیت‌هایی که منبع تأیید نکرده است.",
-      "11. یک پاسخ طولانی یا چندبخشی: همهٔ درخواست‌های صریح پوشش داده شوند و تکرار کم باشد.",
-      "12. ورودی‌های مختلف با زبان و ساختار متفاوت، بدون hard-code دامنه/مقادیر کسب‌وکار در prompt.",
-      "13. کاهش context در حداقل یک سناریوی ثابت: کیفیت نباید بدتر شود و میزان صرفه‌جویی با معیار صحیح ثبت شود."
-    ],
-    "recordedCoverageSearch": [
-      {
-        "term": "incoming task filters",
-        "count": 0
-      },
-      {
-        "term": "task.filters",
-        "count": 0
-      },
-      {
-        "term": "unsupported task filter",
-        "count": 0
-      },
-      {
-        "term": "unknown filter",
-        "count": 0
-      },
-      {
-        "term": "unsupported filters",
-        "count": 2
-      },
-      {
-        "term": "unsupported filter",
-        "count": 2
-      }
-    ],
-    "conclusion": "T-253 checks a generic Enforcer contract subcase under the broader acceptance objective; this test is not the end of project validation."
-  },
   "test": {
     "id": "T253",
     "status": "pretest_ready",
-    "hypothesis": "Unsupported keys present directly in incoming task.filters must be removed while configured filters and relation-derived canonical filters survive.",
-    "executionCheck": {
-      "recentExecutions": [
-        {
-          "id": "2564",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-15T05:02:36.500Z",
-          "stoppedAt": "2026-10-15T05:02:36.623Z",
-          "waitTill": null
+    "hypothesis": "An unsupported key already present in incoming task.filters should be removed by Enforcer while configured filters remain intact.",
+    "singleSemanticDelta": {
+      "path": "tasks[0].filters",
+      "addedKey": "UNRECOGNIZED_FILTER",
+      "addedValue": "SHOULD_NOT_APPEAR"
+    },
+    "fixture": {
+      "User_ID": "synthetic-t253",
+      "User_Message": "Synthetic relation-scoring guard: the request mentions T251_ALLOWED_CATEGORY_TOKEN and T251_UNKNOWN_TOKEN for a generic regression test.",
+      "User_Profile": "synthetic_t253",
+      "output": "{\"tasks\":[{\"domain\":\"service_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Synthetic relation-rule scoring isolation\",\"filters\":{\"related_product\":\"قطعه مرتبط D2\",\"UNRECOGNIZED_FILTER\":\"SHOULD_NOT_APPEAR\"}}],\"optional_domains\":[]}",
+      "customer_exists": false,
+      "customer_status": "new",
+      "crm_rows": 0,
+      "flow": "synthetic_test",
+      "action": "t253_unsupported_filter_already_present_in_task",
+      "reason": "synthetic_regression_only",
+      "customer_context": {
+        "metadata": {
+          "test_only": true
         },
-        {
-          "id": "2563",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-15T04:59:38.930Z",
-          "stoppedAt": "2026-10-15T04:59:39.234Z",
-          "waitTill": null
-        },
-        {
-          "id": "2562",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-15T04:44:39.436Z",
-          "stoppedAt": "2026-10-15T04:44:39.731Z",
-          "waitTill": null
-        },
-        {
-          "id": "2561",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-15T03:52:52.024Z",
-          "stoppedAt": "2026-10-15T03:52:53.046Z",
-          "waitTill": null
-        },
-        {
-          "id": "2560",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-14T23:52:42.580Z",
-          "stoppedAt": "2026-10-14T23:52:43.537Z",
-          "waitTill": null
-        },
-        {
-          "id": "2559",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-14T23:46:10.426Z",
-          "stoppedAt": "2026-10-14T23:46:11.136Z",
-          "waitTill": null
-        },
-        {
-          "id": "2558",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-14T23:41:02.937Z",
-          "stoppedAt": "2026-10-14T23:41:04.033Z",
-          "waitTill": null
-        },
-        {
-          "id": "2557",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-14T23:36:13.439Z",
-          "stoppedAt": "2026-10-14T23:36:14.287Z",
-          "waitTill": null
-        },
-        {
-          "id": "2556",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "error",
-          "mode": "manual",
-          "startedAt": "2026-10-14T23:30:51.921Z",
-          "stoppedAt": "2026-10-14T23:30:52.459Z",
-          "waitTill": null
-        },
-        {
-          "id": "2555",
-          "workflowId": "5JoiNHqrA5YFLnYS",
-          "status": "success",
-          "mode": "manual",
-          "startedAt": "2026-10-14T23:24:23.830Z",
-          "stoppedAt": "2026-10-14T23:24:24.409Z",
-          "waitTill": null
+        "facts": {},
+        "preferences": {},
+        "recent_turns": {
+          "count": 0,
+          "items": []
         }
-      ],
-      "latest": "2564",
-      "latestIs2564": true
-    }
+      },
+      "business_id": "SYNTH-T253",
+      "business_type": "reference_catalog",
+      "business_config": {
+        "business_id": "SYNTH-T253",
+        "business": {
+          "name": "Synthetic Generic Catalog Regression",
+          "type": "reference_catalog",
+          "category": "test"
+        },
+        "data_sources": {
+          "asset_catalog": {
+            "source_name": "synthetic_asset_catalog",
+            "source": "synthetic_asset_catalog"
+          },
+          "service_catalog": {
+            "source_name": "synthetic_service_catalog",
+            "source": "synthetic_service_catalog"
+          },
+          "policy_catalog": {
+            "source_name": "synthetic_policy_catalog",
+            "source": "synthetic_policy_catalog"
+          }
+        },
+        "domain_configs": {
+          "asset_catalog": {
+            "source": "synthetic_asset_catalog",
+            "record_id": "Asset_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Asset_ID",
+              "Name"
+            ],
+            "task_types": [
+              "search"
+            ]
+          },
+          "service_catalog": {
+            "source": "synthetic_service_catalog",
+            "record_id": "Service_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "category",
+              "car",
+              "related_product"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Service_ID",
+              "Name",
+              "Category",
+              "Car",
+              "Related_Product"
+            ],
+            "task_types": [
+              "search"
+            ]
+          },
+          "policy_catalog": {
+            "source": "synthetic_policy_catalog",
+            "record_id": "Policy_ID",
+            "retrieval": {
+              "mode": "synthetic_search"
+            },
+            "filter_fields": [
+              "Name"
+            ],
+            "optional_filter_fields": [],
+            "result_fields": [
+              "Policy_ID",
+              "Name"
+            ],
+            "task_types": [
+              "search"
+            ]
+          }
+        },
+        "field_mappings": {
+          "asset_catalog": {
+            "Name": "Name"
+          },
+          "service_catalog": {
+            "Category": "category",
+            "Car": "car",
+            "Related_Product": "related_product"
+          },
+          "policy_catalog": {
+            "Name": "Name"
+          }
+        },
+        "relation_rules": {
+          "asset_catalog_to_service_catalog": [
+            {
+              "SERVICE_CATALOG_CATEGORY": "T251_ALLOWED_CATEGORY_TOKEN",
+              "SERVICE_CATALOG_CAR": "T251_SHARED_CAR"
+            },
+            {
+              "SERVICE_CATALOG_CATEGORY": "T251_OTHER_CATEGORY",
+              "SERVICE_CATALOG_CAR": "T251_SHARED_CAR",
+              "SERVICE_CATALOG_UNRECOGNIZED_FIELD": "T251_UNKNOWN_TOKEN"
+            }
+          ]
+        },
+        "indexer_configs": {},
+        "capabilities": {
+          "domains": [
+            "asset_catalog",
+            "service_catalog",
+            "policy_catalog"
+          ]
+        }
+      }
+    },
+    "expected": {
+      "exactlyOneServiceRequiredTask": true,
+      "related_product": "قطعه مرتبط D2",
+      "category": "T251_ALLOWED_CATEGORY_TOKEN",
+      "car": "T251_SHARED_CAR",
+      "unsupportedFilterAbsent": true,
+      "noDownstreamExecution": true
+    },
+    "acceptanceObjective": "Answer System Design v0.5 base contract: only configured filters, no invented business behavior; this is a deterministic guard subcase, not project closeout."
   }
 }
