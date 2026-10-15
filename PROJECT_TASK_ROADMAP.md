@@ -7,11 +7,11 @@ Updated: 2026-10-15 after T-280 / paired historical Execution 2102 audit.
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
 - **Groups with scoped positive evidence:** 13/18 (72.2% evidence coverage): 11 of 13 Answer System gates have scoped passing evidence; Retrieval A and E have scoped passes. This is goal-group evidence coverage, not production readiness.
 - **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, plus Retrieval areas B, C and D. Gate 13 and Retrieval E have scoped fixed-comparison PASS from T-279; Retrieval A is a historical snapshot-bounded PASS from T-280.
-- **Executable base-phase tasks defined:** 10 (R-274 through R-283); five PASS (R-274, R-275, R-277, R-279, R-280), one PARTIAL (R-276; parent callers blocked by live HTTP side-effect risk), and four NOT_STARTED (R-278, R-281, R-282, R-283).
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); five PASS (R-274, R-275, R-277, R-279, R-280), one PARTIAL (R-276; parent caller sub-scope blocked by possible live HTTP), one BLOCKED (R-278; no additional configured-domain adapter), and three NOT_STARTED (R-281, R-282, R-283).
 - **BLOCKED / NOT_STARTED at acceptance-group level:** 0 acceptance groups are wholly BLOCKED and 0 are wholly NOT_STARTED in the source matrix; this does not erase R-276's blocked parent-caller sub-scope. Five goal groups remain PARTIAL and four executable tasks remain unstarted.
 - **Progress calculation:** 13 ÷ 18 = 72.2% of goal groups have at least a scoped passing result (11 Answer System gates + Retrieval A + E); the remaining 5/18 are PARTIAL. Task closure is separate: 5/10 tasks PASS, 1/10 PARTIAL with a blocked sub-scope, 4/10 NOT_STARTED. Neither ratio is a production-readiness percentage.
-- **Main dependencies:** R-277 confirms mixed-domain Answer System permutations; R-276 parent callers remain partial/blocked until safe mock/pin isolation exists. Next is R-278's configured-domain genericity probe. R-281 needs grounded source/index candidates (R-280 provides only a 2026-10-10 snapshot); R-283 requires remaining in-scope tasks to be closed or explicitly limited.
-- **Highest-value next task:** **R-278 / T-278 — configuration-driven genericity on an additional configured domain**. Answer System gate 12 and Retrieval D remain partial; advance them using existing configuration only, without live production lookups or new architecture.
+- **Main dependencies:** R-278 is BLOCKED for end-to-end extra-domain coverage: T-256 only proves terminal Enforcer alias mapping on a synthetic fixture and no additional configured adapter exists. Next is R-282's structured-filter matrix using the existing Product Indexer in test mode with all HTTP nodes pinned. R-281's live ranking claims remain separate from pinned query-construction tests; R-283 depends on remaining in-scope tasks being closed or explicitly limited.
+- **Highest-value next task:** **R-282 / T-282 — expand the exact structured-filter matrix**. It can advance request/filter construction using the existing Product Indexer in test mode with all HTTP nodes pinned. This proves builder/parser contracts only, not live Qdrant ranking or exact-match behavior.
 
 ## Status vocabulary
 
@@ -84,10 +84,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-278
 - **Title:** Verify field mapping, aliases, units, and relations remain driven by configuration outside product/service-specific assumptions.
 - **Project goal:** Answer System gate 12; Retrieval Baseline area D; success principles 2, 4, 7.
-- **Status:** NEXT — inspect existing domain config/adapters before selecting a synthetic fixture
-- **Existing evidence:** T-202–T-205 source/config checks; T-231–T-256 relation enforcement; T-256/Execution 2568 tested `policy_catalog`; T-264–T-271 exercised `workspace` and `course_session` in the answer layer.
-- **Exact gap:** Different parts of genericity have passed separately, but end-to-end alias/source/field/unit/relation behavior across an additional configured domain/adapter is not established.
-- **Next action:** Select a configured synthetic domain with an existing adapter and declared schema; use fields, units, and alias keys drawn solely from its config. Avoid product/service/automotive vocabulary in both the fixture and expected output where the selected domain does not use it.
+- **Status:** BLOCKED — no existing non-Product/Service retrieval/index adapter is available; T-256 covers terminal Enforcer mapping only
+- **Existing evidence:** T-256 / Execution 2568 proves `POLICY_CATALOG_NAME`→`Name=Policy Z1` in the synthetic terminal `Enforce Configured Relation Filters` path only. Read-only adapter inventory: `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json`.
+- **Exact gap:** `policy_catalog` and `asset_catalog` exist only in the synthetic T-256 fixture (`retrieval.mode=synthetic_search`, empty `indexer_configs`). The main graph has no additional-domain caller; the available Product Indexer accepts only Product/Service, and workflow search found no extra-domain adapter. End-to-end proof would require new adapter/architecture, outside this phase.
+- **Next action:** Wait for an existing authorized adapter to become available. Do not create one or broaden Product Indexer. Continue with R-282.
 - **Definition of Done:** Query-to-domain ownership correct; only configured fields/aliases and relation targets emitted; values/units/source IDs preserved; unsupported filters removed; no product/service-specific prompt keys or wording leaked; negative unsupported-domain control fails closed; cleanup parity passes.
 - **Dependencies:** Use accepted Enforcer tests T-250–T-256 and answer-layer tests T-264–T-271 as controls; new fixture/schema selection must be verified before execution.
 - **Risk / limitation:** Generic contracts do not automatically prove every adapter or external data source is connected.
@@ -223,6 +223,6 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 
 ## Live checkpoint handoff
 
-At current handoff, clean live baseline is workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP route and Knowledge Builder route restored, Response Guard disconnected. T-277 / Executions 2602–2604 PASS 35/35; post-cleanup snapshot proves exact parity with the T-277 pretest graph.
+The clean main workflow remains `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP and Knowledge Builder routes restored, and Response Guard disconnected. T-277 passed 35/35 across existing executions 2602–2604; the post-cleanup snapshot proves exact parity. T-278 is BLOCKED based on the read-only audit `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json`.
 
-**Next operation:** R-278/T-278. Read T-256 `policy_catalog` configuration evidence and inspect actually configured domain adapters before choosing a synthetic isolated genericity fixture; do not assume a fixture-only domain is supported.
+**Next operation:** R-282/T-282. Test query-filter construction with the existing Product Indexer in test mode and every HTTP node pinned; do not modify/publish the Indexer, and do not claim that pinned results prove live Qdrant matching or ranking.
