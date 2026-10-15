@@ -1,4 +1,10 @@
-## Latest checkpoint — T-268 PARTIAL FAIL: end-to-end context reduction not demonstrated (Execution 2581)
+## Latest checkpoint — T-269 PASS: successful domain retained beside required domain retrieval error (Execution 2582)
+
+- PASS 17/17. Workspace `Hourly_Rate=250000` survived with `SYNTH-WS-T269-R1`; failed course_session `Available_Seats` stayed unresolved; error did not become valid empty/no-match or an unavailability claim. `answer_status=partial`, Guard `review_required`.
+- No live lookup or external write/send nodes ran. Cleanup PASS at `ff687650-6264-443c-9f1d-a0fb0e7394e4`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact graph parity.
+- Evidence: `backups/bale_crm_2_t269_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t269_preexecution_partial_domain_error_2026-10-15.json`; `backups/bale_crm_2_t269_execution2582_precleanup_2026-10-15.json`; `backups/bale_crm_2_t269_execution2582_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-268 PARTIAL FAIL: end-to-end context reduction not demonstrated (Execution 2581)
 
 - The two nonrequested evidence placeholders were omitted and response quality remained intact on the four-part T-267 fixture. But writer-context characters grew 9540→9794 (+254); response-writer prompt tokens grew 4255→4304 (+49). LLM-generated preceding fields varied, so the size criterion is not met.
 - Change reverted. Cleanup PASS at `e5b4a8f5-399e-484a-b3d4-0b66dfbda56a`, exact node/connection parity with clean T-266 baseline, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled.
