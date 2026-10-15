@@ -1,6 +1,6 @@
 # Acceptance Matrix Status — CRM Answer System
 
-Updated: 2026-10-15 (T-266 added). This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
+Updated: 2026-10-15 (T-267 added). This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
 
 ## Status definitions
 
@@ -23,7 +23,7 @@ Updated: 2026-10-15 (T-266 added). This tracker derives from `ANSWER_SYSTEM_DESI
 | 8 | Genuinely ambiguous follow-up with several possible referents asks clarification rather than guessing | **PASS (narrow)** | T-098 ambiguous reference; T-113 / Execution 2388 asked one clarification without exposing candidate prices. More variants are still useful. |
 | 9 | Social/greeting message replies naturally without unnecessary retrieval | **PASS (scoped)** | T-260/Execution 2573 exposed a correct direct_reply classification but no response; T-261/2574 exposed stale formatter data and an unnecessary Knowledge Builder/answer path. T-262/Execution 2575 verified «سلام، در خدمتم.» without Knowledge Builder/retrieval/sender (14/14); T-263/2576 verified planner-positive control still works (10/10). Existing T-099/T-105/T-132 issues are now covered for the scoped greeting-only path, though broader casual intent variations and actual messaging remain out of scope. |
 | 10 | Currency, inventory, duration/availability and unconfirmed booking/scheduling capability claims | **PARTIAL (booking boundary PASS, other subcases open)** | T-088, T-121–T-124 currency/number formatting; T-112/T-116–T-120 availability/inventory/error/empty; T-265 Execution 2578 found silent omission of a reservation request (12/14); T-266 Execution 2579 PASS 16/16 after a generic Guard fix: preserves Available_Seats=7, explicitly states no booking capability/no reservation made, sets partial, leaves booking_request unresolved, and requests review. Other currency/inventory/duration cases remain partial; actual reservation/payment/scheduling execution is out of base scope. |
-| 11 | Long/multipart request covers all explicit parts with low duplication | **PARTIAL** | T-100 multipart product+service; T-130 complementary missing fields; T-142 truncation; T-264/Execution 2577 PASS 15/15 on a two-part `workspace`+`course_session` query with distinct units and source IDs. T-143 and longer/three-plus-part requests remain open; no universal coverage claim. |
+| 11 | Long/multipart request covers all explicit parts with low duplication | **PARTIAL (four-part representative case PASS)** | T-100 multipart product+service; T-130 complementary missing fields; T-142 truncation; T-264/Execution 2577 PASS 15/15 on two parts; T-267/Execution 2580 PASS 20/20 on four parts across `workspace`+`course_session`, with each field once and per-domain source attribution. T-143 and genuinely long/three-plus-intent phrasing remain open; no universal coverage claim. |
 | 12 | Varied language and request structures without domain/business hardcoding | **PARTIAL** | T-101 English two-product request; T-104 unpunctuated Persian; T-123 localized number formats; T-202–T-205 source/domain config checks; T-256 `policy_catalog` Enforcer genericity; T-264 answer-layer genericity across configured `workspace` and `course_session` domains (15/15). Broader domain adapters/config combinations remain unproven. |
 | 13 | Context reduction with response quality preserved in a controlled repeat | **PARTIAL** | Retrieval Baseline records Task Generator input 2591→2286 characters, and query-builder prompt 2233→1445 characters with follow-up evidence. These are character proxies, not true token counts; controlled quality non-regression needs a fixed comparison pair. |
 
@@ -37,7 +37,7 @@ Updated: 2026-10-15 (T-266 added). This tracker derives from `ANSWER_SYSTEM_DESI
 | D. Config-driven relation rules and genericity | **PASS on examples / PARTIAL universal genericity** | Original relation scenarios T-2188/T-2194/T-2203; relation tests T-231–T-256. T-256 added a policy_catalog alias test. Future domain/adapter combinations are not proven by these cases. |
 | E. Context/token optimization | **PASS on representative character proxy / PARTIAL token evidence** | T-2191/T-2200 context gating and T-2197/T-2212 follow-up query behavior; four direct-request JSON snippets 4596→2613 characters (−43.1%). Provider token counts were not available, and response quality must remain stable under fixed comparison. |
 
-## Latest gate update — T-266 PASS
+## Latest gate update — T-267 PASS
 
 Acceptance item 5 now passes on the tested product/service answer path, including an explicit regression where the Writer emitted a no-match phrase despite required retrieval status error. Response Guard replaced it; see the T-259 evidence snapshots.
 
