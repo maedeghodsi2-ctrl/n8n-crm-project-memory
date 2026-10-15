@@ -1,3 +1,13 @@
+## Latest Answer System acceptance result — T-272 PASS: integrated partial/truncated coverage (Execution 2585; 2026-10-15)
+
+T-272 replayed the exact historical T-142/T-143 fixture: six matching IDs, five visible records with Price=89000, one omitted record. PASS 16/16. Product Evidence preserved 6/5/truncated and `incomplete_coverage`, without the omitted candidate; CRM suppressed the unrelated brand question; Strategy and Writer stayed `partial`; Guard disclosed incomplete results and returned `review_required`. Price was sourced only to visible R1–R5 and omitted price was not invented. This confirms the T-144 CRM and T-145 Strategy fixes compose with the present Guard. No live lookup/external writes ran. Cleanup restored exact T-271 clean graph (72 nodes/91 edges, inactive/unpublished, TEMP disabled). Evidence is stored in four `backups/bale_crm_2_t272_*` files.
+
+## Next acceptance probe — T-273
+
+Re-run the stored T-124 synthetic envelope as a focused regression on current Guard behavior: retrieval partial, one matching row Price=89000 / Inventory=4, and `price_currency_unit=null`. No code or prompt changes. Assert the numeric price and inventory stay source-backed; no `تومان`/currency is appended to 89000; missing currency is explicitly disclosed and alone remains unresolved as `price_currency_unit`; answer stays `partial`, Guard `review_required`, and partial-coverage caveat must not say the known numeric price itself is unconfirmed. This tests acceptance matrix item 10 after later Guard additions.
+
+---
+
 ## Latest Answer System acceptance result — T-271 PASS: eight-part long/multipart answer coverage (Execution 2584; 2026-10-15)
 
 T-271 tested one long Persian request with eight fact requests across workspace and course_session. PASS 21/21; each fact was reported once with correct units/values and evidence IDs `SYNTH-WS-T271-R1` / `SYNTH-COURSE-T271-R1`. Room capacity 8, course total capacity 16 and open seats 7 remained distinct; exact start time `جمعه ۱۷:۰۰`; status complete, Guard passed. No live retrieval or external write ran. Cleanup restored exact T-270 clean graph parity (72 nodes/91 edges; inactive/unpublished, TEMP disabled). Evidence lives in four `backups/bale_crm_2_t271_*` files.
