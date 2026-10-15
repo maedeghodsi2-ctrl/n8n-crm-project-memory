@@ -1,3 +1,13 @@
+## Latest Answer System acceptance result — T-270 PASS: six-part mixed-domain answer coverage (Execution 2583; 2026-10-15)
+
+T-270 increased the prior four-part case to six explicit source-backed fields: `workspace.Hourly_Rate=250000`, room `Capacity=8`, `Facilities=[وایت‌برد، نمایشگر]`; course-session `Available_Seats=7`, total `Capacity=16`, `Starts_At=جمعه ۱۷:۰۰`. PASS 20/20 after correcting two assertion-oracle errors without rerunning Execution 2583. All six parts were reported once; evidence was attributed to `SYNTH-WS-T270-R1` and `SYNTH-COURSE-T270-R1`; three counts remained distinct; answer complete and Guard passed. No live retrieval/write ran. Cleanup restored exact T269 clean graph parity, leaving 72 nodes / 91 edges, inactive/unpublished and TEMP disabled. Evidence lives in four `backups/bale_crm_2_t270_*` files.
+
+## Next acceptance probe — T-271
+
+Matrix item 11 stays **PARTIAL**: the six-part test passes, but longer/multipart requests still need representative coverage. Use the same two static rows and request eight source-backed parts: room name, hourly rate, room capacity, room facilities; course name, available seats, course total capacity, exact recorded start time. Assert each once with correct evidence and no duplicate facts or numeric/semantic conflation. Static fixture only; no prompt changes unless an observed failure demands one.
+
+---
+
 ## Latest Answer System acceptance result — T-269 PASS: mixed-domain success plus required retrieval error (Execution 2582; 2026-10-15)
 
 T-269 exercised a static mixed-domain envelope: workspace success with `Hourly_Rate=250000` and record `SYNTH-WS-T269-R1`, while required course_session retrieval returned error and zero records. PASS 17/17. The successful workspace price was answered and cited; the failed `Available_Seats` request stayed unresolved; Guard disclosed the retrieval error, preserved `partial` status and `review_required`, and did not present the failed lookup as a valid no-match. No live retrieval or external writes ran. Cleanup restored exact 72-node/91-edge parity and left workflow inactive/unpublished. Evidence is in the four `backups/bale_crm_2_t269_*` files.
