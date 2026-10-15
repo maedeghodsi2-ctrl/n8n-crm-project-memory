@@ -1,0 +1,50 @@
+# Acceptance Matrix Status — CRM Answer System
+
+Updated: 2026-10-15. This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
+
+## Status definitions
+
+- **PASS (scoped):** the cited recorded scenario met its assertions; it does not prove all variants of that scenario.
+- **PARTIAL:** there is useful runtime evidence but at least one stated branch or quality condition remains open.
+- **DEFERRED / OUT OF SCOPE:** explicitly excluded until its prerequisite or a separate approval is present.
+- Acceptance closure requires input, expected output, actual output, Test ID, Execution ID and cleanup/read-back evidence. A successful execution status alone is not a PASS.
+
+## Answer System acceptance matrix v0.1 — 13 gates
+
+| # | Acceptance scenario | Status | Existing evidence and remaining gap |
+|---:|---|---|---|
+| 1 | Simple product request with one or more valid records | **PASS (scoped)** | T-114 generic retail request; T-141 known-price regression; T-128–T-131 multi-product attribution. This is not a full product-catalog coverage claim. |
+| 2 | Simple service request with required fields | **PASS (scoped)** | T-107 service price + duration; T-094 mixed-domain service attribution; relation preservation/enforcement tests T-2188 onward. Service source coverage is separately governed by Retrieval Baseline A. |
+| 3 | Product + service request, every explicit sub-question covered | **PASS WITH LIMITATIONS** | T-094/T-095 successful mixed-domain baselines; T-096 and T-127 partial/error variants. Specificity of caveats and every multi-intent combination are not exhaustive. |
+| 4 | Exact filter with no matching product/service; empty explained correctly | **PARTIAL** | Retrieval-level empty product T-083; answer-level product empty/no-match T-116. **Open:** service-only empty/no-match response. Next test T-257. |
+| 5 | Lookup error must not become fabricated result or empty/no-match | **PASS (product scope)** | T-084 controlled retrieval error; T-117 failed then Execution 2396 passed at answer level. Individual fault injection for all six lookup callers is not complete. |
+| 6 | One domain succeeds while another is error/empty; valid portion retained | **PASS WITH LIMITATIONS** | T-096 / Execution 2359 product success + required service lookup error; T-127 source-backed facts under partial service retrieval. A minor overbroad service caveat was recorded. |
+| 7 | Short follow-up such as «قیمتش؟» with one clear prior referent | **PASS (narrow)** | Query-builder T-080 and answer-level T-097 demonstrate clear-reference cases. Broad reference types and longer histories remain open. |
+| 8 | Genuinely ambiguous follow-up with several possible referents asks clarification rather than guessing | **PASS (narrow)** | T-098 ambiguous reference; T-113 / Execution 2388 asked one clarification without exposing candidate prices. More variants are still useful. |
+| 9 | Social/greeting message replies naturally without unnecessary retrieval | **PARTIAL** | T-099 greeting-only path PASS WITH LIMITATIONS; T-105 noted disconnected direct-reply output; T-132 recorded an orchestration/branch concern. Reconcile current routing before closure. |
+| 10 | Currency, inventory, duration/availability and unconfirmed booking/scheduling capability claims | **PARTIAL** | T-088, T-121–T-124 currency/number formatting; T-112/T-116–T-120 availability/inventory/error/empty boundaries. Real reservation, purchase, payment or scheduling execution is out of base scope; claims must remain capability-bound. |
+| 11 | Long/multipart request covers all explicit parts with low duplication | **PARTIAL** | T-100 multipart product+service; T-130 complementary missing fields; T-142 truncation coverage. T-143 exposed limits in full answer coverage; repeat with representative long/multi-intent cases. |
+| 12 | Varied language and request structures without domain/business hardcoding | **PARTIAL** | T-101 English two-product request; T-104 unpunctuated Persian; T-123 localized number formats; T-202–T-205 source/domain config checks; T-256 proves Enforcer alias genericity on policy_catalog only. End-to-end new-domain genericity is not proven. |
+| 13 | Context reduction with response quality preserved in a controlled repeat | **PARTIAL** | Retrieval Baseline records Task Generator input 2591→2286 characters, and query-builder prompt 2233→1445 characters with follow-up evidence. These are character proxies, not true token counts; controlled quality non-regression needs a fixed comparison pair. |
+
+## Retrieval Baseline acceptance areas A–E
+
+| Area | Status | Evidence / open condition |
+|---|---|---|
+| A. Source/index data coverage and freshness | **PASS with snapshot boundary** | Product IDs 1001–1020 read-back; service snapshot 50 rows / 50 points, IDs 2001–2050 and no key-field mismatch in the recorded snapshot. This is snapshot evidence, not live perpetual freshness. |
+| B. Semantic search without filters | **PASS on smoke set / PARTIAL specificity** | Four product queries T-2168–T-2171 and three service queries T-2172/T-2174/T-2175 produced expected high-ranked targets. The query sample is narrow; semantic rank is not exhaustive truth. |
+| C. Exact structured filters | **PASS in tested cases / PARTIAL as universal claim** | Product brand/vehicle/category/numeric filters and service vehicle/category/attribute/related_product tests exist; T-250–T-256 strengthened Enforcer allowlisting and generic mapping. No-match service answer remains open under matrix item 4. |
+| D. Config-driven relation rules and genericity | **PASS on examples / PARTIAL universal genericity** | Original relation scenarios T-2188/T-2194/T-2203; relation tests T-231–T-256. T-256 added a policy_catalog alias test. Future domain/adapter combinations are not proven by these cases. |
+| E. Context/token optimization | **PASS on representative character proxy / PARTIAL token evidence** | T-2191/T-2200 context gating and T-2197/T-2212 follow-up query behavior; four direct-request JSON snippets 4596→2613 characters (−43.1%). Provider token counts were not available, and response quality must remain stable under fixed comparison. |
+
+## Nine base success principles
+
+The base contract is defined in `ANSWER_SYSTEM_DESIGN.md` §1: answer or disclose every explicit part; use only supported evidence; distinguish success/empty/error/missing_result/partial/not_requested; keep domains correctly attributed; clarify genuinely ambiguous references; follow customer language and business style; preserve record/field traceability; give each agent only sufficient relevant context; and keep the workflow reversible and inactive until separately authorized.
+
+The 13 gates and A–E are finite goal groups, but they do **not** imply a fixed number of executions: some gates require controlled variants or regression repeats. Do not mark the project finished until open PARTIAL items are closed or explicitly accepted as limitations.
+
+## Explicitly deferred / outside the base phase
+
+- CRM resolution based on real customer history: **DEFERRED** until real CRM history is available; synthetic sheet data is not commercial validation.
+- `technical_specs`: future scope.
+- Workflow publication, real Bale delivery, unsupported reservation/purchase/payment/scheduling claims, and unapproved Sheets/CRM/Qdrant writes: outside base phase.
