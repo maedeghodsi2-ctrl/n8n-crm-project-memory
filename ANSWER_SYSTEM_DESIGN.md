@@ -1,10 +1,14 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-249 fixture prepared; execution blocked by n8n MCP read failure (2026-10-14)
+## Latest relation-enforcement diagnostic — T-249 PASS: uppercase target-prefixed relation keys map case-insensitively (Execution 2561; 2026-10-14)
 
-T-249 tests case-insensitive mapping of target-prefixed relation-rule keys into configured canonical aliases. Exact synthetic fixture blueprint is stored at `backups/bale_crm_2_t249_fixture_blueprint_2026-10-14.json`. Expected output adds `category="سرویس عمومی"` and `car="مدل X7"` while preserving `related_product="قطعه مرتبط D2"`.
+The exact saved `synthetic-t249` fixture was executed as Execution 2561. `SERVICE_CATALOG_CATEGORY` mapped to canonical `category`, `SERVICE_CATALOG_CAR` mapped to `car`, and explicit `related_product="قطعه مرتبط D2"` was preserved. Exactly one required service task was emitted, with no raw uppercase relation keys or unsupported filters. All 10 fixture-blueprint assertions passed; only TEMP Trigger, TEMP Input, Merge3 and Enforcer ran, with Enforcer terminal.
 
-The persisted T-249 pretest snapshot records version `f9241767-8092-47a8-a445-49dc039d3dec`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and no T-249 execution as of that snapshot. Live n8n reads repeatedly failed internally, so no fixture was staged and no execution or workflow write was attempted. Retry live read and execution history; the saved snapshot must not be treated as proof of present live state.
+Execution 2560 produced the same alias behavior but carried stale T244 fixture identity; that probe is separately recorded and is not the official T249 execution. Cleanup after Execution 2561 passed at version `8a74984b-7325-45ec-9ab0-0aec92476c37`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity, TEMP disabled and original routes restored. Evidence is in the four T249 snapshot files, particularly `backups/bale_crm_2_t249_execution2561_precleanup_2026-10-14.json` and `backups/bale_crm_2_t249_execution2561_postcleanup_2026-10-14.json`.
+
+Next diagnostic: T-250 should add one unsupported target-prefixed relation field and verify that it is ignored while known canonical aliases and the explicit related_product remain intact; do not change Enforcer code unless this fail-closed assertion fails.
+
+## Prior relation-enforcement diagnostic — T-248 PASS: NFKC full-width alias values collapse (Execution 2559)
 
 ## Prior relation-enforcement diagnostic — T-248 PASS: NFKC full-width alias values collapse (Execution 2559)
 
