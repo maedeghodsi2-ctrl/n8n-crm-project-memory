@@ -1,3 +1,10 @@
+## T-268 — PARTIAL FAIL (Execution 2581; 2026-10-15)
+
+- On the same four-part synthetic fixture as T-267, conditionally omitted the unrequested `product_evidence` and `service_evidence` skip placeholders. All four answer parts, source IDs/fields, field units, complete status, and Guard passed (11/13 assertions overall).
+- **Efficiency criteria failed:** full writer context 9540→9794 chars (+254 / +2.66%) and provider-reported Writer prompt tokens 4255→4304 (+49 / +1.15%); upstream model-generated analysis/strategy lengths differed. Exact-baseline-object counterfactual was 9540→9004 chars (−536 / −5.62%), but that is only a character proxy, not proof of actual lower prompt tokens.
+- Optimization was rolled back; no unproven context change remains. Cleanup PASS at `e5b4a8f5-399e-484a-b3d4-0b66dfbda56a`, exact node/connection parity with T-266 clean baseline (72 nodes / 91 edges), inactive/unpublished, TEMP disabled.
+- Evidence: `backups/bale_crm_2_t268_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t268_preexecution_nonrequested_context_2026-10-15.json`; `backups/bale_crm_2_t268_execution2581_precleanup_2026-10-15.json`; `backups/bale_crm_2_t268_execution2581_postcleanup_2026-10-15.json`.
+
 ## T-267 — PASS (Execution 2580; 2026-10-15)
 
 - PASS 20/20. Four requested fields across two static synthetic domains: workspace `Hourly_Rate=250000` (`تومان در ساعت`), workspace `Capacity=8` (`نفر`), course-session `Available_Seats=7` (`نفر`), course-session `Starts_At=جمعه ۱۷:۰۰`. Each value appeared once, all four request parts covered, evidence record IDs/fields attributed per domain, Guard passed, no capacity/available-seat confusion.
