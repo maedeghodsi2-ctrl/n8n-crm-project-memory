@@ -1,6 +1,15 @@
+## Latest checkpoint — T-281 live semantic probe / T-282 live filter matrix (2026-10-15)
+
+- **T-282 / R-282 — PASS within the scoped baseline matrix.** Live Product Indexer executions 2617–2624 prove Product brand, vehicle+category, and inclusive numeric price-range filtering; Service exact vehicle, vehicle+category, and vehicle+specification filtering; plus genuine no-match for both Product and Service. Returned records satisfied every applied exact filter. Product price test returned 1001/1006/1005 within 1,000,000–1,400,000 and excluded 1004 (999,999). Product and Service sentinel filters both returned count=0 without fallback. Prior pinned matrix remains 52/52 builder/parser assertions (2606–2613), but live executions now supply the matching/no-match evidence missing at that checkpoint.
+- **T-281 / R-281 — PARTIAL.** New unfiltered Service query «سرویس دوره‌ای برای پژو 206» (Execution 2616) ranked target Service_ID=2042 at #1/10 (score 0.87953734). The extra probe improves evidence but broader query/ranking coverage and unfiltered specificity are still incomplete.
+- **Live route and safety:** explicitly supplied `mode=search` in webhook input routed only to `HTTP Qdrant Product Search` (read-only POST); `Product Operation Switch` index output was empty, and `HTTP Qdrant1` PUT/upsert had no runData in executions 2616–2624. Gemini embedding POST and local Qdrant search POST did run. No Google Sheets, CRM or Qdrant writes, workflow mutations, publication, or messages occurred.
+- **Current main workflow read-back:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, zero triggers, 72 nodes / 91 connections; both TEMP nodes disabled, Response Guard disconnected. Product Indexer version stayed unchanged.
+- **Evidence:** `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2624_2026-10-15.json`; individual unfiltered probe audit: `backups/bale_crm_2_t281_service_semantic_query4_execution2616_2026-10-15.json`.
+- Base evidence coverage now: **14/18 goal groups (77.8%)** have scoped PASS evidence; **4/18 (22.2%) remain PARTIAL** (Answer System gates 10/12; Retrieval B and D). Task states: **7 PASS** (R-274/275/277/279/280/282/283), **2 PARTIAL** (R-276/281), **1 BLOCKED** (R-278). This is not production readiness.
+
 # Base-Phase Acceptance Closeout — CRM Answer System and Retrieval
 
-**Closeout date:** 2026-10-15 (amended after controlled T-279 pair and T-280 snapshot revalidation)  
+**Closeout date:** 2026-10-15 (amended after live T-281/T-282 Product/Service searches)  
 **Scope:** Existing base-phase goals only. No new architecture and no release authorization.  
 **Disposition:** **PASS (scoped evidence closeout)** — all 18 goal groups have explicit status, evidence and limitations. This is not production readiness.
 
@@ -9,15 +18,15 @@
 | Measure | Result |
 |---|---:|
 | Goal groups | 18 = 13 Answer System gates + Retrieval Baseline A–E |
-| Groups with scoped positive PASS evidence | 13/18 (72.2%) |
-| Groups still PARTIAL | 5/18 (27.8%) |
+| Groups with scoped positive PASS evidence | 14/18 (77.8%) |
+| Groups still PARTIAL | 4/18 (22.2%) |
 | Entire groups wholly BLOCKED or NOT_STARTED | 0 / 0 |
 | Roadmap tasks R-274–R-283 | 6 PASS, 3 PARTIAL, 1 BLOCKED |
 | Explicit deferred/out-of-scope items | Real CRM history DEFERRED; `technical_specs`, activation/publication, real delivery and unapproved writes OUT_OF_SCOPE |
 
-**Counting rule:** A group counts as having scoped positive PASS evidence only if a named subset meets its declared acceptance conditions. PARTIAL groups remain in the denominator even if some candidate-run assertions passed. Assertion totals, repeated executions and task count do not increase 13/18. This is evidence coverage, not release readiness.
+**Counting rule:** A group counts as having scoped positive PASS evidence only if a named subset meets its declared acceptance conditions. PARTIAL groups remain in the denominator even if some assertions passed. Assertion totals, repeated executions and task count do not increase the 14/18 ratio. This is evidence coverage, not release readiness.
 
-**Five PARTIAL groups:** Answer System gates 10 and 12; Retrieval Baseline B, C and D. R-276 remains PARTIAL at parent-caller scope; R-278 is BLOCKED because no extra-domain adapter exists; R-281 is PARTIAL because no safe live Qdrant ranking route is available; and R-282 is PARTIAL because pinned responses prove builder/parser behaviour, not live matching. R-279 / Answer System gate 13 / Retrieval E is now PASS on the controlled fixed-input pair.
+**Four PARTIAL groups:** Answer System gates 10 and 12; Retrieval Baseline B and D. The scoped live baseline matrix moves Retrieval C to PASS. R-276 remains PARTIAL at parent-caller scope; R-278 is BLOCKED because no extra-domain adapter exists; R-281 remains PARTIAL because broader ranking/specificity coverage is still incomplete; R-282 is PASS within the named live filter scope. R-279 / Gate 13 / Retrieval E is PASS on the controlled fixed-input pair.
 
 ## Goal-group ledger (18 groups)
 
@@ -37,8 +46,8 @@
 | AS-12 | Language/structure genericity without hardcoding | PARTIAL | T-101, T-104, T-123, T-202–T-205; T-256 / 2568 synthetic terminal relation mapping; T-264 / 2577 (15/15); T-282 filters | End-to-end additional-domain lookup/index is BLOCKED: no existing non-Product/Service adapter |
 | AS-13 | Reduce input tokens while preserving answer quality | PASS (controlled fixed-input comparison) | T-279 baseline Execution 2614 vs Candidate D Execution 2615: provider promptTokens 4,419→3,830 (−589; −13.3288%); identical pinned upstream planning/strategy outputs; only Writer Context code differed; 10/10 quality assertions on each side | Four-part answer, source IDs/fields, units, complete status and Guard passed preserved. Raw evidence: `backups/bale_crm_2_t279_controlled_baseline_execution2614_precleanup_2026-10-15.json` and `backups/bale_crm_2_t279_controlled_candidateD_execution2615_precleanup_2026-10-15.json`; audit `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json` |
 | RB-A | Source/index record coverage and field parity | PASS (historical snapshot-bounded) | T-280 / historical Execution 2102; 50 Sheet rows and 50 Qdrant points; unique IDs 2001–2050; 11 fields × 50 = 550 comparisons, zero mismatches, 11/11 | Snapshot is 2026-10-10; freshness since then unverified |
-| RB-B | Semantic retrieval without filters, top-3/top-10 correctness | PARTIAL | Existing four Product and three Service smoke queries T-2168–T-2175 | Broader rank benchmark not run: no safe read-only Qdrant route; T-281 audit records this boundary |
-| RB-C | Exact structured filters and valid no-match | PARTIAL | T-282-P1/P2/P3, S1/S2/S3, E1, N1; Executions 2606–2613; 52/52, every HTTP node pinned | Filter construction and parsing only; live Qdrant matching/no-match unverified |
+| RB-B | Semantic retrieval without filters, top-3/top-10 correctness | PARTIAL | Product T-2168–T-2171, Service T-2172/T-2174/T-2175, supplemental live Service Execution 2616 | Target Service_ID=2042 ranks #1 for «سرویس دوره‌ای برای پژو 206»; broader diverse query/top-k and unfiltered specificity checks remain open. Live-route evidence is in the current T-281/T-282 suite audit |
+| RB-C | Exact structured filters and valid no-match | PASS (scoped live baseline matrix) | Pinned T-282, Executions 2606–2613 (52/52) plus live executions 2617–2624 | Product brand, car+category, car+price range; Service car, car+category, car+specification; true no-match in both collections. No upsert executed. Not exhaustive for all aliases/domains. `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2624_2026-10-15.json` |
 | RB-D | Config-driven relation rules and genericity | PARTIAL | T-249–T-256; configured Product/Service T-282 filters | Representative configured paths pass; no end-to-end extra-domain adapter |
 | RB-E | Context/token efficiency with output quality preserved | PASS (controlled fixed-input comparison) | T-279 Executions 2614/2615: identical pinned upstream outputs, only Writer Context code changed; actual provider promptTokens 4,419→3,830 (−13.3288%), answer quality 10/10 each and cleanup parity PASS | Fixed four-part synthetic request only; not a universal savings guarantee. Audit `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json` |
 
@@ -69,20 +78,20 @@ The nine principles in `ANSWER_SYSTEM_DESIGN.md` §1 are not added to the 18-gro
 | R-278 — extra-domain genericity | BLOCKED | No existing non-Product/Service adapter; `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json`; no execution or workflow mutation |
 | R-279 — context/token reduction | PASS (scoped controlled comparison) | Baseline Execution 2614 vs Candidate D Execution 2615; identical pinned inputs; promptTokens 4,419→3,830 (−13.3288%); quality 10/10 each and cleanup parity PASS |
 | R-280 — Service source/index reconciliation | PASS (historical snapshot-bounded) | Execution 2102; 11/11, 550 comparisons, zero mismatches; 2026-10-10 snapshot |
-| R-281 — broaden semantic ranking | PARTIAL | No safe direct Qdrant read route; do not replay accepted smoke queries or unpin HTTP |
-| R-282 — structured-filter matrix | PARTIAL | Executions 2606–2613, 52/52 pinned builder/parser assertions; live Qdrant matching not established |
+| R-281 — broaden semantic ranking | PARTIAL | Explicit mode=search webhook invocation is now proven; Execution 2616 ranks Service_ID=2042 #1 for an additional unfiltered query. Broader ranking/specificity remains open |
+| R-282 — structured-filter matrix | PASS (scoped live matrix) | Executions 2606–2613: 52/52 pinned assertions; executions 2617–2624 prove live representative matching and no-match across Product/Service |
 | R-283 — evidence-based acceptance closeout | PASS (documentation/evidence scope) | This file reconciles all 18 groups, nine principles, ten task states and explicit limits; no release authorization implied |
 
 ## Workflow safety and freshness record
 
-Fresh live `get_workflow_details` revalidation confirms main workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS` at version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, updated `2026-10-15T13:00:10.602Z`, inactive/unpublished, zero triggers, 72 nodes / 91 connections, both TEMP nodes disabled, original routes restored and Response Guard disconnected. Live node definitions and connections exactly match the T-279 post-cleanup snapshot. Product Indexer `HWl3w4iMas70Owsq` was inspected only; no HTTP node was run. No workflow modification or new execution occurred during this revalidation. Audit: `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json`.
+Main workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS` remains at version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, zero triggers, 72 nodes / 91 connections, both TEMP nodes disabled, original routes restored and Response Guard disconnected. Live Product Indexer search executions 2616–2624 used explicit search-only bodies, with no workflow definition changes and no Qdrant upsert. Every run's `HTTP Qdrant1` write node has zero runData entries. Audit: `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2624_2026-10-15.json`. The T-279 post-cleanup graph remains the safety baseline.
 
 ## Explicitly deferred / outside the base phase
 
 - **DEFERRED:** real-customer CRM-history resolution/follow-up until usable genuine history and authorized scope exist. Synthetic history is not commercial validation.
 - **OUT_OF_SCOPE:** `technical_specs`; workflow activation/publication; real Bale delivery; live booking/payment/scheduling; unapproved Google Sheets, CRM or Qdrant writes.
-- **Remain PARTIAL/BLOCKED:** RB-B/R-281 broader ranking; RB-C/R-282 live filter semantics; AS-12/R-278 additional-domain adapter; AS-05/R-276 parent-caller/native transport error injection.
+- **Remain PARTIAL/BLOCKED:** RB-B/R-281 broader ranking/specificity; AS-12/R-278 additional-domain adapter; AS-05/R-276 parent-caller/native transport error injection. RB-C/R-282 passes only for the scoped live filter/no-match matrix.
 
 ## Readiness decision
 
-The base phase has **13/18 goal groups with scoped positive evidence** and **5/18 still PARTIAL**. Evidence reconciliation is complete for a scoped closeout, but the project is **not certified production-ready**. The remaining items depend on safe read-only invocation capability or future authorized source/adapter scope—not repeating accepted pinned/synthetic tests. Keep the main production workflow inactive and unpublished; no deployment or real-send decision is implied.
+The base phase now has **14/18 goal groups with scoped positive evidence** and **4/18 still PARTIAL**. Evidence reconciliation is complete for a scoped closeout, but the project is **not certified production-ready**. Broader semantic ranking, parent-caller isolation, extra-domain adapter scope and other untested variants remain open. Keep the main production workflow inactive and unpublished; no deployment or real-send decision is implied.
