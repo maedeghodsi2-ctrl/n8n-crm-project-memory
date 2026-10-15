@@ -1,3 +1,25 @@
+## Latest relation-enforcement diagnostic — T-256 PASS: config-driven target alias mapping tested on policy_catalog (Execution 2568; 2026-10-15)
+
+T-256 verified the Enforcer on a second configured domain, not just service_catalog: `POLICY_CATALOG_NAME="Policy Z1"` mapped to allowed `Name="Policy Z1"`. PASS 8/8; no service-specific filters were emitted, exactly one policy|required task remained, and the terminal TEMP → Merge3 → Enforcer harness stopped before retrieval/integration. Cleanup restored exact graph parity; workflow remains inactive/unpublished. Evidence: `backups/bale_crm_2_t256_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t256_preexecution_policy_catalog_alias_2026-10-15.json`, `backups/bale_crm_2_t256_execution2568_precleanup_2026-10-15.json`, `backups/bale_crm_2_t256_execution2568_postcleanup_2026-10-15.json`.
+
+## Prior diagnostic — T-255 PASS: mixed-case supported task filter preserved during unknown-key deletion (Execution 2567)
+
+PASS 9/9. `RelAtEd_PrOdUcT` was canonicalized, unknown filter was deleted, relation-derived category/car survived, and Enforcer output was terminal.
+
+## Prior diagnostic — T-254 PASS: unsupported input filter deleted (Execution 2566)
+
+PASS 9/9, fixing T-253's 7/9 failure where `UNRECOGNIZED_FILTER` leaked from the incoming task.filters object.
+
+## Prior diagnostic — T-253 PARTIAL FAIL: unsupported incoming task filter leaked (Execution 2565)
+
+The incoming `UNRECOGNIZED_FILTER="SHOULD_NOT_APPEAR"` survived Enforcer; all other expected fields and terminal-harness assertions passed. T-254 fixed the leak. Snapshot evidence lives in the corresponding T-253 files.
+
+## Next test — T-257
+
+Exercise the Answer System acceptance matrix item 4 that remains only partially covered: service-only valid empty/no-match retrieval result. Use synthetic static retrieval evidence, no live lookup/write, and require a truthful no-match disclosure without claiming out-of-stock or unavailable service. Keep the workflow inactive and the external sender disconnected.
+
+---
+
 ## Latest relation-enforcement diagnostic — T-252 PASS: unsupported target-prefixed values cannot sway candidate scoring (Execution 2564; 2026-10-15)
 
 T-251 showed that `ruleScore` awarded +2 to an unsupported target-prefixed key when its value appeared in the request, even though `mappedConstraints` later discarded the key. The two candidates tied, causing the supported category to be omitted. T-252 corrected this with one condition: scoring now requires `mapRuleFieldToAlias(targetDomain, field, allowed)` to return a configured alias. Reusing the exact T-251 fixture, all 9 assertions passed. The output preserved D2/category/car, emitted no unsupported filters, and stopped at Enforcer. Cleanup confirmed exact connection parity and only the intended Enforcer line difference from the clean T-250 baseline. Evidence: `backups/bale_crm_2_t252_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t252_preexecution_unknown_target_score_fix_2026-10-15.json`, `backups/bale_crm_2_t252_execution2564_precleanup_2026-10-15.json`, and `backups/bale_crm_2_t252_execution2564_postcleanup_2026-10-15.json`.
