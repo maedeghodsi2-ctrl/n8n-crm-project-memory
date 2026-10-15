@@ -1,4 +1,12 @@
-## Latest checkpoint — T-271 PASS: eight-part long/multipart request covered without duplication (Execution 2584; 2026-10-15)
+## Latest checkpoint — T-272 PASS: end-to-end partial/truncated retrieval regression integrated (Execution 2585; 2026-10-15)
+
+- Replayed the exact T-142/T-143 synthetic fixture: six matching product result IDs, five visible rows with Price=89000, one omitted ID `SYNTH-PROD-A3-R6-OMITTED`, retrieval partial/truncated.
+- **PASS 16/16 assertions.** Product Evidence retained `result_count=6`, `included_count=5`, `truncated=true`, explicit `incomplete_coverage` limitation and reason code; candidate list contained only R1–R5. CRM `ask_now=null` (no unrelated brand question). Strategy and Writer returned `partial`; Guard appended incomplete-results disclosure and returned `review_required`. Visible Price=89000 was grounded in R1–R5; no omitted row or price was invented.
+- This confirms T-144 CRM suppression and T-145 Strategy incomplete-coverage handling compose end-to-end on the historic failure fixture. No live retrieval, CRM/Sheets/Qdrant write, integration or message sender ran; Response Guard stayed disconnected.
+- Cleanup PASS at `ea8b6556-eeef-4436-85b4-4b0e77d76a38`, updated `2026-10-15T09:51:34.658Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP disabled, exact node/connection parity with T-271 clean baseline, original TEMP input/route restored, prior rules retained.
+- Evidence: `backups/bale_crm_2_t272_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t272_preexecution_partial_truncation_integration_2026-10-15.json`; `backups/bale_crm_2_t272_execution2585_precleanup_2026-10-15.json`; `backups/bale_crm_2_t272_execution2585_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-271 PASS: eight-part long/multipart request covered without duplication (Execution 2584; 2026-10-15)
 
 - One long Persian request contained eight explicit facts across two configured domains: workspace Name, Hourly_Rate, Capacity, Facilities; course_session Session_Name, Available_Seats, Capacity, Starts_At.
 - **PASS 21/21 assertions.** Every part was covered exactly once with correct field value/unit. Workspace evidence: `SYNTH-WS-T271-R1`; course evidence: `SYNTH-COURSE-T271-R1`. Room capacity 8, course total capacity 16, and open seats 7 stayed distinct; start time remained exactly `جمعه ۱۷:۰۰`. Answer status `complete`, Guard `passed`.
