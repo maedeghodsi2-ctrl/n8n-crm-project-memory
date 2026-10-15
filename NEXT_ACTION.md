@@ -1,16 +1,21 @@
-# NEXT ACTION — T-251 (T-250 PASS; clean baseline restored)
+# NEXT ACTION — T-253 (T-252 PASS; cleanup verified)
 
-## Latest state — T-250 PASS and cleanup verified (Execution 2562; 2026-10-15)
+## Latest verified state
 
-- Single fixture delta from exact T-249 blueprint: added `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"` to the existing relation rule; all known values and other fixture settings were preserved.
-- PASS 9/9 checks. Enforcer emitted exactly one `service_catalog|required` task, preserving explicit `related_product="قطعه مرتبط D2"` and canonical `category="سرویس عمومی"`, `car="مدل X7"`; unknown field and all unsupported filters were absent.
-- Execution 2562 succeeded; only TEMP Trigger/Input, Merge3 and Enforcer ran; Enforcer terminal. No retrieval/integration or external side effects. No code change needed.
-- Cleanup PASS at `3aed1ccf-1821-4c89-b9ee-3d469b1c24dc`: inactive/unpublished, 72 nodes, triggerCount=0, both TEMP nodes disabled, original fixture code/routes restored, exact canonical node/connection parity with T-249 clean baseline, fail-closed Switch outputs 3/5 and disconnected Response Guard output preserved.
-- Evidence: `backups/bale_crm_2_t250_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t250_execution2562_precleanup_2026-10-15.json`; `backups/bale_crm_2_t250_execution2562_postcleanup_2026-10-15.json`.
+- T-251 exposed a scoring bug: an unsupported target-prefixed field whose value occurred in `User_Message` could affect relation-candidate ranking. T-251 was **PARTIAL FAIL, 8/9** (Execution 2563).
+- T-252 applied the one-line allowlist check in the scoring branch and reran the exact T-251 fixture. **PASS, 9/9** (Execution 2564).
+- Clean state: workflow `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, version `31a30411-4be3-4013-84bd-9364c4c9f818`; inactive/unpublished, zero triggers, 72 nodes, 90 total edges; both TEMP nodes disabled. Exact connection parity with the clean T-250 baseline; only Enforcer code differs by the intended scoring guard.
+- Evidence is recorded in the T-251/T-252 snapshot files listed in `CURRENT_STATE.md` and `SESSION_LOG.md`.
 
-## T-251 guidance
+## T-253 candidate — inspect unsupported filters already present in `task.filters`
 
-Before choosing the next test, inspect current live workflow and recent executions plus the existing test index/design. Select one generic, minimal hypothesis not already covered by T-243/T-250; preserve one-variable isolation, synthetic-only data, a fresh full snapshot before any mutation, terminal Enforcer harness, raw execution evidence, cleanup, and exact graph parity. Do not change Enforcer code unless a test demonstrates a failure.
+Hypothesis to test, not yet executed: Enforcer may leave an unsupported filter that was already present in upstream task output, because its canonicalization loop currently continues when no configured alias matches. Before staging, inspect `TEST_INDEX.md` and current live code to ensure this exact behavior is not already covered. If uncovered, use one synthetic unsupported task-filter key with known valid filters retained, a fresh full pretest snapshot, and the terminal TEMP → Merge3 → Enforcer harness. Do not change code unless actual output proves the behavior fails the intended contract.
+
+## Project-finalization count
+
+No finite total test count or global acceptance checklist is defined in the current project docs. Keep test scope incremental; do not infer that T-253 is the final test. A project-wide closeout should only be estimated after its acceptance gates are explicitly defined.
+
+---
 
 ---
 
