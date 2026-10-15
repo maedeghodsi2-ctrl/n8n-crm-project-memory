@@ -1,3 +1,14 @@
+## Latest checkpoint — T-266 PASS: booking capability boundary enforced in Response Guard (Execution 2579)
+
+- PASS 16/16 on T-265's exact synthetic fixture. Source-backed `Available_Seats=7` is retained, response states no booking capability is configured and no reservation was made, booking request remains unresolved, status partial, Guard review_required.
+- Cleanup PASS at `803b63c7-ef76-4456-9c65-09ce840370e7`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact connection parity; only intended Response Guard code differs.
+- Evidence: four `backups/bale_crm_2_t266_*` snapshots.
+
+## Prior checkpoint — T-265 PARTIAL FAIL: booking request silently ignored (Execution 2578)
+
+- PASS 12/14. Seat count and evidence were correct; no false booking claim, but no capability disclaimer and status incorrectly complete. T-266 fixes it and reuses the exact fixture.
+- Evidence: four `backups/bale_crm_2_t265_*` snapshots.
+
 ## Latest checkpoint — T-264 PASS: two-part answer across workspace and course_session (Execution 2577)
 
 - PASS 15/15. Static records: `SYNTH-WS-R1.Hourly_Rate=250000` with `تومان در ساعت`; `SYNTH-COURSE-R1.Available_Seats=7` with `نفر`. Both requested fields covered, source IDs/fields attributed by domain, Guard passed; no live retrieval or sender.
