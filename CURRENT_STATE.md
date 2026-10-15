@@ -1,3 +1,16 @@
+## Latest checkpoint — T-259 PASS: deterministic retrieval-error wording guard verified (Execution 2572; 2026-10-15)
+
+- Reused synthetic service-only `retrieval.status="error"` / `result_count=0` input. Writer emitted a sentence saying information for the service was not found in current data despite the retrieval error.
+- **PASS 15/15.** Response Guard replaced that sentence with: «بازیابی اطلاعات برای این درخواست با خطا مواجه شد؛ بنابراین از نتیجهٔ فعلی نمی‌توان تأیید کرد که رکورد منطبق وجود دارد یا نه.» It preserved the following disclaimer that this does not mean the service is unavailable; status remains `unable_to_verify`, the request remains unresolved and Guard marks `review_required`.
+- The deterministic scrub branch ran and emitted diagnostic `unsupported_no_match_claim_replaced_after_retrieval_error` and check `retrieval_error_no_match_claim_removed`. No price/duration was invented.
+- Only Answer System nodes through Response Guard ran. No live retrieval, CRM, Sheets, Qdrant, or sender ran; Response Guard outbound stayed disconnected.
+- Cleanup PASS at `16b50354-56b7-4f92-b473-7beab8fa20ba`, updated `2026-10-15T06:23:48.925Z`: inactive/unpublished, zero triggers, 72 nodes / 90 edges, TEMP disabled, exact connection parity and original input/routing restored. Only the intended Response Guard code differs from T-258 baseline; T-252/T-254 Enforcer fixes remain.
+- Evidence: `backups/bale_crm_2_t259_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t259_preexecution_guard_error_claim_fix_2026-10-15.json`; `backups/bale_crm_2_t259_rerun_preexecution_guard_phrase_2026-10-15.json`; `backups/bale_crm_2_t259_execution2571_precleanup_2026-10-15.json`; `backups/bale_crm_2_t259_execution2572_precleanup_2026-10-15.json`; `backups/bale_crm_2_t259_execution2572_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-258 PARTIAL FAIL: service retrieval error initially framed as no-match (Execution 2570; 2026-10-15)
+
+- PASS 12/13. Error metadata, Guard review and unresolved request were preserved, but Writer led with a no-match statement; exact evidence in `backups/bale_crm_2_t258_execution2570_precleanup_2026-10-15.json`. T-259 added and verified deterministic Guard correction.
+
 ## Latest checkpoint — T-257 PASS: service-only empty/no-match answer handled truthfully (Execution 2569; 2026-10-15)
 
 - Acceptance matrix item 4 was tested using a static `retrieval-aggregation/1.0.0` envelope: only `service` was requested; `retrieval.domains.service.status="empty"`, `result_count=0`, and `knowledge.service=[]`.
