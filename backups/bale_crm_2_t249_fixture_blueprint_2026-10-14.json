@@ -1,0 +1,333 @@
+{
+  "created_at": "2026-10-15T03:27:37.861Z",
+  "test_id": "T-249",
+  "status": "fixture_blueprint_ready_but_not_staged_or_executed_n8n_tool_unavailable",
+  "workflow_id": "5JoiNHqrA5YFLnYS",
+  "workflow_name": "bale_crm 2",
+  "clean_baseline": {
+    "snapshot_path": "backups/bale_crm_2_t249_pretest_live_snapshot_2026-10-14.json",
+    "snapshot_sha": "39858d5fd47529ef8106648e7ceac4e7c02131d3",
+    "version_id": "f9241767-8092-47a8-a445-49dc039d3dec",
+    "updated_at": "2026-10-14T23:47:03.825Z",
+    "node_count": 72,
+    "edge_count": 90,
+    "inactive": true,
+    "unpublished": true,
+    "temp_nodes_disabled": true,
+    "latest_known_execution_before_t249": 2559,
+    "prior_test_check_from_snapshot": {
+      "id": "T-249",
+      "status": "pretest_clean_baseline",
+      "hypothesis": "mapRuleFieldToAlias should map uppercase SERVICE_CATALOG_CATEGORY and SERVICE_CATALOG_CAR prefixes to allowed service_catalog aliases category and car using case-insensitive matching.",
+      "executionCheck": {
+        "recentExecutions": [
+          {
+            "id": "2559",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T23:46:10.426Z",
+            "stoppedAt": "2026-10-14T23:46:11.136Z",
+            "waitTill": null
+          },
+          {
+            "id": "2558",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T23:41:02.937Z",
+            "stoppedAt": "2026-10-14T23:41:04.033Z",
+            "waitTill": null
+          },
+          {
+            "id": "2557",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T23:36:13.439Z",
+            "stoppedAt": "2026-10-14T23:36:14.287Z",
+            "waitTill": null
+          },
+          {
+            "id": "2556",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "error",
+            "mode": "manual",
+            "startedAt": "2026-10-14T23:30:51.921Z",
+            "stoppedAt": "2026-10-14T23:30:52.459Z",
+            "waitTill": null
+          },
+          {
+            "id": "2555",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T23:24:23.830Z",
+            "stoppedAt": "2026-10-14T23:24:24.409Z",
+            "waitTill": null
+          },
+          {
+            "id": "2554",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T22:31:33.323Z",
+            "stoppedAt": "2026-10-14T22:31:36.968Z",
+            "waitTill": null
+          },
+          {
+            "id": "2553",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T22:24:14.695Z",
+            "stoppedAt": "2026-10-14T22:24:19.576Z",
+            "waitTill": null
+          },
+          {
+            "id": "2552",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T22:14:30.399Z",
+            "stoppedAt": "2026-10-14T22:14:35.455Z",
+            "waitTill": null
+          },
+          {
+            "id": "2551",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T22:07:26.208Z",
+            "stoppedAt": "2026-10-14T22:07:30.344Z",
+            "waitTill": null
+          },
+          {
+            "id": "2550",
+            "workflowId": "5JoiNHqrA5YFLnYS",
+            "status": "success",
+            "mode": "manual",
+            "startedAt": "2026-10-14T22:00:53.638Z",
+            "stoppedAt": "2026-10-14T22:00:58.919Z",
+            "waitTill": null
+          }
+        ],
+        "latestExecutionId": "2559",
+        "noT249Execution": true
+      }
+    }
+  },
+  "hypothesis": "mapRuleFieldToAlias lowercases the field key and target-domain prefix, so uppercase SERVICE_CATALOG_CATEGORY and SERVICE_CATALOG_CAR should map to allowed service_catalog aliases category and car.",
+  "fixture": {
+    "User_ID": "synthetic-t249",
+    "User_Message": "Synthetic case-insensitive target-prefixed relation-key mapping test. Preserve explicit related_product and add configured category and car.",
+    "User_Profile": "synthetic_t249",
+    "output": "{\"tasks\":[{\"domain\":\"service_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Synthetic service task for target-prefixed relation-key mapping\",\"filters\":{\"related_product\":\"قطعه مرتبط D2\"}}],\"optional_domains\":[]}",
+    "customer_exists": false,
+    "customer_status": "new",
+    "crm_rows": 0,
+    "flow": "synthetic_test",
+    "action": "t249_case_insensitive_target_prefixed_relation_keys",
+    "reason": "synthetic_regression_only",
+    "customer_context": {
+      "metadata": {
+        "test_only": true
+      },
+      "facts": {},
+      "preferences": {},
+      "recent_turns": {
+        "count": 0,
+        "items": []
+      }
+    },
+    "business_id": "SYNTH-T249",
+    "business_type": "reference_catalog",
+    "business_config": {
+      "business_id": "SYNTH-T249",
+      "business": {
+        "name": "Synthetic Generic Catalog Regression",
+        "type": "reference_catalog",
+        "category": "test"
+      },
+      "data_sources": {
+        "asset_catalog": {
+          "source_name": "synthetic_asset_catalog",
+          "source": "synthetic_asset_catalog"
+        },
+        "service_catalog": {
+          "source_name": "synthetic_service_catalog",
+          "source": "synthetic_service_catalog"
+        },
+        "policy_catalog": {
+          "source_name": "synthetic_policy_catalog",
+          "source": "synthetic_policy_catalog"
+        }
+      },
+      "domain_configs": {
+        "asset_catalog": {
+          "source": "synthetic_asset_catalog",
+          "record_id": "Asset_ID",
+          "retrieval": {
+            "mode": "synthetic_search"
+          },
+          "filter_fields": [
+            "Name"
+          ],
+          "optional_filter_fields": [],
+          "result_fields": [
+            "Asset_ID",
+            "Name"
+          ],
+          "task_types": [
+            "search"
+          ]
+        },
+        "service_catalog": {
+          "source": "synthetic_service_catalog",
+          "record_id": "Service_ID",
+          "retrieval": {
+            "mode": "synthetic_search"
+          },
+          "filter_fields": [
+            "category",
+            "car",
+            "related_product"
+          ],
+          "optional_filter_fields": [],
+          "result_fields": [
+            "Service_ID",
+            "Name",
+            "Category",
+            "Car",
+            "Related_Product"
+          ],
+          "task_types": [
+            "search"
+          ]
+        },
+        "policy_catalog": {
+          "source": "synthetic_policy_catalog",
+          "record_id": "Policy_ID",
+          "retrieval": {
+            "mode": "synthetic_search"
+          },
+          "filter_fields": [
+            "Name"
+          ],
+          "optional_filter_fields": [],
+          "result_fields": [
+            "Policy_ID",
+            "Name"
+          ],
+          "task_types": [
+            "search"
+          ]
+        }
+      },
+      "field_mappings": {
+        "asset_catalog": {
+          "Name": "Name"
+        },
+        "service_catalog": {
+          "Category": "category",
+          "Car": "car",
+          "Related_Product": "related_product"
+        },
+        "policy_catalog": {
+          "Name": "Name"
+        }
+      },
+      "relation_rules": {
+        "asset_catalog_to_service_catalog": {
+          "related_product": "قطعه مرتبط D2",
+          "SERVICE_CATALOG_CATEGORY": "سرویس عمومی",
+          "SERVICE_CATALOG_CAR": "مدل X7"
+        }
+      },
+      "indexer_configs": {},
+      "capabilities": {
+        "domains": [
+          "asset_catalog",
+          "service_catalog",
+          "policy_catalog"
+        ]
+      }
+    }
+  },
+  "fixture_code": "return [{ json: {\"User_ID\":\"synthetic-t249\",\"User_Message\":\"Synthetic case-insensitive target-prefixed relation-key mapping test. Preserve explicit related_product and add configured category and car.\",\"User_Profile\":\"synthetic_t249\",\"output\":\"{\\\"tasks\\\":[{\\\"domain\\\":\\\"service_catalog\\\",\\\"task_role\\\":\\\"required\\\",\\\"task_type\\\":\\\"search\\\",\\\"mission\\\":\\\"Synthetic service task for target-prefixed relation-key mapping\\\",\\\"filters\\\":{\\\"related_product\\\":\\\"قطعه مرتبط D2\\\"}}],\\\"optional_domains\\\":[]}\",\"customer_exists\":false,\"customer_status\":\"new\",\"crm_rows\":0,\"flow\":\"synthetic_test\",\"action\":\"t249_case_insensitive_target_prefixed_relation_keys\",\"reason\":\"synthetic_regression_only\",\"customer_context\":{\"metadata\":{\"test_only\":true},\"facts\":{},\"preferences\":{},\"recent_turns\":{\"count\":0,\"items\":[]}},\"business_id\":\"SYNTH-T249\",\"business_type\":\"reference_catalog\",\"business_config\":{\"business_id\":\"SYNTH-T249\",\"business\":{\"name\":\"Synthetic Generic Catalog Regression\",\"type\":\"reference_catalog\",\"category\":\"test\"},\"data_sources\":{\"asset_catalog\":{\"source_name\":\"synthetic_asset_catalog\",\"source\":\"synthetic_asset_catalog\"},\"service_catalog\":{\"source_name\":\"synthetic_service_catalog\",\"source\":\"synthetic_service_catalog\"},\"policy_catalog\":{\"source_name\":\"synthetic_policy_catalog\",\"source\":\"synthetic_policy_catalog\"}},\"domain_configs\":{\"asset_catalog\":{\"source\":\"synthetic_asset_catalog\",\"record_id\":\"Asset_ID\",\"retrieval\":{\"mode\":\"synthetic_search\"},\"filter_fields\":[\"Name\"],\"optional_filter_fields\":[],\"result_fields\":[\"Asset_ID\",\"Name\"],\"task_types\":[\"search\"]},\"service_catalog\":{\"source\":\"synthetic_service_catalog\",\"record_id\":\"Service_ID\",\"retrieval\":{\"mode\":\"synthetic_search\"},\"filter_fields\":[\"category\",\"car\",\"related_product\"],\"optional_filter_fields\":[],\"result_fields\":[\"Service_ID\",\"Name\",\"Category\",\"Car\",\"Related_Product\"],\"task_types\":[\"search\"]},\"policy_catalog\":{\"source\":\"synthetic_policy_catalog\",\"record_id\":\"Policy_ID\",\"retrieval\":{\"mode\":\"synthetic_search\"},\"filter_fields\":[\"Name\"],\"optional_filter_fields\":[],\"result_fields\":[\"Policy_ID\",\"Name\"],\"task_types\":[\"search\"]}},\"field_mappings\":{\"asset_catalog\":{\"Name\":\"Name\"},\"service_catalog\":{\"Category\":\"category\",\"Car\":\"car\",\"Related_Product\":\"related_product\"},\"policy_catalog\":{\"Name\":\"Name\"}},\"relation_rules\":{\"asset_catalog_to_service_catalog\":{\"related_product\":\"قطعه مرتبط D2\",\"SERVICE_CATALOG_CATEGORY\":\"سرویس عمومی\",\"SERVICE_CATALOG_CAR\":\"مدل X7\"}},\"indexer_configs\":{},\"capabilities\":{\"domains\":[\"asset_catalog\",\"service_catalog\",\"policy_catalog\"]}}}  }];",
+  "expected_assertions": {
+    "validJson": true,
+    "exactlyOneTask": true,
+    "taskDomainServiceCatalog": true,
+    "roleRequired": true,
+    "relatedProductPreserved": "قطعه مرتبط D2",
+    "uppercasePrefixedCategoryMapsToCanonicalKey": {
+      "source": "SERVICE_CATALOG_CATEGORY",
+      "target": "category",
+      "expectedValue": "سرویس عمومی"
+    },
+    "uppercasePrefixedCarMapsToCanonicalKey": {
+      "source": "SERVICE_CATALOG_CAR",
+      "target": "car",
+      "expectedValue": "مدل X7"
+    },
+    "noRawUppercaseRuleKeys": true,
+    "noUnsupportedFilters": true,
+    "noDownstreamNodes": true
+  },
+  "expected_output": {
+    "tasks": [
+      {
+        "domain": "service_catalog",
+        "task_role": "required",
+        "task_type": "search",
+        "mission": "Synthetic service task for target-prefixed relation-key mapping",
+        "filters": {
+          "related_product": "قطعه مرتبط D2",
+          "category": "سرویس عمومی",
+          "car": "مدل X7"
+        }
+      }
+    ],
+    "optional_domains": []
+  },
+  "harness_plan": {
+    "nodes": [
+      "TEMP Caller Test Trigger",
+      "TEMP Caller Test Input",
+      "Merge3",
+      "Enforce Configured Relation Filters"
+    ],
+    "temp_input_connections": [
+      "Merge3 input 0",
+      "Merge3 input 1"
+    ],
+    "keep_existing_merge3_to_enforcer_connection": true,
+    "disconnect_normal_temp_route": true,
+    "disconnect_enforcer_downstream_for_test": true,
+    "activate_only_existing_temp_nodes_during_test": true,
+    "execute_manual": true
+  },
+  "tool_blocker": {
+    "type": "n8n MCP tool internal error",
+    "affected_read_operations": [
+      "get_workflow_details",
+      "search_executions",
+      "search_workflows"
+    ],
+    "state_changes_attempted": false,
+    "execution_started": false,
+    "note": "Retry live read and execution-history check before staging; never assume snapshot still matches live."
+  },
+  "cleanup_requirements": [
+    "restore exact baseline TEMP code",
+    "disable both TEMP nodes",
+    "restore TEMP Caller Test Input → Identify Business",
+    "restore Enforcer → Merge4 and any baseline connections",
+    "exact 72 nodes / 90 edges",
+    "exact node and connection parity against T249 clean baseline",
+    "workflow inactive/unpublished",
+    "Switch outputs 3 and 5 fail-closed",
+    "Response Guard disconnected outbound as baseline"
+  ]
+}
