@@ -1,26 +1,25 @@
-# NEXT ACTION — T-277: expand mixed-domain partial/error permutations
+# NEXT ACTION — T-278: configuration-driven genericity on an additional configured domain
 
 ## Latest verified state
 
-T-276 direct Product/Service lookup subworkflow probes: 13/13 assertions passed across six pinned runs (Product success/empty/error-shaped payload; Service success/empty/error-shaped payload). Valid empty results remained successful with count=0; error-shaped responses lacking `products[]` or `services[]` failed closed rather than converting to empty. Evidence: `backups/bale_crm_2_t276_execution2596_2601_precleanup_2026-10-15.json`.
+T-277 PASS 35/35 across existing synthetic executions 2602–2604: workspace error + course success (12/12), valid-empty + success (11/11), and partial/truncated + success (12/12). Successful course_session values and attribution were preserved in all three; error did not collapse to empty, and partial coverage was disclosed. Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, TEMP nodes disabled, original routes restored, Knowledge Builder route restored and Response Guard disconnected. Exact graph parity with the T-277 pretest snapshot was verified.
 
-R-276 overall remains PARTIAL because the parent-level four Product/Service `Execute Workflow` caller nodes were not invoked. The supported parent `test_workflow` pin-data inventory lists those caller nodes as normally executed, so a parent test would call the child subworkflow and can reach the configured HTTP gateway. Do not call live lookup endpoints or change subworkflow architecture to bypass this limitation. T-257/T-259 remain Answer System regression controls, not caller tests.
+R-276 remains PARTIAL: six isolated Product/Service lookup-subworkflow probes passed, but parent-level caller tests are blocked by possible live HTTP gateway calls. Do not execute those parent callers unless a supported safe isolation exists.
 
-T-280 also PASS (11/11) for a paired historical source/index snapshot: 50 source rows and 50 Qdrant points, IDs 2001–2050, 550 field comparisons and zero mismatches. Snapshot date is 2026-10-10; no claim of current freshness after that date.
+## Objective — Answer System gate 12; Retrieval Baseline area D
 
-## Objective — Answer System gates 3 and 6
-
-Cover the complementary mixed-domain condition not already demonstrated by T-269: one required domain errors or returns valid empty/partial while the other returns successful source-backed facts. Preserve all supported facts and field attribution; keep each failed/missing request unresolved; no error-to-empty collapse, fabricated value or unavailable claim.
+Verify field mapping, aliases, units and relations remain configuration-driven on an existing configured synthetic domain outside Product/Service assumptions.
 
 ## First action
 
-Reuse the exact four-part T-267 fixture as the base. Inspect T-269 Execution 2582 and T-267 Execution 2580 raw envelopes and the latest post-cleanup main workflow. Build one synthetic variant where `workspace` fails but `course_session` remains successful, changing only the affected domain's retrieval status and records. Run through the existing isolated TEMP → Answer System → Response Guard path; no lookup caller should run.
+Read the existing `policy_catalog` configuration and T-256 / Execution 2568 raw Enforcer evidence; inspect the live main workflow’s declared domain/field configuration and available adapters. Select only a domain actually configured and safely testable in isolation. Do not add a new domain/adapter or assume a fixture-only domain is supported.
 
 ## Definition of Done
 
-- Successful domain facts remain present exactly once and attributed to the correct source ID/fields.
-- Failed/empty/partial domain request parts remain unresolved; no invented numeric values or no-match/unavailability inference.
-- The error case remains distinct from a valid empty result.
-- Answer is `partial` and Guard `review_required` when required retrieval failed or remains unresolved.
-- No live lookup, source write, Qdrant/Sheet/CRM I/O, integration, sender or activation.
-- Save raw executions and snapshots; restore TEMP code/routing and confirm inactive/unpublished, 72 nodes / 91 edges, TEMP nodes disabled, Knowledge Builder route restored and Response Guard disconnected.
+- Domain and record-name/ID mapping derive from existing configuration.
+- Supported aliases and units preserve exact value, unit and source ID.
+- Relation rules and allowed filters are applied only when configured for the selected task/domain.
+- Unsupported filters or unknown domains fail closed; no silent broadening.
+- Include a negative unsupported-domain control if fully synthetic and isolated.
+- Save raw execution and independent assertions, then restore TEMP nodes/routes; verify inactive/unpublished state, graph parity, and no external I/O.
+- If no non-Product/Service domain adapter can be safely invoked, record evidence and mark that portion BLOCKED rather than inventing an adapter.
