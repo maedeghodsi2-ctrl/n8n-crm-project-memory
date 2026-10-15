@@ -1,3 +1,11 @@
+## Latest checkpoint — T-257 PASS: service-only empty/no-match answer handled truthfully (Execution 2569; 2026-10-15)
+
+- Acceptance matrix item 4 was tested using a static `retrieval-aggregation/1.0.0` envelope: only `service` was requested; `retrieval.domains.service.status="empty"`, `result_count=0`, and `knowledge.service=[]`.
+- **PASS 13/13 assertions.** Final answer: «در داده‌های فعلی، رکوردی برای سرویس بررسی فنی دستگاه نمونه X1 یافت نشد. این به این معنی نیست که سرویس موجود نیست.» `answer_status="unable_to_verify"`, `covered_requests=[]`, `unresolved_requests=["service record existence"]`; no price/duration invented; Guard structural checks passed.
+- Only TEMP caller, Build Answer Context, answer-analysis agents, Strategy, Writer and Response Guard ran. No Knowledge Builder/retrieval child, Sheets/CRM/Qdrant read/write or sender ran. Response Guard remained disconnected from any outbound path.
+- Cleanup PASS at version `d6078828-415e-46a2-8c35-0919459ce86a`, updated `2026-10-15T06:12:04.666Z`: inactive/unpublished, zero triggers, 72 nodes / 90 total edges, both TEMP nodes disabled, exact node/connection parity with T-256 baseline and original input/routes restored.
+- Evidence: `backups/bale_crm_2_t257_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t257_preexecution_service_empty_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_precleanup_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_postcleanup_2026-10-15.json`.
+
 ## Latest checkpoint — T-256 PASS: config-driven relation alias mapping verified on policy_catalog (Execution 2568; 2026-10-15)
 
 - Used a generic synthetic task targeting `policy_catalog|required`, whose only configured filter alias is `Name`. Relation rule `POLICY_CATALOG_NAME="Policy Z1"` mapped to `filters.Name="Policy Z1"`.
