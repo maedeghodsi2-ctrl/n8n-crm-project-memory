@@ -1,3 +1,9 @@
+## Latest checkpoint — T-267 PASS: four explicit request parts across two configured domains (Execution 2580)
+
+- PASS 20/20. `Hourly_Rate=250000 تومان در ساعت`, `Capacity=8 نفر`, `Available_Seats=7 نفر`, `Starts_At=جمعه ۱۷:۰۰`. Values were each reported once; capacity and open seats remained distinct; four parts covered with evidence IDs and fields. Guard passed.
+- Cleanup PASS at `dfb0a9a2-563b-43ec-a2d5-0f118dab836d`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact graph parity and T-266 booking Guard preserved.
+- Evidence: the four `backups/bale_crm_2_t267_*` snapshots.
+
 ## Latest checkpoint — T-266 PASS: booking capability boundary enforced in Response Guard (Execution 2579)
 
 - PASS 16/16 on T-265's exact synthetic fixture. Source-backed `Available_Seats=7` is retained, response states no booking capability is configured and no reservation was made, booking request remains unresolved, status partial, Guard review_required.
