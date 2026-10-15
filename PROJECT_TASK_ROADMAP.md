@@ -97,10 +97,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-279
 - **Title:** Demonstrate lower provider-reported input-token use without a response-quality regression.
 - **Project goal:** Answer System gate 13; Retrieval Baseline area E; success principles 8 and 9.
-- **Status:** NEXT — inspect prior raw provider token telemetry before selecting a single context projection variable
+- **Status:** IN_PROGRESS — fresh clean live baseline saved; fixed four-part synthetic fixture selected; baseline token measurement next.
 - **Existing evidence:** T-268/Execution 2581 failed its end-to-end size criterion (writer context 9540→9794 chars; reported prompt tokens 4255→4304); Task Generator and Query Builder character-proxy reductions in Retrieval Baseline; T-2191/T-2200 context gating and T-2197/T-2212 follow-up behavior.
 - **Exact gap:** Current measurements do not prove a repeatable token reduction on a fixed comparison while holding answer quality stable.
-- **Next action:** Read T-268 pretest/preexecution/precleanup snapshots and actual model-node `tokenUsage` plus rendered Response Writer messages. Define the exact fixture and baseline provider prompt tokens first. Only then choose one projection variable; do not repeat T-268's failed nonrequested-placeholder optimization unchanged.
+- **Next action:** Completed historical evidence review; T-268 is inadequate as a like-for-like positive result. Save fresh pretest snapshot, run baseline once with exact T-267 fixture, measure Response Writer provider promptTokens, then test the single request.tasks projection change on the same fixture.
 - **Definition of Done:** At least 10% fewer provider-reported input tokens on a like-for-like comparison; no loss in requested-part coverage, evidence attribution, uncertainty/unresolved handling, language/style, answer status, or Guard checks; record prompt/context bytes and token usage on both sides; if token usage cannot be obtained, set BLOCKED for measurement instead of using character count as a substitute; rollback if quality fails; cleanup parity passes.
 - **Dependencies:** Provider token usage must be readable; accepted fixed scenario and exact before snapshot required.
 - **Risk / limitation:** Character count is not token count; upstream LLM variability can invalidate an uncontrolled one-pair comparison.
