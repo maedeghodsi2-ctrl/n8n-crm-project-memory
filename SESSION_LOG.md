@@ -1,3 +1,10 @@
+## T-272 — PASS (Execution 2585; 2026-10-15)
+
+- Exact T-142/T-143 fixture replay: six matching IDs, five visible rows, one omitted, partial/truncated. PASS 16/16.
+- Product Evidence emitted `incomplete_coverage`, count 6/included 5/truncated true, only R1–R5 candidates. CRM asked no unrelated brand question; Strategy/Writer status partial; Guard disclosed incomplete coverage and required review. Price=89000 stayed grounded in visible records; omitted price not invented.
+- Cleanup PASS at `ea8b6556-eeef-4436-85b4-4b0e77d76a38`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact graph parity with T-271 clean baseline. No live retrieval or external writes/sending.
+- Evidence: four `backups/bale_crm_2_t272_*` files recorded in CURRENT_STATE.md.
+
 ## T-271 — PASS (Execution 2584; 2026-10-15)
 
 - Eight explicit parts in one long Persian request across `workspace` and `course_session`: room name, hourly rate, room capacity, facilities; class name, open seats, total capacity, exact recorded start time. PASS 21/21.
