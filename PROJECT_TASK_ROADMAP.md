@@ -5,13 +5,13 @@ Updated: 2026-10-15 after T-280 / paired historical Execution 2102 audit.
 ## Executive progress snapshot
 
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
-- **Groups with scoped positive evidence:** 13/18 (72.2%): 11 of 13 Answer System gates have scoped passing evidence; Retrieval areas A and E have snapshot-/comparison-bounded passes. This is evidence coverage, not production readiness.
-- **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, and Retrieval areas B, C, D. T-275 closes the tested combined service-field branch; T-279 closes the fixed provider-token comparison; broader applicability remains sample-bounded.
-- **Executable base-phase tasks defined:** 10 (R-274 through R-283); R-274, R-275, R-279 and R-280 are PASS, with 6 tasks remaining.
-- **BLOCKED / NOT_STARTED at acceptance-group level:** 0 / 0 in the source matrix. This does not mean all work is done: five acceptance groups remain partial and seven concrete tasks remain. An individual task can become BLOCKED if its read-only source or snapshot prerequisite is unavailable.
-- **Progress calculation:** group-based, equally weighted evidence coverage only: 13 ÷ 18 = 72.2% of goal groups have scoped positive evidence. It is **not** a production-readiness percentage. PARTIAL groups remain in the denominator; repeated tests, assertion counts, and task count do not raise this ratio. No universal release/production pass is claimed.
-- **Main dependencies:** R-274/T-274, R-275/T-275, R-279/T-279 and R-280/T-280 scoped criteria are PASS; next is R-276/T-276 caller error-vs-empty matrix; R-277/R-278 and R-281–R-283 remain open for mixed-domain coverage, genericity, semantic search breadth, filter matrix and closeout.
-- **Highest-value next task:** **R-276 / T-276 — error-versus-empty matrix across in-scope lookup callers**. Reuse T-257/T-259 as regression controls and enumerate caller-by-status gaps before staging a synthetic case.
+- **Groups with scoped positive evidence:** 13/18 (72.2% evidence coverage): 11 of 13 Answer System gates have scoped passing evidence; Retrieval A and E have scoped passes. This is goal-group evidence coverage, not production readiness.
+- **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, plus Retrieval areas B, C and D. Gate 13 and Retrieval E have scoped fixed-comparison PASS from T-279; Retrieval A is a historical snapshot-bounded PASS from T-280.
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); five PASS (R-274, R-275, R-277, R-279, R-280), one PARTIAL (R-276; parent callers blocked by live HTTP side-effect risk), and four NOT_STARTED (R-278, R-281, R-282, R-283).
+- **BLOCKED / NOT_STARTED at acceptance-group level:** 0 acceptance groups are wholly BLOCKED and 0 are wholly NOT_STARTED in the source matrix; this does not erase R-276's blocked parent-caller sub-scope. Five goal groups remain PARTIAL and four executable tasks remain unstarted.
+- **Progress calculation:** 13 ÷ 18 = 72.2% of goal groups have at least a scoped passing result (11 Answer System gates + Retrieval A + E); the remaining 5/18 are PARTIAL. Task closure is separate: 5/10 tasks PASS, 1/10 PARTIAL with a blocked sub-scope, 4/10 NOT_STARTED. Neither ratio is a production-readiness percentage.
+- **Main dependencies:** R-277 confirms mixed-domain Answer System permutations; R-276 parent callers remain partial/blocked until safe mock/pin isolation exists. Next is R-278's configured-domain genericity probe. R-281 needs grounded source/index candidates (R-280 provides only a 2026-10-10 snapshot); R-283 requires remaining in-scope tasks to be closed or explicitly limited.
+- **Highest-value next task:** **R-278 / T-278 — configuration-driven genericity on an additional configured domain**. Answer System gate 12 and Retrieval D remain partial; advance them using existing configuration only, without live production lookups or new architecture.
 
 ## Status vocabulary
 
@@ -58,10 +58,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-276
 - **Title:** Expand fault-injection coverage so lookup errors cannot become no-match, fabricated results, or unavailability.
 - **Project goal:** Answer System gate 5; Retrieval Baseline areas B and C; success principles 2 and 3.
-- **Status:** NOT_STARTED
-- **Existing evidence:** T-084, T-117/Execution 2396, T-257/Execution 2569 and T-258/T-259 (Executions 2570/2572); matrix says the six caller paths are not all individually fault-injected.
-- **Exact gap:** Caller-level coverage remains incomplete even though tested product/service paths pass.
-- **Next action:** Enumerate the six configured Product/Service/CRM lookup caller nodes from the live graph and the workflow's connected subworkflows; for in-scope product/service callers use synthetic/pinned success, empty, and error outcomes only where the route supports them. Do not test live CRM history or mutate external stores.
+- **Status:** PARTIAL — isolated subworkflow probes PASS; parent caller invocation BLOCKED by configured HTTP gateway side-effect risk
+- **Existing evidence:** T-084, T-117/Execution 2396, T-257/Execution 2569, T-258/T-259 (Executions 2570/2572), and T-276 / Executions 2596–2601 (13/13 isolated Product/Service success, valid-empty and error-shaped payload assertions).
+- **Exact gap:** Four parent `Execute Workflow` caller nodes cannot be safely tested because pin-data preparation marks them as normally executed; the parent test could call children and reach configured HTTP gateways. Native transport/socket exceptions also remain untested.
+- **Next action:** Do not invoke parent lookup callers without safe, supported HTTP-gateway isolation. Keep the six isolated subflow cases as scoped evidence; seek a permitted mock/pin harness only if available; otherwise retain this residual blocker and continue other in-scope tasks.
 - **Definition of Done:** A caller-by-case table records actual input/status/output. For every tested error, assert no fabricated record/price, no false empty/no-match and no unsupported unavailability claim; preserve unresolved intent and review-required state where required. Valid empty stays distinct from error. Save raw node inputs/outputs and prove cleanup parity.
 - **Dependencies:** Existing T-257 and T-259 outcomes are regression controls; R-280 helps describe source-coverage boundaries but does not block caller fault injection.
 - **Risk / limitation:** Do not convert CRM-history or technical_specs cases into base scope; mark them DEFERRED/OUT_OF_SCOPE.
@@ -71,10 +71,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-277
 - **Title:** Preserve every successful sub-answer while independently exposing failed or empty domains.
 - **Project goal:** Answer System gates 3 and 6; success principles 1, 3, 4, 7.
-- **Status:** NOT_STARTED
-- **Existing evidence:** T-096/Execution 2359, T-127, T-269/Execution 2582 (workspace success + course_session error), T-271/Execution 2584 (8-part success), T-272/Execution 2585 (truncated product evidence).
-- **Exact gap:** Successful and error cases pass in specific combinations, but complementary mixed-domain status permutations remain sampled.
-- **Next action:** Use known synthetic ground truth; add only combinations not already established (domain A success with domain B empty, partial, or error and the complementary ordering). Reuse prior cases as controls instead of rerunning unchanged fixtures.
+- **Status:** PASS (scoped, 35/35 across Executions 2602–2604; cleanup parity verified)
+- **Existing evidence:** T-269 / Execution 2582 covers workspace success + course_session error. T-277 adds reverse ordering: Execution 2602 workspace error + course success (12/12), Execution 2603 valid-empty + course success (11/11), Execution 2604 partial/truncated + course success (12/12). Raw artifacts: `backups/bale_crm_2_t277_execution2602_precleanup_2026-10-15.json`, `...2603...`, `...2604_precleanup...`, `...2604_postcleanup...`.
+- **Exact gap:** Closed for these three reverse mixed-domain permutations on the fixed workspace/course_session fixture. Broader domain-ordering/field combinations remain sample-bounded.
+- **Next action:** Completed without replaying accepted tests. Independent assertions confirmed error/empty/partial distinction, successful course facts and attribution, no fabricated workspace values, appropriate partial/review-required output, and exact cleanup parity.
 - **Definition of Done:** Every explicit request part is exactly covered once or explicitly unresolved; each successful field is attributed to the correct domain/record/field; failed fields remain unresolved; no cross-domain leakage or false global success/no-match; top-level status and Guard reflect the least-complete required branch; no invented values; cleanup parity passes.
 - **Dependencies:** R-274/R-275 establish field-level semantics. R-276 may contribute error fixtures but is not a reason to duplicate accepted T-269/T-272 cases.
 - **Risk / limitation:** Passing permutations are bounded to recorded configured domains; not all possible task combinations.
@@ -84,7 +84,7 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-278
 - **Title:** Verify field mapping, aliases, units, and relations remain driven by configuration outside product/service-specific assumptions.
 - **Project goal:** Answer System gate 12; Retrieval Baseline area D; success principles 2, 4, 7.
-- **Status:** NOT_STARTED
+- **Status:** NEXT — inspect existing domain config/adapters before selecting a synthetic fixture
 - **Existing evidence:** T-202–T-205 source/config checks; T-231–T-256 relation enforcement; T-256/Execution 2568 tested `policy_catalog`; T-264–T-271 exercised `workspace` and `course_session` in the answer layer.
 - **Exact gap:** Different parts of genericity have passed separately, but end-to-end alias/source/field/unit/relation behavior across an additional configured domain/adapter is not established.
 - **Next action:** Select a configured synthetic domain with an existing adapter and declared schema; use fields, units, and alias keys drawn solely from its config. Avoid product/service/automotive vocabulary in both the fixture and expected output where the selected domain does not use it.
@@ -223,6 +223,6 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 
 ## Live checkpoint handoff
 
-At current handoff, the clean live baseline is workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f0bffdbd-68f9-46cc-a1e5-9d63d2ac1a27`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, Response Guard disconnected. T-274 / Execution 2587 PASS 10/10; cleanup matches the exact T-274 pretest graph and the T-273 clean graph. Raw evidence is stored in the four `backups/bale_crm_2_t274_*` snapshots.
+At current handoff, clean live baseline is workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP route and Knowledge Builder route restored, Response Guard disconnected. T-277 / Executions 2602–2604 PASS 35/35; post-cleanup snapshot proves exact parity with the T-277 pretest graph.
 
-**Next operation:** R-276/T-276. Audit the live main workflow's in-scope Product/Service lookup callers against T-257/T-259 success/empty/error evidence. Stage only remaining synthetic/pinned cases after a caller-by-status matrix; no external writes, sender, publish, or indexing/upsert. Current main workflow version `600eb1c8-c4db-4d9b-903e-a69a08ca1226` remains inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected. T-275 Guard normalization and T-279 Writer-context projection are the only intentional retained code changes.
+**Next operation:** R-278/T-278. Read T-256 `policy_catalog` configuration evidence and inspect actually configured domain adapters before choosing a synthetic isolated genericity fixture; do not assume a fixture-only domain is supported.
