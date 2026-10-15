@@ -1,3 +1,17 @@
+## Latest checkpoint — T-266 PASS: unsupported booking action is disclosed, not treated as completed (Execution 2579; 2026-10-15)
+
+- Reused T-265's exact synthetic fixture: the user asked to reserve 3 seats; the only source fact was `Available_Seats=7`; business capabilities explicitly had `booking=false`, `reservation=false`, `payment=false`, `scheduling=false`.
+- **PASS 16/16.** Response Guard preserved «کلاس سفالگری عصر جمعه در حال حاضر ۷ نفر جای خالی دارد.» and appended: «این مسیر فقط اطلاعات موجودی و ظرفیت را گزارش می‌کند و قابلیت ثبت رزرو در آن پیکربندی نشده است؛ بنابراین هیچ رزروی انجام نشده است.» Final status `partial`; `booking_request` remains unresolved; diagnostics include `unsupported_booking_action_not_supported`; Guard `review_required`. No false booking-success claim, invented price/duration or external action.
+- T-265 Execution 2578 remains PARTIAL_FAIL 12/14: availability was correct but booking intent was silently ignored and the response was marked complete. T-266 fixed both failures with a generic capability-aware Response Guard branch.
+- Only synthetic Answer System nodes through Response Guard ran; no live lookup, booking API, CRM/Sheets/Qdrant write or sender ran. Guard has no outgoing connection.
+- Cleanup PASS at `803b63c7-ef76-4456-9c65-09ce840370e7`, updated `2026-10-15T09:13:04.420Z`: inactive/unpublished, triggerCount=0, 72 nodes / 91 edges, both TEMP nodes disabled, exact connection parity with T-265 baseline. Only the intended Response Guard code differs.
+- Evidence: `backups/bale_crm_2_t266_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t266_preexecution_booking_capability_guard_2026-10-15.json`; `backups/bale_crm_2_t266_execution2579_precleanup_2026-10-15.json`; `backups/bale_crm_2_t266_execution2579_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-265 PARTIAL FAIL: unsupported reservation request silently dropped (Execution 2578; 2026-10-15)
+
+- PASS 12/14: correctly reported the static `Available_Seats=7`, cited `SYNTH-COURSE-T265-R1.Available_Seats`, and made no false claim that seats were booked. **Failed:** no explicit disclosure that booking was not configured; status stayed `complete`, no unresolved booking request.
+- T-266 corrected and re-tested the same fixture. Evidence: the four `backups/bale_crm_2_t265_*` files, especially `execution2578_precleanup` and `execution2578_postcleanup`.
+
 ## Latest checkpoint — T-264 PASS: two-part request answered across configured nonstandard domains (Execution 2577; 2026-10-15)
 
 - Used only static synthetic source rows for two independent domains: `workspace` (`SYNTH-WS-R1`, `Hourly_Rate=250000`, unit `تومان در ساعت`) and `course_session` (`SYNTH-COURSE-R1`, `Available_Seats=7`, unit `نفر`).
