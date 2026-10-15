@@ -1,4 +1,12 @@
-## Latest checkpoint — T-278 BLOCKED: no existing extra-domain retrieval/index adapter (2026-10-15)
+## Latest checkpoint — T-283 PASS: base-phase evidence closeout (2026-10-15)
+
+- Created `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` and reconciled all 18 goal groups: 13/18 (72.2%) have scoped positive PASS evidence; 5/18 remain PARTIAL (Answer System gates 10 and 12; Retrieval Baseline B, C and D). This ratio is evidence coverage, not production readiness.
+- Roadmap task states after closeout: six PASS (R-274, R-275, R-277, R-279, R-280, R-283), three PARTIAL (R-276, R-281, R-282), one BLOCKED (R-278). CRM based on genuine customer history remains DEFERRED; `technical_specs` and production activation/delivery/unapproved writes remain OUT_OF_SCOPE.
+- Evidence basis includes T-279 Candidate D / Execution 2595 (4,382→3,830 provider prompt tokens, −12.60%; 9/9), T-280 historical Execution 2102 (50 source rows/50 index points; 550 field comparisons, zero mismatches; snapshot date 2026-10-10), T-281 safety audit (no safe live Qdrant rank route), and T-282 pinned builder/parser matrix (Executions 2606–2613, 52/52; no HTTP requests or external writes).
+- Fresh n8n `get_workflow_details` calls during closeout returned an internal tool error. Therefore the recorded main workflow checkpoint is referenced as last stored evidence, not claimed as a fresh live read. No workflow was changed or executed for T-283.
+- Main deliverable: `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`; current next action is a read-only live-state refresh when the n8n connector responds, then continue only if a safe, supported test route exists.
+
+## Prior checkpoint — T-278 BLOCKED: no existing extra-domain retrieval/index adapter (2026-10-15)
 
 - The read-only adapter inventory found no non-Product/Service lookup/index adapter in the available workflow inventory. Product Indexer `HWl3w4iMas70Owsq` supports product/service only; main lookup callers are Product/Service/CRM.
 - T-256 / Execution 2568 only proved synthetic terminal `Enforce Configured Relation Filters` mapping `POLICY_CATALOG_NAME`→`Name=Policy Z1`. Its fixture used `retrieval.mode=synthetic_search` and empty `indexer_configs`; no policy_catalog lookup/index was run.
