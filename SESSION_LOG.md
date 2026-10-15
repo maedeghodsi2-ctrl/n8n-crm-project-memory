@@ -1,3 +1,12 @@
+## Latest checkpoint — T-274 PASS: direct inventory answer under partial retrieval (Execution 2587; 2026-10-15)
+
+- **PASS 10/10 independently evaluated assertions.** The same synthetic source record `SYNTH-PROD-A3` contains `Inventory=4`; the direct question asked for the recorded inventory count. Actual answer: «دفتر طراحی A3 موجودی ثبت‌شده 4 عدد است.»
+- `covered_requests=["inventory_count"]`; no inventory request remained unresolved; evidence names `SYNTH-PROD-A3.Inventory`. The answer added no price/currency claim and did not turn a stored count into a real-time stock guarantee.
+- Retrieval remained intentionally `partial`; the general incomplete-results caveat was present, while the known Inventory field stayed answered and was not described as missing/unverified. Final `answer_status=partial`; Guard `review_required`.
+- Execution 2587 used only TEMP input → Build Answer Context → Answer System agents → Response Guard. `Knowledge Builder`, business lookup callers, CRM/Sheets/Qdrant writes, integrations, and sender nodes did not run; Response Guard remained disconnected from outbound delivery.
+- Cleanup PASS at current version `f0bffdbd-68f9-46cc-a1e5-9d63d2ac1a27`, updated `2026-10-15T11:29:41.265Z`: workflow inactive/unpublished, zero production triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP code/input route and Knowledge Builder route restored, Response Guard disconnected. Full node/parameter/disabled-state and connection comparisons exactly match the fresh T-274 pretest baseline (which matched T-273 clean graph).
+- Evidence: `backups/bale_crm_2_t274_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t274_preexecution_inventory_2026-10-15.json`; `backups/bale_crm_2_t274_execution2587_precleanup_2026-10-15.json`; `backups/bale_crm_2_t274_execution2587_postcleanup_2026-10-15.json`.
+
 ## T-273 — PASS (Execution 2586; 2026-10-15)
 
 - Replayed the unchanged T-124 partial product fixture: `SYNTH-PROD-A3`, `Price=89000`, `Inventory=4`, currency unit absent. PASS 15/15.
