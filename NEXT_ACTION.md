@@ -1,18 +1,18 @@
-# NEXT ACTION — T-268: controlled context-size reduction with answer-quality non-regression
+# NEXT ACTION — T-269: preserve the successful domain when another required domain retrieval errors
 
 ## Latest verified state
 
-T-267 PASS (Execution 2580), 20/20, extended the T-264 two-part test to four explicit fields across `workspace` and `course_session`. Output: `250000 تومان در ساعت`, `8 نفر` total room capacity, `7 نفر` open course seats, and `جمعه ۱۷:۰۰` start time. Each value appeared once, source IDs/fields were correctly attributed, Guard passed, and no live lookup/write ran.
+T-268 PARTIAL FAIL (Execution 2581). On the fixed T-267 fixture, dropping nonrequested `product_evidence`/`service_evidence` placeholders preserved all four facts/evidence but did **not** reduce actual context/token size: writer context 9,540→9,794 chars (+254) and Writer prompt 4,255→4,304 tokens (+49). Because upstream LLM-generated intermediate payloads varied, this is not an apples-to-apples proof of reduction. The context-builder change was reverted; do not repeat this attempt until a deterministic measurement method is established.
 
-Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `dfb0a9a2-563b-43ec-a2d5-0f118dab836d`, 72 nodes / 91 edges, inactive/unpublished, zero triggers, both TEMP nodes disabled, exact node/connection parity with T-266 clean snapshot. T-266 booking-capability Guard change remains intact. Full evidence is in the four `backups/bale_crm_2_t267_*` files.
+Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `e5b4a8f5-399e-484a-b3d4-0b66dfbda56a`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with the T-266 clean snapshot; booking Guard fix retained. Evidence: four `backups/bale_crm_2_t268_*` files.
 
-## Objective — acceptance matrix item 13
+## Objective — acceptance matrix item 6
 
-Establish a **controlled before/after context-size comparison with a fixed synthetic multi-domain fixture**. Existing reports primarily use character-count proxies and do not fully establish answer-quality non-regression. First inspect the recorded T-2191/T-2200/T-2197/T-2212 optimization cases, current `Build Response Planning Context` and `Build Response Writer Context` inputs, and provider tokenUsage in recent executions. Select only one safe, reversible context field/representation to reduce, and explicitly protect evidence IDs/fields, all requested parts, unresolved requests, CRM-relevant memory and business capabilities. Reuse one fixed fixture and the same expected-output assertions before and after; no live retrieval, external writes or sender. Do not change a prompt until the baseline measurements and exact target field are proven.
+Verify partial multi-domain behavior: one requested domain has valid static source evidence and another required domain returns `error`, zero records, and an explicit synthetic error. The system must preserve and answer the successful part, mark the failed part unresolved with an honest retrieval-error disclosure, keep error distinct from empty/no-match, avoid claims about service/product unavailability, and set an incomplete status/review signal. Use synthetic data only, route directly into the existing Answer System context path, disconnect Knowledge Builder, and keep Response Guard outbound disconnected. No live retrieval, Sheets/CRM/Qdrant write or sender.
 
 ## Procedure
 
-1. Read current workflow and T-267 clean snapshot; require live version `dfb0a9a2-563b-43ec-a2d5-0f118dab836d`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled.
-2. Retrieve exact historical context-reduction snapshots and current input item shapes/tokenUsage; calculate baseline prompt/input sizes and output-quality assertions from fixed evidence.
-3. If a clearly redundant, nonessential context field is established, snapshot, reduce only that one field/representation, rerun the fixed synthetic answer fixture and compare size plus all response/evidence assertions. Otherwise record an audit-only block/partial result and do not make speculative edits.
-4. Save raw evidence, cleanup, verify exact graph parity and retain the T-266 capability Guard. Update matrix only with what the comparison supports.
+1. Read current live state and `backups/bale_crm_2_t268_execution2581_postcleanup_2026-10-15.json`; require version `e5b4a8f5-399e-484a-b3d4-0b66dfbda56a`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled.
+2. Build one static mixed-domain fixture from the T-267 data shape: `workspace` success with rate/capacity source, `course_session` required error/zero records with explicit error text. Only retrieval status changes per domain; no live lookup.
+3. Assert the workspace facts and evidence survive, the course-session request stays unresolved, the failed domain is not reframed as a successful no-match, no unavailability claim or invented facts appear, and Guard status/diagnostics reflect incomplete required retrieval.
+4. Save pretest/raw execution evidence, cleanup, verify exact node/connection parity with the current clean baseline and retain the T-266 booking Guard patch. Update acceptance matrix and next action from actual output.
