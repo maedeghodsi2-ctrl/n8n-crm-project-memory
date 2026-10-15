@@ -446,5 +446,18 @@
       "connectionsExact": false
     }
   ],
-  "candidate_diff_conclusion": "Across baseline execution -> A -> B -> C -> D staged/execution snapshots, only Build Response Writer Context.parameters changed and connections stayed exact. Candidate C and D-pretest share the 4797-character C code; Candidate D staged/precleanup/postcleanup share the 4973-character D code. Cleanup differences are isolated to disabling TEMP Caller Test Trigger/Input, reverting TEMP input parameters, and restoring connections. This validates one-code-node-at-a-time staging; it does not eliminate upstream LLM output variability in runtime context."
+  "candidate_diff_conclusion": "Across baseline execution -> A -> B -> C -> D staged/execution snapshots, only Build Response Writer Context.parameters changed and connections stayed exact. Candidate C and D-pretest share the 4797-character C code; Candidate D staged/precleanup/postcleanup share the 4973-character D code. Cleanup differences are isolated to disabling TEMP Caller Test Trigger/Input, reverting TEMP input parameters, and restoring connections. This validates one-code-node-at-a-time staging; it does not eliminate upstream LLM output variability in runtime context.",
+  "last_updated_at": "2026-10-15T17:32:20.613Z",
+  "latest_main_execution": {
+    "id": "2605",
+    "status": "success",
+    "started_at": "2026-10-15T12:57:04.092Z",
+    "stopped_at": "2026-10-15T12:57:16.136Z",
+    "writer_prompt_tokens": 3892,
+    "writer_completion_tokens": 1150,
+    "writer_total_tokens": 5042,
+    "answer_status": "partial",
+    "guard_status": "review_required",
+    "comparability_to_t279": "not comparable; this is the T-277 mixed-domain partial/truncated retrieval case, not a repeated T-279 four-part complete-success candidate run"
+  }
 }
