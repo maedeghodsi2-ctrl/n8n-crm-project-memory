@@ -1,0 +1,244 @@
+{
+  "audit_id": "T279-T280-READONLY-REVALIDATION-2026-10-15",
+  "captured_at": "2026-10-15T17:26:14.980Z",
+  "repository": "maedeghodsi2-ctrl/n8n-crm-project-memory",
+  "scope": {
+    "main_workflow_id": "5JoiNHqrA5YFLnYS",
+    "main_workflow_name": "bale_crm 2",
+    "old_workflow_id_excluded": "AmF6qbmcUcx46BqE",
+    "write_scope": "documentation and evidence only"
+  },
+  "safety": {
+    "executions_run_during_this_audit": [],
+    "workflow_mutations_during_this_audit": [],
+    "external_writes_or_network_actions_during_this_audit": [],
+    "old_workflow_touched": false,
+    "no_publish_or_send": true
+  },
+  "live_main_workflow": {
+    "version_id": "559539c0-c563-432d-8aca-3a7d1e2afb6d",
+    "updated_at": "2026-10-15T13:00:10.602Z",
+    "active": false,
+    "active_version_id": null,
+    "trigger_count": 0,
+    "node_count": 72,
+    "connection_count_all_types": 91,
+    "temp_nodes": [
+      {
+        "name": "TEMP Caller Test Trigger",
+        "disabled": true
+      },
+      {
+        "name": "TEMP Caller Test Input",
+        "disabled": true
+      }
+    ],
+    "response_guard_outgoing_connections": null,
+    "exact_node_definition_parity_with": "backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json",
+    "exact_connections_parity_with": "backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json",
+    "candidate_d_writer_code_equal": true
+  },
+  "t279_candidate_evidence": {
+    "fixture_source": "backups/bale_crm_2_t267_execution2580_precleanup_2026-10-15.json",
+    "baseline": {
+      "execution_id": "2591",
+      "prompt_tokens": 4382,
+      "writer_context_chars": 10194,
+      "status": "PASS",
+      "assertions": "5/5"
+    },
+    "candidates": [
+      {
+        "name": "A",
+        "execution_id": "2592",
+        "prompt_tokens": 3986,
+        "writer_context_chars": 8313,
+        "reduction_percent": 9.04,
+        "status": "PARTIAL"
+      },
+      {
+        "name": "B",
+        "execution_id": "2593",
+        "prompt_tokens": 3968,
+        "writer_context_chars": 8276,
+        "reduction_percent": 9.45,
+        "status": "PARTIAL"
+      },
+      {
+        "name": "C",
+        "execution_id": "2594",
+        "prompt_tokens": 4001,
+        "writer_context_chars": 8443,
+        "reduction_percent": 8.69,
+        "status": "PARTIAL"
+      },
+      {
+        "name": "D",
+        "execution_id": "2595",
+        "prompt_tokens": 3830,
+        "writer_context_chars": 7702,
+        "reduction_tokens": 552,
+        "reduction_percent": 12.59698767688,
+        "status": "candidate assertions passed",
+        "assertions": "9/9"
+      }
+    ],
+    "quality_in_candidate_d": {
+      "all_four_requested_values_preserved_once": true,
+      "source_record_ids_and_fields_correct": true,
+      "configured_units_preserved": true,
+      "answer_status": "complete",
+      "unresolved_requests": [],
+      "guard_status": "passed"
+    },
+    "model_configuration_identical_across_saved_baseline_and_candidate_snapshots": true,
+    "upstream_writer_contexts_fully_controlled": false,
+    "observed_upstream_variation": [
+      "customer_analysis.communication_style varied",
+      "customer_analysis.sales_intensity varied",
+      "customer_analysis.known_relevant_facts differed",
+      "strategy.sections_to_cover and some strategy text varied"
+    ],
+    "safe_freeze_route": {
+      "prepare_test_pin_data_nodeSchemasToGenerate_count": 0,
+      "nodesWithoutSchema_includes_model_subnodes": true,
+      "nodesSkipped_includes_upstream_logic_and_agent_nodes_that_execute_normally": true,
+      "supported_frozen_pre_writer_context_route_proven": false
+    },
+    "acceptance_disposition": "PARTIAL",
+    "reason": "The actual provider token reduction and Candidate D quality assertions are real, but the baseline/candidate comparison does not isolate the code candidate as the sole variable because pre-writer model outputs changed across runs. The connector's pin preparation did not demonstrate a supported way to freeze those outputs. No repeat execution was run; strict controlled ≥10% acceptance is therefore not re-certified."
+  },
+  "main_executions_after_2595_reviewed": [
+    {
+      "execution_id": "2602",
+      "started_at": "2026-10-15T12:51:13.708Z",
+      "status": "success",
+      "scenario": "workspace lookup error plus course_session success",
+      "writer_prompt_tokens": 3754,
+      "answer_status": "partial",
+      "guard_status": "review_required",
+      "comparable_to_t279": false
+    },
+    {
+      "execution_id": "2603",
+      "started_at": "2026-10-15T12:53:12.004Z",
+      "status": "success",
+      "scenario": "workspace valid-empty plus course_session success",
+      "writer_prompt_tokens": 3791,
+      "answer_status": "partial",
+      "guard_status": "review_required",
+      "comparable_to_t279": false
+    },
+    {
+      "execution_id": "2604",
+      "started_at": "2026-10-15T12:55:11.451Z",
+      "status": "success",
+      "scenario": "workspace partial/truncated plus course_session success",
+      "writer_prompt_tokens": 3896,
+      "answer_status": "partial",
+      "guard_status": "review_required",
+      "comparable_to_t279": false
+    },
+    {
+      "execution_id": "2605",
+      "started_at": "2026-10-15T12:57:04.092Z",
+      "status": "success",
+      "scenario": "subsequent mixed-domain/partial retrieval case",
+      "writer_prompt_tokens": 3892,
+      "answer_status": "partial",
+      "guard_status": "review_required",
+      "comparable_to_t279": false
+    }
+  ],
+  "r280_source_index_snapshot": {
+    "artifact": "backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json",
+    "artifact_sha": "0e1d22757900305a193520b22119447f51762616",
+    "captured_at": "2026-10-15T12:37:16.967Z",
+    "source_workflow": {
+      "id": "mEad1xwhDxR63Mmg",
+      "name": "Service Indexer",
+      "version_id": "89159ab4-333b-4ce4-8897-b8aa861b9825"
+    },
+    "source_execution_id": "2102",
+    "source_window_utc": [
+      "2026-10-10T19:19:02.222Z",
+      "2026-10-10T19:19:06.283Z"
+    ],
+    "source_path": {
+      "provider": "Google Sheets",
+      "spreadsheet_id": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+      "tab": "Services",
+      "gid": 1849796062,
+      "node": "Get Service Rows"
+    },
+    "index_path": {
+      "provider": "Qdrant",
+      "collection": "services",
+      "node": "AUDIT Qdrant Service Points (TEMP)",
+      "paging_status": "ok",
+      "next_page_offset": null
+    },
+    "raw_source_rows_match_execution_2102": true,
+    "raw_index_points_match_execution_2102": true,
+    "source_rows": 50,
+    "source_unique_ids": 50,
+    "indexed_points": 50,
+    "indexed_unique_payload_service_ids": 50,
+    "id_range": [
+      2001,
+      2050
+    ],
+    "source_duplicates": [],
+    "indexed_duplicates": [],
+    "missing_ids": [],
+    "extra_ids": [],
+    "point_id_payload_id_mismatches": [],
+    "fields_compared": [
+      "Service_ID",
+      "Name",
+      "Category",
+      "Car",
+      "Related_Product",
+      "Brand",
+      "Specification",
+      "Price",
+      "Duration",
+      "Availability",
+      "Description"
+    ],
+    "field_comparisons": 550,
+    "field_mismatches": [],
+    "independently_recomputed_status": "PASS",
+    "freshness_boundary": "Historical paired snapshot only (2026-10-10 UTC); no current Oct 15 Sheets/Qdrant read performed.",
+    "no_reindexing_or_source_writes": true
+  },
+  "related_workflow_read_only_inventory": {
+    "service_lookup": {
+      "id": "gONgzHHGqdCHDDge",
+      "name": "Service Lookup",
+      "version_id": "fbeba63d-bd10-4be1-8fd1-b7c3d2f6c17d",
+      "active": false,
+      "live_search_gateway": "HTTP POST service-search webhook; not invoked"
+    },
+    "product_indexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "name": "Product Indexer",
+      "version_id": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+      "active": true,
+      "search_method": "HTTP POST Qdrant points/search",
+      "index_method": "HTTP PUT/upsert; not invoked"
+    },
+    "service_indexer": {
+      "id": "mEad1xwhDxR63Mmg",
+      "name": "Service Indexer",
+      "version_id": "89159ab4-333b-4ce4-8897-b8aa861b9825",
+      "active": false,
+      "index_method": "HTTP PUT Qdrant points; not invoked"
+    }
+  },
+  "next_action": {
+    "r279": "Keep PARTIAL until a supported safe harness freezes upstream pre-writer model outputs across baseline/candidate; then test one code variable at a time, with real provider tokenUsage and full quality assertions.",
+    "r280": "PASS on the historical 2026-10-10 paired snapshot; do not rerun indexing or claim current freshness.",
+    "general": "No new runtime execution is authorized until a safe, supported mock/pin route exists; keep all external writes, activation/publication and messaging out of scope."
+  }
+}
