@@ -1,17 +1,17 @@
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after T-279 / Candidate D Execution 2595 and cleanup read-back.
+Updated: 2026-10-15 after T-280 / paired historical Execution 2102 audit.
 
 ## Executive progress snapshot
 
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
 - **Groups with scoped positive evidence:** 13/18 (72.2%): 11 of 13 Answer System gates have scoped passing evidence; Retrieval areas A and E have snapshot-/comparison-bounded passes. This is evidence coverage, not production readiness.
 - **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, and Retrieval areas B, C, D. T-275 closes the tested combined service-field branch; T-279 closes the fixed provider-token comparison; broader applicability remains sample-bounded.
-- **Executable base-phase tasks defined:** 10 (R-274 through R-283); R-274, R-275 and R-279 are PASS, with 7 tasks remaining.
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); R-274, R-275, R-279 and R-280 are PASS, with 6 tasks remaining.
 - **BLOCKED / NOT_STARTED at acceptance-group level:** 0 / 0 in the source matrix. This does not mean all work is done: five acceptance groups remain partial and seven concrete tasks remain. An individual task can become BLOCKED if its read-only source or snapshot prerequisite is unavailable.
 - **Progress calculation:** group-based, equally weighted evidence coverage only: 13 ÷ 18 = 72.2% of goal groups have scoped positive evidence. It is **not** a production-readiness percentage. PARTIAL groups remain in the denominator; repeated tests, assertion counts, and task count do not raise this ratio. No universal release/production pass is claimed.
-- **Main dependencies:** R-274/T-274, R-275/T-275 and R-279/T-279 scoped acceptance criteria are PASS; next is R-280/T-280 source/index reconciliation; R-276–R-278 and R-281–R-283 remain open for caller error matrix, mixed-domain coverage, genericity, semantic search breadth, filter matrix and closeout.
-- **Highest-value next task:** **R-280 / T-280 — full Service source/index reconciliation for one snapshot**. Earlier evidence showed 50 source rows and 50 Qdrant points, but that count match needs paired ID/key-field reconciliation.
+- **Main dependencies:** R-274/T-274, R-275/T-275, R-279/T-279 and R-280/T-280 scoped criteria are PASS; next is R-276/T-276 caller error-vs-empty matrix; R-277/R-278 and R-281–R-283 remain open for mixed-domain coverage, genericity, semantic search breadth, filter matrix and closeout.
+- **Highest-value next task:** **R-276 / T-276 — error-versus-empty matrix across in-scope lookup callers**. Reuse T-257/T-259 as regression controls and enumerate caller-by-status gaps before staging a synthetic case.
 
 ## Status vocabulary
 
@@ -110,10 +110,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-280
 - **Title:** Reconcile Service source rows against indexed points and relevant key fields.
 - **Project goal:** Retrieval Baseline area A; supporting Answer System gate 2.
-- **Status:** NEXT — start after fresh source/index read-only preflight
+- **Status:** PASS (scoped historical paired snapshot; Execution 2102; 11/11; artifact saved)
 - **Existing evidence:** Service snapshot was reported as 50 source rows / 50 Qdrant points, `Service_ID` 2001–2050, with no mismatch across 11 key fields; Product IDs 1001–1020 have already passed their read-back.
-- **Exact gap:** The service coverage proof must be explicitly reproducible with paired snapshot IDs and a missing/duplicate/mismatch listing, not inferred from count equality or search successes alone.
-- **Next action:** Capture a source snapshot and indexed payload snapshot close enough to compare as one stated checkpoint; do not rewrite records or embeddings.
+- **Exact gap:** Closed for the paired 2026-10-10 read. Source and index each have 50 unique Service_IDs 2001–2050, zero missing/extra/duplicate IDs, point.id/payload ID parity, and zero mismatch across 550 key-field comparisons. Freshness after that historical read remains unverified.
+- **Next action:** Completed using the raw source rows and Qdrant audit payloads from historical Execution 2102. The raw paired dataset and independent ledger are saved at `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. Do not run index mode or mutate source/index records.
 - **Definition of Done:** Unique Service_ID sets compared; source count, point count, missing IDs, extra IDs, duplicate IDs, and mismatches for each selected key field are listed; exact equality asserted only if sets and fields agree; snapshot timestamp/boundary and read paths recorded; cleanup/no-write constraint proven.
 - **Dependencies:** Read access to service source and Qdrant payloads. Reuse product ID coverage evidence; do not replay the 20 product IDs without contradictory evidence.
 - **Risk / limitation:** This proves a bounded snapshot, not perpetual index freshness.
@@ -215,7 +215,7 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 | Gate 11 — multipart coverage | PASS on 2/4/6/8 part and truncated examples | No redundant replay without a changed variable |
 | Gate 12 — varied structures, generic configuration | PARTIAL | R-278, R-282 |
 | Gate 13 — context reduction with preserved quality | PASS (scoped fixed comparison; generalization sample-bounded) | R-279 Candidate D met the ≥10% provider-token threshold with quality preserved. |
-| Retrieval A — source/index coverage | PASS at a bounded snapshot | R-280 |
+| Retrieval A — source/index coverage | PASS at a bounded historical snapshot; later freshness unverified | T-280 Execution 2102: paired Sheet/Qdrant raw values, 50 unique IDs 2001–2050, 550 field checks, zero mismatches. Artifact `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. |
 | Retrieval B — semantic ranking | PASS on smoke set; specificity/breadth partial | R-281 |
 | Retrieval C — exact filters | Tested cases pass; broader matrix partial | R-276, R-282 |
 | Retrieval D — config-driven relations/genericity | Representative examples pass; universal claim partial | R-278, R-282 |
@@ -225,4 +225,4 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 
 At current handoff, the clean live baseline is workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f0bffdbd-68f9-46cc-a1e5-9d63d2ac1a27`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, Response Guard disconnected. T-274 / Execution 2587 PASS 10/10; cleanup matches the exact T-274 pretest graph and the T-273 clean graph. Raw evidence is stored in the four `backups/bale_crm_2_t274_*` snapshots.
 
-**Next operation:** R-280/T-280. Reconcile Service source rows and indexed Qdrant point IDs/key fields for a stated paired snapshot; read-only only, no writes or architecture changes. Current workflow is version `600eb1c8-c4db-4d9b-903e-a69a08ca1226`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected. T-279 projection and T-275 Guard normalization are the only intentional retained code changes.
+**Next operation:** R-276/T-276. Audit the live main workflow's in-scope Product/Service lookup callers against T-257/T-259 success/empty/error evidence. Stage only remaining synthetic/pinned cases after a caller-by-status matrix; no external writes, sender, publish, or indexing/upsert. Current main workflow version `600eb1c8-c4db-4d9b-903e-a69a08ca1226` remains inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected. T-275 Guard normalization and T-279 Writer-context projection are the only intentional retained code changes.
