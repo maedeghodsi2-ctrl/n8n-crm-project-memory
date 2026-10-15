@@ -1,22 +1,22 @@
-# NEXT ACTION — resume only when a safe residual test route exists
+# NEXT ACTION — continue from live Product/Service filter proof
 
 ## Latest verified state (2026-10-15)
 
-Main workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`: version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, updated `2026-10-15T18:06:03.026Z`; inactive and unpublished, `activeVersionId=null`, zero triggers, 72 nodes / 91 connections, both TEMP nodes disabled, original TEMP route restored and Response Guard disconnected. Every node definition and canonicalized connection edge matches the controlled pretest graph exactly. Candidate D remains the live `Build Response Writer Context` code.
+Main workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`: version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, updated `2026-10-15T18:06:03.026Z`; inactive and unpublished, `activeVersionId=null`, zero triggers, 72 nodes / 91 connections, both TEMP nodes disabled, original TEMP route restored and Response Guard disconnected. Latest live read after tests confirmed these safety values. No main-workflow nodes were changed.
 
-Audit: `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json`.
+Product Indexer `HWl3w4iMas70Owsq` remains at draft `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c` / active version `38f32a65-5c5e-456c-b565-893d197fc7e6`; its definition was not changed. Explicit webhook inputs with `mode=search` safely exercised only the live Qdrant read/search branch. In all executions 2616–2624, `HTTP Qdrant1` PUT/upsert did not execute.
 
 ## Task dispositions
 
-- **R-279 / T-279 — PASS (scoped controlled comparison):** Baseline Execution 2614 `promptTokens=4,419`; Candidate D Execution 2615 `promptTokens=3,830`; 589 fewer tokens / 13.3288% reduction. The runs used the same pinned `Build Response Planning Context` and `Response Strategy Agent` outputs, model and temperature; only `Build Response Writer Context.parameters.jsCode` changed. The four requested facts, source IDs/fields and units, `answer_status=complete`, empty unresolved requests and Guard `passed` were preserved. Quality ledgers pass 10/10 on both sides. Raw artifacts and cleanup parity are in the controlled T-279 backup files.
-- **R-280 / T-280 — PASS (historical snapshot-bounded):** Execution 2102 independently reconciled 50 unique `Service_ID`s 2001–2050 per side, no missing/extra/duplicate IDs or point/payload ID mismatch, 550 field comparisons and zero mismatches. Read window was 2026-10-10; current freshness is not claimed. Do not rerun indexing or mutate source/index records.
-- **R-276 / T-276 — PARTIAL:** Parent Execute Workflow calls are not safely mocked by current pin preparation and may reach HTTP gateways. Wait for a supported mock/pin isolation method.
+- **R-279 / T-279 — PASS (scoped controlled pair):** Executions 2614/2615, provider promptTokens 4,419→3,830; 589 fewer / 13.3288%; quality 10/10 each.
+- **R-280 / T-280 — PASS (historical paired snapshot only):** Execution 2102, 50 service source rows/50 Qdrant points, 550 field comparisons, zero mismatches; read window 2026-10-10. Do not claim post-snapshot freshness.
+- **R-282 / T-282 — PASS within the scoped baseline matrix:** Prior pinned cases passed 52/52; new live tests 2617–2624 verified three Product filter types, three Service filter types and live no-match in each collection. Full evidence: `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2624_2026-10-15.json`. This is not an exhaustive alias/field/domain matrix.
+- **R-281 / T-281 — PARTIAL:** Execution 2616 ranked Service_ID=2042 first for an additional unfiltered query. Broader diverse query/top-k and specificity coverage remains open. Continue with genuinely new, source-grounded unfiltered semantic queries; do not replay the accepted smoke queries unchanged.
+- **R-276 / T-276 — PARTIAL:** Parent Execute Workflow caller invocations are not safely mocked and may reach real HTTP gateways. Do not call these until supported child-call isolation is proven.
 - **R-278 / T-278 — BLOCKED:** No existing authorized non-Product/Service adapter was found.
-- **R-281 / T-281 — PARTIAL:** Broader live semantic ranking needs a supported direct read-only Qdrant query route.
-- **R-282 / T-282 — PARTIAL:** Pinned builder/parser assertions pass 52/52, but live Qdrant matching/no-match remains unproven. Do not rerun the same pinned matrix unchanged.
 
 ## Next action
 
-**No new runtime execution is safe with the currently exposed routes.** R-279 and R-280 are complete within their stated scopes. Continue with R-276 only after a supported mock/pin harness demonstrably prevents child HTTP calls, or with R-281/R-282 after a direct read-only Qdrant route is established. Until then, preserve the current statuses and do not manufacture completion evidence.
+Continue R-281 using an additional unfiltered query with a single source-grounded target and predeclared top-3 criterion, ideally from an untested service or product category. Record the full top-10, target ranks, precision/recall where defined, and any irrelevant top hits. Keep the route in explicit `mode=search`; confirm search output ran, index output did not, and no workflow/source/index/CRM writes occurred. R-282's scoped filter cases are done; do not replay them unchanged.
 
-Do not invoke parent lookup callers with live gateways, run Product/Service Indexer in search/write mode, write Sheets/CRM/Qdrant, activate or publish, or send messages. Genuine CRM history stays `DEFERRED`; `technical_specs` and production/external actions remain `OUT_OF_SCOPE`. Do not replay accepted tests just to create activity.
+Do not modify or activate the main workflow, run Product/Service Indexer in index mode, write Sheets/CRM/Qdrant, publish, send messages, or create an extra-domain adapter. CRM history remains DEFERRED; `technical_specs` and production/external actions remain OUT_OF_SCOPE. The project is not production-ready.
