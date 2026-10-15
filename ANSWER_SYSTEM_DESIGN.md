@@ -1,12 +1,12 @@
 # Answer System Design — Draft v0.5
 
-## Latest relation-enforcement diagnostic — T-248 PASS: NFKC full-width alias values collapse (Execution 2559; 2026-10-14)
+## Latest relation-enforcement diagnostic — T-249 fixture prepared; execution blocked by n8n MCP read failure (2026-10-14)
 
-The Enforcer received `Related_Product="قطعه یدکی Ｄ２"` alongside canonical `related_product="قطعه یدکی D2"`. NFKC converted full-width D and 2 to ASCII, so the values compared equal. PASS 13/13; canonical filter values were preserved, aliases collapsed and no unsupported keys appeared. Only TEMP Trigger/Input, Merge3 and Enforcer executed.
+T-249 tests case-insensitive mapping of target-prefixed relation-rule keys into configured canonical aliases. Exact synthetic fixture blueprint is stored at `backups/bale_crm_2_t249_fixture_blueprint_2026-10-14.json`. Expected output adds `category="سرویس عمومی"` and `car="مدل X7"` while preserving `related_product="قطعه مرتبط D2"`.
 
-Cleanup passed at `f9241767-8092-47a8-a445-49dc039d3dec`: 72 nodes / 90 edges, inactive/unpublished, exact T-247 node/connection parity, TEMP disabled and original routes restored.
+The persisted T-249 pretest snapshot records version `f9241767-8092-47a8-a445-49dc039d3dec`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and no T-249 execution as of that snapshot. Live n8n reads repeatedly failed internally, so no fixture was staged and no execution or workflow write was attempted. Retry live read and execution history; the saved snapshot must not be treated as proof of present live state.
 
-Next T-249 verifies case-insensitive mapping of uppercase target-prefixed relation keys such as `SERVICE_CATALOG_CATEGORY` to allowed aliases `category` and `car`.
+## Prior relation-enforcement diagnostic — T-248 PASS: NFKC full-width alias values collapse (Execution 2559)
 
 ## Prior relation-enforcement diagnostic — T-247 PASS: zero-width and repeated whitespace normalize equivalently (Execution 2558)
 
