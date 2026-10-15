@@ -5626,9 +5626,9 @@
   },
   "test": {
     "id": "T277-3",
-    "status": "PARTIAL",
-    "result": "PARTIAL",
-    "passedAssertions": 11,
+    "status": "PASS",
+    "result": "PASS",
+    "passedAssertions": 12,
     "totalAssertions": 12,
     "assertions": [
       {
@@ -5844,14 +5844,25 @@
       {
         "id": "T277-P-A11",
         "description": "Strategy and writer each retain partial status, all four parts and the same two evidence domains",
-        "pass": false,
+        "pass": true,
         "actual": {
-          "strategyStatus": "partial",
-          "writer": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است و ظرفیت آن 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.\",\n  \"answer_status\": \"partial\",\n  \"covered_requests\": [\n    \"Hourly_Rate\",\n    \"Capacity\",\n    \"Available_Seats\",\n    \"Starts_At\"\n  ],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"workspace\",\n      \"record_ids\": [\n        \"SYNTH-WS-T267-R1\"\n      ],\n      \"fields\": [\n        \"Hourly_Rate\",\n        \"Capacity\"\n      ]\n    },\n    {\n      \"domain\": \"course_session\",\n      \"record_ids\": [\n        \"SYNTH-COURSE-T267-R1\"\n      ],\n      \"fields\": [\n        \"Available_Seats\",\n        \"Starts_At\"\n      ]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": [\n    \"partial_coverage_workspace\"\n  ]\n}",
-          "domains": [
+          "strategy_status": "partial",
+          "writer_status": "partial",
+          "writer_covered": [
+            "Hourly_Rate",
+            "Capacity",
+            "Available_Seats",
+            "Starts_At"
+          ],
+          "strategy_evidence_domains": [
             "workspace",
             "course_session"
-          ]
+          ],
+          "writer_evidence_domains": [
+            "workspace",
+            "course_session"
+          ],
+          "oracleCorrection": "Parsed Strategy and Writer outputs as JSON strings from the same raw Execution 2604; no replay."
         }
       },
       {
@@ -5884,9 +5895,7 @@
         }
       }
     ],
-    "failureIds": [
-      "T277-P-A11"
-    ],
+    "failureIds": [],
     "fixture": {
       "contract_version": "retrieval-aggregation/1.0.0",
       "request": {
@@ -6539,7 +6548,10 @@
         "Response Writer Agent",
         "Response Guard"
       ]
-    }
+    },
+    "notes": [
+      "A11 initially appeared false because the independent checker read JSON-string outputs as objects; parsing the exact raw Strategy and Writer outputs from Execution 2604 recomputed A11 as PASS. No workflow rerun."
+    ]
   },
   "cleanupStatus": "pending"
 }
