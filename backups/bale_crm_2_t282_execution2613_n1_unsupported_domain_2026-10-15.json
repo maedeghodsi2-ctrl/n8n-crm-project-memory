@@ -1,0 +1,155 @@
+{
+  "captured_at": "2026-10-15T13:21:09.682Z",
+  "testId": "T282-N1",
+  "workflow": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "versionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "definitionModified": false
+  },
+  "execution": {
+    "id": "2613",
+    "workflowId": "HWl3w4iMas70Owsq",
+    "mode": "manual",
+    "status": "error",
+    "startedAt": "2026-10-15T13:21:06.976Z",
+    "stoppedAt": "2026-10-15T13:21:07.062Z",
+    "retryOf": null,
+    "retrySuccessId": null,
+    "waitTill": null,
+    "ranNodes": [
+      "Product Search Webhook",
+      "Validate Product Search Request"
+    ]
+  },
+  "fixture": {
+    "mode": "search",
+    "domain": "policy_catalog",
+    "query": "synthetic unsupported-domain control",
+    "filters": {
+      "Name": "Policy Z1"
+    },
+    "user_id": "synthetic-t282-n1",
+    "lookup_type": "policy_catalog"
+  },
+  "actual": {
+    "validationOutput": null,
+    "loaderOutput": null,
+    "executionError": {
+      "level": "error",
+      "tags": {},
+      "description": null,
+      "lineNumber": 7,
+      "message": "Product Search Webhook accepts product domain only. [line 7]",
+      "stack": "Error: Product Search Webhook accepts product domain only.\n    at VmCodeWrapper (evalmachine.<anonymous>:7:30)\n    at evalmachine.<anonymous>:10:2\n    at Script.runInContext (node:vm:149:12)\n    at runInContext (node:vm:301:6)\n    at result (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+task-runner@file+packages+@n8n+task-runner_@opentelemetry+api@1.9.0_@opentelemetry_bd25ea1f047b3163759a25985b9c52da/node_modules/@n8n/task-runner/dist/js-task-runner/js-task-runner.js:215:61)\n    at new Promise (<anonymous>)\n    at JsTaskRunner.runForAllItems (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+task-runner@file+packages+@n8n+task-runner_@opentelemetry+api@1.9.0_@opentelemetry_bd25ea1f047b3163759a25985b9c52da/node_modules/@n8n/task-runner/dist/js-task-runner/js-task-runner.js:208:34)\n    at JsTaskRunner.executeTask (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+task-runner@file+packages+@n8n+task-runner_@opentelemetry+api@1.9.0_@opentelemetry_bd25ea1f047b3163759a25985b9c52da/node_modules/@n8n/task-runner/dist/js-task-runner/js-task-runner.js:143:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.waitingForSettings (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+task-runner@file+packages+@n8n+task-runner_@opentelemetry+api@1.9.0_@opentelemetry_bd25ea1f047b3163759a25985b9c52da/node_modules/@n8n/task-runner/dist/task-runner.js:275:17)"
+    },
+    "runData": {
+      "Product Search Webhook": [
+        {
+          "startTime": 1792070466991,
+          "executionIndex": 0,
+          "source": [],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "headers": {
+                      "host": "localhost",
+                      "user-agent": "n8n-test",
+                      "content-length": "0",
+                      "accept": "*/*",
+                      "accept-encoding": "gzip",
+                      "content-type": "application/json",
+                      "tailscale-funnel-request": "false",
+                      "x-forwarded-for": "127.0.0.1",
+                      "x-forwarded-host": "localhost",
+                      "x-forwarded-proto": "https"
+                    },
+                    "params": {},
+                    "query": {},
+                    "body": {
+                      "mode": "search",
+                      "domain": "policy_catalog",
+                      "query": "synthetic unsupported-domain control",
+                      "filters": {
+                        "Name": "Policy Z1"
+                      },
+                      "user_id": "synthetic-t282-n1",
+                      "lookup_type": "policy_catalog"
+                    },
+                    "webhookUrl": "http://localhost/product-search",
+                    "executionMode": "test"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "Validate Product Search Request": [
+        {
+          "startTime": 1792070466992,
+          "executionIndex": 1,
+          "source": [
+            {
+              "previousNode": "Product Search Webhook",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 70,
+          "executionStatus": "error",
+          "error": {
+            "level": "error",
+            "tags": {},
+            "description": null,
+            "lineNumber": 7,
+            "message": "Product Search Webhook accepts product domain only. [line 7]",
+            "stack": "Error: Product Search Webhook accepts product domain only.\n    at VmCodeWrapper (evalmachine.<anonymous>:7:30)\n    at evalmachine.<anonymous>:10:2\n    at Script.runInContext (node:vm:149:12)\n    at runInContext (node:vm:301:6)\n    at result (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+task-runner@file+packages+@n8n+task-runner_@opentelemetry+api@1.9.0_@opentelemetry_bd25ea1f047b3163759a25985b9c52da/node_modules/@n8n/task-runner/dist/js-task-runner/js-task-runner.js:215:61)\n    at new Promise (<anonymous>)\n    at JsTaskRunner.runForAllItems (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+task-runner@file+packages+@n8n+task-runner_@opentelemetry+api@1.9.0_@opentelemetry_bd25ea1f047b3163759a25985b9c52da/node_modules/@n8n/task-runner/dist/js-task-runner/js-task-runner.js:208:34)\n    at JsTaskRunner.executeTask (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+task-runner@file+packages+@n8n+task-runner_@opentelemetry+api@1.9.0_@opentelemetry_bd25ea1f047b3163759a25985b9c52da/node_modules/@n8n/task-runner/dist/js-task-runner/js-task-runner.js:143:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.waitingForSettings (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+task-runner@file+packages+@n8n+task-runner_@opentelemetry+api@1.9.0_@opentelemetry_bd25ea1f047b3163759a25985b9c52da/node_modules/@n8n/task-runner/dist/task-runner.js:275:17)"
+          }
+        }
+      ]
+    }
+  },
+  "assertions": [
+    {
+      "id": "N1-A01",
+      "pass": true,
+      "description": "Unsupported-domain request is rejected (not treated as a valid search)"
+    },
+    {
+      "id": "N1-A02",
+      "pass": true,
+      "description": "Validation stops execution before filter builder/HTTP branch"
+    },
+    {
+      "id": "N1-A03",
+      "pass": true,
+      "description": "Error explicitly identifies product-only route boundary"
+    },
+    {
+      "id": "N1-A04",
+      "pass": true,
+      "description": "All HTTP Request nodes were pinned anyway; no network calls or writes"
+    }
+  ],
+  "result": "PASS",
+  "passedAssertions": 4,
+  "totalAssertions": 4,
+  "failures": [],
+  "safety": {
+    "allHttpNodesPinned": true,
+    "networkRequestsMade": 0,
+    "externalWrites": 0,
+    "workflowChanged": false
+  },
+  "limitation": "This proves the Product Search route rejects an unsupported domain. It does not create or test a policy_catalog retrieval adapter."
+}
