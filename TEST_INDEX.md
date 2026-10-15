@@ -1,4 +1,11 @@
-## Latest checkpoint — T-277 PASS: mixed-domain error, valid-empty and partial permutations (Executions 2602–2604; 2026-10-15)
+## Latest checkpoint — T-278 BLOCKED: no existing extra-domain retrieval/index adapter (2026-10-15)
+
+- The read-only adapter inventory found no non-Product/Service lookup/index adapter in the available workflow inventory. Product Indexer `HWl3w4iMas70Owsq` supports product/service only; main lookup callers are Product/Service/CRM.
+- T-256 / Execution 2568 only proved synthetic terminal `Enforce Configured Relation Filters` mapping `POLICY_CATALOG_NAME`→`Name=Policy Z1`. Its fixture used `retrieval.mode=synthetic_search` and empty `indexer_configs`; no policy_catalog lookup/index was run.
+- Evidence: `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json`. No workflow was changed or executed and no external I/O occurred. Do not invent an adapter; end-to-end T-278 remains BLOCKED under current scope.
+- Next is T-282, limited to Product/Service filter construction using Product Indexer test mode with all HTTP nodes pinned.
+
+## Prior checkpoint — T-277 PASS: mixed-domain error, valid-empty and partial permutations (Executions 2602–2604; 2026-10-15)
 
 - Three distinct synthetic combinations were independently checked against the fixed T-267 four-part request; successful `course_session` facts were preserved in all cases.
 - **T277-1 / Execution 2602: PASS 12/12** — `workspace=error`, `course_session=success`. The two workspace fields and error context remained unresolved; course seats/time remained source-attributed; Guard `review_required`; error was not converted to valid no-match.
@@ -123,7 +130,7 @@
 
 - T-260 classification was correct but produced no response. T-261's attempted formatter returned a stale unrelated input and ran the Knowledge Builder/Answer System branch. These are diagnostic failures retained in the index; T-262 verified the corrected route.
 
-## Next checkpoint — T-278: configuration-driven genericity on an additional configured domain (Answer System gate 12; Retrieval Baseline D)
+## Next checkpoint — T-282: exact structured-filter matrix with all HTTP nodes pinned (Retrieval Baseline C; Answer System gate 12)
 
 ## Latest checkpoint — T-259 PASS: required retrieval error no-match claim scrubbed deterministically (Execution 2572)
 
