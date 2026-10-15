@@ -1,4 +1,10 @@
-## Latest checkpoint — T-271 PASS: eight-part long/multipart Answer System request (Execution 2584)
+## Latest checkpoint — T-272 PASS: integrated partial/truncated product coverage regression (Execution 2585)
+
+- PASS 16/16 replaying exact T142/T143 fixture. Product Evidence kept 6 matched/5 included/1 omitted, truncated=true and incomplete_coverage; no omitted candidate/price. CRM ask_now=null; Strategy and Writer partial; Guard added disclosure and review_required. Visible price 89000 remains grounded in R1–R5.
+- No live lookup or external side effect. Cleanup PASS at `ea8b6556-eeef-4436-85b4-4b0e77d76a38`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact node/connection parity.
+- Evidence: `backups/bale_crm_2_t272_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t272_preexecution_partial_truncation_integration_2026-10-15.json`; `backups/bale_crm_2_t272_execution2585_precleanup_2026-10-15.json`; `backups/bale_crm_2_t272_execution2585_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-271 PASS: eight-part long/multipart Answer System request (Execution 2584)
 
 - PASS 21/21. Eight facts across workspace/course_session each covered once; source IDs `SYNTH-WS-T271-R1` and `SYNTH-COURSE-T271-R1` attributed to the correct fields; room capacity 8, course capacity 16 and open seats 7 distinguished; correct units and exact recorded start time.
 - `answer_status=complete`, Guard passed; no live lookup or external side effects. Cleanup PASS at `2b0f762a-f8d4-4e1f-b273-0a546b691a0c`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact graph parity.
