@@ -1,0 +1,168 @@
+{
+  "captured_at": "2026-10-15T13:18:42.584Z",
+  "testId": "T282-P1",
+  "workflow": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "versionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "active": true,
+    "modified": false
+  },
+  "execution": {
+    "id": "2606",
+    "workflowId": "HWl3w4iMas70Owsq",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-15T13:18:14.467Z",
+    "stoppedAt": "2026-10-15T13:18:15.205Z",
+    "retryOf": null,
+    "retrySuccessId": null,
+    "waitTill": null,
+    "ranNodes": [
+      "Product Search Webhook",
+      "Validate Product Search Request",
+      "Default Data Loader1",
+      "HTTP Gemini",
+      "Merge",
+      "Product Operation Switch",
+      "HTTP Qdrant Product Search",
+      "Parse Product Search Results"
+    ]
+  },
+  "case": {
+    "domain": "product",
+    "query": "synthetic T282 Castrol engine oil",
+    "filters": {
+      "brand": "Castrol",
+      "category": "engine oil"
+    },
+    "expected": {
+      "brand": "Castrol",
+      "category": "engine oil"
+    },
+    "actual": {
+      "loader": {
+        "operation": "search",
+        "domain": "product",
+        "collection": "products",
+        "query": "synthetic T282 Castrol engine oil",
+        "text": "synthetic T282 Castrol engine oil",
+        "filters": {
+          "brand": "Castrol",
+          "category": "engine oil"
+        },
+        "qdrant_filter": {
+          "must": [
+            {
+              "key": "metadata.Brand",
+              "match": {
+                "value": "Castrol"
+              }
+            },
+            {
+              "key": "metadata.Category",
+              "match": {
+                "value": "engine oil"
+              }
+            }
+          ]
+        },
+        "user_id": "synthetic-t282-p1"
+      },
+      "pinnedQdrantOutput": {
+        "result": [
+          {
+            "id": 88001,
+            "version": 1,
+            "score": 0.99,
+            "payload": {
+              "pageContent": "Synthetic pinned result only",
+              "metadata": {
+                "Product_ID": 88001,
+                "Name": "Synthetic Castrol 5W30",
+                "Category": "engine oil",
+                "Price": 150000,
+                "Inventory": 4,
+                "Brand": "Castrol",
+                "Car": "Peugeot 206",
+                "Description": "synthetic"
+              }
+            }
+          }
+        ],
+        "status": "ok",
+        "time": 0.01
+      },
+      "parserOutput": {
+        "query": "synthetic T282 Castrol engine oil",
+        "count": 1,
+        "products": [
+          {
+            "Product_ID": 88001,
+            "Name": "Synthetic Castrol 5W30",
+            "Category": "engine oil",
+            "Price": 150000,
+            "Inventory": 4,
+            "Brand": "Castrol",
+            "Car": "Peugeot 206",
+            "Description": "synthetic"
+          }
+        ]
+      }
+    }
+  },
+  "assertions": [
+    {
+      "id": "P1-A01",
+      "pass": true,
+      "description": "Product query-only validation passed"
+    },
+    {
+      "id": "P1-A02",
+      "pass": true,
+      "description": "Loader routed the request to product search, not indexing"
+    },
+    {
+      "id": "P1-A03",
+      "pass": true,
+      "description": "Configured exact brand/category filters preserved"
+    },
+    {
+      "id": "P1-A04",
+      "pass": true,
+      "description": "Qdrant filter contains exactly two expected metadata constraints"
+    },
+    {
+      "id": "P1-A05",
+      "pass": true,
+      "description": "Search branch ran; write/upsert branch did not run"
+    },
+    {
+      "id": "P1-A06",
+      "pass": true,
+      "description": "Parser preserved the intentionally pinned result and source ID"
+    },
+    {
+      "id": "P1-A07",
+      "pass": true,
+      "description": "All HTTP Request node outputs were pinned; this execution made no live HTTP request"
+    }
+  ],
+  "result": "PASS",
+  "passedAssertions": 7,
+  "totalAssertions": 7,
+  "failures": [],
+  "safety": {
+    "allHttpNodesPinned": [
+      "HTTP Gemini",
+      "HTTP Request",
+      "HTTP Qdrant1",
+      "HTTP Qdrant Product Search"
+    ],
+    "networkRequestsMade": 0,
+    "externalWrites": 0,
+    "workflowDefinitionMutated": false,
+    "publishedOrActivated": false
+  },
+  "limitation": "Synthetic pinned Qdrant response proves filter construction and response parsing only; it does not prove the live collection contains the result or applies the filter."
+}
