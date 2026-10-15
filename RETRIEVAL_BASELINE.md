@@ -54,6 +54,11 @@ T-280 / Retrieval A remains **PASS for the paired 2026-10-10 historical snapshot
 
 The original minimum of four Product and three Service queries is retained; the live add-on executions 2616, 2625, 2626 and 2627 extend the sample. Targets 2042, 2045 and 1009 ranked #1; both broad-query Product targets 1013 and 1015 ranked #1/#2. Each single-target result met the declared top-3 criterion, and the broad two-target request had both expected records in top-10. Full top-10 IDs/scores and related hits are recorded in `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json`. This closes R-281 for its declared sample only. No-filter precision can be low for single-target requests, and universal semantic ranking is not claimed.
 
+
+#### Live semantic ranking extension — R-281 PASS for declared sample (2026-10-15)
+
+The original baseline minimum of four Product and three Service queries is retained. Live supplemental executions 2616, 2625, 2626 and 2627 add two Service single-target queries, one Product single-target query, and one broad two-target Product query. Expected targets 2042, 2045 and 1009 ranked #1; both expected Product targets 1013 and 1015 ranked #1/#2. This satisfies the declared top-3 / target-top-10 criteria for the selected sample. Full top-10 IDs and distractors: `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json`. Limitation: no-filter precision can be low on narrow prompts because related categories and same-named services for other vehicles appear lower down; no universal semantic ranking claim is made. Exact hard constraints should still be passed through the structured filter route.
+
 ### C. فیلترهای دقیق و ساختاریافته
 - حداقل 3 تست Product: برند، خودرو+دسته، قید عددی قیمت/موجودی در صورت پشتیبانی source config.
 - حداقل 3 تست Service: خودرو، خودرو+دسته/محصول مرتبط، خودرو+مشخصهٔ دقیق.
