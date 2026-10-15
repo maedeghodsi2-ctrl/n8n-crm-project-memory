@@ -3038,6 +3038,27 @@
         "optional_domains": []
       },
       "assertions": {
+        "validJson": true,
+        "exactlyOneTask": true,
+        "taskDomainServiceCatalog": true,
+        "roleRequired": true,
+        "relatedProductPreserved": true,
+        "uppercasePrefixedCategoryMapsToCanonicalKey": true,
+        "uppercasePrefixedCarMapsToCanonicalKey": true,
+        "noRawUppercaseRuleKeys": true,
+        "noUnsupportedFilters": true,
+        "noDownstreamNodes": true
+      },
+      "passCount": 10,
+      "assertionCount": 10,
+      "executedNodes": [
+        "TEMP Caller Test Trigger",
+        "TEMP Caller Test Input",
+        "Merge3",
+        "Enforce Configured Relation Filters"
+      ],
+      "lastNodeExecuted": "Enforce Configured Relation Filters",
+      "observedAssertions": {
         "executionSuccess": true,
         "exactT249Fixture": true,
         "isolatedNodesOnly": true,
@@ -3049,15 +3070,7 @@
         "outputTerminalAtEnforcer": true,
         "noUnsupportedFilterKeys": true
       },
-      "passCount": 10,
-      "assertionCount": 10,
-      "executedNodes": [
-        "TEMP Caller Test Trigger",
-        "TEMP Caller Test Input",
-        "Merge3",
-        "Enforce Configured Relation Filters"
-      ],
-      "lastNodeExecuted": "Enforce Configured Relation Filters"
+      "observedPassCount": 10
     },
     "fixture": {
       "User_ID": "synthetic-t249",
