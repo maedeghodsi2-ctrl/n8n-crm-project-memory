@@ -1,10 +1,22 @@
+## Latest checkpoint — T-259 PASS: required retrieval error no-match claim scrubbed deterministically (Execution 2572)
+
+- PASS 15/15. Synthetic service status error + Writer no-match language; Response Guard replaced the sentence with an explicit error/uncertainty statement, preserved not-unavailable disclaimer, `unable_to_verify`, unresolved request, and review_required.
+- Cleanup PASS at `16b50354-56b7-4f92-b473-7beab8fa20ba`: 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, exact connection parity; only the intentional Guard code change differs from T-258.
+- Evidence: `backups/bale_crm_2_t259_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t259_rerun_preexecution_guard_phrase_2026-10-15.json`; `backups/bale_crm_2_t259_execution2572_precleanup_2026-10-15.json`; `backups/bale_crm_2_t259_execution2572_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-258 PARTIAL FAIL: service lookup error initially framed as no-match (Execution 2570)
+
+- PASS 12/13. Error status and review were preserved, but the initial wording blurried error vs empty. Corrected and verified by T-259.
+
+## Next acceptance gap — T-260: greeting-only message should use a non-retrieval reply and avoid knowledge/retrieval agents
+
 ## Latest checkpoint — T-257 PASS: service-only empty/no-match answer (Execution 2569)
 
 - PASS 13/13 on static synthetic service-only empty result: truthful no-match disclosure; did not claim the service is unavailable; `answer_status=unable_to_verify`, covered empty, unresolved service record existence; no invented price/duration; Guard checks passed.
 - No Knowledge Builder/retrieval, CRM, Sheets, Qdrant, or send nodes ran. Cleanup PASS at `d6078828-415e-46a2-8c35-0919459ce86a`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, exact graph parity.
 - Evidence: `backups/bale_crm_2_t257_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t257_preexecution_service_empty_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_precleanup_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_postcleanup_2026-10-15.json`.
 
-## Next checkpoint — T-258: service-only retrieval error must stay distinct from empty/no-match
+## Historical checkpoint — T-258 next-action note (superseded by T-259 PASS)
 
 ## Latest checkpoint — T-256 PASS: configured target-prefixed key maps on policy_catalog (Execution 2568)
 
