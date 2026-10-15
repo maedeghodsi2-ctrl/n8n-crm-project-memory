@@ -1,4 +1,14 @@
-## Latest checkpoint — T-275 PASS: selected service duration retained while missing availability stays canonical (Execution 2590; 2026-10-15)
+## Latest checkpoint — T-279 PASS: controlled provider-token reduction with answer quality preserved (Execution 2595; 2026-10-15)
+
+- **PASS 9/9 independently evaluated assertions.** Fixed four-part synthetic T-267 request repeated as the comparison fixture. Baseline Execution 2591: Response Writer provider-reported `promptTokens=4,382`, writer-context JSON 10,194 characters. Candidate D Execution 2595: `promptTokens=3,830`, context JSON 7,702 characters.
+- **Input-token reduction: 12.60%** (552 fewer tokens); writer-context character reduction: 24.45%. Token usage comes from the model provider's actual `tokenUsage.promptTokens`, not a character-to-token estimate.
+- Candidate D kept all four requested values exactly once, preserved the correct record/field evidence for `SYNTH-WS-T267-R1` (`Hourly_Rate`, `Capacity`) and `SYNTH-COURSE-T267-R1` (`Available_Seats`, `Starts_At`), retained configured units, returned `answer_status=complete`, `unresolved_requests=[]`, and Guard `passed`.
+- The tested Writer-context projection omits nested `request.tasks` (the message + selected domain request are retained), suppresses duplicate `business.domain_catalog` while retaining definitions under `source_data.domains`, prunes empty optional config placeholders, and removes only `customer_analysis.known_relevant_facts` whose source is `current_message`; other customer-analysis fields remain.
+- Candidate A, B, C were retained as diagnostics and did not meet the 10% token threshold (9.04%, 9.45%, 8.69%). Candidate D met it. These are bounded fixed-request measurements, not proof that every future prompt will save 12.60%; upstream model outputs can vary.
+- Only the isolated TEMP → Answer System → Response Guard path ran; no lookup/Knowledge Builder/live retrieval, external writes, integration or sender. Cleanup PASS: live workflow exactly matches `backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json`, version `600eb1c8-c4db-4d9b-903e-a69a08ca1226`, inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP nodes disabled, original TEMP route and Knowledge Builder route restored, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t279_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t279_baseline_preexecution_2026-10-15.json`; `backups/bale_crm_2_t279_baseline_execution2591_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_candidateA_execution2592_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_candidateB_execution2593_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_candidateC_execution2594_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_candidateD_pretest_snapshot_2026-10-15.json`; `backups/bale_crm_2_t279_candidateD_staged_preexecution_2026-10-15.json`; `backups/bale_crm_2_t279_candidateD_execution2595_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-275 PASS: selected service duration retained while missing availability stays canonical (Execution 2590; 2026-10-15)
 
 - **PASS 13/13 independently evaluated assertions on final Execution 2590.** Selected synthetic record `Service_ID=6601` had `Duration=25 دقیقه` and no `Availability`; unrelated record `6602` had `Availability=موجود`. Strategy selected only `6601`; the unrelated Availability value did not leak into the response.
 - Final answer: «سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 زمان انجام 25 دقیقه دارد. در داده‌های موجود فیلد وضعیت موجودی برای این سرویس موجود نیست، بنابراین امکان تأیید موجود بودن آن را نداریم.» Duration was covered and attributed to `6601.Duration`; availability remained unresolved exactly once as `service_availability`. `answer_status=partial`, Guard `review_required`, diagnostic `requested_service_availability_missing_from_source`.
@@ -86,7 +96,7 @@
 
 - T-260 classification was correct but produced no response. T-261's attempted formatter returned a stale unrelated input and ran the Knowledge Builder/Answer System branch. These are diagnostic failures retained in the index; T-262 verified the corrected route.
 
-## Next checkpoint — T-279: controlled context reduction with provider token measurement (Acceptance item 13; Retrieval Baseline E)
+## Next checkpoint — T-280: reconcile Service source rows against indexed points and key fields (Retrieval Baseline A)
 
 ## Latest checkpoint — T-259 PASS: required retrieval error no-match claim scrubbed deterministically (Execution 2572)
 
