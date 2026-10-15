@@ -56,7 +56,7 @@ The nine principles in `ANSWER_SYSTEM_DESIGN.md` §1 are not added to the 18-gro
 | 6. Match customer language and configured response style | PASS (scoped) | T-101/T-104/T-123 and T-267/T-277; style breadth is not exhaustive |
 | 7. Keep important claims traceable to domain, record and field | PASS (scoped) | T-267, T-275 and T-279 inspect record IDs and source-field attribution |
 | 8. Give each model only sufficient context, without removing context needed for accuracy | PARTIAL across all agents | Candidate D's raw Writer token count was lower, but strict causal isolation was not established because upstream model-generated context varied; no proof of minimal context for every model node |
-| 9. Keep workflows reversible/inactive until separately authorized | PASS in recorded tests; fresh live refresh unavailable in this closeout turn | T-277/T-279/T-282 snapshots record inactive/unpublished main workflow, TEMP restoration or pinned no-mutation tests and no outbound delivery path. A new n8n `get_workflow_details` call during this closeout returned an internal tool error, so this is not a fresh live observation |
+| 9. Keep workflows reversible/inactive until separately authorized | PASS (fresh live read reverified) | T-277/T-279/T-282 snapshots plus the 2026-10-15 fresh live read: inactive/unpublished main workflow, 72 nodes / 91 connections, both TEMP disabled, exact node/connection parity with the T-279 post-cleanup snapshot, no outbound Response Guard connection. No mutation or new execution occurred during the revalidation. |
 
 ## Roadmap task disposition (R-274–R-283)
 
