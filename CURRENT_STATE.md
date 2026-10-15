@@ -1,3 +1,17 @@
+## Latest checkpoint — T-250 PASS: unsupported target-prefixed relation field ignored; cleanup verified (Execution 2562; 2026-10-15)
+
+- T-250 used the exact saved synthetic T-249 fixture with exactly one fixture delta: added `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"` to `asset_catalog_to_service_catalog`. Existing `related_product="قطعه مرتبط D2"`, `SERVICE_CATALOG_CATEGORY="سرویس عمومی"`, and `SERVICE_CATALOG_CAR="مدل X7"` remained unchanged.
+- Execution 2562 succeeded (2026-10-15T04:44:39.436Z–04:44:39.731Z UTC). Enforcer output contained exactly one `service_catalog|required` task and filters exactly `related_product="قطعه مرتبط D2"`, `category="سرویس عمومی"`, `car="مدل X7"`. Unknown target-prefixed field was absent. PASS 9/9 checks.
+- Only TEMP Caller Test Trigger, TEMP Caller Test Input, Merge3 and Enforce Configured Relation Filters ran; Enforcer was terminal. No retrieval, integration, CRM, Sheets, Qdrant, or external messaging ran. No Enforcer code change was needed.
+- Evidence: `backups/bale_crm_2_t250_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t250_execution2562_precleanup_2026-10-15.json`, `backups/bale_crm_2_t250_execution2562_postcleanup_2026-10-15.json`.
+- Cleanup PASS: live version `3aed1ccf-1821-4c89-b9ee-3d469b1c24dc`, updatedAt `2026-10-15T04:45:05.510Z`; 72 nodes, inactive/unpublished, triggerCount=0, both TEMP nodes disabled, original TEMP code and routes restored. Deep canonical comparison against the T-249 clean snapshot confirmed exact node and connection parity. Switch outputs 3 and 5 remain fail-closed; Response Guard outbound is disconnected.
+
+## Next action — T-251
+
+Read the latest `NEXT_ACTION.md` planning context and identify the next smallest generic regression test. Do not modify Enforcer code based on T-250; preserve the clean workflow and test one hypothesis/change at a time.
+
+---
+
 # CURRENT STATE — n8n CRM
 
 ## Latest checkpoint — T-249 PASS: case-insensitive target-prefixed relation keys map to canonical service filters; cleanup verified (Execution 2561; 2026-10-14)
