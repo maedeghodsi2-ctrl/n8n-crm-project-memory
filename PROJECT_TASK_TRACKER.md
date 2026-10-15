@@ -1,13 +1,13 @@
 # Project Task Tracker — CRM Answer System and Retrieval Baseline
 
-Updated: 2026-10-15 after T-277 / Executions 2602–2604; T-279/T-280 evidence retained. This tracker maps unfinished work to the existing ANSWER_SYSTEM_DESIGN.md acceptance matrix and RETRIEVAL_BASELINE.md criteria. It does not introduce a new architecture.
+Updated: 2026-10-15 after T-282 filter-builder matrix and T-281 safety audit.
 
 ## Progress snapshot
 
-- Latest Answer System test: T-277 PASS, 35/35 across existing Executions 2602–2604; cleanup parity passed. T-278 adapter audit is BLOCKED (T-256 proves terminal Enforcer mapping only; no non-Product/Service adapter exists). T-279 remains scoped PASS and T-280 historical snapshot PASS. Next task: T-282. T-276 remains PARTIAL because safe parent-caller tests are blocked by possible HTTP gateway execution.
+- Latest retrieval test: T-282 filter-builder/parser sub-scope PASS 52/52 across Executions 2606–2613 using pinned HTTP results; overall R-282 remains PARTIAL because live Qdrant matching is unproven. T-277 PASS 35/35; T-279 scoped PASS; T-280 historical snapshot PASS. R-278 BLOCKED; R-281 and R-276 PARTIAL. Next task: R-283 evidence closeout.
 - Answer System acceptance: 11 of 13 gates now have positive scoped passing evidence; gates 10 and 12 remain PARTIAL. Gate 13 passed the controlled T-279 comparison on a fixed four-part request; this is not universal performance coverage. “10/13” is evidence coverage on representative scenarios, not a project-completion percentage.
 - Retrieval Baseline: all five areas A–E have evidence; A is snapshot-bounded and B/C/D remain partial for breadth, while E now passes a fixed provider-token comparison under T-279. Broader source/index and semantic/query coverage limitations remain.
-- Workflow safety: `bale_crm 2` / `5JoiNHqrA5YFLnYS` remains inactive/unpublished at version `600eb1c8-c4db-4d9b-903e-a69a08ca1226`, 72 nodes / 91 edges, zero triggers, TEMP nodes disabled, original test/Knowledge Builder routes restored, Response Guard disconnected. Current graph exactly matches T-279 post-cleanup snapshot; T-275 Guard fix and T-279 Writer-context projection are intentional retained code changes.
+- Workflow safety: main `bale_crm 2` / `5JoiNHqrA5YFLnYS` remains inactive/unpublished at version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, 72 nodes / 91 edges, zero triggers, TEMP disabled, original routes and Knowledge Builder route restored, Response Guard disconnected. Product Indexer `HWl3w4iMas70Owsq` version `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c` was test-executed only; all HTTP nodes were pinned and the definition is unchanged.
 
 ## Status rules
 
@@ -38,12 +38,12 @@ Updated: 2026-10-15 after T-277 / Executions 2602–2604; T-279/T-280 evidence r
 
 | P1 | T-276 — caller-level retrieval error/empty matrix | Answer System gate 5; Retrieval areas B/C | PARTIAL — parent callers BLOCKED by live HTTP side-effect risk | Six isolated Product/Service cases pass 13/13, but parent Execute Workflow callers would execute normally and may call configured HTTP gateways. Do not run without supported mock/pin isolation; native transport exceptions remain untested. |
 | P1 | T-278 — configuration-driven genericity on an additional configured domain | Answer System gate 12; Retrieval area D | BLOCKED — no existing extra-domain adapter | T-256 / Execution 2568 proves only synthetic terminal Enforcer mapping (`POLICY_CATALOG_NAME`→`Name=Policy Z1`). Read-only audit `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json` found no non-Product/Service adapter; Product Indexer supports product/service only. End-to-end T-278 would require new adapter/architecture, outside scope. |
-| P1 | T-282 — expand exact structured-filter matrix | Retrieval Baseline C; Answer System gate 12; success principles 2 and 4 | NEXT | Test existing Product Indexer query-filter construction in test mode with every HTTP node pinned. Assert 3 Product + 3 Service filter mappings, a valid empty result, and unsupported-domain fail-closed behavior. No real HTTP/Qdrant request; pinned tests prove builder/parser contracts, not live matching. |
+| P1 | T-282 — expand exact structured-filter matrix | Retrieval Baseline C; Answer System gate 12 | PARTIAL — pinned builder/parser matrix PASS 52/52 | Executions 2606–2613 cover 3 Product + 3 Service cases, empty-result control, and unsupported-domain rejection. All HTTP nodes pinned; Product Indexer unchanged. Live Qdrant matching/no-match is unproven. Evidence `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`. |
 
-| P2 | T-278 — genericity on an additional configured domain | Answer System gate 12; Retrieval area D | OPEN — partial | Confirm aliases, fields, units and relation rules are configuration-driven end-to-end, not just in Enforcer. Use a configured synthetic domain not already covered by T-264/T-256; assert no product/service-specific keys or wording leak into output. |
-| P2 | T-281 — broaden semantic retrieval without filters | Retrieval area B | OPEN — smoke baseline exists | Extend rather than repeat the accepted minimum sample of 4 product and 3 service queries. Each new query needs known ground truth, expected record IDs, rank/top-3 or top-10 criterion, and logged irrelevant hits. Do not change query, embedding, topK and threshold simultaneously. |
-| P2 | T-282 — extend exact structured-filter matrix | Retrieval area C; Answer System gate 12 | OPEN — tested cases pass, universal coverage is unproven | Cover at least 3 product filters and 3 service filters in the baseline (brand, vehicle/category, numeric constraints; service vehicle/category/related product/attribute). Exact constraints must not be softened for a result. Unsupported keys must be dropped and known filters preserved. Use the existing case-insensitive and unknown-key tests as controls, not as new discoveries. |
-| P3 | T-283 — acceptance closeout and readiness report | All Answer System gates | OPEN — final gate | Reconcile every gate against evidence for T-275 onward. No unreviewed PARTIAL/FAIL; each remaining limitation either passes a bounded criterion or is explicitly accepted. Link executions, snapshots, task statuses and a current clean-state read-back. Do not equate run count with release readiness. |
+
+| P2 | T-281 — broaden semantic retrieval without filters | Retrieval area B | PARTIAL — smoke set passes; additional live ranking probe blocked by safe invocation limits | Existing Product T-2168–T-2171 and Service T-2172/T-2174/T-2175 are valid scoped evidence. Broader top-3/top-10 criteria are unproven; audit `backups/bale_crm_2_t281_live_retrieval_safety_audit_2026-10-15.json` found no safe live Qdrant route. Do not replay accepted queries. |
+
+| P3 | T-283 — acceptance closeout and readiness report | All Answer System gates; Retrieval Baseline A–E | IN_PROGRESS | Reconcile all goal groups, task states, evidence links and explicit limitations into `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. No production-readiness or release authorization claim. |
 
 ## Goal-to-task crosswalk
 
@@ -63,8 +63,8 @@ Updated: 2026-10-15 after T-277 / Executions 2602–2604; T-279/T-280 evidence r
 | Gate 12 — varied language/structure and no domain hardcoding | PARTIAL; `policy_catalog` terminal Enforcer behavior is scoped PASS, extra-domain end-to-end adapter BLOCKED | T-278 audit artifact; T-282 may add scoped Product/Service filter evidence but does not close the extra-domain adapter gap. |
 | Gate 13 — context reduction with quality preserved | PASS (scoped fixed four-part comparison) | T-279 Candidate D / Execution 2595: 4,382→3,830 provider prompt tokens, −12.60%; future prompts remain sample-bounded. |
 | Retrieval A — source/index coverage and freshness | PASS at a bounded historical snapshot (2026-10-10); freshness after that window unverified | T-280 paired audit and raw comparison artifact; do not repeat unless a newer paired snapshot is required. |
-| Retrieval B — semantic retrieval without filters | Smoke tests pass; ranking breadth limited | T-281. |
-| Retrieval C — exact structured filters | Tested cases pass; broader matrix open | T-282. |
+| Retrieval B — semantic retrieval without filters | PARTIAL; historic smoke evidence exists, broader live ranking blocked by safe execution boundary | `backups/bale_crm_2_t281_live_retrieval_safety_audit_2026-10-15.json`. |
+| Retrieval C — PARTIAL; pinned builder/parser matrix 52/52, live matching not proven | `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`. |
 | Retrieval D — config-driven relation rules/genericity | Representative domain examples pass | T-278/T-282. |
 | Retrieval E — token/context efficiency | PASS (scoped fixed provider-token comparison) | T-279 Candidate D / Execution 2595 meets the ≥10% threshold and preserves output quality; generalization beyond the fixed fixture is not claimed. |
 
