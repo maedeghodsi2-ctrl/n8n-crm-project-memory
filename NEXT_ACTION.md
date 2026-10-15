@@ -1,24 +1,26 @@
-# NEXT ACTION — T-276: error-versus-empty matrix across in-scope lookup callers
+# NEXT ACTION — T-277: expand mixed-domain partial/error permutations
 
 ## Latest verified state
 
-T-280 PASS (11/11 recomputed assertions) using the paired raw source/index outputs in historical Execution 2102. On the same read window (2026-10-10 19:19:02–19:19:06 UTC), the Services sheet had 50 rows and 50 unique `Service_ID` values 2001–2050; the Qdrant `services` scroll had 50 points, no next page, exact same ID set, and zero mismatch across 11 fields / 550 comparisons. Full paired data and metrics are stored in `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`.
+T-276 direct Product/Service lookup subworkflow probes: 13/13 assertions passed across six pinned runs (Product success/empty/error-shaped payload; Service success/empty/error-shaped payload). Valid empty results remained successful with count=0; error-shaped responses lacking `products[]` or `services[]` failed closed rather than converting to empty. Evidence: `backups/bale_crm_2_t276_execution2596_2601_precleanup_2026-10-15.json`.
 
-This is an exact, historical snapshot proof—not a fresh 2026-10-15 check. No indexing/upsert was executed, and no current source/index write was performed. Product IDs 1001–1020 remain a previously accepted pass; do not repeat them.
+R-276 overall remains PARTIAL because the parent-level four Product/Service `Execute Workflow` caller nodes were not invoked. The supported parent `test_workflow` pin-data inventory lists those caller nodes as normally executed, so a parent test would call the child subworkflow and can reach the configured HTTP gateway. Do not call live lookup endpoints or change subworkflow architecture to bypass this limitation. T-257/T-259 remain Answer System regression controls, not caller tests.
 
-## Objective — Answer System gate 5 and Retrieval Baseline areas B/C
+T-280 also PASS (11/11) for a paired historical source/index snapshot: 50 source rows and 50 Qdrant points, IDs 2001–2050, 550 field comparisons and zero mismatches. Snapshot date is 2026-10-10; no claim of current freshness after that date.
 
-Test how each in-scope Product/Service lookup caller represents success, valid empty, and error, so error cannot be misrepresented as a true no-match or unavailability. Reuse T-257/T-259 and existing product/service results as controls rather than repeating accepted cases unchanged. Keep CRM-history and technical-spec paths outside this phase.
+## Objective — Answer System gates 3 and 6
+
+Cover the complementary mixed-domain condition not already demonstrated by T-269: one required domain errors or returns valid empty/partial while the other returns successful source-backed facts. Preserve all supported facts and field attribution; keep each failed/missing request unresolved; no error-to-empty collapse, fabricated value or unavailable claim.
 
 ## First action
 
-Read the live `bale_crm 2` graph, the configured Product/Service/CRM lookup caller nodes and their connected subworkflows, the existing T-257/T-259 raw evidence, and the prior caller-coverage matrix. Identify the six configured caller paths and mark each tested/not-tested by caller × status before staging anything. Select only the remaining in-scope Product/Service cases; use synthetic/pinned responses wherever supported.
+Reuse the exact four-part T-267 fixture as the base. Inspect T-269 Execution 2582 and T-267 Execution 2580 raw envelopes and the latest post-cleanup main workflow. Build one synthetic variant where `workspace` fails but `course_session` remains successful, changing only the affected domain's retrieval status and records. Run through the existing isolated TEMP → Answer System → Response Guard path; no lookup caller should run.
 
 ## Definition of Done
 
-- A caller-by-case matrix records the exact input, execution status, actual node output and valid-empty/error distinction.
-- For each tested error, assert no fabricated record/price, no false no-match or out-of-stock/unavailable claim, and canonical unresolved intent/review-required status where warranted.
-- A valid empty result remains distinct from an HTTP/credential/transport error.
-- No CRM history or technical_specs scope expansion; mark those explicitly DEFERRED/OUT_OF_SCOPE.
-- Save raw inputs/outputs and snapshots, restore temporary wiring, verify clean graph parity, and keep `bale_crm 2` inactive/unpublished with Response Guard disconnected.
-- Do not execute any real send, live lookup side effect, external write, publish, or index/upsert action.
+- Successful domain facts remain present exactly once and attributed to the correct source ID/fields.
+- Failed/empty/partial domain request parts remain unresolved; no invented numeric values or no-match/unavailability inference.
+- The error case remains distinct from a valid empty result.
+- Answer is `partial` and Guard `review_required` when required retrieval failed or remains unresolved.
+- No live lookup, source write, Qdrant/Sheet/CRM I/O, integration, sender or activation.
+- Save raw executions and snapshots; restore TEMP code/routing and confirm inactive/unpublished, 72 nodes / 91 edges, TEMP nodes disabled, Knowledge Builder route restored and Response Guard disconnected.
