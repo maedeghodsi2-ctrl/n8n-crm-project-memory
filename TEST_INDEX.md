@@ -1,4 +1,14 @@
-## Latest checkpoint — T-278 BLOCKED: no existing extra-domain retrieval/index adapter (2026-10-15)
+## Latest checkpoint — T-283 PASS: evidence-based base-phase closeout (2026-10-15)
+
+`BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` now maps all 13 Answer System gates, Retrieval Baseline A–E, the nine cross-cutting success principles and R-274–R-283 to retained evidence and residual gaps. Goal-group evidence coverage: 13/18 scoped positive PASS; five groups remain PARTIAL. Task states: six PASS, three PARTIAL, one BLOCKED. This closes documentation/readiness reconciliation only; it does not authorize production activation or real delivery.
+
+Recorded safety checkpoint: T-282 summary states main `bale_crm 2` / `5JoiNHqrA5YFLnYS` inactive/unpublished, 72 nodes / 91 edges, zero triggers; Product Indexer test-mode HTTP calls were all pinned, with zero network requests/external writes and no workflow-definition mutation. A fresh n8n workflow detail read failed internally in this continuation, so current live version is not newly verified.
+
+## Next checkpoint — refresh the read-only n8n workflow state before any new live-side test
+
+Do not replay T-279 or T-282. R-276 parent callers, R-281 live rank expansion and R-282 live matching remain limited by safe invocation boundaries; R-278 remains blocked for missing adapter. Resume a test only if a supported safe route is established. Keep CRM history DEFERRED and production/external actions OUT_OF_SCOPE.
+
+## Prior checkpoint — T-278 BLOCKED: no existing extra-domain retrieval/index adapter (2026-10-15)
 
 - The read-only adapter inventory found no non-Product/Service lookup/index adapter in the available workflow inventory. Product Indexer `HWl3w4iMas70Owsq` supports product/service only; main lookup callers are Product/Service/CRM.
 - T-256 / Execution 2568 only proved synthetic terminal `Enforce Configured Relation Filters` mapping `POLICY_CATALOG_NAME`→`Name=Policy Z1`. Its fixture used `retrieval.mode=synthetic_search` and empty `indexer_configs`; no policy_catalog lookup/index was run.
