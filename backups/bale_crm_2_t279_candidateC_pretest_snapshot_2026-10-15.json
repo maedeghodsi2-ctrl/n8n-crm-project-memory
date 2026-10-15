@@ -2451,14 +2451,46 @@
     "reductionPercent": 9.45
   },
   "confirmedEmptyFields": {
-    "data_dictionary": "(undefined)",
-    "field_semantics": "(undefined)",
-    "capabilities": "(undefined)",
-    "policies": "(undefined)",
-    "configuration": "(undefined)",
-    "units": "(undefined)",
-    "locale": "(undefined)",
-    "metadata": "(undefined)"
+    "data_dictionary": {
+      "value": "null",
+      "serializedChars": 4,
+      "source": "actual Build Response Writer Context output in Execution 2593"
+    },
+    "field_semantics": {
+      "value": "null",
+      "serializedChars": 4,
+      "source": "actual Build Response Writer Context output in Execution 2593"
+    },
+    "capabilities": {
+      "value": "null",
+      "serializedChars": 4,
+      "source": "actual Build Response Writer Context output in Execution 2593"
+    },
+    "policies": {
+      "value": "null",
+      "serializedChars": 4,
+      "source": "actual Build Response Writer Context output in Execution 2593"
+    },
+    "configuration": {
+      "value": "null",
+      "serializedChars": 4,
+      "source": "actual Build Response Writer Context output in Execution 2593"
+    },
+    "units": {
+      "value": "null",
+      "serializedChars": 4,
+      "source": "actual Build Response Writer Context output in Execution 2593"
+    },
+    "locale": {
+      "value": "null",
+      "serializedChars": 4,
+      "source": "actual Build Response Writer Context output in Execution 2593"
+    },
+    "metadata": {
+      "value": "null",
+      "serializedChars": 4,
+      "source": "actual Build Response Writer Context output in Execution 2593"
+    }
   },
   "test": {
     "id": "T279-CANDIDATE-C",
