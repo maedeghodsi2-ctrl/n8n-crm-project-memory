@@ -1,4 +1,13 @@
-## Latest checkpoint — T-269 PASS: successful workspace facts preserved beside course_session retrieval error (Execution 2582; 2026-10-15)
+## Latest checkpoint — T-270 PASS: six explicit fields covered once across workspace and course_session (Execution 2583; 2026-10-15)
+
+- Reused static synthetic records in two configured domains. Six requested fields: workspace `Hourly_Rate=250000` (`تومان در ساعت`), `Capacity=8`, `Facilities=[وایت‌برد، نمایشگر]`; course_session `Available_Seats=7`, `Capacity=16`, `Starts_At=جمعه ۱۷:۰۰`.
+- **PASS 20/20 assertions** on actual Execution 2583. All six parts were covered exactly once; workspace evidence `SYNTH-WS-T270-R1` and course-session evidence `SYNTH-COURSE-T270-R1` both cited with all respective fields. Room capacity (8), course total capacity (16), and open seats (7) remained distinct. `answer_status=complete`; Guard `passed`.
+- Two initial assertion-oracle checks were corrected without re-running the workflow: one compared Persian clock digits to an ASCII-normalized string; another counted the clock display as extra business numerals. Corrected field/time oracle passes 20/20; raw execution remains Execution 2583.
+- Only TEMP→Answer System through Response Guard ran. No Knowledge Builder, live retrieval, integrations, CRM/Sheets/Qdrant writes or sender ran; Guard outbound disconnected.
+- Cleanup PASS at `86bbd992-4e69-4c46-b733-c2aaf46b1aa3`, updated `2026-10-15T09:40:28.887Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP disabled, exact node and connection parity with T-269 clean baseline, original TEMP input and route restored and existing Guard fixes retained.
+- Evidence: `backups/bale_crm_2_t270_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t270_preexecution_six_part_answer_2026-10-15.json`; `backups/bale_crm_2_t270_execution2583_precleanup_2026-10-15.json`; `backups/bale_crm_2_t270_execution2583_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-269 PASS: successful workspace facts preserved beside course_session retrieval error (Execution 2582; 2026-10-15)
 
 - Static synthetic mixed-domain fixture. `workspace` retrieval succeeded with `Hourly_Rate=250000` and record ID `SYNTH-WS-T269-R1`; required `course_session` retrieval returned `status=error`, zero records and explicit `SYNTHETIC_TEST_LOOKUP_ERROR_T269`.
 - **PASS 17/17 assertions.** The answer preserved `250000 تومان در ساعت`, covered/cited `workspace.Hourly_Rate`, left `Available_Seats` unresolved, stated the retrieval error, did not claim a valid no-match/unavailable class, and did not invent seats or a start time. `answer_status=partial`; Guard `review_required` with `required_retrieval_error_requires_review` and `retrieval_error_no_match_claim_removed` diagnostics.
