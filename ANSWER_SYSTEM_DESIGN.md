@@ -1,3 +1,13 @@
+## Latest Answer System acceptance result — T-257 PASS: service-only empty/no-match (Execution 2569; 2026-10-15)
+
+T-257 closed the open service-only side of acceptance matrix item 4 on a static `retrieval-aggregation/1.0.0` envelope with service status `empty`, count 0 and no service records. PASS 13/13. The final answer said no matching service record was found in the current data and that this does not mean the service is unavailable; `answer_status=unable_to_verify`, covered empty, unresolved service record existence, no price/duration invented. Response Guard structural checks passed. Only Answer System nodes through Response Guard ran; no live retrieval or external writes. Cleanup restored exact graph parity and kept the workflow inactive/unpublished. Evidence is in `backups/bale_crm_2_t257_*`.
+
+## Next acceptance probe — T-258
+
+Matrix item 5 currently has product-scoped error behavior. Test the equivalent service-only retrieval `error` envelope to ensure it is not collapsed to valid `empty` or turned into a definitive service-unavailable claim. Use a static synthetic envelope, no live retrieval/write, same controlled answer-path harness.
+
+---
+
 ## Latest relation-enforcement diagnostic — T-256 PASS: config-driven target alias mapping tested on policy_catalog (Execution 2568; 2026-10-15)
 
 T-256 verified the Enforcer on a second configured domain, not just service_catalog: `POLICY_CATALOG_NAME="Policy Z1"` mapped to allowed `Name="Policy Z1"`. PASS 8/8; no service-specific filters were emitted, exactly one policy|required task remained, and the terminal TEMP → Merge3 → Enforcer harness stopped before retrieval/integration. Cleanup restored exact graph parity; workflow remains inactive/unpublished. Evidence: `backups/bale_crm_2_t256_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t256_preexecution_policy_catalog_alias_2026-10-15.json`, `backups/bale_crm_2_t256_execution2568_precleanup_2026-10-15.json`, `backups/bale_crm_2_t256_execution2568_postcleanup_2026-10-15.json`.
