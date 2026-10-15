@@ -1,6 +1,6 @@
 # Acceptance Matrix Status — CRM Answer System
 
-Updated: 2026-10-15. This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
+Updated: 2026-10-15 (T-257 added). This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
 
 ## Status definitions
 
@@ -16,8 +16,8 @@ Updated: 2026-10-15. This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1�
 | 1 | Simple product request with one or more valid records | **PASS (scoped)** | T-114 generic retail request; T-141 known-price regression; T-128–T-131 multi-product attribution. This is not a full product-catalog coverage claim. |
 | 2 | Simple service request with required fields | **PASS (scoped)** | T-107 service price + duration; T-094 mixed-domain service attribution; relation preservation/enforcement tests T-2188 onward. Service source coverage is separately governed by Retrieval Baseline A. |
 | 3 | Product + service request, every explicit sub-question covered | **PASS WITH LIMITATIONS** | T-094/T-095 successful mixed-domain baselines; T-096 and T-127 partial/error variants. Specificity of caveats and every multi-intent combination are not exhaustive. |
-| 4 | Exact filter with no matching product/service; empty explained correctly | **PARTIAL** | Retrieval-level empty product T-083; answer-level product empty/no-match T-116. **Open:** service-only empty/no-match response. Next test T-257. |
-| 5 | Lookup error must not become fabricated result or empty/no-match | **PASS (product scope)** | T-084 controlled retrieval error; T-117 failed then Execution 2396 passed at answer level. Individual fault injection for all six lookup callers is not complete. |
+| 4 | Exact filter with no matching product/service; empty explained correctly | **PASS (scoped)** | Retrieval-level product empty T-083; product answer-level empty/no-match T-116; service-only answer-level empty/no-match T-257 / Execution 2569 (13/13). Other filters/domains still rely on representative-sample coverage; this is not an exhaustive universal claim. |
+| 5 | Lookup error must not become fabricated result or empty/no-match | **PARTIAL (product scope PASS)** | T-084 controlled product retrieval error and T-117→Execution 2396 answer-level fix. **Open:** service-only answer-level retrieval error remains distinct from valid empty/no-match. Next: T-258. Individual fault injection for all six lookup callers is not complete. |
 | 6 | One domain succeeds while another is error/empty; valid portion retained | **PASS WITH LIMITATIONS** | T-096 / Execution 2359 product success + required service lookup error; T-127 source-backed facts under partial service retrieval. A minor overbroad service caveat was recorded. |
 | 7 | Short follow-up such as «قیمتش؟» with one clear prior referent | **PASS (narrow)** | Query-builder T-080 and answer-level T-097 demonstrate clear-reference cases. Broad reference types and longer histories remain open. |
 | 8 | Genuinely ambiguous follow-up with several possible referents asks clarification rather than guessing | **PASS (narrow)** | T-098 ambiguous reference; T-113 / Execution 2388 asked one clarification without exposing candidate prices. More variants are still useful. |
