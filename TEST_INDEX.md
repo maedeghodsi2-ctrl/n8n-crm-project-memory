@@ -1,4 +1,13 @@
-## Latest checkpoint — T-274 PASS: direct inventory answer under partial retrieval (Execution 2587; 2026-10-15)
+## Latest checkpoint — T-275 PASS: selected service duration retained while missing availability stays canonical (Execution 2590; 2026-10-15)
+
+- **PASS 13/13 independently evaluated assertions on final Execution 2590.** Selected synthetic record `Service_ID=6601` had `Duration=25 دقیقه` and no `Availability`; unrelated record `6602` had `Availability=موجود`. Strategy selected only `6601`; the unrelated Availability value did not leak into the response.
+- Final answer: «سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 زمان انجام 25 دقیقه دارد. در داده‌های موجود فیلد وضعیت موجودی برای این سرویس موجود نیست، بنابراین امکان تأیید موجود بودن آن را نداریم.» Duration was covered and attributed to `6601.Duration`; availability remained unresolved exactly once as `service_availability`. `answer_status=partial`, Guard `review_required`, diagnostic `requested_service_availability_missing_from_source`.
+- **Guard correction:** Execution 2588 exposed duplicate unresolved keys `availability` + `service_availability`; Execution 2589 showed that the first normalization was insufficient because a later completeness branch re-added the generic key. Execution 2590 verified final-stage service-only alias normalization/deduplication after all Guard branches. Both earlier partial attempts remain documented as diagnostic failures; they were not relabeled as passes.
+- Only TEMP → Build Answer Context → Answer System agents → Response Guard ran. No lookup caller, Knowledge Builder, live Sheet/CRM/Qdrant I/O or writes, integration or sender ran.
+- Cleanup PASS at version `4843c869-29cb-47ce-bdfe-d988765c0f68`, updated `2026-10-15T11:52:53.423Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP input and route restored, Knowledge Builder route restored, Response Guard disconnected. Connections and all nodes except the intended Response Guard `jsCode` correction match the clean pretest baseline.
+- Evidence: `backups/bale_crm_2_t275_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t275_preexecution_duration_available_missing_2026-10-15.json`; `backups/bale_crm_2_t275_execution2588_precleanup_2026-10-15.json`; `backups/bale_crm_2_t275_guard_fix_pretest_snapshot_2026-10-15.json`; `backups/bale_crm_2_t275_guard_fix_fixture_staged_2026-10-15.json`; `backups/bale_crm_2_t275_guard_fix_preexecution_2026-10-15.json`; `backups/bale_crm_2_t275_execution2589_precleanup_2026-10-15.json`; `backups/bale_crm_2_t275_guard_fix2_preexecution_2026-10-15.json`; `backups/bale_crm_2_t275_execution2590_precleanup_2026-10-15.json`; `backups/bale_crm_2_t275_execution2590_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-274 PASS: direct inventory answer under partial retrieval (Execution 2587; 2026-10-15)
 
 - **PASS 10/10 independently evaluated assertions.** The same synthetic source record `SYNTH-PROD-A3` contains `Inventory=4`; the direct question asked for the recorded inventory count. Actual answer: «دفتر طراحی A3 موجودی ثبت‌شده 4 عدد است.»
 - `covered_requests=["inventory_count"]`; no inventory request remained unresolved; evidence names `SYNTH-PROD-A3.Inventory`. The answer added no price/currency claim and did not turn a stored count into a real-time stock guarantee.
@@ -77,7 +86,7 @@
 
 - T-260 classification was correct but produced no response. T-261's attempted formatter returned a stale unrelated input and ran the Knowledge Builder/Answer System branch. These are diagnostic failures retained in the index; T-262 verified the corrected route.
 
-## Next checkpoint — T-275: service duration and availability under incomplete evidence (Acceptance items 2 and 10)
+## Next checkpoint — T-279: controlled context reduction with provider token measurement (Acceptance item 13; Retrieval Baseline E)
 
 ## Latest checkpoint — T-259 PASS: required retrieval error no-match claim scrubbed deterministically (Execution 2572)
 
