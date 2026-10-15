@@ -1,13 +1,13 @@
 # Project Task Tracker — CRM Answer System and Retrieval Baseline
 
-Updated: 2026-10-15 after T-282 filter-builder matrix and T-281 safety audit.
+Updated: 2026-10-15 after T-283 evidence-based acceptance closeout.
 
 ## Progress snapshot
 
-- Latest retrieval test: T-282 filter-builder/parser sub-scope PASS 52/52 across Executions 2606–2613 using pinned HTTP results; overall R-282 remains PARTIAL because live Qdrant matching is unproven. T-277 PASS 35/35; T-279 scoped PASS; T-280 historical snapshot PASS. R-278 BLOCKED; R-281 and R-276 PARTIAL. Next task: R-283 evidence closeout.
-- Answer System acceptance: 11 of 13 gates now have positive scoped passing evidence; gates 10 and 12 remain PARTIAL. Gate 13 passed the controlled T-279 comparison on a fixed four-part request; this is not universal performance coverage. “10/13” is evidence coverage on representative scenarios, not a project-completion percentage.
+- Latest closeout: T-283 PASS (documentation/evidence scope), saved in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. R-279 scoped PASS; R-280 historical snapshot PASS; T-277 PASS 35/35; T-282 pinned builder/parser PASS 52/52 but R-282 remains PARTIAL. R-276, R-281 and R-282 remain PARTIAL; R-278 remains BLOCKED. No new live test is queued until a safe supported route is verified.
+- Answer System acceptance: 11 of 13 gates have scoped positive passing evidence; gates 10 and 12 remain PARTIAL. Gate 13 passed the controlled T-279 fixed four-part comparison. Together with Retrieval A and E, 13/18 goal groups have scoped positive evidence; this is not production readiness.
 - Retrieval Baseline: all five areas A–E have evidence; A is snapshot-bounded and B/C/D remain partial for breadth, while E now passes a fixed provider-token comparison under T-279. Broader source/index and semantic/query coverage limitations remain.
-- Workflow safety: main `bale_crm 2` / `5JoiNHqrA5YFLnYS` remains inactive/unpublished at version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, 72 nodes / 91 edges, zero triggers, TEMP disabled, original routes and Knowledge Builder route restored, Response Guard disconnected. Product Indexer `HWl3w4iMas70Owsq` version `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c` was test-executed only; all HTTP nodes were pinned and the definition is unchanged.
+- Last recorded workflow safety checkpoint: main `bale_crm 2` / `5JoiNHqrA5YFLnYS` version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, zero triggers, TEMP disabled and Response Guard disconnected. Product Indexer `HWl3w4iMas70Owsq` was recorded at version `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`; T-282 pinned all HTTP nodes and did not mutate its definition. Fresh n8n detail read failed internally during T-283, so this is not a new live observation.
 
 ## Status rules
 
@@ -28,6 +28,8 @@ Updated: 2026-10-15 after T-282 filter-builder matrix and T-281 safety audit.
 | T-280: paired Service source/index reconciliation | Retrieval Baseline area A | DONE (scoped historical snapshot, 11/11; Execution 2102) | 50 Sheet rows and 50 Qdrant service points; exact unique Service_ID set 2001–2050; no missing/extra/duplicates or point-vs-payload mismatch; 11 fields × 50 = 550 checks, 0 mismatches. Full paired raw data/ledger saved in `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. Snapshot is 2026-10-10, not a 2026-10-15 freshness claim. |
 | T-277: mixed-domain partial/error/empty permutations | Answer System gates 3 and 6 | DONE (scoped, 35/35 across Executions 2602–2604) | Workspace error + course success (12/12); valid-empty + success (11/11); partial/truncated + success (12/12). Successful course facts and attribution preserved; no error-to-empty collapse; partial case disclosed incompleteness; cleanup restored exact 72-node/91-edge baseline. Evidence in `backups/bale_crm_2_t277_*`. |
 
+| T-283: evidence-based base-phase acceptance closeout | All 13 Answer System gates; Retrieval Baseline A–E | DONE (scoped closeout) | `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`: 18 goal groups mapped, nine success principles audited, ten roadmap task states reconciled; 13/18 groups have scoped positive evidence, five remain PARTIAL. No release authorization implied. |
+
 ## Active test backlog
 
 | Priority | Next test / task | Goal mapping | Status | Definition of done |
@@ -43,7 +45,7 @@ Updated: 2026-10-15 after T-282 filter-builder matrix and T-281 safety audit.
 
 | P2 | T-281 — broaden semantic retrieval without filters | Retrieval area B | PARTIAL — smoke set passes; additional live ranking probe blocked by safe invocation limits | Existing Product T-2168–T-2171 and Service T-2172/T-2174/T-2175 are valid scoped evidence. Broader top-3/top-10 criteria are unproven; audit `backups/bale_crm_2_t281_live_retrieval_safety_audit_2026-10-15.json` found no safe live Qdrant route. Do not replay accepted queries. |
 
-| P3 | T-283 — acceptance closeout and readiness report | All Answer System gates; Retrieval Baseline A–E | IN_PROGRESS | Reconcile all goal groups, task states, evidence links and explicit limitations into `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. No production-readiness or release authorization claim. |
+
 
 ## Goal-to-task crosswalk
 
