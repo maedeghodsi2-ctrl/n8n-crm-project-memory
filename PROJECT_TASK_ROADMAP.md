@@ -136,7 +136,7 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-282
 - **Title:** Establish strict filter handling across Product and Service without silently softening constraints.
 - **Project goal:** Retrieval Baseline area C and D; Answer System gate 12; success principles 2 and 4.
-- **Status:** NOT_STARTED
+- **Status:** IN_PROGRESS — fresh Product Indexer snapshot and complete pin plan saved; testing filter construction only
 - **Existing evidence:** Product brand/vehicle/category/numeric cases and Service vehicle/category/attribute/related_product cases; T-250–T-256 tested relation scoring, alias canonicalization, and unknown-key removal. Matrix item 4's service no-match boundary is a related open control.
 - **Exact gap:** Existing individual examples do not prove the minimum structured-filter coverage over varied supported filters and no-match outcomes.
 - **Next action:** Fill an explicit matrix with at least three product cases (brand, vehicle/category, numeric Price/Inventory when configured) and three service cases (vehicle, category/related product, exact attribute). Include one valid empty/no-match case from a supported exact filter.
