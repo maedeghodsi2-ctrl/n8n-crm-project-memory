@@ -1,25 +1,20 @@
-# NEXT ACTION — read-only live-state refresh, then choose only a demonstrably safe next step
+# NEXT ACTION — continue only when a safe supported runtime route exists
 
-## Latest verified project checkpoint
+## Latest verified state
 
-T-283 evidence closeout is recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. The 18 goal groups are reconciled: 13 have scoped positive PASS evidence (72.2%); five remain PARTIAL. The ten roadmap tasks are six PASS, three PARTIAL and one BLOCKED. This is not a release-readiness percentage.
+The read-only live-state refresh completed successfully on 2026-10-15. Main workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS` is at version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, updated `2026-10-15T13:00:10.602Z`, inactive/unpublished with zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP route restored, and Response Guard disconnected. All 13 safety assertions passed and the values match the T-282 recorded main-workflow checkpoint.
 
-Relevant retained work:
-- T-279 Candidate D / Execution 2595: provider promptTokens 4,382→3,830 (−12.60%), 9/9 assertions, quality preserved on the fixed four-part synthetic request, cleanup checks all pass.
-- T-280 / historical Execution 2102: 50 Service source rows vs 50 Qdrant points, IDs 2001–2050, 550 field comparisons and zero mismatches; snapshot date is 2026-10-10, not a current-freshness guarantee.
-- T-281: broader live top-k ranking remains PARTIAL because no safe read-only Qdrant route is available.
-- T-282: 52/52 assertions over eight pinned Product Indexer executions (2606–2613); all HTTP requests were pinned, zero network requests/writes. This proves filter builder/parser behavior only, not live Qdrant semantics.
-- T-278: BLOCKED because there is no existing non-Product/Service adapter. Do not create one in this phase.
+Audit: `backups/bale_crm_2_readonly_route_safety_refresh_2026-10-15_1307.json`.
 
-## First action
+## Remaining acceptance work and safe-entry conditions
 
-Call `get_workflow_details` read-only for main workflow `5JoiNHqrA5YFLnYS` and verify its identity, version, active/unpublished status, node/edge counts, TEMP disabled flags, original routes, and disconnected Response Guard against `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json` and the most recent recorded main snapshot. A fresh read failed internally during T-283; do not represent the last stored version as a new live observation.
+- **R-276 / T-276 — PARTIAL:** Parent-call coverage cannot run safely now. Main workflow pin-preparation marks all six Execute Workflow lookup callers as nodes that execute normally (not mocked). A parent test may reach child HTTP gateways. Proceed only if a supported mock/pin mechanism demonstrably intercepts those calls or child external I/O.
+- **R-278 / T-278 — BLOCKED:** No existing authorized non-Product/Service retrieval/index adapter was found. Do not create one or expand architecture in this phase.
+- **R-281 / T-281 — PARTIAL:** Broader live semantic ranking requires a safe read-only Qdrant query path. Product Indexer search is an HTTP request; pinning its output proves parser behavior, not live ranking.
+- **R-282 / T-282 — PARTIAL:** 52/52 pinned builder/parser assertions already pass. Live Qdrant filter/no-match behavior remains unproven; do not repeat the pinned matrix unchanged.
 
-## Test-selection rule
+## Next action
 
-Do not create an execution merely to keep moving. Once the read-only state refresh succeeds, continue only if a remaining acceptance gap has a supported safe route:
-- R-276 parent-call error tests only with a safe mock/pin mechanism that demonstrably prevents child HTTP calls;
-- R-281/R-282 live ranking/matching only with a supported read-only Qdrant query;
-- R-278 only if an already-existing authorized adapter is discovered—do not design a new one.
+**No new execution is authorized by the currently available safe routes.** Preserve the statuses above and resume only when a supported read-only Qdrant query or safe Execute Workflow mock/pin isolation is available. At that point, re-read the live workflow first and target only the specific remaining gap.
 
-If none is available, preserve those residuals as PARTIAL/BLOCKED and do not unpin HTTP, call live gateways, write Sheets/CRM/Qdrant, activate/publish, or send messages. CRM-history resolution remains DEFERRED; `technical_specs` remains OUT_OF_SCOPE.
+Do not unpin HTTP nodes, invoke parent lookup callers with live gateways, run Product Indexer against live search/index branches, write Sheets/CRM/Qdrant, activate/publish, or send messages. Genuine CRM history remains `DEFERRED`; `technical_specs` and production/external actions remain `OUT_OF_SCOPE`. Do not rerun accepted tests just to create activity.
