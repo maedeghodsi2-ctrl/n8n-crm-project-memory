@@ -1,3 +1,13 @@
+## Latest Answer System acceptance result — T-266 PASS: unsupported booking capability is disclosed deterministically (Execution 2579; 2026-10-15)
+
+T-265 showed that a request to reserve seats was silently dropped even though the model correctly reported `Available_Seats=7`. The answer was marked complete with no unresolved booking request, despite the business config explicitly setting booking/reservation/payment/scheduling to false. T-266 added a generic capability-aware Response Guard correction and reran the exact fixture. PASS 16/16: the seven-seat fact and evidence ID/field survived; the answer explicitly states the workflow cannot book and no reservation was made; `booking_request` remains unresolved, `answer_status=partial`, Guard `review_required`. No booking API, sender, live retrieval or external write ran. Cleanup confirmed exact graph parity with T-265 clean baseline, with only the intended Guard code difference. Evidence lives in the four `backups/bale_crm_2_t266_*` files.
+
+## Prior acceptance finding — T-265 PARTIAL FAIL (Execution 2578)
+
+T-265 passed 12/14; the source-backed seat count was correct, but booking intent was not addressed and status remained complete. T-266 closes this scoped capability-boundary gap. Real booking execution remains outside the base phase.
+
+---
+
 ## Latest Answer System acceptance result — T-264 PASS: two-domain multipart response with config-defined domains (Execution 2577; 2026-10-15)
 
 T-264 tested a Persian two-part request across `workspace` and `course_session` using static synthetic rows. PASS 15/15: `Hourly_Rate=250000` was returned as `تومان در ساعت` for `SYNTH-WS-R1`, and `Available_Seats=7` as `نفر` for `SYNTH-COURSE-R1`; each field was attributed to its correct domain/record ID, both request parts covered, answer complete, Guard passed. No live retrieval or external side effect occurred. Cleanup restored the T-263 baseline exactly: 72 nodes / 91 edges, inactive/unpublished, TEMP disabled.
