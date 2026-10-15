@@ -1,6 +1,6 @@
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after read-only T-279/T-280 revalidation.
+Updated: 2026-10-15 after controlled T-279 pair and T-280 snapshot revalidation.
 
 ## Executive progress snapshot
 
