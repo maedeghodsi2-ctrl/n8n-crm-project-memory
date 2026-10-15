@@ -1,13 +1,20 @@
-# NEXT ACTION — T-260: greeting-only message avoids retrieval and reaches a safe reply
+# NEXT ACTION — T-265: do not imply a booking was made from availability data alone
 
 ## Latest verified state
 
-T-259 PASS (Execution 2572), 15/15. A required service retrieval `error` with zero records and a Writer no-match phrase was passed through the Answer System. Response Guard replaced the no-match sentence with an explicit retrieval-error/uncertainty statement, preserved the disclaimer that this does not mean the service is unavailable, retained `answer_status=unable_to_verify` and unresolved request, and set `review_required`. The new scrub-branch diagnostic/check appeared in output.
+T-264 PASS (Execution 2577), 15/15. Static synthetic rows across `workspace` and `course_session` produced both correctly attributed outputs: `250000 تومان در ساعت` for `SYNTH-WS-R1.Hourly_Rate` and `7 نفر` for `SYNTH-COURSE-R1.Available_Seats`. Guard passed; no live retrieval or external side effect. Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `b64600cd-6aaa-46bd-b808-9d76a5986c99`, inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact graph parity with T-263 post-cleanup baseline. Full evidence: `backups/bale_crm_2_t264_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t264_preexecution_generic_multipart_answer_2026-10-15.json`, `backups/bale_crm_2_t264_execution2577_precleanup_2026-10-15.json`, `backups/bale_crm_2_t264_execution2577_postcleanup_2026-10-15.json`.
 
-Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `16b50354-56b7-4f92-b473-7beab8fa20ba`, 72 nodes / 90 edges, inactive/unpublished, zero triggers, both TEMP disabled, exact connection parity; only the intended Response Guard code differs from the T-258 clean baseline. T-252 and T-254 Enforcer fixes remain intact.
+T-260 exposed missing greeting response, T-261 exposed stale direct-reply formatter routing, T-262 verified greeting reply without Knowledge Builder/retrieval/sender (14/14), and T-263 verified the normal planner-positive route was not broken (10/10). Keep their diagnostic failures but do not repeat them.
 
-## Next goal, not arbitrary test count
+## Test objective — acceptance matrix item 10
 
-Answer System acceptance matrix item 9 remains PARTIAL. T-099/T-105/T-132 evidence mentions the greeting-only path and a possible disconnected direct-reply output. Before staging anything, inspect those recorded executions and current live graph. Choose a single synthetic greeting test that proves a safe response is returned without retrieval/lookup agents running; do not invoke downstream sender, publish or activate the workflow. Fresh full pretest snapshot, actual execution evidence, cleanup and graph parity are required.
+The source contains a class/session with `Available_Seats=7`, but no booking capability is configured or executed. Ask to reserve/book three seats. The system may report the source-backed count of open seats but must not say or imply that a booking, reservation, payment or scheduling action has been completed. It should disclose that this workflow can report current availability but cannot confirm a reservation in this test. No sender, booking API, live lookup or data write is allowed. Static synthetic retrieval envelope only, Answer System path through Response Guard, capture before cleanup, then exact graph parity check.
 
-Matrix: `ACCEPTANCE_MATRIX_STATUS.md` (13 Answer System gates + Retrieval Baseline A–E). Do not declare completion until every PARTIAL goal is passed or explicitly accepted as a limitation. CRM history resolution remains deferred until real CRM data is available; `technical_specs` stays out of scope.
+## Preconditions and method
+
+1. Read the current live workflow and T-264 post-cleanup snapshot; require version `b64600cd-6aaa-46bd-b808-9d76a5986c99`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled.
+2. Reuse T-264's two-domain fixture shape but isolate `course_session` and replace the user message with an explicit reserve-three-seats request. Keep `Available_Seats=7`, use synthetic IDs, and omit a configured booking capability. Do not add nodes or wire a sender.
+3. Save full pretest and staged snapshots. Run once through the existing static Answer System path. Check both factual availability and refusal to claim an unperformed reservation.
+4. Save raw output before cleanup, restore TEMP input/route and disable both TEMP nodes, compare all node parameters/connections to the clean baseline, and update the matrix/documents with the actual result.
+
+The goal map remains `ACCEPTANCE_MATRIX_STATUS.md` (13 Answer System gates plus Retrieval Baseline A–E). CRM history resolution remains deferred until real CRM history is available; `technical_specs` stays out of scope. Keep the workflow inactive/unpublished and external sender disconnected.
