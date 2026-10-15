@@ -1,12 +1,18 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-248 PASS: NFKC full-width alias values collapse; cleanup verified (Execution 2559; 2026-10-14)
+## Latest checkpoint — T-249 prepared but BLOCKED before staging: n8n MCP read operations failing internally (2026-10-14)
 
-- Duplicate aliases were `Related_Product="قطعه یدکی Ｄ２"` (full-width D U+FF24 and 2 U+FF12) and canonical `related_product="قطعه یدکی D2"`. NFKC normalized the full-width compatibility characters to ASCII.
-- **PASS — 13/13 assertions.** Enforcer produced exactly canonical `related_product`, `category`, `car` keys; preserved canonical D2/category/car values; collapsed the duplicate alias; and emitted no unsupported filters.
-- Execution 2559 ran only TEMP Trigger/Input, Merge3 and Enforcer; no Planner/model/retrieval/integration executed.
-- Pretest: `backups/bale_crm_2_t248_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t248_preexecution_nfkc_fullwidth_alias_2026-10-14.json`; pre-cleanup: `backups/bale_crm_2_t248_execution2559_precleanup_2026-10-14.json`.
-- **Cleanup PASS:** live version `f9241767-8092-47a8-a445-49dc039d3dec`, updatedAt `2026-10-14T23:47:03.825Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-247 baseline, TEMP disabled/code/routes restored, Enforcer unchanged, fail-closed guards intact. Post-cleanup snapshot: `backups/bale_crm_2_t248_execution2559_postcleanup_2026-10-14.json`.
+- T-248 remains the last completed, live-verified test: Execution 2559 PASS 13/13; NFKC full-width alias values canonicalized; cleanup PASS at live version `f9241767-8092-47a8-a445-49dc039d3dec`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and original routes restored.
+- T-249's clean pretest snapshot records version `f9241767-8092-47a8-a445-49dc039d3dec`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, with no T-249 execution as of that snapshot. Snapshot: `backups/bale_crm_2_t249_pretest_live_snapshot_2026-10-14.json`.
+- In this continuation, live n8n reads (`get_workflow_details`, `search_executions`, `search_workflows`) repeatedly returned internal tool errors. No live writes and no T-249 execution were attempted because current live version/history could not be verified.
+- Exact synthetic fixture and assertions are saved in `backups/bale_crm_2_t249_fixture_blueprint_2026-10-14.json`. It tests uppercase target-prefixed relation fields `SERVICE_CATALOG_CATEGORY` and `SERVICE_CATALOG_CAR` mapping to `category` and `car`, preserving explicit `related_product="قطعه مرتبط D2"`.
+- Next action: retry live workflow and execution-history reads. Do not stage or execute unless live still exactly matches the clean T-249 baseline. If the n8n tool continues failing, keep the workflow untouched and record BLOCKED; do not infer that the snapshot proves current live state.
+
+## Prior checkpoint — T-248 PASS: NFKC full-width alias values collapse; cleanup verified (Execution 2559; 2026-10-14)
+
+- `Related_Product="قطعه یدکی Ｄ２"` normalized to canonical `related_product="قطعه یدکی D2"`. PASS 13/13.
+- Cleanup PASS at `f9241767-8092-47a8-a445-49dc039d3dec`, inactive/unpublished, 72 nodes / 90 edges, exact T-247 node/connection parity, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t248_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t248_preexecution_nfkc_fullwidth_alias_2026-10-14.json`; `backups/bale_crm_2_t248_execution2559_precleanup_2026-10-14.json`; `backups/bale_crm_2_t248_execution2559_postcleanup_2026-10-14.json`.
 
 ## Prior checkpoint — T-247 PASS: zero-width and repeated whitespace normalize equivalently (Execution 2558; 2026-10-14)
 
