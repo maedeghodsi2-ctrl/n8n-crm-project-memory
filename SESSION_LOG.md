@@ -1,3 +1,15 @@
+## T-259 — PASS (Execution 2572; 2026-10-15)
+
+- The forced-relevant Writer output included «... در داده‌های فعلی یافت نشد» although service retrieval status was error. Response Guard deterministically replaced that sentence with an explicit error/uncertainty statement, retained the disclaimer that service is not necessarily unavailable, retained `unable_to_verify` and unresolved request, and set `review_required`.
+- PASS 15/15; scrub diagnostic `unsupported_no_match_claim_replaced_after_retrieval_error` and check `retrieval_error_no_match_claim_removed` were present. No retrieval/CRM/Sheets/Qdrant/send nodes ran.
+- Cleanup PASS at `16b50354-56b7-4f92-b473-7beab8fa20ba`; exact 72-node/90-edge graph parity with T-258 baseline, TEMP disabled and only intended Response Guard node differs.
+- Evidence: `backups/bale_crm_2_t259_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t259_preexecution_guard_error_claim_fix_2026-10-15.json`; `backups/bale_crm_2_t259_rerun_preexecution_guard_phrase_2026-10-15.json`; `backups/bale_crm_2_t259_execution2571_precleanup_2026-10-15.json`; `backups/bale_crm_2_t259_execution2572_precleanup_2026-10-15.json`; `backups/bale_crm_2_t259_execution2572_postcleanup_2026-10-15.json`.
+
+## T-258 — PARTIAL FAIL (Execution 2570; 2026-10-15)
+
+- Service retrieval error survived the data contract and Guard requested review, but the first answer sentence still claimed a record was not found. T-259 verified the deterministic scrub as regression coverage.
+- Evidence: `backups/bale_crm_2_t258_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t258_preexecution_service_error_2026-10-15.json`; `backups/bale_crm_2_t258_execution2570_precleanup_2026-10-15.json`; `backups/bale_crm_2_t258_execution2570_postcleanup_2026-10-15.json`.
+
 ## T-257 — PASS (Execution 2569; 2026-10-15)
 
 - Static service-only `retrieval-aggregation/1.0.0` envelope; status empty, zero records. Answer explicitly disclosed no matching service record in current data and said this does not mean the service is unavailable. `answer_status=unable_to_verify`, covered empty, unresolved service record existence, no invented price/duration. PASS 13/13.
