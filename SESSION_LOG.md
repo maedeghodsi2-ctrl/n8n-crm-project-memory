@@ -1,3 +1,9 @@
+## T-249 — fixture prepared, BLOCKED before staging due n8n MCP internal read errors (2026-10-14)
+
+Exact synthetic fixture and assertions saved at `backups/bale_crm_2_t249_fixture_blueprint_2026-10-14.json`. The planned test maps uppercase `SERVICE_CATALOG_CATEGORY` and `SERVICE_CATALOG_CAR` to canonical `category` and `car`, preserving explicit `related_product="قطعه مرتبط D2"`. Current live `get_workflow_details`, `search_executions`, and `search_workflows` calls repeatedly failed internally; no workflow writes and no T-249 execution were attempted. Resume only after current live version/history reads work and match the clean T-249 baseline.
+
+---
+
 ## Latest checkpoint — T-248 PASS: NFKC full-width alias values collapse; cleanup verified (Execution 2559; 2026-10-14)
 
 - Duplicate aliases were `Related_Product="قطعه یدکی Ｄ２"` (full-width D U+FF24 and 2 U+FF12) and canonical `related_product="قطعه یدکی D2"`. NFKC normalized the full-width compatibility characters to ASCII.
