@@ -1,8 +1,18 @@
-## Latest Answer System acceptance result — T-274 PASS: direct source-backed inventory answer (Execution 2587; 2026-10-15)
+## Latest Answer System acceptance result — T-275 PASS: duration answered; missing selected-service availability stays canonical (Execution 2590; 2026-10-15)
+
+Final confirmation passed 13/13 independent assertions on a combined service request. Selected synthetic row 6601 had Duration=25 دقیقه but no Availability; unrelated row 6602 had Availability=موجود. Strategy selected only 6601, the answer gave the recorded duration and disclosed that Availability could not be confirmed, and evidence remained attributed to 6601.Duration. Guard kept `covered_requests=["duration"]`, exactly one `service_availability` unresolved entry, `answer_status=partial`, `review_required`, and `requested_service_availability_missing_from_source`. Executions 2588/2589 exposed the duplicate-key bug and an insufficient first patch; Execution 2590 confirmed the final-stage normalization. Cleanup restored temporary wiring; workflow remains inactive/unpublished and Guard disconnected from external delivery. Evidence is stored in the ten `backups/bale_crm_2_t275_*` artifacts.
+
+## Next acceptance probe — T-279: controlled context reduction with provider token measurement
+
+T-268/Execution 2581 did not demonstrate lower prompt cost (writer context 9540→9794 characters; provider prompt tokens 4255→4304). First inspect its saved before/after snapshots and actual model telemetry; use provider-reported input tokens on a fixed request and keep output-quality assertions constant. Do not repeat the failed optimization or treat character counts as token evidence.
+
+---
+
+## Prior Answer System acceptance result — T-274 PASS: direct source-backed inventory answer (Execution 2587; 2026-10-15)
 
 T-274 passed 10/10 independently evaluated assertions for a direct question about the supplied `SYNTH-PROD-A3.Inventory=4` field. Actual answer: «دفتر طراحی A3 موجودی ثبت‌شده 4 عدد است.» The request is covered as `inventory_count`; evidence attributes `Inventory` to `SYNTH-PROD-A3`; no unrelated price/currency claim or stronger real-time availability guarantee was added. Retrieval remained partial and its general incompleteness caveat did not imply the present Inventory field was missing. Answer `partial`, Guard `review_required`. Only TEMP → Build Answer Context → Answer System → Response Guard ran. Cleanup and exact graph parity passed; four T-274 snapshots are stored in `backups/bale_crm_2_t274_*`. Gate 10 remains PARTIAL because service duration/availability is still open.
 
-## Next acceptance probe — T-275: service duration and availability under incomplete evidence
+## Historical next-probe note — T-275 (closed by Execution 2590)
 
 Use synthetic service records to cover requested duration/availability when present or missing; keep recorded duration distinct from operational availability and booking capability. Reuse T-257/T-259/T-266 as existing error/empty/capability controls rather than replaying them unchanged. Continue to keep CRM-history DEFERRED and publication, real sending, booking and unapproved external writes out of scope.
 
