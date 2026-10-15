@@ -56,7 +56,7 @@ The nine principles in `ANSWER_SYSTEM_DESIGN.md` §1 are not added to the 18-gro
 | 6. Match customer language and configured response style | PASS (scoped) | T-101/T-104/T-123 and T-267/T-277; style breadth is not exhaustive |
 | 7. Keep important claims traceable to domain, record and field | PASS (scoped) | T-267, T-275 and T-279 inspect record IDs and source-field attribution |
 | 8. Give each model only sufficient context, without removing context needed for accuracy | PASS for Writer fixed case; PARTIAL across all agents | T-279 controlled pair establishes 13.3288% Writer input-token reduction with all four parts preserved; it does not prove optimal context sizing for every other model node or request shape |
-| 9. Keep workflows reversible/inactive until separately authorized | PASS (fresh live read reverified) | T-277/T-279/T-282 snapshots plus the 2026-10-15 fresh live read: inactive/unpublished main workflow, 72 nodes / 91 connections, both TEMP disabled, exact node/connection parity with the T-279 post-cleanup snapshot, no outbound Response Guard connection. No mutation or new execution occurred during the revalidation. |
+| 9. Keep workflows reversible/inactive until separately authorized | PASS (fresh post-cleanup read reverified) | After controlled Executions 2614/2615, the final read confirmed the main workflow inactive/unpublished, 72 nodes / 91 connections, both TEMP disabled and Response Guard disconnected. Every node definition and canonicalized connection matches the controlled pretest graph. No additional mutation or execution occurred during the final post-cleanup verification. |
 
 ## Roadmap task disposition (R-274–R-283)
 
