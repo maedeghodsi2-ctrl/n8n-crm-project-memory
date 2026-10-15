@@ -1,31 +1,27 @@
-# NEXT ACTION — T-275: service duration and availability under incomplete evidence
+# NEXT ACTION — T-279: controlled context reduction with provider token measurement
 
 ## Latest verified state
 
-T-274 PASS, Execution 2587, independently evaluated 10/10 assertions. The answer stated the recorded `Inventory=4` for `SYNTH-PROD-A3`, covered `inventory_count`, attributed evidence to `SYNTH-PROD-A3.Inventory`, omitted unrelated price/currency claims, and did not promise real-time availability. The intentionally partial retrieval stayed disclosed without treating the known Inventory field as missing. Final status `partial`, Guard `review_required`.
+T-275 PASS, final confirmation Execution 2590, 13/13 assertions. Selected synthetic service record 6601 had `Duration=25 دقیقه` and no `Availability`, while unrelated record 6602 had `Availability=موجود`. The answer retained the duration with source attribution, did not leak unrelated availability, and kept the missing field unresolved exactly once as `service_availability`. Final status `partial`, Guard `review_required`.
 
-Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f0bffdbd-68f9-46cc-a1e5-9d63d2ac1a27`, updated `2026-10-15T11:29:41.265Z`; inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled, exact node/parameter/connection parity with `backups/bale_crm_2_t274_pretest_live_snapshot_2026-10-15.json`. Do not rerun T-274.
+The final-stage Response Guard normalization fixed the duplicate unresolved alias that remained after the first targeted attempt. Executions 2588 and 2589 remain documented as partial diagnostic attempts; Execution 2590 confirms the final fix. Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `4843c869-29cb-47ce-bdfe-d988765c0f68`, updated `2026-10-15T11:52:53.423Z`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP route restored, Knowledge Builder route restored and Response Guard disconnected. Only the tested Response Guard `jsCode` normalization differs from the clean pretest node parameters.
 
-Evidence:
-- `backups/bale_crm_2_t274_pretest_live_snapshot_2026-10-15.json`
-- `backups/bale_crm_2_t274_preexecution_inventory_2026-10-15.json`
-- `backups/bale_crm_2_t274_execution2587_precleanup_2026-10-15.json`
-- `backups/bale_crm_2_t274_execution2587_postcleanup_2026-10-15.json`
+Do not rerun T-275 unchanged.
 
-## Objective — Answer System acceptance gates 2 and 10
+## Objective — Answer System gate 13 and Retrieval Baseline area E
 
-Use synthetic service records with explicit duration/availability fields present or missing. This is a controlled Answer System test, not a live service lookup or booking test. First inspect the currently configured schema/accepted test fixtures and take a fresh snapshot; do not assume a field name or create a domain-specific workflow branch without source evidence.
+Demonstrate at least 10% reduction in provider-reported input tokens on a fixed, comparable request while preserving response quality. T-268 / Execution 2581 failed: writer context grew from 9,540 to 9,794 characters and provider-reported prompt tokens from 4,255 to 4,304. The change was rolled back.
 
-## Assertions
+## First action
 
-- When duration is source-backed and asked for, state the recorded value accurately and attribute the record/field.
-- When the requested duration is missing, mark that request part unresolved using the canonical contract; do not invent a duration.
-- Keep recorded duration distinct from service availability and booking capability.
-- Do not imply a booking was made; do not guarantee real-time operational availability from a static record.
-- Error, empty and partial retrieval states remain distinct; an error never becomes a valid no-match/unavailable claim.
-- Final answer status and Guard status reflect the known/missing fields and retrieval state.
-- Use synthetic data only; do not invoke actual lookup callers, write CRM/Sheets/Qdrant, call integrations or sender.
-- Save full pretest, preexecution and raw execution evidence; evaluate assertions independently.
-- Restore the exact fresh baseline; verify inactive/unpublished state, both TEMP nodes disabled, TEMP route restored, Knowledge Builder route restored and Response Guard still disconnected.
+Read T-268 pretest/preexecution/precleanup snapshots and raw model-node telemetry. Inspect actual provider `tokenUsage.promptTokens`, rendered Response Writer messages/context, and quality assertions. Select one removable context projection/prompt variable only after raw evidence shows it is not required for the fixed request. Record the exact baseline fixture and expected evidence/coverage/status/Guard output before changing anything.
 
-After T-275, choose the next open, unblocked goal-linked task from `PROJECT_TASK_ROADMAP.md`; do not replay already accepted fixtures without a changed criterion.
+## Definition of Done
+
+- At least 10% fewer provider-reported input tokens on a like-for-like comparison.
+- All requested parts, evidence IDs/fields, unresolved state, answer status, language/style, and Guard checks stay equivalent or improve.
+- Use provider token counts, not character counts as a substitute.
+- If comparable provider token metrics are unavailable, mark measurement BLOCKED with the exact evidence gap; do not claim PASS from context length alone.
+- Change one projection/prompt variable only; save before/after snapshots and raw executions; roll back if quality regresses.
+- Restore temporary input/routes after the test and verify workflow remains inactive/unpublished, both TEMP nodes disabled, Knowledge Builder route restored, and Response Guard disconnected.
+- No live retrieval, CRM/Sheets/Qdrant writes, integration, sender, publication, or real delivery.
