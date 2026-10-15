@@ -1,6 +1,6 @@
 # Acceptance Matrix Status — CRM Answer System
 
-Updated: 2026-10-15 (T-257 added). This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
+Updated: 2026-10-15 (T-259 added). This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
 
 ## Status definitions
 
@@ -17,7 +17,7 @@ Updated: 2026-10-15 (T-257 added). This tracker derives from `ANSWER_SYSTEM_DESI
 | 2 | Simple service request with required fields | **PASS (scoped)** | T-107 service price + duration; T-094 mixed-domain service attribution; relation preservation/enforcement tests T-2188 onward. Service source coverage is separately governed by Retrieval Baseline A. |
 | 3 | Product + service request, every explicit sub-question covered | **PASS WITH LIMITATIONS** | T-094/T-095 successful mixed-domain baselines; T-096 and T-127 partial/error variants. Specificity of caveats and every multi-intent combination are not exhaustive. |
 | 4 | Exact filter with no matching product/service; empty explained correctly | **PASS (scoped)** | Retrieval-level product empty T-083; product answer-level empty/no-match T-116; service-only answer-level empty/no-match T-257 / Execution 2569 (13/13). Other filters/domains still rely on representative-sample coverage; this is not an exhaustive universal claim. |
-| 5 | Lookup error must not become fabricated result or empty/no-match | **PARTIAL (product scope PASS)** | T-084 controlled product retrieval error and T-117→Execution 2396 answer-level fix. **Open:** service-only answer-level retrieval error remains distinct from valid empty/no-match. Next: T-258. Individual fault injection for all six lookup callers is not complete. |
+| 5 | Lookup error must not become fabricated result or empty/no-match | **PASS (scoped; caller coverage partial)** | T-084 controlled product retrieval error; T-117→Execution 2396 product answer-level error; service error T-258/Execution 2570 exposed no-match wording; T-259/Execution 2572 deterministic Response Guard scrub passed 15/15. Remaining limitation: individual fault injection for all six lookup callers is not complete. |
 | 6 | One domain succeeds while another is error/empty; valid portion retained | **PASS WITH LIMITATIONS** | T-096 / Execution 2359 product success + required service lookup error; T-127 source-backed facts under partial service retrieval. A minor overbroad service caveat was recorded. |
 | 7 | Short follow-up such as «قیمتش؟» with one clear prior referent | **PASS (narrow)** | Query-builder T-080 and answer-level T-097 demonstrate clear-reference cases. Broad reference types and longer histories remain open. |
 | 8 | Genuinely ambiguous follow-up with several possible referents asks clarification rather than guessing | **PASS (narrow)** | T-098 ambiguous reference; T-113 / Execution 2388 asked one clarification without exposing candidate prices. More variants are still useful. |
@@ -36,6 +36,10 @@ Updated: 2026-10-15 (T-257 added). This tracker derives from `ANSWER_SYSTEM_DESI
 | C. Exact structured filters | **PASS in tested cases / PARTIAL as universal claim** | Product brand/vehicle/category/numeric filters and service vehicle/category/attribute/related_product tests exist; T-250–T-256 strengthened Enforcer allowlisting and generic mapping. No-match service answer remains open under matrix item 4. |
 | D. Config-driven relation rules and genericity | **PASS on examples / PARTIAL universal genericity** | Original relation scenarios T-2188/T-2194/T-2203; relation tests T-231–T-256. T-256 added a policy_catalog alias test. Future domain/adapter combinations are not proven by these cases. |
 | E. Context/token optimization | **PASS on representative character proxy / PARTIAL token evidence** | T-2191/T-2200 context gating and T-2197/T-2212 follow-up query behavior; four direct-request JSON snippets 4596→2613 characters (−43.1%). Provider token counts were not available, and response quality must remain stable under fixed comparison. |
+
+## Latest gate update — T-259 PASS
+
+Acceptance item 5 now passes on the tested product/service answer path, including an explicit regression where the Writer emitted a no-match phrase despite required retrieval status error. Response Guard replaced it; see the T-259 evidence snapshots.
 
 ## Nine base success principles
 
