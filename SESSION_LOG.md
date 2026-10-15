@@ -1,3 +1,31 @@
+## T-264 — PASS (Execution 2577; 2026-10-15)
+
+- PASS 15/15 across `workspace` and `course_session` using only static synthetic source data. Returned `Hourly_Rate=250000 تومان در ساعت` for `SYNTH-WS-R1` and `Available_Seats=7 نفر` for `SYNTH-COURSE-R1`. Correct per-domain evidence IDs/fields; answer complete; Guard passed; no extra capacity/time assertion.
+- No live retrieval, source/CRM writes, integration or sender executed. Cleanup PASS: version `b64600cd-6aaa-46bd-b808-9d76a5986c99`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with T-263 baseline, input/routes restored.
+- Evidence: the four `backups/bale_crm_2_t264_*` files listed in CURRENT_STATE.md.
+
+## T-263 — PASS (Execution 2576; 2026-10-15)
+
+- PASS 10/10. Normal planner/business request reached Planner Agent and gated Knowledge Builder; no task generation or lookup. Confirms greeting direct_reply gate did not break planner-positive routing. Cleanup PASS; graph and relevant branch order restored.
+- Evidence: `backups/bale_crm_2_t263_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t263_preexecution_planner_gate_2026-10-15.json`; `backups/bale_crm_2_t263_execution2576_precleanup_2026-10-15.json`; `backups/bale_crm_2_t263_execution2576_postcleanup_2026-10-15.json`.
+
+## T-262 — PASS (Execution 2575; 2026-10-15)
+
+- PASS 14/14. `سلام` → `direct_reply/casual_message` and «سلام، در خدمتم.»; no Knowledge Builder/retrieval/sender. Cleanup restored baseline, normalized Merge1 edge order and retained planner gate/direct_reply branch.
+- Evidence: `backups/bale_crm_2_t262_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t262_preexecution_direct_reply_normalization_2026-10-15.json`; `backups/bale_crm_2_t262_execution2575_precleanup_2026-10-15.json`; `backups/bale_crm_2_t262_execution2575_postcleanup_2026-10-15.json`.
+
+## T-261 — PARTIAL FAIL (Execution 2574; 2026-10-15)
+
+- Formatter output was stale/unrelated, and Knowledge Builder/Answer System route still ran; not a valid greeting direct-reply pass. Cleanup drift was detected and resolved by later T-262/T-263.
+- Evidence: the four `backups/bale_crm_2_t261_*` snapshots.
+
+## T-260 — PARTIAL FAIL (Execution 2573; 2026-10-15)
+
+- Classifier correctly said `direct_reply/casual_message`, but run stopped at `If` with no reply. T-262 closes the scoped greeting route requirement; T-263 verifies the planner-positive control.
+- Evidence: the four `backups/bale_crm_2_t260_*` snapshots.
+
+---
+
 ## T-259 — PASS (Execution 2572; 2026-10-15)
 
 - The forced-relevant Writer output included «... در داده‌های فعلی یافت نشد» although service retrieval status was error. Response Guard deterministically replaced that sentence with an explicit error/uncertainty statement, retained the disclaimer that service is not necessarily unavailable, retained `unable_to_verify` and unresolved request, and set `review_required`.
