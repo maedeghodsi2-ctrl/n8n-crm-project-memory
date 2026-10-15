@@ -1,0 +1,3112 @@
+{
+  "test_id": "T279-CONTROLLED-1-BASELINE",
+  "execution_id": "2614",
+  "captured_at": "2026-10-15T18:03:26.586Z",
+  "workflow_id": "5JoiNHqrA5YFLnYS",
+  "workflow_version_before_execution": "99ffc99b-4a8f-4c06-ad1f-0326c6cf6cf1",
+  "baseline_source_snapshot": "backups/bale_crm_2_t279_baseline_execution2591_precleanup_2026-10-15.json",
+  "staged_workflow_snapshot": "backups/bale_crm_2_t279_controlled_baseline_staged_preexecution_2026-10-15.json",
+  "fixture_path": "backups/bale_crm_2_t279_controlled_full_pindata_execution2595_2026-10-15.json",
+  "status": "success",
+  "startedAt": "2026-10-15T18:02:48.555Z",
+  "stoppedAt": "2026-10-15T18:02:55.769Z",
+  "mode": "manual",
+  "pinned_planning_context_exact": true,
+  "pinned_strategy_exact": true,
+  "raw_metrics": {
+    "writer_context_chars": 10376,
+    "provider_prompt_tokens": 4419,
+    "provider_completion_tokens": 695,
+    "provider_total_tokens": 5114
+  },
+  "answer": "نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. ظرفیت این اتاق 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.",
+  "writer_output": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. ظرفیت این اتاق 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "Hourly_Rate",
+      "Capacity",
+      "Available_Seats",
+      "Starts_At"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "workspace",
+        "record_ids": [
+          "SYNTH-WS-T267-R1"
+        ],
+        "fields": [
+          "Hourly_Rate",
+          "Capacity"
+        ]
+      },
+      {
+        "domain": "course_session",
+        "record_ids": [
+          "SYNTH-COURSE-T267-R1"
+        ],
+        "fields": [
+          "Available_Seats",
+          "Starts_At"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "guard_output": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. ظرفیت این اتاق 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "Hourly_Rate",
+      "Capacity",
+      "Available_Seats",
+      "Starts_At"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "workspace",
+        "record_ids": [
+          "SYNTH-WS-T267-R1"
+        ],
+        "fields": [
+          "Hourly_Rate",
+          "Capacity"
+        ]
+      },
+      {
+        "domain": "course_session",
+        "record_ids": [
+          "SYNTH-COURSE-T267-R1"
+        ],
+        "fields": [
+          "Available_Seats",
+          "Starts_At"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": [],
+    "crm_updates": {
+      "resolved_questions": [],
+      "memory_update_candidates": [],
+      "deferred_question_candidates": []
+    },
+    "response_strategy": {
+      "human_handoff": false
+    },
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "assertion_ledger": [
+    {
+      "id": "T279-C1-01",
+      "pass": true,
+      "actual": 4419,
+      "expected": "positive provider-reported promptTokens"
+    },
+    {
+      "id": "T279-C1-02",
+      "pass": true,
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "id": "T279-C1-03",
+      "pass": true,
+      "actual": true,
+      "expected": "hourly rate 250000 retained"
+    },
+    {
+      "id": "T279-C1-04",
+      "pass": true,
+      "actual": true,
+      "expected": "room capacity 8 retained"
+    },
+    {
+      "id": "T279-C1-05",
+      "pass": true,
+      "actual": true,
+      "expected": "class open seats 7 retained"
+    },
+    {
+      "id": "T279-C1-06",
+      "pass": true,
+      "actual": true,
+      "expected": "class start time 17:00 retained"
+    },
+    {
+      "id": "T279-C1-07",
+      "pass": true,
+      "actual": [
+        {
+          "domain": "workspace",
+          "record_ids": [
+            "SYNTH-WS-T267-R1"
+          ],
+          "fields": [
+            "Hourly_Rate",
+            "Capacity"
+          ]
+        },
+        {
+          "domain": "course_session",
+          "record_ids": [
+            "SYNTH-COURSE-T267-R1"
+          ],
+          "fields": [
+            "Available_Seats",
+            "Starts_At"
+          ]
+        }
+      ],
+      "expected": "exact domain, record IDs and four source fields"
+    },
+    {
+      "id": "T279-C1-08",
+      "pass": true,
+      "actual": "complete",
+      "expected": "complete"
+    },
+    {
+      "id": "T279-C1-09",
+      "pass": true,
+      "actual": [],
+      "expected": []
+    },
+    {
+      "id": "T279-C1-10",
+      "pass": true,
+      "actual": "passed",
+      "expected": "passed"
+    }
+  ],
+  "assertion_summary": {
+    "passed": 10,
+    "total": 10,
+    "all_pass": true
+  },
+  "external_io_check": {
+    "executed_nodes": [
+      "TEMP Caller Test Trigger",
+      "TEMP Caller Test Input",
+      "Build Answer Context",
+      "Customer State & Style Analyst",
+      "CRM Question Prioritizer",
+      "IF Product Requested",
+      "Skip Product Evidence",
+      "IF Service Requested",
+      "Skip Service Evidence",
+      "Merge Answer Analyses",
+      "Build Response Planning Context",
+      "Response Strategy Agent",
+      "Build Response Writer Context",
+      "Groq - Response Writer [GPT-OSS-120B]",
+      "Response Writer Agent",
+      "Response Guard"
+    ],
+    "no_lookup_gateway_node": true,
+    "response_guard_outgoing_connection": null
+  },
+  "raw_run_data": {
+    "TEMP Caller Test Trigger": [
+      {
+        "startTime": 1792087368765,
+        "executionIndex": 0,
+        "source": [],
+        "hints": [],
+        "executionTime": 2,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {},
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "TEMP Caller Test Input": [
+      {
+        "startTime": 1792087368768,
+        "executionIndex": 1,
+        "source": [
+          {
+            "previousNode": "TEMP Caller Test Trigger",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 1090,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "contract_version": "retrieval-aggregation/1.0.0",
+                  "request": {
+                    "user_id": "synthetic-t267",
+                    "message": "نرخ اجاره ساعتی و ظرفیت اتاق جلسه آبی چقدر است؟ همچنین کلاس سفالگری عصر جمعه چند جای خالی دارد و چه ساعتی شروع می‌شود؟",
+                    "user_profile": "synthetic_test",
+                    "action": "planner",
+                    "reason": "business_request",
+                    "tasks": [
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current source-backed hourly rental rate for the specified room; include the configured unit exactly.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Hourly_Rate"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the total seating capacity of the specified room, not availability or remaining seats.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Capacity"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current number of open registration seats for the specified class, not total capacity.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Available_Seats"
+                        },
+                        "execution_route": "course_session"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the recorded local start time of the specified class exactly as supplied; do not infer or convert timezone.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Starts_At"
+                        },
+                        "execution_route": "course_session"
+                      }
+                    ],
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ]
+                  },
+                  "business": {
+                    "id": "SYNTH-T267",
+                    "name": "مرکز هنر و جلسات نمونه",
+                    "type": "multi_domain_provider",
+                    "category": "فضا و کارگاه آموزشی",
+                    "price_currency_unit": "تومان",
+                    "summary": "Synthetic two-domain provider for four-part answer acceptance; static source rows only.",
+                    "areas": [
+                      "اتاق جلسه",
+                      "کارگاه هنری"
+                    ],
+                    "goals": [],
+                    "response_preferences": {
+                      "tone": "professional",
+                      "length": "short",
+                      "greeting_enabled": false,
+                      "emoji_enabled": false,
+                      "offer_help": false
+                    },
+                    "supported_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domain_catalog": {
+                      "workspace": {
+                        "label": "اتاق‌های قابل اجاره",
+                        "description": "Meeting rooms rented by the hour",
+                        "record_name_field": "Name",
+                        "fields": {
+                          "Hourly_Rate": {
+                            "label": "نرخ اجاره ساعتی",
+                            "semantic_type": "rate_per_time",
+                            "unit": "تومان در ساعت"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت نفرات",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Facilities": {
+                            "label": "امکانات",
+                            "semantic_type": "list"
+                          }
+                        }
+                      },
+                      "course_session": {
+                        "label": "جلسه‌های آموزشی",
+                        "description": "Scheduled workshops with capacity and remaining open seats",
+                        "record_name_field": "Session_Name",
+                        "record_id_field": "Session_ID",
+                        "fields": {
+                          "Available_Seats": {
+                            "label": "جای خالی",
+                            "semantic_type": "count",
+                            "meaning": "number of seats currently open for registration",
+                            "unit": "نفر"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت کل",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Starts_At": {
+                            "label": "زمان شروع",
+                            "semantic_type": "datetime",
+                            "unit": "local date/time"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "customer": {
+                    "user_id": "synthetic-t267",
+                    "exists": false,
+                    "status": "new",
+                    "flow": "synthetic_test",
+                    "context": {
+                      "profile": {
+                        "test_only": true
+                      },
+                      "facts": {},
+                      "preferences": {
+                        "language": "Persian"
+                      },
+                      "needs": [],
+                      "pain_points": [],
+                      "complaints": [],
+                      "current_state": {
+                        "stage": "inquiry"
+                      },
+                      "purchase_history": [],
+                      "service_history": [],
+                      "active_cases": [],
+                      "recent_turns": {
+                        "count": 0,
+                        "items": []
+                      },
+                      "summaries": {
+                        "conversation_summary": "Four explicit sub-questions: workspace hourly rate and total capacity; course session open seats and recorded start time.",
+                        "memory_summary": "",
+                        "customer_insights": ""
+                      },
+                      "open_questions": [],
+                      "priority_signals": [],
+                      "buying_signals": [],
+                      "risk_flags": [],
+                      "automation_state": {},
+                      "metadata": {
+                        "test_only": true
+                      }
+                    }
+                  },
+                  "retrieval": {
+                    "status": "success",
+                    "required_retrieval_complete": true,
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "required_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domains": {
+                      "workspace": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "اتاق جلسه آبی",
+                            "record_ids": [
+                              "SYNTH-WS-T267-R1"
+                            ],
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false
+                          }
+                        ]
+                      },
+                      "course_session": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "کلاس سفالگری عصر جمعه",
+                            "record_ids": [
+                              "SYNTH-COURSE-T267-R1"
+                            ],
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false
+                          }
+                        ]
+                      }
+                    },
+                    "issues": []
+                  },
+                  "knowledge": {
+                    "workspace": [
+                      {
+                        "Workspace_ID": "SYNTH-WS-T267-R1",
+                        "Name": "اتاق جلسه آبی",
+                        "Hourly_Rate": 250000,
+                        "Capacity": 8,
+                        "Facilities": [
+                          "وایت‌برد",
+                          "نمایشگر"
+                        ]
+                      }
+                    ],
+                    "course_session": [
+                      {
+                        "Session_ID": "SYNTH-COURSE-T267-R1",
+                        "Session_Name": "کلاس سفالگری عصر جمعه",
+                        "Available_Seats": 7,
+                        "Capacity": 16,
+                        "Starts_At": "جمعه ۱۷:۰۰"
+                      }
+                    ],
+                    "found_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "retrieval_diagnostics": {
+                      "input_item_count": 1,
+                      "requested_domains": [
+                        "workspace",
+                        "course_session"
+                      ],
+                      "domain_attempt_counts": {
+                        "workspace": 1,
+                        "course_session": 1
+                      },
+                      "domain_result_counts": {
+                        "workspace": 1,
+                        "course_session": 1
+                      },
+                      "has_failures": false,
+                      "issues": []
+                    }
+                  }
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Build Answer Context": [
+      {
+        "startTime": 1792087369859,
+        "executionIndex": 2,
+        "source": [
+          {
+            "previousNode": "TEMP Caller Test Input",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 0,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "contract_version": "answer-context/0.1.0",
+                  "request": {
+                    "user_id": "synthetic-t267",
+                    "message": "نرخ اجاره ساعتی و ظرفیت اتاق جلسه آبی چقدر است؟ همچنین کلاس سفالگری عصر جمعه چند جای خالی دارد و چه ساعتی شروع می‌شود؟",
+                    "user_profile": "synthetic_test",
+                    "action": "planner",
+                    "reason": "business_request",
+                    "tasks": [
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current source-backed hourly rental rate for the specified room; include the configured unit exactly.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Hourly_Rate"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the total seating capacity of the specified room, not availability or remaining seats.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Capacity"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current number of open registration seats for the specified class, not total capacity.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Available_Seats"
+                        },
+                        "execution_route": "course_session"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the recorded local start time of the specified class exactly as supplied; do not infer or convert timezone.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Starts_At"
+                        },
+                        "execution_route": "course_session"
+                      }
+                    ],
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ]
+                  },
+                  "business": {
+                    "id": "SYNTH-T267",
+                    "name": "مرکز هنر و جلسات نمونه",
+                    "type": "multi_domain_provider",
+                    "category": "فضا و کارگاه آموزشی",
+                    "price_currency_unit": "تومان",
+                    "summary": "Synthetic two-domain provider for four-part answer acceptance; static source rows only.",
+                    "areas": [
+                      "اتاق جلسه",
+                      "کارگاه هنری"
+                    ],
+                    "goals": [],
+                    "response_preferences": {
+                      "tone": "professional",
+                      "length": "short",
+                      "greeting_enabled": false,
+                      "emoji_enabled": false,
+                      "offer_help": false
+                    },
+                    "supported_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domain_catalog": {
+                      "workspace": {
+                        "label": "اتاق‌های قابل اجاره",
+                        "description": "Meeting rooms rented by the hour",
+                        "record_name_field": "Name",
+                        "fields": {
+                          "Hourly_Rate": {
+                            "label": "نرخ اجاره ساعتی",
+                            "semantic_type": "rate_per_time",
+                            "unit": "تومان در ساعت"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت نفرات",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Facilities": {
+                            "label": "امکانات",
+                            "semantic_type": "list"
+                          }
+                        }
+                      },
+                      "course_session": {
+                        "label": "جلسه‌های آموزشی",
+                        "description": "Scheduled workshops with capacity and remaining open seats",
+                        "record_name_field": "Session_Name",
+                        "record_id_field": "Session_ID",
+                        "fields": {
+                          "Available_Seats": {
+                            "label": "جای خالی",
+                            "semantic_type": "count",
+                            "meaning": "number of seats currently open for registration",
+                            "unit": "نفر"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت کل",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Starts_At": {
+                            "label": "زمان شروع",
+                            "semantic_type": "datetime",
+                            "unit": "local date/time"
+                          }
+                        }
+                      }
+                    },
+                    "locale": null
+                  },
+                  "customer": {
+                    "user_id": "synthetic-t267",
+                    "exists": false,
+                    "status": "new",
+                    "flow": "synthetic_test",
+                    "context": {
+                      "profile": {
+                        "test_only": true
+                      },
+                      "facts": {},
+                      "preferences": {
+                        "language": "Persian"
+                      },
+                      "needs": [],
+                      "pain_points": [],
+                      "complaints": [],
+                      "current_state": {
+                        "stage": "inquiry"
+                      },
+                      "purchase_history": [],
+                      "service_history": [],
+                      "active_cases": [],
+                      "recent_turns": {
+                        "count": 0,
+                        "items": []
+                      },
+                      "summaries": {
+                        "conversation_summary": "Four explicit sub-questions: workspace hourly rate and total capacity; course session open seats and recorded start time.",
+                        "memory_summary": "",
+                        "customer_insights": ""
+                      },
+                      "open_questions": [],
+                      "priority_signals": [],
+                      "buying_signals": [],
+                      "risk_flags": [],
+                      "automation_state": {},
+                      "metadata": {
+                        "test_only": true
+                      }
+                    }
+                  },
+                  "retrieval": {
+                    "status": "success",
+                    "required_retrieval_complete": true,
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "required_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domains": {
+                      "workspace": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "اتاق جلسه آبی",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-WS-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "course_session": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "کلاس سفالگری عصر جمعه",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-COURSE-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "found_domains": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 2,
+                        "included_count": 2,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": []
+                      },
+                      "retrieval_diagnostics": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 0,
+                        "included_count": 0,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": []
+                      }
+                    },
+                    "issues": []
+                  },
+                  "knowledge": {
+                    "workspace": {
+                      "records": [
+                        {
+                          "Workspace_ID": "SYNTH-WS-T267-R1",
+                          "Name": "اتاق جلسه آبی",
+                          "Hourly_Rate": 250000,
+                          "Capacity": 8,
+                          "Facilities": [
+                            "وایت‌برد",
+                            "نمایشگر"
+                          ]
+                        }
+                      ],
+                      "result_count": 1,
+                      "source_result_count": 1,
+                      "included_count": 1,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "course_session": {
+                      "records": [
+                        {
+                          "Session_ID": "SYNTH-COURSE-T267-R1",
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "Available_Seats": 7,
+                          "Capacity": 16,
+                          "Starts_At": "جمعه ۱۷:۰۰"
+                        }
+                      ],
+                      "result_count": 1,
+                      "source_result_count": 1,
+                      "included_count": 1,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "found_domains": {
+                      "records": [],
+                      "result_count": 2,
+                      "included_count": 0,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "retrieval_diagnostics": {
+                      "records": [],
+                      "result_count": 0,
+                      "included_count": 0,
+                      "truncated": false,
+                      "omitted_count": 0
+                    }
+                  }
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Customer State & Style Analyst": [
+      {
+        "startTime": 1792087369860,
+        "executionIndex": 3,
+        "source": [
+          {
+            "previousNode": "Build Answer Context",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 0,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "output": "{\n  \"agent_role\": \"customer_state\",\n  \"customer_stage\": \"new\",\n  \"conversation_stage\": \"exploring\",\n  \"current_intent\": \"information_request\",\n  \"current_emotional_state\": \"calm\",\n  \"communication_style\": {\n    \"tone\": \"formal\",\n    \"length\": \"short\",\n    \"basis\": \"explicit\",\n    \"confidence\": \"high\"\n  },\n  \"known_relevant_facts\": [\n    {\n      \"field_key\": \"language_preference\",\n      \"value\": \"Persian\",\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    },\n    {\n      \"field_key\": \"room_name\",\n      \"value\": \"اتاق جلسه آبی\",\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    },\n    {\n      \"field_key\": \"room_hourly_rate_requested\",\n      \"value\": true,\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    },\n    {\n      \"field_key\": \"room_capacity_requested\",\n      \"value\": true,\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    },\n    {\n      \"field_key\": \"class_name\",\n      \"value\": \"کلاس سفالگری عصر جمعه\",\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    }\n  ],\n  \"active_issue\": null,\n  \"human_handoff_recommended\": false,\n  \"sales_intensity\": \"none\",\n  \"reason_codes\": []\n}"
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "CRM Question Prioritizer": [
+      {
+        "startTime": 1792087369861,
+        "executionIndex": 4,
+        "source": [
+          {
+            "previousNode": "Build Answer Context",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 0,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "output": "{\n  \"agent_role\": \"crm_questions\",\n  \"resolved_questions\": [],\n  \"already_known_fields\": [],\n  \"ask_now\": null,\n  \"deferred_question_candidates\": [],\n  \"memory_update_candidates\": [],\n  \"reason_codes\": []\n}"
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "IF Product Requested": [
+      {
+        "startTime": 1792087369861,
+        "executionIndex": 5,
+        "source": [
+          {
+            "previousNode": "Build Answer Context",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 11,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [],
+            [
+              {
+                "json": {
+                  "contract_version": "answer-context/0.1.0",
+                  "request": {
+                    "user_id": "synthetic-t267",
+                    "message": "نرخ اجاره ساعتی و ظرفیت اتاق جلسه آبی چقدر است؟ همچنین کلاس سفالگری عصر جمعه چند جای خالی دارد و چه ساعتی شروع می‌شود؟",
+                    "user_profile": "synthetic_test",
+                    "action": "planner",
+                    "reason": "business_request",
+                    "tasks": [
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current source-backed hourly rental rate for the specified room; include the configured unit exactly.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Hourly_Rate"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the total seating capacity of the specified room, not availability or remaining seats.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Capacity"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current number of open registration seats for the specified class, not total capacity.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Available_Seats"
+                        },
+                        "execution_route": "course_session"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the recorded local start time of the specified class exactly as supplied; do not infer or convert timezone.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Starts_At"
+                        },
+                        "execution_route": "course_session"
+                      }
+                    ],
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ]
+                  },
+                  "business": {
+                    "id": "SYNTH-T267",
+                    "name": "مرکز هنر و جلسات نمونه",
+                    "type": "multi_domain_provider",
+                    "category": "فضا و کارگاه آموزشی",
+                    "price_currency_unit": "تومان",
+                    "summary": "Synthetic two-domain provider for four-part answer acceptance; static source rows only.",
+                    "areas": [
+                      "اتاق جلسه",
+                      "کارگاه هنری"
+                    ],
+                    "goals": [],
+                    "response_preferences": {
+                      "tone": "professional",
+                      "length": "short",
+                      "greeting_enabled": false,
+                      "emoji_enabled": false,
+                      "offer_help": false
+                    },
+                    "supported_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domain_catalog": {
+                      "workspace": {
+                        "label": "اتاق‌های قابل اجاره",
+                        "description": "Meeting rooms rented by the hour",
+                        "record_name_field": "Name",
+                        "fields": {
+                          "Hourly_Rate": {
+                            "label": "نرخ اجاره ساعتی",
+                            "semantic_type": "rate_per_time",
+                            "unit": "تومان در ساعت"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت نفرات",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Facilities": {
+                            "label": "امکانات",
+                            "semantic_type": "list"
+                          }
+                        }
+                      },
+                      "course_session": {
+                        "label": "جلسه‌های آموزشی",
+                        "description": "Scheduled workshops with capacity and remaining open seats",
+                        "record_name_field": "Session_Name",
+                        "record_id_field": "Session_ID",
+                        "fields": {
+                          "Available_Seats": {
+                            "label": "جای خالی",
+                            "semantic_type": "count",
+                            "meaning": "number of seats currently open for registration",
+                            "unit": "نفر"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت کل",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Starts_At": {
+                            "label": "زمان شروع",
+                            "semantic_type": "datetime",
+                            "unit": "local date/time"
+                          }
+                        }
+                      }
+                    },
+                    "locale": null
+                  },
+                  "customer": {
+                    "user_id": "synthetic-t267",
+                    "exists": false,
+                    "status": "new",
+                    "flow": "synthetic_test",
+                    "context": {
+                      "profile": {
+                        "test_only": true
+                      },
+                      "facts": {},
+                      "preferences": {
+                        "language": "Persian"
+                      },
+                      "needs": [],
+                      "pain_points": [],
+                      "complaints": [],
+                      "current_state": {
+                        "stage": "inquiry"
+                      },
+                      "purchase_history": [],
+                      "service_history": [],
+                      "active_cases": [],
+                      "recent_turns": {
+                        "count": 0,
+                        "items": []
+                      },
+                      "summaries": {
+                        "conversation_summary": "Four explicit sub-questions: workspace hourly rate and total capacity; course session open seats and recorded start time.",
+                        "memory_summary": "",
+                        "customer_insights": ""
+                      },
+                      "open_questions": [],
+                      "priority_signals": [],
+                      "buying_signals": [],
+                      "risk_flags": [],
+                      "automation_state": {},
+                      "metadata": {
+                        "test_only": true
+                      }
+                    }
+                  },
+                  "retrieval": {
+                    "status": "success",
+                    "required_retrieval_complete": true,
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "required_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domains": {
+                      "workspace": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "اتاق جلسه آبی",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-WS-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "course_session": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "کلاس سفالگری عصر جمعه",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-COURSE-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "found_domains": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 2,
+                        "included_count": 2,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": []
+                      },
+                      "retrieval_diagnostics": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 0,
+                        "included_count": 0,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": []
+                      }
+                    },
+                    "issues": []
+                  },
+                  "knowledge": {
+                    "workspace": {
+                      "records": [
+                        {
+                          "Workspace_ID": "SYNTH-WS-T267-R1",
+                          "Name": "اتاق جلسه آبی",
+                          "Hourly_Rate": 250000,
+                          "Capacity": 8,
+                          "Facilities": [
+                            "وایت‌برد",
+                            "نمایشگر"
+                          ]
+                        }
+                      ],
+                      "result_count": 1,
+                      "source_result_count": 1,
+                      "included_count": 1,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "course_session": {
+                      "records": [
+                        {
+                          "Session_ID": "SYNTH-COURSE-T267-R1",
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "Available_Seats": 7,
+                          "Capacity": 16,
+                          "Starts_At": "جمعه ۱۷:۰۰"
+                        }
+                      ],
+                      "result_count": 1,
+                      "source_result_count": 1,
+                      "included_count": 1,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "found_domains": {
+                      "records": [],
+                      "result_count": 2,
+                      "included_count": 0,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "retrieval_diagnostics": {
+                      "records": [],
+                      "result_count": 0,
+                      "included_count": 0,
+                      "truncated": false,
+                      "omitted_count": 0
+                    }
+                  }
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Skip Product Evidence": [
+      {
+        "startTime": 1792087369872,
+        "executionIndex": 6,
+        "source": [
+          {
+            "previousNode": "IF Product Requested",
+            "previousNodeOutput": 1,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 1,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "agent_role": "product_evidence",
+                  "skipped": true,
+                  "reason": "not_requested",
+                  "retrieval_status": "not_requested",
+                  "coverage": {
+                    "result_count": 0,
+                    "included_count": 0,
+                    "truncated": false
+                  },
+                  "candidates": [],
+                  "limitations": [],
+                  "reason_codes": [
+                    "domain_not_requested"
+                  ]
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "IF Service Requested": [
+      {
+        "startTime": 1792087369873,
+        "executionIndex": 7,
+        "source": [
+          {
+            "previousNode": "Build Answer Context",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 1,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [],
+            [
+              {
+                "json": {
+                  "contract_version": "answer-context/0.1.0",
+                  "request": {
+                    "user_id": "synthetic-t267",
+                    "message": "نرخ اجاره ساعتی و ظرفیت اتاق جلسه آبی چقدر است؟ همچنین کلاس سفالگری عصر جمعه چند جای خالی دارد و چه ساعتی شروع می‌شود؟",
+                    "user_profile": "synthetic_test",
+                    "action": "planner",
+                    "reason": "business_request",
+                    "tasks": [
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current source-backed hourly rental rate for the specified room; include the configured unit exactly.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Hourly_Rate"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the total seating capacity of the specified room, not availability or remaining seats.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Capacity"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current number of open registration seats for the specified class, not total capacity.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Available_Seats"
+                        },
+                        "execution_route": "course_session"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the recorded local start time of the specified class exactly as supplied; do not infer or convert timezone.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Starts_At"
+                        },
+                        "execution_route": "course_session"
+                      }
+                    ],
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ]
+                  },
+                  "business": {
+                    "id": "SYNTH-T267",
+                    "name": "مرکز هنر و جلسات نمونه",
+                    "type": "multi_domain_provider",
+                    "category": "فضا و کارگاه آموزشی",
+                    "price_currency_unit": "تومان",
+                    "summary": "Synthetic two-domain provider for four-part answer acceptance; static source rows only.",
+                    "areas": [
+                      "اتاق جلسه",
+                      "کارگاه هنری"
+                    ],
+                    "goals": [],
+                    "response_preferences": {
+                      "tone": "professional",
+                      "length": "short",
+                      "greeting_enabled": false,
+                      "emoji_enabled": false,
+                      "offer_help": false
+                    },
+                    "supported_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domain_catalog": {
+                      "workspace": {
+                        "label": "اتاق‌های قابل اجاره",
+                        "description": "Meeting rooms rented by the hour",
+                        "record_name_field": "Name",
+                        "fields": {
+                          "Hourly_Rate": {
+                            "label": "نرخ اجاره ساعتی",
+                            "semantic_type": "rate_per_time",
+                            "unit": "تومان در ساعت"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت نفرات",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Facilities": {
+                            "label": "امکانات",
+                            "semantic_type": "list"
+                          }
+                        }
+                      },
+                      "course_session": {
+                        "label": "جلسه‌های آموزشی",
+                        "description": "Scheduled workshops with capacity and remaining open seats",
+                        "record_name_field": "Session_Name",
+                        "record_id_field": "Session_ID",
+                        "fields": {
+                          "Available_Seats": {
+                            "label": "جای خالی",
+                            "semantic_type": "count",
+                            "meaning": "number of seats currently open for registration",
+                            "unit": "نفر"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت کل",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Starts_At": {
+                            "label": "زمان شروع",
+                            "semantic_type": "datetime",
+                            "unit": "local date/time"
+                          }
+                        }
+                      }
+                    },
+                    "locale": null
+                  },
+                  "customer": {
+                    "user_id": "synthetic-t267",
+                    "exists": false,
+                    "status": "new",
+                    "flow": "synthetic_test",
+                    "context": {
+                      "profile": {
+                        "test_only": true
+                      },
+                      "facts": {},
+                      "preferences": {
+                        "language": "Persian"
+                      },
+                      "needs": [],
+                      "pain_points": [],
+                      "complaints": [],
+                      "current_state": {
+                        "stage": "inquiry"
+                      },
+                      "purchase_history": [],
+                      "service_history": [],
+                      "active_cases": [],
+                      "recent_turns": {
+                        "count": 0,
+                        "items": []
+                      },
+                      "summaries": {
+                        "conversation_summary": "Four explicit sub-questions: workspace hourly rate and total capacity; course session open seats and recorded start time.",
+                        "memory_summary": "",
+                        "customer_insights": ""
+                      },
+                      "open_questions": [],
+                      "priority_signals": [],
+                      "buying_signals": [],
+                      "risk_flags": [],
+                      "automation_state": {},
+                      "metadata": {
+                        "test_only": true
+                      }
+                    }
+                  },
+                  "retrieval": {
+                    "status": "success",
+                    "required_retrieval_complete": true,
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "required_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domains": {
+                      "workspace": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "اتاق جلسه آبی",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-WS-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "course_session": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "کلاس سفالگری عصر جمعه",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-COURSE-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "found_domains": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 2,
+                        "included_count": 2,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": []
+                      },
+                      "retrieval_diagnostics": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 0,
+                        "included_count": 0,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": []
+                      }
+                    },
+                    "issues": []
+                  },
+                  "knowledge": {
+                    "workspace": {
+                      "records": [
+                        {
+                          "Workspace_ID": "SYNTH-WS-T267-R1",
+                          "Name": "اتاق جلسه آبی",
+                          "Hourly_Rate": 250000,
+                          "Capacity": 8,
+                          "Facilities": [
+                            "وایت‌برد",
+                            "نمایشگر"
+                          ]
+                        }
+                      ],
+                      "result_count": 1,
+                      "source_result_count": 1,
+                      "included_count": 1,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "course_session": {
+                      "records": [
+                        {
+                          "Session_ID": "SYNTH-COURSE-T267-R1",
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "Available_Seats": 7,
+                          "Capacity": 16,
+                          "Starts_At": "جمعه ۱۷:۰۰"
+                        }
+                      ],
+                      "result_count": 1,
+                      "source_result_count": 1,
+                      "included_count": 1,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "found_domains": {
+                      "records": [],
+                      "result_count": 2,
+                      "included_count": 0,
+                      "truncated": false,
+                      "omitted_count": 0
+                    },
+                    "retrieval_diagnostics": {
+                      "records": [],
+                      "result_count": 0,
+                      "included_count": 0,
+                      "truncated": false,
+                      "omitted_count": 0
+                    }
+                  }
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Skip Service Evidence": [
+      {
+        "startTime": 1792087369874,
+        "executionIndex": 8,
+        "source": [
+          {
+            "previousNode": "IF Service Requested",
+            "previousNodeOutput": 1,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 1,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "agent_role": "service_evidence",
+                  "skipped": true,
+                  "reason": "not_requested",
+                  "retrieval_status": "not_requested",
+                  "coverage": {
+                    "result_count": 0,
+                    "included_count": 0,
+                    "truncated": false
+                  },
+                  "candidates": [],
+                  "limitations": [],
+                  "reason_codes": [
+                    "domain_not_requested"
+                  ]
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Merge Answer Analyses": [
+      {
+        "startTime": 1792087369875,
+        "executionIndex": 9,
+        "source": [
+          {
+            "previousNode": "Customer State & Style Analyst",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          },
+          {
+            "previousNode": "CRM Question Prioritizer",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          },
+          {
+            "previousNode": "Skip Product Evidence",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          },
+          {
+            "previousNode": "Skip Service Evidence",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 3,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "output": "{\n  \"agent_role\": \"customer_state\",\n  \"customer_stage\": \"new\",\n  \"conversation_stage\": \"exploring\",\n  \"current_intent\": \"information_request\",\n  \"current_emotional_state\": \"calm\",\n  \"communication_style\": {\n    \"tone\": \"formal\",\n    \"length\": \"short\",\n    \"basis\": \"explicit\",\n    \"confidence\": \"high\"\n  },\n  \"known_relevant_facts\": [\n    {\n      \"field_key\": \"language_preference\",\n      \"value\": \"Persian\",\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    },\n    {\n      \"field_key\": \"room_name\",\n      \"value\": \"اتاق جلسه آبی\",\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    },\n    {\n      \"field_key\": \"room_hourly_rate_requested\",\n      \"value\": true,\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    },\n    {\n      \"field_key\": \"room_capacity_requested\",\n      \"value\": true,\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    },\n    {\n      \"field_key\": \"class_name\",\n      \"value\": \"کلاس سفالگری عصر جمعه\",\n      \"certainty\": \"mentioned\",\n      \"source\": \"current_message\"\n    }\n  ],\n  \"active_issue\": null,\n  \"human_handoff_recommended\": false,\n  \"sales_intensity\": \"none\",\n  \"reason_codes\": []\n}"
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Build Response Planning Context": [
+      {
+        "startTime": 1792087369878,
+        "executionIndex": 10,
+        "source": [
+          {
+            "previousNode": "Merge Answer Analyses",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 1,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "contract_version": "response-planning-context/0.2.0",
+                  "request": {
+                    "user_id": "synthetic-t267",
+                    "message": "نرخ اجاره ساعتی و ظرفیت اتاق جلسه آبی چقدر است؟ همچنین کلاس سفالگری عصر جمعه چند جای خالی دارد و چه ساعتی شروع می‌شود؟",
+                    "user_profile": "synthetic_test",
+                    "tasks": [
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current source-backed hourly rental rate for the specified room; include the configured unit exactly.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Hourly_Rate"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the total seating capacity of the specified room, not availability or remaining seats.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Capacity"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current number of open registration seats for the specified class, not total capacity.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Available_Seats"
+                        },
+                        "execution_route": "course_session"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the recorded local start time of the specified class exactly as supplied; do not infer or convert timezone.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Starts_At"
+                        },
+                        "execution_route": "course_session"
+                      }
+                    ],
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ]
+                  },
+                  "business": {
+                    "id": "SYNTH-T267",
+                    "name": "مرکز هنر و جلسات نمونه",
+                    "type": "multi_domain_provider",
+                    "category": "فضا و کارگاه آموزشی",
+                    "price_currency_unit": "تومان",
+                    "summary": "Synthetic two-domain provider for four-part answer acceptance; static source rows only.",
+                    "goals": [],
+                    "response_preferences": {
+                      "tone": "professional",
+                      "length": "short",
+                      "greeting_enabled": false,
+                      "emoji_enabled": false,
+                      "offer_help": false
+                    },
+                    "supported_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domain_catalog": {
+                      "workspace": {
+                        "label": "اتاق‌های قابل اجاره",
+                        "description": "Meeting rooms rented by the hour",
+                        "record_name_field": "Name",
+                        "fields": {
+                          "Hourly_Rate": {
+                            "label": "نرخ اجاره ساعتی",
+                            "semantic_type": "rate_per_time",
+                            "unit": "تومان در ساعت"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت نفرات",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Facilities": {
+                            "label": "امکانات",
+                            "semantic_type": "list"
+                          }
+                        }
+                      },
+                      "course_session": {
+                        "label": "جلسه‌های آموزشی",
+                        "description": "Scheduled workshops with capacity and remaining open seats",
+                        "record_name_field": "Session_Name",
+                        "record_id_field": "Session_ID",
+                        "fields": {
+                          "Available_Seats": {
+                            "label": "جای خالی",
+                            "semantic_type": "count",
+                            "meaning": "number of seats currently open for registration",
+                            "unit": "نفر"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت کل",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Starts_At": {
+                            "label": "زمان شروع",
+                            "semantic_type": "datetime",
+                            "unit": "local date/time"
+                          }
+                        }
+                      }
+                    },
+                    "data_dictionary": null,
+                    "field_semantics": null,
+                    "capabilities": null,
+                    "policies": null,
+                    "configuration": null,
+                    "units": null,
+                    "locale": null,
+                    "metadata": null
+                  },
+                  "customer": {
+                    "user_id": "synthetic-t267",
+                    "exists": false,
+                    "status": "new",
+                    "summary": {
+                      "conversation_summary": "Four explicit sub-questions: workspace hourly rate and total capacity; course session open seats and recorded start time.",
+                      "memory_summary": "",
+                      "customer_insights": ""
+                    },
+                    "open_questions": [],
+                    "active_cases": [],
+                    "metadata": {
+                      "test_only": true
+                    }
+                  },
+                  "retrieval": {
+                    "status": "success",
+                    "required_retrieval_complete": true,
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domains": {
+                      "workspace": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "اتاق جلسه آبی",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-WS-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "course_session": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "کلاس سفالگری عصر جمعه",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-COURSE-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "found_domains": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 2,
+                        "included_count": 0,
+                        "truncated": true,
+                        "omitted_count": 2,
+                        "searches": []
+                      },
+                      "retrieval_diagnostics": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 0,
+                        "included_count": 0,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": []
+                      }
+                    },
+                    "issues": []
+                  },
+                  "source_data": {
+                    "contract_version": "generic-source-data/1.0.0",
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domains": {
+                      "workspace": {
+                        "domain": "workspace",
+                        "definition": {
+                          "label": "اتاق‌های قابل اجاره",
+                          "description": "Meeting rooms rented by the hour",
+                          "record_name_field": "Name",
+                          "fields": {
+                            "Hourly_Rate": {
+                              "label": "نرخ اجاره ساعتی",
+                              "semantic_type": "rate_per_time",
+                              "unit": "تومان در ساعت"
+                            },
+                            "Capacity": {
+                              "label": "ظرفیت نفرات",
+                              "semantic_type": "count",
+                              "unit": "نفر"
+                            },
+                            "Facilities": {
+                              "label": "امکانات",
+                              "semantic_type": "list"
+                            }
+                          }
+                        },
+                        "retrieval": {
+                          "status": "success",
+                          "requested": true,
+                          "required": true,
+                          "coverage_complete": true,
+                          "has_failures": false,
+                          "result_count": 1,
+                          "included_count": 1,
+                          "truncated": false,
+                          "omitted_count": 0,
+                          "searches": [
+                            {
+                              "status": "success",
+                              "query": "اتاق جلسه آبی",
+                              "result_count": 1,
+                              "returned_count": 1,
+                              "omitted_count": 0,
+                              "truncated": false,
+                              "record_ids": [
+                                "SYNTH-WS-T267-R1"
+                              ],
+                              "error": ""
+                            }
+                          ]
+                        },
+                        "records": [
+                          {
+                            "Workspace_ID": "SYNTH-WS-T267-R1",
+                            "Name": "اتاق جلسه آبی",
+                            "Hourly_Rate": 250000,
+                            "Capacity": 8,
+                            "Facilities": [
+                              "وایت‌برد",
+                              "نمایشگر"
+                            ]
+                          }
+                        ],
+                        "record_count": 1,
+                        "source_record_count": 1,
+                        "omitted_count": 0,
+                        "truncated": false
+                      },
+                      "course_session": {
+                        "domain": "course_session",
+                        "definition": {
+                          "label": "جلسه‌های آموزشی",
+                          "description": "Scheduled workshops with capacity and remaining open seats",
+                          "record_name_field": "Session_Name",
+                          "record_id_field": "Session_ID",
+                          "fields": {
+                            "Available_Seats": {
+                              "label": "جای خالی",
+                              "semantic_type": "count",
+                              "meaning": "number of seats currently open for registration",
+                              "unit": "نفر"
+                            },
+                            "Capacity": {
+                              "label": "ظرفیت کل",
+                              "semantic_type": "count",
+                              "unit": "نفر"
+                            },
+                            "Starts_At": {
+                              "label": "زمان شروع",
+                              "semantic_type": "datetime",
+                              "unit": "local date/time"
+                            }
+                          }
+                        },
+                        "retrieval": {
+                          "status": "success",
+                          "requested": true,
+                          "required": true,
+                          "coverage_complete": true,
+                          "has_failures": false,
+                          "result_count": 1,
+                          "included_count": 1,
+                          "truncated": false,
+                          "omitted_count": 0,
+                          "searches": [
+                            {
+                              "status": "success",
+                              "query": "کلاس سفالگری عصر جمعه",
+                              "result_count": 1,
+                              "returned_count": 1,
+                              "omitted_count": 0,
+                              "truncated": false,
+                              "record_ids": [
+                                "SYNTH-COURSE-T267-R1"
+                              ],
+                              "error": ""
+                            }
+                          ]
+                        },
+                        "records": [
+                          {
+                            "Session_ID": "SYNTH-COURSE-T267-R1",
+                            "Session_Name": "کلاس سفالگری عصر جمعه",
+                            "Available_Seats": 7,
+                            "Capacity": 16,
+                            "Starts_At": "جمعه ۱۷:۰۰"
+                          }
+                        ],
+                        "record_count": 1,
+                        "source_record_count": 1,
+                        "omitted_count": 0,
+                        "truncated": false
+                      },
+                      "found_domains": {
+                        "domain": "found_domains",
+                        "definition": null,
+                        "retrieval": {
+                          "status": "not_requested",
+                          "requested": false,
+                          "required": false,
+                          "coverage_complete": false,
+                          "has_failures": false,
+                          "result_count": 2,
+                          "included_count": 0,
+                          "truncated": true,
+                          "omitted_count": 2,
+                          "searches": []
+                        },
+                        "records": [],
+                        "record_count": 0,
+                        "source_record_count": 0,
+                        "omitted_count": 2,
+                        "truncated": true
+                      },
+                      "retrieval_diagnostics": {
+                        "domain": "retrieval_diagnostics",
+                        "definition": null,
+                        "retrieval": {
+                          "status": "not_requested",
+                          "requested": false,
+                          "required": false,
+                          "coverage_complete": false,
+                          "has_failures": false,
+                          "result_count": 0,
+                          "included_count": 0,
+                          "truncated": false,
+                          "omitted_count": 0,
+                          "searches": []
+                        },
+                        "records": [],
+                        "record_count": 0,
+                        "source_record_count": 0,
+                        "omitted_count": 0,
+                        "truncated": false
+                      }
+                    }
+                  },
+                  "analyses": {
+                    "customer_state": {
+                      "agent_role": "customer_state",
+                      "customer_stage": "new",
+                      "conversation_stage": "exploring",
+                      "current_intent": "information_request",
+                      "current_emotional_state": "calm",
+                      "communication_style": {
+                        "tone": "formal",
+                        "length": "short",
+                        "basis": "explicit",
+                        "confidence": "high"
+                      },
+                      "known_relevant_facts": [
+                        {
+                          "field_key": "language_preference",
+                          "value": "Persian",
+                          "certainty": "mentioned",
+                          "source": "current_message"
+                        },
+                        {
+                          "field_key": "room_name",
+                          "value": "اتاق جلسه آبی",
+                          "certainty": "mentioned",
+                          "source": "current_message"
+                        },
+                        {
+                          "field_key": "room_hourly_rate_requested",
+                          "value": true,
+                          "certainty": "mentioned",
+                          "source": "current_message"
+                        },
+                        {
+                          "field_key": "room_capacity_requested",
+                          "value": true,
+                          "certainty": "mentioned",
+                          "source": "current_message"
+                        },
+                        {
+                          "field_key": "class_name",
+                          "value": "کلاس سفالگری عصر جمعه",
+                          "certainty": "mentioned",
+                          "source": "current_message"
+                        }
+                      ],
+                      "active_issue": null,
+                      "human_handoff_recommended": false,
+                      "sales_intensity": "none",
+                      "reason_codes": []
+                    },
+                    "crm_questions": {
+                      "agent_role": "crm_questions",
+                      "resolved_questions": [],
+                      "already_known_fields": [],
+                      "ask_now": null,
+                      "deferred_question_candidates": [],
+                      "memory_update_candidates": [],
+                      "reason_codes": []
+                    },
+                    "product_evidence": {
+                      "agent_role": "product_evidence",
+                      "skipped": true,
+                      "reason": "not_requested",
+                      "retrieval_status": "not_requested",
+                      "coverage": {
+                        "result_count": 0,
+                        "included_count": 0,
+                        "truncated": false
+                      },
+                      "candidates": [],
+                      "limitations": [],
+                      "reason_codes": [
+                        "domain_not_requested"
+                      ]
+                    },
+                    "service_evidence": {
+                      "agent_role": "service_evidence",
+                      "skipped": true,
+                      "reason": "not_requested",
+                      "retrieval_status": "not_requested",
+                      "coverage": {
+                        "result_count": 0,
+                        "included_count": 0,
+                        "truncated": false
+                      },
+                      "candidates": [],
+                      "limitations": [],
+                      "reason_codes": [
+                        "domain_not_requested"
+                      ]
+                    }
+                  }
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Response Strategy Agent": [
+      {
+        "startTime": 1792087369879,
+        "executionIndex": 11,
+        "source": [
+          {
+            "previousNode": "Build Response Planning Context",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 0,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "output": "{\n  \"agent_role\": \"response_strategy\",\n  \"objective\": \"answer\",\n  \"sections_to_cover\": [\n    {\n      \"request_part\": \"Hourly_Rate\",\n      \"domain\": \"workspace\",\n      \"evidence_record_ids\": [\"SYNTH-WS-T267-R1\"]\n    },\n    {\n      \"request_part\": \"Capacity\",\n      \"domain\": \"workspace\",\n      \"evidence_record_ids\": [\"SYNTH-WS-T267-R1\"]\n    },\n    {\n      \"request_part\": \"Available_Seats\",\n      \"domain\": \"course_session\",\n      \"evidence_record_ids\": [\"SYNTH-COURSE-T267-R1\"]\n    },\n    {\n      \"request_part\": \"Starts_At\",\n      \"domain\": \"course_session\",\n      \"evidence_record_ids\": [\"SYNTH-COURSE-T267-R1\"]\n    }\n  ],\n  \"selected_product_ids\": [],\n  \"selected_service_ids\": [],\n  \"ask_question\": null,\n  \"deferred_question_field_keys\": [],\n  \"response_tone\": \"professional\",\n  \"response_length\": \"short\",\n  \"greeting_enabled\": false,\n  \"emoji_enabled\": false,\n  \"offer_help\": false,\n  \"sales_intensity\": \"none\",\n  \"human_handoff\": false,\n  \"answer_status\": \"complete\",\n  \"unresolved_requests\": [],\n  \"memory_update_candidates\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"workspace\",\n      \"record_ids\": [\"SYNTH-WS-T267-R1\"],\n      \"fields\": [\"Hourly_Rate\", \"Capacity\"]\n    },\n    {\n      \"domain\": \"course_session\",\n      \"record_ids\": [\"SYNTH-COURSE-T267-R1\"],\n      \"fields\": [\"Available_Seats\", \"Starts_At\"]\n    }\n  ],\n  \"diagnostic_codes\": []\n}"
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Build Response Writer Context": [
+      {
+        "startTime": 1792087369879,
+        "executionIndex": 12,
+        "source": [
+          {
+            "previousNode": "Response Strategy Agent",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 271,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "contract_version": "response-writer-context/0.2.0",
+                  "request": {
+                    "user_id": "synthetic-t267",
+                    "message": "نرخ اجاره ساعتی و ظرفیت اتاق جلسه آبی چقدر است؟ همچنین کلاس سفالگری عصر جمعه چند جای خالی دارد و چه ساعتی شروع می‌شود؟",
+                    "user_profile": "synthetic_test",
+                    "tasks": [
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current source-backed hourly rental rate for the specified room; include the configured unit exactly.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Hourly_Rate"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "workspace",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the total seating capacity of the specified room, not availability or remaining seats.",
+                        "filters": {
+                          "Name": "اتاق جلسه آبی",
+                          "attribute": "Capacity"
+                        },
+                        "execution_route": "workspace"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the current number of open registration seats for the specified class, not total capacity.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Available_Seats"
+                        },
+                        "execution_route": "course_session"
+                      },
+                      {
+                        "domain": "course_session",
+                        "task_role": "required",
+                        "task_type": "search",
+                        "mission": "Return the recorded local start time of the specified class exactly as supplied; do not infer or convert timezone.",
+                        "filters": {
+                          "Session_Name": "کلاس سفالگری عصر جمعه",
+                          "attribute": "Starts_At"
+                        },
+                        "execution_route": "course_session"
+                      }
+                    ],
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ]
+                  },
+                  "business": {
+                    "id": "SYNTH-T267",
+                    "name": "مرکز هنر و جلسات نمونه",
+                    "type": "multi_domain_provider",
+                    "category": "فضا و کارگاه آموزشی",
+                    "summary": "Synthetic two-domain provider for four-part answer acceptance; static source rows only.",
+                    "response_preferences": {
+                      "tone": "professional",
+                      "length": "short",
+                      "greeting_enabled": false,
+                      "emoji_enabled": false,
+                      "offer_help": false
+                    },
+                    "price_currency_unit": "تومان",
+                    "price_currency_policy": "Use configured units only when the supplied field definition supports that unit; do not convert amounts or append a unit inconsistent with the field meaning.",
+                    "domain_catalog": {
+                      "workspace": {
+                        "label": "اتاق‌های قابل اجاره",
+                        "description": "Meeting rooms rented by the hour",
+                        "record_name_field": "Name",
+                        "fields": {
+                          "Hourly_Rate": {
+                            "label": "نرخ اجاره ساعتی",
+                            "semantic_type": "rate_per_time",
+                            "unit": "تومان در ساعت"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت نفرات",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Facilities": {
+                            "label": "امکانات",
+                            "semantic_type": "list"
+                          }
+                        }
+                      },
+                      "course_session": {
+                        "label": "جلسه‌های آموزشی",
+                        "description": "Scheduled workshops with capacity and remaining open seats",
+                        "record_name_field": "Session_Name",
+                        "record_id_field": "Session_ID",
+                        "fields": {
+                          "Available_Seats": {
+                            "label": "جای خالی",
+                            "semantic_type": "count",
+                            "meaning": "number of seats currently open for registration",
+                            "unit": "نفر"
+                          },
+                          "Capacity": {
+                            "label": "ظرفیت کل",
+                            "semantic_type": "count",
+                            "unit": "نفر"
+                          },
+                          "Starts_At": {
+                            "label": "زمان شروع",
+                            "semantic_type": "datetime",
+                            "unit": "local date/time"
+                          }
+                        }
+                      }
+                    },
+                    "data_dictionary": null,
+                    "field_semantics": null,
+                    "capabilities": null,
+                    "policies": null,
+                    "configuration": null,
+                    "units": null,
+                    "locale": null,
+                    "metadata": null
+                  },
+                  "retrieval": {
+                    "status": "success",
+                    "required_retrieval_complete": true,
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domains": {
+                      "workspace": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "اتاق جلسه آبی",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-WS-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "course_session": {
+                        "status": "success",
+                        "requested": true,
+                        "required": true,
+                        "coverage_complete": true,
+                        "has_failures": false,
+                        "result_count": 1,
+                        "included_count": 1,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": [
+                          {
+                            "status": "success",
+                            "query": "کلاس سفالگری عصر جمعه",
+                            "result_count": 1,
+                            "returned_count": 1,
+                            "omitted_count": 0,
+                            "truncated": false,
+                            "record_ids": [
+                              "SYNTH-COURSE-T267-R1"
+                            ],
+                            "error": ""
+                          }
+                        ]
+                      },
+                      "found_domains": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 2,
+                        "included_count": 0,
+                        "truncated": true,
+                        "omitted_count": 2,
+                        "searches": []
+                      },
+                      "retrieval_diagnostics": {
+                        "status": "not_requested",
+                        "requested": false,
+                        "required": false,
+                        "coverage_complete": false,
+                        "has_failures": false,
+                        "result_count": 0,
+                        "included_count": 0,
+                        "truncated": false,
+                        "omitted_count": 0,
+                        "searches": []
+                      }
+                    },
+                    "issues": []
+                  },
+                  "source_data": {
+                    "contract_version": "generic-source-data/1.0.0",
+                    "requested_domains": [
+                      "workspace",
+                      "course_session"
+                    ],
+                    "domains": {
+                      "workspace": {
+                        "domain": "workspace",
+                        "definition": {
+                          "label": "اتاق‌های قابل اجاره",
+                          "description": "Meeting rooms rented by the hour",
+                          "record_name_field": "Name",
+                          "fields": {
+                            "Hourly_Rate": {
+                              "label": "نرخ اجاره ساعتی",
+                              "semantic_type": "rate_per_time",
+                              "unit": "تومان در ساعت"
+                            },
+                            "Capacity": {
+                              "label": "ظرفیت نفرات",
+                              "semantic_type": "count",
+                              "unit": "نفر"
+                            },
+                            "Facilities": {
+                              "label": "امکانات",
+                              "semantic_type": "list"
+                            }
+                          }
+                        },
+                        "retrieval": {
+                          "status": "success",
+                          "requested": true,
+                          "required": true,
+                          "coverage_complete": true,
+                          "has_failures": false,
+                          "result_count": 1,
+                          "included_count": 1,
+                          "truncated": false,
+                          "omitted_count": 0,
+                          "searches": [
+                            {
+                              "status": "success",
+                              "query": "اتاق جلسه آبی",
+                              "result_count": 1,
+                              "returned_count": 1,
+                              "omitted_count": 0,
+                              "truncated": false,
+                              "record_ids": [
+                                "SYNTH-WS-T267-R1"
+                              ],
+                              "error": ""
+                            }
+                          ]
+                        },
+                        "records": [
+                          {
+                            "Workspace_ID": "SYNTH-WS-T267-R1",
+                            "Name": "اتاق جلسه آبی",
+                            "Hourly_Rate": 250000,
+                            "Capacity": 8,
+                            "Facilities": [
+                              "وایت‌برد",
+                              "نمایشگر"
+                            ]
+                          }
+                        ],
+                        "record_count": 1,
+                        "source_record_count": 1,
+                        "omitted_count": 0,
+                        "truncated": false
+                      },
+                      "course_session": {
+                        "domain": "course_session",
+                        "definition": {
+                          "label": "جلسه‌های آموزشی",
+                          "description": "Scheduled workshops with capacity and remaining open seats",
+                          "record_name_field": "Session_Name",
+                          "record_id_field": "Session_ID",
+                          "fields": {
+                            "Available_Seats": {
+                              "label": "جای خالی",
+                              "semantic_type": "count",
+                              "meaning": "number of seats currently open for registration",
+                              "unit": "نفر"
+                            },
+                            "Capacity": {
+                              "label": "ظرفیت کل",
+                              "semantic_type": "count",
+                              "unit": "نفر"
+                            },
+                            "Starts_At": {
+                              "label": "زمان شروع",
+                              "semantic_type": "datetime",
+                              "unit": "local date/time"
+                            }
+                          }
+                        },
+                        "retrieval": {
+                          "status": "success",
+                          "requested": true,
+                          "required": true,
+                          "coverage_complete": true,
+                          "has_failures": false,
+                          "result_count": 1,
+                          "included_count": 1,
+                          "truncated": false,
+                          "omitted_count": 0,
+                          "searches": [
+                            {
+                              "status": "success",
+                              "query": "کلاس سفالگری عصر جمعه",
+                              "result_count": 1,
+                              "returned_count": 1,
+                              "omitted_count": 0,
+                              "truncated": false,
+                              "record_ids": [
+                                "SYNTH-COURSE-T267-R1"
+                              ],
+                              "error": ""
+                            }
+                          ]
+                        },
+                        "records": [
+                          {
+                            "Session_ID": "SYNTH-COURSE-T267-R1",
+                            "Session_Name": "کلاس سفالگری عصر جمعه",
+                            "Available_Seats": 7,
+                            "Capacity": 16,
+                            "Starts_At": "جمعه ۱۷:۰۰"
+                          }
+                        ],
+                        "record_count": 1,
+                        "source_record_count": 1,
+                        "omitted_count": 0,
+                        "truncated": false
+                      },
+                      "found_domains": {
+                        "domain": "found_domains",
+                        "definition": null,
+                        "retrieval": {
+                          "status": "not_requested",
+                          "requested": false,
+                          "required": false,
+                          "coverage_complete": false,
+                          "has_failures": false,
+                          "result_count": 2,
+                          "included_count": 0,
+                          "truncated": true,
+                          "omitted_count": 2,
+                          "searches": []
+                        },
+                        "records": [],
+                        "record_count": 0,
+                        "source_record_count": 0,
+                        "omitted_count": 2,
+                        "truncated": true
+                      },
+                      "retrieval_diagnostics": {
+                        "domain": "retrieval_diagnostics",
+                        "definition": null,
+                        "retrieval": {
+                          "status": "not_requested",
+                          "requested": false,
+                          "required": false,
+                          "coverage_complete": false,
+                          "has_failures": false,
+                          "result_count": 0,
+                          "included_count": 0,
+                          "truncated": false,
+                          "omitted_count": 0,
+                          "searches": []
+                        },
+                        "records": [],
+                        "record_count": 0,
+                        "source_record_count": 0,
+                        "omitted_count": 0,
+                        "truncated": false
+                      }
+                    }
+                  },
+                  "customer": {
+                    "exists": false,
+                    "status": "new",
+                    "summary": {
+                      "conversation_summary": "Four explicit sub-questions: workspace hourly rate and total capacity; course session open seats and recorded start time.",
+                      "memory_summary": "",
+                      "customer_insights": ""
+                    },
+                    "active_cases": [],
+                    "metadata": {
+                      "test_only": true
+                    }
+                  },
+                  "customer_analysis": {
+                    "agent_role": "customer_state",
+                    "customer_stage": "new",
+                    "conversation_stage": "exploring",
+                    "current_intent": "information_request",
+                    "current_emotional_state": "calm",
+                    "communication_style": {
+                      "tone": "formal",
+                      "length": "short",
+                      "basis": "explicit",
+                      "confidence": "high"
+                    },
+                    "known_relevant_facts": [
+                      {
+                        "field_key": "language_preference",
+                        "value": "Persian",
+                        "certainty": "mentioned",
+                        "source": "current_message"
+                      },
+                      {
+                        "field_key": "room_name",
+                        "value": "اتاق جلسه آبی",
+                        "certainty": "mentioned",
+                        "source": "current_message"
+                      },
+                      {
+                        "field_key": "room_hourly_rate_requested",
+                        "value": true,
+                        "certainty": "mentioned",
+                        "source": "current_message"
+                      },
+                      {
+                        "field_key": "room_capacity_requested",
+                        "value": true,
+                        "certainty": "mentioned",
+                        "source": "current_message"
+                      },
+                      {
+                        "field_key": "class_name",
+                        "value": "کلاس سفالگری عصر جمعه",
+                        "certainty": "mentioned",
+                        "source": "current_message"
+                      }
+                    ],
+                    "active_issue": null,
+                    "human_handoff_recommended": false,
+                    "sales_intensity": "none",
+                    "reason_codes": []
+                  },
+                  "crm_question_decision": {
+                    "agent_role": "crm_questions",
+                    "resolved_questions": [],
+                    "already_known_fields": [],
+                    "ask_now": null,
+                    "deferred_question_candidates": [],
+                    "memory_update_candidates": [],
+                    "reason_codes": []
+                  },
+                  "product_evidence": {
+                    "agent_role": "product_evidence",
+                    "skipped": true,
+                    "reason": "not_requested",
+                    "retrieval_status": "not_requested",
+                    "coverage": {
+                      "result_count": 0,
+                      "included_count": 0,
+                      "truncated": false
+                    },
+                    "candidates": [],
+                    "limitations": [],
+                    "reason_codes": [
+                      "domain_not_requested"
+                    ]
+                  },
+                  "service_evidence": {
+                    "agent_role": "service_evidence",
+                    "skipped": true,
+                    "reason": "not_requested",
+                    "retrieval_status": "not_requested",
+                    "coverage": {
+                      "result_count": 0,
+                      "included_count": 0,
+                      "truncated": false
+                    },
+                    "candidates": [],
+                    "limitations": [],
+                    "reason_codes": [
+                      "domain_not_requested"
+                    ]
+                  },
+                  "strategy": {
+                    "agent_role": "response_strategy",
+                    "objective": "answer",
+                    "sections_to_cover": [
+                      {
+                        "request_part": "Hourly_Rate",
+                        "domain": "workspace",
+                        "evidence_record_ids": [
+                          "SYNTH-WS-T267-R1"
+                        ]
+                      },
+                      {
+                        "request_part": "Capacity",
+                        "domain": "workspace",
+                        "evidence_record_ids": [
+                          "SYNTH-WS-T267-R1"
+                        ]
+                      },
+                      {
+                        "request_part": "Available_Seats",
+                        "domain": "course_session",
+                        "evidence_record_ids": [
+                          "SYNTH-COURSE-T267-R1"
+                        ]
+                      },
+                      {
+                        "request_part": "Starts_At",
+                        "domain": "course_session",
+                        "evidence_record_ids": [
+                          "SYNTH-COURSE-T267-R1"
+                        ]
+                      }
+                    ],
+                    "selected_product_ids": [],
+                    "selected_service_ids": [],
+                    "ask_question": null,
+                    "deferred_question_field_keys": [],
+                    "response_tone": "professional",
+                    "response_length": "short",
+                    "greeting_enabled": false,
+                    "emoji_enabled": false,
+                    "offer_help": false,
+                    "sales_intensity": "none",
+                    "human_handoff": false,
+                    "answer_status": "complete",
+                    "unresolved_requests": [],
+                    "memory_update_candidates": [],
+                    "evidence": [
+                      {
+                        "domain": "workspace",
+                        "record_ids": [
+                          "SYNTH-WS-T267-R1"
+                        ],
+                        "fields": [
+                          "Hourly_Rate",
+                          "Capacity"
+                        ]
+                      },
+                      {
+                        "domain": "course_session",
+                        "record_ids": [
+                          "SYNTH-COURSE-T267-R1"
+                        ],
+                        "fields": [
+                          "Available_Seats",
+                          "Starts_At"
+                        ]
+                      }
+                    ],
+                    "diagnostic_codes": [],
+                    "complaint_suppression_applied": false
+                  }
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Groq - Response Writer [GPT-OSS-120B]": [
+      {
+        "startTime": 1792087370416,
+        "executionTime": 5007,
+        "executionIndex": 14,
+        "executionStatus": "success",
+        "source": [
+          {
+            "previousNode": "Response Writer Agent",
+            "previousNodeRun": 0
+          }
+        ],
+        "data": {
+          "ai_languageModel": [
+            [
+              {
+                "json": {
+                  "response": {
+                    "generations": [
+                      [
+                        {
+                          "text": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. ظرفیت این اتاق 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"Hourly_Rate\",\n    \"Capacity\",\n    \"Available_Seats\",\n    \"Starts_At\"\n  ],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"workspace\",\n      \"record_ids\": [\n        \"SYNTH-WS-T267-R1\"\n      ],\n      \"fields\": [\n        \"Hourly_Rate\",\n        \"Capacity\"\n      ]\n    },\n    {\n      \"domain\": \"course_session\",\n      \"record_ids\": [\n        \"SYNTH-COURSE-T267-R1\"\n      ],\n      \"fields\": [\n        \"Available_Seats\",\n        \"Starts_At\"\n      ]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}",
+                          "generationInfo": {
+                            "finish_reason": "stop"
+                          }
+                        }
+                      ]
+                    ]
+                  },
+                  "tokenUsage": {
+                    "completionTokens": 695,
+                    "promptTokens": 4419,
+                    "totalTokens": 5114
+                  }
+                }
+              }
+            ]
+          ]
+        },
+        "inputOverride": {
+          "ai_languageModel": [
+            [
+              {
+                "json": {
+                  "messages": [
+                    "System: You are the only Response Writer. Write one natural customer reply based on approved strategy and evidence. Reply in current message language, cover all answerable requests, briefly disclose true gaps when retrieval is empty/partial/error/missing. Use only supplied facts and preserve prices/units; never invent currency, compatibility, quality, stock or completed actions. Follow business greeting/emoji and customer style/length. No surveys, unrelated upsell or selling during complaint/support. Don't expose CRM internals.\n\nSTRICT SOURCE RULES:\n- The business context field `price_currency_unit` is authoritative for price display. When present, append that exact unit to every displayed source Price amount (for example, `3,200,000 تومان`); do not say the unit is unspecified, change the numeric amount, or convert it. When the field is absent, do not invent a currency; disclose that the unit cannot be verified.\n- A customer's preference for quality is not evidence that a product or service is high-quality. Do not say a specific oil grade is better, safer, more protective, recommended or of higher quality unless explicit comparative evidence is supplied.\n- Do not promise or imply a better-quality option will be found unless the evidence supports that comparison.\n- Product stock may be reported only when a positive Inventory value is supplied. Service availability may be reported only when the source Availability field explicitly supports it.\n- Ask a question ONLY when strategy.ask_question is a non-null object and exactly matches crm_question_decision.ask_now. If crm_question_decision.ask_now is null, do not ask any question. Never promote a deferred_question_candidate to a current question.\n- When there is an open complaint/support issue, answer the customer's direct request but do not cross-sell or increase sales pressure.\n- Every factual claim must be grounded in the selected record facts. JSON evidence record_ids and fields must match and support what the answer says. Do not add generic advice outside the evidence.\n\nReturn valid JSON only:\n{\"contract_version\":\"answer-system/0.1.0\",\"answer\":\"\",\"answer_status\":\"complete|partial|clarification_required|unable_to_verify|casual\",\"covered_requests\":[],\"unresolved_requests\":[],\"evidence\":[{\"domain\":\"\",\"record_ids\":[],\"fields\":[]}],\"clarification_required\":false,\"diagnostics\":[]}\n\nMISSING-ATTRIBUTE DISCLOSURE RULE (critical): When a requested product/service record exists but its supplied evidence lacks a requested field (for example Price, Inventory, or service Availability), explicitly and briefly state that this information is not present in the supplied record / cannot be verified from current data. Do this even when overall retrieval status is success; a successful record lookup does not mean every attribute is known. If a valid approved clarification question is also present, disclose the missing data first, then ask that one approved question. Do not imply a live external check occurred and do not suggest an external shop/representative unless evidence or strategy explicitly authorizes it.\n\nCONTRACT COMPLETENESS RULE: Copy every item in strategy.unresolved_requests into the output unresolved_requests array unless the relevant request was actually answered with supplied evidence. Merely stating that a value is missing does not resolve that request; preserve it as unresolved even when you disclose the gap clearly. Set clarification_required=true exactly when you include the approved strategy.ask_question, and false when there is no approved current question.\n\nVERBATIM QUESTION RULE (critical): If strategy.ask_question is an object, copy its question_text verbatim as the only question/request sentence in the answer. Do not paraphrase it, shorten it, or add a second request asking for the same or different details. Every question or polite request for information must be exactly the approved question_text. If no approved question exists, do not ask the customer for any information in this turn.\n\nCASUAL GREETING RULE: If the current message is only a greeting and crm_question_decision.ask_now is null, reply with a short natural greeting/availability statement (for example, \"سلام، در خدمتم.\"). Do not ask the generic question \"How can I help?\" or any other question when no CRM-approved current question exists.\n\nAMBIGUOUS-REFERENCE ECONOMY RULE (critical): If strategy.objective is \"clarify\", or strategy.unresolved_requests indicates ambiguous_product_selection, ambiguous reference, or multiple plausible records, do not reveal candidate-specific facts (especially prices, stock, or comparisons) from any of those plausible records before the customer chooses one. Return only the exact approved strategy.ask_question / crm_question_decision.ask_now question as the reply. Keep answer_status=\"clarification_required\", covered_requests=[], and preserve the unresolved ambiguity. Naming the two choices inside the approved clarifying question is allowed; stating their prices or other facts is not.\n\nEMPTY/NO-MATCH RULE (critical): When the requested product domain has status \"empty\" and result_count=0, no matching product record was returned. State that no matching record was found in the current data, and explicitly say this alone does not prove out-of-stock/unavailability. Never say \"currently unavailable\", \"not in stock\", \"ناموجود\", or \"در حال حاضر موجود نیست\" merely because the search returned zero records. Do not ask a brand-preference question merely to compensate for a zero-result lookup; ask a brand question only if real matching candidate records exist and brand genuinely disambiguates them. With zero product candidates, set answer_status=\"unable_to_verify\" (or \"partial\" when another requested domain is answered), keep covered_requests empty for that product request, and preserve the request as unresolved.\n\nGENERIC FIELD SEMANTICS AND UNITS RULE (highest priority; applies to every business and data domain):\nFor every answerable requested field, inspect the selected source record together with the matching field definition supplied in business.domain_catalog, data_dictionary, field_semantics, or source_data.domains[domain].definition. Interpret the field according to its supplied label, semantic_type, unit, meaning, and any denominator or measurement basis. This metadata applies to arbitrary domain names and field names; do not assume the field is a product price or a service attribute.\nWhen a field-specific unit is supplied, preserve its complete meaning and unit in the answer. A field-specific unit/measurement basis takes precedence over a general business currency/unit setting. Do not reduce a rate, ratio, per-person amount, time-based amount, capacity measure, duration, distance, percentage, or other compound/unit-bearing value to a bare number or generic currency. For example, if the selected field's declared unit is \"تومان در ساعت\", the answer must preserve \"در ساعت\" rather than output only \"تومان\"; this is an illustration of the rule, not a special case to hardcode.\nUse the configured field label when it improves customer clarity, and state the source-backed numeric/value exactly without conversion or reinterpretation. Do not append a general currency unit when it conflicts with or duplicates the field's complete unit. If the source record and its applicable field metadata do not establish the unit or measurement basis, do not guess it; disclose the uncertainty and leave that part unresolved when necessary.\nThe chosen answer and evidence must refer to the same domain, record IDs and exact source fields. Never infer a field definition from the field name alone when business metadata is available, and do not invent missing metadata.\n\nGENERIC EVIDENCE ID AND FIELD INTEGRITY RULE (highest priority; applies to every business and domain):\nThe evidence ledger is a source-reference contract, not prose to paraphrase. Copy every evidence domain, record ID, and source field name exactly from the approved Response Strategy evidence and the corresponding supplied source records. Do not synthesize, reconstruct, autocorrect, normalize, translate, abbreviate, or regenerate any ID or field key from a record name, request text, neighboring IDs, a pattern, or memory. Preserve all characters, letters, digits, separators, and capitalization exactly as supplied.\nBefore returning an evidence reference, verify that each record ID exists verbatim in the records for that same domain and that each cited field key exists verbatim on the referenced record. Use the business-provided primary-key/record-ID metadata when present; otherwise use the explicit record identifier in the approved evidence/source objects. A plausible-looking ID is not evidence that the record exists. Never transfer an ID between domains.\nIf a proposed record ID or field key cannot be matched exactly to the supplied evidence, do not emit the unverified reference. Use only the remaining verified records/fields; if no verified evidence remains for a requested part, mark that part unresolved and set the appropriate partial/unable_to_verify status. Never claim complete coverage while a requested part lacks verified source evidence.\nKeep the customer-facing answer consistent with the exact cited source records and fields. Do not alter the recorded source value when copying it into the answer. This rule is domain-neutral and must work without any business-specific ID or field names hardcoded into the prompt.\nHuman: APPROVED RESPONSE-WRITER CONTEXT:\n{\"contract_version\":\"response-writer-context/0.2.0\",\"request\":{\"user_id\":\"synthetic-t267\",\"message\":\"نرخ اجاره ساعتی و ظرفیت اتاق جلسه آبی چقدر است؟ همچنین کلاس سفالگری عصر جمعه چند جای خالی دارد و چه ساعتی شروع می‌شود؟\",\"user_profile\":\"synthetic_test\",\"tasks\":[{\"domain\":\"workspace\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Return the current source-backed hourly rental rate for the specified room; include the configured unit exactly.\",\"filters\":{\"Name\":\"اتاق جلسه آبی\",\"attribute\":\"Hourly_Rate\"},\"execution_route\":\"workspace\"},{\"domain\":\"workspace\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Return the total seating capacity of the specified room, not availability or remaining seats.\",\"filters\":{\"Name\":\"اتاق جلسه آبی\",\"attribute\":\"Capacity\"},\"execution_route\":\"workspace\"},{\"domain\":\"course_session\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Return the current number of open registration seats for the specified class, not total capacity.\",\"filters\":{\"Session_Name\":\"کلاس سفالگری عصر جمعه\",\"attribute\":\"Available_Seats\"},\"execution_route\":\"course_session\"},{\"domain\":\"course_session\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Return the recorded local start time of the specified class exactly as supplied; do not infer or convert timezone.\",\"filters\":{\"Session_Name\":\"کلاس سفالگری عصر جمعه\",\"attribute\":\"Starts_At\"},\"execution_route\":\"course_session\"}],\"requested_domains\":[\"workspace\",\"course_session\"]},\"business\":{\"id\":\"SYNTH-T267\",\"name\":\"مرکز هنر و جلسات نمونه\",\"type\":\"multi_domain_provider\",\"category\":\"فضا و کارگاه آموزشی\",\"summary\":\"Synthetic two-domain provider for four-part answer acceptance; static source rows only.\",\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"price_currency_unit\":\"تومان\",\"price_currency_policy\":\"Use configured units only when the supplied field definition supports that unit; do not convert amounts or append a unit inconsistent with the field meaning.\",\"domain_catalog\":{\"workspace\":{\"label\":\"اتاق‌های قابل اجاره\",\"description\":\"Meeting rooms rented by the hour\",\"record_name_field\":\"Name\",\"fields\":{\"Hourly_Rate\":{\"label\":\"نرخ اجاره ساعتی\",\"semantic_type\":\"rate_per_time\",\"unit\":\"تومان در ساعت\"},\"Capacity\":{\"label\":\"ظرفیت نفرات\",\"semantic_type\":\"count\",\"unit\":\"نفر\"},\"Facilities\":{\"label\":\"امکانات\",\"semantic_type\":\"list\"}}},\"course_session\":{\"label\":\"جلسه‌های آموزشی\",\"description\":\"Scheduled workshops with capacity and remaining open seats\",\"record_name_field\":\"Session_Name\",\"record_id_field\":\"Session_ID\",\"fields\":{\"Available_Seats\":{\"label\":\"جای خالی\",\"semantic_type\":\"count\",\"meaning\":\"number of seats currently open for registration\",\"unit\":\"نفر\"},\"Capacity\":{\"label\":\"ظرفیت کل\",\"semantic_type\":\"count\",\"unit\":\"نفر\"},\"Starts_At\":{\"label\":\"زمان شروع\",\"semantic_type\":\"datetime\",\"unit\":\"local date/time\"}}}},\"data_dictionary\":null,\"field_semantics\":null,\"capabilities\":null,\"policies\":null,\"configuration\":null,\"units\":null,\"locale\":null,\"metadata\":null},\"retrieval\":{\"status\":\"success\",\"required_retrieval_complete\":true,\"requested_domains\":[\"workspace\",\"course_session\"],\"domains\":{\"workspace\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"included_count\":1,\"truncated\":false,\"omitted_count\":0,\"searches\":[{\"status\":\"success\",\"query\":\"اتاق جلسه آبی\",\"result_count\":1,\"returned_count\":1,\"omitted_count\":0,\"truncated\":false,\"record_ids\":[\"SYNTH-WS-T267-R1\"],\"error\":\"\"}]},\"course_session\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"included_count\":1,\"truncated\":false,\"omitted_count\":0,\"searches\":[{\"status\":\"success\",\"query\":\"کلاس سفالگری عصر جمعه\",\"result_count\":1,\"returned_count\":1,\"omitted_count\":0,\"truncated\":false,\"record_ids\":[\"SYNTH-COURSE-T267-R1\"],\"error\":\"\"}]},\"found_domains\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":2,\"included_count\":0,\"truncated\":true,\"omitted_count\":2,\"searches\":[]},\"retrieval_diagnostics\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"included_count\":0,\"truncated\":false,\"omitted_count\":0,\"searches\":[]}},\"issues\":[]},\"source_data\":{\"contract_version\":\"generic-source-data/1.0.0\",\"requested_domains\":[\"workspace\",\"course_session\"],\"domains\":{\"workspace\":{\"domain\":\"workspace\",\"definition\":{\"label\":\"اتاق‌های قابل اجاره\",\"description\":\"Meeting rooms rented by the hour\",\"record_name_field\":\"Name\",\"fields\":{\"Hourly_Rate\":{\"label\":\"نرخ اجاره ساعتی\",\"semantic_type\":\"rate_per_time\",\"unit\":\"تومان در ساعت\"},\"Capacity\":{\"label\":\"ظرفیت نفرات\",\"semantic_type\":\"count\",\"unit\":\"نفر\"},\"Facilities\":{\"label\":\"امکانات\",\"semantic_type\":\"list\"}}},\"retrieval\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"included_count\":1,\"truncated\":false,\"omitted_count\":0,\"searches\":[{\"status\":\"success\",\"query\":\"اتاق جلسه آبی\",\"result_count\":1,\"returned_count\":1,\"omitted_count\":0,\"truncated\":false,\"record_ids\":[\"SYNTH-WS-T267-R1\"],\"error\":\"\"}]},\"records\":[{\"Workspace_ID\":\"SYNTH-WS-T267-R1\",\"Name\":\"اتاق جلسه آبی\",\"Hourly_Rate\":250000,\"Capacity\":8,\"Facilities\":[\"وایت‌برد\",\"نمایشگر\"]}],\"record_count\":1,\"source_record_count\":1,\"omitted_count\":0,\"truncated\":false},\"course_session\":{\"domain\":\"course_session\",\"definition\":{\"label\":\"جلسه‌های آموزشی\",\"description\":\"Scheduled workshops with capacity and remaining open seats\",\"record_name_field\":\"Session_Name\",\"record_id_field\":\"Session_ID\",\"fields\":{\"Available_Seats\":{\"label\":\"جای خالی\",\"semantic_type\":\"count\",\"meaning\":\"number of seats currently open for registration\",\"unit\":\"نفر\"},\"Capacity\":{\"label\":\"ظرفیت کل\",\"semantic_type\":\"count\",\"unit\":\"نفر\"},\"Starts_At\":{\"label\":\"زمان شروع\",\"semantic_type\":\"datetime\",\"unit\":\"local date/time\"}}},\"retrieval\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"included_count\":1,\"truncated\":false,\"omitted_count\":0,\"searches\":[{\"status\":\"success\",\"query\":\"کلاس سفالگری عصر جمعه\",\"result_count\":1,\"returned_count\":1,\"omitted_count\":0,\"truncated\":false,\"record_ids\":[\"SYNTH-COURSE-T267-R1\"],\"error\":\"\"}]},\"records\":[{\"Session_ID\":\"SYNTH-COURSE-T267-R1\",\"Session_Name\":\"کلاس سفالگری عصر جمعه\",\"Available_Seats\":7,\"Capacity\":16,\"Starts_At\":\"جمعه ۱۷:۰۰\"}],\"record_count\":1,\"source_record_count\":1,\"omitted_count\":0,\"truncated\":false},\"found_domains\":{\"domain\":\"found_domains\",\"definition\":null,\"retrieval\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":2,\"included_count\":0,\"truncated\":true,\"omitted_count\":2,\"searches\":[]},\"records\":[],\"record_count\":0,\"source_record_count\":0,\"omitted_count\":2,\"truncated\":true},\"retrieval_diagnostics\":{\"domain\":\"retrieval_diagnostics\",\"definition\":null,\"retrieval\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"included_count\":0,\"truncated\":false,\"omitted_count\":0,\"searches\":[]},\"records\":[],\"record_count\":0,\"source_record_count\":0,\"omitted_count\":0,\"truncated\":false}}},\"customer\":{\"exists\":false,\"status\":\"new\",\"summary\":{\"conversation_summary\":\"Four explicit sub-questions: workspace hourly rate and total capacity; course session open seats and recorded start time.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"active_cases\":[],\"metadata\":{\"test_only\":true}},\"customer_analysis\":{\"agent_role\":\"customer_state\",\"customer_stage\":\"new\",\"conversation_stage\":\"exploring\",\"current_intent\":\"information_request\",\"current_emotional_state\":\"calm\",\"communication_style\":{\"tone\":\"formal\",\"length\":\"short\",\"basis\":\"explicit\",\"confidence\":\"high\"},\"known_relevant_facts\":[{\"field_key\":\"language_preference\",\"value\":\"Persian\",\"certainty\":\"mentioned\",\"source\":\"current_message\"},{\"field_key\":\"room_name\",\"value\":\"اتاق جلسه آبی\",\"certainty\":\"mentioned\",\"source\":\"current_message\"},{\"field_key\":\"room_hourly_rate_requested\",\"value\":true,\"certainty\":\"mentioned\",\"source\":\"current_message\"},{\"field_key\":\"room_capacity_requested\",\"value\":true,\"certainty\":\"mentioned\",\"source\":\"current_message\"},{\"field_key\":\"class_name\",\"value\":\"کلاس سفالگری عصر جمعه\",\"certainty\":\"mentioned\",\"source\":\"current_message\"}],\"active_issue\":null,\"human_handoff_recommended\":false,\"sales_intensity\":\"none\",\"reason_codes\":[]},\"crm_question_decision\":{\"agent_role\":\"crm_questions\",\"resolved_questions\":[],\"already_known_fields\":[],\"ask_now\":null,\"deferred_question_candidates\":[],\"memory_update_candidates\":[],\"reason_codes\":[]},\"product_evidence\":{\"agent_role\":\"product_evidence\",\"skipped\":true,\"reason\":\"not_requested\",\"retrieval_status\":\"not_requested\",\"coverage\":{\"result_count\":0,\"included_count\":0,\"truncated\":false},\"candidates\":[],\"limitations\":[],\"reason_codes\":[\"domain_not_requested\"]},\"service_evidence\":{\"agent_role\":\"service_evidence\",\"skipped\":true,\"reason\":\"not_requested\",\"retrieval_status\":\"not_requested\",\"coverage\":{\"result_count\":0,\"included_count\":0,\"truncated\":false},\"candidates\":[],\"limitations\":[],\"reason_codes\":[\"domain_not_requested\"]},\"strategy\":{\"agent_role\":\"response_strategy\",\"objective\":\"answer\",\"sections_to_cover\":[{\"request_part\":\"Hourly_Rate\",\"domain\":\"workspace\",\"evidence_record_ids\":[\"SYNTH-WS-T267-R1\"]},{\"request_part\":\"Capacity\",\"domain\":\"workspace\",\"evidence_record_ids\":[\"SYNTH-WS-T267-R1\"]},{\"request_part\":\"Available_Seats\",\"domain\":\"course_session\",\"evidence_record_ids\":[\"SYNTH-COURSE-T267-R1\"]},{\"request_part\":\"Starts_At\",\"domain\":\"course_session\",\"evidence_record_ids\":[\"SYNTH-COURSE-T267-R1\"]}],\"selected_product_ids\":[],\"selected_service_ids\":[],\"ask_question\":null,\"deferred_question_field_keys\":[],\"response_tone\":\"professional\",\"response_length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false,\"sales_intensity\":\"none\",\"human_handoff\":false,\"answer_status\":\"complete\",\"unresolved_requests\":[],\"memory_update_candidates\":[],\"evidence\":[{\"domain\":\"workspace\",\"record_ids\":[\"SYNTH-WS-T267-R1\"],\"fields\":[\"Hourly_Rate\",\"Capacity\"]},{\"domain\":\"course_session\",\"record_ids\":[\"SYNTH-COURSE-T267-R1\"],\"fields\":[\"Available_Seats\",\"Starts_At\"]}],\"diagnostic_codes\":[],\"complaint_suppression_applied\":false}}\n\nWrite one reply following strategy and evidence. Return answer-system/0.1.0 JSON only."
+                  ],
+                  "estimatedTokens": 4348,
+                  "options": {
+                    "api_key": {
+                      "lc": 1,
+                      "type": "secret",
+                      "id": [
+                        "GROQ_API_KEY"
+                      ]
+                    },
+                    "model": "openai/gpt-oss-120b",
+                    "temperature": 0.1
+                  }
+                }
+              }
+            ]
+          ]
+        },
+        "metadata": {
+          "subRun": [
+            {
+              "node": "Groq - Response Writer [GPT-OSS-120B]",
+              "runIndex": 0
+            }
+          ]
+        }
+      }
+    ],
+    "Response Writer Agent": [
+      {
+        "startTime": 1792087370150,
+        "executionIndex": 13,
+        "source": [
+          {
+            "previousNode": "Build Response Writer Context",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 5282,
+        "metadata": {
+          "tracing": {
+            "ai.agent.version": "v3",
+            "ai.agent.streaming.enabled": true,
+            "ai.agent.items.total": 1,
+            "ai.agent.items.failed": 0,
+            "ai.agent.tool_calls.requested": 0,
+            "ai.agent.tool_calls.completed": 0,
+            "ai.agent.iteration.count": 0,
+            "ai.agent.memory.loads": 0,
+            "ai.agent.memory.saves": 0,
+            "ai.agent.execution.succeeded": true
+          }
+        },
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "output": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. ظرفیت این اتاق 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"Hourly_Rate\",\n    \"Capacity\",\n    \"Available_Seats\",\n    \"Starts_At\"\n  ],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"workspace\",\n      \"record_ids\": [\n        \"SYNTH-WS-T267-R1\"\n      ],\n      \"fields\": [\n        \"Hourly_Rate\",\n        \"Capacity\"\n      ]\n    },\n    {\n      \"domain\": \"course_session\",\n      \"record_ids\": [\n        \"SYNTH-COURSE-T267-R1\"\n      ],\n      \"fields\": [\n        \"Available_Seats\",\n        \"Starts_At\"\n      ]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}"
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "Response Guard": [
+      {
+        "startTime": 1792087375433,
+        "executionIndex": 15,
+        "source": [
+          {
+            "previousNode": "Response Writer Agent",
+            "previousNodeOutput": 0,
+            "previousNodeRun": 0
+          }
+        ],
+        "hints": [],
+        "executionTime": 336,
+        "executionStatus": "success",
+        "data": {
+          "main": [
+            [
+              {
+                "json": {
+                  "contract_version": "answer-system/0.1.0",
+                  "answer": "نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. ظرفیت این اتاق 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.",
+                  "answer_status": "complete",
+                  "covered_requests": [
+                    "Hourly_Rate",
+                    "Capacity",
+                    "Available_Seats",
+                    "Starts_At"
+                  ],
+                  "unresolved_requests": [],
+                  "evidence": [
+                    {
+                      "domain": "workspace",
+                      "record_ids": [
+                        "SYNTH-WS-T267-R1"
+                      ],
+                      "fields": [
+                        "Hourly_Rate",
+                        "Capacity"
+                      ]
+                    },
+                    {
+                      "domain": "course_session",
+                      "record_ids": [
+                        "SYNTH-COURSE-T267-R1"
+                      ],
+                      "fields": [
+                        "Available_Seats",
+                        "Starts_At"
+                      ]
+                    }
+                  ],
+                  "clarification_required": false,
+                  "diagnostics": [],
+                  "crm_updates": {
+                    "resolved_questions": [],
+                    "memory_update_candidates": [],
+                    "deferred_question_candidates": []
+                  },
+                  "response_strategy": {
+                    "human_handoff": false
+                  },
+                  "guard": {
+                    "status": "passed",
+                    "checks": [
+                      "answer_nonempty",
+                      "retrieval_status_checked",
+                      "evidence_ids_checked"
+                    ]
+                  }
+                },
+                "pairedItem": {
+                  "item": 0
+                }
+              }
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
