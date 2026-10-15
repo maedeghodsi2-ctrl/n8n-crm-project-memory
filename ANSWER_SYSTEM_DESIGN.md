@@ -1,3 +1,17 @@
+## Latest relation-enforcement diagnostic — T-252 PASS: unsupported target-prefixed values cannot sway candidate scoring (Execution 2564; 2026-10-15)
+
+T-251 showed that `ruleScore` awarded +2 to an unsupported target-prefixed key when its value appeared in the request, even though `mappedConstraints` later discarded the key. The two candidates tied, causing the supported category to be omitted. T-252 corrected this with one condition: scoring now requires `mapRuleFieldToAlias(targetDomain, field, allowed)` to return a configured alias. Reusing the exact T-251 fixture, all 9 assertions passed. The output preserved D2/category/car, emitted no unsupported filters, and stopped at Enforcer. Cleanup confirmed exact connection parity and only the intended Enforcer line difference from the clean T-250 baseline. Evidence: `backups/bale_crm_2_t252_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t252_preexecution_unknown_target_score_fix_2026-10-15.json`, `backups/bale_crm_2_t252_execution2564_precleanup_2026-10-15.json`, and `backups/bale_crm_2_t252_execution2564_postcleanup_2026-10-15.json`.
+
+## Prior diagnostic — T-251 PARTIAL FAIL: unknown target-prefixed value changed relation scoring (Execution 2563)
+
+T-251 passed 8/9 checks. The unsupported key did not leak into output, but its value in the request contributed +2 to its candidate score, tying a candidate with the supported category and causing category to be omitted. T-252 fixed and verified this behavior. T-251 evidence is stored in its four snapshot/evidence files.
+
+## Next candidate — T-253
+
+Inspect whether unsupported keys already present in upstream `task.filters` survive Enforcer canonicalization. First confirm the case is uncovered in the test index and use a synthetic terminal harness. No code change without a confirming output-level failure.
+
+---
+
 ## Latest relation-enforcement diagnostic — T-250 PASS: unsupported target-prefixed relation field ignored (Execution 2562; 2026-10-15)
 
 The exact T-249 synthetic fixture was changed in one place only by adding `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"` to the existing relation rule. Execution 2562 passed all 9 checks: exactly one required service_catalog task, explicit `related_product="قطعه مرتبط D2"` preserved, canonical `category="سرویس عمومی"` and `car="مدل X7"` preserved, unknown key and unsupported filters omitted. Only TEMP Trigger/Input, Merge3 and Enforcer ran; Enforcer output was terminal. No code change was required.
