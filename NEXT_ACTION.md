@@ -1,26 +1,25 @@
-# NEXT ACTION — T-282: exact structured-filter matrix using pinned retrieval responses
+# NEXT ACTION — read-only live-state refresh, then choose only a demonstrably safe next step
 
-## Latest verified checkpoint
+## Latest verified project checkpoint
 
-T-277 PASS, 35/35 across existing Executions 2602–2604, with post-cleanup parity confirmed. T-278 is BLOCKED for end-to-end additional-domain genericity: T-256 / Execution 2568 proves only terminal Enforcer alias mapping on a synthetic `policy_catalog` fixture. The read-only inventory found no existing non-Product/Service retrieval/index adapter; Product Indexer accepts product/service only. Evidence: `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json`. Do not create a new adapter.
+T-283 evidence closeout is recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. The 18 goal groups are reconciled: 13 have scoped positive PASS evidence (72.2%); five remain PARTIAL. The ten roadmap tasks are six PASS, three PARTIAL and one BLOCKED. This is not a release-readiness percentage.
 
-## Objective — Retrieval Baseline area C; Answer System gate 12
-
-Test the existing Product Indexer’s query-filter construction in test mode with all HTTP nodes pinned. Do not modify or publish this active workflow, and ensure no HTTP request reaches the network.
+Relevant retained work:
+- T-279 Candidate D / Execution 2595: provider promptTokens 4,382→3,830 (−12.60%), 9/9 assertions, quality preserved on the fixed four-part synthetic request, cleanup checks all pass.
+- T-280 / historical Execution 2102: 50 Service source rows vs 50 Qdrant points, IDs 2001–2050, 550 field comparisons and zero mismatches; snapshot date is 2026-10-10, not a current-freshness guarantee.
+- T-281: broader live top-k ranking remains PARTIAL because no safe read-only Qdrant route is available.
+- T-282: 52/52 assertions over eight pinned Product Indexer executions (2606–2613); all HTTP requests were pinned, zero network requests/writes. This proves filter builder/parser behavior only, not live Qdrant semantics.
+- T-278: BLOCKED because there is no existing non-Product/Service adapter. Do not create one in this phase.
 
 ## First action
 
-Call `prepare_test_pin_data` for Product Indexer `HWl3w4iMas70Owsq`, then provide pin data for every trigger and HTTP Request node. Use the public query-only triggers `Product Search Webhook` and `Service Search Webhook`. Assert from raw runData that `Default Data Loader1` emitted the exact expected `filters` and `qdrant_filter.must` before the pinned Qdrant result is consumed.
+Call `get_workflow_details` read-only for main workflow `5JoiNHqrA5YFLnYS` and verify its identity, version, active/unpublished status, node/edge counts, TEMP disabled flags, original routes, and disconnected Response Guard against `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json` and the most recent recorded main snapshot. A fresh read failed internally during T-283; do not represent the last stored version as a new live observation.
 
-## Test cases / Definition of Done
+## Test-selection rule
 
-- Product: exact brand + category.
-- Product: vehicle + numeric Price range aliases.
-- Product: Product_ID string normalization + Inventory minimum.
-- Service: exact vehicle + category.
-- Service: aliases `model`, `service_type` and `related_product`.
-- Service: exact `model`, `specification` and `availability`.
-- Valid exact-filter no-match control with a pinned empty Qdrant result; confirm no broadening and parser count=0.
-- Negative unsupported-domain control on the Product Search route; it must fail closed before HTTP.
-- For every test, save raw execution and independent assertions. Pin HTTP Gemini, Qdrant search, Qdrant upsert, and all other HTTP nodes; never send a request live.
-- Limitation: these runs prove query-builder/parser contracts only, not live Qdrant matching, ranking, or freshness.
+Do not create an execution merely to keep moving. Once the read-only state refresh succeeds, continue only if a remaining acceptance gap has a supported safe route:
+- R-276 parent-call error tests only with a safe mock/pin mechanism that demonstrably prevents child HTTP calls;
+- R-281/R-282 live ranking/matching only with a supported read-only Qdrant query;
+- R-278 only if an already-existing authorized adapter is discovered—do not design a new one.
+
+If none is available, preserve those residuals as PARTIAL/BLOCKED and do not unpin HTTP, call live gateways, write Sheets/CRM/Qdrant, activate/publish, or send messages. CRM-history resolution remains DEFERRED; `technical_specs` remains OUT_OF_SCOPE.
