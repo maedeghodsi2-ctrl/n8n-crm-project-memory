@@ -1,11 +1,12 @@
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
-## Latest checkpoint — T-248 PASS: NFKC full-width alias normalization (Execution 2559)
+## Latest checkpoint — T-249 prepared but BLOCKED before staging (n8n MCP read failure)
 
-- `Related_Product="قطعه یدکی Ｄ２"` normalized to canonical `related_product="قطعه یدکی D2"`; one canonical key remained. PASS 13/13.
-- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no retrieval/integration.
-- Cleanup PASS at `f9241767-8092-47a8-a445-49dc039d3dec`, inactive/unpublished, 72 nodes / 90 edges, exact T-247 parity, TEMP disabled.
-- Evidence: `backups/bale_crm_2_t248_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t248_preexecution_nfkc_fullwidth_alias_2026-10-14.json`; `backups/bale_crm_2_t248_execution2559_precleanup_2026-10-14.json`; `backups/bale_crm_2_t248_execution2559_postcleanup_2026-10-14.json`.
+- T-249 tests case-insensitive mapping of uppercase target-prefixed relation keys to canonical service aliases. Fixture: `backups/bale_crm_2_t249_fixture_blueprint_2026-10-14.json`.
+- Persisted baseline `backups/bale_crm_2_t249_pretest_live_snapshot_2026-10-14.json` records version `f9241767-8092-47a8-a445-49dc039d3dec`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and no T-249 execution as of snapshot time.
+- Current live reads failed internally; no workflow mutation or T-249 execution was attempted. Resume only after confirming live baseline and execution history.
+
+## Prior checkpoint — T-248 PASS: NFKC full-width alias normalization (Execution 2559)
 
 ## Prior checkpoint — T-247 PASS: zero-width/whitespace normalization (Execution 2558)
 
