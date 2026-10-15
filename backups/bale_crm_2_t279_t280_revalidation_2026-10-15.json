@@ -243,10 +243,21 @@
   },
   "candidate_snapshot_review": [
     {
+      "path": "backups/bale_crm_2_t279_baseline_preexecution_2026-10-15.json",
+      "blob_sha": "9bc92a4a99b97acce086013d0cfe7c2562b3f4a5",
+      "workflow_version": "adde5721-8890-4b0c-bee0-464d24844fae",
+      "writer_context_code_chars": 4425,
+      "context_chars": null,
+      "provider_prompt_tokens": null,
+      "candidate_code_matches_live": false
+    },
+    {
       "path": "backups/bale_crm_2_t279_baseline_execution2591_precleanup_2026-10-15.json",
       "blob_sha": "9da8066183de9191d97f496ed945626d3f253555",
       "workflow_version": "adde5721-8890-4b0c-bee0-464d24844fae",
       "writer_context_code_chars": 4425,
+      "context_chars": 10194,
+      "provider_prompt_tokens": 4382,
       "candidate_code_matches_live": false
     },
     {
@@ -254,6 +265,8 @@
       "blob_sha": "bbd2045165a27a4c52885576359dcf37661d71e3",
       "workflow_version": "fba82b3c-e4a8-459d-b405-858c9a3a1814",
       "writer_context_code_chars": 4636,
+      "context_chars": 8313,
+      "provider_prompt_tokens": 3986,
       "candidate_code_matches_live": false
     },
     {
@@ -261,6 +274,8 @@
       "blob_sha": "75ea02abaf8dba5a129f9f1f3893f552338a7c45",
       "workflow_version": "433ff999-5d1b-4919-b140-7f5b82885888",
       "writer_context_code_chars": 4611,
+      "context_chars": 8276,
+      "provider_prompt_tokens": 3968,
       "candidate_code_matches_live": false
     },
     {
@@ -268,13 +283,35 @@
       "blob_sha": "0cc3a8a3f54de2f5ad09a33c816b03da12c594e4",
       "workflow_version": "a48a9b6f-404e-4a18-bf68-c8b8c62729da",
       "writer_context_code_chars": 4797,
+      "context_chars": 8443,
+      "provider_prompt_tokens": 4001,
       "candidate_code_matches_live": false
+    },
+    {
+      "path": "backups/bale_crm_2_t279_candidateD_pretest_snapshot_2026-10-15.json",
+      "blob_sha": "d25f666127301b87fcea22e1410337ee44bcc458",
+      "workflow_version": "a48a9b6f-404e-4a18-bf68-c8b8c62729da",
+      "writer_context_code_chars": 4797,
+      "context_chars": null,
+      "provider_prompt_tokens": null,
+      "candidate_code_matches_live": false
+    },
+    {
+      "path": "backups/bale_crm_2_t279_candidateD_staged_preexecution_2026-10-15.json",
+      "blob_sha": "27a4b6045afac6019b8c01831f918b5eae7d1bfe",
+      "workflow_version": "3ed0ead3-b202-4855-95d3-6247e45af6f4",
+      "writer_context_code_chars": 4973,
+      "context_chars": null,
+      "provider_prompt_tokens": null,
+      "candidate_code_matches_live": true
     },
     {
       "path": "backups/bale_crm_2_t279_candidateD_execution2595_precleanup_2026-10-15.json",
       "blob_sha": "e7eac6b1a980c9a79be8ff109b4ea288716cbd85",
       "workflow_version": "3ed0ead3-b202-4855-95d3-6247e45af6f4",
       "writer_context_code_chars": 4973,
+      "context_chars": 7702,
+      "provider_prompt_tokens": 3830,
       "candidate_code_matches_live": true
     },
     {
@@ -282,115 +319,132 @@
       "blob_sha": "52c37af0589c52cdd9f59d3c3d495c18b081a380",
       "workflow_version": "600eb1c8-c4db-4d9b-903e-a69a08ca1226",
       "writer_context_code_chars": 4973,
+      "context_chars": null,
+      "provider_prompt_tokens": null,
       "candidate_code_matches_live": true
     }
   ],
   "candidate_snapshot_review_diffs": [
     {
+      "from": "backups/bale_crm_2_t279_baseline_preexecution_2026-10-15.json",
+      "to": "backups/bale_crm_2_t279_baseline_execution2591_precleanup_2026-10-15.json",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "connectionsExact": true
+    },
+    {
       "from": "backups/bale_crm_2_t279_baseline_execution2591_precleanup_2026-10-15.json",
       "to": "backups/bale_crm_2_t279_candidateA_execution2592_precleanup_2026-10-15.json",
-      "diff": {
-        "added": [],
-        "removed": [],
-        "changed": [
-          {
-            "name": "Build Response Writer Context",
-            "fields": [
-              "parameters"
-            ],
-            "codeLengthBefore": 4425,
-            "codeLengthAfter": 4636
-          }
-        ],
-        "connectionsSame": true
-      }
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "name": "Build Response Writer Context",
+          "fields": [
+            "parameters"
+          ],
+          "jsCodeLengthBefore": 4425,
+          "jsCodeLengthAfter": 4636
+        }
+      ],
+      "connectionsExact": true
     },
     {
       "from": "backups/bale_crm_2_t279_candidateA_execution2592_precleanup_2026-10-15.json",
       "to": "backups/bale_crm_2_t279_candidateB_execution2593_precleanup_2026-10-15.json",
-      "diff": {
-        "added": [],
-        "removed": [],
-        "changed": [
-          {
-            "name": "Build Response Writer Context",
-            "fields": [
-              "parameters"
-            ],
-            "codeLengthBefore": 4636,
-            "codeLengthAfter": 4611
-          }
-        ],
-        "connectionsSame": true
-      }
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "name": "Build Response Writer Context",
+          "fields": [
+            "parameters"
+          ],
+          "jsCodeLengthBefore": 4636,
+          "jsCodeLengthAfter": 4611
+        }
+      ],
+      "connectionsExact": true
     },
     {
       "from": "backups/bale_crm_2_t279_candidateB_execution2593_precleanup_2026-10-15.json",
       "to": "backups/bale_crm_2_t279_candidateC_execution2594_precleanup_2026-10-15.json",
-      "diff": {
-        "added": [],
-        "removed": [],
-        "changed": [
-          {
-            "name": "Build Response Writer Context",
-            "fields": [
-              "parameters"
-            ],
-            "codeLengthBefore": 4611,
-            "codeLengthAfter": 4797
-          }
-        ],
-        "connectionsSame": true
-      }
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "name": "Build Response Writer Context",
+          "fields": [
+            "parameters"
+          ],
+          "jsCodeLengthBefore": 4611,
+          "jsCodeLengthAfter": 4797
+        }
+      ],
+      "connectionsExact": true
     },
     {
       "from": "backups/bale_crm_2_t279_candidateC_execution2594_precleanup_2026-10-15.json",
+      "to": "backups/bale_crm_2_t279_candidateD_pretest_snapshot_2026-10-15.json",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "connectionsExact": true
+    },
+    {
+      "from": "backups/bale_crm_2_t279_candidateD_pretest_snapshot_2026-10-15.json",
+      "to": "backups/bale_crm_2_t279_candidateD_staged_preexecution_2026-10-15.json",
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "name": "Build Response Writer Context",
+          "fields": [
+            "parameters"
+          ],
+          "jsCodeLengthBefore": 4797,
+          "jsCodeLengthAfter": 4973
+        }
+      ],
+      "connectionsExact": true
+    },
+    {
+      "from": "backups/bale_crm_2_t279_candidateD_staged_preexecution_2026-10-15.json",
       "to": "backups/bale_crm_2_t279_candidateD_execution2595_precleanup_2026-10-15.json",
-      "diff": {
-        "added": [],
-        "removed": [],
-        "changed": [
-          {
-            "name": "Build Response Writer Context",
-            "fields": [
-              "parameters"
-            ],
-            "codeLengthBefore": 4797,
-            "codeLengthAfter": 4973
-          }
-        ],
-        "connectionsSame": true
-      }
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "connectionsExact": true
     },
     {
       "from": "backups/bale_crm_2_t279_candidateD_execution2595_precleanup_2026-10-15.json",
       "to": "backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json",
-      "diff": {
-        "added": [],
-        "removed": [],
-        "changed": [
-          {
-            "name": "TEMP Caller Test Trigger",
-            "fields": [
-              "disabled"
-            ],
-            "disabledBefore": false,
-            "disabledAfter": true
-          },
-          {
-            "name": "TEMP Caller Test Input",
-            "fields": [
-              "parameters",
-              "disabled"
-            ],
-            "disabledBefore": false,
-            "disabledAfter": true,
-            "codeLengthBefore": 4978,
-            "codeLengthAfter": 111
-          }
-        ],
-        "connectionsSame": false
-      }
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "name": "TEMP Caller Test Trigger",
+          "fields": [
+            "disabled"
+          ],
+          "disabledBefore": false,
+          "disabledAfter": true
+        },
+        {
+          "name": "TEMP Caller Test Input",
+          "fields": [
+            "parameters",
+            "disabled"
+          ],
+          "disabledBefore": false,
+          "disabledAfter": true,
+          "jsCodeLengthBefore": 4978,
+          "jsCodeLengthAfter": 111
+        }
+      ],
+      "connectionsExact": false
     }
-  ]
+  ],
+  "candidate_diff_conclusion": "Across baseline execution -> A -> B -> C -> D staged/execution snapshots, only Build Response Writer Context.parameters changed and connections stayed exact. Candidate C and D-pretest share the 4797-character C code; Candidate D staged/precleanup/postcleanup share the 4973-character D code. Cleanup differences are isolated to disabling TEMP Caller Test Trigger/Input, reverting TEMP input parameters, and restoring connections. This validates one-code-node-at-a-time staging; it does not eliminate upstream LLM output variability in runtime context."
 }
