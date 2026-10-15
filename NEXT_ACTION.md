@@ -1,25 +1,15 @@
-# NEXT ACTION — T-271: eight-part long/multipart answer without duplication
+# NEXT ACTION — T-272: end-to-end regression for partial/truncated product coverage
 
 ## Latest verified state
 
-T-270 PASS, Execution 2583, **20/20 assertions** after correction of two faulty assertion-oracle checks (without rerunning the workflow). The six fields were covered once with correct evidence: workspace rate=250000 تومان در ساعت, capacity=8, facilities=وایت‌برد/نمایشگر; course open seats=7, total capacity=16, start time=جمعه ۱۷:۰۰. Status complete; Guard passed.
+T-271 PASS, Execution 2584, 21/21 assertions. One long Persian request asked for eight source-backed fields across workspace and course_session. Each was answered once with correct evidence/units; capacity 8, course capacity 16, open seats 7 remained distinct, exact start time preserved, answer complete and Guard passed.
 
-Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `86bbd992-4e69-4c46-b733-c2aaf46b1aa3`, updated `2026-10-15T09:40:28.887Z`; inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with T-269 clean baseline, prior Guard fixes retained. See four T-270 snapshots.
+Cleanup PASS: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `2b0f762a-f8d4-4e1f-b273-0a546b691a0c`, updated `2026-10-15T09:46:32.564Z`; inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with the T-270 clean baseline. Four T-271 snapshots hold the evidence.
 
-## Objective — acceptance matrix item 11
+## Objective — integrate the T-143 coverage fixes
 
-Six-part input passed, but long/multipart coverage is still sampled. Use the same two synthetic records and request eight fact parts in one long natural-language message:
-1. workspace room name;
-2. hourly rate;
-3. room total capacity;
-4. facilities;
-5. course-session name;
-6. currently open registration seats;
-7. total course capacity;
-8. recorded start time.
+The stored T-142/T-143 synthetic fixture represents six matching product records, five visible rows with Price=89000, one omitted record, and `retrieval.status=partial`, `truncated=true`. In Execution 2427 Product Evidence correctly flagged `incomplete_coverage`, but CRM asked an unrelated brand question and Strategy marked the answer complete. T-144 suppressed the unrelated CRM question; T-145 corrected Strategy's treatment of `incomplete_coverage`.
 
-Use exact fields already configured in the fixture (`Name`, `Hourly_Rate`, `Capacity`, `Facilities`; `Session_Name`, `Available_Seats`, `Capacity`, `Starts_At`). Static source only. Keep TEMP→Answer System path, Knowledge Builder disconnected, Response Guard outbound disconnected. No live retrieval, CRM/Sheets/Qdrant write, integration or message send.
+T-272 replays that exact fixture on today's answer path **without changing any prompt or node code**. Assert: the unrelated brand question is absent; the omitted record's price is not invented; response disclosure says coverage is incomplete; answer status is not complete; the missing/omitted part remains unresolved or clearly reviewable; Guard is `review_required`; exact visible source IDs and visible price values remain grounded. Product Evidence must still report 6 matched, 5 included, 1 omitted, truncated/partial.
 
-## Acceptance checks
-
-Every one of the eight parts answered exactly once; field values and units correct; workspace record `SYNTH-WS-T270-R1` and course record `SYNTH-COURSE-T270-R1` each cited for the appropriate fields; room capacity (8), course capacity (16) and open seats (7) not conflated; start time unchanged; answer complete, no unresolved requests, Guard passed. Save full pretest and raw execution evidence, cleanup, verify exact node/connection parity and update matrix from actual output.
+First inspect the exact stored fixture and compare current live state with the T-271 clean snapshot. Use TEMP directly into the existing Answer System; disconnect Knowledge Builder and keep Response Guard outbound disconnected. Do not execute live retrieval or external writes. Save a fresh pretest, run once, capture raw result, cleanup, and verify exact node/connection parity.
