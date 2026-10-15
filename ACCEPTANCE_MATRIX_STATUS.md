@@ -1,6 +1,6 @@
 # Acceptance Matrix Status — CRM Answer System
 
-Updated: 2026-10-15 (T-281/T-282 retrieval evidence; T-278 adapter blocker retained).
+Updated: 2026-10-15 (T-283 evidence-based closeout; T-278 adapter blocker retained).
 
 ## Status definitions
 
@@ -8,6 +8,14 @@ Updated: 2026-10-15 (T-281/T-282 retrieval evidence; T-278 adapter blocker retai
 - **PARTIAL:** there is useful runtime evidence but at least one stated branch or quality condition remains open.
 - **DEFERRED / OUT OF SCOPE:** explicitly excluded until its prerequisite or a separate approval is present.
 - Acceptance closure requires input, expected output, actual output, Test ID, Execution ID and cleanup/read-back evidence. A successful execution status alone is not a PASS.
+
+## Latest cross-gate closeout — T-283 PASS (2026-10-15)
+
+See `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` for the complete 18-group ledger, nine-principle crosswalk and R-274–R-283 status reconciliation. Thirteen of 18 goal groups have scoped positive evidence (11 Answer System gates plus Retrieval A and E); five remain PARTIAL (Answer System gates 10 and 12, Retrieval B/C/D). Gate 10 remains partial beyond the tested currency, inventory and service-field branches. Gate 12 remains partial with R-278 blocked because no extra-domain adapter exists. Retrieval C remains partial despite T-282 52/52 pinned builder/parser assertions because live Qdrant behavior is not proved. Retrieval B remains partial because the safe live ranking route is unavailable. Retrieval D remains representative-only.
+
+T-279 Candidate D / Execution 2595 meets the fixed-request token threshold (4,382→3,830, −12.60%; 9/9). T-280 / historical Execution 2102 reconciles 50 source rows/50 points and 550 field comparisons with zero mismatches, but only for a 2026-10-10 snapshot. T-276 parent-caller scope remains partial. CRM history stays DEFERRED; `technical_specs` and production/external actions remain OUT_OF_SCOPE.
+
+Fresh n8n workflow detail read failed internally during this closeout continuation; latest recorded safety details are retained as recorded evidence, not represented as a fresh live check.
 
 ## Answer System acceptance matrix v0.1 — 13 gates
 
@@ -72,7 +80,7 @@ T-274 / Execution 2587 passed 10/10 independently computed assertions on a synth
 
 T-273 / Execution 2586 passed 15/15 on the exact stored T-124 test envelope: one source-backed product row with Price=89000 and Inventory=4, partial required retrieval and no currency unit. Guard preserved the numeric price, invented no currency, disclosed the missing unit, kept `price` covered and `price_currency_unit` unresolved, returned `partial` / `review_required`, and did not say the known numeric price itself was unverified. This closes only the missing-currency-unit subcase of gate 10; the gate remains **PARTIAL** for explicit inventory-answer and service duration/availability variants. Next T-274 targets the known Inventory=4 response.
 
-## Latest gate update — T-268 PARTIAL FAIL
+## Historical gate update — T-268 PARTIAL FAIL
 
 Acceptance item 5 now passes on the tested product/service answer path, including an explicit regression where the Writer emitted a no-match phrase despite required retrieval status error. Response Guard replaced it; see the T-259 evidence snapshots.
 
