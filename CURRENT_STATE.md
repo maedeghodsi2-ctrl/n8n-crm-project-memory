@@ -1,4 +1,12 @@
-## Latest checkpoint — T-272 PASS: end-to-end partial/truncated retrieval regression integrated (Execution 2585; 2026-10-15)
+## Latest checkpoint — T-273 PASS: missing currency-unit handled under partial retrieval (Execution 2586; 2026-10-15)
+
+- Replayed the stored T-124 synthetic envelope unchanged: one visible product row `SYNTH-PROD-A3`, numeric `Price=89000`, `Inventory=4`, `business.price_currency_unit=null`, required product retrieval status `partial`.
+- **PASS 15/15 assertions.** The answer preserved 89000 without appending تومان/ریال, explicitly disclosed that the price unit is unspecified, retained `covered_requests=["price"]`, canonical unresolved `price_currency_unit` (not generic price), `answer_status=partial`, Guard `review_required`; the broad partial-coverage caveat did not call the known numeric price itself unverified. Inventory=4 remains source-backed in the supplied record; this test did not assert it was stated in the answer.
+- Only TEMP input → Build Answer Context → Answer System agents → Response Guard ran. No Knowledge Builder/live lookup/CRM/Sheets/Qdrant writes/integration/sender ran; Guard stayed disconnected from outbound delivery.
+- Cleanup PASS at version `1fc849ae-b96e-4ab8-8176-2065dbac4e30`, updated `2026-10-15T10:23:55.885Z`: workflow inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP input and Knowledge Builder route restored, exact node/connection parity with T-272 clean baseline `ea8b6556-eeef-4436-85b4-4b0e77d76a38`.
+- Evidence: `backups/bale_crm_2_t273_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t273_preexecution_currency_unit_absent_partial_2026-10-15.json`; `backups/bale_crm_2_t273_execution2586_precleanup_2026-10-15.json`; `backups/bale_crm_2_t273_execution2586_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-272 PASS: end-to-end partial/truncated retrieval regression integrated (Execution 2585; 2026-10-15)
 
 - Replayed the exact T-142/T-143 synthetic fixture: six matching product result IDs, five visible rows with Price=89000, one omitted ID `SYNTH-PROD-A3-R6-OMITTED`, retrieval partial/truncated.
 - **PASS 16/16 assertions.** Product Evidence retained `result_count=6`, `included_count=5`, `truncated=true`, explicit `incomplete_coverage` limitation and reason code; candidate list contained only R1–R5. CRM `ask_now=null` (no unrelated brand question). Strategy and Writer returned `partial`; Guard appended incomplete-results disclosure and returned `review_required`. Visible Price=89000 was grounded in R1–R5; no omitted row or price was invented.
