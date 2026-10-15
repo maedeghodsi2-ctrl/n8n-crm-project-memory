@@ -1,3 +1,13 @@
+## Latest checkpoint — T-250 PASS: unknown target-prefixed relation key excluded (Execution 2562)
+
+- Added one unknown field to the T-249 synthetic relation rule: `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"`; all known fixture values stayed fixed.
+- PASS 9/9: exactly one `service_catalog|required` task; explicit `related_product="قطعه مرتبط D2"` preserved; canonical category and car preserved; unknown and unsupported filters absent; no downstream execution.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; Enforcer terminal. No retrieval/integration. No Enforcer code change.
+- Cleanup PASS at `3aed1ccf-1821-4c89-b9ee-3d469b1c24dc`: inactive/unpublished, 72 nodes, both TEMP nodes disabled, original routes/code restored, exact node/connection parity with T-249 clean baseline.
+- Evidence: `backups/bale_crm_2_t250_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t250_execution2562_precleanup_2026-10-15.json`; `backups/bale_crm_2_t250_execution2562_postcleanup_2026-10-15.json`.
+
+## Next checkpoint — T-251: choose one uncovered generic regression after reviewing the current index/design
+
 # TEST_INDEX — فهرست پیوستهٔ آزمون‌ها و اجرای واقعی
 
 ## Latest checkpoint — T-249 PASS: case-insensitive target-prefixed relation keys map to canonical aliases; cleanup verified (Execution 2561)
