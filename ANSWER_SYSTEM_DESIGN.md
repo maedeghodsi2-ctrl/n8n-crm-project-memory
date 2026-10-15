@@ -1,8 +1,18 @@
+## Latest Answer System acceptance result — T-274 PASS: direct source-backed inventory answer (Execution 2587; 2026-10-15)
+
+T-274 passed 10/10 independently evaluated assertions for a direct question about the supplied `SYNTH-PROD-A3.Inventory=4` field. Actual answer: «دفتر طراحی A3 موجودی ثبت‌شده 4 عدد است.» The request is covered as `inventory_count`; evidence attributes `Inventory` to `SYNTH-PROD-A3`; no unrelated price/currency claim or stronger real-time availability guarantee was added. Retrieval remained partial and its general incompleteness caveat did not imply the present Inventory field was missing. Answer `partial`, Guard `review_required`. Only TEMP → Build Answer Context → Answer System → Response Guard ran. Cleanup and exact graph parity passed; four T-274 snapshots are stored in `backups/bale_crm_2_t274_*`. Gate 10 remains PARTIAL because service duration/availability is still open.
+
+## Next acceptance probe — T-275: service duration and availability under incomplete evidence
+
+Use synthetic service records to cover requested duration/availability when present or missing; keep recorded duration distinct from operational availability and booking capability. Reuse T-257/T-259/T-266 as existing error/empty/capability controls rather than replaying them unchanged. Continue to keep CRM-history DEFERRED and publication, real sending, booking and unapproved external writes out of scope.
+
+---
+
 ## Latest Answer System acceptance result — T-272 PASS: integrated partial/truncated coverage (Execution 2585; 2026-10-15)
 
 T-272 replayed the exact historical T-142/T-143 fixture: six matching IDs, five visible records with Price=89000, one omitted record. PASS 16/16. Product Evidence preserved 6/5/truncated and `incomplete_coverage`, without the omitted candidate; CRM suppressed the unrelated brand question; Strategy and Writer stayed `partial`; Guard disclosed incomplete results and returned `review_required`. Price was sourced only to visible R1–R5 and omitted price was not invented. This confirms the T-144 CRM and T-145 Strategy fixes compose with the present Guard. No live lookup/external writes ran. Cleanup restored exact T-271 clean graph (72 nodes/91 edges, inactive/unpublished, TEMP disabled). Evidence is stored in four `backups/bale_crm_2_t272_*` files.
 
-## Next acceptance probe — T-273
+## Historical next-probe note — T-273 (superseded by later PASS evidence)
 
 Re-run the stored T-124 synthetic envelope as a focused regression on current Guard behavior: retrieval partial, one matching row Price=89000 / Inventory=4, and `price_currency_unit=null`. No code or prompt changes. Assert the numeric price and inventory stay source-backed; no `تومان`/currency is appended to 89000; missing currency is explicitly disclosed and alone remains unresolved as `price_currency_unit`; answer stays `partial`, Guard `review_required`, and partial-coverage caveat must not say the known numeric price itself is unconfirmed. This tests acceptance matrix item 10 after later Guard additions.
 
