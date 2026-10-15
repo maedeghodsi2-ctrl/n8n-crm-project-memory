@@ -1,0 +1,267 @@
+{
+  "capturedAt": "2026-10-15T13:21:55.570Z",
+  "taskId": "T282",
+  "status": "PARTIAL",
+  "purpose": "Aggregate validation of Product/Service query-filter construction using Product Indexer test mode with all HTTP nodes pinned; no workflow definitions changed.",
+  "productIndexer": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "versionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "active": true,
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "triggerCount": 3,
+    "nodeCount": 15,
+    "edgeCount": 14
+  },
+  "mainWorkflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "559539c0-c563-432d-8aca-3a7d1e2afb6d",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72,
+    "edgeCount": 91
+  },
+  "caseResults": [
+    {
+      "path": "backups/bale_crm_2_t282_execution2606_product_brand_category_2026-10-15.json",
+      "sha": "d8caca56c2e3365b894e042fe80071752a4d754c",
+      "testId": "T282-P1",
+      "executionId": "2606",
+      "result": "PASS",
+      "passedAssertions": 7,
+      "totalAssertions": 7,
+      "failures": [],
+      "ranNodes": [
+        "Product Search Webhook",
+        "Validate Product Search Request",
+        "Default Data Loader1",
+        "HTTP Gemini",
+        "Merge",
+        "Product Operation Switch",
+        "HTTP Qdrant Product Search",
+        "Parse Product Search Results"
+      ],
+      "safety": {
+        "allHttpNodesPinned": [
+          "HTTP Gemini",
+          "HTTP Request",
+          "HTTP Qdrant1",
+          "HTTP Qdrant Product Search"
+        ],
+        "networkRequestsMade": 0,
+        "externalWrites": 0,
+        "workflowDefinitionMutated": false,
+        "publishedOrActivated": false
+      },
+      "limitation": "Synthetic pinned Qdrant response proves filter construction and response parsing only; it does not prove the live collection contains the result or applies the filter."
+    },
+    {
+      "path": "backups/bale_crm_2_t282_execution2607_p2_2026-10-15.json",
+      "sha": "1e3a3239a302728a7703562924f1ef5d673530ae",
+      "testId": "T282-P2",
+      "executionId": "2607",
+      "result": "PASS",
+      "passedAssertions": 7,
+      "totalAssertions": 7,
+      "failures": [],
+      "ranNodes": [
+        "Product Search Webhook",
+        "Validate Product Search Request",
+        "Default Data Loader1",
+        "HTTP Gemini",
+        "Merge",
+        "Product Operation Switch",
+        "HTTP Qdrant Product Search",
+        "Parse Product Search Results"
+      ],
+      "safety": {
+        "allHttpRequestNodesPinned": true,
+        "networkRequestsMade": 0,
+        "externalWrites": 0,
+        "workflowModified": false,
+        "workflowPublishedOrActivated": false
+      },
+      "limitation": "Pinned Qdrant result confirms only query filter construction and parser behavior; it does not establish actual live search semantics."
+    },
+    {
+      "path": "backups/bale_crm_2_t282_execution2608_p3_2026-10-15.json",
+      "sha": "48a93c5543c7d86150b7dbf032db54f1c99ecb52",
+      "testId": "T282-P3",
+      "executionId": "2608",
+      "result": "PASS",
+      "passedAssertions": 7,
+      "totalAssertions": 7,
+      "failures": [],
+      "ranNodes": [
+        "Product Search Webhook",
+        "Validate Product Search Request",
+        "Default Data Loader1",
+        "HTTP Gemini",
+        "Merge",
+        "Product Operation Switch",
+        "HTTP Qdrant Product Search",
+        "Parse Product Search Results"
+      ],
+      "safety": {
+        "allHttpRequestNodesPinned": true,
+        "networkRequestsMade": 0,
+        "externalWrites": 0,
+        "workflowModified": false,
+        "workflowPublishedOrActivated": false
+      },
+      "limitation": "Pinned Qdrant result confirms only query filter construction and parser behavior; it does not establish actual live search semantics."
+    },
+    {
+      "path": "backups/bale_crm_2_t282_execution2609_s1_2026-10-15.json",
+      "sha": "20ccfed9ff9c9049efa24e0df65b7294c8001b0b",
+      "testId": "T282-S1",
+      "executionId": "2609",
+      "result": "PASS",
+      "passedAssertions": 7,
+      "totalAssertions": 7,
+      "failures": [],
+      "ranNodes": [
+        "Service Search Webhook",
+        "Validate Service Search Request",
+        "Default Data Loader1",
+        "HTTP Gemini",
+        "Merge",
+        "Product Operation Switch",
+        "HTTP Qdrant Product Search",
+        "Parse Product Search Results"
+      ],
+      "safety": {
+        "allHttpRequestNodesPinned": true,
+        "networkRequestsMade": 0,
+        "externalWrites": 0,
+        "workflowModified": false,
+        "workflowPublishedOrActivated": false
+      },
+      "limitation": "Pinned Qdrant response proves only filter construction and parser contracts, not actual live matching/ranking."
+    },
+    {
+      "path": "backups/bale_crm_2_t282_execution2610_s2_2026-10-15.json",
+      "sha": "41e763446aee83aa8a8c82afee04f77b2617c1e0",
+      "testId": "T282-S2",
+      "executionId": "2610",
+      "result": "PASS",
+      "passedAssertions": 7,
+      "totalAssertions": 7,
+      "failures": [],
+      "ranNodes": [
+        "Service Search Webhook",
+        "Validate Service Search Request",
+        "Default Data Loader1",
+        "HTTP Gemini",
+        "Merge",
+        "Product Operation Switch",
+        "HTTP Qdrant Product Search",
+        "Parse Product Search Results"
+      ],
+      "safety": {
+        "allHttpRequestNodesPinned": true,
+        "networkRequestsMade": 0,
+        "externalWrites": 0,
+        "workflowModified": false,
+        "workflowPublishedOrActivated": false
+      },
+      "limitation": "Pinned Qdrant response proves only filter construction and parser contracts, not actual live matching/ranking."
+    },
+    {
+      "path": "backups/bale_crm_2_t282_execution2611_s3_2026-10-15.json",
+      "sha": "0577613e1336014451f03ecca8eed85f46e7e486",
+      "testId": "T282-S3",
+      "executionId": "2611",
+      "result": "PASS",
+      "passedAssertions": 7,
+      "totalAssertions": 7,
+      "failures": [],
+      "ranNodes": [
+        "Service Search Webhook",
+        "Validate Service Search Request",
+        "Default Data Loader1",
+        "HTTP Gemini",
+        "Merge",
+        "Product Operation Switch",
+        "HTTP Qdrant Product Search",
+        "Parse Product Search Results"
+      ],
+      "safety": {
+        "allHttpRequestNodesPinned": true,
+        "networkRequestsMade": 0,
+        "externalWrites": 0,
+        "workflowModified": false,
+        "workflowPublishedOrActivated": false
+      },
+      "limitation": "Pinned Qdrant response proves only filter construction and parser contracts, not actual live matching/ranking."
+    },
+    {
+      "path": "backups/bale_crm_2_t282_execution2612_e1_empty_2026-10-15.json",
+      "sha": "b3bf7eb115539b329a369586532bf3c93d092329",
+      "testId": "T282-E1",
+      "executionId": "2612",
+      "result": "PASS",
+      "passedAssertions": 6,
+      "totalAssertions": 6,
+      "failures": [],
+      "ranNodes": [
+        "Product Search Webhook",
+        "Validate Product Search Request",
+        "Default Data Loader1",
+        "HTTP Gemini",
+        "Merge",
+        "Product Operation Switch",
+        "HTTP Qdrant Product Search",
+        "Parse Product Search Results"
+      ],
+      "safety": {
+        "allHttpNodesPinned": true,
+        "networkRequestsMade": 0,
+        "externalWrites": 0,
+        "workflowChanged": false
+      },
+      "limitation": "A pinned empty response proves parser/contract handling, not that a live Qdrant collection has no record matching the exact filter."
+    },
+    {
+      "path": "backups/bale_crm_2_t282_execution2613_n1_unsupported_domain_2026-10-15.json",
+      "sha": "ae17fded65514bc33df82f26bdf8f23a85283433",
+      "testId": "T282-N1",
+      "executionId": "2613",
+      "result": "PASS",
+      "passedAssertions": 4,
+      "totalAssertions": 4,
+      "failures": [],
+      "ranNodes": [
+        "Product Search Webhook",
+        "Validate Product Search Request"
+      ],
+      "safety": {
+        "allHttpNodesPinned": true,
+        "networkRequestsMade": 0,
+        "externalWrites": 0,
+        "workflowChanged": false
+      },
+      "limitation": "This proves the Product Search route rejects an unsupported domain. It does not create or test a policy_catalog retrieval adapter."
+    }
+  ],
+  "totals": {
+    "cases": 8,
+    "assertions": 52,
+    "passed": 52,
+    "failed": 0,
+    "allTestLedgersPass": true
+  },
+  "overallFinding": "PASS for request/filter construction and parsing under pinned responses; PARTIAL for R282 because actual Qdrant matching/exact no-match remains untested. All HTTP nodes were pinned in each run; the query branch was exercised, while HTTP Qdrant1 upsert did not run on positive search cases.",
+  "safety": {
+    "productIndexerDefinitionUnchanged": true,
+    "mainWorkflowInactive": true,
+    "mainWorkflowUnpublished": true,
+    "mainWorkflowVersionUnchanged": true,
+    "noLiveHttpRequests": true,
+    "noExternalWrites": true,
+    "noPublication": true
+  },
+  "limitation": "The empty case proves the parser preserves a pinned empty response and the query builder retains the exact sentinel filter; it does not prove a live Qdrant collection has no matching record. No semantic ranking or index freshness conclusion can be drawn from pinned responses."
+}
