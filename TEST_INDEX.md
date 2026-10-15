@@ -1,3 +1,22 @@
+## Latest checkpoint — T-264 PASS: two-part answer across workspace and course_session (Execution 2577)
+
+- PASS 15/15. Static records: `SYNTH-WS-R1.Hourly_Rate=250000` with `تومان در ساعت`; `SYNTH-COURSE-R1.Available_Seats=7` with `نفر`. Both requested fields covered, source IDs/fields attributed by domain, Guard passed; no live retrieval or sender.
+- Cleanup PASS: 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact baseline parity. Evidence in four `backups/bale_crm_2_t264_*` snapshots.
+
+## Prior checkpoint — T-263 PASS: planner-positive routing control (Execution 2576)
+
+- PASS 10/10; business request reached Planner Agent and gated Knowledge Builder; no task generation/lookup. Cleanup/branch order verified. Evidence in four `backups/bale_crm_2_t263_*` files.
+
+## Prior checkpoint — T-262 PASS: greeting-only direct_reply path (Execution 2575)
+
+- PASS 14/14; `سلام` produced «سلام، در خدمتم.» without Knowledge Builder/retrieval/sender. Cleanup PASS, planner-positive control subsequently passed at T-263.
+
+## Prior checkpoint — T-261 PARTIAL FAIL / T-260 PARTIAL FAIL (Executions 2574/2573)
+
+- T-260 classification was correct but produced no response. T-261's attempted formatter returned a stale unrelated input and ran the Knowledge Builder/Answer System branch. These are diagnostic failures retained in the index; T-262 verified the corrected route.
+
+## Next checkpoint — T-265: booking/capability claim boundary for course-session availability (Acceptance item 10)
+
 ## Latest checkpoint — T-259 PASS: required retrieval error no-match claim scrubbed deterministically (Execution 2572)
 
 - PASS 15/15. Synthetic service status error + Writer no-match language; Response Guard replaced the sentence with an explicit error/uncertainty statement, preserved not-unavailable disclaimer, `unable_to_verify`, unresolved request, and review_required.
