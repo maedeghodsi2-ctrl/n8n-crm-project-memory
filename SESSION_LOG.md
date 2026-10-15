@@ -1,3 +1,14 @@
+## T-266 — PASS (Execution 2579; 2026-10-15)
+
+- PASS 16/16. Same synthetic T-265 fixture: user asked to reserve three seats, only source fact was `Available_Seats=7`, and booking/reservation/payment/scheduling capabilities were explicitly false. Guard kept the source-backed seven-seat fact and appended a plain disclosure that this workflow only reports availability and did not make a reservation. `answer_status=partial`, unresolved `booking_request`, Guard `review_required`, diagnostic `unsupported_booking_action_not_supported`.
+- Generic capability-based Guard branch added; no booking action/API, sender, live retrieval or external write. Cleanup PASS at `803b63c7-ef76-4456-9c65-09ce840370e7`: inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, exact connection parity, only intended Response Guard node differs.
+- Evidence: `backups/bale_crm_2_t266_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t266_preexecution_booking_capability_guard_2026-10-15.json`; `backups/bale_crm_2_t266_execution2579_precleanup_2026-10-15.json`; `backups/bale_crm_2_t266_execution2579_postcleanup_2026-10-15.json`.
+
+## T-265 — PARTIAL FAIL (Execution 2578; 2026-10-15)
+
+- PASS 12/14. Availability fact `Available_Seats=7` was correct and attributed, but booking intent was silently omitted: no disclosure that reservation is unsupported; answer status incorrectly remained `complete` with no unresolved booking request. Fixed by T-266.
+- Evidence: `backups/bale_crm_2_t265_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t265_preexecution_booking_capability_2026-10-15.json`; `backups/bale_crm_2_t265_execution2578_precleanup_2026-10-15.json`; `backups/bale_crm_2_t265_execution2578_postcleanup_2026-10-15.json`.
+
 ## T-264 — PASS (Execution 2577; 2026-10-15)
 
 - PASS 15/15 across `workspace` and `course_session` using only static synthetic source data. Returned `Hourly_Rate=250000 تومان در ساعت` for `SYNTH-WS-R1` and `Available_Seats=7 نفر` for `SYNTH-COURSE-R1`. Correct per-domain evidence IDs/fields; answer complete; Guard passed; no extra capacity/time assertion.
