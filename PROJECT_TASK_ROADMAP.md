@@ -1,6 +1,6 @@
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after T-282 filter-builder matrix and T-281 safety audit.
+Updated: 2026-10-15 after T-283 evidence-based acceptance closeout.
 
 ## Executive progress snapshot
 
@@ -9,7 +9,7 @@ Updated: 2026-10-15 after T-282 filter-builder matrix and T-281 safety audit.
 - **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, plus Retrieval areas B, C and D. Gate 13 and Retrieval E have scoped fixed-comparison PASS from T-279; Retrieval A is a historical snapshot-bounded PASS from T-280.
 - **Executable base-phase tasks defined:** 10 (R-274 through R-283); six PASS (R-274, R-275, R-277, R-279, R-280, R-283), three PARTIAL (R-276, R-281, R-282), one BLOCKED (R-278), zero IN_PROGRESS.
 - **BLOCKED / NOT_STARTED at acceptance-group level:** No entire goal group is wholly BLOCKED or NOT_STARTED; five goal groups remain PARTIAL. R-283 documentation/evidence reconciliation is complete; residual execution-level limits remain explicit.
-- **Progress calculation:** 13 ÷ 18 = 72.2% of goal groups have at least scoped passing evidence (11 Answer System gates + Retrieval A and E); 5/18 remain PARTIAL. Task status is distinct: 5/10 PASS, 3/10 PARTIAL, 1/10 BLOCKED, 1/10 IN_PROGRESS. Neither ratio is production readiness.
+- **Progress calculation:** 13 ÷ 18 = 72.2% of goal groups have at least scoped passing evidence (11 Answer System gates + Retrieval A and E); 5/18 remain PARTIAL. Task status is distinct: 6/10 PASS, 3/10 PARTIAL, 1/10 BLOCKED, 0/10 IN_PROGRESS. Neither ratio is production readiness.
 - **Main dependencies:** R-278 remains BLOCKED because no additional-domain adapter exists; R-281 remains PARTIAL because safe live top-3/top-10 expansion is unavailable; R-282 remains PARTIAL because 52/52 pinned builder/parser assertions do not prove live Qdrant behavior. R-276 parent-caller testing likewise needs supported HTTP isolation. No further live test is safe until a read-only n8n state refresh succeeds and a supported invocation boundary is confirmed.
 - **Highest-value next action:** perform a read-only refresh of the main workflow state when the n8n connector responds, then select a test only if a safe supported route is available. Do not unpin HTTP, invoke parent callers with live gateways, or invent an extra-domain adapter.
 
@@ -225,4 +225,4 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 
 Current clean main workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, original routes restored and Response Guard disconnected. T-277 PASS 35/35; T-279 scoped PASS; T-280 historical snapshot PASS. T-278 BLOCKED. T-281 and T-282 PARTIAL; T-282 evidence is summarized in `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`.
 
-**Next operation:** R-283/T-283: reconcile the 18 acceptance groups and 10 roadmap tasks, create `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`, verify GitHub read-back, and state clearly that closeout is not production authorization.
+**Next operation:** Use `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` as the bounded readiness record. A fresh n8n workflow read-back returned an internal tool error during this continuation; the last recorded main checkpoint is version `559539c0-c563-432d-8aca-3a7d1e2afb6d` (inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected). Re-verify read-only before deciding whether a safe residual task can run.
