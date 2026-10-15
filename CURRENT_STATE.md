@@ -1,4 +1,12 @@
-## Latest checkpoint — T-270 PASS: six explicit fields covered once across workspace and course_session (Execution 2583; 2026-10-15)
+## Latest checkpoint — T-271 PASS: eight-part long/multipart request covered without duplication (Execution 2584; 2026-10-15)
+
+- One long Persian request contained eight explicit facts across two configured domains: workspace Name, Hourly_Rate, Capacity, Facilities; course_session Session_Name, Available_Seats, Capacity, Starts_At.
+- **PASS 21/21 assertions.** Every part was covered exactly once with correct field value/unit. Workspace evidence: `SYNTH-WS-T271-R1`; course evidence: `SYNTH-COURSE-T271-R1`. Room capacity 8, course total capacity 16, and open seats 7 stayed distinct; start time remained exactly `جمعه ۱۷:۰۰`. Answer status `complete`, Guard `passed`.
+- Only TEMP→Answer System through Response Guard ran. No Knowledge Builder, live retrieval, integrations, CRM/Sheets/Qdrant write or sender ran.
+- Cleanup PASS at version `2b0f762a-f8d4-4e1f-b273-0a546b691a0c`, updated `2026-10-15T09:46:32.564Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with T-270 clean baseline; original input/routes and all Guard fixes retained.
+- Evidence: `backups/bale_crm_2_t271_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t271_preexecution_eight_part_long_request_2026-10-15.json`; `backups/bale_crm_2_t271_execution2584_precleanup_2026-10-15.json`; `backups/bale_crm_2_t271_execution2584_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-270 PASS: six explicit fields covered once across workspace and course_session (Execution 2583; 2026-10-15)
 
 - Reused static synthetic records in two configured domains. Six requested fields: workspace `Hourly_Rate=250000` (`تومان در ساعت`), `Capacity=8`, `Facilities=[وایت‌برد، نمایشگر]`; course_session `Available_Seats=7`, `Capacity=16`, `Starts_At=جمعه ۱۷:۰۰`.
 - **PASS 20/20 assertions** on actual Execution 2583. All six parts were covered exactly once; workspace evidence `SYNTH-WS-T270-R1` and course-session evidence `SYNTH-COURSE-T270-R1` both cited with all respective fields. Room capacity (8), course total capacity (16), and open seats (7) remained distinct. `answer_status=complete`; Guard `passed`.
