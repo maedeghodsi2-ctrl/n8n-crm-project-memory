@@ -1,12 +1,12 @@
 # CURRENT STATE — n8n CRM
 
-## Latest checkpoint — T-249 prepared but BLOCKED before staging: n8n MCP read operations failing internally (2026-10-14)
+## Latest checkpoint — T-249 PASS: case-insensitive target-prefixed relation keys map to canonical service filters; cleanup verified (Execution 2561; 2026-10-14)
 
-- T-248 remains the last completed, live-verified test: Execution 2559 PASS 13/13; NFKC full-width alias values canonicalized; cleanup PASS at live version `f9241767-8092-47a8-a445-49dc039d3dec`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and original routes restored.
-- T-249's clean pretest snapshot records version `f9241767-8092-47a8-a445-49dc039d3dec`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, with no T-249 execution as of that snapshot. Snapshot: `backups/bale_crm_2_t249_pretest_live_snapshot_2026-10-14.json`.
-- In this continuation, live n8n reads (`get_workflow_details`, `search_executions`, `search_workflows`) repeatedly returned internal tool errors. No live writes and no T-249 execution were attempted because current live version/history could not be verified.
-- Exact synthetic fixture and assertions are saved in `backups/bale_crm_2_t249_fixture_blueprint_2026-10-14.json`. It tests uppercase target-prefixed relation fields `SERVICE_CATALOG_CATEGORY` and `SERVICE_CATALOG_CAR` mapping to `category` and `car`, preserving explicit `related_product="قطعه مرتبط D2"`.
-- Next action: retry live workflow and execution-history reads. Do not stage or execute unless live still exactly matches the clean T-249 baseline. If the n8n tool continues failing, keep the workflow untouched and record BLOCKED; do not infer that the snapshot proves current live state.
+- Recovered from the earlier n8n MCP read interruption. A related exploratory Execution 2560 ran the same alias behavior with stale T244 fixture metadata; it is recorded separately and is not treated as official T249. The official test then ran the exact saved `synthetic-t249` fixture.
+- Execution 2561 succeeded (2026-10-15T03:52:52.024Z–03:52:53.046Z UTC). Enforcer mapped `SERVICE_CATALOG_CATEGORY="سرویس عمومی"` → canonical `category="سرویس عمومی"`, and `SERVICE_CATALOG_CAR="مدل X7"` → canonical `car="مدل X7"`; it preserved explicit `related_product="قطعه مرتبط D2"`.
+- **PASS — all 10 blueprint assertions.** Exactly one `service_catalog|required` task, no raw uppercase keys, no unsupported filters, no downstream nodes executed; last node was Enforce Configured Relation Filters.
+- Official pre-execution snapshot: `backups/bale_crm_2_t249_preexecution_case_insensitive_target_prefix_2026-10-14.json`; pre-cleanup output/input evidence: `backups/bale_crm_2_t249_execution2561_precleanup_2026-10-14.json`; post-cleanup full snapshot: `backups/bale_crm_2_t249_execution2561_postcleanup_2026-10-14.json`. The separate exploratory run files are `backups/bale_crm_2_t249_related_probe_execution2560_precleanup_2026-10-14.json` and `backups/bale_crm_2_t249_related_probe_execution2560_postcleanup_2026-10-14.json`.
+- **Cleanup PASS:** final live version `8a74984b-7325-45ec-9ab0-0aec92476c37`, updatedAt `2026-10-15T03:54:09.337Z`; 72 nodes / 90 connections; all node objects and connections exactly match the clean T249 baseline; workflow inactive/unpublished, zero triggers, TEMP nodes disabled, original TEMP code and routes restored, `If.main` order restored, Switch outputs 3 and 5 fail-closed, Response Guard outbound disconnected.
 
 ## Prior checkpoint — T-248 PASS: NFKC full-width alias values collapse; cleanup verified (Execution 2559; 2026-10-14)
 
