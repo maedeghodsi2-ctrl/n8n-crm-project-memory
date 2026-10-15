@@ -2,7 +2,13 @@
 
 T-277 passed 35/35 independent assertions across three fixed four-part synthetic cases. In all cases the `course_session` record `SYNTH-COURSE-T267-R1` retained `Available_Seats=7` and `Starts_At=جمعه ۱۷:۰۰`, attributed to the correct fields. T277-1 / Execution 2602: workspace error + course success, answer partial / Guard review_required, workspace fields and error context unresolved, error not converted to no-match. T277-2 / Execution 2603: valid-empty workspace + course success; empty remained distinct from error and did not imply actual service unavailability. T277-3 / Execution 2604: workspace partial/truncated (2 candidates, 1 included, 1 omitted) + course success; all four source values returned once with partial disclosure and review_required Guard. Cleanup restored exact node/connection parity; the workflow remains inactive/unpublished, TEMP disabled and Response Guard disconnected. Evidence is indexed in `PROJECT_TASK_ROADMAP.md`.
 
-## Next acceptance probe — T-278: configuration-driven genericity on an additional configured domain
+## Next acceptance probe — T-282: exact structured-filter matrix with pinned retrieval responses
+
+Use the existing Product Indexer in test mode only; do not edit or publish it. Pin every HTTP Request node, especially the HTTP Qdrant PUT/upsert node, so no real network request or data write can occur. Verify exact outgoing Product/Service filter keys and operators in `Default Data Loader1`, parser counts/IDs under pinned responses, and one supported exact-filter empty result. An unsupported domain on the product-only route should fail closed. These tests establish request construction/parser behavior only; do not claim live Qdrant match/ranking/freshness.
+ 
+---
+
+## Historical probe — T-278 BLOCKED: no existing additional-domain adapter
 
 Inspect existing `policy_catalog` configuration and T-256 / Execution 2568 evidence, then establish which non-Product/Service domain adapter is actually configured and safe to invoke in a synthetic isolated test. Do not add a domain/adapter or rely on a fixture-only schema. Verify field mapping, aliases, units, relations and fail-closed unsupported-filter behavior from existing configuration.
 
