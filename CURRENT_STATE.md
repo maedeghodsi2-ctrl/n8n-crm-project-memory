@@ -1,3 +1,35 @@
+## Latest checkpoint — T-264 PASS: two-part request answered across configured nonstandard domains (Execution 2577; 2026-10-15)
+
+- Used only static synthetic source rows for two independent domains: `workspace` (`SYNTH-WS-R1`, `Hourly_Rate=250000`, unit `تومان در ساعت`) and `course_session` (`SYNTH-COURSE-R1`, `Available_Seats=7`, unit `نفر`).
+- **PASS 15/15.** Final answer: «نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است و کلاس سفالگری عصر جمعه 7 نفر جای خالی دارد.» Each sub-answer is separately attributed to the correct domain/record/field; answer status complete, Guard passed, both requested parts covered, no unrequested capacity/time claim.
+- No Knowledge Builder, Qdrant/Sheets/CRM lookup, integration, or sender node ran; Response Guard remains disconnected from any external send path. This is answer-layer synthetic acceptance, not proof of live source availability.
+- Cleanup PASS at version `b64600cd-6aaa-46bd-b808-9d76a5986c99`, updated `2026-10-15T09:01:29.651Z`: inactive/unpublished, triggerCount=0, 72 nodes / 91 edges; TEMP nodes disabled, original TEMP input restored; exact node and connection parity with T-263 clean snapshot; planner and direct_reply branches/order restored.
+- Evidence: `backups/bale_crm_2_t264_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t264_preexecution_generic_multipart_answer_2026-10-15.json`; `backups/bale_crm_2_t264_execution2577_precleanup_2026-10-15.json`; `backups/bale_crm_2_t264_execution2577_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-263 PASS: planner-positive routing control after direct_reply gate (Execution 2576; 2026-10-15)
+
+- **PASS 10/10.** A normal Persian product-price request classified as `planner/business_request`, reached Planner Agent and the gated Knowledge Builder, while no task generation or actual lookup ran. This confirms T-262's greeting-only branch correction did not break the normal planner path.
+- Cleanup PASS: exact T-262 node/connection baseline restored; inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled; Merge1 input order, planner branch order, Knowledge Builder path and Response Guard disconnection verified.
+- Evidence: `backups/bale_crm_2_t263_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t263_preexecution_planner_gate_2026-10-15.json`; `backups/bale_crm_2_t263_execution2576_precleanup_2026-10-15.json`; `backups/bale_crm_2_t263_execution2576_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-262 PASS: greeting-only request gets a safe reply without Knowledge Builder (Execution 2575; 2026-10-15)
+
+- **PASS 14/14.** Input `سلام` classified as `direct_reply/casual_message`; output «سلام، در خدمتم.»; no retrieval/lookup, Knowledge Builder or sender path. Guard passed; temporary direct_reply route and planner gate were retained after cleanup.
+- Cleanup PASS at the T-262 clean state with original TEMP caller input and Merge1 input order restored, inactive/unpublished, 72 nodes, TEMP disabled, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t262_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t262_preexecution_direct_reply_normalization_2026-10-15.json`; `backups/bale_crm_2_t262_execution2575_precleanup_2026-10-15.json`; `backups/bale_crm_2_t262_execution2575_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-261 PARTIAL FAIL: direct_reply formatter output stale and unnecessary answer path ran (Execution 2574; 2026-10-15)
+
+- The formatter output was the unrelated original `100001 / Castrol میخوام / gholi` item, not the synthetic greeting; Knowledge Builder and Answer System agents also ran. This was not accepted as a greeting-path PASS.
+- Cleanup restored the intended nodes but initially detected a `Merge1` input-order mismatch. T-262 subsequently normalized the direct_reply route and reverified the intended graph/route contract.
+- Evidence: `backups/bale_crm_2_t261_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t261_preexecution_direct_reply_route_2026-10-15.json`; `backups/bale_crm_2_t261_execution2574_precleanup_2026-10-15.json`; `backups/bale_crm_2_t261_execution2574_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-260 PARTIAL FAIL: classifier chose direct_reply but no reply was produced (Execution 2573; 2026-10-15)
+
+- Input `سلام` classified correctly as `direct_reply/casual_message`, but execution stopped at `If` and emitted no user reply. T-261/T-262 pursued and verified the reply route.
+- Cleanup was not fully connection-parity clean at T-260; subsequent T-262/T-263 cleanups restored and verified the branch/edge ordering.
+- Evidence: `backups/bale_crm_2_t260_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t260_preexecution_greeting_classifier_branch_2026-10-15.json`; `backups/bale_crm_2_t260_execution2573_precleanup_2026-10-15.json`; `backups/bale_crm_2_t260_execution2573_postcleanup_2026-10-15.json`.
+
 ## Latest checkpoint — T-259 PASS: deterministic retrieval-error wording guard verified (Execution 2572; 2026-10-15)
 
 - Reused synthetic service-only `retrieval.status="error"` / `result_count=0` input. Writer emitted a sentence saying information for the service was not found in current data despite the retrieval error.
