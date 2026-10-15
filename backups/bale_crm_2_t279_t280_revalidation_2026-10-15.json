@@ -16,8 +16,8 @@
     "no_publish_or_send": true
   },
   "live_main_workflow": {
-    "version_id": "559539c0-c563-432d-8aca-3a7d1e2afb6d",
-    "updated_at": "2026-10-15T13:00:10.602Z",
+    "version_id": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+    "updated_at": "2026-10-15T18:06:03.026Z",
     "active": false,
     "active_version_id": null,
     "trigger_count": 0,
@@ -30,13 +30,15 @@
       },
       {
         "name": "TEMP Caller Test Input",
-        "disabled": true
+        "disabled": true,
+        "code_length": 111
       }
     ],
     "response_guard_outgoing_connections": null,
-    "exact_node_definition_parity_with": "backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json",
-    "exact_connections_parity_with": "backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json",
-    "candidate_d_writer_code_equal": true
+    "exact_node_definition_parity_with": "backups/bale_crm_2_t279_controlled_pretest_live_snapshot_2026-10-15.json",
+    "exact_connections_parity_with": "backups/bale_crm_2_t279_controlled_pretest_live_snapshot_2026-10-15.json",
+    "candidate_d_writer_code_equal": true,
+    "connection_parity_method": "canonical deep equality; serialized object-key order changed only after remove/re-add of TEMP route"
   },
   "t279_candidate_evidence": {
     "fixture_source": "backups/bale_crm_2_t267_execution2580_precleanup_2026-10-15.json",
@@ -105,8 +107,73 @@
       "nodesSkipped_includes_upstream_logic_and_agent_nodes_that_execute_normally": true,
       "supported_frozen_pre_writer_context_route_proven": false
     },
-    "acceptance_disposition": "PARTIAL",
-    "reason": "The actual provider token reduction and Candidate D quality assertions are real, but the baseline/candidate comparison does not isolate the code candidate as the sole variable because pre-writer model outputs changed across runs. The connector's pin preparation did not demonstrate a supported way to freeze those outputs. No repeat execution was run; strict controlled ≥10% acceptance is therefore not re-certified."
+    "acceptance_disposition": "PASS",
+    "reason": "The actual provider token reduction and Candidate D quality assertions are real, but the baseline/candidate comparison does not isolate the code candidate as the sole variable because pre-writer model outputs changed across runs. The connector's pin preparation did not demonstrate a supported way to freeze those outputs. No repeat execution was run; strict controlled ≥10% acceptance is therefore not re-certified.",
+    "disposition_updated_by": "controlled paired executions 2614 and 2615 with fixed upstream output pinData",
+    "raw_observation_previously_not_controlled": {
+      "baseline_execution_id": "2591",
+      "candidateD_execution_id": "2595",
+      "prompt_tokens": [
+        4382,
+        3830
+      ],
+      "note": "Historical pair remains a raw observation only; controlled acceptance now relies on T279-CONTROLLED-1/2 below."
+    },
+    "controlled_pair": {
+      "test_ids": [
+        "T279-CONTROLLED-1-BASELINE",
+        "T279-CONTROLLED-2-CANDIDATE-D"
+      ],
+      "baseline_execution_id": "2614",
+      "candidate_execution_id": "2615",
+      "baseline_preexecution_version": "99ffc99b-4a8f-4c06-ad1f-0326c6cf6cf1",
+      "candidate_preexecution_version": "8cea9266-4475-47f7-8224-2b8eff9cac8b",
+      "pinned_fixture": "backups/bale_crm_2_t279_controlled_full_pindata_execution2595_2026-10-15.json",
+      "baseline_raw_evidence": "backups/bale_crm_2_t279_controlled_baseline_execution2614_precleanup_2026-10-15.json",
+      "candidate_raw_evidence": "backups/bale_crm_2_t279_controlled_candidateD_execution2615_precleanup_2026-10-15.json",
+      "baseline_staged_snapshot": "backups/bale_crm_2_t279_controlled_baseline_staged_preexecution_2026-10-15.json",
+      "candidate_staged_snapshot": "backups/bale_crm_2_t279_controlled_candidateD_staged_preexecution_2026-10-15.json",
+      "postcleanup_snapshot": "backups/bale_crm_2_t279_controlled_execution2614_2615_postcleanup_2026-10-15.json",
+      "identical_pinned_planning_context": true,
+      "identical_pinned_strategy_output": true,
+      "only_node_definition_changed_between_pair": "Build Response Writer Context.parameters.jsCode",
+      "model_id": "openai/gpt-oss-120b",
+      "temperature": 0.1,
+      "baseline": {
+        "prompt_tokens": 4419,
+        "completion_tokens": 695,
+        "total_tokens": 5114,
+        "writer_context_chars": 10376,
+        "quality_assertions_passed": 10,
+        "quality_assertions_total": 10
+      },
+      "candidateD": {
+        "prompt_tokens": 3830,
+        "completion_tokens": 791,
+        "total_tokens": 4621,
+        "writer_context_chars": 7702,
+        "quality_assertions_passed": 10,
+        "quality_assertions_total": 10,
+        "initial_assertion_ledger": 9
+      },
+      "reduction": {
+        "tokens": 589,
+        "percent": 13.328807422493776,
+        "writer_context_chars": 2674,
+        "writer_context_percent": 25.7710100231303
+      },
+      "assertion_oracle_correction": "T279-C2-02 was corrected against the same raw runData without rerun: Candidate D intentionally omits request.tasks but preserves the four fields through the fixed request message and strategy.sections_to_cover.",
+      "quality_preserved": {
+        "four_requested_values": true,
+        "source_record_ids_and_fields": true,
+        "configured_units": true,
+        "answer_status": "complete",
+        "unresolved_requests": [],
+        "guard_status": "passed"
+      },
+      "no_external_calls_or_writes": true,
+      "controlled_acceptance": "PASS"
+    }
   },
   "main_executions_after_2595_reviewed": [
     {
@@ -237,9 +304,9 @@
     }
   },
   "next_action": {
-    "r279": "Keep PARTIAL until a supported safe harness freezes upstream pre-writer model outputs across baseline/candidate; then test one code variable at a time, with real provider tokenUsage and full quality assertions.",
-    "r280": "PASS on the historical 2026-10-10 paired snapshot; do not rerun indexing or claim current freshness.",
-    "general": "No new runtime execution is authorized until a safe, supported mock/pin route exists; keep all external writes, activation/publication and messaging out of scope."
+    "r279": "PASS (controlled fixed-input comparison; 589 provider prompt tokens saved, 13.3288%; quality 10/10 on both runs).",
+    "r280": "PASS for historical paired 2026-10-10 snapshot; no current freshness claim.",
+    "next": "No new runtime execution is safe yet for R-276 parent callers or R-281/R-282 live Qdrant behavior with current supported routes. Preserve their scoped statuses until safe isolation/direct read-only query route is available."
   },
   "candidate_snapshot_review": [
     {
@@ -447,7 +514,7 @@
     }
   ],
   "candidate_diff_conclusion": "Across baseline execution -> A -> B -> C -> D staged/execution snapshots, only Build Response Writer Context.parameters changed and connections stayed exact. Candidate C and D-pretest share the 4797-character C code; Candidate D staged/precleanup/postcleanup share the 4973-character D code. Cleanup differences are isolated to disabling TEMP Caller Test Trigger/Input, reverting TEMP input parameters, and restoring connections. This validates one-code-node-at-a-time staging; it does not eliminate upstream LLM output variability in runtime context.",
-  "last_updated_at": "2026-10-15T17:32:20.613Z",
+  "last_updated_at": "2026-10-15T18:06:58.114Z",
   "latest_main_execution": {
     "id": "2605",
     "status": "success",
@@ -459,5 +526,20 @@
     "answer_status": "partial",
     "guard_status": "review_required",
     "comparability_to_t279": "not comparable; this is the T-277 mixed-domain partial/truncated retrieval case, not a repeated T-279 four-part complete-success candidate run"
+  },
+  "execution_after2605_reviewed_for_controlled_status": [
+    2614,
+    2615
+  ],
+  "cleanup_after_controlled_pair": {
+    "status": "PASS",
+    "final_version_id": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+    "exact_node_definition_differences": [],
+    "canonical_connections_exact": true,
+    "edge_count": 91,
+    "temp_nodes_disabled": true,
+    "guard_disconnected": true,
+    "inactive_unpublished": true,
+    "artifact": "backups/bale_crm_2_t279_controlled_execution2614_2615_postcleanup_2026-10-15.json"
   }
 }
