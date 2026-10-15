@@ -1,15 +1,13 @@
-# NEXT ACTION — T-258: service-only retrieval error remains distinct from empty
+# NEXT ACTION — T-260: greeting-only message avoids retrieval and reaches a safe reply
 
 ## Latest verified state
 
-T-257 PASS (Execution 2569), 13/13, closed the service-only branch of Answer System acceptance matrix item 4. Static retrieval envelope had only service requested, status `empty`, result_count 0, no service records. Final answer truthfully reported no matching record in current data and explicitly avoided claiming the service is unavailable. `answer_status=unable_to_verify`, covered empty, unresolved service record existence, no invented price/duration. The answer path ended at Response Guard without live retrieval or external writes.
+T-259 PASS (Execution 2572), 15/15. A required service retrieval `error` with zero records and a Writer no-match phrase was passed through the Answer System. Response Guard replaced the no-match sentence with an explicit retrieval-error/uncertainty statement, preserved the disclaimer that this does not mean the service is unavailable, retained `answer_status=unable_to_verify` and unresolved request, and set `review_required`. The new scrub-branch diagnostic/check appeared in output.
 
-Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `d6078828-415e-46a2-8c35-0919459ce86a`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, both TEMP nodes disabled, exact node/connection parity with the T-256 baseline. Evidence lives in the four T-257 snapshot/evidence files.
+Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `16b50354-56b7-4f92-b473-7beab8fa20ba`, 72 nodes / 90 edges, inactive/unpublished, zero triggers, both TEMP disabled, exact connection parity; only the intended Response Guard code differs from the T-258 clean baseline. T-252 and T-254 Enforcer fixes remain intact.
 
-## Goal and test hypothesis
+## Next goal, not arbitrary test count
 
-Continue against the defined goals rather than an arbitrary execution count. T-258 covers Answer System acceptance matrix item 5, whose existing proof is product-scoped: a service-only `retrieval.domains.service.status="error"`, zero records, explicit synthetic lookup error must remain distinguishable from `empty`, be honestly disclosed as a retrieval failure, not be converted to “no matching record” as if the query completed, and must not imply the service is unavailable. Require `answer_status=unable_to_verify` (or another explicitly correct incomplete state), empty coverage, a service-related unresolved request, and no invented price/duration. Use the Answer System synthetic harness only; do not invoke any lookup, write, sender or production path. First inspect T-084/T-117 evidence and exact service error contract, create fresh pretest snapshot, run once, capture raw outputs, cleanup, and verify exact graph parity.
+Answer System acceptance matrix item 9 remains PARTIAL. T-099/T-105/T-132 evidence mentions the greeting-only path and a possible disconnected direct-reply output. Before staging anything, inspect those recorded executions and current live graph. Choose a single synthetic greeting test that proves a safe response is returned without retrieval/lookup agents running; do not invoke downstream sender, publish or activate the workflow. Fresh full pretest snapshot, actual execution evidence, cleanup and graph parity are required.
 
-## Project-goal map
-
-Reference: `ACCEPTANCE_MATRIX_STATUS.md` (13 Answer System gates and Retrieval Baseline A–E). Real CRM-history resolution remains deferred until real CRM history is available; `technical_specs` remains future scope. Keep workflow inactive/unpublished and external sender disconnected.
+Matrix: `ACCEPTANCE_MATRIX_STATUS.md` (13 Answer System gates + Retrieval Baseline A–E). Do not declare completion until every PARTIAL goal is passed or explicitly accepted as a limitation. CRM history resolution remains deferred until real CRM data is available; `technical_specs` stays out of scope.
