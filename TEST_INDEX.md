@@ -1,3 +1,9 @@
+## Latest checkpoint — T-268 PARTIAL FAIL: end-to-end context reduction not demonstrated (Execution 2581)
+
+- The two nonrequested evidence placeholders were omitted and response quality remained intact on the four-part T-267 fixture. But writer-context characters grew 9540→9794 (+254); response-writer prompt tokens grew 4255→4304 (+49). LLM-generated preceding fields varied, so the size criterion is not met.
+- Change reverted. Cleanup PASS at `e5b4a8f5-399e-484a-b3d4-0b66dfbda56a`, exact node/connection parity with clean T-266 baseline, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled.
+- Evidence: four `backups/bale_crm_2_t268_*` snapshots.
+
 ## Latest checkpoint — T-267 PASS: four explicit request parts across two configured domains (Execution 2580)
 
 - PASS 20/20. `Hourly_Rate=250000 تومان در ساعت`, `Capacity=8 نفر`, `Available_Seats=7 نفر`, `Starts_At=جمعه ۱۷:۰۰`. Values were each reported once; capacity and open seats remained distinct; four parts covered with evidence IDs and fields. Guard passed.
