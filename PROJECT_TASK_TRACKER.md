@@ -1,13 +1,13 @@
 # Project Task Tracker — CRM Answer System and Retrieval Baseline
 
-Updated: 2026-10-15 after T-275 / final Execution 2590. This tracker maps unfinished work to the existing ANSWER_SYSTEM_DESIGN.md acceptance matrix and RETRIEVAL_BASELINE.md criteria. It does not introduce a new architecture.
+Updated: 2026-10-15 after T-279 / Candidate D Execution 2595. This tracker maps unfinished work to the existing ANSWER_SYSTEM_DESIGN.md acceptance matrix and RETRIEVAL_BASELINE.md criteria. It does not introduce a new architecture.
 
 ## Progress snapshot
 
-- Latest completed test: T-275 PASS, final Execution 2590, 13/13 independent assertions; raw executions 2588/2589 remain as partial diagnostic evidence, and post-cleanup state is verified. Next task: T-279.
-- Answer System acceptance: 10 of 13 gates have positive scoped passing evidence; gates 10, 12 and 13 remain explicitly PARTIAL. “10/13” is evidence coverage on representative scenarios, not a project-completion percentage.
-- Retrieval Baseline: all five areas A–E have evidence, but broader closure is constrained by snapshot boundaries, representative query/filter samples, genericity limits and lack of a controlled token-based context comparison.
-- Workflow safety: bale_crm 2 / 5JoiNHqrA5YFLnYS remains inactive and unpublished; clean version 1fc849ae-b96e-4ab8-8176-2065dbac4e30, 72 nodes / 91 edges, TEMP nodes disabled, Response Guard outbound disconnected.
+- Latest completed test: T-279 PASS, Candidate D Execution 2595, 9/9 independent assertions; provider Writer prompt tokens 4,382→3,830 (−12.60%), quality assertions passed, and live/post-cleanup graph parity verified. Next task: T-280.
+- Answer System acceptance: 11 of 13 gates now have positive scoped passing evidence; gates 10 and 12 remain PARTIAL. Gate 13 passed the controlled T-279 comparison on a fixed four-part request; this is not universal performance coverage. “10/13” is evidence coverage on representative scenarios, not a project-completion percentage.
+- Retrieval Baseline: all five areas A–E have evidence; A is snapshot-bounded and B/C/D remain partial for breadth, while E now passes a fixed provider-token comparison under T-279. Broader source/index and semantic/query coverage limitations remain.
+- Workflow safety: `bale_crm 2` / `5JoiNHqrA5YFLnYS` remains inactive/unpublished at version `600eb1c8-c4db-4d9b-903e-a69a08ca1226`, 72 nodes / 91 edges, zero triggers, TEMP nodes disabled, original test/Knowledge Builder routes restored, Response Guard disconnected. Current graph exactly matches T-279 post-cleanup snapshot; T-275 Guard fix and T-279 Writer-context projection are intentional retained code changes.
 
 ## Status rules
 
@@ -24,6 +24,7 @@ Updated: 2026-10-15 after T-275 / final Execution 2590. This tracker maps unfini
 | T-273: missing currency unit under partial retrieval | Answer System gate 10 | DONE (scoped, 15/15) | Execution 2586; Price=89000 preserved, no unit invented, explicit missing-unit disclosure, price remains covered, price_currency_unit unresolved, answer partial / Guard review_required. Post-cleanup exact parity. Four backups/bale_crm_2_t273_* snapshots. |
 | T-274: direct inventory answer under partial retrieval | Answer System gate 10 | DONE (scoped, 10/10) | Execution 2587; recorded Inventory=4 answered and covered, evidence SYNTH-PROD-A3.Inventory, no unrelated price/currency or real-time availability claim, partial disclosure preserved. Four backups/bale_crm_2_t274_* snapshots; exact post-cleanup parity. |
 | T-275: selected service duration plus missing availability | Answer System gates 2 and 10 | DONE (scoped, final 13/13; Execution 2590) | Duration=25 دقیقه answered from Service_ID 6601; selected Availability absent while unrelated 6602 had Availability=موجود; partial/review_required; canonical unresolved `service_availability` exactly once. Executions 2588/2589 retained as PARTIAL diagnostics; Execution 2590 confirms final Guard normalization. Ten `backups/bale_crm_2_t275_*` artifacts; cleanup verified. |
+| T-279: controlled context reduction with quality preserved | Answer System gate 13; Retrieval area E | DONE (scoped, 9/9; Candidate D Execution 2595) | Provider-reported Writer prompt tokens 4,382→3,830 (−12.60%, 552 tokens); writer-context JSON 10,194→7,702 chars; all four T-267 values/units/evidence preserved, answer complete, Guard passed. Candidates A–C did not meet threshold and remain diagnostic evidence. Ten `backups/bale_crm_2_t279_*` snapshots; cleanup exact. |
 
 ## Active test backlog
 
@@ -31,8 +32,8 @@ Updated: 2026-10-15 after T-275 / final Execution 2590. This tracker maps unfini
 |---|---|---|---|---|
 
 
-| P1 | T-279 — controlled context-reduction comparison | Answer System gate 13; Retrieval area E | NEXT — T-268 did not demonstrate end-to-end reduction | Use one fixed request/fixture and capture provider-reported input tokens before/after, not only character counts. Target at least 10% fewer input tokens with no regression in covered parts, evidence attribution, unresolved state, answer status or Guard checks. If token usage is unavailable, mark BLOCKED for measurement rather than treating characters as tokens. Change one projection/prompt variable per test. |
-| P1 | T-280 — complete service source/index reconciliation | Retrieval area A | OPEN — snapshot-bounded | Compare source row count, unique Service_ID list, indexed point count and relevant indexed key fields for the same snapshot. Record missing, duplicate and mismatched IDs/fields; count equality alone is insufficient. Product IDs 1001–1020 already passed and should not be replayed unless new contradictory evidence appears. |
+
+| P1 | T-280 — complete service source/index reconciliation | Retrieval area A | NEXT — snapshot-bounded | Compare source row count, unique Service_ID list, indexed point count and relevant indexed key fields for the same snapshot. Record missing, duplicate and mismatched IDs/fields; count equality alone is insufficient. Product IDs 1001–1020 already passed and should not be replayed unless new contradictory evidence appears. |
 | P2 | T-276 — caller-level retrieval error/empty matrix | Answer System gate 5; Retrieval areas B/C | OPEN — caller coverage incomplete | Enumerate each in-scope product/service lookup caller and run controlled synthetic success, empty and error cases where meaningful. Verify that error never collapses into valid no-match, fabricated result or out-of-stock/unavailable claim. No real customer writes or sender path. Explicitly mark CRM-history and future technical_specs cases deferred where appropriate. |
 | P2 | T-277 — expand mixed-domain partial/error permutations | Answer System gates 3 and 6 | OPEN — current examples pass, combinations are sampled | Reuse synthetic ground-truth rows and cover complementary combinations: domain A success while domain B returns error, empty or partial. Each successful fact stays correctly attributed; failed facts stay unresolved; there is no false global success/no-match. Avoid replaying accepted exact fixtures unless used as a control. |
 | P2 | T-278 — genericity on an additional configured domain | Answer System gate 12; Retrieval area D | OPEN — partial | Confirm aliases, fields, units and relation rules are configuration-driven end-to-end, not just in Enforcer. Use a configured synthetic domain not already covered by T-264/T-256; assert no product/service-specific keys or wording leak into output. |
@@ -56,12 +57,12 @@ Updated: 2026-10-15 after T-275 / final Execution 2590. This tracker maps unfini
 | Gate 10 — currency, inventory, duration/availability and capability boundaries | PARTIAL; currency-unit, direct-inventory, and tested service-field branches pass | T-275 confirms a mixed duration-present/availability-missing request and canonical unresolved state; T-266 covers the no-claim/no-booking boundary. Broader variants remain sample-bounded. |
 | Gate 11 — multipart coverage and low duplication | PASS on representative 2/4/6/8-part cases; truncation replay passes | Existing T-264/T-267/T-270/T-271/T-272 are controls; do not duplicate without a changed variable. |
 | Gate 12 — varied language/structure and no domain hardcoding | PARTIAL | T-278 and T-282. |
-| Gate 13 — context reduction with quality preserved | PARTIAL; T-268 did not prove reduction | T-279. |
+| Gate 13 — context reduction with quality preserved | PASS (scoped fixed four-part comparison) | T-279 Candidate D / Execution 2595: 4,382→3,830 provider prompt tokens, −12.60%; future prompts remain sample-bounded. |
 | Retrieval A — source/index coverage and freshness | Snapshot-level evidence only | T-280. |
 | Retrieval B — semantic retrieval without filters | Smoke tests pass; ranking breadth limited | T-281. |
 | Retrieval C — exact structured filters | Tested cases pass; broader matrix open | T-282. |
 | Retrieval D — config-driven relation rules/genericity | Representative domain examples pass | T-278/T-282. |
-| Retrieval E — token/context efficiency | Character proxies exist; true token + quality comparison open | T-279. |
+| Retrieval E — token/context efficiency | PASS (scoped fixed provider-token comparison) | T-279 Candidate D / Execution 2595 meets the ≥10% threshold and preserves output quality; generalization beyond the fixed fixture is not claimed. |
 
 ## Explicit scope limits
 
