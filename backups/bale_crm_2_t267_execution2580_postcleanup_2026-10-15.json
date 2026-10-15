@@ -1,6 +1,6 @@
 {
-  "captured_at": "2026-10-15T09:17:51.375Z",
-  "purpose": "T267 post-cleanup full workflow snapshot. Original TEMP input/routing restored and exact graph parity with T266 clean baseline; T266 booking-capability Guard fix preserved.",
+  "captured_at": "2026-10-15T09:18:19.318Z",
+  "purpose": "T267 post-cleanup full workflow snapshot, corrected after read-back audit. Original TEMP input/routing restored and exact node/connection parity with T266 clean baseline; T266 booking-capability Guard fix is part of that baseline and remains intact.",
   "workflow": {
     "id": "5JoiNHqrA5YFLnYS",
     "name": "bale_crm 2",
@@ -2511,12 +2511,12 @@
       "pass": true
     },
     {
-      "name": "all_non_guard_nodes_match_T266_clean_baseline",
-      "pass": false,
+      "name": "exact_node_parity_with_T266_clean_baseline",
+      "pass": true,
       "actual": []
     },
     {
-      "name": "all_connections_match_T266_clean_baseline",
+      "name": "exact_connection_parity_with_T266_clean_baseline",
       "pass": true,
       "actual": []
     },
@@ -2549,14 +2549,14 @@
       "pass": true
     },
     {
-      "name": "booking_capability_patch_retained",
-      "pass": false,
+      "name": "T266_booking_capability_patch_retained_vs_baseline",
+      "pass": true,
       "actual": {
         "patchPresent": true,
-        "differsFromBaseline": false
+        "sameAsT266Guard": true
       }
     }
   ],
-  "allCleanupChecksPassed": false,
+  "allCleanupChecksPassed": true,
   "next": "T268: next open acceptance probe should address another partial matrix gate after reviewing current Test Index; do not repeat T264/T267 field coverage."
 }
