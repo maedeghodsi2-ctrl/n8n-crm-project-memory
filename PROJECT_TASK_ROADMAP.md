@@ -1,17 +1,17 @@
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after T-283 evidence-based acceptance closeout.
+Updated: 2026-10-15 after read-only T-279/T-280 revalidation.
 
 ## Executive progress snapshot
 
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
-- **Groups with scoped positive evidence:** 13/18 (72.2% evidence coverage): 11 of 13 Answer System gates have scoped passing evidence; Retrieval A and E have scoped passes. This is goal-group evidence coverage, not production readiness.
-- **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, plus Retrieval areas B, C and D. Gate 13 and Retrieval E have scoped fixed-comparison PASS from T-279; Retrieval A is a historical snapshot-bounded PASS from T-280.
-- **Executable base-phase tasks defined:** 10 (R-274 through R-283); six PASS (R-274, R-275, R-277, R-279, R-280, R-283), three PARTIAL (R-276, R-281, R-282), one BLOCKED (R-278), zero IN_PROGRESS.
-- **BLOCKED / NOT_STARTED at acceptance-group level:** No entire goal group is wholly BLOCKED or NOT_STARTED; five goal groups remain PARTIAL. R-283 documentation/evidence reconciliation is complete; residual execution-level limits remain explicit.
-- **Progress calculation:** 13 ÷ 18 = 72.2% of goal groups have at least scoped passing evidence (11 Answer System gates + Retrieval A and E); 5/18 remain PARTIAL. Task status is distinct: 6/10 PASS, 3/10 PARTIAL, 1/10 BLOCKED, 0/10 IN_PROGRESS. Neither ratio is production readiness.
-- **Main dependencies:** Fresh read-only main-workflow refresh passed at version `559539c0-c563-432d-8aca-3a7d1e2afb6d`. R-276 parent Execute Workflow callers lack safe mock isolation; R-281 needs a direct read-only Qdrant query; R-282 is limited to pinned builder/parser evidence; R-278 lacks an existing extra-domain adapter. Keep residuals PARTIAL/BLOCKED; do not launch another runtime test until a supported safe route exists.
-- **Highest-value next action:** no new runtime execution is safe with the currently exposed tools. Preserve existing task states and resume only when a supported read-only Qdrant query or proven parent-call mock/pin isolation becomes available; repeat the live-state read before selecting that test.
+- **Groups with scoped positive evidence:** 11/18 (61.1% evidence coverage): 10 of 13 Answer System gates have scoped passing evidence; Retrieval A has a historical snapshot-bounded PASS. This is goal-group evidence coverage, not production readiness.
+- **Groups still PARTIAL:** 7/18 (38.9%): Answer System gates 10, 12 and 13, plus Retrieval areas B, C, D and E. R-279 has valid raw token/quality evidence but lacks a controlled comparison isolating the Candidate D code change; Retrieval A remains a historical snapshot-bounded PASS from T-280.
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); five PASS (R-274, R-275, R-277, R-280, R-283), four PARTIAL (R-276, R-279, R-281, R-282), one BLOCKED (R-278), zero IN_PROGRESS.
+- **BLOCKED / NOT_STARTED at acceptance-group level:** No entire goal group is wholly BLOCKED or NOT_STARTED; seven goal groups remain PARTIAL. The T-279 controlled-comparison gap is now explicit; R-283 documentation/evidence reconciliation remains complete but its counts reflect this amendment.
+- **Progress calculation:** 11 ÷ 18 = 61.1% of goal groups have scoped positive PASS evidence (10 Answer System gates + Retrieval A); 7/18 remain PARTIAL. Task status is distinct: 5/10 PASS, 4/10 PARTIAL, 1/10 BLOCKED, 0/10 IN_PROGRESS. Neither ratio is production readiness.
+- **Main dependencies:** Fresh read-only main-workflow refresh passed at version `559539c0-c563-432d-8aca-3a7d1e2afb6d`. R-279 needs a supported frozen pre-writer context route; R-276 parent Execute Workflow callers lack safe mock isolation; R-281 needs a direct read-only Qdrant query; R-282 is limited to pinned builder/parser evidence; R-278 lacks an existing extra-domain adapter. Keep residuals PARTIAL/BLOCKED; do not launch another runtime test until a supported safe route exists.
+- **Highest-value next action:** R-279 remains PARTIAL. Resume it only when a supported safe harness can freeze the relevant pre-writer model outputs for baseline/candidate comparison; otherwise do not rerun it or claim causal ≥10% savings. R-280 is already PASS for its historical paired snapshot and must not be rerun as an index operation. For R-276/R-281/R-282, preserve current limitations until their own supported safe routes exist.
 
 ## Status vocabulary
 
@@ -97,10 +97,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-279
 - **Title:** Demonstrate lower provider-reported input-token use without a response-quality regression.
 - **Project goal:** Answer System gate 13; Retrieval Baseline area E; success principles 8 and 9.
-- **Status:** PASS (scoped fixed four-part comparison; Candidate D Execution 2595; 9/9; cleanup verified)
+- **Status:** PARTIAL (raw Candidate D run passed 9/9 assertions, but strict controlled comparison is not established; cleanup verified)
 - **Existing evidence:** T-268/Execution 2581 failed its end-to-end size criterion (writer context 9540→9794 chars; reported prompt tokens 4255→4304); Task Generator and Query Builder character-proxy reductions in Retrieval Baseline; T-2191/T-2200 context gating and T-2197/T-2212 follow-up behavior.
-- **Exact gap:** Closed for the fixed four-part comparison; broader performance across future prompt shapes is not claimed.
-- **Next action:** Completed. Candidate D recorded 4,382→3,830 provider prompt tokens (−12.60%), with all requested values/evidence/status and Guard quality preserved. Candidate A/B/C remain diagnostic sub-threshold attempts. Ten `backups/bale_crm_2_t279_*` artifacts preserve baseline, candidate and cleanup evidence.
+- **Exact gap:** Candidate D measured 4,382→3,830 provider prompt tokens (−12.60%) and preserved output quality, but upstream model-generated context varied across baseline/candidates. The raw drop is observed but cannot be attributed solely to Candidate D; a supported frozen-output route was not available. No new execution was run.
+- **Next action:** Keep PARTIAL until a safe supported harness can freeze upstream pre-writer model outputs, then compare baseline and one candidate variable at a time with provider `tokenUsage.promptTokens`, all four answer parts, evidence IDs/fields, complete status, Guard passed and exact cleanup parity. Candidate A/B/C remain sub-threshold; Candidate D's 9/9 is the historical candidate run, not controlled isolation proof. Revalidation: `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json`.
 - **Definition of Done:** At least 10% fewer provider-reported input tokens on a like-for-like comparison; no loss in requested-part coverage, evidence attribution, uncertainty/unresolved handling, language/style, answer status, or Guard checks; record prompt/context bytes and token usage on both sides; if token usage cannot be obtained, set BLOCKED for measurement instead of using character count as a substitute; rollback if quality fails; cleanup parity passes.
 - **Dependencies:** Provider token usage must be readable; accepted fixed scenario and exact before snapshot required.
 - **Risk / limitation:** Character count is not token count; upstream LLM variability can invalidate an uncontrolled one-pair comparison.
@@ -151,7 +151,7 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Project goal:** All 9 success principles; all 13 Answer System gates; Retrieval Baseline A–E.
 - **Status:** PASS (documentation/evidence scope); fresh live n8n state refresh separately unverified
 - **Existing evidence:** `ACCEPTANCE_MATRIX_STATUS.md`, this roadmap, `TEST_INDEX.md`, `SESSION_LOG.md`, all linked execution and snapshot artifacts.
-- **Exact gap:** Closed for evidence reconciliation: all 18 goal groups, nine success principles, ten task states and residual limitations are recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. Five goal groups remain PARTIAL and R-278 remains BLOCKED; these are not silently marked PASS.
+- **Exact gap:** Closed for evidence reconciliation: all 18 goal groups, nine success principles, ten task states and residual limitations are recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`. Seven goal groups remain PARTIAL and R-278 remains BLOCKED; these are not silently marked PASS.
 - **Next action:** Completed and recorded in `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`, with updates to tracker, roadmap, matrix, current state, test index and next-action handoff. The fresh live workflow read failed internally and is explicitly not claimed.
 - **Definition of Done:** Every one of the 18 goal groups has a PASS/PARTIAL/BLOCKED/DEFERRED/OUT_OF_SCOPE status and linked evidence; every partial item has a concrete residual gap or explicit accepted limitation; every in-scope test has Test ID, Execution ID, assertion results, cleanup status, and baseline parity; CRM history remains deferred until real data exists; technical_specs and prohibited external actions remain out of scope; no workflow publication or real send is implied.
 - **Dependencies:** All R-274–R-282 tasks have PASS, PARTIAL or BLOCKED status with linked evidence and explicit limits.
@@ -214,15 +214,15 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 | Gate 10 — currency, inventory, duration/availability/capability | PARTIAL; T-273 currency subcase passes | R-274, R-275 |
 | Gate 11 — multipart coverage | PASS on 2/4/6/8 part and truncated examples | No redundant replay without a changed variable |
 | Gate 12 — varied structures, generic configuration | PARTIAL | R-278, R-282 |
-| Gate 13 — context reduction with preserved quality | PASS (scoped fixed comparison; generalization sample-bounded) | R-279 Candidate D met the ≥10% provider-token threshold with quality preserved. |
+| Gate 13 — context reduction with preserved quality | PARTIAL (Candidate D raw result promising; controlled causal comparison missing) | Candidate D measured −12.60% with quality preserved, but upstream model outputs varied and safe freezing is not established. |
 | Retrieval A — source/index coverage | PASS at a bounded historical snapshot; later freshness unverified | T-280 Execution 2102: paired Sheet/Qdrant raw values, 50 unique IDs 2001–2050, 550 field checks, zero mismatches. Artifact `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. |
 | Retrieval B — semantic ranking | PASS on smoke set; specificity/breadth partial | R-281 |
 | Retrieval C — exact filters | Tested cases pass; broader matrix partial | R-276, R-282 |
 | Retrieval D — config-driven relations/genericity | Representative examples pass; universal claim partial | R-278, R-282 |
-| Retrieval E — context/token efficiency | PASS (scoped fixed provider-token comparison; broader prompt coverage still sample-bounded) | R-279 Candidate D / Execution 2595. |
+| Retrieval E — context/token efficiency | PARTIAL (strict controlled comparison pending) | Candidate D / Execution 2595 reports −12.60%, but pre-writer model outputs varied across candidate runs. |
 
 ## Live checkpoint handoff
 
-Current clean main workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, original routes restored and Response Guard disconnected. T-277 PASS 35/35; T-279 scoped PASS; T-280 historical snapshot PASS. T-278 BLOCKED. T-281 and T-282 PARTIAL; T-282 evidence is summarized in `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`.
+Current clean main workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 connections, TEMP disabled, original routes restored and Response Guard disconnected. T-277 PASS 35/35; T-279 PARTIAL pending controlled isolation; T-280 historical snapshot PASS. T-278 BLOCKED. T-281 and T-282 PARTIAL; see `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json` and `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json`.
 
 **Next operation:** Use `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` as the bounded readiness record. A fresh n8n workflow read-back returned an internal tool error during this continuation; the last recorded main checkpoint is version `559539c0-c563-432d-8aca-3a7d1e2afb6d` (inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected). Re-verify read-only before deciding whether a safe residual task can run.
