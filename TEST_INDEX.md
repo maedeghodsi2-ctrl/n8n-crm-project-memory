@@ -1,3 +1,11 @@
+## Latest checkpoint — T-257 PASS: service-only empty/no-match answer (Execution 2569)
+
+- PASS 13/13 on static synthetic service-only empty result: truthful no-match disclosure; did not claim the service is unavailable; `answer_status=unable_to_verify`, covered empty, unresolved service record existence; no invented price/duration; Guard checks passed.
+- No Knowledge Builder/retrieval, CRM, Sheets, Qdrant, or send nodes ran. Cleanup PASS at `d6078828-415e-46a2-8c35-0919459ce86a`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, exact graph parity.
+- Evidence: `backups/bale_crm_2_t257_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t257_preexecution_service_empty_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_precleanup_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_postcleanup_2026-10-15.json`.
+
+## Next checkpoint — T-258: service-only retrieval error must stay distinct from empty/no-match
+
 ## Latest checkpoint — T-256 PASS: configured target-prefixed key maps on policy_catalog (Execution 2568)
 
 - PASS 8/8: `POLICY_CATALOG_NAME="Policy Z1"` → allowed `Name="Policy Z1"`; exactly one policy|required task, no service-only filters, optional_domains unchanged, Enforcer terminal.
@@ -19,7 +27,7 @@
 - PASS 7/9. The unsupported incoming key appeared in Enforcer output. This was fixed and verified by T-254. Cleanup PASS.
 - Evidence: `backups/bale_crm_2_t253_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t253_preexecution_unsupported_task_filter_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_precleanup_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_postcleanup_2026-10-15.json`.
 
-## Next checkpoint — T-257: service-only empty/no-match response (Answer System acceptance matrix item 4)
+## Historical checkpoint — T-257 planning note (superseded by PASS on Execution 2569)
 
 ## Latest checkpoint — T-252 PASS: unsupported target-prefixed value excluded from candidate scoring (Execution 2564)
 
