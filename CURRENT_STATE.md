@@ -1,3 +1,11 @@
+## Latest checkpoint — T-267 PASS: four requested fields covered across workspace and course_session (Execution 2580; 2026-10-15)
+
+- Static synthetic two-domain fixture; four required tasks: `workspace.Hourly_Rate`, `workspace.Capacity`, `course_session.Available_Seats`, and `course_session.Starts_At`.
+- **PASS 20/20.** Final answer: «نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. ظرفیت این اتاق 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 نفر جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.» All four fields appeared once, with correct units/meaning; total room capacity (8) was not confused with course open seats (7); source evidence was attributed separately to `SYNTH-WS-T267-R1` and `SYNTH-COURSE-T267-R1`. `answer_status=complete`, Guard passed.
+- No live lookup, Knowledge Builder, CRM/Sheets/Qdrant write, integration, or sender ran.
+- Cleanup PASS at `dfb0a9a2-563b-43ec-a2d5-0f118dab836d`, updated `2026-10-15T09:17:44.311Z`: inactive/unpublished, triggerCount=0, 72 nodes / 91 edges, both TEMP nodes disabled, exact node and connection parity with T-266 clean baseline; booking-capability Guard patch remains unchanged.
+- Evidence: `backups/bale_crm_2_t267_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t267_preexecution_four_part_answer_2026-10-15.json`; `backups/bale_crm_2_t267_execution2580_precleanup_2026-10-15.json`; `backups/bale_crm_2_t267_execution2580_postcleanup_2026-10-15.json`.
+
 ## Latest checkpoint — T-266 PASS: unsupported booking action is disclosed, not treated as completed (Execution 2579; 2026-10-15)
 
 - Reused T-265's exact synthetic fixture: the user asked to reserve 3 seats; the only source fact was `Available_Seats=7`; business capabilities explicitly had `booking=false`, `reservation=false`, `payment=false`, `scheduling=false`.
