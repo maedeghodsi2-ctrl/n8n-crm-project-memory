@@ -1,8 +1,18 @@
-## Latest Answer System acceptance result — T-275 PASS: duration answered; missing selected-service availability stays canonical (Execution 2590; 2026-10-15)
+## Latest Answer System acceptance result — T-279 PASS: measured input-token reduction with output quality preserved (Candidate D / Execution 2595; 2026-10-15)
+
+Candidate D passed 9/9 independent assertions on the fixed four-part synthetic T-267 request. Response Writer provider `promptTokens` fell from 4,382 (baseline Execution 2591) to 3,830 (−552 / −12.60%); Writer-context JSON fell from 10,194 to 7,702 characters (−24.45%). All four values were reported once with correct source record IDs, fields and configured units; `answer_status=complete`, no unresolved requests and Guard passed. The accepted projection omits nested `request.tasks`, removes duplicate `business.domain_catalog` while retaining `source_data.domains` definitions, omits empty optional config placeholders, and removes only current-message-derived `customer_analysis.known_relevant_facts`; other customer-analysis fields remain. Candidates A/B/C are retained as sub-threshold diagnostics. Cleanup passed; workflow remains inactive/unpublished, TEMP nodes disabled, and Guard disconnected. Ten `backups/bale_crm_2_t279_*` snapshots retain raw comparisons and cleanup proof. This is a scoped fixed-request result, not a universal savings guarantee.
+
+## Next acceptance probe — T-280: full Service source/index reconciliation for one snapshot
+
+Reconcile source Service rows against indexed point IDs and relevant key fields using a paired, bounded snapshot. Existing notes report 50 source rows / 50 indexed points and IDs 2001–2050, but equal counts do not prove set equality or field consistency. Read current source/index workflow configuration and existing paired snapshots before doing any reads; do not mutate source rows, embeddings or index state.
+
+---
+
+## Prior Answer System acceptance result — T-275 PASS: duration answered; missing selected-service availability stays canonical (Execution 2590; 2026-10-15)
 
 Final confirmation passed 13/13 independent assertions on a combined service request. Selected synthetic row 6601 had Duration=25 دقیقه but no Availability; unrelated row 6602 had Availability=موجود. Strategy selected only 6601, the answer gave the recorded duration and disclosed that Availability could not be confirmed, and evidence remained attributed to 6601.Duration. Guard kept `covered_requests=["duration"]`, exactly one `service_availability` unresolved entry, `answer_status=partial`, `review_required`, and `requested_service_availability_missing_from_source`. Executions 2588/2589 exposed the duplicate-key bug and an insufficient first patch; Execution 2590 confirmed the final-stage normalization. Cleanup restored temporary wiring; workflow remains inactive/unpublished and Guard disconnected from external delivery. Evidence is stored in the ten `backups/bale_crm_2_t275_*` artifacts.
 
-## Next acceptance probe — T-279: controlled context reduction with provider token measurement
+## Historical next-probe note — T-279 (closed by Candidate D / Execution 2595)
 
 T-268/Execution 2581 did not demonstrate lower prompt cost (writer context 9540→9794 characters; provider prompt tokens 4255→4304). First inspect its saved before/after snapshots and actual model telemetry; use provider-reported input tokens on a fixed request and keep output-quality assertions constant. Do not repeat the failed optimization or treat character counts as token evidence.
 
