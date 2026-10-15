@@ -1,3 +1,13 @@
+## Latest context-optimization result — T-268 PARTIAL FAIL (Execution 2581; 2026-10-15)
+
+T-268 reused the exact T-267 four-part fixture and conditionally omitted the `product_evidence`/`service_evidence` skip placeholders from `Build Response Writer Context` for unrequested domains. The final answer remained complete and all four factual fields/evidence IDs survived. However, whole serialized Writer context rose from 9,540 to 9,794 chars (+254), and the provider-reported Writer prompt rose from 4,255 to 4,304 tokens (+49). Upstream LLM-generated context fields varied, so this pair did not establish end-to-end context-size reduction. A counterfactual on the exact recorded T-267 context object showed 9,540→9,004 chars if only the two placeholders were removed, but this character proxy cannot override the measured live result. The code change was rolled back; no optimization without demonstrated end-to-end savings remains. Cleanup restored exact T-266 clean baseline parity. Evidence is in the four `backups/bale_crm_2_t268_*` snapshots.
+
+## Next acceptance probe — T-269
+
+Acceptance matrix item 6 remains limited. Use a synthetic mixed-domain case with one successful domain and one required domain retrieval-error. The successful part must still be answered from its cited source; the failed part must remain unresolved with error status, must not be converted to a valid empty/no-match claim, and must not trigger a live lookup or write. Preserve a static-only fixture and terminal Response Guard path.
+
+---
+
 ## Latest Answer System acceptance result — T-267 PASS: four-part answer across two configured domains (Execution 2580; 2026-10-15)
 
 T-267 extended T-264's two-part synthetic control to four requested fields on the same two configured domains. PASS 20/20: `workspace.Hourly_Rate=250000` was returned as `250000 تومان در ساعت`; `workspace.Capacity=8` as `8 نفر`; `course_session.Available_Seats=7` as `7 نفر جای خالی`; and `course_session.Starts_At` as `جمعه ۱۷:۰۰`. All four appeared exactly once, each source ID/field was attributed to the correct domain, total capacity was not confused with open seats, and status was complete with Guard passed. Only synthetic data and Answer System nodes ran. Cleanup restored exact graph parity with T-266 clean baseline while preserving the T-266 booking-capability safeguard. Evidence is in the four `backups/bale_crm_2_t267_*` files.
