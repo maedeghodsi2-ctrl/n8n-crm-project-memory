@@ -1,3 +1,13 @@
+## Latest Answer System acceptance result — T-269 PASS: mixed-domain success plus required retrieval error (Execution 2582; 2026-10-15)
+
+T-269 exercised a static mixed-domain envelope: workspace success with `Hourly_Rate=250000` and record `SYNTH-WS-T269-R1`, while required course_session retrieval returned error and zero records. PASS 17/17. The successful workspace price was answered and cited; the failed `Available_Seats` request stayed unresolved; Guard disclosed the retrieval error, preserved `partial` status and `review_required`, and did not present the failed lookup as a valid no-match. No live retrieval or external writes ran. Cleanup restored exact 72-node/91-edge parity and left workflow inactive/unpublished. Evidence is in the four `backups/bale_crm_2_t269_*` files.
+
+## Next acceptance probe — T-270
+
+Acceptance matrix item 11 remains partial: previous four-part success is good evidence, but a broader mixed-domain request should verify additional explicit fields with low duplication. Reuse the T-267 static records and add only the existing configured fields `workspace.Facilities` and `course_session.Capacity` to the prior four-part fixture. Assert all six fields are each covered once with correct meanings/units and domain-specific evidence; preserve distinction between total capacity and remaining seats. No live retrieval/writes; cleanup to T-269 clean baseline.
+
+---
+
 ## Latest context-optimization result — T-268 PARTIAL FAIL (Execution 2581; 2026-10-15)
 
 T-268 reused the exact T-267 four-part fixture and conditionally omitted the `product_evidence`/`service_evidence` skip placeholders from `Build Response Writer Context` for unrequested domains. The final answer remained complete and all four factual fields/evidence IDs survived. However, whole serialized Writer context rose from 9,540 to 9,794 chars (+254), and the provider-reported Writer prompt rose from 4,255 to 4,304 tokens (+49). Upstream LLM-generated context fields varied, so this pair did not establish end-to-end context-size reduction. A counterfactual on the exact recorded T-267 context object showed 9,540→9,004 chars if only the two placeholders were removed, but this character proxy cannot override the measured live result. The code change was rolled back; no optimization without demonstrated end-to-end savings remains. Cleanup restored exact T-266 clean baseline parity. Evidence is in the four `backups/bale_crm_2_t268_*` snapshots.
