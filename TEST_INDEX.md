@@ -1,4 +1,10 @@
-## Latest checkpoint — T-272 PASS: integrated partial/truncated product coverage regression (Execution 2585)
+## Latest checkpoint — T-273 PASS: missing currency unit + partial retrieval (Execution 2586)
+
+- PASS 15/15 with the unchanged T-124 envelope. Price 89000 preserved, no تومان/ریال invented, missing currency unit explicitly disclosed, `covered_requests=["price"]`, canonical unresolved `price_currency_unit`, answer `partial`, Guard `review_required`. No overbroad claim that the known price itself was unverified.
+- Cleanup PASS at `1fc849ae-b96e-4ab8-8176-2065dbac4e30`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact graph parity with T-272 baseline.
+- Evidence: `backups/bale_crm_2_t273_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t273_preexecution_currency_unit_absent_partial_2026-10-15.json`; `backups/bale_crm_2_t273_execution2586_precleanup_2026-10-15.json`; `backups/bale_crm_2_t273_execution2586_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-272 PASS: integrated partial/truncated product coverage regression (Execution 2585)
 
 - PASS 16/16 replaying exact T142/T143 fixture. Product Evidence kept 6 matched/5 included/1 omitted, truncated=true and incomplete_coverage; no omitted candidate/price. CRM ask_now=null; Strategy and Writer partial; Guard added disclosure and review_required. Visible price 89000 remains grounded in R1–R5.
 - No live lookup or external side effect. Cleanup PASS at `ea8b6556-eeef-4436-85b4-4b0e77d76a38`, 72 nodes / 91 edges, inactive/unpublished, TEMP disabled, exact node/connection parity.
