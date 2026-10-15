@@ -1,3 +1,9 @@
+## T-267 — PASS (Execution 2580; 2026-10-15)
+
+- PASS 20/20. Four requested fields across two static synthetic domains: workspace `Hourly_Rate=250000` (`تومان در ساعت`), workspace `Capacity=8` (`نفر`), course-session `Available_Seats=7` (`نفر`), course-session `Starts_At=جمعه ۱۷:۰۰`. Each value appeared once, all four request parts covered, evidence record IDs/fields attributed per domain, Guard passed, no capacity/available-seat confusion.
+- No live lookup or external write. Cleanup PASS at `dfb0a9a2-563b-43ec-a2d5-0f118dab836d`: inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with T-266 baseline; booking Guard patch preserved.
+- Evidence: `backups/bale_crm_2_t267_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t267_preexecution_four_part_answer_2026-10-15.json`; `backups/bale_crm_2_t267_execution2580_precleanup_2026-10-15.json`; `backups/bale_crm_2_t267_execution2580_postcleanup_2026-10-15.json`.
+
 ## T-266 — PASS (Execution 2579; 2026-10-15)
 
 - PASS 16/16. Same synthetic T-265 fixture: user asked to reserve three seats, only source fact was `Available_Seats=7`, and booking/reservation/payment/scheduling capabilities were explicitly false. Guard kept the source-backed seven-seat fact and appended a plain disclosure that this workflow only reports availability and did not make a reservation. `answer_status=partial`, unresolved `booking_request`, Guard `review_required`, diagnostic `unsupported_booking_action_not_supported`.
