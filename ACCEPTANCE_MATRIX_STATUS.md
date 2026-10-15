@@ -1,6 +1,6 @@
 # Acceptance Matrix Status — CRM Answer System
 
-Updated: 2026-10-15 (T-279 added). This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
+Updated: 2026-10-15 (T-280 added). This tracker derives from `ANSWER_SYSTEM_DESIGN.md` §§1–8 and `RETRIEVAL_BASELINE.md`; it is the project goal map, not a release authorization.
 
 ## Status definitions
 
@@ -31,13 +31,17 @@ Updated: 2026-10-15 (T-279 added). This tracker derives from `ANSWER_SYSTEM_DESI
 
 | Area | Status | Evidence / open condition |
 |---|---|---|
-| A. Source/index data coverage and freshness | **PASS with snapshot boundary** | Product IDs 1001–1020 read-back; service snapshot 50 rows / 50 points, IDs 2001–2050 and no key-field mismatch in the recorded snapshot. This is snapshot evidence, not live perpetual freshness. |
+| A. Source/index data coverage and freshness | **PASS with historical snapshot boundary** | Product IDs 1001–1020 remain a previously accepted read-back. T-280 / Execution 2102 independently recomputed paired source/index results for 2026-10-10: 50 rows/points, exact IDs 2001–2050, no missing/extra/duplicate IDs, point IDs match payload Service_ID, 0 mismatches across 550 field comparisons. Full data/ledger: `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. Does not prove freshness after the paired read. |
 | B. Semantic search without filters | **PASS on smoke set / PARTIAL specificity** | Four product queries T-2168–T-2171 and three service queries T-2172/T-2174/T-2175 produced expected high-ranked targets. The query sample is narrow; semantic rank is not exhaustive truth. |
 | C. Exact structured filters | **PASS in tested cases / PARTIAL as universal claim** | Product brand/vehicle/category/numeric filters and service vehicle/category/attribute/related_product tests exist; T-250–T-256 strengthened Enforcer allowlisting and generic mapping. No-match service answer remains open under matrix item 4. |
 | D. Config-driven relation rules and genericity | **PASS on examples / PARTIAL universal genericity** | Original relation scenarios T-2188/T-2194/T-2203; relation tests T-231–T-256. T-256 added a policy_catalog alias test. Future domain/adapter combinations are not proven by these cases. |
 | E. Context/token optimization | **PASS (scoped fixed comparison)** | T-279 Candidate D / Execution 2595: provider prompt tokens 4,382→3,830 (−12.60%) with four-part answer quality intact and cleanup parity verified. Candidate A/B/C measurements remain as diagnostics. This is a fixed-request comparison, not a universal optimization ratio for all future inputs. |
 
-## Latest gate update — T-279 PASS: provider-token reduction with response quality preserved
+## Latest gate update — T-280 PASS: paired Service source/index snapshot reconciled
+
+T-280 PASS 11/11 from historical Execution 2102, with paired Sheets rows and Qdrant `services` payloads from one run. Source and index each had 50 unique IDs 2001–2050; missing/extra/duplicate=0; `point.id`/payload ID mismatch=0; 550 comparisons across 11 fields and 50 records produced zero field mismatches. Full data and computed ledger are at `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`. The read window is 2026-10-10, so this closes snapshot parity but not later freshness.
+
+## Prior gate update — T-279 PASS: provider-token reduction with response quality preserved
 
 T-279 Candidate D / Execution 2595 passed 9/9 assertions on the fixed four-part synthetic request. Provider-reported Response Writer prompt tokens fell from 4,382 (baseline Execution 2591) to 3,830: 552 fewer tokens, a 12.60% reduction. Writer-context JSON shrank 10,194→7,702 characters (24.45%). The answer retained all four requested values exactly once, correct record/field attribution and configured units, complete status, no unresolved requests, and Guard passed. Candidates A/B/C were retained as measured sub-threshold attempts. Cleanup exactly matches the saved post-cleanup snapshot: inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected. This closes the fixed-comparison context/token scenario for gate 13 and Retrieval E; it is not a guarantee of the same reduction for every future prompt. See the ten `backups/bale_crm_2_t279_*` artifacts.
 
