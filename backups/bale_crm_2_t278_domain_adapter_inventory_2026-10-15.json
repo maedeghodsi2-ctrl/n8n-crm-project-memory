@@ -1,17 +1,8 @@
 {
-  "recorded_at": "2026-10-15",
-  "task_id": "T-278",
-  "purpose": "Read-only adapter availability audit to determine whether the existing T-256 policy_catalog synthetic Enforcer proof can be extended end-to-end without creating new architecture.",
-  "scope": {
-    "allowedWorkflow": {
-      "id": "5JoiNHqrA5YFLnYS",
-      "name": "bale_crm 2"
-    },
-    "neverModifyWorkflow": {
-      "id": "AmF6qbmcUcx46BqE",
-      "name": "bale_crm"
-    }
-  },
+  "capturedAt": "2026-10-15",
+  "taskId": "T278",
+  "status": "BLOCKED",
+  "purpose": "Read-only check whether the synthetic policy_catalog alias evidence has an existing real retrieval/index adapter available without adding architecture.",
   "mainWorkflow": {
     "id": "5JoiNHqrA5YFLnYS",
     "name": "bale_crm 2",
@@ -20,17 +11,41 @@
     "activeVersionId": null,
     "triggerCount": 0,
     "nodeCount": 72,
-    "edgeCount": 91,
-    "lookupNodes": [
-      {
-        "name": "Unsupported Domain Lookup",
-        "type": "n8n-nodes-base.code",
-        "workflowId": null,
-        "workflowName": null
-      }
-    ]
+    "edgeCount": 91
   },
-  "candidateLookupWorkflows": [
+  "mainWorkflowLookupNodes": [
+    {
+      "name": "Call 'Service Lookup'",
+      "workflowId": "gONgzHHGqdCHDDge",
+      "cachedName": "Service Lookup"
+    },
+    {
+      "name": "Call 'CRM Lookup'",
+      "workflowId": "gYngKOS3UiiGj9l2",
+      "cachedName": "CRM Lookup"
+    },
+    {
+      "name": "Call 'Product Lookup'",
+      "workflowId": "=Sos2bwKzNFh1Bnoq",
+      "cachedName": null
+    },
+    {
+      "name": "Call 'CRM Lookup'1",
+      "workflowId": "gYngKOS3UiiGj9l2",
+      "cachedName": "CRM Lookup"
+    },
+    {
+      "name": "Call 'Service Lookup'1",
+      "workflowId": "gONgzHHGqdCHDDge",
+      "cachedName": "Service Lookup"
+    },
+    {
+      "name": "Call 'Product Lookup'1",
+      "workflowId": "=Sos2bwKzNFh1Bnoq",
+      "cachedName": null
+    }
+  ],
+  "availableAdapters": [
     {
       "id": "Sos2bwKzNFh1Bnoq",
       "name": "Product Lookup",
@@ -39,7 +54,11 @@
       "triggerCount": 0,
       "nodeCount": 4,
       "edgeCount": 3,
-      "declaredDomainSupport": "Product Indexer Default Data Loader1 recognizes only product/service for search and throws for any other indexing domain; inspected read-only. Contains HTTP Gemini and HTTP Qdrant PUT/POST nodes; it is unsafe to execute without pinning every HTTP node and stays out of T-278."
+      "allowedDomains": [
+        "product",
+        "service"
+      ],
+      "evidence": "The live Default Data Loader1 search branch accepts only product/service and throws on other retrieval domains; its indexing branch also throws for domains other than product/service. Workflow includes live HTTP embedding and Qdrant upsert/search nodes, so it was inspected only and not executed."
     },
     {
       "id": "gONgzHHGqdCHDDge",
@@ -49,50 +68,27 @@
       "triggerCount": 0,
       "nodeCount": 4,
       "edgeCount": 3,
-      "declaredScope": "Service Lookup; HTTP Service Search Gateway; not a non-Product/Service adapter."
-    }
-  ],
-  "mainWorkflowExecuteWorkflowCallers": [
-    {
-      "name": "Unsupported Domain Lookup",
-      "type": "n8n-nodes-base.code",
-      "workflowId": null,
-      "workflowName": null
+      "scope": "Service Lookup only",
+      "hasHttpGateway": true
     }
   ],
   "T256Evidence": {
-    "path": "backups/bale_crm_2_t256_execution2568_precleanup_2026-10-15.json",
-    "sha": "a58f63d60c5c83b944e215f5b9eed687ea7f779a",
+    "preexecutionPath": "backups/bale_crm_2_t256_preexecution_policy_catalog_alias_2026-10-15.json",
+    "preexecutionSha": "b9a027302c8e93a96bba712c1071bdec3112c081",
+    "executionPath": "backups/bale_crm_2_t256_execution2568_precleanup_2026-10-15.json",
+    "executionSha": "a58f63d60c5c83b944e215f5b9eed687ea7f779a",
     "executionId": "2568",
     "testId": "T256",
-    "result": "success",
+    "executionStatus": "success",
     "targetDomain": "policy_catalog",
     "sourceDomain": "asset_catalog",
+    "targetPrefixedKey": "POLICY_CATALOG_NAME",
     "actualFilters": {
       "Name": "Policy Z1"
     },
-    "inputConfig": {
-      "business_id": "SYNTH-T256",
-      "business": {
-        "name": "Synthetic Generic Catalog Regression",
-        "type": "reference_catalog",
-        "category": "test"
-      },
-      "data_sources": {
-        "asset_catalog": {
-          "source_name": "synthetic_asset_catalog",
-          "source": "synthetic_asset_catalog"
-        },
-        "service_catalog": {
-          "source_name": "synthetic_service_catalog",
-          "source": "synthetic_service_catalog"
-        },
-        "policy_catalog": {
-          "source_name": "synthetic_policy_catalog",
-          "source": "synthetic_policy_catalog"
-        }
-      },
-      "domain_configs": {
+    "enforcerOutput": "{\"tasks\":[{\"domain\":\"policy_catalog\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"Synthetic policy target alias mapping\",\"filters\":{\"Name\":\"Policy Z1\"}}],\"optional_domains\":[]}",
+    "config": {
+      "domainConfigs": {
         "asset_catalog": {
           "source": "synthetic_asset_catalog",
           "record_id": "Asset_ID",
@@ -153,7 +149,7 @@
           ]
         }
       },
-      "field_mappings": {
+      "fieldMappings": {
         "asset_catalog": {
           "Name": "Name"
         },
@@ -166,28 +162,13 @@
           "Name": "Name"
         }
       },
-      "relation_rules": {
+      "relationRules": {
         "asset_catalog_to_policy_catalog": {
           "POLICY_CATALOG_NAME": "Policy Z1"
         }
       },
-      "indexer_configs": {},
-      "capabilities": {
-        "domains": [
-          "asset_catalog",
-          "service_catalog",
-          "policy_catalog"
-        ]
-      }
-    },
-    "outputConfig": {
-      "business_id": "SYNTH-T256",
-      "business": {
-        "name": "Synthetic Generic Catalog Regression",
-        "type": "reference_catalog",
-        "category": "test"
-      },
-      "data_sources": {
+      "indexerConfigs": {},
+      "dataSources": {
         "asset_catalog": {
           "source_name": "synthetic_asset_catalog",
           "source": "synthetic_asset_catalog"
@@ -201,86 +182,6 @@
           "source": "synthetic_policy_catalog"
         }
       },
-      "domain_configs": {
-        "asset_catalog": {
-          "source": "synthetic_asset_catalog",
-          "record_id": "Asset_ID",
-          "retrieval": {
-            "mode": "synthetic_search"
-          },
-          "filter_fields": [
-            "Name"
-          ],
-          "optional_filter_fields": [],
-          "result_fields": [
-            "Asset_ID",
-            "Name"
-          ],
-          "task_types": [
-            "search"
-          ]
-        },
-        "service_catalog": {
-          "source": "synthetic_service_catalog",
-          "record_id": "Service_ID",
-          "retrieval": {
-            "mode": "synthetic_search"
-          },
-          "filter_fields": [
-            "category",
-            "car",
-            "related_product"
-          ],
-          "optional_filter_fields": [],
-          "result_fields": [
-            "Service_ID",
-            "Name",
-            "Category",
-            "Car",
-            "Related_Product"
-          ],
-          "task_types": [
-            "search"
-          ]
-        },
-        "policy_catalog": {
-          "source": "synthetic_policy_catalog",
-          "record_id": "Policy_ID",
-          "retrieval": {
-            "mode": "synthetic_search"
-          },
-          "filter_fields": [
-            "Name"
-          ],
-          "optional_filter_fields": [],
-          "result_fields": [
-            "Policy_ID",
-            "Name"
-          ],
-          "task_types": [
-            "search"
-          ]
-        }
-      },
-      "field_mappings": {
-        "asset_catalog": {
-          "Name": "Name"
-        },
-        "service_catalog": {
-          "Category": "category",
-          "Car": "car",
-          "Related_Product": "related_product"
-        },
-        "policy_catalog": {
-          "Name": "Name"
-        }
-      },
-      "relation_rules": {
-        "asset_catalog_to_policy_catalog": {
-          "POLICY_CATALOG_NAME": "Policy Z1"
-        }
-      },
-      "indexer_configs": {},
       "capabilities": {
         "domains": [
           "asset_catalog",
@@ -289,46 +190,44 @@
         ]
       }
     },
-    "boundedConclusion": "Execution 2568 ran only TEMP Caller Test Trigger, TEMP Caller Test Input, Merge3 and Enforce Configured Relation Filters. It proves synthetic, config-driven policy_catalog alias mapping at the terminal Enforcer, not retrieval or an adapter."
+    "executionNodes": [
+      "TEMP Caller Test Trigger",
+      "TEMP Caller Test Input",
+      "Merge3",
+      "Enforce Configured Relation Filters"
+    ],
+    "evidenceLimit": "Execution 2568 ran only TEMP Caller Test Trigger, TEMP Caller Test Input, Merge3, and Enforce Configured Relation Filters. It proves terminal Enforcer mapping of the synthetic target-prefixed key POLICY_CATALOG_NAME to configured Name=Policy Z1; it did not perform a policy_catalog lookup or index operation."
   },
-  "workflowSearches": [
-    {
-      "query": "policy_catalog",
-      "count": 0,
-      "results": []
-    },
-    {
-      "query": "asset_catalog",
-      "count": 0,
-      "results": []
-    },
-    {
-      "query": "workspace",
-      "count": 0,
-      "results": []
-    },
-    {
-      "query": "course_session",
-      "count": 0,
-      "results": []
-    }
-  ],
+  "workflowSearch": {
+    "queries": [
+      "policy_catalog",
+      "asset_catalog",
+      "workspace",
+      "course_session"
+    ],
+    "matchingAdapterWorkflows": 0,
+    "interpretation": "n8n workflow search returned zero results for the candidate extra-domain adapter names."
+  },
   "finding": {
-    "configuredExtraDomainsInT256Fixture": [
+    "syntheticExtraDomainsExistInFixture": [
       "asset_catalog",
       "policy_catalog"
     ],
-    "T256DataSourcesAreSynthetic": true,
-    "T256RetrievalMode": "synthetic_search",
-    "T256IndexerConfigs": {},
-    "mainWorkflowExplicitLookupCallers": [
-      "Product Lookup",
-      "Service Lookup",
-      "CRM Lookup",
-      "CRM Lookup (resolution)"
-    ],
-    "extraDomainAdapterFound": false,
-    "blockedReason": "No existing non-Product/Service lookup/index adapter is available in the currently connected n8n workflow inventory. policy_catalog evidence is terminal Enforcer-only, so an end-to-end genericity assertion would require a new adapter/architecture, which is outside scope."
+    "t256DataSourcesAreSynthetic": true,
+    "retrievalMode": "synthetic_search",
+    "indexerConfigsEmpty": true,
+    "configuredExtraDomainAdapterFound": false,
+    "status": "BLOCKED",
+    "reason": "policy_catalog/asset_catalog appear only in the T256 synthetic terminal-Enforcer fixture. Product Indexer supports product/service only; main workflow has no extra-domain caller; no corresponding adapter workflow is available. End-to-end T278 would require a new adapter/architecture, prohibited in this phase."
   },
-  "action": "No workflow changed; no execution started. R-278 should remain blocked for end-to-end additional-domain adapter coverage; reuse T-256 as existing Enforcer-only evidence."
+  "safety": {
+    "mainWorkflowUnchanged": true,
+    "mainWorkflowInactive": true,
+    "mainWorkflowUnpublished": true,
+    "noExecutionStarted": true,
+    "noHttpRequestMade": true,
+    "noDataWrite": true,
+    "noWorkflowMutation": true
+  },
+  "nextRecommendedTask": "T282 / R282 — use test_workflow on the existing Product Indexer in test mode with every HTTP node pinned, to assess query-filter construction only. No changes/publishing; actual live Qdrant ranking/freshness claims must not be inferred from pinned responses."
 }
