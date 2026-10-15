@@ -1,5 +1,11 @@
 # Retrieval Baseline — نسخهٔ پایهٔ قابل اتکای بازیابی اطلاعات
 
+## Revalidation amendment — T-279 and T-280 (2026-10-15)
+
+T-279 / Retrieval E is currently **PARTIAL** under the strict controlled-comparison rule. Candidate D / Execution 2595 reported 3,830 Writer prompt tokens versus baseline Execution 2591 at 4,382 (−552 / −12.60%), with answer-quality assertions passed, but upstream model-generated Writer-context fields varied between the saved runs. Current pin preparation did not demonstrate a supported way to freeze those pre-writer outputs, so the code change's causal token effect is not isolated. Do not repeat the execution until a safe frozen-output route is available. Audit: `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json`.
+
+T-280 / Retrieval A remains **PASS for the paired 2026-10-10 historical snapshot only**: exact 50/50 Service IDs 2001–2050; zero missing/extra/duplicate IDs or point/payload ID mismatches; 550 field comparisons, zero mismatches. This does not assert current freshness. Full paired raw data: `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`.
+
 ## هدف
 قبل از ساخت پاسخ‌گوی نهایی، بخش بازیابی را تا جایی که داده و ابزار فعلی اجازه می‌دهند قابل اعتماد و تا حد ممکن جنریک کنیم. این سند معیار سنجش را مشخص می‌کند؛ هر مرحله با شاهد واقعی و خروجی ثبت‌شده بسته می‌شود، نه صرفاً با اجرای موفق workflow.
 
