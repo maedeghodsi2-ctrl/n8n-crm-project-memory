@@ -1,17 +1,17 @@
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after T-274 / Execution 2587 and cleanup read-back. This is a goal-linked closure plan derived from `ANSWER_SYSTEM_DESIGN.md` §§1 and 8, `RETRIEVAL_BASELINE.md` areas A–E, and `ACCEPTANCE_MATRIX_STATUS.md`. It replaces neither those source criteria nor their evidence.
+Updated: 2026-10-15 after T-275 / final Execution 2590 and cleanup read-back. This goal-linked plan derives from `ANSWER_SYSTEM_DESIGN.md` §§1 and 8, `RETRIEVAL_BASELINE.md` areas A–E, and `ACCEPTANCE_MATRIX_STATUS.md`.
 
 ## Executive progress snapshot
 
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
 - **Groups with scoped positive evidence:** 11/18 (61.1% evidence coverage): 10 of 13 Answer System gates have scoped passing evidence; Retrieval A has a snapshot-bounded pass. PASS with representative-sample limitations is not a universal claim.
-- **Groups still PARTIAL:** 7/18 (38.9%): Answer System gates 10, 12, 13, and Retrieval areas B, C, D, E. T-274 closes only the direct inventory branch; gate 10 remains partial until service duration/availability branches are tested.
-- **Executable base-phase tasks defined:** 10 (R-274 through R-283); R-274 is PASS and 9 tasks remain NOT_STARTED.
+- **Groups still PARTIAL:** 7/18 (38.9%): Answer System gates 10, 12, 13, and Retrieval areas B, C, D, E. T-275 closes the tested combined service-field branch; gate 10 remains partial because broader currency/inventory/duration/availability/capability combinations remain unproven.
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); R-274 and R-275 are PASS, with 8 tasks remaining.
 - **BLOCKED / NOT_STARTED at acceptance-group level:** 0 / 0 in the source matrix. This does not mean all work is done: seven groups remain partial and 10 concrete tasks are not yet completed. An individual task can become BLOCKED if the required live/source evidence or provider token metrics are unavailable.
 - **Progress calculation:** group-based, equally weighted evidence coverage only: 11 ÷ 18 = 61.1% of goal groups have at least one scoped positive result. It is **not** a production-readiness percentage. PARTIAL groups remain in the denominator; repeated tests, assertion counts, and the number of closed sub-tasks do not raise this ratio. No universal release/production pass is claimed.
-- **Main dependencies:** R-274/T-274 inventory semantics are PASS; next is R-275/T-275 duration/availability; source/index reconciliation (R-280) informs retrieval coverage but does not block synthetic answer-layer probes; R-279 needs provider-reported token usage and a fixed controlled comparison; R-283 depends on remaining in-scope tasks being resolved or explicitly limited.
-- **Highest-value next task:** **R-275 / T-275 — service duration and availability under incomplete evidence**. T-274 closed the direct Inventory=4 branch; gate 10 remains PARTIAL until duration/availability combinations are validated.
+- **Main dependencies:** R-274/T-274 and R-275/T-275 scoped field semantics are PASS; next is R-279/T-279 controlled token comparison; R-280 source/index reconciliation is also P1 and should follow or be selected if provider token evidence blocks R-279; R-283 depends on remaining in-scope tasks being resolved or explicitly limited.
+- **Highest-value next task:** **R-279 / T-279 — controlled context reduction with provider token measurement**. T-268 failed to demonstrate savings; first re-evaluate its raw telemetry and establish a like-for-like measurement before changing a projection.
 
 ## Status vocabulary
 
@@ -45,10 +45,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-275
 - **Title:** Keep recorded service duration distinct from availability and missing fields.
 - **Project goal:** Answer System gates 2 and 10; success principles 1–4, 7.
-- **Status:** IN_PROGRESS — T-275 pretest snapshot saved; synthetic combined-field fixture being staged
-- **Existing evidence:** T-107/T-094 scoped service evidence; T-265/T-266 (Executions 2578/2579) booking-capability boundary; T-257/T-259 service empty/error controls; source matrix gate 10 remains PARTIAL.
-- **Exact gap:** Representative booking-capability and retrieval-error tests do not cover the complementary service duration-present/missing and availability-present/missing combinations.
-- **Next action:** Build synthetic service fixtures that vary one field/status at a time; do not perform a real booking or lookup.
+- **Status:** PASS (scoped, final 13/13; Execution 2590; post-cleanup verified)
+- **Existing evidence:** T-107/2375 duration-present control; T-108/2377 missing-duration control; T-110/2383 and T-112/2385 missing-availability controls; T-275 Executions 2588/2589 PARTIAL exposed unresolved alias duplication; final Execution 2590 PASS 13/13 after final-stage Guard normalization. Raw and cleanup evidence are in `backups/bale_crm_2_t275_*`.
+- **Exact gap:** Closed for the tested combined request: selected service duration is answered; missing Availability on that same record remains canonical unresolved; unrelated service availability does not leak. Other schema/domain combinations remain sample-bounded.
+- **Next action:** Completed. Final-stage Guard canonicalization now maps `availability` to `service_availability` for service-only requests after all Guard branches and deduplicates aliases; the same fixture passed 13/13 at Execution 2590.
 - **Definition of Done:** For each planned combination, assert the recorded duration exactly when present; leave missing duration unresolved; distinguish service duration, open/available status, and booking capability; never claim a booking or real-time guarantee; error never becomes a valid empty/no-match; status/disclosure/Guard and source attribution match the fixture; cleanup parity passes.
 - **Dependencies:** R-274 is the immediately preceding acceptance probe for gate 10; T-266 and T-259 are existing regression controls, not tasks to repeat unchanged.
 - **Risk / limitation:** Synthetic records cannot prove operational capacity or actual booking integration.
@@ -97,10 +97,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-279
 - **Title:** Demonstrate lower provider-reported input-token use without a response-quality regression.
 - **Project goal:** Answer System gate 13; Retrieval Baseline area E; success principles 8 and 9.
-- **Status:** NOT_STARTED
+- **Status:** NEXT — inspect prior raw provider token telemetry before selecting a single context projection variable
 - **Existing evidence:** T-268/Execution 2581 failed its end-to-end size criterion (writer context 9540→9794 chars; reported prompt tokens 4255→4304); Task Generator and Query Builder character-proxy reductions in Retrieval Baseline; T-2191/T-2200 context gating and T-2197/T-2212 follow-up behavior.
 - **Exact gap:** Current measurements do not prove a repeatable token reduction on a fixed comparison while holding answer quality stable.
-- **Next action:** Choose one fixed synthetic request/fixture and capture the same model provider's input-token counts and output assertions before/after. Change exactly one context projection/prompt variable per test; don't alter query, embedding, topK, thresholds or unrelated nodes.
+- **Next action:** Read T-268 pretest/preexecution/precleanup snapshots and actual model-node `tokenUsage` plus rendered Response Writer messages. Define the exact fixture and baseline provider prompt tokens first. Only then choose one projection variable; do not repeat T-268's failed nonrequested-placeholder optimization unchanged.
 - **Definition of Done:** At least 10% fewer provider-reported input tokens on a like-for-like comparison; no loss in requested-part coverage, evidence attribution, uncertainty/unresolved handling, language/style, answer status, or Guard checks; record prompt/context bytes and token usage on both sides; if token usage cannot be obtained, set BLOCKED for measurement instead of using character count as a substitute; rollback if quality fails; cleanup parity passes.
 - **Dependencies:** Provider token usage must be readable; accepted fixed scenario and exact before snapshot required.
 - **Risk / limitation:** Character count is not token count; upstream LLM variability can invalidate an uncontrolled one-pair comparison.
@@ -225,4 +225,4 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 
 At current handoff, the clean live baseline is workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `f0bffdbd-68f9-46cc-a1e5-9d63d2ac1a27`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, Response Guard disconnected. T-274 / Execution 2587 PASS 10/10; cleanup matches the exact T-274 pretest graph and the T-273 clean graph. Raw evidence is stored in the four `backups/bale_crm_2_t274_*` snapshots.
 
-**Next operation:** R-275/T-275, starting from a fresh read-back of this clean baseline. Inspect the configured service schema, define present/missing duration/availability fixtures, and do not invoke live lookup or booking.
+**Next operation:** R-279/T-279. Inspect T-268's raw before/after telemetry and provider-reported token usage first; design one fixed, comparable experiment before changing any context projection. Current live baseline is version `4843c869-29cb-47ce-bdfe-d988765c0f68`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, Response Guard disconnected; only the verified Guard normalization differs from the clean pretest node parameters.
