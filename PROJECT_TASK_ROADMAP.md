@@ -1,17 +1,17 @@
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after T-280 / paired historical Execution 2102 audit.
+Updated: 2026-10-15 after T-282 filter-builder matrix and T-281 safety audit.
 
 ## Executive progress snapshot
 
 - **Primary acceptance groups:** 18 = 13 Answer System acceptance gates + 5 Retrieval Baseline areas (A–E). The nine success principles in Answer System §1 are the cross-cutting contract, not nine additional rows to double-count.
 - **Groups with scoped positive evidence:** 13/18 (72.2% evidence coverage): 11 of 13 Answer System gates have scoped passing evidence; Retrieval A and E have scoped passes. This is goal-group evidence coverage, not production readiness.
 - **Groups still PARTIAL:** 5/18 (27.8%): Answer System gates 10 and 12, plus Retrieval areas B, C and D. Gate 13 and Retrieval E have scoped fixed-comparison PASS from T-279; Retrieval A is a historical snapshot-bounded PASS from T-280.
-- **Executable base-phase tasks defined:** 10 (R-274 through R-283); five PASS (R-274, R-275, R-277, R-279, R-280), one PARTIAL (R-276; parent caller sub-scope blocked by possible live HTTP), one BLOCKED (R-278; no additional configured-domain adapter), and three NOT_STARTED (R-281, R-282, R-283).
-- **BLOCKED / NOT_STARTED at acceptance-group level:** 0 acceptance groups are wholly BLOCKED and 0 are wholly NOT_STARTED in the source matrix; this does not erase R-276's blocked parent-caller sub-scope. Five goal groups remain PARTIAL and four executable tasks remain unstarted.
-- **Progress calculation:** 13 ÷ 18 = 72.2% of goal groups have at least a scoped passing result (11 Answer System gates + Retrieval A + E); the remaining 5/18 are PARTIAL. Task closure is separate: 5/10 tasks PASS, 1/10 PARTIAL with a blocked sub-scope, 4/10 NOT_STARTED. Neither ratio is a production-readiness percentage.
-- **Main dependencies:** R-278 is BLOCKED for end-to-end extra-domain coverage: T-256 only proves terminal Enforcer alias mapping on a synthetic fixture and no additional configured adapter exists. Next is R-282's structured-filter matrix using the existing Product Indexer in test mode with all HTTP nodes pinned. R-281's live ranking claims remain separate from pinned query-construction tests; R-283 depends on remaining in-scope tasks being closed or explicitly limited.
-- **Highest-value next task:** **R-282 / T-282 — expand the exact structured-filter matrix**. It can advance request/filter construction using the existing Product Indexer in test mode with all HTTP nodes pinned. This proves builder/parser contracts only, not live Qdrant ranking or exact-match behavior.
+- **Executable base-phase tasks defined:** 10 (R-274 through R-283); five PASS (R-274, R-275, R-277, R-279, R-280), three PARTIAL (R-276, R-281, R-282), one BLOCKED (R-278), and one IN_PROGRESS (R-283 evidence closeout).
+- **BLOCKED / NOT_STARTED at acceptance-group level:** No entire acceptance group is wholly BLOCKED or NOT_STARTED; blocked/partial items remain scoped task areas. Five goal groups remain PARTIAL; R-283 is in progress as documentation/evidence reconciliation.
+- **Progress calculation:** 13 ÷ 18 = 72.2% of goal groups have at least scoped passing evidence (11 Answer System gates + Retrieval A and E); 5/18 remain PARTIAL. Task status is distinct: 5/10 PASS, 3/10 PARTIAL, 1/10 BLOCKED, 1/10 IN_PROGRESS. Neither ratio is production readiness.
+- **Main dependencies:** R-278 remains BLOCKED because no additional-domain adapter exists; R-281 remains PARTIAL because safe live top-3/top-10 expansion is unavailable; R-282 remains PARTIAL because 52/52 pinned filter-builder/parser assertions do not prove live Qdrant behavior. R-283 reconciles these exact limits and evidence without release claims.
+- **Highest-value next task:** **R-283 / T-283 — evidence-based acceptance closeout**. T-282's safe builder/parser matrix and T-281's live-query safety boundary are documented; remaining claims must stay bounded to their evidence.
 
 ## Status vocabulary
 
@@ -123,10 +123,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-281
 - **Title:** Extend semantic ranking validation with diverse, grounded product and service requests.
 - **Project goal:** Retrieval Baseline area B; supporting Answer System gate 1/2.
-- **Status:** NOT_STARTED
-- **Existing evidence:** Product T-2168–T-2171 (four query smoke set) and service T-2172/T-2174/T-2175 (three query smoke set) put known targets near the top but show limited specificity and narrow query breadth.
-- **Exact gap:** The baseline minimum is met, but lexical/semantic variety and broad-request candidate coverage are not exhaustively tested; irrelevant lower-ranked matches persist.
-- **Next action:** Add at least three new grounded queries per domain, each tied to explicit source IDs; use empty structured filters; record the full top-10 and irrelevant candidates. Do not change query expansion, embedding, topK, and score threshold together.
+- **Status:** PARTIAL — existing four Product / three Service smoke queries have scoped evidence; broader live ranking probes are blocked by lack of a safe read-only query route
+- **Existing evidence:** Product T-2168–T-2171 (four-query smoke set); Service T-2172/T-2174/T-2175 (three-query smoke set); safety audit `backups/bale_crm_2_t281_live_retrieval_safety_audit_2026-10-15.json`.
+- **Exact gap:** Top-3/top-10 criteria for additional diverse queries remain unproven. `test_workflow` pins HTTP outputs; invoking live indexer or parent lookup without that isolation risks external HTTP behavior.
+- **Next action:** Preserve existing smoke results; do not replay them. Retain broader live ranking as a blocked sub-scope until a supported safe read-only Qdrant invocation exists. Include this boundary in R-283 closeout.
 - **Definition of Done:** For each single-target query, target appears in top 3; for broad requests with at most 10 expected IDs, all expected IDs appear in top 10; record precision/recall against stated ground truth and all notable irrelevant hits; distinguish ranking defects from source/index defects; no data/config writes; snapshot parity/safety checks preserved.
 - **Dependencies:** R-280 can confirm the service ground-truth snapshot; it does not justify repeating the existing accepted queries.
 - **Risk / limitation:** Ranking results are measured on the chosen sample and should not be represented as exhaustive semantic truth.
@@ -136,10 +136,10 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-282
 - **Title:** Establish strict filter handling across Product and Service without silently softening constraints.
 - **Project goal:** Retrieval Baseline area C and D; Answer System gate 12; success principles 2 and 4.
-- **Status:** IN_PROGRESS — fresh Product Indexer snapshot and complete pin plan saved; testing filter construction only
-- **Existing evidence:** Product brand/vehicle/category/numeric cases and Service vehicle/category/attribute/related_product cases; T-250–T-256 tested relation scoring, alias canonicalization, and unknown-key removal. Matrix item 4's service no-match boundary is a related open control.
-- **Exact gap:** Existing individual examples do not prove the minimum structured-filter coverage over varied supported filters and no-match outcomes.
-- **Next action:** Fill an explicit matrix with at least three product cases (brand, vehicle/category, numeric Price/Inventory when configured) and three service cases (vehicle, category/related product, exact attribute). Include one valid empty/no-match case from a supported exact filter.
+- **Status:** PARTIAL — eight pinned test cases passed 52/52 assertions; live Qdrant matching and true collection no-match remain unproven
+- **Existing evidence:** T282 P1/P2/P3, Executions 2606–2608 (3 Product cases, 7/7 each); S1/S2/S3, Executions 2609–2611 (3 Service cases, 7/7 each); E1, Execution 2612 (pinned empty, 6/6); N1, Execution 2613 (unsupported domain rejected before HTTP, 4/4). Aggregate: `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`.
+- **Exact gap:** Builder/parser contracts are covered. Because Qdrant outputs were pinned, tests do not prove live result membership, true collection no-match, ranking or freshness.
+- **Next action:** Completed for the safe pinned sub-scope. Keep R-282 PARTIAL for live semantics; do not unpin HTTP or invoke upsert to force PASS. Reconcile this limitation under R-283.
 - **Definition of Done:** Every emitted result satisfies all explicit supported filter constraints; no filter is relaxed to fetch a result; unsupported keys are removed and recorded; valid configured filters survive canonicalization; exact no-match stays empty rather than semantically broadening; expected IDs and all actual IDs are compared; no source/index writes; cleanup parity passes.
 - **Dependencies:** Reuse T-250–T-256 as regression controls, not fresh proof; use source/index ground truth from R-280 where relevant.
 - **Risk / limitation:** Only source-supported/configured filter fields can be asserted.
@@ -149,7 +149,7 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Task ID:** R-283
 - **Title:** Reconcile all Answer System gates, Retrieval areas, task statuses and scope limits into one readiness decision.
 - **Project goal:** All 9 success principles; all 13 Answer System gates; Retrieval Baseline A–E.
-- **Status:** NOT_STARTED
+- **Status:** IN_PROGRESS — reconciling all 18 goal groups and ten task states against current evidence
 - **Existing evidence:** `ACCEPTANCE_MATRIX_STATUS.md`, this roadmap, `TEST_INDEX.md`, `SESSION_LOG.md`, all linked execution and snapshot artifacts.
 - **Exact gap:** The project has scoped passes and partial branches; there is no final evidence-based closure review resolving each open task and recording remaining limitations.
 - **Next action:** Reconcile completed tasks to actual raw execution outputs/assertions and cleanup snapshots; update the acceptance matrix, task roadmap, current state and test index without inflating status based solely on execution count.
@@ -223,6 +223,6 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 
 ## Live checkpoint handoff
 
-The clean main workflow remains `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP and Knowledge Builder routes restored, and Response Guard disconnected. T-277 passed 35/35 across existing executions 2602–2604; the post-cleanup snapshot proves exact parity. T-278 is BLOCKED based on the read-only audit `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json`.
+Current clean main workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, original routes restored and Response Guard disconnected. T-277 PASS 35/35; T-279 scoped PASS; T-280 historical snapshot PASS. T-278 BLOCKED. T-281 and T-282 PARTIAL; T-282 evidence is summarized in `backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json`.
 
-**Next operation:** R-282/T-282. Test query-filter construction with the existing Product Indexer in test mode and every HTTP node pinned; do not modify/publish the Indexer, and do not claim that pinned results prove live Qdrant matching or ranking.
+**Next operation:** R-283/T-283: reconcile the 18 acceptance groups and 10 roadmap tasks, create `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`, verify GitHub read-back, and state clearly that closeout is not production authorization.
