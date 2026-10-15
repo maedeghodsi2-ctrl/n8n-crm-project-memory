@@ -1,0 +1,83 @@
+{
+  "capturedAt": "2026-10-15",
+  "taskId": "T281",
+  "status": "PARTIAL",
+  "purpose": "Read-only safety assessment for extending semantic retrieval ranking queries; determine whether a live Qdrant ranking run can be performed safely via connected tooling.",
+  "existingEvidence": {
+    "baseline": "RETRIEVAL_BASELINE.md sections Product semantic baseline #1–#4 and Service #1–#3, executions 2168–2175",
+    "coverage": "Four Product and three Service unfiltered smoke queries already meet the baseline minimum, but specificity/breadth remains limited; existing tests must not be repeated unchanged.",
+    "sourceIndexBoundary": "T-280 / historical Execution 2102 is a paired Service source/index snapshot dated 2026-10-10; it does not prove current freshness."
+  },
+  "mainWorkflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "559539c0-c563-432d-8aca-3a7d1e2afb6d",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72,
+    "edgeCount": 91,
+    "callerNames": [
+      "Call 'Service Lookup'",
+      "Call 'CRM Lookup'",
+      "Call 'Product Lookup'",
+      "Call 'CRM Lookup'1",
+      "Call 'Service Lookup'1",
+      "Call 'Product Lookup'1"
+    ]
+  },
+  "productIndexer": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "versionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "active": true,
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "triggerCount": 3,
+    "nodeCount": 15,
+    "edgeCount": 14,
+    "httpNodes": [
+      {
+        "name": "HTTP Gemini",
+        "method": "POST",
+        "disabled": false
+      },
+      {
+        "name": "HTTP Request",
+        "method": "PUT",
+        "disabled": true
+      },
+      {
+        "name": "HTTP Qdrant1",
+        "method": "PUT",
+        "disabled": false
+      },
+      {
+        "name": "HTTP Qdrant Product Search",
+        "method": "POST",
+        "disabled": false
+      }
+    ],
+    "searchBranch": "Product Search Webhook / Service Search Webhook -> Validate Request -> Default Data Loader1 -> HTTP Gemini -> Merge -> Product Operation Switch -> HTTP Qdrant Product Search -> Parse Product Search Results",
+    "indexWriteNode": "HTTP Qdrant1 (PUT/upsert), on indexing branch"
+  },
+  "safeExecutionAssessment": {
+    "testWorkflowBehavior": "prepare_test_pin_data and test_workflow require/supply simulated pin outputs for HTTP Request nodes; recent T282 cases executed only with all HTTP nodes pinned. This cannot measure actual Qdrant relevance/ranks.",
+    "executeWorkflowConstraint": "connected execute_workflow interface accepts workflowId/executionMode but no input payload or trigger selector. Running Product Indexer by its default/manual path cannot reliably target the read-only query branch and could select the indexing path. Running the main workflow through live lookup callers also risks external HTTP calls.",
+    "directReadOnlyQdrantToolAvailable": false,
+    "safeLiveRankingRouteProven": false
+  },
+  "finding": {
+    "status": "PARTIAL",
+    "exactGap": "The stored 4 Product + 3 Service smoke set gives bounded positive evidence, but requested additional queries/top-k ranks cannot be safely obtained through the current connected tools without running HTTP requests. Pinned T282 responses validate only request construction and parser output; they cannot substantiate live semantic ranking.",
+    "nextSafeAction": "Proceed to T283 closeout with R281 explicitly PARTIAL and the live-ranking expansion marked blocked by safe-execution limits, unless a supported read-only Qdrant/query invocation becomes available."
+  },
+  "safety": {
+    "noWorkflowMutation": true,
+    "noExecutionStartedByThisAudit": true,
+    "noHttpRequestMade": true,
+    "noExternalWrite": true,
+    "mainWorkflowInactive": true,
+    "mainWorkflowUnpublished": true,
+    "productIndexerNotModified": true
+  }
+}
