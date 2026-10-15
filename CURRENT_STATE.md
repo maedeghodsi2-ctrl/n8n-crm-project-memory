@@ -1,10 +1,10 @@
-## Latest checkpoint — T-281 live semantic probe / T-282 live filter matrix (2026-10-15)
+## Latest checkpoint — T-281 scoped semantic benchmark PASS; T-282 scoped live filter PASS (2026-10-15)
 
-- **T-282 / R-282 — PASS within the scoped baseline matrix.** Live Product Indexer executions 2617–2624 verify Product brand, vehicle+category and numeric price range; Service exact vehicle, vehicle+category and vehicle+specification; plus genuine no-match for both collections. All returned records satisfied each applied exact filter. Product price range 1,000,000–1,400,000 returned 1001/1006/1005 and excluded 1004 (999,999). Prior pinned tests 2606–2613 remain 52/52. Full evidence: `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2624_2026-10-15.json`.
-- **T-281 / R-281 — PARTIAL.** New unfiltered service query «سرویس دوره‌ای برای پژو 206» (Execution 2616) ranked target Service_ID=2042 #1/10 (score 0.87953734). Broader query diversity, rank coverage and unfiltered specificity remain incomplete.
-- **Invocation / safety:** Explicit `mode=search` webhook input routed through the active Product Indexer. In every execution 2616–2624, Qdrant search POST ran and `HTTP Qdrant1` PUT/upsert did not; no workflow definitions, Sheets, CRM or Qdrant records were written, no publication/toggle happened and no messages were sent. Gemini embedding POST and local Qdrant read-only search POST did run.
-- **Main workflow read-back:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, zero triggers, 72 nodes / 91 connections; both TEMP nodes disabled, Response Guard disconnected. Product Indexer definition remains unchanged.
-- **Progress:** 14/18 goal groups (77.8%) have scoped positive PASS evidence; 4/18 (22.2%) remain PARTIAL (Answer System gates 10/12; Retrieval B and D). Tasks: 7 PASS (R-274/275/277/279/280/282/283), 2 PARTIAL (R-276/281), 1 BLOCKED (R-278). This is evidence coverage, not production readiness.
+- **T-281 / R-281 — PASS for the declared baseline sample, with specificity limits.** Four supplemental live queries pass declared target-rank/coverage criteria: Execution 2616 Service_ID=2042 #1; 2625 Service_ID=2045 #1; 2626 Product_ID=1009 #1; 2627 expected product IDs 1013/1015 at #1/#2. Existing Product T-2168–T-2171 and Service T-2172/T-2174/T-2175 smoke queries remain included. Narrow unfiltered top-10 precision can be 0.1; related/other-vehicle items appear below the target. Universal ranking quality is not claimed.
+- **T-282 / R-282 — PASS within the scoped live filter matrix.** Executions 2617–2624 verify Product brand, vehicle+category, numeric price range; Service vehicle, vehicle+category, vehicle+specification; plus genuine no-match in both collections. Price bounds returned 1001/1006/1005 and correctly excluded 1004 below minimum. Pinned builder/parser remains 52/52 (2606–2613).
+- **Safety:** Every new run explicitly used `mode=search`; Qdrant search POST and Gemini embedding POST ran, but Qdrant PUT/upsert did not. No workflow definitions, Sheets, CRM or Qdrant records were written. Main workflow remains version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes / 91 connections, TEMP disabled and Response Guard disconnected.
+- **Evidence:** `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json`. Overall 15/18 goal groups (83.3%) have scoped positive PASS evidence; 3/18 remain PARTIAL (Answer System gates 10/12 and Retrieval D). Tasks: 8 PASS, 1 PARTIAL (R-276), 1 BLOCKED (R-278). This is not production readiness.
+
 
 ## Latest checkpoint — T-279 controlled PASS; T-280 historical PASS (2026-10-15 18:06 UTC)
 
@@ -16,7 +16,7 @@
 
 ## Next action — continue only when a safe residual test route exists
 
-R-279 and R-280 are complete within their stated scopes. R-276 remains PARTIAL because parent `Execute Workflow` calls are not safely mocked; R-281 remains PARTIAL without direct read-only Qdrant search; R-282 remains PARTIAL because live Qdrant matching is unproven; R-278 remains BLOCKED because no existing authorized extra-domain adapter was found. Do not replay completed tests or call live HTTP/index branches until the missing safe routes are available.
+Historical next-action note from before executions 2616–2627, superseded by the latest checkpoint: R-281 and R-282 now PASS within their declared retrieval samples; R-276 remains PARTIAL because parent `Execute Workflow` calls are not safely isolated; R-278 remains BLOCKED because no authorized extra-domain adapter exists. Do not replay completed tests or call parent callers until safe isolation is available.
 
 ## Prior revalidation — T-279 PARTIAL before controlled pair; T-280 historical PASS (2026-10-15)
 
