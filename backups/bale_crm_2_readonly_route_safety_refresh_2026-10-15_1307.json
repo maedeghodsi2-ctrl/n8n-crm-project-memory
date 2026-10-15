@@ -1,0 +1,410 @@
+{
+  "capturedAt": "2026-10-15T17:10:49.740Z",
+  "purpose": "Read-only state refresh after T283 closeout and task-route selection check; no workflow mutation and no workflow execution was initiated.",
+  "result": "PASS",
+  "mainWorkflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "559539c0-c563-432d-8aca-3a7d1e2afb6d",
+    "updatedAt": "2026-10-15T13:00:10.602Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72,
+    "edgeCount": 91,
+    "tempNodes": [
+      {
+        "name": "TEMP Caller Test Trigger",
+        "disabled": true
+      },
+      {
+        "name": "TEMP Caller Test Input",
+        "disabled": true
+      }
+    ],
+    "tempInputRoute": [
+      {
+        "node": "Identify Business",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "responseGuardOutbound": null,
+    "executeWorkflowCallers": [
+      {
+        "name": "Call 'Service Lookup'",
+        "targetId": "gONgzHHGqdCHDDge",
+        "connections": {
+          "main": [
+            [
+              {
+                "node": "Merge",
+                "type": "main",
+                "index": 1
+              }
+            ]
+          ]
+        },
+        "pinTestTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'CRM Lookup'",
+        "targetId": "gYngKOS3UiiGj9l2",
+        "connections": {
+          "main": [
+            [
+              {
+                "node": "Merge",
+                "type": "main",
+                "index": 2
+              }
+            ]
+          ]
+        },
+        "pinTestTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'Product Lookup'",
+        "targetId": "=Sos2bwKzNFh1Bnoq",
+        "connections": {
+          "main": [
+            [
+              {
+                "node": "Merge",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "pinTestTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'CRM Lookup'1",
+        "targetId": "gYngKOS3UiiGj9l2",
+        "connections": {
+          "main": [
+            [
+              {
+                "node": "Resolution Agent",
+                "type": "main",
+                "index": 0
+              },
+              {
+                "node": "Merge",
+                "type": "main",
+                "index": 2
+              }
+            ]
+          ]
+        },
+        "pinTestTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'Service Lookup'1",
+        "targetId": "gONgzHHGqdCHDDge",
+        "connections": {
+          "main": [
+            [
+              {
+                "node": "Merge",
+                "type": "main",
+                "index": 1
+              }
+            ]
+          ]
+        },
+        "pinTestTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'Product Lookup'1",
+        "targetId": "=Sos2bwKzNFh1Bnoq",
+        "connections": {
+          "main": [
+            [
+              {
+                "node": "Merge",
+                "type": "main",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "pinTestTreatment": "executes normally; not mocked by default pin prep"
+      }
+    ]
+  },
+  "mainWorkflowPinPreparation": {
+    "coverage": {
+      "withSchemaFromExecution": 0,
+      "withSchemaFromDefinition": 0,
+      "withoutSchema": 17,
+      "skipped": 53,
+      "total": 70
+    },
+    "nodesWithoutSchema": [
+      "Load Business Profile",
+      "Groq Chat Model",
+      "Groq Chat Model1",
+      "Groq Chat Model2",
+      "Groq Chat product",
+      "Groq Chat crm",
+      "Groq Chat service",
+      "Load Customer State",
+      "Groq Chat Model3",
+      "Groq Chat CRM Assist",
+      "Groq Chat CRM 2",
+      "Groq - Customer State [GPT-OSS-120B]",
+      "Groq - CRM Questions [GPT-OSS-120B]",
+      "Groq - Product Evidence [GPT-OSS-120B]",
+      "Groq - Service Evidence [GPT-OSS-120B]",
+      "Groq - Response Strategy [GPT-OSS-120B]",
+      "Groq - Response Writer [GPT-OSS-120B]"
+    ],
+    "nodesSkipped": [
+      "Edit Fields",
+      "Planner Agent",
+      "Call 'Service Lookup'",
+      "Call 'CRM Lookup'",
+      "Merge",
+      "Knowledge Builder",
+      "Merge Planner Context",
+      "Merge1",
+      "Build Business Profile",
+      "If",
+      "Request Validator",
+      "Parse Validator Output",
+      "Merge2",
+      "Split Out",
+      "Switch",
+      "Merge3",
+      "Call 'Product Lookup'",
+      "Agent 2: Service Query Builder",
+      "Agent 1: Product Query Builder",
+      "Agent 3: CRM Query Builder",
+      "Task Generator Agent",
+      "Merge4",
+      "Build Final Tasks",
+      "Identify Business",
+      "Build Customer Context",
+      "Prepare Customer Input",
+      "Merge Customer State",
+      "CRM Dependency Check Agent",
+      "Merge5",
+      "CRM Assist Query Builder",
+      "Build Resolved Lookup Items",
+      "Resolved Domain Switch",
+      "Call 'CRM Lookup'1",
+      "Call 'Service Lookup'1",
+      "Call 'Product Lookup'1",
+      "Resolution Agent",
+      "Enforce Configured Relation Filters",
+      "Build Answer Context",
+      "Customer State & Style Analyst",
+      "CRM Question Prioritizer",
+      "Product Evidence Analyst",
+      "Service Evidence Analyst",
+      "Response Strategy Agent",
+      "Response Writer Agent",
+      "IF Product Requested",
+      "Skip Product Evidence",
+      "IF Service Requested",
+      "Skip Service Evidence",
+      "Merge Answer Analyses",
+      "Build Response Planning Context",
+      "Build Response Writer Context",
+      "Response Guard",
+      "Unsupported Domain Lookup"
+    ],
+    "executeWorkflowCallerTreatment": [
+      {
+        "name": "Call 'Service Lookup'",
+        "pinTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'CRM Lookup'",
+        "pinTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'Product Lookup'",
+        "pinTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'CRM Lookup'1",
+        "pinTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'Service Lookup'1",
+        "pinTreatment": "executes normally; not mocked by default pin prep"
+      },
+      {
+        "name": "Call 'Product Lookup'1",
+        "pinTreatment": "executes normally; not mocked by default pin prep"
+      }
+    ]
+  },
+  "productIndexer": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "versionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "updatedAt": "2026-10-11T08:40:12.946Z",
+    "active": true,
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "triggerCount": 3,
+    "nodeCount": 15,
+    "edgeCount": 14,
+    "httpNodes": [
+      {
+        "name": "HTTP Gemini",
+        "method": "POST",
+        "disabled": false,
+        "urlTemplate": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+        "usedFor": "embedding provider"
+      },
+      {
+        "name": "HTTP Request",
+        "method": "PUT",
+        "disabled": true,
+        "urlTemplate": "http://host.docker.internal:6333/collections/products",
+        "usedFor": "legacy indexing path"
+      },
+      {
+        "name": "HTTP Qdrant1",
+        "method": "PUT",
+        "disabled": false,
+        "urlTemplate": "={{ 'http://host.docker.internal:6333/collections/' + $('Default Data Loader1').item.json.collection + '/points' }}",
+        "usedFor": "index upsert branch, PUT /points"
+      },
+      {
+        "name": "HTTP Qdrant Product Search",
+        "method": "POST",
+        "disabled": false,
+        "urlTemplate": "={{ 'http://host.docker.internal:6333/collections/' + ($json.collection || 'products') + '/points/search' }}",
+        "usedFor": "read/search branch, POST /points/search"
+      }
+    ],
+    "triggerNodes": [
+      {
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "disabled": false
+      },
+      {
+        "name": "When clicking ‘Execute workflow’",
+        "type": "n8n-nodes-base.manualTrigger",
+        "disabled": true
+      },
+      {
+        "name": "Product Search Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "disabled": false
+      },
+      {
+        "name": "Service Search Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "disabled": false
+      }
+    ]
+  },
+  "serviceLookup": {
+    "id": "gONgzHHGqdCHDDge",
+    "name": "Service Lookup",
+    "versionId": "fbeba63d-bd10-4be1-8fd1-b7c3d2f6c17d",
+    "updatedAt": "2026-10-11T08:23:34.527Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodes": [
+      {
+        "name": "When Executed by Another Workflow",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "disabled": false
+      },
+      {
+        "name": "Parse Service Results",
+        "type": "n8n-nodes-base.code",
+        "disabled": false
+      },
+      {
+        "name": "Prepare Service Search",
+        "type": "n8n-nodes-base.code",
+        "disabled": false
+      },
+      {
+        "name": "HTTP Service Search Gateway",
+        "type": "n8n-nodes-base.httpRequest",
+        "disabled": false
+      }
+    ]
+  },
+  "lastRecordedT282": {
+    "path": "backups/bale_crm_2_t282_filter_matrix_summary_2026-10-15.json",
+    "sha": "19a148972b62a429bc73ae07b6a7fe4b712e3de6",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "559539c0-c563-432d-8aca-3a7d1e2afb6d",
+      "active": false,
+      "activeVersionId": null,
+      "triggerCount": 0,
+      "nodeCount": 72,
+      "edgeCount": 91
+    },
+    "productIndexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "name": "Product Indexer",
+      "versionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+      "active": true,
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "triggerCount": 3,
+      "nodeCount": 15,
+      "edgeCount": 14
+    },
+    "totals": {
+      "cases": 8,
+      "assertions": 52,
+      "passed": 52,
+      "failed": 0,
+      "allTestLedgersPass": true
+    },
+    "status": "PARTIAL",
+    "limitation": "The empty case proves the parser preserves a pinned empty response and the query builder retains the exact sentinel filter; it does not prove a live Qdrant collection has no matching record. No semantic ranking or index freshness conclusion can be drawn from pinned responses."
+  },
+  "acceptanceCloseout": {
+    "path": "BASE_PHASE_ACCEPTANCE_CLOSEOUT.md",
+    "sha": "3a2a39ac34a5b73e4d6ac3c0656df9169972e406",
+    "groupsWithScopedPass": "13/18 (72.2%)",
+    "partialGroups": [
+      "Answer System gate 10",
+      "Answer System gate 12",
+      "Retrieval Baseline B",
+      "Retrieval Baseline C",
+      "Retrieval Baseline D"
+    ]
+  },
+  "nextStepDecision": {
+    "T276": "PARTIAL/BLOCKED at parent-call scope: main test pin preparation treats all six Execute Workflow lookup callers as skipped logic nodes that execute normally; they may invoke live HTTP gateways, so do not run parent caller tests.",
+    "T278": "BLOCKED: no existing authorized non-Product/Service adapter in current phase.",
+    "T281": "PARTIAL: no supported direct read-only Qdrant ranking query; Product Indexer search HTTP node is live network I/O unless pinned. Pinned responses do not prove rank correctness.",
+    "T282": "PARTIAL: pinned matrix 52/52 is already complete for builder/parser; repeat would not add live-match evidence.",
+    "decision": "No remaining acceptance task has a currently proven safe invocation route for new runtime evidence. Keep statuses as recorded; do not create another execution until a read-only Qdrant query or isolated/mock parent-call capability is available."
+  },
+  "safetyChecks": {
+    "mainWorkflowIdentityCorrect": true,
+    "matchesT282RecordedVersion": true,
+    "inactive": true,
+    "unpublished": true,
+    "zeroTriggers": true,
+    "nodeCount72": true,
+    "edgeCount91": true,
+    "bothTempDisabled": true,
+    "tempRouteRestored": true,
+    "responseGuardDisconnected": true,
+    "lookupCallerNodesRunNormallyOnMainTest": true,
+    "noDirectReadOnlyQdrantToolExposed": true,
+    "productIndexerDefinitionMatchesT282": true
+  },
+  "noWorkflowMutation": true,
+  "noWorkflowExecutionStarted": true,
+  "noExternalIoPerformedByThisAudit": true
+}
