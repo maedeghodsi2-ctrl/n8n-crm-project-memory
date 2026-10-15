@@ -1,0 +1,203 @@
+{
+  "captured_at": "2026-10-15T13:17:29.089Z",
+  "purpose": "T282 fresh read-only Product Indexer metadata and pin plan before controlled query-filter builder tests; no workflow definition mutation, no execution yet.",
+  "workflow": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "versionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "active": true,
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "triggerCount": 3,
+    "nodeCount": 15,
+    "edgeCount": 14
+  },
+  "permittedTestMode": "test_workflow only, triggerNodeName Product Search Webhook or Service Search Webhook",
+  "safetyPlan": {
+    "allHttpRequestNodes": [
+      {
+        "name": "HTTP Gemini",
+        "disabled": false,
+        "willBePinned": true
+      },
+      {
+        "name": "HTTP Request",
+        "disabled": true,
+        "willBePinned": true
+      },
+      {
+        "name": "HTTP Qdrant1",
+        "disabled": false,
+        "willBePinned": true
+      },
+      {
+        "name": "HTTP Qdrant Product Search",
+        "disabled": false,
+        "willBePinned": true
+      }
+    ],
+    "triggerNodes": [
+      {
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "disabled": false,
+        "willBePinned": true
+      },
+      {
+        "name": "When clicking ‘Execute workflow’",
+        "type": "n8n-nodes-base.manualTrigger",
+        "disabled": true,
+        "willBePinned": true
+      },
+      {
+        "name": "Product Search Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "disabled": false,
+        "willBePinned": true
+      },
+      {
+        "name": "Service Search Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "disabled": false,
+        "willBePinned": true
+      }
+    ],
+    "noWorkflowMutation": true,
+    "noPublish": true,
+    "noRealHttpRequests": true,
+    "noExternalWrites": true,
+    "googleSheetsNodeDisabled": true
+  },
+  "pinPlan": {
+    "nodeSchemasToGenerate": [
+      "HTTP Gemini",
+      "HTTP Qdrant Product Search",
+      "Service Search Webhook"
+    ],
+    "nodesWithoutSchema": [
+      "Webhook",
+      "HTTP Qdrant1",
+      "Product Search Webhook"
+    ],
+    "nodesSkipped": [
+      "Default Data Loader1",
+      "Merge",
+      "Product Operation Switch",
+      "Parse Product Search Results",
+      "Validate Product Search Request",
+      "Validate Service Search Request"
+    ],
+    "coverage": {
+      "withSchemaFromExecution": 3,
+      "withSchemaFromDefinition": 0,
+      "withoutSchema": 3,
+      "skipped": 6,
+      "total": 12
+    }
+  },
+  "objective": "Check exact filter construction and response parsing for Product and Service search inputs. The Qdrant/embedding HTTP node outputs are pinned. Assertions about exact matching/ranking or live no-match will remain unproven.",
+  "plannedCases": [
+    {
+      "id": "P1",
+      "domain": "product",
+      "filters": {
+        "brand": "Castrol",
+        "category": "engine oil"
+      },
+      "expected": {
+        "brand": "metadata.Brand",
+        "category": "metadata.Category"
+      }
+    },
+    {
+      "id": "P2",
+      "domain": "product",
+      "filters": {
+        "car": "Peugeot 206",
+        "min_price": "100000",
+        "max_price": "250000"
+      },
+      "expected": {
+        "car": "metadata.Car",
+        "priceRange": {
+          "gte": 100000,
+          "lte": 250000
+        }
+      }
+    },
+    {
+      "id": "P3",
+      "domain": "product",
+      "filters": {
+        "product_id": "88001",
+        "min_inventory": "1"
+      },
+      "expected": {
+        "Product_ID": 88001,
+        "inventoryRange": {
+          "gte": 1
+        }
+      }
+    },
+    {
+      "id": "S1",
+      "domain": "service",
+      "filters": {
+        "car": "Peugeot 206",
+        "category": "maintenance"
+      },
+      "expected": {
+        "car": "metadata.Car",
+        "category": "metadata.Category"
+      }
+    },
+    {
+      "id": "S2",
+      "domain": "service",
+      "filters": {
+        "model": "Peugeot 206",
+        "service_type": "oil_change",
+        "related_product": "5W30"
+      },
+      "expected": {
+        "car": "metadata.Car",
+        "category": "metadata.Category",
+        "related_product": "metadata.Related_Product"
+      }
+    },
+    {
+      "id": "S3",
+      "domain": "service",
+      "filters": {
+        "model": "Peugeot 206",
+        "specification": "5W30",
+        "availability": "available"
+      },
+      "expected": {
+        "car": "metadata.Car",
+        "specification": "metadata.Specification",
+        "availability": "metadata.Availability"
+      }
+    },
+    {
+      "id": "E1",
+      "domain": "product",
+      "filters": {
+        "brand": "__T282_NO_MATCH_BRAND__"
+      },
+      "expected": {
+        "queryFilterUnchanged": true,
+        "pinnedQdrantEmpty": true,
+        "parsedCount": 0
+      }
+    },
+    {
+      "id": "N1",
+      "domain": "product",
+      "requestDomain": "policy_catalog",
+      "expected": {
+        "failsClosedBeforeHttp": true
+      }
+    }
+  ],
+  "baselineSnapshotSource": "read-only get_workflow_details; Product Indexer version 03fdb420-b7e7-425f-a3ea-3256cfdb0a4c"
+}
