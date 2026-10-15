@@ -1,3 +1,19 @@
+# NEXT ACTION — T-251 (T-250 PASS; clean baseline restored)
+
+## Latest state — T-250 PASS and cleanup verified (Execution 2562; 2026-10-15)
+
+- Single fixture delta from exact T-249 blueprint: added `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"` to the existing relation rule; all known values and other fixture settings were preserved.
+- PASS 9/9 checks. Enforcer emitted exactly one `service_catalog|required` task, preserving explicit `related_product="قطعه مرتبط D2"` and canonical `category="سرویس عمومی"`, `car="مدل X7"`; unknown field and all unsupported filters were absent.
+- Execution 2562 succeeded; only TEMP Trigger/Input, Merge3 and Enforcer ran; Enforcer terminal. No retrieval/integration or external side effects. No code change needed.
+- Cleanup PASS at `3aed1ccf-1821-4c89-b9ee-3d469b1c24dc`: inactive/unpublished, 72 nodes, triggerCount=0, both TEMP nodes disabled, original fixture code/routes restored, exact canonical node/connection parity with T-249 clean baseline, fail-closed Switch outputs 3/5 and disconnected Response Guard output preserved.
+- Evidence: `backups/bale_crm_2_t250_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t250_execution2562_precleanup_2026-10-15.json`; `backups/bale_crm_2_t250_execution2562_postcleanup_2026-10-15.json`.
+
+## T-251 guidance
+
+Before choosing the next test, inspect current live workflow and recent executions plus the existing test index/design. Select one generic, minimal hypothesis not already covered by T-243/T-250; preserve one-variable isolation, synthetic-only data, a fresh full snapshot before any mutation, terminal Enforcer harness, raw execution evidence, cleanup, and exact graph parity. Do not change Enforcer code unless a test demonstrates a failure.
+
+---
+
 # NEXT ACTION — T-250: reject unsupported target-prefixed relation fields
 
 ## Latest state — T-249 PASS and cleanup verified (Execution 2561; 2026-10-14)
