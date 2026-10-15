@@ -1,3 +1,10 @@
+## T-273 — PASS (Execution 2586; 2026-10-15)
+
+- Replayed the unchanged T-124 partial product fixture: `SYNTH-PROD-A3`, `Price=89000`, `Inventory=4`, currency unit absent. PASS 15/15.
+- Answer preserved 89000 with no invented currency, said the unit is unspecified, resolved the known numeric `price` part while leaving `price_currency_unit` unresolved, status `partial`, Guard `review_required`. The generic incomplete-coverage caveat did not characterize the known numeric price itself as unverified.
+- No live retrieval/writes/sender. Cleanup PASS: workflow inactive/unpublished, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with T-272 baseline; version `1fc849ae-b96e-4ab8-8176-2065dbac4e30`.
+- Evidence: four `backups/bale_crm_2_t273_*` snapshots (pretest, preexecution, Execution 2586 precleanup, postcleanup).
+
 ## T-272 — PASS (Execution 2585; 2026-10-15)
 
 - Exact T-142/T-143 fixture replay: six matching IDs, five visible rows, one omitted, partial/truncated. PASS 16/16.
