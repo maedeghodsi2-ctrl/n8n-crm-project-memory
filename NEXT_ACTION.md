@@ -1,20 +1,18 @@
-# NEXT ACTION — T-267: four-part configured-domain answer with low duplication
+# NEXT ACTION — T-268: controlled context-size reduction with answer-quality non-regression
 
 ## Latest verified state
 
-T-266 PASS (Execution 2579), 16/16. On a static synthetic course-session request to reserve three seats with booking/reservation/payment/scheduling all disabled, Response Guard preserved the source-backed `Available_Seats=7`, disclosed that this workflow cannot register a reservation and no reservation was made, left `booking_request` unresolved, set `partial/review_required`, and emitted `unsupported_booking_action_not_supported`. No booking API, lookup, sender or external write ran.
+T-267 PASS (Execution 2580), 20/20, extended the T-264 two-part test to four explicit fields across `workspace` and `course_session`. Output: `250000 تومان در ساعت`, `8 نفر` total room capacity, `7 نفر` open course seats, and `جمعه ۱۷:۰۰` start time. Each value appeared once, source IDs/fields were correctly attributed, Guard passed, and no live lookup/write ran.
 
-Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `803b63c7-ef76-4456-9c65-09ce840370e7`, 72 nodes / 91 edges, inactive/unpublished, both TEMP nodes disabled, exact connection parity with T-265 baseline; only intended Response Guard code differs. Evidence: four `backups/bale_crm_2_t266_*` snapshots.
+Cleanup PASS: workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `dfb0a9a2-563b-43ec-a2d5-0f118dab836d`, 72 nodes / 91 edges, inactive/unpublished, zero triggers, both TEMP nodes disabled, exact node/connection parity with T-266 clean snapshot. T-266 booking-capability Guard change remains intact. Full evidence is in the four `backups/bale_crm_2_t267_*` files.
 
-T-265's 12/14 failure is retained as diagnostic evidence; T-266 corrected it on the exact same input. T-264 already passed a two-part workspace/course_session answer (15/15). Do not repeat either.
+## Objective — acceptance matrix item 13
 
-## Objective — acceptance matrix item 11
-
-Extend the successful two-part test to **four explicitly requested fields across the same two configured domains** to probe full-part coverage and duplication: workspace `Hourly_Rate` and `Capacity`, plus course-session `Available_Seats` and `Starts_At`. Use static synthetic rows, no lookup or writes. Require all four fields present with their field-defined units/meaning, per-domain evidence IDs and field traceability, no conflating total capacity with available seats, no redundant duplicate claims, `answer_status=complete`, Guard passed. If date/time value is already phrased as Persian local time in the source, preserve it rather than inventing or converting timezone.
+Establish a **controlled before/after context-size comparison with a fixed synthetic multi-domain fixture**. Existing reports primarily use character-count proxies and do not fully establish answer-quality non-regression. First inspect the recorded T-2191/T-2200/T-2197/T-2212 optimization cases, current `Build Response Planning Context` and `Build Response Writer Context` inputs, and provider tokenUsage in recent executions. Select only one safe, reversible context field/representation to reduce, and explicitly protect evidence IDs/fields, all requested parts, unresolved requests, CRM-relevant memory and business capabilities. Reuse one fixed fixture and the same expected-output assertions before and after; no live retrieval, external writes or sender. Do not change a prompt until the baseline measurements and exact target field are proven.
 
 ## Procedure
 
-1. Read live workflow and T-266 post-cleanup snapshot; require current version `803b63c7-ef76-4456-9c65-09ce840370e7`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled.
-2. Reuse T-264 fixture shape and values, and make only the four-field test request/source-contract changes. Static synthetic envelope should be routed directly to Build Answer Context; Knowledge Builder disconnected; Response Guard output remains disconnected.
-3. Save fresh full pretest and staged snapshots, run once, evaluate output and field-level attribution, save raw evidence, clean TEMP routing/input, and compare all graph connections/nodes to the T-266 clean baseline while retaining the Guard patch.
-4. Update the 13-gate acceptance matrix and NEXT_ACTION based on actual results; do not declare completion from one passing variant.
+1. Read current workflow and T-267 clean snapshot; require live version `dfb0a9a2-563b-43ec-a2d5-0f118dab836d`, inactive/unpublished, 72 nodes / 91 edges, TEMP disabled.
+2. Retrieve exact historical context-reduction snapshots and current input item shapes/tokenUsage; calculate baseline prompt/input sizes and output-quality assertions from fixed evidence.
+3. If a clearly redundant, nonessential context field is established, snapshot, reduce only that one field/representation, rerun the fixed synthetic answer fixture and compare size plus all response/evidence assertions. Otherwise record an audit-only block/partial result and do not make speculative edits.
+4. Save raw evidence, cleanup, verify exact graph parity and retain the T-266 capability Guard. Update matrix only with what the comparison supports.
