@@ -3244,3 +3244,18 @@ Product Indexer review:
 - **Draft/active safety:** Product Indexer draft moved to `bd050675-c316-4084-aebf-480bf446ae15`; active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`. A read-only comparison identified six changed node entries and connection differences between draft and active versions; the single-line fix is **draft-only** and was not published. Main `bale_crm 2` remains unchanged, inactive/unpublished, 72 nodes, TEMP nodes disabled. No Sheets/CRM/Qdrant point writes or messages.
 - Evidence artifacts: `backups/bale_crm_2_t292_product_rejects_index_mode_execution2636_2026-10-16.json`; `backups/bale_crm_2_t293_service_rejects_index_mode_execution2637_2026-10-16.json`; `backups/product_indexer_t294_persian_numeric_bounds_execution2638_2026-10-16.json`; `backups/product_indexer_t295_numeric_whitespace_retest_execution2639_2640_2026-10-16.json`; `backups/product_indexer_t296_numeric_comma_bounds_execution2641_2026-10-16.json`.
 
+
+
+## 2026-10-16 — T-297–T-303 published active Product Indexer runtime checks and release-boundary audit
+
+- **T-297 / Execution 2642 — PASS (scoped active Product path).** A production-mode search with exact `Car="پژو 206"` and space-grouped price bounds 1,000,000–1,400,000 returned Product_IDs 1001/1006/1005 at prices within the range. `HTTP Qdrant1` was absent from runData. The initial tool call timed out, so the exact recent execution list was read; Execution 2642 was found and inspected once without retry.
+- **T-298 / Execution 2643 — PASS (expected rejection).** In the active published version, whitespace-only query raised `Retrieval search requires a non-empty query.` Only `Webhook` and `Default Data Loader1` executed; no HTTP node executed.
+- **T-299 / Execution 2644 — PASS (expected rejection).** Active version rejected domain `policy_catalog` with error description `Unsupported retrieval domain`; only Webhook and Loader executed.
+- **T-300 / Execution 2645 — PASS (scoped active Service search).** `mode=search`, exact car filter `پژو 206`; collection `services`, Service_ID=2048 ranked #1/10 (0.8438859), all ten results matched the car filter, and `HTTP Qdrant1` was absent from runData.
+- **T-301 / Execution 2646 — PASS (scoped active Product_ID filter).** Exact `Product_ID=1015` returned exactly one product (فیلتر روغن 405, Price=175000); no upsert.
+- **T-302 / Execution 2647 — PASS (scoped active Service_ID filter).** Exact `Service_ID=2048` returned exactly one service (دیاگ خودرو, پژو 206); no upsert.
+- **T-303 / Execution 2648 — PASS (expected rejection).** Invalid numeric `price.min` was rejected in the active Loader; no Gemini, Switch, Qdrant Search or Qdrant1 node executed.
+- **Read-only active-vs-draft audit:** active Product Indexer `38f32a65-5c5e-456c-b565-893d197fc7e6` has 13 nodes / 12 edges; draft `bd050675-c316-4084-aebf-480bf446ae15` has 15 nodes / 14 edges. Four shared-node parameter sets differ (`Default Data Loader1`, `HTTP Qdrant1` PUT URL/body, and two webhook response settings), plus two draft-only validators and routing changes. The active loader defaults to `index` when both mode and operation are absent; that route was not tested because it could write Qdrant points. Do not publish the full draft solely to deploy the T-295 regex fix.
+- **Safety:** Main `bale_crm 2` remains version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes, TEMP nodes disabled. No indexing/upsert executed, no Sheets/CRM/Qdrant point writes, and no messages.
+- Evidence: `backups/product_indexer_t297_active_product_search_execution2642_2026-10-16.json` through T-303 counterparts; delta audit `backups/product_indexer_active_vs_draft_delta_audit_2026-10-16.json`. R-276 remains PARTIAL; R-278 remains BLOCKED.
+
