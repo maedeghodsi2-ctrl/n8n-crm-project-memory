@@ -4,6 +4,7 @@
 - Draft differences include a 9,998-char generalized Loader vs 7,537-char active Loader; distinct HTTP Qdrant1 PUT/upsert URL/body; Webhook `responseData` settings; two draft-only request validators and changed routing; three cosmetic node positions.
 - Decision: current draft remains unpublished and unchanged. Building a safe active-based candidate would exceed the narrow current scope and alter additional code/connections; active Persian/Arabic-Indic ID filter gap remains open.
 - Evidence: `backups/product_indexer_active_draft_reconciliation_audit_t330_2026-10-16.json`.
+- Full exact-restoration snapshot of both live versions: `backups/product_indexer_active_draft_full_snapshot_2026-10-16.json` (active 13 nodes + draft 15 nodes, including definitions, connections and node groups). The snapshot itself was read-back verified; it records that no n8n change or execution occurred.
 
 ## Response Guard verification bundle — T-321–T-329
 
