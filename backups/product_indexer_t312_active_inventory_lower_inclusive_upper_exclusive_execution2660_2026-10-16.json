@@ -1,0 +1,111 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-312",
+  "kind": "active_product_inventory_lower_inclusive_upper_exclusive",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2660",
+  "status": "PASS_scoped",
+  "startedAt": "2026-10-16T10:19:52.116Z",
+  "stoppedAt": "2026-10-16T10:19:53.102Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "فیلتر روغن مناسب پژو 405",
+    "filters": {
+      "car": "پژو 405",
+      "inventory_gte": 13,
+      "inventory_lt": 14
+    },
+    "user_id": null
+  },
+  "expected": {
+    "qdrantFilter": {
+      "car": "پژو 405",
+      "inventory": {
+        "gte": 13,
+        "lt": 14
+      }
+    },
+    "inclusiveLowerBoundaryIncludesInventory13": true,
+    "exclusiveUpperBoundaryExcludesInventory14": true,
+    "upsertAbsent": true
+  },
+  "actual": {
+    "loader": {
+      "operation": "search",
+      "filters": {
+        "car": "پژو 405",
+        "inventory": {
+          "gte": 13,
+          "lt": 14
+        }
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Car",
+            "match": {
+              "value": "پژو 405"
+            }
+          },
+          {
+            "key": "metadata.Inventory",
+            "range": {
+              "gte": 13,
+              "lt": 14
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "status": "ok",
+      "count": 1,
+      "results": [
+        {
+          "rank": 1,
+          "Product_ID": 1015,
+          "Name": "فیلتر روغن 405",
+          "Inventory": 13,
+          "Car": "پژو 405",
+          "score": 0.8888458
+        }
+      ]
+    },
+    "parser": {
+      "count": 1,
+      "products": [
+        {
+          "Product_ID": 1015,
+          "Inventory": 13,
+          "Car": "پژو 405"
+        }
+      ]
+    },
+    "nodesExecuted": [
+      "Webhook",
+      "Default Data Loader1",
+      "Product Operation Switch",
+      "HTTP Gemini",
+      "HTTP Qdrant Product Search",
+      "Parse Product Search Results"
+    ],
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerDraftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}
