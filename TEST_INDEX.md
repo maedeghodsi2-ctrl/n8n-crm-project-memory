@@ -1,3 +1,10 @@
+## Active checkpoint — T-304
+
+- **T-304 — planned before execution:** Verify that a string-valued exact Product_ID containing surrounding whitespace is trimmed/coerced to numeric 1015 on the published active Product Indexer.
+- Input: explicit `mode=search`, `domain=product`, `filters.Product_ID=" 1015 "`, query `فیلتر روغن مناسب پژو 405 کدام است؟`.
+- Acceptance: loader emits numeric exact match 1015; search returns only Product_ID 1015; parser count 1; `HTTP Qdrant1` absent from runData; workflow versions unchanged.
+- **T-303 / Execution 2648** remains the last completed canonical test. No index mode or writes.
+
 ## Latest checkpoint — T-297–T-303 active Product Indexer verification (2026-10-16)
 
 - T-297 / Execution 2642 — PASS (published active version, Product car+price filters; three in-range IDs; no upsert). Tool timeout was reconciled by recent-execution search; no retry.

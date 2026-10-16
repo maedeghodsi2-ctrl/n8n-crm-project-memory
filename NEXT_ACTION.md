@@ -56,8 +56,4 @@ Product Indexer HWl3w4iMas70Owsq remains at draft version 03fdb420-b7e7-425f-a3e
 
 ## Next action
 
-The published Product Indexer active version now has scoped live search evidence for Product (T-297/T-301), Service (T-300/T-302), and fail-closed blank query / unsupported domain / invalid numeric filter (T-298/T-299/T-303). `HTTP Qdrant1` did not execute in any of these tests.
-
-**Do not publish the current draft:** `bd050675-c316-4084-aebf-480bf446ae15` differs from active `38f32a65-5c5e-456c-b565-893d197fc7e6` in loader code, PUT/upsert URL/body, webhook response settings, validator nodes and routing. There is no supported partial active-version update operation in the current n8n tool interface. Do not test missing-mode/index requests.
-
-R-276 / T-276 stays **PARTIAL** because parent callers cannot be safely isolated; R-278 / T-278 stays **BLOCKED** without an authorized extra-domain adapter. Keep `bale_crm 2` unchanged and inactive/unpublished. No index mode, PUT/upsert, source/CRM/Qdrant writes, publishing, activation or messages. The project is not production-ready.
+Run T-304 as declared in `CURRENT_STATE.md`: on published active Product Indexer, use explicit `mode=search` and `filters.Product_ID=" 1015 "`. Expect Loader coercion to numeric 1015, exactly one target result, and no `HTTP Qdrant1` run. Afterward capture node outputs/runData, read back active/draft IDs and main workflow state, and register evidence. Do not publish the divergent draft or run index/missing-mode paths. R-276 remains PARTIAL and R-278 BLOCKED.

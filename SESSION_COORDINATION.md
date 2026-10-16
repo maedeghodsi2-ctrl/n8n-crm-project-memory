@@ -1,3 +1,10 @@
+## Active checkpoint — T-304 string-valued Product_ID filter (2026-10-16)
+
+- Workflow under test: published active Product Indexer version `38f32a65-5c5e-456c-b565-893d197fc7e6`; draft remains `bd050675-c316-4084-aebf-480bf446ae15`. Main `bale_crm 2` is out of execution scope.
+- **T-304 hypothesis:** CRM-originated numeric IDs may arrive as strings with surrounding whitespace. The active search loader should trim/coerce `filters.Product_ID=" 1015 "` to numeric `1015`, Qdrant should return exactly Product_ID=1015, and HTTP Qdrant1 PUT/upsert must not execute.
+- Input: `mode=search`, `domain=product`, query `فیلتر روغن مناسب پژو 405 کدام است؟`, filters `{Product_ID:" 1015 "}`.
+- Acceptance: Loader emits operation=search and numeric `metadata.Product_ID` exact match 1015; one result ID 1015; parser count=1; Qdrant1 absent from runData; workflow definitions/version states unchanged.
+- Safety: no index mode, no writes, no publishing/activation, no main workflow execution or edits, no messages.
 ## Latest checkpoint — T-297–T-303 active Product Indexer verification (2026-10-16)
 
 - **T-297 / Execution 2642 — PASS (active version, Product):** explicit `mode=search`, exact `Car="پژو 206"`, price 1,000,000–1,400,000; IDs 1001/1006/1005 returned within bounds, `HTTP Qdrant1` absent. The initial tool call timed out, but exact recent-execution search found Execution 2642; it was inspected once and not retried.
