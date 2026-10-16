@@ -1,0 +1,178 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-329",
+  "status": "PASS — provider-backed end-to-end validation of final Response Guard",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2684",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-16T16:21:57.839Z",
+    "stoppedAt": "2026-10-16T16:22:11.214Z"
+  },
+  "pretestSnapshotPath": "backups/answer_system_t329_final_guard_provider_e2e_pretest_snapshot_2026-10-16.json",
+  "input": {
+    "user_id": "synthetic-t319",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، آیا سرویس ارائه می‌شود و مدت انجامش چقدر است؟"
+  },
+  "records": [
+    {
+      "Service_ID": 6701,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Availability": "موجود",
+      "Duration": null
+    },
+    {
+      "Service_ID": 6702,
+      "Name": "تعویض فیلتر هوا",
+      "Availability": null,
+      "Duration": "15 دقیقه"
+    }
+  ],
+  "liveAgentEvidence": {
+    "CustomerStateStyleAnalystExecutionTimeMs": 2979,
+    "CRMQuestionPrioritizerExecutionTimeMs": 1283,
+    "ServiceEvidenceAnalystExecutionTimeMs": 4663,
+    "ResponseStrategyAgentExecutionTimeMs": 1881,
+    "ResponseWriterAgentExecutionTimeMs": 1711,
+    "serviceEvidence": {
+      "retrieval_status": "success",
+      "candidates": [
+        {
+          "record_id": "6701",
+          "name": "تعویض روغن موتور با روغن 5W30",
+          "facts": {
+            "Availability": "موجود"
+          },
+          "evidence_fields": [
+            "Availability"
+          ]
+        },
+        {
+          "record_id": "6702",
+          "name": "تعویض فیلتر هوا",
+          "facts": {},
+          "evidence_fields": []
+        }
+      ],
+      "limitations": [
+        "Missing Duration field for Service_ID 6701"
+      ]
+    },
+    "writer": {
+      "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. اطلاعات مدت زمان انجام سرویس در داده‌های موجود نیست.",
+      "answer_status": "partial",
+      "covered_requests": [
+        "availability"
+      ],
+      "unresolved_requests": [
+        {
+          "request_part": "duration",
+          "reason": "Duration information not available for the selected service"
+        }
+      ],
+      "evidence": [
+        {
+          "domain": "service",
+          "record_ids": [
+            "6701"
+          ],
+          "fields": [
+            "Availability"
+          ]
+        }
+      ]
+    }
+  },
+  "observed": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. اطلاعات مدت زمان انجام سرویس در داده‌های موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration information not available for the selected service"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "acceptance": [
+    {
+      "criterion": "Availability claim is supported only by selected Service_ID 6701.Availability",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Missing Duration is explicitly disclosed without inventing or borrowing 15 minutes",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Exactly one canonical service_duration unresolved",
+      "result": "PASS"
+    },
+    {
+      "criterion": "covered_requests excludes duration and preserves availability",
+      "result": "PASS"
+    },
+    {
+      "criterion": "answer_status partial / Guard review_required with missing-duration diagnostic",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No price/booking/upsell/extra-question",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Fresh Agent outputs, no business lookup or HTTP/Sheets/CRM/Qdrant/sender",
+      "result": "PASS"
+    }
+  ],
+  "mainWorkflowChange": {
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "previousVersionId": "b3bb22ac-0737-4796-b408-ddf744d5f3e4",
+    "currentVersionId": "d2e9bddd-c630-4732-a0ca-a5074acb78ac",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "graphAndConnectionsUnchanged": true,
+    "onlyNodeChanged": "Response Guard"
+  },
+  "cleanup": {
+    "harnessFixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "harnessInactive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodes": 23,
+    "harnessGraphAndNodeMetadataUnchanged": true,
+    "unsafeNodes": [],
+    "mainWorkflowExecuted": false,
+    "messagesSent": 0,
+    "externalReadsOrWrites": 0
+  }
+}
