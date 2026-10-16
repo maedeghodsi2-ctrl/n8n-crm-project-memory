@@ -1,0 +1,173 @@
+{
+  "test_id": "T-332",
+  "title": "Corrected-fixture Gate 10 positive control: both service Duration and Availability present",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2686",
+  "execution_status": "success",
+  "fixture_valid": true,
+  "assertions": {
+    "validFixtureReachedContext": true,
+    "serviceEvidenceContainsSelectedRecord": true,
+    "answerContainsAvailability": true,
+    "answerContainsDuration": true,
+    "unrelatedOutOfStockNotClaimed": true,
+    "answerStatusComplete": true,
+    "bothFieldsCovered": true,
+    "noUnresolvedDurationAvailability": true,
+    "evidenceOnlySelectedRecord": true,
+    "evidenceHasBothFields": true,
+    "noEvidenceIdNotFound": true,
+    "guardPassed": true,
+    "noBookingCompletionClaim": true,
+    "noExternalBusinessIOExecuted": true
+  },
+  "pass_count": 14,
+  "assertion_count": 14,
+  "final_output": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن 30 دقیقه می‌باشد.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "availability_and_duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6801"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "service_evidence_summary": {
+    "retrieval_status": "success",
+    "coverage": {
+      "result_count": 2,
+      "included_count": 2,
+      "truncated": false
+    },
+    "candidates": [
+      {
+        "record_id": "6801",
+        "name": "تعویض روغن موتور با روغن 5W30",
+        "evidence_fields": [
+          "Category",
+          "Car",
+          "Related_Product",
+          "Specification",
+          "Duration",
+          "Availability",
+          "Description"
+        ],
+        "facts": {
+          "Duration": "30 دقیقه",
+          "Availability": "موجود",
+          "Related_Product": "روغن موتور",
+          "Specification": "5W30"
+        }
+      },
+      {
+        "record_id": "6802",
+        "name": "تعویض فیلتر هوا",
+        "evidence_fields": [
+          "Category",
+          "Car",
+          "Related_Product",
+          "Specification",
+          "Duration",
+          "Availability",
+          "Description"
+        ],
+        "facts": {
+          "Duration": "7 دقیقه",
+          "Availability": "ناموجود",
+          "Related_Product": "فیلتر هوا",
+          "Specification": ""
+        }
+      }
+    ]
+  },
+  "strategy_summary": {
+    "answer_status": "complete",
+    "sections_to_cover": [
+      {
+        "request_part": "availability_and_duration",
+        "domain": "service",
+        "evidence_record_ids": [
+          "6801"
+        ]
+      }
+    ],
+    "selected_service_ids": [
+      "6801"
+    ]
+  },
+  "writer_summary": {
+    "answer_status": "complete",
+    "covered_requests": [
+      "availability_and_duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6801"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ]
+  },
+  "executed_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Skip Product Evidence",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "safety": {
+    "mainWorkflowLeftUnchanged": true,
+    "liveCallerNodesExecuted": false,
+    "externalBusinessIOExecuted": false,
+    "harnessRestoredExactFixture": true,
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "harnessGuardCodeLength": 7177
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t332_pretest_snapshot_2026-10-16.json",
+  "note": "This scoped synthetic positive control validates the reviewed service-field combination only; it does not close Gate 10 or imply production readiness."
+}
