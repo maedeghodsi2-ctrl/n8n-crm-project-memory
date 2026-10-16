@@ -1,3 +1,9 @@
+## Active checkpoint — T-305 string-valued Service_ID filter (2026-10-16)
+
+- **T-304 / Execution 2649 — PASS (active Product Indexer):** `filters.Product_ID=" 1015 "` was trimmed/coerced to numeric 1015; exactly one product returned (فیلتر روغن 405, Price 175000), and `HTTP Qdrant1` was absent. Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`.
+- **T-305 hypothesis:** verify equivalent string normalization on the Service route with `filters.Service_ID=" 2048 "`. Expect numeric exact filter 2048, exactly one service, and no upsert.
+- **Safety:** explicit `mode=search`; active version `38f32a65-5c5e-456c-b565-893d197fc7e6`; do not publish draft or touch `bale_crm 2`.
+
 ## Active checkpoint — T-304 string-valued Product_ID filter (2026-10-16)
 
 - Workflow under test: published active Product Indexer version `38f32a65-5c5e-456c-b565-893d197fc7e6`; draft remains `bd050675-c316-4084-aebf-480bf446ae15`. Main `bale_crm 2` is out of execution scope.

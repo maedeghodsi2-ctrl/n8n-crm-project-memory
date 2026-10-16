@@ -127,6 +127,8 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 | T-302: active Service_ID exact filter | Retrieval Baseline C / deployed runtime coverage | DONE (scoped) | Execution 2647 returned only Service_ID 2048; no upsert. |
 | T-303: active invalid numeric filter rejection | Search safety / deployed runtime | DONE (expected rejection) | Execution 2648 rejected at Loader before HTTP. |
 
+| T-304: active Product_ID string normalization | Retrieval C — exact identifier filter | DONE (scoped live search) | Execution 2649: `" 1015 "` normalized to exact numeric 1015 and returned one result; no Qdrant upsert. Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`. |
+| T-305: active Service_ID string normalization | Retrieval C — exact identifier filter | IN_PROGRESS | Before test: verify `" 2048 "` normalizes to numeric 2048 and exactly one service returns; no Qdrant upsert. |
 ## Active test backlog
 
 | Priority | Next test / task | Goal mapping | Status | Definition of done |
