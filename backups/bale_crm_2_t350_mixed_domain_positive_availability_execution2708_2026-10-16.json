@@ -1,0 +1,98 @@
+{
+  "test_id": "T-350",
+  "date": "2026-10-16",
+  "title": "Mixed-domain positive regression control with product Inventory and selected-service Availability+Duration",
+  "verdict": "PASS",
+  "execution_id": "2708",
+  "execution_status": "success",
+  "assertions": {
+    "productInventoryPresent": true,
+    "selectedServiceAvailabilityPresent": true,
+    "selectedServiceDurationPresent": true,
+    "allRequestPartsCovered": true,
+    "noUnresolvedRequests": true,
+    "completeAndGuardPassed": true,
+    "noMissingServiceFieldDiagnostic": true,
+    "noBookingCompletionClaim": true,
+    "noExternalIO": true
+  },
+  "pass_count": 9,
+  "assertion_count": 9,
+  "output": {
+    "answer": "موجودی دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور 5W30 برای پژو 206 موجود است و زمان انجام آن 30 دقیقه است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "product_inventory",
+      "service_availability_and_duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T350-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T350-S1"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "executed_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pretest_snapshot": "backups/bale_crm_2_t350_mixed_domain_positive_availability_pretest_2026-10-16.json",
+  "note": "T-350 validates that the mixed-domain ledger/evidence candidate does not degrade a positive case with both selected-service fields present.",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveVersionUnchanged": true
+  }
+}
