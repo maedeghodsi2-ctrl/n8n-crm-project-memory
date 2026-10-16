@@ -1,3 +1,9 @@
+## Latest checkpoint — T-318 (2026-10-16)
+
+- **T-318 / Execution 2669 — diagnostic FAIL on active:** Persian-digit `Service_ID="۲۰۴۸"` remains a string filter and returns zero results; `HTTP Qdrant1` absent. Evidence: `backups/product_indexer_t318_active_persian_service_id_diagnostic_execution2669_2026-10-16.json`.
+- Draft/manual T-316 / Execution 2666 passed the same case. Active version is not corrected; do not publish the divergent draft.
+- **Next:** continue safe active search-only validation or work on existing isolated Answer System harness; R-276 remains PARTIAL and R-278 BLOCKED.
+
 ## Latest checkpoint — T-308–T-317 (2026-10-16)
 
 - **T-308 / Execution 2656 — PASS:** inventory numeric range 10–15; all seven inventory values in bounds; no upsert.

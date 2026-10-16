@@ -3307,3 +3307,10 @@ Product Indexer review:
 - **T-316 / Execution 2666 — PASS in draft/manual mode:** Persian-digit `Service_ID="۲۰۴۸"` normalized to numeric 2048 and returned only Service_ID 2048; no upsert.
 - **T-317 / Execution 2667 — DIAGNOSTIC FAIL on active:** Arabic-Indic `Product_ID="١٠١٥"` remained a string match and returned zero results. This confirms active-version behavior remains behind the corrected draft; `HTTP Qdrant1` was not executed.
 - Product Indexer active version is still `38f32a65-5c5e-456c-b565-893d197fc7e6`; draft is `409272f2-39c5-4dca-a3a8-154cd040533f`. Draft is not published because it contains other node/connection/upsert differences. Main `bale_crm 2` remains inactive/unpublished; no point writes, Sheets/CRM mutations, or messages occurred.
+
+
+## 2026-10-16 — T-318 active Persian-digit Service_ID compatibility diagnostic
+
+- **T-318 / Execution 2669 — DIAGNOSTIC FAIL on active:** explicit `mode=search`, domain service, `Service_ID="۲۰۴۸"`. Loader emitted the same Persian-digit string as Qdrant exact match `metadata.Service_ID`; search returned status ok/count 0 and parser count 0. `HTTP Qdrant1` was absent from runData.
+- Draft/manual T-316 / Execution 2666 passed the same Persian-digit Service_ID after the normalization patch, but active version `38f32a65-5c5e-456c-b565-893d197fc7e6` is unchanged. Draft `409272f2-39c5-4dca-a3a8-154cd040533f` remains unpublished because it also differs in the Qdrant PUT/upsert config, webhook settings, validator nodes and routing. No source/CRM/Qdrant point writes or messages.
+- Evidence: `backups/product_indexer_t318_active_persian_service_id_diagnostic_execution2669_2026-10-16.json`. Next move to a distinct safe case in the existing synthetic Answer System harness; keep R-276 PARTIAL and R-278 BLOCKED.

@@ -1,0 +1,75 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-318",
+  "kind": "active_persian_digit_service_id_diagnostic",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2669",
+  "executionMode": "webhook",
+  "status": "DIAGNOSTIC_FAIL",
+  "startedAt": "2026-10-16T10:31:57.463Z",
+  "stoppedAt": "2026-10-16T10:31:58.324Z",
+  "input": {
+    "mode": "search",
+    "domain": "service",
+    "query": "چراغ چک پژو 206 روشن شده؛ چه خدمتی لازم است؟",
+    "filters": {
+      "Service_ID": "۲۰۴۸"
+    },
+    "user_id": null
+  },
+  "expected": "Active loader converts Persian digits in Service_ID to numeric 2048 and returns only Service_ID 2048, or rejects them explicitly rather than silently using a string match.",
+  "actual": {
+    "loader": {
+      "operation": "search",
+      "domain": "service",
+      "filters": {
+        "Service_ID": "۲۰۴۸"
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Service_ID",
+            "match": {
+              "value": "۲۰۴۸"
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "status": "ok",
+      "count": 0,
+      "results": []
+    },
+    "parser": {
+      "count": 0,
+      "services": []
+    },
+    "nodesExecuted": [
+      "Webhook",
+      "Default Data Loader1",
+      "Product Operation Switch",
+      "HTTP Gemini",
+      "HTTP Qdrant Product Search",
+      "Parse Product Search Results"
+    ],
+    "qdrantUpsertExecuted": false
+  },
+  "diagnosis": "Published active version's addRecordIdFilter still relies on Number(value) without converting Persian digits to ASCII; numeric Service_ID 2048 is stored as an integer, so the string exact filter yields no hit. Draft/manual T-316 passed the equivalent input after the digit-normalization patch.",
+  "safety": {
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}

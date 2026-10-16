@@ -150,6 +150,8 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 | T-315: price min/max aliases | Retrieval structured numeric filters | PASS (scoped) | Execution 2664: exact Car plus price bounds 1.2M–1.3M returned Product 1005 at 1.25M; no upsert. |
 | T-316: Persian digit Service_ID normalization in draft | ID digit normalization / draft candidate | PASS in draft/manual mode | Execution 2666: `Service_ID="۲۰۴۸"` normalized to numeric 2048; one result; no upsert. |
 | T-317: Arabic-Indic Product_ID on active version | ID digit normalization / active-version compatibility | DIAGNOSTIC FAIL | Execution 2667 kept `"١٠١٥"` as a string exact-match filter and returned zero results; no upsert. The draft fix is not published. |
+| T-318: active Persian digit Service_ID compatibility | Exact record-ID format compatibility | DIAGNOSTIC FAIL | Execution 2669 kept `Service_ID="۲۰۴۸"` as a string and returned zero results; no upsert. Draft/manual T-316 passed, active version remains unmodified. Evidence: `backups/product_indexer_t318_active_persian_service_id_diagnostic_execution2669_2026-10-16.json`. |
+
 ## Active test backlog
 
 | Priority | Next test / task | Goal mapping | Status | Definition of done |

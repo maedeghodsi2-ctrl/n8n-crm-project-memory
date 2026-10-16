@@ -1,3 +1,9 @@
+## Latest checkpoint — T-318 active Persian-digit Service_ID diagnostic FAIL (2026-10-16)
+
+- **T-318 / Execution 2669 — DIAGNOSTIC FAIL on active:** explicit `mode=search`, domain service, `Service_ID="۲۰۴۸"` stayed a string in the Loader exact-match filter; Qdrant returned zero results. `HTTP Qdrant1` did not execute.
+- Draft/manual T-316 / Execution 2666 passed the same Persian-digit Service_ID after digit normalization, but the active version still uses the old parser. Active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`; draft `409272f2-39c5-4dca-a3a8-154cd040533f` is not published.
+- Evidence: `backups/product_indexer_t318_active_persian_service_id_diagnostic_execution2669_2026-10-16.json`. No data writes, message sends or main workflow changes.
+
 ## Latest checkpoint — T-308–T-317 inventory filters and ID digit formats (2026-10-16)
 
 - **T-308 / Execution 2656 — PASS:** `inventory={min:10,max:15}` emitted Qdrant `metadata.Inventory` range 10–15; all seven returned inventory values were inside the inclusive bounds. Query-level car specificity was not asserted; other-car candidates remained because no Car filter was supplied.
