@@ -1,0 +1,93 @@
+{
+  "capturedDate": "2026-10-16",
+  "task": "R-276 capability recheck",
+  "kind": "read_only_capability_audit",
+  "mainWorkflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "connectionCount": 91,
+    "triggerCount": 0
+  },
+  "pinPreparation": {
+    "withSchemaFromExecution": 0,
+    "withSchemaFromDefinition": 0,
+    "withoutSchema": 17,
+    "skipped": 53,
+    "totalEnabledNodes": 70,
+    "nodesWithoutSchema": [
+      "Load Business Profile",
+      "Groq Chat Model",
+      "Groq Chat Model1",
+      "Groq Chat Model2",
+      "Groq Chat product",
+      "Groq Chat crm",
+      "Groq Chat service",
+      "Load Customer State",
+      "Groq Chat Model3",
+      "Groq Chat CRM Assist",
+      "Groq Chat CRM 2",
+      "Groq - Customer State [GPT-OSS-120B]",
+      "Groq - CRM Questions [GPT-OSS-120B]",
+      "Groq - Product Evidence [GPT-OSS-120B]",
+      "Groq - Service Evidence [GPT-OSS-120B]",
+      "Groq - Response Strategy [GPT-OSS-120B]",
+      "Groq - Response Writer [GPT-OSS-120B]"
+    ],
+    "parentCallersSkipped": [
+      "Call 'Product Lookup'",
+      "Call 'Service Lookup'",
+      "Call 'Product Lookup'1",
+      "Call 'Service Lookup'1"
+    ],
+    "allLookupCallsSkipped": [
+      "Call 'Product Lookup'",
+      "Call 'Service Lookup'",
+      "Call 'CRM Lookup'",
+      "Call 'CRM Lookup'1",
+      "Call 'Product Lookup'1",
+      "Call 'Service Lookup'1"
+    ]
+  },
+  "productLookup": {
+    "id": "Sos2bwKzNFh1Bnoq",
+    "name": "Product Lookup",
+    "active": false,
+    "nodes": 4,
+    "gatewayNode": "HTTP Product Search Gateway",
+    "method": "POST",
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/webhook/product-search"
+  },
+  "serviceLookup": {
+    "id": "gONgzHHGqdCHDDge",
+    "name": "Service Lookup",
+    "active": false,
+    "nodes": 4,
+    "gatewayNode": "HTTP Service Search Gateway",
+    "method": "POST",
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/webhook/service-search"
+  },
+  "toolBoundary": {
+    "testWorkflowInputs": [
+      "workflowId",
+      "pinData",
+      "triggerNodeName"
+    ],
+    "perNodeExecuteWorkflowMockOutput": false
+  },
+  "finding": {
+    "safeParentCallerRunAvailable": false,
+    "status": "PARTIAL",
+    "reason": "Pin preparation reports in-scope Execute Workflow callers under nodesSkipped, so they execute normally; child lookup gateways are live HTTP POST nodes."
+  },
+  "safety": {
+    "executionStarted": false,
+    "workflowDefinitionModified": false,
+    "workflowActivatedOrPublished": false,
+    "sourceOrQdrantWritten": false,
+    "messagesSent": false
+  }
+}
