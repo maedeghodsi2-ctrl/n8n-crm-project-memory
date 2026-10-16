@@ -1,0 +1,149 @@
+{
+  "test_id": "T-333",
+  "title": "Combined price + inventory with missing currency unit — reduced harness Guard diagnostic",
+  "verdict": "PARTIAL_HARNESS_DIAGNOSTIC_ONLY",
+  "execution_id": "2687",
+  "observations": {
+    "numericPricePreserved": true,
+    "noCurrencyInvented": true,
+    "currencyUnitDisclosed": true,
+    "inventoryFourReported": true,
+    "priceAndInventoryCovered": true,
+    "currencyUnitInUnresolved": false,
+    "expectedPartialAndReview": true,
+    "evidenceBothFieldsSameRecord": true,
+    "diagnosticCurrencyUnit": true
+  },
+  "final_output": {
+    "answer": "قیمت ثبت‌شده: 89000 (واحد پول در اطلاعات منبع مشخص نشده)؛ موجودی ثبت‌شده: 4 عدد.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "price",
+      "inventory"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T333-A"
+        ],
+        "fields": [
+          "Price",
+          "Inventory"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "currency_unit_unspecified_in_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "price_currency_unit_unavailable",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "writer_output": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "قیمت ثبت‌شده: 89000 (واحد پول در اطلاعات منبع مشخص نشده)؛ موجودی ثبت‌شده: 4 عدد.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "price",
+      "inventory"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T333-A"
+        ],
+        "fields": [
+          "Price",
+          "Inventory"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "guard_comparison": {
+    "main_guard_code_length": 70388,
+    "reduced_harness_guard_code_length": 7177,
+    "main_guard_currency_branch": true,
+    "reduced_harness_guard_currency_branch": true,
+    "main_contains_price_currency_unit": true,
+    "reduced_harness_contains_price_currency_unit": true
+  },
+  "prior_t273_main_execution": {
+    "status": "success",
+    "guardOutput": {
+      "contract_version": "answer-system/0.1.0",
+      "answer": "قیمت دفتر طراحی A3 برابر با 89000 است. واحد قیمت در داده‌های موجود مشخص نشده است.\n\nنتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.\n\nواحد پول ارقام قیمت در اطلاعات منبع مشخص نشده است.",
+      "answer_status": "partial",
+      "covered_requests": [
+        "price"
+      ],
+      "unresolved_requests": [
+        {
+          "request_part": "price_currency_unit",
+          "reason": "Price values exist but the source does not declare their currency unit."
+        }
+      ],
+      "evidence": [
+        {
+          "domain": "product",
+          "record_ids": [
+            "SYNTH-PROD-A3"
+          ],
+          "fields": [
+            "Price"
+          ]
+        }
+      ],
+      "clarification_required": false,
+      "diagnostics": [
+        "incomplete_coverage",
+        {
+          "code": "required_retrieval_incomplete",
+          "domain": "product",
+          "status": "partial"
+        },
+        {
+          "code": "retrieval_status_disclosure_added",
+          "domain": "product",
+          "status": "partial"
+        },
+        {
+          "code": "currency_unit_unspecified_in_source"
+        }
+      ],
+      "crm_updates": {
+        "resolved_questions": [],
+        "memory_update_candidates": [],
+        "deferred_question_candidates": []
+      },
+      "response_strategy": {
+        "human_handoff": false
+      },
+      "guard": {
+        "status": "review_required",
+        "checks": [
+          "answer_nonempty",
+          "retrieval_status_disclosed",
+          "price_currency_unit_unavailable",
+          "retrieval_status_checked",
+          "evidence_ids_checked"
+        ]
+      }
+    }
+  },
+  "note": "Known price and inventory were both answered correctly and no unit was invented. However, this run used the 7,177-character reduced harness Guard, not the 70,388-character main Response Guard. Its missing price_currency_unit ledger entry is not attributed to the main workflow until retested with the actual main Guard code.",
+  "pretest_snapshot": "backups/bale_crm_2_t333_pretest_snapshot_2026-10-16.json"
+}
