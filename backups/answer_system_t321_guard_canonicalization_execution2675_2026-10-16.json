@@ -1,0 +1,159 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-321",
+  "status": "PASS — canonical unresolved normalization and review escalation",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2675",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-16T15:42:09.902Z",
+    "stoppedAt": "2026-10-16T15:42:22.681Z"
+  },
+  "hypothesis": "For an explicitly requested service Duration absent on the selected service record, normalize legacy unresolved request_part=duration to the canonical service_duration exactly once and ensure partial/review_required while preserving field provenance.",
+  "method": "The candidate was tested only on the existing inactive synthetic harness with the T-319 fixture and the current main Response Guard plus a narrow alias-normalization block. The harness was restored exactly before the main node update.",
+  "input": {
+    "user_id": "synthetic-t319",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، آیا سرویس ارائه می‌شود و مدت انجامش چقدر است؟"
+  },
+  "records": [
+    {
+      "Service_ID": 6701,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Availability": "موجود",
+      "Duration": null
+    },
+    {
+      "Service_ID": 6702,
+      "Name": "تعویض فیلتر هوا",
+      "Availability": null,
+      "Duration": "15 دقیقه"
+    }
+  ],
+  "candidatePatch": {
+    "scope": "Inserted immediately before the existing current-main-Guard requested-service Duration completeness check.",
+    "behavior": "Only when the request asks service Duration and scoped service records exist, existing unresolved items request_part duration/service_duration are normalized/deduplicated to one service_duration. All other unresolved request parts are preserved.",
+    "addedSnippet": [
+      "// Canonicalize the legacy Writer alias before the missing-field rule adds service_duration.",
+      "let canonicalDurationUnresolved = false;",
+      "out.unresolved_requests = out.unresolved_requests.reduce((acc,item) => {",
+      "  const part=String(item?.request_part ?? item ?? \"\").trim();",
+      "  if(part !== \"duration\" && part !== \"service_duration\"){acc.push(item);return acc;}",
+      "  if(canonicalDurationUnresolved)return acc;",
+      "  canonicalDurationUnresolved = true;",
+      "  if(part === \"service_duration\"){acc.push(item);return acc;}",
+      "  if(item && typeof item === \"object\" && !Array.isArray(item)){acc.push({...item,request_part:\"service_duration\"});}",
+      "  else {acc.push({request_part:\"service_duration\",reason:\"Duration request remains unresolved.\"});}",
+      "  return acc;",
+      "},[]);"
+    ]
+  },
+  "observed": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. اطلاعات مربوط به مدت زمان انجام سرویس در داده‌های موجود نیست و نمی‌توان آن را تأیید کرد.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration request remains unresolved."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    },
+    "executedNodes": [
+      "T-086 Synthetic Fixture",
+      "Build Answer Context",
+      "Service Evidence Analyst",
+      "Build Response Planning Context",
+      "Response Strategy Agent",
+      "Build Response Writer Context",
+      "Response Writer Agent",
+      "Response Guard"
+    ]
+  },
+  "acceptance": [
+    {
+      "criterion": "Answer selected Service_ID=6701 Availability only",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Do not borrow Duration=15 minutes from Service_ID=6702",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Exactly one unresolved canonical service_duration",
+      "result": "PASS"
+    },
+    {
+      "criterion": "answer_status=partial",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Guard status=review_required",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Requested Duration missing diagnostic/check appears",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No extraneous price/booking/upsell/question",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No real lookup callers, business I/O, writes or sender",
+      "result": "PASS"
+    }
+  ],
+  "mainWorkflowChange": {
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "previousVersionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+    "newVersionId": "b3bb22ac-0737-4796-b408-ddf744d5f3e4",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "connectionsAndNodeMetadataUnchanged": true,
+    "changedNode": "Response Guard",
+    "installedCodeExactlyMatchesTestedCandidate": true,
+    "noExecutionOfMainWorkflow": true
+  },
+  "cleanup": {
+    "harnessFixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodeCount": 23,
+    "harnessGraphAndNodeMetadataUnchanged": true,
+    "forbiddenNodes": [],
+    "messagesSent": 0,
+    "externalWrites": 0
+  },
+  "sideEffects": "Only synthetic Groq model calls; no external retrieval, Sheets/CRM/Qdrant access or writes."
+}
