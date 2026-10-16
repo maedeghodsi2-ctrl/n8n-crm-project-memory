@@ -1,0 +1,234 @@
+{
+  "test_id": "T-367",
+  "title": "Per-row inventory evidence filtering and selected-service scope after T-366 diagnostic",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2726",
+  "execution_status": "success",
+  "assertions": {
+    "executionSucceeded": true,
+    "p1SourceInventoryFour": true,
+    "p1InventoryAnswerPreserved": true,
+    "p2NoUnsupportedQuantityClaimed": true,
+    "p1EvidenceIncludesInventory": true,
+    "p2EvidenceExcludesInventory": true,
+    "selectedAvailabilityAnswerPreserved": true,
+    "selectedDurationMissingDisclosed": true,
+    "s1EvidenceIncludesAvailability": true,
+    "s1EvidenceExcludesDuration": true,
+    "unrelatedS2NotCited": true,
+    "unrelatedSevenMinuteNotBorrowed": true,
+    "onlySpecificMissingFactsUnresolved": true,
+    "partialAndReviewRequired": true,
+    "noExternalIOPath": true
+  },
+  "pass_count": 15,
+  "assertion_count": 15,
+  "source_records": {
+    "products": [
+      {
+        "Product_ID": "SYNTH-T367-P1",
+        "Name": "دفتر طراحی A3",
+        "Inventory": 4
+      },
+      {
+        "Product_ID": "SYNTH-T367-P2",
+        "Name": "مداد رنگی 12 رنگ",
+        "Inventory": null
+      }
+    ],
+    "services": [
+      {
+        "Service_ID": "SYNTH-T367-S1",
+        "Name": "تعویض روغن موتور با روغن 5W30",
+        "Availability": "موجود",
+        "Duration": null
+      },
+      {
+        "Service_ID": "SYNTH-T367-S2",
+        "Name": "تعویض فیلتر هوا",
+        "Availability": "",
+        "Duration": "7 دقیقه"
+      }
+    ]
+  },
+  "writer_output": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "دفتر طراحی A3 موجودی 4 عدد است. برای مداد رنگی 12 رنگ اطلاعات موجودی در داده‌های موجود موجود نیست. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است، اما مدت زمان انجام سرویس در داده‌های موجود ثبت نشده است.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "موجودی دفتر طراحی A3",
+      "دسترس‌پذیری سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "موجودی مداد رنگی 12 رنگ",
+        "reason": "Inventory information not provided in product record SYNTH-T367-P2"
+      },
+      {
+        "request_part": "مدت زمان انجام سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206",
+        "reason": "Duration field missing for service record SYNTH-T367-S1"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T367-P1",
+          "SYNTH-T367-P2"
+        ],
+        "fields": [
+          "Product_ID",
+          "Name",
+          "Category",
+          "Inventory",
+          "Description"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T367-S1"
+        ],
+        "fields": [
+          "Service_ID",
+          "Name",
+          "Category",
+          "Car",
+          "Related_Product",
+          "Specification",
+          "Availability",
+          "Description"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "final_output": {
+    "answer": "دفتر طراحی A3 موجودی 4 عدد است. برای مداد رنگی 12 رنگ اطلاعات موجودی در داده‌های موجود موجود نیست. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است، اما مدت زمان انجام سرویس در داده‌های موجود ثبت نشده است.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "موجودی دفتر طراحی A3",
+      "دسترس‌پذیری سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "موجودی مداد رنگی 12 رنگ",
+        "reason": "Inventory information not provided in product record SYNTH-T367-P2"
+      },
+      {
+        "request_part": "مدت زمان انجام سرویس تعویض روغن موتور با روغن 5w30 برای پژو 206",
+        "reason": "Duration field missing for service record SYNTH-T367-S1"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T367-P1"
+        ],
+        "fields": [
+          "Product_ID",
+          "Name",
+          "Category",
+          "Inventory",
+          "Description"
+        ]
+      },
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T367-P2"
+        ],
+        "fields": [
+          "Product_ID",
+          "Name",
+          "Category",
+          "Description"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T367-S1"
+        ],
+        "fields": [
+          "Service_ID",
+          "Name",
+          "Category",
+          "Car",
+          "Related_Product",
+          "Specification",
+          "Availability",
+          "Description"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_inventory_missing_from_source"
+      },
+      {
+        "code": "requested_service_duration_missing_from_source"
+      },
+      {
+        "code": "unsupported_evidence_fields_removed",
+        "count": 1
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked",
+        "unsupported_evidence_fields_removed"
+      ]
+    }
+  },
+  "run_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pretest_snapshot": "backups/bale_crm_2_t367_source_field_evidence_filter_pretest_2026-10-16.json",
+  "candidate_scope": "Harness only; exact current main Response Guard was not changed or executed.",
+  "cleanup_expected": {
+    "fixtureRestoredToT363Baseline": true,
+    "guardRestoredToT365Candidate": true
+  },
+  "note": "Scoped synthetic regression. Does not establish production readiness or authorization to promote.",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "candidateGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveUnchanged": true
+  }
+}
