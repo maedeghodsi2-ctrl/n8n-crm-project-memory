@@ -1,11 +1,12 @@
-## Latest checkpoint — T-319 planned Gate 10 complementary service-field case (2026-10-16)
+## Latest checkpoint — T-319 synthetic service-field diagnostic (Execution 2673; 2026-10-16)
 
 | Test | Status | Next action |
 |---|---|---|
-| T-319 | PREPARED / NOT EXECUTED (n8n connector connection errors) | Re-read current isolated synthetic harness, then execute the availability-present/duration-missing case once and verify no unrelated duration leakage. |
+| T-319 | DIAGNOSTIC FAIL on stale harness Guard (content/evidence isolation passed; canonical unresolved + escalation failed) | Run T-320 in the inactive synthetic harness using a temporary copy of the current main Guard code; snapshot/restore both code nodes exactly. |
 
-Evidence/fixture plan: `backups/product_indexer_t319_gate10_service_availability_present_duration_missing_plan_2026-10-16.json`. R-276 remains PARTIAL; R-278 remains BLOCKED.
-
+- Evidence: `backups/answer_system_t319_harness_execution2673_2026-10-16.json` and `backups/answer_system_t319_harness_pretest_snapshot_2026-10-16.json`.
+- This is not attributed as a regression in `bale_crm 2`: no main-workflow change/run occurred. T-319 exposed test-harness Guard drift (7,177 chars vs 69,065 chars in main Guard).
+- The existing main workflow remains inactive/unpublished; R-276 remains PARTIAL and R-278 BLOCKED.
 ## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
 
 - **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.
