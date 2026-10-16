@@ -1,0 +1,169 @@
+{
+  "test_id": "T-340-retest",
+  "title": "Partial-retrieval caveat deduplication with patched main Guard",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2696",
+  "execution_status": "success",
+  "pass_count": 18,
+  "assertion_count": 18,
+  "assertions": {
+    "executionSuccess": true,
+    "patchedMainGuardUsed": true,
+    "contextContainsTargetPrice": true,
+    "numericPricePreserved": true,
+    "noCurrencyInvented": true,
+    "unknownCurrencyDisclosed": true,
+    "inventoryNotVolunteered": true,
+    "priceCovered": true,
+    "onlyCurrencyUnitUnresolved": true,
+    "answerPartial": true,
+    "guardReviewRequired": true,
+    "exactlyOneCoverageCaveat": true,
+    "duplicateCanonicalCaveatAbsent": true,
+    "existingDisclosureCheckPresent": true,
+    "retrievalIncompleteDiagnosticPresent": true,
+    "evidenceOnlyPrice": true,
+    "noAvailabilityClaim": true,
+    "noExternalBusinessIOExecuted": true
+  },
+  "output": {
+    "answer": "قیمت دفتر طراحی A3: 89,000 (واحد پول در اطلاعات منبع مشخص نشده). توجه: پوشش کاتالوگ ممکن است کامل نباشد.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "price"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "price_currency_unit",
+        "reason": "Price values exist but the source does not declare their currency unit."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T340-A"
+        ],
+        "fields": [
+          "Price"
+        ]
+      }
+    ],
+    "diagnostics": [
+      "incomplete_coverage",
+      {
+        "code": "currency_unit_unspecified_in_source"
+      },
+      {
+        "code": "required_retrieval_incomplete",
+        "domain": "product",
+        "status": "partial"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "price_currency_unit_unavailable",
+        "retrieval_status_disclosed",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "writer": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "قیمت دفتر طراحی A3: 89,000 (واحد پول در اطلاعات منبع مشخص نشده). توجه: پوشش کاتالوگ ممکن است کامل نباشد.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "price"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T340-A"
+        ],
+        "fields": [
+          "Price"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": [
+      "incomplete_coverage"
+    ]
+  },
+  "product_evidence": {
+    "agent_role": "product_evidence",
+    "retrieval_status": "partial",
+    "coverage": {
+      "result_count": 2,
+      "included_count": 1,
+      "truncated": true
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T340-A",
+        "name": "دفتر طراحی A3",
+        "facts": {
+          "Price": 89000
+        },
+        "evidence_fields": [
+          "Price"
+        ]
+      }
+    ],
+    "comparison": {
+      "requested": false,
+      "criterion": "unknown",
+      "safe_to_rank": false
+    },
+    "limitations": [
+      "Price unit not specified in product record"
+    ],
+    "reason_codes": []
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Skip Service Evidence",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "mainVersionStillPatched": true,
+    "mainGuardPatchPreserved": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainConnectionsUnchanged": true,
+    "mainNodeCountUnchanged": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveUnchanged": true
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t340_deduplicate_caveat_retest_pretest_2026-10-16.json",
+  "related_diagnostic": "backups/bale_crm_2_t340_price_only_partial_execution2695_2026-10-16.json"
+}
