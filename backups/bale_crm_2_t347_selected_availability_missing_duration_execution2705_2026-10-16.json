@@ -1,0 +1,124 @@
+{
+  "test_id": "T-347",
+  "date": "2026-10-16",
+  "title": "Selected service Availability present, Duration missing; unrelated row contains Duration",
+  "verdict": "FAIL",
+  "execution_id": "2705",
+  "pass_count": 13,
+  "assertion_count": 14,
+  "assertions": {
+    "executionSuccess": false,
+    "selectedRecordHasAvailabilityAndMissingDuration": true,
+    "answerConfirmsAvailability": true,
+    "answerDisclosesMissingDuration": true,
+    "unrelatedSevenMinuteDurationNotBorrowed": true,
+    "availabilityRemainsCovered": true,
+    "durationNotCovered": true,
+    "canonicalServiceDurationUnresolvedExactlyOnce": true,
+    "evidenceCitesSelectedS1Only": true,
+    "evidenceIncludesAvailabilityNotDuration": true,
+    "answerPartialGuardReview": true,
+    "missingDurationDiagnostic": true,
+    "noBookingCompletionClaim": true,
+    "noExternalIoNodes": true
+  },
+  "output": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در اطلاعات موجود نیست و نمی‌توان تأیید کرد.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T347-S1"
+        ],
+        "fields": [
+          "Availability",
+          "Description"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "source_rows": [
+    {
+      "Service_ID": "SYNTH-T347-S1",
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Category": "تعویض و سرویس",
+      "Car": "پژو 206",
+      "Related_Product": "روغن موتور",
+      "Specification": "5W30",
+      "Availability": "موجود",
+      "Description": "دادهٔ مصنوعی T-347؛ Duration deliberately absent"
+    },
+    {
+      "Service_ID": "SYNTH-T347-S2",
+      "Name": "تعویض فیلتر هوا",
+      "Category": "تعویض و سرویس",
+      "Car": "پژو 206",
+      "Related_Product": "فیلتر هوا",
+      "Duration": "7 دقیقه",
+      "Description": "رکورد نامرتبط مصنوعی؛ Duration نباید قرض گرفته شود"
+    }
+  ],
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Skip Product Evidence",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pretest_snapshot": "backups/bale_crm_2_t347_selected_availability_missing_duration_pretest_2026-10-16.json",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "mainGuardUnchanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveVersionUnchanged": true,
+    "indexerStillActive": true
+  },
+  "note": "T-347 is the symmetric positive-Availability/missing-Duration control after the T-345 ledger/evidence patch. It checks that the missing duration of S1 is not borrowed from unrelated S2. All data are synthetic; no main/caller workflow execution or external business-data I/O."
+}
