@@ -1,0 +1,86 @@
+{
+  "test_id": "T-373",
+  "date": "2026-10-16",
+  "verdict": "DIAGNOSTIC_FAIL_NOT_PROMOTABLE",
+  "execution_id": "2749",
+  "execution_status": "success",
+  "candidate_length": 83957,
+  "base_main_version": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+  "assertions": {
+    "P1InventoryPreserved": true,
+    "P2InventoryFieldRemoved": true,
+    "SelectedAvailabilityPreserved": true,
+    "SelectedDurationUnresolved": true,
+    "UnrelatedS2Excluded": false,
+    "FalseServiceAvailabilityUnresolvedSuppressed": false,
+    "NoSevenMinuteBorrowed": true,
+    "NoExternalIO": true
+  },
+  "pass_count": 6,
+  "assertion_count": 8,
+  "final_output": {
+    "answer": "دفتر طراحی A3 موجودی 4 عدد است. مداد رنگی 12 رنگ موجودی در داده‌ها موجود نیست. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در اطلاعات موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory دفتر طراحی A3",
+      "service تعویض روغن موتور با روغن 5W30 availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "inventory مداد رنگی 12 رنگ"
+      },
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      },
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T373-P1"
+        ],
+        "fields": [
+          "Inventory",
+          "Description"
+        ]
+      },
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T373-P2"
+        ],
+        "fields": [
+          "Description"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T373-S1"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T373-S2"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "guard": {
+      "status": "review_required"
+    }
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t373_current_main_guard_delta_pretest_2026-10-16.json",
+  "note": "Per-row field filtering worked, but unrelated S2 Duration remained cited and made the earlier availability validator falsely mark service_availability unresolved."
+}
