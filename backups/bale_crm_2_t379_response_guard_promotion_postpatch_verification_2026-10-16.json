@@ -1,0 +1,101 @@
+{
+  "test_id": "T-379",
+  "date": "2026-10-16",
+  "title": "Targeted promotion of validated row-level Response Guard logic to inactive main draft",
+  "verdict": "PASS",
+  "prepatch_snapshot": "backups/bale_crm_2_t379_response_guard_promotion_prepatch_snapshot_2026-10-16.json",
+  "postpatch_main": {
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "versionId": "9e49c2d7-7c87-4f2d-8726-b6b0478cf9a",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "connectionSourceCount": 71,
+    "guardCodeLength": 85063
+  },
+  "prepatch_main": {
+    "versionId": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "connectionSourceCount": 71,
+    "guardCodeLength": 78092
+  },
+  "change": {
+    "operation": "setNodeParameter",
+    "nodeName": "Response Guard",
+    "path": "/jsCode",
+    "candidateSource": "backups/bale_crm_2_t377_corrected_regex_row_inventory_pretest_2026-10-16.json",
+    "candidateLength": 85063,
+    "derivedFromExactMainPrepatchGuard": true,
+    "onlyExistingGuardCodeChanged": true
+  },
+  "validatingTests": [
+    {
+      "id": "T-377",
+      "execution": 2753,
+      "verdict": "PASS",
+      "assertions": "14/14",
+      "artifact": "backups/bale_crm_2_t377_corrected_regex_row_inventory_result_execution2753_2026-10-16.json",
+      "purpose": "negative control; known P1 Inventory=4 retained, missing P2 Inventory not claimed/cited, selected S1 Availability retained, Duration unresolved exactly once, unrelated S2 excluded."
+    },
+    {
+      "id": "T-378",
+      "execution": 2754,
+      "verdict": "PASS",
+      "assertions": "14/14",
+      "artifact": "backups/bale_crm_2_t378_corrected_candidate_positive_control_result_execution2754_2026-10-16.json",
+      "purpose": "positive control; Inventory=0 and Inventory=7 both retained and cited, selected service Availability+Duration=30 minutes, unrelated S2 Duration=7 not borrowed."
+    }
+  ],
+  "priorDiagnostics": [
+    {
+      "id": "T-372",
+      "execution": 2748,
+      "verdict": "DIAGNOSTIC_PARTIAL_NOT_PROMOTABLE",
+      "artifact": "backups/bale_crm_2_t372_minimal_main_guard_delta_result_execution2748_2026-10-16.json"
+    },
+    {
+      "id": "T-373",
+      "execution": 2749,
+      "verdict": "DIAGNOSTIC_FAIL_NOT_PROMOTABLE",
+      "artifact": "backups/bale_crm_2_t373_current_main_guard_delta_result_execution2749_2026-10-16.json"
+    },
+    {
+      "id": "T-374",
+      "execution": 2750,
+      "verdict": "DIAGNOSTIC_FAIL_NOT_PROMOTABLE",
+      "artifact": "backups/bale_crm_2_t374_selected_row_evidence_result_execution2750_2026-10-16.json"
+    },
+    {
+      "id": "T-375",
+      "execution": 2751,
+      "verdict": "PASS_SCOPED_NEGATIVE_CONTROL_ONLY",
+      "artifact": "backups/bale_crm_2_t375_row_level_inventory_claim_result_execution2751_2026-10-16.json"
+    },
+    {
+      "id": "T-376",
+      "execution": 2752,
+      "verdict": "FAIL_CANDIDATE_REGEX_ESCAPING",
+      "artifact": "backups/bale_crm_2_t376_positive_control_prepatch_candidate_result_execution2752_2026-10-16.json"
+    }
+  ],
+  "postReadback": {
+    "candidateInstalledExactly": true,
+    "mainDraftVersionChanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainNodeCount72": true,
+    "mainConnectionSources71": true,
+    "harnessFixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount23": true,
+    "harnessConnectionSources22": true,
+    "productIndexerDraftUnchanged": true,
+    "productIndexerActiveVersionUnchanged": true,
+    "noMainWorkflowExecution": true
+  },
+  "safety": "Main workflow was not executed, activated, or published. No caller, sender, HTTP/Qdrant, Google Sheets/CRM, or other external business-data I/O ran. Product Indexer was not changed. R-276 remains PARTIAL, R-278 remains BLOCKED; this scoped fix does not close the overall Gate 10 or claim production readiness."
+}
