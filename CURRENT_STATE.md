@@ -1,11 +1,12 @@
-## Current checkpoint — T-319 Gate 10 complementary service-field scenario prepared, not executed (2026-10-16)
+## Latest checkpoint — T-319 synthetic service-field case diagnostic (Execution 2673; 2026-10-16)
 
-- Prepared a distinct synthetic case to complement T-275: selected Service_ID 6701 has `Availability="موجود"` but no Duration, while unrelated Service_ID 6702 has `Duration="15 دقیقه"`. The request explicitly asks for both fields.
-- Acceptance: state availability only from 6701, never leak 6702's duration, keep exactly one canonical `service_duration` unresolved, answer partial / Guard review_required, no booking or sales claims.
-- Fixture/acceptance plan: `backups/product_indexer_t319_gate10_service_availability_present_duration_missing_plan_2026-10-16.json`.
-- **Not executed:** n8n CRM Server failed twice reading the existing isolated harness `pQKaLWyvJKUYJ0QJ` with connection/internal errors. No workflow was changed and no execution was started. On recovery, inspect current harness/version, snapshot fixture, temporarily stage this single fixture, run once, restore and read back exact cleanup.
-- No changes to main `bale_crm 2`; R-276 remains PARTIAL, R-278 BLOCKED.
-
+- Executed once in the existing isolated harness `TEMP T-086 Answer System Integration (synthetic)` (`pQKaLWyvJKUYJ0QJ`). The synthetic fixture asks for availability and duration of oil-change Service_ID 6701; unrelated Service_ID 6702 has Duration=15 minutes.
+- **Passed behavior:** Availability came from 6701; the answer explicitly left Duration unknown; no duration leakage, unrelated price, booking claim or extra question. Strategy selected only 6701 and the evidence ledger cited only `6701.Availability`.
+- **Harness diagnostic failure (not a main-workflow regression finding):** unresolved request stayed `request_part=duration` instead of canonical `service_duration`; Guard returned `passed` rather than expected `review_required`. The writer answer status was `partial`.
+- After execution, identified a stale test double: harness Guard code is 7,177 characters while live `bale_crm 2` Guard is 69,065 characters. All three node references used by the main Guard exist in the existing harness. The main workflow was not edited or executed.
+- **Cleanup:** exact original fixture code restored, node/connection topology unchanged, harness remains inactive with `activeVersionId=null`; no HTTP/Sheets/Qdrant/caller/sender nodes and no business-data side effects.
+- Evidence: `backups/answer_system_t319_harness_execution2673_2026-10-16.json`; pretest snapshot: `backups/answer_system_t319_harness_pretest_snapshot_2026-10-16.json`.
+- **Next:** T-320 parity check — temporarily substitute the existing `bale_crm 2` Response Guard code into this same synthetic harness, run the prepared T-319 fixture once as a distinct test, inspect canonical unresolved/status behavior, then restore both original fixture and original harness Guard exactly. No main-workflow change, new nodes or publication.
 ## Latest checkpoint — T-318 active Persian-digit Service_ID diagnostic FAIL (2026-10-16)
 
 - **T-318 / Execution 2669 — DIAGNOSTIC FAIL on active:** explicit `mode=search`, domain service, `Service_ID="۲۰۴۸"` stayed a string in the Loader exact-match filter; Qdrant returned zero results. `HTTP Qdrant1` did not execute.
