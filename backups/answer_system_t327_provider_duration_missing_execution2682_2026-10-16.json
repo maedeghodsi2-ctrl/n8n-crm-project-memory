@@ -1,0 +1,100 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-327",
+  "status": "PARTIAL FAIL — main Guard exposes canonical unresolved but leaves it also covered",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2682",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-16T16:15:35.117Z",
+    "stoppedAt": "2026-10-16T16:15:49.663Z"
+  },
+  "snapshotPath": "backups/answer_system_t327_provider_duration_missing_pretest_snapshot_2026-10-16.json",
+  "input": {
+    "user_id": "synthetic-t319",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، آیا سرویس ارائه می‌شود و مدت انجامش چقدر است؟"
+  },
+  "records": [
+    {
+      "Service_ID": 6701,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Availability": "موجود",
+      "Duration": null
+    },
+    {
+      "Service_ID": 6702,
+      "Name": "تعویض فیلتر هوا",
+      "Availability": null,
+      "Duration": "15 دقیقه"
+    }
+  ],
+  "observed": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. اطلاعات درباره مدت زمان انجام سرویس در داده‌های موجود نیست.",
+    "writer_answer_status": "complete",
+    "writer_covered_requests": [
+      "availability",
+      "duration"
+    ],
+    "guard_answer_status": "partial",
+    "guard_covered_requests": [
+      "availability",
+      "duration"
+    ],
+    "guard_unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "acceptedBehavior": [
+    "Availability claim supported only by 6701.Availability.",
+    "No duration number invented or leaked from 6702.",
+    "Guard changed complete to partial, canonicalized unresolved to service_duration, and set review_required."
+  ],
+  "failedAssertion": "covered_requests still includes duration even though the same request part is now unresolved as service_duration. Downstream consumers could misread the coverage ledger.",
+  "diagnosis": "The missing-Duration block adds a canonical unresolved item and status/diagnostic, but does not remove the legacy duration alias from covered_requests. Add a narrowly scoped filter for duration/service_duration (strings or object request_part, service domain or unspecified domain) inside the missingDuration branch.",
+  "cleanup": {
+    "harnessFixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodes": 23,
+    "harnessGraphAndNodeMetadataUnchanged": true,
+    "unsafeNodes": [],
+    "mainWorkflowExecuted": false,
+    "mainWorkflowVersionId": "b3bb22ac-0737-4796-b408-ddf744d5f3e4",
+    "mainWorkflowActive": false,
+    "mainWorkflowActiveVersionId": null,
+    "messagesSent": 0,
+    "externalReadsOrWrites": 0
+  },
+  "nextAction": "T-328: test the coverage-ledger fix on the same recorded actual Writer output, using pinned synthetic Agent outputs and the existing harness; after PASS, install only the exact tested Guard code in the main inactive draft."
+}
