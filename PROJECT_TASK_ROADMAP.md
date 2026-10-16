@@ -1,3 +1,13 @@
+## Latest checkpoint — T-276 parent caller isolation audit (2026-10-16)
+
+- **R-276 / T-276 remains PARTIAL; no supported safe parent-caller mock route was found.** The fresh main-workflow pin preparation places all four in-scope Product/Service `Execute Workflow` nodes under `nodesSkipped`, meaning they execute normally rather than being pinned. The declared `test_workflow` interface has no per-node override; the Execute Sub-workflow node schema has no mock-output parameter.
+- **Why not execute:** Product Lookup and Service Lookup both contain live HTTP POST gateways (retry enabled). Running parent callers could invoke those child requests; CRM callers are separately out of scope and their child reads Google Sheets.
+- **Existing harness is not a caller harness:** `TEMP T-086 Answer System Integration (synthetic)` has 23 nodes and zero Execute Workflow, HTTP Request, Google Sheets, Qdrant or sender nodes. Searches for caller/mock/T-276 found no matching existing harness.
+- **Read-only safety:** main `bale_crm 2` / `5JoiNHqrA5YFLnYS` remains `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled and Response Guard disconnected. No workflow execution or mutation occurred during this capability audit; no newer runs appeared after the preceding T-281/T-282 suite.
+- **Evidence:** `backups/bale_crm_2_t276_parent_caller_mock_capability_audit_2026-10-16.json`. Earlier isolated Product/Service subworkflow probes (Executions 2596–2601, 13/13) remain parser-contract evidence, but do not prove parent-caller exception recovery.
+- **Project status is unchanged:** 15/18 goal groups (83.3%) have scoped positive evidence; 3/18 remain PARTIAL (Answer System gates 10/12 and Retrieval D). Tasks: 8 PASS, 1 PARTIAL (R-276), 1 BLOCKED (R-278). This is not production readiness.
+
+
 
 ## Latest checkpoint — T-281 scoped semantic benchmark PASS; T-282 scoped live filter PASS (2026-10-15)
 
@@ -9,7 +19,7 @@
 - **Progress:** **15/18 goal groups (83.3%)** have scoped positive PASS evidence; **3/18 (16.7%) remain PARTIAL** (Answer System gates 10/12 and Retrieval D). Tasks: **8 PASS** (R-274/275/277/279/280/281/282/283), **1 PARTIAL** (R-276), **1 BLOCKED** (R-278). This is evidence coverage, not production readiness.
 # Project Task Roadmap — Base Acceptance Closure
 
-Updated: 2026-10-15 after live T-281/T-282 retrieval matrix.
+Updated: 2026-10-16 after read-only T-276 parent-caller isolation audit.
 
 ## Executive progress snapshot
 
@@ -20,7 +30,7 @@ Updated: 2026-10-15 after live T-281/T-282 retrieval matrix.
 - **BLOCKED / NOT_STARTED at acceptance-group level:** No entire goal group is wholly BLOCKED or NOT_STARTED; three goal groups remain PARTIAL. The T-279 controlled pair closes the fixed-input token criterion; live semantic/filter checks now close Retrieval B/C for the declared samples; R-283 documentation/evidence reconciliation records the amended counts.
 - **Progress calculation:** 15 ÷ 18 = 83.3% of goal groups have scoped positive PASS evidence (11 Answer System gates + Retrieval A, B, C and E); 3/18 remain PARTIAL. Task status is distinct: 8/10 PASS, 1/10 PARTIAL, 1/10 BLOCKED, 0/10 IN_PROGRESS. Neither ratio is production readiness.
 - **Main dependencies:** Fresh post-test read confirms main workflow version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes / 91 connections, TEMP disabled and Response Guard disconnected. R-281 and R-282 pass within their declared live retrieval scopes; remaining executable partial is R-276 parent-caller isolation. R-278 remains blocked by the missing authorized adapter.
-- **Highest-value next action:** R-281 and R-282 are closed for the declared samples; do not replay them unchanged. Inspect whether an already-supported pin/mock harness can isolate the R-276 parent Execute Workflow callers without invoking them. R-276 remains PARTIAL unless such isolation is proven; R-278 stays BLOCKED unless an existing authorized adapter appears.
+- **Highest-value next action:** The read-only capability audit is complete. No supported mock/pin harness exists for R-276; all four parent Execute Workflow callers appear in `nodesSkipped` and child lookups include live HTTP POST gateways. Preserve PARTIAL until supported isolation or separate authorization for an isolated harness is available. Do not invoke parent callers, add temporary nodes or redesign the workflow. Audit: `backups/bale_crm_2_t276_parent_caller_mock_capability_audit_2026-10-16.json`. R-278 remains BLOCKED unless an existing authorized adapter appears.
 
 ## Status vocabulary
 
@@ -69,8 +79,8 @@ Task closure requires the assertion ledger, actual execution evidence, and post-
 - **Project goal:** Answer System gate 5; Retrieval Baseline areas B and C; success principles 2 and 3.
 - **Status:** PARTIAL — isolated subworkflow probes PASS; parent caller invocation BLOCKED by configured HTTP gateway side-effect risk
 - **Existing evidence:** T-084, T-117/Execution 2396, T-257/Execution 2569, T-258/T-259 (Executions 2570/2572), and T-276 / Executions 2596–2601 (13/13 isolated Product/Service success, valid-empty and error-shaped payload assertions).
-- **Exact gap:** Four parent `Execute Workflow` caller nodes cannot be safely tested because pin-data preparation marks them as normally executed; the parent test could call children and reach configured HTTP gateways. Native transport/socket exceptions also remain untested.
-- **Next action:** Do not invoke parent lookup callers without safe, supported HTTP-gateway isolation. Keep the six isolated subflow cases as scoped evidence; seek a permitted mock/pin harness only if available; otherwise retain this residual blocker and continue other in-scope tasks.
+- **Exact gap:** The 2026-10-16 read-only capability audit (`backups/bale_crm_2_t276_parent_caller_mock_capability_audit_2026-10-16.json`) confirms all four parent callers are classified under `nodesSkipped`; current `test_workflow` has no per-node mock override and the Execute Sub-workflow node schema has no mock-output option. Existing synthetic harness has no callers or external-I/O nodes. Native transport/socket exceptions remain untested.
+- **Next action:** No further runtime attempt is safe under current scope. Preserve the six isolated subflow cases as scoped evidence and keep R-276 PARTIAL until supported child-call pinning/mocking or separate authorization for a test harness is available.
 - **Definition of Done:** A caller-by-case table records actual input/status/output. For every tested error, assert no fabricated record/price, no false empty/no-match and no unsupported unavailability claim; preserve unresolved intent and review-required state where required. Valid empty stays distinct from error. Save raw node inputs/outputs and prove cleanup parity.
 - **Dependencies:** Existing T-257 and T-259 outcomes are regression controls; R-280 helps describe source-coverage boundaries but does not block caller fault injection.
 - **Risk / limitation:** Do not convert CRM-history or technical_specs cases into base scope; mark them DEFERRED/OUT_OF_SCOPE.
