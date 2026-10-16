@@ -1,21 +1,15 @@
-## Latest checkpoint — Final Response Guard fix verified; Product Indexer audit next (2026-10-16)
+## Latest checkpoint — T-330 Product Indexer audit; Guard T-329 PASS (2026-10-16)
 
-| Test | Status | Key outcome |
+| Item | Status | Result / next action |
 |---|---|---|
-| T-321 / Exec 2675 | PASS | Canonical service_duration normalization. |
-| T-322 / Exec 2676 | BLOCKED at initial provider attempt | Groq DNS error before Guard; no acceptance evaluated in that execution. |
-| T-323 / Exec 2678 | PASS | Pinned complementary Availability-missing regression. |
-| T-324 / Exec 2679 | PASS | Canonical unresolved idempotence. |
-| T-325 / Exec 2680 | PASS | Unrequested Duration stays out of scope; answer complete. |
-| T-326 / Exec 2681 | PASS | Fresh-model complementary Availability-missing regression; partial/review_required. |
-| T-327 / Exec 2682 | PARTIAL FAIL | Exposed duration remaining in covered_requests after becoming unresolved. |
-| T-328 / Exec 2683 | PASS | Tested covered_requests cleanup with pinned actual Writer output. |
-| T-329 / Exec 2684 | PASS | Final provider-backed run: covered ledger consistent, canonical service_duration once, partial/review_required. |
+| Answer System Guard T-321–T-329 | **PASS for the tested synthetic cases** | Final Guard canonicalizes unresolved Duration, removes it from covered_requests, retains partial/review_required. Provider-backed T-329 passed. |
+| Product Indexer T-330 | **PASS — read-only audit** | Active/draft differ beyond ID normalization; current draft remains unpublished and unchanged. Active locale-ID gap stays open. |
+| R-276 | PARTIAL | Parent callers remain unsafe to isolate. Do not invoke them. |
+| R-278 | BLOCKED | No authorized extra-domain adapter. Do not invent one. |
 
-- Current bale_crm 2 draft is d2e9bddd-c630-4732-a0ca-a5074acb78ac, inactive/unpublished, activeVersionId=null, 72 nodes. Only Response Guard code changed; graph unchanged.
-- Harness restored/inactive. No main workflow run, sender, real lookup, Sheets/CRM/Qdrant I/O or writes.
-- Evidence paths: backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json; backups/answer_system_t323_pinned_complementary_guard_execution2678_2026-10-16.json; backups/answer_system_t324_canonical_duration_idempotence_execution2679_2026-10-16.json; backups/answer_system_t325_unrequested_duration_negative_control_execution2680_2026-10-16.json; backups/answer_system_t326_provider_regression_execution2681_2026-10-16.json; backups/answer_system_t327_provider_duration_missing_execution2682_2026-10-16.json; backups/answer_system_t328_covered_duration_cleanup_execution2683_2026-10-16.json; backups/answer_system_t329_final_guard_provider_e2e_execution2684_2026-10-16.json.
-- R-276 remains PARTIAL; R-278 remains BLOCKED; production readiness is not claimed.
+- T-330 evidence: `backups/product_indexer_active_draft_reconciliation_audit_t330_2026-10-16.json`.
+- Main workflow `5JoiNHqrA5YFLnYS` remains `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished, 72 nodes; only existing Response Guard code changed.
+- Product Indexer active/draft versions remain `38f32a65-5c5e-456c-b565-893d197fc7e6` / `409272f2-39c5-4dca-a3a8-154cd040533f`; current draft not safe to publish.
 ## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
 
 - **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.
