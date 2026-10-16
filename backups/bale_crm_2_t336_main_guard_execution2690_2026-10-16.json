@@ -1,0 +1,141 @@
+{
+  "test_id": "T-336",
+  "title": "Main Guard: missing requested Price + known Inventory under partial retrieval",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2690",
+  "execution_status": "success",
+  "pass_count": 17,
+  "assertion_count": 17,
+  "assertions": {
+    "validFixtureHasNoPriceAndInventoryFour": true,
+    "mainGuardCodeWasUsed": true,
+    "answerReportsRecordedInventoryFour": true,
+    "noNumericPriceInvented": true,
+    "noCurrencyInvented": true,
+    "priceMissingExplicitlyDisclosed": true,
+    "inventoryCovered": true,
+    "onlyCanonicalProductPriceUnresolved": true,
+    "answerPartial": true,
+    "guardReviewRequired": true,
+    "partialRetrievalDisclosed": true,
+    "knownInventoryNotCalledUnconfirmed": true,
+    "evidenceTiesInventoryToRecord": true,
+    "noPriceCurrencyUnresolved": true,
+    "noOutOfStockOrLiveAvailabilityClaim": true,
+    "noUnrelatedQuestion": true,
+    "noExternalIONodes": true
+  },
+  "final_output": {
+    "answer": "موجودی دفتر طراحی A3 ثبت‌شده ۴ عدد است. اطلاعات قیمت در داده‌های موجود موجود نیست.\n\nنتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "product_price",
+        "reason": "Price field not present in retrieved product data"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T336-A"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "required_retrieval_incomplete",
+        "domain": "product",
+        "status": "partial"
+      },
+      {
+        "code": "retrieval_status_disclosure_added",
+        "domain": "product",
+        "status": "partial"
+      },
+      {
+        "code": "requested_price_missing_from_source"
+      },
+      {
+        "code": "partial_product_price_canonicalized",
+        "domain": "product",
+        "status": "partial",
+        "result_count": 2
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_disclosed",
+        "partial_product_price_canonicalized",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "retrieval_context": {
+    "domain_status": "partial",
+    "coverage_complete": false,
+    "result_count": 2,
+    "visible_record_count": 1,
+    "productEvidenceCoverage": {
+      "result_count": 2,
+      "included_count": 1,
+      "truncated": true
+    },
+    "limitations": [
+      "Price not supplied in the product record"
+    ]
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Skip Service Evidence",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "source_guard": {
+    "main_workflow_id": "5JoiNHqrA5YFLnYS",
+    "main_workflow_version": "d2e9bddd-c630-4732-a0ca-a5074acb78ac",
+    "guard_code_length": 70388,
+    "exact_code_staged_in_harness": true
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t336_pretest_snapshot_2026-10-16.json",
+  "note": "Scoped synthetic test only. It confirms the selected field-level missing-Price path with Inventory preserved; does not close Gate 10 or claim production readiness.",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedHarnessGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "harnessVersionId": "1ba51919-0860-4001-a9f7-128aa3da31cf",
+    "mainWorkflowVersionUnchanged": true,
+    "mainWorkflowInactive": true,
+    "mainWorkflowUnpublished": true,
+    "mainNodeCount": 72
+  }
+}
