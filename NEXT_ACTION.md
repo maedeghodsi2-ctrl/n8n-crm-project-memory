@@ -1,3 +1,22 @@
+## Next action — T-337: inventory-only request must not introduce a currency-unit unresolved item
+
+Use the existing isolated synthetic harness and temporarily stage the exact current main `Response Guard`.
+
+- Fixture: one synthetic product `SYNTH-T337-A` with `Inventory=4` and numeric `Price=89000`, but no currency unit configured. Product retrieval complete/success; full visible coverage. The request asks only how many units are recorded in inventory and does **not** ask for price.
+- Pass criteria: answer reports recorded Inventory=4; it does not volunteer price or add تومان/ریال; `covered_requests` contains inventory; there is no `price_currency_unit` unresolved item/diagnostic because the price was not requested; no false real-time availability claim; Guard may pass for the complete inventory-only request. Evidence must tie Inventory to `SYNTH-T337-A.Inventory`, with no unrelated question.
+- Safety/cleanup: snapshot first; keep all workflows inactive/unpublished; run only the synthetic harness; no HTTP/Qdrant/Sheets/CRM/caller/webhook/sender node; restore exact original fixture and reduced harness Guard; verify node/connection counts and main workflow version unchanged. No code change unless a reproducible main-Guard defect is proven.
+
+## Latest checkpoint — T-336 PASS; missing Price leaves known Inventory intact (2026-10-16)
+
+## Latest checkpoint — T-336 PASS; missing Price leaves known Inventory intact (2026-10-16)
+
+- **T-336 / Execution 2690 — PASS, 17/17 assertions, exact main Guard in harness.** One visible synthetic product row `SYNTH-T336-A` had no `Price` field but had `Inventory=4`; product retrieval was `partial`, coverage incomplete, upstream result_count=2.
+- Final reply: «موجودی دفتر طراحی A3 ثبت‌شده ۴ عدد است. اطلاعات قیمت در داده‌های موجود موجود نیست.» followed by the incomplete-retrieval caveat. The known Inventory remained covered and attributed to `SYNTH-T336-A.Inventory`; canonical unresolved contained exactly `product_price`. No price, currency, out-of-stock claim, live-availability claim, or unrelated question was invented. `answer_status=partial`, Guard `review_required`.
+- **Cleanup verified:** original fixture and reduced harness Guard restored exactly. Harness remains inactive/unpublished, 23 nodes / 22 connection sources; main `bale_crm 2` remains unchanged at `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished. No external business-data I/O/caller/sender ran.
+- Evidence: `backups/bale_crm_2_t336_pretest_snapshot_2026-10-16.json`, `backups/bale_crm_2_t336_main_guard_execution2690_2026-10-16.json`.
+- T-335 PASS 17/17 remains: price=89000 and Inventory=4 remain covered under partial retrieval with only `price_currency_unit` unresolved. T-334 PASS 14/14 under complete retrieval. T-333 is only a reduced-harness diagnostic, not a main Guard defect.
+- Gate 10 remains PARTIAL; R-276 remains PARTIAL; R-278 remains BLOCKED. Product Indexer active Persian/Arabic-Indic exact-ID filtering remains unresolved and draft remains unsafe to publish. No production-readiness claim.
+
 ## Next action — T-336: inventory present, requested price missing under partial retrieval
 
 Use only the existing isolated synthetic harness, temporarily staging the exact current main `Response Guard` code.
