@@ -1,3 +1,11 @@
+## Active checkpoint — T-306 / Execution 2654
+
+- **T-306 — diagnostic FAIL:** `Product_ID="۱۰۱۵"` was not converted to numeric ID 1015; Qdrant received string match `metadata.Product_ID="۱۰۱۵"` and returned zero results. `HTTP Qdrant1` did not execute.
+- Evidence: `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`.
+- The active code uses `Number(value)` without first converting Persian digit characters; ASCII string `" 1015 "` already passes under T-304.
+- **T-307 start status:** unconfirmed. The n8n execute call and subsequent run-history/read calls failed with a connection error before returning an execution ID. Reconcile recent executions before retrying.
+- Main workflow unchanged/inactive; do not publish the divergent Product Indexer draft.
+
 ## Latest checkpoint — T-304–T-305 (2026-10-16)
 
 - **T-304 / Execution 2649 — PASS:** active Product route converted string `Product_ID=" 1015 "` to exact numeric 1015; one result, no upsert.

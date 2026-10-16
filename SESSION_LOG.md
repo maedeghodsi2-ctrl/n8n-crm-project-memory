@@ -3267,3 +3267,11 @@ Product Indexer review:
 - **T-305 / Execution 2651 — PASS:** Published active Service Indexer route received `filters.Service_ID=" 2048 "`; Loader emitted numeric 2048 and exact `metadata.Service_ID` match. Qdrant returned exactly one row: Service_ID 2048, `دیاگ خودرو`, Car Peugeot 206. `HTTP Qdrant1` absent.
 - Both used explicit `mode=search`; active version `38f32a65-5c5e-456c-b565-893d197fc7e6` did not change; Product Indexer draft remains unpublished; main workflow unchanged. No Sheet/CRM/Qdrant-point writes or messages.
 - Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`; `${artifactPath}`.
+
+
+## 2026-10-16 — T-306 Persian-digit exact ID normalization gap; T-307 launch unconfirmed
+
+- **T-306 / Execution 2654 — DIAGNOSTIC FAIL:** published active Product Indexer received explicit `mode=search` with `filters.Product_ID="۱۰۱۵"`. Loader emitted exact match `metadata.Product_ID="۱۰۱۵"` as a string, not numeric 1015. Qdrant search completed with count 0 and parser count 0. `HTTP Qdrant1` was absent from runData. This is an ID-format normalization gap; it does not prove Product_ID 1015 is absent, since ASCII numeric and whitespace-wrapped ASCII ID tests pass.
+- Active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`; divergent draft `bd050675-c316-4084-aebf-480bf446ae15` remains unpublished; main `bale_crm 2` unchanged/inactive. No writes or messages.
+- Evidence: `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`.
+- **T-307 launch attempt:** execute call returned connection error without execution ID; the follow-up execution search and workflow read also failed with connection errors. Status is UNCONFIRMED. Do not retry until recent executions can be read; if no matching request exists, then run the predeclared conflicting-ID/car filter test once.

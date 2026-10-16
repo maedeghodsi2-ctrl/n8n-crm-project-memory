@@ -1,3 +1,10 @@
+## Latest checkpoint — T-306 Persian-digit exact Product_ID diagnostic FAIL (2026-10-16)
+
+- **T-306 / Execution 2654:** active Product Indexer accepted `mode=search`, but `filters.Product_ID="۱۰۱۵"` remained a string in the Loader's exact-match filter. Qdrant returned zero results and the parser returned count 0. The expected record is retrievable with ASCII ID 1015; this is an input-normalization gap, not proof the record is missing.
+- `HTTP Qdrant1` was absent from runData. No point writes, Sheets/CRM changes, or messages occurred. Active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`; the main workflow remains unchanged and inactive.
+- Evidence: `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`. Do not publish the divergent draft to fix this.
+- **T-307 launch unconfirmed:** the execution-start tool and subsequent n8n read/search calls returned a connection error; no execution ID was returned. Before retrying, reconcile recent executions after T-306 so no duplicate request is launched.
+
 ## Latest checkpoint — T-304/T-305 string-valued exact-ID filters PASS (2026-10-16)
 
 - **T-304 / Execution 2649 — PASS (active Product):** `filters.Product_ID=" 1015 "` was trimmed/coerced to numeric 1015; exactly one record returned (Product_ID 1015, `فیلتر روغن 405`, Price 175000). `HTTP Qdrant1` was absent. Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`.

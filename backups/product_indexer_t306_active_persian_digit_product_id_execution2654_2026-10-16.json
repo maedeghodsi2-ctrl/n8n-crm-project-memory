@@ -1,0 +1,81 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-306",
+  "kind": "active_product_id_persian_digit_normalization",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2654",
+  "executionMode": "webhook",
+  "status": "FAIL_expected_normalization_not_applied",
+  "startedAt": "2026-10-16T10:12:32.472Z",
+  "stoppedAt": "2026-10-16T10:12:33.628Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "فیلتر روغن مناسب پژو 405 کدام است؟",
+    "filters": {
+      "Product_ID": "۱۰۱۵"
+    },
+    "user_id": null
+  },
+  "expected": "Persian-digit numeric record ID is either normalized to numeric 1015 and matches exactly or rejected with a clear validation error; it should not silently become an empty exact-match search.",
+  "actual": {
+    "loader": {
+      "operation": "search",
+      "domain": "product",
+      "filters": {
+        "Product_ID": "۱۰۱۵"
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Product_ID",
+            "match": {
+              "value": "۱۰۱۵"
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "status": "ok",
+      "count": 0,
+      "results": []
+    },
+    "parser": {
+      "count": 0,
+      "products": []
+    },
+    "nodesExecuted": [
+      "Webhook",
+      "Default Data Loader1",
+      "Product Operation Switch",
+      "HTTP Gemini",
+      "HTTP Qdrant Product Search",
+      "Parse Product Search Results"
+    ],
+    "qdrantUpsertExecuted": false
+  },
+  "diagnosis": {
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "observedCode": "The active ID filter trims strings and converts only when Number(value) is finite. JavaScript Number('۱۰۱۵') is not finite, so the Persian numeral string remains a string and does not match numeric Qdrant metadata.",
+    "impact": "Exact-ID search using Persian digits yields an empty result even though Product_ID 1015 is retrievable via ASCII numeric ID or ASCII numeric string.",
+    "draftFixNotAppliedToActive": true
+  },
+  "safety": {
+    "productIndexerDraftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  },
+  "decision": "Scoped diagnostic FAIL. Do not silently claim full numeric-ID format support. A fix would need explicit digit normalization in the correct release candidate and controlled version deployment; the divergent draft must not be published wholesale."
+}
