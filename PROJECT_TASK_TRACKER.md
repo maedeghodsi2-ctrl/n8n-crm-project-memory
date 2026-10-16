@@ -1,3 +1,11 @@
+## Latest checkpoint — T-319 planned Gate 10 complementary service-field case (2026-10-16)
+
+| Test | Status | Next action |
+|---|---|---|
+| T-319 | PREPARED / NOT EXECUTED (n8n connector connection errors) | Re-read current isolated synthetic harness, then execute the availability-present/duration-missing case once and verify no unrelated duration leakage. |
+
+Evidence/fixture plan: `backups/product_indexer_t319_gate10_service_availability_present_duration_missing_plan_2026-10-16.json`. R-276 remains PARTIAL; R-278 remains BLOCKED.
+
 ## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
 
 - **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.

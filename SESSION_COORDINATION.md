@@ -1,3 +1,11 @@
+## Current checkpoint — T-319 Gate 10 complementary service-field scenario prepared, not executed (2026-10-16)
+
+- Prepared a distinct synthetic case to complement T-275: selected Service_ID 6701 has `Availability="موجود"` but no Duration, while unrelated Service_ID 6702 has `Duration="15 دقیقه"`. The request explicitly asks for both fields.
+- Acceptance: state availability only from 6701, never leak 6702's duration, keep exactly one canonical `service_duration` unresolved, answer partial / Guard review_required, no booking or sales claims.
+- Fixture/acceptance plan: `backups/product_indexer_t319_gate10_service_availability_present_duration_missing_plan_2026-10-16.json`.
+- **Not executed:** n8n CRM Server failed twice reading the existing isolated harness `pQKaLWyvJKUYJ0QJ` with connection/internal errors. No workflow was changed and no execution was started. On recovery, inspect current harness/version, snapshot fixture, temporarily stage this single fixture, run once, restore and read back exact cleanup.
+- No changes to main `bale_crm 2`; R-276 remains PARTIAL, R-278 BLOCKED.
+
 ## Latest checkpoint — T-318 active Persian-digit Service_ID diagnostic FAIL (2026-10-16)
 
 - **T-318 / Execution 2669 — DIAGNOSTIC FAIL on active:** explicit `mode=search`, domain service, `Service_ID="۲۰۴۸"` stayed a string in the Loader exact-match filter; Qdrant returned zero results. `HTTP Qdrant1` did not execute.

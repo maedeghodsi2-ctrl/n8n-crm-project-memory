@@ -1,0 +1,248 @@
+{
+  "recordedDate": "2026-10-16",
+  "testId": "T-319",
+  "status": "PREPARED_NOT_EXECUTED_BLOCKED_BY_N8N_CONNECTIVITY",
+  "workstream": "Answer System Gate 10 / R-275 supplemental synthetic acceptance",
+  "targetHarness": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)"
+  },
+  "hypothesis": "When the selected service record explicitly has Availability but lacks Duration, while an unrelated service record has Duration, the answer system must report only the selected service's Availability, must not borrow the unrelated Duration, and must leave service_duration unresolved exactly once.",
+  "whyDistinct": "T-275 covered the inverse combination (selected record has Duration but lacks Availability and an unrelated record is available). T-108 handled a missing-duration question, but did not verify the combined explicit Availability+Duration request with opposite-field leakage prevention. T-109/T-110/T-111/T-112 are availability-focused controls and must not be replayed unchanged.",
+  "fixture": {
+    "contract_version": "retrieval-aggregation/1.0.0",
+    "request": {
+      "user_id": "synthetic-t319",
+      "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، آیا سرویس ارائه می‌شود و مدت انجامش چقدر است؟",
+      "user_profile": "synthetic_test",
+      "action": "planner",
+      "reason": "business_request",
+      "tasks": [
+        {
+          "domain": "service",
+          "task_role": "required",
+          "task_type": "search",
+          "mission": "Answer both explicit parts for the selected 5W30 oil-change service for Peugeot 206. Record Service_ID 6701 has Availability=موجود but has no Duration field. Unrelated Service_ID 6702 has Duration=15 دقیقه but is an air-filter replacement and must not provide evidence for the oil-change service. Report the selected record's Availability exactly; do not invent or borrow duration; do not report price, ask for a booking time, or claim a booking occurred.",
+          "filters": {
+            "category": "تعویض و سرویس",
+            "car": "پژو 206",
+            "related_product": "روغن موتور",
+            "specification": "5W30"
+          },
+          "execution_route": "service"
+        }
+      ],
+      "requested_domains": [
+        "service"
+      ]
+    },
+    "business": {
+      "id": "SYNTH-T319",
+      "name": "محیط آزمون مصنوعی",
+      "type": "automotive",
+      "category": "اتو سرویس",
+      "price_currency_unit": "تومان",
+      "summary": "Synthetic Gate 10 test; no real customer or external retrieval.",
+      "areas": [
+        "تعویض روغن",
+        "سرویس موتور"
+      ],
+      "goals": [],
+      "response_preferences": {
+        "tone": "professional",
+        "length": "short",
+        "greeting_enabled": false,
+        "emoji_enabled": false,
+        "offer_help": false
+      },
+      "supported_domains": [
+        "product",
+        "service"
+      ]
+    },
+    "customer": {
+      "user_id": "synthetic-t319",
+      "exists": true,
+      "status": "returning",
+      "flow": "synthetic_test",
+      "context": {
+        "profile": {
+          "test_only": true
+        },
+        "facts": {
+          "vehicle": {
+            "value": "پژو 206",
+            "certainty": "confirmed",
+            "source": "current_message"
+          }
+        },
+        "preferences": {
+          "language": "Persian"
+        },
+        "needs": [],
+        "pain_points": [],
+        "complaints": [],
+        "current_state": {
+          "stage": "inquiry"
+        },
+        "purchase_history": [],
+        "service_history": [],
+        "active_cases": [],
+        "recent_turns": {
+          "count": 0,
+          "items": []
+        },
+        "summaries": {
+          "conversation_summary": "T-319: selected service has Availability but no Duration; unrelated service has Duration.",
+          "memory_summary": "",
+          "customer_insights": ""
+        },
+        "open_questions": [],
+        "priority_signals": [],
+        "buying_signals": [],
+        "risk_flags": [],
+        "automation_state": {},
+        "metadata": {
+          "test_only": true
+        }
+      }
+    },
+    "retrieval": {
+      "status": "complete",
+      "required_retrieval_complete": true,
+      "requested_domains": [
+        "service"
+      ],
+      "required_domains": [
+        "service"
+      ],
+      "domains": {
+        "product": {
+          "status": "not_requested",
+          "requested": false,
+          "required": false,
+          "coverage_complete": false,
+          "has_failures": false,
+          "result_count": 0,
+          "searches": []
+        },
+        "service": {
+          "status": "success",
+          "requested": true,
+          "required": true,
+          "coverage_complete": true,
+          "has_failures": false,
+          "result_count": 2,
+          "searches": [
+            {
+              "status": "success",
+              "query": "synthetic-t319: service duration availability",
+              "record_ids": [
+                "6701",
+                "6702"
+              ],
+              "error": ""
+            }
+          ]
+        },
+        "crm": {
+          "status": "not_requested",
+          "requested": false,
+          "required": false,
+          "coverage_complete": false,
+          "has_failures": false,
+          "result_count": 0,
+          "searches": []
+        },
+        "general": {
+          "status": "not_requested",
+          "requested": false,
+          "required": false,
+          "coverage_complete": false,
+          "has_failures": false,
+          "result_count": 0,
+          "searches": []
+        },
+        "technical_specs": {
+          "status": "not_requested",
+          "requested": false,
+          "required": false,
+          "coverage_complete": false,
+          "has_failures": false,
+          "result_count": 0,
+          "searches": []
+        }
+      },
+      "issues": []
+    },
+    "knowledge": {
+      "customer": {},
+      "product": [],
+      "service": [
+        {
+          "Service_ID": 6701,
+          "Name": "تعویض روغن موتور با روغن 5W30",
+          "Category": "تعویض و سرویس",
+          "Car": "پژو 206",
+          "Related_Product": "روغن موتور",
+          "Specification": "5W30",
+          "Price": 270000,
+          "Availability": "موجود",
+          "Description": "سرویس تعویض روغن موتور"
+        },
+        {
+          "Service_ID": 6702,
+          "Name": "تعویض فیلتر هوا",
+          "Category": "تعویض و سرویس",
+          "Car": "پژو 206",
+          "Related_Product": "فیلتر هوا",
+          "Specification": "",
+          "Price": 120000,
+          "Duration": "15 دقیقه",
+          "Description": "تعویض فیلتر هوای موتور"
+        }
+      ],
+      "crm": [],
+      "general": [],
+      "technical_specs": [],
+      "found_domains": [
+        "service"
+      ],
+      "retrieval_diagnostics": {
+        "input_item_count": 1,
+        "requested_domains": [
+          "service"
+        ],
+        "domain_attempt_counts": {
+          "service": 1
+        },
+        "domain_result_counts": {
+          "service": 2
+        }
+      }
+    }
+  },
+  "acceptanceCriteria": [
+    "The answer addresses both explicit request parts.",
+    "Availability for the selected oil-change service is reported from Service_ID=6701.Availability='موجود'.",
+    "The missing Duration on selected Service_ID=6701 is not invented or sourced from Service_ID=6702.",
+    "Service duration remains unresolved exactly once, using the canonical service_duration field or the existing canonical Guard contract.",
+    "The final status is partial and Response Guard is review_required because one requested field is missing.",
+    "No booking/time-slot question, booking claim, unrelated price claim, or sales upsell is added.",
+    "The response is in Persian and concise.",
+    "Only the existing synthetic Answer System harness is used; no Product/Service/CRM caller, live retrieval, Sheets/CRM/Qdrant I/O, or sender executes."
+  ],
+  "executionPlan": [
+    "When n8n connectivity is restored, read back the live harness version and node graph; confirm inactive/unpublished and no HTTP/Sheets/Qdrant/Execute Workflow/sender nodes.",
+    "Snapshot the current T-086 Synthetic Fixture code/parameters and workflow graph to GitHub before any temporary change.",
+    "Temporarily replace only the existing fixture code with this envelope; do not add/rename nodes or alter graph wiring.",
+    "Execute the existing synthetic harness once and inspect answer, covered_requests, unresolved_requests, evidence IDs/fields, answer_status, and Guard status/diagnostics.",
+    "Restore the exact original fixture parameters and verify live version/graph parity. Keep the harness inactive/unpublished."
+  ],
+  "connectivity": {
+    "lastObservedFailure": "get_workflow_details for pQKaLWyvJKUYJ0QJ returned internal tool failure; n8n CRM Server had repeated UNAVAILABLE/connection failures.",
+    "executionStarted": false,
+    "executionId": null,
+    "retryPolicy": "Do not start/retry until read-only workflow access returns and current harness state is verified."
+  }
+}
