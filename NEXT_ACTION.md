@@ -1,3 +1,23 @@
+## Next action — T-333: source-backed price + inventory when currency unit is absent
+
+Run one isolated synthetic positive/partial control in the existing harness only; no main workflow or parent callers.
+
+- **Gap being targeted:** T-273 covered a known numeric price with missing `price_currency_unit` under partial retrieval, but did not assert the Inventory value was actually included in the reply. T-274 covered Inventory alone. This case jointly requests both.
+- **Fixture:** one matching synthetic product record `SYNTH-T333-A` with `Price=89000`, `Inventory=4`; no `business.price_currency_unit` field. Product retrieval status `success`, `coverage_complete=true`, and `knowledge.product` must be an array (not an object). No real catalog records.
+- **Pass criteria:** answer preserves 89000 without appending `تومان` or `ریال`; explicitly says the price unit is not specified; reports stock 4 from the record; covers price and inventory; only `price_currency_unit` remains unresolved; `answer_status=partial`, Guard `review_required`; evidence attributes both values to the same synthetic record; no unrelated question or unsupported live-availability claim.
+- **Safety/cleanup:** keep the harness inactive/unpublished; record a pretest snapshot; execute only the isolated synthetic harness; verify no HTTP, Qdrant, Sheets/CRM, caller or sender node ran; restore the exact original fixture code and confirm graph counts/activity. If assertions fail, classify the observed fault before considering any code change. T-331 is explicitly invalid-fixture evidence and must not be counted as a product defect.
+
+## Latest checkpoint — T-332 PASS; T-331 invalid fixture (2026-10-16)
+
+## Latest checkpoint — T-332 PASS; T-331 invalid fixture (2026-10-16)
+
+- **T-331 / Execution 2685 — INVALID_FIXTURE_NOT_COUNTED.** The synthetic fixture mistakenly supplied `knowledge.service` as an object; `Build Answer Context` expects an array of service rows, so its output carried zero service records and the Service Evidence Analyst reported no records. The resulting `evidence_id_not_found` is not evidence of a Guard bug. No Guard code was changed.
+- **T-332 / Execution 2686 — PASS, 14/14 assertions.** Corrected the fixture shape to `knowledge.service: [row, ...]` and repeated the same positive control. Service_ID 6801 (matching Peugeot 206 5W30 oil-change record) has `Duration=30 دقیقه` and `Availability=موجود`; unrelated 6802 intentionally has conflicting fields. Build Answer Context received both records; Service Evidence Analyst returned both, Strategy/Writer selected only 6801, and the final answer was: «سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن 30 دقیقه می‌باشد.»
+- Guard result: `answer_status=complete`, `covered_requests=["availability_and_duration"]`, `unresolved_requests=[]`, evidence only for record 6801 with `Availability` and `Duration`, `diagnostics=[]`, `guard.status=passed`. No booking or service-completion claim; no HTTP/Qdrant/Sheets/CRM I/O, caller, webhook or sender node executed.
+- **Cleanup verified:** the exact original `T-086 Synthetic Fixture` code was restored. Synthetic harness `pQKaLWyvJKUYJ0QJ` is inactive/unpublished, 23 nodes / 22 connection sources (version `f8d94708-f80b-44cb-b36d-9b6a204c0f47`). Main `bale_crm 2` remains unchanged at draft `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished; Product Indexer untouched.
+- Evidence: `backups/bale_crm_2_t331_pretest_snapshot_2026-10-16.json`, `backups/bale_crm_2_t331_invalid_fixture_execution2685_2026-10-16.json`, `backups/bale_crm_2_t332_pretest_snapshot_2026-10-16.json`, `backups/bale_crm_2_t332_corrected_fixture_execution2686_2026-10-16.json`.
+- Scope remains limited: T-332 closes only this synthetic positive-control case. Answer System Gate 10 remains PARTIAL; R-276 remains PARTIAL; R-278 remains BLOCKED. Product Indexer active Persian/Arabic-Indic exact-ID filtering gap remains unresolved and the current draft remains unsafe to publish. No production-readiness claim.
+
 ## Latest checkpoint — T-330 Product Indexer active/draft reconciliation (read-only; 2026-10-16)
 
 - Product Indexer `HWl3w4iMas70Owsq`: active version `38f32a65-5c5e-456c-b565-893d197fc7e6` (13 nodes); draft `409272f2-39c5-4dca-a3a8-154cd040533f` (15 nodes). Active/draft state was compared live without any workflow mutation or execution.
