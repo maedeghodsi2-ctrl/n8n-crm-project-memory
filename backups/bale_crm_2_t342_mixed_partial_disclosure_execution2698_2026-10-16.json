@@ -1,0 +1,207 @@
+{
+  "test_id": "T-342",
+  "title": "Mixed Product+Service partial retrieval — disclosure duplication and false availability intent",
+  "date": "2026-10-16",
+  "verdict": "PARTIAL_FAIL",
+  "execution_id": "2698",
+  "execution_status": "success",
+  "pass_count": 18,
+  "assertion_count": 20,
+  "assertions": {
+    "executionSuccess": true,
+    "patchedMainGuardStaged": true,
+    "productTargetReachedContext": true,
+    "serviceTargetReachedContext": true,
+    "productEvidenceRetainsInventory": true,
+    "serviceEvidenceRetainsDuration": true,
+    "inventoryReported": true,
+    "durationReported": true,
+    "evidenceMapsInventoryToProduct": true,
+    "evidenceMapsDurationToService": true,
+    "answerPartial": true,
+    "guardReviewRequired": true,
+    "coveredBoth": true,
+    "noPriceOrCurrency": true,
+    "noUnsupportedAvailabilityClaim": true,
+    "noAvailabilityRequested": true,
+    "onlyOneRetrievalCaveat": false,
+    "noFalseServiceAvailabilityUnresolved": false,
+    "noUnrelatedQuestion": true,
+    "noExternalBusinessIOExecuted": true
+  },
+  "output": {
+    "answer": "موجودی دفتر طراحی A3 برابر با 4 عدد است. مدت زمان سرویس تعویض روغن موتور برای پژو 206، 30 دقیقه می‌باشد.\n\nنتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.\n\nنتایج خدمات کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory",
+      "duration"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T342-P"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T342-S"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_availability_missing_from_source"
+      },
+      {
+        "code": "required_retrieval_incomplete",
+        "domain": "product",
+        "status": "partial"
+      },
+      {
+        "code": "required_retrieval_incomplete",
+        "domain": "service",
+        "status": "partial"
+      },
+      {
+        "code": "retrieval_status_disclosure_added",
+        "domain": "product",
+        "status": "partial"
+      },
+      {
+        "code": "retrieval_status_disclosure_added",
+        "domain": "service",
+        "status": "partial"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "retrieval_status_disclosed",
+        "retrieval_status_disclosed",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "product_evidence": {
+    "agent_role": "product_evidence",
+    "retrieval_status": "partial",
+    "coverage": {
+      "result_count": 2,
+      "included_count": 1,
+      "truncated": true
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T342-P",
+        "name": "دفتر طراحی A3",
+        "facts": {
+          "Inventory": 4
+        },
+        "evidence_fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "comparison": {
+      "requested": false,
+      "criterion": "unknown",
+      "safe_to_rank": false
+    },
+    "limitations": [],
+    "reason_codes": []
+  },
+  "service_evidence": {
+    "agent_role": "service_evidence",
+    "retrieval_status": "partial",
+    "coverage": {
+      "result_count": 2,
+      "included_count": 1,
+      "truncated": true
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T342-S",
+        "name": "تعویض روغن موتور",
+        "facts": {
+          "Category": "تعویض و سرویس",
+          "Car": "پژو 206",
+          "Related_Product": "روغن موتور",
+          "Duration": "30 دقیقه",
+          "Description": "سرویس تعویض روغن موتور؛ دادهٔ مصنوعی T-342"
+        },
+        "evidence_fields": [
+          "Category",
+          "Car",
+          "Related_Product",
+          "Duration",
+          "Description"
+        ]
+      }
+    ],
+    "limitations": [],
+    "reason_codes": []
+  },
+  "writer": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"موجودی دفتر طراحی A3 برابر با 4 عدد است. مدت زمان سرویس تعویض روغن موتور برای پژو 206، 30 دقیقه می‌باشد.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\"inventory\", \"duration\"],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\"SYNTH-T342-P\"],\n      \"fields\": [\"Inventory\"]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\"SYNTH-T342-S\"],\n      \"fields\": [\"Duration\"]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}",
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "mainGuardPatchPreserved": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainTopologyUnchanged": true,
+    "mainNodeCountUnchanged": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveUnchanged": true
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t342_mixed_partial_disclosure_pretest_2026-10-16.json",
+  "defects": [
+    "The current partial-disclosure matcher does not recognize the Guard's own canonical phrase 'نتایج کالا کامل نیستند', so on a second required partial domain it appends a second service caveat.",
+    "Guard availability-intent regex matches the prefix 'موجود' inside 'موجودی' and falsely adds service_availability unresolved for a mixed request that asks inventory quantity and service duration but not service availability."
+  ],
+  "note": "No code changed during this diagnostic test. A targeted patch to the existing Guard should cover the canonical partial caveat and distinguish موجودی (inventory) from موجود است (available)."
+}
