@@ -1,0 +1,74 @@
+{
+  "test_id": "T-377",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2753",
+  "execution_status": "success",
+  "candidate_length": 85063,
+  "base_main_version": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+  "assertions": {
+    "P1InventoryFourAnswered": true,
+    "P1InventoryEvidenced": true,
+    "P2NoNumericQuantity": true,
+    "P2InventoryNotEvidenced": true,
+    "P2MissingInventoryUnresolved": true,
+    "SelectedAvailabilityAnswered": true,
+    "SelectedAvailabilityEvidenced": true,
+    "DurationUnresolvedCanonicalOnce": true,
+    "UnrelatedS2NotCited": true,
+    "UnrelatedSevenMinutesNotBorrowed": true,
+    "PartialReviewRequired": true,
+    "NoFalseServiceAvailabilityUnresolved": true,
+    "NoExternalIO": true
+  },
+  "pass_count": 13,
+  "assertion_count": 13,
+  "final_output": {
+    "answer": "دفتر طراحی A3 موجودی 4 عدد است. اطلاعات موجودی مداد رنگی 12 رنگ در داده‌های موجود نیست. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در داده‌ها موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "دفتر طراحی A3 موجودی",
+      "سرویس تعویض روغن موتور با روغن 5W30 موجودیت"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "مداد رنگی 12 رنگ موجودی"
+      },
+      {
+        "request_part": "service_duration"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T377-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T377-P2"
+        ],
+        "fields": []
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T377-S1"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "guard": {
+      "status": "review_required"
+    }
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t377_corrected_regex_row_inventory_pretest_2026-10-16.json",
+  "note": "The evidence field array for missing P2 Inventory is empty rather than claiming a nonexistent value; all supported claims/fields are retained, unsupported request parts remain unresolved."
+}
