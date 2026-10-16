@@ -1,0 +1,133 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-320",
+  "status": "PARTIAL_FAIL — review_required enforced, canonical unresolved duplicated",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2674",
+    "status": "success",
+    "mode": "manual",
+    "startedAt": "2026-10-16T15:40:18.754Z",
+    "stoppedAt": "2026-10-16T15:40:29.537Z"
+  },
+  "method": "Used the exact current main bale_crm 2 Response Guard jsCode temporarily in the existing inactive synthetic harness, paired with the T-319 fixture. No main workflow execution or mutation.",
+  "sourceCodeSnapshot": {
+    "path": "backups/answer_system_t320_guard_parity_pretest_snapshot_2026-10-16.json",
+    "commitSha": "1cc8ea46fb9c39fd5bc929582686ecd905b5e840",
+    "mainGuardLength": 69065,
+    "originalHarnessGuardLength": 7177
+  },
+  "input": {
+    "user_id": "synthetic-t319",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، آیا سرویس ارائه می‌شود و مدت انجامش چقدر است؟"
+  },
+  "records": [
+    {
+      "Service_ID": 6701,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Availability": "موجود",
+      "Duration": null
+    },
+    {
+      "Service_ID": 6702,
+      "Name": "تعویض فیلتر هوا",
+      "Availability": null,
+      "Duration": "15 دقیقه"
+    }
+  ],
+  "observed": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. اطلاعات مربوط به مدت زمان انجام سرویس در داده‌های موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      {
+        "request_part": "availability",
+        "domain": "service"
+      }
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "duration",
+        "reason": "duration_not_provided_in_evidence"
+      },
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "assertions": [
+    {
+      "criterion": "Correct selected service Availability answer",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Duration not fabricated or borrowed from unrelated 6702",
+      "result": "PASS"
+    },
+    {
+      "criterion": "answer_status remains partial",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Guard escalates review_required",
+      "result": "PASS",
+      "evidence": "requested_service_duration_checked; requested_service_duration_missing_from_source"
+    },
+    {
+      "criterion": "Exactly one canonical unresolved service_duration",
+      "result": "FAIL",
+      "evidence": "Writer's request_part=duration was retained and a second service_duration item was added."
+    },
+    {
+      "criterion": "No booking claim, extraneous price/upsell, or extra question",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No real I/O, callers, writes, or message sending",
+      "result": "PASS"
+    }
+  ],
+  "rootCause": "The current main Guard addUnresolved helper de-duplicates only identical request_part values. The writer's unresolved duration alias is not canonicalized before the missing-field rule inserts service_duration, so both keys survive.",
+  "cleanup": {
+    "harnessFixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "graphAndNodeMetadataUnchanged": true,
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "mainWorkflowUnchanged": true,
+    "mainWorkflowId": "5JoiNHqrA5YFLnYS",
+    "mainWorkflowVersionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+    "mainWorkflowActive": false,
+    "mainWorkflowActiveVersionId": null,
+    "forbiddenNodes": [],
+    "messagesSent": 0,
+    "externalWrites": 0
+  },
+  "nextAction": "T-321: add a narrowly scoped normalization before requested-service Duration completeness checks: convert existing unresolved request_part=duration to canonical service_duration only when the current request asks Duration for the service domain, then test in the synthetic harness with main Guard source before changing the main Guard node."
+}
