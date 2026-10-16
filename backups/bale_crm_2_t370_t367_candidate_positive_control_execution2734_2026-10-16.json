@@ -1,0 +1,119 @@
+{
+  "test_id": "T-370",
+  "title": "Positive control for exact T-367 tested candidate: source-backed zero/positive inventory and complete selected service",
+  "date": "2026-10-16",
+  "verdict": "PASS_WITH_LIMITATION",
+  "execution_id": "2734",
+  "execution_status": "success",
+  "assertions": {
+    "executionSucceeded": true,
+    "P1ZeroInventoryAnsweredAndEvidenced": true,
+    "P2SevenInventoryAnsweredAndEvidenced": true,
+    "SelectedServiceAvailabilityAndDurationAnswered": true,
+    "SelectedServiceEvidenceOnlyWithBothFields": true,
+    "UnrelatedServiceNotCited": true,
+    "UnrelatedSevenMinuteNotBorrowed": true,
+    "CoveredRequestsIncludeAllThreeIntentGroups": true,
+    "UnresolvedEmpty": true,
+    "AnswerStatusComplete": true,
+    "GuardPassed": true,
+    "NoFinalDiagnostics": true,
+    "NoExternalIOPath": true,
+    "MainUnchanged": true,
+    "CandidateSourceMatchesT367Snapshot": true
+  },
+  "pass_count": 15,
+  "assertion_count": 15,
+  "final_output": {
+    "answer": "دفتر طراحی A3 موجودی 0 عدد است. مداد رنگی 12 رنگ موجودی 7 عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن 30 دقیقه می‌باشد.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "موجودی دفتر طراحی A3",
+      "موجودی مداد رنگی 12 رنگ",
+      "دسترس‌پذیری و مدت زمان سرویس تعویض روغن موتور 5W30 برای پژو 206"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T368-P1",
+          "SYNTH-T368-P2"
+        ],
+        "fields": [
+          "Inventory",
+          "Category",
+          "Description"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T368-S1"
+        ],
+        "fields": [
+          "Availability",
+          "Duration",
+          "Category",
+          "Car",
+          "Specification"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "agent_output_observation": {
+    "product": {
+      "retrieval_status": "success",
+      "coverage": {
+        "result_count": 2,
+        "included_count": 2,
+        "truncated": false
+      },
+      "candidateIds": [
+        "SYNTH-T368-P1",
+        "SYNTH-T368-P2"
+      ]
+    },
+    "service": {
+      "retrieval_status": "success",
+      "coverage": {
+        "result_count": 2,
+        "included_count": 1,
+        "truncated": true
+      },
+      "candidateIds": [
+        "SYNTH-T368-S1"
+      ]
+    },
+    "limitation": "Service Evidence Analyst output returned only selected S1 with result_count=2, included_count=1 and truncated=true, despite complete upstream retrieval. Final answer remained source-grounded and Guard passed for the requested fields. This metadata inconsistency should be reviewed; it does not invalidate the specific zero/positive inventory positive-control assertions."
+  },
+  "tested_candidate": {
+    "codeLength": 87599,
+    "sourceSnapshot": "backups/bale_crm_2_t367_source_field_evidence_filter_pretest_2026-10-16.json"
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t370_t367_candidate_positive_control_pretest_2026-10-16.json",
+  "cleanup": {
+    "restoredExactFixture": true,
+    "restoredExactHarnessGuard": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "mainPrepatchVersion": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+    "mainGuardLength": 78092,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "productIndexerDraft": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActive": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "cleanupReadbackVerified": true
+  }
+}
