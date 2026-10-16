@@ -1,14 +1,21 @@
-## Latest checkpoint — T-321 Guard canonicalization PASS / T-322 regression blocked (2026-10-16)
+## Latest checkpoint — Final Response Guard fix verified; Product Indexer audit next (2026-10-16)
 
-| Test | Status | Next action |
+| Test | Status | Key outcome |
 |---|---|---|
-| T-321 / Execution 2675 | PASS — one canonical service_duration unresolved; partial / review_required; unrelated duration not leaked | Guard patch installed in inactive main workflow; verify complementary regression when provider connectivity returns. |
-| T-322 / Execution 2676 | BLOCKED — Groq endpoint DNS/connection error before Guard | Inspect history, then retry only when connectivity plausibly returns; do not repeat unchanged immediately. |
+| T-321 / Exec 2675 | PASS | Canonical service_duration normalization. |
+| T-322 / Exec 2676 | BLOCKED at initial provider attempt | Groq DNS error before Guard; no acceptance evaluated in that execution. |
+| T-323 / Exec 2678 | PASS | Pinned complementary Availability-missing regression. |
+| T-324 / Exec 2679 | PASS | Canonical unresolved idempotence. |
+| T-325 / Exec 2680 | PASS | Unrequested Duration stays out of scope; answer complete. |
+| T-326 / Exec 2681 | PASS | Fresh-model complementary Availability-missing regression; partial/review_required. |
+| T-327 / Exec 2682 | PARTIAL FAIL | Exposed duration remaining in covered_requests after becoming unresolved. |
+| T-328 / Exec 2683 | PASS | Tested covered_requests cleanup with pinned actual Writer output. |
+| T-329 / Exec 2684 | PASS | Final provider-backed run: covered ledger consistent, canonical service_duration once, partial/review_required. |
 
-- T-320 / Execution 2674 exposed the duplicate duration + service_duration unresolved bug; T-321 fixed it with a narrow existing-node code patch.
-- Main workflow 5JoiNHqrA5YFLnYS is draft version b3bb22ac-0737-4796-b408-ddf744d5f3e4, inactive, activeVersionId=null, 72 nodes; graph unchanged. Harness restored and inactive.
-- Evidence: backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json and backups/answer_system_t322_complementary_guard_regression_execution2676_2026-10-16.json.
-- R-276 remains PARTIAL; R-278 remains BLOCKED. No production-ready status.
+- Current bale_crm 2 draft is d2e9bddd-c630-4732-a0ca-a5074acb78ac, inactive/unpublished, activeVersionId=null, 72 nodes. Only Response Guard code changed; graph unchanged.
+- Harness restored/inactive. No main workflow run, sender, real lookup, Sheets/CRM/Qdrant I/O or writes.
+- Evidence paths: backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json; backups/answer_system_t323_pinned_complementary_guard_execution2678_2026-10-16.json; backups/answer_system_t324_canonical_duration_idempotence_execution2679_2026-10-16.json; backups/answer_system_t325_unrequested_duration_negative_control_execution2680_2026-10-16.json; backups/answer_system_t326_provider_regression_execution2681_2026-10-16.json; backups/answer_system_t327_provider_duration_missing_execution2682_2026-10-16.json; backups/answer_system_t328_covered_duration_cleanup_execution2683_2026-10-16.json; backups/answer_system_t329_final_guard_provider_e2e_execution2684_2026-10-16.json.
+- R-276 remains PARTIAL; R-278 remains BLOCKED; production readiness is not claimed.
 ## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
 
 - **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.
