@@ -1,3 +1,11 @@
+## Blocker — T-337 did not start: n8n connector unavailable (2026-10-16)
+
+- T-337 remains the next planned synthetic test; **no test result exists and it is not counted**.
+- Attempted the required read-only preflight against `bale_crm 2`, the synthetic harness and Product Indexer. n8n connector returned `UNAVAILABLE: McpServerError: Connection failed` for both workflow-detail reads and the harness execution-history read.
+- Because the initial preflight failed, this attempt did not reach the code that creates a T-337 snapshot, stages fixture/Guard, or starts an execution. No workflow update or execution command was issued by this attempt.
+- GitHub remained reachable and still shows T-337 as the next action. **Before doing anything else:** wait until read-only n8n calls work again, then re-check live versions, activity, harness fixture/Guard and recent execution IDs. Do not assume live state solely from an older snapshot and do not re-run blindly.
+- The last verified baseline immediately before this attempted preflight: main `bale_crm 2` draft `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished; Product Indexer draft `409272f2-39c5-4dca-a3a8-154cd040533f` and active `38f32a65-5c5e-456c-b565-893d197fc7e6`; isolated harness last verified inactive/unpublished with 23 nodes / 22 connection sources and original fixture/reduced Guard restored at T-336 cleanup. These are prior verified values, not fresh reads during this outage.
+
 ## Next action — T-337: inventory-only request must not introduce a currency-unit unresolved item
 
 Use the existing isolated synthetic harness and temporarily stage the exact current main `Response Guard`.
