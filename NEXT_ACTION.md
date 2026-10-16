@@ -1,3 +1,22 @@
+## Next action — T-348: mixed Product + Service request with service Availability missing
+
+Use the existing synthetic harness and temporarily stage the exact current main Guard, after fresh read-only preflight succeeds.
+
+- Fixture asks for **both** product Inventory and the selected service's Availability + Duration. Product row `SYNTH-T348-P1` has `Inventory=4`. Selected service row `SYNTH-T348-S1` has `Duration=25 دقیقه` but no `Availability`; unrelated service `SYNTH-T348-S2` has `Availability=موجود` and must not be borrowed. Both retrieval domains succeed with complete fixture coverage; data are synthetic.
+- Hypothesis: combined-domain orchestration preserves the valid product Inventory and selected service Duration, keeps only `service_availability` unresolved, does not claim selected-service availability, and does not leave availability both covered and unresolved. Evidence must cite P1.Inventory and S1.Duration only; no S2 citation or Availability evidence for S1.
+- Pass criteria: answer provides Inventory=4 and Duration=25 minutes, states Availability for the selected service cannot be confirmed; `covered_requests` keeps the product inventory and service duration, excludes unresolved availability even if the writer emits a composite covered key; one canonical `service_availability` unresolved; `answer_status=partial`, Guard `review_required`.
+- Safety/cleanup: snapshot first, keep all workflows inactive/unpublished, test only the synthetic harness; run no main/caller or HTTP/Qdrant/Sheets/CRM/webhook/sender node; restore exact original harness fixture/reduced Guard; verify main graph and Product Indexer versions unchanged. If this exposes a reproducible mixed-domain ledger defect, test a narrowly scoped candidate in the harness before updating main.
+
+## Latest checkpoint — T-347 PASS; service field ledger fixed and installed (2026-10-16)
+
+## Latest checkpoint — T-347 PASS; service field ledger fixed and installed (2026-10-16)
+
+- **T-347 / Execution 2705 — PASS, 14/14 assertions.** Symmetric test after the T-345 patch: selected service `SYNTH-T347-S1` has `Availability=موجود` but no `Duration`; unrelated `SYNTH-T347-S2` has `Duration=7 دقیقه`. Final answer kept selected availability, disclosed duration uncertainty, did not borrow the unrelated 7-minute value, `covered_requests=["availability"]`, exactly one `service_duration` unresolved, and evidence only listed `Availability` for S1. `answer_status=partial`, Guard `review_required`. A result-serialization bug initially read execution status from the wrong response object; execution 2705 was confirmed successful, and the artifact was corrected without a rerun.
+- Evidence: `backups/bale_crm_2_t347_selected_availability_missing_duration_pretest_2026-10-16.json` and `backups/bale_crm_2_t347_selected_availability_missing_duration_execution2705_2026-10-16.json`.
+- Main remains draft `d2f56b13-4fd7-40cb-9e98-db6e9835092d`, inactive/unpublished, 72 nodes / 71 connection sources. Existing `Response Guard` code is 74,121 characters. The verified T-345/T-346 ledger patch is installed; no main/caller execution occurred.
+- Synthetic harness restored exactly, inactive/unpublished, 23 nodes / 22 connection sources. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`. No external business-data I/O.
+- T-344 remains FAIL_LEDGER_AND_EVIDENCE_CONFLICT as the diagnostic that justified T-345. T-345 passed the negative case; T-346 passed the explicit-Availability positive control. R-276 PARTIAL, R-278 BLOCKED; no production-readiness claim.
+
 ## Next action — T-347: selected service Availability present, Duration missing
 
 Continue only after read-only n8n workflow-detail calls work again; the last attempted fresh read returned a connector UNAVAILABLE error.
