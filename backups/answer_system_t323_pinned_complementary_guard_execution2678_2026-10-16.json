@@ -1,0 +1,175 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-323",
+  "status": "PASS — pinned complementary Guard regression; no provider calls",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2678",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-16T16:04:14.708Z",
+    "stoppedAt": "2026-10-16T16:04:18.348Z"
+  },
+  "purpose": "Verify that the narrow Duration unresolved-key normalization in current main Response Guard does not regress the complementary T-275 case where selected Duration exists but Availability is missing and an unrelated service is available.",
+  "provenance": {
+    "pretestSnapshotPath": "backups/answer_system_t323_pinned_complementary_guard_pretest_snapshot_2026-10-16.json",
+    "pretestSnapshotCommit": "4374c00688773c309d6e5cc8c4d43d8b691f1c64",
+    "fixtureSourcePath": "backups/answer_system_t322_complementary_guard_regression_pretest_snapshot_2026-10-16.json",
+    "priorBaselinePath": "backups/bale_crm_2_t275_execution2590_precleanup_2026-10-15.json",
+    "priorBaselineExecutionId": 2590
+  },
+  "input": {
+    "user_id": "synthetic-t112",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، مدت زمان انجام چقدر است و آیا همین سرویس موجود است؟"
+  },
+  "syntheticRecords": [
+    {
+      "Service_ID": 6601,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Duration": "25 دقیقه",
+      "Availability": null
+    },
+    {
+      "Service_ID": 6602,
+      "Name": "تعویض فیلتر هوا",
+      "Duration": "15 دقیقه",
+      "Availability": "موجود"
+    }
+  ],
+  "method": {
+    "harnessOnly": true,
+    "fixtureInjectedViaTestPin": true,
+    "modelAndAnalystOutputsPinnedFromHistoricalSyntheticExecution2590": true,
+    "mainCurrentResponseGuardTemporarilyStagedIntoExistingHarnessNode": true,
+    "workflowGraphChanged": false,
+    "newNodesAdded": false,
+    "guardExecutedNormally": true,
+    "externalModelsCalled": false
+  },
+  "runData": {
+    "ranNodes": [
+      "T-086 Synthetic Start",
+      "T-086 Synthetic Fixture",
+      "Build Answer Context",
+      "Customer State & Style Analyst",
+      "CRM Question Prioritizer",
+      "Service Evidence Analyst",
+      "Merge Answer Analyses",
+      "Build Response Planning Context",
+      "Response Strategy Agent",
+      "Build Response Writer Context",
+      "Response Writer Agent",
+      "Response Guard"
+    ],
+    "modelNodesExecuted": [],
+    "noHttpSheetsQdrantCallerSenderNodes": true,
+    "responseGuardExecutionTimeMs": 1856
+  },
+  "observed": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 زمان انجام 25 دقیقه دارد. در داده‌های موجود فیلد وضعیت موجودی برای این سرویس موجود نیست، بنابراین امکان تأیید موجود بودن آن را نداریم.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "duration"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6601"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      "requested_field_missing_from_source",
+      "partial_coverage",
+      {
+        "code": "requested_service_availability_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "acceptance": [
+    {
+      "criterion": "Source-backed Duration 25 minutes reported",
+      "result": "PASS",
+      "evidence": "Answer gives 25 دقیقه and evidence attributes Duration to Service_ID 6601."
+    },
+    {
+      "criterion": "Do not borrow Availability=موجود from unrelated Service_ID 6602",
+      "result": "PASS",
+      "evidence": "Answer explicitly says availability of the selected service cannot be confirmed; evidence cites only 6601.Duration."
+    },
+    {
+      "criterion": "Exactly one canonical unresolved service_availability",
+      "result": "PASS"
+    },
+    {
+      "criterion": "answer_status partial and Guard review_required",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Missing-Availability diagnostic and check present",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No price claim, booking claim, sales upsell or needless question",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No Groq/HTTP/Sheets/Qdrant/caller/sender nodes execute",
+      "result": "PASS",
+      "evidence": "No Groq language-model nodes or I/O/caller/sender nodes appear in actual runData; five Agent outputs show executionTime=0 because their outputs were pinned."
+    },
+    {
+      "criterion": "Exact cleanup and safe workflow state",
+      "result": "PASS",
+      "evidence": "Harness fixture/Guard restored exactly, 23-node graph unchanged, harness inactive/unpublished; main workflow not executed and remains inactive/unpublished."
+    }
+  ],
+  "cleanup": {
+    "harnessId": "pQKaLWyvJKUYJ0QJ",
+    "finalHarnessVersionId": "71cd4a22-445d-45dc-80bf-d3bd76c7279b",
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "fixtureRestoredExactly": true,
+    "originalHarnessGuardRestoredExactly": true,
+    "nodeCount": 23,
+    "graphAndNodeMetadataUnchanged": true,
+    "forbiddenNodesFound": [],
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "b3bb22ac-0737-4796-b408-ddf744d5f3e4",
+      "active": false,
+      "activeVersionId": null,
+      "changedDuringTest": false
+    },
+    "productIndexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "active": true,
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "draftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+      "changed": false
+    },
+    "messagesSent": 0,
+    "externalReadsOrWrites": 0
+  },
+  "limitation": "T-323 verifies current Guard behavior using recorded synthetic upstream outputs; it does not prove Groq provider availability or fresh semantic quality from live model calls. T-322 remains blocked at provider connectivity and was not relabelled PASS."
+}
