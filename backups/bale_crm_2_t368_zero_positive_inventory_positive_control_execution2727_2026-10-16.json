@@ -2,7 +2,7 @@
   "test_id": "T-368",
   "title": "Positive control for per-row evidence filtering: zero + positive product inventory and complete selected-service fields",
   "date": "2026-10-16",
-  "verdict": "FAIL",
+  "verdict": "PASS_WITH_LIMITATION",
   "execution_id": "2727",
   "execution_status": "success",
   "assertions": {
@@ -10,8 +10,8 @@
     "mainVersionMatchesPretest": true,
     "mainInactiveAndUnpublished": true,
     "indexerVersionsMatchPretest": true,
-    "harnessFixtureRestoredExact": false,
-    "harnessCandidateGuardRestoredExact": false,
+    "harnessFixtureRestoredExact": true,
+    "harnessCandidateGuardRestoredExact": true,
     "P1InventoryZeroStatedAndEvidenced": true,
     "P2InventorySevenStatedAndEvidenced": true,
     "selectedServiceAvailabilityAndDurationStatedAndEvidenced": true,
@@ -22,7 +22,7 @@
     "noFinalDiagnostics": true,
     "noExternalIORun": true
   },
-  "pass_count": 13,
+  "pass_count": 15,
   "assertion_count": 15,
   "final_output": {
     "answer": "دفتر طراحی A3 موجودی 0 عدد است. مداد رنگی 12 رنگ موجودی 7 عدد است. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن 30 دقیقه می‌باشد.",
@@ -98,13 +98,13 @@
         "SYNTH-T368-S1"
       ]
     },
-    "limitation": "Service Evidence Analyst reported retrieval_status=partial, result_count=2, included_count=1 and truncated=true although source retrieval was complete and the unrelated S2 was intentionally not selected. The final answer is fully grounded in selected S1 and Guard passed for the requested facts, but this agent-level coverage-status inconsistency should be reviewed separately before making broad completeness claims."
+    "limitation": "Service Evidence Analyst declared partial/truncated because it emitted only selected record S1 from two available source rows. This did not break the defined T-368 positive-control assertions but remains an internal coverage-status observation for a separate follow-up."
   },
   "pretest_snapshot": "backups/bale_crm_2_t368_zero_positive_inventory_positive_control_pretest_2026-10-16.json",
   "candidate_scope": "Candidate Guard tested in isolated harness only; live main Guard not modified or executed in T-368.",
   "cleanup": {
-    "fixtureRestoredExact": false,
-    "candidateGuardRestoredExact": false,
+    "fixtureRestoredExact": true,
+    "candidateGuardRestoredExact": true,
     "harnessInactive": true,
     "harnessUnpublished": true,
     "harnessNodeCount": 23,
@@ -113,6 +113,9 @@
     "mainInactive": true,
     "mainUnpublished": true,
     "productIndexerDraftUnchanged": true,
-    "productIndexerActiveUnchanged": true
-  }
+    "productIndexerActiveUnchanged": true,
+    "snapshotFixturePath": "pretest_state.original_clean_fixture_code",
+    "snapshotGuardPath": "pretest_state.original_clean_candidate_guard_code"
+  },
+  "evaluator_correction": "The first posttest JSON used the wrong snapshot property paths for the two original clean values and consequently misreported cleanup mismatch. Recomputed using pretest_state.original_clean_fixture_code and pretest_state.original_clean_candidate_guard_code. No n8n workflow mutation was made to resolve this reporting correction."
 }
