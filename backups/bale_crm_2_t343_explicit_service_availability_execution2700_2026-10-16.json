@@ -1,0 +1,158 @@
+{
+  "test_id": "T-343",
+  "title": "Explicit service availability remains detected after excluding 'موجودی' false positive",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2700",
+  "execution_status": "success",
+  "pass_count": 15,
+  "assertion_count": 15,
+  "assertions": {
+    "executionSuccess": true,
+    "exactPatchedMainGuardStaged": true,
+    "validServiceRecordInContext": true,
+    "serviceEvidenceSuccess": true,
+    "answerStatesAvailable": true,
+    "answerStatesDuration": true,
+    "availabilityCovered": true,
+    "durationCovered": true,
+    "unresolvedEmpty": true,
+    "answerComplete": true,
+    "guardPassed": true,
+    "evidenceTiedToSelectedService": true,
+    "noFalseServiceAvailabilityMissing": true,
+    "noBookingOrCompletionClaim": true,
+    "noExternalBusinessIOExecuted": true
+  },
+  "output": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و مدت انجام آن 30 دقیقه می‌باشد.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "service_availability",
+      "service_duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T343-S"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "service_evidence": {
+    "agent_role": "service_evidence",
+    "retrieval_status": "success",
+    "coverage": {
+      "result_count": 1,
+      "included_count": 1,
+      "truncated": false
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T343-S",
+        "name": "تعویض روغن موتور با روغن 5W30",
+        "facts": {
+          "Category": "تعویض و سرویس",
+          "Car": "پژو 206",
+          "Related_Product": "روغن موتور",
+          "Specification": "5W30",
+          "Availability": "موجود",
+          "Duration": "30 دقیقه",
+          "Description": "دادهٔ مصنوعی آزمون T-343"
+        },
+        "evidence_fields": [
+          "Service_ID",
+          "Name",
+          "Category",
+          "Car",
+          "Related_Product",
+          "Specification",
+          "Availability",
+          "Duration",
+          "Description"
+        ]
+      }
+    ],
+    "limitations": [],
+    "reason_codes": []
+  },
+  "writer": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و مدت انجام آن 30 دقیقه می‌باشد.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "service_availability",
+      "service_duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T343-S"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Skip Product Evidence",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "mainGuardPatchPreserved": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainTopologyUnchanged": true,
+    "mainNodeCountUnchanged": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveUnchanged": true
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t343_explicit_service_availability_pretest_2026-10-16.json",
+  "note": "Synthetic positive control. Explicit 'موجود است' remains recognized, with Availability and Duration source-backed and no missing-availability unresolved."
+}
