@@ -1,3 +1,15 @@
+## Latest checkpoint — Final Response Guard patch verified by pinned and provider-backed tests (2026-10-16)
+
+- T-321 / Execution 2675 PASS: legacy unresolved key duration is normalized to exactly one service_duration; answer partial; Guard review_required.
+- T-322 / Execution 2676 initially BLOCKED by EAI_AGAIN api.groq.com before Guard. Later provider-backed execution T-326 / 2681 passed the same complementary T-275 field-provenance scenario: selected Duration stayed attributed to Service_ID 6601; no Availability was borrowed from unrelated 6602; one service_availability remained; partial/review_required.
+- T-323 / Execution 2678 PASS (pinned replay): complementary T-275 Guard regression passed without provider calls.
+- T-324 / Execution 2679 PASS (pinned replay): an already-canonical service_duration stayed exactly once.
+- T-325 / Execution 2680 PASS (pinned negative control): when Duration was not requested, a missing Duration did not downgrade an Availability-only answer.
+- T-327 / Execution 2682 exposed a second defect during a live-provider T-319 run: Guard correctly made Duration unresolved but left duration in covered_requests. T-328 / 2683 validated a narrow covered-ledger cleanup in the isolated harness. T-329 / 2684 PASS then verified the final code end-to-end with actual model outputs: covered_requests contains only availability, exactly one service_duration unresolved remains, answer partial / review_required, and unrelated 15-minute duration is absent.
+- Current main workflow bale_crm 2 / 5JoiNHqrA5YFLnYS is draft version d2e9bddd-c630-4732-a0ca-a5074acb78ac, inactive, unpublished, activeVersionId=null, 72 nodes. Only the existing Response Guard jsCode changed; all graph connections, node names/types/positions/disabled states remained unchanged. No main workflow run, publish, real retrieval, external business-data write, or message occurred.
+- Harness pQKaLWyvJKUYJ0QJ was restored exactly after every temporary stage, is inactive/unpublished with 23 nodes, and has no HTTP, Sheets, Qdrant, Execute Workflow caller or sender nodes.
+- Evidence files include answer_system_t321_*execution2675*, answer_system_t323_*execution2678*, answer_system_t324_*execution2679*, answer_system_t325_*execution2680*, answer_system_t326_*execution2681*, answer_system_t327_*execution2682*, answer_system_t328_*execution2683*, and answer_system_t329_*execution2684* under backups/.
+- R-276 remains PARTIAL because parent callers cannot be safely isolated; R-278 remains BLOCKED because there is no authorized extra-domain adapter. No production-ready claim.
 ## Latest checkpoint — T-322 provider-connection block after Guard patch (Execution 2676; 2026-10-16)
 
 - T-321 passed on the existing isolated synthetic harness. The exact tested current-main Guard code, with scoped Duration alias normalization, was then installed in the existing Response Guard node of bale_crm 2; the workflow remains inactive and unpublished.
