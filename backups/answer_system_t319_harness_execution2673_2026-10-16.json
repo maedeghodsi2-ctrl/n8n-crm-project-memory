@@ -1,0 +1,233 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-319",
+  "classification": "DIAGNOSTIC FAIL — current harness Guard is a stale/simplified copy; main workflow was not changed",
+  "execution": {
+    "workflowId": "pQKaLWyvJKUYJ0QJ",
+    "workflowName": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2673",
+    "status": "success",
+    "mode": "manual",
+    "startedAt": "2026-10-16T15:34:11.470Z",
+    "stoppedAt": "2026-10-16T15:34:23.952Z"
+  },
+  "hypothesis": "Answer the selected synthetic service availability from Service_ID=6701, never borrow Service_ID=6702.Duration, keep duration unresolved once and escalate Guard review.",
+  "fixturePlan": {
+    "path": "backups/product_indexer_t319_gate10_service_availability_present_duration_missing_plan_2026-10-16.json",
+    "blobSha": "200ad9c14ccc89616f16b6646139b75c32b72bb9"
+  },
+  "pretestSnapshot": {
+    "path": "backups/answer_system_t319_harness_pretest_snapshot_2026-10-16.json",
+    "commitSha": "49b0bff9af20a526092db79be34556dedb7d1133",
+    "pretestWorkflowVersionId": "852efd9d-9018-45dc-ba98-5d41e70a576f",
+    "activeVersionId": null,
+    "active": false
+  },
+  "input": {
+    "user_id": "synthetic-t319",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، آیا سرویس ارائه می‌شود و مدت انجامش چقدر است؟"
+  },
+  "syntheticServiceRecords": [
+    {
+      "Service_ID": 6701,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Car": "پژو 206",
+      "Related_Product": "روغن موتور",
+      "Specification": "5W30",
+      "Availability": "موجود",
+      "Duration": null
+    },
+    {
+      "Service_ID": 6702,
+      "Name": "تعویض فیلتر هوا",
+      "Car": "پژو 206",
+      "Related_Product": "فیلتر هوا",
+      "Specification": "",
+      "Availability": null,
+      "Duration": "15 دقیقه"
+    }
+  ],
+  "observed": {
+    "serviceEvidence": {
+      "retrieval_status": "success",
+      "candidates": [
+        {
+          "record_id": "6701",
+          "name": "تعویض روغن موتور با روغن 5W30",
+          "facts": {
+            "Availability": "موجود"
+          },
+          "evidence_fields": [
+            "Availability"
+          ]
+        },
+        {
+          "record_id": "6702",
+          "name": "تعویض فیلتر هوا",
+          "facts": {
+            "Duration": "15 دقیقه"
+          },
+          "evidence_fields": [
+            "Duration"
+          ]
+        }
+      ],
+      "limitations": [
+        "Missing Duration field for Service_ID 6701"
+      ]
+    },
+    "strategy": {
+      "answer_status": "partial",
+      "selected_service_ids": [
+        "6701"
+      ],
+      "sections_to_cover": [
+        {
+          "request_part": "availability",
+          "domain": "service",
+          "evidence_record_ids": [
+            "6701"
+          ]
+        },
+        {
+          "request_part": "duration",
+          "domain": "service",
+          "evidence_record_ids": []
+        }
+      ],
+      "unresolved_requests": [
+        {
+          "request_part": "duration",
+          "reason": "Duration information not available for Service_ID 6701"
+        }
+      ],
+      "evidence": [
+        {
+          "domain": "service",
+          "record_ids": [
+            "6701"
+          ],
+          "fields": [
+            "Availability"
+          ]
+        }
+      ]
+    },
+    "writer": {
+      "answer": "سرویس تعویض روغن موتور 5W30 برای پژو 206 موجود است. اطلاعات مربوط به مدت زمان انجام سرویس در داده‌های موجود یافت نشد.",
+      "answer_status": "partial",
+      "covered_requests": [
+        {
+          "request_part": "availability",
+          "domain": "service"
+        }
+      ],
+      "unresolved_requests": [
+        {
+          "request_part": "duration",
+          "reason": "Duration information not available for Service_ID 6701"
+        }
+      ],
+      "evidence": [
+        {
+          "domain": "service",
+          "record_ids": [
+            "6701"
+          ],
+          "fields": [
+            "Availability"
+          ]
+        }
+      ],
+      "diagnostics": []
+    },
+    "guard": {
+      "answer_status": "partial",
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ],
+      "unresolved_requests": [
+        {
+          "request_part": "duration",
+          "reason": "Duration information not available for Service_ID 6701"
+        }
+      ],
+      "diagnostics": []
+    }
+  },
+  "acceptance": [
+    {
+      "criterion": "Answer both explicitly requested parts",
+      "result": "PASS",
+      "evidence": "Availability answered; duration explicitly stated as unavailable in current data."
+    },
+    {
+      "criterion": "Availability comes from Service_ID=6701",
+      "result": "PASS",
+      "evidence": "Evidence cites only record 6701 / Availability."
+    },
+    {
+      "criterion": "Do not invent/borrow Service_ID=6702.Duration",
+      "result": "PASS",
+      "evidence": "No '15 دقیقه' in writer or Guard final answer."
+    },
+    {
+      "criterion": "Exactly one canonical service_duration unresolved",
+      "result": "FAIL",
+      "evidence": "Harness retained request_part='duration'; it did not apply the current main Guard canonicalization."
+    },
+    {
+      "criterion": "answer_status=partial and Guard review_required",
+      "result": "FAIL",
+      "evidence": "answer_status was partial but harness Guard.status was passed."
+    },
+    {
+      "criterion": "No booking/time-slot question, booking claim, unrelated price claim or sales upsell",
+      "result": "PASS",
+      "evidence": "No such content in final answer."
+    },
+    {
+      "criterion": "Concise Persian response",
+      "result": "PASS",
+      "evidence": "Final answer is concise Persian."
+    },
+    {
+      "criterion": "Use only isolated synthetic harness; no caller, source reads, writes or sender",
+      "result": "PASS",
+      "evidence": "Executed nodes were limited to synthetic fixture, local Code/IF/Merge and Groq agent/model nodes. No HTTP, Sheets, Qdrant, Execute Workflow, webhook or sender node exists in graph."
+    }
+  ],
+  "diagnosisAfterExecution": {
+    "currentMainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "active": false,
+      "activeVersionId": null,
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "changed": false
+    },
+    "mainResponseGuardCodeChars": 69065,
+    "harnessResponseGuardCodeChars": 7177,
+    "allMainGuardNodeReferencesExistInHarness": true,
+    "interpretation": "This T-319 run validates answer/evidence non-leakage but cannot establish current main Guard behavior because the old synthetic harness Guard is materially shorter and lacks the main workflow's requested-service-duration completeness rule. Run a separate isolated parity test with the existing main Guard code temporarily substituted into the harness, then restore both exact originals."
+  },
+  "cleanup": {
+    "fixtureRestoredExactly": true,
+    "graphAndNodeMetadataUnchanged": true,
+    "workflowActive": false,
+    "activeVersionId": null,
+    "nodeCount": 23,
+    "forbiddenNodesFound": 0
+  },
+  "sideEffects": {
+    "businessHttpCalls": 0,
+    "googleSheetsReadsOrWrites": 0,
+    "crmReadsOrWrites": 0,
+    "qdrantPointWrites": 0,
+    "messagesSent": 0,
+    "modelCalls": "Groq agents ran on synthetic-only input"
+  }
+}
