@@ -1,3 +1,13 @@
+## Latest checkpoint — T-321 Guard canonicalization fix installed; T-322 regression blocked (2026-10-16)
+
+- **T-321 / Execution 2675 — PASS.** With selected synthetic Service_ID 6701 Availability=موجود and Duration missing, while unrelated Service_ID 6702 had Duration=15 دقیقه, the tested Guard returned answer_status=partial, exactly one canonical unresolved `service_duration`, and guard.status=`review_required` with `requested_service_duration_missing_from_source`. Evidence remained attributed only to 6701.Availability; no unrelated Duration leaked.
+- T-320 / Execution 2674 identified the defect: the current Guard added `service_duration` but retained the Writer alias `duration`, producing two unresolved entries.
+- The T-321 candidate normalizes/deduplicates only the existing `duration` / `service_duration` unresolved part when a service Duration is explicitly requested and relevant service rows exist. The candidate was validated in the existing inactive synthetic harness, then installed as the exact tested JavaScript in the existing `Response Guard` node of `bale_crm 2`.
+- Main workflow current draft version is `b3bb22ac-0737-4796-b408-ddf744d5f3e4`; it remains inactive with `activeVersionId=null`, 72 nodes, and unchanged graph/connection topology. No main workflow execution, publication, caller, real retrieval, Sheets/CRM/Qdrant access/write or message sending occurred.
+- T-322 / Execution 2676 was a complementary T-275 regression control but is **BLOCKED / not evaluated**: Groq returned `EAI_AGAIN api.groq.com` in Customer State & Style Analyst before Guard. Execution history was read and the same test was not relaunched. Rerun only after credible provider connectivity recovery and after rereading history.
+- Evidence: `backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json`, `backups/answer_system_t322_complementary_guard_regression_execution2676_2026-10-16.json`; pretest snapshots for both tests are stored in their matching `backups/answer_system_t321_*pretest_snapshot*` and `backups/answer_system_t322_*pretest_snapshot*` artifacts.
+- The synthetic harness was restored exactly and remains inactive/unpublished. R-276 remains PARTIAL, R-278 remains BLOCKED, and production readiness is not claimed.
+
 ## Latest checkpoint — T-276 parent caller isolation audit (2026-10-16)
 
 - **R-276 / T-276 remains PARTIAL; no supported safe parent-caller mock route was found.** The fresh main-workflow pin preparation places all four in-scope Product/Service `Execute Workflow` nodes under `nodesSkipped`, meaning they execute normally rather than being pinned. The declared `test_workflow` interface has no per-node override; the Execute Sub-workflow node schema has no mock-output parameter.
