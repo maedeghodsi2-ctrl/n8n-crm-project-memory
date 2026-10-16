@@ -1,3 +1,23 @@
+## Next action — T-335: combined known Price + Inventory under partial retrieval and missing currency unit
+
+Use only the existing isolated synthetic harness, temporarily staging the exact current main `Response Guard` code so the result represents current Guard behavior.
+
+- Fixture: one visible synthetic product row `SYNTH-T335-A`, `Price=89000`, `Inventory=4`, no `business.price_currency_unit`; product retrieval status `partial`, `coverage_complete=false`. The user asks for both price and recorded inventory. `knowledge.product` must be an array.
+- Rationale: T-273 covered missing currency under partial retrieval but did not assert the Inventory value was stated; T-274 checked Inventory separately; T-334 covered both fields with complete retrieval.
+- Pass criteria: numeric price preserved with no invented تومان/ریال; answer explicitly says the unit is unspecified and reports recorded Inventory=4; covered includes `price` and `inventory`; only `price_currency_unit` unresolved; `answer_status=partial`, Guard `review_required`; source evidence ties both fields to the synthetic row. Any partial-retrieval caveat must not imply that present Price/Inventory values themselves are unconfirmed. No unrelated question or real-time stock claim.
+- Safety/cleanup: snapshot first, keep harness inactive/unpublished, do not execute main or caller workflows, run no HTTP/Qdrant/Sheets/CRM/sender node, restore the exact fixture and reduced harness Guard, and verify main version/activity unchanged. Do not change code unless a reproducible failure points to a specific current-main-Guard defect.
+
+## Latest checkpoint — T-334 PASS with main Guard; T-333 reduced-harness diagnostic (2026-10-16)
+
+## Latest checkpoint — T-334 PASS with main Guard; T-333 reduced-harness diagnostic (2026-10-16)
+
+- **T-333 / Execution 2687 — PARTIAL_HARNESS_DIAGNOSTIC_ONLY.** The reduced 7,177-character harness Guard preserved Price=89000, Inventory=4, and explicitly said the currency unit was unknown; however it left `unresolved_requests=[]` while adding `currency_unit_unspecified_in_source`. Because that reduced Guard is not the live main Guard, this was not attributed to `bale_crm 2`. Evidence: `backups/bale_crm_2_t333_pretest_snapshot_2026-10-16.json` and `backups/bale_crm_2_t333_reduced_harness_diagnostic_execution2687_2026-10-16.json`.
+- **T-334 / Execution 2688 — PASS, 14/14 assertions, actual main Guard.** Copied the exact current main `Response Guard` code (70,388 chars) into the existing isolated synthetic harness temporarily. On a complete synthetic product retrieval with `Price=89000`, `Inventory=4`, and no currency unit, the final answer preserved the numeric price without inventing تومان/ریال, stated the unit was unspecified, and reported the recorded inventory count. Final: `answer_status=partial`, `covered_requests=["price","inventory"]`, only `price_currency_unit` unresolved, `guard.status=review_required`, evidence tied to `SYNTH-T334-A.Price` and `SYNTH-T334-A.Inventory`, no `evidence_id_not_found`.
+- **Cleanup verified:** restored the exact original harness fixture and reduced Guard code. Harness `pQKaLWyvJKUYJ0QJ` remains inactive/unpublished, 23 nodes / 22 connection sources (version `b8d39ea8-7c18-46cd-91e1-07b4c7331c6a`). Main `bale_crm 2` is unchanged at draft `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished; Product Indexer unchanged. No main workflow execution, live caller, HTTP/Qdrant/Sheets/CRM business-data I/O or sender ran.
+- **T-331 / Execution 2685 — INVALID_FIXTURE_NOT_COUNTED:** the fixture incorrectly wrapped `knowledge.service` as an object; `Build Answer Context` expects an array. Corrected T-332 subsequently passed 14/14. Do not treat T-331 as a Guard regression.
+- Evidence for T-334: `backups/bale_crm_2_t334_main_guard_pretest_snapshot_2026-10-16.json` and `backups/bale_crm_2_t334_main_guard_execution2688_2026-10-16.json`.
+- Scope remains limited: Answer System Gate 10 remains PARTIAL; R-276 remains PARTIAL; R-278 remains BLOCKED. Product Indexer active Persian/Arabic-Indic exact-ID filtering gap remains open and current draft remains unsafe to publish. No production-readiness claim.
+
 ## Next action — T-333: source-backed price + inventory when currency unit is absent
 
 Run one isolated synthetic positive/partial control in the existing harness only; no main workflow or parent callers.
