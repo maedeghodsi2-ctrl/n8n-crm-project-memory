@@ -3259,3 +3259,11 @@ Product Indexer review:
 - **Safety:** Main `bale_crm 2` remains version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes, TEMP nodes disabled. No indexing/upsert executed, no Sheets/CRM/Qdrant point writes, and no messages.
 - Evidence: `backups/product_indexer_t297_active_product_search_execution2642_2026-10-16.json` through T-303 counterparts; delta audit `backups/product_indexer_active_vs_draft_delta_audit_2026-10-16.json`. R-276 remains PARTIAL; R-278 remains BLOCKED.
 
+
+
+## 2026-10-16 — T-304/T-305 exact record ID string normalization
+
+- **T-304 / Execution 2649 — PASS:** Published active Product Indexer received `filters.Product_ID=" 1015 "`; Loader trimmed/coerced to numeric 1015 and emitted `metadata.Product_ID` exact match. Qdrant returned exactly one row: Product_ID 1015, `فیلتر روغن 405`, Price 175000. `HTTP Qdrant1` absent from runData.
+- **T-305 / Execution 2651 — PASS:** Published active Service Indexer route received `filters.Service_ID=" 2048 "`; Loader emitted numeric 2048 and exact `metadata.Service_ID` match. Qdrant returned exactly one row: Service_ID 2048, `دیاگ خودرو`, Car Peugeot 206. `HTTP Qdrant1` absent.
+- Both used explicit `mode=search`; active version `38f32a65-5c5e-456c-b565-893d197fc7e6` did not change; Product Indexer draft remains unpublished; main workflow unchanged. No Sheet/CRM/Qdrant-point writes or messages.
+- Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`; `${artifactPath}`.

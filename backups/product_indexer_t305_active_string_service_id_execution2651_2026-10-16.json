@@ -1,0 +1,94 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-305",
+  "kind": "active_service_string_id_filter",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2651",
+  "status": "PASS_scoped",
+  "executionModeReported": "webhook",
+  "startedAt": "2026-10-16T10:09:35.527Z",
+  "stoppedAt": "2026-10-16T10:09:37.022Z",
+  "input": {
+    "mode": "search",
+    "domain": "service",
+    "query": "چراغ چک روشن شده چه خدمتی لازم است؟",
+    "filters": {
+      "Service_ID": " 2048 "
+    },
+    "user_id": null
+  },
+  "expected": {
+    "loaderCoercesTrimmedStringIdToNumber": 2048,
+    "exactlyOneResult": true,
+    "resultServiceId": 2048,
+    "qdrantUpsertAbsent": true
+  },
+  "actual": {
+    "loader": {
+      "operation": "search",
+      "domain": "service",
+      "collection": "services",
+      "filters": {
+        "Service_ID": 2048
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Service_ID",
+            "match": {
+              "value": 2048
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "status": "ok",
+      "count": 1,
+      "results": [
+        {
+          "rank": 1,
+          "Service_ID": 2048,
+          "Name": "دیاگ خودرو",
+          "Car": "پژو 206",
+          "score": 0.7028945
+        }
+      ]
+    },
+    "parser": {
+      "count": 1,
+      "services": [
+        {
+          "Service_ID": 2048,
+          "Name": "دیاگ خودرو",
+          "Car": "پژو 206"
+        }
+      ]
+    },
+    "nodesExecuted": [
+      "Webhook",
+      "Default Data Loader1",
+      "Product Operation Switch",
+      "HTTP Gemini",
+      "HTTP Qdrant Product Search",
+      "Parse Product Search Results"
+    ],
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "draftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantPointWrite": false,
+    "messagesSent": false
+  }
+}

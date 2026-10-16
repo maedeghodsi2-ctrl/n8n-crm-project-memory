@@ -1,3 +1,9 @@
+## Latest checkpoint — T-304/T-305 string-valued exact-ID filters PASS (2026-10-16)
+
+- **T-304 / Execution 2649 — PASS (active Product):** `filters.Product_ID=" 1015 "` was trimmed/coerced to numeric 1015; exactly one record returned (Product_ID 1015, `فیلتر روغن 405`, Price 175000). `HTTP Qdrant1` was absent. Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`.
+- **T-305 / Execution 2651 — PASS (active Service):** `filters.Service_ID=" 2048 "` was trimmed/coerced to numeric 2048; exactly one record returned (Service_ID 2048, `دیاگ خودرو`, Peugeot 206). `HTTP Qdrant1` was absent. Evidence: `backups/product_indexer_t305_active_string_service_id_execution2651_2026-10-16.json`.
+- Both used explicit `mode=search` on published active version `38f32a65-5c5e-456c-b565-893d197fc7e6`. No point writes. Draft stays unpublished; main workflow unchanged.
+
 ## Latest checkpoint — T-297–T-303 active Product Indexer verification (2026-10-16)
 
 - **T-297 / Execution 2642 — PASS (active version, Product):** explicit `mode=search`, exact `Car="پژو 206"`, price 1,000,000–1,400,000; IDs 1001/1006/1005 returned within bounds; Qdrant upsert absent. A tool timeout was reconciled by searching and inspecting Execution 2642, without retry.

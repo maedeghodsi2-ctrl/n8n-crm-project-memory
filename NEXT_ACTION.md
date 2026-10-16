@@ -56,4 +56,6 @@ Product Indexer HWl3w4iMas70Owsq remains at draft version 03fdb420-b7e7-425f-a3e
 
 ## Next action
 
-Run T-305 on published active Product Indexer using explicit `mode=search`, `domain=service`, and `filters.Service_ID=" 2048 "`. Expect numeric exact filter 2048, exactly one Service_ID=2048 and no `HTTP Qdrant1` execution. T-304 / Execution 2649 already passed the equivalent Product_ID string-normalization scenario; evidence is `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`. Keep active version `38f32a65-5c5e-456c-b565-893d197fc7e6`, do not publish the divergent draft, and do not run index/missing-mode requests or change the main workflow. R-276 remains PARTIAL; R-278 remains BLOCKED.
+T-304 / Execution 2649 and T-305 / Execution 2651 both passed on the published active Product Indexer version: surrounding whitespace and ASCII numeric strings in `Product_ID=" 1015 "` and `Service_ID=" 2048 "` were normalized to numeric exact filters; each returned one matching record and `HTTP Qdrant1` did not run. Evidence is stored in their respective T-304/T-305 backups.
+
+Next: T-306 tests whether the same exact-ID filter parsing accepts Persian digits (for example `Product_ID="۱۰۱۵"`) or rejects/misses them. Use explicit `mode=search`; before running, verify active version and the active Loader ID parsing code; afterward inspect Loader filter, result IDs, and runData to confirm no upsert. Do not publish draft, execute index/missing-mode paths, or change main workflow. R-276 remains PARTIAL and R-278 remains BLOCKED.
