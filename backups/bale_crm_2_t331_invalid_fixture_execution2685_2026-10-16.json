@@ -1,0 +1,36 @@
+{
+  "test_id": "T-331",
+  "title": "Gate 10 positive control attempt with invalid fixture shape",
+  "date": "2026-10-16",
+  "verdict": "INVALID_FIXTURE_NOT_COUNTED",
+  "execution_id": "2685",
+  "cause": "The fixture supplied knowledge.service as an object containing records/result_count, but Build Answer Context expects knowledge.service to be an array of record objects. The context consequently contained zero service records and Service Evidence Analyst correctly reported the supplied records missing.",
+  "observed": {
+    "answer": "سرویس تعویض روغن 5W30 برای پژو 206 موجود است و زمان انجام آن 30 دقیقه می‌باشد.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "availability",
+      "duration"
+    ],
+    "diagnostics": [
+      {
+        "code": "evidence_id_not_found",
+        "domain": "service",
+        "record_id": "6801"
+      }
+    ],
+    "guard_status": "review_required",
+    "context_service_record_count": 0,
+    "service_evidence_candidate_count": 0
+  },
+  "conclusion": "This is not evidence of a Guard regression. No Guard code was changed. T-332 reran the same intended scenario with the correct fixture shape and passed.",
+  "pretest_snapshot": "backups/bale_crm_2_t331_pretest_snapshot_2026-10-16.json",
+  "corrected_test": "T-332; evidence at backups/bale_crm_2_t332_corrected_fixture_execution2686_2026-10-16.json",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22
+  }
+}
