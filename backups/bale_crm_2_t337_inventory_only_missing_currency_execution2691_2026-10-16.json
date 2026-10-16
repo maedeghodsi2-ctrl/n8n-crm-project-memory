@@ -1,0 +1,177 @@
+{
+  "test_id": "T-337",
+  "title": "Inventory-only query must not introduce price/currency answer state",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2691",
+  "execution_status": "success",
+  "assertions": {
+    "executionSuccess": true,
+    "currentFixtureBaselineInput": true,
+    "builtContextContainsRecord": true,
+    "answerReportsInventoryFour": true,
+    "priceNotVolunteered": true,
+    "noCurrencyMention": true,
+    "inventoryCovered": true,
+    "noPriceCurrencyUnresolved": true,
+    "unresolvedEmpty": true,
+    "diagnosticsEmpty": true,
+    "answerComplete": true,
+    "guardPassed": true,
+    "evidenceInventorySameRecord": true,
+    "noRealTimeAvailabilityClaim": true,
+    "noQuestionAsked": true,
+    "onlyIsolatedNodesRan": true
+  },
+  "pass_count": 16,
+  "assertion_count": 16,
+  "output": {
+    "answer": "موجودی ثبت‌شده دفتر طراحی A3 برابر با ۴ عدد است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "inventory_quantity"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T337-A"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "product_evidence": {
+    "retrieval_status": "success",
+    "coverage": {
+      "result_count": 1,
+      "included_count": 1,
+      "truncated": false
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T337-A",
+        "name": "دفتر طراحی A3",
+        "facts": {
+          "Inventory": 4
+        },
+        "evidence_fields": [
+          "Inventory"
+        ]
+      }
+    ]
+  },
+  "strategy": {
+    "agent_role": "response_strategy",
+    "objective": "answer",
+    "sections_to_cover": [
+      {
+        "request_part": "inventory_quantity",
+        "domain": "product",
+        "evidence_record_ids": [
+          "SYNTH-T337-A"
+        ]
+      }
+    ],
+    "selected_product_ids": [
+      "SYNTH-T337-A"
+    ],
+    "selected_service_ids": [],
+    "ask_question": null,
+    "deferred_question_field_keys": [],
+    "response_tone": "professional",
+    "response_length": "short",
+    "greeting_enabled": false,
+    "emoji_enabled": false,
+    "offer_help": false,
+    "sales_intensity": "none",
+    "human_handoff": false,
+    "answer_status": "complete",
+    "unresolved_requests": [],
+    "memory_update_candidates": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T337-A"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "diagnostic_codes": []
+  },
+  "writer": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "موجودی ثبت‌شده دفتر طراحی A3 برابر با ۴ عدد است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "inventory_quantity"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T337-A"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Skip Service Evidence",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pretest_snapshot": "No dedicated T-337 pretest snapshot was found in GitHub. Do not fabricate one; this evidence was compiled from Execution 2691 plus a fresh read-only live-state check and exact baseline comparison to the T-334 pretest snapshot.",
+  "baseline_comparison": {
+    "current_fixture_equals_t334_pretest": true,
+    "current_reduced_guard_equals_t334_pretest": true,
+    "main_version": "d2e9bddd-c630-4732-a0ca-a5074acb78ac",
+    "main_active": false,
+    "main_active_version_id": null,
+    "product_indexer_draft_version": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "product_indexer_active_version": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "harness_version": "e7575cc0-c2a1-4abf-99fe-7c52838233bf",
+    "harness_active": false,
+    "harness_active_version_id": null,
+    "harness_node_count": 23,
+    "harness_connection_source_count": 22
+  },
+  "note": "This real execution supersedes the stale initial connector-outage note in project docs. It is scoped synthetic evidence only; no production readiness claim."
+}
