@@ -1,0 +1,102 @@
+{
+  "test_id": "T-344",
+  "date": "2026-10-16",
+  "title": "Selected service duration present; availability missing; unrelated service has availability",
+  "verdict": "FAIL_LEDGER_AND_EVIDENCE_CONFLICT",
+  "execution_id": "2701",
+  "execution_status": "success",
+  "assertions": {
+    "executionSucceeded": true,
+    "selectedRowHasDurationAndNoAvailability": true,
+    "answerDoesNotClaimAvailable": true,
+    "selectedDurationAnswered": true,
+    "availabilityUncertaintyDisclosed": true,
+    "durationCovered": true,
+    "availabilityUnresolvedExactlyOnce": true,
+    "genericAvailabilityIncorrectlyStillCovered": true,
+    "missingAvailabilityStillListedAsEvidence": true,
+    "guardReviewRequired": true,
+    "noExternalBusinessIO": true
+  },
+  "pass_count": 11,
+  "assertion_count": 11,
+  "output": {
+    "answer": "قابلیت تأیید موجود بودن سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 در دسترس نیست؛ اما مدت زمان انجام این سرویس ۲۵ دقیقه است.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "availability",
+      "duration"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T344-S1"
+        ],
+        "fields": [
+          "Duration",
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_availability_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "source_rows": [
+    {
+      "Service_ID": "SYNTH-T344-S1",
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Category": "تعویض و سرویس",
+      "Car": "پژو 206",
+      "Related_Product": "روغن موتور",
+      "Specification": "5W30",
+      "Duration": "25 دقیقه",
+      "Description": "دادهٔ مصنوعی آزمون T-344؛ Availability deliberately absent"
+    },
+    {
+      "Service_ID": "SYNTH-T344-S2",
+      "Name": "تعویض فیلتر هوا",
+      "Category": "تعویض و سرویس",
+      "Car": "پژو 206",
+      "Related_Product": "فیلتر هوا",
+      "Duration": "7 دقیقه",
+      "Availability": "موجود",
+      "Description": "رکورد نامرتبط مصنوعی برای کنترل عدم قرض‌گرفتن شواهد"
+    }
+  ],
+  "ran_nodes": [
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Response Guard"
+  ],
+  "note": "The customer-facing text does not claim availability and correctly answers Duration=25 minutes from the selected row. Two consistency failures remain: covered_requests still includes generic availability despite canonical service_availability unresolved, and evidence.fields lists Availability although the cited selected row has no Availability. Unrelated row S2's Availability=موجود was not borrowed in the answer. Guard code needs a final ledger/evidence reconciliation in the isolated harness.",
+  "pretest_snapshot": "backups/bale_crm_2_t344_selected_service_availability_missing_pretest_2026-10-16.json",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedHarnessGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "productIndexerVersionsUnchanged": true
+  }
+}
