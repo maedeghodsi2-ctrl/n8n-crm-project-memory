@@ -1,0 +1,176 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-330",
+  "status": "PASS — read-only active/draft reconciliation; current draft not safe to publish",
+  "repository": {
+    "name": "maedeghodsi2-ctrl/n8n-crm-project-memory",
+    "mainHeadBeforeSnapshot": "a89e0fb11b7e90f5e42be9b5a315d3b57c250b16"
+  },
+  "workflow": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "active": true,
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "draftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "activeNodeCount": 13,
+    "draftNodeCount": 15
+  },
+  "scopeAndSideEffects": "Read-only inspection only. No node edits, executions, HTTP calls, Product Indexer publication, or data writes.",
+  "summary": {
+    "activeOnlyNodes": [],
+    "draftOnlyNodes": [
+      "Validate Product Search Request",
+      "Validate Service Search Request"
+    ],
+    "changedNodes": [
+      {
+        "name": "Default Data Loader1",
+        "status": "DIFF",
+        "changed": [
+          "parameters.jsCode"
+        ],
+        "activeCodeLength": 7537,
+        "draftCodeLength": 9998,
+        "activeIdFilter": "function addRecordIdFilter(field, qdrantKey, rawValue) {\n      if (rawValue === undefined || rawValue === null) return;\n      if (typeof rawValue === \"object\") {\n        throw new Error(\"Record identifier filter '\" + field + \"' must be a single value.\");\n      }\n      let value = rawValue;\n      if (typeof value === \"string\") {\n        value = value.trim();\n        if (!value) return;\n        // Qdrant payload IDs are numeric in these catalogs; normalize numeric strings\n        // so a CRM-resolved \"1004\" matches the stored integer 1004.\n        if (value !== \"\" && Number.isFinite(Number(value))) value = Number(value);\n      }\n      filters[field] = value;\n      must.push({ key: qdrantKey, match: { value } });\n    }\n",
+        "draftIdFilter": "function addRecordIdFilter(field, qdrantKey, rawValue) {\n      if (rawValue === undefined || rawValue === null) return;\n      if (typeof rawValue === \"object\") {\n        throw new Error(\"Record identifier filter '\" + field + \"' must be a single value.\");\n      }\n      let value = rawValue;\n      if (typeof value === \"string\") {\n        value = value.trim();\n        if (!value) return;\n        // Normalize Persian and Arabic-Indic digits before numeric coercion,\n        // so numeric IDs from Persian-language extraction still match integer payload IDs.\n        const normalizedId = value\n          .replace(/[۰-۹]/g, d => String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d)))\n          .replace(/[٠-٩]/g, d => String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)));\n        if (Number.isFinite(Number(normalizedId))) value = Number(normalizedId);\n      }\n      filters[field] = value;\n      must.push({ key: qdrantKey, match: { value } });\n    }\n",
+        "indexingDifference": {
+          "activeTail": "// Index operation. Keep the input schema mapped strictly to product fields.\n  const name = p.Name || \"\";\n  const category = p.Category || \"\";\n  const description = p.Description || \"\";\n  const brand = p.Brand || \"\";\n  const car = p.Car || \"\";\n  const price = p.Price ?? 0;\n  const inventory = p.Inventory ?? 0;\n\n  const text = `\nنام محصول: ${name}\n\nدسته:\n${category}\n\nتوضیحات:\n${description}\n\nبرند:\n${brand}\n\nخودرو:\n${car}\n\nقیمت:\n${price}\n\nموجودی:\n${inventory}\n`.trim();\n\n  return {\n    json: {\n      operation: \"index\",\n      domain: \"product\",\n      collection: \"products\",\n      Product_ID: p.Product_ID,\n      Name: name,\n      Category: category,\n      Price: price,\n      Inventory: inventory,\n      Brand: brand,\n      Car: car,\n      Description: description,\n      text\n    }\n  };\n});",
+          "draftHasServiceBranch": true,
+          "draftHasProductIdNormalization": true,
+          "activeHasIdDigitNormalization": false
+        }
+      },
+      {
+        "name": "HTTP Qdrant Product Search",
+        "status": "DIFF",
+        "changed": [
+          "position"
+        ],
+        "activePosition": [
+          1536,
+          -20
+        ],
+        "draftPosition": [
+          1536,
+          -16
+        ]
+      },
+      {
+        "name": "HTTP Qdrant1",
+        "status": "DIFF",
+        "changed": [
+          "parameters.url",
+          "parameters.jsonBody"
+        ],
+        "active": {
+          "url": "http://host.docker.internal:6333/collections/products/points",
+          "method": "PUT",
+          "bodySummary": "Static product collection URL and product-only payload mapping."
+        },
+        "draft": {
+          "url": "={{ 'http://host.docker.internal:6333/collections/' + $('Default Data Loader1').item.json.collection + '/points' }}",
+          "method": "PUT",
+          "bodySummary": "Dynamic collection URL and generalized Product/Service payload mapping."
+        }
+      },
+      {
+        "name": "Parse Product Search Results",
+        "status": "DIFF",
+        "changed": [
+          "position"
+        ],
+        "activePosition": [
+          1792,
+          -20
+        ],
+        "draftPosition": [
+          1792,
+          -16
+        ]
+      },
+      {
+        "name": "Product Operation Switch",
+        "status": "DIFF",
+        "changed": [
+          "position"
+        ],
+        "activePosition": [
+          1280,
+          180
+        ],
+        "draftPosition": [
+          1328,
+          176
+        ]
+      },
+      {
+        "name": "Product Search Webhook",
+        "status": "DIFF",
+        "changed": [
+          "parameters.responseData"
+        ],
+        "activeResponseData": "firstEntryJson",
+        "draftHasResponseData": false
+      },
+      {
+        "name": "Service Search Webhook",
+        "status": "DIFF",
+        "changed": [
+          "parameters.responseData"
+        ],
+        "activeResponseData": "firstEntryJson",
+        "draftHasResponseData": false
+      },
+      {
+        "name": "Validate Product Search Request",
+        "status": "DRAFT_ONLY"
+      },
+      {
+        "name": "Validate Service Search Request",
+        "status": "DRAFT_ONLY"
+      }
+    ],
+    "connectionCounts": {
+      "active": 12,
+      "draft": 14,
+      "onlyActive": [
+        "Product Search Webhook|main|0->Default Data Loader1|main|0",
+        "Service Search Webhook|main|0->Default Data Loader1|main|0"
+      ],
+      "onlyDraft": [
+        "Product Search Webhook|main|0->Validate Product Search Request|main|0",
+        "Service Search Webhook|main|0->Validate Service Search Request|main|0",
+        "Validate Product Search Request|main|0->Default Data Loader1|main|0",
+        "Validate Service Search Request|main|0->Default Data Loader1|main|0"
+      ]
+    }
+  },
+  "knownIdLocaleGap": {
+    "activeNode": "Default Data Loader1",
+    "activeBehavior": "Trims ASCII numeric strings and casts Number(value), but the addRecordIdFilter code contains no Persian/Arabic-Indic digit translation before coercion.",
+    "draftBehavior": "Adds Persian [۰-۹] and Arabic-Indic [٠-٩] to ASCII translation in addRecordIdFilter; earlier isolated tests T-314 and T-316 verified this behavior on draft/manual runs.",
+    "activeDiagnosticTests": [
+      "T-306 / Execution 2654: Persian Product_ID digits returned zero due to string filter.",
+      "T-317 / Execution 2667: Arabic-Indic Product_ID stayed a string on active.",
+      "T-318 / Execution 2669: Persian Service_ID stayed a string on active."
+    ],
+    "proposedNarrowPatch": "Use the active loader's code as the base and add only the already-tested two digit-translation replace calls inside the existing addRecordIdFilter string branch."
+  },
+  "decision": {
+    "publishCurrentDraft": false,
+    "mutateCurrentDraftNow": false,
+    "reason": "Current draft differs beyond the one ID parser patch. A clean active-baseline candidate would require resetting the generalized service/product indexing branch, HTTP Qdrant1 PUT/upsert URL/body, two Webhook responseData fields, removing two validator nodes and rejoining both webhook paths, plus restoring cosmetic node positions. That exceeds the narrow 'preserve other code/connections' change scope and would discard separate draft-only work.",
+    "safeOptions": [
+      "Leave active untouched and current draft unpublished; the active Persian/Arabic-Indic exact-ID bug remains open.",
+      "If authorized later, prepare a separate archived full snapshot and a dedicated candidate whose shared nodes/edges are copied exactly from the active version except the narrow tested ID parser patch. Do not reuse/publish the current divergent draft."
+    ]
+  },
+  "safety": {
+    "activeVersionUntouched": true,
+    "draftUnchanged": true,
+    "modeIndexExecuted": false,
+    "httpQdrantPutExecuted": false,
+    "externalWrites": 0,
+    "messagesSent": 0
+  }
+}
