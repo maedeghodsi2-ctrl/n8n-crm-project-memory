@@ -1,0 +1,46 @@
+{
+  "test_id": "T-345-iteration-1",
+  "date": "2026-10-16",
+  "verdict": "PARTIAL_FIX_COMPOSITE_ALIAS_UNHANDLED",
+  "execution_id": "2702",
+  "output": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 مدت زمان 25 دقیقه دارد. اطلاعاتی دربارهٔ موجودی این سرویس در داده‌های موجود موجود نیست؛ بنابراین نمی‌توان تأیید کرد که در حال حاضر موجود است.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "availability_and_duration"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T344-S1"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_availability_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "analysis": "The candidate fix correctly removed unsupported Availability from cited evidence.fields, but covered_requests retained the composite label availability_and_duration. The fix needs to split composite service coverage into component parts before removing the unresolved canonical alias.",
+  "pretest_snapshot": "backups/bale_crm_2_t345_service_availability_ledger_fix_pretest_2026-10-16.json"
+}
