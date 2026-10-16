@@ -1,3 +1,11 @@
+## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
+
+- **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.
+- **T-291 / Execution 2635 — PASS (5/5):** Product Search Webhook and request validator succeeded; the loader rejected invalid `filters.price.min="قیمت نامعتبر"` with `Numeric filter 'price.min' has an invalid value.` Only the trigger, validator and loader executed; the invalid value was not dropped into an unfiltered search.
+- For both tests, HTTP Gemini, Merge, Product Operation Switch, Qdrant Search and HTTP Qdrant1 were absent from runData. Explicit `mode=search`; all HTTP nodes were supplied synthetic pins in `test_workflow`, and no HTTP node executed.
+- **Post-test read-back:** Product Indexer versions unchanged (`03fdb420-b7e7-425f-a3ea-3256cfdb0a4c` draft, `38f32a65-5c5e-456c-b565-893d197fc7e6` active). Main `bale_crm 2` remains inactive/unpublished at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`; 72 nodes, TEMP nodes disabled, Guard disconnected.
+- Evidence: `backups/bale_crm_2_t290_service_rejects_object_car_filter_execution2634_2026-10-16.json` and `backups/bale_crm_2_t291_product_rejects_invalid_numeric_price_filter_execution2635_2026-10-16.json`. These validate only the two malformed-filter cases, not every possible filter/alias.
+
 ## Latest checkpoint — T-288/T-289 Service Search Webhook fail-closed tests PASS (2026-10-16)
 
 - **T-288 / Execution 2632 — PASS (5/5):** A blank query was rejected by `Validate Service Search Request` with `Service search query is required.` Only the trigger and validator appeared in runData; loader, Gemini, Qdrant search and Qdrant1 were not executed.
@@ -96,6 +104,9 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 
 | T-288: Service Search Webhook rejects blank query | Retrieval input contract / fail-closed route validation | DONE (negative test; 5/5) | Execution 2632 intentionally errored at `Validate Service Search Request`; downstream loader/HTTP nodes absent from runData. Evidence: `backups/bale_crm_2_t288_service_search_rejects_blank_query_execution2632_2026-10-16.json`. |
 | T-289: Service Search Webhook rejects product domain | Retrieval input contract / fail-closed route validation | DONE (negative test; 5/5) | Execution 2633 intentionally errored at `Validate Service Search Request`; downstream loader/HTTP nodes absent from runData. Evidence: `backups/bale_crm_2_t289_service_search_rejects_product_domain_execution2633_2026-10-16.json`. |
+
+| T-290: Service filter object value fail-closed | Retrieval input/filter contract | DONE (negative test; 5/5) | Execution 2634: loader rejected object-valued car filter; no HTTP nodes executed. Evidence: `backups/bale_crm_2_t290_service_rejects_object_car_filter_execution2634_2026-10-16.json`. |
+| T-291: Product invalid numeric price filter fail-closed | Retrieval input/filter contract | DONE (negative test; 5/5) | Execution 2635: loader rejected invalid price.min; no HTTP nodes executed, no fallback to unfiltered search. Evidence: `backups/bale_crm_2_t291_product_rejects_invalid_numeric_price_filter_execution2635_2026-10-16.json`. |
 
 ## Active test backlog
 

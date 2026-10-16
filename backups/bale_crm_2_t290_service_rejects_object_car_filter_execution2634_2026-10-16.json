@@ -1,0 +1,86 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-290",
+  "task": "Service search loader rejects object-valued exact car filter",
+  "kind": "isolated_negative_filter_validation_test",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2634",
+  "executionMode": "manual",
+  "executionStatus": "error_expected",
+  "startedAt": "2026-10-16T09:08:59.603Z",
+  "stoppedAt": "2026-10-16T09:08:59.654Z",
+  "hypothesis": "A service-search car filter must be a single exact scalar value; an object value is rejected before any external processing.",
+  "input": {
+    "triggerNodeName": "Service Search Webhook",
+    "body": {
+      "mode": "search",
+      "domain": "service",
+      "query": "برای دیاگ پژو 206 چه خدمتی لازم است؟",
+      "filters": {
+        "car": {
+          "value": "پژو 206"
+        }
+      },
+      "user_id": "synthetic-t290"
+    }
+  },
+  "acceptanceCriteria": [
+    "Service Search Webhook accepts the explicit search mode, service domain and non-empty query.",
+    "Default Data Loader1 rejects the object-valued car filter with 'Filter car must be a single exact value.'",
+    "HTTP Gemini does not execute.",
+    "Qdrant search and Qdrant1 PUT/upsert do not execute.",
+    "Post-test definitions/states remain unchanged and there is no external data access."
+  ],
+  "actual": {
+    "toolStatus": "error_expected",
+    "toolError": "Filter 'car' must be a single exact value. [line 27]",
+    "nodesExecuted": [
+      {
+        "name": "Service Search Webhook",
+        "status": "success"
+      },
+      {
+        "name": "Validate Service Search Request",
+        "status": "success"
+      },
+      {
+        "name": "Default Data Loader1",
+        "status": "error"
+      }
+    ],
+    "downstreamNodesExecuted": [],
+    "httpNodesExecuted": [],
+    "httpQdrant1Executed": false,
+    "assertionsPassed": 5,
+    "assertionsTotal": 5
+  },
+  "safety": {
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true,
+      "responseGuardDisconnected": true
+    },
+    "productIndexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "draftVersionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active": true,
+      "definitionChanged": false
+    },
+    "testMethod": "test_workflow with selected webhook trigger and synthetic pins for all HTTP Request nodes; runData confirms no HTTP nodes executed.",
+    "externalHttpRequests": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantReadOrWritten": false,
+    "messagesSent": false,
+    "workflowDefinitionModified": false,
+    "workflowActivatedOrPublishedByTest": false
+  },
+  "decision": "PASS: malformed exact filter rejected before embedding and Qdrant."
+}

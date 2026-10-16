@@ -1,0 +1,86 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-291",
+  "task": "Product search loader rejects invalid numeric price range",
+  "kind": "isolated_negative_filter_validation_test",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2635",
+  "executionMode": "manual",
+  "executionStatus": "error_expected",
+  "startedAt": "2026-10-16T09:09:48.877Z",
+  "stoppedAt": "2026-10-16T09:09:48.927Z",
+  "hypothesis": "An invalid numeric value in a product price range fails closed in the loader instead of being discarded and degrading to an unfiltered search.",
+  "input": {
+    "triggerNodeName": "Product Search Webhook",
+    "body": {
+      "mode": "search",
+      "domain": "product",
+      "query": "فیلتر روغن پژو 405",
+      "filters": {
+        "price": {
+          "min": "قیمت نامعتبر"
+        }
+      },
+      "user_id": "synthetic-t291"
+    }
+  },
+  "acceptanceCriteria": [
+    "Product Search Webhook accepts explicit mode=search, product domain and non-empty query.",
+    "Default Data Loader1 rejects the invalid price.min value with the declared invalid-number error.",
+    "HTTP Gemini does not execute.",
+    "Qdrant search and Qdrant1 PUT/upsert do not execute.",
+    "Post-test definitions/states remain unchanged and there is no external data access."
+  ],
+  "actual": {
+    "toolStatus": "error_expected",
+    "toolError": "Numeric filter 'price.min' has an invalid value. [line 66]",
+    "nodesExecuted": [
+      {
+        "name": "Product Search Webhook",
+        "status": "success"
+      },
+      {
+        "name": "Validate Product Search Request",
+        "status": "success"
+      },
+      {
+        "name": "Default Data Loader1",
+        "status": "error"
+      }
+    ],
+    "downstreamNodesExecuted": [],
+    "httpNodesExecuted": [],
+    "httpQdrant1Executed": false,
+    "assertionsPassed": 5,
+    "assertionsTotal": 5
+  },
+  "safety": {
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true,
+      "responseGuardDisconnected": true
+    },
+    "productIndexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "draftVersionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active": true,
+      "definitionChanged": false
+    },
+    "testMethod": "test_workflow with selected webhook trigger and synthetic pins for all HTTP Request nodes; runData confirms no HTTP nodes executed.",
+    "externalHttpRequests": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantReadOrWritten": false,
+    "messagesSent": false,
+    "workflowDefinitionModified": false,
+    "workflowActivatedOrPublishedByTest": false
+  },
+  "decision": "PASS: invalid numeric filter rejected before embedding or any Qdrant node, so it did not degrade to an unfiltered retrieval request."
+}
