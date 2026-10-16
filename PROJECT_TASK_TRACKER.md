@@ -1,4 +1,13 @@
-## Latest checkpoint — T-284 supplemental live semantic retrieval PASS (2026-10-16)
+## Latest checkpoint — T-285/T-286 supplemental live Product semantic retrieval PASS (2026-10-16)
+
+- **T-285 / Execution 2629 — PASS:** Query «برای سرویس تعویض روغن پژو 405، فیلتر روغن مناسبش رو هم تهیه می‌کنم؛ کدوم فیلتر روغن به این خودرو می‌خوره؟»; target Product_ID=1015 (فیلتر روغن 405) was selected from the existing execution 2627 product records before the test. Target ranked **#1/10**, score **0.8637432**; declared top-3 criterion passed.
+- **T-286 / Execution 2630 — PASS:** Query «با پژو 206 زیاد توی جاده خاکی میرم؛ چه فیلتری جلوی ورود گردوغبار به موتور رو می‌گیره؟»; target Product_ID=1002 (فیلتر هوا 206) was selected from existing execution 2627 product records before the test. Target ranked **#1/10**, score **0.7628857**; declared top-3 criterion passed.
+- **Both tests:** explicit mode=search, domain=product, no filters, all 10 IDs/scores captured. Gemini embedding POST and Qdrant search POST ran; HTTP Qdrant1 PUT/upsert did not run (node absent from actual run data). No source Sheet, CRM or Qdrant records were written; no messages sent.
+- **Live safety read-back:** main workflow bale_crm 2 / 5JoiNHqrA5YFLnYS remains version c01d0f3b-583b-4afd-86ba-aa779cdac66d, inactive/unpublished, 72 nodes / 91 connections, zero triggers, TEMP nodes disabled and Response Guard disconnected. Product Indexer definition and draft/active version IDs unchanged. No cleanup was needed because no graph/test-pin edits were made.
+- **Evidence:** `backups/bale_crm_2_t285_product_oil_filter_405_execution2629_2026-10-16.json` and `backups/bale_crm_2_t286_product_air_filter_206_execution2630_2026-10-16.json`. This broadens R-281/T-281's PASS sample without claiming universal unfiltered precision; related product distractors still appear lower in top-10.
+
+
+## Previous checkpoint — T-284 supplemental live semantic retrieval PASS (2026-10-16)
 
 - **New query / predeclared target:** «چراغ چک پژو 206 روشن شده؛ برای پیدا کردن علت خطای خودرو چه خدمتی لازم است؟» Expected Service_ID=2048 (دیاگ خودرو / پژو 206); acceptance criterion set before execution: target within top 3.
 - **PASS — Execution 2628:** target ranked **#1/10**, Qdrant score **0.8438859**, result count 10. The next two results were the same diagnostic service for Peugeot 207 (2049, #2, 0.8082228) and Samand (2050, #3, 0.7635028); related/unrelated services remain lower in the unfiltered top-10. This strengthens the declared Retrieval B sample but does not establish universal precision.
@@ -29,7 +38,7 @@
 
 # Project Task Tracker — CRM Answer System and Retrieval Baseline
 
-Updated: 2026-10-16 after T-284 supplemental live semantic retrieval Execution 2628.
+Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retrieval executions 2629–2630.
 
 ## Progress snapshot
 
@@ -72,7 +81,7 @@ Updated: 2026-10-16 after T-284 supplemental live semantic retrieval Execution 2
 | P1 | T-282 — expand exact structured-filter matrix | Retrieval Baseline C; Answer System gate 12 | PASS (scoped live baseline matrix) | Pinned executions 2606–2613 passed 52/52. Live executions 2617–2624 validate 3 Product filter types, 3 Service filter types and true no-match in both collections; no Qdrant write branch ran. Evidence `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json`. Broader fields/aliases/domains are not exhaustive. |
 
 
-| P2 | T-281 — broaden semantic retrieval without filters | Retrieval area B | PASS (declared sample; specificity limit recorded) | Existing Product T-2168–T-2171 and Service T-2172/T-2174/T-2175 plus supplemental live queries 2616, 2625, 2626, 2627 and T-284 / Execution 2628 (check-engine-light query; Service_ID=2048 ranked #1/10, score 0.8438859) meet declared target-rank/top-10 criteria. Evidence: `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json` and `backups/bale_crm_2_t284_service_semantic_check_engine_execution2628_2026-10-16.json`. No-filter distractors remain a known limitation, not a claim of universal precision. |
+| P2 | T-281 — broaden semantic retrieval without filters | Retrieval area B | PASS (declared sample; specificity limit recorded) | Existing Product T-2168–T-2171 and Service T-2172/T-2174/T-2175 plus supplemental executions 2616, 2625, 2626, 2627, 2628, 2629 and 2630 meet declared target-rank/top-10 criteria. T-285: Product_ID=1015 ranked #1/10 (0.8637432); T-286: Product_ID=1002 ranked #1/10 (0.7628857). Evidence: `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json`, `backups/bale_crm_2_t284_service_semantic_check_engine_execution2628_2026-10-16.json`, `backups/bale_crm_2_t285_product_oil_filter_405_execution2629_2026-10-16.json`, `backups/bale_crm_2_t286_product_air_filter_206_execution2630_2026-10-16.json`. No-filter distractors remain a known limitation; universal precision is not claimed. |
 
 
 
