@@ -1,14 +1,24 @@
-## Latest diagnostic — T-319 service availability present / Duration missing (Execution 2673; 2026-10-16)
+## T-322 — BLOCKED; no Guard assertions (Execution 2676; 2026-10-16)
 
-- **Status: DIAGNOSTIC FAIL on the stale synthetic harness Guard; not evidence of a regression in the main workflow.**
-- Correct behavior: selected Service_ID 6701 Availability was answered; Duration was not invented or borrowed from unrelated Service_ID 6702; evidence cited only 6701.Availability; answer status was partial; no booking/price/upsell/question was added.
-- Failed assertions: unresolved was left as `request_part=duration` rather than canonical `service_duration`; the synthetic harness Guard status was `passed` rather than `review_required`.
-- Cause observed after execution: existing harness Guard code is 7,177 characters and does not contain the latest main-workflow requested-service-Duration completeness rule; current `bale_crm 2` Guard is 69,065 characters. Main workflow was not changed or executed.
-- Cleanup passed: original fixture restored exactly, graph/node metadata unchanged, harness inactive/unpublished, no HTTP/Sheets/Qdrant/caller/sender nodes. No business-data reads/writes or messages.
-- Evidence: `backups/answer_system_t319_harness_execution2673_2026-10-16.json`; pretest snapshot: `backups/answer_system_t319_harness_pretest_snapshot_2026-10-16.json`.
+- Complementary prior T-275 service case was loaded into the existing synthetic harness, but execution stopped in Customer State & Style Analyst because Groq returned EAI_AGAIN api.groq.com. Response Guard did not execute. Read execution history; do not immediately relaunch.
+- Evidence: backups/answer_system_t322_complementary_guard_regression_execution2676_2026-10-16.json; pretest snapshot backups/answer_system_t322_complementary_guard_regression_pretest_snapshot_2026-10-16.json.
 
-## Next test — T-320 existing main Guard parity (NOT EXECUTED)
+## T-321 — PASS (Execution 2675; 2026-10-16)
 
-- Hypothesis: running the current main `Response Guard` implementation against the same synthetic T-319 context will normalize the missing requested Duration to exactly one canonical `service_duration` unresolved item and set Guard `review_required`, while preserving the correct availability answer and blocking the unrelated 6702 duration.
-- Safe method: before staging, snapshot both Guard code versions and fixture parameters; replace only the existing harness fixture code and existing Guard code temporarily; execute once; inspect Guard/writer evidence; restore both original code strings exactly and verify unchanged graph, inactive state, and `activeVersionId=null`.
-- Prohibitions unchanged: do not change/run `bale_crm 2`, call any lookup/CRM/Sheets/Qdrant route, write data, add nodes, publish any workflow, or invoke a sender.
+- One service_duration unresolved item, answer partial, Guard review_required, requested_service_duration_missing_from_source check/diagnostic; availability cited only to selected Service_ID 6701; unrelated Duration did not leak.
+- Tested candidate on inactive synthetic harness, then installed the exact tested jsCode into the existing main Response Guard node. Main workflow remains inactive, activeVersionId=null, version b3bb22ac-0737-4796-b408-ddf744d5f3e4; graph unchanged.
+- Evidence: backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json; pretest snapshot backups/answer_system_t321_guard_canonicalization_pretest_snapshot_2026-10-16.json.
+
+## T-320 — PARTIAL FAIL (Execution 2674; 2026-10-16)
+
+- The current main Guard recognized missing Duration and returned partial / review_required, but kept writer alias duration and added service_duration, creating two unresolved entries. T-321 introduced narrow canonicalization.
+- Evidence: backups/answer_system_t320_guard_parity_execution2674_2026-10-16.json.
+
+## T-319 — DIAGNOSTIC FAIL on stale synthetic Guard (Execution 2673; 2026-10-16)
+
+- Selected availability answered correctly, no unrelated Duration leakage, but stale harness Guard returned passed and non-canonical unresolved key. This was not a main-workflow regression result.
+- Evidence: backups/answer_system_t319_harness_execution2673_2026-10-16.json.
+
+## Next
+
+- Do not retry T-322 until there is a reason to believe Groq connectivity is restored; read execution history before any retry. All test runs must use the existing synthetic harness only. Do not execute callers, real retrieval, Sheets/CRM/Qdrant I/O or sender.
