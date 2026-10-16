@@ -1,0 +1,47 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-313",
+  "kind": "active_inventory_invalid_numeric_fail_closed",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "executionId": "2662",
+  "status": "PASS_expected_rejection",
+  "startedAt": "2026-10-16T10:21:55.310Z",
+  "stoppedAt": "2026-10-16T10:21:55.451Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "فیلتر روغن مناسب پژو 405",
+    "filters": {
+      "car": "پژو 405",
+      "inventory": {
+        "min": "موجودی نامعتبر",
+        "max": 15
+      }
+    }
+  },
+  "actual": {
+    "error": "Numeric filter 'inventory.min' has an invalid value. [line 66]",
+    "nodesExecuted": [
+      "Webhook",
+      "Default Data Loader1"
+    ],
+    "httpGeminiExecuted": false,
+    "qdrantSearchExecuted": false,
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}

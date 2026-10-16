@@ -1,3 +1,17 @@
+## Latest checkpoint — T-308–T-317 inventory filters and ID digit formats (2026-10-16)
+
+- **T-308 / Execution 2656 — PASS:** `inventory={min:10,max:15}` emitted Qdrant `metadata.Inventory` range 10–15; all seven returned inventory values were inside the inclusive bounds. Query-level car specificity was not asserted; other-car candidates remained because no Car filter was supplied.
+- **T-309 / Execution 2657 — PASS:** `min_inventory="13"` / `max_inventory="15"` aliases became `gte=13,lte=15`; with exact Peugeot 405 filter, Products 1015 (Inventory 13) and 1009 (Inventory 14) returned.
+- **T-310 / Execution 2658 — PASS:** `inventory_gt=13`, `inventory_lte=14` returned only Product 1009 / Inventory 14; strict lower boundary excluded 13.
+- **T-311 / Execution 2659 — PASS:** `inventory={eq:13}` emitted exact match on `metadata.Inventory=13` and returned only Product 1015.
+- **T-312 / Execution 2660 — PASS:** `inventory_gte=13`, `inventory_lt=14` returned only Product 1015 / Inventory 13, validating inclusive lower and exclusive upper bounds.
+- **T-313 / Execution 2662 — PASS (expected rejection):** invalid `inventory.min` failed in Loader before Gemini/Qdrant; `HTTP Qdrant1` did not execute.
+- **T-314 / Executions 2663 and 2665 — PASS in draft/manual mode:** Arabic-Indic `Product_ID="١٠١٥"` normalized to numeric 1015 and returned one record. Execution 2665 is a confirmatory repeat under T-314, not a new Test ID.
+- **T-315 / Execution 2664 — PASS:** `min_price="1,200,000"` / `max_price="1,300,000"` aliases emitted exact car plus Price range 1.2M–1.3M and returned Product 1005 / Price 1.25M.
+- **T-316 / Execution 2666 — PASS in draft/manual mode:** Persian-digit `Service_ID="۲۰۴۸"` normalized to numeric 2048; only Service 2048 returned.
+- **T-317 / Execution 2667 — diagnostic FAIL on active version:** Arabic-Indic `Product_ID="١٠١٥"` remained a string and returned zero results. Active code still lacks digit normalization; draft/manual passes do not change the active version.
+- Product Indexer draft is `409272f2-39c5-4dca-a3a8-154cd040533f`; active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`. Main `bale_crm 2` remains inactive/unpublished at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, 72 nodes. No Qdrant point writes, Sheets/CRM changes or messages.
+
 ## Latest checkpoint — T-306 Persian-digit ID correction passes in draft (2026-10-16)
 
 - Active-version baseline Execution 2654 remains a diagnostic fail: `Product_ID="۱۰۱۵"` stayed a string and returned zero records; Qdrant upsert did not run.

@@ -1,0 +1,65 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-316",
+  "kind": "draft_persian_digit_service_id_normalization",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "executionId": "2666",
+  "status": "PASS_draft_only",
+  "startedAt": "2026-10-16T10:25:08.242Z",
+  "stoppedAt": "2026-10-16T10:25:09.866Z",
+  "input": {
+    "mode": "search",
+    "domain": "service",
+    "query": "چراغ چک پژو 206 روشن شده؛ چه خدمتی لازم است؟",
+    "filters": {
+      "Service_ID": "۲۰۴۸"
+    }
+  },
+  "actual": {
+    "loaderFilters": {
+      "Service_ID": 2048
+    },
+    "qdrantFilter": {
+      "must": [
+        {
+          "key": "metadata.Service_ID",
+          "match": {
+            "value": 2048
+          }
+        }
+      ]
+    },
+    "resultCount": 1,
+    "results": [
+      {
+        "Service_ID": 2048,
+        "Name": "دیاگ خودرو",
+        "Car": "پژو 206",
+        "Price": 300000
+      }
+    ],
+    "parserCount": 1,
+    "qdrantUpsertExecuted": false
+  },
+  "scope": {
+    "draftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "activeVersionChanged": false,
+    "publishPerformed": false
+  },
+  "safety": {
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-315",
+  "kind": "active_price_min_max_alias_filters",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2664",
+  "status": "PASS_scoped",
+  "startedAt": "2026-10-16T10:23:54.627Z",
+  "stoppedAt": "2026-10-16T10:24:00.637Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "روغن موتور برای پژو 206",
+    "filters": {
+      "car": "پژو 206",
+      "min_price": "1,200,000",
+      "max_price": "1,300,000"
+    },
+    "user_id": null
+  },
+  "expected": {
+    "carExact": "پژو 206",
+    "priceRange": {
+      "gte": 1200000,
+      "lte": 1300000
+    },
+    "expectedProductId": 1005,
+    "allReturnedPricesInRange": true,
+    "upsertAbsent": true
+  },
+  "actual": {
+    "loaderFilters": {
+      "car": "پژو 206",
+      "price": {
+        "gte": 1200000,
+        "lte": 1300000
+      }
+    },
+    "qdrantFilter": {
+      "must": [
+        {
+          "key": "metadata.Car",
+          "match": {
+            "value": "پژو 206"
+          }
+        },
+        {
+          "key": "metadata.Price",
+          "range": {
+            "gte": 1200000,
+            "lte": 1300000
+          }
+        }
+      ]
+    },
+    "resultCount": 1,
+    "results": [
+      {
+        "Product_ID": 1005,
+        "Name": "روغن موتور 206 5W40",
+        "Price": 1250000,
+        "Car": "پژو 206",
+        "score": 0.80183774
+      }
+    ],
+    "parserCount": 1,
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}

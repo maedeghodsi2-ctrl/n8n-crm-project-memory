@@ -1,0 +1,72 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-310",
+  "kind": "active_inventory_gt_lte_boundary",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "executionId": "2658",
+  "status": "PASS_scoped",
+  "startedAt": "2026-10-16T10:17:56.260Z",
+  "stoppedAt": "2026-10-16T10:17:57.549Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "فیلتر روغن مناسب پژو 405",
+    "filters": {
+      "car": "پژو 405",
+      "inventory_gt": 13,
+      "inventory_lte": 14
+    }
+  },
+  "actual": {
+    "loaderFilters": {
+      "car": "پژو 405",
+      "inventory": {
+        "gt": 13,
+        "lte": 14
+      }
+    },
+    "qdrantFilter": {
+      "must": [
+        {
+          "key": "metadata.Car",
+          "match": {
+            "value": "پژو 405"
+          }
+        },
+        {
+          "key": "metadata.Inventory",
+          "range": {
+            "gt": 13,
+            "lte": 14
+          }
+        }
+      ]
+    },
+    "resultCount": 1,
+    "results": [
+      {
+        "Product_ID": 1009,
+        "Inventory": 14,
+        "Car": "پژو 405"
+      }
+    ],
+    "strictLower13Excluded": true,
+    "upperInclusive14Included": true,
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}

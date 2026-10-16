@@ -1,0 +1,76 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-314",
+  "kind": "draft_arabic_indic_product_id_normalization",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "status": "PASS_draft_only",
+  "runs": [
+    {
+      "executionId": "2663",
+      "startedAt": "2026-10-16T10:22:53.659Z",
+      "stoppedAt": "2026-10-16T10:22:54.401Z"
+    },
+    {
+      "executionId": "2665",
+      "startedAt": "2026-10-16T10:24:25.155Z",
+      "stoppedAt": "2026-10-16T10:24:25.909Z",
+      "kind": "confirmatory_repeat"
+    }
+  ],
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "فیلتر روغن مناسب پژو 405 کدام است؟",
+    "filters": {
+      "Product_ID": "١٠١٥"
+    }
+  },
+  "actual": {
+    "loaderFilters": {
+      "Product_ID": 1015
+    },
+    "qdrantFilter": {
+      "must": [
+        {
+          "key": "metadata.Product_ID",
+          "match": {
+            "value": 1015
+          }
+        }
+      ]
+    },
+    "resultCount": 1,
+    "results": [
+      {
+        "Product_ID": 1015,
+        "Name": "فیلتر روغن 405",
+        "Price": 175000,
+        "Inventory": 13,
+        "Car": "پژو 405"
+      }
+    ],
+    "parserCount": 1,
+    "qdrantUpsertExecuted": false
+  },
+  "scope": {
+    "draftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "activeVersionChanged": false,
+    "publishPerformed": false
+  },
+  "safety": {
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}

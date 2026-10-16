@@ -1,0 +1,90 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-308",
+  "kind": "active_inventory_range",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "executionId": "2656",
+  "status": "PASS_scoped",
+  "startedAt": "2026-10-16T10:16:12.083Z",
+  "stoppedAt": "2026-10-16T10:16:13.235Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "روغن موتور برای پژو 206",
+    "filters": {
+      "inventory": {
+        "min": 10,
+        "max": 15
+      }
+    }
+  },
+  "actual": {
+    "qdrant_filter": {
+      "must": [
+        {
+          "key": "metadata.Inventory",
+          "range": {
+            "gte": 10,
+            "lte": 15
+          }
+        }
+      ]
+    },
+    "resultCount": 7,
+    "results": [
+      {
+        "Product_ID": 1001,
+        "Inventory": 15,
+        "Car": "پژو 206"
+      },
+      {
+        "Product_ID": 1005,
+        "Inventory": 12,
+        "Car": "پژو 206"
+      },
+      {
+        "Product_ID": 1007,
+        "Inventory": 10,
+        "Car": "پژو 207"
+      },
+      {
+        "Product_ID": 1009,
+        "Inventory": 14,
+        "Car": "پژو 405"
+      },
+      {
+        "Product_ID": 1015,
+        "Inventory": 13,
+        "Car": "پژو 405"
+      },
+      {
+        "Product_ID": 1013,
+        "Inventory": 11,
+        "Car": "پژو 405"
+      },
+      {
+        "Product_ID": 1018,
+        "Inventory": 10,
+        "Car": "پراید"
+      }
+    ],
+    "allInventoryWithinBounds": true,
+    "qdrantUpsertExecuted": false
+  },
+  "limit": "Only inventory bounds are asserted; other-vehicle semantic candidates remained because no car filter was supplied.",
+  "safety": {
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}

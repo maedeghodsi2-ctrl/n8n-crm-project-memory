@@ -140,6 +140,16 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 | T-308 — Arabic-Indic Product_ID digits | IN PROGRESS | Draft/manual test `Product_ID="١٠١٥"`; expect numeric 1015, one result, no upsert. |
 
 
+| T-308: active inventory numeric range | Retrieval structured numeric filters | PASS (scoped) | Execution 2656: Inventory 10–15 emitted as `metadata.Inventory` range; all seven results' inventory values in bounds; no upsert. Evidence: `backups/product_indexer_t308_active_inventory_range_execution2656_2026-10-16.json`. |
+| T-309: inventory min/max aliases | Retrieval structured numeric filters | PASS (scoped) | Execution 2657: `min_inventory/max_inventory` mapped to gte/lte with exact Car; Products 1015 and 1009 returned within range; no upsert. |
+| T-310: inventory strict/inclusive boundary | Retrieval structured numeric filters | PASS (scoped) | Execution 2658: `inventory_gt=13, inventory_lte=14` returned only Inventory 14; strict lower edge respected. |
+| T-311: exact inventory equality | Retrieval structured numeric filters | PASS (scoped) | Execution 2659: `inventory.eq=13` emitted exact metadata match and returned Product 1015 only. |
+| T-312: inventory gte/lt boundary | Retrieval structured numeric filters | PASS (scoped) | Execution 2660: `inventory_gte=13, inventory_lt=14` returned only Inventory 13. |
+| T-313: malformed inventory range fails closed | Retrieval input validation | PASS (expected rejection) | Execution 2662: invalid `inventory.min` rejected before Gemini/Qdrant; no upsert. |
+| T-314: Arabic-Indic Product_ID normalization in draft | ID digit normalization / draft candidate | PASS in draft/manual mode | Execution 2663, confirmatory repeat 2665: `Product_ID="١٠١٥"` normalized to numeric 1015; one result; no upsert. |
+| T-315: price min/max aliases | Retrieval structured numeric filters | PASS (scoped) | Execution 2664: exact Car plus price bounds 1.2M–1.3M returned Product 1005 at 1.25M; no upsert. |
+| T-316: Persian digit Service_ID normalization in draft | ID digit normalization / draft candidate | PASS in draft/manual mode | Execution 2666: `Service_ID="۲۰۴۸"` normalized to numeric 2048; one result; no upsert. |
+| T-317: Arabic-Indic Product_ID on active version | ID digit normalization / active-version compatibility | DIAGNOSTIC FAIL | Execution 2667 kept `"١٠١٥"` as a string exact-match filter and returned zero results; no upsert. The draft fix is not published. |
 ## Active test backlog
 
 | Priority | Next test / task | Goal mapping | Status | Definition of done |

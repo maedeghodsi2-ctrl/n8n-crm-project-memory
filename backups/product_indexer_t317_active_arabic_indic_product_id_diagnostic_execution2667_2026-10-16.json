@@ -1,0 +1,52 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-317",
+  "kind": "active_arabic_indic_product_id_gap",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "executionId": "2667",
+  "status": "DIAGNOSTIC_FAIL",
+  "startedAt": "2026-10-16T10:25:59.120Z",
+  "stoppedAt": "2026-10-16T10:26:00.238Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "فیلتر روغن مناسب پژو 405 کدام است؟",
+    "filters": {
+      "Product_ID": "١٠١٥"
+    }
+  },
+  "actual": {
+    "loaderFilters": {
+      "Product_ID": "١٠١٥"
+    },
+    "qdrantFilter": {
+      "must": [
+        {
+          "key": "metadata.Product_ID",
+          "match": {
+            "value": "١٠١٥"
+          }
+        }
+      ]
+    },
+    "resultCount": 0,
+    "parserCount": 0,
+    "qdrantUpsertExecuted": false
+  },
+  "diagnosis": "Published active loader does not normalize Arabic-Indic ID digits; draft/manual has passed T-314 for the same script, but activeVersionId remains unchanged.",
+  "safety": {
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false
+  }
+}

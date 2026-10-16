@@ -3290,3 +3290,20 @@ Product Indexer review:
 - **Prepatch snapshot:** `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json` stores the complete draft Loader parameters and relevant routing before change.
 - **Corrective retest / Execution 2661 — PASS in draft/manual mode:** only the existing `addRecordIdFilter` string branch was changed to normalize Persian and Arabic-Indic digits to ASCII before numeric coercion. Same input emitted numeric `Product_ID=1015`, returned exactly one record (`فیلتر روغن 405`, Price 175000), parser count 1; `HTTP Qdrant1` absent. Draft version `409272f2-39c5-4dca-a3a8-154cd040533f`; active remains `38f32a65-5c5e-456c-b565-893d197fc7e6`. No publish, writes, or main workflow changes.
 - Corrective evidence: `${artifactPath}`. Continue with Arabic-Indic Product_ID and Persian-digit Service_ID draft-only smoke tests; do not publish the divergent draft.
+
+
+## 2026-10-16 — T-304/T-305 confirmatory repeats and T-308–T-317 retrieval/ID checks
+
+- **T-304 / Execution 2650 — PASS, confirmatory repeat of Execution 2649:** `Product_ID=" 1015 "` normalized to numeric 1015 and returned one result; no Qdrant upsert. Evidence: `backups/product_indexer_t304_confirmatory_retest_execution2650_2026-10-16.json`.
+- **T-305 / Execution 2652 — PASS, confirmatory repeat of Execution 2651:** `Service_ID=" 2048 "` normalized to numeric 2048 and returned one service; no upsert. Evidence: `backups/product_indexer_t305_confirmatory_retest_execution2652_2026-10-16.json`.
+- **T-308 / Execution 2656 — PASS:** active inventory filter `min=10,max=15` became Qdrant `metadata.Inventory` range gte/lte; seven rows returned and every inventory value was in bounds. Because there was no exact Car filter, other-car records remained; only the numeric range was assessed.
+- **T-309 / Execution 2657 — PASS:** active `min_inventory=13,max_inventory=15` aliases became inventory gte/lte range with exact `Car="پژو 405"`; Products 1015 (Inventory 13) and 1009 (Inventory 14) returned.
+- **T-310 / Execution 2658 — PASS:** `inventory_gt=13,inventory_lte=14` returned Product 1009 / Inventory 14 only; strict lower edge respected.
+- **T-311 / Execution 2659 — PASS:** `inventory={eq:13}` emitted exact `metadata.Inventory=13` match and returned Product 1015 / Inventory 13 only.
+- **T-312 / Execution 2660 — PASS:** `inventory_gte=13,inventory_lt=14` returned Product 1015 / Inventory 13 only; inclusive lower and exclusive upper edges respected.
+- **T-313 / Execution 2662 — PASS (expected rejection):** invalid `inventory.min` raised `Numeric filter 'inventory.min' has an invalid value.`; only Webhook and Loader ran; no Gemini/Qdrant HTTP node ran.
+- **T-314 / Execution 2663 — PASS in draft/manual mode; Execution 2665 — confirmatory repeat:** Arabic-Indic `Product_ID="١٠١٥"` normalized to numeric 1015, one Product 1015 result, no upsert. Both are under T-314.
+- **T-315 / Execution 2664 — PASS:** active `min_price="1,200,000", max_price="1,300,000"` aliases produced Qdrant Price range gte=1200000/lte=1300000 and returned Product 1005 / Price 1,250,000, Car Peugeot 206.
+- **T-316 / Execution 2666 — PASS in draft/manual mode:** Persian-digit `Service_ID="۲۰۴۸"` normalized to numeric 2048 and returned only Service_ID 2048; no upsert.
+- **T-317 / Execution 2667 — DIAGNOSTIC FAIL on active:** Arabic-Indic `Product_ID="١٠١٥"` remained a string match and returned zero results. This confirms active-version behavior remains behind the corrected draft; `HTTP Qdrant1` was not executed.
+- Product Indexer active version is still `38f32a65-5c5e-456c-b565-893d197fc7e6`; draft is `409272f2-39c5-4dca-a3a8-154cd040533f`. Draft is not published because it contains other node/connection/upsert differences. Main `bale_crm 2` remains inactive/unpublished; no point writes, Sheets/CRM mutations, or messages occurred.

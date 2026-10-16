@@ -1,75 +1,47 @@
 {
   "capturedDate": "2026-10-16",
   "testId": "T-304",
-  "kind": "confirmatory_same_input_retest",
-  "workflowId": "HWl3w4iMas70Owsq",
+  "kind": "confirmatory_repeat",
   "executionId": "2650",
   "canonicalExecutionId": "2649",
   "status": "PASS_confirmatory_repeat",
-  "startedAt": "2026-10-16T10:08:24.134Z",
-  "stoppedAt": "2026-10-16T10:08:24.979Z",
+  "workflowId": "HWl3w4iMas70Owsq",
   "input": {
     "mode": "search",
     "domain": "product",
     "query": "فیلتر روغن مناسب پژو 405 کدام است؟",
     "filters": {
       "Product_ID": " 1015 "
-    },
-    "user_id": null
+    }
   },
   "actual": {
-    "loader": {
-      "operation": "search",
-      "domain": "product",
-      "filters": {
-        "Product_ID": 1015
-      },
-      "qdrant_filter": {
-        "must": [
-          {
-            "key": "metadata.Product_ID",
-            "match": {
-              "value": 1015
-            }
-          }
-        ]
-      }
+    "loaderFilter": {
+      "key": "metadata.Product_ID",
+      "value": 1015
     },
-    "search": {
-      "status": "ok",
-      "count": 1,
-      "results": [
-        {
-          "Product_ID": 1015,
-          "Name": "فیلتر روغن 405",
-          "Price": 175000,
-          "score": 0.87675905
-        }
-      ]
+    "resultCount": 1,
+    "result": {
+      "Product_ID": 1015,
+      "Name": "فیلتر روغن 405",
+      "Price": 175000,
+      "score": 0.87675905
     },
-    "parserCount": 1,
     "qdrantUpsertExecuted": false
   },
-  "reason": "The task handoff arrived while T-304 was already independently completed as Execution 2649. Execution 2650 is retained as a confirmatory repeat under the same logical Test ID, not a new test.",
+  "note": "Same logical scenario as T-304 / Execution 2649; retained as a repeat, not a new test ID.",
   "safety": {
-    "productIndexer": {
-      "id": "HWl3w4iMas70Owsq",
-      "draftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
-      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
-      "active": true,
-      "nodeCount": 15
-    },
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
     "mainWorkflow": {
       "id": "5JoiNHqrA5YFLnYS",
       "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
       "active": false,
       "activeVersionId": null,
-      "nodeCount": 72,
-      "tempNodesDisabled": true
+      "nodeCount": 72
     },
+    "qdrantPointWrite": false,
     "sheetsReadOrWritten": false,
     "crmReadOrWritten": false,
-    "qdrantPointWrite": false,
     "messagesSent": false
   }
 }

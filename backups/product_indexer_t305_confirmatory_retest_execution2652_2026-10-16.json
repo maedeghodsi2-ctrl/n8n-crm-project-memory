@@ -1,102 +1,47 @@
 {
   "capturedDate": "2026-10-16",
   "testId": "T-305",
-  "kind": "live_active_service_exact_id_whitespace_coercion",
-  "workflowId": "HWl3w4iMas70Owsq",
-  "workflowName": "Product Indexer",
+  "kind": "confirmatory_repeat",
   "executionId": "2652",
-  "executionMode": "webhook",
-  "status": "PASS",
-  "startedAt": "2026-10-16T10:10:12.549Z",
-  "stoppedAt": "2026-10-16T10:10:13.571Z",
+  "canonicalExecutionId": "2651",
+  "status": "PASS_confirmatory_repeat",
+  "workflowId": "HWl3w4iMas70Owsq",
   "input": {
     "mode": "search",
     "domain": "service",
     "query": "برای چراغ چک پژو 206 چه خدمتی مناسبه؟",
     "filters": {
       "Service_ID": " 2048 "
-    },
-    "user_id": null
+    }
   },
-  "acceptanceCriteria": [
-    "Loader normalizes the whitespace-wrapped Service_ID string to numeric 2048.",
-    "Qdrant request contains exact metadata.Service_ID match value 2048.",
-    "Exactly Service_ID 2048 is returned and parser count is one.",
-    "HTTP Qdrant1 PUT/upsert is absent from runData.",
-    "Active/draft IDs remain unchanged; main workflow remains inactive and unchanged."
-  ],
   "actual": {
-    "loader": {
-      "operation": "search",
-      "domain": "service",
-      "filters": {
-        "Service_ID": 2048
-      },
-      "qdrant_filter": {
-        "must": [
-          {
-            "key": "metadata.Service_ID",
-            "match": {
-              "value": 2048
-            }
-          }
-        ]
-      }
+    "loaderFilter": {
+      "key": "metadata.Service_ID",
+      "value": 2048
     },
-    "search": {
-      "status": "ok",
-      "count": 1,
-      "results": [
-        {
-          "Service_ID": 2048,
-          "Name": "دیاگ خودرو",
-          "Car": "پژو 206",
-          "score": 0.7979255
-        }
-      ]
+    "resultCount": 1,
+    "result": {
+      "Service_ID": 2048,
+      "Name": "دیاگ خودرو",
+      "Car": "پژو 206",
+      "score": 0.7979255
     },
-    "parser": {
-      "count": 1,
-      "services": [
-        {
-          "Service_ID": 2048,
-          "Name": "دیاگ خودرو",
-          "Car": "پژو 206"
-        }
-      ]
-    },
-    "nodesExecuted": [
-      "Webhook",
-      "Default Data Loader1",
-      "Product Operation Switch",
-      "HTTP Gemini",
-      "HTTP Qdrant Product Search",
-      "Parse Product Search Results"
-    ],
-    "qdrantUpsertExecuted": false,
-    "assertionsPassed": 5,
-    "assertionsTotal": 5
+    "qdrantUpsertExecuted": false
   },
+  "note": "Same logical scenario as T-305 / Execution 2651; retained as a repeat, not a new test ID.",
   "safety": {
-    "productIndexer": {
-      "id": "HWl3w4iMas70Owsq",
-      "draftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
-      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
-      "active": true,
-      "nodeCount": 15
-    },
+    "productIndexerDraftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
     "mainWorkflow": {
       "id": "5JoiNHqrA5YFLnYS",
       "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
       "active": false,
       "activeVersionId": null,
-      "nodeCount": 72,
-      "tempNodesDisabled": true
+      "nodeCount": 72
     },
+    "qdrantPointWrite": false,
     "sheetsReadOrWritten": false,
     "crmReadOrWritten": false,
-    "qdrantPointWrite": false,
-    "messagesSent": false,
-    "workflowDefinitionChanged": false
+    "messagesSent": false
   }
 }
