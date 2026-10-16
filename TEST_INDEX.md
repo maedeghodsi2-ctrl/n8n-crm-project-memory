@@ -2,8 +2,8 @@
 
 - **T-304 / Execution 2649 — PASS:** active Product_ID `" 1015 "` normalized to 1015; one result; no upsert.
 - **T-305 / Execution 2651 — PASS:** active Service_ID `" 2048 "` normalized to 2048; one result; no upsert.
-- **T-306 / Execution 2654 — diagnostic FAIL:** active Loader leaves Persian digit `Product_ID="۱۰۱۵"` as string; result count 0; no upsert. Prepatch draft snapshot: `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json`.
-- **T-307 / Execution 2655 — PASS (expected zero):** Product_ID=1015 and car=Peugeot 206 were both emitted as Qdrant `must` conditions; conflicting pair returned zero and no upsert. Evidence: `backups/product_indexer_t307_conflicting_product_car_filters_execution2655_2026-10-16.json`.
-- One more execution (2656) appeared during run-history reconciliation with an inventory-range filter, but no corresponding predeclared test was present in the checkpoint read; it is not counted under T-307 here.
-- **Next:** targeted draft-only normalization of Persian/Arabic-Indic digits in `addRecordIdFilter`, after snapshot; same-input corrective retest. Do not publish draft.
+- **T-306 active baseline / Execution 2654 — diagnostic FAIL:** Persian-digit `Product_ID="۱۰۱۵"` remained a string in active version; result count 0; no upsert.
+- **T-306 corrective retest / Execution 2661 — PASS in draft/manual mode:** the same input normalized to numeric 1015 and returned one result; no upsert. Prepatch snapshot `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json`; corrective artifact `backups/product_indexer_t306_persian_id_corrective_retest_execution2654_2661_2026-10-16.json`.
+- **T-307 / Execution 2655 — PASS (expected empty):** conflicting exact Product_ID=1015 and Car=Peugeot 206 filters were both preserved; result count 0; no upsert.
+- Draft now `409272f2-39c5-4dca-a3a8-154cd040533f`; active version stays `38f32a65-5c5e-456c-b565-893d197fc7e6`. Do not publish the whole draft. Next T-308 tests Arabic-Indic digit strings in the same ID filter.
 

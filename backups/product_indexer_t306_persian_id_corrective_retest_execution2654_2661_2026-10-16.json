@@ -1,0 +1,103 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-306",
+  "kind": "active-baseline-fail_draft-corrective-retest",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "baseline": {
+    "executionId": "2654",
+    "version": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "mode": "production",
+    "status": "diagnostic_fail",
+    "input": {
+      "mode": "search",
+      "domain": "product",
+      "query": "فیلتر روغن مناسب پژو 405 کدام است؟",
+      "filters": {
+        "Product_ID": "۱۰۱۵"
+      }
+    },
+    "loaderFilter": {
+      "Product_ID": "۱۰۱۵"
+    },
+    "resultCount": 0,
+    "qdrantUpsertExecuted": false
+  },
+  "correction": {
+    "workflowNode": "Default Data Loader1",
+    "scope": "Only addRecordIdFilter string branch changed; Persian and Arabic-Indic digits are mapped to ASCII before existing numeric coercion.",
+    "beforeDraftVersion": "bd050675-c316-4084-aebf-480bf446ae15",
+    "afterDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "codeLengthBefore": 9800,
+    "codeLengthAfter": 9998,
+    "activeVersionIdUnchanged": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "published": false,
+    "prepatchSnapshot": "backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json"
+  },
+  "correctiveRetest": {
+    "executionId": "2661",
+    "mode": "manual",
+    "status": "PASS",
+    "startedAt": "2026-10-16T10:20:36.672Z",
+    "stoppedAt": "2026-10-16T10:20:37.505Z",
+    "input": {
+      "mode": "search",
+      "domain": "product",
+      "query": "فیلتر روغن مناسب پژو 405 کدام است؟",
+      "filters": {
+        "Product_ID": "۱۰۱۵"
+      },
+      "user_id": null
+    },
+    "loader": {
+      "operation": "search",
+      "domain": "product",
+      "filters": {
+        "Product_ID": 1015
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Product_ID",
+            "match": {
+              "value": 1015
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "status": "ok",
+      "count": 1,
+      "results": [
+        {
+          "rank": 1,
+          "Product_ID": 1015,
+          "Name": "فیلتر روغن 405",
+          "Price": 175000,
+          "score": 0.87675905
+        }
+      ]
+    },
+    "parser": {
+      "count": 1,
+      "products": [
+        {
+          "Product_ID": 1015,
+          "Name": "فیلتر روغن 405",
+          "Price": 175000
+        }
+      ]
+    },
+    "nodesExecuted": [
+      "Webhook",
+      "Default Data Loader1",
+      "Product Operation Switch",
+      "HTTP Gemini",
+      "HTTP Qdrant Product Search",
+      "Parse Product Search Results"
+    ],
+    "qdrantUpsertExecuted": false
+  },
+  "scopeLimit": "This is a corrective PASS on draft/manual mode only. The published active version still exhibits the T-306 baseline gap. Do not publish the draft because active/draft differ in Qdrant1 PUT mapping and workflow routing."
+}

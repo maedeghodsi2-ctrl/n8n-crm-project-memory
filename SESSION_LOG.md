@@ -3282,3 +3282,11 @@ Product Indexer review:
 - **T-307 / Execution 2655 — PASS (expected-empty):** published active Product Indexer received explicit `mode=search`, query `فیلتر روغن مناسب پژو 405 کدام است؟`, filters `Product_ID=1015` and `car=پژو 206`. Loader emitted both exact conditions in Qdrant `must`; Qdrant search status `ok`, count 0; parser count 0. `HTTP Qdrant1` absent. No point write.
 - Evidence: `${t307Path}`. This confirms both exact filters are preserved as an AND constraint in this scenario.
 - During reconciliation, execution 2656 was also observed with a separate inventory-range input. No predeclared test criterion tied it to T-307 in the checkpoint then available, so it is not counted here; avoid duplicate execution.
+
+
+## 2026-10-16 — T-306 draft corrective retest
+
+- **Baseline active Execution 2654 — diagnostic FAIL:** Persian-digit `Product_ID="۱۰۱۵"` stayed a string exact-match filter and returned zero results; `HTTP Qdrant1` absent. Artifact `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`.
+- **Prepatch snapshot:** `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json` stores the complete draft Loader parameters and relevant routing before change.
+- **Corrective retest / Execution 2661 — PASS in draft/manual mode:** only the existing `addRecordIdFilter` string branch was changed to normalize Persian and Arabic-Indic digits to ASCII before numeric coercion. Same input emitted numeric `Product_ID=1015`, returned exactly one record (`فیلتر روغن 405`, Price 175000), parser count 1; `HTTP Qdrant1` absent. Draft version `409272f2-39c5-4dca-a3a8-154cd040533f`; active remains `38f32a65-5c5e-456c-b565-893d197fc7e6`. No publish, writes, or main workflow changes.
+- Corrective evidence: `${artifactPath}`. Continue with Arabic-Indic Product_ID and Persian-digit Service_ID draft-only smoke tests; do not publish the divergent draft.

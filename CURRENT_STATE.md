@@ -1,3 +1,10 @@
+## Latest checkpoint — T-306 Persian-digit ID correction passes in draft (2026-10-16)
+
+- Active-version baseline Execution 2654 remains a diagnostic fail: `Product_ID="۱۰۱۵"` stayed a string and returned zero records; Qdrant upsert did not run.
+- **Corrective retest T-306 / Execution 2661 — PASS on draft/manual mode.** A narrow change in `Default Data Loader1.addRecordIdFilter` converts Persian and Arabic-Indic digit characters to ASCII before numeric coercion. Same input now emits numeric `Product_ID=1015`, returns exactly one `فیلتر روغن 405` record, and parser count=1; `HTTP Qdrant1` absent.
+- Draft version moved from `bd050675-c316-4084-aebf-480bf446ae15` to `409272f2-39c5-4dca-a3a8-154cd040533f`; **active version remains** `38f32a65-5c5e-456c-b565-893d197fc7e6`. Evidence: `backups/product_indexer_t306_persian_id_corrective_retest_execution2654_2661_2026-10-16.json`; prepatch full snapshot: `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json`.
+- Release boundary unchanged: do not publish the divergent draft; main `bale_crm 2` remains unchanged/inactive. No writes or messages.
+
 ## Latest checkpoint — T-307 conflict-filter control; T-306 ID locale gap (2026-10-16)
 
 - **T-307 / Execution 2655 — PASS (expected empty):** explicit `mode=search`, Product_ID=1015 **and** Car=Peugeot 206. Loader preserved both exact conditions under Qdrant `must`; the contradictory product/car pair returned count 0, parser count 0, and `HTTP Qdrant1` was absent. This proves the active route does not silently drop one of these two exact filters. Evidence: `backups/product_indexer_t307_conflicting_product_car_filters_execution2655_2026-10-16.json`.
