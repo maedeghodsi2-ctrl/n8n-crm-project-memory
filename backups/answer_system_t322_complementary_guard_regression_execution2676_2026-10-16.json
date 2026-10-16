@@ -1,0 +1,68 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-322",
+  "status": "BLOCKED — Groq provider connectivity error before Guard; no acceptance conclusions",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2676",
+    "mode": "manual",
+    "status": "error",
+    "startedAt": "2026-10-16T15:45:04.180Z",
+    "stoppedAt": "2026-10-16T15:45:09.526Z"
+  },
+  "purpose": "Complementary regression control for the existing T-275 case after the shared Response Guard was updated for Duration alias normalization.",
+  "fixtureProvenance": {
+    "path": "backups/bale_crm_2_t275_guard_fix_fixture_staged_2026-10-15.json",
+    "testId": "T-275",
+    "priorPassingExecutionId": 2590
+  },
+  "input": {
+    "user_id": "synthetic-t112",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، مدت زمان انجام چقدر است و آیا همین سرویس موجود است؟"
+  },
+  "serviceRecords": [
+    {
+      "Service_ID": 6601,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Duration": "25 دقیقه",
+      "Availability": null
+    },
+    {
+      "Service_ID": 6602,
+      "Name": "تعویض فیلتر هوا",
+      "Duration": "15 دقیقه",
+      "Availability": "موجود"
+    }
+  ],
+  "error": {
+    "node": "Customer State & Style Analyst",
+    "message": "Connection error.",
+    "detail": "request to https://api.groq.com/openai/v1/chat/completions failed, reason: getaddrinfo EAI_AGAIN api.groq.com"
+  },
+  "runData": {
+    "executedNodes": [
+      "T-086 Synthetic Fixture",
+      "Build Answer Context",
+      "Customer State & Style Analyst"
+    ],
+    "failedBefore": "CRM Question Prioritizer, Service Evidence Analyst, Strategy, Writer and Response Guard did not execute."
+  },
+  "interpretation": "The execution did not reach the guard and cannot pass or fail the regression assertions. This is an external provider DNS/connectivity failure, not evidence about Guard logic.",
+  "retryPolicy": "Do not relaunch immediately. Read recent execution history before any later attempt; rerun only when there is reason to believe provider connectivity is restored.",
+  "cleanup": {
+    "fixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodeCount": 23,
+    "harnessGraphAndNodeMetadataUnchanged": true,
+    "mainGuardRemainsPatched": true,
+    "mainWorkflowVersionId": "b3bb22ac-0737-4796-b408-ddf744d5f3e4",
+    "mainActive": false,
+    "mainActiveVersionId": null,
+    "forbiddenIoOrCallerNodesExecuted": [],
+    "messagesSent": 0,
+    "externalWrites": 0
+  }
+}
