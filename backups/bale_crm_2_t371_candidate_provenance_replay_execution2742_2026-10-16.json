@@ -1,0 +1,134 @@
+{
+  "test_id": "T-371",
+  "date": "2026-10-16",
+  "title": "Fresh provenance replay of T-367 per-row evidence candidate",
+  "verdict": "DIAGNOSTIC_FAIL_NOT_PROMOTABLE",
+  "execution_id": "2742",
+  "execution_status": "success",
+  "candidate_code_length": 87599,
+  "candidate_snapshot": "backups/bale_crm_2_t367_source_field_evidence_filter_pretest_2026-10-16.json",
+  "pretest_snapshot": "backups/bale_crm_2_t371_candidate_provenance_replay_pretest_2026-10-16.json",
+  "planned_assertions": [
+    "P1 inventory=4 remains answered/evidenced",
+    "P2 has no claimed quantity or Inventory evidence",
+    "S1 availability stays covered/evidenced while Duration remains missing/unresolved",
+    "S2 excluded and 7 minutes not borrowed",
+    "Guard partial/review_required with only item-specific unresolved parts, no duplicate generic keys",
+    "Fresh output diagnostics are reconciled with code",
+    "No external IO; restore exact original fixture and old harness Guard"
+  ],
+  "assertions": {
+    "executionSucceeded": true,
+    "p1InventoryAnswered": true,
+    "p1InventoryEvidence": true,
+    "p2NoQuantityInAnswer": true,
+    "p2InventoryFieldScopedOut": false,
+    "selectedServiceAvailabilityPreserved": true,
+    "durationNotBorrowed": true,
+    "durationHasSingleCanonicalUnresolved": true,
+    "diagnosticsReproduceSnapshottedCandidate": true,
+    "noExternalIOPath": true,
+    "cleanupExact": true
+  },
+  "pass_count": 10,
+  "assertion_count": 11,
+  "failed_assertions": [
+    "p2InventoryFieldScopedOut"
+  ],
+  "final_output": {
+    "answer": "دفتر طراحی A3 موجودی 4 عدد است. برای مداد رنگی 12 رنگ اطلاعات موجودی در داده‌های موجود نیست. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است، اما مدت زمان انجام سرویس در شواهد موجود نیست. مدت زمان انجام سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 چقدر است؟",
+    "answer_status": "partial",
+    "covered_requests": [
+      "موجودی دفتر طراحی A3",
+      "دسترس‌پذیری سرویس تعویض روغن موتور 5W30 برای پژو 206"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "موجودی مداد رنگی 12 رنگ",
+        "reason": "اطلاعات موجودی در رکورد محصول موجود نیست."
+      },
+      {
+        "request_part": "مدت زمان سرویس تعویض روغن موتور",
+        "reason": "فیلد مدت زمان در شواهد سرویس موجود نیست."
+      },
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T371-P1",
+          "SYNTH-T371-P2"
+        ],
+        "fields": [
+          "Inventory",
+          "Description",
+          "Category"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T371-S1"
+        ],
+        "fields": [
+          "Availability",
+          "Description",
+          "Category",
+          "Car",
+          "Related_Product",
+          "Specification"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_inventory_missing_from_source"
+      },
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "observations": {
+    "p1SupportedInventoryPreserved": true,
+    "p2MissingInventoryButStillGroupedInInventoryEvidence": true,
+    "selectedServiceAvailabilitySupportedAndDurationMissing": true,
+    "unrelatedDuration7NotBorrowed": true,
+    "unresolvedDurationKeys": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      }
+    ],
+    "provenanceMismatch": "The T-367 result artifact's unsupported_evidence_fields_removed diagnostic does not reproduce from this exact 87,599-character candidate; fresh runData shows P2 remains grouped with Inventory evidence. Do not promote this candidate."
+  },
+  "cleanup": {
+    "originalFixtureRestoredExactly": true,
+    "originalHarnessGuardRestoredExactly": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "harnessPostCleanupVersion": "ad2d38e2-31f4-49b8-870d-f7685684d6e9",
+    "mainVersionUnchanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainNodeCount": 72,
+    "mainConnectionSourceCount": 71,
+    "indexerDraftUnchanged": true,
+    "indexerActiveVersionUnchanged": true
+  }
+}
