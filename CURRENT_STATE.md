@@ -1,3 +1,12 @@
+## Active operation — T-295 numeric filter whitespace correction (2026-10-16)
+
+- **PREPATCH SNAPSHOT COMMITTED:** `backups/product_indexer_t295_numeric_whitespace_prepatch_2026-10-16.json`.
+- Product Indexer `HWl3w4iMas70Owsq`: draft `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`; active version `38f32a65-5c5e-456c-b565-893d197fc7e6`.
+- T-294 / Execution 2638 passed Persian digits and Persian thousands separators; T-295 / Execution 2639 diagnosed a failure for Latin digits separated by spaces. The failure occurred in `Default Data Loader1` before any HTTP node ran.
+- **One-change hypothesis:** the numeric parser's separator regex contains an over-escaped whitespace token. Change only that regex, keeping the other 320 code lines and graph connections unchanged.
+- **Acceptance:** same T-295 input must emit `operation=search` and numeric Qdrant range `gte=1000000`, `lte=1400000`; query/search completes; `HTTP Qdrant1` is absent from runData; Product Indexer `activeVersionId` unchanged; main `bale_crm 2` untouched.
+- **Scope:** do not publish/activate, use index mode, execute PUT/upsert, write Sheets/CRM/Qdrant, or send messages.
+
 ## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
 
 - **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.

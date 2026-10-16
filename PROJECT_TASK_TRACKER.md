@@ -108,6 +108,11 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 | T-290: Service filter object value fail-closed | Retrieval input/filter contract | DONE (negative test; 5/5) | Execution 2634: loader rejected object-valued car filter; no HTTP nodes executed. Evidence: `backups/bale_crm_2_t290_service_rejects_object_car_filter_execution2634_2026-10-16.json`. |
 | T-291: Product invalid numeric price filter fail-closed | Retrieval input/filter contract | DONE (negative test; 5/5) | Execution 2635: loader rejected invalid price.min; no HTTP nodes executed, no fallback to unfiltered search. Evidence: `backups/bale_crm_2_t291_product_rejects_invalid_numeric_price_filter_execution2635_2026-10-16.json`. |
 
+| T-292: Product Search Webhook rejects mode=index | Query-only gateway safety | DONE | Execution 2636 rejected mode=index before Loader; no HTTP node executed. |
+| T-293: Service Search Webhook rejects mode=index | Query-only gateway safety | DONE | Execution 2637 rejected mode=index before Loader; no HTTP node executed. |
+| T-294: Persian digit/grouping numeric bounds | Retrieval numeric-filter normalization | DONE (scoped live test) | Execution 2638 normalized bounds to 1,000,000–1,400,000; result prices in bounds; Qdrant upsert absent. |
+| T-295: whitespace-separated numeric bounds | Retrieval numeric-filter normalization | IN_PROGRESS | Execution 2639 retained as diagnostic fail; pre-change snapshot committed; one-regex correction and same-input retest pending. |
+
 ## Active test backlog
 
 | Priority | Next test / task | Goal mapping | Status | Definition of done |

@@ -1,3 +1,11 @@
+## Active checkpoint — T-292–T-295 (2026-10-16)
+
+- T-292 / Execution 2636 — PASS: Product Search Webhook rejects `mode=index` before Loader; only trigger and validator ran.
+- T-293 / Execution 2637 — PASS: Service Search Webhook rejects `mode=index` before Loader; only trigger and validator ran.
+- T-294 / Execution 2638 — PASS for numeric normalization: Persian digits and `٬` became `gte=1000000`, `lte=1400000`; result prices were in range and Qdrant upsert did not run.
+- T-295 / Execution 2639 — diagnostic FAIL retained: Latin digits grouped by ordinary spaces were rejected in Loader; no HTTP node ran. The same Test ID is being retested after a single regex correction.
+- Pre-change node snapshot: `backups/product_indexer_t295_numeric_whitespace_prepatch_2026-10-16.json`. Do not run index mode or publish the Product Indexer draft.
+
 ## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
 
 - **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.
