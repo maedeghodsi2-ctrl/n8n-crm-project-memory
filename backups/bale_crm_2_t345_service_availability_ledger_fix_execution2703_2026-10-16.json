@@ -1,0 +1,93 @@
+{
+  "test_id": "T-345",
+  "date": "2026-10-16",
+  "title": "Service covered/unresolved ledger reconciliation and field-level evidence cleanup",
+  "verdict": "PASS",
+  "execution_id": "2703",
+  "execution_status": "success",
+  "pass_count": 13,
+  "assertion_count": 13,
+  "assertions": {
+    "executionSucceeded": true,
+    "candidateGuardExact": true,
+    "correctSelectedServiceRows": true,
+    "duration25Answered": true,
+    "availabilityUncertaintyStated": true,
+    "noPositiveAvailabilityClaim": true,
+    "durationCovered": true,
+    "genericAvailabilityNotCovered": true,
+    "canonicalServiceAvailabilityUnresolvedExactlyOnce": true,
+    "missingAvailabilityRemovedFromEvidence": true,
+    "answerPartialAndReview": true,
+    "noBookingCompletionClaim": true,
+    "noExternalIONodes": true
+  },
+  "output": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 مدت 25 دقیقه زمان می‌برد. اطلاعاتی دربارهٔ موجود بودن این سرویس در دسترس نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "duration"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T344-S1"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_availability_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Skip Product Evidence",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "previous_failure": {
+    "test_id": "T-344",
+    "execution_id": "2701",
+    "artifact": "backups/bale_crm_2_t344_selected_service_availability_missing_execution2701_2026-10-16.json"
+  },
+  "candidate_snapshot": "backups/bale_crm_2_t345_iteration2_pretest_2026-10-16.json",
+  "cleanup_pending": true,
+  "note": "T-345 validates only the isolated candidate in the synthetic harness. Do not copy it into main until the explicit-availability positive control also passes and cleanup is verified."
+}
