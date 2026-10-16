@@ -113,6 +113,12 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 | T-294: Persian digit/grouping numeric bounds | Retrieval numeric-filter normalization | DONE (scoped live test) | Execution 2638 normalized bounds to 1,000,000–1,400,000; result prices in bounds; Qdrant upsert absent. |
 | T-295: whitespace-separated numeric bounds | Retrieval numeric-filter normalization | IN_PROGRESS | Execution 2639 retained as diagnostic fail; pre-change snapshot committed; one-regex correction and same-input retest pending. |
 
+| T-292: Product Search Webhook rejects mode=index | Query-only gateway safety | DONE | Execution 2636 rejected before Loader; no HTTP node executed. Evidence in `backups/bale_crm_2_t292_product_rejects_index_mode_execution2636_2026-10-16.json`. |
+| T-293: Service Search Webhook rejects mode=index | Query-only gateway safety | DONE | Execution 2637 rejected before Loader; no HTTP node executed. Evidence in `backups/bale_crm_2_t293_service_rejects_index_mode_execution2637_2026-10-16.json`. |
+| T-294: Persian numeric bounds | Retrieval numeric-filter normalization | DONE (scoped live search) | Execution 2638 parsed `۱٬۰۰۰٬۰۰۰`–`۱٬۴۰۰٬۰۰۰` to numeric bounds and returned IDs 1001/1006/1005 within range; no upsert. |
+| T-295: space-separated Latin numeric bounds | Retrieval numeric-filter normalization | DONE in draft (corrective retest; initial fail retained) | Execution 2639 exposed a regex defect; Execution 2640 passed after changing only the whitespace regex. Fix remains draft-only; prepatch snapshot stored. |
+| T-296: comma-grouped Latin numeric bounds | Retrieval numeric-filter normalization | DONE in draft (scoped live search) | Execution 2641 parsed bounds to 1,000,000–1,400,000 and returned three in-range records; no upsert. |
+
 ## Active test backlog
 
 | Priority | Next test / task | Goal mapping | Status | Definition of done |

@@ -1,0 +1,64 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-292",
+  "kind": "isolated_query_only_webhook_guard_test",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2636",
+  "status": "PASS",
+  "n8nExecutionStatus": "error_expected",
+  "startedAt": "2026-10-16T09:30:24.793Z",
+  "stoppedAt": "2026-10-16T09:30:24.829Z",
+  "input": {
+    "triggerNodeName": "Product Search Webhook",
+    "body": {
+      "mode": "index",
+      "domain": "product",
+      "query": "فیلتر روغن پژو 405",
+      "Product_ID": 1015,
+      "Name": "synthetic do not index",
+      "user_id": "synthetic-t292"
+    }
+  },
+  "actual": {
+    "error": "Product Search Webhook accepts mode=search only. [line 5]",
+    "nodesExecuted": [
+      {
+        "name": "Product Search Webhook",
+        "status": "success"
+      },
+      {
+        "name": "Validate Product Search Request",
+        "status": "error"
+      }
+    ],
+    "loaderExecuted": false,
+    "geminiExecuted": false,
+    "qdrantSearchExecuted": false,
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "testWorkflowPinsUsed": true,
+    "externalHttpNodesExecuted": false,
+    "sourceSheetReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantPointWrite": false,
+    "messagesSent": false,
+    "workflowDefinitionModified": false,
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "triggerCount": 0,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true
+    }
+  },
+  "assertions": {
+    "passed": 5,
+    "total": 5
+  }
+}

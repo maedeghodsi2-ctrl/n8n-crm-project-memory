@@ -1,0 +1,94 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-296",
+  "kind": "live_search_numeric_format_test",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2641",
+  "status": "PASS_scoped",
+  "startedAt": "2026-10-16T09:38:11.739Z",
+  "stoppedAt": "2026-10-16T09:38:12.611Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "روغن موتور برای پژو 206",
+    "filters": {
+      "price": {
+        "min": "1,000,000",
+        "max": "1,400,000"
+      }
+    },
+    "user_id": null
+  },
+  "actual": {
+    "loader": {
+      "operation": "search",
+      "filters": {
+        "price": {
+          "gte": 1000000,
+          "lte": 1400000
+        }
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Price",
+            "range": {
+              "gte": 1000000,
+              "lte": 1400000
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "status": "ok",
+      "elapsedSeconds": 0.004837321,
+      "count": 3,
+      "results": [
+        {
+          "rank": 1,
+          "Product_ID": 1001,
+          "Price": 1400000,
+          "Car": "پژو 206"
+        },
+        {
+          "rank": 2,
+          "Product_ID": 1006,
+          "Price": 1180000,
+          "Car": "پژو 206"
+        },
+        {
+          "rank": 3,
+          "Product_ID": 1005,
+          "Price": 1250000,
+          "Car": "پژو 206"
+        }
+      ]
+    },
+    "parserCount": 3,
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "liveGeminiEmbeddingRequest": true,
+    "liveQdrantSearchRead": true,
+    "qdrantPointWrite": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "messagesSent": false,
+    "workflowDefinitionModified": false,
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "triggerCount": 0,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true
+    }
+  },
+  "draftVersion": "bd050675-c316-4084-aebf-480bf446ae15",
+  "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6"
+}

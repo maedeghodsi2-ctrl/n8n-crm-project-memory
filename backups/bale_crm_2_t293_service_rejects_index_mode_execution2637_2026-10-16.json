@@ -1,0 +1,64 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-293",
+  "kind": "isolated_query_only_webhook_guard_test",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2637",
+  "status": "PASS",
+  "n8nExecutionStatus": "error_expected",
+  "startedAt": "2026-10-16T09:30:42.125Z",
+  "stoppedAt": "2026-10-16T09:30:42.155Z",
+  "input": {
+    "triggerNodeName": "Service Search Webhook",
+    "body": {
+      "mode": "index",
+      "domain": "service",
+      "query": "دیاگ خودرو پژو 206",
+      "Service_ID": 2048,
+      "Name": "synthetic do not index",
+      "user_id": "synthetic-t293"
+    }
+  },
+  "actual": {
+    "error": "Service Search Webhook accepts mode=search only. [line 5]",
+    "nodesExecuted": [
+      {
+        "name": "Service Search Webhook",
+        "status": "success"
+      },
+      {
+        "name": "Validate Service Search Request",
+        "status": "error"
+      }
+    ],
+    "loaderExecuted": false,
+    "geminiExecuted": false,
+    "qdrantSearchExecuted": false,
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "testWorkflowPinsUsed": true,
+    "externalHttpNodesExecuted": false,
+    "sourceSheetReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantPointWrite": false,
+    "messagesSent": false,
+    "workflowDefinitionModified": false,
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "triggerCount": 0,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true
+    }
+  },
+  "assertions": {
+    "passed": 5,
+    "total": 5
+  }
+}

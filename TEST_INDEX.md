@@ -1,3 +1,13 @@
+## Latest checkpoint — T-292–T-296 (2026-10-16)
+
+- **T-292 / Execution 2636 — PASS:** Product Search Webhook rejected `mode=index`; only trigger and validator ran.
+- **T-293 / Execution 2637 — PASS:** Service Search Webhook rejected `mode=index`; only trigger and validator ran.
+- **T-294 / Execution 2638 — PASS, scoped:** Persian digits/group separators normalized to 1,000,000–1,400,000; three results were within bounds; Qdrant upsert absent.
+- **T-295 / Execution 2639 — diagnostic FAIL; Execution 2640 — PASS after one regex-only draft correction:** space-grouped Latin digits normalized to the same numeric bounds, three records returned; Qdrant upsert absent.
+- **T-296 / Execution 2641 — PASS, scoped:** comma-grouped Latin digits normalized to the same numeric bounds; three records returned; Qdrant upsert absent.
+- Prepatch snapshot: `backups/product_indexer_t295_numeric_whitespace_prepatch_2026-10-16.json`. Numeric formatting fix is currently draft-only; active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`. Draft-vs-active comparison found six changed node entries plus graph differences; no publication was performed.
+- Main `bale_crm 2` remains unchanged and inactive/unpublished. Next canonical test ID: **T-297**.
+
 ## Active checkpoint — T-292–T-295 (2026-10-16)
 
 - T-292 / Execution 2636 — PASS: Product Search Webhook rejects `mode=index` before Loader; only trigger and validator ran.
