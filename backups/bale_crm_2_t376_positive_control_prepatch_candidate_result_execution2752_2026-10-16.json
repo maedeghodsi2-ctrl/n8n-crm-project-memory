@@ -1,0 +1,61 @@
+{
+  "test_id": "T-376",
+  "date": "2026-10-16",
+  "verdict": "FAIL_CANDIDATE_REGEX_ESCAPING",
+  "execution_id": "2752",
+  "execution_status": "success",
+  "candidate_length": 85080,
+  "base_main_version": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+  "assertions": {
+    "AnswerNonempty": false,
+    "P1ZeroInventoryPreserved": false,
+    "P2PositiveInventoryPreserved": false,
+    "SelectedServiceAnswerPreserved": false,
+    "CompleteAndGuardPassed": false
+  },
+  "pass_count": 0,
+  "assertion_count": 5,
+  "final_output": {
+    "answer": "",
+    "answer_status": "partial",
+    "covered_requests": [
+      "دفتر طراحی A3 موجودی",
+      "مداد رنگی 12 رنگ موجودی",
+      "سرویس تعویض روغن موتور 5W30 برای پژو 206"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T376-P1",
+          "SYNTH-T376-P2"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T376-S1"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "unsupported_positive_inventory_claim_removed",
+        "count": 1
+      }
+    ],
+    "guard": {
+      "status": "review_required"
+    }
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t376_t375_candidate_positive_control_pretest_2026-10-16.json",
+  "note": "The temporary candidate used double-escaped whitespace/sentence-splitting patterns. This was found in the candidate code, not attributed to the live main Guard; corrected in T-377."
+}
