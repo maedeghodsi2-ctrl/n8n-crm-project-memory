@@ -8,6 +8,7 @@
 | R-278 | BLOCKED | No authorized extra-domain adapter. Do not invent one. |
 
 - T-330 evidence: `backups/product_indexer_active_draft_reconciliation_audit_t330_2026-10-16.json`.
+- Full exact-restoration snapshot of both live versions: `backups/product_indexer_active_draft_full_snapshot_2026-10-16.json` (active 13 nodes + draft 15 nodes, including definitions, connections and node groups). The snapshot itself was read-back verified; it records that no n8n change or execution occurred.
 - Main workflow `5JoiNHqrA5YFLnYS` remains `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished, 72 nodes; only existing Response Guard code changed.
 - Product Indexer active/draft versions remain `38f32a65-5c5e-456c-b565-893d197fc7e6` / `409272f2-39c5-4dca-a3a8-154cd040533f`; current draft not safe to publish.
 ## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
