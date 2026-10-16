@@ -1,12 +1,14 @@
-## Latest checkpoint — T-319 synthetic service-field diagnostic (Execution 2673; 2026-10-16)
+## Latest checkpoint — T-321 Guard canonicalization PASS / T-322 regression blocked (2026-10-16)
 
 | Test | Status | Next action |
 |---|---|---|
-| T-319 | DIAGNOSTIC FAIL on stale harness Guard (content/evidence isolation passed; canonical unresolved + escalation failed) | Run T-320 in the inactive synthetic harness using a temporary copy of the current main Guard code; snapshot/restore both code nodes exactly. |
+| T-321 / Execution 2675 | PASS — one canonical service_duration unresolved; partial / review_required; unrelated duration not leaked | Guard patch installed in inactive main workflow; verify complementary regression when provider connectivity returns. |
+| T-322 / Execution 2676 | BLOCKED — Groq endpoint DNS/connection error before Guard | Inspect history, then retry only when connectivity plausibly returns; do not repeat unchanged immediately. |
 
-- Evidence: `backups/answer_system_t319_harness_execution2673_2026-10-16.json` and `backups/answer_system_t319_harness_pretest_snapshot_2026-10-16.json`.
-- This is not attributed as a regression in `bale_crm 2`: no main-workflow change/run occurred. T-319 exposed test-harness Guard drift (7,177 chars vs 69,065 chars in main Guard).
-- The existing main workflow remains inactive/unpublished; R-276 remains PARTIAL and R-278 BLOCKED.
+- T-320 / Execution 2674 exposed the duplicate duration + service_duration unresolved bug; T-321 fixed it with a narrow existing-node code patch.
+- Main workflow 5JoiNHqrA5YFLnYS is draft version b3bb22ac-0737-4796-b408-ddf744d5f3e4, inactive, activeVersionId=null, 72 nodes; graph unchanged. Harness restored and inactive.
+- Evidence: backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json and backups/answer_system_t322_complementary_guard_regression_execution2676_2026-10-16.json.
+- R-276 remains PARTIAL; R-278 remains BLOCKED. No production-ready status.
 ## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
 
 - **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.
