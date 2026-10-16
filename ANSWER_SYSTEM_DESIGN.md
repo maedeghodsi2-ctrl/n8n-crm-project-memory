@@ -1,6 +1,16 @@
+## Latest checkpoint — T-276 parent caller isolation audit (2026-10-16)
+
+- **R-276 / T-276 remains PARTIAL; no supported safe parent-caller mock route was found.** The fresh main-workflow pin preparation places all four in-scope Product/Service `Execute Workflow` nodes under `nodesSkipped`, meaning they execute normally rather than being pinned. The declared `test_workflow` interface has no per-node override; the Execute Sub-workflow node schema has no mock-output parameter.
+- **Why not execute:** Product Lookup and Service Lookup both contain live HTTP POST gateways (retry enabled). Running parent callers could invoke those child requests; CRM callers are separately out of scope and their child reads Google Sheets.
+- **Existing harness is not a caller harness:** `TEMP T-086 Answer System Integration (synthetic)` has 23 nodes and zero Execute Workflow, HTTP Request, Google Sheets, Qdrant or sender nodes. Searches for caller/mock/T-276 found no matching existing harness.
+- **Read-only safety:** main `bale_crm 2` / `5JoiNHqrA5YFLnYS` remains `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled and Response Guard disconnected. No workflow execution or mutation occurred during this capability audit; no newer runs appeared after the preceding T-281/T-282 suite.
+- **Evidence:** `backups/bale_crm_2_t276_parent_caller_mock_capability_audit_2026-10-16.json`. Earlier isolated Product/Service subworkflow probes (Executions 2596–2601, 13/13) remain parser-contract evidence, but do not prove parent-caller exception recovery.
+- **Project status is unchanged:** 15/18 goal groups (83.3%) have scoped positive evidence; 3/18 remain PARTIAL (Answer System gates 10/12 and Retrieval D). Tasks: 8 PASS, 1 PARTIAL (R-276), 1 BLOCKED (R-278). This is not production readiness.
+
+
 ## Latest project acceptance status — scoped T-281/T-282 retrieval passes (2026-10-15)
 
-`BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` now records **15/18 goal groups (83.3%)** with scoped positive PASS evidence; three remain PARTIAL (Answer System gates 10/12 and Retrieval D). R-281 passes the declared target-rank/top-10 semantic sample with no-filter specificity limits; R-282 passes the scoped live Product/Service filter/no-match matrix. R-276 remains PARTIAL due parent-caller isolation, R-278 BLOCKED for lack of an authorized extra-domain adapter. T-279 remains PASS on the fixed-input pair (promptTokens 4,419→3,830, −13.3288%); T-280 remains PASS only for the 2026-10-10 paired snapshot. This is not production readiness.
+`BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` now records **15/18 goal groups (83.3%)** with scoped positive PASS evidence; three remain PARTIAL (Answer System gates 10/12 and Retrieval D). R-281 passes the declared target-rank/top-10 semantic sample with no-filter specificity limits; R-282 passes the scoped live Product/Service filter/no-match matrix. R-276 remains PARTIAL: the 2026-10-16 read-only audit (`backups/bale_crm_2_t276_parent_caller_mock_capability_audit_2026-10-16.json`) confirmed the current pinning interface cannot isolate parent callers and no existing caller harness is available. R-278 remains BLOCKED for lack of an authorized extra-domain adapter. T-279 remains PASS on the fixed-input pair (promptTokens 4,419→3,830, −13.3288%); T-280 remains PASS only for the 2026-10-10 paired snapshot. This is not production readiness.
 
 ## Latest checkpoint — T-281 scoped semantic benchmark PASS; T-282 scoped live filter PASS (2026-10-15)
 
