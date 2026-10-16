@@ -1,0 +1,79 @@
+{
+  "test_id": "T-375",
+  "date": "2026-10-16",
+  "verdict": "PASS_SCOPED_NEGATIVE_CONTROL_ONLY",
+  "execution_id": "2751",
+  "execution_status": "success",
+  "candidate_length": 85080,
+  "base_main_version": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+  "assertions": {
+    "P1InventoryFourAnswered": true,
+    "P1InventoryEvidenced": true,
+    "P2NoNumericQuantity": true,
+    "P2InventoryNotEvidenced": true,
+    "P2SpecificUnresolved": true,
+    "SelectedAvailabilityAnswered": true,
+    "SelectedAvailabilityEvidenced": true,
+    "DurationCanonicalOnce": true,
+    "UnrelatedS2NotCited": true,
+    "UnrelatedSevenMinutesNotBorrowed": true,
+    "PartialReviewRequired": true,
+    "NoFalseServiceAvailabilityUnresolved": true,
+    "NoExternalIO": true
+  },
+  "pass_count": 13,
+  "assertion_count": 13,
+  "final_output": {
+    "answer": "دفتر طراحی A3 موجودی 4 عدد است. برای مداد رنگی 12 رنگ، اطلاعات موجودی در رکورد موجود نیست و نمی‌توان تعداد را تأیید کرد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام این سرویس در اطلاعات موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "موجودی دفتر طراحی A3",
+      "دسترس‌پذیری سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "موجودی مداد رنگی 12 رنگ"
+      },
+      {
+        "request_part": "service_duration"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T375-P1"
+        ],
+        "fields": [
+          "Category",
+          "Inventory",
+          "Description"
+        ]
+      },
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T375-P2"
+        ],
+        "fields": [
+          "Category",
+          "Description"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T375-S1"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "guard": {
+      "status": "review_required"
+    }
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t375_row_level_inventory_claim_pretest_2026-10-16.json",
+  "note": "The negative output met assertions, but the first draft's escaping bug was found later by the positive control T-376; this candidate alone was not promotable. Corrected candidate + matching negative/positive controls are T-377/T-378."
+}
