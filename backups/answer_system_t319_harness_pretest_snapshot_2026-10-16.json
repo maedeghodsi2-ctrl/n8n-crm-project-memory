@@ -1,0 +1,573 @@
+{
+  "capturedAt": "2026-10-16",
+  "purpose": "T-319 pretest snapshot; exact temporary-fixture restoration source.",
+  "repository": {
+    "name": "maedeghodsi2-ctrl/n8n-crm-project-memory",
+    "mainHeadBeforeSnapshot": "0da6dd9b186df0e6785b72ed11367b9123bdfee2",
+    "planPath": "backups/product_indexer_t319_gate10_service_availability_present_duration_missing_plan_2026-10-16.json",
+    "planBlobSha": "200ad9c14ccc89616f16b6646139b75c32b72bb9"
+  },
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "active": false,
+    "isArchived": false,
+    "versionId": "852efd9d-9018-45dc-ba98-5d41e70a576f",
+    "activeVersionId": null,
+    "updatedAt": "2026-10-11T13:54:05.521Z",
+    "nodeCount": 23,
+    "nodeGraph": [
+      {
+        "id": "78a95d48-7b0f-492c-b986-e066570e5496",
+        "name": "T-086 Synthetic Start",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          240,
+          600
+        ],
+        "disabled": false
+      },
+      {
+        "id": "2a8f3f78-cbcf-4de9-b48d-ed56e26cbaec",
+        "name": "T-086 Synthetic Fixture",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          480,
+          600
+        ],
+        "disabled": false
+      },
+      {
+        "id": "e4b52ec5-0be6-49af-be15-79fb1f1a031a",
+        "name": "Build Answer Context",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          760,
+          600
+        ],
+        "disabled": false
+      },
+      {
+        "id": "a1083235-f4a8-4acc-92a9-881ba93e5bac",
+        "name": "Customer State & Style Analyst",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1370,
+          100
+        ],
+        "disabled": false
+      },
+      {
+        "id": "a8da4e72-52e8-4f8c-9911-541ea11e9470",
+        "name": "Groq - Customer State [GPT-OSS-120B]",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1050,
+          100
+        ],
+        "disabled": false
+      },
+      {
+        "id": "160e6ef6-c89f-493b-ac3e-3d943df3a518",
+        "name": "CRM Question Prioritizer",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1370,
+          300
+        ],
+        "disabled": false
+      },
+      {
+        "id": "10812fde-980e-4f3e-88a6-bbc2190af55e",
+        "name": "Groq - CRM Questions [GPT-OSS-120B]",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1050,
+          300
+        ],
+        "disabled": false
+      },
+      {
+        "id": "489d0d59-afad-4310-9063-a1c1ce497704",
+        "name": "IF Product Requested",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          1050,
+          450
+        ],
+        "disabled": false
+      },
+      {
+        "id": "77334fba-a121-48a6-b7c1-5350f64d7697",
+        "name": "Product Evidence Analyst",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1370,
+          500
+        ],
+        "disabled": false
+      },
+      {
+        "id": "5630a31f-1add-4be7-80ba-8dc6f31cc01d",
+        "name": "Groq - Product Evidence [GPT-OSS-120B]",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1050,
+          500
+        ],
+        "disabled": false
+      },
+      {
+        "id": "8f6a407f-81a1-4a2b-a24f-9782aab64d0e",
+        "name": "Merge Answer Analyses",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1740,
+          600
+        ],
+        "disabled": false
+      },
+      {
+        "id": "70b008ba-01e6-4fdd-b477-7dd7f085816f",
+        "name": "Skip Product Evidence",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1370,
+          400
+        ],
+        "disabled": false
+      },
+      {
+        "id": "5d9c3e2f-fcb4-4650-8616-bbfebc339a1f",
+        "name": "IF Service Requested",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          1050,
+          760
+        ],
+        "disabled": false
+      },
+      {
+        "id": "83dc57e8-3b54-4bb0-9505-8960bccc8313",
+        "name": "Service Evidence Analyst",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1370,
+          700
+        ],
+        "disabled": false
+      },
+      {
+        "id": "32e493b2-cb7a-4414-b575-94208e22418d",
+        "name": "Groq - Service Evidence [GPT-OSS-120B]",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1050,
+          700
+        ],
+        "disabled": false
+      },
+      {
+        "id": "609a8287-99cc-4bbd-b51d-35b36f386889",
+        "name": "Skip Service Evidence",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1370,
+          800
+        ],
+        "disabled": false
+      },
+      {
+        "id": "459eefb4-4937-4dca-84e7-ad9394eedc63",
+        "name": "Build Response Planning Context",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2020,
+          600
+        ],
+        "disabled": false
+      },
+      {
+        "id": "827cc218-a2b3-408b-8602-90b9fe604f90",
+        "name": "Response Strategy Agent",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1370,
+          900
+        ],
+        "disabled": false
+      },
+      {
+        "id": "03b0dba5-847c-41b5-acc1-e7562de146d4",
+        "name": "Groq - Response Strategy [GPT-OSS-120B]",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1050,
+          900
+        ],
+        "disabled": false
+      },
+      {
+        "id": "838848fb-d148-48bb-8cc9-4f047a7b0c26",
+        "name": "Build Response Writer Context",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2500,
+          600
+        ],
+        "disabled": false
+      },
+      {
+        "id": "73f08bd1-43d8-4a2a-953c-c4f7dcaf2983",
+        "name": "Response Writer Agent",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1370,
+          1100
+        ],
+        "disabled": false
+      },
+      {
+        "id": "13f85b59-330a-437b-ba92-d0dab2b1aa1e",
+        "name": "Groq - Response Writer [GPT-OSS-120B]",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1050,
+          1100
+        ],
+        "disabled": false
+      },
+      {
+        "id": "8b8957d2-ebad-4dd2-abdf-67ded52de926",
+        "name": "Response Guard",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3060,
+          600
+        ],
+        "disabled": false
+      }
+    ],
+    "connections": {
+      "T-086 Synthetic Start": {
+        "main": [
+          [
+            {
+              "node": "T-086 Synthetic Fixture",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "T-086 Synthetic Fixture": {
+        "main": [
+          [
+            {
+              "node": "Build Answer Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Answer Context": {
+        "main": [
+          [
+            {
+              "node": "Customer State & Style Analyst",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "CRM Question Prioritizer",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "IF Product Requested",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "IF Service Requested",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Customer State & Style Analyst": {
+        "main": [
+          [
+            {
+              "node": "Merge Answer Analyses",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq - Customer State [GPT-OSS-120B]": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Customer State & Style Analyst",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CRM Question Prioritizer": {
+        "main": [
+          [
+            {
+              "node": "Merge Answer Analyses",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Groq - CRM Questions [GPT-OSS-120B]": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "CRM Question Prioritizer",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "IF Product Requested": {
+        "main": [
+          [
+            {
+              "node": "Product Evidence Analyst",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Skip Product Evidence",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Product Evidence Analyst": {
+        "main": [
+          [
+            {
+              "node": "Merge Answer Analyses",
+              "type": "main",
+              "index": 2
+            }
+          ]
+        ]
+      },
+      "Groq - Product Evidence [GPT-OSS-120B]": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Product Evidence Analyst",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge Answer Analyses": {
+        "main": [
+          [
+            {
+              "node": "Build Response Planning Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Skip Product Evidence": {
+        "main": [
+          [
+            {
+              "node": "Merge Answer Analyses",
+              "type": "main",
+              "index": 2
+            }
+          ]
+        ]
+      },
+      "IF Service Requested": {
+        "main": [
+          [
+            {
+              "node": "Service Evidence Analyst",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Skip Service Evidence",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Service Evidence Analyst": {
+        "main": [
+          [
+            {
+              "node": "Merge Answer Analyses",
+              "type": "main",
+              "index": 3
+            }
+          ]
+        ]
+      },
+      "Groq - Service Evidence [GPT-OSS-120B]": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Service Evidence Analyst",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Skip Service Evidence": {
+        "main": [
+          [
+            {
+              "node": "Merge Answer Analyses",
+              "type": "main",
+              "index": 3
+            }
+          ]
+        ]
+      },
+      "Build Response Planning Context": {
+        "main": [
+          [
+            {
+              "node": "Response Strategy Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Response Strategy Agent": {
+        "main": [
+          [
+            {
+              "node": "Build Response Writer Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq - Response Strategy [GPT-OSS-120B]": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Response Strategy Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Response Writer Context": {
+        "main": [
+          [
+            {
+              "node": "Response Writer Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Response Writer Agent": {
+        "main": [
+          [
+            {
+              "node": "Response Guard",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq - Response Writer [GPT-OSS-120B]": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Response Writer Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "fixtureNode": {
+    "name": "T-086 Synthetic Fixture",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      480,
+      600
+    ],
+    "disabled": false,
+    "parameters": {
+      "jsCode": "const fixture = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"T086-SYNTHETIC-USER\",\"message\":\"سلام!\",\"user_profile\":null,\"action\":\"answer\",\"reason\":\"T-086 casual greeting/no-question scenario\",\"requested_domains\":[],\"required_domains\":[],\"tasks\":[]},\"business\":{\"id\":\"T086-DEMO-BUSINESS\",\"name\":\"کسب‌وکار آزمایشی\",\"type\":\"automotive_parts_and_service\",\"category\":\"car_parts\",\"summary\":\"Synthetic fixture only; no external data sources.\",\"areas\":[],\"goals\":[],\"response_preferences\":{\"tone\":\"friendly\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\",\"service\"]},\"customer\":{\"user_id\":\"T086-SYNTHETIC-USER\",\"exists\":false,\"status\":\"missing\",\"context\":{\"profile\":{},\"facts\":{},\"preferences\":{},\"needs\":[],\"open_questions\":[],\"active_cases\":[],\"recent_turns\":{\"items\":[]},\"summaries\":{},\"metadata\":{}}},\"retrieval\":{\"status\":\"not_requested\",\"required_retrieval_complete\":true,\"requested_domains\":[],\"required_domains\":[],\"issues\":[],\"domains\":{\"product\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"service\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]}}},\"knowledge\":{\"product\":[],\"service\":[],\"crm\":[],\"general\":[],\"technical_specs\":[]}};\nreturn [{json: fixture}];"
+    },
+    "notes": null
+  },
+  "safetyAudit": {
+    "forbiddenIoOrCallerNodesFound": 0,
+    "allowedNodeTypes": [
+      "n8n-nodes-base.manualTrigger",
+      "n8n-nodes-base.code",
+      "@n8n/n8n-nodes-langchain.agent",
+      "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "n8n-nodes-base.if",
+      "n8n-nodes-base.merge"
+    ]
+  }
+}
