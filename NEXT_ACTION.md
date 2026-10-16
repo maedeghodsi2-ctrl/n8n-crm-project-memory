@@ -1,3 +1,11 @@
+## Latest checkpoint — T-287 exact vehicle filter exclusion PASS (2026-10-16)
+
+- **Hypothesis:** Repeat the T-284 diagnostic query with exact `filters.car="پژو 206"` to verify that same-name Service records for other vehicles are excluded, rather than merely re-proving target rank.
+- **T-287 / Execution 2631 — PASS, 6/6 acceptance assertions.** Target Service_ID=2048 stayed #1/10 (score 0.8438859). All ten returned records had `Car="پژو 206"`; wrong-vehicle Service_IDs 2049 (Peugeot 207) and 2050 (Samand), present in unfiltered T-284 / Execution 2628, were absent.
+- The loader emitted `operation=search`, `domain=service`, `collection=services`; actual Qdrant filter was `metadata.Car = "پژو 206"`. HTTP Qdrant Product Search and parser succeeded. **HTTP Qdrant1 PUT/upsert did not execute** (absent from runData). No source Sheet, CRM, or Qdrant point writes; no messages.
+- **Live post-test read-back:** main `bale_crm 2` / `5JoiNHqrA5YFLnYS` stayed at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes, zero triggers, both TEMP nodes disabled, Response Guard disconnected. Product Indexer draft/active version IDs unchanged.
+- Evidence: `backups/bale_crm_2_t287_exact_vehicle_filter_diagnostic_206_execution2631_2026-10-16.json`. This establishes only this exact-filter exclusion scenario; it does not claim exhaustive filter coverage or universal semantic precision. R-276 remains PARTIAL; R-278 remains BLOCKED.
+
 # NEXT ACTION — continue only with justified, safe work
 
 ## Latest verified state (2026-10-16)
@@ -32,4 +40,6 @@ Product Indexer HWl3w4iMas70Owsq remains at draft version 03fdb420-b7e7-425f-a3e
 
 ## Next action
 
-No additional retrieval query is justified merely to repeat the same top-rank criterion: the unfiltered sample now includes service and product targets with several distinct phrasings, and its known precision limitation is already recorded. The read-only capability recheck is complete: no supported per-node child-output mock is available, and the four Product/Service parent callers remain in nodesSkipped. Keep R-276 PARTIAL and stop runtime testing under the current scope unless a supported isolation capability or separately authorized isolated harness becomes available. Do not invoke lookup parent callers, modify workflow architecture, index records, write Sheets/CRM/Qdrant, activate/publish the main workflow, or send messages. The project is not production-ready.
+T-287 / Execution 2631 is a distinct, bounded filter-exclusion check: the T-284 query with exact `car="پژو 206"` returned ten Peugeot 206 service records and excluded same-name Peugeot 207/Samand distractors. Do not repeat the same filter or top-rank criterion without a new, independently defined hypothesis.
+
+Keep R-276 / T-276 **PARTIAL**: no supported per-node Execute Workflow child-output mock exists, and the four Product/Service parent callers must not be invoked because their child gateways can issue live HTTP POSTs. Keep R-278 / T-278 **BLOCKED**: no authorized extra-domain adapter exists. Further runtime tests need a distinct acceptance criterion and a verified search-only / isolated path. Do not invoke lookup callers, run indexing, trigger PUT/upsert, write Sheets/CRM/Qdrant, modify workflow architecture, activate/publish the main workflow, or send messages. The project is not production-ready.

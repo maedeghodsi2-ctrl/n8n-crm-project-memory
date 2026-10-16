@@ -1,0 +1,201 @@
+{
+  "capturedDate": "2026-10-16",
+  "task": "T-287 / R-282 supplemental exact-vehicle filter exclusion",
+  "kind": "live_read_only_retrieval_test",
+  "hypothesis": "Repeat the T-284 diagnostic-service query with filters.car='پژو 206' to verify same-name Service records for other vehicles are excluded.",
+  "baseline": {
+    "test": "T-284",
+    "workflowId": "HWl3w4iMas70Owsq",
+    "executionId": "2628",
+    "query": "چراغ چک پژو 206 روشن شده؛ برای پیدا کردن علت خطای خودرو چه خدمتی لازم است؟",
+    "filters": {},
+    "targetServiceId": 2048,
+    "knownOtherVehicleDistractors": [
+      {
+        "Service_ID": 2049,
+        "Car": "پژو 207",
+        "rank": 2,
+        "score": 0.8082228
+      },
+      {
+        "Service_ID": 2050,
+        "Car": "سمند",
+        "rank": 3,
+        "score": 0.7635028
+      }
+    ]
+  },
+  "test": {
+    "testId": "T-287",
+    "workflowId": "HWl3w4iMas70Owsq",
+    "workflowName": "Product Indexer",
+    "executionId": "2631",
+    "executionMode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-16T09:00:54.559Z",
+    "stoppedAt": "2026-10-16T09:00:55.850Z",
+    "workflowVersionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "input": {
+      "mode": "search",
+      "domain": "service",
+      "query": "چراغ چک پژو 206 روشن شده؛ برای پیدا کردن علت خطای خودرو چه خدمتی لازم است؟",
+      "filters": {
+        "car": "پژو 206"
+      },
+      "user_id": null
+    },
+    "acceptanceCriteria": [
+      "Loader emits operation=search, domain=service, collection=services.",
+      "Actual Qdrant filter contains metadata.Car exact match value 'پژو 206'.",
+      "Expected Service_ID=2048 appears within top-3.",
+      "Every returned record has Car exactly equal to 'پژو 206'.",
+      "Known wrong-vehicle IDs 2049 and 2050 are absent.",
+      "HTTP Qdrant1 PUT/upsert is absent from actual runData."
+    ],
+    "actual": {
+      "loaderOutput": {
+        "operation": "search",
+        "domain": "service",
+        "collection": "services",
+        "filters": {
+          "car": "پژو 206"
+        },
+        "qdrant_filter": {
+          "must": [
+            {
+              "key": "metadata.Car",
+              "match": {
+                "value": "پژو 206"
+              }
+            }
+          ]
+        }
+      },
+      "qdrantSearch": {
+        "node": "HTTP Qdrant Product Search",
+        "executionStatus": "success",
+        "responseStatus": "ok",
+        "elapsedSeconds": 0.041343066,
+        "resultCount": 10,
+        "results": [
+          {
+            "rank": 1,
+            "Service_ID": 2048,
+            "Name": "دیاگ خودرو",
+            "Car": "پژو 206",
+            "score": 0.8438859
+          },
+          {
+            "rank": 2,
+            "Service_ID": 2042,
+            "Name": "سرویس دوره‌ای",
+            "Car": "پژو 206",
+            "score": 0.7618329
+          },
+          {
+            "rank": 3,
+            "Service_ID": 2045,
+            "Name": "بازدید سیستم ترمز",
+            "Car": "پژو 206",
+            "score": 0.76105607
+          },
+          {
+            "rank": 4,
+            "Service_ID": 2021,
+            "Name": "تعویض شمع",
+            "Car": "پژو 206",
+            "score": 0.7322506
+          },
+          {
+            "rank": 5,
+            "Service_ID": 2036,
+            "Name": "شستشوی انژکتور",
+            "Car": "پژو 206",
+            "score": 0.7301835
+          },
+          {
+            "rank": 6,
+            "Service_ID": 2009,
+            "Name": "تعویض فیلتر هوا",
+            "Car": "پژو 206",
+            "score": 0.72343314
+          },
+          {
+            "rank": 7,
+            "Service_ID": 2001,
+            "Name": "تعویض روغن موتور",
+            "Car": "پژو 206",
+            "score": 0.71807927
+          },
+          {
+            "rank": 8,
+            "Service_ID": 2039,
+            "Name": "تعویض فیلتر کابین",
+            "Car": "پژو 206",
+            "score": 0.71671605
+          },
+          {
+            "rank": 9,
+            "Service_ID": 2024,
+            "Name": "تعویض تسمه دینام",
+            "Car": "پژو 206",
+            "score": 0.7123549
+          },
+          {
+            "rank": 10,
+            "Service_ID": 2002,
+            "Name": "تعویض روغن موتور",
+            "Car": "پژو 206",
+            "score": 0.71180296
+          }
+        ]
+      },
+      "parserOutput": {
+        "node": "Parse Product Search Results",
+        "executionStatus": "success",
+        "count": 10,
+        "allReturnedCarsMatchFilter": true,
+        "wrongVehicleIdsPresent": []
+      },
+      "nodeRunSummary": {
+        "Webhook": "success",
+        "Default Data Loader1": "success",
+        "Product Operation Switch": "success",
+        "HTTP Gemini": "success",
+        "HTTP Qdrant Product Search": "success",
+        "Parse Product Search Results": "success",
+        "HTTP Qdrant1": "not executed; absent from runData"
+      },
+      "assertionsPassed": 6,
+      "assertionsTotal": 6
+    }
+  },
+  "safety": {
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "triggerCount": 0,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true,
+      "responseGuardOutboundConnectionCount": 0
+    },
+    "productIndexerAfterTest": {
+      "id": "HWl3w4iMas70Owsq",
+      "draftVersionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "definitionChanged": false
+    },
+    "sourceSheetReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantPointWrite": false,
+    "messagesSent": false,
+    "workflowDefinitionModified": false,
+    "workflowActivatedOrPublishedByThisTest": false
+  },
+  "decision": "T-287 passes this one exact-vehicle exclusion scenario only. It does not establish exhaustive filter coverage or universal semantic precision. R-276 remains PARTIAL and R-278 remains BLOCKED."
+}
