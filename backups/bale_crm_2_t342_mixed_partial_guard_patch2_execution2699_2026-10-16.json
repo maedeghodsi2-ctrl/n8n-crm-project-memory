@@ -1,0 +1,218 @@
+{
+  "test_id": "T-342-retest",
+  "title": "Mixed Product+Service partial retrieval after Guard patch 2",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2699",
+  "execution_status": "success",
+  "pass_count": 18,
+  "assertion_count": 18,
+  "assertions": {
+    "executionSuccess": true,
+    "exactPatchedMainGuardUsed": true,
+    "productAndServiceContextPresent": true,
+    "productEvidenceInventoryPresent": true,
+    "serviceEvidenceDurationPresent": true,
+    "bothFactsReported": true,
+    "inventoryEvidenceCorrect": true,
+    "durationEvidenceCorrect": true,
+    "oneCanonicalPartialCaveat": true,
+    "noFalseServiceAvailabilityUnresolved": true,
+    "unresolvedEmpty": true,
+    "coveredBoth": true,
+    "answerPartial": true,
+    "guardReviewRequired": true,
+    "noPriceOrCurrency": true,
+    "noAvailabilityClaim": true,
+    "bothDomainsIncompleteDiagnosed": true,
+    "noExternalBusinessIOExecuted": true
+  },
+  "output": {
+    "answer": "موجودی دفتر طراحی A3: 4 عدد. مدت سرویس تعویض روغن موتور برای پژو 206: 30 دقیقه.\n\nنتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory_of_دفتر_طراحی_A3",
+      "duration_of_تعویض_روغن_موتور_پژو_206"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T342-P"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T342-S"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "required_retrieval_incomplete",
+        "domain": "product",
+        "status": "partial"
+      },
+      {
+        "code": "required_retrieval_incomplete",
+        "domain": "service",
+        "status": "partial"
+      },
+      {
+        "code": "retrieval_status_disclosure_added",
+        "domain": "product",
+        "status": "partial"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_disclosed",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "product_evidence": {
+    "agent_role": "product_evidence",
+    "retrieval_status": "partial",
+    "coverage": {
+      "result_count": 2,
+      "included_count": 1,
+      "truncated": true
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T342-P",
+        "name": "دفتر طراحی A3",
+        "facts": {
+          "Inventory": 4
+        },
+        "evidence_fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "comparison": {
+      "requested": false,
+      "criterion": "unknown",
+      "safe_to_rank": false
+    },
+    "limitations": [],
+    "reason_codes": []
+  },
+  "service_evidence": {
+    "agent_role": "service_evidence",
+    "retrieval_status": "partial",
+    "coverage": {
+      "result_count": 2,
+      "included_count": 1,
+      "truncated": true
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T342-S",
+        "name": "تعویض روغن موتور",
+        "facts": {
+          "Category": "تعویض و سرویس",
+          "Car": "پژو 206",
+          "Related_Product": "روغن موتور",
+          "Duration": "30 دقیقه",
+          "Description": "سرویس تعویض روغن موتور؛ دادهٔ مصنوعی T-342"
+        },
+        "evidence_fields": [
+          "Category",
+          "Car",
+          "Related_Product",
+          "Duration",
+          "Description"
+        ]
+      }
+    ],
+    "limitations": [],
+    "reason_codes": []
+  },
+  "writer": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "موجودی دفتر طراحی A3: 4 عدد. مدت سرویس تعویض روغن موتور برای پژو 206: 30 دقیقه.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "inventory_of_دفتر_طراحی_A3",
+      "duration_of_تعویض_روغن_موتور_پژو_206"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T342-P"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T342-S"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "mainVersionPatched": true,
+    "mainGuardPatchPreserved": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainTopologyUnchanged": true,
+    "mainNodeCountUnchanged": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveUnchanged": true
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t342_patch2_retest_pretest_2026-10-16.json",
+  "diagnostic_execution": "backups/bale_crm_2_t342_mixed_partial_disclosure_execution2698_2026-10-16.json",
+  "note": "Patch 2 now avoids duplicating the canonical partial-retrieval caveat across Product and Service and prevents the word 'موجودی' from being interpreted as a service-availability request. This is scoped synthetic evidence only."
+}
