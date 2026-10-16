@@ -1,0 +1,78 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-289",
+  "task": "Service Search Webhook rejects product domain",
+  "kind": "isolated_negative_validation_test",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2633",
+  "executionMode": "manual",
+  "executionStatus": "error_expected",
+  "startedAt": "2026-10-16T09:06:35.473Z",
+  "stoppedAt": "2026-10-16T09:06:35.508Z",
+  "hypothesis": "The service-only webhook must reject domain=product even when mode=search and query is valid, before the shared loader or any external node runs.",
+  "input": {
+    "triggerNodeName": "Service Search Webhook",
+    "body": {
+      "mode": "search",
+      "domain": "product",
+      "query": "فیلتر روغن پژو 405",
+      "filters": {},
+      "user_id": "synthetic-t289"
+    }
+  },
+  "acceptanceCriteria": [
+    "Service Search Webhook trigger succeeds.",
+    "Validate Service Search Request rejects domain=product with the declared 'Service Search Webhook accepts service domain only.' error.",
+    "Default Data Loader1 does not execute.",
+    "HTTP Gemini, HTTP Qdrant Product Search and HTTP Qdrant1 do not execute.",
+    "Post-test workflow metadata remains unchanged and no external data is read or written."
+  ],
+  "actual": {
+    "toolReturnedStatus": "error",
+    "toolReturnedError": "Service Search Webhook accepts service domain only. [line 7]",
+    "nodesExecuted": [
+      {
+        "name": "Service Search Webhook",
+        "status": "success"
+      },
+      {
+        "name": "Validate Service Search Request",
+        "status": "error"
+      }
+    ],
+    "downstreamNodesExecuted": [],
+    "httpNodesExecuted": [],
+    "httpQdrant1Executed": false,
+    "assertionsPassed": 5,
+    "assertionsTotal": 5
+  },
+  "safety": {
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "tempTriggerDisabled": true,
+      "tempInputDisabled": true,
+      "responseGuardDisconnected": true
+    },
+    "productIndexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "draftVersionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active": true,
+      "definitionChanged": false
+    },
+    "testMethod": "n8n test_workflow with Service Search Webhook selected as trigger; all enabled HTTP Request nodes supplied synthetic pin data; execution runData confirmed none executed.",
+    "externalHttpRequests": false,
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantReadOrWritten": false,
+    "messagesSent": false,
+    "workflowDefinitionModified": false,
+    "workflowActivatedOrPublishedByTest": false
+  },
+  "decision": "PASS: expected fail-closed validation. Execution error is the intended test outcome, not a test failure."
+}

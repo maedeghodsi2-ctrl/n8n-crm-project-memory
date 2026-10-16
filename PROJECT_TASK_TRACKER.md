@@ -1,3 +1,11 @@
+## Latest checkpoint — T-288/T-289 Service Search Webhook fail-closed tests PASS (2026-10-16)
+
+- **T-288 / Execution 2632 — PASS (5/5):** A blank query was rejected by `Validate Service Search Request` with `Service search query is required.` Only the trigger and validator appeared in runData; loader, Gemini, Qdrant search and Qdrant1 were not executed.
+- **T-289 / Execution 2633 — PASS (5/5):** The Service Search Webhook rejected `domain=product` with `Service Search Webhook accepts service domain only.` Again, only the trigger and validator executed; all downstream nodes and HTTP nodes were absent from runData.
+- Both were isolated `test_workflow` runs with synthetic pinned HTTP outputs; their n8n execution status was `error` by design. No network request, source/CRM/Qdrant read or write, workflow definition change, or message occurred.
+- **Post-test read-back:** Product Indexer draft/active versions stayed `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c` / `38f32a65-5c5e-456c-b565-893d197fc7e6`. Main `bale_crm 2` remained `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes, TEMP nodes disabled, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t288_service_search_rejects_blank_query_execution2632_2026-10-16.json` and `backups/bale_crm_2_t289_service_search_rejects_product_domain_execution2633_2026-10-16.json`. These validate two malformed/mismatched request guards only; they do not close R-276 or R-278.
+
 ## Latest checkpoint — T-287 exact vehicle filter exclusion PASS (2026-10-16)
 
 - **Hypothesis:** Repeat the T-284 diagnostic query with exact `filters.car="پژو 206"` to verify that same-name Service records for other vehicles are excluded, rather than merely re-proving target rank.
@@ -85,6 +93,9 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 | T-283: evidence-based base-phase acceptance closeout | All 13 Answer System gates; Retrieval Baseline A–E | DONE (scoped closeout; amended after live retrieval tests) | `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`: 18 goal groups mapped, nine success principles audited, ten task states reconciled; 15/18 groups have scoped positive evidence, three remain PARTIAL. No release authorization implied. |
 
 | T-287: exact vehicle filter excludes similar-name services for other vehicles | Retrieval Baseline C; bounded mitigation evidence for B | DONE (one paired scenario; 6/6 assertions) | Same diagnostic query as T-284 with exact `car="پژو 206"`; target 2048 #1/10, all ten result cars matched, other-vehicle IDs 2049/2050 excluded; HTTP Qdrant1 PUT/upsert absent from runData. Evidence: `backups/bale_crm_2_t287_exact_vehicle_filter_diagnostic_206_execution2631_2026-10-16.json`. |
+
+| T-288: Service Search Webhook rejects blank query | Retrieval input contract / fail-closed route validation | DONE (negative test; 5/5) | Execution 2632 intentionally errored at `Validate Service Search Request`; downstream loader/HTTP nodes absent from runData. Evidence: `backups/bale_crm_2_t288_service_search_rejects_blank_query_execution2632_2026-10-16.json`. |
+| T-289: Service Search Webhook rejects product domain | Retrieval input contract / fail-closed route validation | DONE (negative test; 5/5) | Execution 2633 intentionally errored at `Validate Service Search Request`; downstream loader/HTTP nodes absent from runData. Evidence: `backups/bale_crm_2_t289_service_search_rejects_product_domain_execution2633_2026-10-16.json`. |
 
 ## Active test backlog
 

@@ -1,3 +1,11 @@
+## Latest checkpoint — T-288/T-289 Service Search Webhook fail-closed tests PASS (2026-10-16)
+
+- **T-288 / Execution 2632 — PASS (5/5):** A blank query was rejected by `Validate Service Search Request` with `Service search query is required.` Only the trigger and validator appeared in runData; loader, Gemini, Qdrant search and Qdrant1 were not executed.
+- **T-289 / Execution 2633 — PASS (5/5):** The Service Search Webhook rejected `domain=product` with `Service Search Webhook accepts service domain only.` Again, only the trigger and validator executed; all downstream nodes and HTTP nodes were absent from runData.
+- Both were isolated `test_workflow` runs with synthetic pinned HTTP outputs; their n8n execution status was `error` by design. No network request, source/CRM/Qdrant read or write, workflow definition change, or message occurred.
+- **Post-test read-back:** Product Indexer draft/active versions stayed `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c` / `38f32a65-5c5e-456c-b565-893d197fc7e6`. Main `bale_crm 2` remained `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes, TEMP nodes disabled, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t288_service_search_rejects_blank_query_execution2632_2026-10-16.json` and `backups/bale_crm_2_t289_service_search_rejects_product_domain_execution2633_2026-10-16.json`. These validate two malformed/mismatched request guards only; they do not close R-276 or R-278.
+
 ## Latest checkpoint — T-287 exact vehicle filter exclusion PASS (2026-10-16)
 
 - **Hypothesis:** Repeat the T-284 diagnostic query with exact `filters.car="پژو 206"` to verify that same-name Service records for other vehicles are excluded, rather than merely re-proving target rank.
@@ -40,6 +48,6 @@ Product Indexer HWl3w4iMas70Owsq remains at draft version 03fdb420-b7e7-425f-a3e
 
 ## Next action
 
-T-287 / Execution 2631 is a distinct, bounded filter-exclusion check: the T-284 query with exact `car="پژو 206"` returned ten Peugeot 206 service records and excluded same-name Peugeot 207/Samand distractors. Do not repeat the same filter or top-rank criterion without a new, independently defined hypothesis.
+T-287 / Execution 2631 passed a bounded exact-vehicle exclusion comparison. T-288 / Execution 2632 and T-289 / Execution 2633 now verify two fail-closed behaviors of the existing Service Search Webhook: blank query and mismatched product domain are rejected before the shared loader or any HTTP node executes. Evidence is committed under the respective `backups/bale_crm_2_t28*_...` files.
 
-Keep R-276 / T-276 **PARTIAL**: no supported per-node Execute Workflow child-output mock exists, and the four Product/Service parent callers must not be invoked because their child gateways can issue live HTTP POSTs. Keep R-278 / T-278 **BLOCKED**: no authorized extra-domain adapter exists. Further runtime tests need a distinct acceptance criterion and a verified search-only / isolated path. Do not invoke lookup callers, run indexing, trigger PUT/upsert, write Sheets/CRM/Qdrant, modify workflow architecture, activate/publish the main workflow, or send messages. The project is not production-ready.
+Do not replay these cases unchanged. Keep R-276 / T-276 **PARTIAL** because no supported per-node Execute Workflow child-output mock exists and the four Product/Service parent callers can issue live HTTP POSTs. Keep R-278 / T-278 **BLOCKED** because no authorized extra-domain adapter exists. Another runtime test needs a distinct acceptance criterion and a verified search-only or isolated path. Do not invoke lookup callers, run indexing, trigger PUT/upsert, write Sheets/CRM/Qdrant, modify workflow architecture, activate/publish the main workflow, or send messages. The project is not production-ready.
