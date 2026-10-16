@@ -1,4 +1,13 @@
-## Latest checkpoint — T-276 parent caller isolation audit (2026-10-16)
+## Latest checkpoint — T-284 supplemental live semantic retrieval PASS (2026-10-16)
+
+- **New query / predeclared target:** «چراغ چک پژو 206 روشن شده؛ برای پیدا کردن علت خطای خودرو چه خدمتی لازم است؟» Expected Service_ID=2048 (دیاگ خودرو / پژو 206); acceptance criterion set before execution: target within top 3.
+- **PASS — Execution 2628:** target ranked **#1/10**, Qdrant score **0.8438859**, result count 10. The next two results were the same diagnostic service for Peugeot 207 (2049, #2, 0.8082228) and Samand (2050, #3, 0.7635028); related/unrelated services remain lower in the unfiltered top-10. This strengthens the declared Retrieval B sample but does not establish universal precision.
+- **Route and side effects:** explicit mode=search; loader emitted operation=search, domain=service, collection=services; Gemini embedding POST and Qdrant search POST ran. HTTP Qdrant1 PUT/upsert is absent from execution run data. No Sheet, CRM, Qdrant-record writes or messages.
+- **No cleanup changes needed:** main bale_crm 2 / 5JoiNHqrA5YFLnYS remains version c01d0f3b-583b-4afd-86ba-aa779cdac66d, inactive/unpublished, 72 nodes / 91 connections, zero triggers, both TEMP nodes disabled and Response Guard disconnected. Product Indexer versions/states and definition remained unchanged.
+- **Evidence:** backups/bale_crm_2_t284_service_semantic_check_engine_execution2628_2026-10-16.json. R-281 remains **PASS for its defined sample, with known specificity limits**; R-276 remains PARTIAL and R-278 BLOCKED.
+
+
+## Previous checkpoint — T-276 parent caller isolation audit (2026-10-16)
 
 - **R-276 / T-276 remains PARTIAL; no supported safe parent-caller mock route was found.** The fresh main-workflow pin preparation places all four in-scope Product/Service `Execute Workflow` nodes under `nodesSkipped`, which means they execute normally rather than being pinned. The declared `test_workflow` interface has no per-node override; the Execute Sub-workflow node schema has no mock-output parameter.
 - **Why not execute:** Product Lookup and Service Lookup both contain live HTTP POST gateways (retry enabled). Running the parent callers could invoke these configured child requests; CRM callers are separately out of scope and their child reads Google Sheets.
@@ -8,7 +17,7 @@
 - **Project status is unchanged:** 15/18 goal groups (83.3%) have scoped positive evidence; 3/18 remain PARTIAL (Answer System gates 10/12 and Retrieval D). Tasks: 8 PASS, 1 PARTIAL (R-276), 1 BLOCKED (R-278). Not production readiness.
 
 
-## Latest checkpoint — T-281 scoped semantic benchmark PASS; T-282 scoped live filter PASS (2026-10-15)
+## Previous checkpoint — T-281 scoped semantic benchmark PASS; T-282 scoped live filter PASS (2026-10-15)
 
 - **T-281 / R-281 — PASS for the declared baseline sample, with specificity limits.** The original four Product + three Service unfiltered smoke queries remain in scope. Four live supplemental queries also meet the declared target-rank/coverage criteria: Execution 2616 ranked Service_ID=2042 #1/10 (0.87953734); Execution 2625 ranked Service_ID=2045 #1/10 (0.8460463); Execution 2626 ranked Product_ID=1009 #1/10 (0.82050455); broad query «فیلتر برای پژو 405» (Execution 2627) returned both expected IDs 1013 and 1015 at ranks 1 and 2. Full top-10 IDs/ranks are retained. This is a PASS for the declared benchmark sample, not a universal ranking guarantee: narrow single-target top-10 precision can be 0.1 because related items/other vehicles appear lower down.
 - **T-282 / R-282 — PASS within the scoped live filter matrix.** Live executions 2617–2624 verify Product brand, vehicle+category, numeric price range; Service exact vehicle, vehicle+category, vehicle+specification; plus true no-match in both collections. Price test returned IDs 1001/1006/1005 in range 1,000,000–1,400,000 and excluded 1004 (999,999). The pinned builder/parser matrix remains 52/52 (2606–2613). Exhaustive aliases and all domains are not claimed.
@@ -20,7 +29,7 @@
 
 # Project Task Tracker — CRM Answer System and Retrieval Baseline
 
-Updated: 2026-10-16 after read-only T-276 parent-caller isolation audit.
+Updated: 2026-10-16 after T-284 supplemental live semantic retrieval Execution 2628.
 
 ## Progress snapshot
 
@@ -63,7 +72,7 @@ Updated: 2026-10-16 after read-only T-276 parent-caller isolation audit.
 | P1 | T-282 — expand exact structured-filter matrix | Retrieval Baseline C; Answer System gate 12 | PASS (scoped live baseline matrix) | Pinned executions 2606–2613 passed 52/52. Live executions 2617–2624 validate 3 Product filter types, 3 Service filter types and true no-match in both collections; no Qdrant write branch ran. Evidence `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json`. Broader fields/aliases/domains are not exhaustive. |
 
 
-| P2 | T-281 — broaden semantic retrieval without filters | Retrieval area B | PASS (declared sample; specificity limit recorded) | Existing Product T-2168–T-2171 and Service T-2172/T-2174/T-2175 plus supplemental live queries 2616, 2625, 2626 and 2627 meet the stated target-rank/top-10 target-coverage criteria. Evidence `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json`; no-filter top-10 distractors remain a known limitation, not a claim of universal precision. |
+| P2 | T-281 — broaden semantic retrieval without filters | Retrieval area B | PASS (declared sample; specificity limit recorded) | Existing Product T-2168–T-2171 and Service T-2172/T-2174/T-2175 plus supplemental live queries 2616, 2625, 2626, 2627 and T-284 / Execution 2628 (check-engine-light query; Service_ID=2048 ranked #1/10, score 0.8438859) meet declared target-rank/top-10 criteria. Evidence: `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json` and `backups/bale_crm_2_t284_service_semantic_check_engine_execution2628_2026-10-16.json`. No-filter distractors remain a known limitation, not a claim of universal precision. |
 
 
 

@@ -1,0 +1,217 @@
+{
+  "capturedAt": "2026-10-16T08:36:42.963Z",
+  "taskId": "T-284",
+  "parentTask": "R-281",
+  "title": "Supplemental no-filter Service semantic retrieval: dashboard/check-engine diagnostic intent",
+  "workflow": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "requestedExecutionMode": "production",
+    "actualExecutionMode": "webhook",
+    "executionId": "2628",
+    "status": "success",
+    "startedAt": "2026-10-16T08:36:35.689Z",
+    "stoppedAt": "2026-10-16T08:36:42.963Z",
+    "draftVersionId": "03fdb420-b7e7-425f-a3ea-3256cfdb0a4c",
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6"
+  },
+  "request": {
+    "type": "webhook",
+    "method": "POST",
+    "body": {
+      "mode": "search",
+      "domain": "service",
+      "query": "چراغ چک پژو 206 روشن شده؛ برای پیدا کردن علت خطای خودرو چه خدمتی لازم است؟",
+      "filters": {},
+      "user_id": null
+    }
+  },
+  "expectedTarget": {
+    "Service_ID": 2048,
+    "Name": "دیاگ خودرو",
+    "Car": "پژو 206",
+    "Category": "عیب‌یابی و بررسی",
+    "Description": "بررسی خطاهای الکترونیکی خودرو",
+    "basis": "Existing project retrieval data from Execution 2625 showed Service_ID 2048 as the configured diagnostic service for Peugeot 206; target was selected before Execution 2628."
+  },
+  "predeclaredAcceptanceCriteria": [
+    "Expected Service_ID=2048 appears within top 3.",
+    "Capture all top-10 records, IDs, ranks and Qdrant scores.",
+    "Require operation=search and verify the index/write node did not execute."
+  ],
+  "result": {
+    "passed": true,
+    "criteriaPassed": 3,
+    "criteriaTotal": 3,
+    "operation": "search",
+    "domain": "service",
+    "collection": "services",
+    "filters": {},
+    "qdrantStatus": "ok",
+    "returnedCount": 10,
+    "targetRank": 1,
+    "targetScore": 0.8438859,
+    "top10": [
+      {
+        "rank": 1,
+        "id": 2048,
+        "score": 0.8438859,
+        "name": "دیاگ خودرو",
+        "car": "پژو 206",
+        "category": "عیب‌یابی و بررسی",
+        "description": "بررسی خطاهای الکترونیکی خودرو",
+        "price": 300000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 2,
+        "id": 2049,
+        "score": 0.8082228,
+        "name": "دیاگ خودرو",
+        "car": "پژو 207",
+        "category": "عیب‌یابی و بررسی",
+        "description": "بررسی خطاهای الکترونیکی خودرو",
+        "price": 300000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 3,
+        "id": 2050,
+        "score": 0.7635028,
+        "name": "دیاگ خودرو",
+        "car": "سمند",
+        "category": "عیب‌یابی و بررسی",
+        "description": "بررسی خطاهای الکترونیکی خودرو",
+        "price": 320000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 4,
+        "id": 2042,
+        "score": 0.7618329,
+        "name": "سرویس دوره‌ای",
+        "car": "پژو 206",
+        "category": "سرویس دوره‌ای",
+        "description": "بررسی و انجام سرویس دوره‌ای",
+        "price": 750000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 5,
+        "id": 2045,
+        "score": 0.76105607,
+        "name": "بازدید سیستم ترمز",
+        "car": "پژو 206",
+        "category": "عیب‌یابی و بررسی",
+        "description": "بررسی وضعیت سیستم ترمز",
+        "price": 250000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 6,
+        "id": 2021,
+        "score": 0.7322506,
+        "name": "تعویض شمع",
+        "car": "پژو 206",
+        "category": "تعویض و سرویس",
+        "description": "تعویض شمع موتور",
+        "price": 250000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 7,
+        "id": 2036,
+        "score": 0.7301835,
+        "name": "شستشوی انژکتور",
+        "car": "پژو 206",
+        "category": "شستشو و سرویس",
+        "description": "شستشوی سیستم انژکتور",
+        "price": 450000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 8,
+        "id": 2046,
+        "score": 0.72837675,
+        "name": "بازدید سیستم ترمز",
+        "car": "پژو 207",
+        "category": "عیب‌یابی و بررسی",
+        "description": "بررسی وضعیت سیستم ترمز",
+        "price": 250000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 9,
+        "id": 2009,
+        "score": 0.72343314,
+        "name": "تعویض فیلتر هوا",
+        "car": "پژو 206",
+        "category": "تعویض و سرویس",
+        "description": "تعویض فیلتر هوای موتور",
+        "price": 100000,
+        "availability": "موجود"
+      },
+      {
+        "rank": 10,
+        "id": 2001,
+        "score": 0.71807927,
+        "name": "تعویض روغن موتور",
+        "car": "پژو 206",
+        "category": "تعویض و سرویس",
+        "description": "تعویض روغن موتور خودرو",
+        "price": 250000,
+        "availability": "موجود"
+      }
+    ]
+  },
+  "executedNodes": [
+    "Webhook",
+    "Default Data Loader1",
+    "HTTP Gemini",
+    "Merge",
+    "Product Operation Switch",
+    "HTTP Qdrant Product Search",
+    "Parse Product Search Results"
+  ],
+  "routingProof": {
+    "inboundMode": "search",
+    "loaderOutputOperation": "search",
+    "loaderOutputCollection": "services",
+    "switchSearchRule": "operation equals search",
+    "searchNode": "HTTP Qdrant Product Search",
+    "searchMethod": "POST",
+    "writeNode": "HTTP Qdrant1",
+    "writeMethod": "PUT",
+    "writeNodePresentInExecutionRunData": false
+  },
+  "safety": {
+    "productIndexerDefinitionModified": false,
+    "productIndexerActivationOrPublicationChanged": false,
+    "mainWorkflowId": "5JoiNHqrA5YFLnYS",
+    "mainWorkflowVersionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+    "mainWorkflowActive": false,
+    "mainWorkflowPublished": false,
+    "mainWorkflowDefinitionModified": false,
+    "mainWorkflowNodeCount": 72,
+    "mainWorkflowConnectionCount": 91,
+    "mainWorkflowTriggerCount": 0,
+    "mainWorkflowTEMPNodesRemainDisabled": true,
+    "mainWorkflowResponseGuardRemainsDisconnected": true,
+    "qdrantWriteNodeExecuted": false,
+    "qdrantPointUpsertPerformed": false,
+    "sourceRowsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantRecordsWritten": false,
+    "messagesSent": false,
+    "externalCalls": [
+      "Gemini embedding POST",
+      "Qdrant read-only search POST"
+    ],
+    "temporaryWorkflowEditsOrPins": false
+  },
+  "cleanup": {
+    "status": "NOT_REQUIRED",
+    "reason": "Read-only semantic query; no workflow graph edits, TEMP nodes, pins, or write-side operations were introduced. Post-run workflow versions and active states were re-read and unchanged."
+  },
+  "interpretation": "PASS for the declared top-3 target-rank criterion. Related diagnostic entries for Peugeot 207 and Samand ranked #2 and #3; adjacent/unrelated services followed at #4–#10. This is scoped evidence, not a universal precision guarantee."
+}
