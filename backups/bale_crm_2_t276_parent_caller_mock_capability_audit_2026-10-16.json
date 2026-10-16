@@ -1,0 +1,283 @@
+{
+  "inspectionDate": "2026-10-16",
+  "taskId": "T276",
+  "testId": "T276-PARENT-CALLER-MOCK-CAPABILITY-AUDIT",
+  "status": "PARTIAL_CONFIRMED_NO_SUPPORTED_ISOLATION_ROUTE",
+  "purpose": "Read-only inspection to determine whether the existing main workflow's Product/Service Execute Workflow callers can be safely mocked/pinned without reaching child HTTP gateways.",
+  "mainWorkflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+    "updatedAt": "2026-10-15T18:06:03.026Z",
+    "active": false,
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 72,
+    "connectionEdgeCount": 91,
+    "callerNodes": [
+      {
+        "name": "Call 'Service Lookup'",
+        "id": "7b66dfc5-967b-4329-b27f-106a44f36c4e",
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "disabled": false,
+        "workflowTarget": {
+          "__rl": true,
+          "value": "gONgzHHGqdCHDDge",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gONgzHHGqdCHDDge",
+          "cachedResultName": "Service Lookup"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "hasMockOrStubParameter": false
+      },
+      {
+        "name": "Call 'Product Lookup'",
+        "id": "979ad04e-72ae-43f4-9436-42fc5018b531",
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "disabled": false,
+        "workflowTarget": {
+          "__rl": true,
+          "mode": "id",
+          "value": "=Sos2bwKzNFh1Bnoq"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "hasMockOrStubParameter": false
+      },
+      {
+        "name": "Call 'Service Lookup'1",
+        "id": "5cb816ac-e7e8-49f4-a876-646af24fec45",
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "disabled": false,
+        "workflowTarget": {
+          "__rl": true,
+          "value": "gONgzHHGqdCHDDge",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gONgzHHGqdCHDDge",
+          "cachedResultName": "Service Lookup"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "hasMockOrStubParameter": false
+      },
+      {
+        "name": "Call 'Product Lookup'1",
+        "id": "44855ebc-c7b5-40d8-b787-f2e86f666792",
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "disabled": false,
+        "workflowTarget": {
+          "__rl": true,
+          "mode": "id",
+          "value": "=Sos2bwKzNFh1Bnoq"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "hasMockOrStubParameter": false
+      }
+    ]
+  },
+  "childWorkflows": {
+    "productLookup": {
+      "id": "Sos2bwKzNFh1Bnoq",
+      "name": "Product Lookup",
+      "versionId": "9e6bb409-6817-4dc2-808e-57a23374ea17",
+      "updatedAt": "2026-10-11T08:27:24.438Z",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 4,
+      "gateway": {
+        "name": "HTTP Product Search Gateway",
+        "id": "ea15d0f6-af10-446c-b3dd-4a061fb5c998",
+        "type": "n8n-nodes-base.httpRequest",
+        "disabled": false,
+        "method": "POST",
+        "url": "https://desktop-60tp8ff.tail10f800.ts.net/webhook/product-search",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 1000,
+        "body": "={{ {\n  mode: \"search\",\n  query: $json.query,\n  filters: $json.filters,\n  user_id: $json.user_id,\n  lookup_type: $json.lookup_type\n} }}"
+      }
+    },
+    "serviceLookup": {
+      "id": "gONgzHHGqdCHDDge",
+      "name": "Service Lookup",
+      "versionId": "fbeba63d-bd10-4be1-8fd1-b7c3d2f6c17d",
+      "updatedAt": "2026-10-11T08:23:34.527Z",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 4,
+      "gateway": {
+        "name": "HTTP Service Search Gateway",
+        "id": "d739eaba-9312-40d8-8d38-6d359b35fbe3",
+        "type": "n8n-nodes-base.httpRequest",
+        "disabled": false,
+        "method": "POST",
+        "url": "https://desktop-60tp8ff.tail10f800.ts.net/webhook/service-search",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 1000,
+        "body": "={{ {\n  mode: \"search\",\n  domain: \"service\",\n  query: $json.query,\n  filters: $json.filters,\n  user_id: $json.user_id,\n  lookup_type: \"service_search\"\n} }}"
+      }
+    },
+    "crmLookup": {
+      "id": "gYngKOS3UiiGj9l2",
+      "name": "CRM Lookup",
+      "versionId": "3c6909b5-dba0-4b9f-989d-1d3c23d31f9c",
+      "active": false,
+      "nodeCount": 4,
+      "externalNodes": [
+        {
+          "name": "Load CRM Records",
+          "type": "n8n-nodes-base.googleSheets",
+          "disabled": false
+        }
+      ]
+    }
+  },
+  "testPinPreparation": {
+    "coverage": {
+      "withSchemaFromExecution": 0,
+      "withSchemaFromDefinition": 0,
+      "withoutSchema": 17,
+      "skipped": 53,
+      "total": 70
+    },
+    "nodesWithoutSchema": [
+      "Load Business Profile",
+      "Groq Chat Model",
+      "Groq Chat Model1",
+      "Groq Chat Model2",
+      "Groq Chat product",
+      "Groq Chat crm",
+      "Groq Chat service",
+      "Load Customer State",
+      "Groq Chat Model3",
+      "Groq Chat CRM Assist",
+      "Groq Chat CRM 2",
+      "Groq - Customer State [GPT-OSS-120B]",
+      "Groq - CRM Questions [GPT-OSS-120B]",
+      "Groq - Product Evidence [GPT-OSS-120B]",
+      "Groq - Service Evidence [GPT-OSS-120B]",
+      "Groq - Response Strategy [GPT-OSS-120B]",
+      "Groq - Response Writer [GPT-OSS-120B]"
+    ],
+    "callerNodesReportedUnderNodesSkipped": [
+      "Call 'Product Lookup'",
+      "Call 'Product Lookup'1",
+      "Call 'Service Lookup'",
+      "Call 'Service Lookup'1"
+    ],
+    "meaning": "The exposed prepare_test_pin_data contract says nodesSkipped execute normally and do not get simulated outputs. The parent Execute Workflow callers are therefore not isolated by normal parent test preparation."
+  },
+  "executeWorkflowNodeTypeCapability": {
+    "nodeType": "n8n-nodes-base.executeWorkflow",
+    "nodeTypeVersion": "1.3",
+    "supportedParameters": [
+      "source",
+      "workflowId",
+      "workflowPath",
+      "workflowJson",
+      "workflowUrl",
+      "workflowInputs",
+      "mode",
+      "options.waitForSubWorkflow"
+    ],
+    "nativeMockOrPinnedChildOutputOption": false,
+    "assessment": "The available node schema exposes target-workflow/input/transport options, but no mock response or pinned-output parameter. Redirecting workflowJson or workflowId would require a workflow definition mutation/new test target, which the current task explicitly disallows."
+  },
+  "existingSyntheticHarness": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "versionId": "852efd9d-9018-45dc-ba98-5d41e70a576f",
+    "active": false,
+    "nodeCount": 23,
+    "executeWorkflowNodeCount": 0,
+    "httpRequestNodeCount": 0,
+    "googleSheetsNodeCount": 0,
+    "qdrantOrSenderNodeCount": 0,
+    "description": "Isolated draft-only Answer System integration harness copied from live answer-stage nodes/prompts. Uses only synthetic product/service records; no Sheets, CRM, Qdrant, subworkflow lookups, or messaging nodes."
+  },
+  "otherToolChecks": {
+    "wholeWorkflowTestTool": "test_workflow only accepts workflowId, pinData, triggerNodeName; no per-node execute or safe child-call override is provided.",
+    "wholeWorkflowExecuteTool": "execute_workflow accepts workflowId, executionMode, inputs; no node target or per-call mock override is provided.",
+    "workflowSearch": {
+      "queryCaller": "0 results",
+      "queryMock": "0 results",
+      "queryT276": "0 results",
+      "querySyntheticMatches": [
+        "TEMP T-086 Answer System Integration (synthetic)",
+        "TEMP - Groq Credential Smoke Test (inactive)",
+        "TEMP - Groq Model Benchmark (inactive)"
+      ]
+    },
+    "recentExecutionsAfterPriorCheckpoint": {
+      "mainAfter": "2026-10-15T18:06:03Z",
+      "mainCount": 0,
+      "productIndexerAfter": "2026-10-15T19:15:00Z",
+      "productIndexerCount": 0,
+      "productLookupAfter": "2026-10-15T19:15:00Z",
+      "productLookupCount": 0,
+      "serviceLookupAfter": "2026-10-15T19:15:00Z",
+      "serviceLookupCount": 0
+    }
+  },
+  "conclusion": {
+    "supportedSafeParentCallerHarnessFound": false,
+    "safeToInvokeParentProductOrServiceCaller": false,
+    "risk": "A parent test would execute the configured child workflows normally. Product Lookup and Service Lookup each contain a live HTTP POST to their configured search gateway; retries are enabled. CRM caller routes are deferred/out-of-scope and the CRM child contains a Google Sheets read.",
+    "disposition": "Keep R-276 PARTIAL. Do not execute parent workflow callers, do not supply attempted pinData for Execute Workflow nodes, and do not mutate any caller/child workflow to point at a mock.",
+    "nextSafeAction": "Wait until a supported n8n mock/pin boundary or separately authorized isolated harness exists. Until then, no further runtime test is justified under the current no-new-test-node/no-architecture-change scope."
+  },
+  "safety": {
+    "allInspectionsReadOnly": true,
+    "workflowDefinitionsChanged": false,
+    "workflowExecutedDuringThisAudit": false,
+    "httpRequestsMadeDuringThisAudit": false,
+    "sheetsReadOrWrittenDuringThisAudit": false,
+    "qdrantReadOrWrittenDuringThisAudit": false,
+    "crmReadOrWrittenDuringThisAudit": false,
+    "messagesSent": false,
+    "workflowActivatedOrPublished": false
+  }
+}
