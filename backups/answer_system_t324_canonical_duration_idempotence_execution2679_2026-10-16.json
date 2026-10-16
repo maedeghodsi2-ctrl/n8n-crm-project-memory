@@ -1,0 +1,144 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-324",
+  "status": "PASS — canonical unresolved idempotence",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2679",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-16T16:06:48.216Z",
+    "stoppedAt": "2026-10-16T16:06:48.868Z"
+  },
+  "snapshotPath": "backups/answer_system_t324_canonical_duration_idempotence_pretest_snapshot_2026-10-16.json",
+  "hypothesis": "When Writer already emits canonical service_duration for an explicitly requested missing Duration, the current Guard should retain exactly one such item and continue to disclose known Availability without borrowing a different service's duration.",
+  "input": {
+    "user_id": "synthetic-t319",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، آیا سرویس ارائه می‌شود و مدت انجامش چقدر است؟"
+  },
+  "records": [
+    {
+      "Service_ID": 6701,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Availability": "موجود",
+      "Duration": null
+    },
+    {
+      "Service_ID": 6702,
+      "Name": "تعویض فیلتر هوا",
+      "Availability": null,
+      "Duration": "15 دقیقه"
+    }
+  ],
+  "pinnedWriterOutput": {
+    "answer": "سرویس تعویض روغن موتور 5W30 برای پژو 206 موجود است. اطلاعات مربوط به مدت زمان انجام سرویس در داده‌های موجود یافت نشد.",
+    "answer_status": "partial",
+    "covered_requests": [
+      {
+        "request_part": "availability",
+        "domain": "service"
+      }
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration information not available for Service_ID 6701"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ]
+  },
+  "observed": {
+    "answer": "سرویس تعویض روغن موتور 5W30 برای پژو 206 موجود است. اطلاعات مربوط به مدت زمان انجام سرویس در داده‌های موجود یافت نشد.",
+    "answer_status": "partial",
+    "covered_requests": [
+      {
+        "request_part": "availability",
+        "domain": "service"
+      }
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration information not available for Service_ID 6701"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "acceptance": [
+    {
+      "criterion": "Availability answered only from selected 6701",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No 15-minute duration from unrelated 6702",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Exactly one canonical service_duration unresolved",
+      "result": "PASS"
+    },
+    {
+      "criterion": "answer_status partial; Guard review_required",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Missing-duration diagnostic and check preserved",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Pinned upstreams only; no model/API/I-O execution",
+      "result": "PASS"
+    }
+  ],
+  "cleanup": {
+    "harnessFixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodes": 23,
+    "harnessGraphAndNodeMetadataUnchanged": true,
+    "unsafeNodes": [],
+    "mainWorkflowExecuted": false,
+    "mainWorkflowVersionId": "b3bb22ac-0737-4796-b408-ddf744d5f3e4",
+    "mainWorkflowActive": false,
+    "mainWorkflowActiveVersionId": null,
+    "messagesSent": 0,
+    "externalReadsOrWrites": 0
+  },
+  "limitation": "This validates Guard behavior on synthetic pinned upstream outputs; it does not measure live model quality."
+}
