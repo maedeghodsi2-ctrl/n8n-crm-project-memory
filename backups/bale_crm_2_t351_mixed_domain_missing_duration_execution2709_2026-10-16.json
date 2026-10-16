@@ -1,0 +1,110 @@
+{
+  "test_id": "T-351",
+  "date": "2026-10-16",
+  "title": "Mixed-domain symmetric negative control: selected service Duration missing",
+  "verdict": "FAIL_EVIDENCE_FIELDS_EMPTY",
+  "execution_id": "2709",
+  "execution_status": "success",
+  "assertions": {
+    "answerIncludesKnownInventory": true,
+    "answerIncludesAvailableService": true,
+    "noUnrelatedDurationBorrow": true,
+    "onlyServiceDurationUnresolved": true,
+    "durationNotCovered": true,
+    "productInventoryEvidenceFieldMissing": true,
+    "serviceAvailabilityEvidenceFieldMissing": false,
+    "noUnrelatedS2Evidence": true,
+    "partialReviewRequired": true,
+    "noExternalIO": true
+  },
+  "pass_count": 9,
+  "assertion_count": 10,
+  "output": {
+    "answer": "موجودی دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در اطلاعات موجود نیست و نمی‌توان تأیید کرد.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory",
+      "service_availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T351-P1"
+        ],
+        "fields": []
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T351-S1"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "upstream": {
+    "strategy_output": "{\n  \"agent_role\": \"response_strategy\",\n  \"objective\": \"answer\",\n  \"sections_to_cover\": [\n    {\n      \"request_part\": \"inventory\",\n      \"domain\": \"product\",\n      \"evidence_record_ids\": [\"SYNTH-T351-P1\"]\n    },\n    {\n      \"request_part\": \"service_availability\",\n      \"domain\": \"service\",\n      \"evidence_record_ids\": [\"SYNTH-T351-S1\"]\n    }\n  ],\n  \"selected_product_ids\": [],\n  \"selected_service_ids\": [\"SYNTH-T351-S1\"],\n  \"ask_question\": null,\n  \"deferred_question_field_keys\": [],\n  \"response_tone\": \"professional\",\n  \"response_length\": \"short\",\n  \"greeting_enabled\": false,\n  \"emoji_enabled\": false,\n  \"offer_help\": false,\n  \"sales_intensity\": \"none\",\n  \"human_handoff\": false,\n  \"answer_status\": \"complete\",\n  \"unresolved_requests\": [],\n  \"memory_update_candidates\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\"SYNTH-T351-P1\"],\n      \"fields\": []\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\"SYNTH-T351-S1\"],\n      \"fields\": []\n    }\n  ],\n  \"diagnostic_codes\": []\n}",
+    "writer_output": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"موجودی دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در اطلاعات موجود نیست و نمی‌توان تأیید کرد.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"inventory\",\n    \"service_availability\"\n  ],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\n        \"SYNTH-T351-P1\"\n      ],\n      \"fields\": []\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T351-S1\"\n      ],\n      \"fields\": []\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}"
+  },
+  "run_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "root_cause": "The Response Strategy Agent itself emitted evidence objects with fields=[] for both the product and selected service. The Guard correctly preserved the supported answer/ledger but the candidate did not reconstruct empty evidence fields. Therefore T-351 cannot pass evidence traceability as authored; it does not establish that the unresolved-duration ledger handling failed.",
+  "pretest_snapshot": "backups/bale_crm_2_t351_mixed_domain_missing_duration_pretest_2026-10-16.json",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveVersionUnchanged": true
+  }
+}
