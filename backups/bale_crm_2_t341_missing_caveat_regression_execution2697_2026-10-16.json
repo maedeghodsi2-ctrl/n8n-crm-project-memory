@@ -1,0 +1,162 @@
+{
+  "test_id": "T-341",
+  "title": "Patched Guard adds canonical caveat when Writer provides none",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2697",
+  "execution_status": "success",
+  "pass_count": 19,
+  "assertion_count": 19,
+  "assertions": {
+    "executionSuccess": true,
+    "patchedMainGuardUsed": true,
+    "contextContainsTarget": true,
+    "writerHadNoCoverageCaveat": true,
+    "guardAddsExactlyOneCanonicalCaveat": true,
+    "inventoryFourReported": true,
+    "inventoryCovered": true,
+    "noPriceCurrencyUnresolved": true,
+    "unresolvedEmpty": true,
+    "answerPartial": true,
+    "guardReviewRequired": true,
+    "retrievalDisclosureDiagnostic": true,
+    "requiredIncompleteDiagnostic": true,
+    "retrievalDisclosureCheck": true,
+    "evidenceTargetInventory": true,
+    "priceCurrencyNotMentioned": true,
+    "noAvailabilityClaim": true,
+    "noQuestionAsked": true,
+    "noExternalBusinessIOExecuted": true
+  },
+  "output": {
+    "answer": "موجودی ثبت‌شده دفتر طراحی A3 برابر با ۴ عدد است.\n\nنتایج کالا کامل نیستند؛ ممکن است بعضی گزینه‌ها یا جزئیات درخواستی در نتایج پوشش داده نشده باشند.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T341-A"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "required_retrieval_incomplete",
+        "domain": "product",
+        "status": "partial"
+      },
+      {
+        "code": "retrieval_status_disclosure_added",
+        "domain": "product",
+        "status": "partial"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_disclosed",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "writer": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "موجودی ثبت‌شده دفتر طراحی A3 برابر با ۴ عدد است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "inventory"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T341-A"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "product_evidence": {
+    "agent_role": "product_evidence",
+    "retrieval_status": "partial",
+    "coverage": {
+      "result_count": 2,
+      "included_count": 1,
+      "truncated": true
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T341-A",
+        "name": "دفتر طراحی A3",
+        "facts": {
+          "Inventory": 4
+        },
+        "evidence_fields": [
+          "Inventory"
+        ]
+      }
+    ],
+    "comparison": {
+      "requested": false,
+      "criterion": "unknown",
+      "safe_to_rank": false
+    },
+    "limitations": [],
+    "reason_codes": []
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Skip Service Evidence",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainVersionRemainsPatched": true,
+    "mainGuardPatchPreserved": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainTopologyUnchanged": true,
+    "mainNodeCountUnchanged": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveUnchanged": true
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t341_missing_caveat_regression_pretest_2026-10-16.json",
+  "patch_pretest_snapshot": "backups/bale_crm_2_t340_disclosure_dedupe_prepatch_2026-10-16.json",
+  "note": "The updated matcher avoids duplicate disclosure when Writer supplied a caveat (T-340 retest) and preserves canonical disclosure when Writer supplied none (T-341)."
+}
