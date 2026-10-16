@@ -166,7 +166,7 @@
   "cleanup": {
     "harnessFixtureRestoredExactly": true,
     "harnessGuardRestoredExactly": true,
-    "harnessInactive": false,
+    "harnessInactive": true,
     "harnessActiveVersionId": null,
     "harnessNodes": 23,
     "harnessGraphAndNodeMetadataUnchanged": true,
