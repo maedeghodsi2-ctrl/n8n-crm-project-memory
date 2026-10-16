@@ -1,0 +1,57 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-298",
+  "kind": "published_active_version_negative_query_test",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2643",
+  "status": "PASS_expected_rejection",
+  "executionModeRequested": "production",
+  "executionModeReported": "webhook",
+  "startedAt": "2026-10-16T09:50:17.458Z",
+  "stoppedAt": "2026-10-16T09:50:17.600Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "  ",
+    "filters": {},
+    "user_id": null
+  },
+  "expected": "Reject whitespace-only query before embedding or Qdrant requests.",
+  "actual": {
+    "error": "Retrieval search requires a non-empty query. [line 1]",
+    "nodesExecuted": [
+      {
+        "name": "Webhook",
+        "status": "success"
+      },
+      {
+        "name": "Default Data Loader1",
+        "status": "error"
+      }
+    ],
+    "HTTP_Gemini_executed": false,
+    "HTTP_Qdrant_Product_Search_executed": false,
+    "HTTP_Qdrant1_executed": false
+  },
+  "safety": {
+    "indexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "indexerDraftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "triggerCount": 0,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true
+    },
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantPointWrite": false,
+    "messagesSent": false,
+    "workflowDefinitionChangedDuringTheseRuns": false
+  }
+}

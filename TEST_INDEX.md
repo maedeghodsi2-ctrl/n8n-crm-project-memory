@@ -1,3 +1,15 @@
+## Latest checkpoint — T-297–T-303 active Product Indexer verification (2026-10-16)
+
+- T-297 / Execution 2642 — PASS (published active version, Product car+price filters; three in-range IDs; no upsert). Tool timeout was reconciled by recent-execution search; no retry.
+- T-298 / Execution 2643 — PASS (expected rejection): whitespace-only query rejected by Loader; no HTTP node.
+- T-299 / Execution 2644 — PASS (expected rejection): unsupported domain rejected by Loader; no HTTP node.
+- T-300 / Execution 2645 — PASS (published active version, Service exact car): Service_ID=2048 #1/10, all returned cars matched, no upsert.
+- T-301 / Execution 2646 — PASS (published active version, exact Product_ID=1015): one result, no upsert.
+- T-302 / Execution 2647 — PASS (published active version, exact Service_ID=2048): one result, no upsert.
+- T-303 / Execution 2648 — PASS (expected rejection): malformed numeric filter rejected before HTTP.
+- Active version: `38f32a65-5c5e-456c-b565-893d197fc7e6`; draft: `bd050675-c316-4084-aebf-480bf446ae15`. Six draft-vs-active node entries and edge differences remain; draft was not published. Prepatch snapshot: `backups/product_indexer_t295_numeric_whitespace_prepatch_2026-10-16.json`.
+- Next canonical Test ID: **T-304**. R-276 remains PARTIAL; R-278 remains BLOCKED.
+
 ## Latest checkpoint — T-292–T-296 (2026-10-16)
 
 - **T-292 / Execution 2636 — PASS:** Product Search Webhook rejected `mode=index`; only trigger and validator ran.

@@ -1,0 +1,116 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-300",
+  "kind": "published_active_version_live_service_search",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2645",
+  "status": "PASS_scoped",
+  "executionModeRequested": "production",
+  "executionModeReported": "webhook",
+  "startedAt": "2026-10-16T09:51:56.740Z",
+  "stoppedAt": "2026-10-16T09:51:58.099Z",
+  "input": {
+    "mode": "search",
+    "domain": "service",
+    "query": "چراغ چک پژو 206 روشن شده؛ برای پیدا کردن علت خطای خودرو چه خدمتی لازم است؟",
+    "filters": {
+      "car": "پژو 206"
+    },
+    "user_id": null
+  },
+  "actual": {
+    "nodesExecuted": [
+      "Webhook",
+      "Default Data Loader1",
+      "Product Operation Switch",
+      "HTTP Gemini",
+      "HTTP Qdrant Product Search",
+      "Parse Product Search Results"
+    ],
+    "statusByNode": {
+      "Webhook": "success",
+      "Default Data Loader1": "success",
+      "Product Operation Switch": "success",
+      "HTTP Gemini": "success",
+      "HTTP Qdrant Product Search": "success",
+      "Parse Product Search Results": "success",
+      "HTTP Qdrant1": "not executed"
+    },
+    "loader": {
+      "operation": "search",
+      "domain": "service",
+      "collection": "services",
+      "filters": {
+        "car": "پژو 206"
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Car",
+            "match": {
+              "value": "پژو 206"
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "status": "ok",
+      "elapsedSeconds": 0.038693531,
+      "count": 10,
+      "results": [
+        {
+          "rank": 1,
+          "Service_ID": 2048,
+          "Name": "دیاگ خودرو",
+          "Car": "پژو 206",
+          "score": 0.8438859
+        },
+        {
+          "rank": 2,
+          "Service_ID": 2042,
+          "Name": "سرویس دوره‌ای",
+          "Car": "پژو 206",
+          "score": 0.7618329
+        },
+        {
+          "rank": 3,
+          "Service_ID": 2045,
+          "Name": "بازدید سیستم ترمز",
+          "Car": "پژو 206",
+          "score": 0.76105607
+        }
+      ]
+    },
+    "parser": {
+      "count": 10,
+      "allRecordsMatchCarFilter": true
+    },
+    "qdrantUpsertExecuted": false,
+    "searchValidatorNodePresentInRunData": false
+  },
+  "limits": [
+    "Only top three results are stored compactly in this artifact; complete results exist in Execution 2645. Test proves this one active-version service search and filter, not universal ranking."
+  ],
+  "safety": {
+    "indexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "indexerDraftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "triggerCount": 0,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true
+    },
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantPointWrite": false,
+    "messagesSent": false,
+    "workflowDefinitionChangedDuringTheseRuns": false
+  }
+}

@@ -1,3 +1,15 @@
+## Latest checkpoint — T-297–T-303 active Product Indexer verification (2026-10-16)
+
+- **T-297 / Execution 2642 — PASS (active version, Product):** explicit `mode=search`, exact `Car="پژو 206"`, price 1,000,000–1,400,000; IDs 1001/1006/1005 returned within bounds, `HTTP Qdrant1` absent. The initial tool call timed out, but exact recent-execution search found Execution 2642; it was inspected once and not retried.
+- **T-298 / Execution 2643 — PASS (expected rejection, active version):** whitespace-only query rejected by `Default Data Loader1` before HTTP.
+- **T-299 / Execution 2644 — PASS (expected rejection, active version):** unsupported `policy_catalog` domain rejected before HTTP.
+- **T-300 / Execution 2645 — PASS (active version, Service):** exact car filter returned 10 services; Service_ID=2048 ranked #1/10, all returned cars matched Peugeot 206, no upsert.
+- **T-301 / Execution 2646 — PASS (active version, Product_ID):** exact ID 1015 returned one record; no upsert.
+- **T-302 / Execution 2647 — PASS (active version, Service_ID):** exact ID 2048 returned one record; no upsert.
+- **T-303 / Execution 2648 — PASS (expected rejection, active version):** invalid numeric price filter rejected at Loader before HTTP.
+- Product Indexer draft `bd050675-c316-4084-aebf-480bf446ae15` and active `38f32a65-5c5e-456c-b565-893d197fc7e6` differ in four shared-node parameter sets, two draft-only validator nodes, and graph edges. Draft also changes `HTTP Qdrant1` PUT URL/body. **Do not publish the entire draft** to deploy only the T-295 regex fix. The active loader defaults to `index` when mode/operation is absent; no such request was tested.
+- Main `bale_crm 2` remains unchanged at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes; TEMP nodes disabled. No indexing/upsert, writes, activation/publication, or messages occurred.
+
 ## Latest checkpoint — T-294–T-296 numeric normalization regression and draft safety (2026-10-16)
 
 - **T-294 / Execution 2638 — PASS (numeric normalization scope):** Persian digits plus Persian thousands separators normalized to numeric price bounds `gte=1000000`, `lte=1400000`; search returned Product IDs 1001/1006/1005 with prices within bounds. Query relevance was not the assertion.

@@ -1,0 +1,89 @@
+{
+  "capturedDate": "2026-10-16",
+  "kind": "read_only_active_vs_draft_workflow_delta_audit",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "name": "Product Indexer",
+  "activeVersion": {
+    "versionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "active": true,
+    "nodeCount": 13,
+    "edgeCount": 12,
+    "connectionSourceCount": 10
+  },
+  "draftVersion": {
+    "versionId": "bd050675-c316-4084-aebf-480bf446ae15",
+    "active": true,
+    "nodeCount": 15,
+    "edgeCount": 14,
+    "connectionSourceCount": 12
+  },
+  "changedNodes": [
+    {
+      "name": "Default Data Loader1",
+      "change": "jsCode differs",
+      "activeCodeLength": 7537,
+      "draftCodeLength": 9800,
+      "bothHaveSearchBranch": true,
+      "bothHavePersianDigitNormalization": true,
+      "activeModeDefault": "index",
+      "draftModeDefault": "index"
+    },
+    {
+      "name": "HTTP Qdrant1",
+      "change": "url and jsonBody differ",
+      "activeUrl": "http://host.docker.internal:6333/collections/products/points",
+      "draftUrl": "={{ 'http://host.docker.internal:6333/collections/' + $('Default Data Loader1').item.json.collection + '/points' }}",
+      "activeJsonBodyLength": 789,
+      "draftJsonBodyLength": 1552,
+      "method": "PUT"
+    },
+    {
+      "name": "Product Search Webhook",
+      "change": "responseData parameter differs",
+      "activeResponseData": "firstEntryJson",
+      "draftResponseData": "not set"
+    },
+    {
+      "name": "Service Search Webhook",
+      "change": "responseData parameter differs",
+      "activeResponseData": "firstEntryJson",
+      "draftResponseData": "not set"
+    },
+    {
+      "name": "Validate Product Search Request",
+      "change": "draft-only node",
+      "draftEnabled": true
+    },
+    {
+      "name": "Validate Service Search Request",
+      "change": "draft-only node",
+      "draftEnabled": true
+    }
+  ],
+  "connectionChanges": {
+    "activeOnly": [
+      "Product Search Webhook -> Default Data Loader1",
+      "Service Search Webhook -> Default Data Loader1"
+    ],
+    "draftOnly": [
+      "Product Search Webhook -> Validate Product Search Request",
+      "Service Search Webhook -> Validate Service Search Request",
+      "Validate Product Search Request -> Default Data Loader1",
+      "Validate Service Search Request -> Default Data Loader1"
+    ],
+    "genericWebhookPath": "Webhook -> Default Data Loader1 is present and bypasses the draft-only dedicated Product/Service validators; active loader defaults mode/operation to index when both are absent.",
+    "switch": {
+      "searchOutput": 0,
+      "to": "HTTP Qdrant Product Search",
+      "indexOutput": 1,
+      "toIndex": "HTTP Qdrant1"
+    }
+  },
+  "decision": {
+    "publishDraftToDeployOneRegexFix": false,
+    "reason": "Publishing would also change the loader code, HTTP Qdrant1 PUT URL/body, dedicated webhook response settings, and validator routing. The generic Webhook path still directly feeds the loader, whose default mode is index. These graph/code differences have not received a full index-path safety acceptance test; index/upsert execution remains prohibited.",
+    "activeVersionChanged": false,
+    "indexingExecuted": false,
+    "qdrantPointsWritten": false
+  }
+}

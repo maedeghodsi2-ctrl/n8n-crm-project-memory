@@ -1,0 +1,76 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-302",
+  "kind": "active_service_exact_id_filter",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2647",
+  "status": "PASS_scoped",
+  "executionModeRequested": "production",
+  "executionModeReported": "webhook",
+  "startedAt": "2026-10-16T09:55:21.022Z",
+  "stoppedAt": "2026-10-16T09:55:22.359Z",
+  "input": {
+    "mode": "search",
+    "domain": "service",
+    "query": "چراغ چک روشن شده چه خدمتی لازم است؟",
+    "filters": {
+      "Service_ID": 2048
+    },
+    "user_id": null
+  },
+  "actual": {
+    "loader": {
+      "operation": "search",
+      "domain": "service",
+      "collection": "services",
+      "filters": {
+        "Service_ID": 2048
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Service_ID",
+            "match": {
+              "value": 2048
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "status": "ok",
+      "count": 1,
+      "results": [
+        {
+          "rank": 1,
+          "Service_ID": 2048,
+          "Name": "دیاگ خودرو",
+          "Car": "پژو 206",
+          "score": 0.7028945
+        }
+      ]
+    },
+    "parserCount": 1,
+    "HTTP_Qdrant1_executed": false
+  },
+  "safety": {
+    "indexerActiveVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "indexerDraftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantPointWrite": false,
+    "messagesSent": false,
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "triggerCount": 0,
+      "tempCallerTestTriggerDisabled": true,
+      "tempCallerTestInputDisabled": true
+    }
+  }
+}

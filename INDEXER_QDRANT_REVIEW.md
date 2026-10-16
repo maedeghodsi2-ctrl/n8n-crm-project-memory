@@ -1,3 +1,10 @@
+## Latest checkpoint — active webhook paths tested and draft release boundary (2026-10-16)
+
+- Active Product Indexer `38f32a65-5c5e-456c-b565-893d197fc7e6`: T-297/T-301 verified Product live search and Product_ID exact match; T-300/T-302 verified Service live search and Service_ID exact match. T-298/T-299/T-303 rejected blank query, unsupported domain and malformed numeric filter before HTTP. All successful search tests confirmed `HTTP Qdrant1` was absent from runData.
+- Draft `bd050675-c316-4084-aebf-480bf446ae15` differs from active in four shared-node parameter sets plus two draft-only validator nodes and their routing. `Default Data Loader1` code differs; `HTTP Qdrant1` PUT URL/body differs; both search webhooks' response settings differ. Full compact delta: `backups/product_indexer_active_vs_draft_delta_audit_2026-10-16.json`.
+- **Do not publish the draft just to deploy T-295's regex correction.** The change would also promote a different PUT/upsert mapping/body and graph routes. Active-version missing-mode/index behavior is NOT_TESTED because it could write points.
+- The active loader defaults to `index` when both mode and operation are absent. Search calls in this checkpoint explicitly used `mode=search`. The main workflow remains outside execution and unchanged.
+
 # Product Indexer / Qdrant Review — 2026-10-11
 
 ## Scope and live IDs
@@ -8,7 +15,7 @@
 - Main workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`
 
 ## Trigger and routing findings
-Product Indexer currently reports `active=true`, draft version `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`, 15 draft nodes and 3 webhook triggers. Active and draft differ in four node parameters: `Default Data Loader1`, `HTTP Qdrant1`, `Product Search Webhook`, and `Service Search Webhook`. Therefore the draft's current configuration is not what the active version is serving.
+Product Indexer currently reports `active=true`, draft version `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`, 15 draft nodes and 3 webhook triggers. Active and draft differ in four shared-node parameter sets (`Default Data Loader1`, `HTTP Qdrant1`, `Product Search Webhook`, and `Service Search Webhook`), plus two draft-only validator nodes and their routing edges. Therefore the draft's current configuration is not what the active version is serving.
 
 - `Product Lookup` calls `https://desktop-60tp8ff.tail10f800.ts.net/webhook/product-search`.
 - `Service Lookup` calls `https://desktop-60tp8ff.tail10f800.ts.net/webhook/service-search`.

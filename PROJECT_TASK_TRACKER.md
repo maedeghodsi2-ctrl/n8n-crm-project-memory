@@ -119,6 +119,14 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 | T-295: space-separated Latin numeric bounds | Retrieval numeric-filter normalization | DONE in draft (corrective retest; initial fail retained) | Execution 2639 exposed a regex defect; Execution 2640 passed after changing only the whitespace regex. Fix remains draft-only; prepatch snapshot stored. |
 | T-296: comma-grouped Latin numeric bounds | Retrieval numeric-filter normalization | DONE in draft (scoped live search) | Execution 2641 parsed bounds to 1,000,000–1,400,000 and returned three in-range records; no upsert. |
 
+| T-297: published active Product search with car + price filters | Retrieval Baseline C / deployed runtime coverage | DONE (scoped) | Execution 2642: explicit search; 3 results matched Peugeot 206 and numeric bounds; Qdrant upsert absent. |
+| T-298: active Loader rejects blank query | Search safety / deployed runtime | DONE (expected rejection) | Execution 2643 stopped in Loader before any HTTP node. |
+| T-299: active Loader rejects unsupported domain | Gate 12 bounded fail-closed behavior | DONE (expected rejection) | Execution 2644 rejected policy_catalog before HTTP; does not create an adapter. |
+| T-300: published active Service search with exact car | Retrieval Baseline C / deployed runtime coverage | DONE (scoped) | Execution 2645 returned ten Peugeot 206 services, target 2048 #1, no upsert. |
+| T-301: active Product_ID exact filter | Retrieval Baseline C / deployed runtime coverage | DONE (scoped) | Execution 2646 returned only Product_ID 1015; no upsert. |
+| T-302: active Service_ID exact filter | Retrieval Baseline C / deployed runtime coverage | DONE (scoped) | Execution 2647 returned only Service_ID 2048; no upsert. |
+| T-303: active invalid numeric filter rejection | Search safety / deployed runtime | DONE (expected rejection) | Execution 2648 rejected at Loader before HTTP. |
+
 ## Active test backlog
 
 | Priority | Next test / task | Goal mapping | Status | Definition of done |
