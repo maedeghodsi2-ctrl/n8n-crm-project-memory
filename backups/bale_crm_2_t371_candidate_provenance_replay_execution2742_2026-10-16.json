@@ -25,15 +25,17 @@
     "p2InventoryFieldScopedOut": false,
     "selectedServiceAvailabilityPreserved": true,
     "durationNotBorrowed": true,
-    "durationHasSingleCanonicalUnresolved": true,
-    "diagnosticsReproduceSnapshottedCandidate": true,
+    "durationHasSingleCanonicalUnresolved": false,
+    "diagnosticsReproduceSnapshottedCandidate": false,
     "noExternalIOPath": true,
     "cleanupExact": true
   },
-  "pass_count": 10,
+  "pass_count": 8,
   "assertion_count": 11,
   "failed_assertions": [
-    "p2InventoryFieldScopedOut"
+    "p2InventoryFieldScopedOut",
+    "durationHasSingleCanonicalUnresolved",
+    "diagnosticsReproduceSnapshottedCandidate"
   ],
   "final_output": {
     "answer": "دفتر طراحی A3 موجودی 4 عدد است. برای مداد رنگی 12 رنگ اطلاعات موجودی در داده‌های موجود نیست. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است، اما مدت زمان انجام سرویس در شواهد موجود نیست. مدت زمان انجام سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 چقدر است؟",
@@ -108,12 +110,10 @@
     "selectedServiceAvailabilitySupportedAndDurationMissing": true,
     "unrelatedDuration7NotBorrowed": true,
     "unresolvedDurationKeys": [
-      {
-        "request_part": "service_duration",
-        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
-      }
+      "مدت زمان سرویس تعویض روغن موتور",
+      "service_duration"
     ],
-    "provenanceMismatch": "The T-367 result artifact's unsupported_evidence_fields_removed diagnostic does not reproduce from this exact 87,599-character candidate; fresh runData shows P2 remains grouped with Inventory evidence. Do not promote this candidate."
+    "provenanceMismatch": "T-367 artifact said unsupported_evidence_fields_removed, but its exact candidate code lacks this literal and fresh Execution 2742 did not emit it. The P2 Inventory evidence remains incorrectly grouped; unresolved duration has both the descriptive Persian key and service_duration. These invalidate promotion of this candidate."
   },
   "cleanup": {
     "originalFixtureRestoredExactly": true,
