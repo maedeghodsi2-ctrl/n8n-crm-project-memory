@@ -1,0 +1,98 @@
+{
+  "test_id": "T-356",
+  "date": "2026-10-16",
+  "title": "Positive control: supported product Inventory and complete selected-service evidence",
+  "verdict": "FAIL",
+  "execution_id": "2716",
+  "execution_status": "success",
+  "assertions": {
+    "inventory4Reported": true,
+    "selectedAvailabilityReported": true,
+    "selectedDuration30Reported": true,
+    "unrelatedDuration7NotBorrowed": true,
+    "inventoryCovered": true,
+    "serviceAvailabilityAndDurationCovered": true,
+    "unresolvedEmpty": true,
+    "productInventoryEvidenceSourceBacked": true,
+    "serviceEvidenceSelectedAndBothFields": true,
+    "completeAndGuardPassed": true,
+    "noInventoryRedactionDiagnostics": true,
+    "noExternalIO": false
+  },
+  "pass_count": 11,
+  "assertion_count": 12,
+  "final_output": {
+    "answer": "موجودی ثبت‌شده دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور 5W30 برای پژو 206 موجود است و مدت انجام آن 30 دقیقه است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "inventory",
+      "service_availability",
+      "service_duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T353-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T353-S1"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Customer State & Style Analyst",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pretest_snapshot": "backups/bale_crm_2_t356_positive_inventory_service_pretest_2026-10-16.json",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "harnessVersionId": "4fc39e85-da93-4715-92f5-44ca76aa2452",
+    "mainVersionUnchanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainGuardLength": 75083,
+    "indexerDraftUnchanged": true,
+    "indexerActiveVersionUnchanged": true,
+    "indexerStillActive": true
+  }
+}
