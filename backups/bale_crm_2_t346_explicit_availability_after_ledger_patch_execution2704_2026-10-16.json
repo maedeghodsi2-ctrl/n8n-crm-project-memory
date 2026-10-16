@@ -1,0 +1,110 @@
+{
+  "test_id": "T-346",
+  "date": "2026-10-16",
+  "title": "Explicit selected-service Availability remains covered after T-345 ledger patch",
+  "verdict": "PASS",
+  "execution_id": "2704",
+  "execution_status": "success",
+  "pass_count": 13,
+  "assertion_count": 13,
+  "assertions": {
+    "executionSuccess": true,
+    "candidateGuardExact": true,
+    "selectedRowHasPositiveAvailabilityAndDuration": true,
+    "answerSaysAvailable": true,
+    "answerSaysDuration": true,
+    "availabilityCovered": true,
+    "durationCovered": true,
+    "unresolvedEmpty": true,
+    "answerComplete": true,
+    "guardPassed": true,
+    "evidenceSameSelectedRecordAndFields": true,
+    "noBookingOrCompletionClaim": true,
+    "noExternalIo": true
+  },
+  "output": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن 30 دقیقه می‌باشد.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "availability",
+      "duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T343-S"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Skip Product Evidence",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pretest_snapshot": "backups/bale_crm_2_t346_positive_availability_regression_pretest_2026-10-16.json",
+  "candidate_patch": {
+    "appliedToMainDraft": true,
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "previousVersion": "ecea3352-c044-4d2f-856b-dbbedbf5b86e",
+    "newVersion": "d2f56b13-4fd7-40cb-9e98-db6e9835092d",
+    "oldGuardCodeLength": 70717,
+    "newGuardCodeLength": 74121,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "noGraphOrNodeNamesChanged": true
+  },
+  "T345_negative_control": "backups/bale_crm_2_t345_service_availability_ledger_fix_execution2703_2026-10-16.json",
+  "cleanup": {
+    "mainPatchInstalled": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainVersionChangedFromPrepatch": true,
+    "mainNodeCountUnchanged": true,
+    "mainConnectionSourceCountUnchanged": true,
+    "mainGraphConnectionsUnchanged": true,
+    "mainNodeNamesUnchanged": true,
+    "harnessFixtureRestoredExact": true,
+    "harnessReducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "indexerDraftUnchanged": true,
+    "indexerActiveVersionUnchanged": true,
+    "indexerStillActive": true
+  },
+  "note": "Validated the candidate against both T-344's missing-Availability negative case (T-345 PASS 13/13) and T-343's explicit-Availability positive control (T-346 PASS). Only the existing Response Guard code in the inactive main draft changed; no nodes/connections changed. The synthetic harness fixture and reduced Guard were restored exactly. No main/caller execution or external business-data I/O."
+}
