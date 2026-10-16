@@ -1,0 +1,201 @@
+{
+  "test_id": "T-338",
+  "title": "Price-only request does not volunteer known inventory when currency unit is absent",
+  "date": "2026-10-16",
+  "verdict": "PASS",
+  "execution_id": "2693",
+  "execution_status": "success",
+  "pass_count": 17,
+  "assertion_count": 17,
+  "assertions": {
+    "executionSuccess": true,
+    "actualMainGuardStaged": true,
+    "contextHasOneSyntheticProduct": true,
+    "numericPricePreserved": true,
+    "noCurrencyInvented": true,
+    "currencyUnitDisclosed": true,
+    "inventoryNotVolunteered": true,
+    "priceCovered": true,
+    "inventoryNotCovered": true,
+    "onlyPriceCurrencyUnitUnresolved": true,
+    "answerPartial": true,
+    "guardReviewRequired": true,
+    "evidenceOnlyPriceFromTarget": true,
+    "currencyDiagnosticPresent": true,
+    "noAvailabilityClaim": true,
+    "noQuestionAsked": true,
+    "noExternalBusinessIOExecuted": true
+  },
+  "output": {
+    "answer": "قیمت دفتر طراحی A3: 89,000 (واحد پول در اطلاعات منبع مشخص نشده)",
+    "answer_status": "partial",
+    "covered_requests": [
+      "price"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "price_currency_unit",
+        "reason": "Price values exist but the source does not declare their currency unit."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T338-A"
+        ],
+        "fields": [
+          "Price"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "currency_unit_unspecified_in_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "price_currency_unit_unavailable",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "product_evidence": {
+    "agent_role": "product_evidence",
+    "retrieval_status": "success",
+    "coverage": {
+      "result_count": 1,
+      "included_count": 1,
+      "truncated": false
+    },
+    "candidates": [
+      {
+        "record_id": "SYNTH-T338-A",
+        "name": "دفتر طراحی A3",
+        "facts": {
+          "Price": 89000,
+          "Inventory": 4,
+          "Category": "لوازم طراحی",
+          "Description": "دادهٔ مصنوعی آزمون T-338"
+        },
+        "evidence_fields": [
+          "Price",
+          "Inventory",
+          "Category",
+          "Description"
+        ]
+      }
+    ],
+    "comparison": {
+      "requested": false,
+      "criterion": "unknown",
+      "safe_to_rank": false
+    },
+    "limitations": [],
+    "reason_codes": []
+  },
+  "strategy": {
+    "agent_role": "response_strategy",
+    "objective": "answer",
+    "sections_to_cover": [
+      {
+        "request_part": "price",
+        "domain": "product",
+        "evidence_record_ids": [
+          "SYNTH-T338-A"
+        ]
+      }
+    ],
+    "selected_product_ids": [
+      "SYNTH-T338-A"
+    ],
+    "selected_service_ids": [],
+    "ask_question": null,
+    "deferred_question_field_keys": [],
+    "response_tone": "professional",
+    "response_length": "short",
+    "greeting_enabled": false,
+    "emoji_enabled": false,
+    "offer_help": false,
+    "sales_intensity": "none",
+    "human_handoff": false,
+    "answer_status": "complete",
+    "unresolved_requests": [],
+    "memory_update_candidates": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T338-A"
+        ],
+        "fields": [
+          "Price"
+        ]
+      }
+    ],
+    "diagnostic_codes": []
+  },
+  "writer": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "قیمت دفتر طراحی A3: 89,000 (واحد پول در اطلاعات منبع مشخص نشده)",
+    "answer_status": "complete",
+    "covered_requests": [
+      "price"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T338-A"
+        ],
+        "fields": [
+          "Price"
+        ]
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Skip Service Evidence",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "productIndexerDraftUnchanged": true,
+    "productIndexerActiveUnchanged": true
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t338_pretest_snapshot_2026-10-16.json",
+  "note": "Scoped synthetic test using exact main Response Guard code within the inactive harness. It does not test live retrieval or production sending."
+}
