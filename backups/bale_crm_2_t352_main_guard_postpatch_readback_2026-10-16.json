@@ -1,0 +1,71 @@
+{
+  "checkpoint_id": "T-352-main-guard-patch-readback",
+  "date": "2026-10-16",
+  "result": "PATCH_INSTALLED_DRAFT_ONLY_NO_MAIN_EXECUTION",
+  "main_workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "versionId": "4b93508f-2219-4e1e-9df7-bb8d7639c9e1",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "connectionSourceCount": 71,
+    "guardCodeLength": 75083
+  },
+  "prior_main_version": "d2f56b13-4fd7-40cb-9e98-db6e9835092d",
+  "prior_guard_code_length": 74121,
+  "new_guard_code_length": 75083,
+  "exact_candidate_match": true,
+  "prepatch_snapshot": "backups/bale_crm_2_t352_main_guard_prepatch_snapshot_2026-10-16.json",
+  "candidate_tests": {
+    "T349": {
+      "execution_id": 2707,
+      "verdict": "PASS",
+      "pass_count": 8,
+      "assertion_count": 8,
+      "artifact": "backups/bale_crm_2_t349_mixed_domain_missing_availability_candidate_execution2707_2026-10-16.json"
+    },
+    "T350": {
+      "execution_id": 2708,
+      "verdict": "PASS",
+      "pass_count": 9,
+      "assertion_count": 9,
+      "artifact": "backups/bale_crm_2_t350_mixed_domain_positive_availability_execution2708_2026-10-16.json"
+    },
+    "T351": {
+      "execution_id": 2709,
+      "verdict": "FAIL_EVIDENCE_FIELDS_EMPTY",
+      "issue": "Response Writer produced fields=[] for product Inventory evidence; Guard ledger correctly retained inventory and service_availability, unresolved exactly service_duration, and service evidence included only Availability. Not a ledger/canonicalization failure; independent product evidence omission remains open.",
+      "artifact": "backups/bale_crm_2_t351_mixed_domain_missing_duration_execution2709_2026-10-16.json"
+    }
+  },
+  "graph_preserved": true,
+  "node_names_preserved": true,
+  "main_execution_after_patch": false,
+  "harness": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "versionId": "e8110f71-76b3-455a-b5c7-d9a75087fd65",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "fixtureCodeLength": 1894,
+    "guardCodeLength": 7177,
+    "restored_baseline": true
+  },
+  "indexer": {
+    "id": "HWl3w4iMas70Owsq",
+    "versionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "active": true,
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "nodeCount": 15
+  },
+  "safety": {
+    "no_main_workflow_execution": true,
+    "no_caller_execution": true,
+    "no_external_business_data_io": true,
+    "no_publish_or_activation": true
+  },
+  "next_action": "T-352: investigate and test deterministic reconstruction/validation of missing product evidence.fields from the cited source record and covered field keys; do not alter architecture or external I/O."
+}
