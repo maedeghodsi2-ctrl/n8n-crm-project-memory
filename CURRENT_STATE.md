@@ -1,12 +1,13 @@
-## Latest checkpoint — T-319 synthetic service-field case diagnostic (Execution 2673; 2026-10-16)
+## Latest checkpoint — T-322 provider-connection block after Guard patch (Execution 2676; 2026-10-16)
 
-- Executed once in the existing isolated harness `TEMP T-086 Answer System Integration (synthetic)` (`pQKaLWyvJKUYJ0QJ`). The synthetic fixture asks for availability and duration of oil-change Service_ID 6701; unrelated Service_ID 6702 has Duration=15 minutes.
-- **Passed behavior:** Availability came from 6701; the answer explicitly left Duration unknown; no duration leakage, unrelated price, booking claim or extra question. Strategy selected only 6701 and the evidence ledger cited only `6701.Availability`.
-- **Harness diagnostic failure (not a main-workflow regression finding):** unresolved request stayed `request_part=duration` instead of canonical `service_duration`; Guard returned `passed` rather than expected `review_required`. The writer answer status was `partial`.
-- After execution, identified a stale test double: harness Guard code is 7,177 characters while live `bale_crm 2` Guard is 69,065 characters. All three node references used by the main Guard exist in the existing harness. The main workflow was not edited or executed.
-- **Cleanup:** exact original fixture code restored, node/connection topology unchanged, harness remains inactive with `activeVersionId=null`; no HTTP/Sheets/Qdrant/caller/sender nodes and no business-data side effects.
-- Evidence: `backups/answer_system_t319_harness_execution2673_2026-10-16.json`; pretest snapshot: `backups/answer_system_t319_harness_pretest_snapshot_2026-10-16.json`.
-- **Next:** T-320 parity check — temporarily substitute the existing `bale_crm 2` Response Guard code into this same synthetic harness, run the prepared T-319 fixture once as a distinct test, inspect canonical unresolved/status behavior, then restore both original fixture and original harness Guard exactly. No main-workflow change, new nodes or publication.
+- T-321 passed on the existing isolated synthetic harness. The exact tested current-main Guard code, with scoped Duration alias normalization, was then installed in the existing Response Guard node of bale_crm 2; the workflow remains inactive and unpublished.
+- Main workflow current draft version: b3bb22ac-0737-4796-b408-ddf744d5f3e4; activeVersionId=null; 72 nodes. Node names/types/positions/disabled states and all connections stayed unchanged. Only the existing Guard jsCode changed.
+- T-321 / Execution 2675 — PASS: answer partial, no duration leakage from Service_ID 6702, exactly one service_duration unresolved item, Guard review_required, diagnostic requested_service_duration_missing_from_source.
+- T-320 / Execution 2674 — PARTIAL FAIL: current Guard did detect missing Duration and set review_required, but retained the writer alias duration while adding service_duration, leaving two unresolved items. This drove the T-321 targeted patch.
+- T-322 / Execution 2676 — BLOCKED, assertions not evaluated: complementary T-275 regression execution stopped in Customer State & Style Analyst with EAI_AGAIN api.groq.com; Guard did not execute. History was read; the same run was not repeated.
+- Cleanup confirmed the existing 23-node synthetic harness was restored to its original fixture/Guard and remains inactive/unpublished; no HTTP, Sheets, Qdrant, caller, or sender nodes exist in that harness. No main workflow execution, external business-data reads/writes, or messages were made.
+- Evidence: backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json and backups/answer_system_t322_complementary_guard_regression_execution2676_2026-10-16.json; pretest snapshots: backups/answer_system_t321_guard_canonicalization_pretest_snapshot_2026-10-16.json and backups/answer_system_t322_complementary_guard_regression_pretest_snapshot_2026-10-16.json.
+- R-276 remains PARTIAL; R-278 remains BLOCKED. Do not activate/publish workflows or claim production readiness.
 ## Latest checkpoint — T-318 active Persian-digit Service_ID diagnostic FAIL (2026-10-16)
 
 - **T-318 / Execution 2669 — DIAGNOSTIC FAIL on active:** explicit `mode=search`, domain service, `Service_ID="۲۰۴۸"` stayed a string in the Loader exact-match filter; Qdrant returned zero results. `HTTP Qdrant1` did not execute.
