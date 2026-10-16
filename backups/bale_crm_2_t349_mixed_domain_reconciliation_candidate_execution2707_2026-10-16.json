@@ -1,0 +1,137 @@
+{
+  "test_id": "T-349",
+  "date": "2026-10-16",
+  "title": "Mixed-domain service availability ledger/evidence reconciliation",
+  "verdict": "PASS",
+  "execution_id": "2707",
+  "execution_status": "success",
+  "pass_count": 19,
+  "assertion_count": 19,
+  "assertions": {
+    "executionSuccess": true,
+    "candidateGuardStagedExactly": true,
+    "fixtureStagedExactly": true,
+    "productInventoryAnswered": true,
+    "serviceDurationAnswered": true,
+    "selectedServiceAvailabilityUncertain": true,
+    "notClaimingSelectedServiceAvailable": true,
+    "noUnrelatedDurationBorrowed": true,
+    "productInventoryCovered": true,
+    "serviceDurationCovered": true,
+    "serviceAvailabilityNotCovered": true,
+    "canonicalServiceAvailabilityUnresolvedExactlyOnce": true,
+    "noCoverageConflict": true,
+    "productEvidenceCorrect": true,
+    "serviceEvidenceOnlyDuration": true,
+    "unrelatedServiceNotCited": true,
+    "partialAndReview": true,
+    "missingAvailabilityDiagnostic": true,
+    "noExternalIoNodes": true
+  },
+  "output": {
+    "answer": "موجودی دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور 5W30 برای پژو 206 مدت زمان 25 دقیقه دارد. اطلاعاتی دربارهٔ موجودی این سرویس در داده‌های فعلی موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory_دفتر_طراحی_A3",
+      "service_duration_5W30_peugeot206"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T348-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T348-S1"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_availability_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "source_rows": {
+    "product": [
+      {
+        "Product_ID": "SYNTH-T348-P1",
+        "Name": "دفتر طراحی A3",
+        "Category": "لوازم طراحی",
+        "Inventory": 4,
+        "Description": "دادهٔ مصنوعی T-348"
+      }
+    ],
+    "service": [
+      {
+        "Service_ID": "SYNTH-T348-S1",
+        "Name": "تعویض روغن موتور با روغن 5W30",
+        "Category": "تعویض و سرویس",
+        "Car": "پژو 206",
+        "Related_Product": "روغن موتور",
+        "Specification": "5W30",
+        "Duration": "25 دقیقه",
+        "Description": "دادهٔ مصنوعی T-348؛ Availability deliberately absent"
+      },
+      {
+        "Service_ID": "SYNTH-T348-S2",
+        "Name": "تعویض فیلتر هوا",
+        "Category": "تعویض و سرویس",
+        "Car": "پژو 206",
+        "Related_Product": "فیلتر هوا",
+        "Duration": "7 دقیقه",
+        "Availability": "موجود",
+        "Description": "دادهٔ مصنوعی T-348؛ unrelated service, do not borrow availability"
+      }
+    ]
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t349_mixed_domain_reconciliation_candidate_pretest_2026-10-16.json",
+  "note": "T-349 validates a generalized Guard candidate on the failing T-348 mixed-domain fixture. This is candidate-in-harness evidence only. The main draft is not modified by T-349 and no external I/O nodes ran."
+}
