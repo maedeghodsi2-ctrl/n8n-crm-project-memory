@@ -1,3 +1,13 @@
+## Latest checkpoint — T-322 provider-connection block after Guard patch (Execution 2676; 2026-10-16)
+
+- T-321 passed on the existing isolated synthetic harness. The exact tested current-main Guard code, with scoped Duration alias normalization, was then installed in the existing Response Guard node of bale_crm 2; the workflow remains inactive and unpublished.
+- Main workflow current draft version: b3bb22ac-0737-4796-b408-ddf744d5f3e4; activeVersionId=null; 72 nodes. Node names/types/positions/disabled states and all connections stayed unchanged. Only the existing Guard jsCode changed.
+- T-321 / Execution 2675 — PASS: answer partial, no duration leakage from Service_ID 6702, exactly one service_duration unresolved item, Guard review_required, diagnostic requested_service_duration_missing_from_source.
+- T-320 / Execution 2674 — PARTIAL FAIL: current Guard did detect missing Duration and set review_required, but retained the writer alias duration while adding service_duration, leaving two unresolved items. This drove the T-321 targeted patch.
+- T-322 / Execution 2676 — BLOCKED, assertions not evaluated: complementary T-275 regression execution stopped in Customer State & Style Analyst with EAI_AGAIN api.groq.com; Guard did not execute. History was read; the same run was not repeated.
+- Cleanup confirmed the existing 23-node synthetic harness was restored to its original fixture/Guard and remains inactive/unpublished; no HTTP, Sheets, Qdrant, caller, or sender nodes exist in that harness. No main workflow execution, external business-data reads/writes, or messages were made.
+- Evidence: backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json and backups/answer_system_t322_complementary_guard_regression_execution2676_2026-10-16.json; pretest snapshots: backups/answer_system_t321_guard_canonicalization_pretest_snapshot_2026-10-16.json and backups/answer_system_t322_complementary_guard_regression_pretest_snapshot_2026-10-16.json.
+- R-276 remains PARTIAL; R-278 remains BLOCKED. Do not activate/publish workflows or claim production readiness.
 ## Latest checkpoint — T-319 synthetic service-field case diagnostic (Execution 2673; 2026-10-16)
 
 - Executed once in the existing isolated harness `TEMP T-086 Answer System Integration (synthetic)` (`pQKaLWyvJKUYJ0QJ`). The synthetic fixture asks for availability and duration of oil-change Service_ID 6701; unrelated Service_ID 6702 has Duration=15 minutes.
