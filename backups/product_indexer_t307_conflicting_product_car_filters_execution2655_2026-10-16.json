@@ -1,0 +1,82 @@
+{
+  "capturedDate": "2026-10-16",
+  "testId": "T-307",
+  "kind": "active_product_conflicting_exact_filters",
+  "workflowId": "HWl3w4iMas70Owsq",
+  "workflowName": "Product Indexer",
+  "executionId": "2655",
+  "status": "PASS_expected_empty",
+  "executionModeReported": "webhook",
+  "startedAt": "2026-10-16T10:13:38.083Z",
+  "stoppedAt": "2026-10-16T10:13:39.278Z",
+  "input": {
+    "mode": "search",
+    "domain": "product",
+    "query": "فیلتر روغن مناسب پژو 405 کدام است؟",
+    "filters": {
+      "Product_ID": 1015,
+      "car": "پژو 206"
+    },
+    "user_id": null
+  },
+  "expected": "Both exact filters are conjunctive. Product_ID 1015 is a Peugeot 405 filter, so adding car='پژو 206' must preserve both constraints and return zero results rather than dropping one filter.",
+  "actual": {
+    "loader": {
+      "operation": "search",
+      "domain": "product",
+      "filters": {
+        "Product_ID": 1015,
+        "car": "پژو 206"
+      },
+      "qdrant_filter": {
+        "must": [
+          {
+            "key": "metadata.Product_ID",
+            "match": {
+              "value": 1015
+            }
+          },
+          {
+            "key": "metadata.Car",
+            "match": {
+              "value": "پژو 206"
+            }
+          }
+        ]
+      }
+    },
+    "qdrantSearch": {
+      "status": "ok",
+      "count": 0,
+      "results": []
+    },
+    "parser": {
+      "count": 0,
+      "products": []
+    },
+    "nodesExecuted": [
+      "Webhook",
+      "Default Data Loader1",
+      "Product Operation Switch",
+      "HTTP Gemini",
+      "HTTP Qdrant Product Search",
+      "Parse Product Search Results"
+    ],
+    "qdrantUpsertExecuted": false
+  },
+  "safety": {
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "draftVersionId": "bd050675-c316-4084-aebf-480bf446ae15",
+    "mainWorkflow": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "c01d0f3b-583b-4afd-86ba-aa779cdac66d",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "sheetsReadOrWritten": false,
+    "crmReadOrWritten": false,
+    "qdrantPointWrite": false,
+    "messagesSent": false
+  }
+}

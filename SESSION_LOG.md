@@ -3275,3 +3275,10 @@ Product Indexer review:
 - Active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`; divergent draft `bd050675-c316-4084-aebf-480bf446ae15` remains unpublished; main `bale_crm 2` unchanged/inactive. No writes or messages.
 - Evidence: `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`.
 - **T-307 launch attempt:** execute call returned connection error without execution ID; the follow-up execution search and workflow read also failed with connection errors. Status is UNCONFIRMED. Do not retry until recent executions can be read; if no matching request exists, then run the predeclared conflicting-ID/car filter test once.
+
+
+## 2026-10-16 — T-307 conflicting exact Product_ID + Car filter control
+
+- **T-307 / Execution 2655 — PASS (expected-empty):** published active Product Indexer received explicit `mode=search`, query `فیلتر روغن مناسب پژو 405 کدام است؟`, filters `Product_ID=1015` and `car=پژو 206`. Loader emitted both exact conditions in Qdrant `must`; Qdrant search status `ok`, count 0; parser count 0. `HTTP Qdrant1` absent. No point write.
+- Evidence: `${t307Path}`. This confirms both exact filters are preserved as an AND constraint in this scenario.
+- During reconciliation, execution 2656 was also observed with a separate inventory-range input. No predeclared test criterion tied it to T-307 in the checkpoint then available, so it is not counted here; avoid duplicate execution.

@@ -128,8 +128,11 @@ Updated: 2026-10-16 after T-285/T-286 supplemental live Product semantic retriev
 | T-303: active invalid numeric filter rejection | Search safety / deployed runtime | DONE (expected rejection) | Execution 2648 rejected at Loader before HTTP. |
 
 | T-304: active Product_ID string normalization | Retrieval C — exact identifier filter | DONE (scoped live search) | Execution 2649: `" 1015 "` normalized to exact numeric 1015 and returned one result; no Qdrant upsert. Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`. |
-| T-305: active Service_ID string normalization | Retrieval C — exact identifier filter | IN_PROGRESS | Before test: verify `" 2048 "` normalizes to numeric 2048 and exactly one service returns; no Qdrant upsert. |
+| T-305: active Service_ID string normalization | Retrieval C — exact identifier filter | DONE (scoped live search) | Execution 2651: `" 2048 "` normalized to numeric 2048 and returned one service; no Qdrant upsert. Evidence: `backups/product_indexer_t305_active_string_service_id_execution2651_2026-10-16.json`. |
 | T-306: Persian digit Product_ID exact filter | Retrieval input normalization / exact-ID filter | DIAGNOSTIC FAIL | Execution 2654 kept `"۱۰۱۵"` as a string exact-match filter and returned zero results; no upsert. Evidence: `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`. Normalize digit scripts only in a reviewed release candidate; do not publish divergent draft. |
+
+| T-306: Persian-digit Product_ID exact filter | Retrieval input normalization / exact-ID filter | DIAGNOSTIC FAIL | Execution 2654 kept `"۱۰۱۵"` as a string exact-match filter and returned zero; no upsert. Prepatch snapshot `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json`; narrow draft correction pending. |
+| T-307: conflicting exact Product_ID + Car filters | Retrieval C — exact-filter preservation | DONE (expected-empty; one scenario) | Execution 2655 emitted both exact conditions in Qdrant `must`, returned count 0, and did not execute upsert. Evidence: `backups/product_indexer_t307_conflicting_product_car_filters_execution2655_2026-10-16.json`. |
 
 ## Active test backlog
 

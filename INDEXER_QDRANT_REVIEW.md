@@ -1,3 +1,10 @@
+## Latest checkpoint — T-307 conflict-filter control; T-306 ID locale gap (2026-10-16)
+
+- **T-307 / Execution 2655 — PASS (expected empty):** explicit `mode=search`, Product_ID=1015 **and** Car=Peugeot 206. Loader preserved both exact conditions under Qdrant `must`; the contradictory product/car pair returned count 0, parser count 0, and `HTTP Qdrant1` was absent. This proves the active route does not silently drop one of these two exact filters. Evidence: `backups/product_indexer_t307_conflicting_product_car_filters_execution2655_2026-10-16.json`.
+- **T-306 / Execution 2654 — diagnostic FAIL retained:** Persian-digit `Product_ID="۱۰۱۵"` stayed a string exact match and returned no results. Evidence: `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`.
+- **Prepatch snapshot for the narrow draft correction:** `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json`. Next step is to normalize Persian/Arabic-Indic digits in the existing `addRecordIdFilter` function only, test the exact T-306 input on draft/manual mode, and verify one result plus no Qdrant upsert.
+- **No release:** Product Indexer draft `bd050675-c316-4084-aebf-480bf446ae15` differs from active `38f32a65-5c5e-456c-b565-893d197fc7e6` including its PUT/upsert mapping/URL and graph routing; do not publish. Main `bale_crm 2` remains inactive/unpublished and unchanged. R-276 remains PARTIAL; R-278 remains BLOCKED.
+
 ## Latest checkpoint — active webhook paths tested and draft release boundary (2026-10-16)
 
 - Active Product Indexer `38f32a65-5c5e-456c-b565-893d197fc7e6`: T-297/T-301 verified Product live search and Product_ID exact match; T-300/T-302 verified Service live search and Service_ID exact match. T-298/T-299/T-303 rejected blank query, unsupported domain and malformed numeric filter before HTTP. All successful search tests confirmed `HTTP Qdrant1` was absent from runData.
