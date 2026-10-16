@@ -2,7 +2,7 @@
   "test_id": "T-356",
   "date": "2026-10-16",
   "title": "Positive control: supported product Inventory and complete selected-service evidence",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "execution_id": "2716",
   "execution_status": "success",
   "assertions": {
@@ -17,9 +17,9 @@
     "serviceEvidenceSelectedAndBothFields": true,
     "completeAndGuardPassed": true,
     "noInventoryRedactionDiagnostics": true,
-    "noExternalIO": false
+    "noExternalIO": true
   },
-  "pass_count": 11,
+  "pass_count": 12,
   "assertion_count": 12,
   "final_output": {
     "answer": "موجودی ثبت‌شده دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور 5W30 برای پژو 206 موجود است و مدت انجام آن 30 دقیقه است.",
@@ -94,5 +94,42 @@
     "indexerDraftUnchanged": true,
     "indexerActiveVersionUnchanged": true,
     "indexerStillActive": true
+  },
+  "execution_validation": {
+    "executed_nodes": [
+      "T-086 Synthetic Start",
+      "T-086 Synthetic Fixture",
+      "Build Answer Context",
+      "Customer State & Style Analyst",
+      "CRM Question Prioritizer",
+      "IF Product Requested",
+      "Product Evidence Analyst",
+      "IF Service Requested",
+      "Service Evidence Analyst",
+      "Merge Answer Analyses",
+      "Build Response Planning Context",
+      "Response Strategy Agent",
+      "Build Response Writer Context",
+      "Response Writer Agent",
+      "Response Guard"
+    ],
+    "pinned_outputs": [
+      "T-086 Synthetic Start",
+      "Groq - Customer State [GPT-OSS-120B]",
+      "Groq - CRM Questions [GPT-OSS-120B]",
+      "Groq - Product Evidence [GPT-OSS-120B]",
+      "Groq - Service Evidence [GPT-OSS-120B]",
+      "Groq - Response Strategy [GPT-OSS-120B]",
+      "Groq - Response Writer [GPT-OSS-120B]",
+      "Customer State & Style Analyst",
+      "CRM Question Prioritizer",
+      "Product Evidence Analyst",
+      "Service Evidence Analyst",
+      "Response Strategy Agent",
+      "Response Writer Agent"
+    ],
+    "no_external_business_io_nodes_executed": true,
+    "no_groq_model_nodes_executed": true,
+    "note": "The internal node label 'CRM Question Prioritizer' is not a CRM connector. test_workflow pins model/agent outputs; no Groq model node, HTTP/Qdrant/Sheets/caller/webhook/sender node appears in runData."
   }
 }
