@@ -1,0 +1,129 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-328",
+  "status": "PASS — covered/unresolved consistency for missing selected-service Duration",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2683",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-16T16:18:47.824Z",
+    "stoppedAt": "2026-10-16T16:18:47.974Z"
+  },
+  "pretestSnapshotPath": "backups/answer_system_t328_covered_duration_cleanup_pretest_snapshot_2026-10-16.json",
+  "hypothesis": "When Writer marks duration as covered but the source lacks the selected service Duration field, Guard must remove the conflicting legacy covered duration entry while preserving availability and canonical unresolved service_duration.",
+  "actualWriterOutput": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. اطلاعات درباره مدت زمان انجام سرویس در داده‌های موجود نیست.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "availability",
+      "duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ]
+  },
+  "candidatePatch": {
+    "scope": "Inside the existing missingDuration branch in the current main Response Guard only; filter covered_requests parts duration/service_duration when domain is service or unspecified. Other covered request parts and domain-specific product duration entries are preserved.",
+    "codeAdded": [
+      "// Do not leave an explicitly requested missing Duration marked as covered.",
+      "out.covered_requests = (Array.isArray(out.covered_requests) ? out.covered_requests : [])",
+      "  .filter(item => {",
+      "    const part=String(item?.request_part ?? item ?? \"\").trim().toLowerCase();",
+      "    const domain=String(item?.domain ?? \"\").trim().toLowerCase();",
+      "    return !((part === \"duration\" || part === \"service_duration\") && (!domain || domain === \"service\"));",
+      "  });"
+    ]
+  },
+  "observed": {
+    "answer": "سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. اطلاعات درباره مدت زمان انجام سرویس در داده‌های موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "acceptance": [
+    {
+      "criterion": "No unsupported duration number or unrelated duration leakage",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Missing Duration is exactly one canonical service_duration unresolved",
+      "result": "PASS"
+    },
+    {
+      "criterion": "covered_requests excludes duration/service_duration but preserves availability",
+      "result": "PASS"
+    },
+    {
+      "criterion": "answer_status partial and guard review_required",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Missing-duration diagnostic retained",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No model/API/I-O/caller/sender calls in this isolated test",
+      "result": "PASS",
+      "evidence": "Agent outputs were pinned; no Groq or external integration nodes appear in runData."
+    }
+  ],
+  "cleanup": {
+    "harnessFixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodes": 23,
+    "harnessGraphAndNodeMetadataUnchanged": true,
+    "unsafeNodes": [],
+    "mainWorkflowExecuted": false,
+    "mainWorkflowVersionId": "b3bb22ac-0737-4796-b408-ddf744d5f3e4",
+    "mainWorkflowActive": false,
+    "mainWorkflowActiveVersionId": null,
+    "messagesSent": 0,
+    "externalReadsOrWrites": 0
+  },
+  "nextAction": "Install the exact tested candidate in the existing main Response Guard node only, read it back, and update the project checkpoint."
+}
