@@ -1,0 +1,140 @@
+{
+  "test_id": "T-373",
+  "date": "2026-10-16",
+  "title": "Row-field filter fixed P2 fields, but unrelated S2 evidence caused a false missing Availability unresolved",
+  "verdict": "DIAGNOSTIC_FAIL_NOT_PROMOTABLE",
+  "execution_id": "2749",
+  "status": "success",
+  "startedAt": "2026-10-16T22:38:59.912Z",
+  "stoppedAt": "2026-10-16T22:39:16.930Z",
+  "assertions": {
+    "P1InventoryAnswer": true,
+    "P1InventoryEvidence": true,
+    "P2InventoryScopedOut": true,
+    "SelectedAvailabilityRetained": true,
+    "UnrelatedS2Excluded": false,
+    "NoFalseServiceAvailabilityUnresolved": false,
+    "DurationCanonicalOnce": true,
+    "No7MinuteBorrowed": true
+  },
+  "pass_count": 6,
+  "assertion_count": 8,
+  "failed_assertions": [
+    "UnrelatedS2Excluded",
+    "NoFalseServiceAvailabilityUnresolved"
+  ],
+  "final_output": {
+    "answer": "دفتر طراحی A3 موجودی 4 عدد است. مداد رنگی 12 رنگ موجودی در داده‌ها موجود نیست. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در اطلاعات موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory دفتر طراحی A3",
+      "service تعویض روغن موتور با روغن 5W30 availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "inventory مداد رنگی 12 رنگ",
+        "reason": "Inventory information not available in records."
+      },
+      {
+        "request_part": "service_duration",
+        "reason": "Duration is missing or unspecified in one or more service records relevant to the requested duration."
+      },
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T373-P1"
+        ],
+        "fields": [
+          "Inventory",
+          "Description"
+        ]
+      },
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T373-P2"
+        ],
+        "fields": [
+          "Description"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T373-S1"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T373-S2"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_availability_missing_from_source"
+      },
+      {
+        "code": "requested_inventory_missing_from_source"
+      },
+      {
+        "code": "requested_service_duration_missing_from_source"
+      },
+      {
+        "code": "unsupported_evidence_fields_removed",
+        "domain": "product",
+        "record_id": "SYNTH-T373-P2",
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "code": "unsupported_evidence_fields_removed",
+        "domain": "service",
+        "record_id": "SYNTH-T373-S1",
+        "fields": [
+          "Duration"
+        ]
+      },
+      {
+        "code": "unsupported_evidence_fields_removed",
+        "domain": "service",
+        "record_id": "SYNTH-T373-S2",
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "writer_output": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"دفتر طراحی A3 موجودی 4 عدد است. مداد رنگی 12 رنگ موجودی در داده‌ها موجود نیست. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در اطلاعات موجود نیست.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"inventory دفتر طراحی A3\",\n    \"service تعویض روغن موتور با روغن 5W30 availability\"\n  ],\n  \"unresolved_requests\": [\n    {\n      \"request_part\": \"inventory مداد رنگی 12 رنگ\",\n      \"reason\": \"Inventory information not available in records.\"\n    },\n    {\n      \"request_part\": \"service تعویض روغن موتور با روغن 5W30 duration\",\n      \"reason\": \"Duration information not provided in service record.\"\n    }\n  ],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\"SYNTH-T373-P1\", \"SYNTH-T373-P2\"],\n      \"fields\": [\"Inventory\", \"Description\"]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\"SYNTH-T373-S1\", \"SYNTH-T373-S2\"],\n      \"fields\": [\"Availability\", \"Duration\"]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}",
+  "run_node_names": [
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pretest_snapshot": "backups/bale_crm_2_t373_current_main_guard_delta_pretest_2026-10-16.json",
+  "candidate_source": "backups/bale_crm_2_t373_current_main_guard_delta_pretest_2026-10-16.json",
+  "cleanup_note": "Post-test baseline restoration is recorded separately after T-378."
+}
