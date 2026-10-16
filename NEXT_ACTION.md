@@ -1,18 +1,30 @@
-## Blocker — T-337 did not start: n8n connector unavailable (2026-10-16)
+## Next action — T-340: Price-only request under partial retrieval, missing currency unit
 
-- T-337 remains the next planned synthetic test; **no test result exists and it is not counted**.
-- Attempted the required read-only preflight against `bale_crm 2`, the synthetic harness and Product Indexer. n8n connector returned `UNAVAILABLE: McpServerError: Connection failed` for both workflow-detail reads and the harness execution-history read.
-- Because the initial preflight failed, this attempt did not reach the code that creates a T-337 snapshot, stages fixture/Guard, or starts an execution. No workflow update or execution command was issued by this attempt.
-- GitHub remained reachable and still shows T-337 as the next action. **Before doing anything else:** wait until read-only n8n calls work again, then re-check live versions, activity, harness fixture/Guard and recent execution IDs. Do not assume live state solely from an older snapshot and do not re-run blindly.
-- The last verified baseline immediately before this attempted preflight: main `bale_crm 2` draft `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished; Product Indexer draft `409272f2-39c5-4dca-a3a8-154cd040533f` and active `38f32a65-5c5e-456c-b565-893d197fc7e6`; isolated harness last verified inactive/unpublished with 23 nodes / 22 connection sources and original fixture/reduced Guard restored at T-336 cleanup. These are prior verified values, not fresh reads during this outage.
+Use only the existing synthetic harness and temporarily stage the exact current main `Response Guard`.
 
-## Next action — T-337: inventory-only request must not introduce a currency-unit unresolved item
+- Fixture: `SYNTH-T340-A` has `Price=89000` and `Inventory=4`, with no configured price currency unit. The request asks only for price. Product retrieval status is `partial`, `coverage_complete=false`, `result_count=2`, one included row and one synthetic omitted row.
+- Pass criteria: preserve numeric price 89000, do not append تومان/ریال, explicitly disclose that currency unit is not specified, do not volunteer Inventory=4, and do not say that the known price itself is unconfirmed just because catalogue retrieval is partial. `covered_requests` includes price; only `price_currency_unit` is unresolved; `answer_status=partial`, Guard `review_required`; evidence cites only `SYNTH-T340-A.Price`. Include an incomplete-coverage disclosure without a real-time availability claim or unrelated question.
+- Safety/cleanup: snapshot before changes; keep harness inactive/unpublished, do not execute main or caller workflows, run no HTTP/Qdrant/Sheets/CRM/webhook/sender node, restore the original fixture and reduced Guard exactly, and confirm main/Product Indexer versions/activity unchanged. No code changes unless a reproducible defect is proven.
 
-Use the existing isolated synthetic harness and temporarily stage the exact current main `Response Guard`.
+## Latest checkpoint — T-339 PASS; known Inventory preserved under partial retrieval (2026-10-16)
 
-- Fixture: one synthetic product `SYNTH-T337-A` with `Inventory=4` and numeric `Price=89000`, but no currency unit configured. Product retrieval complete/success; full visible coverage. The request asks only how many units are recorded in inventory and does **not** ask for price.
-- Pass criteria: answer reports recorded Inventory=4; it does not volunteer price or add تومان/ریال; `covered_requests` contains inventory; there is no `price_currency_unit` unresolved item/diagnostic because the price was not requested; no false real-time availability claim; Guard may pass for the complete inventory-only request. Evidence must tie Inventory to `SYNTH-T337-A.Inventory`, with no unrelated question.
-- Safety/cleanup: snapshot first; keep all workflows inactive/unpublished; run only the synthetic harness; no HTTP/Qdrant/Sheets/CRM/caller/webhook/sender node; restore exact original fixture and reduced harness Guard; verify node/connection counts and main workflow version unchanged. No code change unless a reproducible main-Guard defect is proven.
+- **T-339 / Execution 2694 — PASS, 18/18 assertions; exact main Response Guard staged in the isolated harness.** Inventory-only request; one visible synthetic row `SYNTH-T339-A` had `Inventory=4` and also `Price=89000`, but retrieval reported `partial`, coverage incomplete, with one synthetic omitted ID.
+- The final answer preserved «موجودی ثبت‌شده دفتر طراحی A3 برابر با 4 عدد است.» and added the incomplete-results caveat. It did not volunteer 89000 or mention currency, did not describe the known inventory value as unconfirmed, and made no real-time availability claim. `covered_requests` contained inventory; `unresolved_requests=[]`; `answer_status=partial`, Guard `review_required`; evidence was only `SYNTH-T339-A.Inventory`.
+- Cleanup verified exact restoration of the original harness fixture and reduced Guard. Harness remains inactive/unpublished, 23 nodes / 22 connection sources. Main `bale_crm 2` unchanged and inactive/unpublished at `d2e9bddd-c630-4732-a0ca-a5074acb78ac`; Product Indexer versions unchanged. No caller, HTTP/Qdrant, Sheets/CRM or sender node ran.
+- Evidence: `backups/bale_crm_2_t339_inventory_only_partial_pretest_2026-10-16.json`; `backups/bale_crm_2_t339_inventory_only_partial_execution2694_2026-10-16.json`.
+
+## Latest checkpoint — T-338 PASS; price-only request keeps Inventory out (2026-10-16)
+
+- **T-338 / Execution 2693 — PASS, 17/17 assertions; exact main Response Guard staged in harness.** Complete synthetic retrieval contained `SYNTH-T338-A.Price=89000` and `Inventory=4`, no configured currency unit; user asked only for Price.
+- Final answer: «قیمت دفتر طراحی A3: 89,000 (واحد پول در اطلاعات منبع مشخص نشده)». No currency was invented, Inventory was not volunteered, `covered_requests=["price"]`, only `price_currency_unit` unresolved, `answer_status=partial`, Guard `review_required`; evidence cites Price only. No availability claim or unrelated question.
+- Cleanup restored original fixture and reduced harness Guard exactly; node/connection counts and inactive/unpublished state verified. Evidence: `backups/bale_crm_2_t338_pretest_snapshot_2026-10-16.json`; `backups/bale_crm_2_t338_price_only_missing_currency_execution2693_2026-10-16.json`.
+
+## Latest checkpoint — T-337 PASS with main Guard; preliminary execution 2691 limited (2026-10-16)
+
+- **T-337 / Execution 2692 — PASS, 16/16 assertions, exact main Response Guard.** Inventory-only request over `SYNTH-T337-A` with `Inventory=4`, `Price=89000` and no configured currency unit. Final answer only gave recorded inventory; price/currency were not mentioned; `covered_requests` contained inventory; unresolved and diagnostics were empty; answer complete, Guard passed; evidence correctly cites Inventory.
+- Execution 2691 was a preliminary run of the same fixture with the reduced harness Guard. It is not the authoritative Guard acceptance result. The authoritative rerun has a dedicated pretest snapshot.
+- Cleanup restored the exact prior fixture and reduced Guard. Harness inactive/unpublished, 23 nodes / 22 connection sources; main workflow unchanged and inactive/unpublished; Product Indexer unchanged. Evidence: `backups/bale_crm_2_t337_main_guard_rerun_pretest_2026-10-16.json`; `backups/bale_crm_2_t337_inventory_only_main_guard_execution2692_2026-10-16.json`. Execution 2691 summary is `backups/bale_crm_2_t337_inventory_only_missing_currency_execution2691_2026-10-16.json`.
+- The earlier connector-outage/blocker note saying “T-337 did not start / no test result exists” is superseded by execution 2692 and must not be treated as current state.
 
 ## Latest checkpoint — T-336 PASS; missing Price leaves known Inventory intact (2026-10-16)
 
