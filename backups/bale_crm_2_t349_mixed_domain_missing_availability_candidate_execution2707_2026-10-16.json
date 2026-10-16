@@ -1,0 +1,97 @@
+{
+  "test_id": "T-349",
+  "date": "2026-10-16",
+  "title": "Mixed-domain ledger/evidence candidate against missing selected-service Availability",
+  "verdict": "PASS",
+  "execution_id": "2707",
+  "execution_status": "success",
+  "assertions": {
+    "productInventoryCoveredEvidence": true,
+    "selectedServiceDurationCoveredEvidence": true,
+    "availabilityUnresolvedExactlyOnce": true,
+    "availabilityNotStillCovered": true,
+    "unsupportedAvailabilityRemoved": true,
+    "unrelatedS2NotCited": true,
+    "partialReviewRequired": true,
+    "noExternalIO": true
+  },
+  "pass_count": 8,
+  "assertion_count": 8,
+  "output": {
+    "answer": "موجودی دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور 5W30 برای پژو 206 مدت زمان 25 دقیقه دارد. اطلاعاتی دربارهٔ موجودی این سرویس در داده‌های فعلی موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory_دفتر_طراحی_A3",
+      "service_duration_5W30_peugeot206"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T348-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T348-S1"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_availability_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "executed_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "provenance": {
+    "candidate_guard_code_sha": "candidate stored in backups/bale_crm_2_t349_mixed_domain_reconciliation_candidate_pretest_2026-10-16.json",
+    "candidate_guard_length": 75083,
+    "fixture_user_id": "T348-SYNTHETIC-USER"
+  },
+  "note": "Execution 2707 uses T-348 fixture under the T-349 candidate, as shown by output and run data. It is a synthetic isolated harness execution, not a main workflow run."
+}
