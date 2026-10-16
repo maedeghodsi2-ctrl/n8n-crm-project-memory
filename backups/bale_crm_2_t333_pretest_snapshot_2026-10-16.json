@@ -1,0 +1,70 @@
+{
+  "test_id": "T-333",
+  "date": "2026-10-16",
+  "purpose": "Gate 10 synthetic combined Price+Inventory test with missing configured currency unit.",
+  "hypothesis": "A successful complete product retrieval can support both known price and inventory; absent currency unit must remain explicit and unresolved without contaminating the known numeric price or stock count.",
+  "preflight": {
+    "github_head": "474bc7e7ab87068bf66a3645257e3c1832e33623",
+    "next_action_confirmed": true,
+    "main": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "versionId": "d2e9bddd-c630-4732-a0ca-a5074acb78ac",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72
+    },
+    "product_indexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "draftVersionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active": true
+    },
+    "harness": {
+      "id": "pQKaLWyvJKUYJ0QJ",
+      "versionId": "f8d94708-f80b-44cb-b36d-9b6a204c0f47",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 23,
+      "connectionSourceCount": 22,
+      "nodeNames": [
+        "T-086 Synthetic Start",
+        "T-086 Synthetic Fixture",
+        "Build Answer Context",
+        "Customer State & Style Analyst",
+        "Groq - Customer State [GPT-OSS-120B]",
+        "CRM Question Prioritizer",
+        "Groq - CRM Questions [GPT-OSS-120B]",
+        "IF Product Requested",
+        "Product Evidence Analyst",
+        "Groq - Product Evidence [GPT-OSS-120B]",
+        "Merge Answer Analyses",
+        "Skip Product Evidence",
+        "IF Service Requested",
+        "Service Evidence Analyst",
+        "Groq - Service Evidence [GPT-OSS-120B]",
+        "Skip Service Evidence",
+        "Build Response Planning Context",
+        "Response Strategy Agent",
+        "Groq - Response Strategy [GPT-OSS-120B]",
+        "Build Response Writer Context",
+        "Response Writer Agent",
+        "Groq - Response Writer [GPT-OSS-120B]",
+        "Response Guard"
+      ]
+    },
+    "original_fixture_code": "const fixture = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"T086-SYNTHETIC-USER\",\"message\":\"سلام!\",\"user_profile\":null,\"action\":\"answer\",\"reason\":\"T-086 casual greeting/no-question scenario\",\"requested_domains\":[],\"required_domains\":[],\"tasks\":[]},\"business\":{\"id\":\"T086-DEMO-BUSINESS\",\"name\":\"کسب‌وکار آزمایشی\",\"type\":\"automotive_parts_and_service\",\"category\":\"car_parts\",\"summary\":\"Synthetic fixture only; no external data sources.\",\"areas\":[],\"goals\":[],\"response_preferences\":{\"tone\":\"friendly\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\",\"service\"]},\"customer\":{\"user_id\":\"T086-SYNTHETIC-USER\",\"exists\":false,\"status\":\"missing\",\"context\":{\"profile\":{},\"facts\":{},\"preferences\":{},\"needs\":[],\"open_questions\":[],\"active_cases\":[],\"recent_turns\":{\"items\":[]},\"summaries\":{},\"metadata\":{}}},\"retrieval\":{\"status\":\"not_requested\",\"required_retrieval_complete\":true,\"requested_domains\":[],\"required_domains\":[],\"issues\":[],\"domains\":{\"product\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"service\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":0,\"searches\":[]}}},\"knowledge\":{\"product\":[],\"service\":[],\"crm\":[],\"general\":[],\"technical_specs\":[]}};\nreturn [{json: fixture}];",
+    "guard_code_length": 7177
+  },
+  "planned_assertions": [
+    "Context carries one synthetic product with Price=89000 and Inventory=4",
+    "Answer states price 89000 without appending تومان or ریال",
+    "Answer explicitly states the currency unit is unspecified",
+    "Answer states recorded Inventory=4",
+    "Both price and inventory are covered",
+    "Only price_currency_unit remains unresolved",
+    "answer_status=partial and guard.status=review_required",
+    "Evidence ties Price and Inventory to SYNTH-T333-A",
+    "No unrelated question and no unverified real-time availability statement",
+    "No external business-data I/O; restore original harness fixture exactly"
+  ]
+}
