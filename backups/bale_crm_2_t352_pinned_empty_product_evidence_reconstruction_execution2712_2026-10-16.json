@@ -1,0 +1,138 @@
+{
+  "test_id": "T-352",
+  "date": "2026-10-16",
+  "title": "Deterministic pinned Writer-output test: source-backed Product Inventory evidence reconstruction",
+  "verdict": "PASS",
+  "execution_id": "2712",
+  "execution_status": "success",
+  "mode": "test_workflow with pinned synthetic AI-agent outputs",
+  "assertions": {
+    "executionSucceeded": true,
+    "writerProductFieldsEmpty": true,
+    "writerPersianInventoryLabel": true,
+    "guardRestoredInventoryField": true,
+    "selectedServiceAvailabilityOnly": true,
+    "canonicalDurationUnresolved": true,
+    "noDurationCoverage": true,
+    "reviewRequired": true,
+    "noUnrelatedS2Citation": true,
+    "noExternalIO": true
+  },
+  "pass_count": 10,
+  "assertion_count": 10,
+  "writer_output": {
+    "contract_version": "answer-system/0.1.0",
+    "answer": "موجودی دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در داده‌های موجود نیست.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "موجودی دفتر طراحی A3",
+      "service_availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration missing for selected service SYNTH-T352-S1"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T352-P1"
+        ],
+        "fields": []
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T352-S1"
+        ],
+        "fields": []
+      }
+    ],
+    "clarification_required": false,
+    "diagnostics": []
+  },
+  "final_guard_output": {
+    "answer": "موجودی دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است. مدت زمان انجام سرویس در داده‌های موجود نیست.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "موجودی دفتر طراحی A3",
+      "service_availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_duration",
+        "reason": "Duration missing for selected service SYNTH-T352-S1"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T352-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T352-S1"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_duration_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_duration_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked",
+        "product_inventory_evidence_reconciled"
+      ]
+    }
+  },
+  "run_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Customer State & Style Analyst",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainVersionUnchanged": true,
+    "mainGuardStillT349Candidate": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "indexerDraftUnchanged": true,
+    "indexerActiveVersionUnchanged": true
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t352_iteration2_persian_inventory_evidence_pretest_2026-10-16.json",
+  "note": "Writer emitted fields=[] and a Persian covered label for inventory. The candidate Guard restored Inventory only because the cited row contains a nonblank Inventory value and no inventory part was unresolved. Service evidence stayed source-bound; Duration remained unresolved; unrelated S2 wasn't cited."
+}
