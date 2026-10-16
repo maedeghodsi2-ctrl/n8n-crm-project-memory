@@ -1,0 +1,115 @@
+{
+  "test_id": "T-358",
+  "date": "2026-10-16",
+  "title": "Current-main-based positive Inventory=4 and complete selected-service control",
+  "verdict": "PASS",
+  "execution_id": "2718",
+  "execution_status": "success",
+  "mode": "test_workflow with pinned synthetic AI outputs",
+  "assertions": {
+    "inventory4Reported": true,
+    "selectedServiceAvailabilityReported": true,
+    "selectedServiceDuration30Reported": true,
+    "unrelatedDurationNotBorrowed": true,
+    "inventoryCovered": true,
+    "bothServiceFieldsCovered": true,
+    "unresolvedEmpty": true,
+    "productInventoryEvidenceSourceBacked": true,
+    "serviceEvidenceSelectedAndBothFields": true,
+    "completeAndPassed": true,
+    "noInventoryRedactionDiagnostic": true,
+    "noExternalIO": true
+  },
+  "pass_count": 12,
+  "assertion_count": 12,
+  "final_output": {
+    "answer": "موجودی ثبت‌شده دفتر طراحی A3: 4 عدد. سرویس تعویض روغن موتور 5W30 برای پژو 206 موجود است و مدت انجام آن 30 دقیقه است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      "inventory",
+      "service_availability",
+      "service_duration"
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T353-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T353-S1"
+        ],
+        "fields": [
+          "Availability",
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "executed_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Customer State & Style Analyst",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pinned_nodes": [
+    "T-086 Synthetic Start",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "CRM Question Prioritizer",
+    "Product Evidence Analyst",
+    "Service Evidence Analyst",
+    "Response Strategy Agent",
+    "Response Writer Agent"
+  ],
+  "safety": {
+    "externalBusinessIONodesExecuted": false,
+    "GroqModelNodesExecuted": false,
+    "noExternalIO": true,
+    "mainWorkflowNotExecuted": true,
+    "ProductIndexerNotExecuted": true
+  },
+  "note": "Synthetic-only Guard validation. All LLM/agent outputs were pinned; no HTTP/Qdrant/Sheets/CRM connector, caller, webhook or sender path ran.",
+  "cleanup": {
+    "fixtureRestoredExact": true,
+    "reducedGuardRestoredExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "mainUnchanged": true,
+    "indexerUnchanged": true
+  }
+}
