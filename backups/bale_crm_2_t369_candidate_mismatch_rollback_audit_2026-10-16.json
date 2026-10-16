@@ -1,0 +1,133 @@
+{
+  "test_id": "T-369-AUDIT",
+  "date": "2026-10-16",
+  "title": "Candidate/source mismatch identified and temporary Guard promotion rolled back",
+  "verdict": "ROLLBACK_VERIFIED_PROMOTION_ABORTED",
+  "facts": {
+    "mainGuardBeforeTemporaryChange": {
+      "workflowId": "5JoiNHqrA5YFLnYS",
+      "versionIdBeforeAttempt": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+      "codeLength": 78092,
+      "active": false,
+      "activeVersionId": null,
+      "nodes": 72,
+      "connectionSourceCount": 71
+    },
+    "temporaryWrongCandidate": {
+      "sourceSnapshot": "backups/bale_crm_2_t369_main_guard_prepatch_snapshot_2026-10-16.json",
+      "codeLength": 78979,
+      "sourceSnapshotBlobSha": "dcf6616a52ac87548a220a06248e9de505188542",
+      "explanation": "This candidate was the 78,979-character clean harness Guard. T-367 did not use this candidate; therefore it was not eligible for promotion based on T-367 evidence."
+    },
+    "actualT367Candidate": {
+      "sourceSnapshot": "backups/bale_crm_2_t367_source_field_evidence_filter_pretest_2026-10-16.json",
+      "snapshotBlobSha": "bc7c5fe845012e7226c6cc90b467d5f4c3da725d",
+      "field": "pretest_live_state.t366_candidate_guard_code",
+      "codeLength": 87599,
+      "resultArtifact": "backups/bale_crm_2_t367_source_field_evidence_filter_execution2726_2026-10-16.json",
+      "resultVerdict": "PASS",
+      "assertions": "15/15"
+    },
+    "matchedPositiveControl": {
+      "test": "T-370",
+      "executionId": "2734",
+      "snapshot": "backups/bale_crm_2_t370_t367_candidate_positive_control_pretest_2026-10-16.json",
+      "candidateCodeLength": 87599,
+      "resultArtifact": "backups/bale_crm_2_t370_t367_candidate_positive_control_execution2734_2026-10-16.json",
+      "resultVerdict": "PASS_WITH_LIMITATION",
+      "assertions": "15/15"
+    },
+    "T368Note": {
+      "result": "PASS_WITH_LIMITATION",
+      "assertions": "15/15",
+      "codeLength": "78979",
+      "note": "T-368 used the old clean harness candidate and is not evidence for the 87,599-character T-367 candidate."
+    },
+    "sizeComparison": {
+      "currentMainGuard": 78092,
+      "oldCleanHarnessGuard": 78979,
+      "actualT367Candidate": 87599,
+      "mainVsOldClean": {
+        "commonPrefix": 48112,
+        "commonSuffix": 25570,
+        "oldChangedBlock": 4410,
+        "newChangedBlock": 5297,
+        "netLengthDelta": 887
+      },
+      "mainVsActualT367Candidate": {
+        "commonPrefix": 7816,
+        "commonSuffix": 1397,
+        "oldChangedBlock": 68879,
+        "newChangedBlock": 78386,
+        "netLengthDelta": 9507
+      },
+      "oldCleanVsActualT367Candidate": {
+        "commonPrefix": 7816,
+        "commonSuffix": 1397,
+        "oldChangedBlock": 69766,
+        "newChangedBlock": 78386,
+        "netLengthDelta": 8620
+      }
+    },
+    "rollback": {
+      "performed": true,
+      "restoredExactMainPrepatchCodeFrom": "backups/bale_crm_2_t369_main_guard_prepatch_snapshot_2026-10-16.json",
+      "restoredMainVersionId": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+      "mainGuardLengthAfterRollback": 78092,
+      "mainInactiveUnpublished": true,
+      "nodeCountAndConnectionGraphUnchanged": true,
+      "noMainWorkflowExecution": true,
+      "noCallerExecution": true,
+      "noExternalBusinessDataIO": true
+    },
+    "currentCleanStateAfterT370": {
+      "harnessVersionId": "f282daf1-02ad-4eae-bd45-1d00b48af943",
+      "harnessActive": false,
+      "harnessActiveVersionId": null,
+      "harnessNodeCount": 23,
+      "harnessConnectionSourceCount": 22,
+      "exactFixtureRestored": true,
+      "exactOldHarnessGuardRestored": true,
+      "mainVersionId": "6e55326d-630f-4be8-a6e9-97761d338e0d",
+      "mainActive": false,
+      "mainActiveVersionId": null,
+      "productIndexerDraft": "409272f2-39c5-4dca-a3a8-154cd040533f",
+      "productIndexerActive": "38f32a65-5c5e-456c-b565-893d197fc7e6"
+    }
+  },
+  "decision": "Do not promote the 87,599-character T-367 candidate wholesale. T-367 negative and T-370 positive controls passed on that exact candidate, but its difference from current main Guard spans most of the script. T-367 also has a code-provenance/diagnostic discrepancy: result lists unsupported_evidence_fields_removed, but this literal is absent from the snapshotted 87,599-character candidate. Before a main update, isolate the minimal source/evidence reconciliation block from the current 78,092-character main Guard, test negative and positive cases on that exact derived patch, then decide.",
+  "limitations": [
+    "Service Evidence Analyst in T-368/T-370 reported success with result_count=2, included_count=1 and truncated=true while emitting only selected S1; final answer remained source-grounded and Guard-passed, but metadata consistency needs separate review.",
+    "No production-readiness claim. Formal objective accounting remains 15/18 groups with scoped positive evidence (83.3%); Gate 10, Gate 12 and Retrieval D remain PARTIAL; R-276 PARTIAL; R-278 BLOCKED."
+  ],
+  "references": {
+    "t367Snapshot": {
+      "path": "backups/bale_crm_2_t367_source_field_evidence_filter_pretest_2026-10-16.json",
+      "blobSha": "bc7c5fe845012e7226c6cc90b467d5f4c3da725d"
+    },
+    "t367Result": {
+      "path": "backups/bale_crm_2_t367_source_field_evidence_filter_execution2726_2026-10-16.json",
+      "blobSha": "358176aa59f853673b2426fba29530072b559fcf"
+    },
+    "t368Snapshot": {
+      "path": "backups/bale_crm_2_t368_zero_positive_inventory_positive_control_pretest_2026-10-16.json",
+      "blobSha": "88e7b736ba247d767dd25c1ac774909d3bdc09d2"
+    },
+    "t368Result": {
+      "path": "backups/bale_crm_2_t368_zero_positive_inventory_positive_control_execution2727_2026-10-16.json",
+      "blobSha": "3effc2601c42bff18bcd980fc88038b4fb170a7f"
+    },
+    "t369Snapshot": {
+      "path": "backups/bale_crm_2_t369_main_guard_prepatch_snapshot_2026-10-16.json",
+      "blobSha": "dcf6616a52ac87548a220a06248e9de505188542"
+    },
+    "t370Snapshot": {
+      "path": "backups/bale_crm_2_t370_t367_candidate_positive_control_pretest_2026-10-16.json",
+      "blobSha": "30510489eb3550b35e7a5f8679de4d13c6fd6dd2"
+    },
+    "t370Result": {
+      "path": "backups/bale_crm_2_t370_t367_candidate_positive_control_execution2734_2026-10-16.json",
+      "blobSha": "99a9d66b0e2405588a956b707034c1be23f09ea9"
+    }
+  }
+}
