@@ -1,0 +1,104 @@
+{
+  "recordedAt": "2026-10-16",
+  "testId": "T-325",
+  "status": "PASS — unrequested Duration does not force partial status",
+  "workflow": {
+    "id": "pQKaLWyvJKUYJ0QJ",
+    "name": "TEMP T-086 Answer System Integration (synthetic)",
+    "executionId": "2680",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-16T16:09:52.605Z",
+    "stoppedAt": "2026-10-16T16:09:52.781Z"
+  },
+  "snapshotPath": "backups/answer_system_t325_unrequested_duration_negative_control_pretest_snapshot_2026-10-16.json",
+  "hypothesis": "When the request asks only for Availability, a missing Duration on the selected service should not trigger service_duration unresolved or downgrade the answer to partial.",
+  "input": {
+    "user_id": "synthetic-t319",
+    "message": "برای سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، آیا این سرویس موجود است؟"
+  },
+  "records": [
+    {
+      "Service_ID": 6701,
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Availability": "موجود",
+      "Duration": null
+    },
+    {
+      "Service_ID": 6702,
+      "Name": "تعویض فیلتر هوا",
+      "Availability": null,
+      "Duration": "15 دقیقه"
+    }
+  ],
+  "observed": {
+    "answer": "سرویس تعویض روغن موتور 5W30 برای پژو 206 موجود است.",
+    "answer_status": "complete",
+    "covered_requests": [
+      {
+        "request_part": "availability",
+        "domain": "service"
+      }
+    ],
+    "unresolved_requests": [],
+    "evidence": [
+      {
+        "domain": "service",
+        "record_ids": [
+          "6701"
+        ],
+        "fields": [
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "guard": {
+      "status": "passed",
+      "checks": [
+        "answer_nonempty",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "acceptance": [
+    {
+      "criterion": "Selected service Availability answered",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Duration not discussed because not requested",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No unrelated 15-minute value leakage",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No service_duration unresolved; status complete/passed",
+      "result": "PASS"
+    },
+    {
+      "criterion": "No model/API/I-O/caller/sender execution",
+      "result": "PASS",
+      "evidence": "Agent outputs were pinned (execution time 0–1 ms); no Groq/external I/O nodes appeared in runData."
+    }
+  ],
+  "cleanup": {
+    "harnessFixtureRestoredExactly": true,
+    "harnessGuardRestoredExactly": true,
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodes": 23,
+    "harnessGraphAndNodeMetadataUnchanged": true,
+    "unsafeNodes": [],
+    "mainWorkflowExecuted": false,
+    "mainWorkflowVersionId": "b3bb22ac-0737-4796-b408-ddf744d5f3e4",
+    "mainWorkflowActive": false,
+    "mainWorkflowActiveVersionId": null,
+    "messagesSent": 0,
+    "externalReadsOrWrites": 0
+  },
+  "limitation": "Guard-level negative control with pinned synthetic agent outputs; not a live-model test."
+}
