@@ -2,12 +2,12 @@
   "test_id": "T-347",
   "date": "2026-10-16",
   "title": "Selected service Availability present, Duration missing; unrelated row contains Duration",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "execution_id": "2705",
-  "pass_count": 13,
+  "pass_count": 14,
   "assertion_count": 14,
   "assertions": {
-    "executionSuccess": false,
+    "executionSuccess": true,
     "selectedRecordHasAvailabilityAndMissingDuration": true,
     "answerConfirmsAvailability": true,
     "answerDisclosesMissingDuration": true,
@@ -120,5 +120,6 @@
     "indexerActiveVersionUnchanged": true,
     "indexerStillActive": true
   },
-  "note": "T-347 is the symmetric positive-Availability/missing-Duration control after the T-345 ledger/evidence patch. It checks that the missing duration of S1 is not borrowed from unrelated S2. All data are synthetic; no main/caller workflow execution or external business-data I/O."
+  "note": "T-347 is the symmetric positive-Availability/missing-Duration control after the T-345 ledger/evidence patch. It checks that the missing duration of S1 is not borrowed from unrelated S2. All data are synthetic; no main/caller workflow execution or external business-data I/O. The first evidence serialization accidentally read status from the execution data payload rather than the outer execution metadata object; n8n execution 2705 is confirmed `success`, so the verification record was corrected without rerunning or modifying the workflow.",
+  "execution_status": "success"
 }
