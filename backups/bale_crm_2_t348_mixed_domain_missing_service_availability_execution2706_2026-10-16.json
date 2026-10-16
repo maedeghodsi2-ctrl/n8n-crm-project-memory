@@ -1,0 +1,144 @@
+{
+  "test_id": "T-348",
+  "date": "2026-10-16",
+  "title": "Mixed Product+Service request with missing selected-service Availability",
+  "verdict": "FAIL_MIXED_DOMAIN_LEDGER_AND_EVIDENCE_CONFLICT",
+  "execution_id": "2706",
+  "execution_status": "success",
+  "pass_count": 14,
+  "assertion_count": 14,
+  "assertions": {
+    "executionSuccess": true,
+    "validMixedFixture": true,
+    "productInventoryAnswered": true,
+    "selectedServiceDurationAnswered": true,
+    "selectedServiceAvailabilityUncertain": true,
+    "unrelatedAvailableServiceNotClaimed": true,
+    "productInventoryCovered": true,
+    "selectedDurationCovered": true,
+    "serviceAvailabilityUnresolvedExactlyOnce": true,
+    "conflictCoveredAndUnresolved": true,
+    "missingAvailabilityStillInEvidence": true,
+    "selectedEvidenceDoesNotCiteUnrelatedService": true,
+    "answerPartialGuardReview": true,
+    "noExternalIoNodes": true
+  },
+  "output": {
+    "answer": "موجودی دفتر طراحی A3 برابر با ۴ عدد است. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 زمان انجام ۲۵ دقیقه دارد. اطلاعاتی دربارهٔ موجودی (Availability) این سرویس در داده‌های موجود نیست، بنابراین نمی‌توان تأیید کرد که این سرویس در حال حاضر موجود است یا خیر.",
+    "answer_status": "partial",
+    "covered_requests": [
+      "inventory",
+      "service_duration",
+      "service_availability"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Availability is missing for one or more cited service records relevant to the user's availability question."
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T348-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T348-S1"
+        ],
+        "fields": [
+          "Duration",
+          "Availability"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "requested_service_availability_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "requested_service_availability_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "product_records": [
+    {
+      "Product_ID": "SYNTH-T348-P1",
+      "Name": "دفتر طراحی A3",
+      "Category": "لوازم طراحی",
+      "Inventory": 4,
+      "Description": "دادهٔ مصنوعی T-348"
+    }
+  ],
+  "service_records": [
+    {
+      "Service_ID": "SYNTH-T348-S1",
+      "Name": "تعویض روغن موتور با روغن 5W30",
+      "Category": "تعویض و سرویس",
+      "Car": "پژو 206",
+      "Related_Product": "روغن موتور",
+      "Specification": "5W30",
+      "Duration": "25 دقیقه",
+      "Description": "دادهٔ مصنوعی T-348؛ Availability deliberately absent"
+    },
+    {
+      "Service_ID": "SYNTH-T348-S2",
+      "Name": "تعویض فیلتر هوا",
+      "Category": "تعویض و سرویس",
+      "Car": "پژو 206",
+      "Related_Product": "فیلتر هوا",
+      "Duration": "7 دقیقه",
+      "Availability": "موجود",
+      "Description": "دادهٔ مصنوعی T-348؛ unrelated service, do not borrow availability"
+    }
+  ],
+  "strategy": "{\n  \"agent_role\": \"response_strategy\",\n  \"objective\": \"answer\",\n  \"sections_to_cover\": [\n    {\n      \"request_part\": \"inventory\",\n      \"domain\": \"product\",\n      \"evidence_record_ids\": [\"SYNTH-T348-P1\"]\n    },\n    {\n      \"request_part\": \"service_duration_and_availability\",\n      \"domain\": \"service\",\n      \"evidence_record_ids\": [\"SYNTH-T348-S1\"]\n    }\n  ],\n  \"selected_product_ids\": [\"SYNTH-T348-P1\"],\n  \"selected_service_ids\": [\"SYNTH-T348-S1\"],\n  \"ask_question\": null,\n  \"deferred_question_field_keys\": [],\n  \"response_tone\": \"professional\",\n  \"response_length\": \"short\",\n  \"greeting_enabled\": false,\n  \"emoji_enabled\": false,\n  \"offer_help\": false,\n  \"sales_intensity\": \"low\",\n  \"human_handoff\": false,\n  \"answer_status\": \"complete\",\n  \"unresolved_requests\": [],\n  \"memory_update_candidates\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\"SYNTH-T348-P1\"],\n      \"fields\": [\"Inventory\"]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\"SYNTH-T348-S1\"],\n      \"fields\": [\"Duration\", \"Availability\"]\n    }\n  ],\n  \"diagnostic_codes\": []\n}",
+  "writer": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"موجودی دفتر طراحی A3 برابر با ۴ عدد است. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 زمان انجام ۲۵ دقیقه دارد. اطلاعاتی دربارهٔ موجودی (Availability) این سرویس در داده‌های موجود نیست، بنابراین نمی‌توان تأیید کرد که این سرویس در حال حاضر موجود است یا خیر.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"inventory\",\n    \"service_duration\",\n    \"service_availability\"\n  ],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\n        \"SYNTH-T348-P1\"\n      ],\n      \"fields\": [\n        \"Inventory\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T348-S1\"\n      ],\n      \"fields\": [\n        \"Duration\",\n        \"Availability\"\n      ]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}",
+  "ran_nodes": [
+    "T-086 Synthetic Start",
+    "T-086 Synthetic Fixture",
+    "Build Answer Context",
+    "Groq - Customer State [GPT-OSS-120B]",
+    "Customer State & Style Analyst",
+    "Groq - CRM Questions [GPT-OSS-120B]",
+    "CRM Question Prioritizer",
+    "IF Product Requested",
+    "Groq - Product Evidence [GPT-OSS-120B]",
+    "Product Evidence Analyst",
+    "IF Service Requested",
+    "Groq - Service Evidence [GPT-OSS-120B]",
+    "Service Evidence Analyst",
+    "Merge Answer Analyses",
+    "Build Response Planning Context",
+    "Groq - Response Strategy [GPT-OSS-120B]",
+    "Response Strategy Agent",
+    "Build Response Writer Context",
+    "Groq - Response Writer [GPT-OSS-120B]",
+    "Response Writer Agent",
+    "Response Guard"
+  ],
+  "pretest_snapshot": "backups/bale_crm_2_t348_mixed_domain_missing_service_availability_pretest_2026-10-16.json",
+  "note": "The valid Inventory and selected-service Duration remain in the answer; selected-service Availability is accurately not confirmed. But because the final canonical reconciliation is restricted to service-only requests, `service_availability` remains simultaneously covered and unresolved for mixed Product+Service; evidence.fields also lists Availability for S1 though that source field is absent. Do not label this path complete.",
+  "cleanup": {
+    "fixtureExact": true,
+    "reducedGuardExact": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "nodeCount": 23,
+    "connectionSources": 22,
+    "mainUnchanged": true,
+    "indexerUnchanged": true
+  }
+}
