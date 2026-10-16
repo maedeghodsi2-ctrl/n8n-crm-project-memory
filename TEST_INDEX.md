@@ -1,17 +1,21 @@
-## Latest regression bundle — Response Guard field completeness (2026-10-16)
+## T-330 — PASS, read-only Product Indexer active/draft reconciliation (2026-10-16)
 
-- T-329 / Execution 2684 — PASS, provider-backed final Guard: selected 6701 Availability answered; missing Duration disclosed; covered_requests only availability; exactly one canonical service_duration unresolved; partial/review_required and requested_service_duration_missing_from_source.
-- T-328 / Execution 2683 — PASS, pinned actual Writer output: cleaned legacy covered duration from covered_requests when the selected service Duration is absent.
-- T-327 / Execution 2682 — PARTIAL FAIL: the Guard correctly made Duration unresolved, but covered_requests still included duration. Fixed by T-328.
-- T-326 / Execution 2681 — PASS, provider-backed complementary case: selected Duration 25 دقیقه retained; unrelated Availability not borrowed; service_availability unresolved once; partial/review_required.
-- T-325 / Execution 2680 — PASS, pinned negative control: Availability-only question stayed complete even though selected Duration was absent.
-- T-324 / Execution 2679 — PASS, canonical service_duration idempotence.
-- T-323 / Execution 2678 — PASS, pinned complementary Availability-missing regression.
-- T-322 / Execution 2676 — initial provider attempt blocked by EAI_AGAIN before Guard; subsequent T-326 used fresh provider outputs and passed the complementary scenario.
-- T-321 / Execution 2675 — PASS, legacy duration to service_duration normalization.
+- Active `38f32a65-5c5e-456c-b565-893d197fc7e6` has 13 nodes; draft `409272f2-39c5-4dca-a3a8-154cd040533f` has 15. No mutation or execution occurred.
+- Draft differences include a 9,998-char generalized Loader vs 7,537-char active Loader; distinct HTTP Qdrant1 PUT/upsert URL/body; Webhook `responseData` settings; two draft-only request validators and changed routing; three cosmetic node positions.
+- Decision: current draft remains unpublished and unchanged. Building a safe active-based candidate would exceed the narrow current scope and alter additional code/connections; active Persian/Arabic-Indic ID filter gap remains open.
+- Evidence: `backups/product_indexer_active_draft_reconciliation_audit_t330_2026-10-16.json`.
 
-All relevant pretest snapshots and execution evidence are in backups/answer_system_t321_* through answer_system_t329_*. Tests used the existing inactive synthetic harness only; no main workflow execution, business I/O, caller, sender or message occurred. Main Response Guard code is now in draft version d2e9bddd-c630-4732-a0ca-a5074acb78ac, not published.
+## Response Guard verification bundle — T-321–T-329
 
-## Next
+- T-321 / Execution 2675 PASS: canonical service_duration unresolved and review_required.
+- T-323 / Execution 2678 PASS: pinned complementary Availability-missing regression.
+- T-324 / Execution 2679 PASS: canonical unresolved idempotence.
+- T-325 / Execution 2680 PASS: missing Duration does not downgrade Availability-only requests.
+- T-326 / Execution 2681 PASS: provider-backed complementary regression.
+- T-327 / Execution 2682 PARTIAL FAIL: found covered/unresolved ledger conflict.
+- T-328 / Execution 2683 PASS: tested covered_requests cleanup with pinned actual Writer output.
+- T-329 / Execution 2684 PASS: provider-backed final Guard confirms one canonical service_duration, covered ledger excludes it, partial/review_required.
+- T-322 / Execution 2676 initially failed before Guard because of Groq DNS; later complementary coverage passed on T-326/Execution 2681.
+- Evidence files: `backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json`, `backups/answer_system_t323_pinned_complementary_guard_execution2678_2026-10-16.json`, `backups/answer_system_t324_canonical_duration_idempotence_execution2679_2026-10-16.json`, `backups/answer_system_t325_unrequested_duration_negative_control_execution2680_2026-10-16.json`, `backups/answer_system_t326_provider_regression_execution2681_2026-10-16.json`, `backups/answer_system_t327_provider_duration_missing_execution2682_2026-10-16.json`, `backups/answer_system_t328_covered_duration_cleanup_execution2683_2026-10-16.json`, `backups/answer_system_t329_final_guard_provider_e2e_execution2684_2026-10-16.json`.
 
-Read-only compare Product Indexer active vs draft versions before any edit/release. Keep active 38f32a65-5c5e-456c-b565-893d197fc7e6 untouched; current draft 409272f2-39c5-4dca-a3a8-154cd040533f must not be published because PUT/upsert and routing differences are documented. No mode=index or writes.
+**Safety boundary:** main `bale_crm 2` remains inactive/unpublished; Product Indexer active version untouched; current Product Indexer draft not published; no main workflow run, caller, sender or business-data write. R-276 remains PARTIAL and R-278 BLOCKED.
