@@ -1,13 +1,84 @@
 {
   "test_id": "T-381",
   "date": "2026-10-18",
-  "candidate_scope": "Existing Response Guard only; isolated synthetic harness; no main workflow edit.",
-  "baseMainVersion": "9e49c2d7-7c87-4f2d-8726-b66d0478cf9a",
-  "baseGuardLength": 85063,
-  "candidateGuardLength": 85161,
+  "purpose": "Narrow Response Guard candidate to canonicalize explicit service-prefixed request labels when a model emits spaces or hyphens.",
+  "rootCauseClarification": {
+    "t380Residual": "The repeated availability question and unsupported_service_availability_claim_removed diagnostic occurred in T-380 while the harness used shortened CRM Question Prioritizer/Strategy/Writer/context-builder settings.",
+    "exactMainSettingsRecheck": "When exact current main settings for CRM Question Prioritizer, Build Answer Context, Customer State, Product Evidence, Build Response Planning Context, Response Strategy, Build Response Writer Context, Response Writer, and Response Guard were staged in the existing synthetic harness, ask_now=null and ask_question=null. The repeated question did not reproduce.",
+    "actualDefect": "With the exact main settings and original main Guard, the negative synthetic control produced two semantically duplicate unresolved entries: request_part='service availability' and request_part='service_availability'."
+  },
   "changedSnippet": {
     "before": "const canonicalServicePart=(part,forceService=false)=>{\n    const key=String(part??\"\").trim().toLowerCase();\n    if(key===\"service_availability\"||key===\"service_duration\")return key;\n    if(key===\"availability\"&&(serviceOnly||forceService))return \"service_availability\";\n    if(key===\"duration\"&&(serviceOnly||forceService))return \"service_duration\";\n    return key;\n  };",
-    "after": "const canonicalServicePart=(part,forceService=false)=>{\n    const rawKey=String(part??\"\").trim().toLowerCase();\n    const normalizedKey=rawKey.replace(/[\\\\s-]+/g,\"_\");\n    if(normalizedKey===\"service_availability\"||normalizedKey===\"service_duration\")return normalizedKey;\n    if(rawKey===\"availability\"&&(serviceOnly||forceService))return \"service_availability\";\n    if(rawKey===\"duration\"&&(serviceOnly||forceService))return \"service_duration\";\n    return rawKey;\n  };"
+    "after": "const canonicalServicePart=(part,forceService=false)=>{\n    const rawKey=String(part??\"\").trim().toLowerCase();\n    const normalizedKey=rawKey.replace(/[\\s-]+/g,\"_\");\n    if(normalizedKey===\"service_availability\"||normalizedKey===\"service_duration\")return normalizedKey;\n    if(rawKey===\"availability\"&&(serviceOnly||forceService))return \"service_availability\";\n    if(rawKey===\"duration\"&&(serviceOnly||forceService))return \"service_duration\";\n    return rawKey;\n  };"
   },
-  "reason": "Normalize explicit service-prefixed unresolved/covered labels with spaces or hyphens to the existing canonical service_availability/service_duration keys before ledger deduplication. Preserve unrelated/product labels and plain availability/duration semantics."
+  "iterations": [
+    {
+      "execution": 2779,
+      "role": "exact-main-settings negative baseline with original main Guard",
+      "verdict": "DIAGNOSTIC_DUPLICATE_UNRESOLVED",
+      "details": "Question was not repeated, CRM ask_now and Strategy ask_question were null; answer kept Inventory=4 and selected S1 Duration=25 minutes; Guard emitted both 'service availability' and 'service_availability'. This reproduced the ledger defect."
+    },
+    {
+      "execution": 2785,
+      "role": "candidate iteration 1",
+      "verdict": "FAIL_CANDIDATE_REGEX_ESCAPING",
+      "details": "16/17. The whitespace regex was double-escaped in generated JavaScript; duplicate unresolved remained. Not promotable and not counted as a pass."
+    },
+    {
+      "execution": 2791,
+      "role": "candidate iteration 2 corrected regex; negative control",
+      "verdict": "PASS",
+      "assertions": "16/16",
+      "details": "No question duplication; Inventory and Duration preserved; exactly one canonical service_availability unresolved; unsupported S2 Availability not cited; partial/review_required; no evidence_id_not_found."
+    },
+    {
+      "execution": 2793,
+      "role": "candidate iteration 2; positive control",
+      "verdict": "PASS",
+      "assertions": "15/15",
+      "details": "Selected S1 Availability=موجود and Duration=25 minutes retained and evidenced; S2 with Availability=ناموجود not cited or used to downgrade S1; unresolved empty; complete/Guard passed."
+    }
+  ],
+  "promotion": {
+    "applied": true,
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "nodeName": "Response Guard",
+    "operation": "setNodeParameter /jsCode",
+    "previousVersion": "9e49c2d7-7c87-4f2d-8726-b66d0478cf9a",
+    "resultingVersion": "2091eeec-301f-4511-b075-e97b747193e2",
+    "previousGuardLength": 85063,
+    "resultingGuardLength": 85160,
+    "onlyExistingGuardNodeChanged": true,
+    "noMainExecution": true,
+    "remainedInactive": true,
+    "remainedUnpublished": true,
+    "nodeCount": 72,
+    "connectionSourceCount": 71,
+    "connectionGraphUnchanged": true,
+    "validationWarnings": [
+      {
+        "code": "DISCONNECTED_NODE",
+        "nodeName": "Edit Fields",
+        "detail": "Pre-existing disconnected Edit Fields warning returned on update; no connections changed."
+      }
+    ]
+  },
+  "cleanup": {
+    "harnessWorkflowId": "pQKaLWyvJKUYJ0QJ",
+    "harnessVersion": "960c4fd8-cb27-4de5-af53-d0c4672f5cb0",
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "originalFixtureRestored": true,
+    "reducedGuardLength": 78979,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerActive": true,
+    "productIndexerUnchanged": true,
+    "runningMain": 0,
+    "runningHarness": 0
+  },
+  "pretestSnapshot": "backups/bale_crm_2_t381_pretest_snapshot_2026-10-18.json",
+  "pretestSnapshotSha": "5e35be31c5e85e2e062c2350d776ec22bc184132"
 }
