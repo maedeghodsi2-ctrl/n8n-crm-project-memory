@@ -1,0 +1,13 @@
+{
+  "test_id": "T-381",
+  "date": "2026-10-18",
+  "candidate_scope": "Existing Response Guard only; isolated synthetic harness; no main workflow edit.",
+  "baseMainVersion": "9e49c2d7-7c87-4f2d-8726-b66d0478cf9a",
+  "baseGuardLength": 85063,
+  "candidateGuardLength": 85161,
+  "changedSnippet": {
+    "before": "const canonicalServicePart=(part,forceService=false)=>{\n    const key=String(part??\"\").trim().toLowerCase();\n    if(key===\"service_availability\"||key===\"service_duration\")return key;\n    if(key===\"availability\"&&(serviceOnly||forceService))return \"service_availability\";\n    if(key===\"duration\"&&(serviceOnly||forceService))return \"service_duration\";\n    return key;\n  };",
+    "after": "const canonicalServicePart=(part,forceService=false)=>{\n    const rawKey=String(part??\"\").trim().toLowerCase();\n    const normalizedKey=rawKey.replace(/[\\\\s-]+/g,\"_\");\n    if(normalizedKey===\"service_availability\"||normalizedKey===\"service_duration\")return normalizedKey;\n    if(rawKey===\"availability\"&&(serviceOnly||forceService))return \"service_availability\";\n    if(rawKey===\"duration\"&&(serviceOnly||forceService))return \"service_duration\";\n    return rawKey;\n  };"
+  },
+  "reason": "Normalize explicit service-prefixed unresolved/covered labels with spaces or hyphens to the existing canonical service_availability/service_duration keys before ledger deduplication. Preserve unrelated/product labels and plain availability/duration semantics."
+}
