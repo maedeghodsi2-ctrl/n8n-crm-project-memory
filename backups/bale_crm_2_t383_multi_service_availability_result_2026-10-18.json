@@ -1,0 +1,68 @@
+{
+  "test_id": "T-383",
+  "date": "2026-10-18",
+  "title": "Two-service row-level availability with one explicit negative and one missing field",
+  "verdict": "PASS_SCOPED",
+  "executions": {
+    "baselineOriginalGuard": {
+      "id": 2819,
+      "status": "success",
+      "verdict": "DIAGNOSTIC_FAIL_DUPLICATE_LEDGER",
+      "finding": "Answer text and selected row facts were safe, but Guard appended generic service_availability beside the model's specific unresolved request for air-filter Availability."
+    },
+    "candidateIteration1": {
+      "id": 2823,
+      "status": "success",
+      "verdict": "NOT_PROMOTABLE",
+      "finding": "Did not recognize the model's natural-language request_part 'Availability of تعویض فیلتر هوا...' as an existing specific availability unresolved, so generic service_availability was still appended."
+    },
+    "candidateIteration2Negative": {
+      "id": 2825,
+      "status": "success",
+      "verdict": "PASS",
+      "finding": "Preserved P1 Inventory=4, S1 explicit unavailable + Duration=25 minutes, S2 Duration=7 minutes; disclosed S2 availability as unknown; did not claim S2 positive or negative; evidence retained S1 Availability/Duration and only S2 Duration; only the specific S2 Availability request remained unresolved; status partial / review_required."
+    },
+    "candidateIteration2Positive": {
+      "id": 2826,
+      "status": "success",
+      "verdict": "PASS",
+      "finding": "When both rows had explicit status values, preserved product Inventory, S1 available + Duration=25 minutes, S2 unavailable + Duration=7 minutes; no unresolved, complete / guard passed."
+    },
+    "repeatPositiveReadback": {
+      "id": 2837,
+      "status": "success",
+      "verdict": "PASS",
+      "finding": "Repeated the fully evidenced two-service positive/negative case with complete / guard passed."
+    }
+  },
+  "patch": {
+    "scope": "Existing Response Guard missing-Availability ledger branch",
+    "baseMainVersion": "e3e4d969-0cfb-491f-a22f-e60043041432",
+    "baseGuardLength": 85541,
+    "currentMainVersion": "cc86aff1-9e53-40d2-8026-cc786ddb28d3",
+    "currentGuardLength": 85924,
+    "exactLiveGuardMatchedTestedIteration2Candidate": true,
+    "change": "Before appending generic service_availability unresolved, inspect current unresolved_requests for an already-present specific natural-language or canonical availability request. Avoid adding the generic fallback when a specific Availability part is already unresolved. This prevents duplicate ledger entries in mixed-service requests.",
+    "graphUnchanged": true,
+    "mainInactive": true,
+    "mainUnpublished": true
+  },
+  "cleanup": {
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "originalFixtureLength": 4388,
+    "reducedGuardLength": 78979,
+    "originalFixtureAndReducedGuardRestored": true,
+    "originalHarnessParametersRestored": true,
+    "harnessGraphRestored": true,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerUnchanged": true,
+    "runningMain": 0,
+    "runningHarness": 0
+  },
+  "safety": "Synthetic harness only. Main remained inactive/unpublished. No main/caller/sender execution, no real messages, no HTTP/Qdrant/Sheets/CRM writes, no mode=index, and no Product Indexer changes/publication.",
+  "nextRegression": "T-384 should test the symmetric mixed case: one selected service has explicit Availability=موجود, while a second requested service has Availability missing. Ensure the explicit positive row cannot authorize a positive claim about the second row; retain its supported Duration only and keep exactly one row-specific unresolved."
+}
