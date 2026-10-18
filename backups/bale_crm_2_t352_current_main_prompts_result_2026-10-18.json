@@ -1,0 +1,56 @@
+{
+  "test_id": "T-352",
+  "date": "2026-10-18",
+  "title": "Recheck missing Product evidence fields with exact current main answer-path parameters",
+  "verdict": "PASS_SCOPED_NO_GUARD_CHANGE_NEEDED",
+  "executions": {
+    "negative": {
+      "id": 2802,
+      "status": "success",
+      "passCount": 13,
+      "assertionCount": 13,
+      "fixture": "P1 Inventory=4; selected S1 Availability=موجود with Duration absent; unrelated S2 Duration=7 minutes."
+    },
+    "positive": {
+      "id": 2804,
+      "status": "success",
+      "passCount": 12,
+      "assertionCount": 12,
+      "fixture": "P1 Inventory=4; selected S1 Availability=موجود and Duration=30 minutes; unrelated S2 Duration=7 minutes."
+    }
+  },
+  "findings": {
+    "harnessParity": "Before running, the current main Build Answer Context, Customer State, CRM Question Prioritizer, Product Evidence Analyst, Build Response Planning Context, Response Strategy, Build Response Writer Context, Response Writer, and current Response Guard parameters were staged temporarily into the existing synthetic harness so the Writer behavior matched the current draft path.",
+    "negativeControl": "The target fields=[] condition was not reproduced using exact current main prompts. Writer evidence fields were Product P1=[Inventory] and selected Service S1=[Availability]. S1 Duration was explicitly missing, not claimed/cited, and exactly one service_duration remained unresolved. Unrelated S2.Duration=7 minutes was not cited or borrowed. Final status partial / review_required.",
+    "positiveControl": "Writer and Guard retained Product P1.Inventory and selected S1 Availability + Duration evidence. S2 was not cited; unresolved stayed empty; answer_status=complete and Guard passed.",
+    "decision": "No new Response Guard patch is justified by the old T-351 fields=[] observation because it did not reproduce with the current exact main answer-path parameters. Keep the T-381 canonical-ledger Guard patch unchanged."
+  },
+  "cleanup": {
+    "exactOriginalHarnessParametersRestored": true,
+    "exactOriginalFixtureRestored": true,
+    "exactReducedGuardRestored": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "fixtureCodeLength": 4388,
+    "reducedGuardLength": 78979,
+    "mainVersion": "2091eeec-301f-4511-b075-e97b747193e2",
+    "mainActive": false,
+    "mainActiveVersionId": null,
+    "mainNodeCount": 72,
+    "mainConnectionSourceCount": 71,
+    "mainGuardLength": 85160,
+    "mainUnchangedDuringT352": true,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerUnchanged": true,
+    "runningMain": 0,
+    "runningHarness": 0
+  },
+  "safety": "Harness-only executions over synthetic fixtures. No main/caller workflow execution, sender, real message, HTTP/Qdrant/Sheets/CRM write, mode=index, Product Indexer mutation, or publication.",
+  "artifacts": [
+    "backups/bale_crm_2_t352_pretest_snapshot_2026-10-18.json",
+    "backups/bale_crm_2_t352_current_main_prompts_result_2026-10-18.json"
+  ]
+}
