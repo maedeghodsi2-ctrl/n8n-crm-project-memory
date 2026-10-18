@@ -59,5 +59,14 @@
   "safety": "No main workflow, parent caller, sender, or real-message path was run. No CRM/Google Sheets/Qdrant write or mode=index was performed. Product Indexer remains untouched and unpublished changes were not made.",
   "nextAction": "Keep T-384 open. Before retrying, resolve the Groq Customer State model credential/access failure or provide an authorized isolated stub for that call. Do not change main Guard from Execution 2852. After access is repaired, perform fresh read-only preflight and snapshot before restaging.",
   "nextAttemptPlan": "Do not retry live Groq calls. After fresh read-only preflight and a new snapshot, test the current Guard using synthetic pinData on the six AI Agent nodes themselves (not merely model subnodes) to bypass real LLM API calls. In the target case S1 Availability=موجود / Duration=25, S2 Availability absent / Duration=7; force the pinned Writer response to claim S2 is available while evidence explicitly omits S2.Availability. Expected: remove S2's unsupported positive claim only, preserve S1 positive status and both durations, retain one S2-specific unresolved, partial/review_required. Positive control: S2 Availability=ناموجود, no unresolved, complete/guard passed. If Agent node pinning is not honored, stop; do not try live Groq again.",
-  "latestReadOnlyAttempt": "The attempt to create a fresh pinned-agent snapshot failed at the read-only n8n connection layer (UNAVAILABLE) before any staging/mutation. No new snapshot or execution was created by that attempt."
+  "latestReadOnlyAttempt": "The attempt to create a fresh pinned-agent snapshot failed at the read-only n8n connection layer (UNAVAILABLE) before any staging/mutation. No new snapshot or execution was created by that attempt.",
+  "pinnedAgentSnapshot": "backups/bale_crm_2_t384_pinned_agent_pretest_snapshot_2026-10-18.json",
+  "pinnedAgentSnapshotCommit": "e6ee045ad29bbc2b92cd07144a99b67b1e561541",
+  "latestAttempt": {
+    "status": "BLOCKED_BEFORE_STAGING",
+    "error": "UNAVAILABLE: Connection failed",
+    "mutationIssued": false,
+    "executionIssued": false,
+    "details": "The fresh preflight Promise.all failed before the update_workflow call. A new pinned-agent snapshot is saved; workflow remains at previously verified clean baseline until a new read-only preflight succeeds."
+  }
 }
