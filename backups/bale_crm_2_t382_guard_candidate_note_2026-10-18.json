@@ -15,7 +15,7 @@
     "positive": "S1 Availability=موجود; S1 Duration=25; unrelated S2 Availability=ناموجود, Duration=7; expect supported positive availability and duration preserved; no S2, no unresolved, complete/Guard passed."
   },
   "safety": "Candidate passed the negative and positive synthetic harness controls. Restore exact harness baseline before promoting only the existing main Response Guard code. Keep main inactive/unpublished and Product Indexer unchanged.",
-  "verdict": "CANDIDATE_PASS_BOTH_CONTROLS",
+  "verdict": "PROMOTED_AFTER_BOTH_CONTROLS_PASS",
   "baseMainGuardLength": 85160,
   "negativeControl": {
     "execution": 2810,
@@ -484,5 +484,36 @@
         ]
       }
     }
+  },
+  "promotion": {
+    "promoted": true,
+    "previousMainVersion": "2091eeec-301f-4511-b075-e97b747193e2",
+    "currentMainVersion": "e3e4d969-0cfb-491f-a22f-e60043041432",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "connectionSourceCount": 71,
+    "guardCodeLength": 85541,
+    "candidateMatchesLiveMainGuard": true,
+    "connectionGraphUnchanged": true,
+    "appliedOperation": "setNodeParameter /Response Guard/jsCode",
+    "validationWarnings": [
+      "DISCONNECTED_NODE on existing Edit Fields node; graph unchanged, no connections touched."
+    ]
+  },
+  "cleanup": {
+    "fixtureRestoredExactly": true,
+    "reducedGuardRestoredExactly": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "harnessFixtureLength": 4388,
+    "harnessReducedGuardLength": 78979,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerUnchanged": true,
+    "runningMain": 0,
+    "runningHarness": 0
   }
 }
