@@ -1,0 +1,18 @@
+{
+  "test_id": "T-382",
+  "date": "2026-10-18",
+  "scope": "Existing Response Guard only; candidate in inactive isolated harness first. Do not publish or execute main.",
+  "baseMainVersion": "2091eeec-301f-4511-b075-e97b747193e2",
+  "baseGuardLength": 85160,
+  "candidateGuardLength": 85541,
+  "defect": "When selected S1 Availability is explicitly ناموجود, current Guard's positive-claim regex matches the substring موجود است inside ناموجود است and strips the sentence, including the supported Duration. With valid selected-row evidence, it should preserve both explicit availability and duration.",
+  "change": {
+    "inserted": "const explicitNegativeServiceAvailability=relevantServiceRows.some(row=>{\n  const value=availabilityValue(row);\n  return value!==undefined&&value!==null&&String(value).trim()!==\"\"&&/^(?:unavailable|not\\s+available|out\\s+of\\s+stock|no|false|0|ناموجود|غیرموجود|غیر موجود|در دسترس نیست|قابل ارائه نیست|غیرفعال)$/i.test(String(value).trim());\n});",
+    "branch": "Only run positive-claim removal when service is requested, no cited selected row explicitly states a positive Availability, and no cited selected row explicitly states a known negative Availability value. Missing/blank Availability remains subject to current guard sanitization and unresolved handling."
+  },
+  "testPlan": {
+    "negative": "S1 Availability=ناموجود; S1 Duration=25; unrelated S2 Availability=موجود, Duration=7; expect negative availability and duration preserved, no S2, no unresolved, complete/Guard passed.",
+    "positive": "S1 Availability=موجود; S1 Duration=25; unrelated S2 Availability=ناموجود, Duration=7; expect supported positive availability and duration preserved; no S2, no unresolved, complete/Guard passed."
+  },
+  "safety": "No main changes until both harness controls pass. No main/caller/sender execution, real messages, external I/O, mode=index, or Product Indexer changes."
+}
