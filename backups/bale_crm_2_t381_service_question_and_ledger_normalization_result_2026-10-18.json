@@ -1,0 +1,82 @@
+{
+  "test_id": "T-381",
+  "date": "2026-10-18",
+  "title": "Availability question suppression parity and canonical unresolved ledger",
+  "verdict": "PASS_SCOPED_AFTER_GUARD_PROMOTION",
+  "executions": {
+    "baselineNegative": {
+      "id": 2779,
+      "status": "success",
+      "verdict": "DIAGNOSTIC_DUPLICATE_UNRESOLVED",
+      "askNow": null,
+      "askQuestion": null,
+      "answerHadNoRedundantQuestion": true,
+      "ledgerParts": [
+        "service availability",
+        "service_availability"
+      ]
+    },
+    "failedCandidateIteration": {
+      "id": 2785,
+      "status": "success",
+      "verdict": "FAIL_CANDIDATE_REGEX_ESCAPING",
+      "passCount": 16,
+      "assertionCount": 17
+    },
+    "correctedNegativeCandidate": {
+      "id": 2791,
+      "status": "success",
+      "verdict": "PASS",
+      "passCount": 16,
+      "assertionCount": 16
+    },
+    "positiveCandidate": {
+      "id": 2793,
+      "status": "success",
+      "verdict": "PASS",
+      "passCount": 15,
+      "assertionCount": 15
+    }
+  },
+  "productionParityFinding": "The T-380 repeated question was not reproduced when the exact current main CRM Question Prioritizer, context-builder and Strategy/Writer parameters were staged. Do not change Strategy/Writer prompts for that T-380 artifact; its behavior came from the shortened harness variants.",
+  "guardPatch": {
+    "type": "narrow canonical request-key normalization",
+    "originalSource": "Exact Response Guard code from main version 9e49c2d7-7c87-4f2d-8726-b66d0478cf9a",
+    "before": "const key=String(part??\"\").trim().toLowerCase();",
+    "after": "const rawKey=String(part??\"\").trim().toLowerCase();\n    const normalizedKey=rawKey.replace(/[\\s-]+/g,\"_\");",
+    "behavior": "Map service availability/service-duration labels with spaces or hyphens to service_availability/service_duration before unresolved-ledger de-duplication; preserve plain availability/duration context rules and unrelated labels.",
+    "promoted": true,
+    "previousMainVersion": "9e49c2d7-7c87-4f2d-8726-b66d0478cf9a",
+    "resultingMainVersion": "2091eeec-301f-4511-b075-e97b747193e2",
+    "guardCodeLength": 85160,
+    "mainActive": false,
+    "mainActiveVersionId": null,
+    "mainNodeCount": 72,
+    "mainConnectionSourceCount": 71
+  },
+  "acceptance": {
+    "negativeControl": "Missing selected S1 Availability: preserve product Inventory=4 and selected S1 Duration=25; do not cite unrelated S2 Availability; one canonical service_availability unresolved; answer partial and Guard review_required; no repeated question.",
+    "positiveControl": "Selected S1 Availability=موجود and Duration=25: keep positive claim and evidence; ignore unrelated S2 Availability=ناموجود; no unresolved; answer complete and Guard passed."
+  },
+  "cleanupVerified": {
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "originalFixtureCodeLength": 4388,
+    "originalReducedGuardLength": 78979,
+    "harnessConnectionsRestored": true,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerActive": true,
+    "productIndexerUnchanged": true,
+    "runningMain": 0,
+    "runningHarness": 0
+  },
+  "safety": "Only the existing main Response Guard draft code changed. No main execution, caller, sender, real message, HTTP/Qdrant/Sheets/CRM write, mode=index, or Product Indexer edit/publication was performed.",
+  "artifacts": [
+    "backups/bale_crm_2_t381_pretest_snapshot_2026-10-18.json",
+    "backups/bale_crm_2_t381_guard_candidate_note_2026-10-18.json",
+    "backups/bale_crm_2_t380_selected_service_missing_availability_execution2773_2026-10-18.json"
+  ]
+}
