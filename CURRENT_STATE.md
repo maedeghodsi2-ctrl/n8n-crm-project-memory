@@ -1,4 +1,10 @@
-## Latest checkpoint — T-383 PASS_SCOPED; two-service Availability ledger deduplicated (2026-10-18)
+## Blocker — T-384 preflight could not read live n8n (2026-10-18)
+
+- **T-384 status: NOT STARTED.** The read-only `get_workflow_details` call for main `bale_crm 2` failed twice at the n8n MCP connection layer with `UNAVAILABLE: Connection failed`. The initial batch preflight failed before the snapshot artifact was written. No T-384 harness mutation or execution was issued after this failure.
+- **Last successful T-383 readback (not reverified during this blocker):** main draft `cc86aff1-9e53-40d2-8026-cc786ddb28d3`, inactive/unpublished, 72 nodes / 71 connection-source entries, Guard 85,924 chars matching the tested T-383 candidate; harness restored to original fixture / reduced Guard, inactive/unpublished, 23 nodes / 22 connection-source entries; Product Indexer draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`.
+- Do **not** assume these are still live values until a fresh read-only check succeeds. Resume T-384 from fresh preflight, save a new snapshot, and only then stage synthetic data. No changes, execution, or publication should be attempted until current state is verified.
+
+## Previous checkpoint — T-383 PASS_SCOPED; two-service Availability ledger deduplicated (2026-10-18)
 
 - **Baseline failure / Execution 2819:** answer facts and row-linked evidence were safe, but Guard appended generic `service_availability` alongside the model's specific unresolved Availability of the air-filter service.
 - **Candidate iteration 1 / Execution 2823:** not promotable; it only recognized canonical `service_*_availability` keys and missed the model's natural-language `Availability of تعویض فیلتر هوا...` request part.
