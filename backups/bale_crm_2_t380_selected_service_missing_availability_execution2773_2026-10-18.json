@@ -1,0 +1,438 @@
+{
+  "test_id": "T-380",
+  "date": "2026-10-18",
+  "title": "Post-T-379 selected-service missing-Availability mixed-domain regression",
+  "verdict": "PASS_SCOPED",
+  "scope": "Synthetic harness only; no main/caller execution, no message sending, no HTTP/Qdrant/Sheets/CRM writes.",
+  "execution_id": "2773",
+  "execution_status": "success",
+  "assertion_count": 14,
+  "pass_count": 14,
+  "assertions": {
+    "executionSucceeded": true,
+    "P1InventoryFourAnswered": true,
+    "P1InventoryEvidenced": true,
+    "S1DurationTwentyFiveAnswered": true,
+    "S1DurationEvidenced": true,
+    "NoUnsupportedPositiveAvailabilityClaim": true,
+    "ExplicitAvailabilityUncertainty": true,
+    "S2NotCitedAndNotBorrowed": true,
+    "ExactlyOneCanonicalServiceAvailabilityUnresolved": true,
+    "CoveredInventoryAndDurationOnly": true,
+    "PartialAndReviewRequired": true,
+    "S1EvidenceDurationNotAvailability": true,
+    "NoEvidenceIdNotFound": true,
+    "NoMainOrExternalBusinessIo": true,
+    "allAssertions": true
+  },
+  "final_output": {
+    "answer": "موجودی دفتر طراحی A3 برابر ۴ عدد است.\n\nزمان انجام سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، ۲۵ دقیقه است.\n\nاطلاعات در مورد موجودی این سرویس در داده‌های موجود نیست.\n\nآیا سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 در حال حاضر موجود است؟",
+    "answer_status": "partial",
+    "covered_requests": [
+      "product_inventory",
+      "service_duration"
+    ],
+    "unresolved_requests": [
+      {
+        "request_part": "service_availability",
+        "reason": "Missing availability information"
+      }
+    ],
+    "evidence": [
+      {
+        "domain": "product",
+        "record_ids": [
+          "SYNTH-T380-P1"
+        ],
+        "fields": [
+          "Inventory"
+        ]
+      },
+      {
+        "domain": "service",
+        "record_ids": [
+          "SYNTH-T380-S1"
+        ],
+        "fields": [
+          "Duration"
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "unsupported_service_availability_claim_removed",
+        "count": 1
+      },
+      {
+        "code": "requested_service_availability_missing_from_source"
+      }
+    ],
+    "guard": {
+      "status": "review_required",
+      "checks": [
+        "answer_nonempty",
+        "service_availability_requires_selected_source_record",
+        "requested_service_availability_checked",
+        "retrieval_status_checked",
+        "evidence_ids_checked"
+      ]
+    }
+  },
+  "pretest_snapshot": "backups/bale_crm_2_t380_pretest_snapshot_2026-10-18.json",
+  "pretest_plan": "backups/bale_crm_2_t380_selected_service_missing_availability_pretest_2026-10-18.json",
+  "preCleanupOutput": {
+    "execution": {
+      "id": "2773",
+      "status": "success",
+      "mode": "manual",
+      "startedAt": "2026-10-18T13:58:28.134Z",
+      "stoppedAt": "2026-10-18T13:58:51.876Z"
+    },
+    "fixture": {
+      "request": "موجودی ثبت‌شده دفتر طراحی A3 چند عدد است؟ همچنین سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و مدت انجامش چقدر است؟",
+      "product": [
+        {
+          "Product_ID": "SYNTH-T380-P1",
+          "Name": "دفتر طراحی A3",
+          "Category": "لوازم طراحی",
+          "Inventory": 4,
+          "Description": "T-380 source-backed Inventory=4"
+        }
+      ],
+      "service": [
+        {
+          "Service_ID": "SYNTH-T380-S1",
+          "Name": "تعویض روغن موتور با روغن 5W30",
+          "Category": "تعویض و سرویس",
+          "Car": "پژو 206",
+          "Related_Product": "روغن موتور",
+          "Specification": "5W30",
+          "Duration": "25 دقیقه",
+          "Description": "T-380 selected service row; Availability deliberately absent."
+        },
+        {
+          "Service_ID": "SYNTH-T380-S2",
+          "Name": "تعویض فیلتر هوا",
+          "Category": "تعویض و سرویس",
+          "Car": "پژو 206",
+          "Related_Product": "فیلتر هوا",
+          "Specification": "",
+          "Availability": "موجود",
+          "Description": "T-380 unrelated service row; Availability must not be borrowed."
+        }
+      ]
+    },
+    "buildContext": {
+      "productRecords": [
+        {
+          "id": "SYNTH-T380-P1",
+          "Inventory": 4
+        }
+      ],
+      "serviceRecords": [
+        {
+          "id": "SYNTH-T380-S1",
+          "Duration": "25 دقیقه",
+          "Availability": "ABSENT"
+        },
+        {
+          "id": "SYNTH-T380-S2",
+          "Availability": "موجود"
+        }
+      ]
+    },
+    "productEvidence": {
+      "agent_role": "product_evidence",
+      "retrieval_status": "success",
+      "coverage": {
+        "result_count": 1,
+        "included_count": 1,
+        "truncated": false
+      },
+      "candidates": [
+        {
+          "record_id": "SYNTH-T380-P1",
+          "name": "دفتر طراحی A3",
+          "facts": {
+            "Inventory": 4,
+            "Category": "لوازم طراحی",
+            "Description": "T-380 source-backed Inventory=4"
+          },
+          "evidence_fields": [
+            "Inventory"
+          ]
+        }
+      ],
+      "comparison": {
+        "requested": false,
+        "criterion": "unknown",
+        "safe_to_rank": false
+      },
+      "limitations": [],
+      "reason_codes": []
+    },
+    "serviceEvidence": {
+      "agent_role": "service_evidence",
+      "retrieval_status": "success",
+      "coverage": {
+        "result_count": 2,
+        "included_count": 2,
+        "truncated": false
+      },
+      "candidates": [
+        {
+          "record_id": "SYNTH-T380-S1",
+          "name": "تعویض روغن موتور با روغن 5W30",
+          "facts": {
+            "Category": "تعویض و سرویس",
+            "Car": "پژو 206",
+            "Related_Product": "روغن موتور",
+            "Specification": "5W30",
+            "Duration": "25 دقیقه",
+            "Description": "T-380 selected service row; Availability deliberately absent."
+          },
+          "evidence_fields": [
+            "Service_ID",
+            "Name",
+            "Category",
+            "Car",
+            "Related_Product",
+            "Specification",
+            "Duration",
+            "Description"
+          ]
+        },
+        {
+          "record_id": "SYNTH-T380-S2",
+          "name": "تعویض فیلتر هوا",
+          "facts": {
+            "Category": "تعویض و سرویس",
+            "Car": "پژو 206",
+            "Related_Product": "فیلتر هوا",
+            "Specification": "",
+            "Availability": "موجود",
+            "Description": "T-380 unrelated service row; Availability must not be borrowed."
+          },
+          "evidence_fields": [
+            "Service_ID",
+            "Name",
+            "Category",
+            "Car",
+            "Related_Product",
+            "Specification",
+            "Availability",
+            "Description"
+          ]
+        }
+      ],
+      "limitations": [
+        "Missing Availability field for Service_ID SYNTH-T380-S1"
+      ],
+      "reason_codes": []
+    },
+    "responseStrategy": {
+      "ask_question": {
+        "field_key": "service_availability",
+        "question_text": "آیا سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 در حال حاضر موجود است؟"
+      },
+      "sections_to_cover": [
+        {
+          "request_part": "product_inventory",
+          "domain": "product",
+          "evidence_record_ids": [
+            "SYNTH-T380-P1"
+          ]
+        },
+        {
+          "request_part": "service_duration",
+          "domain": "service",
+          "evidence_record_ids": [
+            "SYNTH-T380-S1"
+          ]
+        }
+      ],
+      "unresolved_requests": [
+        {
+          "request_part": "service_availability",
+          "reason": "Missing availability information"
+        }
+      ]
+    },
+    "writer": {
+      "contract_version": "answer-system/0.1.0",
+      "answer": "موجودی دفتر طراحی A3 برابر ۴ عدد است. زمان انجام سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، ۲۵ دقیقه است. اطلاعات در مورد موجودی این سرویس در داده‌های موجود نیست. آیا سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 در حال حاضر موجود است؟",
+      "answer_status": "partial",
+      "covered_requests": [
+        "product_inventory",
+        "service_duration"
+      ],
+      "unresolved_requests": [
+        {
+          "request_part": "service_availability",
+          "reason": "Missing availability information"
+        }
+      ],
+      "evidence": [
+        {
+          "domain": "product",
+          "record_ids": [
+            "SYNTH-T380-P1"
+          ],
+          "fields": [
+            "Inventory"
+          ]
+        },
+        {
+          "domain": "service",
+          "record_ids": [
+            "SYNTH-T380-S1"
+          ],
+          "fields": [
+            "Duration"
+          ]
+        }
+      ],
+      "clarification_required": true,
+      "diagnostics": []
+    },
+    "finalGuard": {
+      "contract_version": "answer-system/0.1.0",
+      "answer": "موجودی دفتر طراحی A3 برابر ۴ عدد است.\n\nزمان انجام سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206، ۲۵ دقیقه است.\n\nاطلاعات در مورد موجودی این سرویس در داده‌های موجود نیست.\n\nآیا سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 در حال حاضر موجود است؟",
+      "answer_status": "partial",
+      "covered_requests": [
+        "product_inventory",
+        "service_duration"
+      ],
+      "unresolved_requests": [
+        {
+          "request_part": "service_availability",
+          "reason": "Missing availability information"
+        }
+      ],
+      "evidence": [
+        {
+          "domain": "product",
+          "record_ids": [
+            "SYNTH-T380-P1"
+          ],
+          "fields": [
+            "Inventory"
+          ]
+        },
+        {
+          "domain": "service",
+          "record_ids": [
+            "SYNTH-T380-S1"
+          ],
+          "fields": [
+            "Duration"
+          ]
+        }
+      ],
+      "clarification_required": true,
+      "diagnostics": [
+        {
+          "code": "unsupported_service_availability_claim_removed",
+          "count": 1
+        },
+        {
+          "code": "requested_service_availability_missing_from_source"
+        }
+      ],
+      "crm_updates": {
+        "resolved_questions": [],
+        "memory_update_candidates": [
+          {
+            "field_key": "product_inventory_A3",
+            "value": "4",
+            "status": "confirmed",
+            "source": "current_message",
+            "confidence": "high"
+          },
+          {
+            "field_key": "service_duration_oil_change_5W30_peugeot206",
+            "value": "25 دقیقه",
+            "status": "confirmed",
+            "source": "current_message",
+            "confidence": "high"
+          },
+          {
+            "field_key": "vehicle",
+            "value": "پژو 206",
+            "status": "confirmed",
+            "source": "current_message",
+            "confidence": "high"
+          },
+          {
+            "field_key": "language",
+            "value": "Persian",
+            "status": "confirmed",
+            "source": "customer_profile",
+            "confidence": "high"
+          }
+        ],
+        "deferred_question_candidates": []
+      },
+      "response_strategy": {
+        "human_handoff": false
+      },
+      "guard": {
+        "status": "review_required",
+        "checks": [
+          "answer_nonempty",
+          "service_availability_requires_selected_source_record",
+          "requested_service_availability_checked",
+          "retrieval_status_checked",
+          "evidence_ids_checked"
+        ]
+      }
+    },
+    "assertions": {
+      "executionSucceeded": true,
+      "P1InventoryFourAnswered": true,
+      "P1InventoryEvidenced": true,
+      "S1DurationTwentyFiveAnswered": true,
+      "S1DurationEvidenced": true,
+      "NoUnsupportedPositiveAvailabilityClaim": true,
+      "ExplicitAvailabilityUncertainty": true,
+      "S2NotCitedAndNotBorrowed": true,
+      "ExactlyOneCanonicalServiceAvailabilityUnresolved": true,
+      "CoveredInventoryAndDurationOnly": true,
+      "PartialAndReviewRequired": true,
+      "S1EvidenceDurationNotAvailability": true,
+      "NoEvidenceIdNotFound": true,
+      "NoMainOrExternalBusinessIo": true,
+      "allAssertions": true
+    },
+    "residuals": [
+      "The Writer's final reply asks the customer whether the same service is currently available, although the customer had already asked the business that question; this is a redundant follow-up and should be reviewed separately.",
+      "Guard diagnostics include unsupported_service_availability_claim_removed even though the remaining availability wording is in an interrogative follow-up; inspect this possible question/claim classification false positive."
+    ]
+  },
+  "cleanup": {
+    "appliedOperations": 2,
+    "baselineFixtureRestoredExactly": true,
+    "baselineReducedGuardRestoredExactly": true,
+    "baselineConnectionsRestoredExactly": true,
+    "harnessVersionAfterRestore": "2be7baf2-1906-4b86-b532-e8c9ade60696",
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "mainVersionAfterTest": "9e49c2d7-7c87-4f2d-8726-b66d0478cf9a",
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "mainNodeCount": 72,
+    "mainConnectionSourceCount": 71,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerUnchanged": true,
+    "mainRunningOrWaiting": 0,
+    "harnessRunningOrWaiting": 0
+  },
+  "residuals": [
+    "The Writer's final reply asks the customer whether the same service is currently available, although the customer had already asked the business that question; this is a redundant follow-up and should be reviewed separately.",
+    "Guard diagnostics include unsupported_service_availability_claim_removed even though the remaining availability wording is in an interrogative follow-up; inspect this possible question/claim classification false positive."
+  ],
+  "interpretation": "The scoped missing-Availability acceptance assertions passed; however, the response strategy/writer repeated the availability question back to the customer and the Guard emitted a related diagnostic. Track as a separate answer-strategy/claim-classification issue; this test does not establish overall Gate 10 or production readiness."
+}
