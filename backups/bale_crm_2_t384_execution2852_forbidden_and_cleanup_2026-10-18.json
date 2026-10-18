@@ -1,0 +1,61 @@
+{
+  "test_id": "T-384",
+  "date": "2026-10-18",
+  "status": "BLOCKED_TOOL_CREDENTIALS",
+  "verdict": "NOT_TESTED",
+  "title": "Explicit positive availability on one service must not mask missing availability on another",
+  "snapshot": "backups/bale_crm_2_t384_pretest_snapshot_2026-10-18.json",
+  "execution": {
+    "id": "2852",
+    "workflowId": "pQKaLWyvJKUYJ0QJ",
+    "mode": "manual",
+    "status": "error",
+    "startedAt": "2026-10-18T17:35:09.748Z",
+    "stoppedAt": "2026-10-18T17:35:14.515Z",
+    "lastNodeExecuted": "Customer State & Style Analyst",
+    "error": "Forbidden - perhaps check your credentials?",
+    "nodesRun": [
+      "T-086 Synthetic Start",
+      "T-086 Synthetic Fixture",
+      "Build Answer Context",
+      "Groq - Customer State [GPT-OSS-120B]",
+      "Customer State & Style Analyst"
+    ]
+  },
+  "interpretation": "The test reached the Groq - Customer State model and stopped at an authorization/credential Forbidden error. It did not reach Strategy, Writer, or Response Guard, so T-384 has no content verdict; do not count any target assertions as PASS or as a product defect.",
+  "cleanup": {
+    "lastReadbackAfterRestoreVerified": true,
+    "harness": {
+      "version": "611f7952-258f-4aeb-88fd-f41b4595a7fb",
+      "active": false,
+      "activeVersionId": null,
+      "nodes": 23,
+      "connectionSourceCount": 22,
+      "fixtureLength": 4388,
+      "baseReducedGuardLength": 78979,
+      "fixtureRestored": true,
+      "reducedGuardRestored": true,
+      "graphRestored": true,
+      "allHarnessParametersRestored": true
+    },
+    "main": {
+      "version": "cc86aff1-9e53-40d2-8026-cc786ddb28d3",
+      "active": false,
+      "activeVersionId": null,
+      "nodes": 72,
+      "connectionSourceCount": 71,
+      "guardLength": 85924,
+      "unchanged": true
+    },
+    "productIndexer": {
+      "draftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active": true,
+      "unchanged": true
+    },
+    "runningMain": 0,
+    "runningHarness": 0
+  },
+  "safety": "No main workflow, parent caller, sender, or real-message path was run. No CRM/Google Sheets/Qdrant write or mode=index was performed. Product Indexer remains untouched and unpublished changes were not made.",
+  "nextAction": "Keep T-384 open. Before retrying, resolve the Groq Customer State model credential/access failure or provide an authorized isolated stub for that call. Do not change main Guard from Execution 2852. After access is repaired, perform fresh read-only preflight and snapshot before restaging."
+}
