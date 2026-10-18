@@ -1,0 +1,76 @@
+{
+  "test_id": "T-382",
+  "date": "2026-10-18",
+  "title": "Preserve explicit negative service Availability without borrowing unrelated positive status",
+  "verdict": "PASS_SCOPED_AND_PROMOTED",
+  "executions": {
+    "baselineBeforePatch": {
+      "id": 2806,
+      "status": "success",
+      "passCount": 10,
+      "assertionCount": 14,
+      "observedFailure": "Guard removed the supported negative availability statement and selected duration while ledger/evidence still covered both; diagnostic unsupported_service_availability_claim_removed."
+    },
+    "negativeCandidate": {
+      "id": 2810,
+      "status": "success",
+      "passCount": 15,
+      "assertionCount": 15,
+      "answer": "دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 در حال حاضر ناموجود است و زمان انجام آن ۲۵ دقیقه است.",
+      "finalState": "complete / guard passed",
+      "unresolved": [],
+      "evidence": [
+        "SYNTH-T382-P1.Inventory",
+        "SYNTH-T382-S1.Availability",
+        "SYNTH-T382-S1.Duration"
+      ],
+      "unrelatedS2Cited": false
+    },
+    "positiveCandidate": {
+      "id": 2811,
+      "status": "success",
+      "passCount": 15,
+      "assertionCount": 15,
+      "answer": "موجودی دفتر طراحی A3 برابر 4 عدد است. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و مدت زمان انجام آن 25 دقیقه می‌باشد.",
+      "finalState": "complete / guard passed",
+      "unresolved": [],
+      "evidence": [
+        "SYNTH-T382-P1.Inventory",
+        "SYNTH-T382-S1.Availability",
+        "SYNTH-T382-S1.Duration"
+      ],
+      "unrelatedS2Cited": false
+    }
+  },
+  "patch": {
+    "scope": "Existing Response Guard code only",
+    "previousMainVersion": "2091eeec-301f-4511-b075-e97b747193e2",
+    "currentMainVersion": "e3e4d969-0cfb-491f-a22f-e60043041432",
+    "previousGuardLength": 85160,
+    "currentGuardLength": 85541,
+    "behavior": "Recognizes exact non-empty negative Availability values on cited selected service rows (e.g. ناموجود/unavailable/not available) as explicit evidence. The existing sanitizer no longer mistakes the substring موجود است within ناموجود است for an unsupported positive claim, so it preserves supported negative availability and other supported clauses such as Duration.",
+    "graphChanged": false
+  },
+  "cleanup": {
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "originalFixtureCodeLength": 4388,
+    "reducedGuardCodeLength": 78979,
+    "fixtureRestoredExactly": true,
+    "reducedGuardRestoredExactly": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerUnchanged": true,
+    "inFlightExecutions": 0
+  },
+  "safety": "Both validations were harness-only with synthetic fixture data. No main/caller/sender execution, real messages, HTTP/Qdrant/Sheets/CRM writes, mode=index, Product Indexer change, or publication occurred.",
+  "artifacts": [
+    "backups/bale_crm_2_t382_pretest_snapshot_2026-10-18.json",
+    "backups/bale_crm_2_t382_guard_candidate_note_2026-10-18.json"
+  ],
+  "followUp": "Run a separate targeted regression that combines explicitly negative status on one cited service with another cited service whose Availability is missing, ensuring the guard only suppresses claims unsupported by their own rows. Do not change architecture."
+}
