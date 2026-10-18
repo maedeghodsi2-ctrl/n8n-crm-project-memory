@@ -1,0 +1,132 @@
+{
+  "test_id": "T-383",
+  "date": "2026-10-18",
+  "title": "Row-level Availability separation across two requested services",
+  "verdict": "PASS_SCOPED_AND_PROMOTED",
+  "baseline": {
+    "execution": 2819,
+    "status": "success",
+    "finding": "The original Guard added a generic service_availability unresolved alongside the writer's specific natural-language availability-of-air-filter unresolved, duplicating the same unknown field."
+  },
+  "iterations": [
+    {
+      "execution": 2823,
+      "status": "success",
+      "verdict": "NOT_PROMOTABLE_DUPLICATE_REMAINS",
+      "finding": "Initial request-part detector only recognized keys matching service_*_availability and missed 'availability of تعویض فیلتر هوا...'."
+    },
+    {
+      "execution": 2825,
+      "status": "success",
+      "verdict": "PASS",
+      "passCount": 15,
+      "assertionCount": 15,
+      "assertions": {
+        "executionSucceeded": true,
+        "inventory4Answered": true,
+        "productInventoryEvidence": true,
+        "S1ExplicitNegativePreserved": true,
+        "S1Duration25Preserved": true,
+        "S2Duration7Preserved": true,
+        "S2MissingAvailabilityDisclosed": true,
+        "S2NoAvailabilityClaim": true,
+        "S1EvidenceAvailabilityAndDuration": true,
+        "S2EvidenceDurationOnly": true,
+        "ExactlyOneSpecificAvailabilityUnresolved": true,
+        "NoGenericDuplicate": true,
+        "SupportedCoveragePreserved": true,
+        "PartialReviewRequired": true,
+        "NoEvidenceIdNotFound": true
+      },
+      "answer": "دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 در حال حاضر موجود نیست؛ زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206 زمان انجام ۷ دقیقه است. اطلاعاتی دربارهٔ موجودی این سرویس در داده‌های فعلی موجود نیست.",
+      "answer_status": "partial",
+      "guard_status": "review_required",
+      "unresolved": [
+        {
+          "request_part": "availability of تعویض فیلتر هوا for پژو 206",
+          "reason": "requested_field_missing_from_source"
+        }
+      ],
+      "evidence": [
+        "SYNTH-T383-P1.Inventory",
+        "SYNTH-T383-S1.Availability",
+        "SYNTH-T383-S1.Duration",
+        "SYNTH-T383-S2.Duration"
+      ]
+    },
+    {
+      "execution": 2826,
+      "status": "success",
+      "verdict": "PRELIMINARY_POSITIVE_NOT_USED_FOR_ACCEPTANCE",
+      "finding": "Statuses were preserved, but the Description fields were inconsistent with Availability; clean positive control rerun in 2837."
+    },
+    {
+      "execution": 2837,
+      "status": "success",
+      "verdict": "PASS",
+      "passCount": 13,
+      "assertionCount": 13,
+      "assertions": {
+        "executionSucceeded": true,
+        "FixtureDescriptionsMatchExplicitValues": true,
+        "Inventory4Answered": true,
+        "S1PositiveAvailabilityAndDuration": true,
+        "S2NegativeAvailabilityAndDuration": true,
+        "ProductInventoryEvidence": true,
+        "ServiceEvidenceSourceBacked": true,
+        "NoUnresolved": true,
+        "CoverageForAllRequestedFacts": true,
+        "CompleteAndGuardPassed": true,
+        "NoMissingAvailabilityDiagnostic": true,
+        "NoUnsupportedEvidenceFieldDiagnostic": true,
+        "NoEvidenceIdNotFound": true
+      },
+      "answer": "دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206 ناموجود است؛ زمان انجام آن ۷ دقیقه می‌باشد."
+    }
+  ],
+  "candidateChange": {
+    "baseMainVersion": "e3e4d969-0cfb-491f-a22f-e60043041432",
+    "candidateLength": 85924,
+    "goal": "If an existing specific service availability request is unresolved in natural-language form, do not append an extra generic service_availability unresolved.",
+    "detail": "Detect Availability/available and Persian availability equivalents in unresolved request_part labels. Keep the specific request part; do not erase or collapse multiple specific request parts."
+  },
+  "promotion": {
+    "applied": true,
+    "changedNode": "Response Guard",
+    "previousMainVersion": "e3e4d969-0cfb-491f-a22f-e60043041432",
+    "currentMainVersion": "cc86aff1-9e53-40d2-8026-cc786ddb28d3",
+    "previousGuardLength": 85541,
+    "currentGuardLength": 85924,
+    "mainActive": false,
+    "mainActiveVersionId": null,
+    "nodeCount": 72,
+    "connectionSourceCount": 71,
+    "graphUnchanged": true,
+    "exactCandidateMatchesCurrentGuard": true,
+    "validationWarnings": [
+      "DISCONNECTED_NODE on the pre-existing Edit Fields node; no graph connections were changed."
+    ]
+  },
+  "cleanup": {
+    "harnessVersion": "f584a710-fd17-44d6-bf7c-aec6142aa0cf",
+    "harnessActive": false,
+    "harnessActiveVersionId": null,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "originalFixtureRestoredExactly": true,
+    "reducedGuardRestoredExactly": true,
+    "fixtureCodeLength": 4388,
+    "reducedGuardCodeLength": 78979,
+    "connectionsRestoredExactly": true,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerUnchanged": true,
+    "noRunningMainOrHarnessExecutions": true
+  },
+  "safety": "All tests were run only in the inactive synthetic harness with synthetic data. No main/caller/sender execution, real message, HTTP/Qdrant/Sheets/CRM write, mode=index, Product Indexer update, or publication occurred.",
+  "artifacts": [
+    "backups/bale_crm_2_t383_pretest_snapshot_2026-10-18.json",
+    "backups/bale_crm_2_t383_postpromotion_positive_smoke_snapshot_2026-10-18.json",
+    "backups/bale_crm_2_t383_guard_candidate_note_2026-10-18.json"
+  ]
+}
