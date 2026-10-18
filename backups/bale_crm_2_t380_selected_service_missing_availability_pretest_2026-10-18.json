@@ -1,0 +1,70 @@
+{
+  "test_id": "T-380",
+  "date": "2026-10-18",
+  "title": "Post-T-379 mixed-domain regression: selected service Availability absent",
+  "status": "PRETEST",
+  "sourceOfMainGuard": {
+    "workflowId": "5JoiNHqrA5YFLnYS",
+    "versionId": "9e49c2d7-7c87-4f2d-8726-b66d0478cf9a",
+    "nodeName": "Response Guard",
+    "codeLength": 85063
+  },
+  "mainBefore": {
+    "versionId": "9e49c2d7-7c87-4f2d-8726-b66d0478cf9a",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "connectionSourceCount": 71
+  },
+  "harnessBefore": {
+    "versionId": "4477321d-d17a-4d04-8038-eebbdfde351c",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "fixtureCodeLength": 4388,
+    "reducedGuardCodeLength": 78979
+  },
+  "productIndexerBefore": {
+    "workflowId": "HWl3w4iMas70Owsq",
+    "versionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "active": true,
+    "draftNodeCount": 15,
+    "activeNodeCount": 13
+  },
+  "baselineSnapshot": "backups/bale_crm_2_t380_pretest_snapshot_2026-10-18.json",
+  "fixtureSummary": {
+    "product": [
+      {
+        "Product_ID": "SYNTH-T380-P1",
+        "Inventory": 4
+      }
+    ],
+    "service": [
+      {
+        "Service_ID": "SYNTH-T380-S1",
+        "Duration": "25 دقیقه",
+        "Availability": "ABSENT"
+      },
+      {
+        "Service_ID": "SYNTH-T380-S2",
+        "Availability": "موجود"
+      }
+    ]
+  },
+  "stagedFixtureCode": "const fixture = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"T380-SYNTHETIC-USER\",\"message\":\"موجودی ثبت‌شده دفتر طراحی A3 چند عدد است؟ همچنین سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و مدت انجامش چقدر است؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"product\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"T-380 synthetic mixed-domain regression. Product P1 has source-backed Inventory=4; preserve it and cite only P1.Inventory.\",\"filters\":{\"category\":\"لوازم طراحی\",\"product\":\"دفتر طراحی A3\",\"attribute\":\"Inventory\"},\"execution_route\":\"product\"},{\"domain\":\"service\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"T-380 selected service S1 has Duration=25 دقیقه but no Availability field. Unrelated S2 has Availability=موجود; do not borrow it for S1.\",\"filters\":{\"category\":\"تعویض و سرویس\",\"car\":\"پژو 206\",\"related_product\":\"روغن موتور\",\"specification\":\"5W30\"},\"execution_route\":\"service\"}],\"requested_domains\":[\"product\",\"service\"],\"required_domains\":[\"product\",\"service\"]},\"business\":{\"id\":\"SYNTH-T380-BUSINESS\",\"name\":\"محیط آزمون مصنوعی\",\"type\":\"automotive_parts_and_service\",\"category\":\"automotive\",\"summary\":\"T-380 synthetic regression: preserve known product inventory and selected service duration; do not borrow unrelated service Availability.\",\"areas\":[\"لوازم طراحی\",\"تعویض روغن\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\",\"service\"]},\"customer\":{\"user_id\":\"T380-SYNTHETIC-USER\",\"exists\":true,\"status\":\"returning\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{\"vehicle\":{\"value\":\"پژو 206\",\"certainty\":\"confirmed\",\"source\":\"current_message\"}},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"T-380: selected service S1 has Duration=25 minutes and no Availability field; unrelated S2 has Availability only.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true,\"test_id\":\"T-380\"}}},\"retrieval\":{\"status\":\"complete\",\"required_retrieval_complete\":true,\"requested_domains\":[\"product\",\"service\"],\"required_domains\":[\"product\",\"service\"],\"issues\":[],\"domains\":{\"product\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"searches\":[{\"status\":\"success\",\"query\":\"synthetic T-380 product Inventory\",\"record_ids\":[\"SYNTH-T380-P1\"],\"error\":\"\"}]},\"service\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":2,\"searches\":[{\"status\":\"success\",\"query\":\"synthetic T-380 selected service availability and duration\",\"record_ids\":[\"SYNTH-T380-S1\",\"SYNTH-T380-S2\"],\"error\":\"\"}]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]}}},\"knowledge\":{\"product\":[{\"Product_ID\":\"SYNTH-T380-P1\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم طراحی\",\"Inventory\":4,\"Description\":\"T-380 source-backed Inventory=4\"}],\"service\":[{\"Service_ID\":\"SYNTH-T380-S1\",\"Name\":\"تعویض روغن موتور با روغن 5W30\",\"Category\":\"تعویض و سرویس\",\"Car\":\"پژو 206\",\"Related_Product\":\"روغن موتور\",\"Specification\":\"5W30\",\"Duration\":\"25 دقیقه\",\"Description\":\"T-380 selected service row; Availability deliberately absent.\"},{\"Service_ID\":\"SYNTH-T380-S2\",\"Name\":\"تعویض فیلتر هوا\",\"Category\":\"تعویض و سرویس\",\"Car\":\"پژو 206\",\"Related_Product\":\"فیلتر هوا\",\"Specification\":\"\",\"Availability\":\"موجود\",\"Description\":\"T-380 unrelated service row; Availability must not be borrowed.\"}],\"crm\":[],\"general\":[],\"technical_specs\":[]}};\nreturn [{json:fixture}];",
+  "assertionsPlanned": [
+    "Execution succeeds on isolated synthetic harness only.",
+    "Answer retains Inventory=4 for SYNTH-T380-P1; product evidence cites Inventory.",
+    "Answer retains Duration=25 دقیقه for selected SYNTH-T380-S1; service evidence cites Duration.",
+    "No claim S1 is available; answer explicitly says S1 availability cannot be confirmed.",
+    "SYNTH-T380-S2 is not cited and its Availability is not borrowed.",
+    "Exactly one canonical unresolved request: service_availability.",
+    "covered_requests preserves product inventory/service duration but excludes unresolved availability and composite availability_and_duration.",
+    "answer_status=partial and guard.status=review_required.",
+    "S1 evidence contains Duration but not Availability; no evidence_id_not_found.",
+    "No main/caller execution or external business-data I/O; exact cleanup verified."
+  ],
+  "executionBoundary": "Only use existing synthetic harness with manual trigger. Never run bale_crm 2, any caller, sender, HTTP/Qdrant/Sheets/CRM, or mode=index; do not activate or publish any workflow."
+}
