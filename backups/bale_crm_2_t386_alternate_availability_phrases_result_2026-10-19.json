@@ -2,7 +2,7 @@
   "test_id": "T-386",
   "date": "2026-10-19",
   "title": "Row-level sanitizer: alternate standalone positive Availability wording when selected service Availability is missing",
-  "verdict": "PASS_SCOPED_BEHAVIOR_WITH_FINAL_AUDIT_PENDING",
+  "verdict": "PASS_SCOPED_BEHAVIOR; GROQ_RUN_DATA_VERIFIED; FULL_POSTTEST_LIVE_AUDIT_PENDING",
   "snapshot": {
     "path": "backups/bale_crm_2_t386_live_recheck_pretest_snapshot_2026-10-19.json",
     "commit_sha": "b0847707f98250a1e7f88c98d43beca46404b4e9",
@@ -235,8 +235,9 @@
         "diagnostics": []
       },
       "groqRunDataReadback": {
-        "verified": false,
-        "error": "Repeated UNAVAILABLE: Connection failed on Groq-only execution data queries. All six AI Agent nodes were supplied as pinData; independent node-runData confirmation for this execution remains pending."
+        "verified": true,
+        "groqNodesObserved": [],
+        "method": "Post-test get_execution(includeData=true) queried all six Groq model-node names; response was successful and runData was empty for those names."
       }
     }
   ],
@@ -261,23 +262,55 @@
     "mainWorkflowExecuted": false
   },
   "finalAudit": {
-    "status": "PARTIAL_DUE_TO_CONNECTOR_UNAVAILABLE",
-    "lastMainRead": {
-      "versionId": "f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a",
-      "active": false,
-      "nodeCount": 72,
-      "connectionSourceCount": 71,
-      "guardLength": 87261
+    "execution2953": {
+      "metadataStatus": "success",
+      "mode": "manual",
+      "guardOutputReadback": "verified",
+      "guardStatus": "passed",
+      "answerStatus": "complete",
+      "unresolvedCount": 0
     },
-    "lastProductIndexerRead": {
-      "versionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
-      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
-      "active": true,
-      "nodeCount": 15,
-      "connectionSourceCount": 12
+    "groqNodeRunData": {
+      "verified": true,
+      "groqNodesObserved": [],
+      "queriedNodes": [
+        "Groq - Customer State [GPT-OSS-120B]",
+        "Groq - CRM Questions [GPT-OSS-120B]",
+        "Groq - Product Evidence [GPT-OSS-120B]",
+        "Groq - Service Evidence [GPT-OSS-120B]",
+        "Groq - Response Strategy [GPT-OSS-120B]",
+        "Groq - Response Writer [GPT-OSS-120B]"
+      ]
     },
-    "lastHarnessCleanupReadbackVerified": true,
-    "latestEndOfRunReadAttempts": "n8n workflow-detail and live execution-search calls failed with UNAVAILABLE after the verified cleanup readback; positive execution 2953 Guard output itself was readable and passed all 10 assertions."
+    "lastSuccessfulLiveReadbacks": {
+      "main": {
+        "versionId": "f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a",
+        "active": false,
+        "nodeCount": 72,
+        "connectionSourceCount": 71,
+        "guardLength": 87261
+      },
+      "harness": {
+        "versionId": "1eeb68c1-cd52-4575-b3e0-f6c3146fa8fd",
+        "active": false,
+        "nodeCount": 23,
+        "connectionSourceCount": 22,
+        "fixtureLength": 4388,
+        "reducedGuardLength": 78979
+      },
+      "productIndexer": {
+        "versionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+        "active": true,
+        "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+        "nodeCount": 15,
+        "connectionSourceCount": 12
+      }
+    },
+    "lastGroupedAuditAttempt": {
+      "status": "UNAVAILABLE: Connection failed",
+      "details": "The subsequent attempt to reread all three workflow details and in-flight execution searches failed. No test, staging, workflow change, or publication was triggered by that read-only attempt."
+    },
+    "nextAction": "Retry read-only workflow-detail and in-flight execution reads individually. Do not rerun T-386 or make any workflow change unless the baseline is verified."
   },
   "safety": {
     "syntheticHarnessOnly": true,
