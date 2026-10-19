@@ -1,3 +1,24 @@
+## Latest direction — two-layer customer memory and caller isolation (2026-10-19)
+
+- Project-owner clarification supersedes any interpretation that would replay the customer's entire transcript: maintain durable `Memory_Summary`, rolling `Conversation_Summary`, and a configurable short `Recent_Turns` window. Current inbound is separate and mandatory. Baseline is 5 prior completed turns, compare 10.
+- Synthetic fixture is now stored in `fixtures/customer_context_two_layer_testdata_2026-10-19.json`; full test/schema/caller notes are in `CUSTOMER_CONTEXT_TEST_FIXTURES.md`. The downloadable workbook created in the current chat contains 3 synthetic customers, 17 turn rows, 5/10-turn snapshots, 20 planned C/D cases, and field mapping.
+- Read-only finding: `Load Customer State` in `bale_crm 2` uses `returnFirstMatch=true`; `Build Customer Context` expects nested JSON fields (`Profile`, `Facts`, `Preferences`, `Purchase_History`, `Service_History`, `Recent_Turns`, `Automation_State`, etc.). The project-owner's first schema is mostly flat and mixes customer-state and turn fields. Define an explicit mapper and keep one row per customer in `Customer_State` plus a separate `Conversation_Log`; do not populate/alter the live sheet yet.
+- The main draft currently has no downstream main connection from `Response Guard`, so state write-back after delivery is not present/proven. Desired write-back must be gated by successful delivery acknowledgement; no real send is part of these tests.
+- R-276 remains PARTIAL. In `bale_crm 2`, reselect `Product Lookup` from the UI in both `Call 'Product Lookup'` and `Call 'Product Lookup'1`; current readback has `workflowId.mode=id` with value `=Sos2bwKzNFh1Bnoq`. Verify the saved target is the Product Lookup ID `Sos2bwKzNFh1Bnoq` without a literal leading equals. This is an anomalous locator, not a proven runtime root cause.
+- Product Lookup and Service Lookup each contain an HTTP POST search gateway. Never run the live parent/callers to check outputs. Create isolated no-I/O test stubs and point only a separate test-parent copy to them before testing product/service success, valid-empty, child error and transport-like failure.
+- Current answer roadmap is **46 scenario slots** (A5/B10/C12/D8/E5/F6), not 44; 20 C/D synthetic context/token test cases are now enumerated. This is planning, not a test run.
+
+### Next safe steps
+
+1. Resolve/review the Product Lookup resource locator manually in the inactive draft; do not execute the parent to validate it.
+2. Agree the data mapping contract: one customer-state snapshot row per user plus a separate turn log; define provenance/status representation and preserve `Opt_Out` as a hard control.
+3. Use the synthetic fixture to test C1–C12 and D1–D8 in an isolated harness, first checking field-shape and 5/10-turn boundary.
+4. Build only mock Product/Service sub-workflows for R-276 caller tests. No real HTTP gateway calls.
+5. Only after these controls pass and explicit approval is given, design the write-back chain after successful response delivery; keep the main workflow inactive/unpublished.
+
+**Safety boundary:** no new n8n execution or workflow mutation was performed during this read-only audit. No main/caller/sender execution, real message, CRM/Sheets/Qdrant write, Product Indexer mutation, `mode=index`, activation or publication. R-278 remains BLOCKED pending a real approved non-Product/Service source/schema.
+
+---
 ## Latest checkpoint — T-387 retrieval adapter contract harness PASS_SCOPED (2026-10-19)
 
 - Created inactive, two-node workflow **CRM — Retrieval Adapter Contract Harness (No I/O)**, ID `hXNzSjTUojpkMHDL`, version `c04ff3f1-9671-4878-ad1b-c07ceb76ad62`; validated before creation.
