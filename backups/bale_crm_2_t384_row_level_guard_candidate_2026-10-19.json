@@ -115,5 +115,31 @@
     "reason": "The first row regex allowed . to span sentence boundaries, so it grouped S1 and S2 in one match and matched the name of S1. Restrict subject/duration captures to a single sentence so each service sentence is checked against its own row.",
     "before": "/((?:سرویس|خدمت)\\s+.{1,120}?)\\s+(?:موجود است|موجوده|در دسترس است|قابل\\s?رزرو است|قابل‌رزرو است)\\s+و\\s+((?:زمان|مدت) انجام آن.{0,80})/giu,",
     "after": "/((?:سرویس|خدمت)\\s+[^.!?؟\\n]{1,120}?)\\s+(?:موجود است|موجوده|در دسترس است|قابل\\s?رزرو است|قابل‌رزرو است)\\s+و\\s+((?:زمان|مدت) انجام آن[^.!?؟\\n]{0,80})/giu,"
-  }
+  },
+  "verdict": "PROMOTED_AFTER_PINNED_AGENT_CONTROLS_PASS",
+  "currentMainVersion": "eeb8f45a-5a13-49c5-a96c-4f6583a727c4",
+  "currentMainGuardLength": 87177,
+  "candidateNegativeExecution": 2878,
+  "candidateNegativeAssertions": "16/16",
+  "candidatePositiveExecution": 2882,
+  "candidatePositiveAssertions": "12/12",
+  "promotion": {
+    "promoted": true,
+    "previousVersion": "cc86aff1-9e53-40d2-8026-cc786ddb28d3",
+    "currentVersion": "eeb8f45a-5a13-49c5-a96c-4f6583a727c4",
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "guardMatchesCandidate": true,
+    "graphUnchanged": true
+  },
+  "cleanup": {
+    "harnessFixtureRestoredExactly": true,
+    "originalReducedGuardRestoredExactly": true,
+    "originalParametersRestoredExactly": true,
+    "graphRestoredExactly": true,
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "indexerUnchanged": true
+  },
+  "resultArtifact": "backups/bale_crm_2_t384_row_level_availability_result_2026-10-19.json"
 }
