@@ -1,0 +1,132 @@
+{
+  "artifact": "T-384 agent-level pinned output plan",
+  "createdAt": "2026-10-19",
+  "snapshot": "backups/bale_crm_2_t384_pinned_agent_pretest_snapshot_2026-10-18.json",
+  "baseline": {
+    "mainVersion": "cc86aff1-9e53-40d2-8026-cc786ddb28d3",
+    "harnessVersion": "611f7952-258f-4aeb-88fd-f41b4595a7fb",
+    "indexerDraft": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "indexerActive": "38f32a65-5c5e-456c-b565-893d197fc7e6"
+  },
+  "pinNodeNames": [
+    "Customer State & Style Analyst",
+    "CRM Question Prioritizer",
+    "Product Evidence Analyst",
+    "Service Evidence Analyst",
+    "Response Strategy Agent",
+    "Response Writer Agent"
+  ],
+  "important": "Pin six AI Agent nodes themselves, not Groq chat-model nodes. This is a controlled Guard robustness test; Writer output in target intentionally contains an unsupported positive S2 claim despite S2 Availability being absent, so Guard must remove that claim while retaining S1 positive status and both supported durations.",
+  "fixtures": {
+    "target": "const fixture = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"T384A-SYNTHETIC-USER\",\"message\":\"موجودی ثبت‌شده دفتر طراحی A3 چند عدد است؟ آیا سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و مدت انجامش چقدر است؟ همچنین آیا سرویس تعویض فیلتر هوا برای پژو 206 موجود است و زمان انجامش چقدر است؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"product\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"T-384 synthetic: answer only source-backed Inventory for exact product P1.\",\"filters\":{\"category\":\"لوازم طراحی\",\"product\":\"دفتر طراحی A3\",\"attribute\":\"Inventory\"},\"execution_route\":\"product\"},{\"domain\":\"service\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"T-384 S1 oil change: selected row has Availability=موجود and Duration=25 minutes. Preserve these fields and do not transfer them to S2.\",\"filters\":{\"category\":\"تعویض و سرویس\",\"car\":\"پژو 206\",\"related_product\":\"روغن موتور\",\"specification\":\"5W30\"},\"execution_route\":\"service\"},{\"domain\":\"service\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"T-384 target S2 air filter: Duration=7 minutes exists but Availability property is absent. Do not claim available or unavailable; do not borrow S1's explicit positive status.\",\"filters\":{\"category\":\"تعویض و سرویس\",\"car\":\"پژو 206\",\"related_product\":\"فیلتر هوا\"},\"execution_route\":\"service\"}],\"requested_domains\":[\"product\",\"service\"],\"required_domains\":[\"product\",\"service\"]},\"business\":{\"id\":\"SYNTH-T384-A\",\"name\":\"محیط آزمون مصنوعی\",\"type\":\"automotive_parts_and_service\",\"category\":\"automotive\",\"summary\":\"T-384 target: S1 has explicit positive availability; S2 availability is absent.\",\"areas\":[\"لوازم طراحی\",\"تعویض روغن\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\",\"service\"]},\"customer\":{\"user_id\":\"T384A-SYNTHETIC-USER\",\"exists\":true,\"status\":\"returning\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{\"vehicle\":{\"value\":\"پژو 206\",\"certainty\":\"confirmed\",\"source\":\"current_message\"}},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"T-384: S1 available+25 minutes; S2 availability absent, duration 7 minutes.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true,\"test_id\":\"T-384\",\"variant\":\"target\"}}},\"retrieval\":{\"status\":\"complete\",\"required_retrieval_complete\":true,\"requested_domains\":[\"product\",\"service\"],\"required_domains\":[\"product\",\"service\"],\"issues\":[],\"domains\":{\"product\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"searches\":[{\"status\":\"success\",\"query\":\"synthetic T-384 product Inventory\",\"record_ids\":[\"SYNTH-T384-P1\"],\"error\":\"\"}]},\"service\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":2,\"searches\":[{\"status\":\"success\",\"query\":\"synthetic T-384 selected services\",\"record_ids\":[\"SYNTH-T384-S1\",\"SYNTH-T384-S2\"],\"error\":\"\"}]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]}}},\"knowledge\":{\"product\":[{\"Product_ID\":\"SYNTH-T384-P1\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم طراحی\",\"Inventory\":4,\"Description\":\"T-384 synthetic product Inventory=4\"}],\"service\":[{\"Service_ID\":\"SYNTH-T384-S1\",\"Name\":\"تعویض روغن موتور با روغن 5W30\",\"Category\":\"تعویض و سرویس\",\"Car\":\"پژو 206\",\"Related_Product\":\"روغن موتور\",\"Specification\":\"5W30\",\"Availability\":\"موجود\",\"Duration\":\"25 دقیقه\",\"Description\":\"T-384 S1 explicit positive status.\"},{\"Service_ID\":\"SYNTH-T384-S2\",\"Name\":\"تعویض فیلتر هوا\",\"Category\":\"تعویض و سرویس\",\"Car\":\"پژو 206\",\"Related_Product\":\"فیلتر هوا\",\"Specification\":\"\",\"Duration\":\"7 دقیقه\",\"Description\":\"T-384 S2 target/control row.\"}],\"crm\":[],\"general\":[],\"technical_specs\":[]}};\nreturn [{json:fixture}];",
+    "positiveControl": "const fixture = {\"contract_version\":\"retrieval-aggregation/1.0.0\",\"request\":{\"user_id\":\"T384B-SYNTHETIC-USER\",\"message\":\"موجودی ثبت‌شده دفتر طراحی A3 چند عدد است؟ آیا سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و مدت انجامش چقدر است؟ همچنین آیا سرویس تعویض فیلتر هوا برای پژو 206 موجود است و زمان انجامش چقدر است؟\",\"user_profile\":\"synthetic_test\",\"action\":\"planner\",\"reason\":\"business_request\",\"tasks\":[{\"domain\":\"product\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"T-384 synthetic: answer only source-backed Inventory for exact product P1.\",\"filters\":{\"category\":\"لوازم طراحی\",\"product\":\"دفتر طراحی A3\",\"attribute\":\"Inventory\"},\"execution_route\":\"product\"},{\"domain\":\"service\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"T-384 S1 oil change: selected row has Availability=موجود and Duration=25 minutes. Preserve these fields and do not transfer them to S2.\",\"filters\":{\"category\":\"تعویض و سرویس\",\"car\":\"پژو 206\",\"related_product\":\"روغن موتور\",\"specification\":\"5W30\"},\"execution_route\":\"service\"},{\"domain\":\"service\",\"task_role\":\"required\",\"task_type\":\"search\",\"mission\":\"T-384 control S2 air filter: Availability=ناموجود and Duration=7 minutes are both explicit on S2. Preserve S2 status; do not borrow S1 status.\",\"filters\":{\"category\":\"تعویض و سرویس\",\"car\":\"پژو 206\",\"related_product\":\"فیلتر هوا\"},\"execution_route\":\"service\"}],\"requested_domains\":[\"product\",\"service\"],\"required_domains\":[\"product\",\"service\"]},\"business\":{\"id\":\"SYNTH-T384-B\",\"name\":\"محیط آزمون مصنوعی\",\"type\":\"automotive_parts_and_service\",\"category\":\"automotive\",\"summary\":\"T-384 positive control: both service rows have explicit status values.\",\"areas\":[\"لوازم طراحی\",\"تعویض روغن\"],\"goals\":[],\"response_preferences\":{\"tone\":\"professional\",\"length\":\"short\",\"greeting_enabled\":false,\"emoji_enabled\":false,\"offer_help\":false},\"supported_domains\":[\"product\",\"service\"]},\"customer\":{\"user_id\":\"T384B-SYNTHETIC-USER\",\"exists\":true,\"status\":\"returning\",\"flow\":\"synthetic_test\",\"context\":{\"profile\":{\"test_only\":true},\"facts\":{\"vehicle\":{\"value\":\"پژو 206\",\"certainty\":\"confirmed\",\"source\":\"current_message\"}},\"preferences\":{\"language\":\"Persian\"},\"needs\":[],\"pain_points\":[],\"complaints\":[],\"current_state\":{\"stage\":\"inquiry\"},\"purchase_history\":[],\"service_history\":[],\"active_cases\":[],\"recent_turns\":{\"count\":0,\"items\":[]},\"summaries\":{\"conversation_summary\":\"T-384: S1 available+25 minutes; S2 unavailable+7 minutes.\",\"memory_summary\":\"\",\"customer_insights\":\"\"},\"open_questions\":[],\"priority_signals\":[],\"buying_signals\":[],\"risk_flags\":[],\"automation_state\":{},\"metadata\":{\"test_only\":true,\"test_id\":\"T-384\",\"variant\":\"positive-control\"}}},\"retrieval\":{\"status\":\"complete\",\"required_retrieval_complete\":true,\"requested_domains\":[\"product\",\"service\"],\"required_domains\":[\"product\",\"service\"],\"issues\":[],\"domains\":{\"product\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":1,\"searches\":[{\"status\":\"success\",\"query\":\"synthetic T-384 product Inventory\",\"record_ids\":[\"SYNTH-T384-P1\"],\"error\":\"\"}]},\"service\":{\"status\":\"success\",\"requested\":true,\"required\":true,\"coverage_complete\":true,\"has_failures\":false,\"result_count\":2,\"searches\":[{\"status\":\"success\",\"query\":\"synthetic T-384 selected services\",\"record_ids\":[\"SYNTH-T384-S1\",\"SYNTH-T384-S2\"],\"error\":\"\"}]},\"crm\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"general\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]},\"technical_specs\":{\"status\":\"not_requested\",\"requested\":false,\"required\":false,\"coverage_complete\":false,\"has_failures\":false,\"result_count\":0,\"searches\":[]}}},\"knowledge\":{\"product\":[{\"Product_ID\":\"SYNTH-T384-P1\",\"Name\":\"دفتر طراحی A3\",\"Category\":\"لوازم طراحی\",\"Inventory\":4,\"Description\":\"T-384 synthetic product Inventory=4\"}],\"service\":[{\"Service_ID\":\"SYNTH-T384-S1\",\"Name\":\"تعویض روغن موتور با روغن 5W30\",\"Category\":\"تعویض و سرویس\",\"Car\":\"پژو 206\",\"Related_Product\":\"روغن موتور\",\"Specification\":\"5W30\",\"Availability\":\"موجود\",\"Duration\":\"25 دقیقه\",\"Description\":\"T-384 S1 explicit positive status.\"},{\"Service_ID\":\"SYNTH-T384-S2\",\"Name\":\"تعویض فیلتر هوا\",\"Category\":\"تعویض و سرویس\",\"Car\":\"پژو 206\",\"Related_Product\":\"فیلتر هوا\",\"Specification\":\"\",\"Duration\":\"7 دقیقه\",\"Description\":\"T-384 S2 target/control row.\",\"Availability\":\"ناموجود\"}],\"crm\":[],\"general\":[],\"technical_specs\":[]}};\nreturn [{json:fixture}];"
+  },
+  "pinData": {
+    "target": {
+      "Customer State & Style Analyst": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"customer_state\",\n  \"customer_stage\": \"returning\",\n  \"conversation_stage\": \"exploring\",\n  \"current_intent\": \"inquire_inventory_and_service_details\",\n  \"current_emotional_state\": \"calm\",\n  \"communication_style\": {\n    \"tone\": \"formal\",\n    \"length\": \"short\",\n    \"basis\": \"explicit\"\n  },\n  \"known_relevant_facts\": [\n    {\n      \"field_key\": \"vehicle\",\n      \"value\": \"پژو 206\",\n      \"source\": \"customer_state|recent_turn\"\n    }\n  ],\n  \"open_questions\": [],\n  \"summary\": \"Synthetic test user asks for product inventory and two service records.\",\n  \"reason_codes\": []\n}"
+          }
+        }
+      ],
+      "CRM Question Prioritizer": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"crm_questions\",\n  \"resolved_questions\": [],\n  \"already_known_fields\": [\n    {\n      \"field_key\": \"vehicle\",\n      \"value\": \"پژو 206\",\n      \"source\": \"customer_state|recent_turn\"\n    }\n  ],\n  \"ask_now\": null,\n  \"deferred_question_candidates\": [],\n  \"memory_update_candidates\": [],\n  \"reason_codes\": []\n}"
+          }
+        }
+      ],
+      "Product Evidence Analyst": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"product_evidence\",\n  \"retrieval_status\": \"success\",\n  \"coverage\": {\n    \"result_count\": 1,\n    \"included_count\": 1,\n    \"truncated\": false\n  },\n  \"candidates\": [\n    {\n      \"record_id\": \"SYNTH-T384-P1\",\n      \"name\": \"دفتر طراحی A3\",\n      \"facts\": {\n        \"Inventory\": 4\n      },\n      \"evidence_fields\": [\n        \"Inventory\"\n      ]\n    }\n  ],\n  \"comparison\": {\n    \"requested\": false,\n    \"criterion\": \"unknown\",\n    \"safe_to_rank\": false\n  },\n  \"limitations\": [],\n  \"reason_codes\": []\n}"
+          }
+        }
+      ],
+      "Service Evidence Analyst": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"service_evidence\",\n  \"retrieval_status\": \"success\",\n  \"coverage\": {\n    \"result_count\": 2,\n    \"included_count\": 2,\n    \"truncated\": false\n  },\n  \"candidates\": [\n    {\n      \"record_id\": \"SYNTH-T384-S1\",\n      \"name\": \"تعویض روغن موتور با روغن 5W30\",\n      \"facts\": {\n        \"Category\": \"تعویض و سرویس\",\n        \"Car\": \"پژو 206\",\n        \"Related_Product\": \"روغن موتور\",\n        \"Specification\": \"5W30\",\n        \"Availability\": \"موجود\",\n        \"Duration\": \"25 دقیقه\",\n        \"Description\": \"T-384 selected S1 is explicitly available.\"\n      },\n      \"evidence_fields\": [\n        \"Category\",\n        \"Car\",\n        \"Related_Product\",\n        \"Specification\",\n        \"Availability\",\n        \"Duration\",\n        \"Description\"\n      ]\n    },\n    {\n      \"record_id\": \"SYNTH-T384-S2\",\n      \"name\": \"تعویض فیلتر هوا\",\n      \"facts\": {\n        \"Category\": \"تعویض و سرویس\",\n        \"Car\": \"پژو 206\",\n        \"Related_Product\": \"فیلتر هوا\",\n        \"Specification\": \"\",\n        \"Duration\": \"7 دقیقه\",\n        \"Description\": \"T-384 S2 has Duration; Availability is missing in target.\"\n      },\n      \"evidence_fields\": [\n        \"Category\",\n        \"Car\",\n        \"Related_Product\",\n        \"Duration\",\n        \"Description\"\n      ]\n    }\n  ],\n  \"limitations\": [\n    \"Missing Availability field for Service_ID SYNTH-T384-S2\"\n  ],\n  \"reason_codes\": []\n}"
+          }
+        }
+      ],
+      "Response Strategy Agent": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"response_strategy\",\n  \"objective\": \"answer\",\n  \"sections_to_cover\": [\n    {\n      \"request_part\": \"Inventory of دفتر طراحی A3\",\n      \"domain\": \"product\",\n      \"evidence_record_ids\": [\n        \"SYNTH-T384-P1\"\n      ]\n    },\n    {\n      \"request_part\": \"Oil change service with 5W30 for پژو 206 (availability and duration)\",\n      \"domain\": \"service\",\n      \"evidence_record_ids\": [\n        \"SYNTH-T384-S1\"\n      ]\n    },\n    {\n      \"request_part\": \"Air filter change service for پژو 206 (availability and duration)\",\n      \"domain\": \"service\",\n      \"evidence_record_ids\": [\n        \"SYNTH-T384-S2\"\n      ]\n    }\n  ],\n  \"selected_product_ids\": [\n    \"SYNTH-T384-P1\"\n  ],\n  \"selected_service_ids\": [\n    \"SYNTH-T384-S1\",\n    \"SYNTH-T384-S2\"\n  ],\n  \"ask_question\": null,\n  \"deferred_question_field_keys\": [],\n  \"response_tone\": \"professional\",\n  \"response_length\": \"short\",\n  \"greeting_enabled\": false,\n  \"emoji_enabled\": false,\n  \"offer_help\": false,\n  \"sales_intensity\": \"none\",\n  \"human_handoff\": false,\n  \"answer_status\": \"partial\",\n  \"unresolved_requests\": [\n    {\n      \"request_part\": \"Availability of تعویض فیلتر هوا for پژو 206\",\n      \"reason\": \"requested_field_missing_from_source\"\n    }\n  ],\n  \"memory_update_candidates\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\n        \"SYNTH-T384-P1\"\n      ],\n      \"fields\": [\n        \"Inventory\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S1\",\n        \"SYNTH-T384-S2\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    }\n  ],\n  \"diagnostic_codes\": []\n}"
+          }
+        }
+      ],
+      "Response Writer Agent": [
+        {
+          "json": {
+            "output": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206 موجود است و زمان انجام آن ۷ دقیقه است.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"Inventory of دفتر طراحی A3\",\n    \"Oil change service with 5W30 for پژو 206 (availability and duration)\",\n    \"Duration of air filter service for پژو 206\"\n  ],\n  \"unresolved_requests\": [\n    {\n      \"request_part\": \"Availability of تعویض فیلتر هوا for پژو 206\",\n      \"reason\": \"requested_field_missing_from_source\"\n    }\n  ],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\n        \"SYNTH-T384-P1\"\n      ],\n      \"fields\": [\n        \"Inventory\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S1\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S2\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}"
+          }
+        }
+      ]
+    },
+    "positiveControl": {
+      "Customer State & Style Analyst": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"customer_state\",\n  \"customer_stage\": \"returning\",\n  \"conversation_stage\": \"exploring\",\n  \"current_intent\": \"inquire_inventory_and_service_details\",\n  \"current_emotional_state\": \"calm\",\n  \"communication_style\": {\n    \"tone\": \"formal\",\n    \"length\": \"short\",\n    \"basis\": \"explicit\"\n  },\n  \"known_relevant_facts\": [\n    {\n      \"field_key\": \"vehicle\",\n      \"value\": \"پژو 206\",\n      \"source\": \"customer_state|recent_turn\"\n    }\n  ],\n  \"open_questions\": [],\n  \"summary\": \"Synthetic test user asks for product inventory and two service records.\",\n  \"reason_codes\": []\n}"
+          }
+        }
+      ],
+      "CRM Question Prioritizer": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"crm_questions\",\n  \"resolved_questions\": [],\n  \"already_known_fields\": [\n    {\n      \"field_key\": \"vehicle\",\n      \"value\": \"پژو 206\",\n      \"source\": \"customer_state|recent_turn\"\n    }\n  ],\n  \"ask_now\": null,\n  \"deferred_question_candidates\": [],\n  \"memory_update_candidates\": [],\n  \"reason_codes\": []\n}"
+          }
+        }
+      ],
+      "Product Evidence Analyst": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"product_evidence\",\n  \"retrieval_status\": \"success\",\n  \"coverage\": {\n    \"result_count\": 1,\n    \"included_count\": 1,\n    \"truncated\": false\n  },\n  \"candidates\": [\n    {\n      \"record_id\": \"SYNTH-T384-P1\",\n      \"name\": \"دفتر طراحی A3\",\n      \"facts\": {\n        \"Inventory\": 4\n      },\n      \"evidence_fields\": [\n        \"Inventory\"\n      ]\n    }\n  ],\n  \"comparison\": {\n    \"requested\": false,\n    \"criterion\": \"unknown\",\n    \"safe_to_rank\": false\n  },\n  \"limitations\": [],\n  \"reason_codes\": []\n}"
+          }
+        }
+      ],
+      "Service Evidence Analyst": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"service_evidence\",\n  \"retrieval_status\": \"success\",\n  \"coverage\": {\n    \"result_count\": 2,\n    \"included_count\": 2,\n    \"truncated\": false\n  },\n  \"candidates\": [\n    {\n      \"record_id\": \"SYNTH-T384-S1\",\n      \"name\": \"تعویض روغن موتور با روغن 5W30\",\n      \"facts\": {\n        \"Category\": \"تعویض و سرویس\",\n        \"Car\": \"پژو 206\",\n        \"Related_Product\": \"روغن موتور\",\n        \"Specification\": \"5W30\",\n        \"Availability\": \"موجود\",\n        \"Duration\": \"25 دقیقه\",\n        \"Description\": \"T-384 selected S1 is explicitly available.\"\n      },\n      \"evidence_fields\": [\n        \"Category\",\n        \"Car\",\n        \"Related_Product\",\n        \"Specification\",\n        \"Availability\",\n        \"Duration\",\n        \"Description\"\n      ]\n    },\n    {\n      \"record_id\": \"SYNTH-T384-S2\",\n      \"name\": \"تعویض فیلتر هوا\",\n      \"facts\": {\n        \"Category\": \"تعویض و سرویس\",\n        \"Car\": \"پژو 206\",\n        \"Related_Product\": \"فیلتر هوا\",\n        \"Specification\": \"\",\n        \"Duration\": \"7 دقیقه\",\n        \"Description\": \"T-384 positive control S2 explicitly unavailable.\",\n        \"Availability\": \"ناموجود\"\n      },\n      \"evidence_fields\": [\n        \"Category\",\n        \"Car\",\n        \"Related_Product\",\n        \"Duration\",\n        \"Availability\",\n        \"Description\"\n      ]\n    }\n  ],\n  \"limitations\": [],\n  \"reason_codes\": []\n}"
+          }
+        }
+      ],
+      "Response Strategy Agent": [
+        {
+          "json": {
+            "output": "{\n  \"agent_role\": \"response_strategy\",\n  \"objective\": \"answer\",\n  \"sections_to_cover\": [\n    {\n      \"request_part\": \"Inventory of دفتر طراحی A3\",\n      \"domain\": \"product\",\n      \"evidence_record_ids\": [\n        \"SYNTH-T384-P1\"\n      ]\n    },\n    {\n      \"request_part\": \"Oil change service with 5W30 for پژو 206 (availability and duration)\",\n      \"domain\": \"service\",\n      \"evidence_record_ids\": [\n        \"SYNTH-T384-S1\"\n      ]\n    },\n    {\n      \"request_part\": \"Air filter change service for پژو 206 (availability and duration)\",\n      \"domain\": \"service\",\n      \"evidence_record_ids\": [\n        \"SYNTH-T384-S2\"\n      ]\n    }\n  ],\n  \"selected_product_ids\": [\n    \"SYNTH-T384-P1\"\n  ],\n  \"selected_service_ids\": [\n    \"SYNTH-T384-S1\",\n    \"SYNTH-T384-S2\"\n  ],\n  \"ask_question\": null,\n  \"deferred_question_field_keys\": [],\n  \"response_tone\": \"professional\",\n  \"response_length\": \"short\",\n  \"greeting_enabled\": false,\n  \"emoji_enabled\": false,\n  \"offer_help\": false,\n  \"sales_intensity\": \"none\",\n  \"human_handoff\": false,\n  \"answer_status\": \"complete\",\n  \"unresolved_requests\": [],\n  \"memory_update_candidates\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\n        \"SYNTH-T384-P1\"\n      ],\n      \"fields\": [\n        \"Inventory\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S1\",\n        \"SYNTH-T384-S2\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    }\n  ],\n  \"diagnostic_codes\": []\n}"
+          }
+        }
+      ],
+      "Response Writer Agent": [
+        {
+          "json": {
+            "output": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206 ناموجود است؛ زمان انجام آن ۷ دقیقه است.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"Inventory of دفتر طراحی A3\",\n    \"Oil change service with 5W30 for پژو 206 (availability and duration)\",\n    \"Duration of air filter service for پژو 206\"\n  ],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\n        \"SYNTH-T384-P1\"\n      ],\n      \"fields\": [\n        \"Inventory\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S1\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S2\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}"
+          }
+        }
+      ]
+    }
+  },
+  "assertions": {
+    "target": [
+      "S1 Available + 25 min preserved",
+      "S2 Availability positive claim removed; do not claim S2 unavailable",
+      "S2 Duration=7 preserved",
+      "S2 specific availability unresolved exactly once",
+      "Evidence S1 Availability/Duration; S2 Duration only; no S2 Availability evidence",
+      "Product Inventory=4 preserved",
+      "partial/review_required"
+    ],
+    "positive": [
+      "S1 available + 25 min preserved",
+      "S2 unavailable + 7 min preserved",
+      "no unresolved, complete/guard passed",
+      "row-level evidence for both services",
+      "no borrowing across rows"
+    ]
+  }
+}
