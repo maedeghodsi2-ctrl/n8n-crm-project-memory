@@ -1,11 +1,11 @@
-## Current continuation note — T-386 PASS_SCOPED; final live audit complete (2026-10-19)
+## Current continuation note — T-386 PASS_SCOPED; final audit complete (2026-10-19)
 
-- T-386 results: Execution 2934 negative “در دسترس است” PASS 9/9; Execution 2935 negative “قابل رزرو است” PASS_SCOPED with corrected row-scoped review 10/10; Execution 2953 positive explicit Availability PASS 10/10.
-- Missing-Availability controls preserved Inventory=4, S1 Availability=موجود / Duration=25 min, S2 Duration=7 min, and only S2 Duration evidence; exactly one S2-specific Availability unresolved remained, final `partial / review_required`. The explicit-positive control preserved both service rows' own Availability/Duration, unresolved empty, final `complete / guard passed`.
-- Groq-only data queries succeeded for all three accepted runs and returned no Groq node runData. All six AI Agent outputs were directly pinned for each test.
-- Cleanup and final audit verified: main `f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a`, inactive/unpublished, 72/71, Guard 87,261 chars; harness restored to `1eeb68c1-cd52-4575-b3e0-f6c3146fa8fd`, inactive/unpublished, 23/22, fixture 4,388 chars, reduced Guard 78,979 chars, selected parameters and graph baseline restored; Product Indexer unchanged (draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active `38f32a65-5c5e-456c-b565-893d197fc7e6`, 15/12). No in-flight executions for main, harness or Product Indexer.
-- No candidate or main Guard edit. No main/caller/sender run, real messages, business-data writes, `mode=index`, Product Indexer change or publication. Full report: `backups/bale_crm_2_t386_alternate_availability_phrases_result_2026-10-19.json`. Gate 10 remains PARTIAL; R-276 PARTIAL; R-278 BLOCKED.
-- **Next action:** select the next clearly evidenced, scoped gap from the remaining Gate 10 / R-276 / R-278 notes. No T-387 test is pre-authorized by the current checkpoint; first inspect only the relevant test/gap record, then perform read-only live preflight + snapshot before staging. Do not repeat T-386 or change Guard without a reproduced defect.
+- T-386 closed with two missing-Availability negative phrases (Execution 2934: 9/9; Execution 2935: corrected row-scoped review 10/10) and one explicit-positive control (Execution 2953: 10/10).
+- Groq-only runData query for Execution 2953 succeeded; no runs were returned for the six Groq model nodes. Guard output independently verified as `complete / guard passed`, unresolved empty, row-specific evidence intact.
+- Final live audit passed: main remained inactive/unpublished at `f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a`, 72/71, Guard 87,261 chars; harness was restored to baseline at `1eeb68c1-cd52-4575-b3e0-f6c3146fa8fd`, inactive/unpublished, 23/22, fixture 4,388 chars, reduced Guard 78,979 chars; Product Indexer unchanged at draft `409272f2-39c5-4dca-a3a8-154cd040533f` / active `38f32a65-5c5e-456c-b565-893d197fc7e6`, 15/12. Graphs and relevant node parameters match the snapshot; no running/new/waiting executions.
+- No candidate or main Guard update. Gate 10 remains PARTIAL; R-276 PARTIAL, R-278 BLOCKED.
+- **Next action:** review the remaining Gate 10 gaps and select the next smallest untested regression. Do not repeat T-386 or promote any change without a reproduced defect and a passing negative/positive pair. No main/caller/sender runs, real messages, external writes, `mode=index`, Product Indexer mutation, activation or publication.
+- Result: `backups/bale_crm_2_t386_alternate_availability_phrases_result_2026-10-19.json`.
 
 ## Latest checkpoint — T-385 PASS_SCOPED; standalone Availability claim removed (2026-10-19)
 
