@@ -262,27 +262,10 @@
     "mainWorkflowExecuted": false
   },
   "finalAudit": {
-    "execution2953": {
-      "metadataStatus": "success",
-      "mode": "manual",
-      "guardOutputReadback": "verified",
-      "guardStatus": "passed",
-      "answerStatus": "complete",
-      "unresolvedCount": 0
-    },
-    "groqNodeRunData": {
-      "verified": true,
-      "groqNodesObserved": [],
-      "queriedNodes": [
-        "Groq - Customer State [GPT-OSS-120B]",
-        "Groq - CRM Questions [GPT-OSS-120B]",
-        "Groq - Product Evidence [GPT-OSS-120B]",
-        "Groq - Service Evidence [GPT-OSS-120B]",
-        "Groq - Response Strategy [GPT-OSS-120B]",
-        "Groq - Response Writer [GPT-OSS-120B]"
-      ]
-    },
-    "lastSuccessfulLiveReadbacks": {
+    "status": "PASS",
+    "completedAt": "2026-10-19T22:23:24.506Z",
+    "baselineSnapshot": "backups/bale_crm_2_t386_live_recheck_pretest_snapshot_2026-10-19.json",
+    "liveReadback": {
       "main": {
         "versionId": "f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a",
         "active": false,
@@ -290,7 +273,9 @@
         "nodeCount": 72,
         "connectionSourceCount": 71,
         "guardLength": 87261,
-        "readbackVerified": true
+        "graphUnchanged": true,
+        "nodeInventoryUnchanged": true,
+        "selectedAnswerPathParametersUnchanged": true
       },
       "harness": {
         "versionId": "1eeb68c1-cd52-4575-b3e0-f6c3146fa8fd",
@@ -300,9 +285,8 @@
         "connectionSourceCount": 22,
         "fixtureLength": 4388,
         "reducedGuardLength": 78979,
-        "parametersRestored": true,
-        "graphRestored": true,
-        "readbackVerified": true
+        "connectionGraphUnchanged": true,
+        "allTouchedParametersRestored": true
       },
       "productIndexer": {
         "versionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
@@ -310,20 +294,28 @@
         "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
         "nodeCount": 15,
         "connectionSourceCount": 12,
-        "readbackVerified": true
+        "graphUnchanged": true,
+        "nodeInventoryUnchanged": true
+      },
+      "inFlightExecutionSearch": {
+        "main": 0,
+        "harness": 0,
+        "productIndexer": 0
       }
     },
-    "lastGroupedAuditAttempt": {
-      "status": "RECOVERED_AFTER_RETRY",
-      "details": "Latest individual read-only reads succeeded for main, harness and Product Indexer; all three running/waiting/new searches returned zero. Execution 2953 Groq-only query succeeded and returned empty runData. The earlier UNAVAILABLE error was transient."
+    "execution2953": {
+      "status": "success",
+      "guardOutputReadback": "verified",
+      "answerStatus": "complete",
+      "guardStatus": "passed",
+      "unresolvedRequests": 0
     },
-    "nextAction": "T-386 PASS_SCOPED; final live audit complete. No Guard candidate or main workflow update was warranted. Follow NEXT_ACTION.md for the next scoped regression, starting with fresh read-only preflight.",
-    "inFlightExecutionAudit": {
-      "main": 0,
-      "harness": 0,
-      "productIndexer": 0,
-      "readbackVerified": true
-    }
+    "groqNodeRunData": {
+      "verified": true,
+      "groqNodesObserved": [],
+      "detail": "A successful Groq-only get_execution(includeData=true) query returned an empty runData object for all six Groq model nodes."
+    },
+    "caveat": "This is a scoped regression validation for the two tested missing-Availability phrases plus one explicit-positive control. It is not a complete Gate 10 or production-readiness validation."
   },
   "safety": {
     "syntheticHarnessOnly": true,
