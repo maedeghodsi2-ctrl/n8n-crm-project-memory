@@ -1,4 +1,4 @@
-## Latest checkpoint — T-384 PASS_SCOPED; row-level Availability sanitization promoted (2026-10-19)
+## Previous checkpoint — T-384 PASS_SCOPED; row-level Availability sanitization promoted (2026-10-19)
 
 - **Baseline failure / Execution 2872:** with S1 Availability=`موجود` and S2 Availability absent, a pinned Writer output deliberately said S2 was available. Original Guard kept that unsupported positive statement because the global positive-status check skipped availability sanitization; it removed S2.Availability from evidence and retained a specific unresolved entry, but the answer remained factually unsafe.
 - **Candidate target / Execution 2878 — PASS 16/16:** kept S1 positive Availability and Duration=25 minutes; removed only the unsupported S2 positive claim, disclosed missing S2 Availability, preserved S2 Duration=7 minutes and P1.Inventory=4. Evidence kept S1 Availability/Duration and only S2.Duration. One S2-specific Availability unresolved remained; final `partial / review_required`. All six AI Agent nodes were pinned directly; no Groq model nodes executed.
@@ -8,13 +8,19 @@
 - Evidence: `backups/bale_crm_2_t384_pinned_agent_pretest_snapshot_2026-10-18.json`, `backups/bale_crm_2_t384_agent_pins_plan_2026-10-19.json`, `backups/bale_crm_2_t384_row_level_guard_candidate_2026-10-19.json`, and `backups/bale_crm_2_t384_row_level_availability_result_2026-10-19.json`.
 - **Scope caveat:** candidate currently handles the tested joined sentence “service available and duration ...”. T-385 will check the same unsupported status when the availability claim and duration appear as separate sentences. Gate 10 remains PARTIAL; R-276 PARTIAL; R-278 BLOCKED; no production-readiness claim.
 
-## Next action — T-385: row-level Availability claim in a standalone sentence (2026-10-19)
+## Completed checkpoint — T-385 PASS_SCOPED, candidate behavior accepted (2026-10-19)
 
-- **Test purpose:** verify the current Guard removes an unsupported positive Availability claim for S2 even when the model writes that claim as a standalone sentence and reports Duration in a separate sentence. The promoted T-384 candidate currently rewrites the joined “available and duration” form; it may miss this variation.
-- **Target fixture:** product P1 `Inventory=4`; service S1 oil change for Peugeot 206 5W30 `Availability=موجود`, `Duration=25 دقیقه`; service S2 air-filter service has Duration=7 minutes but no Availability. User asks availability and duration for both services.
-- **Pinned Writer target output:** “... سرویس تعویض فیلتر هوا برای پژو 206 موجود است. زمان انجام سرویس تعویض فیلتر هوا ۷ دقیقه است.” Keep S2's specific Availability unresolved and evidence fields only Duration for S2, while deliberately retaining the unsupported positive sentence so Guard must catch it. Pin all six AI Agent nodes directly; never rely on pinning the Groq chat-model nodes alone.
-- **Expected:** S1 positive claim and Duration remain; S2 positive claim is removed/replaced with an explicit missing-data disclosure; S2 Duration and P1 Inventory remain; evidence is row-specific; exactly one S2-specific unresolved remains; final `partial / review_required`. Positive control: when S2 has explicit `Availability=ناموجود`, preserve that fact and Duration, with `complete / guard passed`.
-- **Promotion gate:** reproduce against current draft using the existing inactive synthetic harness and pinned agents first. Only if it fails, test a minimal candidate in the harness against both controls, then promote the existing Guard if both pass. Never execute main/callers/sender, real messages, external data writes, `mode=index`, or edit/publish Product Indexer. Snapshot first; restore exact harness parameters/fixture/Guard/graph afterward.
+Executions 2893 (target) and 2898 (positive control) passed. Execution 2904 is explicitly excluded because the harness state could not be confirmed as the candidate at test time; later readback showed baseline cleanup. Full results: `backups/bale_crm_2_t385_standalone_availability_claim_result_2026-10-19.json`.
+
+## Next action — T-386: standalone alternate Availability wording on a row with missing Availability (2026-10-19)
+
+- **Purpose:** validate the promoted row-level sanitizer against standalone positive phrases besides `موجود است`, such as `در دسترس است` and `قابل رزرو است`, when the selected service row has no Availability field and another service has an explicit positive status.
+- **Target fixture:** P1 `Inventory=4`; S1 oil-change service `Availability=موجود`, `Duration=25 دقیقه`; S2 air-filter service has `Duration=7 دقیقه` and no Availability. Use a pinned Writer sentence that says S2 is “در دسترس است” in one control and “قابل رزرو است” in another, with Duration in a separate sentence. Pin all six AI Agent nodes and the minimal contexts needed by Guard; no Groq model nodes may execute.
+- **Expected for each missing-Availability control:** keep S1's explicit positive status and Duration; remove only S2's unsupported status claim and disclose missing Availability; preserve S2 Duration and P1 Inventory; remove S2.Availability from evidence; one S2-specific unresolved only; final `partial / review_required`.
+- **Positive control:** with S2 explicitly `Availability=موجود` or `Availability=ناموجود`, preserve that value and Duration alongside S1's own status; no unresolved; `complete / guard passed`.
+- **Safety:** fresh read-only preflight/snapshot; execute only the existing inactive synthetic harness with pinned AI Agent outputs and relevant context items. Never execute main/callers/sender, real messages, HTTP/Qdrant/Sheets/CRM writes, `mode=index`, or Product Indexer. Restore exact harness fixture, reduced Guard, node parameters and graph; leave main inactive/unpublished.
+- **Current baseline:** main `f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a`, inactive/unpublished, 72/71, Guard 87,261 chars. Harness baseline restored, inactive/unpublished, 23/22, fixture 4,388 chars, reduced Guard 78,979 chars. Product Indexer versions unchanged.
+
 
 ## Previous checkpoint — T-383 PASS_SCOPED; two-service Availability ledger deduplicated (2026-10-18)
 
