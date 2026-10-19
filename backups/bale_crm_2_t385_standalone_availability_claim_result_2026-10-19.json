@@ -1,0 +1,84 @@
+{
+  "test_id": "T-385",
+  "date": "2026-10-19",
+  "title": "Standalone unsupported service Availability sentence with Duration in a separate sentence",
+  "verdict": "PASS_SCOPED",
+  "executions": {
+    "baseline": {
+      "id": 2891,
+      "status": "success",
+      "finding": "Original Guard retained the unsupported standalone 'air filter service is available' claim while marking the request partial and dropping S2.Availability from evidence."
+    },
+    "target": {
+      "id": 2893,
+      "status": "success",
+      "assertionCount": 8,
+      "passed": 8,
+      "answer": "دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206؛ اطلاعاتی دربارهٔ وضعیت دسترس‌پذیری این سرویس در داده‌های فعلی ثبت نشده است. زمان انجام سرویس تعویض فیلتر هوا ۷ دقیقه است.",
+      "findings": {
+        "S1PositiveAvailabilityPreserved": true,
+        "S1Duration25Preserved": true,
+        "S2StandalonePositiveClaimRemoved": true,
+        "S2MissingAvailabilityDisclosed": true,
+        "S2Duration7Preserved": true,
+        "ProductInventory4Preserved": true,
+        "S2EvidenceOnlyDuration": true,
+        "OneSpecificUnresolvedAndPartialReview": true
+      },
+      "groqNodesExecuted": []
+    },
+    "positiveControl": {
+      "id": 2898,
+      "status": "success",
+      "assertionCount": 12,
+      "passed": 12,
+      "answer": "دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206 ناموجود است؛ زمان انجام آن ۷ دقیقه است.",
+      "findings": {
+        "S1PositiveStatusPreserved": true,
+        "S2ExplicitNegativeStatusPreserved": true,
+        "DurationsPreserved": true,
+        "NoUnresolved": true,
+        "CompleteAndGuardPassed": true,
+        "RowSpecificEvidence": true
+      },
+      "groqNodesExecuted": []
+    },
+    "excludedDiagnostic": {
+      "id": 2904,
+      "status": "success",
+      "counted": false,
+      "reason": "This extra run was made after the harness state had changed during the shared-session work. Post-run readback showed the harness back on the reduced Guard (78,979 chars), so it is not treated as evidence for the candidate Guard. The passing candidate results are the earlier isolated executions 2893 and 2898."
+    }
+  },
+  "promotion": {
+    "currentLiveDraftVersion": "f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 72,
+    "connectionSourceCount": 71,
+    "guardLength": 87261,
+    "standaloneRowLevelSanitizerPresent": true,
+    "candidateBehaviorSupportedByExecutions": [
+      2893,
+      2898
+    ]
+  },
+  "cleanup": {
+    "harnessVersion": "f6498537-9f7e-4ea0-bab0-0e48191b872e",
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "originalFixtureLength": 4388,
+    "reducedGuardLength": 78979,
+    "baselineFixtureAndReducedGuardRestored": true,
+    "productIndexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "productIndexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "productIndexerUnchanged": true,
+    "runningMain": 0,
+    "runningHarness": 0
+  },
+  "safety": "All accepted executions were harness-only synthetic tests. No main/caller/sender run, real message, HTTP/Qdrant/Sheets/CRM write, mode=index, Product Indexer mutation, activation or publication.",
+  "snapshot": "backups/bale_crm_2_t385_pretest_snapshot_2026-10-19.json",
+  "caveat": "This is a scoped standalone-claim regression only; test other availability phrasings and more complex service sentences separately."
+}
