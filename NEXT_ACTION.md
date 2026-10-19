@@ -1,3 +1,10 @@
+## Current continuation note — T-386 NOT STARTED; n8n connection unavailable (2026-10-19)
+
+- T-386 pretest snapshot was saved at `backups/bale_crm_2_t386_pretest_snapshot_2026-10-19.json` (commit `d8dda8428375fd6595bea557fae94dca66344a30`). Its earlier preflight recorded main draft `f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a`, inactive/unpublished, 72 nodes / 71 connection-source entries, Guard 87,261 chars; harness baseline version `f6498537-9f7e-4ea0-bab0-0e48191b872e`, inactive/unpublished, 23 nodes / 22 connection-source entries, fixture 4,388 chars and reduced Guard 78,979 chars; Product Indexer draft/active versions unchanged.
+- A new read-only preflight immediately before staging failed with `UNAVAILABLE: Connection failed` on all five n8n calls (main, harness, Product Indexer, running-main executions, running-harness executions). No workflow update or test command was issued after this failed preflight. Treat snapshot values as the last saved baseline, not a live confirmation now.
+- **T-386 remains NOT STARTED.** Next step: retry fresh read-only n8n reads; only stage if the current main/harness/Product Indexer versions and execution state reconcile with the saved snapshot. Then test standalone `در دسترس است` and `قابل رزرو است` claims using pinned synthetic AI Agent outputs and context items; no Groq model nodes should run. Restore the exact harness baseline after each test.
+- Safety stays unchanged: no main/caller/sender execution, real messages, HTTP/Qdrant/Sheets/CRM writes, `mode=index`, or Product Indexer edit/publication.
+
 ## Latest checkpoint — T-385 PASS_SCOPED; standalone Availability claim removed (2026-10-19)
 
 - **Baseline / Execution 2891:** the original Guard kept a false standalone statement that the air-filter service was available, although its Availability field was absent. S2's Duration and P1 Inventory were valid; only S2 Availability was unresolved.
