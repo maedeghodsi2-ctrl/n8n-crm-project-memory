@@ -1,7 +1,7 @@
 # Answer System Completion Roadmap — Adapter, Customer Context, Token Budget
 
 Updated: 2026-10-19
-Status: planning baseline; no new adapter deployed and no answer workflow changed by this document.
+Status: planning baseline; a separate inactive contract-only adapter harness has been created and tested. No production retrieval adapter or answer workflow change.
 
 ## Purpose and counting rule
 
@@ -31,7 +31,7 @@ Rules:
 ### B. Adapter readiness gate
 Before creating a connected adapter workflow, inventory approved source candidates and confirm one concrete domain/schema exists. policy_catalog and asset_catalog are currently synthetic T-256 fixture domains, not proof of a real source/index. If no real source exists, implement and test only a contract/normalization harness; keep end-to-end R-278 BLOCKED rather than inventing data or claiming completion.
 
-## Customer history, preferences, and token-budget assessment
+## Latest adapter checkpoint — T-387 PASS_SCOPED (2026-10-19)\n\nA separate two-node workflow, CRM — Retrieval Adapter Contract Harness (No I/O), ID hXNzSjTUojpkMHDL, was created inactive and validated. Executions 2977–2981 passed five synthetic contract scenarios: valid normalized record, unsupported domain fail-closed, valid empty, source error kept distinct from empty, and rejection of mode=index. It reports no source I/O/writes/indexing. Artifact: backups/bale_crm_2_t387_retrieval_adapter_contract_harness_2026-10-19.json.\n\n**Limit:** this is a contract normalizer only. It does not query a real source and is not end-to-end R-278 completion. R-278 remains BLOCKED until an approved non-Product/Service source and schema exist.\n\n## Customer history, preferences, and token-budget assessment
 
 **Not yet proven end-to-end:** current answer-system evidence does not establish that the live answer path automatically loads the last 5 or 10 messages, a complete long-term customer profile, past behavior, or durable preferences. Prior narrow follow-up tests cover specific synthetic reference/history shapes only. The Phase 3 event-analysis scaffold builds a compact context for one event and explicitly does not load customer-wide history or persist events.
 
@@ -116,14 +116,14 @@ These are integration cases after Groups B–E have viable test fixtures; do not
 | Group | New minimum cases | Status / dependency |
 |---|---:|---|
 | A. Gate 10 remaining truth/capability cases | 5 | Some may be retired as already covered after artifact-level deduplication |
-| B. Retrieval adapter / genericity | 10 | Contract tests can start; end-to-end cases depend on an approved domain source |
+| B. Retrieval adapter / genericity | 10 | T-387 covers five synthetic contract scenarios; real-source B1/B4/B5 remain blocked, and the other cases require artifact-level review |
 | C. Conversation/customer context | 10 | Not established end-to-end; history source and access boundaries must be defined |
 | D. Token budget / context quality | 8 | Requires provider-specific token counting and representative fixtures |
 | E. Caller/transport error isolation | 5 | Blocked until safe caller mock/isolation exists |
 | F. Integrated regression/release gates | 6 | Runs after prerequisite groups |
 | **Total initial minimum** | **44** | Planning estimate; excludes already accepted tests and all out-of-scope delivery/write tests |
 
-The 44 are scenario slots, not 44 guaranteed n8n executions. Some require target + positive control + cleanup runs; some will be eliminated after checking accepted artifacts. Additional cases are added only for newly discovered defects or materially new configurations.
+The 44 are scenario slots, not 44 guaranteed n8n executions. T-387 has now produced scoped contract evidence for five scenarios, leaving at most 39 unclosed slots before artifact-level deduplication; some may be retired after checking accepted artifacts. The five T-387 scenarios do not close real-source B1/B4/B5 or R-278. Additional cases are added only for newly discovered defects or materially new configurations.
 
 ## Execution order and exit criteria
 
@@ -143,6 +143,6 @@ The 44 are scenario slots, not 44 guaranteed n8n executions. Some require target
 - Last verified main answer workflow after T-386: bale_crm 2 / 5JoiNHqrA5YFLnYS, version f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a, inactive/unpublished.
 - Isolated answer harness: pQKaLWyvJKUYJ0QJ, inactive/unpublished and restored after T-386.
 - Product Indexer: HWl3w4iMas70Owsq; active version remains 38f32a65-5c5e-456c-b565-893d197fc7e6. Its draft must not be published wholesale to apply unrelated fixes.
-- Existing Phase 3 event-store contract scaffold: QVA20xGdHeAObG5P, inactive, no persistence; not the R-278 adapter.
+- Existing Phase 3 event-store contract scaffold: QVA20xGdHeAObG5P, inactive, no persistence; not the R-278 adapter.\n- T-387 retrieval adapter contract harness: hXNzSjTUojpkMHDL, inactive/no-I/O, five synthetic contract scenarios PASS_SCOPED.
 - Official scoped closeout: BASE_PHASE_ACCEPTANCE_CLOSEOUT.md.
 - Continuation pointer: NEXT_ACTION.md.
