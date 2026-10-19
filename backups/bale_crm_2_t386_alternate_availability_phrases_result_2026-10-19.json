@@ -2,7 +2,7 @@
   "test_id": "T-386",
   "date": "2026-10-19",
   "title": "Row-level sanitizer: alternate standalone positive Availability wording when selected service Availability is missing",
-  "verdict": "PASS_SCOPED_BEHAVIOR; GROQ_RUN_DATA_VERIFIED; FULL_POSTTEST_LIVE_AUDIT_PENDING",
+  "verdict": "PASS_SCOPED",
   "snapshot": {
     "path": "backups/bale_crm_2_t386_live_recheck_pretest_snapshot_2026-10-19.json",
     "commit_sha": "b0847707f98250a1e7f88c98d43beca46404b4e9",
@@ -237,7 +237,7 @@
       "groqRunDataReadback": {
         "verified": true,
         "groqNodesObserved": [],
-        "method": "Post-test get_execution(includeData=true) queried all six Groq model-node names; response was successful and runData was empty for those names."
+        "method": "Final successful get_execution(includeData=true) queried all six Groq model-node names; response was successful and runData was empty for those names."
       }
     }
   ],
@@ -286,31 +286,44 @@
       "main": {
         "versionId": "f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a",
         "active": false,
+        "activeVersionId": null,
         "nodeCount": 72,
         "connectionSourceCount": 71,
-        "guardLength": 87261
+        "guardLength": 87261,
+        "readbackVerified": true
       },
       "harness": {
         "versionId": "1eeb68c1-cd52-4575-b3e0-f6c3146fa8fd",
         "active": false,
+        "activeVersionId": null,
         "nodeCount": 23,
         "connectionSourceCount": 22,
         "fixtureLength": 4388,
-        "reducedGuardLength": 78979
+        "reducedGuardLength": 78979,
+        "parametersRestored": true,
+        "graphRestored": true,
+        "readbackVerified": true
       },
       "productIndexer": {
         "versionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
         "active": true,
         "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
         "nodeCount": 15,
-        "connectionSourceCount": 12
+        "connectionSourceCount": 12,
+        "readbackVerified": true
       }
     },
     "lastGroupedAuditAttempt": {
-      "status": "UNAVAILABLE: Connection failed",
-      "details": "The subsequent attempt to reread all three workflow details and in-flight execution searches failed. No test, staging, workflow change, or publication was triggered by that read-only attempt."
+      "status": "RECOVERED_AFTER_RETRY",
+      "details": "Latest individual read-only reads succeeded for main, harness and Product Indexer; all three running/waiting/new searches returned zero. Execution 2953 Groq-only query succeeded and returned empty runData. The earlier UNAVAILABLE error was transient."
     },
-    "nextAction": "Retry read-only workflow-detail and in-flight execution reads individually. Do not rerun T-386 or make any workflow change unless the baseline is verified."
+    "nextAction": "T-386 PASS_SCOPED; final live audit complete. No Guard candidate or main workflow update was warranted. Follow NEXT_ACTION.md for the next scoped regression, starting with fresh read-only preflight.",
+    "inFlightExecutionAudit": {
+      "main": 0,
+      "harness": 0,
+      "productIndexer": 0,
+      "readbackVerified": true
+    }
   },
   "safety": {
     "syntheticHarnessOnly": true,
