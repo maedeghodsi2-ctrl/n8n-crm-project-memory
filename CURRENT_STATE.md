@@ -1,3 +1,12 @@
+## Latest checkpoint — T-387 retrieval adapter contract harness PASS_SCOPED (2026-10-19)
+
+- Created inactive, two-node workflow **CRM — Retrieval Adapter Contract Harness (No I/O)**, ID `hXNzSjTUojpkMHDL`, version `c04ff3f1-9671-4878-ad1b-c07ceb76ad62`; validated before creation.
+- Executions 2977–2981 PASS for five synthetic contract cases: valid normalized record, unsupported-domain rejection, valid-empty result, source error kept distinct from empty, and `mode=index` rejection. All outputs explicitly report no source I/O, writes or indexing.
+- Artifact: `backups/bale_crm_2_t387_retrieval_adapter_contract_harness_2026-10-19.json`; full plan: `ANSWER_SYSTEM_COMPLETION_ROADMAP.md`.
+- Scope limit: this is a contract normalizer, not a real retrieval adapter. It does not query a real non-Product/Service source. R-278 remains BLOCKED until an approved source/schema is identified; R-276 remains PARTIAL.
+- Roadmap: 44 initial scenario slots; five now have scoped synthetic contract evidence, leaving at most 39 before artifact-level deduplication. Do not equate this with 39 guaranteed executions.
+- Final read-back: workflow inactive, activeVersionId=null, two nodes, one connection-source entry, exactly five test executions. No other workflow or external system was changed.
+
 ## Roadmap update — answer system completion plan (2026-10-19)
 
 - See [ANSWER_SYSTEM_COMPLETION_ROADMAP.md](ANSWER_SYSTEM_COMPLETION_ROADMAP.md) for the new categorized minimum test inventory: 44 scenario slots across field/capability safety, retrieval adapter, recent-history/preferences, token-budget quality, caller-error isolation, and integration.
