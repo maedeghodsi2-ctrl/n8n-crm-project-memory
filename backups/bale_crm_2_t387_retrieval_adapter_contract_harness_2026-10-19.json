@@ -1,0 +1,70 @@
+{
+  "test_id": "T-387",
+  "title": "Retrieval Adapter Contract Harness — initial synthetic contract matrix",
+  "date": "2026-10-19",
+  "verdict": "PASS_SCOPED",
+  "workflow": {
+    "id": "hXNzSjTUojpkMHDL",
+    "name": "CRM — Retrieval Adapter Contract Harness (No I/O)",
+    "versionId": "c04ff3f1-9671-4878-ad1b-c07ceb76ad62",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "connectionSourceCount": 1,
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/hXNzSjTUojpkMHDL"
+  },
+  "validation": {
+    "valid": true,
+    "nodeCount": 2
+  },
+  "cases": [
+    {
+      "case": "T-387-A valid configured synthetic domain",
+      "executionId": "2977",
+      "assertions": "status=success; record_id POL-Z1 preserved; Name=Policy Z1 preserved; source_id and source_fields retained; no source I/O/writes/index",
+      "status": "PASS"
+    },
+    {
+      "case": "T-387-B unsupported domain",
+      "executionId": "2978",
+      "assertions": "status=unsupported_domain; records empty; explicit unresolved; no source I/O/writes/index",
+      "status": "PASS"
+    },
+    {
+      "case": "T-387-C valid empty result",
+      "executionId": "2979",
+      "assertions": "status=empty; records empty; not converted to error; no source I/O/writes/index",
+      "status": "PASS"
+    },
+    {
+      "case": "T-387-D source error",
+      "executionId": "2980",
+      "assertions": "status=error; safe error code retained; unresolved present; not converted to empty/no-match; no source I/O/writes/index",
+      "status": "PASS"
+    },
+    {
+      "case": "T-387-E reject mode=index",
+      "executionId": "2981",
+      "assertions": "status=invalid_request; search_mode_required; records empty; index_mode_used=false; no source I/O/writes",
+      "status": "PASS"
+    }
+  ],
+  "boundaries": [
+    "This is a contract normalizer harness, not a connected retrieval adapter. It accepts source_result supplied in input and does not call a source, collection, Qdrant, Sheets or CRM.",
+    "Synthetic policy_catalog fixture is not evidence that a real policy_catalog source/index exists.",
+    "No live answer workflow, Product Indexer, parent caller, sender or Phase 3 workflow was modified or executed.",
+    "No activation/publication, real message, external read/write, or indexing/upsert occurred.",
+    "R-278 remains BLOCKED for end-to-end genericity until an approved real non-Product/Service source and schema are identified. R-276 remains PARTIAL."
+  ],
+  "finalAudit": {
+    "active": false,
+    "activeVersionId": null,
+    "nodeNames": [
+      "Adapter Contract Input",
+      "Validate and Normalize Search Contract"
+    ],
+    "connectionsRestoredOrUnchanged": true,
+    "executionSearchCount": 5,
+    "unexpectedExecutions": 0
+  }
+}
