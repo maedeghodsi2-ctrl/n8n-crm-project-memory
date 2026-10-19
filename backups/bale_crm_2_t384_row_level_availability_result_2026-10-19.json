@@ -1,0 +1,67 @@
+{
+  "test_id": "T-384",
+  "date": "2026-10-19",
+  "title": "Explicitly available service must not authorize a positive claim for a second service whose Availability is absent",
+  "verdict": "PASS_SCOPED_AND_PROMOTED",
+  "executions": {
+    "baselineCurrentGuard": {
+      "id": 2872,
+      "status": "success",
+      "failures": [
+        "unsupported positive Availability claim for S2 remained in answer although S2.Availability was absent",
+        "no disclosure that S2 Availability was unknown"
+      ],
+      "findings": "Guard stripped S2.Availability from evidence and retained row-specific unresolved but failed to scrub the answer claim because S1 had an explicit positive status."
+    },
+    "candidateNegative": {
+      "id": 2878,
+      "status": "success",
+      "passCount": 16,
+      "assertionCount": 16,
+      "answer": "دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206؛ اطلاعاتی دربارهٔ موجودبودن این سرویس در داده‌های فعلی موجود نیست؛ زمان انجام آن ۷ دقیقه است.",
+      "requirements": "S1 positive status + Duration preserved, S2 positive claim removed, S2 unknown disclosed, S2 Duration preserved, S1 evidence Availability/Duration, S2 evidence Duration only, exactly one S2-specific unresolved, partial/review_required."
+    },
+    "candidatePositive": {
+      "id": 2882,
+      "status": "success",
+      "passCount": 12,
+      "assertionCount": 12,
+      "answer": "دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206 ناموجود است؛ زمان انجام آن ۷ دقیقه است.",
+      "requirements": "Both explicit row-specific statuses and durations retained; both evidence rows have their own Availability/Duration; unresolved empty; complete/guard passed."
+    }
+  },
+  "patch": {
+    "scope": "Existing Response Guard code only",
+    "previousMainVersion": "cc86aff1-9e53-40d2-8026-cc786ddb28d3",
+    "currentMainVersion": "eeb8f45a-5a13-49c5-a96c-4f6583a727c4",
+    "previousGuardLength": 85924,
+    "currentGuardLength": 87177,
+    "exactLiveGuardMatchesTestedCandidate": true,
+    "description": "When any cited service row lacks Availability, match each positive Availability sentence to the selected row's Name and rewrite unsupported status only on the missing row, preserving the duration clause. Sentence-boundary-safe capture prevents one service sentence from swallowing the next.",
+    "graphChanged": false
+  },
+  "cleanup": {
+    "harnessVersion": "9c6da597-47fa-4349-be54-effe23641477",
+    "harnessInactive": true,
+    "harnessUnpublished": true,
+    "harnessNodeCount": 23,
+    "harnessConnectionSourceCount": 22,
+    "originalFixtureLength": 4388,
+    "originalReducedGuardLength": 78979,
+    "originalFixtureRestoredExactly": true,
+    "originalParametersRestoredExactly": true,
+    "connectionsRestoredExactly": true,
+    "mainInactive": true,
+    "mainUnpublished": true,
+    "indexerDraftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "indexerActiveVersion": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "indexerUnchanged": true,
+    "runningMain": 0,
+    "runningHarness": 0
+  },
+  "safety": "All T-384 executions used six pinned AI Agent output nodes and synthetic fixtures; no Groq model nodes executed. Main workflow itself was never executed. No real messages, CRM/Sheets/Qdrant writes, mode=index, Product Indexer changes, activation, or publication. Main Graph remained unchanged.",
+  "validationWarnings": [
+    "n8n update returned pre-existing DISCONNECTED_NODE warning on Edit Fields; no graph changes were made."
+  ],
+  "nextRegression": "T-385 should test the same row-level issue when the unsupported positive availability clause appears as a standalone sentence and Duration is stated in a separate sentence. The current patch's regex targets a joined 'available and duration' clause; broaden only if that variant reproduces."
+}
