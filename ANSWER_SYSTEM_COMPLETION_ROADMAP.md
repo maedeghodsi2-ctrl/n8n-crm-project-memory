@@ -33,6 +33,15 @@ Before creating a connected adapter workflow, inventory approved source candidat
 
 ## Latest adapter checkpoint — T-387 PASS_SCOPED (2026-10-19)\n\nA separate two-node workflow, CRM — Retrieval Adapter Contract Harness (No I/O), ID hXNzSjTUojpkMHDL, was created inactive and validated. Executions 2977–2981 passed five synthetic contract scenarios: valid normalized record, unsupported domain fail-closed, valid empty, source error kept distinct from empty, and rejection of mode=index. It reports no source I/O/writes/indexing. Artifact: backups/bale_crm_2_t387_retrieval_adapter_contract_harness_2026-10-19.json.\n\n**Limit:** this is a contract normalizer only. It does not query a real source and is not end-to-end R-278 completion. R-278 remains BLOCKED until an approved non-Product/Service source and schema exist.\n\n## Customer history, preferences, and token-budget assessment
 
+**Project-owner target behavior clarified (2026-10-19): two summaries, not full-history replay.**
+- `Memory_Summary` is the durable, sourced customer memory: important stable facts, purchases/services and explicit preferences; retain source, timestamp, explicit/inferred/stale status and memory version.
+- `Conversation_Summary` is a compact live summary of the current thread: active question/task, decision state, current constraints and what remains unresolved.
+- `Recent_Turns` is a sliding window of a few previous **completed turns** (each turn has an inbound message and its paired response); start with 5 and compare 10 under a measured token budget.
+- The current inbound message is passed separately and must always be included. Do not load all historical messages on every turn.
+- Candidate state is committed only after a successful response-delivery acknowledgement. If delivery fails, do not label the response as sent or store it as a delivered assistant turn. Test this via a mock, never a real sender.
+
+**Read-only schema/workflow audit (2026-10-19):** main draft `bale_crm 2` (`5JoiNHqrA5YFLnYS`, inactive/unpublished) reads the `Customer_State` tab with `returnFirstMatch=true`. `Build Customer Context` parses nested JSON fields named `Profile`, `Facts`, `Preferences`, `Current_State`, `Purchase_History`, `Service_History`, `Recent_Turns`, `Automation_State`, etc. The project-owner's first schema is mostly flattened and also contains per-turn fields. Flat fields such as Age/Gender/City, Purchase_Count/Last_Purchase, Service_Count/Last_Service and Opt_Out are not automatically merged into those nested objects by the current builder. A repeated-User_ID turn log also cannot be treated as the one-row state table when the lookup returns only the first match. Proposed test shape: one customer snapshot per row in `Customer_State`, a separate `Conversation_Log` with one row per turn, and an explicit mapper/JSON contract before production use. The current main graph has no outgoing connection from `Response Guard`; a customer-state write-back after the response is not present/proven in this workflow.
+
 **Not yet proven end-to-end:** current answer-system evidence does not establish that the live answer path automatically loads the last 5 or 10 messages, a complete long-term customer profile, past behavior, or durable preferences. Prior narrow follow-up tests cover specific synthetic reference/history shapes only. The Phase 3 event-analysis scaffold builds a compact context for one event and explicitly does not load customer-wide history or persist events.
 
 Before using historical context, define separate sources and trust levels:
@@ -70,18 +79,20 @@ T-384–T-386 already cover important row-level and alternate Availability wordi
 - B10. Explicit mode=search is required; missing/invalid mode rejects before I/O; assert no PUT/upsert/index path.
 Dependency: B1/B4/B5 cannot be end-to-end PASS until a real approved non-Product/Service source/index adapter and schema exist. Contract-only synthetic tests do not close R-278.
 
-### Group C — Recent conversation, customer behavior, and preference context: 10 cases
-- C1. Last 5 messages are ordered correctly and speaker roles are preserved.
-- C2. Last 10 messages are ordered correctly; truncation boundary is explicit.
-- C3. Follow-up refers to a known entity in recent history and resolves correctly.
-- C4. Ambiguous/multiple possible referents triggers clarification, not guessing.
-- C5. Durable explicit preference is retrieved with source and timestamp.
+### Group C — Two-layer customer memory, recent turns, and preference context: 12 cases
+- C1. Last 5 **previous completed turns** are ordered correctly; customer and paired assistant response remain linked; current inbound message is separate and always present.
+- C2. Last 10 previous completed turns are ordered correctly; the truncation boundary is explicit, with no off-by-one or duplicate current turn.
+- C3. A follow-up resolves from the current thread summary/recent-turn window when the referent is clear.
+- C4. Ambiguous or competing referents trigger clarification, not guessing.
+- C5. Explicit durable customer facts/preferences update `Memory_Summary` and structured fields after a successfully delivered response, with source Turn_ID, timestamp, version and idempotency; no duplicate fact.
 - C6. Inferred preference remains labeled as inference and never becomes a stated fact.
-- C7. Stale or contradicted preference is surfaced as conflicting/stale, not silently treated as current.
+- C7. Stale or contradicted preference is surfaced as conflicting/stale or superseded with provenance, not silently treated as current.
 - C8. Customer A history/preferences never leak into customer B or another business/tenant.
-- C9. Missing history source / connector error is distinct from genuinely empty history.
-- C10. Current message overrides older preference when the user explicitly changes their request; opt-out/consent boundaries are respected.
-Status: these are NOT established as a full end-to-end suite today. First confirm the actual history source/schema and authorization. Use synthetic fixtures until approved data access exists.
+- C9. Missing history source / retrieval error is distinct from a valid empty history result.
+- C10. Current message overrides older intent when explicit; opt-out/contact boundaries remain hard constraints.
+- C11. `Conversation_Summary` rolls forward after each successfully delivered answer: current task, decision state, pending question and active constraints stay accurate; resolved obsolete items are removed.
+- C12. Persistence is gated by delivery acknowledgement: success can append the paired response and update state; failure must not mark the reply as sent or persist an undelivered reply as delivered.
+Status: these cases are not established as a full end-to-end suite today. Use the synthetic fixture first; no complete history is replayed. The recent-turn window is configurable (baseline 5 prior completed turns, compare 10), while the current inbound request remains separate and mandatory.
 
 ### Group D — Context selection, token budget, and answer quality: 8 cases
 - D1. Token count is measured using the selected provider/tokenizer; character count is not mislabeled as tokens.
@@ -117,13 +128,13 @@ These are integration cases after Groups B–E have viable test fixtures; do not
 |---|---:|---|
 | A. Gate 10 remaining truth/capability cases | 5 | Some may be retired as already covered after artifact-level deduplication |
 | B. Retrieval adapter / genericity | 10 | T-387 covers five synthetic contract scenarios; real-source B1/B4/B5 remain blocked, and the other cases require artifact-level review |
-| C. Conversation/customer context | 10 | Not established end-to-end; history source and access boundaries must be defined |
+| C. Two-layer customer memory and recent context | 12 | Not established end-to-end; schema mapping, source and delivery-gated persistence must be defined |
 | D. Token budget / context quality | 8 | Requires provider-specific token counting and representative fixtures |
 | E. Caller/transport error isolation | 5 | Blocked until safe caller mock/isolation exists |
 | F. Integrated regression/release gates | 6 | Runs after prerequisite groups |
-| **Total initial minimum** | **44** | Planning estimate; excludes already accepted tests and all out-of-scope delivery/write tests |
+| **Total initial minimum** | **46** | Planning estimate; excludes already accepted tests and all out-of-scope delivery/write tests |
 
-The 44 are scenario slots, not 44 guaranteed n8n executions. T-387 has now produced scoped contract evidence for five scenarios, leaving at most 39 unclosed slots before artifact-level deduplication; some may be retired after checking accepted artifacts. The five T-387 scenarios do not close real-source B1/B4/B5 or R-278. Additional cases are added only for newly discovered defects or materially new configurations.
+The 46 are scenario slots, not 46 guaranteed n8n executions. T-387 has produced scoped contract evidence for five scenarios, leaving at most 41 unclosed slots before artifact-level deduplication; some may be retired after checking accepted artifacts. The five T-387 scenarios do not close real-source B1/B4/B5 or R-278. Additional cases are added only for newly discovered defects or materially new configurations.
 
 ## Execution order and exit criteria
 
