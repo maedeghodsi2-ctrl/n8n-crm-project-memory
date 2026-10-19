@@ -1,3 +1,13 @@
+## Updated continuation plan — answer system roadmap and context gaps (2026-10-19)
+
+- New plan: [ANSWER_SYSTEM_COMPLETION_ROADMAP.md](ANSWER_SYSTEM_COMPLETION_ROADMAP.md), commit e0654afbb9376fff5fd70af016fee62c0527fb8a.
+- The plan lists **44 initial minimum scenario slots** across Gate 10 claim safety (5), retrieval adapter/domain genericity (10), conversation/customer context (10), token budget/context quality (8), caller/transport isolation (5), and integrated regression (6). This is a planning estimate, not 44 guaranteed executions; deduplicate against accepted artifacts before running.
+- Important: the existing Phase 3 workflow `n8n crm phase 3` / `QVA20xGdHeAObG5P` already contains an **interface-only event-store adapter contract**, with no storage binding or persistence. It is NOT the missing R-278 retrieval/domain adapter and does not load customer history.
+- The live answer path has **not been proven** to load the last 5/10 messages, durable preferences, or full customer behavior end-to-end. Add explicit history-source, tenant/customer isolation, provenance, stale/conflicting preference and token-budget tests before release claims.
+- Next safe actions: (1) read-only inventory for an approved non-Product/Service source and the authorized conversation-history source/schema; (2) compare Group A cases against T-384–T-386 artifacts to remove duplicates; (3) design and validate a separate inactive/no-write retrieval-adapter contract harness. Do not claim end-to-end R-278 PASS without a real approved source.
+- Preserve all current safety boundaries: main answer workflow remains inactive/unpublished; no parent caller/sender run, real message, CRM/Sheets/Qdrant write, Product Indexer mutation, mode=index, or publication. R-276 remains PARTIAL until safe caller isolation exists.
+- Latest completed answer test remains T-386 PASS_SCOPED; do not repeat it.
+
 ## Current continuation note — T-386 PASS_SCOPED; final audit complete (2026-10-19)
 
 - T-386 closed with two missing-Availability negative phrases (Execution 2934: 9/9; Execution 2935: corrected row-scoped review 10/10) and one explicit-positive control (Execution 2953: 10/10).
