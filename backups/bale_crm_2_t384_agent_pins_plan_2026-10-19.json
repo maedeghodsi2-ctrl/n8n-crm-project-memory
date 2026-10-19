@@ -105,7 +105,7 @@
       "Response Writer Agent": [
         {
           "json": {
-            "output": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206 ناموجود است؛ زمان انجام آن ۷ دقیقه است.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"Inventory of دفتر طراحی A3\",\n    \"Oil change service with 5W30 for پژو 206 (availability and duration)\",\n    \"Duration of air filter service for پژو 206\"\n  ],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\n        \"SYNTH-T384-P1\"\n      ],\n      \"fields\": [\n        \"Inventory\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S1\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S2\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}"
+            "output": "{\n  \"contract_version\": \"answer-system/0.1.0\",\n  \"answer\": \"دفتر طراحی A3 موجودی ۴ عدد دارد. سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن ۲۵ دقیقه است. سرویس تعویض فیلتر هوا برای پژو 206 ناموجود است؛ زمان انجام آن ۷ دقیقه است.\",\n  \"answer_status\": \"complete\",\n  \"covered_requests\": [\n    \"Inventory of دفتر طراحی A3\",\n    \"Oil change service with 5W30 for پژو 206 (availability and duration)\",\n    \"Air filter change service for پژو 206 (availability and duration)\"\n  ],\n  \"unresolved_requests\": [],\n  \"evidence\": [\n    {\n      \"domain\": \"product\",\n      \"record_ids\": [\n        \"SYNTH-T384-P1\"\n      ],\n      \"fields\": [\n        \"Inventory\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S1\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    },\n    {\n      \"domain\": \"service\",\n      \"record_ids\": [\n        \"SYNTH-T384-S2\"\n      ],\n      \"fields\": [\n        \"Availability\",\n        \"Duration\"\n      ]\n    }\n  ],\n  \"clarification_required\": false,\n  \"diagnostics\": []\n}"
           }
         }
       ]
@@ -127,6 +127,14 @@
       "no unresolved, complete/guard passed",
       "row-level evidence for both services",
       "no borrowing across rows"
+    ]
+  },
+  "positiveControlPinCorrection": {
+    "reason": "The first positive-control pin had the correct answer and evidence but its covered_requests array mentioned only S2 Duration. It is corrected to match the complete source-backed answer and strategy.",
+    "covered_requests": [
+      "Inventory of دفتر طراحی A3",
+      "Oil change service with 5W30 for پژو 206 (availability and duration)",
+      "Air filter change service for پژو 206 (availability and duration)"
     ]
   }
 }
