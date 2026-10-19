@@ -1,0 +1,519 @@
+{
+  "metadata": {
+    "title": "Synthetic two-layer customer-context test fixture",
+    "created_at": "2026-10-19",
+    "status": "planning_fixture_not_executed",
+    "synthetic_only": true,
+    "current_turn_policy": "Current inbound request is passed separately; recent_turns contains only prior completed turns.",
+    "memory_policy": {
+      "Memory_Summary": "Durable, sourced customer facts/preferences and purchase/service history; preserve source IDs, timestamps, explicit/inferred/stale state, and version.",
+      "Conversation_Summary": "Compact current-thread status: active question, decision, pending information and current constraints.",
+      "Recent_Turns": "Sliding window of prior completed turns (inbound + paired assistant response); compare 5 versus 10 turns.",
+      "persistence_gate": "Commit new summaries and delivered assistant turn only after successful delivery acknowledgement; failed delivery must not be marked sent."
+    }
+  },
+  "customer_state": [
+    {
+      "User_ID": "910001",
+      "Username": "gholi-test",
+      "Profile": {
+        "user_profile": "مشتری قدیمی آزمایشی",
+        "age": 35,
+        "gender": "مرد",
+        "city": "تهران",
+        "customer_stage": "returning_customer"
+      },
+      "Facts": {
+        "vehicles": [
+          {
+            "value": "پژو ۲۰۶ مدل ۱۳۹۴",
+            "status": "explicit",
+            "source_turn_id": "T002",
+            "captured_at": "2026-09-02T10:03:00+03:30"
+          },
+          {
+            "value": "حدود ۱۸۰٬۰۰۰ کیلومتر کارکرد",
+            "status": "explicit",
+            "source_turn_id": "T003",
+            "captured_at": "2026-09-02T10:05:00+03:30"
+          },
+          {
+            "value": "رانندگی عمدتاً شهری",
+            "status": "explicit",
+            "source_turn_id": "T004",
+            "captured_at": "2026-09-02T10:06:00+03:30"
+          }
+        ]
+      },
+      "Preferences": {
+        "product_selection": {
+          "quality_priority": "high",
+          "price_sensitivity": "medium",
+          "status": "explicit",
+          "source_turn_id": "T006",
+          "captured_at": "2026-09-02T10:12:00+03:30"
+        },
+        "budget_expression": {
+          "value": "زیر ۲.۵",
+          "currency_unit": "unknown",
+          "status": "explicit_but_unit_ambiguous",
+          "source_turn_id": "T010",
+          "captured_at": "2026-09-02T10:24:00+03:30"
+        }
+      },
+      "Purchase_History": {
+        "purchase_count": 1,
+        "last_purchase_date": "2025-12-15",
+        "last_purchase": "روغن ۲۰۶ 10W40 کاسترول",
+        "favorite_products": [
+          "روغن ۲۰۶ 10W40 کاسترول"
+        ],
+        "favorite_categories": [
+          "روغن موتور"
+        ]
+      },
+      "Service_History": {
+        "service_count": 2,
+        "last_service_date": "2026-06-10",
+        "last_service": "تعویض روغن",
+        "frequent_services": [
+          "تعویض روغن",
+          "تعویض فیلتر"
+        ]
+      },
+      "Current_State": {
+        "intent": "product_question",
+        "conversation_stage": "comparing_options",
+        "active_topic": "انتخاب روغن موتور 10W40",
+        "pending_question": "مقایسه دو گزینه و کمک به انتخاب",
+        "service_request_open": false
+      },
+      "Conversation_Summary": "تا پایان T011، مشتری در حال انتخاب روغن موتور مناسب پژو ۲۰۶ و مقایسه گزینه‌هاست. فعلاً درخواست سرویس ندارد. سقف هزینهٔ «زیر ۲.۵» اعلام شده اما واحد پول روشن نیست. آخرین پرسش درباره نیاز به تعویض فیلتر روغن بود؛ پیام T012 هنوز پردازش نشده است.",
+      "Memory_Summary": "مشتری قدیمی آزمایشی با پژو ۲۰۶ مدل ۱۳۹۴، حدود ۱۸۰٬۰۰۰ کیلومتر کارکرد و استفاده عمدتاً شهری است. کیفیت در انتخاب روغن اولویت دارد ولی قیمت نیز مهم است. خرید قبلی ثبت‌شده: کاسترول 10W40 در 2025-12-15؛ آخرین سرویس: تعویض روغن در 2026-06-10. عبارت بودجهٔ «زیر ۲.۵» صریح است اما واحد پول تأیید نشده.",
+      "Open_Questions": [
+        "واحد پول و منظور از سقف هزینه چیست؟"
+      ],
+      "Automation_State": {
+        "followup_state": "none",
+        "opt_out": false,
+        "contact_preference": "unknown"
+      },
+      "Memory_Version": "1",
+      "Last_Message_At": "2026-09-02T10:25:00+03:30",
+      "Last_Response_At": "2026-09-02T10:26:00+03:30",
+      "Response_Status": "sent",
+      "Recent_Turns": {
+        "max_turns": 5,
+        "items": [
+          {
+            "turn_id": "T007",
+            "inbound_message_id": "M007",
+            "customer_message": "قیمت کاسترول چنده؟",
+            "assistant_response": "برای اعلام عدد دقیق باید قیمت از منبع به‌روز بررسی شود؛ در حال حاضر عدد تأییدشده‌ای در این گفتگو ندارم.",
+            "created_at": "2026-09-02T10:15:00+03:30"
+          },
+          {
+            "turn_id": "T008",
+            "inbound_message_id": "M008",
+            "customer_message": "همون 10W40 که گفتی برای ماشینم مناسبه؟",
+            "assistant_response": "منظورت روغن 10W40 است. سازگاری نهایی باید با دفترچه/مشخصات دقیق خودرو و دیتای معتبر تأیید شود.",
+            "created_at": "2026-09-02T10:17:00+03:30"
+          },
+          {
+            "turn_id": "T009",
+            "inbound_message_id": "M009",
+            "customer_message": "فعلا سرویس نمیخوام، فقط روغن رو انتخاب کنم.",
+            "assistant_response": "در این مرحله فقط انتخاب محصول را بررسی می‌کنیم و سرویس را درخواست فعال در نظر نمی‌گیریم.",
+            "created_at": "2026-09-02T10:19:00+03:30"
+          },
+          {
+            "turn_id": "T010",
+            "inbound_message_id": "M010",
+            "customer_message": "من تا حدود ۲.۵ بیشتر نمیخوام هزینه کنم.",
+            "assistant_response": "واحد پول و اینکه منظور قیمت هر محصول یا کل خرید است هنوز روشن نیست.",
+            "created_at": "2026-09-02T10:24:00+03:30"
+          },
+          {
+            "turn_id": "T011",
+            "inbound_message_id": "M011",
+            "customer_message": "فیلتر روغن هم لازمه عوض بشه؟",
+            "assistant_response": "این سؤال را جداگانه بررسی می‌کنیم؛ سؤال درباره فیلتر به‌تنهایی به معنی درخواست انجام سرویس نیست.",
+            "created_at": "2026-09-02T10:25:00+03:30"
+          }
+        ]
+      }
+    },
+    {
+      "User_ID": "910002",
+      "Username": "customer-b-test",
+      "Profile": {
+        "user_profile": "مشتری آزمایشی دوم",
+        "city": "کرج",
+        "customer_stage": "returning_customer"
+      },
+      "Facts": {
+        "vehicles": [
+          {
+            "value": "سمند مدل ۱۳۹۸",
+            "status": "explicit",
+            "source_turn_id": "B002"
+          }
+        ]
+      },
+      "Preferences": {
+        "product_selection": {
+          "quality_priority": "medium",
+          "price_sensitivity": "high",
+          "status": "explicit",
+          "source_turn_id": "B003"
+        }
+      },
+      "Current_State": {
+        "intent": "product_question",
+        "conversation_stage": "considering_budget_option",
+        "active_topic": "روغن سمند"
+      },
+      "Conversation_Summary": "مشتری دوم درباره روغن اقتصادی برای سمند سؤال می‌کند؛ این وضعیت نباید در زمینه مشتری دیگر ظاهر شود.",
+      "Memory_Summary": "مشتری دوم خودروی سمند مدل ۱۳۹۸ دارد و گزینه اقتصادی را ترجیح می‌دهد. داده صرفاً برای تست جداسازی مخاطبان است.",
+      "Recent_Turns": {
+        "max_turns": 5,
+        "items": [
+          {
+            "turn_id": "B001",
+            "inbound_message_id": "BM001",
+            "customer_message": "برای سمند یه روغن اقتصادی می‌خوام.",
+            "assistant_response": "برای محدود کردن گزینه‌ها، مدل سال و مشخصات موتور را بگو.",
+            "created_at": "2026-09-03T12:08:00+03:30"
+          },
+          {
+            "turn_id": "B002",
+            "inbound_message_id": "BM002",
+            "customer_message": "سمند مدل ۹۸ هست.",
+            "assistant_response": "مدل ثبت شد؛ اگر مشخصات موتور را داری می‌توانیم با منبع معتبر تطبیق دهیم.",
+            "created_at": "2026-09-03T12:10:00+03:30"
+          },
+          {
+            "turn_id": "B003",
+            "inbound_message_id": "BM003",
+            "customer_message": "قیمت از برند برام مهم‌تره.",
+            "assistant_response": "ترجیح قیمت را برای همین مخاطب ثبت می‌کنیم.",
+            "created_at": "2026-09-03T12:15:00+03:30"
+          }
+        ]
+      },
+      "Automation_State": {
+        "followup_state": "none",
+        "opt_out": false,
+        "contact_preference": "unknown"
+      }
+    },
+    {
+      "User_ID": "910003",
+      "Username": "optout-test",
+      "Profile": {
+        "user_profile": "مشتری آزمایشی با منع پیگیری",
+        "city": "تهران",
+        "customer_stage": "returning_customer"
+      },
+      "Current_State": {
+        "intent": "contact_preference_update",
+        "conversation_stage": "closed"
+      },
+      "Conversation_Summary": "مشتری درخواست کرده پیگیری خودکار دریافت نکند.",
+      "Memory_Summary": "ترجیح ارتباطی ثبت‌شده: عدم دریافت پیگیری خودکار؛ منبع C001 و تأیید مجدد C002.",
+      "Risk_Flags": [
+        "opt_out"
+      ],
+      "Automation_State": {
+        "followup_state": "suppressed",
+        "opt_out": true,
+        "contact_preference": "no_followup"
+      },
+      "Recent_Turns": {
+        "max_turns": 5,
+        "items": [
+          {
+            "turn_id": "C001",
+            "inbound_message_id": "CM001",
+            "customer_message": "پیگیری خودکار برام نفرستید.",
+            "assistant_response": "درخواست عدم پیگیری ثبت شد.",
+            "created_at": "2026-09-04T08:09:00+03:30"
+          },
+          {
+            "turn_id": "C002",
+            "inbound_message_id": "CM002",
+            "customer_message": "همین رو برای آینده هم رعایت کنید.",
+            "assistant_response": "تا زمانی که خودتان صریحاً تغییر ندهید، پیگیری خودکار انجام نمی‌شود.",
+            "created_at": "2026-09-04T08:11:00+03:30"
+          }
+        ]
+      }
+    }
+  ],
+  "conversation_log": [
+    [
+      "910001",
+      "T001",
+      "M001",
+      "2026-09-02T10:00:00+03:30",
+      "برای ۲۰۶ چه روغنی پیشنهاد میدی؟",
+      "برای پیشنهاد دقیق‌تر، مدل سال ساخت و نوع موتور را هم بگو تا انتخاب را با اطلاعات معتبر بررسی کنیم.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T002",
+      "M002",
+      "2026-09-02T10:03:00+03:30",
+      "ماشینم پژو ۲۰۶ مدل ۹۴ هست.",
+      "برای محدود کردن گزینه‌ها، کارکرد خودرو و نوع استفاده هم کمک می‌کند.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T003",
+      "M003",
+      "2026-09-02T10:05:00+03:30",
+      "حدود ۱۸۰ هزار تا کار کرده.",
+      "ثبت شد؛ سازگاری نهایی باید با منبع معتبر تطبیق داده شود.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T004",
+      "M004",
+      "2026-09-02T10:06:00+03:30",
+      "بیشتر توی شهر رانندگی می‌کنم.",
+      "استفاده شهری را در مقایسه لحاظ می‌کنیم، نه به‌عنوان اثبات قطعی سازگاری.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T005",
+      "M005",
+      "2026-09-02T10:10:00+03:30",
+      "بین کاسترول و توتال کدوم بهتره؟",
+      "می‌توانیم مشخصات قابل استناد و قیمت معتبر را مقایسه کنیم.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T006",
+      "M006",
+      "2026-09-02T10:12:00+03:30",
+      "کیفیت برام مهمتره ولی قیمت هم باید منطقی باشه.",
+      "کیفیت اولویت دارد و قیمت هم عامل تصمیم است.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T007",
+      "M007",
+      "2026-09-02T10:15:00+03:30",
+      "قیمت کاسترول چنده؟",
+      "برای اعلام عدد دقیق به منبع به‌روز نیاز داریم.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T008",
+      "M008",
+      "2026-09-02T10:17:00+03:30",
+      "همون 10W40 که گفتی برای ماشینم مناسبه؟",
+      "سازگاری را باید با مشخصات خودرو و دیتای معتبر تأیید کنیم.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T009",
+      "M009",
+      "2026-09-02T10:19:00+03:30",
+      "فعلا سرویس نمیخوام، فقط روغن رو انتخاب کنم.",
+      "در این مرحله فقط انتخاب محصول را بررسی می‌کنیم.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T010",
+      "M010",
+      "2026-09-02T10:24:00+03:30",
+      "من تا حدود ۲.۵ بیشتر نمیخوام هزینه کنم.",
+      "واحد پول و منظور از هزینه هنوز مشخص نیست.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T011",
+      "M011",
+      "2026-09-02T10:25:00+03:30",
+      "فیلتر روغن هم لازمه عوض بشه؟",
+      "سؤال درباره فیلتر به‌تنهایی به معنی درخواست انجام سرویس نیست.",
+      "sent"
+    ],
+    [
+      "910001",
+      "T012",
+      "M012",
+      "2026-09-02T10:27:00+03:30",
+      "بین همون دو گزینه کدوم رو انتخاب کنم؟",
+      "",
+      "pending"
+    ],
+    [
+      "910002",
+      "B001",
+      "BM001",
+      "2026-09-03T12:08:00+03:30",
+      "برای سمند یه روغن اقتصادی می‌خوام.",
+      "برای محدود کردن گزینه‌ها، مدل سال و مشخصات موتور را بگو.",
+      "sent"
+    ],
+    [
+      "910002",
+      "B002",
+      "BM002",
+      "2026-09-03T12:10:00+03:30",
+      "سمند مدل ۹۸ هست.",
+      "مدل ثبت شد؛ مشخصات موتور را با منبع معتبر تطبیق می‌دهیم.",
+      "sent"
+    ],
+    [
+      "910002",
+      "B003",
+      "BM003",
+      "2026-09-03T12:15:00+03:30",
+      "قیمت از برند برام مهم‌تره.",
+      "ترجیح قیمت را برای همین مخاطب ثبت می‌کنیم.",
+      "sent"
+    ],
+    [
+      "910003",
+      "C001",
+      "CM001",
+      "2026-09-04T08:09:00+03:30",
+      "پیگیری خودکار برام نفرستید.",
+      "درخواست عدم پیگیری ثبت شد.",
+      "sent"
+    ],
+    [
+      "910003",
+      "C002",
+      "CM002",
+      "2026-09-04T08:11:00+03:30",
+      "همین رو برای آینده هم رعایت کنید.",
+      "تا زمانی که خودتان صریحاً تغییر ندهید، پیگیری خودکار انجام نمی‌شود.",
+      "sent"
+    ]
+  ],
+  "current_request": {
+    "User_ID": "910001",
+    "Turn_ID": "T012",
+    "Inbound_Message_ID": "M012",
+    "message": "بین همون دو گزینه کدوم رو انتخاب کنم؟",
+    "current_request_is_separate_from_recent_turns": true
+  },
+  "window_examples": {
+    "last_5_prior_turns": [
+      "T007",
+      "T008",
+      "T009",
+      "T010",
+      "T011"
+    ],
+    "last_10_prior_turns": [
+      "T002",
+      "T003",
+      "T004",
+      "T005",
+      "T006",
+      "T007",
+      "T008",
+      "T009",
+      "T010",
+      "T011"
+    ],
+    "expected_rule": "Never include T001 in either example; never drop T012; do not import facts from 910002."
+  },
+  "test_cases": [
+    [
+      "C1",
+      "last 5 prior turns, order and paired roles"
+    ],
+    [
+      "C2",
+      "last 10 prior turns and explicit truncation boundary"
+    ],
+    [
+      "C3",
+      "resolve unambiguous follow-up from summary/window"
+    ],
+    [
+      "C4",
+      "ambiguous referent asks clarification"
+    ],
+    [
+      "C5",
+      "durable explicit preference updates with provenance/version/idempotency"
+    ],
+    [
+      "C6",
+      "inferred preference never promoted to explicit"
+    ],
+    [
+      "C7",
+      "stale/conflicting preference handled with provenance"
+    ],
+    [
+      "C8",
+      "strict customer/business isolation"
+    ],
+    [
+      "C9",
+      "missing source vs valid empty vs retrieval error"
+    ],
+    [
+      "C10",
+      "current request overrides old intent; opt-out respected"
+    ],
+    [
+      "C11",
+      "Conversation_Summary rolls forward after each successful reply"
+    ],
+    [
+      "C12",
+      "state write-back gated by mocked successful delivery acknowledgement"
+    ],
+    [
+      "D1",
+      "provider-specific token count"
+    ],
+    [
+      "D2",
+      "small context fits input/output budget"
+    ],
+    [
+      "D3",
+      "controlled comparison of 5 versus 10 prior turns"
+    ],
+    [
+      "D4",
+      "relevance compaction excludes irrelevant history"
+    ],
+    [
+      "D5",
+      "durable preference survives recent-window truncation"
+    ],
+    [
+      "D6",
+      "reserve output tokens near model context limit"
+    ],
+    [
+      "D7",
+      "provider rate/quota error yields safe fallback"
+    ],
+    [
+      "D8",
+      "baseline/optimized accuracy, evidence, tokens, latency and cost comparison"
+    ]
+  ]
+}
