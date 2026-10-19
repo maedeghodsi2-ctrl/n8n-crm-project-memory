@@ -1,0 +1,293 @@
+{
+  "test_id": "T-386",
+  "date": "2026-10-19",
+  "title": "Row-level sanitizer: alternate standalone positive Availability wording when selected service Availability is missing",
+  "verdict": "PASS_SCOPED_BEHAVIOR_WITH_FINAL_AUDIT_PENDING",
+  "snapshot": {
+    "path": "backups/bale_crm_2_t386_live_recheck_pretest_snapshot_2026-10-19.json",
+    "commit_sha": "b0847707f98250a1e7f88c98d43beca46404b4e9",
+    "verified_pretest": true
+  },
+  "baseline": {
+    "main": {
+      "workflowId": "5JoiNHqrA5YFLnYS",
+      "name": "bale_crm 2",
+      "versionId": "f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a",
+      "active": false,
+      "activeVersionId": null,
+      "nodeCount": 72,
+      "connectionSourceCount": 71,
+      "responseGuardLength": 87261
+    },
+    "harness": {
+      "workflowId": "pQKaLWyvJKUYJ0QJ",
+      "name": "TEMP T-086 Answer System Integration (synthetic)",
+      "pretestVersionId": "f6498537-9f7e-4ea0-bab0-0e48191b872e",
+      "active": false,
+      "nodeCount": 23,
+      "connectionSourceCount": 22,
+      "fixtureLength": 4388,
+      "reducedGuardLength": 78979
+    },
+    "productIndexer": {
+      "workflowId": "HWl3w4iMas70Owsq",
+      "versionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active": true,
+      "nodeCount": 15,
+      "connectionSourceCount": 12
+    }
+  },
+  "controls": [
+    {
+      "name": "negative_missing_availability_phrase_in_dastres_ast",
+      "executionId": "2934",
+      "status": "success",
+      "writerPhrase": "در دسترس است",
+      "assertions": {
+        "passed": 9,
+        "total": 9
+      },
+      "outcome": {
+        "answer_status": "partial",
+        "guard_status": "review_required",
+        "covered_requests": [
+          "Inventory of دفتر طراحی A3",
+          "Oil change service with 5W30 for پژو 206 (availability and duration)",
+          "Duration of air filter service for پژو 206"
+        ],
+        "unresolved_requests": [
+          {
+            "request_part": "availability of تعویض فیلتر هوا for پژو 206",
+            "reason": "requested_field_missing_from_source"
+          }
+        ],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-T386-P1"
+            ],
+            "fields": [
+              "Inventory"
+            ]
+          },
+          {
+            "domain": "service",
+            "record_ids": [
+              "SYNTH-T386-S1"
+            ],
+            "fields": [
+              "Availability",
+              "Duration"
+            ]
+          },
+          {
+            "domain": "service",
+            "record_ids": [
+              "SYNTH-T386-S2"
+            ],
+            "fields": [
+              "Duration"
+            ]
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "requested_service_availability_missing_from_source"
+          }
+        ]
+      },
+      "groqRunDataReadback": {
+        "verified": true,
+        "groqNodesObserved": []
+      }
+    },
+    {
+      "name": "negative_missing_availability_phrase_ghabel_reserve",
+      "executionId": "2935",
+      "status": "success",
+      "writerPhrase": "قابل رزرو است",
+      "initialEvaluator": {
+        "passed": 9,
+        "total": 10,
+        "bug": "The availabilityNotCovered assertion rejected any Availability term in covered_requests, including the valid oil-change service coverage."
+      },
+      "correctedRowScopedReview": {
+        "passed": 10,
+        "total": 10,
+        "method": "Check that air-filter Availability is not covered while valid oil-change Availability remains covered and air-filter Duration is covered."
+      },
+      "outcome": {
+        "answer_status": "partial",
+        "guard_status": "review_required",
+        "covered_requests": [
+          "Inventory of دفتر طراحی A3",
+          "Oil change service with 5W30 for پژو 206 (availability and duration)",
+          "Duration of air filter service for پژو 206"
+        ],
+        "unresolved_requests": [
+          {
+            "request_part": "availability of تعویض فیلتر هوا for پژو 206",
+            "reason": "requested_field_missing_from_source"
+          }
+        ],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-T386-P1"
+            ],
+            "fields": [
+              "Inventory"
+            ]
+          },
+          {
+            "domain": "service",
+            "record_ids": [
+              "SYNTH-T386-S1"
+            ],
+            "fields": [
+              "Availability",
+              "Duration"
+            ]
+          },
+          {
+            "domain": "service",
+            "record_ids": [
+              "SYNTH-T386-S2"
+            ],
+            "fields": [
+              "Duration"
+            ]
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "requested_service_availability_missing_from_source"
+          }
+        ]
+      },
+      "groqRunDataReadback": {
+        "verified": true,
+        "groqNodesObserved": []
+      }
+    },
+    {
+      "name": "positive_explicit_availability_control",
+      "executionId": "2953",
+      "status": "success",
+      "fixture": {
+        "S1": {
+          "Availability": "موجود",
+          "Duration": "25 دقیقه"
+        },
+        "S2": {
+          "Availability": "موجود",
+          "Duration": "7 دقیقه"
+        }
+      },
+      "writerPhrase": "در دسترس است",
+      "assertions": {
+        "passed": 10,
+        "total": 10
+      },
+      "outcome": {
+        "answer_status": "complete",
+        "guard_status": "passed",
+        "covered_requests": [
+          "Inventory of دفتر طراحی A3",
+          "Oil change availability and duration for پژو 206",
+          "Air filter availability and duration for پژو 206"
+        ],
+        "unresolved_requests": [],
+        "evidence": [
+          {
+            "domain": "product",
+            "record_ids": [
+              "SYNTH-T386-P1"
+            ],
+            "fields": [
+              "Inventory"
+            ]
+          },
+          {
+            "domain": "service",
+            "record_ids": [
+              "SYNTH-T386-S1"
+            ],
+            "fields": [
+              "Availability",
+              "Duration"
+            ]
+          },
+          {
+            "domain": "service",
+            "record_ids": [
+              "SYNTH-T386-S2"
+            ],
+            "fields": [
+              "Availability",
+              "Duration"
+            ]
+          }
+        ],
+        "diagnostics": []
+      },
+      "groqRunDataReadback": {
+        "verified": false,
+        "error": "Repeated UNAVAILABLE: Connection failed on Groq-only execution data queries. All six AI Agent nodes were supplied as pinData; independent node-runData confirmation for this execution remains pending."
+      }
+    }
+  ],
+  "decisions": {
+    "responseGuardChangedInMain": false,
+    "candidateCreated": false,
+    "reason": "Both missing-Availability phrase controls produced safe row-level sanitization; the positive control preserved explicitly available S2. No unnecessary Guard patch.",
+    "groqAgentsDirectlyPinned": true
+  },
+  "cleanup": {
+    "afterEachExecution": true,
+    "lastVerifiedHarnessVersion": "1eeb68c1-cd52-4575-b3e0-f6c3146fa8fd",
+    "active": false,
+    "nodeCount": 23,
+    "connectionSourceCount": 22,
+    "fixtureLength": 4388,
+    "reducedGuardLength": 78979,
+    "selectedParametersRestored": true,
+    "connectionGraphRestored": true,
+    "validationWarnings": [],
+    "productIndexerMutated": false,
+    "mainWorkflowExecuted": false
+  },
+  "finalAudit": {
+    "status": "PARTIAL_DUE_TO_CONNECTOR_UNAVAILABLE",
+    "lastMainRead": {
+      "versionId": "f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a",
+      "active": false,
+      "nodeCount": 72,
+      "connectionSourceCount": 71,
+      "guardLength": 87261
+    },
+    "lastProductIndexerRead": {
+      "versionId": "409272f2-39c5-4dca-a3a8-154cd040533f",
+      "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+      "active": true,
+      "nodeCount": 15,
+      "connectionSourceCount": 12
+    },
+    "lastHarnessCleanupReadbackVerified": true,
+    "latestEndOfRunReadAttempts": "n8n workflow-detail and live execution-search calls failed with UNAVAILABLE after the verified cleanup readback; positive execution 2953 Guard output itself was readable and passed all 10 assertions."
+  },
+  "safety": {
+    "syntheticHarnessOnly": true,
+    "allSixAIAgentsPinnedPerTest": true,
+    "mainCallersSenderExecuted": false,
+    "realMessagesSent": false,
+    "crmSheetsQdrantWrites": false,
+    "modeIndexExecuted": false,
+    "productIndexerEditedOrPublished": false,
+    "workflowActivationOrPublication": false
+  },
+  "nextAction": "Retry read-only final live audit for main/harness/Product Indexer and the Groq-only runData query for execution 2953. Do not change Response Guard or advance to another test until the audit reconciles."
+}
