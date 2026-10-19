@@ -1,3 +1,9 @@
+## Roadmap update — answer system completion plan (2026-10-19)
+
+- See [ANSWER_SYSTEM_COMPLETION_ROADMAP.md](ANSWER_SYSTEM_COMPLETION_ROADMAP.md) for the new categorized minimum test inventory: 44 scenario slots across field/capability safety, retrieval adapter, recent-history/preferences, token-budget quality, caller-error isolation, and integration.
+- History coverage is a material gap: the current evidence does not prove end-to-end retrieval of the last 5/10 messages, durable customer preferences, or full customer behavior. Phase 3's event-store adapter is interface-only and is not a customer-history store or the missing R-278 retrieval adapter.
+- The next safe work is source/schema inventory, accepted-artifact deduplication, and a separate inactive/no-write adapter contract harness. Do not claim R-278 PASS without an approved real source. Do not run callers or enable production side effects.
+
 ## Current continuation note — T-386 PASS_SCOPED; final audit complete (2026-10-19)
 
 - **Snapshot:** `backups/bale_crm_2_t386_live_recheck_pretest_snapshot_2026-10-19.json`; pretest reconciliation matched, snapshot commit `b0847707f98250a1e7f88c98d43beca46404b4e9`.
