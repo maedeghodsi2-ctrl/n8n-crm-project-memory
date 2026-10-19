@@ -1,3 +1,16 @@
+## Latest checkpoint — two-layer customer memory design + read-only caller audit (2026-10-19)
+
+- User clarified the intended memory model: no full-history replay. `Memory_Summary` = durable sourced customer memory; `Conversation_Summary` = current thread state; `Recent_Turns` = short configurable window (baseline 5 prior completed turns, compare 10); current inbound request always passed separately.
+- Fixture/docs committed: `CUSTOMER_CONTEXT_TEST_FIXTURES.md` and `fixtures/customer_context_two_layer_testdata_2026-10-19.json`. Workbook in current chat: `CRM_Customer_Context_Test_Fixture.xlsx`. 3 synthetic users, 17 turns, and 20 C/D scenarios; no real customer data and no test execution.
+- Main `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a`, remains inactive/unpublished (72 nodes / 71 connection sources).
+- Read-only schema finding: `Load Customer State` reads `Customer_State` using `User_ID` and `returnFirstMatch=true`. `Build Customer Context` consumes nested JSON inputs such as `Profile`, `Facts`, `Preferences`, `Current_State`, `Purchase_History`, `Service_History`, `Recent_Turns` and `Automation_State`. The proposed first schema is mostly flat and combines turn columns with customer-wide facts; fields such as Age/Gender/City and flat purchase/service fields will not be merged automatically. A mapping contract is needed before implementation. Preferred test shape: one row per customer in `Customer_State`, separate one-row-per-turn `Conversation_Log`.
+- Read-back found no outgoing main connection from `Response Guard`; summary write-back after confirmed delivery is not present/proven in this workflow.
+- Caller finding: `Call 'Product Lookup'` and `Call 'Product Lookup'1` in the main draft both have resource locator `mode=id`, value `=Sos2bwKzNFh1Bnoq`. Reselect **Product Lookup** in the n8n UI and verify the clean ID before future integration tests; do not execute the main workflow. Product and Service Lookup child workflows each include an HTTP POST search gateway, therefore R-276 needs no-I/O child stubs in a separate parent test copy.
+- Current roadmap supersedes the previous count: **46 planned scenario slots** (A=5, B=10, C=12, D=8, E=5, F=6). R-276 remains PARTIAL; R-278 remains BLOCKED.
+
+**No new n8n executions or workflow changes were made.** No main/caller/sender runs, messages, CRM/Sheets/Qdrant writes, `mode=index`, Product Indexer mutation, activation or publication.
+
+---
 ## Latest checkpoint — T-387 retrieval adapter contract harness PASS_SCOPED (2026-10-19)
 
 - Created inactive, two-node workflow **CRM — Retrieval Adapter Contract Harness (No I/O)**, ID `hXNzSjTUojpkMHDL`, version `c04ff3f1-9671-4878-ad1b-c07ceb76ad62`; validated before creation.
