@@ -1,3 +1,12 @@
+## Planning artifact — two-layer customer memory and safe caller isolation (2026-10-19; not a test execution)
+
+- Project-owner memory model: durable `Memory_Summary`; rolling current-thread `Conversation_Summary`; short `Recent_Turns` window (5 prior completed turns baseline, compare 10); current inbound message always separate. Summaries/state are committed only after successful delivery acknowledgement in future implementation.
+- Synthetic data/docs: `CUSTOMER_CONTEXT_TEST_FIXTURES.md`; `fixtures/customer_context_two_layer_testdata_2026-10-19.json`. Workbook produced in the current chat contains 3 synthetic customer states, 17 conversation turns, 5/10-turn snapshots, field mapping and 20 planned customer-context/token cases. It is a design fixture, not evidence of passing tests.
+- Schema gap from read-only workflow inspection: `Load Customer State` uses `returnFirstMatch=true`; `Build Customer Context` expects nested JSON fields while the first proposed schema is mainly flat and mixes per-turn columns with profile fields. Add an explicit mapper and separate one-row-per-customer state from the per-turn log before implementation.
+- Caller blocker: main Product caller nodes are `Call 'Product Lookup'` and `Call 'Product Lookup'1`, each with `workflowId.mode=id` and `value = =Sos2bwKzNFh1Bnoq` in readback. Reselect the workflow through n8n UI; this is an anomalous locator, not a proven runtime cause. Main-parent tests stay blocked because Product/Service child lookups use HTTP POST gateways. Use no-I/O stub children in a separate test-parent copy.
+- Roadmap baseline is now 46 planning slots: A5/B10/C12/D8/E5/F6. R-276 PARTIAL; R-278 BLOCKED. No new n8n execution or main workflow modification occurred in this checkpoint.
+
+---
 ## Latest checkpoint — T-387 retrieval adapter contract harness PASS_SCOPED (2026-10-19)
 
 - Created inactive, two-node workflow **CRM — Retrieval Adapter Contract Harness (No I/O)**, ID `hXNzSjTUojpkMHDL`, version `c04ff3f1-9671-4878-ad1b-c07ceb76ad62`; validated before creation.
