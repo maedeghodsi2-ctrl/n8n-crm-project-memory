@@ -1,12 +1,12 @@
 # T-392 — Proposed Product Indexer fail-closed mode guard contract
 
-**Status:** PREPARED / NOT EXECUTED  
+**Status:** PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT — executed and verified  
 **Test ID:** T-392  
 **Harness:** CRM — Indexer Mode Guard Contract (Synthetic, No I/O)  
 **Workflow ID:** M8YKSt2ULoJvviq6  
 **Version:** d6d9c900-760a-4127-8e51-54ac67208017  
 **Live preflight:** LIVE_VERIFIED 2026-10-20 — active=false, activeVersionId=null, three nodes (Manual Trigger + two Code nodes), no external I/O or sender nodes, and no executions recorded for this harness before this test.  
-**Proposed acceptance:** 14 scenarios / 51 assertions. Actual output after the run is authoritative.
+**Actual acceptance:** 14/14 scenarios passed; 51/51 assertions passed; zero failures. Actual output is in backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json.
 
 ## Safety boundary
 
@@ -62,3 +62,13 @@ Every case asserts allow/block, reason/route and externalIO=false plus qdrantWri
 ## What a pass means — and does not mean
 
 PASS validates only the proposed fail-closed contract emulator in memory. It does not fix or validate the current active Product Indexer, whose missing-mode default and PUT route were identified by static inspection. The known active-version gap INDEX-001 remains open until an authorized, inactive isolated candidate is built from an approved snapshot and separately verified. No live Product Indexer call or mutation is part of T-392.
+
+
+## Actual run result — Execution 3018 (2026-10-20)
+
+- Execution status: success; last node: Verify Fail-Closed Contract.
+- 14/14 cases PASS; 51/51 assertions PASS; failed assertions: 0.
+- Output: externalIO=false; realHTTP=false; qdrantWrites=false.
+- Post-run readback: harness still active=false, activeVersionId=null, version d6d9c900-760a-4127-8e51-54ac67208017, three nodes, no external I/O nodes.
+- Detailed execution artifact: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json.
+- Limit: this passes only the synthetic in-memory guard contract; it does not fix or prove behavior of active Product Indexer. INDEX-001 remains open.
