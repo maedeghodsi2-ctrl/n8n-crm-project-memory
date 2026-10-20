@@ -1,15 +1,18 @@
-## اولویت فعلی — آماده‌سازی آزمون state rollover بدون تکرار PASSهای قبلی (2026-10-20)
+## اولویت فعلی — بستن قرارداد ثبت داده و ساخت harness بدون I/O (2026-10-20)
 
-تطبیق اسنادی با ANSWER_SYSTEM_COMPLETION_ROADMAP.md و TEST_INDEX.md انجام شد. T-388 پوشش ساختاری 5/10 را به‌صورت scoped انجام داده و T-390 نیز resolution/clarification را برای چند نمونه نشان داده است؛ این‌ها نباید بی‌دلیل تکرار شوند. T-389، در مقابل، نشان می‌دهد خلاصه و Current_State کهنه می‌تواند گزینه‌های مهم را از projectionهای واقعی Agent حذف کند.
+بازبینی read-only ساختار فعلی نشان داد:
+- main workflow bale_crm 2، draft version c1c3005f-04cf-4aa6-9300-ceb612318b74، inactive و با 72 node است. دو Google Sheets node برای Load Business Profile و Load Customer State وجود دارند؛ مسیر ثبت turn/update state و sender node در گراف دیده نشد.
+- Phase 2 draft version ed260c89-1dfc-42c9-a27c-17d905baad4b، inactive و با 20 node است؛ history persistence nodeها از تحلیل جدا هستند و main workflow آن را call نمی‌کند.
+- Phase 4 draft version 585bf818-dff3-4b44-ac9c-1367c810912e، inactive و با 148 node است؛ صف DataTable و safety branches وجود دارد، اما sender node در inventory دیده نشد. هیچ workflow اجرا نشده است.
 
-**سند ماتریس:** phase-specification/10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md  
-**اقدام بعدی واحد:** بررسی read-only harnessها و artifactهای موجود برای یک آزمون design-first از Conversation_Summary / Current_State rollover بعد از پاسخ موفق؛ اگر harness no-I/O امن موجود نیست، ابتدا طراحی آن را تکمیل کن و اجرا نکن. هیچ parent caller، sender، main workflow یا مسیر Sheets/CRM/Qdrant واقعی اجرا نشود.
+**سند ممیزی:** phase-specification/11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md  
+**اقدام بعدی واحد:** تکمیل قرارداد canonical Conversation_Log + Customer_State و طراحی no-I/O synthetic harness برای append/update/idempotency/summary rollover/delivery outcomes؛ سپس از همین fixture برای پوشش C5/C11/C12 استفاده شود. هیچ main/Phase 2/Phase 4 workflow اجرا نشود و هیچ Sheet/DataTable write انجام نشود.
 
-- R-276 همچنان PARTIAL؛ caller parent فقط بعد از وجود mock/isolation امن.
-- R-278 همچنان BLOCKED تا منبع و schema مجاز غیر Product/Service فراهم شود.
-- Gate 10/AS-10 و AS-12 جزئیات باقیمانده دارند؛ از artifact-level dedup برای حذف تست تکراری استفاده کن.
-- T-391 هنوز اجرا نشده؛ Test ID فقط پس از آمادگی پیش‌شرط و همگام‌سازی TEST_INDEX ثبت می‌شود.
-- این اقدام صرفاً برنامه‌ریزی و read-only بوده است؛ هیچ Workflow یا Sheet تغییر نکرده است.
+- پس از قرارداد و harness، تغییرات اجرایی جداگانه و یک‌متغیره طراحی می‌شوند.
+- R-276 همچنان PARTIAL؛ R-278 همچنان BLOCKED؛ Gate 10 و AS-12 PARTIAL.
+- SQL فقط بعد از benchmark Qdrant؛ Telegram/Instagram از مسیر adapter contract و acceptance جداگانه.
+- این snapshot فقط گراف draft را تأیید می‌کند؛ activeVersionId برای هر سه workflow null است، هیچکدام publish نشده‌اند.
+- این به‌روزرسانی فقط مستندات GitHub است.
 
 ---
 
