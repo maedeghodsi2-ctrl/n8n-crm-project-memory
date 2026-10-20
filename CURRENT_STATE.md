@@ -1,3 +1,13 @@
+## Checkpoint — live graph audit found missing persistence and dispatch paths (2026-10-20)
+
+- Read-only n8n graph inspection confirmed main bale_crm 2 draft c1c3005f-04cf-4aa6-9300-ceb612318b74 inactive, activeVersionId=null, 72 nodes; Google Sheets node inventory shows only Load Business Profile and Load Customer State, with no visible turn/state write node and no outbound sender node.
+- Phase 2 draft ed260c89-1dfc-42c9-a27c-17d905baad4b inactive, 20 nodes. Build Data Adapter Contract (No I/O) ends the visible analysis path; Prepare Phase 2 History Record / IF History Record Ready? / Persist Phase 2 Analysis History upsert are disconnected; main graph does not call Phase 2.
+- Phase 4 draft 585bf818-dff3-4b44-ac9c-1367c810912e inactive, 148 nodes. It includes 23 DataTable nodes and schedule/safety branches; no outbound sender node was found in the inspected node inventory. No full workflow run was attempted due to potential DataTable mutations.
+- Added phase-specification/11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md and updated backlog / release docs. Next: define Conversation_Log/Customer_State persistence contract and no-I/O synthetic harness for append/update/idempotency, summary rollover and delivery outcomes.
+- No workflow execution, workflow mutation, publish/unpublish, Sheets/DataTable/CRM/Qdrant I/O or message send occurred during this read-only inspection.
+
+---
+
 ## Checkpoint — Phase 1 test crosswalk prepared; next gap is state rollover (2026-10-20)
 
 - Crosswalked the existing A–F test inventory against accepted evidence and T-388/T-389/T-390 in phase-specification/10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md.
