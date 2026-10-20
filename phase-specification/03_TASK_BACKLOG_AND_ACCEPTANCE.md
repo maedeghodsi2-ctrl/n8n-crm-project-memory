@@ -141,11 +141,11 @@
 پذیرش: برای هر Agent و کل turn مدل/نسخه، prompt/completion/total tokens در صورت دسترسی provider، latency، failure/retry و معیار کیفیت ثبت شود؛ context projectionها حداقل لازم باشند؛ تغییر معماری فقط با مقایسهٔ کنترل‌شده و حفظ کیفیت پذیرفته شود.
 
 ### PH2-001 — Workflow تحلیل پس از ثبت داده
-وضعیت: OWNER_REPORTED_SEPARATE_WORKFLOW — ساختار live اینجا مستقلاً بررسی نشده است  
+وضعیت: LIVE_READ_ONLY_REVIEWED_INACTIVE — مسیر تحلیل بخشی دارد؛ history persistence فعلاً disconnected است  
 پذیرش: trigger فقط پس از تکمیل Phase 1 و ثبت موفق داده فعال شود؛ پردازش تکراری idempotent باشد؛ خروجی تحلیل ساخت‌یافته با source/time/version تولید شود؛ inference از fact صریح جدا بماند؛ failure به history/پاسخ موفق قبلی آسیب نزند؛ خروجی برای پاسخ بعدی قابل خواندن باشد. اثر روی latency پاسخ فعلی سنجیده شود.
 
 ### PH4-001 — پیام‌های ازپیش‌تعیین‌شده پس از خرید
-وضعیت: OWNER_REPORTED_IN_PROGRESS_IN_N8N — live status not independently verified  
+وضعیت: LIVE_READ_ONLY_REVIEWED_INACTIVE — queue/safety branches وجود دارند؛ outbound sender در node inventory مشاهده نشد  
 پذیرش: خرید حضوری و آنلاین و ورودی‌های لازم به trigger/template درست نگاشت شوند؛ consent/opt-out، channel, scheduling، idempotency، retry و delivery acknowledgment رعایت شوند؛ تست فقط synthetic/mock باشد و هیچ پیام واقعی ارسال نشود. این task از تحویل Phase 1 جداگانه مدیریت شود.
 
 ### AI-CO-001 — ثبت و ارزیابی پیشنهادهای تکمیلی AI
@@ -207,3 +207,13 @@ Acceptance: synthetic cases cover write timeout, partial write, duplicate retry,
 Priority proposal: MUST for Phase 1.  
 Acceptance: only fields necessary for reply/status are projected into an agent prompt; age/gender/city are omitted unless the use case requires them; test fixtures prove no cross-business or cross-channel identity/context leak; secrets remain in credentials/config rather than exports.
 
+
+
+## Read-only graph audit 2026-10-20 — implementation gap confirmed
+
+Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md).
+
+- **DATA-004/DATA-005:** the current 72-node main graph has Load Business Profile and Load Customer State Google Sheets nodes, but no visible per-turn append / customer-state update persistence path and no outbound sender node. Treat this as an implementation gap, not a test passed.
+- **PH2-001/PH2-002/PH2-003:** phase 2 graph is inactive (20 nodes). Its analysis path ends at Build Data Adapter Contract (No I/O); Prepare Phase 2 History Record, IF History Record Ready? and the DataTable upsert are disconnected from that path; main graph does not call this workflow.
+- **PH4-001/PH4-002/PH4-003:** phase 4 graph is inactive (148 nodes). Durable DataTable queue/review/safety branches exist, including actual DataTable mutations if executed, but no outbound sender node was found in the inspected inventory. Do not execute the whole workflow without branch isolation, synthetic IDs and cleanup/read-back.
+- These are current draft-graph observations only; no workflow was executed or changed. Use the live workflow IDs/versions and exact gaps recorded in the audit document.
