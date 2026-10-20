@@ -1,3 +1,13 @@
+## Checkpoint — persistence contract drafted before any write-path change (2026-10-20)
+
+- Created phase-specification/12_DATA_PERSISTENCE_CONTRACT_DRAFT.md: logical Conversation_Log / Customer_State / Channel_Identity_Map, idempotency, lifecycle statuses, confirmation-gated memory update, retry/reconciliation and 12 harness acceptance cases.
+- The contract deliberately separates message history, customer state, answer generation and delivery outcome. It identifies missing Business_ID/Channel/delivery IDs in the reported flat Sheet schema as logical design gaps, not permission to edit the Sheet.
+- Backlog DATA-004 marked as a confirmed implementation gap after read-only graph review; DATA-005 failure/reconciliation tests remain unimplemented.
+- Next: build a synthetic no-I/O harness from the contract before any main workflow or sheet write change. T-391 has not run.
+- No n8n execution, workflow mutation, Sheet/DataTable/CRM/Qdrant I/O or message send occurred in this documentation step.
+
+---
+
 ## Checkpoint — live graph audit found missing persistence and dispatch paths (2026-10-20)
 
 - Read-only n8n graph inspection confirmed main bale_crm 2 draft c1c3005f-04cf-4aa6-9300-ceb612318b74 inactive, activeVersionId=null, 72 nodes; Google Sheets node inventory shows only Load Business Profile and Load Customer State, with no visible turn/state write node and no outbound sender node.
