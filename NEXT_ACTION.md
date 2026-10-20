@@ -1,15 +1,16 @@
-## اولویت فعلی — T-391: اجرای ماتریس قرارداد ثبت داده در هارنس مصنوعی (2026-10-20)
+## اولویت فعلی — نگاشت 49 هدر CRM_Final به قرارداد داده (2026-10-20)
 
-هارنس CRM — Persistence Contract Harness (Synthetic, No I/O) با ID 1Qlh7sSD3eaBrbNv و نسخهٔ draft 2d0911d6-dd94-48ca-9f48-ed702d41c9b7 ساخته و read-back شده است: inactive، بدون active version، 3 node (Manual Trigger + 2 Code)، بدون گرهٔ external I/O.
+**T-391 PASS_SCOPED:** ماتریس قرارداد مصنوعی در workflow مستقل 1Qlh7sSD3eaBrbNv با Execution 3017، 12/12 سناریو و 48/48 assertion را پشت سر گذاشت. پس از اجرا read-back نشان داد هارنس همچنان active=false، activeVersionId=null، نسخهٔ draft ثابت و 3 node بدون I/O دارد.
 
-**T-391 وضعیت:** PLANNED / PREPARED_NOT_EXECUTED.  
-**سند ورودی/پذیرش:** phase-specification/13_T391_SYNTHETIC_PERSISTENCE_CONTRACT_HARNESS.md  
-**اقدام بعدی واحد:** اجرای فقط همین هارنس در test mode با trigger Run Synthetic Persistence Contract Matrix پس از prepare_test_pin_data. فقط Manual Trigger را pin کن اگر لازم باشد؛ Code nodeها باید واقعی درون execution اجرا شوند. پس از اجرا assertion output را بخوان، نه فقط status را.
+**محدودیت:** این فقط مدل قراردادی در حافظه است و Data/Sheets write واقعی یا ادغام main را ثابت نمی‌کند. DATA-004 end-to-end هنوز باز است.
 
-- هدف: 12 سناریو / 48 assertion در حافظهٔ مصنوعی، بدون Sheets/DataTable/HTTP/Qdrant/CRM/sender.
-- پیش از اجرای test: اختلاف نسخه یا گراف موجب توقف می‌شود.
-- پس از اجرا: read-back وضعیت هارنس inactive/unpublished/version/graph، ثبت execution واقعی در TEST_INDEX و SESSION_LOG و به‌روزرسانی CURRENT_STATE/NEXT_ACTION.
-- T-391 یک مدل قراردادی است، نه اثبات write واقعی؛ هیچ workflow اصلی، Phase 2/4 یا Sheet اجرا نشود.
+**اقدام بعدی واحد:** سند phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md را بررسی کن و 49 هدر گزارش‌شده را به Conversation_Log، Customer_State، event/issue/follow-upهای مرتبط یا فیلدهای derived/optional/ambiguous نگاشت کن؛ این نگاشت هنوز پیشنهاد است و اجازهٔ تغییر Sheet نیست.
+
+- Result artifact: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json
+- Contract: phase-specification/12_DATA_PERSISTENCE_CONTRACT_DRAFT.md
+- Live gap: main Phase 1 has no visible per-turn write/update path; Phase 2 history upsert is disconnected; Phase 4 queue exists without a sender node in inspected inventory.
+- Next stages: owner goal reconciliation; validate canonical map and source of truth; design physical mapping/write plan; only then implement isolated mock + regression.
+- No Sheet, main/Phase 2/Phase 4 workflow, external service or real delivery was executed in T-391.
 
 ---
 
