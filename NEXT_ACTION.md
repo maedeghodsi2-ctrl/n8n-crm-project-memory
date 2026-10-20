@@ -1,12 +1,16 @@
-## اولویت فعلی — اجرای T-392 فقط در هارنس fail-closed مصنوعی (2026-10-20)
+## اولویت فعلی — بررسی و طراحی candidate ایزوله برای INDEX-001 (2026-10-20)
 
-T-392 در TEST_INDEX رزرو شده است. Preflight زندهٔ هارنس M8YKSt2ULoJvviq6 در نسخه d6d9c900-760a-4127-8e51-54ac67208017 تأیید کرد: active=false، activeVersionId=null، 3 node و بدون گرهٔ بیرونی؛ هیچ execution قبلی هم ثبت نشده بود.
+**T-392 PASS_SCOPED:** Execution 3018 در هارنس جدا M8YKSt2ULoJvviq6 به نتیجهٔ 14/14 سناریو و 51/51 assertion رسید؛ externalIO=false و qdrantWrites=false. پس از اجرا، هارنس همچنان active=false، بدون active version و همان نسخهٔ draft بود.
 
-**اقدام بعدی:** اجرای همین هارنس با trigger Run Synthetic Indexer Mode Guard Matrix، فقط با empty JSON pin برای Manual Trigger. معیار پذیرش: 14 case / 51 assertion؛ بعد از اجرا تمام assertionها و metadata را بخوان و ثبت کن.
+این نتیجه فقط قرارداد پیشنهادی fail-closed را در حافظه آزمایش می‌کند؛ **باگ احتمالی نسخهٔ active Product Indexer را رفع نکرده است.**
 
-**مهم:** هیچ endpoint یا webhook از Product Indexer فعال (HWl3w4iMas70Owsq) فراخوانی نشود؛ mode=index فقط fixture در حافظه است؛ هیچ HTTP Qdrant1 PUT، Sheet/DataTable write یا workflow تغییر نکند. حتی در صورت PASS، INDEX-001 روی نسخهٔ فعال باقی می‌ماند؛ این تست فقط قرارداد پیشنهادی را بررسی می‌کند.
+**اقدام بعدی:** آماده‌سازی طرح candidate غیرفعال بر اساس snapshot نسخهٔ active Product Indexer، با هدف ردکردن mode خالی/ناشناخته و جلوگیری از رسیدن هر ورودی نامعتبر به Qdrant PUT. پیش از هر تغییر اجرایی، diff active/draft و نسخهٔ مرجع باید ثبت شود؛ هیچ webhook اجرا نشود، هیچ mode=index یا PUT فراخوانی نشود، و هیچ فعال‌سازی/انتشار/تغییر در Product Indexer فعال انجام نشود. در صورت نبود مجوز تغییر، فقط proposal/snapshot و معیار پذیرش آماده شود.
 
-سند کامل: phase-specification/15_T392_INDEXER_MODE_GUARD_HARNESS.md
+- Evidence: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json
+- INDEX-001 همچنان HIGH/open؛ T-392 جایگزین تست candidate یا رفع باگ active نیست.
+- DATA-006: نگاشت 49 هدر CRM_Final؛ DATA-007: منبع حقیقت Product/Service، هر دو هنوز باز هستند.
+- T-391 PASS_SCOPED فقط مدل persistence درون‌حافظه بود؛ DATA-004 end-to-end هنوز NOT_TESTED.
+- main CRM، Phase 2، Phase 4، Sheets، DataTable، Qdrant و senderها در T-392 اجرا نشدند.
 
 ---
 
