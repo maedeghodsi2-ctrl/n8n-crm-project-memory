@@ -3497,3 +3497,15 @@ Product Indexer review:
 - Evidence file: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json. Test plan/result: phase-specification/15_T392_INDEXER_MODE_GUARD_HARNESS.md.
 - Important limitation: pure in-memory contract model. It does not execute/fix/validate the active Product Indexer. The active workflow remains active and untouched; its mode default/PUT routing risk remains open as INDEX-001. No live webhook, Product Indexer, main/Phase 2/Phase 4, Google Sheets, DataTable, CRM, Qdrant, HTTP or message sender was invoked.
 - Next action: create a versioned, inactive candidate plan from an approved active-version snapshot, with explicit fail-closed acceptance. Do not edit/publish/activate active Product Indexer or run any index/PUT route in this scope.
+
+
+## 2026-10-20 — T-393 active Product Indexer loader behavior reproduction
+- Workflow: CRM — Active Loader Behavior Reproduction (Synthetic, No I/O), ID zq98yBnqpyG2hLv1, version bf3a1cf7-6d92-4687-b42f-4634b465a858.
+- Source: exact 7,537-character Default Data Loader1 code read from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 and copied into a separate Code node; active workflow not invoked.
+- Test ID: T-393. Execution 3019; started 2026-10-20T20:21:55.697Z; stopped 2026-10-20T20:21:55.917Z; manual mode; execution status success.
+- Actual output: PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION; 4/4 cases and 24/24 assertions passed. Missing mode and unsupported mode=lookup both produced operation=index in memory; explicit product and service searches produced operation=search with respective server-side domain/collection.
+- External I/O: externalIO=false, realHTTP=false, qdrantWrites=false. No HTTP/Qdrant/Sheets/DataTable/CRM/sender node was present in the harness.
+- Post-run read-back: harness still inactive, activeVersionId=null, same version and four-node graph. Active Product Indexer remains active=true, active version unchanged.
+- Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
+- Limitation: confirms payload behavior of a copied Code node in memory only; no real PUT occurred. INDEX-001 remains HIGH/open.
+- Next: design a separate inactive candidate from an approved active snapshot and define fail-closed acceptance; do not edit/publish/activate active Product Indexer or call its endpoints.
