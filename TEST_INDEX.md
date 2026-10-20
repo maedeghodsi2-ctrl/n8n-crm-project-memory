@@ -1,10 +1,21 @@
-## Planning artifact — two-layer customer memory and safe caller isolation (2026-10-19; not a test execution)
+## T-388 — customer context window 5 vs 10 (PASS_SCOPED_CONTEXT_SHAPE_AND_PROJECTION; 2026-10-20)
+
+- Inactive no-I/O harness `CAfDOOECfyg9IkTc`; executions 3008 and 3009 passed the structural/projection assertions using the exact current main `Build Customer Context` code.
+- The 5-turn window retains T007–T011; the 10-turn window retains T002–T011. Current T012 remains separate. Full context JSON grows 3,353→4,168 characters (+815); do not describe this as a token count.
+- Current prompt limits then reduce the Planner Agent to 3 recent turns, Customer State & Style Analyst to 2, and CRM Question Prioritizer to 3. Therefore 5/10 have identical effective recent-turn projections under current prompts.
+- A current `Conversation_Summary` that names both options keeps them available with either window. When both the summary and `Current_State` are stale, both current projections lose one option even under the 10-turn builder. A candidate simulation forwarding the full configured window recovers T005 only in the 10-turn case.
+- This does **not** pass end-to-end answer quality or token measurement: the Groq answer-agent credential is pending; no model call ran. C3/D3 remain open. Full evidence: `backups/bale_crm_2_t388_customer_context_window_5v10_2026-10-20.json`.
+- Main `bale_crm 2` version `c1c3005f-04cf-4aa6-9300-ceb612318b74` remains inactive/unpublished. No main/caller/sender, external HTTP, data write, or Product Indexer execution occurred.
+
+---
+
+## Design artifact — two-layer customer memory and safe caller isolation (2026-10-19; fixture only)
 
 - Project-owner memory model: durable `Memory_Summary`; rolling current-thread `Conversation_Summary`; short `Recent_Turns` window (5 prior completed turns baseline, compare 10); current inbound message always separate. Summaries/state are committed only after successful delivery acknowledgement in future implementation.
 - Synthetic data/docs: `CUSTOMER_CONTEXT_TEST_FIXTURES.md`; `fixtures/customer_context_two_layer_testdata_2026-10-19.json`. Workbook produced in the current chat contains 3 synthetic customer states, 17 conversation turns, 5/10-turn snapshots, field mapping and 20 planned customer-context/token cases. It is a design fixture, not evidence of passing tests.
 - Recent-turn implementation detail: `Build Customer Context` falls back to 20 turns if `Recent_Turns.max_turns` is absent; Planner Agent projects 3 turns and Customer State & Style Analyst 2. Test explicit 5/10-turn configurations; current projections are not end-to-end proof.
 - Schema gap from read-only workflow inspection: `Load Customer State` uses `returnFirstMatch=true`; `Build Customer Context` expects nested JSON fields while the first proposed schema is mainly flat and mixes per-turn columns with profile fields. Add an explicit mapper and separate one-row-per-customer state from the per-turn log before implementation.
-- Caller blocker: main Product caller nodes are `Call 'Product Lookup'` and `Call 'Product Lookup'1`, each with `workflowId.mode=id` and `value = =Sos2bwKzNFh1Bnoq` in readback. Reselect the workflow through n8n UI; this is an anomalous locator, not a proven runtime cause. Main-parent tests stay blocked because Product/Service child lookups use HTTP POST gateways. Use no-I/O stub children in a separate test-parent copy.
+- Caller status after owner verification: the owner tested `Call 'Product Lookup'` and `Call 'Product Lookup'1`; both work, including after re-entering identical code. The serialized `=ID` observation is not a proven defect; no further edit is advised absent a reproducible failure. R-276 is PARTIAL because safe Execute Workflow output mocking is unavailable and the child lookups use HTTP POST gateways. Use no-I/O stub children in a separate test-parent copy.
 - Roadmap baseline is now 46 planning slots: A5/B10/C12/D8/E5/F6. R-276 PARTIAL; R-278 BLOCKED. No new n8n execution or main workflow modification occurred in this checkpoint.
 
 ---
