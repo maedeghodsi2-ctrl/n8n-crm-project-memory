@@ -1,19 +1,11 @@
-## Checkpoint — T-391 prepared, no-I/O harness created (2026-10-20)
+## Checkpoint — T-391 synthetic persistence contract passed; canonical mapping is next (2026-10-20)
 
-- Created synthetic test workflow CRM — Persistence Contract Harness (Synthetic, No I/O) / 1Qlh7sSD3eaBrbNv, draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7.
-- Live read-back: active=false, activeVersionId=null, 3 nodes and 2 connection sources, all Manual Trigger/Code. No Sheets/DataTable/HTTP/Qdrant/CRM/sender nodes.
-- T-391 has been prepared only; no execution ID exists yet. It will exercise 12 in-memory scenarios / 48 intended assertions. Only the new harness may be tested.
-- Before run, TEST_INDEX.md has been amended with PLANNED_NOT_EXECUTED; after run, add true execution evidence and actual assertions. Main workflow, Phase 2/4 and Google Sheets remain unexecuted/unchanged.
-
----
-
-## Checkpoint — persistence contract drafted before any write-path change (2026-10-20)
-
-- Created phase-specification/12_DATA_PERSISTENCE_CONTRACT_DRAFT.md: logical Conversation_Log / Customer_State / Channel_Identity_Map, idempotency, lifecycle statuses, confirmation-gated memory update, retry/reconciliation and 12 harness acceptance cases.
-- The contract deliberately separates message history, customer state, answer generation and delivery outcome. It identifies missing Business_ID/Channel/delivery IDs in the reported flat Sheet schema as logical design gaps, not permission to edit the Sheet.
-- Backlog DATA-004 marked as a confirmed implementation gap after read-only graph review; DATA-005 failure/reconciliation tests remain unimplemented.
-- Next: build a synthetic no-I/O harness from the contract before any main workflow or sheet write change. T-391 has not run.
-- No n8n execution, workflow mutation, Sheet/DataTable/CRM/Qdrant I/O or message send occurred in this documentation step.
+- T-391 / Execution 3017: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 12/12 synthetic cases and 48/48 assertions passed.
+- Verified lifecycle behavior: confirmed delivery commits summary/facts; duplicate inbound does not create a second row or simulated delivery; inferred preferences do not override explicit ones; explicit conflict retains old provenance; failed/unknown/pending delivery does not commit delivered state; confirmed delivery with persistence failure recovers via persistence-only retry; business isolation and null/empty/zero/false semantics are preserved.
+- Post-test read-back LIVE_VERIFIED: harness ID 1Qlh7sSD3eaBrbNv remains active=false, activeVersionId=null, draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7, 3 nodes, no external I/O.
+- Evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json and TEST_INDEX.md.
+- Limitation: pure in-memory contract emulator; DATA-004 end-to-end and Google Sheets persistence are NOT_TESTED. Main bale_crm 2, Phase 2, Phase 4, Product Indexer, Sheets/DataTable, Qdrant and send paths were not executed.
+- Next: map all 49 reported CRM_Final headers to proposed canonical event/state/derived/optional fields and identify exact source-of-truth gaps, without changing Sheet/workflow.
 
 ---
 
