@@ -1,3 +1,13 @@
+## T-391 — Synthetic persistence contract matrix (PLANNED_NOT_EXECUTED; 2026-10-20)
+
+- Workflow CRM — Persistence Contract Harness (Synthetic, No I/O) / 1Qlh7sSD3eaBrbNv; draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7.
+- Status: prepared, not executed; execution ID not assigned. Live read-back confirms active=false, activeVersionId=null, 3 nodes / 2 connection sources.
+- Contract matrix: 12 synthetic cases / 48 intended assertions covering confirmed/failure/unknown delivery, duplicate replay, distinct inbound IDs, explicit/inferred/conflicting preferences, persistence-only retry, business isolation and null/empty/zero/false semantics.
+- Expected run is via test_workflow only, trigger Run Synthetic Persistence Contract Matrix; Code nodes run normally, no I/O node exists. Actual execution status and assertion outcomes must be recorded after run.
+- Limitation: pure in-memory contract simulation, not main workflow or Google Sheets integration. Main bale_crm 2 remains untouched and inactive.
+
+---
+
 ## T-390 — recent reference stability, 5 vs 10 (PASS_SCOPED_RECENT_WINDOW_VALUE_WITH_SAFE_CLARIFICATION; 2026-10-20)
 
 - Inactive synthetic workflow `MKfXWXvbp8WydcLL`, final accepted Execution 3016. Evidence: `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json`.
