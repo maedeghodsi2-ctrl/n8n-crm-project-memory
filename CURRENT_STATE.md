@@ -1,3 +1,12 @@
+## مشخصات فاز — DRAFT ثبت شد (2026-10-20)
+
+- پوشهٔ مستقل مستندات: `phase-specification/` در مخزن حافظهٔ GitHub؛ شامل goals/scope، مدل داده و حافظه، backlog/acceptance، پرامپت Gemini و open questions.
+- مرحلهٔ فعلی، جمع‌آوری واقعی ساختار شیت و بستن نیازمندی‌هاست؛ هیچ تغییر در Workflow یا شیت عملیاتی انجام نشده است.
+- اقدام بعدی: اجرای پرامپت فقط‌خواندنی Gemini در `phase-specification/04_GEMINI_SHEETS_AUDIT_PROMPT.md` و استفاده از گزارش آن برای تکمیل `DATA-002`.
+- درخواست زندهٔ خواندن n8n در این نوبت timeout داد؛ بنابراین این checkpoint فقط وضعیت اسناد را گزارش می‌کند و ادعای read-back تازهٔ Workflow ندارد.
+
+---
+
 ## Latest checkpoint — T-390 recent-reference stability (2026-10-20)
 
 - Owner's intended architecture confirmed: a short recent-conversation window is a separate continuity layer, alongside durable customer memory and rolling conversation summary. It is specifically for recent referents such as «اون یکی».
