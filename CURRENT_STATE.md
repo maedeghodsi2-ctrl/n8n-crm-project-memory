@@ -1,3 +1,19 @@
+## Latest checkpoint — T-389 actual LLM context probe, T-388 window structure (2026-10-20)
+
+- T-389 evidence: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`, result `PARTIAL_DESIGN_FINDING`.
+- Real Groq `openai/gpt-oss-120b` calls ran through isolated workflow `vzcLr8GaMShgjSdU` on synthetic data only. It is inactive/unpublished, 4 nodes / 3 connection sources. Main `bale_crm 2` was not executed or modified by these tests.
+- With fresh `Conversation_Summary` and `Current_State`, current prompt + 5-turn builder surfaced “Castrol 10W40 vs Total 10W40” in the analyst's pending-decision fact (1,161 prompt tokens; valid JSON).
+- With stale summary/state, current 5 and current 10-turn builder both used exactly 975 prompt tokens and did not surface both options because this role's prompt slices recent turns to the latest 2. Candidate full-window 5 used 1,083 prompt tokens; candidate full-window 10 used 1,262 (+179), but even the 10-turn candidate did not explicitly surface both names within the analyst's five relevant facts.
+- Decision: do not add a third recent-window summary or change the raw window to 10 yet. Prioritize tests for keeping rolling `Conversation_Summary` and `Current_State` accurate after every successfully delivered reply; current inbound stays separate, and undelivered messages must not be persisted as sent. Repeat 5-turn positive and stale-summary negative controls after that update contract is tested.
+- Groq TPM limited one subcall in execution 3011; candidate-10 case succeeded separately in execution 3012. An initial 512 completion-token run (3010) was truncated and excluded from grading. Use 768-token cap as in the main role.
+- Caller correction from owner stands: both Product Lookup caller nodes work in the owner's manual test; no edit is recommended based only on serialized `=ID`. R-276 remains PARTIAL for safe parent-level child-output mocking only.
+
+Main `bale_crm 2`: version `c1c3005f-04cf-4aa6-9300-ceb612318b74`, inactive/unpublished, 72 nodes / 71 connection sources. All test workflows inactive/unpublished. No parent caller, sender, CRM/Sheets/Qdrant write, HTTP business gateway, Product Indexer or `mode=index` run.
+
+Links: [T-389 evidence](backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json) · [Customer context test notes](CUSTOMER_CONTEXT_TEST_FIXTURES.md) · [Roadmap](ANSWER_SYSTEM_COMPLETION_ROADMAP.md)
+
+---
+
 ## Latest checkpoint — T-388 context window 5 vs 10; owner-verified caller behavior (2026-10-20)
 
 - **T-388 PASS_SCOPED_CONTEXT_SHAPE_AND_PROJECTION:** inactive no-I/O harness `CAfDOOECfyg9IkTc`; final executions 3008 (5-turn) and 3009 (10-turn) succeeded. Exact current main `Build Customer Context` source was copied into the harness. Evidence: `backups/bale_crm_2_t388_customer_context_window_5v10_2026-10-20.json`.
