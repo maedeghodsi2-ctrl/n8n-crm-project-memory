@@ -1,9 +1,11 @@
-## Current bounded operation — T-392 ready for one isolated synthetic run (2026-10-20)
+## Current bounded operation — T-392 closed PASS_SCOPED; INDEX-001 remains open (2026-10-20)
 
-- Pre-run LIVE_VERIFIED: workflow M8YKSt2ULoJvviq6, version d6d9c900-760a-4127-8e51-54ac67208017, inactive, no active version, 3 Manual Trigger/Code nodes, no external I/O, no earlier executions.
-- Planned Test ID T-392, 14 cases / 51 intended assertions. Allowed: prepare_test_pin_data and test_workflow on this harness only; pin only the Manual Trigger with [{"json":{}}].
-- Forbidden: any call to Product Indexer HWl3w4iMas70Owsq or its webhooks; any live mode=index call or Qdrant PUT; main/Phase 2/Phase 4, Sheets/DataTable/CRM writes, or real senders.
-- After execution: inspect Verify Fail-Closed Contract output, all failed assertions, post-run graph/version/activity, then save evidence and read back the records.
+- T-392 / Execution 3018 passed 14/14 cases and 51/51 assertions in workflow M8YKSt2ULoJvviq6. This was memory-only contract simulation; externalIO=false; realHTTP=false; qdrantWrites=false.
+- Post-run LIVE_VERIFIED: harness remains inactive, no active version, same draft version d6d9c900-760a-4127-8e51-54ac67208017, 3 nodes / 2 connection sources, no external I/O nodes.
+- Evidence: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json.
+- Active Product Indexer HWl3w4iMas70Owsq remains active and unmodified. Its fail-open mode/default-to-index gap from static code inspection remains HIGH/open.
+- Allowed next operation: draft/read-only reconciliation for an isolated inactive candidate based on the approved active snapshot. No active Indexer webhooks, mode=index calls, HTTP Qdrant1 PUT, publish/activate/edit, or main/Phase 2/Phase 4 execution.
+- T-392 does not close INDEX-001; no external integration was exercised.
 
 ---
 
