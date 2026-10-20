@@ -1,3 +1,13 @@
+## Latest decision — T-389 actual LLM probe (2026-10-20)
+
+- T-388 structurally verified the exact main Builder code for 5 and 10 turns; T-389 then used the real Groq model on synthetic data. Evidence: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`.
+- Accurate `Conversation_Summary` + `Current_State` let the current prompt identify the two options with a 5-turn setup (1,161 input tokens; valid JSON). This is a scoped positive control, not a full answer-path pass.
+- With stale summary/state, both current-mode 5 and 10 cases used exactly 975 input tokens and did not surface the options: the prompt trims this role to the last 2 turns. A candidate full-window 10 case costs 1,262 prompt tokens (+179 vs full 5), but the analyst still did not explicitly surface both products in its top-five facts even with T005 included.
+- Decision: no extra recent-window summary and no global move to 10 yet. First, build/test the update contract for `Conversation_Summary` and `Current_State` after a successful response: active entities/decision, current constraints, open question, current intent and source turn IDs must roll forward; an undelivered response must not be written as sent. Keep current inbound separate. After that, repeat the 5-turn positive and deliberately stale negative controls.
+- LLM probe workflow `vzcLr8GaMShgjSdU` remains inactive, 4 nodes / 3 connection sources. A first 512-output-token attempt was truncated; the accepted cases used 768 output tokens. Groq TPM blocked one batch subcall; it was successfully retried alone. Main workflow stays inactive/unpublished.
+- **Caller correction:** owner verified both Product Lookup caller nodes work; do not edit them based on the serialized leading `=` observation alone. R-276 is still PARTIAL solely because safe mock child outputs are needed to test parent error/empty/success behavior.
+
+---
 ## Latest direction — two-layer customer memory, T-388 windows, and caller status (2026-10-20)
 
 - Project-owner clarification supersedes any interpretation that would replay the customer's entire transcript: maintain durable `Memory_Summary`, rolling `Conversation_Summary`, and a configurable short `Recent_Turns` window. Current inbound is separate and mandatory. Baseline is 5 prior completed turns, compare 10.
@@ -21,7 +31,7 @@
 
 1. Resolve/review the Product Lookup resource locator manually in the inactive draft; do not execute the parent to validate it.
 2. Agree the data mapping contract: one customer-state snapshot row per user plus a separate turn log; define provenance/status representation and preserve `Opt_Out` as a hard control.
-3. Use the synthetic fixture to test C1–C12 and D1–D8 in an isolated harness, first checking field-shape and 5/10-turn boundary.
+3. Use the synthetic fixture to test rolling `Conversation_Summary` / `Current_State` updates, including a stale-summary negative control. Repeat the 5-turn positive only after the update contract works; compare 10 turns only where it materially changes the prompt.
 4. Build only mock Product/Service sub-workflows for R-276 caller tests. No real HTTP gateway calls.
 5. Only after these controls pass and explicit approval is given, design the write-back chain after successful response delivery; keep the main workflow inactive/unpublished.
 
