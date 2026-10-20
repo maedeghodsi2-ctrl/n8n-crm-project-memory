@@ -1,13 +1,21 @@
-## Latest direction — two-layer customer memory and caller isolation (2026-10-19)
+## Latest direction — two-layer customer memory, T-388 windows, and caller status (2026-10-20)
 
 - Project-owner clarification supersedes any interpretation that would replay the customer's entire transcript: maintain durable `Memory_Summary`, rolling `Conversation_Summary`, and a configurable short `Recent_Turns` window. Current inbound is separate and mandatory. Baseline is 5 prior completed turns, compare 10.
 - Synthetic fixture is now stored in `fixtures/customer_context_two_layer_testdata_2026-10-19.json`; full test/schema/caller notes are in `CUSTOMER_CONTEXT_TEST_FIXTURES.md`. The downloadable workbook created in the current chat contains 3 synthetic customers, 17 turn rows, 5/10-turn snapshots, 20 planned C/D cases, and field mapping.
 - Recent-turn implementation detail: `Build Customer Context` defaults to 20 turns if `Recent_Turns.max_turns` is absent; the Planner Agent projects only the last 3 turns and Customer State & Style Analyst only the last 2. Treat these as current implementation details, not the intended policy; validate a deliberate 5-turn baseline against 10.
 - Read-only finding: `Load Customer State` in `bale_crm 2` uses `returnFirstMatch=true`; `Build Customer Context` expects nested JSON fields (`Profile`, `Facts`, `Preferences`, `Purchase_History`, `Service_History`, `Recent_Turns`, `Automation_State`, etc.). The project-owner's first schema is mostly flat and mixes customer-state and turn fields. Define an explicit mapper and keep one row per customer in `Customer_State` plus a separate `Conversation_Log`; do not populate/alter the live sheet yet.
 - The main draft currently has no downstream main connection from `Response Guard`, so state write-back after delivery is not present/proven. Desired write-back must be gated by successful delivery acknowledgement; no real send is part of these tests.
-- R-276 remains PARTIAL. In `bale_crm 2`, reselect `Product Lookup` from the UI in both `Call 'Product Lookup'` and `Call 'Product Lookup'1`; current readback has `workflowId.mode=id` with value `=Sos2bwKzNFh1Bnoq`. Verify the saved target is the Product Lookup ID `Sos2bwKzNFh1Bnoq` without a literal leading equals. This is an anomalous locator, not a proven runtime root cause.
+- Owner manually tested `Call 'Product Lookup'` and `Call 'Product Lookup'1`; both work, and replacing the existing code with identical code did not reproduce a failure. Do not recommend further edits to those nodes based only on the serialized leading `=`. R-276 remains PARTIAL only because safe parent-level mocking of Execute Workflow outputs is unavailable; Product/Service child workflows contain HTTP POST search gateways. Use no-I/O stubs in a separate test-parent copy.
 - Product Lookup and Service Lookup each contain an HTTP POST search gateway. Never run the live parent/callers to check outputs. Create isolated no-I/O test stubs and point only a separate test-parent copy to them before testing product/service success, valid-empty, child error and transport-like failure.
 - Current answer roadmap is **46 scenario slots** (A5/B10/C12/D8/E5/F6), not 44; 20 C/D synthetic context/token test cases are now enumerated. This is planning, not a test run.
+
+## T-388 update — context window 5 vs 10 (2026-10-20)
+
+- PASS_SCOPED structural/projection evidence in inactive harness `CAfDOOECfyg9IkTc`: final executions 3008 (5) and 3009 (10); exact main `Build Customer Context` code; no I/O.
+- 5 turns retain T007–T011; 10 retain T002–T011. Current T012 remains separate. Full context JSON grew 3,353→4,168 characters (+815); this is not a token count.
+- Main prompt sources re-trim recent turns to 3 in Planner Agent, 2 in Customer State & Style Analyst, and 3 in CRM Question Prioritizer. Therefore 5 vs 10 has the same projected turn content under current prompts.
+- Fresh `Conversation_Summary` naming both comparison options supplies enough context for the synthetic reference case. If summary and `Current_State` are stale, the current role projections fail to preserve both names even with a 10-turn configured builder. A candidate simulation using the full configured window restores the older entity only at 10; it is not an LLM test.
+- Actual answer quality and provider-token use are not tested; relevant Groq answer-agent credential assignment is pending. Keep C3/D3 open and do not claim an LLM end-to-end pass. Full evidence: `backups/bale_crm_2_t388_customer_context_window_5v10_2026-10-20.json`.
 
 ### Next safe steps
 
@@ -26,7 +34,7 @@
 - Executions 2977–2981 PASS for five synthetic contract cases: valid normalized record, unsupported-domain rejection, valid-empty result, source error kept distinct from empty, and `mode=index` rejection. All outputs explicitly report no source I/O, writes or indexing.
 - Artifact: `backups/bale_crm_2_t387_retrieval_adapter_contract_harness_2026-10-19.json`; full plan: `ANSWER_SYSTEM_COMPLETION_ROADMAP.md`.
 - Scope limit: this is a contract normalizer, not a real retrieval adapter. It does not query a real non-Product/Service source. R-278 remains BLOCKED until an approved source/schema is identified; R-276 remains PARTIAL.
-- Roadmap: 44 initial scenario slots; five now have scoped synthetic contract evidence, leaving at most 39 before artifact-level deduplication. Do not equate this with 39 guaranteed executions.
+- Superseded earlier T-387 count: the roadmap now has 46 initial scenario slots (A5/B10/C12/D8/E5/F6). T-387 gives five synthetic adapter-contract results; T-388 gives scoped context-window structure/projection evidence but does not close the LLM-quality/token scenarios. Do not equate this with 39 guaranteed executions.
 - Final read-back: workflow inactive, activeVersionId=null, two nodes, one connection-source entry, exactly five test executions. No other workflow or external system was changed.
 
 ## Updated continuation plan — answer system roadmap and context gaps (2026-10-19)
