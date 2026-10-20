@@ -103,6 +103,8 @@
 | DEC-023 | Phase 4 دربارهٔ پیام‌های ازپیش‌تعیین‌شده پس از خرید حضوری/آنلاین با ورودی‌های متفاوت است؛ مالک گفته پیاده‌سازی آن در n8n شروع شده، ولی وضعیت live مستقلاً بررسی نشده است. | OWNER_REPORTED_IN_PROGRESS |
 | DEC-024 | دستیار طراحی باید فعالانه ایدهٔ مالک را با پیشنهادهای بهبود، ریسک‌ها، edge cases و trade-off کامل کند و پیشنهاد را از تغییر تأییدشده جدا نگه دارد. | OWNER_CONFIRMED_PROCESS_PREFERENCE |
 | DEC-025 | مالک در حال حاضر نمی‌داند کدام اهداف قبلاً ثبت شده‌اند؛ بنابراین اهداف بالا باید با مستندات پیشین deduplicate شوند و فهرست Must/Should/Future بعد از جمع‌بندی نهایی شود. | OWNER_CONFIRMED |
+| DEC-026 | برای پوشش کامل سؤال، همهٔ بخش‌های دارای شواهد پاسخ داده شوند؛ فقدان داده یا ابهام باید صریح بماند و با حدس پر نشود. | OWNER_CONFIRMED_INTERPRETATION |
+| DEC-027 | اولویت‌بندی پیشنهادی و Gateهای تحویل در سند traceability متمرکز شده‌اند؛ وضعیت‌ها و اتصالات live فازها تا زمان read-back مستقل، فقط owner-reported هستند. | DOCUMENTED_PROPOSAL |
 
 ### نقشهٔ فازها و پرسش‌های باز
 
@@ -114,3 +116,14 @@
 - Qdrant تکمیل/سنجش شود؛ SQL فقط بعد از مقایسهٔ retrieval و اثبات ارزش افزوده.
 - Google Sheets write semantics، output schema فاز 2، trigger/template mapping فاز 4، SLOهای latency/token/cost و دامنهٔ دقیق کسب‌وکارهای/کانال‌های release هنوز باید طراحی و تأیید شوند.
 
+
+
+## اولویت‌بندی پیشنهادی و ترتیب اجرایی
+سند [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) مرجع طبقه‌بندی پیشنهادی Must/Should/Conditional/Future و Gateهای تحویل است. موارد مهم باز:
+- کانال دقیق اولین release و ترتیب Telegram/Instagram.
+- سقف عددی latency/cost/token پس از baseline اندازه‌گیری‌شده.
+- قرارداد نهایی Google Sheets append/update, idempotency و reconciliation.
+- output schema و version policy در Phase 2.
+- purchase event/template mapping و مجوز/بازهٔ تماس در Phase 4.
+- معیار benchmark که لازم است تا SQL ارزش افزوده داشته باشد.
+- تعریف Phase 3 یا تأیید اینکه هنوز scope ندارد.
