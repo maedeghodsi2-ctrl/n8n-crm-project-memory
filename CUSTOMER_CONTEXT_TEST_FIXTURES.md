@@ -1,6 +1,6 @@
 # Customer context test fixtures and caller-isolation review
 
-Updated: 2026-10-19  
+Updated: 2026-10-20  
 Status: design + synthetic fixtures only; no new n8n execution and no production workflow mutation.
 
 ## Target memory behavior clarified by project owner
@@ -31,24 +31,25 @@ Main workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, draft version `f09ebfdb-9ca8
 - Read-back found no write-back node downstream of `Response Guard` in this draft; updating summaries after each sent response is not yet implemented/proven in the main workflow.
 - This is a mapping gap, not a reason to add every possible column to the sheet without a contract. Keep the current workflow inactive/unpublished until mapping and isolated tests pass.
 
-## Caller issue — exact location and safe manual correction
+## Caller status — owner verification supersedes the earlier locator hypothesis
 
-Main workflow `bale_crm 2` has two product callers:
-- `Call 'Product Lookup'`
-- `Call 'Product Lookup'1`
+The project owner manually tested `Call 'Product Lookup'` and `Call 'Product Lookup'1`, confirmed that both work, and replaced the existing code with the same code without reproducing a failure. Therefore, the earlier observation that the stored `workflowId.value` looked like `=Sos2bwKzNFh1Bnoq` is **not a confirmed defect**. Do not ask the owner to reselect or edit these nodes as a fix unless a future reproducible execution failure supplies new evidence.
 
-Both target workflow ID `Sos2bwKzNFh1Bnoq` (Product Lookup), but current parameters read `workflowId.mode = id` and `workflowId.value = "=Sos2bwKzNFh1Bnoq"`. The leading `=` is an anomalous resource-locator value that should be reselected and verified in the UI; this inspection alone does not prove it caused a runtime failure.
+R-276 remains PARTIAL for a different reason: this test interface does not safely pin/mock the returned values of the four parent Execute Workflow caller nodes. The actual Product Lookup and Service Lookup child workflows contain HTTP POST search gateways. Running the main parent to test an error/empty/success control could invoke those routes.
 
-The service callers are `Call 'Service Lookup'` and `Call 'Service Lookup'1`, both targeting `gONgzHHGqdCHDDge`.
+Safe way to complete R-276: create isolated Product Lookup / Service Lookup stub workflows (Execute Workflow Trigger → deterministic Code response, no HTTP nodes) and test them from a separate copied parent. Test success, valid-empty, child error and transport-like failure there. No real caller execution is needed to assert the behavior of the parent aggregator.
 
-Why R-276 remains PARTIAL: Product Lookup includes `HTTP Product Search Gateway` with a POST to the product-search webhook, and Service Lookup includes `HTTP Service Search Gateway` with a POST to the service-search webhook. Running the main parent/caller to test success, valid-empty, child error or transport failure could invoke those live HTTP routes. Current test tooling does not safely replace/pin the child workflow's returned values through those Execute Workflow calls.
+## T-388 — customer context window 5 vs 10 (PASS_SCOPED; no model execution)
 
-Manual correction for the owner:
-1. Open the **inactive draft** `bale_crm 2`.
-2. In each of `Call 'Product Lookup'` and `Call 'Product Lookup'1`, use the workflow selector to reselect **Product Lookup** (prefer “From list” if available). Ensure the saved locator resolves to workflow ID `Sos2bwKzNFh1Bnoq` without a literal leading `=`, and the UI displays the correct workflow name.
-3. Save the draft and re-open both node parameters to verify the stored target. Do not execute the main parent as a verification step.
-4. For R-276 tests, create isolated Product Lookup / Service Lookup test stubs (Execute Workflow Trigger → deterministic Code return; no HTTP nodes) and repoint only a separate test-parent copy to those stubs. Test success, valid-empty, error, and transport-like failure there. Never temporarily repoint or run the real parent for a test.
-5. Preserve the main workflow as inactive/unpublished. The helper test stubs must also remain inactive/unpublished unless a separately reviewed isolated trigger is required.
+- Isolated inactive workflow: `CRM — Customer Context Window 5 vs 10 (No I/O)`, ID `CAfDOOECfyg9IkTc`, currently 8 nodes / 6 connection sources.
+- It runs the exact current `Build Customer Context` code copied from main draft version `c1c3005f-04cf-4aa6-9300-ceb612318b74` against synthetic windows. Authoritative final executions: 3008 (5 turns), 3009 (10 turns); both success. Evidence: `backups/bale_crm_2_t388_customer_context_window_5v10_2026-10-20.json`.
+- Five-turn window: T007–T011; context JSON 3,353 characters; recent-turn JSON 854 characters. Ten-turn window: T002–T011; context JSON 4,168 characters; recent-turn JSON 1,667 characters. The inbound T012 remains separate. The 10-turn state adds 815 characters to the complete context in this fixture; these are **character counts, not token counts**.
+- Current prompt source clips the Planner Agent to 3 recent turns and the Customer State & Style Analyst to 2; CRM Question Prioritizer also uses 3. Thus the actual effective turn IDs were T009–T011 for Planner and T010–T011 for Customer State Analyst in both configured windows. The projected context character counts were identical between 5 and 10 for those roles.
+- Positive control: when `Conversation_Summary` contains the comparison entities Castrol and Total, both are available to the tested prompt projections with either window.
+- Negative control: when both summaries and `Current_State` no longer contain the compared entities, neither current prompt projection has both entity names, even in the 10-turn configuration, because T005 is dropped by `slice(-3)` / `slice(-2)`.
+- Candidate fallback simulation: if the configured full window were forwarded, 5 turns still cannot recover Total (T005 is outside the window), while 10 turns does recover both names from T005. This is a projection simulation, not an LLM response test.
+- **Limitations:** no answer was generated by the LLM, no provider token usage was measured, and rolling summary persistence after a successful send is still not implemented/proven. The current Groq answer-agent nodes have a pending-credential note; do not report T-388 as a quality/token end-to-end PASS.
+- Conclusion: 5 is a reasonable starting window only when the rolling `Conversation_Summary` is kept current. Ten raw turns costs more context and still does not protect against stale summaries under the current 2/3-turn prompt caps. The next design question is reliable `Conversation_Summary` update versus changing prompt projection limits; no main workflow change was made.
 
 ## Test inventory
 
