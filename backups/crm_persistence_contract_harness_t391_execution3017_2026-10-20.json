@@ -1,0 +1,434 @@
+{
+  "testId": "T-391",
+  "result": "PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION",
+  "workflow": {
+    "id": "1Qlh7sSD3eaBrbNv",
+    "name": "CRM — Persistence Contract Harness (Synthetic, No I/O)",
+    "draftVersion": "2d0911d6-dd94-48ca-9f48-ed702d41c9b7",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 3,
+    "nodes": [
+      "Run Synthetic Persistence Contract Matrix",
+      "Run Contract Scenarios",
+      "Verify Contract Assertions"
+    ]
+  },
+  "execution": {
+    "id": "3017",
+    "workflowId": "1Qlh7sSD3eaBrbNv",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-20T20:04:09.917Z",
+    "stoppedAt": "2026-10-20T20:04:11.972Z",
+    "lastNodeExecuted": "Verify Contract Assertions"
+  },
+  "summary": {
+    "caseCount": 12,
+    "passedCases": 12,
+    "failedCases": 0,
+    "assertionCount": 48,
+    "passedAssertions": 48,
+    "failedAssertions": 0,
+    "allPassed": true
+  },
+  "testType": "synthetic_contract_simulation_not_workflow_integration",
+  "externalIO": false,
+  "realDelivery": false,
+  "liveStorageWrites": false,
+  "cases": [
+    {
+      "caseId": "PERSIST-01_NEW_CONFIRMED",
+      "description": "Confirmed delivery commits summary and sourced fact.",
+      "passed": true,
+      "passedAssertions": 7,
+      "totalAssertions": 7,
+      "checks": [
+        {
+          "name": "one history row appended",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "delivery and response confirmed",
+          "passed": true,
+          "detail": "confirmed/delivered"
+        },
+        {
+          "name": "Last_Message_At updated",
+          "passed": true,
+          "detail": "2026-10-02T10:00:00Z"
+        },
+        {
+          "name": "Last_Response_At follows confirmation",
+          "passed": true,
+          "detail": "2026-10-02T10:00:05Z"
+        },
+        {
+          "name": "resolved question removed; unrelated question retained",
+          "passed": true,
+          "detail": "[\"vehicle details\"]"
+        },
+        {
+          "name": "new fact has source Turn_ID",
+          "passed": true,
+          "detail": "quality_priority/T101"
+        },
+        {
+          "name": "state version increments once",
+          "passed": true,
+          "detail": "4"
+        }
+      ],
+      "actions": [
+        "delivered_and_state_committed"
+      ]
+    },
+    {
+      "caseId": "PERSIST-02_DUPLICATE_REPLAY",
+      "description": "Same idempotency key does not duplicate row, fact or delivery.",
+      "passed": true,
+      "passedAssertions": 5,
+      "totalAssertions": 5,
+      "checks": [
+        {
+          "name": "one history row",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "one delivery attempt",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "replay reused without send",
+          "passed": true,
+          "detail": "duplicate_reused_no_send"
+        },
+        {
+          "name": "fact applied once",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "state version increments once",
+          "passed": true,
+          "detail": "2"
+        }
+      ],
+      "actions": [
+        "delivered_and_state_committed",
+        "duplicate_reused_no_send"
+      ]
+    },
+    {
+      "caseId": "PERSIST-03_SAME_TEXT_DISTINCT_IDS",
+      "description": "Same text with distinct inbound IDs remains two events.",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "two history rows",
+          "passed": true,
+          "detail": "2"
+        },
+        {
+          "name": "two independent confirmed delivery attempts",
+          "passed": true,
+          "detail": "2"
+        },
+        {
+          "name": "both turn IDs committed once",
+          "passed": true,
+          "detail": "[\"T103A\",\"T103B\"]"
+        }
+      ],
+      "actions": [
+        "delivered_and_state_committed",
+        "delivered_and_state_committed"
+      ]
+    },
+    {
+      "caseId": "PERSIST-04_EXPLICIT_PREFERENCE",
+      "description": "Explicit preference retains source and timestamp.",
+      "passed": true,
+      "passedAssertions": 2,
+      "totalAssertions": 2,
+      "checks": [
+        {
+          "name": "preference stored as current explicit",
+          "passed": true,
+          "detail": "explicit/current"
+        },
+        {
+          "name": "source turn and observation time present",
+          "passed": true,
+          "detail": "T104/2026-10-02T10:00:00Z"
+        }
+      ],
+      "actions": [
+        "delivered_and_state_committed"
+      ]
+    },
+    {
+      "caseId": "PERSIST-05_INFERENCE_NOT_FACT",
+      "description": "Inference does not overwrite explicit preference.",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "prior explicit remains current",
+          "passed": true,
+          "detail": "current"
+        },
+        {
+          "name": "new value remains labeled inferred",
+          "passed": true,
+          "detail": "inferred"
+        },
+        {
+          "name": "explicit preference not superseded",
+          "passed": true,
+          "detail": "formal stays authoritative"
+        }
+      ],
+      "actions": [
+        "delivered_and_state_committed"
+      ]
+    },
+    {
+      "caseId": "PERSIST-06_EXPLICIT_CONFLICT",
+      "description": "New explicit preference supersedes but preserves old provenance.",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "old preference retained as superseded",
+          "passed": true,
+          "detail": "superseded"
+        },
+        {
+          "name": "new preference is current explicit",
+          "passed": true,
+          "detail": "current"
+        },
+        {
+          "name": "both source IDs retained",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "actions": [
+        "delivered_and_state_committed"
+      ]
+    },
+    {
+      "caseId": "PERSIST-07_DELIVERY_FAILED",
+      "description": "Failure records inbound but does not commit delivered response.",
+      "passed": true,
+      "passedAssertions": 5,
+      "totalAssertions": 5,
+      "checks": [
+        {
+          "name": "inbound retained",
+          "passed": true,
+          "detail": "response_prepared"
+        },
+        {
+          "name": "failed response not marked delivered",
+          "passed": true,
+          "detail": "failed/not_delivered"
+        },
+        {
+          "name": "Last_Message_At updates",
+          "passed": true,
+          "detail": "2026-10-02T10:30:00Z"
+        },
+        {
+          "name": "Last_Response_At and summary unchanged",
+          "passed": true,
+          "detail": "kept old topic/2026-10-01T10:01:00Z"
+        },
+        {
+          "name": "uncommitted fact absent",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "actions": [
+        "delivery_failed_no_state_commit"
+      ]
+    },
+    {
+      "caseId": "PERSIST-08_DELIVERY_UNKNOWN",
+      "description": "Unknown delivery requires reconciliation before retry.",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "unknown is not marked delivered",
+          "passed": true,
+          "detail": "unknown/delivery_unknown"
+        },
+        {
+          "name": "replay blocks blind resend",
+          "passed": true,
+          "detail": "reconciliation_required_no_send/attempts=1"
+        },
+        {
+          "name": "summary and response time unchanged",
+          "passed": true,
+          "detail": "kept old topic"
+        }
+      ],
+      "actions": [
+        "delivery_unknown_reconciliation_required",
+        "reconciliation_required_no_send"
+      ]
+    },
+    {
+      "caseId": "PERSIST-09_DELIVERED_PERSISTENCE_FAIL_RETRY",
+      "description": "Confirmed delivery retries persistence only, without resending.",
+      "passed": true,
+      "passedAssertions": 5,
+      "totalAssertions": 5,
+      "checks": [
+        {
+          "name": "confirmed delivery attempted once",
+          "passed": true,
+          "detail": "confirmed/attempts=1"
+        },
+        {
+          "name": "persistence retry does not send",
+          "passed": true,
+          "detail": "persistence_retry_committed_no_resend"
+        },
+        {
+          "name": "persistence pending flag cleared",
+          "passed": true,
+          "detail": "false"
+        },
+        {
+          "name": "summary rolls forward after recovery",
+          "passed": true,
+          "detail": "persisted after recovery"
+        },
+        {
+          "name": "state version and response timestamp commit once",
+          "passed": true,
+          "detail": "2026-10-02T10:40:05Z/v4"
+        }
+      ],
+      "actions": [
+        "delivery_confirmed_persistence_pending",
+        "persistence_retry_committed_no_resend"
+      ]
+    },
+    {
+      "caseId": "PERSIST-10_BUSINESS_ISOLATION",
+      "description": "Same platform identity/message ID under separate businesses stays isolated.",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "two business-scoped event rows",
+          "passed": true,
+          "detail": "[\"biz-A\",\"biz-B\"]"
+        },
+        {
+          "name": "business A keeps its own state",
+          "passed": true,
+          "detail": "business A topic"
+        },
+        {
+          "name": "business B keeps its own state",
+          "passed": true,
+          "detail": "business B topic"
+        }
+      ],
+      "actions": [
+        "delivered_and_state_committed",
+        "delivered_and_state_committed"
+      ]
+    },
+    {
+      "caseId": "PERSIST-11_FIELD_SEMANTICS",
+      "description": "Missing, null, empty, unknown, zero and false remain distinct.",
+      "passed": true,
+      "passedAssertions": 6,
+      "totalAssertions": 6,
+      "checks": [
+        {
+          "name": "missing key remains absent",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "null remains null",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty string remains empty",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "unknown remains literal string",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero remains numeric",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "false remains boolean",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "actions": []
+    },
+    {
+      "caseId": "PERSIST-12_NO_DELIVERY_ACK",
+      "description": "Prepared response with no acknowledgement is not sent and cannot commit state.",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "prepared but pending, not delivered",
+          "passed": true,
+          "detail": "prepared/pending"
+        },
+        {
+          "name": "no delivery attempt invented",
+          "passed": true,
+          "detail": "0"
+        },
+        {
+          "name": "summary/response timestamp remain unchanged",
+          "passed": true,
+          "detail": "kept old topic"
+        }
+      ],
+      "actions": [
+        "response_prepared_not_sent"
+      ]
+    }
+  ],
+  "limitations": [
+    "Pure in-memory synthetic contract simulation only.",
+    "Does not prove live Google Sheets persistence or main workflow integration.",
+    "No main workflow, Phase 2, Phase 4 or Product Indexer was executed.",
+    "No Google Sheets, DataTable, CRM, Qdrant, HTTP, or messaging I/O occurred."
+  ]
+}
