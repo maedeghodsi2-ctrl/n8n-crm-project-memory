@@ -1,4 +1,4 @@
-# T-391 — Synthetic persistence contract matrix (prepared, not executed)
+# T-391 — Synthetic persistence contract matrix (execution 3017 result)
 
 Status: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION — executed and verified  
 Test ID: T-391 (canonical next test after T-390)  
