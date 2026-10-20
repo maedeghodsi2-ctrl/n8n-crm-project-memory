@@ -242,3 +242,10 @@ Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READ
 شواهد فعلی: Product Lookup و Service Lookup به Search Webhookها POST می‌زنند؛ active Product Indexer یک Qdrant PUT route دارد، اما Google Sheets node مربوط به product در active graph غیرفعال است.  
 اقدام: فقط read-only تعیین کن چه سامانه یا منبعی payloadهای index را تولید می‌کند، schema محصولات/خدمات کجاست، و برای هر فیلد کدام رکورد مرجع است. ابتدا active/draft تفاوت‌ها و callerهای مجاز را مستند کن؛ هیچ mode=index، HTTP Qdrant1 PUT، activation/deactivation یا workflow execution مجاز نیست.  
 پذیرش: source of truth، input schema، collection mapping، update/reindex policy و مسئولیت‌های data freshness مستند شوند؛ Qdrant به‌عنوان index مشتق‌شده از منبع مرجع تفکیک شود؛ هیچ داده یا workflow در این مرحله تغییر نکند.
+
+
+### INDEX-001 — Active Product Indexer must fail closed for missing/invalid mode
+Priority proposal: HIGH / safety blocker for untrusted webhook inputs.  
+Status: KNOWN_ACTIVE_GAP_FROM_STATIC_CODE_REVIEW — no corrective change has been applied.  
+Evidence: active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 is active=true, has a loader fallback default of index, and connects the index branch to HTTP Qdrant1 PUT. Search validators appear in draft but not in the inspected active graph.  
+Acceptance after explicit authorization, in an isolated candidate only: missing mode, blank mode, unsupported mode, wrong domain and wrong collection reject before HTTP Qdrant1; explicit product/service mode=search stays on search only; active definition and version remain untouched; no publish/activate or live endpoint execution during test.
