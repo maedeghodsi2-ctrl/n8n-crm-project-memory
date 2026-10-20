@@ -1,3 +1,14 @@
+## Checkpoint — owner goals broadened; phase map documented (2026-10-20)
+
+- Recorded the owner's core expectations in phase-specification/08_OWNER_GOALS_AND_PHASE_MAP.md: generic multi-business CRM, evidence-grounded comprehensive answers, customer-appropriate tone, state-aware responses, essential Google Sheets state/history updates, Qdrant completion followed by optional SQL evaluation, and per-agent / whole-turn token-latency-quality optimization.
+- Recorded Phase 2 as a separate deeper-analysis workflow intended to start after Phase 1 completes and records data; outputs should improve subsequent customer answers.
+- Recorded Phase 4 as predefined purchase-followup messages for online/in-person purchases with configurable inputs. The owner says this has been added to n8n and is starting, but current live structure was not independently read in this session.
+- Target channels include Telegram, Instagram and future channels; rollout order open. Phase 3 remains undefined.
+- Added task candidates GEN-001, ANS-006, TONE-001, STATE-001, DATA-004, RET-001, CHN-001, PERF-001, PH2-001, PH4-001, AI-CO-001.
+- Created no Sheets rows/tabs and made no n8n workflow changes. GitHub documentation only.
+
+---
+
 ## Checkpoint — Gemini audit reconciled; synthetic dataset plan drafted (2026-10-20)
 
 - Based on the owner's third Gemini report, recorded 49 headers in CRM_Final; the prior Sheet1 mention was erroneous and no separate Sheet1 tab exists in the file as reported.
