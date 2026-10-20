@@ -235,3 +235,10 @@ Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READ
 مرجع: phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md.  
 هدف: نگاشت هر 49 هدر گزارش‌شده دقیقاً یک‌بار به Conversation_Log، Customer_State، موجودیت مرتبط، فیلد مشتق‌شده، اختیاری یا مبهم؛ تشخیص فیلدهای ضروری lifecycle/identity/provenance که در headerهای گزارش‌شده نیستند.  
 پذیرش: معنای source/time و صراحت/استنباط برای هر فیلد ثبت شود؛ تفاوت event history با current state روشن باشد؛ missing delivery status / channel/business identity / idempotency ثبت شود؛ هیچ Sheet یا workflow اجرایی تغییر نکند.
+
+
+### DATA-007 — تعیین منبع حقیقت Product/Service و مسیر ورودی Indexer
+وضعیت: OPEN — منبع اصلی هنوز از روی graph مشخص نشده است.  
+شواهد فعلی: Product Lookup و Service Lookup به Search Webhookها POST می‌زنند؛ active Product Indexer یک Qdrant PUT route دارد، اما Google Sheets node مربوط به product در active graph غیرفعال است.  
+اقدام: فقط read-only تعیین کن چه سامانه یا منبعی payloadهای index را تولید می‌کند، schema محصولات/خدمات کجاست، و برای هر فیلد کدام رکورد مرجع است. ابتدا active/draft تفاوت‌ها و callerهای مجاز را مستند کن؛ هیچ mode=index، HTTP Qdrant1 PUT، activation/deactivation یا workflow execution مجاز نیست.  
+پذیرش: source of truth، input schema، collection mapping، update/reindex policy و مسئولیت‌های data freshness مستند شوند؛ Qdrant به‌عنوان index مشتق‌شده از منبع مرجع تفکیک شود؛ هیچ داده یا workflow در این مرحله تغییر نکند.
