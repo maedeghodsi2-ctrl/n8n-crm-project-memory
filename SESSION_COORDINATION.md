@@ -1,11 +1,10 @@
-## Current bounded operation — T-393 active loader behavior reproduction (2026-10-20)
+## Closed operation — T-393 reproduced current active loader behavior (2026-10-20)
 
-- Status: PREPARED_NOT_EXECUTED.
-- Harness ID zq98yBnqpyG2hLv1; version bf3a1cf7-6d92-4687-b42f-4634b465a858; active=false; activeVersionId=null; 4 Code/Manual Trigger nodes; no external I/O; no prior executions.
-- Source under test: exact Default Data Loader1 source copied from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6. The active workflow itself must not be executed.
-- Allowed: prepare_test_pin_data and test_workflow on this harness only; pin only its Manual Trigger.
-- Forbidden: Product Indexer endpoints/webhooks, mode=index on live route, HTTP Qdrant1 PUT, any write, or changes to active/draft Product Indexer.
-- Expected: 4 cases / 24 assertions. After the run, inspect actual outputs and metadata, save evidence, update records, and read back.
+- T-393 / Execution 3019: PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION; 4 cases and 24 assertions passed.
+- A copy of exact Default Data Loader1 code from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 was tested against synthetic inputs in separate harness zq98yBnqpyG2hLv1. Missing mode and mode=lookup emitted operation=index payloads; valid product/service search remained operation=search.
+- The harness stayed inactive, no active version, same version bf3a1cf7-6d92-4687-b42f-4634b465a858, 4 nodes / no external I/O. No Product Indexer endpoint, HTTP or Qdrant route was called.
+- Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
+- INDEX-001 remains HIGH/open; next step is a documented candidate design from active snapshot, not an active workflow change.
 
 ---
 
