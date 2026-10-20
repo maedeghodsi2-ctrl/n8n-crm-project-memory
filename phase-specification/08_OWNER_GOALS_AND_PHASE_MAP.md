@@ -82,3 +82,7 @@
 
 ## 5. وضعیت شواهد
 اهداف بالا بر اساس توضیح مستقیم مالک ثبت شده‌اند، اما وضعیت زندهٔ Workflowها، شیت‌ها، اتصال Telegram/Instagram، SQL یا فاز 2/4 در این به‌روزرسانی مستقلاً تأیید نشده است. این تغییر فقط مستندات GitHub است.
+
+
+## 6. ماتریس اولویت و acceptance
+فایل [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) پیشنهاد Must/Should/Conditional/Future، Gateهای تحویل، قرارداد persistence، معیارهای performance و نگاشت هر هدف به task و شواهد آزمون را مشخص می‌کند. این classification پیشنهاد اجرایی است و جز مواردی که مستقیم از مالک تأیید شده‌اند، باید به‌عنوان proposal باقی بماند.
