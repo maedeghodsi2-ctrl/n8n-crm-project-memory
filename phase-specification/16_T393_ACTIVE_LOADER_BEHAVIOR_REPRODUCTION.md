@@ -1,6 +1,6 @@
 # T-393 — Active loader behavior reproduction (synthetic, no I/O)
 
-**Status:** PREPARED / NOT EXECUTED  
+**Status:** PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION — executed and verified  
 **Workflow:** CRM — Active Loader Behavior Reproduction (Synthetic, No I/O)  
 **ID:** zq98yBnqpyG2hLv1  
 **Version:** bf3a1cf7-6d92-4687-b42f-4634b465a858  
@@ -22,3 +22,14 @@ Re-read the harness and active source version before test; stop if either differ
 
 ## Interpretation
 A pass reproduces the current active loader's payload behavior in-memory; it does not call or fix the active workflow. If missing/unsupported mode produces index payload, INDEX-001 remains a HIGH/open fail-closed risk. No Product Indexer endpoint, live mode=index request, HTTP Qdrant1 PUT, or write is allowed in T-393.
+
+
+## Actual result — Execution 3019 (2026-10-20)
+
+- Status: success; last node Verify Active Loader Behavior.
+- 4/4 cases passed; 24/24 assertions passed; zero failures.
+- Missing mode and unsupported mode=lookup both produced operation=index payloads in the memory-only reproduction; valid product/service search remained search.
+- externalIO=false; realHTTP=false; qdrantWrites=false.
+- Post-run harness: inactive, activeVersionId=null, same version bf3a1cf7-6d92-4687-b42f-4634b465a858, four nodes and no external I/O.
+- Evidence file: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
+- This confirms the fail-open payload behavior, not a live write. Active Product Indexer remains unchanged; INDEX-001 remains open.
