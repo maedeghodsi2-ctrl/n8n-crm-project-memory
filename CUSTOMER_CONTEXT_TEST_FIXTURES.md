@@ -1,15 +1,15 @@
 # Customer context test fixtures and caller-isolation review
 
 Updated: 2026-10-20  
-Status: synthetic fixtures plus T-388 structural and T-389 isolated LLM evidence; no production workflow mutation.
+Status: synthetic fixtures plus T-388 structural, T-389 context probe and T-390 recent-reference LLM evidence; no production workflow mutation.
 
 ## Target memory behavior clarified by project owner
 
 - Do not replay the full transcript for a 100-turn customer.
 - `Memory_Summary`: durable, sourced customer facts/preferences and summarized purchase/service history.
 - `Conversation_Summary`: rolling status of the current thread, current question, decision state and open constraints.
-- `Recent_Turns`: only the last few previous completed turns (each turn includes the inbound customer message and paired assistant response). Test a baseline of 5 and compare 10.
-- Always pass the new inbound message separately so it cannot be lost to truncation.
+- `Recent_Turns`: the recent-conversation continuity layer, distinct from durable memory and conversation summary. Each stored turn is one customer message paired with its assistant response; baseline is 5 completed exchanges, with 10 only as a comparison/fallback where tests show benefit.
+- Always pass the new inbound message separately so it cannot be lost to truncation. Use the recent window for references like «اون یکی»; if evidence is outside the window or the referent remains unclear, ask for clarification.
 - Update/commit summaries only after successful response-delivery acknowledgement; no real sender is used in these tests.
 
 ## Synthetic fixture files
@@ -38,6 +38,15 @@ The project owner manually tested `Call 'Product Lookup'` and `Call 'Product Loo
 R-276 remains PARTIAL for a different reason: this test interface does not safely pin/mock the returned values of the four parent Execute Workflow caller nodes. The actual Product Lookup and Service Lookup child workflows contain HTTP POST search gateways. Running the main parent to test an error/empty/success control could invoke those routes.
 
 Safe way to complete R-276: create isolated Product Lookup / Service Lookup stub workflows (Execute Workflow Trigger → deterministic Code response, no HTTP nodes) and test them from a separate copied parent. Test success, valid-empty, child error and transport-like failure there. No real caller execution is needed to assert the behavior of the parent aggregator.
+
+## T-390 — recent-reference stability test (2026-10-20)
+
+- Inactive synthetic workflow: `CRM — Recent Reference Stability 5 vs 10 (Synthetic)`, ID `MKfXWXvbp8WydcLL`; final accepted Execution 3016. Evidence: `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json`.
+- Test context: the customer asks whether the business performs vehicle technical inspection and paint inspection, then several later turns ask only about technical inspection. Current inbound is `اون یکی چقدر طول می‌کشه؟`.
+- Current prompt projection (only T005/T006) does not see the comparison and returns CLARIFY. The 5-exchange window (T002–T006) contains the comparison and correctly resolves to `کارشناسی رنگ`, evidence T002. This is direct evidence that recent context can help with short-term conversational continuity.
+- Negative control: when the comparison is T001 and therefore outside the 5-exchange window, the model asks for clarification. In the 10-exchange case T001 is visible, but the model still asks for clarification after six intervening exchanges. Thus 10 does not guarantee recovery of older referents; that cautious result is preferable to guessing.
+- Actual token usage for one resolver call: current 2 turns 603 total tokens; 5-turn resolved case 894; 5-turn out-of-window case 640; 10-turn older-reference case 869. These counts are for this resolver only, not the entire answer pipeline.
+- Decision: **keep the recent-conversation layer**; do not conflate it with `Memory_Summary` or `Conversation_Summary`. Baseline remains 5 paired exchanges. Do not broadcast a 10-exchange prompt to all agents; test the actual reference-resolution projection, clarify when uncertain, and compare 10 only where a dedicated case shows value.
 
 ## T-389 — actual LLM context probe and token usage (2026-10-20)
 
