@@ -1,3 +1,14 @@
+## Checkpoint — requirements traceability and release gates expanded (2026-10-20)
+
+- Added phase-specification/09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md mapping owner-confirmed product goals to proposed priorities, tasks, test evidence and release gates.
+- Expanded backlog with CHN-002/003, PH2-002/003, PH4-002/003, DATA-005 and SEC-001.
+- Proposed Phase 1 MUST covers multi-business isolation, evidence-grounded multi-part answers, tone and state adaptation, three-layer customer context, safe persistence/idempotency, Qdrant retrieval/Guard, token/latency measurement, channel-neutral adapter contract and isolated regression/handoff.
+- Phase 2 and Phase 4 remain separate gated workflows with their own acceptance; owner-reported n8n state is not independently verified here.
+- SQL remains conditional on measurable benchmark gains after Qdrant; Telegram/Instagram connector rollout order stays open; Phase 3 remains undefined.
+- All writes in this checkpoint were to GitHub documentation. No n8n workflow, Google Sheet, index or sender was modified or executed.
+
+---
+
 ## Checkpoint — owner goals broadened; phase map documented (2026-10-20)
 
 - Recorded the owner's core expectations in phase-specification/08_OWNER_GOALS_AND_PHASE_MAP.md: generic multi-business CRM, evidence-grounded comprehensive answers, customer-appropriate tone, state-aware responses, essential Google Sheets state/history updates, Qdrant completion followed by optional SQL evaluation, and per-agent / whole-turn token-latency-quality optimization.
