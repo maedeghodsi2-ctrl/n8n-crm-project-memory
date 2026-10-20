@@ -1,3 +1,12 @@
+## Checkpoint — Gemini audit reconciled; synthetic dataset plan drafted (2026-10-20)
+
+- Based on the owner's third Gemini report, recorded 49 headers in CRM_Final; the prior Sheet1 mention was erroneous and no separate Sheet1 tab exists in the file as reported.
+- Date-time offset +03:30 is observed only in sample values; Last_Purchase_Date and Last_Service_Date are date-only.
+- Duplicate scan was sample-only, and total rows/full-column quality were not verified. DATA-001 remains PARTIAL, not PASS.
+- Added a draft 30-day synthetic dataset plan in phase-specification/07_SYNTHETIC_DATASET_PLAN_DRAFT.md. It is logical design only, not permission to create/write live Sheets or alter n8n.
+- Next: reconcile the dataset plan with the owner's complete phase goals; settle Must/Should/Future, vertical, sources of truth, isolation and test-size after scope confirmation.
+
+---
 ## اصلاح جهت فاز — دادهٔ آزمایشی، نه schema نهایی (2026-10-20)
 
 - مالک روشن کرد شیت‌های فعلی فقط برای فراهم‌کردن دادهٔ اولیهٔ تست ساخته شده‌اند؛ نباید schema نهایی از روی آن‌ها فرض شود.
