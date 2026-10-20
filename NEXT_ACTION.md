@@ -1,19 +1,15 @@
-## اولویت فعلی — منبع حقیقت Product/Service و نگاشت داده (2026-10-20)
+## اولویت ایمنی فعلی — Product Indexer active mode fail-open؛ فقط طراحی candidate ایزوله (2026-10-20)
 
-T-391 با Execution 3017 به‌صورت PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION تمام شد: 12/12 سناریو و 48/48 assertion موفق. این نتیجه فقط مدل قراردادی در حافظه را تأیید می‌کند؛ write واقعی شیت یا ادغام main را ثابت نمی‌کند.
+T-391 موفق شد: Execution 3017، 12/12 case و 48/48 assertion برای مدل persistence مصنوعی. در بازبینی source-path، خطر مهم‌تری مشاهده شد:
 
-**بازخوانی مسیرهای داده (LIVE_VERIFIED):**
-- CRM Lookup در نسخهٔ draft خود Load CRM Records را به فایل Bale_CRM_Test و تب CRM_Final متصل می‌کند.
-- Product Lookup و Service Lookup به‌ترتیب به webhookهای product-search و service-search درخواست POST می‌فرستند.
-- Product Indexer در حال حاضر active=true است؛ activeVersionId برابر 38f32a65-5c5e-456c-b565-893d197fc7e6 و draft version برابر 409272f2-39c5-4dca-a3a8-154cd040533f است. نسخهٔ فعال مسیر Qdrant search و HTTP Qdrant1 PUT به products/points دارد؛ Google Sheets node مربوط به product در آن غیرفعال است.
-- هیچکدام از مسیرهای بالا اجرا نشدند؛ Product Indexer را تغییر، فعال/غیرفعال یا publish نکردم. مسیر mode=index/PUT ممنوع و اجرا نشده باقی می‌ماند.
+- Product Indexer روی n8n فعلاً active=true است؛ activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6 و draftVersion=409272f2-39c5-4dca-a3a8-154cd040533f با هم متفاوت‌اند.
+- در Code node نسخهٔ فعال، mode خالی از p.mode / p.operation مقدار پیش‌فرض index می‌گیرد؛ شاخهٔ search فقط برای مقدار دقیق search اجرا می‌شود و بقیه به ساخت payload index می‌روند.
+- Product Search Webhook و Service Search Webhook در active graph مستقیم به loader متصل‌اند، validatorهای draft در active نیستند؛ Product Operation Switch شاخهٔ index را به HTTP Qdrant1 PUT وصل می‌کند. این بررسی فقط از روی code/graph بود؛ هیچ webhook یا PUT اجرا نشد.
+- درخواست‌های معمول Product Lookup و Service Lookup صریحاً mode=search می‌فرستند؛ بااین‌حال mode خالی/نامعتبر باید fail-closed شود. source-of-truth کاتالوگ نیز هنوز حل نشده است.
 
-**اقدام بعدی واحد:** DATA-006 را با سند phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md بازبینی کن و DATA-007 را برای مشخص‌کردن منبع اصلی payloadهای Product/Service دنبال کن. Qdrant را فعلاً index جست‌وجو فرض کن، نه source of truth تأییدشده. هیچ Sheet/workflow تغییر نکند.
+**اقدام بعدی واحد:** آماده‌سازی یک harness کد-فقط و بدون I/O برای قرارداد validation fail-closed و سناریوهای mode/domain; سپس طراحی candidate جداگانه بر اساس active snapshot به‌صورت غیرفعال/منتشرنشده. Product Indexer فعال را ویرایش یا فعال/غیرفعال نکن؛ هیچ endpoint، mode=index یا HTTP Qdrant1 PUT فراخوانی نشود. این خطر و محدودیت‌ها در 11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md و backlog INDEX-001 ثبت شده‌اند.
 
-- DATA-004 end-to-end هنوز باز است؛ T-391 فقط model PASS_SCOPED است.
-- SQL فقط پس از benchmark Qdrant؛ هیچ SQL integration تأیید نشده است.
-- Product Indexer فعلاً active است و این وضعیت صرفاً مشاهده شد؛ تغییری در وضعیت آن اعمال نشد.
-- نسخه‌های main/Phase 2/Phase 4 و Sheetها در این مرحله اجرا/ویرایش نشدند.
+DATA-006/007 نیز برای نگاشت 49 هدر CRM_Final و تعیین منبع حقیقت Product/Service باز هستند. هیچ شیت یا workflowی به‌واسطهٔ این بازبینی تغییر نکرده است.
 
 ---
 
