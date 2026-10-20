@@ -9,6 +9,16 @@ This plan turns remaining answer-system work into bounded, testable work. A test
 
 Existing official baseline remains 15/18 goal groups with scoped positive evidence; AS-10, AS-12 and Retrieval D remain PARTIAL. R-276 is PARTIAL; R-278 is BLOCKED. This is not production readiness.
 
+## Latest checkpoint — T-390 validates the short-term conversation window (2026-10-20)
+
+- **Design clarification:** keep a short rolling conversation window *in addition to* durable customer memory and a rolling conversation summary. The window's purpose is near-term reference resolution (e.g. “اون یکی”) rather than recovery of every old fact.
+- The current `Recent_Turns` schema stores each completed turn as a customer message paired with its assistant response. Therefore, this roadmap defines the baseline as **5 prior completed exchanges**, not five single messages; compare 10 only where it adds measurable value.
+- Evidence: `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json`; isolated workflow `MKfXWXvbp8WydcLL`, Execution 3016, inactive and synthetic-only.
+- Actual Groq result: when the explicit comparison between `معاینه فنی` and `کارشناسی رنگ` remained inside the 5-exchange window (T002–T006), the model resolved `اون یکی` to `کارشناسی رنگ` and cited T002. The current prompt projection limited to the last 2 turns asked for clarification instead.
+- In a negative control where the comparison was outside the 5-turn window, the model correctly asked for clarification rather than guessing. In the 10-turn case, T001 was visible again but the model still chose clarification after six intervening exchanges. This demonstrates both the value of recent context and the need to fail closed for older/uncertain references; ten is not a guarantee.
+- **Decision:** retain the 5-exchange window as a separate context layer. Do not remove it. Do not push 10 exchanges into every agent by default; target prompt projections/near-term reference resolution and test 1–5-exchange distance, out-of-window clarification, and summary support. Full current-main workflow remains unchanged and inactive.
+- Token usage for the four final resolver calls: 603, 894, 640 and 869 tokens respectively. These are per resolver invocation, not total workflow cost. The larger 10-turn prompt did not improve this intentionally older/ambiguous case.
+
 ## Latest checkpoint — T-389 actual LLM probe (2026-10-20)
 
 - A separate inactive synthetic workflow `CRM — Customer Context LLM Comparison (Synthetic)`, ID `vzcLr8GaMShgjSdU`, ran the actual `Customer State & Style Analyst` system prompt and current prompt expression through Groq `openai/gpt-oss-120b`. The main workflow and callers were not executed.
