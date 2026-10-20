@@ -1,10 +1,11 @@
-## T-392 — Proposed Product Indexer fail-closed guard contract (PLANNED_NOT_EXECUTED; 2026-10-20)
+## T-392 — Proposed Product Indexer fail-closed guard contract (PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT; 2026-10-20)
 
-- Workflow: CRM — Indexer Mode Guard Contract (Synthetic, No I/O), ID M8YKSt2ULoJvviq6; draft version d6d9c900-760a-4127-8e51-54ac67208017.
-- LIVE_VERIFIED: active=false, activeVersionId=null, 3 nodes / 2 connection sources; only Manual Trigger and Code nodes; no HTTP, Webhook, Sheets, DataTable, Qdrant or sender nodes.
-- Purpose: synthetic in-memory acceptance for 14 proposed fail-closed routing cases / 51 intended assertions. This is not an execution of the currently active Product Indexer.
-- Safety: no Product Indexer endpoint invocation; no actual mode=index request to any workflow; no Qdrant PUT/upsert. Literal mode fixtures remain inside the Code node only.
-- After test, retrieve the Verify Fail-Closed Contract output and record actual counts. This only passes the proposed guard contract; the live active/draft Product Indexer difference remains unresolved.
+- Harness: CRM — Indexer Mode Guard Contract (Synthetic, No I/O), ID M8YKSt2ULoJvviq6; draft version d6d9c900-760a-4127-8e51-54ac67208017.
+- Execution 3018, mode=manual, status=success; started 2026-10-20T20:17:10.464Z, stopped 2026-10-20T20:17:11.258Z; last node Verify Fail-Closed Contract.
+- **Result: 14/14 cases PASS; 51/51 assertions PASS; 0 failures.** Cases include valid product/service search; missing/unsupported/wrong modes; index mode on search endpoints; empty query; service-domain mismatch; client collection override; missing index mode; unapproved index source; approved-source in-memory candidate schema; and unknown endpoint.
+- Verified output: externalIO=false, realHTTP=false, qdrantWrites=false. Post-run LIVE_VERIFIED: still active=false, activeVersionId=null, version d6d9c900-760a-4127-8e51-54ac67208017, 3 nodes / 2 connection sources, no external I/O nodes.
+- Evidence: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json and phase-specification/15_T392_INDEXER_MODE_GUARD_HARNESS.md.
+- Scope limitation: this is a proposed in-memory guard contract, not an execution or fix of active Product Indexer HWl3w4iMas70Owsq. INDEX-001 remains HIGH/open until an authorized, isolated candidate is separately built and tested. Do not call live Product Indexer webhooks, mode=index routes, or HTTP Qdrant1 PUT.
 ---
 
 ## T-391 — Synthetic persistence contract matrix (PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 2026-10-20)
