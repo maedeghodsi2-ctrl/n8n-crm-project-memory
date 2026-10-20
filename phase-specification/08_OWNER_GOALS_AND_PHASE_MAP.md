@@ -96,3 +96,7 @@
 - Phase 4 / n8n crm phase 4: نسخهٔ draft 585bf818-dff3-4b44-ac9c-1367c810912e، inactive، 148 node. صف DataTable و safety gate وجود دارد، اما node ارسال واقعی در inventory بررسی‌شده دیده نشد. به‌علت وجود DataTable mutations هیچ اجرای کلی صورت نگرفت.
 
 جزئیات در [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md) ثبت شده است. این یافته‌ها نشان‌دهندهٔ وضعیت draft فعلی‌اند، نه عدم وجود احتمالی یک سرویس ارسال/ذخیره‌سازی خارج از این سه workflow.
+
+
+## 7. قرارداد ثبت داده و وضعیت
+قرارداد پیشنهادی Conversation_Log / Customer_State، کلیدهای idempotency، delivery lifecycle، summary rollout، شکست write و معیارهای harness در [12_DATA_PERSISTENCE_CONTRACT_DRAFT.md](12_DATA_PERSISTENCE_CONTRACT_DRAFT.md) آمده است. این یک طرح منطقی است؛ به‌معنی تصویب فیزیکی tabها یا مجوز نوشتن در شیت نیست.
