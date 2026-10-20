@@ -1,16 +1,19 @@
-## اولویت فعلی — نگاشت 49 هدر CRM_Final به قرارداد داده (2026-10-20)
+## اولویت فعلی — منبع حقیقت Product/Service و نگاشت داده (2026-10-20)
 
-**T-391 PASS_SCOPED:** ماتریس قرارداد مصنوعی در workflow مستقل 1Qlh7sSD3eaBrbNv با Execution 3017، 12/12 سناریو و 48/48 assertion را پشت سر گذاشت. پس از اجرا read-back نشان داد هارنس همچنان active=false، activeVersionId=null، نسخهٔ draft ثابت و 3 node بدون I/O دارد.
+T-391 با Execution 3017 به‌صورت PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION تمام شد: 12/12 سناریو و 48/48 assertion موفق. این نتیجه فقط مدل قراردادی در حافظه را تأیید می‌کند؛ write واقعی شیت یا ادغام main را ثابت نمی‌کند.
 
-**محدودیت:** این فقط مدل قراردادی در حافظه است و Data/Sheets write واقعی یا ادغام main را ثابت نمی‌کند. DATA-004 end-to-end هنوز باز است.
+**بازخوانی مسیرهای داده (LIVE_VERIFIED):**
+- CRM Lookup در نسخهٔ draft خود Load CRM Records را به فایل Bale_CRM_Test و تب CRM_Final متصل می‌کند.
+- Product Lookup و Service Lookup به‌ترتیب به webhookهای product-search و service-search درخواست POST می‌فرستند.
+- Product Indexer در حال حاضر active=true است؛ activeVersionId برابر 38f32a65-5c5e-456c-b565-893d197fc7e6 و draft version برابر 409272f2-39c5-4dca-a3a8-154cd040533f است. نسخهٔ فعال مسیر Qdrant search و HTTP Qdrant1 PUT به products/points دارد؛ Google Sheets node مربوط به product در آن غیرفعال است.
+- هیچکدام از مسیرهای بالا اجرا نشدند؛ Product Indexer را تغییر، فعال/غیرفعال یا publish نکردم. مسیر mode=index/PUT ممنوع و اجرا نشده باقی می‌ماند.
 
-**اقدام بعدی واحد:** سند phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md را بررسی کن و 49 هدر گزارش‌شده را به Conversation_Log، Customer_State، event/issue/follow-upهای مرتبط یا فیلدهای derived/optional/ambiguous نگاشت کن؛ این نگاشت هنوز پیشنهاد است و اجازهٔ تغییر Sheet نیست.
+**اقدام بعدی واحد:** DATA-006 را با سند phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md بازبینی کن و DATA-007 را برای مشخص‌کردن منبع اصلی payloadهای Product/Service دنبال کن. Qdrant را فعلاً index جست‌وجو فرض کن، نه source of truth تأییدشده. هیچ Sheet/workflow تغییر نکند.
 
-- Result artifact: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json
-- Contract: phase-specification/12_DATA_PERSISTENCE_CONTRACT_DRAFT.md
-- Live gap: main Phase 1 has no visible per-turn write/update path; Phase 2 history upsert is disconnected; Phase 4 queue exists without a sender node in inspected inventory.
-- Next stages: owner goal reconciliation; validate canonical map and source of truth; design physical mapping/write plan; only then implement isolated mock + regression.
-- No Sheet, main/Phase 2/Phase 4 workflow, external service or real delivery was executed in T-391.
+- DATA-004 end-to-end هنوز باز است؛ T-391 فقط model PASS_SCOPED است.
+- SQL فقط پس از benchmark Qdrant؛ هیچ SQL integration تأیید نشده است.
+- Product Indexer فعلاً active است و این وضعیت صرفاً مشاهده شد؛ تغییری در وضعیت آن اعمال نشد.
+- نسخه‌های main/Phase 2/Phase 4 و Sheetها در این مرحله اجرا/ویرایش نشدند.
 
 ---
 
