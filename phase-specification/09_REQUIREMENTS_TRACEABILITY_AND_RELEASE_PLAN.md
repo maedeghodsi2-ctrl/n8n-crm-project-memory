@@ -154,3 +154,13 @@ Google Sheets ممکن است برای حجم، race condition یا atomicity م
 5. Target channels have channel-specific acceptance and no shared identity or send-state leakage.
 6. Token/latency/quality measurements available for baseline and proposed optimizations.
 7. Sanitized versioned deliverable includes dependencies, setup, safe manual test plan, known limits and rollback. No workflow is activated/published by the builder.
+
+
+## 9. نتایج بازبینی ساختار زنده (2026-10-20)
+
+بازبینی فقط‌خواندنی سه workflow نشان داد که نیازمندی‌های ثبت/تحویل هنوز در graph اصلی کامل نیستند:
+- Phase 1 draft شامل دو Google Sheets node برای load کردن داده‌های business profile و customer state است، اما node قابل‌مشاهده‌ای برای ثبت turn/assistant response یا update وضعیت مشتری و نیز outbound sender ندارد.
+- Phase 2 draft وجود دارد اما node مربوط به Persist Phase 2 Analysis History (Idempotent Upsert) از مسیر analysis جداست؛ Build Data Adapter Contract (No I/O) terminal است و main graph آن را صدا نمی‌زند.
+- Phase 4 draft یک صف durable مبتنی بر DataTable و safety/review branches دارد؛ در node inventory قابل‌مشاهده sender نیست و اجرای branchهای دارای insert/update/delete می‌تواند state صف را تغییر دهد.
+
+بنابراین DATA-004/DATA-005، PH2-002/003 و PH4-002/003 از taskهای طراحی صرف به **implementation gaps قابل مشاهده در draft** ارتقا می‌یابند. هیچ کدام با همین مشاهده بسته نمی‌شوند؛ قبل از تغییر باید contracts و isolated acceptance tests تکمیل شوند. جزئیات نسخه‌ها و graph در 11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md آمده است.
