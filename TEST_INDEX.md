@@ -1,11 +1,12 @@
-## T-391 — Synthetic persistence contract matrix (PLANNED_NOT_EXECUTED; 2026-10-20)
+## T-391 — Synthetic persistence contract matrix (PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 2026-10-20)
 
-- Workflow CRM — Persistence Contract Harness (Synthetic, No I/O) / 1Qlh7sSD3eaBrbNv; draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7.
-- Status: prepared, not executed; execution ID not assigned. Live read-back confirms active=false, activeVersionId=null, 3 nodes / 2 connection sources.
-- Contract matrix: 12 synthetic cases / 48 intended assertions covering confirmed/failure/unknown delivery, duplicate replay, distinct inbound IDs, explicit/inferred/conflicting preferences, persistence-only retry, business isolation and null/empty/zero/false semantics.
-- Expected run is via test_workflow only, trigger Run Synthetic Persistence Contract Matrix; Code nodes run normally, no I/O node exists. Actual execution status and assertion outcomes must be recorded after run.
-- Limitation: pure in-memory contract simulation, not main workflow or Google Sheets integration. Main bale_crm 2 remains untouched and inactive.
-
+- Workflow: CRM — Persistence Contract Harness (Synthetic, No I/O), ID 1Qlh7sSD3eaBrbNv; draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7. Post-test LIVE_VERIFIED: active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), 2 connection sources; no external I/O/sender node.
+- Execution 3017 (manual test mode), event_time started 2026-10-20T20:04:09.917Z and stopped 2026-10-20T20:04:11.972Z. Status success; last node Verify Contract Assertions.
+- Result: **12/12 cases PASS; 48/48 assertions PASS; 0 failures**. All case-level details are captured in backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
+- Covered: confirmed delivery + summary rollover; duplicate idempotency; same text/different inbound IDs; explicit preference provenance; inference not overriding explicit preference; explicit preference supersession with retained old provenance; failed delivery; unknown delivery/reconciliation/no blind resend; confirmed delivery + persistence-only retry; two-business isolation; missing/null/empty/unknown/zero/false distinctions; pending response without delivery acknowledgement.
+- Scope limitation: this is a pure in-memory synthetic contract simulation. It does not prove Google Sheets persistence, main workflow integration, real connector acknowledgement, or live delivery. No main workflow, Phase 2/4 or Product Indexer was run; no Google Sheets/DataTable/CRM/Qdrant I/O or real message occurred.
+- Evidence classification: EXECUTION_VERIFIED for this synthetic harness output; LIVE_VERIFIED for post-run workflow metadata. T-391 should not be counted as a pass of DATA-004 end-to-end.
+---
 ---
 
 ## T-390 — recent reference stability, 5 vs 10 (PASS_SCOPED_RECENT_WINDOW_VALUE_WITH_SAFE_CLARIFICATION; 2026-10-20)
