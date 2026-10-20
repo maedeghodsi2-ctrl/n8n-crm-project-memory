@@ -1,18 +1,15 @@
-## اولویت فعلی — بستن قرارداد ثبت داده و ساخت harness بدون I/O (2026-10-20)
+## اولویت فعلی — تثبیت قرارداد ثبت داده و آماده‌سازی harness synthetic (2026-10-20)
 
-بازبینی read-only ساختار فعلی نشان داد:
-- main workflow bale_crm 2، draft version c1c3005f-04cf-4aa6-9300-ceb612318b74، inactive و با 72 node است. دو Google Sheets node برای Load Business Profile و Load Customer State وجود دارند؛ مسیر ثبت turn/update state و sender node در گراف دیده نشد.
-- Phase 2 draft version ed260c89-1dfc-42c9-a27c-17d905baad4b، inactive و با 20 node است؛ history persistence nodeها از تحلیل جدا هستند و main workflow آن را call نمی‌کند.
-- Phase 4 draft version 585bf818-dff3-4b44-ac9c-1367c810912e، inactive و با 148 node است؛ صف DataTable و safety branches وجود دارد، اما sender node در inventory دیده نشد. هیچ workflow اجرا نشده است.
+ممیزی read-only نشان داد main Phase 1 draft گرهٔ واضحی برای ثبت turn/update state یا ارسال پاسخ ندارد، Phase 2 history upsert از مسیر تحلیل جداست و Phase 4 به صف DataTable متکی است اما sender در inventory دیده نشد.
 
-**سند ممیزی:** phase-specification/11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md  
-**اقدام بعدی واحد:** تکمیل قرارداد canonical Conversation_Log + Customer_State و طراحی no-I/O synthetic harness برای append/update/idempotency/summary rollover/delivery outcomes؛ سپس از همین fixture برای پوشش C5/C11/C12 استفاده شود. هیچ main/Phase 2/Phase 4 workflow اجرا نشود و هیچ Sheet/DataTable write انجام نشود.
+**سند قرارداد:** phase-specification/12_DATA_PERSISTENCE_CONTRACT_DRAFT.md  
+**اقدام بعدی:** قرارداد پیشنهادی را به fixture/harness مصنوعی و بدون I/O تبدیل کن تا رفتارهای append/upsert، idempotency، provenance، summary rollover، delivery confirmed/failed/unknown و persistence retry قابل assertion شوند. هیچ Sheet، DataTable، sender یا workflow اصلی اجرا نشود. T-391 هنوز اجرا نشده؛ Test Index باید قبل از هر execution همگام شود.
 
-- پس از قرارداد و harness، تغییرات اجرایی جداگانه و یک‌متغیره طراحی می‌شوند.
-- R-276 همچنان PARTIAL؛ R-278 همچنان BLOCKED؛ Gate 10 و AS-12 PARTIAL.
-- SQL فقط بعد از benchmark Qdrant؛ Telegram/Instagram از مسیر adapter contract و acceptance جداگانه.
-- این snapshot فقط گراف draft را تأیید می‌کند؛ activeVersionId برای هر سه workflow null است، هیچکدام publish نشده‌اند.
-- این به‌روزرسانی فقط مستندات GitHub است.
+- current main: inactive, draft c1c3005f-04cf-4aa6-9300-ceb612318b74, 72 nodes, no active version.
+- Phase 2: inactive; history upsert disconnected from visible analysis path.
+- Phase 4: inactive; DataTable mutations exist, no sender node observed in inspected inventory.
+- SQL remains conditional on Qdrant benchmark; channel adapter rollout stays staged.
+- This step is documentation and design only; no operational write/send occurred.
 
 ---
 
