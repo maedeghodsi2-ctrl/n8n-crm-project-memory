@@ -1,7 +1,7 @@
 # Customer context test fixtures and caller-isolation review
 
 Updated: 2026-10-20  
-Status: design + synthetic fixtures only; no new n8n execution and no production workflow mutation.
+Status: synthetic fixtures plus T-388 scoped no-I/O execution evidence; no production workflow mutation.
 
 ## Target memory behavior clarified by project owner
 
