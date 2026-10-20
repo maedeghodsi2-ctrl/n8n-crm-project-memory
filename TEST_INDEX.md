@@ -1,11 +1,12 @@
-## T-393 — Reproduce active Product Indexer loader behavior (PLANNED_NOT_EXECUTED; 2026-10-20)
+## T-393 — Reproduce active Product Indexer loader behavior (PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION; 2026-10-20)
 
-- Harness: CRM — Active Loader Behavior Reproduction (Synthetic, No I/O), ID zq98yBnqpyG2hLv1; draft version bf3a1cf7-6d92-4687-b42f-4634b465a858.
-- Source under test: exact JavaScript from Default Data Loader1 in active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 (7,537 characters) copied into an isolated Code node; the active workflow is not invoked.
-- LIVE_VERIFIED preflight: active=false, activeVersionId=null, four nodes (Manual Trigger + 3 Code), no external I/O nodes, and no prior executions.
-- Four cases / 24 intended assertions: missing mode, unsupported mode=lookup, valid product search, valid service search. First two intentionally reproduce the active code’s current behavior; outputs remain in memory and no PUT path exists.
-- Run this harness only via test_workflow; inspect Verify Active Loader Behavior and post-run metadata. No Product Indexer endpoint, live mode=index call or HTTP Qdrant1 PUT is permitted.
-- Detailed plan: phase-specification/16_T393_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION.md.
+- Harness: CRM — Active Loader Behavior Reproduction (Synthetic, No I/O), ID zq98yBnqpyG2hLv1; version bf3a1cf7-6d92-4687-b42f-4634b465a858.
+- Source under test: exact Default Data Loader1 code copied from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 (7,537 characters). The active workflow was not invoked.
+- Execution 3019, manual, success; started 2026-10-20T20:21:55.697Z; stopped 2026-10-20T20:21:55.917Z; last node Verify Active Loader Behavior.
+- **Result: 4/4 cases PASS; 24/24 assertions PASS; zero failures.** Missing mode and mode=lookup both emitted operation=index payloads in memory. Explicit product search emitted operation=search/domain=product/collection=products; explicit service search emitted operation=search/domain=service/collection=services.
+- Verified output: externalIO=false, realHTTP=false, qdrantWrites=false. Post-run LIVE_VERIFIED: harness remains active=false, activeVersionId=null, version bf3a1cf7-6d92-4687-b42f-4634b465a858, 4 nodes, no external I/O nodes.
+- Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json and phase-specification/16_T393_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION.md.
+- Interpretation: the suspected fail-open behavior was reproduced from a copy of the active Code node source, but no HTTP/Qdrant route was executed. INDEX-001 remains HIGH/open. Do not invoke active Product Indexer endpoints or alter its active/draft version under this test.
 ---
 
 ## T-392 — Proposed Product Indexer fail-closed guard contract (PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT; 2026-10-20)
