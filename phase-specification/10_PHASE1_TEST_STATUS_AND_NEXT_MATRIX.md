@@ -107,3 +107,13 @@ F1–F6 همگی منتظر آمادگی fixture و مسیر ایزولهٔ مش
 - TEST_INDEX.md — canonical T-number and execution evidence.
 - CURRENT_STATE.md — last checkpoint and test artifacts.
 - NEXT_ACTION.md — next bounded safe step.
+
+
+## 6. بازبینی گراف زنده — تغییر اولویت قدم بعدی
+
+بازخوانی ساختار زندهٔ سه draft workflow نشان داد:
+- Phase 1 main graph فعلاً path قابل مشاهدهٔ write/update دادهٔ ضروری و sender ندارد.
+- Phase 2 history record و DataTable upsert به مسیر تحلیل متصل نیستند و main Phase 2 را صدا نمی‌زند.
+- Phase 4 queue/safety DataTable branches دارد اما sender node در inventory دیده نشد؛ اجرای کلی می‌تواند queue را تغییر دهد.
+
+بنابراین پیش از اجرای یک تست صرفاً مربوط به summary rollover، ابتدا **قرارداد persistence و harness no-I/O** باید طراحی شوند تا C5/C11/C12 به‌صورت منسجم در یک fixture بررسی شوند. T-391 هنوز اجرا نشده. مرجع کامل گراف: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md).
