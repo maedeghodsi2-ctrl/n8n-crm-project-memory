@@ -125,7 +125,7 @@
 پذیرش: customer stage، مسئلهٔ باز/حل‌شده، اعتراض یا شکایت، نیاز به شفاف‌سازی و نیاز احتمالی به انسان از روی evidence تشخیص داده شود؛ پاسخ/وضعیت باهم تناقض نداشته باشند. تحلیل عمیق‌تر asynchronous در Phase 2 جدا نگه داشته شود.
 
 ### DATA-004 — قرارداد امن ثبت و به‌روزرسانی دادهٔ ضروری
-وضعیت: PLANNED  
+وضعیت: IMPLEMENTATION_GAP_CONFIRMED_BY_READ_ONLY_GRAPH_AUDIT — contract/harness first  
 پذیرش: message/turn به history افزوده شود؛ آخرین زمان‌ها و state طبق قرارداد update شوند؛ fact جدید append یا fact قبلی با قواعد صریح supersede شود؛ source/time/status نگه داشته شود؛ retry duplicate نسازد؛ delivered/sent بدون acknowledgment ثبت نشود. تست فقط fixture/mock write داشته باشد.
 
 ### RET-001 — تکمیل معیارهای Qdrant و ارزیابی SQL hybrid
@@ -200,7 +200,7 @@ Priority proposal: MUST for Phase 4 before any actual send is permitted.
 Acceptance: opt-out and allowed-contact policy block sends correctly; event/message idempotency prevents duplicates; unknown delivery is not blindly retried; failure/retry and confirmed receipt are covered using mock delivery first.
 
 ### DATA-005 — Persistence failure and reconciliation
-Priority proposal: MUST for Phase 1 persistence acceptance.  
+Priority proposal: MUST for Phase 1 persistence acceptance; implementation not started.  
 Acceptance: synthetic cases cover write timeout, partial write, duplicate retry, delivery confirmed but state write failed, delivery unknown and recovery without sending a duplicate reply. Read-back and idempotency behavior are proven in an isolated harness.
 
 ### SEC-001 — Data minimization and business/channel isolation
@@ -217,3 +217,14 @@ Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READ
 - **PH2-001/PH2-002/PH2-003:** phase 2 graph is inactive (20 nodes). Its analysis path ends at Build Data Adapter Contract (No I/O); Prepare Phase 2 History Record, IF History Record Ready? and the DataTable upsert are disconnected from that path; main graph does not call this workflow.
 - **PH4-001/PH4-002/PH4-003:** phase 4 graph is inactive (148 nodes). Durable DataTable queue/review/safety branches exist, including actual DataTable mutations if executed, but no outbound sender node was found in the inspected inventory. Do not execute the whole workflow without branch isolation, synthetic IDs and cleanup/read-back.
 - These are current draft-graph observations only; no workflow was executed or changed. Use the live workflow IDs/versions and exact gaps recorded in the audit document.
+
+
+## DATA-PERSISTENCE-CONTRACT-2026-10-20 — قرارداد منطقی قبل از write path
+
+مرجع: [12_DATA_PERSISTENCE_CONTRACT_DRAFT.md](12_DATA_PERSISTENCE_CONTRACT_DRAFT.md). Current graph audit confirms the main Phase 1 draft has no visible turn/state write path; this is not a completed feature.
+
+ترتیب اجباری برای DATA-004 / DATA-005:
+1. توافق بر Conversation_Log, Customer_State, identity mapping و lifecycle statuses.
+2. ایجاد/تکمیل synthetic no-I/O harness برای append/upsert/idempotency/delivery-gated summary rollover.
+3. PASS با assertions مثبت/منفی، then read-only comparison against main graph.
+4. فقط بعد از پذیرش قرارداد/harness، برنامهٔ تغییر main workflow و Sheets physical mapping را بساز؛ همهٔ writeهای عملیاتی تا آن زمان ممنوع می‌مانند.
