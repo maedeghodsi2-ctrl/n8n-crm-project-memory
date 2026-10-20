@@ -1,3 +1,13 @@
+## T-393 — Reproduce active Product Indexer loader behavior (PLANNED_NOT_EXECUTED; 2026-10-20)
+
+- Harness: CRM — Active Loader Behavior Reproduction (Synthetic, No I/O), ID zq98yBnqpyG2hLv1; draft version bf3a1cf7-6d92-4687-b42f-4634b465a858.
+- Source under test: exact JavaScript from Default Data Loader1 in active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 (7,537 characters) copied into an isolated Code node; the active workflow is not invoked.
+- LIVE_VERIFIED preflight: active=false, activeVersionId=null, four nodes (Manual Trigger + 3 Code), no external I/O nodes, and no prior executions.
+- Four cases / 24 intended assertions: missing mode, unsupported mode=lookup, valid product search, valid service search. First two intentionally reproduce the active code’s current behavior; outputs remain in memory and no PUT path exists.
+- Run this harness only via test_workflow; inspect Verify Active Loader Behavior and post-run metadata. No Product Indexer endpoint, live mode=index call or HTTP Qdrant1 PUT is permitted.
+- Detailed plan: phase-specification/16_T393_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION.md.
+---
+
 ## T-392 — Proposed Product Indexer fail-closed guard contract (PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT; 2026-10-20)
 
 - Harness: CRM — Indexer Mode Guard Contract (Synthetic, No I/O), ID M8YKSt2ULoJvviq6; draft version d6d9c900-760a-4127-8e51-54ac67208017.
