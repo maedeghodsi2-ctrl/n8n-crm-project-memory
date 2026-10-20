@@ -86,3 +86,13 @@
 
 ## 6. ماتریس اولویت و acceptance
 فایل [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) پیشنهاد Must/Should/Conditional/Future، Gateهای تحویل، قرارداد persistence، معیارهای performance و نگاشت هر هدف به task و شواهد آزمون را مشخص می‌کند. این classification پیشنهاد اجرایی است و جز مواردی که مستقیم از مالک تأیید شده‌اند، باید به‌عنوان proposal باقی بماند.
+
+
+## 6. بازخوانی ساختار زندهٔ workflowها (2026-10-20)
+
+در یک بررسی فقط‌خواندنی از metadata، node inventory و connection graph وضعیت زیر دیده شد؛ هیچ workflow اجرا یا تغییر نکرد:
+- Phase 1 / bale_crm 2: نسخهٔ draft c1c3005f-04cf-4aa6-9300-ceb612318b74، inactive، activeVersionId=null، 72 node. دو Google Sheets node با نام‌های Load Business Profile و Load Customer State وجود دارند؛ مسیر ثبت هر turn و update state در گراف دیده نشد و outbound sender node هم دیده نشد.
+- Phase 2 / n8n crm phase 2: نسخهٔ draft ed260c89-1dfc-42c9-a27c-17d905baad4b، inactive، 20 node. تحلیل LLM به Build Data Adapter Contract (No I/O) می‌رسد، اما Prepare Phase 2 History Record و DataTable upsert به این مسیر متصل نیستند؛ main graph نیز Phase 2 را صدا نمی‌زند.
+- Phase 4 / n8n crm phase 4: نسخهٔ draft 585bf818-dff3-4b44-ac9c-1367c810912e، inactive، 148 node. صف DataTable و safety gate وجود دارد، اما node ارسال واقعی در inventory بررسی‌شده دیده نشد. به‌علت وجود DataTable mutations هیچ اجرای کلی صورت نگرفت.
+
+جزئیات در [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md) ثبت شده است. این یافته‌ها نشان‌دهندهٔ وضعیت draft فعلی‌اند، نه عدم وجود احتمالی یک سرویس ارسال/ذخیره‌سازی خارج از این سه workflow.
