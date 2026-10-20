@@ -1,0 +1,113 @@
+# پیش‌نویس نگاشت 49 هدر CRM_Final به مدل منطقی CRM
+
+**وضعیت:** DRAFT — پیشنهاد نگاشت براساس فهرست header ارائه‌شده توسط مالک از گزارش Gemini؛ شیت مستقیماً خوانده نشده است. این سند مجوز تغییر schema یا Sheet نیست.  
+**تاریخ:** 2026-10-20  
+**مراجع:** 12_DATA_PERSISTENCE_CONTRACT_DRAFT.md، 11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md، گزارش‌های Gemini ارائه‌شده توسط مالک.
+
+## 1. اصل طراحی
+
+CRM_Final طبق گزارش Gemini یک جدول تخت آزمایشی با 49 ستون است. هر ردیف ظاهراً پیام ورودی/پاسخ را با snapshot وضعیت مشتری ترکیب می‌کند. نگاشت زیر مدل منطقی پیشنهادی است، نه دستور تبدیل مستقیم شیت. وجود یک ستون به‌تنهایی source of truth یا صحت آن را ثابت نمی‌کند.
+
+مدل منطقی سه لایه دارد:
+- Conversation_Log: تاریخچهٔ پیام/turn و وضعیت پردازش/تحویل.
+- Customer_State: وضعیت جاری، خلاصه‌ها، ترجیحات و حقایق با provenance.
+- Reference/Derived Entities: خرید، خدمات، شکایت یا پیگیری؛ در صورت نیاز، هر کدام رکورد و شناسهٔ مستقل دارند.
+
+## 2. نگاشت همهٔ 49 ستون گزارش‌شده
+
+| # | هدر فعلی | مقصد منطقی پیشنهادی | طبقه‌بندی و قید |
+|---:|---|---|---|
+| 1 | User_ID | Channel_Identity_Map → Customer_ID mapping | هویت کانال/کاربر؛ بدون Business_ID/Channel/Account ممکن است کلید globally unique نباشد. |
+| 2 | Turn_ID | Conversation_Log.Turn_ID | شناسهٔ turn؛ دامنه و قاعدهٔ یکتایی باید مشخص شود. |
+| 3 | Inbound_Message_ID | Conversation_Log.Inbound_Message_ID | بخشی از idempotency key؛ با Business_ID/Channel/Channel_Account_ID ترکیب شود. |
+| 4 | Created_At | Conversation_Log.Received_At یا Record_Created_At | ابهام: زمان دریافت پیام است یا زمان ساخت snapshot/ردیف؟ |
+| 5 | Customer_Message | Conversation_Log.Customer_Message | متن history؛ با summary جایگزین نشود. |
+| 6 | Assistant_Response | Conversation_Log.Assistant_Response | متن پاسخ تولیدشده؛ به‌تنهایی اثبات تحویل نیست. |
+| 7 | Username | Customer_State profile / channel display | اختیاری و قابل تغییر؛ کلید هویت نیست. |
+| 8 | User_Profile | Customer_State profile label | معنای دقیق/منبع باید تأیید شود؛ ممکن است snapshot یا inference باشد. |
+| 9 | Age | Customer_State optional demographic | فقط با ضرورت واقعی؛ در صورت بی‌نیازی از prompt حذف شود. |
+| 10 | Gender | Customer_State optional demographic | صرف وجود در شیت دلیل ضرورت نیست؛ دادهٔ تست مصنوعی کافی است. |
+| 11 | City | Customer_State optional profile/location | در صورت تغییر، زمان و منبع نیاز دارد. |
+| 12 | Intent | Conversation_Log turn-level classification + optional current projection | طبقه‌بندی هر turn از وضعیت جاری جدا شود. |
+| 13 | Customer_Stage | Customer_State stage projection + versioned analysis history | تغییر مرحله با زمان/منبع؛ Phase 2 نباید snapshot قبلی را بی‌ردپا overwrite کند. |
+| 14 | Interest_Level | turn-level assessment / Customer_State projection | اگر استنباطی است، inference و منبع/زمان نگه داشته شود. |
+| 15 | Objection | Conversation_Log objection event + active-objection projection | اعتراض‌های چندگانه در یک متن قابل‌overwrite مخلوط نشوند. |
+| 16 | Satisfaction_Level | feedback/satisfaction observation | رضایت صریح از sentiment استنباطی جدا باشد. |
+| 17 | Needs | structured customer needs | منشأ، صراحت، وضعیت حل‌شده/باز و زمان لازم است. |
+| 18 | Pain_Points | Customer_State observations / linked events | استنباط از fact صریح جدا شود. |
+| 19 | Complaints | Complaint/Issue entity or linked event | برای چند شکایت، رکورد مستقل و شناسه لازم است. |
+| 20 | Complaint_Status | status of a specific complaint/issue | بدون Complaint_ID ممکن است وضعیت شکایت اشتباه تغییر کند. |
+| 21 | Preferences | structured preference history | key/value، explicit-vs-inferred، source Turn_ID، observed_at و current/superseded/stale لازم است. |
+| 22 | Likes | structured explicit preference or observation | واقعیت صریح از برداشت مدل جدا باشد. |
+| 23 | Dislikes | structured explicit preference or observation | منبع، زمان و امکان supersede حفظ شود. |
+| 24 | Open_Questions | Conversation_Summary pending questions + source turn | سؤال حل‌شده از pending خارج شود؛ history باقی بماند. |
+| 25 | Priority_Signals | analysis/inference signal | با source, confidence/status, timestamp/expiry؛ signal fact قطعی نیست. |
+| 26 | Buying_Signals | analysis/inference signal | منشأ و زمان تحلیل و تازگی ثبت شود. |
+| 27 | Purchase_Count | derived from authoritative Transactions/Purchase events | اگر event مرجع نداریم، مقدار فعلی فقط snapshot گزارش‌شده است. |
+| 28 | Last_Purchase_Date | derived date-only from transaction history | طبق گزارش Gemini date-only؛ timezone به آن اضافه نشود. |
+| 29 | Last_Purchase | linked purchase/order reference or legacy summary | جای transaction و اقلام خرید را نمی‌گیرد. |
+| 30 | Favorite_Products | derived aggregate / explicit product preference | روشن شود از خرید استنباط شده یا مشتری صریحاً گفته است. |
+| 31 | Favorite_Categories | derived aggregate / explicit category preference | aggregate باید از منبع قابل بازسازی باشد. |
+| 32 | Service_Count | derived from authoritative service events | به history مرجع نیاز دارد. |
+| 33 | Last_Service_Date | derived date-only from service history | طبق گزارش Gemini date-only؛ timezone به آن اضافه نشود. |
+| 34 | Last_Service | linked Service_History event or legacy summary | service event مرجع بهتر است شناسهٔ مستقل داشته باشد. |
+| 35 | Frequent_Services | derived aggregate of service history | مشخص شود مشتق‌شده است. |
+| 36 | Risk_Flags | structured, time-bounded state flags | reason/source/created_at/expiry/resolved_at؛ flag قدیمی بی‌صدا فعال نماند. |
+| 37 | Conversation_Summary | rolling Conversation_Summary / Current_State | موضوع، گزینه‌ها، قیود، تصمیم و سؤال باز؛ نه transcript؛ roll forward پس از delivery معتبر. |
+| 38 | Memory_Summary | compact durable memory projection | خلاصه/کش، نه منبع facts؛ provenance و نسخه نیاز است. |
+| 39 | Customer_Insights | Phase 2 analysis/insight history | inference با source event/version و زمان تحلیل جدا نگه داشته شود. |
+| 40 | Last_Message_At | Customer_State operational projection | بر اساس inbound دریافت/ثبت‌شده به‌روز شود؛ تعریف ثبت موفق لازم است. |
+| 41 | Last_Response_At | projection of confirmed delivery | فقط با acknowledgment تحویل؛ prepared/failed/unknown کافی نیست. |
+| 42 | Memory_Version | state/summary version | معنای version و قواعد concurrency باید مشخص باشد. |
+| 43 | Processing_Status | Conversation_Log processing lifecycle | از Response_Status و Delivery_Status جدا باشد. |
+| 44 | Response_Status | Conversation_Log response lifecycle | با Delivery_Status مجزا شود تا آماده‌سازی و تحویل مبهم نشوند. |
+| 45 | Followup_State | Followup_Tasks/Phase 4 queue status projection | شناسهٔ task لازم است؛ یک state کلی جای صف را نمی‌گیرد. |
+| 46 | Next_Followup_At | per-task due_at / optional next-action projection | وابسته به task و timezone صریح. |
+| 47 | Last_Followup_At | follow-up event timestamp | معنای آخرین attempt یا آخرین تحویل موفق باید تعریف شود. |
+| 48 | Contact_Preference | contact policy/preference | منبع/زمان؛ preference کانال از هویت مشتری جدا باشد. |
+| 49 | Opt_Out | hard contact suppression / consent record | source/time؛ inference یا مدل حق override آن را ندارد. |
+
+## 3. فیلدهای حیاتی که در فهرست 49 هدر گزارش‌شده دیده نمی‌شوند
+
+این‌ها کاندیدای قرارداد منطقی‌اند، نه الزام به افزودن ستون فیزیکی. بعضی ممکن است در envelope یا JSON ساخت‌یافته نگه داشته شوند.
+
+| فیلد کاندیدا | دلیل |
+|---|---|
+| Business_ID | جلوگیری از نشت state/داده بین کسب‌وکارها. |
+| Channel, Channel_Account_ID, Platform_User_ID | نگاشت هویت و جداسازی چندکاناله. |
+| Conversation_ID | اتصال turnها به thread/conversation، اگر کانال پشتیبانی کند. |
+| Idempotency_Key | جلوگیری از ثبت مجدد inbound هنگام retry. |
+| Delivery_Status, Delivery_Confirmed_At, delivery receipt reference | تمایز پاسخ تولیدشده از تحویل واقعی و reconciliation. |
+| Response_Prepared_At, Error_Code, Retry_Count | ردیابی failure/retry بدون فرض موفقیت. |
+| Record_Version, Updated_At | کنترل state stale و update هم‌زمان. |
+| Source_Refs, Source_Turn_ID, evidence IDs | provenance برای facts/preferences و پاسخ grounded. |
+| Complaint_ID, Followup_Task_ID, Purchase_ID, Service_Event_ID | پیوند بدون ابهام به چند مورد شکایت/پیگیری/خرید/خدمت. |
+
+این فهرست مستقیماً به افزودن ستون/تب منجر نمی‌شود؛ ابتدا باید نیاز و source of truth و contract validation مشخص شوند.
+
+## 4. قواعد پیشنهادی update
+
+1. Conversation_Log تاریخچه را نگه می‌دارد؛ Customer_State و summaries views قابل update هستند. تغییر state نباید پیام قدیمی را بازنویسی کند.
+2. خریدها و خدمات از eventهای مرجع شمارش/تاریخ/آخرین مورد را تولید کنند؛ اگر eventهای مرجع موجود نیستند، ستون‌های legacy نباید authoritative فرض شوند.
+3. Conversation_Summary موضوع جاری و pending state را پس از delivery موفق به‌روزرسانی کند؛ Memory_Summary اطلاعات ماندگار را با provenance نگه دارد.
+4. Intent/Interest/Buying_Signals/Customer_Insights ممکن است inference باشند؛ نوع شواهد و زمان آن مشخص باشد.
+5. Opt_Out و Contact_Preference قاعدهٔ سخت تماس هستند؛ مدل زبانی حق تغییرشان را ندارد.
+6. Business_ID و Channel boundary باید در کلیدها و lookupها enforce شوند، نه فقط در prompt.
+7. SQL می‌تواند بعداً برای search ساختاریافته سنجیده شود؛ این تصمیم مستقل از منبع مرجع state/history است.
+
+## 5. ابهام‌های باقی‌مانده
+
+- آیا Created_At زمان دریافت پیام است یا زمان ایجاد snapshot؟
+- آیا User_ID در هر کسب‌وکار/کانال یکتا است؟ چنین فرضی نکنیم.
+- آیا Customer_Stage/Interest_Level/Satisfaction_Level turn-level هستند یا snapshot وضعیت مشتری؟
+- مرجع purchase/service history کجاست؟ گزارش فقط می‌گوید کاتالوگ/تراکنش مستقلی در فایل گزارش‌شده دیده نشده؛ نبود آن در کل سامانه ثابت نیست.
+- Complaint_Status و Followup fields بدون شناسهٔ issue/task ممکن است چند مورد را ترکیب کنند.
+- کدام فیلدهای profile واقعاً برای پاسخ لازم‌اند؟ Age/Gender/City صرفاً به خاطر موجودبودن حفظ نشوند.
+
+## 6. معیار پذیرش DATA-006
+
+- همهٔ 49 هدر، هرکدام دقیقاً یک بار به event, state, linked entity, derived, optional یا ambiguous مپ شوند.
+- مشاهده‌های Gemini از مواردی که از n8n/source مستقیماً verified شده‌اند جدا علامت‌گذاری شوند.
+- کلید business/channel/customer و تفاوت Turn_ID / Inbound_Message_ID / Idempotency_Key صریح شود.
+- delivery lifecycle و provenance از Response_Status و free-text summaries جدا تعریف شوند.
+- physical tabs/schema و write path قبل از owner review و آزمون synthetic تغییر نکنند.
