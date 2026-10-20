@@ -117,3 +117,8 @@ F1–F6 همگی منتظر آمادگی fixture و مسیر ایزولهٔ مش
 - Phase 4 queue/safety DataTable branches دارد اما sender node در inventory دیده نشد؛ اجرای کلی می‌تواند queue را تغییر دهد.
 
 بنابراین پیش از اجرای یک تست صرفاً مربوط به summary rollover، ابتدا **قرارداد persistence و harness no-I/O** باید طراحی شوند تا C5/C11/C12 به‌صورت منسجم در یک fixture بررسی شوند. T-391 هنوز اجرا نشده. مرجع کامل گراف: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md).
+
+
+## 7. قرارداد داده پیش از T-391
+
+با توجه به شکاف واقعی در گراف اصلی، تست بعدی نباید صرفاً prompt یا LLM دیگری را صدا بزند. ابتدا قرارداد و fixture DATA-004/DATA-005 در [12_DATA_PERSISTENCE_CONTRACT_DRAFT.md](12_DATA_PERSISTENCE_CONTRACT_DRAFT.md) باید به‌عنوان ورودی harness آماده شوند؛ سپس یک test ID مجاز برای synthetic no-I/O state rollover و delivery outcomes اختصاص یابد. T-391 هنوز اجرا نشده و شماره باید پیش از شروع با TEST_INDEX هماهنگ شود.
