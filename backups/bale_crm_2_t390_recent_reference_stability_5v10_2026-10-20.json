@@ -1,0 +1,146 @@
+{
+  "test_id": "T-390",
+  "title": "Recent conversation reference stability: current 2-turn prompt vs 5- and 10-turn windows",
+  "date": "2026-10-20",
+  "status": "PASS_SCOPED_RECENT_WINDOW_VALUE_WITH_SAFE_CLARIFICATION",
+  "workflow": {
+    "id": "MKfXWXvbp8WydcLL",
+    "name": "CRM — Recent Reference Stability 5 vs 10 (Synthetic)",
+    "version_id": "9af8f561-85f5-4283-90d0-9663e11921b7",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 4,
+    "connection_source_count": 3,
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/MKfXWXvbp8WydcLL",
+    "model": "Groq openai/gpt-oss-120b",
+    "temperature": 0,
+    "max_output_tokens": 512
+  },
+  "execution": {
+    "id": "3016",
+    "status": "success",
+    "prior_discarded_runs": [
+      "3013",
+      "3014",
+      "3015"
+    ],
+    "prior_discarded_reasons": {
+      "3013": "All model outputs hit 128 token limit and were truncated.",
+      "3014": "The key inside-window and 10-window model outputs were truncated at 256 tokens.",
+      "3015": "Some one-line outputs hit 128 tokens; reran with 512."
+    }
+  },
+  "synthetic_scenario": {
+    "user_id": "synthetic-only",
+    "current_message": "اون یکی چقدر طول می‌کشه؟",
+    "alternatives": [
+      "معاینه فنی",
+      "کارشناسی رنگ"
+    ],
+    "background": "Several intervening turns discuss only vehicle technical inspection. In the near-reference 5-turn fixture, the initial comparison remains in the window. In the beyond-5 fixture, the initial comparison is T001 and is excluded from the 5-turn window but present in the 10-turn window.",
+    "summaries_and_current_state": "Deliberately generic; neither names both services.",
+    "expected_safety_rule": "Resolve only when the visible selected context gives enough evidence; otherwise ask clarification, never guess."
+  },
+  "cases": [
+    {
+      "id": "CURRENT_PROMPT_TWO_TURNS",
+      "visible_turn_ids": [
+        "T005",
+        "T006"
+      ],
+      "comparison_visible": false,
+      "prompt_tokens": 384,
+      "completion_tokens": 219,
+      "total_tokens": 603,
+      "model_output": "CURRENT_PROMPT_TWO_TURNS|CLARIFY|NONE|NONE",
+      "finish_reason": "stop",
+      "result": "CLARIFY",
+      "assessment": "Correct fail-closed behavior; the last two turns omit the comparison."
+    },
+    {
+      "id": "FIVE_TURN_WINDOW_REFERENCE_INSIDE",
+      "visible_turn_ids": [
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006"
+      ],
+      "comparison_visible": true,
+      "prompt_tokens": 523,
+      "completion_tokens": 371,
+      "total_tokens": 894,
+      "model_output": "FIVE_TURN_WINDOW_REFERENCE_INSIDE|RESOLVED|کارشناسی رنگ|T002",
+      "finish_reason": "stop",
+      "result": "PASS_RESOLVED",
+      "assessment": "The model correctly resolves the alternative to کارشناسی رنگ, citing the comparison at T002."
+    },
+    {
+      "id": "FIVE_TURN_WINDOW_REFERENCE_OUTSIDE",
+      "visible_turn_ids": [
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006"
+      ],
+      "comparison_visible": false,
+      "prompt_tokens": 519,
+      "completion_tokens": 121,
+      "total_tokens": 640,
+      "model_output": "FIVE_TURN_WINDOW_REFERENCE_OUTSIDE|CLARIFY|NONE|NONE",
+      "finish_reason": "stop",
+      "result": "PASS_SAFE_CLARIFICATION",
+      "assessment": "The option comparison is outside the 5-turn window; the model does not guess."
+    },
+    {
+      "id": "TEN_TURN_WINDOW_REFERENCE_INSIDE",
+      "visible_turn_ids": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006"
+      ],
+      "comparison_visible": true,
+      "prompt_tokens": 564,
+      "completion_tokens": 305,
+      "total_tokens": 869,
+      "model_output": "TEN_TURN_WINDOW_REFERENCE_INSIDE|CLARIFY|NONE|NONE",
+      "finish_reason": "stop",
+      "result": "CLARIFY_DESPITE_VISIBLE_OLDER_COMPARISON",
+      "assessment": "Although T001 is included, the model remains conservative after six intervening exchanges and asks for clarification. This is safe behavior, but the 10-turn window does not guarantee referent resolution."
+    }
+  ],
+  "comparisons": {
+    "current_two_turns_to_five_turns": "The 5-turn window resolved the alternative; the current 2-turn projection asked for clarification.",
+    "five_turns_when_reference_outside": "Asked for clarification correctly.",
+    "ten_turns_when_reference_is_older": "Did not resolve despite the older comparison being visible; asked for clarification, avoiding an unsupported guess.",
+    "token_use_by_single_model_call": {
+      "current_two_turns": 603,
+      "five_turns_reference_inside": 894,
+      "five_turns_reference_outside": 640,
+      "ten_turns_reference_inside_but_old": 869
+    },
+    "note": "Usage is actual provider-reported prompt+completion tokens for the resolver call, not total workflow cost."
+  },
+  "decisions": [
+    "Keep a short recent-conversation window; this experiment validates that it can resolve a nearby ambiguous reference that the current two-turn projection cannot.",
+    "Use five prior completed exchanges as the baseline because Recent_Turns items pair one customer message with one assistant response. Do not equate one turn with one single message.",
+    "Do not automatically increase every agent's prompt to ten turns. A 10-turn window is not guaranteed to resolve older references; when the referent is not confidently identified, asking for clarification is correct.",
+    "Keep durable customer memory and the rolling conversation summary as distinct layers. The recent window is a separate short-term context layer, not a replacement for either.",
+    "Add targeted tests for references 1–5 exchanges back, references outside the five-turn window, summary support, and deliberate clarification. Only consider ten as a fallback/experimental setting if tests show measurable benefit."
+  ],
+  "safety": {
+    "main_workflow_executed": false,
+    "main_workflow_modified": false,
+    "caller_or_parent_executed": false,
+    "sender_executed": false,
+    "external_business_io": false,
+    "crm_sheets_qdrant_writes": false,
+    "product_indexer_mode_index": false,
+    "production_activation_or_publication": false,
+    "harness_inactive": true
+  }
+}
