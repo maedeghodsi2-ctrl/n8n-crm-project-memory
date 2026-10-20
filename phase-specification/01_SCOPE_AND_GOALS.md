@@ -77,3 +77,14 @@
 
 اهداف تکمیلی اعلام‌شده توسط مالک در 2026-10-20 در سند [08_OWNER_GOALS_AND_PHASE_MAP.md](08_OWNER_GOALS_AND_PHASE_MAP.md) ثبت شده‌اند. این سند مرجع منظم Phase 1 (هستهٔ پاسخ‌گویی و ثبت داده)، Phase 2 (تحلیل عمیق در workflow جداگانه بعد از ثبت داده)، Phase 4 (پیام‌های ازپیش‌تعیین‌شده پس از خرید) و هدف چندکاناله/چندکسب‌وکاری است. فاز 3 عمداً باز مانده است؛ دربارهٔ وضعیت live فازهای 2 و 4 از روی این توضیحات ادعای تأیید مستقل نمی‌کنیم.
 
+
+
+## 7. ماتریس اولویت و ترتیب تحویل
+
+ماتریس پیشنهادی و رابطهٔ کامل هدف ← تسک ← معیار پذیرش در [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) ثبت شده است. خلاصه:
+- Phase 1 MUST: پاسخ grounded و چندبخشی، معماری عمومی چندکسب‌وکاری، tone/state adaptation، memory سه‌لایه، ثبت امن و idempotent، retrieval evidence/Guard و اندازه‌گیری token/latency، همراه adapter contract کانال.
+- Phase 2 MUST برای خروجی کلی محصول اما فقط بعد از پایداری و commit داده در Phase 1؛ خروجی تحلیل باید versioned و retry-safe باشد.
+- Phase 4 MUST برای قابلیت پیام مبتنی بر خرید، اما پذیرش/تحویل آن جدا از Phase 1 است؛ قبل از ارسال واقعی باید consent, opt-out, idempotency, delivery receipt و retry تست شوند.
+- Telegram/Instagram connector rollout مرحله‌ای است؛ adapter contract از Phase 1 لازم است ولی ترتیب اتصال واقعی باز می‌ماند.
+- SQL تصمیم مشروط است و فقط پس از benchmark Qdrant اضافه می‌شود. Phase 3 تعریف نشده.
+- هدف‌های عددی latency و cost تا ثبت baseline و شناخت سقف provider جعل نمی‌شوند.
