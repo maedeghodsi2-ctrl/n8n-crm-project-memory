@@ -17,6 +17,7 @@
 7. [Synthetic Dataset Plan — Draft](07_SYNTHETIC_DATASET_PLAN_DRAFT.md) — طرح مقدماتی دادهٔ مصنوعی 30روزه، روابط و ماتریس سناریوها.
 8. [Owner Goals and Phase Map](08_OWNER_GOALS_AND_PHASE_MAP.md) — اهداف کلی، نقشهٔ فاز 1/2/4 و موارد باز.
 9. [Requirements Traceability and Release Plan](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) — اولویت‌های پیشنهادی، وابستگی‌ها، Gateها و نگاشت هدف به تسک/شواهد.
+10. [Phase 1 Test Status and Next Matrix](10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md) — نگاشت تست‌های قدیمی به A–F، شکاف‌های باز، موارد مسدود و قدم بعدی بدون تکرار PASSهای قبلی.
 
 ## قوانین مهم این پوشه
 
