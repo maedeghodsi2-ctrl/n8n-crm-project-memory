@@ -138,3 +138,9 @@ The Product Indexer workflow reports active=true, activeVersionId=38f32a65-5c5e-
 - Customer history/state: map to the configured CRM_Final source, while separating current state from immutable turn history in the logical contract.
 - Product/service facts: source of truth remains OPEN. Qdrant points are searchable indexed copies, not proven master records. Find the authorised authoritative source and field contract before declaring product/service ingestion complete.
 - SQL: remains a conditional candidate for structured search after Qdrant benchmarks, not a substitute source-of-truth decision by default.
+
+
+### Safety caveat — active Product Indexer mode input (read-only finding)
+The active version's Default Data Loader1 code defaults a missing mode/operation to index and, based on the inspected code, sends every non-search mode through the indexing branch. The active graph connects both search webhooks directly to this loader; its validator nodes exist only in the draft graph. Since HTTP Qdrant1 PUT is connected to the index branch, an invalid/missing mode could plausibly reach a Qdrant write. Normal Product Lookup and Service Lookup child definitions send mode=search, but direct malformed webhook calls are not proven safe.
+
+No endpoint was invoked and no write occurred. Product Indexer is currently active=true; it was not changed. This should be treated as a HIGH-priority fail-closed validation gap until a separately approved, isolated candidate demonstrates that missing/invalid modes cannot reach the PUT branch.
