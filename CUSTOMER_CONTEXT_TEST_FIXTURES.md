@@ -1,7 +1,7 @@
 # Customer context test fixtures and caller-isolation review
 
 Updated: 2026-10-20  
-Status: synthetic fixtures plus T-388 scoped no-I/O execution evidence; no production workflow mutation.
+Status: synthetic fixtures plus T-388 structural and T-389 isolated LLM evidence; no production workflow mutation.
 
 ## Target memory behavior clarified by project owner
 
@@ -38,6 +38,17 @@ The project owner manually tested `Call 'Product Lookup'` and `Call 'Product Loo
 R-276 remains PARTIAL for a different reason: this test interface does not safely pin/mock the returned values of the four parent Execute Workflow caller nodes. The actual Product Lookup and Service Lookup child workflows contain HTTP POST search gateways. Running the main parent to test an error/empty/success control could invoke those routes.
 
 Safe way to complete R-276: create isolated Product Lookup / Service Lookup stub workflows (Execute Workflow Trigger → deterministic Code response, no HTTP nodes) and test them from a separate copied parent. Test success, valid-empty, child error and transport-like failure there. No real caller execution is needed to assert the behavior of the parent aggregator.
+
+## T-389 — actual LLM context probe and token usage (2026-10-20)
+
+- Separate inactive workflow: `CRM — Customer Context LLM Comparison (Synthetic)`, ID `vzcLr8GaMShgjSdU`, 4 nodes / 3 connection sources; currently inactive/unpublished. It used only synthetic customer 910001, not the live CRM or parent workflow.
+- Copied the actual current `Customer State & Style Analyst` system message and prompt projection. Actual model: Groq `openai/gpt-oss-120b`; output cap 768 to match the main role's settings.
+- `CURRENT_5_FRESH` is a scoped positive: prompt usage 1,161 tokens, completion 743 tokens, valid JSON; `known_relevant_facts` surfaced the pending choice between Castrol 10W40 and Total 10W40 from the accurate summary/state.
+- With deliberately stale summaries, the actual main prompt projection produced 975 prompt tokens for both 5- and 10-turn builder settings. Both outputs classified the intent generically and omitted both product names because only the last two turns are passed to this role.
+- Candidate full-window projection: 5 turns used 1,083 prompt tokens, 10 turns 1,262 (+179). However, the analyst still did not explicitly surface both product names in its five relevant facts even when the 10-turn prompt included T005. So it is unsafe to claim that widening history alone resolves the follow-up.
+- Scope/status: `PARTIAL_DESIGN_FINDING`, not integrated answer-quality PASS. This role is an internal state analyst rather than the final answer writer, so omission from its top-five facts is a failure to surface the referent in this role's output, not proof every downstream component would fail.
+- Execution 3010 (512 output tokens) is excluded because every generated answer was truncated. Execution 3011 completed four cases; its last case was hit by Groq's 8000 TPM limit. The fifth case was completed separately in execution 3012. Complete data: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`.
+- Decision: keep 5 turns as the baseline when the rolling `Conversation_Summary` and `Current_State` are current. Do not add a third summary or raise all raw windows yet; next test the reliability of rolling-summary/state updates after successful response delivery.
 
 ## T-388 — customer context window 5 vs 10 (PASS_SCOPED; no model execution)
 
