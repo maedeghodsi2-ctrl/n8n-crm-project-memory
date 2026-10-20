@@ -1,3 +1,13 @@
+## Current bounded operation — T-391 synthetic persistence contract harness (2026-10-20)
+
+- Status: PLANNED / PREPARED_NOT_EXECUTED at the time of this record.
+- Workflow ID 1Qlh7sSD3eaBrbNv, draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7, active=false, activeVersionId=null, 3 nodes.
+- Allowed next operation: prepare_test_pin_data + test_workflow only on this harness and only after verifying its current graph/version and no recent conflicting run. Pin the Manual Trigger only; execute Code nodes normally.
+- Forbidden: main workflow 5JoiNHqrA5YFLnYS, Phase 2 z1ucdEDelWvLXR70, Phase 4 4WbjLyw6AWo229Ym, Product Indexer, caller workflows, Google Sheets/DataTable/CRM/Qdrant writes, HTTP, or any real sender.
+- Expected: 12 synthetic cases / 48 assertions. Execution ID is not yet assigned; record only after an actual test run.
+- Close this operation by read-back of execution output and workflow metadata, then update TEST_INDEX / SESSION_LOG / CURRENT_STATE / NEXT_ACTION.
+---
+
 ## Current checkpoint — T-319 Gate 10 complementary service-field scenario prepared, not executed (2026-10-16)
 
 - Prepared a distinct synthetic case to complement T-275: selected Service_ID 6701 has `Availability="موجود"` but no Duration, while unrelated Service_ID 6702 has `Duration="15 دقیقه"`. The request explicitly asks for both fields.
