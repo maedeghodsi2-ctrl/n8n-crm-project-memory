@@ -6,7 +6,7 @@
 ## گروه 0 — تثبیت نیازمندی و منبع داده
 
 ### SPEC-001 — گردآوری اهداف مالک
-وضعیت: IN_PROGRESS  
+وضعیت: IN_PROGRESS — اهداف اصلی اولیه ثبت شدند؛ تطبیق نهایی Must/Should/Future هنوز باز است  
 اقدام: جمع‌کردن اهداف فاز در یک سند و علامت‌زدن هر مورد به‌عنوان must-have، should-have یا future.  
 پذیرش: مالک محدودهٔ نسخهٔ پایه و مرز اهداف آینده را تأیید کند.
 
@@ -104,6 +104,54 @@
 
 ### REL-002 — پذیرش تست دستی مالک
 پذیرش: مالک نسخه را در محیط خودش import کند و checklist توافق‌شده را اجرا کند. این کار بعد از آماده‌شدن بسته است؛ هیچ تولیدی از سمت این پروژه فعال/منتشر نشود.
+
+
+## گروه 5 — اهداف عمومی، کانال‌ها، فاز 2 و فاز 4
+
+### GEN-001 — قرارداد عمومی چندکسب‌وکاری
+وضعیت: PLANNED  
+پذیرش: یک fixture حداقل دو کسب‌وکار را پوشش دهد؛ داده، سیاست‌ها، کاتالوگ، لحن، retrieval و state بین دو Business_ID نشت نکند و منطق به یک vertical hard-code نشده باشد.
+
+### ANS-006 — پوشش چندبخشی سؤال و پاسخ grounded
+وضعیت: PLANNED  
+پذیرش: پرسش تک‌بخشی و چندبخشی به domain/taskهای لازم شکسته شود؛ پاسخ بخش‌های دارای evidence را بدهد، موارد نامعلوم/خطادار را جداگانه مشخص کند و ادعای بدون پشتوانه نسازد.
+
+### TONE-001 — پاسخ متناسب با هر مشتری/برند
+وضعیت: PLANNED  
+پذیرش: fixtureهای explicit preference (کوتاه/مفصل، رسمی/صمیمی)، preference نامعلوم و preference متعارض تست شوند؛ پاسخ مناسب باشد، اما inference به‌عنوان fact پایدار ذخیره نشود.
+
+### STATE-001 — تشخیص وضعیت و واکنش مناسب در Phase 1
+وضعیت: PLANNED  
+پذیرش: customer stage، مسئلهٔ باز/حل‌شده، اعتراض یا شکایت، نیاز به شفاف‌سازی و نیاز احتمالی به انسان از روی evidence تشخیص داده شود؛ پاسخ/وضعیت باهم تناقض نداشته باشند. تحلیل عمیق‌تر asynchronous در Phase 2 جدا نگه داشته شود.
+
+### DATA-004 — قرارداد امن ثبت و به‌روزرسانی دادهٔ ضروری
+وضعیت: PLANNED  
+پذیرش: message/turn به history افزوده شود؛ آخرین زمان‌ها و state طبق قرارداد update شوند؛ fact جدید append یا fact قبلی با قواعد صریح supersede شود؛ source/time/status نگه داشته شود؛ retry duplicate نسازد؛ delivered/sent بدون acknowledgment ثبت نشود. تست فقط fixture/mock write داشته باشد.
+
+### RET-001 — تکمیل معیارهای Qdrant و ارزیابی SQL hybrid
+وضعیت: DEPENDS_ON_EXISTING_QDRANT_WORK  
+پذیرش: کیفیت semantic retrieval و structured filtering با target ranking/precision و سناریوهای no-match/error سنجیده شود. سپس queryهای دقیق/structured در مقایسه با Qdrant به‌تنهایی ارزیابی شوند؛ SQL فقط اگر کیفیت/latency یا هزینه را بهتر کند اضافه شود. وضعیت اتصال live در این task باید مستقل بررسی شود.
+
+### CHN-001 — قرارداد آداپتور چندکاناله
+وضعیت: PLANNED — rollout order OPEN  
+پذیرش: inbound/outbound contract، نگاشت platform user ID، thread/message ID، timestamp، delivery status، retry و opt-out تعریف شود. Telegram و Instagram در فهرست کانال‌های هدف باشند؛ کانال اولِ release توسط مالک تعیین شود. تست‌ها از mock connector استفاده کنند.
+
+### PERF-001 — کیفیت، توکن و latency در سطح کل turn
+وضعیت: PLANNED  
+پذیرش: برای هر Agent و کل turn مدل/نسخه، prompt/completion/total tokens در صورت دسترسی provider، latency، failure/retry و معیار کیفیت ثبت شود؛ context projectionها حداقل لازم باشند؛ تغییر معماری فقط با مقایسهٔ کنترل‌شده و حفظ کیفیت پذیرفته شود.
+
+### PH2-001 — Workflow تحلیل پس از ثبت داده
+وضعیت: OWNER_REPORTED_SEPARATE_WORKFLOW — ساختار live اینجا مستقلاً بررسی نشده است  
+پذیرش: trigger فقط پس از تکمیل Phase 1 و ثبت موفق داده فعال شود؛ پردازش تکراری idempotent باشد؛ خروجی تحلیل ساخت‌یافته با source/time/version تولید شود؛ inference از fact صریح جدا بماند؛ failure به history/پاسخ موفق قبلی آسیب نزند؛ خروجی برای پاسخ بعدی قابل خواندن باشد. اثر روی latency پاسخ فعلی سنجیده شود.
+
+### PH4-001 — پیام‌های ازپیش‌تعیین‌شده پس از خرید
+وضعیت: OWNER_REPORTED_IN_PROGRESS_IN_N8N — live status not independently verified  
+پذیرش: خرید حضوری و آنلاین و ورودی‌های لازم به trigger/template درست نگاشت شوند؛ consent/opt-out، channel, scheduling، idempotency، retry و delivery acknowledgment رعایت شوند؛ تست فقط synthetic/mock باشد و هیچ پیام واقعی ارسال نشود. این task از تحویل Phase 1 جداگانه مدیریت شود.
+
+### AI-CO-001 — ثبت و ارزیابی پیشنهادهای تکمیلی AI
+وضعیت: PROCESS_REQUIREMENT  
+پذیرش: هنگام طراحی taskها، پیشنهادهای بهبود با دلیل، ارزش، هزینه/ریسک، وابستگی و اولویت ارائه شوند؛ پیشنهادها از تصمیم‌های مالک جدا ثبت شوند و هیچ تغییر اجرایی بدون مجوز اعمال نشود.
+
 
 ## کاندیداهای آینده، جدا از حداقل نسخهٔ پاسخ‌گویی
 
