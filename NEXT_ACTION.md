@@ -1,15 +1,15 @@
-## اولویت فعلی — تثبیت قرارداد ثبت داده و آماده‌سازی harness synthetic (2026-10-20)
+## اولویت فعلی — T-391: اجرای ماتریس قرارداد ثبت داده در هارنس مصنوعی (2026-10-20)
 
-ممیزی read-only نشان داد main Phase 1 draft گرهٔ واضحی برای ثبت turn/update state یا ارسال پاسخ ندارد، Phase 2 history upsert از مسیر تحلیل جداست و Phase 4 به صف DataTable متکی است اما sender در inventory دیده نشد.
+هارنس CRM — Persistence Contract Harness (Synthetic, No I/O) با ID 1Qlh7sSD3eaBrbNv و نسخهٔ draft 2d0911d6-dd94-48ca-9f48-ed702d41c9b7 ساخته و read-back شده است: inactive، بدون active version، 3 node (Manual Trigger + 2 Code)، بدون گرهٔ external I/O.
 
-**سند قرارداد:** phase-specification/12_DATA_PERSISTENCE_CONTRACT_DRAFT.md  
-**اقدام بعدی:** قرارداد پیشنهادی را به fixture/harness مصنوعی و بدون I/O تبدیل کن تا رفتارهای append/upsert، idempotency، provenance، summary rollover، delivery confirmed/failed/unknown و persistence retry قابل assertion شوند. هیچ Sheet، DataTable، sender یا workflow اصلی اجرا نشود. T-391 هنوز اجرا نشده؛ Test Index باید قبل از هر execution همگام شود.
+**T-391 وضعیت:** PLANNED / PREPARED_NOT_EXECUTED.  
+**سند ورودی/پذیرش:** phase-specification/13_T391_SYNTHETIC_PERSISTENCE_CONTRACT_HARNESS.md  
+**اقدام بعدی واحد:** اجرای فقط همین هارنس در test mode با trigger Run Synthetic Persistence Contract Matrix پس از prepare_test_pin_data. فقط Manual Trigger را pin کن اگر لازم باشد؛ Code nodeها باید واقعی درون execution اجرا شوند. پس از اجرا assertion output را بخوان، نه فقط status را.
 
-- current main: inactive, draft c1c3005f-04cf-4aa6-9300-ceb612318b74, 72 nodes, no active version.
-- Phase 2: inactive; history upsert disconnected from visible analysis path.
-- Phase 4: inactive; DataTable mutations exist, no sender node observed in inspected inventory.
-- SQL remains conditional on Qdrant benchmark; channel adapter rollout stays staged.
-- This step is documentation and design only; no operational write/send occurred.
+- هدف: 12 سناریو / 48 assertion در حافظهٔ مصنوعی، بدون Sheets/DataTable/HTTP/Qdrant/CRM/sender.
+- پیش از اجرای test: اختلاف نسخه یا گراف موجب توقف می‌شود.
+- پس از اجرا: read-back وضعیت هارنس inactive/unpublished/version/graph، ثبت execution واقعی در TEST_INDEX و SESSION_LOG و به‌روزرسانی CURRENT_STATE/NEXT_ACTION.
+- T-391 یک مدل قراردادی است، نه اثبات write واقعی؛ هیچ workflow اصلی، Phase 2/4 یا Sheet اجرا نشود.
 
 ---
 
