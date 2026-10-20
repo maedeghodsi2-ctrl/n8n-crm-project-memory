@@ -1,10 +1,12 @@
-## Checkpoint — T-393 prepared to reproduce the active loader safely (2026-10-20)
+## Checkpoint — T-393 reproduced active loader fail-open behavior in memory (2026-10-20)
 
-- T-392 PASS_SCOPED synthetic fail-closed guard contract: Execution 3018; 14/14 cases, 51/51 assertions; no HTTP/Qdrant/network calls.
-- Prepared a separate T-393 harness zq98yBnqpyG2hLv1, version bf3a1cf7-6d92-4687-b42f-4634b465a858: inactive, no active version, 4 nodes (Manual Trigger + 3 Code), no external I/O, no prior executions.
-- The test will run an exact 7,537-character copy of Default Data Loader1 code from Product Indexer active version 38f32a65-5c5e-456c-b565-893d197fc7e6 against four synthetic payloads. It does not call the active workflow.
-- T-393 PLANNED_NOT_EXECUTED, expected 4 cases / 24 assertions. Goal is to confirm missing/unsupported mode fall-through behavior and verify explicit search paths; it does not fix INDEX-001.
-- No Product Indexer webhook, HTTP request, Qdrant route, main workflow, Sheets/DataTable write or sender was run.
+- T-393 / Execution 3019: PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION; 4/4 cases and 24/24 assertions passed.
+- Exact 7,537-character Default Data Loader1 source from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 was copied to inactive harness zq98yBnqpyG2hLv1; the active workflow itself was not invoked.
+- Missing mode and unsupported mode=lookup both produced operation=index payloads in memory; valid product/service searches produced search payloads. externalIO=false, realHTTP=false, qdrantWrites=false.
+- Post-run LIVE_VERIFIED: harness remains inactive, no active version, same version bf3a1cf7-6d92-4687-b42f-4634b465a858, 4 nodes, no external I/O. Active Product Indexer remains active and unchanged.
+- Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
+- Interpretation: confirms HIGH fail-open risk at the loader-contract level; does not prove a real write occurred and does not fix the active Indexer. INDEX-001 stays open.
+- Next: design a separate inactive candidate from the approved active snapshot, with fail-closed mode/domain/collection validation ahead of the loader. No active workflow edit/publish or live endpoint call is authorized here.
 
 ---
 
