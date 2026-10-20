@@ -92,3 +92,12 @@ Additional live definition reads clarified the data path:
 - The active Product Operation Switch connects the index operation to HTTP Qdrant1 PUT at the products/points endpoint. No request or Qdrant write was made during this inspection.
 
 **Boundary:** do not invoke any Product Indexer webhook with missing/invalid mode, do not run mode=index, and do not execute the HTTP Qdrant1 PUT route. Do not change active status or publish/edit Product Indexer under the current restrictions. Before any implementation, prepare a versioned isolated candidate from the active snapshot, add fail-closed mode/domain validation, and prove missing/unknown mode never reaches a Qdrant write, while normal product/service search stays search-only.
+
+
+## 10. T-393 execution confirms the active loader payload behavior (isolated copy only)
+
+On 2026-10-20, T-393 ran Execution 3019 in the separate Code-only harness zq98yBnqpyG2hLv1. The exact 7,537-character Default Data Loader1 source was copied read-only from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6. Results: 4/4 cases and 24/24 assertions passed; externalIO=false, realHTTP=false, qdrantWrites=false.
+
+The missing-mode fixture and unsupported mode=lookup fixture both emitted operation=index payloads in memory; valid product/service search fixtures returned operation=search with the expected server-derived domain and collection. The test did not call the active workflow or any webhook/HTTP/Qdrant route, and no PUT was executed.
+
+**Conclusion:** the suspected fail-open payload behavior is now reproduced from a copy of the active Code node. This still does not prove a Qdrant write occurred, does not fix the live Product Indexer, and does not make malformed requests safe. INDEX-001 remains HIGH/open. The active workflow remains active and unchanged; mitigation must be an authorized isolated candidate, not an active mutation.
