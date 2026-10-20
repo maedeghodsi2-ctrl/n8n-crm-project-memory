@@ -3468,3 +3468,21 @@ Product Indexer review:
 - Prepared T-319: request asks whether synthetic oil-change service is available and its duration. Selected Service_ID 6701 has `Availability="موجود"` but no Duration; unrelated air-filter Service_ID 6702 has `Duration="15 دقیقه"`. Expected selected Availability answered; no duration leakage; one canonical `service_duration` unresolved; partial answer / Guard review_required; no booking, upsell, or claim beyond the supplied fields.
 - Fixture and independent acceptance criteria are in `backups/product_indexer_t319_gate10_service_availability_present_duration_missing_plan_2026-10-16.json`.
 - **Runtime status: NOT EXECUTED.** Two read-only calls to `get_workflow_details` for the existing synthetic harness `pQKaLWyvJKUYJ0QJ` returned n8n CRM Server connection/internal errors. No workflow or node was changed and no execution was started. Resume by reading live harness/version, taking a pretest snapshot, staging this fixture in the existing harness only, executing once, restoring the exact fixture and verifying post-cleanup. Main `bale_crm 2` remains untouched/inactive.
+
+
+## 2026-10-20 — T-391 Synthetic persistence contract matrix
+- recorded_at_utc: 2026-10-20 (exact recording time unavailable; use execution event_time below for the run timestamp).
+- recorded_at_local: 2026-10-20 (exact recording time unavailable; repository recording convention: Europe/Helsinki).
+- Goal: validate the proposed Conversation_Log / Customer_State lifecycle in a pure in-memory synthetic harness before any actual write-path change.
+- Evidence type: EXECUTION_VERIFIED for synthetic model output; LIVE_VERIFIED for post-run workflow metadata. This is not live storage integration evidence.
+- Workflow name / ID: CRM — Persistence Contract Harness (Synthetic, No I/O) / 1Qlh7sSD3eaBrbNv.
+- Workflow versionId: 2d0911d6-dd94-48ca-9f48-ed702d41c9b7; active=false; activeVersionId=null; 3 nodes / 2 connection sources.
+- Test ID: T-391 in TEST_INDEX.md.
+- Execution ID / event_time: Execution 3017; startedAt 2026-10-20T20:04:09.917Z; stoppedAt 2026-10-20T20:04:11.972Z; mode=manual; status=success.
+- Input: Manual Trigger “Run Synthetic Persistence Contract Matrix”; Code nodes generated 12 synthetic cases internally; no real customer data or external I/O.
+- Expected output: 12 cases / 48 assertions covering confirmed delivery, duplicate idempotency, distinct IDs for same text, explicit and inferred preference, conflict/supersession, failed/unknown/pending delivery, persistence-only recovery, business isolation, and missing/null/empty/unknown/zero/false semantics.
+- Actual output: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 12/12 cases passed, 48/48 assertions passed, zero failed assertions. Per-case outputs are in backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
+- Changes made: created only a new synthetic workflow; did not mutate existing workflows. No live storage write or send occurred.
+- Rollback / post-run read-back: no fixture cleanup needed because the harness contains no external persistence nodes. Re-read workflow after run: still inactive, no active version, same draft version and 3-node graph; no Sheets/DataTable/HTTP/Qdrant/CRM/sender nodes.
+- Limitations: the test validates an in-memory contract emulator only; it does not prove Google Sheets writes, live main-flow wiring, channel delivery, or Phase 2/4 integration. DATA-004 remains open for end-to-end implementation.
+- Next step: create a draft mapping of all 49 reported CRM_Final headers to canonical event/state/derived/optional fields; no physical Sheet change before owner review.
