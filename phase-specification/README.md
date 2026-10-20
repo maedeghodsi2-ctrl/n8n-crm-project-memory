@@ -16,6 +16,7 @@
 6. [Gemini Audit Review](06_GEMINI_AUDIT_REVIEW_2026-10-20.md) — ارزیابی گزارش‌های دریافت‌شده و محدودیت‌های ممیزی فقط‌خواندنی.
 7. [Synthetic Dataset Plan — Draft](07_SYNTHETIC_DATASET_PLAN_DRAFT.md) — طرح مقدماتی دادهٔ مصنوعی 30روزه، روابط و ماتریس سناریوها.
 8. [Owner Goals and Phase Map](08_OWNER_GOALS_AND_PHASE_MAP.md) — اهداف کلی، نقشهٔ فاز 1/2/4 و موارد باز.
+9. [Requirements Traceability and Release Plan](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) — اولویت‌های پیشنهادی، وابستگی‌ها، Gateها و نگاشت هدف به تسک/شواهد.
 
 ## قوانین مهم این پوشه
 
