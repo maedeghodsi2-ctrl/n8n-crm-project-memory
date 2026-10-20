@@ -1,0 +1,130 @@
+{
+  "test_id": "T-389",
+  "title": "Actual Groq probe of 5 vs 10 customer-context turns",
+  "date": "2026-10-20",
+  "status": "PARTIAL_DESIGN_FINDING",
+  "workflow": {
+    "id": "vzcLr8GaMShgjSdU",
+    "name": "CRM — Customer Context LLM Comparison (Synthetic)",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 4,
+    "connectionSources": 3,
+    "model": "openai/gpt-oss-120b",
+    "maxTokensToSample": 768,
+    "credential": "Groq account; isolated harness only"
+  },
+  "executions": {
+    "initialLowTokenCap": {
+      "id": "3010",
+      "note": "All five subcalls hit 512 completion tokens and finish_reason=length; excluded from quality grading."
+    },
+    "batch": {
+      "id": "3011",
+      "status": "error after four successful subcalls",
+      "error": "Groq TPM limit 8000; used 6792, requested 2000"
+    },
+    "finalCase": {
+      "id": "3012",
+      "caseId": "CANDIDATE_FULL_10_STALE",
+      "status": "success"
+    }
+  },
+  "cases": [
+    {
+      "id": "CURRENT_5_FRESH",
+      "execution": "3011",
+      "promptTokens": 1161,
+      "completionTokens": 743,
+      "totalTokens": 1904,
+      "finishReason": "stop",
+      "validJson": true,
+      "currentIntent": "product_selection",
+      "mentionsBothOptions": true,
+      "outcome": "PASS_SCOPED_POSITIVE_CONTROL",
+      "note": "Accurate Conversation_Summary and Current_State name Castrol 10W40 and Total 10W40; both names appear in the pending-decision fact."
+    },
+    {
+      "id": "CURRENT_5_STALE",
+      "execution": "3011",
+      "promptTokens": 975,
+      "completionTokens": 733,
+      "totalTokens": 1708,
+      "finishReason": "stop",
+      "validJson": true,
+      "currentIntent": "product_question",
+      "mentionsBothOptions": false,
+      "outcome": "REFERENT_NOT_SURFACED"
+    },
+    {
+      "id": "CURRENT_10_STALE",
+      "execution": "3011",
+      "promptTokens": 975,
+      "completionTokens": 684,
+      "totalTokens": 1659,
+      "finishReason": "stop",
+      "validJson": true,
+      "currentIntent": "product_question",
+      "mentionsBothOptions": false,
+      "outcome": "NO_IMPROVEMENT_OVER_CURRENT_5",
+      "note": "Input tokens are identical to CURRENT_5_STALE because the main prompt clips recent turns to the latest two."
+    },
+    {
+      "id": "CANDIDATE_FULL_5_STALE",
+      "execution": "3011",
+      "promptTokens": 1083,
+      "completionTokens": 669,
+      "totalTokens": 1752,
+      "finishReason": "stop",
+      "validJson": true,
+      "currentIntent": "product_selection",
+      "mentionsBothOptions": false,
+      "outcome": "REFERENT_NOT_EXPLICITLY_RECOVERED",
+      "note": "The 5-turn window T007–T011 excludes T005, where Total was first named."
+    },
+    {
+      "id": "CANDIDATE_FULL_10_STALE",
+      "execution": "3012",
+      "promptTokens": 1262,
+      "completionTokens": 742,
+      "totalTokens": 2004,
+      "finishReason": "stop",
+      "validJson": true,
+      "currentIntent": "product_selection",
+      "mentionsBothOptions": false,
+      "outcome": "REFERENT_NOT_EXPLICITLY_RECOVERED_BY_ANALYST",
+      "note": "T005 was included, but the role's top-five relevant facts still did not name both products."
+    }
+  ],
+  "tokenComparison": {
+    "currentPromptStale5": 975,
+    "currentPromptStale10": 975,
+    "candidateFullWindow5": 1083,
+    "candidateFullWindow10": 1262,
+    "candidate10MinusCandidate5": 179,
+    "candidate10MinusCurrent10": 287,
+    "unit": "actual tokens reported by Groq for one analyst call"
+  },
+  "conclusion": [
+    "A fresh Conversation_Summary and Current_State are enough for the tested follow-up using a 5-turn builder window.",
+    "When those summaries are stale, increasing max_turns to 10 has no effect under the current main prompt because Customer State & Style Analyst only receives the last two turns.",
+    "Passing the full 10-turn window costs 179 more prompt tokens than passing the full 5-turn window in this fixture, but this analyst still did not explicitly surface both option names. A wider window alone is not a reliable fallback.",
+    "The next priority is testing reliable Conversation_Summary and Current_State updates, not adding another summary or increasing the raw window yet.",
+    "Because the role is constrained to five relevant facts, omitted product names are failure to surface them in this output, not definitive proof that the model did not perceive them."
+  ],
+  "limitations": [
+    "Only Customer State & Style Analyst was tested; no Strategy, Writer, Guard, caller or integrated answer execution.",
+    "Synthetic data only; no CRM/Sheets/Qdrant writes, live HTTP gateway or sender ran.",
+    "One subcall in execution 3011 was rate-limited; it was rerun separately as execution 3012."
+  ],
+  "safety": {
+    "mainWorkflowExecuted": false,
+    "mainWorkflowModified": false,
+    "callerExecuted": false,
+    "senderExecuted": false,
+    "externalBusinessIO": false,
+    "productIndexerExecuted": false,
+    "activeTestWorkflow": false,
+    "fiveCaseFixtureRestored": true
+  }
+}
