@@ -246,6 +246,6 @@ Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READ
 
 ### INDEX-001 — Active Product Indexer must fail closed for missing/invalid mode
 Priority proposal: HIGH / safety blocker for untrusted webhook inputs.  
-Status: KNOWN_ACTIVE_GAP_FROM_STATIC_CODE_REVIEW — no corrective change has been applied.  
-Evidence: active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 is active=true, has a loader fallback default of index, and connects the index branch to HTTP Qdrant1 PUT. Search validators appear in draft but not in the inspected active graph.  
+Status: KNOWN_ACTIVE_GAP_REPRODUCED_IN_ISOLATED_COPY — no corrective change has been applied.  
+Evidence: active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 is active=true, has a loader fallback default of index, and connects the index branch to HTTP Qdrant1 PUT. Search validators appear in draft but not in the inspected active graph. T-393 / Execution 3019 reproduced in an isolated copy of the exact loader source that missing mode and mode=lookup produce operation=index payloads; no endpoint or PUT was invoked.  
 Acceptance after explicit authorization, in an isolated candidate only: missing mode, blank mode, unsupported mode, wrong domain and wrong collection reject before HTTP Qdrant1; explicit product/service mode=search stays on search only; active definition and version remain untouched; no publish/activate or live endpoint execution during test.
