@@ -30,6 +30,16 @@
 - هیچ secret یا payload حساس CRM را داخل مخزن قرار نده.
 - درخواست «فقط GitHub» یعنی هیچ Workflow یا دادهٔ n8n تغییر نکند.
 
+## مشخصات مستقل فاز و تدوین تسک‌ها
+- [phase-specification/README.md](phase-specification/README.md): نقطهٔ شروع مشخصات فاز، جدا از فایل‌های Workflow اجرایی.
+- [اهداف و محدوده](phase-specification/01_SCOPE_AND_GOALS.md): نیازمندی‌های تأییدشده و مواردی که هنوز تأیید مالک را می‌خواهند.
+- [مدل داده و حافظه](phase-specification/02_CUSTOMER_DATA_AND_MEMORY_MODEL.md): حافظهٔ پایدار، خلاصهٔ گفتگو، پیام+پاسخ اخیر و قواعد کمینه‌سازی داده.
+- [Backlog و معیارهای پذیرش](phase-specification/03_TASK_BACKLOG_AND_ACCEPTANCE.md): فهرست تسک‌ها و شرایط تحویل نسخهٔ قابل تست.
+- [پرامپت ممیزی فقط‌خواندنی Gemini/Sheets](phase-specification/04_GEMINI_SHEETS_AUDIT_PROMPT.md): ممیزی ساختار واقعی شیت بدون هیچ تغییر.
+- [تصمیم‌ها و پرسش‌های باز](phase-specification/05_DECISIONS_AND_OPEN_QUESTIONS.md): تفکیک تصمیم‌های قطعی از پیشنهادها و موارد باز.
+
+این پوشه مشخصات زندهٔ فاز است؛ هنوز DRAFT است تا مالک اهداف کامل را اعلام و محدوده را تأیید کند. هیچ Workflow یا شیت عملیاتی در اثر ایجاد آن تغییر نکرده است.
+
 ## فایل‌های کلیدی
 - [CURRENT_STATE.md](CURRENT_STATE.md): وضعیت اکنون و checkpoint.
 - [TEST_INDEX.md](TEST_INDEX.md): دفتر شماره‌گذاری تست‌ها و نگاشتشان به execution ID.
