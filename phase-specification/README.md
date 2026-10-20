@@ -21,6 +21,8 @@
 11. [Live Workflow Read-only Audit](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md) — وضعیت metadata/گراف فازهای 1/2/4 و شکاف‌های اجرایی قابل مشاهده.
 12. [Data Persistence Contract — Draft](12_DATA_PERSISTENCE_CONTRACT_DRAFT.md) — قرارداد پیشنهادی conversation log، customer state، idempotency، delivery و recovery.
 13. [T-391 Synthetic Persistence Harness](13_T391_SYNTHETIC_PERSISTENCE_CONTRACT_HARNESS.md) — طرح/شواهد تست قراردادی در حافظهٔ مصنوعی، بدون I/O.
+14. [CRM_Final to Canonical Field Map — Draft](14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md) — نگاشت پیشنهادی 49 هدر به event/state/derived/optional fields، بدون تغییر شیت.
+15. [T-391 Execution Evidence](../backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json) — خلاصهٔ execution 3017 و assertionهای مصنوعی.
 
 ## قوانین مهم این پوشه
 
