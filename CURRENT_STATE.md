@@ -1,11 +1,10 @@
-## Checkpoint — T-392 passed; active Product Indexer gap remains unresolved (2026-10-20)
+## Checkpoint — T-393 prepared to reproduce the active loader safely (2026-10-20)
 
-- T-392 / Execution 3018: PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT; 14/14 synthetic cases and 51/51 assertions passed. Output reported externalIO=false, realHTTP=false, qdrantWrites=false.
-- Harness M8YKSt2ULoJvviq6 post-run LIVE_VERIFIED: active=false, activeVersionId=null, draft version d6d9c900-760a-4127-8e51-54ac67208017, 3 nodes, no external I/O.
-- Evidence: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json; TEST_INDEX.md; phase-specification/15_T392_INDEXER_MODE_GUARD_HARNESS.md.
-- This only validates the proposed in-memory fail-closed guard. It did not call, modify or fix active Product Indexer HWl3w4iMas70Owsq. Static risk remains: active loader defaults missing mode to index; non-search modes can flow to the PUT route; validators present in draft are absent in active.
-- INDEX-001 remains HIGH/open; do not invoke live Product Indexer webhooks, mode=index route, or HTTP Qdrant1 PUT. Next is a versioned inactive candidate proposal based on an approved active snapshot, with explicit no-write acceptance, before any implementation.
-- T-391 remains PASS_SCOPED in-memory persistence contract only; DATA-004 end-to-end not tested. DATA-006/007 are still open.
+- T-392 PASS_SCOPED synthetic fail-closed guard contract: Execution 3018; 14/14 cases, 51/51 assertions; no HTTP/Qdrant/network calls.
+- Prepared a separate T-393 harness zq98yBnqpyG2hLv1, version bf3a1cf7-6d92-4687-b42f-4634b465a858: inactive, no active version, 4 nodes (Manual Trigger + 3 Code), no external I/O, no prior executions.
+- The test will run an exact 7,537-character copy of Default Data Loader1 code from Product Indexer active version 38f32a65-5c5e-456c-b565-893d197fc7e6 against four synthetic payloads. It does not call the active workflow.
+- T-393 PLANNED_NOT_EXECUTED, expected 4 cases / 24 assertions. Goal is to confirm missing/unsupported mode fall-through behavior and verify explicit search paths; it does not fix INDEX-001.
+- No Product Indexer webhook, HTTP request, Qdrant route, main workflow, Sheets/DataTable write or sender was run.
 
 ---
 
