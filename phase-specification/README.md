@@ -13,7 +13,8 @@
 3. [Task Backlog and Acceptance](03_TASK_BACKLOG_AND_ACCEPTANCE.md) — برنامهٔ تسک‌ها، وابستگی‌ها و شرایط پذیرش نسخهٔ قابل تحویل.
 4. [Gemini Sheet Audit Prompt](04_GEMINI_SHEETS_AUDIT_PROMPT.md) — پرامپت ممیزی فقط‌خواندنی شیت واقعی.
 5. [Decisions and Open Questions](05_DECISIONS_AND_OPEN_QUESTIONS.md) — تصمیم‌های ثبت‌شده و مواردی که هنوز نباید درباره‌شان حدس زد.
-6. [Gemini Audit Review](06_GEMINI_AUDIT_REVIEW_2026-10-20.md) — ارزیابی گزارش دریافت‌شده، محدودیت‌های آن و درخواست تکمیلی فقط‌خواندنی.
+6. [Gemini Audit Review](06_GEMINI_AUDIT_REVIEW_2026-10-20.md) — ارزیابی گزارش‌های دریافت‌شده و محدودیت‌های ممیزی فقط‌خواندنی.
+7. [Synthetic Dataset Plan — Draft](07_SYNTHETIC_DATASET_PLAN_DRAFT.md) — طرح مقدماتی دادهٔ مصنوعی 30روزه، روابط و ماتریس سناریوها.
 
 ## قوانین مهم این پوشه
 
