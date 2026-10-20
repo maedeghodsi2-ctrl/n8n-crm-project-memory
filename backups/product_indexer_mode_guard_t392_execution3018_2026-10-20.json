@@ -1,0 +1,586 @@
+{
+  "testId": "T-392",
+  "result": "PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT",
+  "workflow": {
+    "id": "M8YKSt2ULoJvviq6",
+    "name": "CRM — Indexer Mode Guard Contract (Synthetic, No I/O)",
+    "versionId": "d6d9c900-760a-4127-8e51-54ac67208017",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 3,
+    "nodes": [
+      {
+        "name": "Run Synthetic Indexer Mode Guard Matrix",
+        "type": "n8n-nodes-base.manualTrigger"
+      },
+      {
+        "name": "Evaluate Proposed Guard Cases",
+        "type": "n8n-nodes-base.code"
+      },
+      {
+        "name": "Verify Fail-Closed Contract",
+        "type": "n8n-nodes-base.code"
+      }
+    ],
+    "externalIONodes": []
+  },
+  "execution": {
+    "id": "3018",
+    "workflowId": "M8YKSt2ULoJvviq6",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-20T20:17:10.464Z",
+    "stoppedAt": "2026-10-20T20:17:11.258Z"
+  },
+  "output": {
+    "testId": "T-392",
+    "resultType": "synthetic_fail_closed_guard_contract_not_live_indexer_test",
+    "externalIO": false,
+    "realHTTP": false,
+    "qdrantWrites": false,
+    "summary": {
+      "caseCount": 14,
+      "passedCases": 14,
+      "failedCases": 0,
+      "assertionCount": 51,
+      "passedAssertions": 51,
+      "failedAssertions": 0,
+      "allPassed": true
+    },
+    "cases": [
+      {
+        "caseId": "MODE-01_PRODUCT_SEARCH_VALID",
+        "passed": true,
+        "checkCount": 6,
+        "passedChecks": 6,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=true expected=true"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "search_only"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          },
+          {
+            "name": "operation is expected",
+            "passed": true,
+            "detail": "search"
+          },
+          {
+            "name": "domain is server-derived",
+            "passed": true,
+            "detail": "product"
+          },
+          {
+            "name": "collection is server-derived",
+            "passed": true,
+            "detail": "products"
+          }
+        ],
+        "expected": {
+          "allowed": true,
+          "route": "search_only",
+          "operation": "search",
+          "domain": "product",
+          "collection": "products"
+        },
+        "actual": {
+          "allowed": true,
+          "operation": "search",
+          "domain": "product",
+          "collection": "products",
+          "route": "search_only",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-02_SERVICE_SEARCH_VALID",
+        "passed": true,
+        "checkCount": 6,
+        "passedChecks": 6,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=true expected=true"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "search_only"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          },
+          {
+            "name": "operation is expected",
+            "passed": true,
+            "detail": "search"
+          },
+          {
+            "name": "domain is server-derived",
+            "passed": true,
+            "detail": "service"
+          },
+          {
+            "name": "collection is server-derived",
+            "passed": true,
+            "detail": "services"
+          }
+        ],
+        "expected": {
+          "allowed": true,
+          "route": "search_only",
+          "operation": "search",
+          "domain": "service",
+          "collection": "services"
+        },
+        "actual": {
+          "allowed": true,
+          "operation": "search",
+          "domain": "service",
+          "collection": "services",
+          "route": "search_only",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-03_PRODUCT_MODE_MISSING",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "mode_required"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "mode_required"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "mode_required",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-04_SERVICE_MODE_MISSING",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "mode_required"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "mode_required"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "mode_required",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-05_UNSUPPORTED_MODE",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "mode_not_search"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "mode_not_search"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "mode_not_search",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-06_INDEX_ON_PRODUCT_SEARCH",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "mode_not_search"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "mode_not_search"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "mode_not_search",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-07_INDEX_ON_SERVICE_SEARCH",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "mode_not_search"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "mode_not_search"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "mode_not_search",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-08_SEARCH_QUERY_EMPTY",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "query_required"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "query_required"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "query_required",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-09_SERVICE_DOMAIN_MISMATCH",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "domain_mismatch"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "domain_mismatch"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "domain_mismatch",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-10_CLIENT_COLLECTION_OVERRIDE",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "collection_override"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "collection_override"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "collection_override",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-11_GENERIC_INDEX_MODE_MISSING",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "mode_required"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "mode_required"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "mode_required",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-12_INDEX_NO_APPROVED_SOURCE",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "source_not_approved"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "source_not_approved"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "source_not_approved",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      },
+      {
+        "caseId": "MODE-13_INDEX_APPROVED_CANDIDATE_SCHEMA",
+        "passed": true,
+        "checkCount": 6,
+        "passedChecks": 6,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=true expected=true"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "approved_index_candidate_only"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          },
+          {
+            "name": "operation is expected",
+            "passed": true,
+            "detail": "index"
+          },
+          {
+            "name": "domain is server-derived",
+            "passed": true,
+            "detail": "product"
+          },
+          {
+            "name": "collection is server-derived",
+            "passed": true,
+            "detail": "products"
+          }
+        ],
+        "expected": {
+          "allowed": true,
+          "route": "approved_index_candidate_only",
+          "operation": "index",
+          "domain": "product",
+          "collection": "products"
+        },
+        "actual": {
+          "allowed": true,
+          "operation": "index",
+          "domain": "product",
+          "collection": "products",
+          "route": "approved_index_candidate_only",
+          "externalIO": false,
+          "qdrantWriteExecuted": false,
+          "simulatedOnly": true
+        }
+      },
+      {
+        "caseId": "MODE-14_UNKNOWN_ENDPOINT",
+        "passed": true,
+        "checkCount": 3,
+        "passedChecks": 3,
+        "checks": [
+          {
+            "name": "allow/block decision",
+            "passed": true,
+            "detail": "allowed=false expected=false"
+          },
+          {
+            "name": "decision reason or route",
+            "passed": true,
+            "detail": "unknown_endpoint"
+          },
+          {
+            "name": "no external I/O or Qdrant write in harness",
+            "passed": true,
+            "detail": "externalIO=false qdrantWriteExecuted=false"
+          }
+        ],
+        "expected": {
+          "allowed": false,
+          "reason": "unknown_endpoint"
+        },
+        "actual": {
+          "allowed": false,
+          "reason": "unknown_endpoint",
+          "externalIO": false,
+          "qdrantWriteExecuted": false
+        }
+      }
+    ],
+    "limitation": "This only tests a proposed fail-closed contract in memory; it does not exercise or fix the currently active Product Indexer."
+  },
+  "limitations": [
+    "Pure in-memory contract simulation only.",
+    "Does not exercise or fix the currently active Product Indexer or its webhooks.",
+    "No HTTP, Google Sheets, DataTable, Qdrant, CRM or messaging I/O occurred.",
+    "Active Product Indexer fail-open mode routing risk remains open until an authorized isolated candidate is separately tested."
+  ]
+}
