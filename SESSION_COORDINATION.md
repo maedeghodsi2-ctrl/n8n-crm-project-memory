@@ -1,11 +1,11 @@
-## Current bounded operation — T-392 closed PASS_SCOPED; INDEX-001 remains open (2026-10-20)
+## Current bounded operation — T-393 active loader behavior reproduction (2026-10-20)
 
-- T-392 / Execution 3018 passed 14/14 cases and 51/51 assertions in workflow M8YKSt2ULoJvviq6. This was memory-only contract simulation; externalIO=false; realHTTP=false; qdrantWrites=false.
-- Post-run LIVE_VERIFIED: harness remains inactive, no active version, same draft version d6d9c900-760a-4127-8e51-54ac67208017, 3 nodes / 2 connection sources, no external I/O nodes.
-- Evidence: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json.
-- Active Product Indexer HWl3w4iMas70Owsq remains active and unmodified. Its fail-open mode/default-to-index gap from static code inspection remains HIGH/open.
-- Allowed next operation: draft/read-only reconciliation for an isolated inactive candidate based on the approved active snapshot. No active Indexer webhooks, mode=index calls, HTTP Qdrant1 PUT, publish/activate/edit, or main/Phase 2/Phase 4 execution.
-- T-392 does not close INDEX-001; no external integration was exercised.
+- Status: PREPARED_NOT_EXECUTED.
+- Harness ID zq98yBnqpyG2hLv1; version bf3a1cf7-6d92-4687-b42f-4634b465a858; active=false; activeVersionId=null; 4 Code/Manual Trigger nodes; no external I/O; no prior executions.
+- Source under test: exact Default Data Loader1 source copied from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6. The active workflow itself must not be executed.
+- Allowed: prepare_test_pin_data and test_workflow on this harness only; pin only its Manual Trigger.
+- Forbidden: Product Indexer endpoints/webhooks, mode=index on live route, HTTP Qdrant1 PUT, any write, or changes to active/draft Product Indexer.
+- Expected: 4 cases / 24 assertions. After the run, inspect actual outputs and metadata, save evidence, update records, and read back.
 
 ---
 
