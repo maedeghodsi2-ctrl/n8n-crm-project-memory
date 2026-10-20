@@ -1,11 +1,12 @@
-## Checkpoint — T-391 passed; current data source paths reconciled read-only (2026-10-20)
+## Checkpoint — Product Indexer active mode fail-open risk identified; no live call made (2026-10-20)
 
-- T-391 / Execution 3017: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 12/12 cases, 48/48 assertions, zero failures. Evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
-- Persistence harness 1Qlh7sSD3eaBrbNv remains active=false, activeVersionId=null, draft 2d0911d6-dd94-48ca-9f48-ed702d41c9b7, 3 Code/Manual Trigger nodes, no external I/O. Main workflow was not run.
-- CRM Lookup draft uses Google Sheets Bale_CRM_Test / CRM_Final for CRM retrieval. Product Lookup and Service Lookup route POST requests to the product-search and service-search webhooks.
-- Product Indexer is LIVE_VERIFIED active=true; active version 38f32a65-5c5e-456c-b565-893d197fc7e6 (13 nodes) differs from draft 409272f2-39c5-4dca-a3a8-154cd040533f (15 nodes). The active graph has Qdrant search and an HTTP Qdrant1 PUT route; its Google Sheets product node is disabled. No indexing route was called, and no activation/status change was made.
-- Product/service master source of truth remains unresolved. Qdrant is a retrieval/index path, not a verified authoritative catalog. DATA-007 is now in backlog; mapping draft 14 maps all 49 reported CRM_Final headers.
-- No workflow other than the new synthetic T-391 harness was executed. No Google Sheets/DataTable/CRM/Qdrant I/O or real message occurred. DATA-004 end-to-end remains NOT_TESTED.
+- T-391 synthetic persistence model: Execution 3017, 12/12 cases and 48/48 assertions passed. Evidence artifact is in backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
+- Read-only source audit: CRM Lookup draft loads Bale_CRM_Test / CRM_Final. Product/Service Lookup drafts send POST requests to corresponding search webhooks.
+- Product Indexer is currently active=true, active version 38f32a65-5c5e-456c-b565-893d197fc7e6 (13 nodes) vs draft 409272f2-39c5-4dca-a3a8-154cd040533f (15 nodes).
+- Active Default Data Loader1 defaults missing p.mode / p.operation to index; only exact search uses the search branch; other values flow to the index payload. Active Product/Service Search Webhooks connect directly to the loader; validator nodes are in the newer draft, not the active graph. Product Operation Switch connects index to HTTP Qdrant1 PUT.
+- This is a static source finding only. No Product Indexer endpoint or index route was invoked, no workflow was changed and no Data/Sheet/Qdrant I/O occurred.
+- Next: create/verify a code-only fail-closed mode/domain validation harness and design a separate inactive candidate from the active snapshot. Do not activate/deactivate/edit/publish Product Indexer or run mode=index/HTTP Qdrant1.
+- Product/service master source remains unresolved; DATA-006/007 remain open.
 
 ---
 
