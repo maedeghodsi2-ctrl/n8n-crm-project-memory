@@ -1,9 +1,11 @@
-## Checkpoint — T-392 preflight verified; ready for isolated synthetic run (2026-10-20)
+## Checkpoint — T-392 passed; active Product Indexer gap remains unresolved (2026-10-20)
 
-- Harness M8YKSt2ULoJvviq6 version d6d9c900-760a-4127-8e51-54ac67208017: active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), no external I/O nodes; no prior executions found.
-- T-392 remains PLANNED_NOT_EXECUTED. Planned test is 14 scenarios / 51 assertions in-memory only.
-- No Product Indexer endpoint or Qdrant route has been executed. Active Product Indexer remains active with known potential missing-mode → index fallback; INDEX-001 stays HIGH/open.
-- Run only the synthetic guard harness, inspect assertion output and post-run metadata, then record actual execution ID and case/assertion count. A pass does not fix the live Indexer.
+- T-392 / Execution 3018: PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT; 14/14 synthetic cases and 51/51 assertions passed. Output reported externalIO=false, realHTTP=false, qdrantWrites=false.
+- Harness M8YKSt2ULoJvviq6 post-run LIVE_VERIFIED: active=false, activeVersionId=null, draft version d6d9c900-760a-4127-8e51-54ac67208017, 3 nodes, no external I/O.
+- Evidence: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json; TEST_INDEX.md; phase-specification/15_T392_INDEXER_MODE_GUARD_HARNESS.md.
+- This only validates the proposed in-memory fail-closed guard. It did not call, modify or fix active Product Indexer HWl3w4iMas70Owsq. Static risk remains: active loader defaults missing mode to index; non-search modes can flow to the PUT route; validators present in draft are absent in active.
+- INDEX-001 remains HIGH/open; do not invoke live Product Indexer webhooks, mode=index route, or HTTP Qdrant1 PUT. Next is a versioned inactive candidate proposal based on an approved active snapshot, with explicit no-write acceptance, before any implementation.
+- T-391 remains PASS_SCOPED in-memory persistence contract only; DATA-004 end-to-end not tested. DATA-006/007 are still open.
 
 ---
 
