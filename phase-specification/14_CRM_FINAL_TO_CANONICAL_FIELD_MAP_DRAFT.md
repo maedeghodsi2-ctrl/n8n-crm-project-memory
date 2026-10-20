@@ -126,7 +126,7 @@ The current CRM Lookup draft is inactive (version 3c6909b5-dba0-4b9f-989d-1d3c23
 The Product Lookup draft (version 9e6bb409-6817-4dc2-808e-57a23374ea17, inactive) posts search payloads to the product-search webhook. The Service Lookup draft (version fbeba63d-bd10-4be1-8fd1-b7c3d2f6c17d, inactive) posts to service-search with domain=service. Neither child graph itself exposes a product/service master catalog; they are search gateways, not evidence of the underlying authoritative catalog.
 
 ### Product Indexer active/draft discrepancy and safety boundary
-The Product Indexer workflow reports active=true, activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6 (13 nodes) and current draft versionId=409272f2-39c5-4dca-a3ea-154cd040533f (15 nodes). The active graph includes:
+The Product Indexer workflow reports active=true, activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6 (13 nodes) and current draft versionId=409272f2-39c5-4dca-a3a8-154cd040533f (15 nodes). The active graph includes:
 - A disabled Google Sheets node named Get row(s) in sheet targeting Bale_CRM_Test / product. Because it is disabled, it is not evidence that this sheet node currently supplies indexing inputs.
 - An active HTTP Gemini embedding node.
 - Qdrant search through HTTP Qdrant Product Search.
