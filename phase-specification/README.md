@@ -20,6 +20,7 @@
 10. [Phase 1 Test Status and Next Matrix](10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md) — نگاشت تست‌های قدیمی به A–F، شکاف‌های باز، موارد مسدود و قدم بعدی بدون تکرار PASSهای قبلی.
 11. [Live Workflow Read-only Audit](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md) — وضعیت metadata/گراف فازهای 1/2/4 و شکاف‌های اجرایی قابل مشاهده.
 12. [Data Persistence Contract — Draft](12_DATA_PERSISTENCE_CONTRACT_DRAFT.md) — قرارداد پیشنهادی conversation log، customer state، idempotency، delivery و recovery.
+13. [T-391 Synthetic Persistence Harness](13_T391_SYNTHETIC_PERSISTENCE_CONTRACT_HARNESS.md) — طرح/شواهد تست قراردادی در حافظهٔ مصنوعی، بدون I/O.
 
 ## قوانین مهم این پوشه
 
