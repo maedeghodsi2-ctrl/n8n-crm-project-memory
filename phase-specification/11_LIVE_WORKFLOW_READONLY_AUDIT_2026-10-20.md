@@ -66,3 +66,16 @@
 ## 7. نتیجهٔ ایمنی
 
 این یک بازبینی metadata/graph است. هیچ workflow اجرا/ویرایش/publish/unpublish نشده؛ هیچ Sheet، DataTable، CRM، Qdrant یا منبع بیرونی خوانده/نوشته نشده؛ هیچ پیام واقعی ارسال نشده است.
+
+
+## 8. Related lookup and Product Indexer source path — read-only update (2026-10-20)
+
+Additional live definition reads clarified the data path:
+- CRM Lookup workflow gYngKOS3UiiGj9l2 is inactive, four nodes, no active version. Load CRM Records is configured for Bale_CRM_Test / CRM_Final; its connected path is Prepare CRM Lookup → Load CRM Records → Parse CRM Results.
+- Product Lookup workflow Sos2bwKzNFh1Bnoq and Service Lookup workflow gONgzHHGqdCHDDge are inactive child graphs with HTTP POST search gateways to the product-search and service-search webhooks.
+- Product Indexer HWl3w4iMas70Owsq is currently active=true, activeVersionId 38f32a65-5c5e-456c-b565-893d197fc7e6 (13 nodes); draft is 409272f2-39c5-4dca-a3ea-154cd040533f (15 nodes). The active graph contains a disabled Google Sheets node targeting Bale_CRM_Test / product; this node is not the active source path. The active graph includes Qdrant search plus a connected HTTP Qdrant1 PUT route to products/points via Product Operation Switch.
+- No Product Indexer route was invoked. No indexing mode, HTTP request, Qdrant write, Google Sheets read/write, or workflow edit/activation occurred in this source audit.
+
+**Safety observation:** Product Indexer is currently active despite the test-phase expectation that no indexing/write route be exercised. Its current activation state was read, not changed. The active PUT route must remain uninvoked; any change to activation is outside this read-only step and the existing restriction against altering Product Indexer.
+
+**Unresolved:** the authoritative master source and field contract for products/services remain unknown. Search gateways and Qdrant demonstrate a retrieval path, not the master record lifecycle.
