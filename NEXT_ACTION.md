@@ -1,15 +1,15 @@
-## اولویت ایمنی فعلی — Product Indexer active mode fail-open؛ فقط طراحی candidate ایزوله (2026-10-20)
+## اولویت ایمنی فعلی — T-392: ماتریس قراردادی fail-closed در هارنس جدا (2026-10-20)
 
-T-391 موفق شد: Execution 3017، 12/12 case و 48/48 assertion برای مدل persistence مصنوعی. در بازبینی source-path، خطر مهم‌تری مشاهده شد:
+بازبینی فقط‌خواندنی نشان داد Product Indexer روی n8n فعال است و نسخهٔ active از loader مقدار index را در نبود mode انتخاب می‌کند؛ شاخهٔ index به HTTP Qdrant1 PUT متصل است. این یک gap ایمنی محتمل در ورودی mode است. هیچ webhook یا PUT اجرا نشده و Product Indexer تغییری نکرده است.
 
-- Product Indexer روی n8n فعلاً active=true است؛ activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6 و draftVersion=409272f2-39c5-4dca-a3a8-154cd040533f با هم متفاوت‌اند.
-- در Code node نسخهٔ فعال، mode خالی از p.mode / p.operation مقدار پیش‌فرض index می‌گیرد؛ شاخهٔ search فقط برای مقدار دقیق search اجرا می‌شود و بقیه به ساخت payload index می‌روند.
-- Product Search Webhook و Service Search Webhook در active graph مستقیم به loader متصل‌اند، validatorهای draft در active نیستند؛ Product Operation Switch شاخهٔ index را به HTTP Qdrant1 PUT وصل می‌کند. این بررسی فقط از روی code/graph بود؛ هیچ webhook یا PUT اجرا نشد.
-- درخواست‌های معمول Product Lookup و Service Lookup صریحاً mode=search می‌فرستند؛ بااین‌حال mode خالی/نامعتبر باید fail-closed شود. source-of-truth کاتالوگ نیز هنوز حل نشده است.
+**T-392 وضعیت:** PLANNED / PREPARED_NOT_EXECUTED.  
+**هارنس جدا:** M8YKSt2ULoJvviq6، نسخهٔ draft d6d9c900-760a-4127-8e51-54ac67208017، غیرفعال، 3 node، فقط Manual Trigger و Code.  
+**اقدام بعدی:** فقط همین هارنس synthetic را در test mode اجرا کن؛ trigger Run Synthetic Indexer Mode Guard Matrix. هیچ Product Indexer endpoint، Webhook، main workflow، HTTP Qdrant1 یا mode=index واقعی فراخوانی نشود.
 
-**اقدام بعدی واحد:** آماده‌سازی یک harness کد-فقط و بدون I/O برای قرارداد validation fail-closed و سناریوهای mode/domain; سپس طراحی candidate جداگانه بر اساس active snapshot به‌صورت غیرفعال/منتشرنشده. Product Indexer فعال را ویرایش یا فعال/غیرفعال نکن؛ هیچ endpoint، mode=index یا HTTP Qdrant1 PUT فراخوانی نشود. این خطر و محدودیت‌ها در 11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md و backlog INDEX-001 ثبت شده‌اند.
-
-DATA-006/007 نیز برای نگاشت 49 هدر CRM_Final و تعیین منبع حقیقت Product/Service باز هستند. هیچ شیت یا workflowی به‌واسطهٔ این بازبینی تغییر نکرده است.
+- هدف مورد انتظار: 14 مورد و 51 assertion دربارهٔ mode اجباری، domain/collection، query خالی، search path، approved ingestion contract و unknown endpoint.
+- PASS نتیجهٔ قرارداد مصنوعی است، نه رفع باگ نسخهٔ فعال. INDEX-001 همچنان باز می‌ماند تا candidate جداگانه و اصلاح مجاز آماده شود.
+- Product Indexer همچنان active است و من آن را تغییر نداده‌ام. source-of-truth واقعی Product/Service نیز همچنان باز است.
+- T-391 فقط PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION بود؛ DATA-004 live persistence هنوز NOT_TESTED است.
 
 ---
 
