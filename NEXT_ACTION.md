@@ -1,14 +1,14 @@
-## اولویت فعلی — T-393: بازتولید رفتار loader فعال در هارنس فقط‌کد و بدون I/O (2026-10-20)
+## اولویت فعلی — طراحی راهکار fail-closed برای INDEX-001 بدون تغییر نسخهٔ فعال (2026-10-20)
 
-T-392 با Execution 3018 و 14/14 case، 51/51 assertion PASS شد؛ این فقط قرارداد پیشنهادی fail-closed را در حافظه تأیید کرد و INDEX-001 را نبست.
+**T-393 PASS_SCOPED:** Execution 3019، 4/4 سناریو و 24/24 assertion موفق شد. کپی دقیق کد Loader نسخهٔ فعال، در هارنس Code-only و با دادهٔ مصنوعی، نشان داد ورودی بدون mode و mode=lookup هر دو خروجی operation=index می‌سازند. جست‌وجوی صریح product/service درست روی operation=search باقی ماند. هیچ HTTP/Qdrant/I/O اجرا نشد.
 
-**اقدام بعدی:** اجرای T-393 در هارنس zq98yBnqpyG2hLv1. این هارنس کپی دقیق کد Default Data Loader1 از active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 را با چهار payload ساختگی اجرا می‌کند؛ هیچ HTTP، Webhook یا Qdrant node ندارد. انتظار 4 case / 24 assertion است.
+این نتیجه ریسک نسخهٔ فعال را تأیید می‌کند، اما آن را رفع نمی‌کند. Product Indexer همچنان active=true است و نسخهٔ فعال نباید تحت این کار تغییر کند.
 
-تست باید مشخص کند آیا mode خالی و mode=lookup واقعاً payload با operation=index تولید می‌کنند و آیا search معتبر محصول/سرویس به search branch می‌رود. اجرای تست به هیچ endpoint زنده‌ای دست نمی‌زند.
+**اقدام بعدی:** تهیهٔ طرح patch/candidate غیرفعال از snapshot کامل active version با validatorهای fail-closed پیش از loader، reject کردن mode خالی/ناشناخته و اعتبارسنجی domain/collection؛ سپس نوشتن معیار تست candidate که اثبات کند هیچ ورودی نامعتبر به HTTP Qdrant1 PUT نمی‌رسد. فعلاً فقط طرح و مقایسهٔ static؛ هیچ تغییر در active/draft Product Indexer یا اجرای endpoint مجاز نیست.
 
-- سند طرح: phase-specification/16_T393_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION.md
-- Product Indexer همچنان active و untouched است؛ هیچ mode=index یا Qdrant PUT روی live path فراخوانی نشود.
-- T-392، T-391 و سایر PASSهای scoped را تکرار نکن.
+- Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json
+- T-392: 14/14 case، 51/51 assertion PASS در قرارداد پیشنهادی؛ T-393 اکنون رفتار کد فعلی را بازتولید کرد. هر دو بدون I/O.
+- INDEX-001 remains HIGH/open until a separately authorized isolated candidate is tested.
 - DATA-006/007 و DATA-004 end-to-end همچنان باز هستند.
 
 ---
