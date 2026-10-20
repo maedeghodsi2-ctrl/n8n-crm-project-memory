@@ -1,3 +1,14 @@
+## T-389 — actual LLM context window probe (PARTIAL_DESIGN_FINDING; 2026-10-20)
+
+- Isolated workflow `vzcLr8GaMShgjSdU`, inactive/unpublished, 4 nodes / 3 connection sources. Model: Groq `openai/gpt-oss-120b`. Test data were synthetic only. Evidence: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`.
+- Fresh-summary 5-turn positive control: 1,161 prompt tokens / 743 completion tokens, valid JSON; the analyst surfaced the current decision between Castrol 10W40 and Total 10W40.
+- Stale-summary current prompt, configured 5 and 10: 975 prompt tokens in both; neither output surfaced both options because the current role prompt sends only the latest two turns.
+- Candidate full window, stale summary: 5 turns used 1,083 prompt tokens; 10 turns used 1,262 (+179). The analyst still omitted both product names from its top-five relevant facts in the 10-turn candidate, even though T005 was in that prompt.
+- Conclusion: keep 5 as baseline only with reliable rolling "Conversation_Summary" and "Current_State". No evidence that increasing max_turns alone fixes stale context; next test summary rollover/update after successful delivery and a stale-summary negative control. Do not add a third summary field yet.
+- Execution 3011 was rate-limited on the fifth subcall; it was completed separately in 3012. Execution 3010 hit the 512 completion-token cap and is excluded from quality grading. Main workflow, callers, senders and data-write paths were not executed.
+
+---
+
 ## T-388 — customer context window 5 vs 10 (PASS_SCOPED_CONTEXT_SHAPE_AND_PROJECTION; 2026-10-20)
 
 - Inactive no-I/O harness `CAfDOOECfyg9IkTc`; executions 3008 and 3009 passed the structural/projection assertions using the exact current main `Build Customer Context` code.
