@@ -79,3 +79,16 @@ Additional live definition reads clarified the data path:
 **Safety observation:** Product Indexer is currently active despite the test-phase expectation that no indexing/write route be exercised. Its current activation state was read, not changed. The active PUT route must remain uninvoked; any change to activation is outside this read-only step and the existing restriction against altering Product Indexer.
 
 **Unresolved:** the authoritative master source and field contract for products/services remain unknown. Search gateways and Qdrant demonstrate a retrieval path, not the master record lifecycle.
+
+
+## 9. Safety gap in active Product Indexer mode routing — static/read-only finding
+
+**Severity:** HIGH — fail-closed input validation gap from the current active graph and Code node text. This is a static inspection, not an endpoint execution.
+
+- Current active version: 38f32a65-5c5e-456c-b565-893d197fc7e6; workflow active=true. Draft version 409272f2-39c5-4dca-a3a8-154cd040533f is different and has 15 nodes versus 13 in the active graph.
+- In the active Default Data Loader1 code, line 4 sets mode to String(p.mode || p.operation || "index").trim().toLowerCase(). It branches to search only when mode equals search; the later code constructs operation=index for other modes. Thus a missing/unknown mode appears to fall through into the index payload rather than returning a fail-closed validation error.
+- The active graph directly connects Product Search Webhook and Service Search Webhook to Default Data Loader1; the two validator nodes seen in the newer draft are absent from the active graph.
+- Product Lookup and Service Lookup child definitions currently send explicit mode=search, so their normal request shape is explicit. This does not protect against malformed/manual requests to the active Webhooks.
+- The active Product Operation Switch connects the index operation to HTTP Qdrant1 PUT at the products/points endpoint. No request or Qdrant write was made during this inspection.
+
+**Boundary:** do not invoke any Product Indexer webhook with missing/invalid mode, do not run mode=index, and do not execute the HTTP Qdrant1 PUT route. Do not change active status or publish/edit Product Indexer under the current restrictions. Before any implementation, prepare a versioned isolated candidate from the active snapshot, add fail-closed mode/domain validation, and prove missing/unknown mode never reaches a Qdrant write, while normal product/service search stays search-only.
