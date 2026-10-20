@@ -1,11 +1,9 @@
-## Current bounded operation — T-392 synthetic fail-closed guard contract (2026-10-20)
+## Current bounded operation — T-392 ready for one isolated synthetic run (2026-10-20)
 
-- Status: PLANNED / PREPARED_NOT_EXECUTED.
-- Harness ID M8YKSt2ULoJvviq6, draft version d6d9c900-760a-4127-8e51-54ac67208017, active=false, activeVersionId=null; 3 nodes, Manual Trigger + 2 Code nodes only.
-- Allowed: prepare_test_pin_data and test_workflow on this harness only; verify exact execution and post-run metadata; document result.
-- Forbidden: Product Indexer HWl3w4iMas70Owsq endpoints, missing/invalid-mode webhooks, mode=index calls to any live webhook, HTTP Qdrant1 PUT/upsert, active/draft Product Indexer changes, main workflow, Phase 2, Phase 4, Sheets/DataTable writes or actual senders.
-- The test contains literal modes only as in-memory JSON fixtures and must not dispatch or call a live route.
-- After run, append execution evidence and update TEST_INDEX / SESSION_LOG / CURRENT_STATE / NEXT_ACTION; leave INDEX-001 open because this is proposed-contract simulation only.
+- Pre-run LIVE_VERIFIED: workflow M8YKSt2ULoJvviq6, version d6d9c900-760a-4127-8e51-54ac67208017, inactive, no active version, 3 Manual Trigger/Code nodes, no external I/O, no earlier executions.
+- Planned Test ID T-392, 14 cases / 51 intended assertions. Allowed: prepare_test_pin_data and test_workflow on this harness only; pin only the Manual Trigger with [{"json":{}}].
+- Forbidden: any call to Product Indexer HWl3w4iMas70Owsq or its webhooks; any live mode=index call or Qdrant PUT; main/Phase 2/Phase 4, Sheets/DataTable/CRM writes, or real senders.
+- After execution: inspect Verify Fail-Closed Contract output, all failed assertions, post-run graph/version/activity, then save evidence and read back the records.
 
 ---
 
