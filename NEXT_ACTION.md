@@ -1,14 +1,15 @@
-## اولویت فعلی — ماتریس نیازمندی و ترتیب تحویل تعریف شد (2026-10-20)
+## اولویت فعلی — آماده‌سازی آزمون state rollover بدون تکرار PASSهای قبلی (2026-10-20)
 
-سند مرجع جدید phase-specification/09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md اهداف را به priorityهای پیشنهادی، task IDs، معیار پذیرش، Gateهای Phase 1/2/4 و test evidence map وصل می‌کند. backlog نیز با تسک‌های مستقل برای failure reconciliation، data minimization/business isolation، Telegram/Instagram، خروجی تحلیل Phase 2 و mapping/consent پیام‌های Phase 4 تکمیل شده است.
+تطبیق اسنادی با ANSWER_SYSTEM_COMPLETION_ROADMAP.md و TEST_INDEX.md انجام شد. T-388 پوشش ساختاری 5/10 را به‌صورت scoped انجام داده و T-390 نیز resolution/clarification را برای چند نمونه نشان داده است؛ این‌ها نباید بی‌دلیل تکرار شوند. T-389، در مقابل، نشان می‌دهد خلاصه و Current_State کهنه می‌تواند گزینه‌های مهم را از projectionهای واقعی Agent حذف کند.
 
-**اقدام بعدی واحد:** بازبینی ماتریس و تبدیل acceptanceهای Phase 1 MUST به test matrix دقیق در harness ایزوله؛ در ابتدا فقط بررسی read-only از task/test evidence موجود و طراحی fixture انجام شود. قبل از اجرای هر تست، NEXT_ACTION و TEST_INDEX را مطابق AI_RULES هماهنگ کن و PASSهای قبلی را تکرار نکن.
+**سند ماتریس:** phase-specification/10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md  
+**اقدام بعدی واحد:** بررسی read-only harnessها و artifactهای موجود برای یک آزمون design-first از Conversation_Summary / Current_State rollover بعد از پاسخ موفق؛ اگر harness no-I/O امن موجود نیست، ابتدا طراحی آن را تکمیل کن و اجرا نکن. هیچ parent caller، sender، main workflow یا مسیر Sheets/CRM/Qdrant واقعی اجرا نشود.
 
-- Qdrant ابتدا با benchmark موجود/باقیمانده تکمیل شود؛ SQL فقط در صورت مزیت اندازه‌گیری‌شده.
-- connector contract چندکاناله جزو هسته است؛ Telegram/Instagram به‌صورت rollout جداگانه و با mock و acceptance اختصاصی.
-- Phase 2 فقط پس از commit دادهٔ Phase 1؛ Phase 4 پذیرش مستقل برای خرید حضوری/آنلاین و message delivery دارد.
-- اهداف عددی latency/cost هنوز تعیین نشده‌اند؛ baseline واقعی باید ثبت شود، نه اینکه عدد حدسی انتخاب شود.
-- هیچ workflow، Sheet یا پیام واقعی در این به‌روزرسانی تغییر نکرده/اجرا نشده است؛ این مرحله فقط مستندات را به‌روز می‌کند.
+- R-276 همچنان PARTIAL؛ caller parent فقط بعد از وجود mock/isolation امن.
+- R-278 همچنان BLOCKED تا منبع و schema مجاز غیر Product/Service فراهم شود.
+- Gate 10/AS-10 و AS-12 جزئیات باقیمانده دارند؛ از artifact-level dedup برای حذف تست تکراری استفاده کن.
+- T-391 هنوز اجرا نشده؛ Test ID فقط پس از آمادگی پیش‌شرط و همگام‌سازی TEST_INDEX ثبت می‌شود.
+- این اقدام صرفاً برنامه‌ریزی و read-only بوده است؛ هیچ Workflow یا Sheet تغییر نکرده است.
 
 ---
 
