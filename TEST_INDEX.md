@@ -1,3 +1,14 @@
+## T-390 — recent reference stability, 5 vs 10 (PASS_SCOPED_RECENT_WINDOW_VALUE_WITH_SAFE_CLARIFICATION; 2026-10-20)
+
+- Inactive synthetic workflow `MKfXWXvbp8WydcLL`, final accepted Execution 3016. Evidence: `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json`.
+- Current prompt projection (last two turns only) asked for clarification because the alternative service was no longer visible.
+- With the five-exchange window, where T002 explicitly mentions both `معاینه فنی` and `کارشناسی رنگ`, actual Groq resolved «اون یکی» to `کارشناسی رنگ` and cited T002.
+- When the comparison was outside the five-exchange window, actual Groq asked for clarification. When the older comparison was included in the ten-exchange case (T001–T006), the model still asked for clarification after six intervening exchanges. This is safe behavior; 10 turns is not a guarantee of reference recovery.
+- Decision: **retain the recent window**, distinct from durable customer memory and rolling conversation summary. Baseline is 5 completed customer/assistant exchanges; use 10 only as an evaluated alternative and ask clarification when uncertain.
+- Usage for the four resolver calls: 603 / 894 / 640 / 869 actual tokens per call. No parent, sender, external business I/O or writes ran. Main workflow remains inactive/unpublished.
+
+---
+
 ## T-389 — actual LLM context window probe (PARTIAL_DESIGN_FINDING; 2026-10-20)
 
 - Isolated workflow `vzcLr8GaMShgjSdU`, inactive/unpublished, 4 nodes / 3 connection sources. Model: Groq `openai/gpt-oss-120b`. Test data were synthetic only. Evidence: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`.
