@@ -1,65 +1,14 @@
-## Checkpoint — T-391 synthetic persistence contract passed; canonical mapping is next (2026-10-20)
+## Checkpoint — T-391 passed; current data source paths reconciled read-only (2026-10-20)
 
-- T-391 / Execution 3017: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 12/12 synthetic cases and 48/48 assertions passed.
-- Verified lifecycle behavior: confirmed delivery commits summary/facts; duplicate inbound does not create a second row or simulated delivery; inferred preferences do not override explicit ones; explicit conflict retains old provenance; failed/unknown/pending delivery does not commit delivered state; confirmed delivery with persistence failure recovers via persistence-only retry; business isolation and null/empty/zero/false semantics are preserved.
-- Post-test read-back LIVE_VERIFIED: harness ID 1Qlh7sSD3eaBrbNv remains active=false, activeVersionId=null, draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7, 3 nodes, no external I/O.
-- Evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json and TEST_INDEX.md.
-- Limitation: pure in-memory contract emulator; DATA-004 end-to-end and Google Sheets persistence are NOT_TESTED. Main bale_crm 2, Phase 2, Phase 4, Product Indexer, Sheets/DataTable, Qdrant and send paths were not executed.
-- Next: map all 49 reported CRM_Final headers to proposed canonical event/state/derived/optional fields and identify exact source-of-truth gaps, without changing Sheet/workflow.
-
----
-
-## Checkpoint — live graph audit found missing persistence and dispatch paths (2026-10-20)
-
-- Read-only n8n graph inspection confirmed main bale_crm 2 draft c1c3005f-04cf-4aa6-9300-ceb612318b74 inactive, activeVersionId=null, 72 nodes; Google Sheets node inventory shows only Load Business Profile and Load Customer State, with no visible turn/state write node and no outbound sender node.
-- Phase 2 draft ed260c89-1dfc-42c9-a27c-17d905baad4b inactive, 20 nodes. Build Data Adapter Contract (No I/O) ends the visible analysis path; Prepare Phase 2 History Record / IF History Record Ready? / Persist Phase 2 Analysis History upsert are disconnected; main graph does not call Phase 2.
-- Phase 4 draft 585bf818-dff3-4b44-ac9c-1367c810912e inactive, 148 nodes. It includes 23 DataTable nodes and schedule/safety branches; no outbound sender node was found in the inspected node inventory. No full workflow run was attempted due to potential DataTable mutations.
-- Added phase-specification/11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md and updated backlog / release docs. Next: define Conversation_Log/Customer_State persistence contract and no-I/O synthetic harness for append/update/idempotency, summary rollover and delivery outcomes.
-- No workflow execution, workflow mutation, publish/unpublish, Sheets/DataTable/CRM/Qdrant I/O or message send occurred during this read-only inspection.
+- T-391 / Execution 3017: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 12/12 cases, 48/48 assertions, zero failures. Evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
+- Persistence harness 1Qlh7sSD3eaBrbNv remains active=false, activeVersionId=null, draft 2d0911d6-dd94-48ca-9f48-ed702d41c9b7, 3 Code/Manual Trigger nodes, no external I/O. Main workflow was not run.
+- CRM Lookup draft uses Google Sheets Bale_CRM_Test / CRM_Final for CRM retrieval. Product Lookup and Service Lookup route POST requests to the product-search and service-search webhooks.
+- Product Indexer is LIVE_VERIFIED active=true; active version 38f32a65-5c5e-456c-b565-893d197fc7e6 (13 nodes) differs from draft 409272f2-39c5-4dca-a3a8-154cd040533f (15 nodes). The active graph has Qdrant search and an HTTP Qdrant1 PUT route; its Google Sheets product node is disabled. No indexing route was called, and no activation/status change was made.
+- Product/service master source of truth remains unresolved. Qdrant is a retrieval/index path, not a verified authoritative catalog. DATA-007 is now in backlog; mapping draft 14 maps all 49 reported CRM_Final headers.
+- No workflow other than the new synthetic T-391 harness was executed. No Google Sheets/DataTable/CRM/Qdrant I/O or real message occurred. DATA-004 end-to-end remains NOT_TESTED.
 
 ---
 
-## Checkpoint — Phase 1 test crosswalk prepared; next gap is state rollover (2026-10-20)
-
-- Crosswalked the existing A–F test inventory against accepted evidence and T-388/T-389/T-390 in phase-specification/10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md.
-- Avoid repeat runs for T-384–T-386 variants already covered unless artifact review identifies a materially different assertion. T-388 closes only scoped 5/10 window structure; T-390 closes only scoped reference resolution/clarification cases.
-- T-389 points to stale Conversation_Summary / Current_State as a high-value residual. Proposed next step is a design-first isolated state-rollover test; T-391 has not been executed or assigned by a live run.
-- R-276 remains PARTIAL, R-278 BLOCKED, Gate 10/AS-10 and AS-12 PARTIAL. Do not run parent callers or a full integrated workflow via live gateways.
-- No n8n workflow, Google Sheet, Qdrant or sender was changed or executed in this crosswalk update.
-
----
-
-## Checkpoint — requirements traceability and release gates expanded (2026-10-20)
-
-- Added phase-specification/09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md mapping owner-confirmed product goals to proposed priorities, tasks, test evidence and release gates.
-- Expanded backlog with CHN-002/003, PH2-002/003, PH4-002/003, DATA-005 and SEC-001.
-- Proposed Phase 1 MUST covers multi-business isolation, evidence-grounded multi-part answers, tone and state adaptation, three-layer customer context, safe persistence/idempotency, Qdrant retrieval/Guard, token/latency measurement, channel-neutral adapter contract and isolated regression/handoff.
-- Phase 2 and Phase 4 remain separate gated workflows with their own acceptance; owner-reported n8n state is not independently verified here.
-- SQL remains conditional on measurable benchmark gains after Qdrant; Telegram/Instagram connector rollout order stays open; Phase 3 remains undefined.
-- All writes in this checkpoint were to GitHub documentation. No n8n workflow, Google Sheet, index or sender was modified or executed.
-
----
-
-## Checkpoint — owner goals broadened; phase map documented (2026-10-20)
-
-- Recorded the owner's core expectations in phase-specification/08_OWNER_GOALS_AND_PHASE_MAP.md: generic multi-business CRM, evidence-grounded comprehensive answers, customer-appropriate tone, state-aware responses, essential Google Sheets state/history updates, Qdrant completion followed by optional SQL evaluation, and per-agent / whole-turn token-latency-quality optimization.
-- Recorded Phase 2 as a separate deeper-analysis workflow intended to start after Phase 1 completes and records data; outputs should improve subsequent customer answers.
-- Recorded Phase 4 as predefined purchase-followup messages for online/in-person purchases with configurable inputs. The owner says this has been added to n8n and is starting, but current live structure was not independently read in this session.
-- Target channels include Telegram, Instagram and future channels; rollout order open. Phase 3 remains undefined.
-- Added task candidates GEN-001, ANS-006, TONE-001, STATE-001, DATA-004, RET-001, CHN-001, PERF-001, PH2-001, PH4-001, AI-CO-001.
-- Created no Sheets rows/tabs and made no n8n workflow changes. GitHub documentation only.
-
----
-
-## Checkpoint — Gemini audit reconciled; synthetic dataset plan drafted (2026-10-20)
-
-- Based on the owner's third Gemini report, recorded 49 headers in CRM_Final; the prior Sheet1 mention was erroneous and no separate Sheet1 tab exists in the file as reported.
-- Date-time offset +03:30 is observed only in sample values; Last_Purchase_Date and Last_Service_Date are date-only.
-- Duplicate scan was sample-only, and total rows/full-column quality were not verified. DATA-001 remains PARTIAL, not PASS.
-- Added a draft 30-day synthetic dataset plan in phase-specification/07_SYNTHETIC_DATASET_PLAN_DRAFT.md. It is logical design only, not permission to create/write live Sheets or alter n8n.
-- Next: reconcile the dataset plan with the owner's complete phase goals; settle Must/Should/Future, vertical, sources of truth, isolation and test-size after scope confirmation.
-
----
 ## اصلاح جهت فاز — دادهٔ آزمایشی، نه schema نهایی (2026-10-20)
 
 - مالک روشن کرد شیت‌های فعلی فقط برای فراهم‌کردن دادهٔ اولیهٔ تست ساخته شده‌اند؛ نباید schema نهایی از روی آن‌ها فرض شود.
