@@ -88,3 +88,8 @@
 - Telegram/Instagram connector rollout مرحله‌ای است؛ adapter contract از Phase 1 لازم است ولی ترتیب اتصال واقعی باز می‌ماند.
 - SQL تصمیم مشروط است و فقط پس از benchmark Qdrant اضافه می‌شود. Phase 3 تعریف نشده.
 - هدف‌های عددی latency و cost تا ثبت baseline و شناخت سقف provider جعل نمی‌شوند.
+
+
+## 8. فاصلهٔ اجرایی draft با اهداف persistence/delivery
+
+بازبینی فقط‌خواندنی فعلی نشان می‌دهد draft اصلی 72-node در حالی دو Google Sheets node با هدف load کردن profile/state دارد که مسیر قابل مشاهده‌ای برای append کردن turn، update کردن Customer_State یا ارسال پاسخ ندارد. Workflow Phase 2 در main فراخوانی نمی‌شود و مسیر history persistence آن disconnected است؛ Phase 4 صف/safety DataTable دارد ولی sender node در inventory دیده نشد. به‌جای ادعای تکمیل این اهداف، gap را در [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md) ثبت کرده‌ایم. تغییر اجرایی بعد از قرارداد داده و harness ایزوله انجام می‌شود.
