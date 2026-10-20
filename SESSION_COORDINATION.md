@@ -1,10 +1,11 @@
-## Closed operation — T-391 synthetic persistence contract matrix (2026-10-20)
+## Current bounded operation — T-392 synthetic fail-closed guard contract (2026-10-20)
 
-- Status: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; Execution 3017; 12/12 cases and 48/48 assertions passed.
-- Harness 1Qlh7sSD3eaBrbNv remains inactive with activeVersionId=null and draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7; post-run graph remains 3 nodes / 2 connection sources and contains no external I/O.
-- Evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json; TEST_INDEX.md; SESSION_LOG.md.
-- T-391 is closed only for the synthetic in-memory contract model; it does not close DATA-004 end-to-end and does not validate the main workflow or Google Sheets.
-- Next bounded operation: draft/validate the canonical field map for 49 reported CRM_Final headers. No Sheet or workflow change is authorized by this test.
+- Status: PLANNED / PREPARED_NOT_EXECUTED.
+- Harness ID M8YKSt2ULoJvviq6, draft version d6d9c900-760a-4127-8e51-54ac67208017, active=false, activeVersionId=null; 3 nodes, Manual Trigger + 2 Code nodes only.
+- Allowed: prepare_test_pin_data and test_workflow on this harness only; verify exact execution and post-run metadata; document result.
+- Forbidden: Product Indexer HWl3w4iMas70Owsq endpoints, missing/invalid-mode webhooks, mode=index calls to any live webhook, HTTP Qdrant1 PUT/upsert, active/draft Product Indexer changes, main workflow, Phase 2, Phase 4, Sheets/DataTable writes or actual senders.
+- The test contains literal modes only as in-memory JSON fixtures and must not dispatch or call a live route.
+- After run, append execution evidence and update TEST_INDEX / SESSION_LOG / CURRENT_STATE / NEXT_ACTION; leave INDEX-001 open because this is proposed-contract simulation only.
 
 ---
 
