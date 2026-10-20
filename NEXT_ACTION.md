@@ -1,3 +1,13 @@
+## اولویت فعلی — ممیزی شیت و تکمیل مشخصات فاز (2026-10-20)
+
+**اقدام بعدی واحد:** پرامپت فقط‌خواندنی موجود در `phase-specification/04_GEMINI_SHEETS_AUDIT_PROMPT.md` را به Gemini متصل به Google Sheets بده و گزارش ساختار تب‌ها/هدرها/کلیدها/تکرارها را برگردان. هیچ سلول، تب یا ساختار شیتی را ویرایش نکن.
+
+- مشخصات جدا از Workflowهای اجرایی ثبت شده‌اند: `phase-specification/README.md`.
+- تسک `DATA-001` منتظر گزارش Gemini است؛ `DATA-002` تا تعیین منبع حقیقت و mapping نهایی مسدود می‌ماند.
+- پس از دریافت گزارش، مدل canonical داده و backlog نهایی را با واقعیت شیت تطبیق می‌دهیم و از مالک برای موارد باز تأیید می‌گیریم.
+- تا آن زمان: نه شیت live را تغییر بده، نه Customer_State/Conversation_Log جدید بساز، نه workflow اصلی را اجرا/منتشر کن. ابزار خواندن زندهٔ n8n در این نوبت timeout داد؛ وضعیت زندهٔ فعلی با این مرحله تأیید نشد.
+
+---
 ## Latest decision — T-390 confirms value of recent conversation context (2026-10-20)
 
 - The owner clarified the purpose of the recent window: preserve conversational continuity for references like “اون یکی” in addition to durable customer memory gathered across the conversation. Keep it; do not remove it.
