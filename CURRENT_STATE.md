@@ -1,3 +1,13 @@
+## Checkpoint — Phase 1 test crosswalk prepared; next gap is state rollover (2026-10-20)
+
+- Crosswalked the existing A–F test inventory against accepted evidence and T-388/T-389/T-390 in phase-specification/10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md.
+- Avoid repeat runs for T-384–T-386 variants already covered unless artifact review identifies a materially different assertion. T-388 closes only scoped 5/10 window structure; T-390 closes only scoped reference resolution/clarification cases.
+- T-389 points to stale Conversation_Summary / Current_State as a high-value residual. Proposed next step is a design-first isolated state-rollover test; T-391 has not been executed or assigned by a live run.
+- R-276 remains PARTIAL, R-278 BLOCKED, Gate 10/AS-10 and AS-12 PARTIAL. Do not run parent callers or a full integrated workflow via live gateways.
+- No n8n workflow, Google Sheet, Qdrant or sender was changed or executed in this crosswalk update.
+
+---
+
 ## Checkpoint — requirements traceability and release gates expanded (2026-10-20)
 
 - Added phase-specification/09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md mapping owner-confirmed product goals to proposed priorities, tasks, test evidence and release gates.
