@@ -1,16 +1,15 @@
-## اولویت فعلی — بررسی و طراحی candidate ایزوله برای INDEX-001 (2026-10-20)
+## اولویت فعلی — T-393: بازتولید رفتار loader فعال در هارنس فقط‌کد و بدون I/O (2026-10-20)
 
-**T-392 PASS_SCOPED:** Execution 3018 در هارنس جدا M8YKSt2ULoJvviq6 به نتیجهٔ 14/14 سناریو و 51/51 assertion رسید؛ externalIO=false و qdrantWrites=false. پس از اجرا، هارنس همچنان active=false، بدون active version و همان نسخهٔ draft بود.
+T-392 با Execution 3018 و 14/14 case، 51/51 assertion PASS شد؛ این فقط قرارداد پیشنهادی fail-closed را در حافظه تأیید کرد و INDEX-001 را نبست.
 
-این نتیجه فقط قرارداد پیشنهادی fail-closed را در حافظه آزمایش می‌کند؛ **باگ احتمالی نسخهٔ active Product Indexer را رفع نکرده است.**
+**اقدام بعدی:** اجرای T-393 در هارنس zq98yBnqpyG2hLv1. این هارنس کپی دقیق کد Default Data Loader1 از active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 را با چهار payload ساختگی اجرا می‌کند؛ هیچ HTTP، Webhook یا Qdrant node ندارد. انتظار 4 case / 24 assertion است.
 
-**اقدام بعدی:** آماده‌سازی طرح candidate غیرفعال بر اساس snapshot نسخهٔ active Product Indexer، با هدف ردکردن mode خالی/ناشناخته و جلوگیری از رسیدن هر ورودی نامعتبر به Qdrant PUT. پیش از هر تغییر اجرایی، diff active/draft و نسخهٔ مرجع باید ثبت شود؛ هیچ webhook اجرا نشود، هیچ mode=index یا PUT فراخوانی نشود، و هیچ فعال‌سازی/انتشار/تغییر در Product Indexer فعال انجام نشود. در صورت نبود مجوز تغییر، فقط proposal/snapshot و معیار پذیرش آماده شود.
+تست باید مشخص کند آیا mode خالی و mode=lookup واقعاً payload با operation=index تولید می‌کنند و آیا search معتبر محصول/سرویس به search branch می‌رود. اجرای تست به هیچ endpoint زنده‌ای دست نمی‌زند.
 
-- Evidence: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json
-- INDEX-001 همچنان HIGH/open؛ T-392 جایگزین تست candidate یا رفع باگ active نیست.
-- DATA-006: نگاشت 49 هدر CRM_Final؛ DATA-007: منبع حقیقت Product/Service، هر دو هنوز باز هستند.
-- T-391 PASS_SCOPED فقط مدل persistence درون‌حافظه بود؛ DATA-004 end-to-end هنوز NOT_TESTED.
-- main CRM، Phase 2، Phase 4، Sheets، DataTable، Qdrant و senderها در T-392 اجرا نشدند.
+- سند طرح: phase-specification/16_T393_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION.md
+- Product Indexer همچنان active و untouched است؛ هیچ mode=index یا Qdrant PUT روی live path فراخوانی نشود.
+- T-392، T-391 و سایر PASSهای scoped را تکرار نکن.
+- DATA-006/007 و DATA-004 end-to-end همچنان باز هستند.
 
 ---
 
