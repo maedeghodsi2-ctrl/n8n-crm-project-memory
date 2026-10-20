@@ -167,3 +167,43 @@ Insight Analyzer، Follow-up Manager، Knowledge Gap Finder، Channel Tracker، 
 - گراف/نسخهٔ workflow و cleanup از روی live read-back تأیید شود.
 - بستهٔ قابل تست مالک آماده باشد و workflow production فعال/منتشر نشود.
 
+
+
+## Prioritization and completion rules (2026-10-20)
+
+The proposed Must/Should/Conditional/Future classification, delivery gates, state persistence contract, performance metrics and traceability map are in [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md). Use that document as the cross-phase plan; detailed node test cases remain in this backlog and the current test index.
+
+### Additional tasks identified by the owner-goal reconciliation
+
+### CHN-002 — Telegram adapter and staged integration
+Priority proposal: SHOULD for connector rollout; channel-neutral adapter contract CHN-001 is Phase 1 MUST.  
+Acceptance: canonical inbound mapping, platform/user/thread/message IDs, timestamps, permitted update types, opt-out, rate limits, delivery receipt, idempotent retry and mock tests. Any real connector test needs separate authorization and approved credentials.
+
+### CHN-003 — Instagram adapter and staged integration
+Priority proposal: SHOULD for connector rollout; channel-neutral adapter contract CHN-001 is Phase 1 MUST.  
+Acceptance: verify platform capabilities and permissions first; define supported message types, identity/thread mapping, status/retry and opt-out; mock tests must prove failure handling. Do not assume Telegram and Instagram expose identical capabilities.
+
+### PH2-002 — Structured analysis output contract
+Priority proposal: MUST for Phase 2, gated by Phase 1 reliable persistence.  
+Acceptance: analysis output schema includes entity/customer key, source event/version, computed_at, explicit-vs-inferred status, confidence or uncertainty where appropriate, fact references, expiry/supersession rule and fields used by Phase 1 response context.
+
+### PH2-003 — Post-commit analysis trigger and retry
+Priority proposal: MUST for Phase 2, gated by PH2-002.  
+Acceptance: trigger fires only after the required Phase 1 commit; the same event is safe to retry; analysis failure does not undo or resend the delivered reply; stale analysis cannot overwrite a newer version; latency and utility to a later response are measured.
+
+### PH4-002 — Purchase event and message-template mapping
+Priority proposal: MUST for Phase 4.  
+Acceptance: online and in-person purchase types have defined required inputs, missing-field behavior, deterministic template selection and test evidence for every branch.
+
+### PH4-003 — Consent, deduplication and delivery safety
+Priority proposal: MUST for Phase 4 before any actual send is permitted.  
+Acceptance: opt-out and allowed-contact policy block sends correctly; event/message idempotency prevents duplicates; unknown delivery is not blindly retried; failure/retry and confirmed receipt are covered using mock delivery first.
+
+### DATA-005 — Persistence failure and reconciliation
+Priority proposal: MUST for Phase 1 persistence acceptance.  
+Acceptance: synthetic cases cover write timeout, partial write, duplicate retry, delivery confirmed but state write failed, delivery unknown and recovery without sending a duplicate reply. Read-back and idempotency behavior are proven in an isolated harness.
+
+### SEC-001 — Data minimization and business/channel isolation
+Priority proposal: MUST for Phase 1.  
+Acceptance: only fields necessary for reply/status are projected into an agent prompt; age/gender/city are omitted unless the use case requires them; test fixtures prove no cross-business or cross-channel identity/context leak; secrets remain in credentials/config rather than exports.
+
