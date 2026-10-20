@@ -1,3 +1,12 @@
+## T-392 — Proposed Product Indexer fail-closed guard contract (PLANNED_NOT_EXECUTED; 2026-10-20)
+
+- Workflow: CRM — Indexer Mode Guard Contract (Synthetic, No I/O), ID M8YKSt2ULoJvviq6; draft version d6d9c900-760a-4127-8e51-54ac67208017.
+- LIVE_VERIFIED: active=false, activeVersionId=null, 3 nodes / 2 connection sources; only Manual Trigger and Code nodes; no HTTP, Webhook, Sheets, DataTable, Qdrant or sender nodes.
+- Purpose: synthetic in-memory acceptance for 14 proposed fail-closed routing cases / 51 intended assertions. This is not an execution of the currently active Product Indexer.
+- Safety: no Product Indexer endpoint invocation; no actual mode=index request to any workflow; no Qdrant PUT/upsert. Literal mode fixtures remain inside the Code node only.
+- After test, retrieve the Verify Fail-Closed Contract output and record actual counts. This only passes the proposed guard contract; the live active/draft Product Indexer difference remains unresolved.
+---
+
 ## T-391 — Synthetic persistence contract matrix (PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 2026-10-20)
 
 - Workflow: CRM — Persistence Contract Harness (Synthetic, No I/O), ID 1Qlh7sSD3eaBrbNv; draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7. Post-test LIVE_VERIFIED: active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), 2 connection sources; no external I/O/sender node.
