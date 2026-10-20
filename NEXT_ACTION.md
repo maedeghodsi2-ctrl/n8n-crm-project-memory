@@ -1,15 +1,12 @@
-## اولویت ایمنی فعلی — T-392: ماتریس قراردادی fail-closed در هارنس جدا (2026-10-20)
+## اولویت فعلی — اجرای T-392 فقط در هارنس fail-closed مصنوعی (2026-10-20)
 
-بازبینی فقط‌خواندنی نشان داد Product Indexer روی n8n فعال است و نسخهٔ active از loader مقدار index را در نبود mode انتخاب می‌کند؛ شاخهٔ index به HTTP Qdrant1 PUT متصل است. این یک gap ایمنی محتمل در ورودی mode است. هیچ webhook یا PUT اجرا نشده و Product Indexer تغییری نکرده است.
+T-392 در TEST_INDEX رزرو شده است. Preflight زندهٔ هارنس M8YKSt2ULoJvviq6 در نسخه d6d9c900-760a-4127-8e51-54ac67208017 تأیید کرد: active=false، activeVersionId=null، 3 node و بدون گرهٔ بیرونی؛ هیچ execution قبلی هم ثبت نشده بود.
 
-**T-392 وضعیت:** PLANNED / PREPARED_NOT_EXECUTED.  
-**هارنس جدا:** M8YKSt2ULoJvviq6، نسخهٔ draft d6d9c900-760a-4127-8e51-54ac67208017، غیرفعال، 3 node، فقط Manual Trigger و Code.  
-**اقدام بعدی:** فقط همین هارنس synthetic را در test mode اجرا کن؛ trigger Run Synthetic Indexer Mode Guard Matrix. هیچ Product Indexer endpoint، Webhook، main workflow، HTTP Qdrant1 یا mode=index واقعی فراخوانی نشود.
+**اقدام بعدی:** اجرای همین هارنس با trigger Run Synthetic Indexer Mode Guard Matrix، فقط با empty JSON pin برای Manual Trigger. معیار پذیرش: 14 case / 51 assertion؛ بعد از اجرا تمام assertionها و metadata را بخوان و ثبت کن.
 
-- هدف مورد انتظار: 14 مورد و 51 assertion دربارهٔ mode اجباری، domain/collection، query خالی، search path، approved ingestion contract و unknown endpoint.
-- PASS نتیجهٔ قرارداد مصنوعی است، نه رفع باگ نسخهٔ فعال. INDEX-001 همچنان باز می‌ماند تا candidate جداگانه و اصلاح مجاز آماده شود.
-- Product Indexer همچنان active است و من آن را تغییر نداده‌ام. source-of-truth واقعی Product/Service نیز همچنان باز است.
-- T-391 فقط PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION بود؛ DATA-004 live persistence هنوز NOT_TESTED است.
+**مهم:** هیچ endpoint یا webhook از Product Indexer فعال (HWl3w4iMas70Owsq) فراخوانی نشود؛ mode=index فقط fixture در حافظه است؛ هیچ HTTP Qdrant1 PUT، Sheet/DataTable write یا workflow تغییر نکند. حتی در صورت PASS، INDEX-001 روی نسخهٔ فعال باقی می‌ماند؛ این تست فقط قرارداد پیشنهادی را بررسی می‌کند.
+
+سند کامل: phase-specification/15_T392_INDEXER_MODE_GUARD_HARNESS.md
 
 ---
 
