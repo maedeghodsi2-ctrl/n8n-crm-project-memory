@@ -18,6 +18,7 @@
 8. [Owner Goals and Phase Map](08_OWNER_GOALS_AND_PHASE_MAP.md) — اهداف کلی، نقشهٔ فاز 1/2/4 و موارد باز.
 9. [Requirements Traceability and Release Plan](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) — اولویت‌های پیشنهادی، وابستگی‌ها، Gateها و نگاشت هدف به تسک/شواهد.
 10. [Phase 1 Test Status and Next Matrix](10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md) — نگاشت تست‌های قدیمی به A–F، شکاف‌های باز، موارد مسدود و قدم بعدی بدون تکرار PASSهای قبلی.
+11. [Live Workflow Read-only Audit](11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md) — وضعیت metadata/گراف فازهای 1/2/4 و شکاف‌های اجرایی قابل مشاهده.
 
 ## قوانین مهم این پوشه
 
