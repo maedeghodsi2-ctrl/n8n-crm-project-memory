@@ -228,3 +228,10 @@ Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READ
 2. ایجاد/تکمیل synthetic no-I/O harness برای append/upsert/idempotency/delivery-gated summary rollover.
 3. PASS با assertions مثبت/منفی، then read-only comparison against main graph.
 4. فقط بعد از پذیرش قرارداد/harness، برنامهٔ تغییر main workflow و Sheets physical mapping را بساز؛ همهٔ writeهای عملیاتی تا آن زمان ممنوع می‌مانند.
+
+
+### DATA-006 — نگاشت هدرهای CRM_Final به فیلدهای کانونی
+وضعیت: DRAFT_AVAILABLE — نیازمند بازبینی منبع و مالک، schema فیزیکی تأیید نشده است.  
+مرجع: phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md.  
+هدف: نگاشت هر 49 هدر گزارش‌شده دقیقاً یک‌بار به Conversation_Log، Customer_State، موجودیت مرتبط، فیلد مشتق‌شده، اختیاری یا مبهم؛ تشخیص فیلدهای ضروری lifecycle/identity/provenance که در headerهای گزارش‌شده نیستند.  
+پذیرش: معنای source/time و صراحت/استنباط برای هر فیلد ثبت شود؛ تفاوت event history با current state روشن باشد؛ missing delivery status / channel/business identity / idempotency ثبت شود؛ هیچ Sheet یا workflow اجرایی تغییر نکند.
