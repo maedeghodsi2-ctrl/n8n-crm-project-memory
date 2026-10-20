@@ -105,6 +105,7 @@
 | DEC-025 | مالک در حال حاضر نمی‌داند کدام اهداف قبلاً ثبت شده‌اند؛ بنابراین اهداف بالا باید با مستندات پیشین deduplicate شوند و فهرست Must/Should/Future بعد از جمع‌بندی نهایی شود. | OWNER_CONFIRMED |
 | DEC-026 | برای پوشش کامل سؤال، همهٔ بخش‌های دارای شواهد پاسخ داده شوند؛ فقدان داده یا ابهام باید صریح بماند و با حدس پر نشود. | OWNER_CONFIRMED_INTERPRETATION |
 | DEC-027 | اولویت‌بندی پیشنهادی و Gateهای تحویل در سند traceability متمرکز شده‌اند؛ وضعیت‌ها و اتصالات live فازها تا زمان read-back مستقل، فقط owner-reported هستند. | DOCUMENTED_PROPOSAL |
+| DEC-028 | Read-only source inspection finds active Product Indexer defaults missing mode/operation to index, routes non-search modes to index payload, and has a connected Qdrant PUT route; active graph lacks the draft validator nodes. This is a HIGH fail-closed safety gap to verify/mitigate in an isolated candidate only. | LIVE_VERIFIED static graph/code inspection on 2026-10-20; no endpoint invoked or fix applied |
 
 ### نقشهٔ فازها و پرسش‌های باز
 
@@ -127,3 +128,9 @@
 - purchase event/template mapping و مجوز/بازهٔ تماس در Phase 4.
 - معیار benchmark که لازم است تا SQL ارزش افزوده داشته باشد.
 - تعریف Phase 3 یا تأیید اینکه هنوز scope ندارد.
+
+
+### Active Product Indexer fail-closed risk
+طبق بازخوانی فقط‌خواندنی در 2026-10-20، Product Indexer در حال حاضر active است و active loader در صورت خالی‌بودن mode، index را انتخاب می‌کند؛ هر مقدار غیر search از شاخهٔ index می‌گذرد و HTTP Qdrant1 PUT به آن شاخه متصل است. Webhookهای جست‌وجو در active version مستقیم به loader متصل‌اند، در حالی که validatorهای draft در active نیستند.
+
+تا زمان candidate ایزوله و معیار fail-closed تأییدشده، هیچ Product Indexer endpoint با mode خالی/نامعتبر یا mode=index فراخوانی نشود و هیچ HTTP Qdrant1 PUT اجرا نشود. وضعیت active/deactive تغییر نکرده است؛ رفع این gap به‌صورت تغییر جداگانه و با مجوز صریح برنامه‌ریزی شود. 
