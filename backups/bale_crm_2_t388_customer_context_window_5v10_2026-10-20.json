@@ -1,0 +1,183 @@
+{
+  "test_id": "T-388",
+  "title": "Customer context window 5 vs 10 — builder and downstream projection audit",
+  "completed_at_utc": "2026-10-20T00:20:16Z",
+  "result": "PASS_SCOPED_CONTEXT_SHAPE_AND_PROJECTION",
+  "scope": "Synthetic-only no-I/O tests. The exact current main Build Customer Context code was copied into an inactive isolated harness; downstream prompt projection rules were audited. No LLM response-quality or provider-token test was run.",
+  "main_workflow": {
+    "id": "5JoiNHqrA5YFLnYS",
+    "name": "bale_crm 2",
+    "version_id": "c1c3005f-04cf-4aa6-9300-ceb612318b74",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 72,
+    "connection_source_count": 71,
+    "mutated": false
+  },
+  "isolated_harness": {
+    "id": "CAfDOOECfyg9IkTc",
+    "name": "CRM — Customer Context Window 5 vs 10 (No I/O)",
+    "version_id": "9db1d148-9c05-4db1-bcf0-f17d5c1394e1",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 8,
+    "connection_source_count": 6,
+    "has_external_io": false,
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/CAfDOOECfyg9IkTc"
+  },
+  "executions": {
+    "builder_only": {
+      "five_turns": "3000",
+      "ten_turns": "3001",
+      "status": "success",
+      "note": "Initial builder outputs; later projection audit added to harness."
+    },
+    "projection_audit": {
+      "five_turns": "3006",
+      "ten_turns": "3007",
+      "status": "success",
+      "authoritative": true
+    },
+    "excluded_diagnostics": [
+      {
+        "execution_id": "3002",
+        "reason": "Negative control retained both option names in Current_State.pending_question; invalid fixture for stale-summary test."
+      },
+      {
+        "execution_id": "3003",
+        "reason": "Same invalid negative control."
+      },
+      {
+        "execution_id": "3004",
+        "reason": "Patch used unsupported parameter path and did not persist; excluded."
+      },
+      {
+        "execution_id": "3005",
+        "reason": "Patch used unsupported parameter path and did not persist; excluded."
+      }
+    ]
+  },
+  "fixture": {
+    "customer_id": "910001",
+    "prior_completed_turn_ids": [
+      "T001",
+      "T002",
+      "T003",
+      "T004",
+      "T005",
+      "T006",
+      "T007",
+      "T008",
+      "T009",
+      "T010",
+      "T011"
+    ],
+    "current_turn_id": "T012",
+    "current_inbound": "بین همون دو گزینه کدوم رو انتخاب کنم؟",
+    "explicit_comparison_entities": [
+      "کاسترول",
+      "توتال"
+    ],
+    "synthetic_only": true
+  },
+  "cases": {
+    "five_turn_window": {
+      "recent_turn_ids": [
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011"
+      ],
+      "recent_turn_count": 5,
+      "full_context_json_characters": 3353,
+      "recent_turns_json_characters": 854,
+      "planner_projection_json_characters": 908,
+      "planner_effective_turn_ids": [
+        "T009",
+        "T010",
+        "T011"
+      ],
+      "analyst_projection_json_characters": 2385,
+      "analyst_effective_turn_ids": [
+        "T010",
+        "T011"
+      ],
+      "current_inbound_separate_and_preserved": true,
+      "durable_memory_summary_preserved": true,
+      "conversation_summary_preserved": true,
+      "complete_summary_has_both_comparison_entities_in_planner": true,
+      "complete_summary_has_both_comparison_entities_in_analyst": true,
+      "stale_summary_negative_control_has_both_entities_in_planner": false,
+      "stale_summary_negative_control_has_both_entities_in_analyst": false,
+      "all_structural_assertions_pass": true
+    },
+    "ten_turn_window": {
+      "recent_turn_ids": [
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011"
+      ],
+      "recent_turn_count": 10,
+      "full_context_json_characters": 4168,
+      "recent_turns_json_characters": 1667,
+      "planner_projection_json_characters": 908,
+      "planner_effective_turn_ids": [
+        "T009",
+        "T010",
+        "T011"
+      ],
+      "analyst_projection_json_characters": 2385,
+      "analyst_effective_turn_ids": [
+        "T010",
+        "T011"
+      ],
+      "current_inbound_separate_and_preserved": true,
+      "durable_memory_summary_preserved": true,
+      "conversation_summary_preserved": true,
+      "complete_summary_has_both_comparison_entities_in_planner": true,
+      "complete_summary_has_both_comparison_entities_in_analyst": true,
+      "stale_summary_negative_control_has_both_entities_in_planner": false,
+      "stale_summary_negative_control_has_both_entities_in_analyst": false,
+      "all_structural_assertions_pass": true
+    }
+  },
+  "comparisons": {
+    "extra_turns_from_5_to_10": 5,
+    "full_context_character_delta": 815,
+    "recent_turns_character_delta": 813,
+    "planner_projection_character_delta": 0,
+    "analyst_projection_character_delta": 0,
+    "planner_role_limit_turns": 3,
+    "customer_state_analyst_limit_turns": 2,
+    "crm_question_prioritizer_limit_turns": 3,
+    "note": "Character counts are not token counts. In current prompt code, increasing max_turns from 5 to 10 does not increase recent-turn content passed to these three roles because they apply slice(-3) or slice(-2)."
+  },
+  "conclusions": [
+    "The actual Build Customer Context code correctly applies the configured 5- and 10-turn windows, preserving order and excluding the current inbound message from recent_turns.",
+    "With an accurate Conversation_Summary that records the entities under comparison, the projected context includes both Castrol and Total even with a 5-turn window.",
+    "In a valid stale-summary control where Conversation_Summary, Memory_Summary and Current_State no longer record the comparison, neither the Planner projection nor the Customer State Analyst projection contains both entities. The 10-turn builder still has T005, but prompt code later trims to the latest 3 or 2 turns, removing T005 from those model inputs.",
+    "A correct and current Conversation_Summary is therefore necessary for older references under the current prompt limits; setting max_turns=10 alone does not provide a fallback to these roles."
+  ],
+  "limitations": [
+    "No actual LLM answer was generated: these answer-agent model nodes carry a note that their Groq credential assignment is pending.",
+    "Provider tokenizer and actual token usage/cost were not measured. Character counts are only a size comparison, not a token estimate.",
+    "This is not a full end-to-end pass for C3/D3 and does not establish delivery-gated summary persistence."
+  ],
+  "safety": {
+    "main_workflow_executed": false,
+    "live_caller_executed": false,
+    "external_http_executed": false,
+    "crm_sheets_qdrant_write": false,
+    "sender_executed": false,
+    "product_indexer_mode_index": false,
+    "production_workflow_activated_or_published": false
+  }
+}
