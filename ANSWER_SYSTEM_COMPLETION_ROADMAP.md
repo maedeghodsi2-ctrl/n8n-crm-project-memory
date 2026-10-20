@@ -1,6 +1,6 @@
 # Answer System Completion Roadmap — Adapter, Customer Context, Token Budget
 
-Updated: 2026-10-19
+Updated: 2026-10-20
 Status: planning baseline; a separate inactive contract-only adapter harness has been created and tested. No production retrieval adapter or answer workflow change.
 
 ## Purpose and counting rule
@@ -8,6 +8,15 @@ Status: planning baseline; a separate inactive contract-only adapter harness has
 This plan turns remaining answer-system work into bounded, testable work. A test case means one distinct scenario with a declared input, expected behavior, evidence checks, and cleanup/read-back where applicable. A negative/positive pair counts as two cases. One case may require more than one execution when testing setup, target, positive control, or cleanup. Counts are a planning estimate, not a claim that every possible input permutation is enumerated.
 
 Existing official baseline remains 15/18 goal groups with scoped positive evidence; AS-10, AS-12 and Retrieval D remain PARTIAL. R-276 is PARTIAL; R-278 is BLOCKED. This is not production readiness.
+
+## Latest checkpoint — T-388 customer context window 5 vs 10 (2026-10-20)
+
+- In an inactive no-I/O harness, the exact main `Build Customer Context` code passed 5-turn (Execution 3008) and 10-turn (Execution 3009) structural/window controls. Five retains T007–T011; ten retains T002–T011. Current inbound T012 stays separate. Evidence: `backups/bale_crm_2_t388_customer_context_window_5v10_2026-10-20.json`.
+- Full context grew from 3,353 to 4,168 JSON characters (+815) in this synthetic example. This is character count only; actual provider tokens/cost were not measured.
+- **Key finding:** the prompt sources later trim recent turns again: Planner Agent uses `slice(-3)`, Customer State & Style Analyst `slice(-2)`, CRM Question Prioritizer `slice(-3)`. With both configured windows, the same effective turns reach these role-specific projections (T009–T011 or T010–T011); a larger `Recent_Turns.max_turns` does not automatically give the models more context.
+- Positive control: a current `Conversation_Summary` names both products being compared, so both names survive under either configured window. Negative control: when the summary and `Current_State` are stale, neither actual projection sees both names. Candidate simulation shows that forwarding all 10 turns would recover T005 (the 5-turn window would not), but this was not an LLM response test.
+- Status: `PASS_SCOPED_CONTEXT_SHAPE_AND_PROJECTION`, not answer-quality/token end-to-end PASS. The answer-agent Groq credential note remains pending, no model call ran, and summary persistence after successful delivery remains unproven. C1/C2 have builder-level evidence only; integrated C3/D3 remain open.
+- Decision for now: keep 5 turns as a test baseline, do not assume 10 helps without changing downstream prompt projection; prioritize validating rolling `Conversation_Summary` content. Only consider a separately compressed recent-window summary after testing summary freshness/failure or a configured 10-turn candidate through an authorized LLM path. Main workflow remains inactive/unpublished and unchanged by T-388.
 
 ## Important distinction: two different adapter concepts
 
