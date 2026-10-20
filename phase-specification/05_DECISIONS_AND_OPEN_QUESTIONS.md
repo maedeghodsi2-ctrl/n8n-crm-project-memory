@@ -106,6 +106,7 @@
 | DEC-026 | برای پوشش کامل سؤال، همهٔ بخش‌های دارای شواهد پاسخ داده شوند؛ فقدان داده یا ابهام باید صریح بماند و با حدس پر نشود. | OWNER_CONFIRMED_INTERPRETATION |
 | DEC-027 | اولویت‌بندی پیشنهادی و Gateهای تحویل در سند traceability متمرکز شده‌اند؛ وضعیت‌ها و اتصالات live فازها تا زمان read-back مستقل، فقط owner-reported هستند. | DOCUMENTED_PROPOSAL |
 | DEC-028 | Read-only source inspection finds active Product Indexer defaults missing mode/operation to index, routes non-search modes to index payload, and has a connected Qdrant PUT route; active graph lacks the draft validator nodes. This is a HIGH fail-closed safety gap to verify/mitigate in an isolated candidate only. | LIVE_VERIFIED static graph/code inspection on 2026-10-20; no endpoint invoked or fix applied |
+| DEC-029 | T-393 / Execution 3019 reproduced that a copy of the active Product Indexer loader outputs operation=index for missing mode and mode=lookup, while valid product/service search stays search. Test had no external I/O; active Indexer was untouched. This confirms payload behavior but not an actual Qdrant write. | EXECUTION_VERIFIED isolated Code-copy harness, 2026-10-20; INDEX-001 remains open |
 
 ### نقشهٔ فازها و پرسش‌های باز
 
