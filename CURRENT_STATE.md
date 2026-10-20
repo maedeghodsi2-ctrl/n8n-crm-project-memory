@@ -1,10 +1,9 @@
-## Checkpoint — T-392 prepared as a synthetic fail-closed guard contract (2026-10-20)
+## Checkpoint — T-392 preflight verified; ready for isolated synthetic run (2026-10-20)
 
-- Read-only static inspection identified a HIGH potential fail-open gap in active Product Indexer 38f32a65-5c5e-456c-b565-893d197fc7e6: loader mode defaults to index when mode/operation is missing; modes other than exact search flow into index payload; the active graph connects index to HTTP Qdrant1 PUT. Draft validators do not exist in the active 13-node graph.
-- No webhook, HTTP Request, Product Indexer execution or Qdrant write was invoked. No active workflow was changed.
-- Created a separate T-392 synthetic harness M8YKSt2ULoJvviq6 / draft d6d9c900-760a-4127-8e51-54ac67208017: inactive, 3 Code/Manual Trigger nodes, no external I/O.
-- T-392 is PLANNED_NOT_EXECUTED at this checkpoint; it will validate 14 proposed guard cases / 51 intended assertions in-memory only. It cannot fix or prove the active Indexer.
-- T-391 remains PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION (Execution 3017, 12/12 cases, 48/48 assertions). Data mapping DATA-006 and source-of-truth DATA-007 remain in progress; INDEX-001 is a high-priority known risk awaiting an authorized isolated candidate.
+- Harness M8YKSt2ULoJvviq6 version d6d9c900-760a-4127-8e51-54ac67208017: active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), no external I/O nodes; no prior executions found.
+- T-392 remains PLANNED_NOT_EXECUTED. Planned test is 14 scenarios / 51 assertions in-memory only.
+- No Product Indexer endpoint or Qdrant route has been executed. Active Product Indexer remains active with known potential missing-mode → index fallback; INDEX-001 stays HIGH/open.
+- Run only the synthetic guard harness, inspect assertion output and post-run metadata, then record actual execution ID and case/assertion count. A pass does not fix the live Indexer.
 
 ---
 
