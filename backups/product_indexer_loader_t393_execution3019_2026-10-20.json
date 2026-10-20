@@ -1,0 +1,280 @@
+{
+  "testId": "T-393",
+  "result": "PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION",
+  "harness": {
+    "id": "zq98yBnqpyG2hLv1",
+    "name": "CRM — Active Loader Behavior Reproduction (Synthetic, No I/O)",
+    "versionId": "bf3a1cf7-6d92-4687-b42f-4634b465a858",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 4,
+    "nodes": [
+      {
+        "name": "Run Active Loader Behavior Reproduction",
+        "type": "n8n-nodes-base.manualTrigger"
+      },
+      {
+        "name": "Seed Synthetic Inputs",
+        "type": "n8n-nodes-base.code"
+      },
+      {
+        "name": "Copied Active Product Indexer Loader (No I/O)",
+        "type": "n8n-nodes-base.code"
+      },
+      {
+        "name": "Verify Active Loader Behavior",
+        "type": "n8n-nodes-base.code"
+      }
+    ],
+    "externalIONodes": []
+  },
+  "activeIndexerSnapshot": {
+    "id": "HWl3w4iMas70Owsq",
+    "active": true,
+    "activeVersionId": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "draftVersion": "409272f2-39c5-4dca-a3a8-154cd040533f",
+    "activeNodeCount": 13,
+    "activeLoaderNode": "Default Data Loader1",
+    "activeLoaderCodeLength": 7537
+  },
+  "execution": {
+    "id": "3019",
+    "workflowId": "zq98yBnqpyG2hLv1",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-20T20:21:55.697Z",
+    "stoppedAt": "2026-10-20T20:21:55.917Z"
+  },
+  "output": {
+    "testId": "T-393",
+    "resultType": "PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION",
+    "activeIndexerVersionTested": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "loaderNode": "Default Data Loader1",
+    "loaderSourceLength": 7537,
+    "externalIO": false,
+    "realHTTP": false,
+    "qdrantWrites": false,
+    "summary": {
+      "caseCount": 4,
+      "passedCases": 4,
+      "failedCases": 0,
+      "assertionCount": 24,
+      "passedAssertions": 24,
+      "failedAssertions": 0,
+      "allPassed": true
+    },
+    "reproducedFailOpenCases": [
+      "LOADER-01_MISSING_MODE",
+      "LOADER-02_UNSUPPORTED_MODE"
+    ],
+    "cases": [
+      {
+        "caseId": "LOADER-01_MISSING_MODE",
+        "observedRisk": true,
+        "passed": true,
+        "checks": [
+          {
+            "name": "output exists in expected position",
+            "passed": true,
+            "detail": "index=0"
+          },
+          {
+            "name": "operation matches observed active-code behavior",
+            "passed": true,
+            "detail": "actual=index expected=index"
+          },
+          {
+            "name": "domain matches expected active-code behavior",
+            "passed": true,
+            "detail": "actual=product expected=product"
+          },
+          {
+            "name": "collection matches expected active-code behavior",
+            "passed": true,
+            "detail": "actual=products expected=products"
+          },
+          {
+            "name": "no external I/O node exists in this harness",
+            "passed": true,
+            "detail": "The workflow has Code/Manual Trigger nodes only."
+          },
+          {
+            "name": "fail-open behavior reproduced",
+            "passed": true,
+            "detail": "A malformed mode produced an index payload in memory; no PUT route is connected."
+          }
+        ],
+        "actual": {
+          "operation": "index",
+          "domain": "product",
+          "collection": "products",
+          "Product_ID": 9201,
+          "Name": "Synthetic Brake Pad"
+        }
+      },
+      {
+        "caseId": "LOADER-02_UNSUPPORTED_MODE",
+        "observedRisk": true,
+        "passed": true,
+        "checks": [
+          {
+            "name": "output exists in expected position",
+            "passed": true,
+            "detail": "index=1"
+          },
+          {
+            "name": "operation matches observed active-code behavior",
+            "passed": true,
+            "detail": "actual=index expected=index"
+          },
+          {
+            "name": "domain matches expected active-code behavior",
+            "passed": true,
+            "detail": "actual=product expected=product"
+          },
+          {
+            "name": "collection matches expected active-code behavior",
+            "passed": true,
+            "detail": "actual=products expected=products"
+          },
+          {
+            "name": "no external I/O node exists in this harness",
+            "passed": true,
+            "detail": "The workflow has Code/Manual Trigger nodes only."
+          },
+          {
+            "name": "fail-open behavior reproduced",
+            "passed": true,
+            "detail": "A malformed mode produced an index payload in memory; no PUT route is connected."
+          }
+        ],
+        "actual": {
+          "operation": "index",
+          "domain": "product",
+          "collection": "products",
+          "Product_ID": 9202,
+          "Name": "Synthetic Coolant"
+        }
+      },
+      {
+        "caseId": "LOADER-03_PRODUCT_SEARCH",
+        "observedRisk": false,
+        "passed": true,
+        "checks": [
+          {
+            "name": "output exists in expected position",
+            "passed": true,
+            "detail": "index=2"
+          },
+          {
+            "name": "operation matches observed active-code behavior",
+            "passed": true,
+            "detail": "actual=search expected=search"
+          },
+          {
+            "name": "domain matches expected active-code behavior",
+            "passed": true,
+            "detail": "actual=product expected=product"
+          },
+          {
+            "name": "collection matches expected active-code behavior",
+            "passed": true,
+            "detail": "actual=products expected=products"
+          },
+          {
+            "name": "no external I/O node exists in this harness",
+            "passed": true,
+            "detail": "The workflow has Code/Manual Trigger nodes only."
+          },
+          {
+            "name": "explicit search remains search",
+            "passed": true,
+            "detail": "Valid search stayed in the search branch."
+          }
+        ],
+        "actual": {
+          "operation": "search",
+          "domain": "product",
+          "collection": "products",
+          "query": "synthetic oil filter",
+          "filters": {
+            "category": "filters"
+          },
+          "qdrant_filter": {
+            "must": [
+              {
+                "key": "metadata.Category",
+                "match": {
+                  "value": "filters"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "caseId": "LOADER-04_SERVICE_SEARCH",
+        "observedRisk": false,
+        "passed": true,
+        "checks": [
+          {
+            "name": "output exists in expected position",
+            "passed": true,
+            "detail": "index=3"
+          },
+          {
+            "name": "operation matches observed active-code behavior",
+            "passed": true,
+            "detail": "actual=search expected=search"
+          },
+          {
+            "name": "domain matches expected active-code behavior",
+            "passed": true,
+            "detail": "actual=service expected=service"
+          },
+          {
+            "name": "collection matches expected active-code behavior",
+            "passed": true,
+            "detail": "actual=services expected=services"
+          },
+          {
+            "name": "no external I/O node exists in this harness",
+            "passed": true,
+            "detail": "The workflow has Code/Manual Trigger nodes only."
+          },
+          {
+            "name": "explicit search remains search",
+            "passed": true,
+            "detail": "Valid search stayed in the search branch."
+          }
+        ],
+        "actual": {
+          "operation": "search",
+          "domain": "service",
+          "collection": "services",
+          "query": "synthetic oil change",
+          "filters": {
+            "car": "FixtureCar"
+          },
+          "qdrant_filter": {
+            "must": [
+              {
+                "key": "metadata.Car",
+                "match": {
+                  "value": "FixtureCar"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "limitation": "This harness runs a read-only copy of the exact Code node source from the active Product Indexer against synthetic input. It does not call the active workflow or any HTTP/Qdrant route; it reproduces the loader payload behavior only."
+  },
+  "limitations": [
+    "This runs an exact copy of active Default Data Loader1 in a synthetic Code-only workflow; it does not invoke the active Product Indexer workflow or webhook.",
+    "No HTTP/Qdrant, Google Sheets, DataTable, CRM, or message sender node is present or executed.",
+    "This reproduces output payload behavior only; it does not show that an actual PUT request occurred.",
+    "The active Product Indexer remains active and unmodified; fail-open risk remains open until a separately authorized candidate is made safe."
+  ]
+}
