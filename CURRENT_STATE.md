@@ -1,3 +1,12 @@
+## Checkpoint — T-391 prepared, no-I/O harness created (2026-10-20)
+
+- Created synthetic test workflow CRM — Persistence Contract Harness (Synthetic, No I/O) / 1Qlh7sSD3eaBrbNv, draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7.
+- Live read-back: active=false, activeVersionId=null, 3 nodes and 2 connection sources, all Manual Trigger/Code. No Sheets/DataTable/HTTP/Qdrant/CRM/sender nodes.
+- T-391 has been prepared only; no execution ID exists yet. It will exercise 12 in-memory scenarios / 48 intended assertions. Only the new harness may be tested.
+- Before run, TEST_INDEX.md has been amended with PLANNED_NOT_EXECUTED; after run, add true execution evidence and actual assertions. Main workflow, Phase 2/4 and Google Sheets remain unexecuted/unchanged.
+
+---
+
 ## Checkpoint — persistence contract drafted before any write-path change (2026-10-20)
 
 - Created phase-specification/12_DATA_PERSISTENCE_CONTRACT_DRAFT.md: logical Conversation_Log / Customer_State / Channel_Identity_Map, idempotency, lifecycle statuses, confirmation-gated memory update, retry/reconciliation and 12 harness acceptance cases.
