@@ -152,3 +152,13 @@ Timeline مصنوعی پیوسته که مشتریان جدید و برگشتی�
 - Qdrant retrieval با queryهای معنایی، structured filters، no-match و source errors سنجیده شود. SQL فقط در مقایسه‌ای اضافه شود که دقیقاً نشان دهد کدام queryها را بهتر می‌کند.
 - عدد نهایی مشتری/turn/محصول از پوشش لازم محاسبه می‌شود؛ 100–150 مشتری هنوز هدف مصوب نیست.
 
+
+
+## 10. نگاشت اولویت dataset به Gateهای تحویل
+
+ماتریس کامل requirement/task و release gate در [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) قرار دارد. بر این اساس:
+- regression fixtures کوچک برای تمام MUSTهای Phase 1 قبل از تولید دادهٔ بزرگ‌تر ضروری‌اند.
+- dataset 30روزه باید علاوه بر دادهٔ پایه، turnهای چندبخشی، explicit/conflicting preferences، client state، retries، delivery failed/unknown/confirmed و حداقل دو Business_ID را شامل شود.
+- Phase 2 fixtureهای post-commit، stale analysis/version conflict و usefulness to next response نیاز دارد.
+- Phase 4 fixtureهای purchase online/in-person، missing inputs, opt-out, duplicates, template decision و mock delivery می‌خواهد.
+- connector-specific fixtures برای Telegram/Instagram از mock adapter آغاز می‌شوند؛ هیچ connector واقعی یا sender در این سند فعال نمی‌شود.
