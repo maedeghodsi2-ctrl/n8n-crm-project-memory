@@ -24,6 +24,7 @@
 14. [CRM_Final to Canonical Field Map — Draft](14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md) — نگاشت پیشنهادی 49 هدر به event/state/derived/optional fields، بدون تغییر شیت.
 15. [T-391 Execution Evidence](../backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json) — خلاصهٔ execution 3017 و assertionهای مصنوعی.
 16. [T-392 Indexer Mode Guard Harness](15_T392_INDEXER_MODE_GUARD_HARNESS.md) — طرح و معیار پذیرش تست synthetic برای fail-closed mode/domain؛ بدون تماس زنده با Product Indexer.
+17. [T-393 Active Loader Behavior Reproduction](16_T393_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION.md) — تست جداگانهٔ کپی کد loader فعال با ورودی ساختگی، بدون HTTP/Qdrant.
 
 ## قوانین مهم این پوشه
 
