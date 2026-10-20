@@ -164,3 +164,9 @@ Google Sheets ممکن است برای حجم، race condition یا atomicity م
 - Phase 4 draft یک صف durable مبتنی بر DataTable و safety/review branches دارد؛ در node inventory قابل‌مشاهده sender نیست و اجرای branchهای دارای insert/update/delete می‌تواند state صف را تغییر دهد.
 
 بنابراین DATA-004/DATA-005، PH2-002/003 و PH4-002/003 از taskهای طراحی صرف به **implementation gaps قابل مشاهده در draft** ارتقا می‌یابند. هیچ کدام با همین مشاهده بسته نمی‌شوند؛ قبل از تغییر باید contracts و isolated acceptance tests تکمیل شوند. جزئیات نسخه‌ها و graph در 11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md آمده است.
+
+
+## 10. قرارداد persistence قبل از ساخت write path
+
+جزئیات پیشنهادی در [12_DATA_PERSISTENCE_CONTRACT_DRAFT.md](12_DATA_PERSISTENCE_CONTRACT_DRAFT.md) آمده است. ترتیب: inbox/idempotency → response preparation → delivery outcome → confirmation-gated state/summary update → independent persistence retry if the actual delivery was already confirmed. این ترتیب باید در synthetic no-I/O harness آزمایش شود؛ هیچ real sender یا Sheet write برای این تست مجاز نیست.
+
