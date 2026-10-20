@@ -196,3 +196,11 @@ The canonical phase requirement and release gate mapping is in phase-specificati
 - T-390 supports scoped recent reference resolution and safe clarification, not all reference forms.
 - Do not replay T-384–T-386 unchanged. R-276 remains PARTIAL and R-278 remains BLOCKED. Use only isolated synthetic tests; the next candidate is design-first and is not an executed T-391 yet.
 - 46 scenario slots remain planning inventory rather than guaranteed new executions. Reconcile accepted artifacts before adding new executions.
+
+
+## T-391 crosswalk — persistence contract emulator (2026-10-20)
+
+- Execution 3017, new inactive workflow 1Qlh7sSD3eaBrbNv, 12/12 cases and 48/48 assertions PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION.
+- Supports the proposed status semantics and idempotency policy as a pure model; does not validate actual storage integration.
+- Next data task: DATA-006 canonical map of the 49 reported CRM_Final headers. Keep DATA-004 implementation gap open until a no-I/O adapter simulation is followed by an authorized isolated integration test that can safely mock persistence.
+- Evidence artifact: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
