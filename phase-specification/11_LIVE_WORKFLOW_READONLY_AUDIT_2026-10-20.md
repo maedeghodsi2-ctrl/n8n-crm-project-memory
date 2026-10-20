@@ -1,0 +1,68 @@
+# ممیزی فقط‌خواندنی گراف‌های n8n — فازهای 1/2/4
+
+**زمان بازبینی:** 2026-10-20  
+**نوع کار:** خواندن metadata، node inventory و connection graph؛ هیچ workflow اجرا یا ویرایش نشده است.  
+**محدودیت:** این سند نتیجهٔ بازخوانی ساختار است، نه تست رفتاری end-to-end یا تضمین اینکه همهٔ امکانات ارائه‌دهنده/دیتابیس کشف شده‌اند.
+
+## 1. وضعیت زندهٔ workflowهای بررسی‌شده
+
+| Workflow | ID | Draft version | Active | Active version | Nodes | گزارش |
+|---|---|---|---|---|---:|---|
+| bale_crm 2 | 5JoiNHqrA5YFLnYS | c1c3005f-04cf-4aa6-9300-ceb612318b74 | false | null | 72 | پاسخ‌سازی و Guard؛ مسیر write/send کامل در گراف قابل مشاهده نیست |
+| n8n crm phase 2 | z1ucdEDelWvLXR70 | ed260c89-1dfc-42c9-a27c-17d905baad4b | false | null | 20 | تحلیل/پیشنهاد وجود دارد؛ مسیر ذخیرهٔ تاریخچه جدا افتاده است |
+| n8n crm phase 4 | 4WbjLyw6AWo229Ym | 585bf818-dff3-4b44-ac9c-1367c810912e | false | null | 148 | صف پیگیری و کنترل‌های ایمنی با DataTable وجود دارد؛ مسیر ارسال واقعی در node inventory دیده نشد |
+
+هر سه workflow با metadata خوانده شده‌اند؛ هیچ execution انجام نشده است. غیرفعال‌بودن فعلی مانع آن نیست که بعضی Manual Test Triggerها، در صورت اجرا، به DataTable write/delete یا مدل خارجی برسند.
+
+## 2. Phase 1 — bale_crm 2
+
+- گراف 72 node دارد؛ دو node از نوع Google Sheets هستند: Load Business Profile و Load Customer State.
+- مسیر customer state به Build Customer Context می‌رسد؛ مسیر تولید پاسخ به Response Guard ختم می‌شود.
+- Response Guard در گراف فعلی outgoing connection ندارد.
+- node inventory شامل Google Sheets append/update یا DataTable persistence برای ثبت هر turn/assistant response/current state نیست.
+- node inventory شامل outbound sender/Telegram/Instagram/Bale/HTTP Request node نیز نیست.
+- شش Execute Workflow caller به Product/Service/CRM Lookup مربوط‌اند؛ callerی به n8n crm phase 2 در این گراف دیده نشد.
+- TEMP Caller Test Trigger و TEMP Caller Test Input غیرفعال‌اند. Workflow active=false، activeVersionId=null و triggerCount=0 گزارش شده است.
+
+**نتیجه:** نسخهٔ فعلی، به‌تنهایی مسیر کامل «پاسخ‌سازی → تحویل واقعی → ثبت response و update state در Google Sheets» را در گراف نشان نمی‌دهد. این با هدف نهایی مالک برای ثبت/به‌روزرسانی داده شکاف دارد. این نتیجه دربارهٔ همین workflow و graph خوانده‌شده است؛ نباید به معنای نبود هر ذخیره‌ساز در کل n8n تعبیر شود.
+
+## 3. Phase 2 — n8n crm phase 2
+
+- workflow فعلی inactive، بدون active version و با 20 node است.
+- مسیر اصلی تحلیل از Build Analysis Work Plan به IF LLM Analysis Enabled? می‌رود؛ مسیر LLM از Prepare Evidence Work Units به Phase 2 — Evidence Extractor Chain (JSON)، سپس Validate Evidence Extraction Output، Build Proposed Change Plan و Build Data Adapter Contract (No I/O) می‌رسد.
+- Build Data Adapter Contract (No I/O) در گراف بازخوانی‌شده terminal است.
+- Prepare Phase 2 History Record، IF History Record Ready? و Persist Phase 2 Analysis History (Idempotent Upsert) در connection graph به مسیر تحلیل متصل نیستند.
+- یک DataTable upsert node وجود دارد، اما مسیر آن متصل نیست؛ workflow نیز در گراف main فراخوانی نشده است.
+- هیچ Google Sheets node در این workflow دیده نشد.
+
+**نتیجه:** Workflow تحلیل و بخشی از chain وجود دارند، اما از روی graph فعلی نمی‌توان ادعا کرد که تحلیل پس از ثبت دادهٔ Phase 1 trigger می‌شود یا history/state را به‌طور قابل‌اعتماد ذخیره می‌کند. این مسیر پیش از acceptance فاز 2 نیازمند اتصال/قرارداد/تست ایزوله است. از آنجایی که node upsert فعلاً در گراف وجود دارد، کل workflow را برای تست اجرا نکن؛ اول مسیرها و fixture را جدا کن.
+
+## 4. Phase 4 — n8n crm phase 4
+
+- workflow فعلی inactive، بدون active version و دارای 148 node است.
+- در آن صف follow-up با n8n DataTable و مسیرهای insert/get/update/delete و read-back/cleanup وجود دارد.
+- Schedule Trigger — Phase 4 Due Scan به Read Pending Follow-up Actions و Classify Due Actions — Dispatch Safety Gate می‌رود. یکی از خروجی‌های ایمنی به Block Due Actions — Missing Dispatch Dependencies و سپس read-back می‌رسد.
+- در inventory بررسی‌شده هیچ node type/name قابل‌شناسایی برای ارسال واقعی پیام در Telegram، Instagram، Bale، HTTP Request، email یا messenger sender دیده نشد.
+- 23 DataTable node وجود دارد که بعضی مسیرها queue row insert/update/delete انجام می‌دهند. حتی بدون sender واقعی، اجرای branch نامناسب ممکن است state صف را تغییر دهد.
+- Workflow دارای triggerهای تست دستی و یک Schedule Trigger است، اما inactive است و در این مرحله اجرا نشده است.
+
+**نتیجه:** ساختار durable queue و بسیاری از safety/review test branchها وجود دارد؛ ولی از node inventory فعلی، تحویل واقعی پیام پس از خرید اثبات نمی‌شود. Phase 4 را با یک اجرای کلی آزمایش نکن؛ هر branch باید با شناسه‌های مصنوعی، بررسی side effectهای DataTable و read-back/cleanup اختصاصی ارزیابی شود.
+
+## 5. شکاف‌های اجرایی که باید به تسک تبدیل شوند
+
+1. **DATA-004 / DATA-005 — Phase 1 persistence contract:** تعریف دقیق Conversation_Log append، Customer_State update/upsert، provenance، null/missing، idempotency، delivery status و recovery پس از شکست؛ سپس تست روی no-I/O harness.
+2. **PH2-002 / PH2-003 — Phase 2:** وصل‌کردن history record فقط پس از قرارداد schema؛ تضمین after-commit trigger، version guard، idempotency و عدم overwrite نتیجهٔ جدید با تحلیل قدیمی.
+3. **PH4-002 / PH4-003 — Phase 4:** تعیین purchase event → follow-up action → approved dispatch contract. تا وقتی sender مجاز/قابل تست مشخص نیست، safety gate باید fail closed بماند.
+4. **CHN-001..003:** ابتدا canonical channel envelope، بعد هر adapter؛ هیچ کانال/credential واقعی با این بازبینی فعال نشده است.
+5. **QA-002 / REL-001:** تست end-to-end فقط در harness ایزوله با mock delivery، mock persistence و read-back؛ در بستهٔ تحویل محدودیت‌ها/تنظیمات/rollback نوشته شود.
+
+## 6. اقدام بعدی امن
+
+- ابتدا برای Phase 1، قرارداد canonical داده و رفتارهای append/update/supersede نهایی شود.
+- سپس یک harness مصنوعی و بدون I/O برای Conversation_Log + Customer_State + Conversation_Summary ساخته/تکمیل شود؛ موارد duplicate retry، preference conflict، summary rollover و delivery confirmed/failed/unknown پوشش داده شوند.
+- این harness فقط منطق/دادهٔ مصنوعی را آزمایش کند؛ تا وقتی passهای ایزوله و read-back اثبات نشده‌اند، main workflow، Sheets زنده، Phase 2/4 DataTable path یا sender اجرا نشوند.
+- پس از اعتبارسنجی قرارداد و harness، تغییرات اجرایی جداگانه برنامه‌ریزی شوند؛ هیچ workflow در این مرحله فعال یا publish نشود.
+
+## 7. نتیجهٔ ایمنی
+
+این یک بازبینی metadata/graph است. هیچ workflow اجرا/ویرایش/publish/unpublish نشده؛ هیچ Sheet، DataTable، CRM، Qdrant یا منبع بیرونی خوانده/نوشته نشده؛ هیچ پیام واقعی ارسال نشده است.
