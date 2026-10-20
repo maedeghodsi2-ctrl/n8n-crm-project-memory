@@ -1,12 +1,12 @@
 # T-391 — Synthetic persistence contract matrix (prepared, not executed)
 
-Status: PLANNED / PREPARED_NOT_EXECUTED  
+Status: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION — executed and verified  
 Test ID: T-391 (canonical next test after T-390)  
 Workflow: CRM — Persistence Contract Harness (Synthetic, No I/O)  
 Workflow ID: 1Qlh7sSD3eaBrbNv  
 Draft version: 2d0911d6-dd94-48ca-9f48-ed702d41c9b7  
 Read-only graph verification: LIVE_VERIFIED — active=false, activeVersionId=null, 3 nodes / 2 connection sources, one Manual Trigger and two Code nodes. No Google Sheets, DataTable, HTTP Request, Qdrant, CRM, channel sender or credential node exists in this harness.  
-External I/O / real delivery: none by design. Execution ID: not assigned; no run has started at the time this plan was saved.
+External I/O / real delivery: none by design. Execution ID: 3017; run completed 2026-10-20T20:04:11.972Z.
 
 ## Objective
 
@@ -41,4 +41,4 @@ Exercise the proposed persistence contract as a pure in-memory model before any 
 
 ## Acceptance and limitations
 
-Target: 12/12 cases and all 48 assertions pass. Actual totals are authoritative after execution. A passing result validates only the code-based, in-memory contract emulator. It does not establish that Google Sheets supports the planned write/idempotency/concurrency semantics, that the current main workflow implements persistence, or that real delivery acknowledgements exist.
+**Actual result: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION — 12/12 cases passed and 48/48 assertions passed, with zero failed assertions.** Compact evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json. A passing result validates only the code-based, in-memory contract emulator. It does not establish that Google Sheets supports the planned write/idempotency/concurrency semantics, that the current main workflow implements persistence, or that real delivery acknowledgements exist.
