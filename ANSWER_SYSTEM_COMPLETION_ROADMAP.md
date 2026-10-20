@@ -9,6 +9,16 @@ This plan turns remaining answer-system work into bounded, testable work. A test
 
 Existing official baseline remains 15/18 goal groups with scoped positive evidence; AS-10, AS-12 and Retrieval D remain PARTIAL. R-276 is PARTIAL; R-278 is BLOCKED. This is not production readiness.
 
+## Latest checkpoint — T-389 actual LLM probe (2026-10-20)
+
+- A separate inactive synthetic workflow `CRM — Customer Context LLM Comparison (Synthetic)`, ID `vzcLr8GaMShgjSdU`, ran the actual `Customer State & Style Analyst` system prompt and current prompt expression through Groq `openai/gpt-oss-120b`. The main workflow and callers were not executed.
+- Execution 3011 completed four cases with valid JSON at the main node's 768-token output cap; its fifth call was TPM-limited. Execution 3012 then completed `CANDIDATE_FULL_10_STALE` by itself. Execution 3010 used a 512-token cap and was excluded because all outputs were truncated.
+- **CURRENT_5_FRESH passed as a scoped positive control:** actual Groq usage 1,161 prompt / 743 completion tokens, and the analyst surfaced a pending decision between Castrol 10W40 and Total 10W40.
+- **CURRENT_5_STALE and CURRENT_10_STALE did not surface both names:** each used exactly 975 input tokens, because the current Analyst prompt sees only the last two turns regardless of builder window.
+- Candidate full-window probe used 1,083 prompt tokens with 5 turns and 1,262 with 10 (179 more). The Analyst still did not explicitly include both options in its five relevant facts when summaries/current state were stale, even with T005 included in the 10-turn prompt. Therefore, larger raw history alone is not a proven fallback for this role.
+- Result: `PARTIAL_DESIGN_FINDING`, not an end-to-end answer quality PASS. The main design priority is to keep `Conversation_Summary` and `Current_State` current and test that state rollover after each successfully delivered response. Do not add a third summary or increase the raw window yet. Detailed token/output evidence: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`.
+- Safety: synthetic inputs only, no CRM/Sheets/Qdrant writes, HTTP business gateway, real sender, parent caller, Product Indexer or `mode=index`; test workflow inactive.
+
 ## Latest checkpoint — T-388 customer context window 5 vs 10 (2026-10-20)
 
 - In an inactive no-I/O harness, the exact main `Build Customer Context` code passed 5-turn (Execution 3008) and 10-turn (Execution 3009) structural/window controls. Five retains T007–T011; ten retains T002–T011. Current inbound T012 stays separate. Evidence: `backups/bale_crm_2_t388_customer_context_window_5v10_2026-10-20.json`.
