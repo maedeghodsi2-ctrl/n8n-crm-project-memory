@@ -1,3 +1,16 @@
+## Latest checkpoint — T-390 recent-reference stability (2026-10-20)
+
+- Owner's intended architecture confirmed: a short recent-conversation window is a separate continuity layer, alongside durable customer memory and rolling conversation summary. It is specifically for recent referents such as «اون یکی».
+- Current data representation stores each recent turn as an inbound customer message plus paired assistant response. Baseline: **5 prior completed exchanges**; 10 is a comparison option, not the default.
+- Real Groq synthetic test in inactive workflow `MKfXWXvbp8WydcLL`, execution 3016. Evidence: `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json`.
+- Actual result: current prompt exposing only the last 2 turns asked for clarification. With 5 turns visible and the comparison still within T002–T006, the model resolved «اون یکی» to `کارشناسی رنگ` and cited T002. When the comparison was outside the 5-turn window, it asked for clarification. In the 10-turn control, the older comparison was visible but the model still asked for clarification after six intervening exchanges; 10 therefore does not guarantee reference recovery.
+- **Decision:** keep the short window; don't delete it. The test supports a 5-exchange baseline for near-term continuity, plus fail-closed clarification outside/uncertain. Don't automatically send 10 exchanges to every agent. Next priorities: scoped recent-reference projection and correct rolling `Conversation_Summary`/`Current_State` updates after successful delivery.
+- Main workflow `bale_crm 2` version `c1c3005f-04cf-4aa6-9300-ceb612318b74` remains inactive/unpublished and unmodified by T-390. No parent/caller/sender, CRM/Sheets/Qdrant writes, live HTTP gateway or Product Indexer execution.
+
+Evidence: [T-390 report](backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json) · [Customer context notes](CUSTOMER_CONTEXT_TEST_FIXTURES.md) · [Roadmap](ANSWER_SYSTEM_COMPLETION_ROADMAP.md)
+
+---
+
 ## Latest checkpoint — T-389 actual LLM context probe, T-388 window structure (2026-10-20)
 
 - T-389 evidence: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`, result `PARTIAL_DESIGN_FINDING`.
