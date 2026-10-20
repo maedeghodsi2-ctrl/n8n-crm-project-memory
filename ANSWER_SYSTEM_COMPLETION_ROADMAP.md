@@ -204,3 +204,8 @@ The canonical phase requirement and release gate mapping is in phase-specificati
 - Supports the proposed status semantics and idempotency policy as a pure model; does not validate actual storage integration.
 - Next data task: DATA-006 canonical map of the 49 reported CRM_Final headers. Keep DATA-004 implementation gap open until a no-I/O adapter simulation is followed by an authorized isolated integration test that can safely mock persistence.
 - Evidence artifact: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
+
+
+## T-393 active loader reproduction (2026-10-20)
+
+T-393 / Execution 3019 reproduced the current active loader behavior in an isolated copy: missing mode and mode=lookup both output operation=index payloads; explicit product/service search returned operation=search. 4/4 cases and 24/24 assertions passed; no HTTP or Qdrant call occurred. INDEX-001 remains HIGH/open because this does not fix or exercise the active graph. Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
