@@ -3486,3 +3486,14 @@ Product Indexer review:
 - Rollback / post-run read-back: no fixture cleanup needed because the harness contains no external persistence nodes. Re-read workflow after run: still inactive, no active version, same draft version and 3-node graph; no Sheets/DataTable/HTTP/Qdrant/CRM/sender nodes.
 - Limitations: the test validates an in-memory contract emulator only; it does not prove Google Sheets writes, live main-flow wiring, channel delivery, or Phase 2/4 integration. DATA-004 remains open for end-to-end implementation.
 - Next step: create a draft mapping of all 49 reported CRM_Final headers to canonical event/state/derived/optional fields; no physical Sheet change before owner review.
+
+
+## 2026-10-20 — T-392 synthetic fail-closed mode guard contract
+- Workflow: CRM — Indexer Mode Guard Contract (Synthetic, No I/O), ID M8YKSt2ULoJvviq6, version d6d9c900-760a-4127-8e51-54ac67208017.
+- Pre/post-run live verification: active=false, activeVersionId=null, 3 nodes (Manual Trigger + two Code nodes), no HTTP/Sheets/DataTable/Qdrant/sender nodes. No prior executions before this run.
+- Test ID: T-392. Execution: 3018. Started 2026-10-20T20:17:10.464Z, stopped 2026-10-20T20:17:11.258Z, mode manual, execution status success.
+- Actual assertion output: PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT, 14/14 cases passed, 51/51 assertions passed, zero failed. Explicitly verified externalIO=false, realHTTP=false, qdrantWrites=false.
+- Covered valid product/service search, missing mode, unsupported mode, mode=index sent to a search endpoint, empty query, domain mismatch, client collection override, missing index mode, unapproved index source, synthetic approved candidate payload, unknown endpoint.
+- Evidence file: backups/product_indexer_mode_guard_t392_execution3018_2026-10-20.json. Test plan/result: phase-specification/15_T392_INDEXER_MODE_GUARD_HARNESS.md.
+- Important limitation: pure in-memory contract model. It does not execute/fix/validate the active Product Indexer. The active workflow remains active and untouched; its mode default/PUT routing risk remains open as INDEX-001. No live webhook, Product Indexer, main/Phase 2/Phase 4, Google Sheets, DataTable, CRM, Qdrant, HTTP or message sender was invoked.
+- Next action: create a versioned, inactive candidate plan from an approved active-version snapshot, with explicit fail-closed acceptance. Do not edit/publish/activate active Product Indexer or run any index/PUT route in this scope.
