@@ -1,17 +1,14 @@
-## اولویت فعلی — تطبیق اهداف مالک و تدوین backlog کامل (2026-10-20)
+## اولویت فعلی — ماتریس نیازمندی و ترتیب تحویل تعریف شد (2026-10-20)
 
-مالک اهداف اصلی محصول را تکمیل‌تر توضیح داد: CRM عمومی برای کسب‌وکارهای گوناگون؛ پاسخ grounded به سؤالات با لحن متناسب با هر مشتری؛ تشخیص وضعیت و واکنش صحیح؛ ثبت/به‌روزرسانی دادهٔ ضروری در Google Sheets؛ تکمیل Qdrant و ارزیابی SQL در صورت نیاز؛ و بهینه‌سازی هم‌زمان کیفیت، latency و token usage هر Agent. نقشهٔ اولیهٔ Phase 1/2/4 نیز ثبت شد. مالک گفته Phase 2 یک workflow تحلیل جدا پس از پایان Phase 1 و ثبت داده است و کار Phase 4 برای پیام‌های ازپیش‌تعیین‌شده پس از خرید حضوری/آنلاین در n8n شروع شده؛ این وضعیت‌های live در این نوبت مستقلاً بررسی نشده‌اند.
+سند مرجع جدید phase-specification/09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md اهداف را به priorityهای پیشنهادی، task IDs، معیار پذیرش، Gateهای Phase 1/2/4 و test evidence map وصل می‌کند. backlog نیز با تسک‌های مستقل برای failure reconciliation، data minimization/business isolation، Telegram/Instagram، خروجی تحلیل Phase 2 و mapping/consent پیام‌های Phase 4 تکمیل شده است.
 
-**سند مرجع اهداف:** phase-specification/08_OWNER_GOALS_AND_PHASE_MAP.md  
-**اقدام بعدی واحد:** goals ثبت‌شده را با backlog و طرح dataset تطبیق بده، تسک‌های Must/Should/Future و پذیرش را کامل کن، سپس اهداف تازه‌ای را که مالک مطرح می‌کند به همین منبع اضافه کن. از مالک نخواه از حافظه تشخیص دهد قبلاً چه چیزی را گفته است؛ deduplication را از مستندات انجام بده.
+**اقدام بعدی واحد:** بازبینی ماتریس و تبدیل acceptanceهای Phase 1 MUST به test matrix دقیق در harness ایزوله؛ در ابتدا فقط بررسی read-only از task/test evidence موجود و طراحی fixture انجام شود. قبل از اجرای هر تست، NEXT_ACTION و TEST_INDEX را مطابق AI_RULES هماهنگ کن و PASSهای قبلی را تکرار نکن.
 
-- Phase 1: پاسخ grounded، tone adaptation، وضعیت پایه، حافظه و ثبت امن داده.
-- Phase 2: تحلیل عمیق در workflow جدا بعد از ثبت موفق داده، برای بهترکردن پاسخ‌های بعدی.
-- Phase 3: هنوز تعریف نشده؛ فرض نساز.
-- Phase 4: پیام ازپیش‌تعیین‌شده پس از خرید حضوری/آنلاین با ورودی‌های مشخص؛ acceptance جدا و mock-only برای تست.
-- چندکاناله بودن برای Telegram، Instagram و کانال‌های بعدی هدف است؛ ترتیب release باز است.
-- SQL گزینهٔ مکمل بعد از سنجش Qdrant است، نه اتصال فعلی تأییدشده.
-- هیچ workflow یا شیت live تغییر نکرده است؛ وضعیت فعلی n8n در این نوبت بازخوانی نشده است.
+- Qdrant ابتدا با benchmark موجود/باقیمانده تکمیل شود؛ SQL فقط در صورت مزیت اندازه‌گیری‌شده.
+- connector contract چندکاناله جزو هسته است؛ Telegram/Instagram به‌صورت rollout جداگانه و با mock و acceptance اختصاصی.
+- Phase 2 فقط پس از commit دادهٔ Phase 1؛ Phase 4 پذیرش مستقل برای خرید حضوری/آنلاین و message delivery دارد.
+- اهداف عددی latency/cost هنوز تعیین نشده‌اند؛ baseline واقعی باید ثبت شود، نه اینکه عدد حدسی انتخاب شود.
+- هیچ workflow، Sheet یا پیام واقعی در این به‌روزرسانی تغییر نکرده/اجرا نشده است؛ این مرحله فقط مستندات را به‌روز می‌کند.
 
 ---
 
