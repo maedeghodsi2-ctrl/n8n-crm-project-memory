@@ -17,7 +17,7 @@
   "isolated_harness": {
     "id": "CAfDOOECfyg9IkTc",
     "name": "CRM — Customer Context Window 5 vs 10 (No I/O)",
-    "version_id": "9db1d148-9c05-4db1-bcf0-f17d5c1394e1",
+    "version_id": "1cc342a5-6421-43a5-9b5d-ba72accc47ca",
     "active": false,
     "active_version_id": null,
     "node_count": 8,
@@ -33,8 +33,8 @@
       "note": "Initial builder outputs; later projection audit added to harness."
     },
     "projection_audit": {
-      "five_turns": "3006",
-      "ten_turns": "3007",
+      "five_turns": "3008",
+      "ten_turns": "3009",
       "status": "success",
       "authoritative": true
     },
@@ -55,7 +55,13 @@
         "execution_id": "3005",
         "reason": "Patch used unsupported parameter path and did not persist; excluded."
       }
-    ]
+    ],
+    "prior_successful_projection_audit": {
+      "five_turns": "3006",
+      "ten_turns": "3007",
+      "status": "success",
+      "note": "Earlier accepted structural/projection runs before adding the candidate full-window fallback comparison."
+    }
   },
   "fixture": {
     "customer_id": "910001",
@@ -158,18 +164,50 @@
     "planner_role_limit_turns": 3,
     "customer_state_analyst_limit_turns": 2,
     "crm_question_prioritizer_limit_turns": 3,
-    "note": "Character counts are not token counts. In current prompt code, increasing max_turns from 5 to 10 does not increase recent-turn content passed to these three roles because they apply slice(-3) or slice(-2)."
+    "note": "Character counts are not token counts. In current prompt code, increasing max_turns from 5 to 10 does not increase recent-turn content passed to these three roles because they apply slice(-3) or slice(-2).",
+    "candidate_configured_window_fallback": {
+      "five_turns": {
+        "planner_has_both_options": false,
+        "analyst_has_both_options": false,
+        "turn_ids": [
+          "T007",
+          "T008",
+          "T009",
+          "T010",
+          "T011"
+        ]
+      },
+      "ten_turns": {
+        "planner_has_both_options": true,
+        "analyst_has_both_options": true,
+        "turn_ids": [
+          "T002",
+          "T003",
+          "T004",
+          "T005",
+          "T006",
+          "T007",
+          "T008",
+          "T009",
+          "T010",
+          "T011"
+        ]
+      },
+      "status": "synthetic prompt-projection simulation only, not the current prompt code and not an LLM answer test"
+    }
   },
   "conclusions": [
     "The actual Build Customer Context code correctly applies the configured 5- and 10-turn windows, preserving order and excluding the current inbound message from recent_turns.",
     "With an accurate Conversation_Summary that records the entities under comparison, the projected context includes both Castrol and Total even with a 5-turn window.",
     "In a valid stale-summary control where Conversation_Summary, Memory_Summary and Current_State no longer record the comparison, neither the Planner projection nor the Customer State Analyst projection contains both entities. The 10-turn builder still has T005, but prompt code later trims to the latest 3 or 2 turns, removing T005 from those model inputs.",
-    "A correct and current Conversation_Summary is therefore necessary for older references under the current prompt limits; setting max_turns=10 alone does not provide a fallback to these roles."
+    "A correct and current Conversation_Summary is therefore necessary for older references under the current prompt limits; setting max_turns=10 alone does not provide a fallback to these roles.",
+    "A candidate that forwards the full configured window can recover both compared entities from T005 in the 10-turn case, but not in the 5-turn case when summaries and Current_State are stale. Current live prompt projections are capped at 3/2/3 and therefore do not use this fallback."
   ],
   "limitations": [
     "No actual LLM answer was generated: these answer-agent model nodes carry a note that their Groq credential assignment is pending.",
     "Provider tokenizer and actual token usage/cost were not measured. Character counts are only a size comparison, not a token estimate.",
-    "This is not a full end-to-end pass for C3/D3 and does not establish delivery-gated summary persistence."
+    "This is not a full end-to-end pass for C3/D3 and does not establish delivery-gated summary persistence.",
+    "The candidate configured-window fallback is a deterministic context projection simulation; it has not been validated against an actual LLM response."
   ],
   "safety": {
     "main_workflow_executed": false,
