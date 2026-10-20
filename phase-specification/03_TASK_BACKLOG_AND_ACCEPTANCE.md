@@ -171,7 +171,7 @@ Insight Analyzer، Follow-up Manager، Knowledge Gap Finder، Channel Tracker، 
 
 ## Prioritization and completion rules (2026-10-20)
 
-The proposed Must/Should/Conditional/Future classification, delivery gates, state persistence contract, performance metrics and traceability map are in [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md). Use that document as the cross-phase plan; detailed node test cases remain in this backlog and the current test index.
+The proposed Must/Should/Conditional/Future classification, delivery gates, state persistence contract, performance metrics and traceability map are in [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md). The status of the existing A–F test inventory and the non-duplicative next test candidate are in [10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md](10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md). Use these two docs as the planning crosswalk; detailed node test cases remain here and in the current test index.
 
 ### Additional tasks identified by the owner-goal reconciliation
 
