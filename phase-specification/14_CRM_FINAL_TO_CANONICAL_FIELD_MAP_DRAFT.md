@@ -111,3 +111,30 @@ CRM_Final طبق گزارش Gemini یک جدول تخت آزمایشی با 49 �
 - کلید business/channel/customer و تفاوت Turn_ID / Inbound_Message_ID / Idempotency_Key صریح شود.
 - delivery lifecycle و provenance از Response_Status و free-text summaries جدا تعریف شوند.
 - physical tabs/schema و write path قبل از owner review و آزمون synthetic تغییر نکنند.
+
+
+## 7. Live source-path crosswalk from n8n (read-only; 2026-10-20)
+
+**Evidence class:** LIVE_VERIFIED graph metadata and node connections. No workflow was executed. This verifies the configured paths, not the content or quality of live rows.
+
+### CRM history
+The current CRM Lookup draft is inactive (version 3c6909b5-dba0-4b9f-989d-1d3c23d31f9c, no active version, four nodes). Its graph connects When Executed by Another Workflow → Prepare CRM Lookup → Load CRM Records → Parse CRM Results. Load CRM Records points to the Google Sheets file named Bale_CRM_Test and tab CRM_Final.
+
+**Mapping impact:** the current configured CRM lookup source is the CRM_Final sheet. This does not prove that every field is correct or that the whole table is consistent. The per-turn write/update gap in bale_crm 2 remains open.
+
+### Product and service lookup
+The Product Lookup draft (version 9e6bb409-6817-4dc2-808e-57a23374ea17, inactive) posts search payloads to the product-search webhook. The Service Lookup draft (version fbeba63d-bd10-4be1-8fd1-b7c3d2f6c17d, inactive) posts to service-search with domain=service. Neither child graph itself exposes a product/service master catalog; they are search gateways, not evidence of the underlying authoritative catalog.
+
+### Product Indexer active/draft discrepancy and safety boundary
+The Product Indexer workflow reports active=true, activeVersionId=38f32a65-5c5e-456c-b565-893d197fc7e6 (13 nodes) and current draft versionId=409272f2-39c5-4dca-a3ea-154cd040533f (15 nodes). The active graph includes:
+- A disabled Google Sheets node named Get row(s) in sheet targeting Bale_CRM_Test / product. Because it is disabled, it is not evidence that this sheet node currently supplies indexing inputs.
+- An active HTTP Gemini embedding node.
+- Qdrant search through HTTP Qdrant Product Search.
+- A connected HTTP Qdrant1 PUT endpoint to the products collection/points route through Product Operation Switch. This means an indexing/write route exists in the active graph; it was **not invoked** during this inspection.
+
+**Critical limitation:** Qdrant is currently the retrieval/index path, but the authoritative master source for product/service fields is not established by these graph reads. The disabled sheet node is not sufficient to declare the product tab the source of truth; the active ingestion path appears payload-driven. Do not call mode=index, do not invoke HTTP Qdrant1 PUT/upsert, and do not activate/deactivate/edit/publish Product Indexer as part of this audit.
+
+### Current mapping decisions
+- Customer history/state: map to the configured CRM_Final source, while separating current state from immutable turn history in the logical contract.
+- Product/service facts: source of truth remains OPEN. Qdrant points are searchable indexed copies, not proven master records. Find the authorised authoritative source and field contract before declaring product/service ingestion complete.
+- SQL: remains a conditional candidate for structured search after Qdrant benchmarks, not a substitute source-of-truth decision by default.
