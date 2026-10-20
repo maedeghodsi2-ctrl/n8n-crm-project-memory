@@ -1,11 +1,11 @@
-## Current bounded operation — T-391 synthetic persistence contract harness (2026-10-20)
+## Closed operation — T-391 synthetic persistence contract matrix (2026-10-20)
 
-- Status: PLANNED / PREPARED_NOT_EXECUTED at the time of this record.
-- Workflow ID 1Qlh7sSD3eaBrbNv, draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7, active=false, activeVersionId=null, 3 nodes.
-- Allowed next operation: prepare_test_pin_data + test_workflow only on this harness and only after verifying its current graph/version and no recent conflicting run. Pin the Manual Trigger only; execute Code nodes normally.
-- Forbidden: main workflow 5JoiNHqrA5YFLnYS, Phase 2 z1ucdEDelWvLXR70, Phase 4 4WbjLyw6AWo229Ym, Product Indexer, caller workflows, Google Sheets/DataTable/CRM/Qdrant writes, HTTP, or any real sender.
-- Expected: 12 synthetic cases / 48 assertions. Execution ID is not yet assigned; record only after an actual test run.
-- Close this operation by read-back of execution output and workflow metadata, then update TEST_INDEX / SESSION_LOG / CURRENT_STATE / NEXT_ACTION.
+- Status: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; Execution 3017; 12/12 cases and 48/48 assertions passed.
+- Harness 1Qlh7sSD3eaBrbNv remains inactive with activeVersionId=null and draft version 2d0911d6-dd94-48ca-9f48-ed702d41c9b7; post-run graph remains 3 nodes / 2 connection sources and contains no external I/O.
+- Evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json; TEST_INDEX.md; SESSION_LOG.md.
+- T-391 is closed only for the synthetic in-memory contract model; it does not close DATA-004 end-to-end and does not validate the main workflow or Google Sheets.
+- Next bounded operation: draft/validate the canonical field map for 49 reported CRM_Final headers. No Sheet or workflow change is authorized by this test.
+
 ---
 
 ## Current checkpoint — T-319 Gate 10 complementary service-field scenario prepared, not executed (2026-10-16)
