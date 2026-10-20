@@ -38,9 +38,9 @@
 
 ### Next safe steps
 
-1. Resolve/review the Product Lookup resource locator manually in the inactive draft; do not execute the parent to validate it.
+1. No Product Lookup locator edit is currently indicated: the owner manually verified both Product Lookup callers work. Keep R-276 limited to safe mocked-child tests in a separate test-parent copy.
 2. Agree the data mapping contract: one customer-state snapshot row per user plus a separate turn log; define provenance/status representation and preserve `Opt_Out` as a hard control.
-3. Use the synthetic fixture to test rolling `Conversation_Summary` / `Current_State` updates, including a stale-summary negative control. Repeat the 5-turn positive only after the update contract works; compare 10 turns only where it materially changes the prompt.
+3. Use synthetic fixtures to test rolling `Conversation_Summary` / `Current_State` updates, including a stale-summary negative control. Keep `Recent_Turns` as a distinct continuity layer with 5 paired exchanges as baseline; test reference resolution at 1–5 exchange distance, ask clarification outside/when uncertain, and compare 10 only for specific cases where it may add value.
 4. Build only mock Product/Service sub-workflows for R-276 caller tests. No real HTTP gateway calls.
 5. Only after these controls pass and explicit approval is given, design the write-back chain after successful response delivery; keep the main workflow inactive/unpublished.
 
