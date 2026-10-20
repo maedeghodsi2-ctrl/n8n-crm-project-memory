@@ -186,3 +186,13 @@ The 46 are scenario slots, not 46 guaranteed n8n executions. T-387 has produced 
 - Existing Phase 3 event-store contract scaffold: QVA20xGdHeAObG5P, inactive, no persistence; not the R-278 adapter.\n- T-387 retrieval adapter contract harness: hXNzSjTUojpkMHDL, inactive/no-I/O, five synthetic contract scenarios PASS_SCOPED.
 - Official scoped closeout: BASE_PHASE_ACCEPTANCE_CLOSEOUT.md.
 - Continuation pointer: NEXT_ACTION.md.
+
+## Crosswalk update — owner requirements and tests T-388–T-390 (2026-10-20)
+
+The canonical phase requirement and release gate mapping is in phase-specification/09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md. A test-status crosswalk that maps Groups A–F, prior T evidence, current gaps and a safe next candidate is maintained in phase-specification/10_PHASE1_TEST_STATUS_AND_NEXT_MATRIX.md.
+
+- T-388 supports scoped structural cases C1/C2; it does not prove memory persistence or full answer quality.
+- T-389 is a partial LLM/context design finding; stale Conversation_Summary/Current_State can hide important alternatives, so state rollover is a high-value next gap.
+- T-390 supports scoped recent reference resolution and safe clarification, not all reference forms.
+- Do not replay T-384–T-386 unchanged. R-276 remains PARTIAL and R-278 remains BLOCKED. Use only isolated synthetic tests; the next candidate is design-first and is not an executed T-391 yet.
+- 46 scenario slots remain planning inventory rather than guaranteed new executions. Reconcile accepted artifacts before adding new executions.
