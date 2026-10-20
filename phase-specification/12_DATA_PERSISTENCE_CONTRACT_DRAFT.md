@@ -120,3 +120,13 @@ Google Sheets ممکن است atomicity، uniqueness enforcement و concurrency 
 - آیا source provider قابلیت delivery idempotency/receipt/reconciliation دارد؛ برای هر کانال جدا بررسی شود.
 
 هیچ‌کدام از موارد بالا هنوز مجوز ایجاد تب، تغییر شیت یا تغییر workflow نیست. ابتدا این قرارداد باید با طرح dataset و test matrix تطبیق یابد، سپس یک harness مصنوعی اعتبارسنجی شود.
+
+
+## T-391 synthetic contract-model result (2026-10-20)
+
+The proposed lifecycle was translated into a pure in-memory n8n harness and verified in Execution 3017:
+- 12/12 cases passed; 48/48 assertions passed.
+- Duplicate replay, explicit/inferred preference provenance, explicit supersession, delivery failed/unknown/pending, persistence-only retry after confirmed delivery, business isolation and empty-value semantics passed the model’s checks.
+- Harness ID 1Qlh7sSD3eaBrbNv remains inactive/unpublished with no external I/O nodes.
+- This is only a model test. It does not pass DATA-004 end-to-end or prove the Google Sheets write path. Main workflow, Phase 2, Phase 4 and live storage were not executed.
+- Compact evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
