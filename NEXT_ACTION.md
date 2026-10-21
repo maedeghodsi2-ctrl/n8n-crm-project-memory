@@ -1,17 +1,14 @@
-## اولویت فعلی — T-395: قرارداد انتخاب Business و Customer State در حالت چندکسب‌وکاری (2026-10-21)
+## اولویت فعلی — اجرای T-395 در هارنس ایزولهٔ انتخاب Business و Customer State (2026-10-21)
 
-بازخوانی فقط‌خواندنی main workflow نشان داد منطق فعلی هنوز عمومی نیست:
-- Identify Business مقدار A001 را ثابت می‌گذارد.
-- Load Business Profile بدون فیلتر به Business_Config_Master متصل است و Build Business Profile فقط اولین ردیف ورودی را می‌گیرد.
-- Load Customer State فقط با User_ID جست‌وجو می‌کند و Business_ID را در کلید لحاظ نمی‌کند.
-- Merge Customer State ورودی و state را با combineByPosition ادغام می‌کند.
+هارنس CRM — Multi-business Routing Contract Harness (Synthetic, No I/O) با ID Mg3tTvUxhwo05eWQ و نسخهٔ draft 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c ساخته و read-back شده است: active=false، activeVersionId=null، سه node فقط Manual Trigger + دو Code، بدون گرهٔ I/O و بدون execution قبلی.
 
-**اقدام بعدی:** یک harness مستقل، غیرفعال و Code-only برای 10 سناریوی synthetic انتخاب config و جداسازی state بساز و اجرا کن؛ هیچ main workflow، شیت یا مسیر خارجی اجرا نشود. این آزمون قرارداد مطلوب را می‌سنجد، نه صحت implementation فعلی را.
+**اقدام بعدی:** فقط همین هارنس را با trigger Run Multi-business Routing Contract Matrix و Manual Trigger pin خالی اجرا کن؛ Code nodeها باید واقعاً اجرا شوند. معیار هدف 10 case / 30 assertions است. پس از اجرا، خروجی Verify Multi-business Routing Assertions و metadata پس از اجرا را بخوان و ثبت کن.
 
+**ممنوع:** اجرای bale_crm 2، Phase 2/4، Product/Service Indexer، callerها، یا هر Sheets/DataTable/CRM/Qdrant/HTTP/sender. این تست فقط قرارداد داخل حافظه است و خطای فعلی main workflow را اصلاح نمی‌کند.
+
+- T-394 برای INDEX-001 defer شده؛ خطر fail-open هنوز HIGH/open و هیچ endpoint یا PUT زنده‌ای نباید فراخوانی شود.
+- DATA-008 اختلاف میان تب‌های تنظیم‌شده در n8n و گزارش Gemini را باز نگه می‌دارد؛ T-395 مستقل از دسترسی به Sheet اجرا می‌شود.
 - طرح: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md
-- T-394 برای INDEX-001 طبق اولویت قبلی defer شده؛ خطر fail-open همچنان HIGH/open و هیچ Indexer endpoint یا Qdrant PUT نباید فراخوانی شود.
-- DATA-008 همچنان باز است: tabهای تنظیم‌شده در n8n با گزارش Gemini تطبیق ندارند.
-- T-395 هنوز اجرا نشده؛ ابتدا harness و نتیجهٔ واقعی ثبت می‌شود.
 
 ---
 
