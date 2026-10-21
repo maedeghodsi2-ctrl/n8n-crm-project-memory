@@ -1,6 +1,6 @@
 # T-395 — Multi-business configuration and customer-state scoping (synthetic, no I/O)
 
-**Status:** PREPARED / NOT EXECUTED  
+**Status:** PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION  
 **Purpose:** Validate the desired generic business-resolution contract and composite customer-state key using only in-memory synthetic fixtures.\n\n**Harness ID:** Mg3tTvUxhwo05eWQ  \n**Draft version:** 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c  \n**Live preflight:** active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), no external I/O, no prior executions. This is not a run of bale_crm 2.
 
 ## Read-only findings that motivate this test
@@ -56,3 +56,12 @@ T-394 Product Indexer candidate work is deferred while Phase 1 response/persiste
 - No HTTP, Sheets, DataTable, Qdrant, CRM, Execute Workflow, credential or sender nodes.
 - prepare_test_pin_data indicates only the Manual Trigger needs pin data.
 - Status remains PREPARED_NOT_EXECUTED. No execution ID assigned yet.
+
+
+## Actual result — Execution 3020 (2026-10-21)
+
+- Status success; last node Verify Multi-business Routing Assertions.
+- 10/10 cases passed; 30/30 assertions passed; zero failed assertions.
+- The result is limited to the in-memory contract model. It does not prove the live main workflow is generic or that Google Sheets tabs exist.
+- Post-run metadata: active=false, activeVersionId=null, unchanged version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c, three nodes, no external I/O.
+- Evidence: backups/multi_business_routing_t395_execution3020_2026-10-21.json.
