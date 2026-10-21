@@ -1,13 +1,14 @@
-## اولویت فعلی — اجرای T-396 برای قرارداد adapter وضعیت مشتری (2026-10-21)
+## اولویت فعلی — بازیابی وضعیت T-396 قبل از هر اجرای دوباره (2026-10-21)
 
-T-395 با 10/10 سناریو و 30/30 assertion در هارنس مصنوعی قبول شد. این فقط قرارداد موردنظر را تأیید می‌کند؛ main هنوز A001 را ثابت می‌گذارد و lookup وضعیت مشتری فقط بر اساس User_ID دارد.
+T-396 آماده و مستند است، اما فراخوانی test_workflow و سپس get_workflow_details و search_executions همگی خطای داخلی ابزار دادند. **Execution ID و نتیجه نامعلوم است**؛ آن را PASS و نیز NOT_STARTED تأییدشده حساب نکن.
 
-**اقدام فعلی:** اجرای T-396 در هارنس مستقل 5yJEHqrfwJHHlVwK، نسخه 067ef00a-661b-460c-b85d-da006d056211. Preflight: inactive، سه node فقط Manual Trigger و Code، بدون I/O و بدون اجرای قبلی. هدف 15 case / 41 assertion برای نگاشت ساختار تخت CRM_Final به context استاندارد، بدون جعل منشأ یا تأیید تحویل.
+**اقدام بعدی واحد:** وقتی n8n tool دوباره قابل‌خواندن شد، ابتدا metadata و execution list هارنس 5yJEHqrfwJHHlVwK را بخوان. اگر Execution برای T-396 وجود دارد، همان را inspect کن و فقط بر اساس output واقعی ثبتش کن؛ اگر با قطعیت هیچ اجرا وجود ندارد، آن‌وقت یک بار هارنس را تست کن. قبل از این read-back تکرار اجرا نکن.
 
+- هارنس باید inactive و بدون active version باشد، 3 node فقط Manual Trigger و Code، بدون I/O.
+- معیار: 15 سناریو؛ تعداد assertion واقعی از خروجی verifier خوانده شود؛ اجرای موفق به‌تنهایی PASS نیست.
 - طرح: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md
-- پس از T-396، DATA-008 همچنان نیازمند گزارش Gemini است؛ پرامپت در phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md آماده است.
-- اصلاح Product Indexer defer شده؛ هیچ endpoint یا Qdrant PUT فراخوانی نشود.
-- main workflow و شیت‌ها اجرا یا تغییر داده نشوند.
+- DATA-008 هنوز نیازمند اجرای پرامپت فقط‌خواندنی Gemini است؛ فایل: phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
+- main workflow، Google Sheets، Product/Service Indexer و Qdrant اجرا یا تغییر داده نشده‌اند.
 
 ---
 
