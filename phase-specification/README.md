@@ -69,4 +69,6 @@
 
 26. [Gemini Sheets Audit Report](24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md) — گزارش دریافتی کاربر از Gemini دربارهٔ شش تب اولیه، شمارش‌ها و ۹ تب TEST؛ محدودیت‌های شواهد نیز ثبت شده است.
 
-27. [Gemini Follow-up Header & Test QA Prompt](25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md) — دریافت exact ordered headers و شمارش عددی کنترل کیفیت برای بستن جزئیات DATA-008 و DATA-003.
+27. [Gemini Follow-up Header & Test QA Prompt](25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md) — پرامپت قبلی برای exact ordered headers و QA scoreboard.
+
+28. [Gemini Exact Header Inventory Prompt](26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md) — درخواست فقط‌خواندنی فهرست لفظی و مرتب headerهای همهٔ تب‌ها و فهرست assertionهای ۴۷ کنترل QA.
