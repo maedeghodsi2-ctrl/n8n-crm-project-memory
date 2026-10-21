@@ -117,7 +117,7 @@ The detailed acceptance statements remain in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`
 
 ## 5. Remaining response-system regression inventory
 
-The current roadmap has six groups totaling **46 planned scenario slots**: A=5 (Gate 10), B=10 (R-278/domain adapter), C=12 (history/preferences), D=8 (token/context/quality), E=5 (caller output), F=6 (integration). These are scenario slots, not guaranteed execution count; one scenario may need a positive control, preflight and cleanup runs.
+The current roadmap has six groups totaling **46 planned scenario slots**: A=5 (Gate 10), B=10 (R-278/domain adapter), C=12 (history/preferences), D=8 (token/context/quality), E=5 (caller output), F=6 (integration). These are scenario slots, not guaranteed execution count; one scenario may need a positive control, preflight and cleanup runs. On the current conservative classification, 7 slots have an explicit scoped pass that maps directly to a slot (B2/B6/B7 and C1–C4); **39 of 46 are not yet closed at exact-slot level** and still need evidence mapping, test, implementation, or resolution of a blocker. A1/A2 are deliberately not counted closed until existing artifacts are mapped to their exact acceptance assertions.
 
 A slot is not closed merely because a related test passed. The existing evidence must be mapped to the exact input, output assertion, source/version and cleanup criteria. Based on the latest matrix:
 - **A / Gate 10:** A1/A2 require artifact-level coverage confirmation; A3 unsupported booking claim negative and A4 explicit-source positive control remain open if booking is in scope; A5 field-combination matrix remains partial.
@@ -127,7 +127,7 @@ A slot is not closed merely because a related test passed. The existing evidence
 - **E / caller errors:** E1–E5 remain blocked until a parent harness can safely stub child calls without reaching the live HTTP gateway.
 - **F / end-to-end integration:** F1–F6 remain NOT READY pending a common no-I/O harness with mock retrieval, mock delivery, persistence simulation and cleanup/read-back.
 
-**Count rule:** do not report a single exact number of remaining executions until the test artifacts have been deduplicated and each case mapped to the 46 slots. Never count T-387/T-391/T-395/T-396 contract assertions as production-path passes.
+**Count rule:** the planning ledger currently has 39/46 slots not closed at exact-slot level; this is a count of scenario slots needing further work/evidence, not a prediction of 39 executions. After A1/A2 artifact-level review and deduplication, the precise execution plan may shrink or split into paired controls. Never count T-387/T-391/T-395/T-396 contract assertions as production-path passes.
 
 ## 6. Dependency-ordered closure plan
 
