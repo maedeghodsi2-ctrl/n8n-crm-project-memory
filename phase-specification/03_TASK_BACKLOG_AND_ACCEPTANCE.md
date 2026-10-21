@@ -246,7 +246,7 @@ Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READ
 
 ### INDEX-001 — Active Product Indexer must fail closed for missing/invalid mode
 Priority proposal: HIGH / safety blocker for untrusted webhook inputs.  
-Status: KNOWN_ACTIVE_GAP_REPRODUCED_IN_ISOLATED_COPY — no corrective change has been applied. See INDEX-002 and phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md. See INDEX-002 and phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md.  
+Status: KNOWN_ACTIVE_GAP_REPRODUCED_IN_ISOLATED_COPY — no corrective change has been applied. See INDEX-002 and phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md.  
 Evidence: active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 is active=true, has a loader fallback default of index, and connects the index branch to HTTP Qdrant1 PUT. Search validators appear in draft but not in the inspected active graph. T-393 / Execution 3019 reproduced in an isolated copy of the exact loader source that missing mode and mode=lookup produce operation=index payloads; no endpoint or PUT was invoked.  
 Acceptance after explicit authorization, in an isolated candidate only: missing mode, blank mode, unsupported mode, wrong domain and wrong collection reject before HTTP Qdrant1; explicit product/service mode=search stays on search only; active definition and version remain untouched; no publish/activate or live endpoint execution during test.
 
@@ -286,6 +286,6 @@ Acceptance: 10/10 synthetic cases / 30/30 assertions in a Code-only inactive har
 
 
 ### DATA-009 — Legacy Customer Context adapter contract
-Status: PLANNED — a synthetic contract harness is prepared.  
+Status: RUN_STATUS_UNVERIFIED_TOOL_ERROR — test workflow call and immediate n8n read-back failed; run result remains unknown. Recover execution history before any retry.  
 Reference: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.  
-Acceptance: 15/15 synthetic cases pass; actual assertion count and every case output are recorded; unscoped shared rows fail closed; recent window includes at most five completed exchanges; missing fields do not become invented facts; delivery remains unknown for legacy rows; purchase/service snapshot fields stay non-authoritative. Passing does not resolve DATA-008 or certify live sheet compatibility.
+Acceptance: first determine whether an execution was created; if one exists, inspect it, otherwise rerun once after confirming none exists. Only then count actual assertions and require 15/15 cases to pass; unscoped shared rows fail closed; recent window includes at most five completed exchanges; missing fields do not become invented facts; delivery remains unknown for legacy rows; purchase/service snapshot fields stay non-authoritative. Passing does not resolve DATA-008 or certify live sheet compatibility.
