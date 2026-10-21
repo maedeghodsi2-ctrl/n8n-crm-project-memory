@@ -1,10 +1,11 @@
-## Checkpoint — T-396 run outcome unverified because n8n tools failed internally (2026-10-21)
+## Checkpoint — T-396 verified PASS; DATA-008 is next (2026-10-21)
 
-- T-395 remains PASS_SCOPED (Execution 3020, 10/10 cases, 30/30 assertions); main workflow is unchanged.
-- T-396 harness 5yJEHqrfwJHHlVwK was preflighted at version 067ef00a-661b-460c-b85d-da006d056211: inactive, no active version, 3 Manual Trigger/Code nodes and no external I/O.
-- A test_workflow call for T-396 returned an internal tool error. Immediate attempts to read harness metadata, execution list, and pins also failed internally. Therefore whether an execution exists and its outcome are UNKNOWN. Do not mark PASS or NOT_STARTED; do not rerun until read-back succeeds.
-- Plan: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md. No confirmed main workflow, Sheet, Qdrant or sender I/O was requested or part of the harness.
-- DATA-008 tab inventory remains unresolved; Gemini prompt remains available at phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
+- T-396 / Execution 3021: PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION; 15/15 cases, 41/41 assertions, zero failures.
+- Harness 5yJEHqrfwJHHlVwK post-run read-back: inactive, activeVersionId=null, same version 067ef00a-661b-460c-b85d-da006d056211, 3 Manual Trigger/Code nodes, no external I/O. Execution history contains 3021.
+- Output verified externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
+- Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
+- This only verifies the synthetic legacy-row-to-context adapter; it does not prove live Sheet tabs exist or finalize physical mapping. DATA-008 remains blocked pending Gemini read-only reconciliation.
+- Next: run phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md through the Gemini connection and return the report. Do not change any Sheet or main workflow while waiting.
 
 ---
 
