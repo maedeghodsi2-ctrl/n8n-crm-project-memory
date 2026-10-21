@@ -1,10 +1,11 @@
-## Closed operation — T-393 reproduced current active loader behavior (2026-10-20)
+## Current bounded operation — INDEX-001 design only (2026-10-21)
 
-- T-393 / Execution 3019: PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION; 4 cases and 24 assertions passed.
-- A copy of exact Default Data Loader1 code from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 was tested against synthetic inputs in separate harness zq98yBnqpyG2hLv1. Missing mode and mode=lookup emitted operation=index payloads; valid product/service search remained operation=search.
-- The harness stayed inactive, no active version, same version bf3a1cf7-6d92-4687-b42f-4634b465a858, 4 nodes / no external I/O. No Product Indexer endpoint, HTTP or Qdrant route was called.
-- Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
-- INDEX-001 remains HIGH/open; next step is a documented candidate design from active snapshot, not an active workflow change.
+- Last completed test: T-393 / Execution 3019; 4/4 cases, 24/24 assertions, copied active-loader code in a no-I/O harness.
+- Product Indexer HWl3w4iMas70Owsq remains active and unchanged at active version 38f32a65-5c5e-456c-b565-893d197fc7e6; draft version differs.
+- Design: phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md. No candidate was created. T-394 is not executed.
+- Allowed: read-only investigation of authoritative Product/Service sources and Service Indexer graph.
+- Forbidden: live Indexer webhook/mode=index/Qdrant PUT, active/draft edit/publish/activation, main/Phase 2/4 execution, or data writes.
+- Service Indexer detail readback failed again; record it as unknown until verified.
 
 ---
 
