@@ -3542,3 +3542,10 @@ Product Indexer review:
 - No live workflow execution or Google Sheets data read occurred. These are implementation risks, not evidence of a wrong row already having been returned.
 - Planned T-395: 10 synthetic cases / 30 assertions for exact business config selection, missing/unknown/duplicate business ID, composite state key, no cross-business fallback, duplicate state ambiguity, missing User_ID, and whitespace normalization.
 - Product Indexer INDEX-001 remediation is deferred under current response-system priority; risk stays documented HIGH/open, with no live endpoint or Qdrant PUT calls.
+
+
+## 2026-10-21 — T-395 harness created and preflight verified
+- Workflow: CRM — Multi-business Routing Contract Harness (Synthetic, No I/O), ID Mg3tTvUxhwo05eWQ, draft version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c.
+- Read-back: inactive, activeVersionId=null, three nodes (Manual Trigger + two Code), two connection sources, no external I/O node; no earlier executions.
+- Planned T-395: ten synthetic cases / thirty assertions. The harness validates desired config selection and Business_ID + User_ID scoping only; it does not test the main workflow implementation.
+- No execution yet, no main workflow or sheet was accessed.
