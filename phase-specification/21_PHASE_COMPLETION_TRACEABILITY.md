@@ -54,7 +54,7 @@
 
 ### Gate 0 — reconcile physical schema and data source
 1. T-396 / Execution 3021 is recovered and verified; do not rerun it solely to resolve the former tool error. Its result is scoped to the synthetic adapter contract.
-2. Complete DATA-008 via read-only Gemini prompt to reconcile actual tab names, headers and row counts with the cached n8n references. Current mismatch: main refers to Business_Config_Master and Customer_State; CRM Lookup refers to CRM_Final; Service Indexer draft refers to Services; Gemini previously reported only CRM_Final.
+2. The owner-returned report is now recorded in phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md. It reports six original tabs and nine TEST_ tabs with counts, resolving the tab-existence question at report level. DATA-008 remains partial because exact ordered headers for all original tabs and detailed QA aggregates were not included. Run phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md. The reported tab names still do not prove that n8n node field mappings are correct.
 3. Update DATA-006/007/009 based on evidence; do not alter the sheet or assume the tab inventory.
 
 ### Gate 1 — finalise logical/physical adapter mapping
@@ -74,6 +74,5 @@
 
 ## 6. Current next action
 
-The goal/task register was reconciled in `22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md`. The next external dependency remains DATA-008 (read-only Gemini tab inventory); do not start live/schema changes before that report.
-T-396 status is resolved: Execution 3021 passed the synthetic adapter contract (15/15 cases, 41/41 assertions). DATA-008 is the next non-code dependency: ask Gemini, which has direct Sheets access, to run the read-only prompt at phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md and bring the report back. The direct Google Sheets inspection for DATA-008 is not available in this task; use the owner’s existing Gemini connection, which can inspect Sheets only. No tab list was independently read here; do not bypass this dependency with a live Sheet/workflow execution.
+The goal/task register is in `22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md`. T-396 / Execution 3021 is confirmed scoped contract evidence (15/15 cases, 41/41 assertions). Gemini's report is recorded in `24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`: six original tabs and nine synthetic TEST_ tabs with counts are reported. DATA-008 is PARTIAL_REPORT_RECEIVED and DATA-003 is SYNTHETIC_LAYER_CREATED_REPORTED; exact ordered header lists and numeric QA totals are still missing. Next, run `25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md` through Gemini. Do not make any n8n mapping or original Sheet changes until the header crosswalk is complete.
 
