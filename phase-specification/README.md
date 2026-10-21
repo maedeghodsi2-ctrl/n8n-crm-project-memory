@@ -62,3 +62,5 @@
 22. [Phase Completion Traceability](21_PHASE_COMPLETION_TRACEABILITY.md) — اهداف کلان، تست‌های واقعی، gapهای پیاده‌سازی و وابستگی‌های باقی‌مانده برای Phase 1/2/4.
 
 23. [T-396 Execution Evidence](../backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json) — نتیجهٔ واقعی 15 سناریو و 41 assertion برای قرارداد adapter، بدون I/O.
+
+24. [Master Goal & Task Closure Plan](22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md) — رجیستر جامع اهداف، اولویت‌ها، وضعیت همهٔ گروه‌های تسک، inventory تست‌های باقی‌مانده، blockerها و Gateهای تحویل.
