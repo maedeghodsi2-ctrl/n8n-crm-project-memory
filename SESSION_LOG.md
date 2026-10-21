@@ -3568,3 +3568,11 @@ Product Indexer review:
 - T-396 expected 15 cases / 41 assertions; no execution yet. Plan: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.
 - Intended contract: map flat legacy fields without elevating unknown provenance/delivery; preserve current inbound separately from five completed exchanges; require business scoping; do not infer Facts from Customer_Insights; keep purchase/service snapshots non-authoritative.
 - No main workflow, Sheet, Qdrant, DataTable or sender was executed.
+
+
+## 2026-10-21 — T-396 execution status unknown after internal tool errors
+- T-396 test harness: 5yJEHqrfwJHHlVwK, last verified version 067ef00a-661b-460c-b85d-da006d056211, inactive with no active version, 3 Manual Trigger/Code nodes, no external I/O, and no executions listed during preflight.
+- Attempted test_workflow with trigger Run Synthetic Legacy Context Adapter Matrix and empty JSON pin. The tool call returned an internal error.
+- Follow-up get_workflow_details, search_executions and prepare_test_pin_data calls also returned internal errors. No execution ID or output could be retrieved.
+- Classification: RUN_STATUS_UNVERIFIED_TOOL_ERROR. This is neither a PASS nor a confirmed NOT_STARTED result. Do not rerun before read-back of metadata and execution history; if an execution exists inspect it; if none is confirmed, retry once.
+- DATA-008 and the current tab/schema reconciliation remain open. No live Sheet/Qdrant/main-workflow call was made by this test attempt.
