@@ -1,12 +1,13 @@
-## اولویت فعلی — بازیابی وضعیت اجرای T-396 و سپس DATA-008 (2026-10-21)
+## اولویت فعلی — DATA-008: تطبیق فهرست واقعی تب‌های Google Sheets (2026-10-21)
 
-T-395 PASS_SCOPED است: 10/10 سناریو و 30/30 assertion. T-396 هارنس مصنوعی context adapter ساخته و پیش‌پرواز شده، اما فراخوانی تست و read-back بعدی n8n خطای داخلی داد؛ execution ID و نتیجه نامعلوم است.
+T-396 اکنون بازیابی و ثبت شد: Execution 3021، 15/15 سناریو و 41/41 assertion موفق. هارنس پس از اجرا غیرفعال و بدون I/O باقی ماند. قرارداد adapter، مدیریت provenance، پنج تبادل کامل اخیر و تفاوت values مانند null/empty/unknown/zero/false را در مدل مصنوعی تأیید کرد؛ این نتیجه، وجود تب‌های شیت یا صحت مسیر فیزیکی را اثبات نمی‌کند.
 
-**اقدام بعدی:** ابتدا workflow details و execution history هارنس 5yJEHqrfwJHHlVwK را دوباره بخوان. اگر اجرای ثبت‌شده وجود دارد، خروجی همان را inspect کن؛ فقط اگر لیست اجرا با اطمینان خالی بود، تست را یک بار دوباره اجرا کن. هیچ نتیجه‌ای را از روی خطای ابزار PASS حساب نکن.
+اقدام بعدی واحد: فایل phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md را در Gemini اجرا کن و گزارش فقط‌خواندنی فهرست واقعی تب‌ها، headerها و شمارش‌های قابل‌تأیید را برگردان. اختلاف اصلی حل‌نشده است: n8n به Business_Config_Master و Customer_State و Services ارجاع دارد، در حالی که گزارش قبلی Gemini فقط CRM_Final را دیده بود.
 
-پس از حل T-396، مانع بعدی DATA-008 است: باید گزارش فقط‌خواندنی Gemini دربارهٔ tab inventory فایل Bale_CRM_Test را دریافت کنیم، چون نام تب‌های ذخیره‌شده در n8n با گزارش قبلی Gemini تناقض دارد. فایل پرامپت: phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
-
-تا آن زمان، شیت یا main workflow اجرا/تغییر داده نشود و Product Indexer/Qdrant PUT هم دست‌نخورده بماند.
+- Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
+- DATA-008 تا دریافت گزارش واقعی Gemini BLOCKED می‌ماند؛ schema فیزیکی یا write path را حدس نزن.
+- Product Indexer fail-open risk همچنان ثبت‌شده و deferred است؛ هیچ endpoint یا Qdrant PUT اجرا نشود.
+- هیچ workflow اصلی یا Sheet در T-396 اجرا یا تغییر داده نشد.
 
 ---
 
