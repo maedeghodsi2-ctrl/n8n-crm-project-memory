@@ -54,21 +54,21 @@ The original tabs and TEST_ tabs have different reported schemas: Customer_State
 
 ## 4. Current task interpretation
 
-- **DATA-008:** PARTIAL_REPORT_RECEIVED. Tab existence/counts and the major prior contradiction are now reported as resolved: six original tabs exist, including Business_Config_Master, Customer_State, product and Services, plus CRM_Final and Business Profile. Exact header inventory and quality aggregates remain missing from the supplied report.
-- **DATA-003:** SYNTHETIC_LAYER_CREATED_REPORTED. The reported tabs/row counts satisfy the planned minimum size, but exact schema-order verification and detailed QA summary remain pending. Do not count this as an independently audited/fully accepted dataset until that follow-up is returned.
+- **DATA-008:** INVENTORY_COUNTS_REPORTED; HEADER_ENUMERATION_PENDING. Six original tab names/counts and zero blank/duplicate headers are reported; nine TEST_ header counts/order are reported as PASS. The exact ordered header strings for the six original tabs are still not printed, so the physical field crosswalk remains open.
+- **DATA-003:** SYNTHETIC_LAYER_AND_QA_REPORTED_PASS_47_OF_47; EVIDENCE_ITEMIZATION_PENDING. Nine TEST_ tabs and 47/47 QA checks PASS are reported, with no failures or not-checkable items. The exact original header lists and per-check assertions remain unenumerated, so this is owner-returned evidence rather than an independent audit.
 - **DATA-001:** remains PARTIAL; this inventory does not prove every old customer row was exhaustively quality-checked.
 - **DATA-002 / DATA-006 / DATA-007:** remain open or draft where source-of-truth, physical field meanings, product source ownership, freshness or n8n mapping are not proven.
 - No n8n workflow, Qdrant index, production storage or sender was exercised by this report.
 
 ## 5. Required next step
 
-Run the follow-up prompt named 25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md in the Gemini connection to:
-1. Return exact header names/order for all six original tabs and all nine TEST_ tabs, without returning any old customer content.
-2. Compare TEST_ header names/order against the approved schema prompt.
-3. Return numerical QA counts and the specific synthetic IDs for any failure; correct only a TEST_ tab if a concrete schema/fixture defect is found, preserve old TEST_ rows whenever possible, and never alter any original non-TEST_ tab.
-4. Confirm the exact current tab names and row counts again.
+Run the follow-up prompt named 26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md in the Gemini connection to:
+1. Return literal, numbered ordered header names for all six original tabs and all nine TEST_ tabs, without returning any original data-row value.
+2. Keep the reported 47/47 scoreboard, but itemize the actual name/assertion counted in each QA category and distinguish the 19 coverage assertions from the 18 scenario rows.
+3. Do not edit any tab; this follow-up is read-only.
+4. Confirm current tab names and counts again.
 
-No n8n physical mapping or workflow edit should happen until the header-level crosswalk is complete.
+No n8n physical mapping or workflow edit should happen until the exact header-level crosswalk is complete.
 
 
 ## 6. Follow-up report — header QA scoreboard (owner-returned, 2026-10-21)
