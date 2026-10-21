@@ -1,14 +1,12 @@
-## اولویت فعلی — بازیابی وضعیت T-396 قبل از هر اجرای دوباره (2026-10-21)
+## اولویت فعلی — بازیابی وضعیت اجرای T-396 و سپس DATA-008 (2026-10-21)
 
-T-396 آماده و مستند است، اما فراخوانی test_workflow و سپس get_workflow_details و search_executions همگی خطای داخلی ابزار دادند. **Execution ID و نتیجه نامعلوم است**؛ آن را PASS و نیز NOT_STARTED تأییدشده حساب نکن.
+T-395 PASS_SCOPED است: 10/10 سناریو و 30/30 assertion. T-396 هارنس مصنوعی context adapter ساخته و پیش‌پرواز شده، اما فراخوانی تست و read-back بعدی n8n خطای داخلی داد؛ execution ID و نتیجه نامعلوم است.
 
-**اقدام بعدی واحد:** وقتی n8n tool دوباره قابل‌خواندن شد، ابتدا metadata و execution list هارنس 5yJEHqrfwJHHlVwK را بخوان. اگر Execution برای T-396 وجود دارد، همان را inspect کن و فقط بر اساس output واقعی ثبتش کن؛ اگر با قطعیت هیچ اجرا وجود ندارد، آن‌وقت یک بار هارنس را تست کن. قبل از این read-back تکرار اجرا نکن.
+**اقدام بعدی:** ابتدا workflow details و execution history هارنس 5yJEHqrfwJHHlVwK را دوباره بخوان. اگر اجرای ثبت‌شده وجود دارد، خروجی همان را inspect کن؛ فقط اگر لیست اجرا با اطمینان خالی بود، تست را یک بار دوباره اجرا کن. هیچ نتیجه‌ای را از روی خطای ابزار PASS حساب نکن.
 
-- هارنس باید inactive و بدون active version باشد، 3 node فقط Manual Trigger و Code، بدون I/O.
-- معیار: 15 سناریو؛ تعداد assertion واقعی از خروجی verifier خوانده شود؛ اجرای موفق به‌تنهایی PASS نیست.
-- طرح: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md
-- DATA-008 هنوز نیازمند اجرای پرامپت فقط‌خواندنی Gemini است؛ فایل: phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
-- main workflow، Google Sheets، Product/Service Indexer و Qdrant اجرا یا تغییر داده نشده‌اند.
+پس از حل T-396، مانع بعدی DATA-008 است: باید گزارش فقط‌خواندنی Gemini دربارهٔ tab inventory فایل Bale_CRM_Test را دریافت کنیم، چون نام تب‌های ذخیره‌شده در n8n با گزارش قبلی Gemini تناقض دارد. فایل پرامپت: phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
+
+تا آن زمان، شیت یا main workflow اجرا/تغییر داده نشود و Product Indexer/Qdrant PUT هم دست‌نخورده بماند.
 
 ---
 
