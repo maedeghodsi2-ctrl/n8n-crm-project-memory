@@ -3526,3 +3526,12 @@ Product Indexer review:
 - Disabled nodes: generic HTTP Request PUT to the services collection and Webhook. No workflow execution occurred; no Google Sheets rows were read, no Gemini request sent, and no Qdrant write performed.
 - Product Indexer remains active at 38f32a65-5c5e-456c-b565-893d197fc7e6; its Google Sheets node targeting Bale_CRM_Test / product is disabled. Product source remains unknown.
 - Interpretation: Services is a configured source in an inactive workflow draft only; no claim of fresh/live indexed data. Continue read-only source investigation. INDEX-001 remains open; candidate not created and T-394 not run.
+
+
+## 2026-10-21 — Configured n8n Sheet tabs conflict with Gemini inventory report
+- Read-only main workflow read (bale_crm 2) confirmed configured Google Sheets refs: Load Business Profile → Bale_CRM_Test / Business_Config_Master, Load Customer State → Bale_CRM_Test / Customer_State. Workflow remains inactive; no execution occurred.
+- CRM Lookup draft config points to Bale_CRM_Test / CRM_Final.
+- Read-only Service Indexer draft config points Get Service Rows to Bale_CRM_Test / Services; downstream embedding and Qdrant PUT nodes exist but workflow is inactive and was not run.
+- Product Indexer active graph's Google Sheets node for Bale_CRM_Test / product is disabled.
+- Gemini's earlier report said only CRM_Final was visible. This is a mismatch between cached n8n references and the reported sheet inventory, not proof one side is correct.
+- Created phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md. No sheet was directly read or changed; no workflow executed. Next: Gemini read-only tab inventory, then canonical schema/persistence work.
