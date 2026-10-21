@@ -1,3 +1,19 @@
+## T-395 — Multi-business configuration and customer-state scoping (PLANNED_NOT_EXECUTED; 2026-10-21)
+
+- Plan: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md.
+- Target: 10 synthetic scenarios / 30 assertions in an in-memory contract harness.
+- Motivating read-only graph findings: Identify Business hardcodes A001; Build Business Profile takes first input; Load Business Profile has no configured filter; Load Customer State filters User_ID only and returns first match; Merge Customer State combines by position.
+- This must test the desired resolver contract in a separate inactive Code-only harness, not run bale_crm 2. No Google Sheets, DataTable, CRM, Qdrant, HTTP, credentials or sender nodes.
+- T-395 not executed. Actual workflow ID/version and execution evidence will be added after harness creation and run.
+---
+
+## T-394 — Product Indexer candidate acceptance (DEFERRED_NOT_STARTED; scope priority 2026-10-21)
+
+- Deferred while Phase 1 response/persistence and multi-business behavior are advanced, consistent with the existing project priority to keep Product Indexer work separate.
+- INDEX-001 remains HIGH/open; this is a deferral, not a fix. No candidate workflow has been created and no active or draft Product Indexer was changed.
+- Candidate acceptance remains documented in phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md. Do not call the active Indexer or Qdrant PUT.
+---
+
 ## T-393 — Reproduce active Product Indexer loader behavior (PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION; 2026-10-20)
 
 - Harness: CRM — Active Loader Behavior Reproduction (Synthetic, No I/O), ID zq98yBnqpyG2hLv1; version bf3a1cf7-6d92-4687-b42f-4634b465a858.
