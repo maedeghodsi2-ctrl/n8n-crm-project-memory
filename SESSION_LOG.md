@@ -3585,3 +3585,11 @@ Product Indexer review:
 - Actual output: 15/15 cases passed, 41/41 assertions passed, zero failures. externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
 - Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
 - Limit: synthetic adapter behavior only. Does not confirm current Google Sheets tabs or physical writes. DATA-008 remains next and blocked until the read-only Gemini tab reconciliation report is returned.
+
+
+## 2026-10-21 — Continuation verification and duplicate T-395 harness cleanup
+- Re-read the repository handoff. T-395 was already completed and documented as Execution 3020 with 10/10 cases and 30/30 assertions; it was not rerun.
+- Recovered T-396 after the earlier tool error: Execution 3021 exists and passed 15/15 cases and 41/41 assertions. The stored artifact is backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json; T-396 remains a synthetic adapter contract only.
+- This continuation created a duplicate inactive Code-only T-395 harness (jMLraL5heJZ2xuCo) before noticing the canonical earlier harness. A subsequent execution-history read showed zero executions; the duplicate was archived. No test ran on the duplicate. Canonical T-395 harness Mg3tTvUxhwo05eWQ and T-396 harness remain inactive.
+- No main workflow, Google Sheets, DataTable, CRM, Qdrant, Product Indexer, sender, or real customer data was executed or changed during this continuation.
+- Current next action remains DATA-008: run phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md in the user's Gemini session, using its Google Sheets read-only access, then paste the report back. This assistant session has no direct Google Sheets/Gemini tool binding, so it cannot produce a fresh live tab inventory itself. Do not infer actual tab presence from cached n8n references.
