@@ -3509,3 +3509,11 @@ Product Indexer review:
 - Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
 - Limitation: confirms payload behavior of a copied Code node in memory only; no real PUT occurred. INDEX-001 remains HIGH/open.
 - Next: design a separate inactive candidate from an approved active snapshot and define fail-closed acceptance; do not edit/publish/activate active Product Indexer or call its endpoints.
+
+
+## 2026-10-21 — INDEX-001 fail-closed candidate design only
+- T-393 / Execution 3019 reproduced active loader payload behavior in an isolated code-copy harness: missing mode and mode=lookup emitted operation=index; valid product/service search remained search. 4/4 cases and 24/24 assertions; no external I/O.
+- Design written to phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md: closed mode allowlist, no default-to-index, server-derived domain/collection, search-only routes and separate authorized ingestion path, with planned T-394 acceptance.
+- No candidate was created. Product Indexer active/draft versions not edited, activated/deactivated or published; no live endpoint/Qdrant PUT invoked.
+- Service Indexer detail readback again failed internally; its graph remains unverified.
+- Next: read-only source-of-truth investigation and retry Service Indexer graph readback. T-394 stays planned, not executed.
