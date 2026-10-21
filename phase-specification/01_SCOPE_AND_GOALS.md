@@ -1,6 +1,6 @@
 # اهداف، محدوده و نیازمندی‌های فاز
 
-**وضعیت:** DRAFT — اهداف اصلی اولیه ثبت شده‌اند؛ مالک هنوز نمی‌داند چه اهداف قبلی مطرح شده و چه مواردی باقی مانده‌اند، بنابراین گردآوری و تطبیق نیازمندی‌ها ادامه دارد.  
+**وضعیت:** BASELINE RECONCILED / IMPLEMENTATION OPEN — اهداف اعلام‌شده با اسناد پروژه و test ledger تطبیق داده شده‌اند؛ ماتریس هدف، اولویت، تسک، evidence و blocker در `22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md` است. قرارداد منبع/شیت فیزیکی، پیاده‌سازی، تست یکپارچه و release هنوز کامل نیست.  
 **منابع:** پیام‌های مالک در گفت‌وگوی جاری؛ فایل‌های تاریخی بارگذاری‌شده؛ مستندات فعلی GitHub. برای ادعاهای فنی، منبع و تازگی شواهد باید جداگانه ثبت شود.
 
 ## 1. هدف کلی سیستم
@@ -80,6 +80,8 @@
 
 
 ## 7. ماتریس اولویت و ترتیب تحویل
+
+مرجع تجمیعی برای جلوگیری از جاافتادن هدف‌ها یا شمارش دوبارهٔ تسک‌ها: [Master Goal & Task Closure Plan](22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md). هر هدف Must باید به تسک، معیار پذیرش و مدرک واقعی قابل ردیابی باشد؛ PASS محدود یک harness به‌تنهایی هدف را نمی‌بندد.
 
 ماتریس پیشنهادی و رابطهٔ کامل هدف ← تسک ← معیار پذیرش در [09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md](09_REQUIREMENTS_TRACEABILITY_AND_RELEASE_PLAN.md) ثبت شده است. خلاصه:
 - Phase 1 MUST: پاسخ grounded و چندبخشی، معماری عمومی چندکسب‌وکاری، tone/state adaptation، memory سه‌لایه، ثبت امن و idempotent، retrieval evidence/Guard و اندازه‌گیری token/latency، همراه adapter contract کانال.
