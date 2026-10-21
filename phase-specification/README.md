@@ -58,3 +58,5 @@
 21. [T-395 Execution Evidence](../backups/multi_business_routing_t395_execution3020_2026-10-21.json) — نتیجهٔ آزمون قرارداد چندکسب‌وکاری، Execution 3020.
 
 21. [T-396 Legacy Customer Context Adapter Harness](20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md) — قرارداد مصنوعی تبدیل لاگ تخت به context استاندارد، بدون شیت یا I/O.
+
+22. [Phase Completion Traceability](21_PHASE_COMPLETION_TRACEABILITY.md) — اهداف کلان، تست‌های واقعی، gapهای پیاده‌سازی و وابستگی‌های باقی‌مانده برای Phase 1/2/4.
