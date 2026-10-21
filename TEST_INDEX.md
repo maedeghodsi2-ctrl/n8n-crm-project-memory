@@ -1,10 +1,14 @@
-## T-395 — Multi-business configuration and customer-state scoping (PLANNED_NOT_EXECUTED; 2026-10-21)
+## T-395 — Multi-business configuration and customer-state scoping (PREPARED_NOT_EXECUTED; 2026-10-21)
 
-- Plan: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md.
-- Target: 10 synthetic scenarios / 30 assertions in an in-memory contract harness.
-- Motivating read-only graph findings: Identify Business hardcodes A001; Build Business Profile takes first input; Load Business Profile has no configured filter; Load Customer State filters User_ID only and returns first match; Merge Customer State combines by position.
-- This must test the desired resolver contract in a separate inactive Code-only harness, not run bale_crm 2. No Google Sheets, DataTable, CRM, Qdrant, HTTP, credentials or sender nodes.
-- T-395 not executed. Actual workflow ID/version and execution evidence will be added after harness creation and run.
+- Harness: CRM — Multi-business Routing Contract Harness (Synthetic, No I/O), ID Mg3tTvUxhwo05eWQ; draft version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c.
+- LIVE_VERIFIED preflight: active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), two connection sources, no HTTP/Sheets/DataTable/Qdrant/CRM/Execute Workflow/sender nodes; no earlier executions.
+- prepare_test_pin_data requires only the Manual Trigger pin; Code nodes execute normally.
+- Planned matrix: 10 synthetic cases / 30 assertions for config lookup, missing/unknown/duplicate business IDs, composite customer-state key, no cross-business fallback, duplicate states, missing User_ID, and whitespace trimming without case folding.
+- Run only this harness in test mode with trigger Run Multi-business Routing Contract Matrix; no main workflow execution or data I/O.
+- Detailed plan: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md.
+- T-395 has not executed yet; execution ID and actual assertion totals will be recorded afterward.
+---
+
 ---
 
 ## T-394 — Product Indexer candidate acceptance (DEFERRED_NOT_STARTED; scope priority 2026-10-21)
