@@ -82,10 +82,10 @@ The detailed acceptance statements remain in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`
 | Task / group | Status | Evidence or completion blocker |
 |---|---|---|
 | SPEC-001 | RECONCILED_BASELINE | Owner goals are consolidated in this file and `08_OWNER_GOALS_AND_PHASE_MAP.md`; exact release gates are now proposed. Do not ask the owner to restate known goals. |
-| DATA-001 | PARTIAL | The new Gemini report lists six original tabs/counts and nine TEST_ tabs; exact ordered headers for all original tabs and broad row-quality coverage are still missing. DATA-001 is not full-row audited. See `24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. |
+| DATA-001 | PARTIAL | Updated Gemini report confirms six original tabs and reports zero blank/duplicate headers, but exact original ordered header strings are not printed and all-row quality coverage is not proven. See `24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. |
 | DATA-001A | CLOSED | Prior tab/header/date contradictions reconciled to the extent of the reports received. This does not upgrade DATA-001. |
 | DATA-002 | OPEN / SOURCE-DEPENDENT | Tab names/counts are now reported; exact physical headers/semantics and authoritative product/source freshness still need verification. |
-| DATA-003 | SYNTHETIC LAYER CREATED REPORTED; DETAILED QA PENDING | Gemini reports nine TEST_ tabs with 2 businesses, 8 customers, 24 exchanges, 8 products, 8 services, 10 transactions and 18 scenarios. Exact header-order and numeric QA verification is pending; do not treat the report as independently verified. |
+| DATA-003 | SYNTHETIC LAYER + QA REPORTED PASS 47/47; ITEMIZED EVIDENCE PENDING | Gemini reports 9 TEST_ tabs, the expected header counts/order, and 47/47 QA checks PASS with zero FAIL/not-checkable. This remains owner-returned evidence because the exact ordered original headers and per-check assertion list were not printed. |
 | MEM-001/002/006 | DESIGN DRAFT | Canonical field, state/history split and provenance/supersession rules need final alignment with DATA-006 and the reconciled schema. |
 | MEM-003/004 | CONTRACT PASS ONLY | T-391 synthetic persistence model passed; live append/upsert and delivery-gated state update are not implemented/verified. |
 | MEM-005 / CTX-001 | PASS_SCOPED STRUCTURE; PROJECTION OPEN | T-388 checked 5/10 shape, but downstream agents slice history again; exact effective projection and summary freshness need role-by-role acceptance. |
@@ -104,7 +104,7 @@ The detailed acceptance statements remain in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`
 | DATA-004/005 | MODEL PASS, IMPLEMENTATION GAP | T-391 does not prove live persistence; graph audit found no visible append/state-upsert path. |
 | DATA-006 | DRAFT AVAILABLE / HEADER CROSSWALK PENDING | The report confirms CRM_Final has 49 columns and reports 49 headers copied to TEST_Legacy_CRM_Final, but does not list their exact names/order in the returned report. Obtain the exact ordered header lists and reconcile each legacy field to the canonical map before implementation. |
 | DATA-007 | OPEN | Service Indexer draft source path was read, but product authoritative source, input schema, freshness and owner remain unresolved. |
-| DATA-008 | PARTIAL_REPORT_RECEIVED | Gemini has now reported the six original tabs and their row/column counts; major tab-existence mismatch is resolved at report level. Exact ordered headers for all original tabs and numeric quality aggregates are still missing. Run `25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md`; no n8n mapping changes until header crosswalk is complete. |
+| DATA-008 | INVENTORY COUNTS REPORTED; HEADER ENUMERATION PENDING | Six original tabs, row/column counts, zero blank/duplicate headers, and nine TEST_ header checks are reported. The literal ordered header list for each of the six original tabs is still absent, preventing field-level physical crosswalk. Run `26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md`; no n8n mapping changes until then. |
 | DATA-009 | PASS_SCOPED | T-396 / Execution 3021: 15/15 cases, 41/41 assertions for synthetic legacy-row-to-context adapter. No Sheet reads/writes and no physical mapping proved. |
 | RET-001 | PARTIAL / CONDITIONAL SQL | Current query/search tests are sample-bounded; no SQL work until a benchmark proves value. |
 | CHN-001 | DESIGN ONLY | Canonical channel-neutral adapter contract needs concrete field schema and delivery/identity acceptance. |
@@ -201,9 +201,9 @@ Provide sanitized, versioned workflow exports; credential placeholders; environm
 
 ## 7. Next action and owner dependency
 
-The goal/task reconciliation baseline is now recorded. The owner-returned Gemini report is recorded in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. Next, run `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md` to obtain exact ordered headers for all six original tabs and nine TEST_ tabs, plus numeric consistency-check totals. The report did not contain these details, so DATA-008 and DATA-003 remain partial at header/QA level. Do not edit n8n mappings, live storage or any original sheet row until that crosswalk is complete.
+The goal/task reconciliation baseline is now recorded. The latest owner-returned report is appended to `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. It reports 47/47 QA checks PASS and exact order/count match for all nine TEST_ tabs, but literal header strings for the six original tabs and per-check QA definitions are not included. Next run `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md` read-only; do not edit n8n mappings or original Sheet tabs/rows before the field-level crosswalk is complete.
 
-After the follow-up, reconcile DATA-006/002 and source-of-truth. Then continue to the next Phase 1 acceptance gap (summary/current-state rollover after confirmed delivery), without rerunning completed contract tests needlessly.
+After header enumeration, reconcile DATA-006/002 and source-of-truth. Then continue to the next Phase 1 acceptance gap (summary/current-state rollover after confirmed delivery), without rerunning completed contract tests needlessly.
 
 ## 8. Core references
 
