@@ -109,6 +109,7 @@
 | DEC-029 | T-393 / Execution 3019 reproduced that a copy of the active Product Indexer loader outputs operation=index for missing mode and mode=lookup, while valid product/service search stays search. Test had no external I/O; active Indexer was untouched. This confirms payload behavior but not an actual Qdrant write. | EXECUTION_VERIFIED isolated Code-copy harness, 2026-10-20; INDEX-001 remains open |
 | DEC-030 | The fail-closed mitigation remains design-only; any candidate must be a new inactive workflow based on the exact active snapshot, with search-only routes and a separate authorized ingestion route. This document does not authorize candidate creation or active mutation. | DESIGN_PROPOSAL; 2026-10-21 |
 | DEC-031 | Service Indexer draft config uses Bale_CRM_Test / Services → Gemini embedding → Qdrant services/points, but the workflow is inactive and no ingestion was run. Product Indexer active graph's Google Sheets / product node is disabled, so Product source of truth remains unresolved. | LIVE_VERIFIED graph configuration only; 2026-10-21 |
+| DEC-032 | Main workflow's current configuration is not generic yet: Identify Business hardcodes A001; Business Profile loader has no row filter while Build Business Profile takes the first row; Customer_State lookup filters only User_ID, not Business_ID. This is a read-only implementation gap and needs a synthetic multi-business contract test before any fix. | LIVE_VERIFIED node configuration/code, 2026-10-21 |
 
 ### نقشهٔ فازها و پرسش‌های باز
 
