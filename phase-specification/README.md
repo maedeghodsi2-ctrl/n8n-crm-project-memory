@@ -60,3 +60,5 @@
 21. [T-396 Legacy Customer Context Adapter Harness](20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md) — قرارداد مصنوعی تبدیل لاگ تخت به context استاندارد، بدون شیت یا I/O.
 
 22. [Phase Completion Traceability](21_PHASE_COMPLETION_TRACEABILITY.md) — اهداف کلان، تست‌های واقعی، gapهای پیاده‌سازی و وابستگی‌های باقی‌مانده برای Phase 1/2/4.
+
+23. [T-396 Execution Evidence](../backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json) — نتیجهٔ واقعی 15 سناریو و 41 assertion برای قرارداد adapter، بدون I/O.
