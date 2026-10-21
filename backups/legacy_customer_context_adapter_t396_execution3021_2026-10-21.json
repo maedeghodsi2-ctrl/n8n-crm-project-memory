@@ -1,0 +1,370 @@
+{
+  "testId": "T-396",
+  "result": "PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION",
+  "summary": {
+    "caseCount": 15,
+    "passedCases": 15,
+    "failedCases": 0,
+    "assertionCount": 41,
+    "passedAssertions": 41,
+    "failedAssertions": 0,
+    "allPassed": true
+  },
+  "execution": {
+    "id": "3021",
+    "workflowId": "5yJEHqrfwJHHlVwK",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-21T15:52:53.877Z",
+    "stoppedAt": "2026-10-21T15:52:59.439Z"
+  },
+  "externalIO": {
+    "externalIO": false,
+    "liveStorageReads": false,
+    "liveStorageWrites": false,
+    "realDelivery": false
+  },
+  "cases": [
+    {
+      "caseId": "ADAPTER-01_BASIC_LEGACY_MAPPING",
+      "passed": true,
+      "passedAssertions": 6,
+      "totalAssertions": 6,
+      "checks": [
+        {
+          "name": "single-business confirmed scope accepted",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "customer identity preserved",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "JSON-like fields normalized",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "current inbound remains separate",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "delivery not falsely confirmed",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "profile and summaries are mapped",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-02_MISSING_BUSINESS_ID",
+      "passed": true,
+      "passedAssertions": 2,
+      "totalAssertions": 2,
+      "checks": [
+        {
+          "name": "missing business rejected",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "no state returned on invalid business",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": "business_id_required"
+    },
+    {
+      "caseId": "ADAPTER-03_SHARED_SOURCE_WITHOUT_BUSINESS_COLUMN",
+      "passed": true,
+      "passedAssertions": 1,
+      "totalAssertions": 1,
+      "checks": [
+        {
+          "name": "shared unscoped data rejected",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": "business_scope_unverifiable"
+    },
+    {
+      "caseId": "ADAPTER-04_BUSINESS_COLUMN_SCOPING",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "requested business selected",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "same user ID from other business excluded",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "no cross-business turn or summary leakage",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-05_MISSING_USER_ID",
+      "passed": true,
+      "passedAssertions": 1,
+      "totalAssertions": 1,
+      "checks": [
+        {
+          "name": "missing user ID rejected",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": "user_id_required"
+    },
+    {
+      "caseId": "ADAPTER-06_FIVE_COMPLETED_EXCHANGES",
+      "passed": true,
+      "passedAssertions": 4,
+      "totalAssertions": 4,
+      "checks": [
+        {
+          "name": "window has at most 5 complete exchanges",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "window retains latest 5 completed turns",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "incomplete response not in completed window",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "current inbound not folded into old history",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-07_NO_ASSISTANT_RESPONSE",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "unfinished turn excluded from recent completed exchanges",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "delivery remains unknown",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "open/incomplete legacy record is not fabricated as delivered",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-08_FACTS_NOT_INFERRED_FROM_INSIGHTS",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "facts left empty when no Facts column exists",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "insights preserved separately",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "missing fact field warning emitted",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-09_PREFERENCE_PROVENANCE_UNKNOWN",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "explicitness remains unknown without source schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source turn is captured",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "preference value still preserved",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-10_NULL_EMPTY_SENTINEL_ZERO_FALSE",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "all special-value kinds are preserved distinctly",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "unknown and none are not treated as actual null",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "zero and false preserve native value types",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-11_ZERO_AND_FALSE_PRESERVED",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "numeric zero retained",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "boolean false retained",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "pending response status not treated as delivery confirmation",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-12_HISTORIES_ARE_LEGACY_SNAPSHOTS",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "purchase history labeled non-authoritative snapshot",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "service history labeled non-authoritative snapshot",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "legacy values preserved for future source reconciliation",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-13_TURN_AND_INBOUND_IDS_SEPARATE",
+      "passed": true,
+      "passedAssertions": 3,
+      "totalAssertions": 3,
+      "checks": [
+        {
+          "name": "Turn_ID stays the internal turn identity",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "Inbound_Message_ID stays separate",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "the IDs are not substituted for one another",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "caseId": "ADAPTER-14_MIXED_BUSINESS_SCOPE_COLUMN",
+      "passed": true,
+      "passedAssertions": 1,
+      "totalAssertions": 1,
+      "checks": [
+        {
+          "name": "partially populated business key rejected",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": "mixed_business_scope_columns"
+    },
+    {
+      "caseId": "ADAPTER-15_SINGLE_BUSINESS_BINDING_BOUNDARY",
+      "passed": true,
+      "passedAssertions": 2,
+      "totalAssertions": 2,
+      "checks": [
+        {
+          "name": "correct single-business source binding accepted",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source binding for another business rejected",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "errorCode": null
+    }
+  ],
+  "limitation": "Synthetic adapter contract only. It does not read Google Sheets, prove that any named tab exists, change bale_crm 2, or define the final physical write schema. DATA-008 remains a prerequisite for physical mapping."
+}
