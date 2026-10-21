@@ -267,3 +267,19 @@ Acceptance: exact active snapshot preserved; no default-to-index; explicit allow
 Status: BLOCKED_ON_READ_ONLY_OWNER_REPORT — n8n graph has cached references to Business_Config_Master, Customer_State, CRM_Final, Services and product; the earlier Gemini report says only CRM_Final was visible.
 Reference: phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
 Acceptance: exact tab list is read directly by Gemini from Bale_CRM_Test; each configured n8n tab is classified as present/missing/hidden/empty/unknown; only metadata, header names and aggregate row counts are returned; no messages/customer text are exposed; no sheet changes occur. Until resolved, physical tab mapping is not approved.
+
+
+### GEN-002 — Resolve Business Config by Business_ID
+Status: IMPLEMENTATION_GAP_CONFIRMED_BY_READ_ONLY_GRAPH_REVIEW.  
+Evidence: main workflow Identify Business hard-codes A001; Load Business Profile has no lookup filter; Build Business Profile uses first input item.  
+Acceptance: the target business ID is resolved from approved workflow/channel configuration; exactly one Business_Config_Master row is selected by Business_ID; missing, unknown or duplicate IDs fail closed; profile selection is independent of sheet row order; no business config falls back to first row.
+
+### GEN-003 — Scope Customer_State by Business_ID + User_ID/Customer_ID
+Status: IMPLEMENTATION_GAP_CONFIRMED_BY_READ_ONLY_GRAPH_REVIEW.  
+Evidence: current Load Customer State filter uses only User_ID and returnFirstMatch=true; it does not include Business_ID.  
+Acceptance: lookup key includes both business and customer identity; duplicate composite matches are surfaced; no state from another Business_ID is returned; missing customer state preserves the current inbound request and follows an explicit new-customer path. See T-395 synthetic contract matrix.
+
+### QA-004 — Multi-business configuration/state isolation regression
+Status: PLANNED_NOT_EXECUTED.  
+Reference: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md.  
+Acceptance: 10/10 synthetic cases / 30/30 assertions in a Code-only inactive harness, then document limitations. This test does not certify the current main workflow until the actual graph is changed and an authorized integration test is completed.
