@@ -1,12 +1,13 @@
-## Current bounded operation — T-395 multi-business context contract harness
+## Current bounded operation — T-395 ready for isolated run (2026-10-21)
 
-- T-395 planned; no execution yet. Scope: 10 synthetic cases / 30 assertions, pure in-memory contract.
-- Live main graph observations: hard-coded A001; Business_Config_Master loaded without row filter and code selects first row; Customer_State filters only User_ID; merge is by position.
-- Allowed next: create a new inactive Manual Trigger + Code-only harness, verify graph has no external I/O, run it in test mode, inspect assertions and post-run metadata.
-- Forbidden: main workflow execution, any Google Sheets/CRM/Qdrant/DataTable access, Product Indexer endpoints/mode=index/Qdrant PUT, any real send or active/draft workflow edit.
-- T-394 Product Indexer candidate work is deferred while Phase 1 response/persistence is prioritized; risk remains open.
+- Harness ID Mg3tTvUxhwo05eWQ; version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c; active=false; activeVersionId=null; 3 Manual Trigger/Code nodes; no external I/O; no prior execution.
+- Allowed: test_workflow on this harness only, trigger Run Multi-business Routing Contract Matrix, pin only the Manual Trigger with empty JSON; then inspect all assertions and post-run metadata.
+- Forbidden: bale_crm 2, Phase 2/4, Product/Service Indexers, caller workflows, Google Sheets, DataTable, CRM, Qdrant, HTTP or any sender.
+- Target 10 cases / 30 assertions. T-395 not executed yet.
+- T-394 / INDEX-001 candidate work remains deferred; no Product Indexer endpoint or Qdrant PUT calls.
 
 ---
+
 
 ## Current checkpoint — T-319 Gate 10 complementary service-field scenario prepared, not executed (2026-10-16)
 
