@@ -201,7 +201,7 @@ Provide sanitized, versioned workflow exports; credential placeholders; environm
 
 ## 7. Next action and owner dependency
 
-The goal/task reconciliation baseline is now recorded. The next external dependency is **DATA-008**: the owner must run `phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md` in the Gemini connection that can see `Bale_CRM_Test`, then return the read-only report. No Sheets changes are requested. Gemini has not been used by this assistant and no claim is made that the tabs were independently inspected.
+The goal/task reconciliation baseline is now recorded. The next external dependency is the owner running `phase-specification/23_GEMINI_SHEETS_AUDIT_AND_SYNTHETIC_DATASET_PROMPT.md` in Gemini with access to `Bale_CRM_Test`. Stage A performs the read-only inventory for DATA-008; Stage B creates only the new synthetic `TEST_` tabs for DATA-003; Stage C validates those new tabs. The prompt explicitly forbids changing any existing non-`TEST_` tab or row. Return Gemini’s report here before changing n8n mappings. Gemini has not been run by this assistant and no claim is made that the Sheet was independently inspected.
 
 After the report arrives, continue in the order Gate 1 → Gate 2. Do not return to arbitrary test execution until the task/goal map, dependency evidence and next acceptance case are aligned.
 
