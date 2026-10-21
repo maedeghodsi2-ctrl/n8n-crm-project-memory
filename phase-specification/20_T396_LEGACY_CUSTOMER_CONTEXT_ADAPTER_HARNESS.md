@@ -1,6 +1,6 @@
 # T-396 — Legacy CRM_Final to Customer Context adapter contract
 
-**Status:** RUN_STATUS_UNVERIFIED_TOOL_ERROR — test call and immediate read-back returned internal errors; execution existence/result unknown  
+**Status:** PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION — Execution 3021 verified  
 **Test ID:** T-396  
 **Harness:** CRM — Legacy Customer Context Adapter Contract (Synthetic, No I/O)  
 **Workflow ID:** 5yJEHqrfwJHHlVwK  
@@ -52,3 +52,12 @@ A pass validates only this in-memory adapter proposal with synthetic examples. I
 ## Tool-error note (2026-10-21)
 
 The call to test_workflow and immediate attempts to read workflow details, execution history, and pin plan all returned internal tool errors. No execution ID or output was available at recording time. Do not mark this test PASS or confirmed NOT_STARTED. Recover read-only execution history first; inspect any execution that exists, or rerun once only after confirming no execution occurred.
+
+
+## Actual result — Execution 3021 (2026-10-21)
+- Execution status: success; last node Verify Legacy Adapter Assertions.
+- 15/15 cases passed, 41/41 assertions passed, zero failures.
+- Output flags: externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
+- Case-level assertion results: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
+- Post-run read-back: workflow remains inactive, activeVersionId=null, same version 067ef00a-661b-460c-b85d-da006d056211, 3 Manual Trigger/Code nodes and no external I/O. Execution history contains 3021.
+- Limitation: synthetic adapter contract only; no current Sheet read, physical mapping or main workflow modification. DATA-008 remains open.
