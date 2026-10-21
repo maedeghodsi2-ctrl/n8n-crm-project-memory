@@ -286,6 +286,6 @@ Acceptance: 10/10 synthetic cases / 30/30 assertions in a Code-only inactive har
 
 
 ### DATA-009 — Legacy Customer Context adapter contract
-Status: RUN_STATUS_UNVERIFIED_TOOL_ERROR — test workflow call and immediate n8n read-back failed; run result remains unknown. Recover execution history before any retry.  
+Status: PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION — T-396 / Execution 3021, 15/15 cases and 41/41 assertions passed. Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.  
 Reference: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.  
 Acceptance: first determine whether an execution was created; if one exists, inspect it, otherwise rerun once after confirming none exists. Only then count actual assertions and require 15/15 cases to pass; unscoped shared rows fail closed; recent window includes at most five completed exchanges; missing fields do not become invented facts; delivery remains unknown for legacy rows; purchase/service snapshot fields stay non-authoritative. Passing does not resolve DATA-008 or certify live sheet compatibility.
