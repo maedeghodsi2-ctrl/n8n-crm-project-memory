@@ -1,10 +1,11 @@
-## Checkpoint — T-395 harness prepared; ready for isolated execution (2026-10-21)
+## Checkpoint — T-395 pass; next blocker is actual sheet tab inventory (2026-10-21)
 
-- Harness: CRM — Multi-business Routing Contract Harness (Synthetic, No I/O), ID Mg3tTvUxhwo05eWQ; version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c.
-- LIVE_VERIFIED preflight: active=false, activeVersionId=null, three nodes (Manual Trigger + two Code nodes), no external I/O nodes, no prior executions.
-- T-395 is PREPARED_NOT_EXECUTED; planned 10 cases / 30 assertions for generic config selection and customer-state composite-key scoping.
-- Main graph gap observed read-only: hard-coded A001, first-row business profile, customer state lookup by User_ID only. No main run or sheet read occurred.
-- Run only this harness; inspect assertion output and post-run metadata, then record actual execution and evidence. Product Indexer INDEX-001 remains deferred HIGH/open.
+- T-395 / Execution 3020: PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION; 10/10 cases and 30/30 assertions passed.
+- Harness Mg3tTvUxhwo05eWQ remains inactive, activeVersionId=null, draft 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c, 3 nodes, no external I/O. Evidence: backups/multi_business_routing_t395_execution3020_2026-10-21.json.
+- T-395 validates only desired in-memory contract. Main workflow still hard-codes A001, selects first business config row, and scopes customer-state lookup by User_ID only.
+- n8n node configs reference Business_Config_Master, Customer_State, CRM_Final and Services, while Gemini's prior inventory reported only CRM_Final. Actual tab existence/counts remain unverified.
+- Next: DATA-008 read-only Gemini tab reconciliation using phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md; then physical schema mapping and Phase 1 persistence. No main workflow or sheet changed.
+- T-394 / INDEX-001 candidate work deferred, not fixed; do not call active Product Indexer endpoints/Qdrant PUT.
 
 ---
 
