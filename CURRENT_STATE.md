@@ -1,10 +1,11 @@
-## Checkpoint — source/tab configuration mismatch found; response-system priority restored (2026-10-21)
+## Checkpoint — main workflow multi-business gaps identified; T-395 planned (2026-10-21)
 
-- Live main draft bale_crm 2 (inactive; version c1c3005f-04cf-4aa6-9300-ceb612318b74, 72 nodes) reads Business_Config_Master and Customer_State by configured Google Sheets node refs. CRM Lookup reads CRM_Final. The inactive Service Indexer draft points at Services. Product Indexer active graph has its product-sheet node disabled.
-- Gemini's last reported sheet inventory said only CRM_Final was visible. n8n cached node references do not prove those other tabs presently exist; DATA-008 is now open and a read-only Gemini reconciliation prompt is documented.
-- DATA-006 mapping table structurally covers all 49 reported headers (49 numbered rows, continuous, unique); semantic/physical mapping remains draft.
-- Product Indexer fail-open issue INDEX-001 is documented HIGH/open but deferred while Phase 1 response/persistence work proceeds; no candidate was created, active/draft untouched, no endpoint/PUT invoked.
-- Next: use phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md to confirm actual tabs/headers/row counts through Gemini read-only, then approve canonical physical mapping and return to Phase 1 persistence contract. No workflow or sheet change occurred in this step.
+- Read-only main graph (bale_crm 2, draft c1c3005f-04cf-4aa6-9300-ceb612318b74, inactive, 72 nodes) shows Identify Business hardcodes A001.
+- Load Business Profile has no configured lookup filter; Build Business Profile uses only the first input item.
+- Load Customer State filters User_ID only, returnFirstMatch=true, and omits Business_ID from the key; Merge Customer State combines by position.
+- These are visible graph/code gaps for the generic multi-business goal; no live execution or sheet read confirmed that a wrong record has actually been returned.
+- Added GEN-002, GEN-003, QA-004 and planned T-395 (10 cases / 30 assertions) to test the required contract in a separate Code-only harness. Main workflow remains untouched and inactive.
+- T-394/INDEX-001 remediation is deferred, not fixed; Product Indexer active endpoint/Qdrant PUT remains prohibited. DATA-008 sheet tab discrepancy also remains open.
 
 ---
 
