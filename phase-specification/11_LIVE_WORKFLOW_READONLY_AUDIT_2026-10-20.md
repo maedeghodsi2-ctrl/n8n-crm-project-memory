@@ -146,3 +146,10 @@ Read-only detail retrieval of main workflow 5JoiNHqrA5YFLnYS (draft c1c3005f-04c
 These settings block safe generic multi-business behavior if more than one business config/state exists: profile resolution depends on first input order, and identical User_IDs in two businesses can select the wrong state. This is a configuration/code risk observation, not proof it has happened with current sheet rows. No execution or sheet read occurred.
 
 T-395 is planned to validate the required contract with a synthetic two-business fixture. The main workflow remains untouched/inactive. Do not use T-395 as evidence of current node correctness; it tests the intended contract only.
+
+
+## 15. New owner-returned Gemini tab inventory report (2026-10-21)
+
+A later Gemini report supplied by the owner lists six original tabs: CRM_Final, Customer_State, product, Services, Business_Config_Master and Business Profile, with the counts recorded in phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md. It also reports nine TEST_ tabs created for a synthetic dataset.
+
+This supersedes the earlier reported-inventory mismatch as a tab-name hypothesis: the newer report says Business_Config_Master, Customer_State, Services and product are present. It does not independently verify that n8n references are current or that node field mappings match the actual header names. The returned report did not include all ordered headers or a numerical QA scoreboard. DATA-008 is therefore PARTIAL_REPORT_RECEIVED, not closed. Follow up with phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md. Until that header crosswalk is available, do not edit node references, workflow logic or any original sheet.
