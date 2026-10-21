@@ -1,4 +1,10 @@
-## Checkpoint — goal/task baseline reconciled; T-396 verified PASS; DATA-008 is next (2026-10-21)
+## Checkpoint — Gemini Sheets report received; DATA-008/DATA-003 partial at header QA (2026-10-21)
+
+- Owner returned Gemini report for `Bale_CRM_Test`; summarized in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. Gemini reports six original tabs (CRM_Final 49 columns / 6 data rows; Customer_State 58 / 1; product 8 / 20; Services 11 / 50; Business_Config_Master 20 / 1; Business Profile 2 / 10) and nine newly created TEST_ tabs with row counts recorded in the report.
+- Reported synthetic layer: 2 businesses, 8 customers, 24 paired exchanges, 8 products, 8 services/courses, 10 purchases, 8 identity mappings, 18 scenarios and 8 legacy-shaped synthetic rows. Gemini claims key/foreign-key, tenant isolation, timestamp/delivery and original-tab preservation checks passed; detailed exact headers and numeric QA scoreboard were not returned, so these remain reported rather than independently verified.
+- Status: DATA-008 is `PARTIAL_REPORT_RECEIVED` (tab names/counts reported; exact ordered headers and quality aggregates missing); DATA-003 is `SYNTHETIC_LAYER_CREATED_REPORTED; DETAILED_SCHEMA_QA_PENDING`; DATA-001 remains PARTIAL; DATA-002/006/007 remain open/draft for source/semantic mapping.
+- Follow-up prompt: `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md`. No n8n workflow, Google Sheet cell, Qdrant point, real message or sender was changed by this assistant; report is owner-returned, not independently read from Sheets.
+
 
 - Added canonical goal/task closure register: `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md`; it separates owner goals, task IDs, scoped test evidence, implementation gaps and release gates. Scope/backlog/traceability/index/next-action docs were aligned. Documentation only; no n8n workflow, Google Sheet, database or test harness was changed in this reconciliation.
 
@@ -6,7 +12,7 @@
 - Harness 5yJEHqrfwJHHlVwK post-run read-back: inactive, activeVersionId=null, same version 067ef00a-661b-460c-b85d-da006d056211, 3 Manual Trigger/Code nodes, no external I/O. Execution history contains 3021.
 - Output verified externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
 - Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
-- This only verifies the synthetic legacy-row-to-context adapter; it does not prove live Sheet tabs exist or finalize physical mapping. DATA-008 remains blocked pending Gemini read-only reconciliation. The new staged prompt `phase-specification/23_GEMINI_SHEETS_AUDIT_AND_SYNTHETIC_DATASET_PROMPT.md` combines the read-only tab inventory with creation/validation of new TEST_-prefixed synthetic tabs for DATA-003, while explicitly preserving all existing non-TEST_ tabs.
+- T-396 only verifies the synthetic legacy-row-to-context adapter; it does not prove physical header order or final mapping. The tab-name/count portion of DATA-008 now has a Gemini report; exact header order and QA aggregates remain pending. The synthetic TEST_ layer is reported created, but needs header-level crosswalk and numeric QA.
 - Next: run phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md through the Gemini connection and return the report. Do not change any Sheet or main workflow while waiting.
 
 ---
