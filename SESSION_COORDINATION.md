@@ -1,9 +1,10 @@
-## Current bounded operation — recover T-396 execution status, then decide retry
+## Current bounded operation — DATA-008 Gemini tab reconciliation (2026-10-21)
 
-- T-396 harness ID 5yJEHqrfwJHHlVwK, last preflight version 067ef00a-661b-460c-b85d-da006d056211; inactive, no active version, 3 Manual Trigger/Code nodes, no external I/O.
-- test_workflow returned an internal tool error; subsequent details and execution-history calls also failed. Run outcome and execution ID are UNKNOWN.
-- First action when n8n tools are readable: get workflow metadata and search execution history. Inspect any resulting execution before deciding further action; rerun only if no execution is confirmed.
-- Do not execute main workflow or any live Sheet/Qdrant/Indexer/sender path. DATA-008 still requires owner-run read-only Gemini tab reconciliation.
+- T-396 is closed as PASS_SCOPED: Execution 3021, 15/15 cases and 41/41 assertions; evidence backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
+- Harness 5yJEHqrfwJHHlVwK remains inactive, no active version, same draft version, 3 Code/Manual Trigger nodes, no external I/O.
+- Next allowed step is the owner-run Gemini read-only prompt in phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md, then documentation update only.
+- Forbidden: Sheets writes, main workflow execution, Product Indexer endpoints/mode=index/Qdrant PUT, sender paths, or guessing physical schema from cached tab names.
+- DATA-008 stays blocked until actual tab names/headers/counts are grounded in Gemini's current read.
 
 ---
 
