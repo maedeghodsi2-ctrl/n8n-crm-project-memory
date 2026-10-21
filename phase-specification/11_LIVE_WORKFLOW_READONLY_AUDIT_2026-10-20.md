@@ -108,3 +108,16 @@ The missing-mode fixture and unsupported mode=lookup fixture both emitted operat
 Design-only proposal: phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md. No candidate was created and neither active nor draft Product Indexer was changed. Missing/unsupported mode must never default to index; search routes are search-only with server-owned domain/collection; ingestion, if retained, is separate and source/schema-authorized before any PUT-capable node. T-394 is planned, not executed.
 
 Service Indexer ID mEad1xwhDxR63Mmg detail retrieval failed again on 2026-10-21 with an internal tool error. Its detailed graph is unverified and must not be inferred from Product Indexer.
+
+
+## 12. Service Indexer source path read-back resolved (2026-10-21)
+
+A later read-only read of Service Indexer ID mEad1xwhDxR63Mmg succeeded. Its current draft is inactive, version 89159ab4-333b-4ce4-8897-b8aa861b9825, activeVersionId=null, 9 nodes:
+- Manual Trigger → Get Service Rows → Loop Service Rows (Batch 2) → Default Data Loader Service.
+- Get Service Rows is configured for Google Sheets file Bale_CRM_Test, tab Services.
+- Default Data Loader Service maps Service_ID, Name, Category, Car, Related_Product, Brand, Specification, Price, Duration, Availability and Description into embedding text.
+- The flow calls Gemini embedding and then HTTP Qdrant Service PUT to the services/points route.
+- A generic HTTP Request PUT to the services collection and Webhook are disabled in this draft.
+- The workflow is inactive. This is a configured draft ingestion path, not proof of operational ingestion or current row quality. No execution, sheet read, embedding request, or Qdrant write was performed.
+
+For Product Indexer HWl3w4iMas70Owsq, the active version 38f32a65-5c5e-456c-b565-893d197fc7e6 remains active. Its Google Sheets node targeting Bale_CRM_Test / product is disabled. The Product source of truth therefore remains unresolved.
