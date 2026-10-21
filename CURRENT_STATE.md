@@ -6,7 +6,7 @@
 - Harness 5yJEHqrfwJHHlVwK post-run read-back: inactive, activeVersionId=null, same version 067ef00a-661b-460c-b85d-da006d056211, 3 Manual Trigger/Code nodes, no external I/O. Execution history contains 3021.
 - Output verified externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
 - Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
-- This only verifies the synthetic legacy-row-to-context adapter; it does not prove live Sheet tabs exist or finalize physical mapping. DATA-008 remains blocked pending Gemini read-only reconciliation.
+- This only verifies the synthetic legacy-row-to-context adapter; it does not prove live Sheet tabs exist or finalize physical mapping. DATA-008 remains blocked pending Gemini read-only reconciliation. The new staged prompt `phase-specification/23_GEMINI_SHEETS_AUDIT_AND_SYNTHETIC_DATASET_PROMPT.md` combines the read-only tab inventory with creation/validation of new TEST_-prefixed synthetic tabs for DATA-003, while explicitly preserving all existing non-TEST_ tabs.
 - Next: run phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md through the Gemini connection and return the report. Do not change any Sheet or main workflow while waiting.
 
 ---
