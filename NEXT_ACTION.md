@@ -1,15 +1,13 @@
-## اولویت فعلی — DATA-008: تطبیق نام تب‌های واقعی شیت با ارجاعات n8n (2026-10-21)
+## اولویت فعلی — اجرای T-396 برای قرارداد adapter وضعیت مشتری (2026-10-21)
 
-**T-395 PASS_SCOPED:** Execution 3020 در هارنس مستقل Mg3tTvUxhwo05eWQ موفق شد: 10/10 سناریو و 30/30 assertion. این فقط قرارداد انتخاب Business و Customer_State را در حافظهٔ مصنوعی تأیید می‌کند؛ main workflow هنوز اصلاح نشده است.
+T-395 با 10/10 سناریو و 30/30 assertion در هارنس مصنوعی قبول شد. این فقط قرارداد موردنظر را تأیید می‌کند؛ main هنوز A001 را ثابت می‌گذارد و lookup وضعیت مشتری فقط بر اساس User_ID دارد.
 
-**مانع فعلی:** گراف n8n به تب‌های Business_Config_Master، Customer_State، CRM_Final و Services اشاره دارد، اما گزارش قبلی Gemini فقط CRM_Final را قابل مشاهده دانست. نام ذخیره‌شده در تنظیمات n8n وجود واقعی تب را اثبات نمی‌کند.
+**اقدام فعلی:** اجرای T-396 در هارنس مستقل 5yJEHqrfwJHHlVwK، نسخه 067ef00a-661b-460c-b85d-da006d056211. Preflight: inactive، سه node فقط Manual Trigger و Code، بدون I/O و بدون اجرای قبلی. هدف 15 case / 41 assertion برای نگاشت ساختار تخت CRM_Final به context استاندارد، بدون جعل منشأ یا تأیید تحویل.
 
-**اقدام بعدی واحد:** متن فقط‌خواندنی phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md را در Gemini اجرا کن و گزارش دقیق فهرست تب‌ها، headerها و شمار ردیف‌ها را برگردان. بعد schema فیزیکی و write path را نهایی می‌کنیم و به تکمیل Phase 1 persistence برمی‌گردیم.
-
-- مدرک T-395: backups/multi_business_routing_t395_execution3020_2026-10-21.json
-- main workflow هنوز inactive و دست‌نخورده است؛ T-395 هیچ شیت یا workflow اصلی را اجرا/تغییر نداد.
-- T-394 برای اصلاح Indexer defer شده؛ INDEX-001 هنوز HIGH/open است، اما هیچ endpoint یا Qdrant PUT نباید فراخوانی شود.
-- DATA-004 end-to-end هنوز NOT_TESTED است؛ DATA-008 پیش‌نیاز نگاشت فیزیکی محسوب می‌شود.
+- طرح: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md
+- پس از T-396، DATA-008 همچنان نیازمند گزارش Gemini است؛ پرامپت در phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md آماده است.
+- اصلاح Product Indexer defer شده؛ هیچ endpoint یا Qdrant PUT فراخوانی نشود.
+- main workflow و شیت‌ها اجرا یا تغییر داده نشوند.
 
 ---
 
