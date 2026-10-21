@@ -1,12 +1,10 @@
-## Current bounded operation — after T-395 PASS, resolve actual sheet/tab inventory
+## Current bounded operation — T-396 legacy customer context adapter
 
-- T-395 / Execution 3020: 10/10 cases and 30/30 assertions passed in harness Mg3tTvUxhwo05eWQ. No I/O; post-run harness inactive with same draft version.
-- Evidence: backups/multi_business_routing_t395_execution3020_2026-10-21.json.
-- Main workflow remains unchanged; observed gaps are hard-coded A001, profile selection by first input, and Customer_State lookup by User_ID only.
-- Allowed next: have Gemini perform the documented read-only tab inventory reconciliation, compare actual tabs/headers/counts to n8n references, then finalize physical schema mapping.
-- Forbidden: any sheet edits, main workflow execution, live Indexer calls, Qdrant PUT, or sender/Phase 2/Phase 4 execution.
-- Product Indexer INDEX-001 mitigation remains deferred but HIGH/open.
-
+- Harness 5yJEHqrfwJHHlVwK, version 067ef00a-661b-460c-b85d-da006d056211, inactive, no active version, 3 nodes / no external I/O, no prior execution.
+- Planned T-396: 15 synthetic cases / 41 intended assertions.
+- Allowed: run this harness only with empty JSON pin on Manual Trigger; inspect assertions; verify post-run inactivity and graph; record evidence.
+- Forbidden: execute bale_crm 2, access live Sheets/DataTable/CRM/Qdrant, invoke Product/Service Indexer, any Qdrant PUT or sender, or modify active/draft production workflows.
+- DATA-008 remains blocked on the owner-run Gemini tab inventory; cached n8n references do not prove tab existence.
 
 ---
 
