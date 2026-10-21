@@ -381,3 +381,7 @@ Product Indexer HWl3w4iMas70Owsq remains at draft version 03fdb420-b7e7-425f-a3e
 A future isolated candidate should be rebuilt from a full snapshot of the active version and then receive only the already-tested Persian/Arabic-Indic mapping inside `Default Data Loader1.addRecordIdFilter`. That rebuild would remove/revert the draft-only branch/routing differences, so it is deliberately not performed under the present instruction to preserve other code/connections. Keep this explicit blocker rather than shipping the divergent draft.
 
 Continue only with read-only audits or already isolated synthetic Guard work; do not invoke parent callers while R-276 remains partial, and do not invent an adapter for R-278.
+
+
+## Traceability reference (2026-10-21)
+See phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md for the current goal-to-evidence map, scoped test outcomes and dependency-ordered remaining work.
