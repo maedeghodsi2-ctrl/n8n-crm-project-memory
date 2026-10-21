@@ -1,10 +1,11 @@
-## Current bounded operation — read-only source-of-truth reconciliation (2026-10-21)
+## Current bounded operation — read-only Google Sheets tab reconciliation, then Phase 1 persistence
 
-- Last executed test: T-393 / Execution 3019; 4/4 cases and 24/24 assertions, copied loader code in an isolated no-I/O harness.
-- Product Indexer active version 38f32a65-5c5e-456c-b565-893d197fc7e6 remains active and unchanged; its active Sheets/product node is disabled.
-- Service Indexer draft version 89159ab4-333b-4ce4-8897-b8aa861b9825 is inactive/no active version; configured source Bale_CRM_Test / Services → Gemini embedding → Qdrant services/points. It has not been run.
-- Allowed: read-only source/graph investigation and documentation. Forbidden: active Indexer endpoints, live mode=index, HTTP Qdrant PUT, any workflow execution/write/activation.
-- Next: identify product payload source and source ownership for Services, then finalize candidate contract. T-394 remains not executed.
+- Last completed executed test: T-393 / Execution 3019, isolated copied-loader behavior; 4/4 cases and 24/24 assertions.
+- Product Indexer active fail-open risk INDEX-001 remains documented but deferred per project priority; do not call it, its webhooks, or Qdrant PUT.
+- Read-only n8n graph references: main Load Business Profile → Business_Config_Master; main Load Customer State → Customer_State; CRM Lookup → CRM_Final; inactive Service Indexer draft → Services; active Product Indexer Sheets/product node is disabled.
+- Gemini previously reported only CRM_Final visible. This discrepancy is unresolved; cached node references do not prove current tab existence.
+- Allowed next step: ask Gemini with phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md, receive exact tab inventory/headers/counts, and update mapping documents. No sheet edits or executions.
+- After DATA-008 closes, resume Phase 1 data persistence and response-system tests. T-394 candidate/indexer test remains deferred, not run.
 
 ---
 
