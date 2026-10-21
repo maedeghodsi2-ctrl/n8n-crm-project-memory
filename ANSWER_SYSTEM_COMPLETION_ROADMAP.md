@@ -214,3 +214,8 @@ T-393 / Execution 3019 reproduced the current active loader behavior in an isola
 ## INDEX-001 fail-closed candidate design (2026-10-21)
 
 T-393 reproduced the active loader's malformed-mode payload behavior in an isolated code-copy harness. Design-only mitigation is documented in phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md. No active/draft Product Indexer was changed and no candidate was created. Continue read-only source-of-truth and Service Indexer inspection before deciding whether to build a candidate. T-394 remains unexecuted.
+
+
+## Service Indexer source path verified read-only (2026-10-21)
+
+Service Indexer draft mEad1xwhDxR63Mmg reads Bale_CRM_Test / Services, builds an embedding representation and connects to Qdrant services/points. It is inactive with no active version and has not been run. The Product Indexer active graph's Google Sheets node for tab product is disabled; product payload source remains unresolved. These facts refine DATA-007 but do not complete it.
