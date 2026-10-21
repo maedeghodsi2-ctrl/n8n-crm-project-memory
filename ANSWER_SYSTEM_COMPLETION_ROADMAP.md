@@ -209,3 +209,8 @@ The canonical phase requirement and release gate mapping is in phase-specificati
 ## T-393 active loader reproduction (2026-10-20)
 
 T-393 / Execution 3019 reproduced the current active loader behavior in an isolated copy: missing mode and mode=lookup both output operation=index payloads; explicit product/service search returned operation=search. 4/4 cases and 24/24 assertions passed; no HTTP or Qdrant call occurred. INDEX-001 remains HIGH/open because this does not fix or exercise the active graph. Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
+
+
+## INDEX-001 fail-closed candidate design (2026-10-21)
+
+T-393 reproduced the active loader's malformed-mode payload behavior in an isolated code-copy harness. Design-only mitigation is documented in phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md. No active/draft Product Indexer was changed and no candidate was created. Continue read-only source-of-truth and Service Indexer inspection before deciding whether to build a candidate. T-394 remains unexecuted.
