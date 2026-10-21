@@ -11,18 +11,19 @@
 پذیرش: هیچ هدف شناخته‌شده‌ای بدون اولویت، تسک/تصمیم، معیار پذیرش یا blocker ثبت‌نشده نماند؛ این وضعیت به‌معنی اجرای کامل نیازمندی‌ها نیست.
 
 ### DATA-001 — ممیزی فقط‌خواندنی شیت‌های آزمایشی با Gemini
-وضعیت: PARTIAL — گزارش جدید Gemini در `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md` شش تب اولیه، شمار ستون‌ها/ردیف‌ها و نام‌های مورد اختلاف را گزارش کرده است؛ بااین‌حال headerهای دقیق و مرتب همهٔ تب‌های اصلی و شمارش‌های کیفیت سراسری هنوز ارائه نشده‌اند.  
+وضعیت: PARTIAL — گزارش Gemini شش تب اولیه، شمارش ستون/ردیف و صفر هدر خالی/تکراری را گزارش کرده؛ فهرست لفظی و مرتب headerها هنوز در متن گزارش نیست.  
 محدوده: شیت‌های فعلی بذر تست‌اند، نه schema نهایی؛ Gemini فقط Google Sheets را دیده و دربارهٔ n8n ادعایی نمی‌کند.  
-پذیرش باقیمانده: headerهای دقیق و ordered، کیفیت ساختاری با شمارش‌ها، محدودیت پوشش تمام ردیف‌ها و تفکیک مشاهده/استنباط/پیشنهاد. پرامپت پیگیری: `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md`.
+پذیرش باقیمانده: فهرست exact ordered headers برای crosswalk فیزیکی، و تعیین اینکه quality scan تمام ردیف‌های اصلی را پوشش نداده؛ گزارش عددی QA فقط لایهٔ TEST_ را پوشش می‌دهد. پرامپت پیگیری: `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md`.
 
 ### DATA-002 — تعریف مرجع داده برای هر فیلد
 وضعیت: OPEN_SOURCE_OF_TRUTH_AND_FIELD_SEMANTICS — inventory اولیه تا حدی گزارش شده، اما معنای فیزیکی headerها، منبع قطعی دادهٔ محصولات و نقش شیت در برابر storage/index هنوز روشن نیست.  
 پذیرش: برای هر داده، منبع اصلی تعیین شود: شیت مرجع، تاریخچهٔ تعامل، Qdrant index مشتق‌شده، حافظهٔ مشتق‌شده یا مقدار محاسباتی؛ تعارض، تازگی، مالکیت و سیاست update/reindex مشخص شود.
 
 ### DATA-003 — طراحی بستهٔ دادهٔ مصنوعی یک‌ماهه
-وضعیت: SYNTHETIC_LAYER_CREATED_REPORTED; DETAILED_SCHEMA_QA_PENDING — طبق گزارش Gemini مورخ 2026-10-21، ۹ تب TEST_ با دو کسب‌وکار، ۸ مشتری، ۲۴ تبادل، ۸ محصول، ۸ خدمت/دوره، ۱۰ تراکنش و ۱۸ سناریو ایجاد شده‌اند. گزارش، کلیدها، foreign keyها، tenant isolation، تاریخ/تحویل و عدم تغییر تب‌های اولیه را PASS اعلام می‌کند؛ این‌ها فعلاً گزارش‌شده‌اند، نه مستقلاً خوانده‌شده.  
-اقدام باقیمانده: exact header names/order و شمارش عددی QA را با `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md` دریافت کن.  
-پذیرش نهایی: schema دقیق با قرارداد هدف match شود؛ شمارش QA و خطاهای اصلاح‌شده شفاف باشد؛ زمان‌ها، references، status semantics و سناریوها با IDs مصنوعی و بدون cross-business leakage تأیید شوند؛ هیچ تب اصلی تغییر نکند.
+وضعیت: SYNTHETIC_LAYER_AND_QA_REPORTED_PASS_47_OF_47; EVIDENCE_ITEMIZATION_PENDING — گزارش جدید Gemini ۹ تب TEST_، هدرهای دقیقاً منطبق طبق ادعای گزارش و ۴۷/۴۷ بررسی PASS، صفر FAIL و صفر not-checkable را گزارش می‌کند. شمارش ردیف‌ها در گزارش ثبت شده است.  
+محدودیت: فهرست لفظی headerها و جزئیات هر یک از ۴۷ assertion هنوز ارائه نشده؛ بنابراین این وضعیت owner-reported است، نه independent verification.  
+اقدام باقیمانده: exact ordered headers شش تب اصلی و فهرست assertionهای QA را با `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md` دریافت کن.  
+پذیرش نهایی: نگاشت فیزیکی با headerهای واقعی تأیید شود؛ definitions/counts آزمون‌ها قابل بازبینی باشند؛ هرگونه ایراد فقط در TEST_ و با حفظ تب‌های اصلی اصلاح شود.
 
 
 
@@ -262,9 +263,9 @@ Acceptance: exact active snapshot preserved; no default-to-index; explicit allow
 
 
 ### DATA-008 — Reconcile live Google Sheets tab inventory
-Status: PARTIAL_REPORT_RECEIVED — Gemini reports six original tabs and classifies Business_Config_Master, Customer_State, CRM_Final, Services and product as PRESENT; it reports no original Conversation_Log, Purchase_History or Channel_Identity_Map. Counts are in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. Exact ordered header names for each original tab and detailed header/quality aggregates are still missing; physical mapping is not approved.
-References: `phase-specification/23_GEMINI_SHEETS_AUDIT_AND_SYNTHETIC_DATASET_PROMPT.md`, `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md`.
-Acceptance remaining: exact current tab list/status + exact ordered headers + row/column counts + aggregate blank/duplicate/reference checks, without exposing old customer values or changing any non-TEST_ tab.
+Status: INVENTORY_COUNTS_REPORTED; HEADER_ENUMERATION_PENDING — Gemini reports six original tabs, their current row/column counts and zero blank/duplicate headers. It reports exact expected header matching for all nine TEST_ tabs, but the literal ordered header lists for the six original tabs are still not in the returned report; the field-level n8n crosswalk is therefore not approved.
+References: `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`, `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md`.
+Acceptance remaining: exact current ordered headers + row/column counts + auditable header/reference quality details, without exposing old customer values or changing any non-TEST_ tab.
 
 
 ### GEN-002 — Resolve Business Config by Business_ID
