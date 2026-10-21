@@ -101,3 +101,10 @@ On 2026-10-20, T-393 ran Execution 3019 in the separate Code-only harness zq98yB
 The missing-mode fixture and unsupported mode=lookup fixture both emitted operation=index payloads in memory; valid product/service search fixtures returned operation=search with the expected server-derived domain and collection. The test did not call the active workflow or any webhook/HTTP/Qdrant route, and no PUT was executed.
 
 **Conclusion:** the suspected fail-open payload behavior is now reproduced from a copy of the active Code node. This still does not prove a Qdrant write occurred, does not fix the live Product Indexer, and does not make malformed requests safe. INDEX-001 remains HIGH/open. The active workflow remains active and unchanged; mitigation must be an authorized isolated candidate, not an active mutation.
+
+
+## 11. Candidate mitigation proposal after T-393
+
+Design-only proposal: phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md. No candidate was created and neither active nor draft Product Indexer was changed. Missing/unsupported mode must never default to index; search routes are search-only with server-owned domain/collection; ingestion, if retained, is separate and source/schema-authorized before any PUT-capable node. T-394 is planned, not executed.
+
+Service Indexer ID mEad1xwhDxR63Mmg detail retrieval failed again on 2026-10-21 with an internal tool error. Its detailed graph is unverified and must not be inferred from Product Indexer.
