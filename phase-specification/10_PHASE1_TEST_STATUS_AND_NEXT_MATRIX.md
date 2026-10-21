@@ -75,22 +75,17 @@ E1–E5 همه **BLOCKED_ON_SAFE_CALLER_ISOLATION** هستند. R-276 برای �
 ### Group F — integration
 F1–F6 همگی منتظر آمادگی fixture و مسیر ایزولهٔ مشترک هستند. این‌ها نباید به‌صورت main workflow run یا با callerهای زنده تست شوند. ترتیب پیشنهادی: ابتدا C5/C11 state rollover، بعد C12 delivery-gated persistence، سپس group-level regressions با mockها، و در نهایت F cases.
 
-## 3. پیشنهاد قدم بعد: T-391 design-first برای Conversation State Rollover
+## 3. اولویت بعدی پس از T-396 — DATA-008 پیش از هر تست تازه
 
-**چرا این مورد بعدی است؟** T-389 actual LLM probe نشان داد context خام بزرگ‌تر به‌تنهایی تضمین نمی‌کند مقایسه/ترجیح قدیمی به Agent برسد؛ خلاصه و Current_State باید تازه بمانند. تست نزدیک‌ترین ارزش را دارد که بررسی کند پس از یک جواب موفق، موضوع فعال، گزینه‌های مطرح، ترجیح صریح و سؤال باز درست در summary/state جاری منعکس می‌شوند و مورد حل‌شده باقی نمی‌ماند.
+**چرا ترتیب اصلاح شد؟** T-391 قبلاً اجرا شده است (Execution 3017؛ 12/12 case و 48/48 assertion در مدل in-memory) و T-396 نیز قرارداد adapter را در Execution 3021 با 15/15 case و 41/41 assertion تأیید کرده است. این شواهد فقط قراردادی‌اند. پیش از تست تازه باید DATA-008 حل شود، چون ساختار فیزیکی Sheet با ارجاعات فعلی n8n هنوز آشتی داده نشده است. پس از گزارش، اولویت رفتاری C11 یعنی rollover صحیح Conversation_Summary/Current_State پس از delivery confirmed باقی می‌ماند.
 
-### فرضیه
-اگر یک turn مصنوعی با پاسخ موفق ثبت شود، Conversation_Summary و Current_State بعدی باید اطلاعات ضروری همان turn را اضافه کنند، فکت حل‌شده را از pending state خارج کنند، factهای قبلی غیرمتعارض را نگه دارند و provenance/Turn_ID را از دست ندهند. Retry همان inbound نباید turn/fact تکراری بسازد.
+### اقدام بعدی واحد: DATA-008
+1. فایل `18_GEMINI_TAB_RECONCILIATION_PROMPT.md` را فقط‌خواندنی در Gemini متصل به `Bale_CRM_Test` اجرا کن و گزارش exact tab names, headers و aggregate counts را برگردان؛ هیچ متن پیام/مشتری را بازنشر نکن.
+2. نام‌های گزارش‌شده را با references ثبت‌شده در read-only graph audit تطبیق بده؛ نام‌های `Business_Config_Master`, `Customer_State`, `CRM_Final`, `Services` و `product` را تا وقتی گزارش به‌دست نیامده موجود فرض نکن.
+3. پس از DATA-008، DATA-006/002 را بر اساس source-of-truth واقعی نهایی کن؛ بعد به C11 summary/state rollover با harness مصنوعی no-I/O برگرد.
+4. main workflow، callerها، Sheets، CRM، Qdrant و Product Indexer را اجرا یا تغییر نده.
 
-### پیش‌شرط و روش
-1. ابتدا فقط workflow/harnessهای موجود و artifactهای پذیرفته‌شده را read-only پیدا کن؛ workflow اصلی و parent caller اجرا نشوند.
-2. از fixture مصنوعی و بدون Sheets/CRM/Qdrant/network writes استفاده کن.
-3. قبل از تست، ورودی، خروجی، expected assertions، test ID، نسخه و cleanup را در NEXT_ACTION/TEST_INDEX طبق پروتکل پروژه ثبت کن.
-4. اگر workflow جداگانهٔ no-I/O یا مسیر mock موجود نیست، فقط harness طرح/کپی جداگانه پیشنهاد شود؛ از روی main یا workflow Phase 2 واقعی اجرا نکن.
-5. assertions حداقل: topic/current entities accurate؛ explicit preference with source retained؛ resolved question removed from open list؛ unrelated old fact retained; duplicate retry is idempotent; no status marked delivered unless fixture acknowledgement says confirmed.
-6. پس از هر تست باید workflow وضعیت inactive/unpublished، graph/version و نبودن nodeهای I/O بررسی شوند. اگر این شرایط از طریق ابزار قابل اثبات نیستند، تست اجرا نشود و blocker ثبت شود.
-
-**نکته:** هنوز هیچ T-391 اجرا نشده است؛ این یک پیشنهاد طراحی برای قدم بعدی است. شماره فقط پس از تطبیق با TEST_INDEX و آماده‌سازی پیش‌شرط امن ثبت می‌شود.
+T-391 و T-396 پاس‌های قراردادی‌اند، نه تست persistence واقعی. این بخش اکنون جایگزین برنامهٔ قبلی T-391 شده است.
 
 ## 4. محدودیت‌های باقی‌ماندهٔ پروژه
 
