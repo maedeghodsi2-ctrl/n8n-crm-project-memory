@@ -1,15 +1,15 @@
-## اولویت فعلی — طراحی راهکار fail-closed برای INDEX-001 بدون تغییر نسخهٔ فعال (2026-10-20)
+## اولویت فعلی — طراحی candidate fail-closed و بازبینی منبع حقیقت (2026-10-21)
 
-**T-393 PASS_SCOPED:** Execution 3019، 4/4 سناریو و 24/24 assertion موفق شد. کپی دقیق کد Loader نسخهٔ فعال، در هارنس Code-only و با دادهٔ مصنوعی، نشان داد ورودی بدون mode و mode=lookup هر دو خروجی operation=index می‌سازند. جست‌وجوی صریح product/service درست روی operation=search باقی ماند. هیچ HTTP/Qdrant/I/O اجرا نشد.
+T-393 / Execution 3019، 4/4 سناریو و 24/24 assertion PASS_SCOPED شد: کپی کد loader نسخهٔ فعال نشان داد mode خالی و mode=lookup هر دو payload با operation=index تولید می‌کنند؛ جست‌وجوی صریح محصول/خدمت روی search می‌ماند. هیچ HTTP/Qdrant فراخوانی نشد.
 
-این نتیجه ریسک نسخهٔ فعال را تأیید می‌کند، اما آن را رفع نمی‌کند. Product Indexer همچنان active=true است و نسخهٔ فعال نباید تحت این کار تغییر کند.
+**طرح ثبت‌شده:** phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md  
+**اقدام بعدی واحد:** ادامهٔ read-only روی source of truth محصولات/خدمات و تلاش مجدد برای خواندن graph مربوط به Service Indexer. سپس قرارداد ورودی/خروجی candidate و معیار T-394 نهایی شوند. فعلاً هیچ candidate workflow جدیدی ساخته نمی‌شود؛ ایجاد آن نیازمند تصمیم/مجوز جداگانه است.
 
-**اقدام بعدی:** تهیهٔ طرح patch/candidate غیرفعال از snapshot کامل active version با validatorهای fail-closed پیش از loader، reject کردن mode خالی/ناشناخته و اعتبارسنجی domain/collection؛ سپس نوشتن معیار تست candidate که اثبات کند هیچ ورودی نامعتبر به HTTP Qdrant1 PUT نمی‌رسد. فعلاً فقط طرح و مقایسهٔ static؛ هیچ تغییر در active/draft Product Indexer یا اجرای endpoint مجاز نیست.
-
-- Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json
-- T-392: 14/14 case، 51/51 assertion PASS در قرارداد پیشنهادی؛ T-393 اکنون رفتار کد فعلی را بازتولید کرد. هر دو بدون I/O.
-- INDEX-001 remains HIGH/open until a separately authorized isolated candidate is tested.
-- DATA-006/007 و DATA-004 end-to-end همچنان باز هستند.
+- Product Indexer HWl3w4iMas70Owsq همچنان active=true با active version 38f32a65-5c5e-456c-b565-893d197fc7e6 است؛ active/draft تغییر نکرده‌اند.
+- ممنوع: live webhook با mode خالی/نامعتبر یا mode=index؛ HTTP Qdrant1 PUT؛ edit/activate/deactivate/publish.
+- Service Indexer read-only detail در این نشست هم خطای داخلی داد؛ مسیر آن نامشخص باقی مانده.
+- INDEX-001 باز و HIGH است؛ DATA-004 end-to-end و DATA-006/007 نیز باز هستند.
+- T-394 برنامه‌ریزی شده، اجرا نشده است.
 
 ---
 
