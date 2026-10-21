@@ -52,3 +52,5 @@
 18. [INDEX-001 Fail-Closed Candidate Design](17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md) — طرح اصلاح candidate، قرارداد مسیرهای search/index و معیارهای T-394؛ بدون تغییر live.
 
 19. [Gemini Read-only Tab Reconciliation Prompt](18_GEMINI_TAB_RECONCILIATION_PROMPT.md) — پرامپت فقط‌خواندنی برای حل اختلاف نام تب‌های گزارش‌شده توسط Gemini و ارجاعات ذخیره‌شده در n8n.
+
+20. [T-395 Multi-business State Routing Harness](19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md) — برنامهٔ تست مصنوعی برای business config selection و جداسازی Customer_State.
