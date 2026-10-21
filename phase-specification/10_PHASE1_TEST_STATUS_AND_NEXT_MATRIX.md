@@ -75,15 +75,16 @@ E1–E5 همه **BLOCKED_ON_SAFE_CALLER_ISOLATION** هستند. R-276 برای �
 ### Group F — integration
 F1–F6 همگی منتظر آمادگی fixture و مسیر ایزولهٔ مشترک هستند. این‌ها نباید به‌صورت main workflow run یا با callerهای زنده تست شوند. ترتیب پیشنهادی: ابتدا C5/C11 state rollover، بعد C12 delivery-gated persistence، سپس group-level regressions با mockها، و در نهایت F cases.
 
-## 3. اولویت بعدی پس از T-396 — DATA-008 پیش از هر تست تازه
+## 3. اولویت بعدی پس از گزارش QA Gemini — exact header dump پیش از mapping
 
-**چرا ترتیب اصلاح شد؟** T-391 قبلاً اجرا شده است (Execution 3017؛ 12/12 case و 48/48 assertion در مدل in-memory) و T-396 نیز قرارداد adapter را در Execution 3021 با 15/15 case و 41/41 assertion تأیید کرده است. این شواهد فقط قراردادی‌اند. پیش از تست تازه باید DATA-008 حل شود، چون ساختار فیزیکی Sheet با ارجاعات فعلی n8n هنوز آشتی داده نشده است. پس از گزارش، اولویت رفتاری C11 یعنی rollover صحیح Conversation_Summary/Current_State پس از delivery confirmed باقی می‌ماند.
+**وضعیت گزارش جدید:** Gemini گزارش داده که ۹/۹ هدر TEST_ دقیقاً مطابق‌اند و ۴۷/۴۷ کنترل QA پاس شده‌اند. این نتیجه هنوز owner-returned است؛ فهرست لفظی هدرهای شش تب اصلی و تعریف/نام هر assertion از ۴۷ کنترل ارائه نشده است. بنابراین DATA-008 فقط در سطح نام و شمارش تب‌ها پیش رفته و field-level mapping هنوز باز است. T-391 (12/12 case, 48/48 assertions) و T-396 (15/15 case, 41/41 assertions) قبلاً اجرا شده‌اند و نباید بی‌دلیل تکرار شوند.
 
-### اقدام بعدی واحد: DATA-008
-1. فایل `18_GEMINI_TAB_RECONCILIATION_PROMPT.md` را فقط‌خواندنی در Gemini متصل به `Bale_CRM_Test` اجرا کن و گزارش exact tab names, headers و aggregate counts را برگردان؛ هیچ متن پیام/مشتری را بازنشر نکن.
-2. نام‌های گزارش‌شده را با references ثبت‌شده در read-only graph audit تطبیق بده؛ نام‌های `Business_Config_Master`, `Customer_State`, `CRM_Final`, `Services` و `product` را تا وقتی گزارش به‌دست نیامده موجود فرض نکن.
-3. پس از DATA-008، DATA-006/002 را بر اساس source-of-truth واقعی نهایی کن؛ بعد به C11 summary/state rollover با harness مصنوعی no-I/O برگرد.
-4. main workflow، callerها، Sheets، CRM، Qdrant و Product Indexer را اجرا یا تغییر نده.
+### اقدام بعدی واحد: exact header dump و QA assertion ledger
+1. پرامپت `26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md` را فقط‌خواندنی اجرا کن.
+2. فهرست دقیق و مرتب headerها را برای شش تب اصلی و هر ۹ تب TEST_ بگیر؛ هیچ مقدار یا متن ردیف اصلی را نمایش نده.
+3. برای scoreboard گزارش‌شدهٔ 47/47، نام و نتیجهٔ هر assertion را بخواه و روشن کن که ۱۹ تست پوشش سناریو چگونه از ۱۸ ردیف Scenario Matrix شمارش شده‌اند.
+4. پس از دریافت، DATA-006/002 را بر اساس headerهای واقعی و منبع حقیقت نهایی کن؛ سپس به C11 summary/state rollover با harness مصنوعی no-I/O برگرد.
+5. main workflow، callerها، Sheets، CRM، Qdrant و Product Indexer را اجرا یا تغییر نده.
 
 T-391 و T-396 پاس‌های قراردادی‌اند، نه تست persistence واقعی. این بخش اکنون جایگزین برنامهٔ قبلی T-391 شده است.
 
