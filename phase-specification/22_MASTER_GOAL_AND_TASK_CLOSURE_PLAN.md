@@ -25,7 +25,7 @@ Only the status actually evidenced may be reported. No project-wide percentage i
 3. No real customer message or sender, no production parent/caller execution, no live CRM/Google Sheets/DataTable write, no Qdrant PUT/upsert, no Product Indexer webhook and no indexing-mode test on the active endpoint during answer-system contract work.
 4. Synthetic harnesses must be isolated, inactive/unpublished after testing, have no unintended I/O nodes, and receive post-run read-back.
 5. Product Indexer fail-open behavior is a known HIGH risk, but its mitigation is deliberately deferred pending the project’s scope order and separate authorization. Never invoke its live endpoint to test it.
-6. Current Google Sheets are test seed data, not an approved final schema. Gemini has Sheets-only visibility and must not be expected to audit n8n.
+6. Current Google Sheets are test seed data, not an approved final schema. Gemini has Sheets-only visibility and must not be expected to audit n8n. The reported physical column counts differ from the proposed normalized TEST_ contracts (e.g. original Customer_State 58 vs TEST_Customer_State 21; Business_Config_Master 20 vs TEST version 15; product 8 vs TEST catalog 15; Services 11 vs TEST catalog 16). TEST_ tabs are test fixtures, not drop-in replacements for physical n8n source tabs.
 7. Never infer that missing, empty, null, zero, false, retrieval error, delivery unknown or unconfirmed delivery mean the same thing.
 8. No actual schema or write-path changes until DATA-008 and the logical/physical mapping gates are resolved.
 
