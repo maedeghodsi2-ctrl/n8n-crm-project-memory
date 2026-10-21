@@ -219,3 +219,7 @@ T-393 reproduced the active loader's malformed-mode payload behavior in an isola
 ## Service Indexer source path verified read-only (2026-10-21)
 
 Service Indexer draft mEad1xwhDxR63Mmg reads Bale_CRM_Test / Services, builds an embedding representation and connects to Qdrant services/points. It is inactive with no active version and has not been run. The Product Indexer active graph's Google Sheets node for tab product is disabled; product payload source remains unresolved. These facts refine DATA-007 but do not complete it.
+
+
+## Current traceability checkpoint (2026-10-21)
+Consolidated goal/status/test/dependency matrix: phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md. T-395 is a scoped contract pass; T-396 execution status remains unverified due n8n internal tool errors. Main workflow and physical Sheet schema remain unchanged.
