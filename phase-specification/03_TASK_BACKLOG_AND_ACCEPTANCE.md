@@ -261,3 +261,9 @@ Acceptance: exact active snapshot preserved; no default-to-index; explicit allow
 - Service Indexer mEad1xwhDxR63Mmg draft version 89159ab4-333b-4ce4-8897-b8aa861b9825 is inactive with no active version. It is configured to read Bale_CRM_Test / Services, build embedding text, and PUT points to Qdrant collection services. No execution occurred, so this is a configured input path, not verified production freshness.
 - Product Indexer active graph has a disabled Google Sheets node targeting Bale_CRM_Test / product; active payload ingestion source remains unknown.
 - Do not execute either Indexer; source ownership and row quality must be established with read-only/owner-provided evidence.
+
+
+### DATA-008 — Reconcile live Google Sheets tab inventory
+Status: BLOCKED_ON_READ_ONLY_OWNER_REPORT — n8n graph has cached references to Business_Config_Master, Customer_State, CRM_Final, Services and product; the earlier Gemini report says only CRM_Final was visible.
+Reference: phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
+Acceptance: exact tab list is read directly by Gemini from Bale_CRM_Test; each configured n8n tab is classified as present/missing/hidden/empty/unknown; only metadata, header names and aggregate row counts are returned; no messages/customer text are exposed; no sheet changes occur. Until resolved, physical tab mapping is not approved.
