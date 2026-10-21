@@ -66,3 +66,7 @@
 24. [Master Goal & Task Closure Plan](22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md) — رجیستر جامع اهداف، اولویت‌ها، وضعیت همهٔ گروه‌های تسک، inventory تست‌های باقی‌مانده، blockerها و Gateهای تحویل.
 
 25. [Gemini Sheets Audit + Synthetic Dataset Prompt](23_GEMINI_SHEETS_AUDIT_AND_SYNTHETIC_DATASET_PROMPT.md) — پرامپت مرحله‌ای برای inventory فقط‌خواندنی تب‌های واقعی و ساخت دادهٔ کاملاً مصنوعی در تب‌های TEST_ جدا، بدون تغییر شیت‌های قبلی.
+
+26. [Gemini Sheets Audit Report](24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md) — گزارش دریافتی کاربر از Gemini دربارهٔ شش تب اولیه، شمارش‌ها و ۹ تب TEST؛ محدودیت‌های شواهد نیز ثبت شده است.
+
+27. [Gemini Follow-up Header & Test QA Prompt](25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md) — دریافت exact ordered headers و شمارش عددی کنترل کیفیت برای بستن جزئیات DATA-008 و DATA-003.
