@@ -64,3 +64,5 @@
 23. [T-396 Execution Evidence](../backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json) — نتیجهٔ واقعی 15 سناریو و 41 assertion برای قرارداد adapter، بدون I/O.
 
 24. [Master Goal & Task Closure Plan](22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md) — رجیستر جامع اهداف، اولویت‌ها، وضعیت همهٔ گروه‌های تسک، inventory تست‌های باقی‌مانده، blockerها و Gateهای تحویل.
+
+25. [Gemini Sheets Audit + Synthetic Dataset Prompt](23_GEMINI_SHEETS_AUDIT_AND_SYNTHETIC_DATASET_PROMPT.md) — پرامپت مرحله‌ای برای inventory فقط‌خواندنی تب‌های واقعی و ساخت دادهٔ کاملاً مصنوعی در تب‌های TEST_ جدا، بدون تغییر شیت‌های قبلی.
