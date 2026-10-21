@@ -1,10 +1,12 @@
-## Current bounded operation — T-395 ready for isolated run (2026-10-21)
+## Current bounded operation — after T-395 PASS, resolve actual sheet/tab inventory
 
-- Harness ID Mg3tTvUxhwo05eWQ; version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c; active=false; activeVersionId=null; 3 Manual Trigger/Code nodes; no external I/O; no prior execution.
-- Allowed: test_workflow on this harness only, trigger Run Multi-business Routing Contract Matrix, pin only the Manual Trigger with empty JSON; then inspect all assertions and post-run metadata.
-- Forbidden: bale_crm 2, Phase 2/4, Product/Service Indexers, caller workflows, Google Sheets, DataTable, CRM, Qdrant, HTTP or any sender.
-- Target 10 cases / 30 assertions. T-395 not executed yet.
-- T-394 / INDEX-001 candidate work remains deferred; no Product Indexer endpoint or Qdrant PUT calls.
+- T-395 / Execution 3020: 10/10 cases and 30/30 assertions passed in harness Mg3tTvUxhwo05eWQ. No I/O; post-run harness inactive with same draft version.
+- Evidence: backups/multi_business_routing_t395_execution3020_2026-10-21.json.
+- Main workflow remains unchanged; observed gaps are hard-coded A001, profile selection by first input, and Customer_State lookup by User_ID only.
+- Allowed next: have Gemini perform the documented read-only tab inventory reconciliation, compare actual tabs/headers/counts to n8n references, then finalize physical schema mapping.
+- Forbidden: any sheet edits, main workflow execution, live Indexer calls, Qdrant PUT, or sender/Phase 2/Phase 4 execution.
+- Product Indexer INDEX-001 mitigation remains deferred but HIGH/open.
+
 
 ---
 
