@@ -115,6 +115,28 @@ The detailed acceptance statements remain in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`
 | INDEX-001/002 | HIGH OPEN / DEFERRED | T-392 and T-393 are synthetic/copy-only. Active Product Indexer’s fail-open mode gap is not fixed; candidate requires separate authorization and mock-only tests. |
 | AI-CO-001 | PROCESS REQUIREMENT / NOT AN IMPLEMENTATION GATE | Continue recording improvement suggestions and trade-offs without applying unapproved changes. |
 
+## 4A. Exact-ID completeness supplements
+
+The entries below are called out separately so that no task is hidden inside an ID range or a broader goal row.
+
+| Task ID | Status | Remaining evidence / dependency |
+|---|---|---|
+| ANS-003 | SCOPED EVIDENCE; BROADER ACCEPTANCE OPEN | Evidence/unresolved ledgers have many scoped Guard tests; complete field-presence, missing/null/empty/error distinctions and writer-empty-evidence regression in the deduplicated suite. |
+| ANS-004 | SCOPED REGRESSIONS; GATE 10 PARTIAL | T-372–T-386 and related Guard work improve selected-row facts and unsupported-claim removal; finish only the unique positive/negative combinations not already evidenced. |
+| CHN-003 | SHOULD / NOT STARTED | Instagram capability/permission and identity/receipt contract plus mock acceptance; not a Phase 1 blocker for the core answer harness until connector rollout is selected. |
+| CTX-003 | PASS_SCOPED | T-390 supports clarification when the referent is outside the reliable five-exchange window or remains ambiguous; broad language coverage remains unproven. |
+| DATA-005 | CONTRACT MODEL PASS; IMPLEMENTATION NOT STARTED | T-391 covered write failure, unknown delivery and retry in memory. Prove the recovery contract with isolated mock persistence and read-back only after DATA-008/schema mapping. |
+| GEN-003 | IMPLEMENTATION GAP CONFIRMED | Scope Customer_State by Business_ID + customer identity; current main read uses User_ID only. DATA-008 precedes the physical mapping. |
+| INDEX-002 | DESIGN_DRAFT / DEFERRED_NOT_STARTED | No candidate workflow exists. Requires separate authorization, exact active snapshot, mock sink and pre-write rejection controls; never execute live indexing paths. |
+| MEM-004 | CONTRACT PASS ONLY | T-391 modeled summary/state rollover after confirmed delivery; real write path and main-workflow update are absent/unverified. |
+| PH2-002 | DESIGN / IMPLEMENTATION GAP | Structured, versioned analysis output must preserve source event/version, computed_at and explicit-vs-inferred status; gated on Phase 1 commit contract. |
+| PH2-003 | IMPLEMENTATION GAP | After-commit trigger, retry idempotency, stale-event ordering and failure isolation are unproven; keep Phase 2 separate/inactive until Phase 1 persistence passes. |
+| PH4-002 | PARTIAL SCAFFOLD / ACCEPTANCE OPEN | Define online vs in-person purchase inputs, missing-input behavior and deterministic template mapping; test only with synthetic events. |
+| PH4-003 | ACCEPTANCE OPEN / NO REAL SEND | Consent/opt-out, idempotency, permitted timing, unknown delivery and retry must pass mock-delivery scenarios before any actual sender can be authorized. |
+| QA-003 | PER-TEST CLEANUP EVIDENCE EXISTS; SUITE-LEVEL REGRESSION OPEN | Each candidate needs snapshot/version/read-back and restoration. Consolidate a deduplicated regression suite and prove rollback across the integrated candidate. |
+| REL-002 | NOT STARTED | Requires a complete sanitized package and owner-facing checklist first; owner's manual import/acceptance is a later separate gate. |
+| TOK-002 | PARTIAL CONTROLLED COMPARISONS | T-279 compared writer context/token use; T-388–T-390 compared window/projection and measured selected calls. Complete the fixed-input comparison with answer quality, evidence, clarification, aggregate token usage and latency. |
+
 ## 5. Remaining response-system regression inventory
 
 The current roadmap has six groups totaling **46 planned scenario slots**: A=5 (Gate 10), B=10 (R-278/domain adapter), C=12 (history/preferences), D=8 (token/context/quality), E=5 (caller output), F=6 (integration). These are scenario slots, not guaranteed execution count; one scenario may need a positive control, preflight and cleanup runs. On the current conservative classification, 7 slots have an explicit scoped pass that maps directly to a slot (B2/B6/B7 and C1–C4); **39 of 46 are not yet closed at exact-slot level** and still need evidence mapping, test, implementation, or resolution of a blocker. A1/A2 are deliberately not counted closed until existing artifacts are mapped to their exact acceptance assertions.
