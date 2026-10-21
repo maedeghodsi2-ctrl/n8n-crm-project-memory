@@ -1,11 +1,10 @@
-## Checkpoint — main workflow multi-business gaps identified; T-395 planned (2026-10-21)
+## Checkpoint — T-395 harness prepared; ready for isolated execution (2026-10-21)
 
-- Read-only main graph (bale_crm 2, draft c1c3005f-04cf-4aa6-9300-ceb612318b74, inactive, 72 nodes) shows Identify Business hardcodes A001.
-- Load Business Profile has no configured lookup filter; Build Business Profile uses only the first input item.
-- Load Customer State filters User_ID only, returnFirstMatch=true, and omits Business_ID from the key; Merge Customer State combines by position.
-- These are visible graph/code gaps for the generic multi-business goal; no live execution or sheet read confirmed that a wrong record has actually been returned.
-- Added GEN-002, GEN-003, QA-004 and planned T-395 (10 cases / 30 assertions) to test the required contract in a separate Code-only harness. Main workflow remains untouched and inactive.
-- T-394/INDEX-001 remediation is deferred, not fixed; Product Indexer active endpoint/Qdrant PUT remains prohibited. DATA-008 sheet tab discrepancy also remains open.
+- Harness: CRM — Multi-business Routing Contract Harness (Synthetic, No I/O), ID Mg3tTvUxhwo05eWQ; version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c.
+- LIVE_VERIFIED preflight: active=false, activeVersionId=null, three nodes (Manual Trigger + two Code nodes), no external I/O nodes, no prior executions.
+- T-395 is PREPARED_NOT_EXECUTED; planned 10 cases / 30 assertions for generic config selection and customer-state composite-key scoping.
+- Main graph gap observed read-only: hard-coded A001, first-row business profile, customer state lookup by User_ID only. No main run or sheet read occurred.
+- Run only this harness; inspect assertion output and post-run metadata, then record actual execution and evidence. Product Indexer INDEX-001 remains deferred HIGH/open.
 
 ---
 
