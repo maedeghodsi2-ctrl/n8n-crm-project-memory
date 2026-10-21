@@ -3549,3 +3549,14 @@ Product Indexer review:
 - Read-back: inactive, activeVersionId=null, three nodes (Manual Trigger + two Code), two connection sources, no external I/O node; no earlier executions.
 - Planned T-395: ten synthetic cases / thirty assertions. The harness validates desired config selection and Business_ID + User_ID scoping only; it does not test the main workflow implementation.
 - No execution yet, no main workflow or sheet was accessed.
+
+
+## 2026-10-21 — T-395 multi-business routing contract simulation
+- Workflow: CRM — Multi-business Routing Contract Harness (Synthetic, No I/O), ID Mg3tTvUxhwo05eWQ, version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c.
+- Execution 3020; mode manual; status success; started 2026-10-21T14:55:10.480Z; stopped 2026-10-21T14:55:12.021Z; last node Verify Multi-business Routing Assertions.
+- Actual result: PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION, 10/10 cases and 30/30 assertions, zero failures. Output reports externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
+- Covered config selection independent of row order; missing/unknown/duplicate config; composite business/customer state key; no cross-business fallback; duplicate state ambiguity; missing User_ID; whitespace trim without case-folding.
+- Post-run read-back: harness remains inactive, activeVersionId=null, same draft version, 3 Manual Trigger/Code nodes, no external I/O nodes.
+- Evidence: backups/multi_business_routing_t395_execution3020_2026-10-21.json.
+- Limit: the current main workflow was not modified or tested; the test proves only the synthetic resolver contract.
+- Next: DATA-008 actual tab inventory via Gemini read-only prompt; then return to main Phase 1 persistence design.
