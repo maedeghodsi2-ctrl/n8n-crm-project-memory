@@ -3576,3 +3576,12 @@ Product Indexer review:
 - Follow-up get_workflow_details, search_executions and prepare_test_pin_data calls also returned internal errors. No execution ID or output could be retrieved.
 - Classification: RUN_STATUS_UNVERIFIED_TOOL_ERROR. This is neither a PASS nor a confirmed NOT_STARTED result. Do not rerun before read-back of metadata and execution history; if an execution exists inspect it; if none is confirmed, retry once.
 - DATA-008 and the current tab/schema reconciliation remain open. No live Sheet/Qdrant/main-workflow call was made by this test attempt.
+
+
+## 2026-10-21 — T-396 verified legacy context adapter result
+- Earlier tool-error status was recovered by reading workflow metadata, execution history and execution details; no rerun was needed because Execution 3021 existed.
+- Workflow 5yJEHqrfwJHHlVwK, version 067ef00a-661b-460c-b85d-da006d056211; post-run active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), no external I/O.
+- Execution 3021, success, manual mode, started 2026-10-21T15:52:53.877Z, stopped 2026-10-21T15:52:59.439Z.
+- Actual output: 15/15 cases passed, 41/41 assertions passed, zero failures. externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
+- Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
+- Limit: synthetic adapter behavior only. Does not confirm current Google Sheets tabs or physical writes. DATA-008 remains next and blocked until the read-only Gemini tab reconciliation report is returned.
