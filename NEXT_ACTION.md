@@ -1,15 +1,15 @@
-## اولویت فعلی — تعیین منبع مرجع محصول و تکمیل قرارداد candidate (2026-10-21)
+## اولویت فعلی — حل اختلاف تب‌های شیت و ادامهٔ هستهٔ پاسخ‌گویی (2026-10-21)
 
-T-393 / Execution 3019 ریسک mode را در کپی ایزولهٔ loader بازتولید کرد: mode خالی و mode=lookup خروجی operation=index ساختند؛ search معتبر محصول/سرویس درست به search رفت. هیچ endpoint زنده‌ای اجرا نشد.
+T-393 (Execution 3019) رفتار mode خالی/نامعتبر در کپی loader را بازتولید کرد. INDEX-001 همچنان HIGH/open است، اما طبق محدودهٔ قبلی، اصلاح Product Indexer را تا تکمیل هستهٔ پاسخ‌گویی defer می‌کنیم؛ هیچ endpoint یا Qdrant PUT فراخوانی نشود.
 
-**یافتهٔ تازهٔ read-only:** Service Indexer (mEad1xwhDxR63Mmg) غیرفعال است و active version ندارد، اما draft آن Google Sheets تب Services در فایل Bale_CRM_Test را می‌خواند و مسیر Gemini embedding → Qdrant collection services دارد. این فقط مسیر تنظیم‌شده است، نه اثبات ingestion موفق یا تازگی داده‌ها. در Product Indexer فعال، گرهٔ Google Sheets تب product غیرفعال است؛ منبع واقعی payload محصول هنوز نامعلوم است.
+**اختلاف جدید:** گراف main CRM به تب‌های Business_Config_Master و Customer_State ارجاع می‌دهد؛ CRM Lookup به CRM_Final و draft فاز سرویس به Services اشاره می‌کند. گزارش قبلی Gemini تنها CRM_Final را قابل مشاهده دانسته بود. cached tab references از n8n اثبات نمی‌کند که تب‌ها در فایل زنده وجود دارند.
 
-**اقدام بعدی واحد:** فقط مسیر منبع محصول و مالکیت/به‌روزرسانی تب Services را از مستندات و گراف‌های قابل خواندن مشخص کن؛ بعد قرارداد candidate و T-394 را نهایی کن. هیچ workflow یا endpoint اجرا یا تغییر داده نشود.
+**اقدام بعدی واحد:** پرامپت فقط‌خواندنی phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md را در Gemini اجرا کن و گزارش تطبیق واقعی فهرست تب‌ها/headers/counts را برگردان. بعد mapping فیزیکی را تثبیت می‌کنیم و به قرارداد persistence هستهٔ Phase 1 برمی‌گردیم.
 
-- Product Indexer HWl3w4iMas70Owsq همچنان active=true با active version 38f32a65-5c5e-456c-b565-893d197fc7e6 است؛ active/draft تغییر نکرده‌اند.
-- ممنوع: live webhook با mode خالی/نامعتبر یا mode=index؛ HTTP Qdrant1 PUT؛ edit/activate/deactivate/publish.
-- INDEX-001 باز و HIGH است؛ DATA-004 end-to-end و DATA-006/007 نیز باز هستند.
-- T-394 برنامه‌ریزی شده، اجرا نشده است.
+- نگاشت منطقی 49 header در DATA-006، 49/49 ردیف یکتا دارد؛ معنای هدف و schema فیزیکی هنوز draft است.
+- DATA-008 باز است تا پیکربندی n8n با فهرست واقعی تب‌های شیت آشتی داده شود.
+- Product Indexer active=true باقی مانده و تغییری نکرده؛ INDEX-001 deferred اما unresolved است.
+- هیچ شیت، workflow یا endpoint در این مرحله اجرا/تغییر داده نشده است.
 
 ---
 
