@@ -1,13 +1,13 @@
-## اولویت فعلی — بستن header crosswalk و QA عددی Gemini؛ DATA-008/DATA-003 (2026-10-21)
+## اولویت فعلی — دریافت فهرست لفظی headerها و جزئیات ۴۷ کنترل QA (2026-10-21)
 
 T-396 اکنون بازیابی و ثبت شد: Execution 3021، 15/15 سناریو و 41/41 assertion موفق. هارنس پس از اجرا غیرفعال و بدون I/O باقی ماند. در ادامه، ماتریس جامع اهداف/تسک‌ها در `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md` ثبت و وضعیت SPEC-001 با این مبنا تطبیق شد؛ این تغییرات مستنداتی‌اند و هیچ workflow یا Sheetی تغییر نکرد. قرارداد adapter، مدیریت provenance، پنج تبادل کامل اخیر و تفاوت values مانند null/empty/unknown/zero/false را در مدل مصنوعی تأیید کرد؛ این نتیجه، وجود تب‌های شیت یا صحت مسیر فیزیکی را اثبات نمی‌کند.
 
-گزارش Gemini اکنون در `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md` ثبت شده است: ۶ تب اولیه و ۹ تب TEST_ با شمارش ردیف/ستون گزارش شده‌اند. DATA-008 و DATA-003 هنوز در جزئیات header/QA عددی کامل نیستند، چون گزارش نام و ترتیب دقیق headerهای همهٔ تب‌ها و شمارش pass/fail کنترل‌ها را ارائه نکرد.
+گزارش دوم Gemini اکنون در همان سند ثبت شده است: تمام ۹ تطبیق هدر TEST_ و ۴۷/۴۷ کنترل QA به‌صورت PASS، بدون FAIL یا موارد غیرقابل ارزیابی، گزارش شده‌اند. بااین‌حال نام و ترتیب لفظی headerهای شش تب اصلی و فهرست assertionهای شمارش‌شده ارائه نشده است؛ بنابراین نگاشت فیزیکی هنوز قابل تأیید نیست.
 
-اقدام بعدی واحد: فایل `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md` را در Gemini متصل به `Bale_CRM_Test` اجرا کن. این پیگیری باید فقط header row/metadata را از تب‌های اصلی بخواند و exact ordered headers هر ۹ تب TEST_ را با schema هدف مقایسه کند؛ هیچ ردیف/مقدار مشتری قدیمی را نمایش ندهد و هیچ تب غیر TEST_ را تغییر ندهد. فقط بعد از دریافت این گزارش، نگاشت DATA-006/002 را نهایی می‌کنیم. هیچ Sheet یا workflow در n8n را در این مرحله تغییر نده.
+اقدام بعدی واحد: فایل `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md` را در Gemini متصل به `Bale_CRM_Test` اجرا کن. این پیگیری فقط‌خواندنی است: نام و ترتیب لفظی headerها را برای شش تب اصلی و ۹ تب TEST_ برمی‌گرداند و assertionهای ۴۷ کنترل QA را موردبه‌مورد نام می‌برد؛ هیچ دادهٔ ردیفی تب اصلی را بازنشر و هیچ تب را ویرایش نمی‌کند. تا پیش از دریافت آن، نگاشت فیزیکی DATA-006/002 را نهایی نکن و هیچ workflow یا شیت اصلی را تغییر نده.
 
 - Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
-- DATA-008: PARTIAL_REPORT_RECEIVED؛ نام و شمارش تب‌ها گزارش شده اما exact ordered headers و numeric QA aggregates هنوز missing است. DATA-003: SYNTHETIC_LAYER_CREATED_REPORTED؛ header/order matching و numeric QA follow-up pending. schema فیزیکی یا write path را حدس نزن.
+- DATA-008: INVENTORY_COUNTS_REPORTED; HEADER_ENUMERATION_PENDING. DATA-003: SYNTHETIC_LAYER_AND_QA_REPORTED_PASS_47_OF_47; EVIDENCE_ITEMIZATION_PENDING. نتایج گزارش‌شده را مستقل‌تأییدشده فرض نکن و schema فیزیکی یا write path را حدس نزن.
 - Product Indexer fail-open risk همچنان ثبت‌شده و deferred است؛ هیچ endpoint یا Qdrant PUT اجرا نشود.
 - هیچ workflow اصلی یا Sheet در T-396 اجرا یا تغییر داده نشد.
 
