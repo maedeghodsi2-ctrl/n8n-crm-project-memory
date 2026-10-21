@@ -1,0 +1,382 @@
+{
+  "testId": "T-395",
+  "result": "PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION",
+  "workflow": {
+    "id": "Mg3tTvUxhwo05eWQ",
+    "name": "CRM — Multi-business Routing Contract Harness (Synthetic, No I/O)",
+    "versionId": "98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 3,
+    "nodes": [
+      {
+        "name": "Run Multi-business Routing Contract Matrix",
+        "type": "n8n-nodes-base.manualTrigger"
+      },
+      {
+        "name": "Evaluate Synthetic Business Routing Cases",
+        "type": "n8n-nodes-base.code"
+      },
+      {
+        "name": "Verify Multi-business Routing Assertions",
+        "type": "n8n-nodes-base.code"
+      }
+    ],
+    "externalIONodes": []
+  },
+  "execution": {
+    "id": "3020",
+    "workflowId": "Mg3tTvUxhwo05eWQ",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-21T14:55:10.480Z",
+    "stoppedAt": "2026-10-21T14:55:12.021Z"
+  },
+  "output": {
+    "testId": "T-395",
+    "resultType": "PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION",
+    "externalIO": false,
+    "liveStorageReads": false,
+    "liveStorageWrites": false,
+    "realDelivery": false,
+    "summary": {
+      "caseCount": 10,
+      "passedCases": 10,
+      "failedCases": 0,
+      "assertionCount": 30,
+      "passedAssertions": 30,
+      "failedAssertions": 0,
+      "allPassed": true
+    },
+    "cases": [
+      {
+        "caseId": "MB-01_SHUFFLED_CONFIG_A001",
+        "description": "Business A is selected even though its config is not the first row.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "business config resolves successfully",
+            "passed": true,
+            "detail": "null"
+          },
+          {
+            "name": "selected Business_ID is A001",
+            "passed": true,
+            "detail": "A001"
+          },
+          {
+            "name": "first row was not used",
+            "passed": true,
+            "detail": "Synthetic Garage A"
+          }
+        ],
+        "actual": {
+          "ok": true,
+          "reason": null,
+          "config": {
+            "business_id": "A001",
+            "business_name": "Synthetic Garage A",
+            "price_currency_unit": "Toman"
+          }
+        }
+      },
+      {
+        "caseId": "MB-02_SELECT_BUSINESS_B002",
+        "description": "Business B is selected by its key.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "business config resolves successfully",
+            "passed": true,
+            "detail": "null"
+          },
+          {
+            "name": "selected Business_ID is B002",
+            "passed": true,
+            "detail": "B002"
+          },
+          {
+            "name": "B-specific currency/config preserved",
+            "passed": true,
+            "detail": "EUR"
+          }
+        ],
+        "actual": {
+          "ok": true,
+          "reason": null,
+          "config": {
+            "business_id": "B002",
+            "business_name": "Synthetic Service B",
+            "price_currency_unit": "EUR"
+          }
+        }
+      },
+      {
+        "caseId": "MB-03_MISSING_BUSINESS_ID",
+        "description": "Blank Business_ID must reject without fallback.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "request rejected",
+            "passed": true,
+            "detail": "false"
+          },
+          {
+            "name": "reason is business_id_required",
+            "passed": true,
+            "detail": "business_id_required"
+          },
+          {
+            "name": "no config returned",
+            "passed": true,
+            "detail": "null"
+          }
+        ],
+        "actual": {
+          "ok": false,
+          "reason": "business_id_required",
+          "config": null
+        }
+      },
+      {
+        "caseId": "MB-04_UNKNOWN_BUSINESS_ID",
+        "description": "Unknown Business_ID must reject, not use first config.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "request rejected",
+            "passed": true,
+            "detail": "false"
+          },
+          {
+            "name": "reason is business_config_not_found",
+            "passed": true,
+            "detail": "business_config_not_found"
+          },
+          {
+            "name": "no config returned",
+            "passed": true,
+            "detail": "null"
+          }
+        ],
+        "actual": {
+          "ok": false,
+          "reason": "business_config_not_found",
+          "config": null
+        }
+      },
+      {
+        "caseId": "MB-05_DUPLICATE_BUSINESS_CONFIG",
+        "description": "Duplicate config rows must be surfaced as ambiguous.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "ambiguous config rejected",
+            "passed": true,
+            "detail": "false"
+          },
+          {
+            "name": "reason is business_config_ambiguous",
+            "passed": true,
+            "detail": "business_config_ambiguous"
+          },
+          {
+            "name": "no arbitrary config selected",
+            "passed": true,
+            "detail": "null"
+          }
+        ],
+        "actual": {
+          "ok": false,
+          "reason": "business_config_ambiguous",
+          "config": null
+        }
+      },
+      {
+        "caseId": "MB-06_SAME_USER_TWO_BUSINESSES",
+        "description": "Same User_ID in two businesses must resolve by composite key.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "returning state found",
+            "passed": true,
+            "detail": "returning_customer"
+          },
+          {
+            "name": "selected state is B002 only",
+            "passed": true,
+            "detail": "STATE-B"
+          },
+          {
+            "name": "A001 state is not returned",
+            "passed": true,
+            "detail": "STATE-B"
+          }
+        ],
+        "actual": {
+          "ok": true,
+          "status": "returning_customer",
+          "reason": null,
+          "state": {
+            "Business_ID": "B002",
+            "User_ID": "same-user",
+            "Memory_Summary": "B-only memory",
+            "marker": "STATE-B"
+          }
+        }
+      },
+      {
+        "caseId": "MB-07_NO_STATE_NO_CROSS_BUSINESS_FALLBACK",
+        "description": "No state for A001 but same User_ID in B002 must follow new-customer path.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "safe no-state path",
+            "passed": true,
+            "detail": "new_customer"
+          },
+          {
+            "name": "no other-business state returned",
+            "passed": true,
+            "detail": "null"
+          },
+          {
+            "name": "current inbound is preserved",
+            "passed": true,
+            "detail": "Synthetic current question"
+          }
+        ],
+        "actual": {
+          "ok": true,
+          "status": "new_customer",
+          "reason": null,
+          "state": null,
+          "inbound": {
+            "User_ID": "same-user",
+            "User_Message": "Synthetic current question",
+            "channel": "test-channel"
+          }
+        }
+      },
+      {
+        "caseId": "MB-08_DUPLICATE_CUSTOMER_STATE",
+        "description": "Duplicate composite customer keys must reject without selecting row one.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "ambiguous state rejected",
+            "passed": true,
+            "detail": "rejected"
+          },
+          {
+            "name": "reason is customer_state_ambiguous",
+            "passed": true,
+            "detail": "customer_state_ambiguous"
+          },
+          {
+            "name": "no state returned",
+            "passed": true,
+            "detail": "null"
+          }
+        ],
+        "actual": {
+          "ok": false,
+          "status": "rejected",
+          "reason": "customer_state_ambiguous",
+          "state": null
+        }
+      },
+      {
+        "caseId": "MB-09_MISSING_USER_ID",
+        "description": "Missing User_ID must not select an arbitrary state.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "identity resolution rejected",
+            "passed": true,
+            "detail": "rejected"
+          },
+          {
+            "name": "reason is user_id_required",
+            "passed": true,
+            "detail": "user_id_required"
+          },
+          {
+            "name": "no state returned",
+            "passed": true,
+            "detail": "null"
+          }
+        ],
+        "actual": {
+          "ok": false,
+          "status": "rejected",
+          "reason": "user_id_required",
+          "state": null
+        }
+      },
+      {
+        "caseId": "MB-10_TRIM_WITHOUT_CASE_FOLD",
+        "description": "Outer whitespace is trimmed, but IDs are not silently case-folded.",
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "whitespace-normalized key resolves",
+            "passed": true,
+            "detail": "STATE-TRIM"
+          },
+          {
+            "name": "business/user IDs normalized only by trimming",
+            "passed": true,
+            "detail": "B002/user-7"
+          },
+          {
+            "name": "case mismatch does not select another row",
+            "passed": true,
+            "detail": "new_customer"
+          }
+        ],
+        "actual": {
+          "ok": true,
+          "status": "returning_customer",
+          "state": {
+            "Business_ID": "B002",
+            "User_ID": "user-7",
+            "Memory_Summary": "Whitespace fixture",
+            "marker": "STATE-TRIM"
+          },
+          "caseMismatch": {
+            "ok": true,
+            "status": "new_customer",
+            "state": null
+          }
+        }
+      }
+    ],
+    "limitation": "This only validates the proposed in-memory generic routing contract. It does not test or fix the current main n8n workflow or read Google Sheets."
+  },
+  "limitations": [
+    "Pure in-memory simulation with synthetic config/state records; no external I/O.",
+    "Does not test or fix the current bale_crm 2 workflow; its hard-coded Business_ID and node filters remain unchanged.",
+    "Does not read Google Sheets; actual tab/row existence remains subject to DATA-008."
+  ]
+}
