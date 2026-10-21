@@ -50,3 +50,7 @@ Read-only detail retrieval for Service Indexer ID mEad1xwhDxR63Mmg failed in two
 - Do not edit, activate/deactivate, or publish the active or current draft Product Indexer.
 - Do not create a candidate until separately authorized.
 - Continue read-only investigation of approved Product/Service source of truth and retry Service Indexer graph inspection.
+
+
+## Scope deferral and priority
+INDEX-001 remains a documented HIGH safety gap, but no candidate will be created as part of the current response-system/persistence work without a separate authorization. The owner previously asked to defer Product Indexer work while the answer system is completed. Keep the live endpoint and Qdrant PUT uncalled; focus the next implementation steps on the response core, customer-state contract and actual sheet-tab reconciliation. This deferral does not mark the risk resolved.
