@@ -1,0 +1,77 @@
+# Phase Completion Traceability — CRM Answer System, Persistence, Multi-business, Phase 2/4
+
+**Updated:** 2026-10-21  
+**Status:** Working traceability map, not a release-readiness statement.  
+**Purpose:** Keep verified evidence, scoped synthetic passes, implementation gaps, owner actions and release gates in one place. New contract-harness passes must never be counted as live integration passes.
+
+## 1. Non-negotiable execution boundaries
+- Main workflow bale_crm 2 (ID 5JoiNHqrA5YFLnYS) remains inactive/unpublished and must not be executed as part of these isolated tests.
+- No real customer messages, live sender, production caller, CRM/Google Sheets/DataTable write, Qdrant PUT/upsert or Product Indexer webhook call during answer-system contract tests.
+- Product Indexer (HWl3w4iMas70Owsq) is currently active and has a reproduced fail-open mode gap. This risk is HIGH/open but intentionally deferred while Phase 1 answer/persistence behavior advances. Do not call missing/invalid mode or mode=index on the live endpoint; do not execute HTTP Qdrant1 PUT.
+- All synthetic harnesses must remain inactive/unpublished, have no unintended I/O node and be post-run read back.
+- An execution status of success is not sufficient. The expected business assertions and actual output are required.
+
+## 2. Evidence classification
+- **LIVE_VERIFIED:** read-only node/workflow metadata, active/draft versions, configured edges and code strings. Not equivalent to business-data correctness.
+- **EXECUTION_VERIFIED_SCOPED:** an actual isolated synthetic harness execution produced its stated assertions. Does not prove the current main workflow or live storage.
+- **DESIGN_ONLY:** proposed contract/acceptance not run.
+- **BLOCKED/UNKNOWN:** required evidence cannot currently be obtained. Never reinterpret as PASS or FAIL without the missing evidence.
+
+## 3. User goals to acceptance status
+
+| Goal | Current evidence / gap | Status | Required completion evidence |
+|---|---|---|---|
+| Generic multi-business operation | T-395 / Execution 3020 passed 10/10 cases and 30/30 assertions in-memory; main currently hardcodes A001, business profile selection takes first item, customer state filters User_ID only. | Contract pass scoped; implementation gap open | After actual tab schema is reconciled, implement Business_ID config resolution and composite business/customer key, then isolated integration regression. |
+| Answer based on available business knowledge | Existing Product/Service Lookup route and response guard have scoped tests; official historic baseline was 15/18 goal groups with partial/blocking areas including R-276 and R-278. | Partial / needs remaining regression | Complete retrieval groups, multiple-domain questions, unresolved/error distinctions and evidence-field validation under synthetic end-to-end harness. |
+| Customer-appropriate tone/style | Actual Groq probe T-389 found a fresh summary surfaced compared product options; stale context projections failed to surface both reliably. | Partial design finding | Test stable style decisions with current durable memory + summary, with token/runtime measurements. |
+| Correctly identify customer status and react | Specialized state/strategy/guard paths exist, but live end-to-end status transition/persistence is not certified. | Partial | Positive/negative synthetic scenarios for new/returning, complaint suppression, open case, human handoff, opt-out, resolved question and retrieval error. |
+| Long-term memory + rolling conversation summary + recent turns | T-388 checked 5/10 context shape; T-389 exposed role-specific prompt truncation; T-390 showed 5 complete exchanges can resolve near reference while out-of-window references should clarify. | Scoped evidence exists; end-to-end rollover open | Keep 5 completed message+answer exchanges as baseline; test summary/current-state rollover after confirmed delivery, projections per agent and clarification outside reliable window. |
+| Store every required turn and update Customer_State safely | DATA-004/005 contract drafted; T-391 passed 12/12 cases and 48/48 assertions in an in-memory model. Main graph currently has no visible per-turn append/state-upsert path. T-396 test attempt has unknown outcome after internal n8n tool errors. | Model pass only; live write path not implemented/verified | Recover T-396 status first; reconcile actual tabs; implement isolated adapter/write plan; test append/upsert, idempotency, delivery gating, retry and post-write readback before main workflow changes. |
+| Do not mark undelivered response as sent | T-391 modeled failed/unknown/pending delivery and persistence-only retry successfully. Current main has no configured outbound sender and no verified channel delivery acknowledgement. | Contract pass scoped; real delivery lifecycle not implemented | Per-channel delivery capability/reconciliation contract before any send activation. |
+| Generalize across Telegram, Instagram, Bale and other channels | Channel identity map is defined logically; current main hardcodes business A001 and no verified channel-aware identity map is wired. | Design-only / implementation gap | Channel account/user → Customer_ID mapping, collision/non-merge tests and channel-specific idempotency/delivery receipt acceptance. |
+| Product/service source-of-truth and accurate retrieval | Service Indexer inactive draft reads Bale_CRM_Test/Services and connects Gemini embedding → Qdrant services/points. Product Indexer active sheet node is disabled; product payload origin remains unknown. Qdrant is an index, not proven master. | Service draft path known; product source unresolved | Owner/source documentation; exact schema, uniqueness, freshness, update/reindex and stale-point policy. Do not run indexing while scope says no writes. |
+| Fail-closed Product Indexer behavior | T-392 passed a proposed guard in-memory; T-393 reproduced missing/unsupported mode → operation=index in a copy of the active loader. No live PUT was executed. | HIGH/open; intentionally deferred | Separate authorization, exact active snapshot and inactive candidate, then mock-only acceptance for reject-before-PUT. Not a current next action. |
+| Phase 2 deeper analysis after persistence | Phase 2 workflow is inactive. Current graph ends at a contract builder; history-record/upsert nodes are disconnected from that path. | Integration gap open | Connect only after Phase 1 commit contract is accepted; test idempotent analysis handoff, stale-event ordering and failure isolation. |
+| Phase 4 pre-written post-purchase messages and follow-ups | Phase 4 workflow is inactive; queue/review/safety branches exist, but no sender was found in inspected graph. | Partial scaffolding only | Test trigger inputs across online/in-person purchase; policy/consent/opt-out, duplicate prevention, timing and review gate using synthetic records; real sender stays off until owner acceptance. |
+| Avoid agent TPM/token overflow while keeping replies complete | T-389 measured selected calls and found stale context can cause omission; T-388 showed configured window does not guarantee agents receive full window because prompt expressions re-trim. Whole-workflow cost/latency has not been proven. | Partial measurement | Capture per-agent prompt/completion tokens, total token sum per turn, retries, latency and answer completeness on realistic multi-intent fixture; optimize projections based on measured contribution, not window length alone. |
+| One-month synthetic business dataset | Gemini previously proposed 100–150 customers and scenarios, but existing data is only a test seed and current sheet inventory conflicts with n8n cached refs. | Proposal only | Finish DATA-008 first; then define coherent 30-day event timeline, catalog and customer histories with consistency checks before generating synthetic records. |
+| Deliver a version the owner can manually test | REL-001/002 package and owner-acceptance gates remain open. | Not ready | Complete goals/backlog, isolated regressions, sanitised export/package, configuration checklist, expected fixtures, known limitations and rollback instructions; owner manually imports/tests, nothing auto-activated. |
+
+## 4. Latest scoped test evidence
+
+| Test | Actual result | What it establishes | What it does not establish |
+|---|---|---|---|
+| T-388 | PASS_SCOPED_CONTEXT_SHAPE_AND_PROJECTION | Five/ten stored recent exchanges can be shaped as expected. | Answer quality or full-window delivery to every agent. |
+| T-389 | PARTIAL_DESIGN_FINDING | Actual Groq prompt-projection behavior/token samples; fresh summaries help. | Full answer-system completeness or end-to-end token budget. |
+| T-390 | PASS_SCOPED_RECENT_WINDOW_VALUE_WITH_SAFE_CLARIFICATION | Five completed exchanges improved near reference resolution; older/uncertain reference prompts clarification. | Long-term recall or full main workflow integration. |
+| T-391 / Execution 3017 | PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION; 12/12 cases, 48/48 assertions | Proposed persistence/idempotency/delivery-gated update contract in memory. | Live Google Sheets write path or channel delivery. |
+| T-392 / Execution 3018 | PASS_SCOPED_SYNTHETIC_FAIL_CLOSED_GUARD_CONTRACT; 14/14 cases, 51/51 assertions | Proposed validator contract in memory. | Safety of active Product Indexer. |
+| T-393 / Execution 3019 | PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION; 4/4 cases, 24/24 assertions | Copy of active loader creates index payload for missing/unsupported mode; valid searches stay on search branch. | Actual live Qdrant write. |
+| T-395 / Execution 3020 | PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION; 10/10 cases, 30/30 assertions | Intended business configuration/state isolation contract in memory. | Correctness of live main nodes. |
+| T-396 | RUN_STATUS_UNVERIFIED_TOOL_ERROR | Harness prepared; test and subsequent reads returned internal tool errors. | Whether an execution exists or how assertions scored. Must recover execution history before retry. |
+
+## 5. Dependency-ordered remaining work
+
+### Gate 0 — recover evidence and reconcile physical schema
+1. Recover T-396 workflow metadata and execution history. If execution exists, inspect exact output; rerun only if the execution list confirms none.
+2. Complete DATA-008 via read-only Gemini prompt to reconcile actual tab names, headers and row counts with the cached n8n references. Current mismatch: main refers to Business_Config_Master and Customer_State; CRM Lookup refers to CRM_Final; Service Indexer draft refers to Services; Gemini previously reported only CRM_Final.
+3. Update DATA-006/007/009 based on evidence; do not alter the sheet or assume the tab inventory.
+
+### Gate 1 — finalise logical/physical adapter mapping
+4. Confirm source-of-truth and field meanings for Business_Config_Master, Customer_State, Conversation_Log/CRM_Final legacy rows, Services and Product catalog.
+5. Specify exact upsert/append keys, current-state merge policy, provenance, timestamp semantics and delivery lifecycle.
+6. Confirm Google Sheets can meet idempotency/concurrency/reconciliation requirements; if not, assess a more atomic store as a separate decision. Do not add SQL merely as a search optimisation without a separate benchmark.
+
+### Gate 2 — safe Phase 1 implementation planning
+7. Draft node-level changes as a versioned diff; do not edit main workflow until contracts and schema mapping are accepted.
+8. Use isolated fixtures/mock storage to test business routing, log append/upsert, summary rollover only after confirmed delivery, retry and no cross-business leak.
+9. Re-run relevant regressions: multiple intents/domains, retrieval error vs unknown data, explicit preference conflict, complaint/handoff, opt-out and token/latency budget.
+
+### Gate 3 — Phase 2/4 integration and owner release
+10. Phase 2 starts only after durable commit is confirmed; no out-of-order/stale analysis can overwrite latest customer state.
+11. Phase 4 queue is tested independently with synthetic triggers and explicit consent/suppression; sender remains disabled until owner approves.
+12. Prepare sanitised test bundle and owner manual acceptance. No workflow is activated automatically.
+
+## 6. Current next action
+T-396 run status must be resolved by read-only execution history first. DATA-008 is the next non-code dependency: ask Gemini, which has direct Sheets access, to run the read-only prompt at phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md and bring the report back. The ChatGPT-side Google Drive connector is disabled by administrator, and the n8n tool server is currently returning internal errors; do not bypass these blockers with a live Sheet/workflow execution.
+
