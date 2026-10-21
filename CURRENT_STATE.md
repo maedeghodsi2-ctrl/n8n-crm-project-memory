@@ -1,4 +1,6 @@
-## Checkpoint — T-396 verified PASS; DATA-008 is next (2026-10-21)
+## Checkpoint — goal/task baseline reconciled; T-396 verified PASS; DATA-008 is next (2026-10-21)
+
+- Added canonical goal/task closure register: `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md`; it separates owner goals, task IDs, scoped test evidence, implementation gaps and release gates. Scope/backlog/traceability/index/next-action docs were aligned. Documentation only; no n8n workflow, Google Sheet, database or test harness was changed in this reconciliation.
 
 - T-396 / Execution 3021: PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION; 15/15 cases, 41/41 assertions, zero failures.
 - Harness 5yJEHqrfwJHHlVwK post-run read-back: inactive, activeVersionId=null, same version 067ef00a-661b-460c-b85d-da006d056211, 3 Manual Trigger/Code nodes, no external I/O. Execution history contains 3021.
