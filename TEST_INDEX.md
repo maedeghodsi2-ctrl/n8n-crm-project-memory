@@ -1,10 +1,12 @@
-## T-396 — Legacy CRM_Final to Customer Context adapter contract (RUN_STATUS_UNVERIFIED_TOOL_ERROR; 2026-10-21)
+## T-396 — Legacy CRM_Final to Customer Context adapter contract (PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION; 2026-10-21)
 
-- Harness: CRM — Legacy Customer Context Adapter Contract (Synthetic, No I/O), ID 5yJEHqrfwJHHlVwK, current version 067ef00a-661b-460c-b85d-da006d056211.
-- LIVE_VERIFIED preflight: inactive, no active version, 3 Manual Trigger/Code nodes, no external I/O, no prior executions.
-- Expected: 15 synthetic cases / 41 assertions covering legacy field mapping, business scoping, five completed recent exchanges, provenance/unknown delivery, sentinel semantics, and non-authoritative purchase/service snapshots.
-- Plan: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.
-- A test_workflow call and follow-up get_workflow_details/search_executions calls returned internal tool errors. Execution ID/status/output are therefore UNKNOWN, not PASS and not confirmed NOT_STARTED. Do not rerun until the workflow and execution list can be read; if Execution exists, inspect it first. If the list confirms no execution, rerun once under the same preflight.
+- Harness: CRM — Legacy Customer Context Adapter Contract (Synthetic, No I/O), ID 5yJEHqrfwJHHlVwK; version 067ef00a-661b-460c-b85d-da006d056211.
+- Pre/post LIVE_VERIFIED: active=false, activeVersionId=null, same version, 3 nodes (Manual Trigger + 2 Code), no external I/O nodes. Execution history contains only Execution 3021 for this run.
+- Execution 3021, manual, success; started 2026-10-21T15:52:53.877Z, stopped 2026-10-21T15:52:59.439Z; last node Verify Legacy Adapter Assertions.
+- Actual result: 15/15 cases PASS; 41/41 assertions PASS; zero failures. Missing business scope/history, recent-exchange window, preference provenance, legacy snapshots, ID separation and missing/null/empty/sentinel/zero/false semantics covered.
+- Output: externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
+- Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json; plan and actual result in phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.
+- Scope limitation: synthetic adapter model only. It did not read Google Sheets, prove current tab existence, change bale_crm 2 or finalize physical schema. DATA-008 remains the gate for physical mapping.
 ---
 
 ## T-395 — Multi-business configuration and customer-state scoping (PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION; 2026-10-21)
