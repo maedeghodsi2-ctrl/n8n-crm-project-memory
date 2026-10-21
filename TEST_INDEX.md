@@ -1,3 +1,12 @@
+## T-396 — Legacy CRM_Final to Customer Context adapter contract (PLANNED_NOT_EXECUTED; 2026-10-21)
+
+- Harness: CRM — Legacy Customer Context Adapter Contract (Synthetic, No I/O), ID 5yJEHqrfwJHHlVwK, current version 067ef00a-661b-460c-b85d-da006d056211.
+- LIVE_VERIFIED preflight: inactive, no active version, 3 Manual Trigger/Code nodes, no external I/O, no prior executions.
+- Expected: 15 synthetic cases / 41 assertions covering legacy field mapping, business scoping, five completed recent exchanges, provenance/unknown delivery, sentinel semantics, and non-authoritative purchase/service snapshots.
+- Plan: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.
+- Not executed yet. Run only this harness, inspect assertions and post-run metadata, then record evidence.
+---
+
 ## T-395 — Multi-business configuration and customer-state scoping (PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION; 2026-10-21)
 
 - Harness: CRM — Multi-business Routing Contract Harness (Synthetic, No I/O), ID Mg3tTvUxhwo05eWQ; draft version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c.
