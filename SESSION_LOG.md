@@ -3560,3 +3560,11 @@ Product Indexer review:
 - Evidence: backups/multi_business_routing_t395_execution3020_2026-10-21.json.
 - Limit: the current main workflow was not modified or tested; the test proves only the synthetic resolver contract.
 - Next: DATA-008 actual tab inventory via Gemini read-only prompt; then return to main Phase 1 persistence design.
+
+
+## 2026-10-21 — T-396 prepared, schema-agnostic context adapter contract
+- Created inactive workflow CRM — Legacy Customer Context Adapter Contract (Synthetic, No I/O), ID 5yJEHqrfwJHHlVwK, current version 067ef00a-661b-460c-b85d-da006d056211.
+- Live preflight: 3 nodes (Manual Trigger + 2 Code), no active version, no external I/O, no prior executions. A pre-run correction added the explicit single-business binding to the no-response fixture and changed the aggregate acceptance to compare actual counts rather than assume a fixed assertion total.
+- T-396 expected 15 cases / 41 assertions; no execution yet. Plan: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.
+- Intended contract: map flat legacy fields without elevating unknown provenance/delivery; preserve current inbound separately from five completed exchanges; require business scoping; do not infer Facts from Customer_Insights; keep purchase/service snapshots non-authoritative.
+- No main workflow, Sheet, Qdrant, DataTable or sender was executed.
