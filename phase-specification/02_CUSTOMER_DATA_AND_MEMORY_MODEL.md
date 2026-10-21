@@ -182,3 +182,34 @@ Gemini باید گزارش فقط‌خواندنی شامل موارد زیر ت
 - **بهینه‌سازی:** در کنار فیلدها، اندازهٔ ورودی هر Agent، usage واقعی توکن، زمان اجرا، خطا و کیفیت پاسخ را بسنجیم؛ full transcript به همهٔ Agentها ارسال نشود مگر شواهد تست آن را لازم کند.
 
 مرجع نقشهٔ اهداف و فازها: [08_OWNER_GOALS_AND_PHASE_MAP.md](08_OWNER_GOALS_AND_PHASE_MAP.md).
+
+
+## گزارش چهارم Gemini — inventory فعلی شیت و لایهٔ synthetic TEST_ (2026-10-21)
+
+**منبع:** گزارش ارسالی مالک از Gemini. این عامل به Google Sheets اتصال خواندن مستقیم ندارد؛ مقادیر زیر به‌عنوان گزارش‌شده ثبت می‌شوند، نه بازخوانی مستقل.
+
+این گزارش جدیدتر، بخش «فقط CRM_Final تب فعال و دارای داده است» از گزارش سوم را برای وضعیت فعلی supersede می‌کند. Gemini اکنون شش تب اولیه را گزارش می‌کند: CRM_Final (49 ستون/6 ردیف داده)، Customer_State (58/1)، product (8/20)، Services (11/50)، Business_Config_Master (20/1)، Business Profile (2/10). Sheet1 در گزارش جدید فهرست نشده و Business Profile به‌عنوان تب جداگانه موجود گزارش شده است.
+
+همچنین ۹ تب TEST_ به‌گزارش Gemini ساخته شده‌اند:
+- TEST_Business_Config_Master: 15 ستون/2 ردیف داده
+- TEST_Customer_State: 21/8
+- TEST_Conversation_Log: 21/24
+- TEST_Product_Catalog: 15/8
+- TEST_Services_Catalog: 16/8
+- TEST_Purchase_History: 13/10
+- TEST_Channel_Identity_Map: 8/8
+- TEST_Scenario_Matrix: 14/18
+- TEST_Legacy_CRM_Final: 49/8
+
+Gemini یکتایی کلیدها، سازگاری foreign keyها، عدم نشت بین دو Business_ID، معنای timestamp/delivery و عدم تغییر تب‌های اولیه را PASS گزارش کرده است. ولی گزارش برگشتی شامل فهرست دقیق headerها به‌ترتیب واقعی برای همهٔ تب‌ها یا آمار عددی pass/fail QA نیست. بنابراین:
+
+- DATA-008: **PARTIAL_REPORT_RECEIVED** — نام‌ها و شمارش‌های کلی گزارش شده‌اند، اما exact ordered headers و aggregate quality counts برای بستن کامل task لازم‌اند.
+- DATA-003: **SYNTHETIC_LAYER_CREATED_REPORTED; DETAILED_SCHEMA_QA_PENDING** — لایهٔ مصنوعی گزارش شده ایجاد شده؛ تا header-order crosswalk و شمارش QA دریافت نشود، آن را independently verified ننامیم.
+- DATA-001: **PARTIAL** — گزارش جدید به موجودی تب‌ها کمک می‌کند، اما اثبات نمی‌کند تمام ردیف‌های قبلی از نظر کیفیت بررسی شده‌اند.
+- DATA-002/DATA-006/DATA-007: همچنان نیازمند تعیین منبع حقیقت، معنای fieldها، headerهای دقیق و freshness/ownership هستند.
+
+گزارش و پرامپت پیگیری:
+- [Gemini audit report](24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md)
+- [Follow-up header and QA prompt](25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md)
+
+هیچ workflow یا مسیر write در نتیجهٔ این گزارش اجرا نشده است؛ header/QA crosswalk پیش از هر physical mapping یا تغییر n8n باقی می‌ماند.
