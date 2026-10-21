@@ -1,14 +1,15 @@
-## اولویت فعلی — اجرای T-395 در هارنس ایزولهٔ انتخاب Business و Customer State (2026-10-21)
+## اولویت فعلی — DATA-008: تطبیق نام تب‌های واقعی شیت با ارجاعات n8n (2026-10-21)
 
-هارنس CRM — Multi-business Routing Contract Harness (Synthetic, No I/O) با ID Mg3tTvUxhwo05eWQ و نسخهٔ draft 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c ساخته و read-back شده است: active=false، activeVersionId=null، سه node فقط Manual Trigger + دو Code، بدون گرهٔ I/O و بدون execution قبلی.
+**T-395 PASS_SCOPED:** Execution 3020 در هارنس مستقل Mg3tTvUxhwo05eWQ موفق شد: 10/10 سناریو و 30/30 assertion. این فقط قرارداد انتخاب Business و Customer_State را در حافظهٔ مصنوعی تأیید می‌کند؛ main workflow هنوز اصلاح نشده است.
 
-**اقدام بعدی:** فقط همین هارنس را با trigger Run Multi-business Routing Contract Matrix و Manual Trigger pin خالی اجرا کن؛ Code nodeها باید واقعاً اجرا شوند. معیار هدف 10 case / 30 assertions است. پس از اجرا، خروجی Verify Multi-business Routing Assertions و metadata پس از اجرا را بخوان و ثبت کن.
+**مانع فعلی:** گراف n8n به تب‌های Business_Config_Master، Customer_State، CRM_Final و Services اشاره دارد، اما گزارش قبلی Gemini فقط CRM_Final را قابل مشاهده دانست. نام ذخیره‌شده در تنظیمات n8n وجود واقعی تب را اثبات نمی‌کند.
 
-**ممنوع:** اجرای bale_crm 2، Phase 2/4، Product/Service Indexer، callerها، یا هر Sheets/DataTable/CRM/Qdrant/HTTP/sender. این تست فقط قرارداد داخل حافظه است و خطای فعلی main workflow را اصلاح نمی‌کند.
+**اقدام بعدی واحد:** متن فقط‌خواندنی phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md را در Gemini اجرا کن و گزارش دقیق فهرست تب‌ها، headerها و شمار ردیف‌ها را برگردان. بعد schema فیزیکی و write path را نهایی می‌کنیم و به تکمیل Phase 1 persistence برمی‌گردیم.
 
-- T-394 برای INDEX-001 defer شده؛ خطر fail-open هنوز HIGH/open و هیچ endpoint یا PUT زنده‌ای نباید فراخوانی شود.
-- DATA-008 اختلاف میان تب‌های تنظیم‌شده در n8n و گزارش Gemini را باز نگه می‌دارد؛ T-395 مستقل از دسترسی به Sheet اجرا می‌شود.
-- طرح: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md
+- مدرک T-395: backups/multi_business_routing_t395_execution3020_2026-10-21.json
+- main workflow هنوز inactive و دست‌نخورده است؛ T-395 هیچ شیت یا workflow اصلی را اجرا/تغییر نداد.
+- T-394 برای اصلاح Indexer defer شده؛ INDEX-001 هنوز HIGH/open است، اما هیچ endpoint یا Qdrant PUT نباید فراخوانی شود.
+- DATA-004 end-to-end هنوز NOT_TESTED است؛ DATA-008 پیش‌نیاز نگاشت فیزیکی محسوب می‌شود.
 
 ---
 
