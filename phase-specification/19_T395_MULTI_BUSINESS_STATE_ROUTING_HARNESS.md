@@ -55,7 +55,7 @@ T-394 Product Indexer candidate work is deferred while Phase 1 response/persiste
 - Nodes: Run Multi-business Routing Contract Matrix → Evaluate Synthetic Business Routing Cases → Verify Multi-business Routing Assertions.
 - No HTTP, Sheets, DataTable, Qdrant, CRM, Execute Workflow, credential or sender nodes.
 - prepare_test_pin_data indicates only the Manual Trigger needs pin data.
-- Status remains PREPARED_NOT_EXECUTED. No execution ID assigned yet.
+- This was the preflight state before Execution 3020; the actual result follows below.
 
 
 ## Actual result — Execution 3020 (2026-10-21)
