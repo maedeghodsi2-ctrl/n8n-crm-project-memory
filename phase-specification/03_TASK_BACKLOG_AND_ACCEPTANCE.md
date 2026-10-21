@@ -11,20 +11,18 @@
 پذیرش: هیچ هدف شناخته‌شده‌ای بدون اولویت، تسک/تصمیم، معیار پذیرش یا blocker ثبت‌نشده نماند؛ این وضعیت به‌معنی اجرای کامل نیازمندی‌ها نیست.
 
 ### DATA-001 — ممیزی فقط‌خواندنی شیت‌های آزمایشی با Gemini
-وضعیت: PARTIAL — ساختار اصلی روشن شده؛ پوشش همهٔ ردیف‌ها به علت محدودیت ابزار تأیید نشده است  
-محدوده: شیت‌های فعلی فقط بذر اولیهٔ تست‌اند، نه schema نهایی. Gemini فقط به Google Sheets دسترسی دارد؛ از آن نخواه دربارهٔ n8n یا workflowها ادعایی بکند.  
-وابستگی/نتیجه: سه گزارش از Gemini دریافت شد. گزارش نهایی، 49 ستون در CRM_Final، نبود تب Sheet1، تفکیک date-only از datetime و محدودبودن duplicate check به نمونه را اعلام می‌کند.  
-پذیرش: inventory مستند از محتوای واقعی + تفکیک مشاهده/استنباط/پیشنهاد + سنجش شکاف‌ها برای شبیه‌سازی یک کسب‌وکار فعال طی یک ماه + طرح اولویت‌دار داده‌های مصنوعی لازم؛ بدون هرگونه تغییر در شیت.
+وضعیت: PARTIAL — گزارش جدید Gemini در `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md` شش تب اولیه، شمار ستون‌ها/ردیف‌ها و نام‌های مورد اختلاف را گزارش کرده است؛ بااین‌حال headerهای دقیق و مرتب همهٔ تب‌های اصلی و شمارش‌های کیفیت سراسری هنوز ارائه نشده‌اند.  
+محدوده: شیت‌های فعلی بذر تست‌اند، نه schema نهایی؛ Gemini فقط Google Sheets را دیده و دربارهٔ n8n ادعایی نمی‌کند.  
+پذیرش باقیمانده: headerهای دقیق و ordered، کیفیت ساختاری با شمارش‌ها، محدودیت پوشش تمام ردیف‌ها و تفکیک مشاهده/استنباط/پیشنهاد. پرامپت پیگیری: `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md`.
 
 ### DATA-002 — تعریف مرجع داده برای هر فیلد
-وضعیت: BLOCKED_ON_OWNER_SCOPE_AND_SYSTEM_SOURCE_VERIFICATION  
-پذیرش: برای هر داده مشخص شود منبع اصلی کدام است: شیت عملیاتی، تاریخچهٔ تعامل، Qdrant index، حافظهٔ مشتق‌شده یا مقدار محاسباتی. تعارض/تازگی هرکدام روشن باشد.
+وضعیت: OPEN_SOURCE_OF_TRUTH_AND_FIELD_SEMANTICS — inventory اولیه تا حدی گزارش شده، اما معنای فیزیکی headerها، منبع قطعی دادهٔ محصولات و نقش شیت در برابر storage/index هنوز روشن نیست.  
+پذیرش: برای هر داده، منبع اصلی تعیین شود: شیت مرجع، تاریخچهٔ تعامل، Qdrant index مشتق‌شده، حافظهٔ مشتق‌شده یا مقدار محاسباتی؛ تعارض، تازگی، مالکیت و سیاست update/reindex مشخص شود.
 
 ### DATA-003 — طراحی بستهٔ دادهٔ مصنوعی یک‌ماهه
-وضعیت: PRELIMINARY_DRAFT_AVAILABLE — finalization BLOCKED_ON_OWNER_SCOPE  
-هدف: طراحی یک مجموعه‌دادهٔ هماهنگ و کاملاً مصنوعی که یک کسب‌وکار نمونه را در طول حدود ۳۰ روز فعال شبیه‌سازی کند؛ این کار با دادهٔ زنده مخلوط نشود.  
-اقدام: بر اساس گزارش DATA-001 و اهداف تأییدشده، مشخص‌کردن موجودیت‌ها، روابط، timeline، حجم کمینه/پیشنهادی، داده‌های ضروری، سناریوهای مثبت/منفی و معیارهای سازگاری بین رکوردها.  
-پذیرش: طرح مجموعه‌داده شامل نگاشت از موارد موجود، موارد تکمیلی و موارد کاملاً جدید باشد؛ همهٔ شناسه‌ها و timestampها منسجم باشند؛ هیچ داده‌ای بدون اجازه به Sheet اضافه نشود؛ مالک طرح را پیش از تولید یا بارگذاری تأیید کند.
+وضعیت: SYNTHETIC_LAYER_CREATED_REPORTED; DETAILED_SCHEMA_QA_PENDING — طبق گزارش Gemini مورخ 2026-10-21، ۹ تب TEST_ با دو کسب‌وکار، ۸ مشتری، ۲۴ تبادل، ۸ محصول، ۸ خدمت/دوره، ۱۰ تراکنش و ۱۸ سناریو ایجاد شده‌اند. گزارش، کلیدها، foreign keyها، tenant isolation، تاریخ/تحویل و عدم تغییر تب‌های اولیه را PASS اعلام می‌کند؛ این‌ها فعلاً گزارش‌شده‌اند، نه مستقلاً خوانده‌شده.  
+اقدام باقیمانده: exact header names/order و شمارش عددی QA را با `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md` دریافت کن.  
+پذیرش نهایی: schema دقیق با قرارداد هدف match شود؛ شمارش QA و خطاهای اصلاح‌شده شفاف باشد؛ زمان‌ها، references، status semantics و سناریوها با IDs مصنوعی و بدون cross-business leakage تأیید شوند؛ هیچ تب اصلی تغییر نکند.
 
 
 
@@ -231,8 +229,8 @@ Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READ
 
 
 ### DATA-006 — نگاشت هدرهای CRM_Final به فیلدهای کانونی
-وضعیت: DRAFT_AVAILABLE — نیازمند بازبینی منبع و مالک، schema فیزیکی تأیید نشده است.  
-مرجع: phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md.  
+وضعیت: DRAFT_AVAILABLE — نام‌های tab و column counts گزارش شده‌اند؛ exact ordered header list برای CRM_Final و سایر تب‌ها باید در پیگیری Gemini دریافت و با map تطبیق داده شود. semantic/physical target mapping هنوز تأیید نشده است.  
+مرجع: `phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md` و گزارش `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`.  
 هدف: نگاشت هر 49 هدر گزارش‌شده دقیقاً یک‌بار به Conversation_Log، Customer_State، موجودیت مرتبط، فیلد مشتق‌شده، اختیاری یا مبهم؛ تشخیص فیلدهای ضروری lifecycle/identity/provenance که در headerهای گزارش‌شده نیستند.  
 پذیرش: معنای source/time و صراحت/استنباط برای هر فیلد ثبت شود؛ تفاوت event history با current state روشن باشد؛ missing delivery status / channel/business identity / idempotency ثبت شود؛ هیچ Sheet یا workflow اجرایی تغییر نکند.
 
@@ -264,9 +262,9 @@ Acceptance: exact active snapshot preserved; no default-to-index; explicit allow
 
 
 ### DATA-008 — Reconcile live Google Sheets tab inventory
-Status: BLOCKED_ON_READ_ONLY_OWNER_REPORT — n8n graph has cached references to Business_Config_Master, Customer_State, CRM_Final, Services and product; the earlier Gemini report says only CRM_Final was visible.
-Reference: phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
-Acceptance: exact tab list is read directly by Gemini from Bale_CRM_Test; each configured n8n tab is classified as present/missing/hidden/empty/unknown; only metadata, header names and aggregate row counts are returned; no messages/customer text are exposed; no sheet changes occur. Until resolved, physical tab mapping is not approved.
+Status: PARTIAL_REPORT_RECEIVED — Gemini reports six original tabs and classifies Business_Config_Master, Customer_State, CRM_Final, Services and product as PRESENT; it reports no original Conversation_Log, Purchase_History or Channel_Identity_Map. Counts are in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. Exact ordered header names for each original tab and detailed header/quality aggregates are still missing; physical mapping is not approved.
+References: `phase-specification/23_GEMINI_SHEETS_AUDIT_AND_SYNTHETIC_DATASET_PROMPT.md`, `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md`.
+Acceptance remaining: exact current tab list/status + exact ordered headers + row/column counts + aggregate blank/duplicate/reference checks, without exposing old customer values or changing any non-TEST_ tab.
 
 
 ### GEN-002 — Resolve Business Config by Business_ID
