@@ -1,11 +1,11 @@
-## Checkpoint — T-393 confirmed fail-open payload behavior; candidate design documented (2026-10-21)
+## Checkpoint — Service Indexer read-back succeeded; source-of-truth split clarified (2026-10-21)
 
-- T-393 / Execution 3019: 4/4 cases and 24/24 assertions passed in a Code-only copy of active Default Data Loader1. Missing mode and mode=lookup emitted operation=index payloads; explicit product/service search stayed search. No HTTP/Qdrant call occurred.
-- Product Indexer remains active at version 38f32a65-5c5e-456c-b565-893d197fc7e6; draft is 409272f2-39c5-4dca-a3a8-154cd040533f. Neither was changed.
-- Added phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md with a no-default-to-index mode allowlist, search-only route contract, separate authorized ingestion route, server-side domain/collection, source/schema validation and T-394 acceptance. No candidate workflow was created.
-- Service Indexer detail retrieval ID mEad1xwhDxR63Mmg failed again on 2026-10-21; its graph remains unknown.
-- INDEX-001 remains HIGH/open. DATA-004 live persistence not tested; DATA-006/007 open; T-394 not executed.
-- No Sheet, Qdrant, CRM or messaging I/O occurred in this design step.
+- T-393 / Execution 3019: 4/4 cases, 24/24 assertions pass in copied-code no-I/O harness; missing/unsupported mode yielded index payload, valid search stayed search.
+- Product Indexer HWl3w4iMas70Owsq remains active at 38f32a65-5c5e-456c-b565-893d197fc7e6. Its active graph's Google Sheets node targeting Bale_CRM_Test / product is disabled; current product payload source remains unknown.
+- Service Indexer mEad1xwhDxR63Mmg was read-only verified: inactive draft 89159ab4-333b-4ce4-8897-b8aa861b9825, 9 nodes, activeVersionId=null; Get Service Rows → Google Sheets Bale_CRM_Test / Services → loader → Gemini embedding → Qdrant PUT services/points. No execution, sheet read or Qdrant write occurred.
+- The configured Services source is only an inactive draft path; it does not prove successful ingestion or freshness. Product source of truth unresolved.
+- INDEX-001 remains HIGH/open; candidate design at phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md; T-394 not executed; no candidate created.
+- Next: source-of-truth read-only reconciliation, then final candidate input/output contract. No live Indexer endpoint or write is allowed.
 
 ---
 
