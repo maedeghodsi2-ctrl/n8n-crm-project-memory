@@ -133,3 +133,16 @@ Read-only n8n node configuration reports these cached tab references in Bale_CRM
 - Product Indexer active version includes a disabled Google Sheets node targeting product.
 
 This conflicts with the earlier Gemini report that only CRM_Final was visible. The n8n node's cached name/ID is not proof the tab still exists or contains data; neither is the Gemini report sufficient to prove the configured refs are current. No direct Google Sheets API read occurred and no workflow was run. Reconcile with the read-only prompt at phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md before physical schema or write-path design.
+
+
+## 14. Multi-business resolution and customer-state scoping gap (2026-10-21)
+
+Read-only detail retrieval of main workflow 5JoiNHqrA5YFLnYS (draft c1c3005f-04cf-4aa6-9300-ceb612318b74; inactive; 72 nodes; activeVersionId=null) showed:
+- Identify Business returns a hard-coded BUSINESS_ID = A001.
+- Load Business Profile references Bale_CRM_Test / Business_Config_Master with no filtersUI; Build Business Profile processes only $input.first().
+- Load Customer State references Bale_CRM_Test / Customer_State and filters only lookupColumn User_ID = {{$json.User_ID}}, returnFirstMatch=true. It does not filter by Business_ID.
+- Merge Customer State uses combine-by-position to merge input and state.
+
+These settings block safe generic multi-business behavior if more than one business config/state exists: profile resolution depends on first input order, and identical User_IDs in two businesses can select the wrong state. This is a configuration/code risk observation, not proof it has happened with current sheet rows. No execution or sheet read occurred.
+
+T-395 is planned to validate the required contract with a synthetic two-business fixture. The main workflow remains untouched/inactive. Do not use T-395 as evidence of current node correctness; it tests the intended contract only.
