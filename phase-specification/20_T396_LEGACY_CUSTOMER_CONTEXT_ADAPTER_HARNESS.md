@@ -5,7 +5,7 @@
 **Harness:** CRM — Legacy Customer Context Adapter Contract (Synthetic, No I/O)  
 **Workflow ID:** 5yJEHqrfwJHHlVwK  
 **Version after preflight patch:** 067ef00a-661b-460c-b85d-da006d056211  
-**Preflight:** LIVE_VERIFIED — active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), no external I/O nodes, no prior executions. Main workflow and all sheets remain untouched.
+**Preflight:** LIVE_VERIFIED before the test attempt — active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), no external I/O nodes, no prior executions. A subsequent test_workflow call and immediate read-back returned internal errors; execution existence/result is unknown. Main workflow and all sheets remain untouched.
 
 ## Purpose
 The reported CRM_Final schema is flat and turn-oriented, while Build Customer Context expects normalized structured fields such as Profile, Facts, Current_State, Purchase_History, Service_History, Active_Cases, Recent_Turns, and Automation_State. DATA-008 still has to confirm actual current tab inventory; this test models the adapter contract using synthetic rows only. It does not claim that any named live tab exists or change physical schema.
