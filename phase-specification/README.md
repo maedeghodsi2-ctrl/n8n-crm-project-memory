@@ -50,3 +50,5 @@
 این پوشه فعلاً یک مشخصات زنده و قابل تکمیل است، نه ادعای اینکه همهٔ اهداف پروژه مشخص یا همهٔ تسک‌ها آمادهٔ اجرا شده‌اند.
 
 18. [INDEX-001 Fail-Closed Candidate Design](17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md) — طرح اصلاح candidate، قرارداد مسیرهای search/index و معیارهای T-394؛ بدون تغییر live.
+
+19. [Gemini Read-only Tab Reconciliation Prompt](18_GEMINI_TAB_RECONCILIATION_PROMPT.md) — پرامپت فقط‌خواندنی برای حل اختلاف نام تب‌های گزارش‌شده توسط Gemini و ارجاعات ذخیره‌شده در n8n.
