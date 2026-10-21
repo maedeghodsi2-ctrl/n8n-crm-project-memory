@@ -1,11 +1,10 @@
-## Checkpoint — Service Indexer read-back succeeded; source-of-truth split clarified (2026-10-21)
+## Checkpoint — source/tab configuration mismatch found; response-system priority restored (2026-10-21)
 
-- T-393 / Execution 3019: 4/4 cases, 24/24 assertions pass in copied-code no-I/O harness; missing/unsupported mode yielded index payload, valid search stayed search.
-- Product Indexer HWl3w4iMas70Owsq remains active at 38f32a65-5c5e-456c-b565-893d197fc7e6. Its active graph's Google Sheets node targeting Bale_CRM_Test / product is disabled; current product payload source remains unknown.
-- Service Indexer mEad1xwhDxR63Mmg was read-only verified: inactive draft 89159ab4-333b-4ce4-8897-b8aa861b9825, 9 nodes, activeVersionId=null; Get Service Rows → Google Sheets Bale_CRM_Test / Services → loader → Gemini embedding → Qdrant PUT services/points. No execution, sheet read or Qdrant write occurred.
-- The configured Services source is only an inactive draft path; it does not prove successful ingestion or freshness. Product source of truth unresolved.
-- INDEX-001 remains HIGH/open; candidate design at phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md; T-394 not executed; no candidate created.
-- Next: source-of-truth read-only reconciliation, then final candidate input/output contract. No live Indexer endpoint or write is allowed.
+- Live main draft bale_crm 2 (inactive; version c1c3005f-04cf-4aa6-9300-ceb612318b74, 72 nodes) reads Business_Config_Master and Customer_State by configured Google Sheets node refs. CRM Lookup reads CRM_Final. The inactive Service Indexer draft points at Services. Product Indexer active graph has its product-sheet node disabled.
+- Gemini's last reported sheet inventory said only CRM_Final was visible. n8n cached node references do not prove those other tabs presently exist; DATA-008 is now open and a read-only Gemini reconciliation prompt is documented.
+- DATA-006 mapping table structurally covers all 49 reported headers (49 numbered rows, continuous, unique); semantic/physical mapping remains draft.
+- Product Indexer fail-open issue INDEX-001 is documented HIGH/open but deferred while Phase 1 response/persistence work proceeds; no candidate was created, active/draft untouched, no endpoint/PUT invoked.
+- Next: use phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md to confirm actual tabs/headers/row counts through Gemini read-only, then approve canonical physical mapping and return to Phase 1 persistence contract. No workflow or sheet change occurred in this step.
 
 ---
 
