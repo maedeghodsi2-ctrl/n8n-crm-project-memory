@@ -1,12 +1,14 @@
-## T-395 — Multi-business configuration and customer-state scoping (PREPARED_NOT_EXECUTED; 2026-10-21)
+## T-395 — Multi-business configuration and customer-state scoping (PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION; 2026-10-21)
 
 - Harness: CRM — Multi-business Routing Contract Harness (Synthetic, No I/O), ID Mg3tTvUxhwo05eWQ; draft version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c.
-- LIVE_VERIFIED preflight: active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), two connection sources, no HTTP/Sheets/DataTable/Qdrant/CRM/Execute Workflow/sender nodes; no earlier executions.
-- prepare_test_pin_data requires only the Manual Trigger pin; Code nodes execute normally.
-- Planned matrix: 10 synthetic cases / 30 assertions for config lookup, missing/unknown/duplicate business IDs, composite customer-state key, no cross-business fallback, duplicate states, missing User_ID, and whitespace trimming without case folding.
-- Run only this harness in test mode with trigger Run Multi-business Routing Contract Matrix; no main workflow execution or data I/O.
-- Detailed plan: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md.
-- T-395 has not executed yet; execution ID and actual assertion totals will be recorded afterward.
+- Execution 3020; manual mode; status success; started 2026-10-21T14:55:10.480Z; stopped 2026-10-21T14:55:12.021Z. Last node: Verify Multi-business Routing Assertions.
+- **Result: 10/10 cases PASS; 30/30 assertions PASS; zero failures.** Tested exact Business_ID selection independent of row order, missing/unknown/duplicate configs, composite Business_ID + User_ID state key, no cross-business fallback, duplicate state ambiguity, missing User_ID, whitespace trimming without case folding.
+- Output confirmed externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
+- Post-run LIVE_VERIFIED: harness remains inactive, activeVersionId=null, same version 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c, 3 nodes (Manual Trigger + 2 Code) and no external I/O node.
+- Evidence: backups/multi_business_routing_t395_execution3020_2026-10-21.json and phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md.
+- Limitation: this is an in-memory contract simulation, not a fix or test of bale_crm 2; current hard-coded A001, unfiltered business profile loading and User_ID-only state lookup remain. DATA-008 tab inventory reconciliation remains open.
+---
+
 ---
 
 ---
