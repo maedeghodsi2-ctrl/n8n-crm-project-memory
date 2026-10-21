@@ -110,6 +110,7 @@
 | DEC-030 | The fail-closed mitigation remains design-only; any candidate must be a new inactive workflow based on the exact active snapshot, with search-only routes and a separate authorized ingestion route. This document does not authorize candidate creation or active mutation. | DESIGN_PROPOSAL; 2026-10-21 |
 | DEC-031 | Service Indexer draft config uses Bale_CRM_Test / Services → Gemini embedding → Qdrant services/points, but the workflow is inactive and no ingestion was run. Product Indexer active graph's Google Sheets / product node is disabled, so Product source of truth remains unresolved. | LIVE_VERIFIED graph configuration only; 2026-10-21 |
 | DEC-032 | Main workflow's current configuration is not generic yet: Identify Business hardcodes A001; Business Profile loader has no row filter while Build Business Profile takes the first row; Customer_State lookup filters only User_ID, not Business_ID. This is a read-only implementation gap and needs a synthetic multi-business contract test before any fix. | LIVE_VERIFIED node configuration/code, 2026-10-21 |
+| DEC-033 | T-396 validates the proposed legacy flat CRM row → normalized Customer Context adapter in a synthetic no-I/O harness (Execution 3021: 15/15 cases, 41/41 assertions). This does not establish that the live Sheet has the expected tabs or columns; DATA-008 remains the prerequisite for physical mapping and integration. | EXECUTION_VERIFIED scoped simulation, 2026-10-21 |
 
 ### نقشهٔ فازها و پرسش‌های باز
 
