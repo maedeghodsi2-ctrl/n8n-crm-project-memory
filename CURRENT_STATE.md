@@ -1,10 +1,10 @@
-## Checkpoint — T-396 adapter harness prepared; no run yet (2026-10-21)
+## Checkpoint — T-396 run outcome unverified because n8n tools failed internally (2026-10-21)
 
-- T-395 / Execution 3020: 10/10 cases and 30/30 assertions passed in the separate multi-business routing contract emulator; main workflow remains unchanged.
-- T-396 harness 5yJEHqrfwJHHlVwK, current version 067ef00a-661b-460c-b85d-da006d056211, is inactive, has no active version, 3 Manual Trigger/Code nodes only, no external I/O and no prior executions.
-- T-396 covers 15 synthetic cases / 41 intended assertions for adapting flat CRM_Final-style snapshots to the customer context expected by the main flow. It preserves unknown delivery/provenance and rejects unscoped shared data.
-- T-396 is PREPARED / NOT EXECUTED. Evidence plan: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.
-- DATA-008 actual tab inventory remains unresolved; no sheet or main workflow has been run through this test.
+- T-395 remains PASS_SCOPED (Execution 3020, 10/10 cases, 30/30 assertions); main workflow is unchanged.
+- T-396 harness 5yJEHqrfwJHHlVwK was preflighted at version 067ef00a-661b-460c-b85d-da006d056211: inactive, no active version, 3 Manual Trigger/Code nodes and no external I/O.
+- A test_workflow call for T-396 returned an internal tool error. Immediate attempts to read harness metadata, execution list, and pins also failed internally. Therefore whether an execution exists and its outcome are UNKNOWN. Do not mark PASS or NOT_STARTED; do not rerun until read-back succeeds.
+- Plan: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md. No confirmed main workflow, Sheet, Qdrant or sender I/O was requested or part of the harness.
+- DATA-008 tab inventory remains unresolved; Gemini prompt remains available at phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md.
 
 ---
 
