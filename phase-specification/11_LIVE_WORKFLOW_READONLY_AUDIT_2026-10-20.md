@@ -121,3 +121,15 @@ A later read-only read of Service Indexer ID mEad1xwhDxR63Mmg succeeded. Its cur
 - The workflow is inactive. This is a configured draft ingestion path, not proof of operational ingestion or current row quality. No execution, sheet read, embedding request, or Qdrant write was performed.
 
 For Product Indexer HWl3w4iMas70Owsq, the active version 38f32a65-5c5e-456c-b565-893d197fc7e6 remains active. Its Google Sheets node targeting Bale_CRM_Test / product is disabled. The Product source of truth therefore remains unresolved.
+
+
+## 13. Sheet tab inventory mismatch — main graph versus Gemini report (2026-10-21)
+
+Read-only n8n node configuration reports these cached tab references in Bale_CRM_Test:
+- bale_crm 2 / Load Business Profile → Business_Config_Master (configured sheet ID 925179641).
+- bale_crm 2 / Load Customer State → Customer_State (configured sheet ID 397528547).
+- CRM Lookup / Load CRM Records → CRM_Final.
+- Service Indexer draft / Get Service Rows → Services (configured sheet ID 1849796062).
+- Product Indexer active version includes a disabled Google Sheets node targeting product.
+
+This conflicts with the earlier Gemini report that only CRM_Final was visible. The n8n node's cached name/ID is not proof the tab still exists or contains data; neither is the Gemini report sufficient to prove the configured refs are current. No direct Google Sheets API read occurred and no workflow was run. Reconcile with the read-only prompt at phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md before physical schema or write-path design.
