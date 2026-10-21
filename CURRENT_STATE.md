@@ -1,12 +1,11 @@
-## Checkpoint — T-393 reproduced active loader fail-open behavior in memory (2026-10-20)
+## Checkpoint — T-393 confirmed fail-open payload behavior; candidate design documented (2026-10-21)
 
-- T-393 / Execution 3019: PASS_SCOPED_ACTIVE_LOADER_BEHAVIOR_REPRODUCTION; 4/4 cases and 24/24 assertions passed.
-- Exact 7,537-character Default Data Loader1 source from active Product Indexer version 38f32a65-5c5e-456c-b565-893d197fc7e6 was copied to inactive harness zq98yBnqpyG2hLv1; the active workflow itself was not invoked.
-- Missing mode and unsupported mode=lookup both produced operation=index payloads in memory; valid product/service searches produced search payloads. externalIO=false, realHTTP=false, qdrantWrites=false.
-- Post-run LIVE_VERIFIED: harness remains inactive, no active version, same version bf3a1cf7-6d92-4687-b42f-4634b465a858, 4 nodes, no external I/O. Active Product Indexer remains active and unchanged.
-- Evidence: backups/product_indexer_loader_t393_execution3019_2026-10-20.json.
-- Interpretation: confirms HIGH fail-open risk at the loader-contract level; does not prove a real write occurred and does not fix the active Indexer. INDEX-001 stays open.
-- Next: design a separate inactive candidate from the approved active snapshot, with fail-closed mode/domain/collection validation ahead of the loader. No active workflow edit/publish or live endpoint call is authorized here.
+- T-393 / Execution 3019: 4/4 cases and 24/24 assertions passed in a Code-only copy of active Default Data Loader1. Missing mode and mode=lookup emitted operation=index payloads; explicit product/service search stayed search. No HTTP/Qdrant call occurred.
+- Product Indexer remains active at version 38f32a65-5c5e-456c-b565-893d197fc7e6; draft is 409272f2-39c5-4dca-a3a8-154cd040533f. Neither was changed.
+- Added phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md with a no-default-to-index mode allowlist, search-only route contract, separate authorized ingestion route, server-side domain/collection, source/schema validation and T-394 acceptance. No candidate workflow was created.
+- Service Indexer detail retrieval ID mEad1xwhDxR63Mmg failed again on 2026-10-21; its graph remains unknown.
+- INDEX-001 remains HIGH/open. DATA-004 live persistence not tested; DATA-006/007 open; T-394 not executed.
+- No Sheet, Qdrant, CRM or messaging I/O occurred in this design step.
 
 ---
 
