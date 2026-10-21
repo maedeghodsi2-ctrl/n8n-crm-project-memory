@@ -280,6 +280,12 @@ Evidence: current Load Customer State filter uses only User_ID and returnFirstMa
 Acceptance: lookup key includes both business and customer identity; duplicate composite matches are surfaced; no state from another Business_ID is returned; missing customer state preserves the current inbound request and follows an explicit new-customer path. See T-395 synthetic contract matrix.
 
 ### QA-004 — Multi-business configuration/state isolation regression
-Status: PLANNED_NOT_EXECUTED.  
+Status: PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION (T-395 / Execution 3020); main workflow implementation gap remains.  
 Reference: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md.  
 Acceptance: 10/10 synthetic cases / 30/30 assertions in a Code-only inactive harness, then document limitations. This test does not certify the current main workflow until the actual graph is changed and an authorized integration test is completed.
+
+
+### DATA-009 — Legacy Customer Context adapter contract
+Status: PLANNED — a synthetic contract harness is prepared.  
+Reference: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.  
+Acceptance: 15/15 synthetic cases pass; actual assertion count and every case output are recorded; unscoped shared rows fail closed; recent window includes at most five completed exchanges; missing fields do not become invented facts; delivery remains unknown for legacy rows; purchase/service snapshot fields stay non-authoritative. Passing does not resolve DATA-008 or certify live sheet compatibility.
