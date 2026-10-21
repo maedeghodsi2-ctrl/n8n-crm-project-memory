@@ -48,6 +48,10 @@ Gemini reported:
 
 **Limit:** the submitted report does not include the exact ordered header names for each of the six original tabs, or the exact ordered header names for all nine TEST_ tabs. It also does not provide a numeric QA summary (for example total rules checked, pass/fail counts), explicit blank/duplicate-header results for each original tab, or per-table duplicate-key/broken-reference counts. Thus the broad validation assertions are owner-returned claims, not independently reproducible evidence yet.
 
+## 3A. Schema boundary warning
+
+The original tabs and TEST_ tabs have different reported schemas: Customer_State 58 vs TEST_Customer_State 21 columns; Business_Config_Master 20 vs TEST_Business_Config_Master 15; product 8 vs TEST_Product_Catalog 15; Services 11 vs TEST_Services_Catalog 16. This is expected for a normalized synthetic fixture design but means the TEST_ schemas are **not direct replacements** for original tabs. Never repoint a live n8n node to a TEST_ tab or overwrite an original tab solely because the logical entity name matches.
+
 ## 4. Current task interpretation
 
 - **DATA-008:** PARTIAL_REPORT_RECEIVED. Tab existence/counts and the major prior contradiction are now reported as resolved: six original tabs exist, including Business_Config_Master, Customer_State, product and Services, plus CRM_Final and Business Profile. Exact header inventory and quality aggregates remain missing from the supplied report.
