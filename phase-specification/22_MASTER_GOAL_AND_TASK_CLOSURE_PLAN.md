@@ -217,5 +217,7 @@ After header enumeration, reconcile DATA-006/002 and source-of-truth. Then conti
 - `phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md`
 - `phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md`
 - `phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md`
+- `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`
+- `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md`
 - `ANSWER_SYSTEM_COMPLETION_ROADMAP.md`
 - `TEST_INDEX.md`, `CURRENT_STATE.md`, `NEXT_ACTION.md`
