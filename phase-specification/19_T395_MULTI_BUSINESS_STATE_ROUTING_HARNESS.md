@@ -1,7 +1,9 @@
 # T-395 — Multi-business configuration and customer-state scoping (synthetic, no I/O)
 
 **Status:** PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION  
-**Purpose:** Validate the desired generic business-resolution contract and composite customer-state key using only in-memory synthetic fixtures.\n\n**Harness ID:** Mg3tTvUxhwo05eWQ  \n**Draft version:** 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c  \n**Live preflight:** active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), no external I/O, no prior executions. This is not a run of bale_crm 2.
+**Purpose:** Validate the desired generic business-resolution contract and composite customer-state key using only in-memory synthetic fixtures.
+
+**Harness ID:** Mg3tTvUxhwo05eWQ  \n**Draft version:** 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c  \n**Live preflight:** active=false, activeVersionId=null, 3 nodes (Manual Trigger + 2 Code), no external I/O, no prior executions. This is not a run of bale_crm 2.
 
 ## Read-only findings that motivate this test
 Main workflow bale_crm 2 (ID 5JoiNHqrA5YFLnYS) is inactive, draft c1c3005f-04cf-4aa6-9300-ceb612318b74, activeVersionId=null:
