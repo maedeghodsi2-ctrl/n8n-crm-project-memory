@@ -1,13 +1,13 @@
-## اولویت فعلی — طراحی candidate fail-closed و بازبینی منبع حقیقت (2026-10-21)
+## اولویت فعلی — تعیین منبع مرجع محصول و تکمیل قرارداد candidate (2026-10-21)
 
-T-393 / Execution 3019، 4/4 سناریو و 24/24 assertion PASS_SCOPED شد: کپی کد loader نسخهٔ فعال نشان داد mode خالی و mode=lookup هر دو payload با operation=index تولید می‌کنند؛ جست‌وجوی صریح محصول/خدمت روی search می‌ماند. هیچ HTTP/Qdrant فراخوانی نشد.
+T-393 / Execution 3019 ریسک mode را در کپی ایزولهٔ loader بازتولید کرد: mode خالی و mode=lookup خروجی operation=index ساختند؛ search معتبر محصول/سرویس درست به search رفت. هیچ endpoint زنده‌ای اجرا نشد.
 
-**طرح ثبت‌شده:** phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md  
-**اقدام بعدی واحد:** ادامهٔ read-only روی source of truth محصولات/خدمات و تلاش مجدد برای خواندن graph مربوط به Service Indexer. سپس قرارداد ورودی/خروجی candidate و معیار T-394 نهایی شوند. فعلاً هیچ candidate workflow جدیدی ساخته نمی‌شود؛ ایجاد آن نیازمند تصمیم/مجوز جداگانه است.
+**یافتهٔ تازهٔ read-only:** Service Indexer (mEad1xwhDxR63Mmg) غیرفعال است و active version ندارد، اما draft آن Google Sheets تب Services در فایل Bale_CRM_Test را می‌خواند و مسیر Gemini embedding → Qdrant collection services دارد. این فقط مسیر تنظیم‌شده است، نه اثبات ingestion موفق یا تازگی داده‌ها. در Product Indexer فعال، گرهٔ Google Sheets تب product غیرفعال است؛ منبع واقعی payload محصول هنوز نامعلوم است.
+
+**اقدام بعدی واحد:** فقط مسیر منبع محصول و مالکیت/به‌روزرسانی تب Services را از مستندات و گراف‌های قابل خواندن مشخص کن؛ بعد قرارداد candidate و T-394 را نهایی کن. هیچ workflow یا endpoint اجرا یا تغییر داده نشود.
 
 - Product Indexer HWl3w4iMas70Owsq همچنان active=true با active version 38f32a65-5c5e-456c-b565-893d197fc7e6 است؛ active/draft تغییر نکرده‌اند.
 - ممنوع: live webhook با mode خالی/نامعتبر یا mode=index؛ HTTP Qdrant1 PUT؛ edit/activate/deactivate/publish.
-- Service Indexer read-only detail در این نشست هم خطای داخلی داد؛ مسیر آن نامشخص باقی مانده.
 - INDEX-001 باز و HIGH است؛ DATA-004 end-to-end و DATA-006/007 نیز باز هستند.
 - T-394 برنامه‌ریزی شده، اجرا نشده است.
 
