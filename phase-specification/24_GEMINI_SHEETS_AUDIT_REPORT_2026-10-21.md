@@ -69,3 +69,24 @@ Run the follow-up prompt named 25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md i
 4. Confirm the exact current tab names and row counts again.
 
 No n8n physical mapping or workflow edit should happen until the header-level crosswalk is complete.
+
+
+## 6. Follow-up report — header QA scoreboard (owner-returned, 2026-10-21)
+
+A subsequent report from the owner/Gemini confirms the same workbook and reports:
+- Total 15 tabs: six original non-TEST_ tabs plus nine TEST_ tabs.
+- Original tab metadata unchanged from the earlier report: CRM_Final 49 columns/6 data rows; Customer_State 58/1; product 8/20; Services 11/50; Business_Config_Master 20/1; Business Profile 2/10. Each original tab is reported as having zero blank/duplicate headers.
+- All nine TEST_ header checks are reported PASS for exact expected count/order; TEST_Legacy_CRM_Final is reported as matching CRM_Final's 49 headers.
+- QA scoreboard: 47 checks PASS, zero FAIL and zero not-checkable across six categories: ID integrity 7/7, foreign keys/tenant isolation 4/4, context/provenance 6/6, delivery semantics 4/4, business/catalog semantics 7/7, scenario matrix coverage 19/19.
+- No correction was needed, and the owner-returned report says no original non-TEST_ tab/row was changed.
+
+**Evidence limits still present:** the report does not print the literal ordered header lists, nor itemize the names/assertions counted in the 47 QA checks. Thus the counts and exact-match outcomes are now reported PASS, but the field-level mapping cannot be independently reconstructed from the report text. The 19 coverage checks are also not itemized, so they cannot yet be mapped one-by-one to the 18 scenario rows. Do not infer that the n8n field mappings have been verified.
+
+## 7. Task status after the follow-up
+
+- **DATA-008:** INVENTORY_COUNTS_REPORTED; HEADER_ENUMERATION_PENDING — tab names, counts, and the reported header QA are received; the literal ordered headers of all six original tabs are still needed to finish the physical field crosswalk.
+- **DATA-003:** SYNTHETIC_LAYER_AND_QA_REPORTED_PASS_47_OF_47; EVIDENCE_ITEMIZATION_PENDING — dataset and counts are reported created, TEST_ schemas are reported exact-match, and 47/47 QA checks are reported PASS. The underlying header lists and per-check assertions remain unenumerated, so preserve the evidence class as owner-returned rather than independently verified.
+- **DATA-001:** remains PARTIAL because this does not prove an exhaustive quality scan of every original data row.
+- **DATA-002/DATA-006/DATA-007:** remain open/draft pending literal physical headers, semantic mapping and authoritative source/freshness decisions.
+
+Next step: run 26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md read-only. It asks for literal ordered headers and the itemized 47-check ledger, with no row values from any original tab and no edits to any tab.
