@@ -150,3 +150,10 @@ No endpoint was invoked and no write occurred. Product Indexer is currently acti
 - Service: the inactive Service Indexer draft reads Bale_CRM_Test / Services, builds embedding text from service fields, and has a Qdrant PUT to services/points. This identifies its configured draft input, but not verified active freshness or successful ingestion.
 - Product: the active Product Indexer has its Google Sheets / product node disabled. The current source that provides payloads to its generic webhook remains unknown. Do not promote the existing product tab to source of truth without confirming ownership and ingestion mechanism.
 - Qdrant is the indexed retrieval store in the inspected graphs; it is not automatically the authoritative master for source field values or transaction freshness.
+
+
+## 8. Header coverage self-check (2026-10-21)
+
+A local structural check of this draft's mapping table found exactly 49 numbered rows, the sequence 1–49 with no gaps, and 49 unique header names with no duplicates. This is a verified completeness check against the *reported 49-header list*, not evidence that the live Sheet currently has exactly those headers or that the proposed target semantics are approved.
+
+DATA-006 status: mapping coverage complete as a draft; semantic and physical target mapping still requires owner/source review. DATA-008 now tracks the mismatch between current n8n configured tab references and Gemini's earlier report.
