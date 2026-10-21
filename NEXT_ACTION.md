@@ -1,15 +1,17 @@
-## اولویت فعلی — حل اختلاف تب‌های شیت و ادامهٔ هستهٔ پاسخ‌گویی (2026-10-21)
+## اولویت فعلی — T-395: قرارداد انتخاب Business و Customer State در حالت چندکسب‌وکاری (2026-10-21)
 
-T-393 (Execution 3019) رفتار mode خالی/نامعتبر در کپی loader را بازتولید کرد. INDEX-001 همچنان HIGH/open است، اما طبق محدودهٔ قبلی، اصلاح Product Indexer را تا تکمیل هستهٔ پاسخ‌گویی defer می‌کنیم؛ هیچ endpoint یا Qdrant PUT فراخوانی نشود.
+بازخوانی فقط‌خواندنی main workflow نشان داد منطق فعلی هنوز عمومی نیست:
+- Identify Business مقدار A001 را ثابت می‌گذارد.
+- Load Business Profile بدون فیلتر به Business_Config_Master متصل است و Build Business Profile فقط اولین ردیف ورودی را می‌گیرد.
+- Load Customer State فقط با User_ID جست‌وجو می‌کند و Business_ID را در کلید لحاظ نمی‌کند.
+- Merge Customer State ورودی و state را با combineByPosition ادغام می‌کند.
 
-**اختلاف جدید:** گراف main CRM به تب‌های Business_Config_Master و Customer_State ارجاع می‌دهد؛ CRM Lookup به CRM_Final و draft فاز سرویس به Services اشاره می‌کند. گزارش قبلی Gemini تنها CRM_Final را قابل مشاهده دانسته بود. cached tab references از n8n اثبات نمی‌کند که تب‌ها در فایل زنده وجود دارند.
+**اقدام بعدی:** یک harness مستقل، غیرفعال و Code-only برای 10 سناریوی synthetic انتخاب config و جداسازی state بساز و اجرا کن؛ هیچ main workflow، شیت یا مسیر خارجی اجرا نشود. این آزمون قرارداد مطلوب را می‌سنجد، نه صحت implementation فعلی را.
 
-**اقدام بعدی واحد:** پرامپت فقط‌خواندنی phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md را در Gemini اجرا کن و گزارش تطبیق واقعی فهرست تب‌ها/headers/counts را برگردان. بعد mapping فیزیکی را تثبیت می‌کنیم و به قرارداد persistence هستهٔ Phase 1 برمی‌گردیم.
-
-- نگاشت منطقی 49 header در DATA-006، 49/49 ردیف یکتا دارد؛ معنای هدف و schema فیزیکی هنوز draft است.
-- DATA-008 باز است تا پیکربندی n8n با فهرست واقعی تب‌های شیت آشتی داده شود.
-- Product Indexer active=true باقی مانده و تغییری نکرده؛ INDEX-001 deferred اما unresolved است.
-- هیچ شیت، workflow یا endpoint در این مرحله اجرا/تغییر داده نشده است.
+- طرح: phase-specification/19_T395_MULTI_BUSINESS_STATE_ROUTING_HARNESS.md
+- T-394 برای INDEX-001 طبق اولویت قبلی defer شده؛ خطر fail-open همچنان HIGH/open و هیچ Indexer endpoint یا Qdrant PUT نباید فراخوانی شود.
+- DATA-008 همچنان باز است: tabهای تنظیم‌شده در n8n با گزارش Gemini تطبیق ندارند.
+- T-395 هنوز اجرا نشده؛ ابتدا harness و نتیجهٔ واقعی ثبت می‌شود.
 
 ---
 
