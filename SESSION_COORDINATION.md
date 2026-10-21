@@ -1,11 +1,10 @@
-## Current bounded operation — read-only Google Sheets tab reconciliation, then Phase 1 persistence
+## Current bounded operation — T-395 multi-business context contract harness
 
-- Last completed executed test: T-393 / Execution 3019, isolated copied-loader behavior; 4/4 cases and 24/24 assertions.
-- Product Indexer active fail-open risk INDEX-001 remains documented but deferred per project priority; do not call it, its webhooks, or Qdrant PUT.
-- Read-only n8n graph references: main Load Business Profile → Business_Config_Master; main Load Customer State → Customer_State; CRM Lookup → CRM_Final; inactive Service Indexer draft → Services; active Product Indexer Sheets/product node is disabled.
-- Gemini previously reported only CRM_Final visible. This discrepancy is unresolved; cached node references do not prove current tab existence.
-- Allowed next step: ask Gemini with phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md, receive exact tab inventory/headers/counts, and update mapping documents. No sheet edits or executions.
-- After DATA-008 closes, resume Phase 1 data persistence and response-system tests. T-394 candidate/indexer test remains deferred, not run.
+- T-395 planned; no execution yet. Scope: 10 synthetic cases / 30 assertions, pure in-memory contract.
+- Live main graph observations: hard-coded A001; Business_Config_Master loaded without row filter and code selects first row; Customer_State filters only User_ID; merge is by position.
+- Allowed next: create a new inactive Manual Trigger + Code-only harness, verify graph has no external I/O, run it in test mode, inspect assertions and post-run metadata.
+- Forbidden: main workflow execution, any Google Sheets/CRM/Qdrant/DataTable access, Product Indexer endpoints/mode=index/Qdrant PUT, any real send or active/draft workflow edit.
+- T-394 Product Indexer candidate work is deferred while Phase 1 response/persistence is prioritized; risk remains open.
 
 ---
 
