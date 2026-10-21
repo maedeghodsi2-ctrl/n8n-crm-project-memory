@@ -1,11 +1,11 @@
-## اولویت فعلی — پس از تطبیق کامل اهداف/تسک‌ها، DATA-008: تطبیق فهرست واقعی تب‌های Google Sheets (2026-10-21)
+## اولویت فعلی — اجرای پرامپت Gemini برای DATA-008 و بستهٔ دادهٔ مصنوعی DATA-003 (2026-10-21)
 
 T-396 اکنون بازیابی و ثبت شد: Execution 3021، 15/15 سناریو و 41/41 assertion موفق. هارنس پس از اجرا غیرفعال و بدون I/O باقی ماند. در ادامه، ماتریس جامع اهداف/تسک‌ها در `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md` ثبت و وضعیت SPEC-001 با این مبنا تطبیق شد؛ این تغییرات مستنداتی‌اند و هیچ workflow یا Sheetی تغییر نکرد. قرارداد adapter، مدیریت provenance، پنج تبادل کامل اخیر و تفاوت values مانند null/empty/unknown/zero/false را در مدل مصنوعی تأیید کرد؛ این نتیجه، وجود تب‌های شیت یا صحت مسیر فیزیکی را اثبات نمی‌کند.
 
-اقدام بعدی واحد: فایل phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md را در Gemini اجرا کن و گزارش فقط‌خواندنی فهرست واقعی تب‌ها، headerها و شمارش‌های قابل‌تأیید را برگردان. اختلاف اصلی حل‌نشده است: n8n به Business_Config_Master و Customer_State و Services ارجاع دارد، در حالی که گزارش قبلی Gemini فقط CRM_Final را دیده بود.
+اقدام بعدی: فایل `phase-specification/23_GEMINI_SHEETS_AUDIT_AND_SYNTHETIC_DATASET_PROMPT.md` را در Gemini متصل به `Bale_CRM_Test` اجرا کن. مرحلهٔ A فهرست واقعی تب‌ها، headerها و شمارش‌ها را فقط‌خواندنی بررسی می‌کند (DATA-008)؛ مرحلهٔ B دادهٔ کاملاً مصنوعی یک‌ماهه را فقط در تب‌های جدید با پیشوند `TEST_` ایجاد می‌کند (DATA-003)؛ مرحلهٔ C فقط همان تب‌های TEST را اعتبارسنجی می‌کند. هیچ تب/ردیف قبلی نباید تغییر کند. گزارش Gemini را برگردان تا نگاشت منطقی/فیزیکی را نهایی کنیم؛ تا آن زمان هیچ Sheet یا workflow در n8n را تغییر نده.
 
 - Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
-- DATA-008 تا دریافت گزارش واقعی Gemini BLOCKED می‌ماند؛ schema فیزیکی یا write path را حدس نزن.
+- DATA-008 تا دریافت inventory واقعی Gemini BLOCKED می‌ماند؛ DATA-003 تا گزارش validation دادهٔ مصنوعی نهایی نمی‌شود. schema فیزیکی یا write path را حدس نزن.
 - Product Indexer fail-open risk همچنان ثبت‌شده و deferred است؛ هیچ endpoint یا Qdrant PUT اجرا نشود.
 - هیچ workflow اصلی یا Sheet در T-396 اجرا یا تغییر داده نشد.
 
