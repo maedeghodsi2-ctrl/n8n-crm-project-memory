@@ -3535,3 +3535,10 @@ Product Indexer review:
 - Product Indexer active graph's Google Sheets node for Bale_CRM_Test / product is disabled.
 - Gemini's earlier report said only CRM_Final was visible. This is a mismatch between cached n8n references and the reported sheet inventory, not proof one side is correct.
 - Created phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md. No sheet was directly read or changed; no workflow executed. Next: Gemini read-only tab inventory, then canonical schema/persistence work.
+
+
+## 2026-10-21 — Main CRM multi-business routing gap and T-395 plan
+- Read-only graph/code inspection of inactive bale_crm 2 version c1c3005f-04cf-4aa6-9300-ceb612318b74 found Identify Business hardcodes A001; Load Business Profile has no filtersUI and Build Business Profile selects $input.first(); Load Customer State filters only User_ID and returnFirstMatch=true; Merge Customer State uses combine-by-position.
+- No live workflow execution or Google Sheets data read occurred. These are implementation risks, not evidence of a wrong row already having been returned.
+- Planned T-395: 10 synthetic cases / 30 assertions for exact business config selection, missing/unknown/duplicate business ID, composite state key, no cross-business fallback, duplicate state ambiguity, missing User_ID, and whitespace normalization.
+- Product Indexer INDEX-001 remediation is deferred under current response-system priority; risk stays documented HIGH/open, with no live endpoint or Qdrant PUT calls.
