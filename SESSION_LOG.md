@@ -3517,3 +3517,12 @@ Product Indexer review:
 - No candidate was created. Product Indexer active/draft versions not edited, activated/deactivated or published; no live endpoint/Qdrant PUT invoked.
 - Service Indexer detail readback again failed internally; its graph remains unverified.
 - Next: read-only source-of-truth investigation and retry Service Indexer graph readback. T-394 stays planned, not executed.
+
+
+## 2026-10-21 — Service Indexer graph read-back succeeded
+- After earlier tool-layer failures, a read-only get_workflow_details call succeeded for Service Indexer mEad1xwhDxR63Mmg.
+- Current draft version 89159ab4-333b-4ce4-8897-b8aa861b9825; active=false; activeVersionId=null; 9 nodes.
+- Get Service Rows is configured for Bale_CRM_Test / Services. It feeds Loop Service Rows (Batch 2) → Default Data Loader Service → Gemini embedding → Merge Service → HTTP Qdrant Service PUT to the services/points route.
+- Disabled nodes: generic HTTP Request PUT to the services collection and Webhook. No workflow execution occurred; no Google Sheets rows were read, no Gemini request sent, and no Qdrant write performed.
+- Product Indexer remains active at 38f32a65-5c5e-456c-b565-893d197fc7e6; its Google Sheets node targeting Bale_CRM_Test / product is disabled. Product source remains unknown.
+- Interpretation: Services is a configured source in an inactive workflow draft only; no claim of fresh/live indexed data. Continue read-only source investigation. INDEX-001 remains open; candidate not created and T-394 not run.
