@@ -1,11 +1,10 @@
-## Checkpoint — T-395 pass; next blocker is actual sheet tab inventory (2026-10-21)
+## Checkpoint — T-396 adapter harness prepared; no run yet (2026-10-21)
 
-- T-395 / Execution 3020: PASS_SCOPED_MULTI_BUSINESS_ROUTING_CONTRACT_SIMULATION; 10/10 cases and 30/30 assertions passed.
-- Harness Mg3tTvUxhwo05eWQ remains inactive, activeVersionId=null, draft 98d47ce3-c2a5-4ade-bdf2-61fcbfc6639c, 3 nodes, no external I/O. Evidence: backups/multi_business_routing_t395_execution3020_2026-10-21.json.
-- T-395 validates only desired in-memory contract. Main workflow still hard-codes A001, selects first business config row, and scopes customer-state lookup by User_ID only.
-- n8n node configs reference Business_Config_Master, Customer_State, CRM_Final and Services, while Gemini's prior inventory reported only CRM_Final. Actual tab existence/counts remain unverified.
-- Next: DATA-008 read-only Gemini tab reconciliation using phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md; then physical schema mapping and Phase 1 persistence. No main workflow or sheet changed.
-- T-394 / INDEX-001 candidate work deferred, not fixed; do not call active Product Indexer endpoints/Qdrant PUT.
+- T-395 / Execution 3020: 10/10 cases and 30/30 assertions passed in the separate multi-business routing contract emulator; main workflow remains unchanged.
+- T-396 harness 5yJEHqrfwJHHlVwK, current version 067ef00a-661b-460c-b85d-da006d056211, is inactive, has no active version, 3 Manual Trigger/Code nodes only, no external I/O and no prior executions.
+- T-396 covers 15 synthetic cases / 41 intended assertions for adapting flat CRM_Final-style snapshots to the customer context expected by the main flow. It preserves unknown delivery/provenance and rejects unscoped shared data.
+- T-396 is PREPARED / NOT EXECUTED. Evidence plan: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.
+- DATA-008 actual tab inventory remains unresolved; no sheet or main workflow has been run through this test.
 
 ---
 
