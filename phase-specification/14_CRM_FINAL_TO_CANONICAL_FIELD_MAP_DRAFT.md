@@ -144,3 +144,9 @@ The Product Indexer workflow reports active=true, activeVersionId=38f32a65-5c5e-
 The active version's Default Data Loader1 code defaults a missing mode/operation to index and, based on the inspected code, sends every non-search mode through the indexing branch. The active graph connects both search webhooks directly to this loader; its validator nodes exist only in the draft graph. Since HTTP Qdrant1 PUT is connected to the index branch, an invalid/missing mode could plausibly reach a Qdrant write. Normal Product Lookup and Service Lookup child definitions send mode=search, but direct malformed webhook calls are not proven safe.
 
 No endpoint was invoked and no write occurred. Product Indexer is currently active=true; it was not changed. This should be treated as a HIGH-priority fail-closed validation gap until a separately approved, isolated candidate demonstrates that missing/invalid modes cannot reach the PUT branch.
+
+
+### Source-of-truth update from Service Indexer read-back (2026-10-21)
+- Service: the inactive Service Indexer draft reads Bale_CRM_Test / Services, builds embedding text from service fields, and has a Qdrant PUT to services/points. This identifies its configured draft input, but not verified active freshness or successful ingestion.
+- Product: the active Product Indexer has its Google Sheets / product node disabled. The current source that provides payloads to its generic webhook remains unknown. Do not promote the existing product tab to source of truth without confirming ownership and ingestion mechanism.
+- Qdrant is the indexed retrieval store in the inspected graphs; it is not automatically the authoritative master for source field values or transaction freshness.
