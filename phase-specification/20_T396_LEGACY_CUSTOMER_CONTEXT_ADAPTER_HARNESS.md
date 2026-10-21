@@ -1,6 +1,6 @@
 # T-396 — Legacy CRM_Final to Customer Context adapter contract
 
-**Status:** PREPARED / NOT EXECUTED  
+**Status:** RUN_STATUS_UNVERIFIED_TOOL_ERROR — test call and immediate read-back returned internal errors; execution existence/result unknown  
 **Test ID:** T-396  
 **Harness:** CRM — Legacy Customer Context Adapter Contract (Synthetic, No I/O)  
 **Workflow ID:** 5yJEHqrfwJHHlVwK  
@@ -47,3 +47,8 @@ The reported CRM_Final schema is flat and turn-oriented, while Build Customer Co
 
 ## Interpretation
 A pass validates only this in-memory adapter proposal with synthetic examples. It does not certify the current Build Customer Context node, confirm that any live tab exists, or implement persistence. DATA-008 remains open and physical schema/write-path work is blocked until the actual tab inventory is reconciled.
+
+
+## Tool-error note (2026-10-21)
+
+The call to test_workflow and immediate attempts to read workflow details, execution history, and pin plan all returned internal tool errors. No execution ID or output was available at recording time. Do not mark this test PASS or confirmed NOT_STARTED. Recover read-only execution history first; inspect any execution that exists, or rerun once only after confirming no execution occurred.
