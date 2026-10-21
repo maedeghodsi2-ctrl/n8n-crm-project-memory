@@ -156,9 +156,9 @@ No endpoint was invoked and no write occurred. Product Indexer is currently acti
 
 A local structural check of this draft's mapping table found exactly 49 numbered rows, the sequence 1–49 with no gaps, and 49 unique header names with no duplicates. This is a verified completeness check against the *reported 49-header list*, not evidence that the live Sheet currently has exactly those headers or that the proposed target semantics are approved.
 
-DATA-006 status: mapping coverage complete as a draft; semantic and physical target mapping still requires owner/source review. DATA-008 now tracks the mismatch between current n8n configured tab references and Gemini's earlier report.
+DATA-006 status: mapping coverage is complete as a draft against the 49-header list previously reported, but exact live header order has not been returned in the latest report and semantic/physical targets still need review. DATA-008 has received a newer six-tab inventory report; exact ordered headers for all original tabs and numeric quality aggregates remain pending. See `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md` and run `phase-specification/25_GEMINI_FOLLOWUP_HEADER_AND_TEST_QA_PROMPT.md`.
 
 
 ## 10. T-396 adapter contract result (2026-10-21)
 
-The normalized legacy-to-context adapter was tested in a Code-only synthetic harness: T-396 / Execution 3021, 15/15 cases and 41/41 assertions passed. It preserves separate current inbound, up to five completed exchanges, known/missing distinctions, source provenance uncertainty, legacy delivery uncertainty, and non-authoritative purchase/service snapshots. This does not confirm physical CRM_Final shape or tab inventory; DATA-008 remains a hard gate before implementation or Sheet write-path changes.
+The normalized legacy-to-context adapter was tested in a Code-only synthetic harness: T-396 / Execution 3021, 15/15 cases and 41/41 assertions passed. It preserves separate current inbound, up to five completed exchanges, known/missing distinctions, source provenance uncertainty, legacy delivery uncertainty, and non-authoritative purchase/service snapshots. This does not confirm physical CRM_Final header order or live storage/write-path correctness; DATA-008 remains partial until the exact header crosswalk/quality aggregates arrive, and no implementation or Sheet write-path changes are approved yet.
