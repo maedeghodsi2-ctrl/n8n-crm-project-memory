@@ -1,11 +1,10 @@
-## Current bounded operation — INDEX-001 design only (2026-10-21)
+## Current bounded operation — read-only source-of-truth reconciliation (2026-10-21)
 
-- Last completed test: T-393 / Execution 3019; 4/4 cases, 24/24 assertions, copied active-loader code in a no-I/O harness.
-- Product Indexer HWl3w4iMas70Owsq remains active and unchanged at active version 38f32a65-5c5e-456c-b565-893d197fc7e6; draft version differs.
-- Design: phase-specification/17_INDEXER_FAIL_CLOSED_CANDIDATE_DESIGN.md. No candidate was created. T-394 is not executed.
-- Allowed: read-only investigation of authoritative Product/Service sources and Service Indexer graph.
-- Forbidden: live Indexer webhook/mode=index/Qdrant PUT, active/draft edit/publish/activation, main/Phase 2/4 execution, or data writes.
-- Service Indexer detail readback failed again; record it as unknown until verified.
+- Last executed test: T-393 / Execution 3019; 4/4 cases and 24/24 assertions, copied loader code in an isolated no-I/O harness.
+- Product Indexer active version 38f32a65-5c5e-456c-b565-893d197fc7e6 remains active and unchanged; its active Sheets/product node is disabled.
+- Service Indexer draft version 89159ab4-333b-4ce4-8897-b8aa861b9825 is inactive/no active version; configured source Bale_CRM_Test / Services → Gemini embedding → Qdrant services/points. It has not been run.
+- Allowed: read-only source/graph investigation and documentation. Forbidden: active Indexer endpoints, live mode=index, HTTP Qdrant PUT, any workflow execution/write/activation.
+- Next: identify product payload source and source ownership for Services, then finalize candidate contract. T-394 remains not executed.
 
 ---
 
