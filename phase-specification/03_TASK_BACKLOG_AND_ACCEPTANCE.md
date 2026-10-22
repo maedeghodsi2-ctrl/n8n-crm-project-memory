@@ -298,7 +298,8 @@ Acceptance: first determine whether an execution was created; if one exists, ins
 
 ### SCOPE-001 — ثبت capability/domainهای پاسخ‌گویی و مرز منبع
 **Priority:** MUST برای طراحی Phase 1؛ دامنهٔ نهایی وابسته به scope مالک.  
-**Status:** OPEN_SCOPE_MATRIX — قرارداد عمومی تعریف شده، اما ماتریس capability/source به‌ازای هر domain هنوز باید نهایی شود.  
+**Status:** DRAFT_CREATED_PENDING_SOURCE_APPROVAL — matrix draft exists; exact approved source/first-release domain acceptance remains open.  
+**Reference:** [38_SCOPE_001_DOMAIN_SOURCE_CAPABILITY_MATRIX_DRAFT_2026-10-22.md](38_SCOPE_001_DOMAIN_SOURCE_CAPABILITY_MATRIX_DRAFT_2026-10-22.md).  
 **Dependencies:** ANS-001، DATA-002، DATA-007، GEN-001.  
 **Acceptance:** برای هر domain (حداقل product، service، customer/CRM history و business configuration؛ سایر حوزه‌ها مانند technical/general knowledge فقط با منبع و رفتار مجاز مشخص) منبع حقیقت، schema/adapter، query/filter، خروجی معتبر-empty، خطای منبع، evidence format و fallback تعریف شود؛ domain نامعتبر یا بدون منبع approved fail-closed باشد؛ generic بودن به معنی ادعای پوشش منبعی نیست که واقعاً موجود یا مجاز نیست.  
 **Evidence:** ماتریس قابلیت‌ها در سند 36 و crosswalk به ANS-001/002 و DATA-007.  
@@ -306,7 +307,8 @@ Acceptance: first determine whether an execution was created; if one exists, ins
 
 ### ID-001 — قرارداد نگاشت هویت کسب‌وکار/کانال/مشتری
 **Priority:** MUST / Phase 1.  
-**Status:** OPEN_CONTRACT — GEN-003 و CHN-001 مرتبط‌اند، اما نگاشت identity bridge به‌عنوان قرارداد مستقل و قابل آزمون کامل نشده است.  
+**Status:** DRAFT_CREATED_PENDING_MAPPING_SOURCE — logical identity bridge and acceptance rules drafted; physical mapping source/approval remain open.  
+**Reference:** [39_ID_001_IDENTITY_BRIDGE_CONTRACT_DRAFT_2026-10-22.md](39_ID_001_IDENTITY_BRIDGE_CONTRACT_DRAFT_2026-10-22.md).  
 **Dependencies:** DATA-006، DATA-008، GEN-002، GEN-003، CHN-001، SEC-001.  
 **Acceptance:** نگاشت صریح `Business_ID + Channel/Account_ID + Platform_User_ID → Customer_ID` تعریف شود؛ شناسه‌های پلتفرم با Customer_ID یکی فرض نشوند؛ کلید lookup، uniqueness، collision، missing/ambiguous binding و merge/non-merge policy تعیین شوند؛ unknown یا چند نگاشت متعارض fail-closed شود؛ دو مشتری هم‌نام یا یک user ID در دو کسب‌وکار/کانال history مشترک نگیرند؛ mock regression برای isolation و idempotency آماده باشد.  
 **Evidence:** قرارداد identity map و نتایج QA-004/QA-005. هیچ شیت یا workflow اصلی تا عبور از DATA-008 تغییر نکند.
@@ -341,14 +343,16 @@ Acceptance: first determine whether an execution was created; if one exists, ins
 
 ### CFG-001 — قرارداد معنایی تنظیمات هر کسب‌وکار
 **Priority:** MUST / Phase 1; field-level physical mapping gated by DATA-008.  
-**Status:** OPEN_CONFIG_CONTRACT.  
+**Status:** DRAFT_CREATED_PENDING_PHYSICAL_CROSSWALK — logical config shape/selection rules drafted; exact physical headers and scope remain open.  
+**Reference:** [40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md](40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md).  
 **Dependencies:** DATA-002، DATA-006/008، GEN-002، SCOPE-001، SEC-001.  
 **Acceptance:** پیکربندی هر Business_ID یک قرارداد منطقی روشن داشته باشد و فقط فیلدهای لازم/تأییدشده را الزام کند؛ موارد قابل پیکربندی شامل locale/language، لحن پیش‌فرض برند، currency و unit (تومان فقط برای کسب‌وکار/دادهٔ مربوطه، بدون تعمیم به همهٔ کسب‌وکارها)، domainهای مجاز و sourceهایشان، contact/channel restrictions و business policies است. required/optional/unknown هر فیلد تعریف شود؛ نبود/تکرار config یا مقدار ناسازگار fail-closed باشد؛ دادهٔ یک کسب‌وکار به دیگری نشت نکند؛ هیچ مقدار واحد پول/سیاست از نام صنعت یا حدس مدل تولید نشود.  
 **Evidence:** logical config schema, source-to-field crosswalk, and two-business positive/negative contract cases. No live Sheet changes.
 
 ### ARCH-001 — قرارداد معماری چند-Agent و بودجهٔ orchestration
 **Priority:** MUST / Phase 1 design.  
-**Status:** OPEN_AGENT_CONTRACT_AND_BUDGET.  
+**Status:** DRAFT_CREATED_PENDING_PROVIDER_BASELINE — role/orchestration/budget contract drafted; live provider quota and numeric thresholds remain to be measured.  
+**Reference:** [41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md](41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md).  
 **Dependencies:** ANS-001، TOK-001/002/003، PERF-001، QA-002، SCOPE-001.  
 **Acceptance:** نقش هر Agent/Workflow تخصصی، ورودی/خروجی، منبع evidence، مسئولیت‌های غیرهمپوشان، timeout/retry، قابلیت parallel vs sequential و نقش نهایی Guard مشخص شود؛ معماری monolithic پاسخ‌ساز پیش‌فرض نشود؛ Agent جدید یا موازی‌سازی تنها با سود قابل اندازه‌گیری اضافه شود؛ مدل/provider از گزینه‌های مجاز و فعلی با کنترل هزینه/کیفیت انتخاب شود. ترجیح ثبت‌شدهٔ مالک برای معماری چند-Agent و Groq تا benchmark بعدی حفظ شود؛ سقف TPM از وضعیت واقعی provider تأیید شود و عدد تاریخی/قدیمی بدون تأیید hard-code نشود؛ fallback هنگام rate-limit/quota/timeout کیفیت/ایمنی را قربانی نکند.  
 **Evidence:** role contract matrix, call graph/projection list, fixed synthetic workload with per-call and total-turn token/latency/quality measures.
