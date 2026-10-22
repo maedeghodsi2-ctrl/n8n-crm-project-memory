@@ -1,0 +1,111 @@
+{
+  "test_id": "FX-AUDIT-002",
+  "title": "Adapter Fixture Contract Audit — FX-001 to FX-006",
+  "date": "2026-10-22",
+  "n8n_workflow": {
+    "id": "Qa8xMXYYBfOLI4cD",
+    "name": "CRM — Adapter Fixture FX-001 to FX-004 Integrity Audit (Synthetic, No I/O)",
+    "active": false,
+    "published": false,
+    "versionId": "8ef0b0e8-a5b5-4fe1-a7e7-460ed85083ea",
+    "node_count": 2,
+    "latest_execution_id": "3122",
+    "latest_execution_status": "success",
+    "latest_execution_started_at": "2026-10-22T03:27:31.944Z",
+    "latest_execution_stopped_at": "2026-10-22T03:27:31.969Z"
+  },
+  "scope": {
+    "fixture_rows_received_complete": 6,
+    "fixture_rows_reported_by_gemini": 18,
+    "reviewed_fixture_ids": [
+      "FX-001_BASIC_ACCEPT",
+      "FX-002_NO_BUSINESS_BINDING",
+      "FX-003_CROSS_TENANT_SAME_USER",
+      "FX-004_MISSING_CUSTOMER_ID",
+      "FX-005_FIVE_COMPLETE_RECENT_TURNS",
+      "FX-006_INCOMPLETE_RECENT_TURN"
+    ],
+    "no_external_io": true,
+    "live_storage_reads": false,
+    "live_storage_writes": false,
+    "real_delivery": false,
+    "production_adapter_executed": false,
+    "full_18_fixture_json_available": false
+  },
+  "summary": {
+    "structural_assertions": 14,
+    "structural_assertions_passed": 12,
+    "structural_assertions_failed": 2,
+    "findings": 15,
+    "blockers": 9,
+    "other_findings": 6,
+    "full_runtime_comparison_ready": false
+  },
+  "latest_additional_findings": [
+    {
+      "fixture_id": "FX-005_FIVE_COMPLETE_RECENT_TURNS",
+      "severity": "blocker",
+      "code": "EXPECTED_HISTORY_ABSENT_FROM_INPUT",
+      "detail": "Input_Legacy_Row_JSON contains only User_ID and the current Customer_Message. The five expected prior exchanges TURN_SYN_202–206, and excluded old turn TURN_SYN_201, are not present in any input field. The adapter cannot produce or test this five-turn window from the fixture's supplied input."
+    },
+    {
+      "fixture_id": "FX-005_FIVE_COMPLETE_RECENT_TURNS",
+      "severity": "blocker",
+      "code": "UNSUPPORTED_SENT_STATUS",
+      "detail": "Expected Response_Status=sent lacks supporting Response_Status, Assistant_Response, or Last_Response_At in the supplied legacy input. Last_Response_At is null in the expected context."
+    },
+    {
+      "fixture_id": "FX-005_FIVE_COMPLETE_RECENT_TURNS",
+      "severity": "implementation_gap",
+      "code": "IDENTITY_BRIDGE_REQUIRED",
+      "detail": "The source User_ID 900005 is not explicitly linked to canonical Customer_ID CUST_SYN_005 by Scope_Binding_JSON."
+    },
+    {
+      "fixture_id": "FX-006_INCOMPLETE_RECENT_TURN",
+      "severity": "blocker",
+      "code": "INCOMPLETE_TURN_ABSENT_FROM_INPUT",
+      "detail": "Input contains only current TURN_SYN_302. It does not contain TURN_SYN_301 or a row missing Assistant_Response, so the negative assertion that TURN_SYN_301 is excluded cannot be exercised."
+    },
+    {
+      "fixture_id": "FX-006_INCOMPLETE_RECENT_TURN",
+      "severity": "blocker",
+      "code": "UNSUPPORTED_SENT_STATUS",
+      "detail": "Expected Response_Status=sent is not supported by any source response evidence; current inbound asks why there was no reply, and Last_Response_At is null."
+    },
+    {
+      "fixture_id": "FX-006_INCOMPLETE_RECENT_TURN",
+      "severity": "implementation_gap",
+      "code": "IDENTITY_BRIDGE_REQUIRED",
+      "detail": "The source User_ID 900006 is not explicitly linked to canonical Customer_ID CUST_SYN_006 by Scope_Binding_JSON."
+    }
+  ],
+  "carried_forward_blockers": [
+    {
+      "fixture_id": "FX-002_NO_BUSINESS_BINDING",
+      "code": "REJECT_WITH_POPULATED_CONTEXT",
+      "detail": "Rejected result still has a populated Expected_Context_JSON."
+    },
+    {
+      "fixture_id": "FX-004_MISSING_CUSTOMER_ID",
+      "code": "REJECT_WITH_POPULATED_CONTEXT",
+      "detail": "Rejected result still has a populated Expected_Context_JSON."
+    },
+    {
+      "fixture_id": "FX-003_CROSS_TENANT_SAME_USER",
+      "code": "UNSUPPORTED_SENT_STATUS",
+      "detail": "Expected Response_Status=sent lacks source evidence."
+    },
+    {
+      "fixture_id": "FIXTURE_PACK_SUMMARY",
+      "code": "ACCEPTED_COUNT_MISMATCH",
+      "detail": "Reported ACCEPTED count is 10, but 13 accepted IDs were listed."
+    },
+    {
+      "fixture_id": "T-396_VS_CANONICAL_EXPECTED_SCHEMA",
+      "code": "ADAPTER_SCHEMA_CONTRACT_MISMATCH",
+      "detail": "Expected canonical schema differs from current T-396 adapter output shape."
+    }
+  ],
+  "limitation": "This is a static fixture-contract audit. It is not an adapter runtime pass and does not read Google Sheets or modify any main workflow. Only FX-001 to FX-006 were completely received.",
+  "next_action": "Read back FX-007 and FX-008 in the next two-row batch, then continue FX-009 to FX-018. Once all fixtures are received, reconcile the canonical schema, add missing history input to context-window fixtures or amend their expected claims, and only then run a no-I/O runtime comparator."
+}
