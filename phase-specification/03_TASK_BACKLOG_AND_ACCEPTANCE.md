@@ -262,10 +262,10 @@ Acceptance: exact active snapshot preserved; no default-to-index; explicit allow
 - Do not execute either Indexer; source ownership and row quality must be established with read-only/owner-provided evidence.
 
 
-### DATA-008 — Reconcile live Google Sheets tab inventory
-Status: INVENTORY_COUNTS_REPORTED; HEADER_ENUMERATION_PENDING — Gemini reports six original tabs, their current row/column counts and zero blank/duplicate headers. It reports exact expected header matching for all nine TEST_ tabs, but the literal ordered header lists for the six original tabs are still not in the returned report; the field-level n8n crosswalk is therefore not approved.
-References: `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`, `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md`.
-Acceptance remaining: exact current ordered headers + row/column counts + auditable header/reference quality details, without exposing old customer values or changing any non-TEST_ tab.
+### DATA-008 — Google Sheets header inventory
+Status: ORDERED_HEADERS_REPORTED; CUSTOMER_STATE_DUPLICATE_HEADER_CONFLICT_OPEN; PHYSICAL_N8N_CROSSWALK_NOT_VERIFIED. Prompt #26 returned ordered headers. The supplied Customer_State list repeats nine header names (ten extra occurrences), contradicting the report's zero-duplicates claim. The physical n8n crosswalk remains unverified.
+References: `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`; `phase-specification/27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md`.
+Acceptance remaining: non-destructive resolution of duplicate-header ambiguity and verification of physical header-to-node mapping. Do not edit original tabs or treat TEST_ schemas as replacements.
 
 
 ### GEN-002 — Resolve Business Config by Business_ID
