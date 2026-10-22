@@ -16,7 +16,7 @@
 پذیرش باقیمانده: فهرست exact ordered headers برای crosswalk فیزیکی، و تعیین اینکه quality scan تمام ردیف‌های اصلی را پوشش نداده؛ گزارش عددی QA فقط لایهٔ TEST_ را پوشش می‌دهد. پرامپت پیگیری: `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md`.
 
 ### DATA-002 — تعریف مرجع داده برای هر فیلد
-وضعیت: OPEN_SOURCE_OF_TRUTH_AND_FIELD_SEMANTICS — inventory اولیه تا حدی گزارش شده، اما معنای فیزیکی headerها، منبع قطعی دادهٔ محصولات و نقش شیت در برابر storage/index هنوز روشن نیست.  
+وضعیت: DRAFT_CROSSWALK_AVAILABLE — منبع/نقش منطقی هر موجودیت در [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md) تجمیع شده؛ مالکیت منبع، freshness و فیلدهای فیزیکی هنوز OPEN هستند.  
 پذیرش: برای هر داده، منبع اصلی تعیین شود: شیت مرجع، تاریخچهٔ تعامل، Qdrant index مشتق‌شده، حافظهٔ مشتق‌شده یا مقدار محاسباتی؛ تعارض، تازگی، مالکیت و سیاست update/reindex مشخص شود.
 
 ### DATA-003 — طراحی بستهٔ دادهٔ مصنوعی یک‌ماهه
@@ -225,14 +225,13 @@ Reference: [11_LIVE_WORKFLOW_READONLY_AUDIT_2026-10-20.md](11_LIVE_WORKFLOW_READ
 
 
 ### DATA-006 — نگاشت هدرهای CRM_Final به فیلدهای کانونی
-وضعیت: DRAFT_AVAILABLE — نام‌های tab و column counts گزارش شده‌اند؛ exact ordered header list برای CRM_Final و سایر تب‌ها باید در پیگیری Gemini دریافت و با map تطبیق داده شود. semantic/physical target mapping هنوز تأیید نشده است.  
-مرجع: `phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md` و گزارش `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`.  
+وضعیت: DRAFT_CROSSWALK_AVAILABLE; PHYSICAL_MAPPING_NOT_VERIFIED. نگاشت منطقی 49 هدر گزارش‌شدهٔ CRM_Final در `phase-specification/14_CRM_FINAL_TO_CANONICAL_FIELD_MAP_DRAFT.md` و crosswalk منبع/فیلد در [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md) موجود است. گراف read-only هم در [42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) ثبت شده؛ physical targets and semantic mapping remain open.  
 هدف: نگاشت هر 49 هدر گزارش‌شده دقیقاً یک‌بار به Conversation_Log، Customer_State، موجودیت مرتبط، فیلد مشتق‌شده، اختیاری یا مبهم؛ تشخیص فیلدهای ضروری lifecycle/identity/provenance که در headerهای گزارش‌شده نیستند.  
 پذیرش: معنای source/time و صراحت/استنباط برای هر فیلد ثبت شود؛ تفاوت event history با current state روشن باشد؛ missing delivery status / channel/business identity / idempotency ثبت شود؛ هیچ Sheet یا workflow اجرایی تغییر نکند.
 
 
 ### DATA-007 — تعیین منبع حقیقت Product/Service و مسیر ورودی Indexer
-وضعیت: OPEN — منبع اصلی هنوز از روی graph مشخص نشده است.  
+وضعیت: DRAFT_CROSSWALK_AVAILABLE; SOURCE_OWNER_AND_FRESHNESS_OPEN. Crosswalk: [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md).  
 شواهد فعلی: Product Lookup و Service Lookup به Search Webhookها POST می‌زنند؛ active Product Indexer یک Qdrant PUT route دارد، اما Google Sheets node مربوط به product در active graph غیرفعال است.  
 اقدام: فقط read-only تعیین کن چه سامانه یا منبعی payloadهای index را تولید می‌کند، schema محصولات/خدمات کجاست، و برای هر فیلد کدام رکورد مرجع است. ابتدا active/draft تفاوت‌ها و callerهای مجاز را مستند کن؛ هیچ mode=index، HTTP Qdrant1 PUT، activation/deactivation یا workflow execution مجاز نیست.  
 پذیرش: source of truth، input schema، collection mapping، update/reindex policy و مسئولیت‌های data freshness مستند شوند؛ Qdrant به‌عنوان index مشتق‌شده از منبع مرجع تفکیک شود؛ هیچ داده یا workflow در این مرحله تغییر نکند.
@@ -258,7 +257,7 @@ Acceptance: exact active snapshot preserved; no default-to-index; explicit allow
 
 
 ### DATA-008 — Google Sheets header inventory
-Status: ORDERED_HEADERS_REPORTED; CUSTOMER_STATE_DUPLICATE_HEADER_CONFLICT_OPEN; PHYSICAL_N8N_CROSSWALK_NOT_VERIFIED. Prompt #26 returned ordered headers. The supplied Customer_State list repeats nine header names (ten extra occurrences), contradicting the report's zero-duplicates claim. The physical n8n crosswalk remains unverified.
+Status: ORDERED_HEADERS_REPORTED; CUSTOMER_STATE_DUPLICATE_HEADER_CONFLICT_OPEN; PHYSICAL_N8N_CROSSWALK_NOT_VERIFIED. See consolidated graph findings in [42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) and entity/source crosswalk in [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md). Prompt #26 returned ordered headers. The supplied Customer_State list repeats nine header names (ten extra occurrences), contradicting the report's zero-duplicates claim. The physical n8n crosswalk remains unverified.
 References: `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`; `phase-specification/27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md`.
 Acceptance remaining: non-destructive resolution of duplicate-header ambiguity and verification of physical header-to-node mapping. Do not edit original tabs or treat TEST_ schemas as replacements.
 
