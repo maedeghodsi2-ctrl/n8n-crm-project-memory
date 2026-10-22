@@ -1,3 +1,9 @@
+## وضعیت جاری — baseline کامل اهداف/تسک و draftهای Gate 1 (2026-10-22)
+
+- **۱۹ هدف، ۶۲ task ID یکتا:** [Goal–Task Completeness Audit](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). رجیستر کامل با backlog تطبیق داده شد؛ هیچ شناسهٔ تکراری یا جاافتاده‌ای در crosswalk وجود ندارد.
+- **پنج draft منطقی Gate 1:** [DATA-010 Context schema](37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md)، [SCOPE-001 capability/source matrix](38_SCOPE_001_DOMAIN_SOURCE_CAPABILITY_MATRIX_DRAFT_2026-10-22.md)، [ID-001 identity bridge](39_ID_001_IDENTITY_BRIDGE_CONTRACT_DRAFT_2026-10-22.md)، [CFG-001 business config](40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md)، [ARCH-001 multi-Agent architecture/budget](41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md).
+- **قدم بعدی:** تکمیل non-destructive physical header/field crosswalk و source-of-truth (DATA-008/006/002/007), بعد از آن بازبینی مشترک schema/identity/domain/config/Agent contracts و یک QA-005 تجمیعی. بدون fixture retrieval تکراری و بدون تغییر main workflow/Sheets.
+
 ## مرجع جاری برنامهٔ کامل هدف‌ها و تسک‌ها — 2026-10-22
 
 - **رجیستر کامل:** [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) — نگاشت G1–G19 به 62 شناسهٔ تسک یکتا، اولویت/وابستگی/معیار پذیرش، تصمیم‌های باز و Definition of Ready/Done.
