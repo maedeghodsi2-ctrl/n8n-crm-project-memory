@@ -9,7 +9,7 @@
 ## 1. نتیجهٔ کلان
 
 ### تکمیل baseline هدف/تسک (2026-10-22)
-رجیستر [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) اکنون G1–G19 را به **۶۲ task ID یکتا** متصل می‌کند، شامل SPEC-002، SCOPE-001، ID-001، DATA-010، QA-005 و PERF-002. SPEC-002 فقط بسته‌شدن مستندات را ثبت می‌کند؛ unresolvedها مثل source/schema، channel rollout، domain scope و metric target به‌صراحت OPEN می‌مانند. Implementation یا تغییر workflow اصلی هنوز شروع نشده است.
+رجیستر [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) اکنون G1–G19 را به **۶۲ task ID یکتا** متصل می‌کند، شامل SPEC-002، SCOPE-001، ID-001، CFG-001، ARCH-001، DATA-010، QA-005 و PERF-002. SPEC-002 فقط بسته‌شدن مستندات را ثبت می‌کند؛ unresolvedها مثل source/schema، channel rollout، domain scope و metric target به‌صراحت OPEN می‌مانند. Implementation یا تغییر workflow اصلی هنوز شروع نشده است.
 
 
 پروژه به‌عنوان یک CRM پاسخ‌گو، عمومی، چندکسب‌وکاری و قابل‌گسترش به چند کانال تعریف می‌شود. هستهٔ مشترک نباید به یک صنعت یا کانال وابسته شود. دادهٔ کسب‌وکار و سابقهٔ معتبر مشتری منبع پاسخ‌های مربوط به کسب‌وکارند؛ شواهد retrieval و کنترل نهایی باید مانع ادعاهای بی‌پشتوانه شوند. وضعیت پایهٔ مشتری در مسیر پاسخ تشخیص داده می‌شود، و تحلیل عمیق‌تر در Phase 2 پس از ثبت داده انجام می‌گیرد.
@@ -32,7 +32,7 @@
 | P1-07 | تشخیص وضعیت پایه و واکنش مناسب، از جمله clarification، اعتراض/شکایت و نیاز احتمالی به انسان | STATE-001 |
 | P1-08 | حافظهٔ سه‌لایه: durable memory، rolling conversation summary/current state، و 5 تبادل کامل اخیر | MEM-002..MEM-006, CTX-001..CTX-003, DATA-010, QA-005 |
 | P1-09 | ثبت تاریخچه و پاسخ و به‌روزرسانی state ضروری با idempotency، provenance، retry و delivery semantics درست | DATA-002, DATA-004, DATA-005, DATA-006, DATA-010, ID-001, MEM-003, MEM-004 |
-| P1-10 | کنترل واقعی مصرف توکن و زمان کل، تحت محدودیت‌های مدل، بدون افت کیفیت پاسخ | TOK-001..TOK-003, PERF-001, ARCH-001 |
+| P1-10 | کنترل واقعی مصرف توکن و زمان کل، تحت محدودیت‌های مدل، بدون افت کیفیت پاسخ | TOK-001..TOK-003, PERF-001, ARCH-001, ARCH-001 |
 | P1-11 | آزمون رگرسیون ایزوله و بستهٔ قابل import برای تست دستی مالک | QA-001..QA-005, REL-001..REL-002, SPEC-002 |
 | P1-12 | قرارداد کانال‌مستقل، تا افزودن کانال جدید نیازمند بازنویسی منطق پاسخ نباشد | CHN-001 |
 
