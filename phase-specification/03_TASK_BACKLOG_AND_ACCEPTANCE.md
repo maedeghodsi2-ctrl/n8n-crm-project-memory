@@ -283,3 +283,56 @@ Acceptance: 10/10 synthetic cases / 30/30 assertions in a Code-only inactive har
 Status: PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION — T-396 / Execution 3021, 15/15 cases and 41/41 assertions passed. Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.  
 Reference: phase-specification/20_T396_LEGACY_CUSTOMER_CONTEXT_ADAPTER_HARNESS.md.  
 Acceptance: first determine whether an execution was created; if one exists, inspect it, otherwise rerun once after confirming none exists. Only then count actual assertions and require 15/15 cases to pass; unscoped shared rows fail closed; recent window includes at most five completed exchanges; missing fields do not become invented facts; delivery remains unknown for legacy rows; purchase/service snapshot fields stay non-authoritative. Passing does not resolve DATA-008 or certify live sheet compatibility.
+
+
+## Task Completeness Gate — documentation first, before implementation
+
+این فهرست تکمیلی، اهداف G1–G19 را از backlog اجرایی جدا می‌کند: «تعریف تسک» با «اجرای تسک» یکی نیست. اولویت‌ها و وابستگی‌ها باید در رجیستر یکپارچه و سند 36 نگهداری شوند. هر تسک اجرایی باید **مالک/هدف، priority، فاز، dependency، acceptance، شواهد و وضعیت** داشته باشد. مواردی که تصمیم مالک یا منبع واقعی می‌خواهند OPEN می‌مانند؛ برای پنهان‌کردن ابهام، آن‌ها را PASS فرض نکن.
+
+### SPEC-002 — بستن baseline هدف/تسک و traceability (مستندات؛ قبل از شروع implementation)
+**Priority:** MUST / Gate 0.  
+**Status:** CLOSED_DOCUMENTATION_BASELINE — ثبت هدف‌ها و task coverage در سند 36 و crosswalkهای لینک‌شده انجام شده است؛ این status به معنی تأیید scopeهای باز توسط مالک یا آمادگی release نیست.  
+**Dependencies:** SPEC-001؛ بررسی اسناد 01، 03، 05، 08، 09، 10، 21، 22 و Answer System Roadmap.  
+**Acceptance:** تمام G1–G19 به تسک/تصمیم/تعویق صریح وصل باشند؛ هر تسک یک priority و phase، dependency یا «بدون dependency»، معیار پذیرش و وضعیت شواهد داشته باشد؛ orphan/duplicate ID و task reference حل شود؛ Phase 3 عمداً undefined بماند؛ scope تصمیم‌نگرفته جدا از scope تأییدشده بماند؛ پیش از بستن Gate 0 هیچ پیاده‌سازی اصلی آغاز نشود.  
+**Evidence:** `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`.
+
+### SCOPE-001 — ثبت capability/domainهای پاسخ‌گویی و مرز منبع
+**Priority:** MUST برای طراحی Phase 1؛ دامنهٔ نهایی وابسته به scope مالک.  
+**Status:** OPEN_SCOPE_MATRIX — قرارداد عمومی تعریف شده، اما ماتریس capability/source به‌ازای هر domain هنوز باید نهایی شود.  
+**Dependencies:** ANS-001، DATA-002، DATA-007، GEN-001.  
+**Acceptance:** برای هر domain (حداقل product، service، customer/CRM history و business configuration؛ سایر حوزه‌ها مانند technical/general knowledge فقط با منبع و رفتار مجاز مشخص) منبع حقیقت، schema/adapter، query/filter، خروجی معتبر-empty، خطای منبع، evidence format و fallback تعریف شود؛ domain نامعتبر یا بدون منبع approved fail-closed باشد؛ generic بودن به معنی ادعای پوشش منبعی نیست که واقعاً موجود یا مجاز نیست.  
+**Evidence:** ماتریس قابلیت‌ها در سند 36 و crosswalk به ANS-001/002 و DATA-007.  
+**Owner decision:** تأیید اینکه در اولین تحویل کدام domainها Must هستند و کدام فقط قابلیت توسعهٔ آینده‌اند.
+
+### ID-001 — قرارداد نگاشت هویت کسب‌وکار/کانال/مشتری
+**Priority:** MUST / Phase 1.  
+**Status:** OPEN_CONTRACT — GEN-003 و CHN-001 مرتبط‌اند، اما نگاشت identity bridge به‌عنوان قرارداد مستقل و قابل آزمون کامل نشده است.  
+**Dependencies:** DATA-006، DATA-008، GEN-002، GEN-003، CHN-001، SEC-001.  
+**Acceptance:** نگاشت صریح `Business_ID + Channel/Account_ID + Platform_User_ID → Customer_ID` تعریف شود؛ شناسه‌های پلتفرم با Customer_ID یکی فرض نشوند؛ کلید lookup، uniqueness، collision، missing/ambiguous binding و merge/non-merge policy تعیین شوند؛ unknown یا چند نگاشت متعارض fail-closed شود؛ دو مشتری هم‌نام یا یک user ID در دو کسب‌وکار/کانال history مشترک نگیرند؛ mock regression برای isolation و idempotency آماده باشد.  
+**Evidence:** قرارداد identity map و نتایج QA-004/QA-005. هیچ شیت یا workflow اصلی تا عبور از DATA-008 تغییر نکند.
+
+### DATA-010 — تثبیت قرارداد خروجی Canonical Customer Context
+**Priority:** MUST / پیش‌نیاز adapter و یکپارچه‌سازی Phase 1.  
+**Status:** OPEN_SCHEMA_RECONCILIATION.  
+**Dependencies:** MEM-001، MEM-002، MEM-003، MEM-005، MEM-006، DATA-006، DATA-009، ID-001.  
+**Acceptance:** دقیقاً یک schema/version canonical انتخاب شود و casing/type/shape هر فیلد ثابت باشد؛ current inbound از history جدا و با ID deduplicate شود؛ Recent_Turns فقط تبادل‌های کامل و دارای رکورد منبع را شامل شود؛ rejected context مصرف‌پذیر نباشد؛ missing/null/empty/0/false/unknown/error معانی جدا داشته باشند؛ `Response_Status=sent` فقط با شواهد معتبر lifecycle مجاز باشد و `Delivery_Status` جدا بماند؛ Facts، Insights، Needs، Preferences، evidence class، source refs و زمان/turn provenance از هم تفکیک شوند؛ legacy purchase/service snapshots منبع authoritative event تلقی نشوند؛ shapeهای T-396 و fixtureها پیش از تغییر پیاده‌سازی reconciliation شوند.  
+**Evidence:** schema versioned، examples valid/invalid و assertion suite. هیچ خروجی Gemini به‌تنهایی قرارداد نهایی یا runtime PASS محسوب نشود.
+
+### QA-005 — regression کوچک و اصلاح‌شده برای identity/context/provenance
+**Priority:** MUST / Phase 1 isolated acceptance.  
+**Status:** PLANNED_AFTER_DATA-010.  
+**Dependencies:** DATA-010، ID-001، QA-001، DATA-004، DATA-005، MEM-005، MEM-006.  
+**Acceptance:** یک suite تجمیعی no-I/O شامل (1) cross-business/channel identity collision، (2) business/customer binding مفقود یا مبهم، (3) rejection بدون context قابل مصرف، (4) current inbound خارج از Recent_Turns، (5) پنج turn واقعی که در input هستند و حذف رکورد ناقص واقعی، (6) عدم جعل sent/delivery، (7) Facts در برابر Insight/semantic Needs، (8) preference بدون source turn با evidence_type=unknown، (9) distinctions میان missing/null/empty/0/false/unknown، و (10) snapshot تاریخچهٔ خرید/خدمت غیر authoritative. هر assertion actual output را با expected schema مقایسه کند؛ هر case source fixture/version و cleanup/read-back داشته باشد؛ no live Sheets/CRM/Qdrant/HTTP/caller/sender.  
+**Evidence:** یک execution تجمیعی معتبر، case/assertion totals، outputs و post-run audit؛ این تست contract-only باقی می‌ماند مگر مسیر یکپارچهٔ واقعی با boundary مجاز جداگانه پذیرفته شود.
+
+### PERF-002 — benchmark حجم/مقیاس، مشروط و بدون عدد ساختگی
+**Priority:** CONDITIONAL / نه شرط فعلی Phase 1 تا تعیین حجم هدف.  
+**Status:** DEFERRED_UNTIL_BASELINE_AND_SCOPE.  
+**Dependencies:** DATA-003، QA-001، TOK-001، TOK-003، PERF-001.  
+**Acceptance:** تعداد مشتری/turn/tenant از coverage و performance target به‌دست آید، نه فرض 100–150 مشتری؛ حجم کوچک/معمول/بالا با fixture مصنوعی و اندازه‌گیری token، latency، correctness، error/retry و رفتار isolation مقایسه شود؛ مقدار هدف فقط پس از baseline و تعیین سقف مالک ثبت شود.  
+**Evidence:** benchmark plan/results یا ثبت رسمی deferred. این تسک مجوز ساخت/نوشتن داده در شیت واقعی نیست.
+
+## کنترل مشترک برای Definition of Ready و Definition of Done
+
+پیش از شروع هر تسک پیاده‌سازی، Definition of Ready باید نشان دهد: هدف/priority/fاز، dependencyها، قرارداد ورودی/خروجی، منبع و boundary، positive/negative acceptance، روش اجرای ایزوله، خطرهای I/O، و نیازمندی cleanup مشخص است. Definition of Done نیازمند actual output، business assertions، evidence/version، regression هدفمند، cleanup/read-back و وضعیت blockerهاست. «کد یا سند نوشته شد» و «execution success» به تنهایی پایان تسک نیستند.
+
