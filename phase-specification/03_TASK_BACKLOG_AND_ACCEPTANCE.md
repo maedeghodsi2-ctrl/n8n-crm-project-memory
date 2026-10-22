@@ -1,6 +1,6 @@
 # فهرست تسک‌ها و معیارهای پذیرش فاز
 
-**وضعیت:** BASELINE RECONCILED — اهداف اعلام‌شدهٔ مالک با اسناد و شواهد موجود تطبیق و deduplicate شده‌اند؛ اولویت‌ها/فازها در `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md` متمرکز شده‌اند. اجرای تسک‌ها، نگاشت فیزیکی داده و آماده‌بودن برای release همچنان باز است.  
+**وضعیت:** GOAL/TASK BASELINE RECONCILED — این Backlog اکنون 60 task ID یکتا دارد. نگاشت G1–G19 به اولویت، فاز، dependency، acceptance و وضعیت شواهد در `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md` متمرکز شده و رجیستر کلان در `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md` است. اجرای تسک‌ها، Gate 1 قرارداد منبع/schema و release همچنان باز است.  
 **قاعده:** تسکِ طراحی، تسکِ پیاده‌سازی و تسکِ آزمون جدا ثبت می‌شوند. PASS محدود به دامنهٔ همان تست است.
 
 ## گروه 0 — تثبیت نیازمندی و منبع داده
