@@ -1,3 +1,9 @@
+## گام بعدی read-back: FX-007 و FX-008
+
+- پیام اخیر همان FX-005 و FX-006 را دوباره فرستاد؛ این ردیف‌ها قبلاً در Execution 3122 ممیزی شده‌اند و شاهد تازه نیستند.
+- **پرامپت #34 — [استخراج فقط‌خواندنی FX-007 و FX-008](34_GEMINI_READBACK_FX007_FX008_PROMPT.md):** فقط این دو شناسهٔ دریافت‌نشده را از تب موجود برگردان. هیچ ردیف یا سلولی تغییر نکند.
+- ممیزی فعلی فقط تا FX-006 کامل است؛ شواهد [Execution 3122](../backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json) و گزارش [FX-001 تا FX-006](33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md). هنوز actual-vs-expected runtime test نداریم.
+
 ## وضعیت جاری Fixture Adapter تا FX-006
 
 - **گام بعد:** read-back فقط‌خواندنی FX-007 و FX-008 طبق [پرامپت #31](31_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_BATCH_PROMPT.md)، سپس دو‌تا‌دو‌تا تا FX-018.
