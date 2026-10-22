@@ -234,4 +234,4 @@ Service Indexer draft mEad1xwhDxR63Mmg reads Bale_CRM_Test / Services, builds an
 
 
 ## Current traceability checkpoint (2026-10-21)
-Consolidated goal/status/test/dependency matrix: phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md. T-395 is a scoped contract pass; T-396 execution status remains unverified due n8n internal tool errors. Main workflow and physical Sheet schema remain unchanged.
+Consolidated goal/status/test/dependency matrix: phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md. T-395 is a scoped contract pass. The previous T-396 tool-error note was superseded by verified Execution 3021: 15/15 cases and 41/41 assertions passed in the inactive synthetic no-I/O adapter harness. This remains contract-only evidence; physical Sheet schema and main workflow integration remain unverified. Current Gate 1 source crosswalk is in phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md and phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md.
