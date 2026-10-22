@@ -6,6 +6,8 @@
 
 ## 1. Executive status
 
+**Gate 1 source crosswalk (2026-10-22):** [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md) separates GRAPH-READ, owner-returned GEMINI-REPORT and proposal. [Read-only node constraints](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) identify no-filter first-row business config, User_ID-only state/CRM retrieval, and context projection gaps. These are design blockers; no live reads or edits were performed.
+
 **Completeness audit (2026-10-22):** The full goal-to-task crosswalk, normalized 62-task register, new gap tasks and Definition of Ready/Done are in [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). Eight task additions close the explicit specification gaps: SPEC-002, SCOPE-001, ID-001, CFG-001, ARCH-001, DATA-010, QA-005 and conditional PERF-002. This closes the documentation baseline only; open owner decisions, physical schema/source gaps and all implementation remain open.
 
 The product goal is now consolidated from the owner’s stated requirements and the existing project records. The remaining uncertainty is not whether the system should be generic, answer grounded questions, adapt tone and track customer state; those are confirmed goals. The open questions are primarily physical source/schema reconciliation, exact connector scope for the first handoff, and evidence required to prove the implementation.
