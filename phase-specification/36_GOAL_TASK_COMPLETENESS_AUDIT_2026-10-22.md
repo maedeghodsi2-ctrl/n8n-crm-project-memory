@@ -49,7 +49,7 @@
 | CFG-001 | MUST / Phase 1 config contract | Business-specific locale, tone, currency/unit, supported domains/source and contact policy | DATA-002/006/008, GEN-002, SCOPE-001, SEC-001 | Logical configuration contract and mapping; missing/duplicate config fails closed; no cross-business leakage. |
 | ARCH-001 | MUST / Phase 1 architecture contract | Role boundaries, multi-Agent orchestration, model/provider quota and budget policy | ANS-001, TOK-001/002/003, PERF-001, QA-002, SCOPE-001 | Non-overlapping role contracts, controlled parallelism/fallback, and measured call/turn budget; provider limits verified rather than guessed. |
 
-## 4. Normalized task register (60 unique IDs)
+## 4. Normalized task register (62 unique IDs)
 
 The acceptance detail remains in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`; this compact register standardizes phase/priority/dependency and the current evidence state.
 
@@ -116,6 +116,8 @@ The acceptance detail remains in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`; this compa
 | DATA-010 | Phase 1 / MUST contract | G1, G6, G7, G8 | MEM-001/002/003/005/006, DATA-006/009, ID-001 | Open schema reconciliation |
 | QA-005 | Phase 1 / MUST test | G1, G2, G4, G6, G7, G8 | DATA-010, ID-001, QA-001, DATA-004/005 | Planned after contract freeze |
 | PERF-002 | Conditional benchmark | G9, G19 | DATA-003, QA-001, TOK-001/003, PERF-001 | Deferred until baseline/scope supports a scale test |
+| CFG-001 | Phase 1 / MUST | G1, G3, G4, G10 | DATA-002/006/008, GEN-002, SCOPE-001, SEC-001 | Open config semantics; physical mapping gated on DATA-008. |
+| ARCH-001 | Phase 1 / MUST | G2, G9, G11 | ANS-001, TOK-001/002/003, PERF-001, QA-002, SCOPE-001 | Open multi-agent role/orchestration/measurement contract. |
 
 ## 5. Open owner decisions — recorded, not silently guessed
 
@@ -159,4 +161,4 @@ A task closes only with:
 4. **Remaining scoped answer tests:** finish unique Gate 10, unsupported domain/source contract, context/provenance, and token/latency fallback gaps without rerunning unchanged passes.
 5. **After Phase 1 contract acceptance:** separate Phase 2 and Phase 4 work, then channel-specific rollout and owner handoff.
 
-**Current decision:** goal/task design is now represented by a 60-task backlog and the crosswalk above. We do not begin changing the main workflow while Gate 1 contracts/physical schema are unresolved. This is completion of the plan baseline—not a claim that the product has been implemented or released.
+**Current decision:** goal/task design is now represented by a 62-task backlog and the crosswalk above. We do not begin changing the main workflow while Gate 1 contracts/physical schema are unresolved. This is completion of the plan baseline—not a claim that the product has been implemented or released.
