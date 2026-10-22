@@ -1,6 +1,6 @@
 ## Goal/task completeness baseline and Adapter fixture decision — 2026-10-22
 
-- The full crosswalk is [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md): all 19 listed goals G1–G19 are mapped to existing/new task IDs or explicit conditional/future/undefined statuses; backlog now contains 60 unique task IDs.
+- The full crosswalk is [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md): all 19 listed goals G1–G19 are mapped to existing/new task IDs or explicit conditional/future/undefined statuses; backlog now contains 62 unique task IDs.
 - The new tasks are SPEC-002 (documentation closure gate), SCOPE-001 (approved domain/source capability matrix), ID-001 (identity bridge), DATA-010 (canonical context schema), QA-005 (compact corrected no-I/O regression), and PERF-002 (conditional scale benchmark). None of these design additions claims implementation complete.
 - Adapter fixture static audit: Execution 3125 / `FX-AUDIT-002`, 20 structural assertions (18 pass, 2 fail), 21 findings including 11 blockers, only FX-001…FX-008 available. Evidence: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`. It is not an Adapter runtime test.
 - Decision: stop serial Gemini harvesting of FX-009…FX-018. Use T-396 as the initial contract baseline, settle DATA-010/ID-001 and run only QA-005's corrected gap cases when inputs exist. No repeated fixture read-back is required.
