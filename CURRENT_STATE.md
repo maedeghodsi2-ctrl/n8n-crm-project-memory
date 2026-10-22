@@ -12,6 +12,8 @@
 - Next: finalize non-destructive DATA-008 physical header/field crosswalk and DATA-002/006/007 source-of-truth decisions using existing owner-returned evidence; then reconcile/approve DATA-010/SCOPE-001/ID-001/CFG-001/ARCH-001 and prepare a compact no-I/O QA-005 regression.
 - No original Google Sheet, TEST_ tab, main workflow `bale_crm 2`, caller/sender, Qdrant or Product Indexer was changed or executed by these design updates. Main workflow remains inactive/unpublished.
 
+- Additional Gate 1 findings/crosswalk now published: `phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md` and `phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md`. They document no-filter/first-row business config, User_ID-only Customer_State/CRM lookups, and all source-of-truth uncertainty; neither main graph nor physical Sheets were changed.
+
 ---
 
 ## Checkpoint — Goal/task completeness baseline recorded; implementation entry stays gated (2026-10-22)
@@ -24,7 +26,7 @@
 
 ---
 
-## Checkpoint — Decision to stop repeated Gemini fixture retrieval (Execution 3125, 2026-10-22)
+## Historical checkpoint — Decision to stop repeated Gemini fixture retrieval (Execution 3125, 2026-10-22; superseded by Gate 1 contract drafts below)
 
 - Owner asked whether this amount of back-and-forth is necessary. Decision: **no**. Stop requesting FX-009…FX-018 one pair at a time; eight rows already expose systemic fixture-contract defects. Do not create more repeated retrieval prompts unless a specifically missing test needs one.
 - The audit workflow is `Qa8xMXYYBfOLI4cD`, renamed `CRM — Adapter Fixture FX-001 to FX-008 Integrity Audit (Synthetic, No I/O)`; two nodes; inactive/unpublished; no credentials or external I/O. Latest execution 3125 succeeded. 20 structural assertions: 18 pass, 2 fail (FX-005/006 missing required history input); 21 findings, 11 blockers. Evidence: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`.
@@ -34,7 +36,7 @@
 
 ---
 
-## Checkpoint — Adapter fixture read-back repeated FX-005/006; next is FX-007/008 (2026-10-22)
+## Superseded historical checkpoint — Repeated FX-005/006 read-back (2026-10-22; do not act on this next-step text)
 
 - User's latest message repeats the exact two complete fixture rows `FX-005_FIVE_COMPLETE_RECENT_TURNS` and `FX-006_INCOMPLETE_RECENT_TURN`; no new fixture IDs were delivered. Do not re-run or count them as new evidence.
 - Latest relevant audit remains FX-AUDIT-002 / n8n Execution 3122: harness `Qa8xMXYYBfOLI4cD` (renamed to FX-001–FX-006 audit), inactive/unpublished, 2 nodes, no external I/O. 12/14 structural assertions passed; 15 findings with 9 blockers. Evidence: `backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json`. Findings: `phase-specification/33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md`.
