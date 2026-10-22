@@ -14,118 +14,16 @@
 
 ---
 
-## اقدام بعدی — Gate 1: تثبیت قرارداد داده و هویت، نه Fixtureهای بیشتر (2026-10-22)
+## تصمیمات تاریخیِ اقدام بعدی — غیرقابل اجرا دوباره
 
-فاز «تعریف هدف و تسک» به baseline مستنداتی رسید: 19 هدف G1–G19 به 62 تسک یکتا ردیابی شده‌اند. مرجع: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). این پایان طراحی رجیستر است، نه تأیید اجرای هدف‌ها.
+بخش‌های قبلی مربوط به پرامپت‌های #28 تا #34 و read-back ردیف‌های FX-001 تا FX-008 حذف/جمع‌بندی شده‌اند تا از تکرار رفت‌وبرگشت جلوگیری شود. آن پرامپت‌ها historical evidence هستند، نه اقدام بعدی. تصمیم جاری: FX-009 تا FX-018 را از Gemini به‌صورت تکی جمع نکن؛ از T-396 فقط به‌عنوان نقطهٔ شروع قراردادی استفاده کن، نه schema قطعی.
 
-**گام فنی بعدی، همچنان مستندات/قرارداد و بدون تغییر workflow اصلی:**
-1. **DATA-008/DATA-006:** ابهام فیزیکی headerها و mapping شیت‌های موجود را غیرمخرب روشن کن؛ `Customer_State` با headerهای تکراری نباید با نام هدر تغییر داده یا map شود.
-2. **DATA-002/DATA-007:** منبع حقیقت، freshness و معنای فیلدهای Product/Service/CRM را روی شواهد موجود مشخص کن؛ Qdrant را master فرض نکن.
-3. **SCOPE-001/ID-001:** capability/source matrix دامنه‌ها و نگاشت صریح `Business_ID + Channel/Account + Platform_User_ID → Customer_ID` را تعریف کن.
-4. **DATA-010:** خروجی canonical Context/version را از قرارداد قبلی T-396 انتخاب و تثبیت کن؛ accepted/rejected, current inbound/history, Facts/Insights/Needs/Preferences, source provenance و delivery/response status دقیق شوند.
-5. پس از تثبیت این قراردادها، QA-005 را به‌صورت یک suite تجمیعی no-I/O بساز؛ FX-009…FX-018 را یک‌به‌یک از Gemini درخواست نکن.
-
-مرجع تصمیم کاهش رفت‌وبرگشت: `phase-specification/35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md`. نتایج FX-001…FX-008: Execution 3125، `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`; این static fixture audit است، نه Adapter runtime pass.
-
-**Safety:** `bale_crm 2` و سایر workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند. هیچ شیت، caller/sender، Qdrant یا Product Indexer اجرا/تغییر نکند. پس از تکمیل logical contract و physical mapping، برنامهٔ node-level تغییرات را جدا بساز؛ قبل از آن implementation اصلی شروع نشود.
+- Fixture audit: [Execution 3125](backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json) — 18/20 static structural assertion pass، 21 findings/11 blockers؛ نه Adapter runtime pass.
+- Contract findings: [read-only workflow findings 42](phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) و [source-of-truth crosswalk 43](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md).
+- Decision record: [35 — stop fixture harvesting](phase-specification/35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md).
 
 ---
 
-## تصمیم برای کاهش رفت‌وبرگشت — توقف جمع‌آوری تکی Fixtureهای باقی‌مانده (2026-10-22)
-
-حق با مالک پروژه است: تکرار read-back دو‌ردیفی و ممیزی هر جفت قبل از حل مشکل schema هزینهٔ زیادی داشت. **FX-009 تا FX-018 را دیگر یک‌به‌یک از Gemini مطالبه نکن.** هشت Fixture دریافت‌شده برای شناسایی مشکلات سطح قرارداد کافی‌اند.
-
-آخرین هارنس ممیزی `Qa8xMXYYBfOLI4cD`، Execution **3125**، inactive/unpublished و بدون I/O خارجی:
-- 20 assertion ساختاری؛ 18 پاس، 2 شکست (ورودی تاریخچهٔ FX-005/006 ناقص است).
-- 21 یافته، 11 blocker.
-- شواهد: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`.
-- تصمیم: `phase-specification/35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md`.
-
-**گام بعدی عملی:** از هارنس/قرارداد قبلی T-396 به‌عنوان نقطهٔ شروع استفاده کن؛ schema استاندارد خروجی را یک‌بار مشخص کن و فقط regressionهای واقعاً کم‌پوشش را با fixture مصنوعی اصلاح‌شده و no-I/O تست کن: نگاشت صریح User_ID به Customer_ID و tenant isolation، خروجی non-consumable در rejection، جداسازی Current_Inbound از Recent_Turns، حضور واقعی history rows در ورودی، الزام شواهد برای `Response_Status=sent`، و جداسازی fact/insight/preference provenance. پس از تثبیت قرارداد، مقایسهٔ actual-vs-expected را در یک اجرای تجمیعی انجام بده؛ تست‌های قدیمی PASS را تکرار نکن. فعلاً main workflow را تغییر نده.
-
-Workflow ممیزی `Qa8xMXYYBfOLI4cD` به‌روز شده: نامش و نام trigger به FX-001 تا FX-008 تغییر کرده‌اند؛ 2 نود، inactive/unpublished، بدون credential و I/O خارجی. `bale_crm 2` و مسیرهای caller/sender دست‌نخورده بمانند؛ هیچ Google Sheet، Qdrant یا Product Indexer تغییر/اجرا نشود.
-
----
-
-## اقدام بعدی — read-back مشخص FX-007 و FX-008، پرامپت #34 (2026-10-22)
-
-پیام اخیر دوباره همان دو ردیف `FX-005_FIVE_COMPLETE_RECENT_TURNS` و `FX-006_INCOMPLETE_RECENT_TURN` را فرستاد؛ این‌ها عیناً در ممیزی Execution 3122 لحاظ شده‌اند و دادهٔ تازه‌ای اضافه نکردند. از اجرای دوبارهٔ همان ممیزی خودداری کن.
-
-**گام بعدی:** [پرامپت #34 — استخراج FX-007 و FX-008](phase-specification/34_GEMINI_READBACK_FX007_FX008_PROMPT.md). این درخواست فقط همین دو شناسه را می‌خواهد و صریحاً بازفرستادن FX-005/006 را منع می‌کند. فقط read-back مستقیم از Sheets؛ هیچ سلولی را تغییر نده.
-
-پس از دریافت FX-007/008، جفت‌های FX-009/010، FX-011/012، FX-013/014، FX-015/016 و FX-017/018 را نیز به همین شکل جداگانه دریافت کن. وقتی همهٔ ۱۸ ردیف کامل شدند، قرارداد canonical و شکاف‌های ورودی history/identity/provenance را نهایی کن؛ تا آن زمان actual-vs-expected runtime comparison تأیید نشده است.
-
-آخرین ممیزی مفید: Execution 3122، `FX-AUDIT-002`, 12/14 کنترل ساختاری، 15 یافته از جمله 9 blocker؛ شواهد `backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json`. گزارش تحلیلی `phase-specification/33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md`.
-
-محدودهٔ ایمنی ثابت: workflow ممیزی `Qa8xMXYYBfOLI4cD` inactive/unpublished و بدون I/O خارجی؛ `bale_crm 2` و سایر workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند؛ هیچ شیت اصلی یا TEST_ تغییر نکند؛ no sender, no Qdrant, no Product Indexer.
-
----
-
-## اقدام بعدی — دریافت FX-007 و FX-008 (2026-10-22)
-
-کاربر FX-005 و FX-006 را ارسال کرد. هارنس ایزولهٔ `Qa8xMXYYBfOLI4cD` در Execution **3122** موفق اجرا شد؛ نتیجه: 12/14 کنترل ساختاری پاس و 15 یافته، شامل 9 blocker. این یک ممیزی ساختار/provenance برای Fixtureهاست، نه تست runtime Adapter. شواهد:
-- `backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json`
-- [گزارش بررسی FX-001 تا FX-006](phase-specification/33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md)
-
-یافتهٔ تازهٔ FX-005: پنج Recent Turn موردانتظار TURN_SYN_202–206 و رکورد قدیمی TURN_SYN_201 در هیچ ورودی Fixture موجود نیستند؛ Input_Legacy_Row_JSON فقط User_ID و پیام جاری را دارد. FX-006 هم رکورد ناقص TURN_SYN_301 را در ورودی ندارد، پس حذف آن عملاً قابل آزمون نیست. هر دو Expected_Context_JSON مقدار `Response_Status=sent` دارند بدون شواهد پاسخ. نگاشت صریح User_ID به Customer_ID هم غایب است.
-
-**اقدام مستقیم:** ادامهٔ read-back پرامپت #31 برای دو ردیف بعدی، **FX-007 و FX-008**؛ سپس جفت‌های بعدی تا FX-018. هیچ تغییری در Sheets نده. وقتی ۱۸ ردیف کامل شد، قرارداد schema و ورودی تاریخچه را اصلاح/تصمیم‌گیری کن و بعد comparator no-I/O بساز. فعلاً actual-vs-expected runtime test انجام نشده.
-
-Workflow ممیزی `Qa8xMXYYBfOLI4cD` اکنون با نام FX-001 تا FX-006 ثبت شده، ۲ نود، inactive/unpublished، بدون credential و بدون I/O است. `bale_crm 2` و سایر workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند.
-
----
-
-## اقدام بعدی — تکمیل read-back ردیف‌های Fixture، پرامپت #31 (2026-10-22)
-
-کاربر محتوای واقعی FX-001 تا FX-004 را فرستاد، اما پیام در میانهٔ FX-005 قطع شد؛ بنابراین فقط همین چهار ردیف کامل بررسی شدند. هارنس ایزولهٔ `Qa8xMXYYBfOLI4cD` در Execution **3114** موفق اجرا شد، ولی نتیجه فقط ممیزی قرارداد Fixture است، نه اجرای Adapter. شواهد:
-- `backups/fx_adapter_fixture_partial_audit_execution3114_2026-10-22.json`
-- [یافته‌های ممیزی جزئی](phase-specification/32_PARTIAL_ADAPTER_FIXTURE_CONTRACT_AUDIT_2026-10-22.md)
-
-نتیجه: 8/8 کنترل ساختاری پایه پاس؛ 9 یافته شامل 5 blocker و 4 مورد دیگر. Blockerها: FX-002 و FX-004 با context پر علی‌رغم status ردشده؛ FX-003 با `Response_Status=sent` بدون شواهد؛ خلاصهٔ گزارش با 10 ACCEPTED ولی 13 شناسه؛ و ناسازگاری schema بین expectedهای Gemini و قرارداد قبلی T-396. همچنین current-turn dedupe، تفاوت Customer_ID و User_ID، نبود ردیف decoy برای cross-tenant و منبع Needs/intent نیازمند توجه‌اند.
-
-**اقدام مستقیم:** اجرای [پرامپت #31 — read-back دو ردیفی](phase-specification/31_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_BATCH_PROMPT.md) برای FX-005 و FX-006. پس از آن، با فرمان «ادامهٔ read-back #31»، هر بار دو ردیف بعدی را بگیر تا FX-018. فقط خواندن؛ هیچ شیتی را تغییر نده. بعد از دریافت کامل ۱۸ ردیف، قرارداد canonical و خروجی fail-closed را روشن کن و سپس comparator مستقل no-I/O بساز. هنوز actual-vs-expected runtime test اجرا نشده است.
-
-Workflow ممیزی `Qa8xMXYYBfOLI4cD`، دو نود و inactive/unpublished است. `bale_crm 2` و تمام workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند؛ هیچ شیت، caller/sender، Qdrant یا Product Indexer اجرا/تغییر نکند.
-
----
-
-## اقدام بعدی — read-back واقعی ۱۸ Fixture موجود، پرامپت #30 (2026-10-21)
-
-گزارش Gemini دربارهٔ #29 می‌گوید تب `TEST_Adapter_V1_Fixture_Pack` با ۱۸ ردیف ساخته شده، اما محتوای واقعی سلول‌ها را برنگردانده و اسکریپت CSV هم با `FileNotFoundError` متوقف شده است؛ بنابراین هنوز ورودی/خروجی واقعی قابل اجرا برای harness در دست نیست. این خطای مسیر محلی به‌تنهایی نشانهٔ خرابی Google Sheets نیست. همچنین گزارش می‌گوید ۱۰ مورد `ACCEPTED` اما ۱۳ شناسه را زیر این وضعیت فهرست می‌کند؛ تعداد statusها باید مستقیماً از ۱۸ ردیف خوانده و محاسبه شود.
-
-**اقدام مستقیم:** اجرای [پرامپت #30 — استخراج فقط‌خواندنی ردیف‌های واقعی](phase-specification/30_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_PROMPT.md). Gemini باید همان تب موجود را مستقیم از Google Sheets بخواند و هر ۱۸ ردیف و ۱۷ فیلد را در سه بلوک JSON، بدون خلاصه‌سازی، برگرداند. هیچ شیتی تغییر نکند و هیچ فایل محلی/مسیر فرضی استفاده نشود.
-
-پس از دریافت JSONهای واقعی: اعتبارسنجی ساختاری، ساخت/اجرای harness مستقل no-I/O، مقایسهٔ actual و expected و ثبت شواهد. تا آن مرحله، ۱۸ ردیف و ۱۷/۱۷ validation فقط گزارش Gemini هستند، نه شواهد runtime n8n.
-
-محدودهٔ ایمنی ثابت: هیچ workflow اصلی/caller/sender اجرا یا تغییر نکند؛ `bale_crm 2` inactive/unpublished بماند؛ هیچ شیت اصلی، TEST_ موجود، Qdrant یا Product Indexer تغییر نکند.
-
----
-
-## اقدام بعدی — ساخت بستهٔ دادهٔ قابل اجرای Adapter، پرامپت #29 (2026-10-22)
-
-گزارش پرامپت #28 می‌گوید چهار تب Adapter ساخته و 17 validation PASS شده‌اند، اما در متن برگشتی، ورودی/خروجی JSON واقعیِ هر سناریو موجود نیست؛ پس فعلاً آن را بستهٔ اجرایی برای n8n فرض نکن.
-
-پرامپت **#29** در `phase-specification/29_GEMINI_BUILD_ADAPTER_FIXTURE_PACK_PROMPT.md` از Gemini می‌خواهد فقط یک تب تازه به نام `TEST_Adapter_V1_Fixture_Pack` بسازد و با حداقل 18 fixture کامل پر کند: ورودی legacy مصنوعی، current inbound جدا، scope binding، expected canonical context JSON، expected recent turns، warning/reject و assertionهای قابل بررسی. باید read-back کند و JSON معتبر بودن/شناسه‌ها/ارجاعات/پنج تبادل اخیر را کنترل کند.
-
-هیچ‌یک از 6 تب اصلی یا 13 تب TEST_ فعلی نباید تغییر کنند. داده‌ها باید مصنوعی و مستقل باشند؛ از ردیف‌های اصلی کپی نشود. اجرای workflow یا ادعای PASS اجرایی n8n ممنوع است. بعد از دریافت نتیجه، fixture pack را به یک harness no-I/O منتقل و واقعاً evaluate کن؛ actual و expected را با هم مقایسه کن.
-
-## اقدام بعدی جدید — اجرای پرامپت ساخت Adapter، شمارهٔ #28 (2026-10-22)
-
-این اقدام جایگزین درخواست‌های قبلی برای گزارش‌گیری بیشتر است. پرامپت [28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md](phase-specification/28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md) از Gemini می‌خواهد **چهار تب TEST_ جدید را واقعاً ایجاد و با fixture مصنوعی پر کند**: Field Map، Source Scope، Context Output و Validation. فقط همین چهار نام جدید مجازند؛ تب‌های اصلی و TEST_های قبلی نباید تغییر کنند. هدف این است که قرارداد Adapter، ورودی/خروجی ساختاریافته، پنجرهٔ پنج تبادل و کنترل‌های fail-closed روی دادهٔ مشخص داشته باشیم، نه یک گزارش دیگر.
-
-پس از دریافت نتیجه، شواهد را تطبیق بده و سپس از همان fixture برای گام ایزولهٔ بعدی استفاده کن. هیچ دادهٔ اصلی و هیچ workflow اصلی را تغییر نده.
-
-## اولویت فعلی — بعد از PASS تست C11 (2026-10-22)
-
-**C11 / Execution 3036: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION — 7/7 سناریو، 23/23 assertion.** شواهد: `backups/c11_summary_current_state_rollover_execution3036_2026-10-22.json`. هارنس `BXaRseRPdqNAkfrT` پس از اجرا همچنان inactive/unpublished، دو نود، بدون credential و بدون I/O است.
-
-خروجی C11 تأیید کرد که summary و Current_State فقط پس از delivery confirmed جلو می‌روند؛ failure/unknown/pending جلو نمی‌روند؛ idempotency، tenant scope و provenance کنترل می‌شوند. این فقط تست قراردادی in-memory است و وجود write-path در workflow اصلی یا رفتار شیت را ثابت نمی‌کند. T-391/T-396 را تکرار نکن.
-
-**قدم بعدی:** تکمیل crosswalk منطقی و تصمیم source-of-truth برای `CRM_Final`، `product`، `Services` و تنظیمات کسب‌وکار. `Customer_State` به‌علت ۹ نام هدر تکراری در فهرست گزارش‌شده blocker باقی می‌ماند؛ بدون اصلاح/نوشتن، فقط با رفع ابهام غیرمخرب. هیچ پرامپت Gemini تازه‌ای فعلاً لازم نیست.
-
-هیچ workflow اصلی، caller، sender، Google Sheet، Qdrant یا Indexer اجرا/تغییر داده نشود. `bale_crm 2` باید inactive/unpublished بماند.
-
----
 ## Latest decision — T-390 confirms value of recent conversation context (2026-10-20)
 
 - The owner clarified the purpose of the recent window: preserve conversational continuity for references like “اون یکی” in addition to durable customer memory gathered across the conversation. Keep it; do not remove it.
