@@ -11,6 +11,7 @@
 - The existing documents were strong on feature areas but uneven on metadata: several older task headings have acceptance prose but no local priority/status/dependency. This audit provides a normalized register and cross-document traceability rather than rewriting all 62 task descriptions in-place.
 - Recent Adapter fixtures FX-001–FX-008 exposed specification issues, not a need to harvest all 18 fixtures one pair at a time. The efficient decision is to stop that collection and use T-396 as the contract baseline; see [decision record](35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md) and [audit evidence through FX-008](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json).
 - **No implementation or main-workflow changes are authorized by this document.** The planning baseline is ready to use, but implementation entry remains gated by physical source/schema reconciliation and the applicable owner decisions.
+- Gate 1 supporting documents now include five logical drafts (37–41), [read-only graph/source findings](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) and the [DATA-002/006/007 source-of-truth crosswalk](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md). They identify actual node-selection/scope gaps without changing the main workflow or any Sheet.
 
 ## 2. Goal-to-task coverage
 
