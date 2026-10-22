@@ -75,17 +75,17 @@ E1–E5 همه **BLOCKED_ON_SAFE_CALLER_ISOLATION** هستند. R-276 برای �
 ### Group F — integration
 F1–F6 همگی منتظر آمادگی fixture و مسیر ایزولهٔ مشترک هستند. این‌ها نباید به‌صورت main workflow run یا با callerهای زنده تست شوند. ترتیب پیشنهادی: ابتدا C5/C11 state rollover، بعد C12 delivery-gated persistence، سپس group-level regressions با mockها، و در نهایت F cases.
 
-## 3. اولویت بعدی پس از گزارش پرامپت #26 — mapping و C11
+## 3. وضعیت پس از پرامپت #26 و تست C11
 
-پرامپت **#26** فهرست مرتب هدرها و ۴۷ assertion گزارش‌شده را برگرداند؛ جزئیات در `24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md` و تناقض مهم در `27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md` ثبت است.
+پرامپت **#26** فهرست مرتب هدرها و ۴۷ assertion گزارش‌شده را برگرداند. تناقض مهم: فهرست `Customer_State` شامل ۹ نام هدر تکراری است؛ بنابراین این تب همچنان blocker است و نباید با نام هدر نگاشت یا ویرایش شود.
 
-**تضاد باز:** فهرست `Customer_State` خودش ۹ نام هدر تکراری دارد، درحالی‌که گزارش مدعی صفر هدر تکراری است. بنابراین DATA-008 هنوز از نظر duplicate-header بسته نیست و هیچ نگاشت فیزیکی/تغییر شیتی مجاز نیست.
+**C11 PASS_SCOPED:** Execution 3036 در هارنس مستقل no-I/O، 7/7 سناریو و 23/23 assertion را پاس کرد. آزمون فقط قرارداد in-memory را می‌سنجد؛ رفتار main workflow یا Google Sheets را ثابت نمی‌کند. T-391/T-396 را بی‌دلیل تکرار نکن.
 
-### ترتیب کار بعدی
-1. پیش‌نویس نگاشت منطقی `CRM_Final` و تب‌های اصلی بدون ابهام را تکمیل کن؛ منبع حقیقت یا معنای نامعلوم را حدس نزن. `Customer_State` تا راستی‌آزمایی غیرمخرب، blocker می‌ماند.
-2. سپس C11 را در harness مصنوعی no-I/O برای به‌روزرسانی `Conversation_Summary` و `Current_State` پس از delivery confirmed تست کن؛ شکست/نامشخص/بدون ACK نباید summary را جلو ببرد، provenance و idempotency باید حفظ شود.
-3. T-391 و T-396 پاس‌های قراردادی قبلی‌اند؛ بدون پوشش جدید تکرار نشوند. پرامپت Gemini دیگری لازم نیست.
-4. workflow اصلی، callerها، sender، Google Sheets، Qdrant و Product Indexer اجرا/تغییر داده نشوند.
+### اقدام بعدی
+1. crosswalk منطقی و منبع حقیقت `CRM_Final`، `product`، `Services` و business config را تکمیل کن؛ فیلدهای نامعلوم OPEN بمانند.
+2. `Customer_State` را read-only نگه دار تا duplicate-header conflict غیرمخرب رفع شود.
+3. پس از بستن mapping و source-of-truth، به regressionهای باز جواب‌سیستم ادامه بده. پرامپت Gemini تازه فعلاً لازم نیست.
+4. هیچ main workflow، caller، sender، Sheet، Qdrant یا Product Indexer اجرا/تغییر داده نشود.
 
 ## 4. محدودیت‌های باقی‌ماندهٔ پروژه
 
