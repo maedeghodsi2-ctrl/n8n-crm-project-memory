@@ -20,12 +20,7 @@
 پذیرش: برای هر داده، منبع اصلی تعیین شود: شیت مرجع، تاریخچهٔ تعامل، Qdrant index مشتق‌شده، حافظهٔ مشتق‌شده یا مقدار محاسباتی؛ تعارض، تازگی، مالکیت و سیاست update/reindex مشخص شود.
 
 ### DATA-003 — طراحی بستهٔ دادهٔ مصنوعی یک‌ماهه
-وضعیت: SYNTHETIC_LAYER_AND_QA_REPORTED_PASS_47_OF_47; EVIDENCE_ITEMIZATION_PENDING — گزارش جدید Gemini ۹ تب TEST_، هدرهای دقیقاً منطبق طبق ادعای گزارش و ۴۷/۴۷ بررسی PASS، صفر FAIL و صفر not-checkable را گزارش می‌کند. شمارش ردیف‌ها در گزارش ثبت شده است.  
-محدودیت: فهرست لفظی headerها و جزئیات هر یک از ۴۷ assertion هنوز ارائه نشده؛ بنابراین این وضعیت owner-reported است، نه independent verification.  
-اقدام باقیمانده: exact ordered headers شش تب اصلی و فهرست assertionهای QA را با `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md` دریافت کن.  
-پذیرش نهایی: نگاشت فیزیکی با headerهای واقعی تأیید شود؛ definitions/counts آزمون‌ها قابل بازبینی باشند؛ هرگونه ایراد فقط در TEST_ و با حفظ تب‌های اصلی اصلاح شود.
-
-
+Status: 47/47 QA assertions itemized and reported PASS by Gemini; underlying rows are not independently verified. The 19 scenario assertions over 18 rows are explained by SCN-18 carrying two assertions. However, the report's claim of zero duplicate original headers conflicts with the supplied Customer_State list, which repeats nine names. Do not mark the workbook QA clean until that contradiction is resolved; no original tab may be edited.
 
 ### DATA-001A — رفع تناقض‌های inventory شیت
 وضعیت: CLOSED — تناقض‌های گزارش رفع شد؛ محدودیت پوشش ردیف‌ها ثبت شد  
