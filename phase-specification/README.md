@@ -1,14 +1,15 @@
+## مرجع جاری برنامهٔ کامل هدف‌ها و تسک‌ها — 2026-10-22
+
+- **رجیستر کامل:** [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) — نگاشت G1–G19 به 60 شناسهٔ تسک یکتا، اولویت/وابستگی/معیار پذیرش، تصمیم‌های باز و Definition of Ready/Done.
+- **Backlog جزئیات:** [03_TASK_BACKLOG_AND_ACCEPTANCE.md](03_TASK_BACKLOG_AND_ACCEPTANCE.md). شش تسک تازه: SPEC-002، SCOPE-001، ID-001، DATA-010، QA-005 و PERF-002 مشروط.
+- **گام بعدی:** Gate 1 قرارداد منبع/هدر، identity bridge و schema استاندارد؛ هیچ workflow یا Sheet اصلی تغییر نمی‌کند. از T-396 به‌عنوان baseline استفاده کن و از جمع‌آوری تکی FX-009 تا FX-018 صرف‌نظر کن.
+- **آخرین ممیزی Adapter:** Execution 3125، 18/20 کنترل ساختاری پاس، 21 یافته و 11 blocker؛ [شواهد](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json). این نتیجه runtime PASS نیست.
+
 ## تصمیم فعلی — ساده‌سازی روند تست Adapter
 
 - با دریافت FX-001 تا FX-008، درخواست ردیف‌های باقی‌ماندهٔ Gemini را متوقف کردیم؛ جمع‌آوری ده Fixture دیگر به‌صورت رفت‌وبرگشت‌های جدا، قبل از تثبیت schema ارزش کافی ندارد.
 - **شواهد آخر:** [Execution 3125](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json): 18/20 assertion ساختاری پاس، 21 یافته و 11 blocker؛ تست runtime Adapter نیست.
 - **اقدام بعدی:** [تصمیم استفاده از T-396 به‌عنوان baseline](35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md). ابتدا schema canonical را یک‌بار مشخص کن، سپس فقط regressionهای واقعاً کم‌پوشش را در یک harness no-I/O تجمیع‌شده اجرا کن. هیچ workflow اصلی یا شیتی تغییر نکند.
-
-## گام بعدی read-back: FX-007 و FX-008
-
-- پیام اخیر همان FX-005 و FX-006 را دوباره فرستاد؛ این ردیف‌ها قبلاً در Execution 3122 ممیزی شده‌اند و شاهد تازه نیستند.
-- **پرامپت #34 — [استخراج فقط‌خواندنی FX-007 و FX-008](34_GEMINI_READBACK_FX007_FX008_PROMPT.md):** فقط این دو شناسهٔ دریافت‌نشده را از تب موجود برگردان. هیچ ردیف یا سلولی تغییر نکند.
-- ممیزی فعلی فقط تا FX-006 کامل است؛ شواهد [Execution 3122](../backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json) و گزارش [FX-001 تا FX-006](33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md). هنوز actual-vs-expected runtime test نداریم.
 
 ## وضعیت جاری Fixture Adapter تا FX-006
 
