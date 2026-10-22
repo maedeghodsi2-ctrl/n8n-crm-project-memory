@@ -1,3 +1,9 @@
+## اقدام بعدی جدید — اجرای پرامپت ساخت Adapter، شمارهٔ #28 (2026-10-22)
+
+این اقدام جایگزین درخواست‌های قبلی برای گزارش‌گیری بیشتر است. پرامپت [28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md](phase-specification/28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md) از Gemini می‌خواهد **چهار تب TEST_ جدید را واقعاً ایجاد و با fixture مصنوعی پر کند**: Field Map، Source Scope، Context Output و Validation. فقط همین چهار نام جدید مجازند؛ تب‌های اصلی و TEST_های قبلی نباید تغییر کنند. هدف این است که قرارداد Adapter، ورودی/خروجی ساختاریافته، پنجرهٔ پنج تبادل و کنترل‌های fail-closed روی دادهٔ مشخص داشته باشیم، نه یک گزارش دیگر.
+
+پس از دریافت نتیجه، شواهد را تطبیق بده و سپس از همان fixture برای گام ایزولهٔ بعدی استفاده کن. هیچ دادهٔ اصلی و هیچ workflow اصلی را تغییر نده.
+
 ## اولویت فعلی — بعد از PASS تست C11 (2026-10-22)
 
 **C11 / Execution 3036: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION — 7/7 سناریو، 23/23 assertion.** شواهد: `backups/c11_summary_current_state_rollover_execution3036_2026-10-22.json`. هارنس `BXaRseRPdqNAkfrT` پس از اجرا همچنان inactive/unpublished، دو نود، بدون credential و بدون I/O است.
