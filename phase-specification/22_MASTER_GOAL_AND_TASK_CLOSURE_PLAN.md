@@ -117,13 +117,13 @@ The detailed acceptance statements remain in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`
 | INDEX-001/002 | HIGH OPEN / DEFERRED | T-392 and T-393 are synthetic/copy-only. Active Product Indexer’s fail-open mode gap is not fixed; candidate requires separate authorization and mock-only tests. |
 | AI-CO-001 | PROCESS REQUIREMENT / NOT AN IMPLEMENTATION GATE | Continue recording improvement suggestions and trade-offs without applying unapproved changes. |
 | SPEC-002 | CLOSED_DOCUMENTATION_BASELINE | [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) maps G1–G19 to 62 unique task IDs, records new gaps and defines Ready/Done gates. This is not owner approval or implementation completion. |
-| SCOPE-001 | OPEN_SCOPE_MATRIX | Define approved domain/source/capability matrix before claiming generic coverage; unsupported domains fail closed. |
-| ID-001 | OPEN_CONTRACT | Explicit Business_ID + channel/account + platform-user to Customer_ID bridge; collision and ambiguous mappings must fail closed. |
+| SCOPE-001 | DRAFT_CREATED_PENDING_SOURCE_APPROVAL | [38_SCOPE_001_DOMAIN_SOURCE_CAPABILITY_MATRIX_DRAFT_2026-10-22.md](38_SCOPE_001_DOMAIN_SOURCE_CAPABILITY_MATRIX_DRAFT_2026-10-22.md); approve exact domain/source coverage and freshness limits before enabling. |
+| ID-001 | DRAFT_CREATED_PENDING_MAPPING_SOURCE | [39_ID_001_IDENTITY_BRIDGE_CONTRACT_DRAFT_2026-10-22.md](39_ID_001_IDENTITY_BRIDGE_CONTRACT_DRAFT_2026-10-22.md); physical map source and uniqueness/ownership remain open. |
 | DATA-010 | DRAFT_CREATED_PENDING_CROSSWALK_AND_REVIEW | [37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md](37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md) defines one candidate envelope plus the current-builder compatibility projection. Physical schema, identity mapping, and source-of-truth crosswalk remain open; no implementation was changed. |
 | QA-005 | PLANNED_AFTER_DATA-010 | Small corrected no-I/O regression for identity, rejected-context fail-closed, real history input, current inbound separation, delivery evidence and fact/preference provenance. |
 | PERF-002 | CONDITIONAL_DEFERRED | Scale benchmark only after DATA-003 and baseline justify it; do not treat 100–150 customers as a mandatory minimum. |
-| CFG-001 | OPEN_CONFIG_CONTRACT | Business-level currency/unit, locale, tone, supported domains/source and contact-policy contract is needed beyond selecting a config row. No physical mapping before DATA-008. |
-| ARCH-001 | OPEN_AGENT_CONTRACT_AND_BUDGET | Each specialist role's I/O/evidence, orchestration and provider budget/fallback must be explicit; provider TPM is verified, not hard-coded from a historical number. |
+| CFG-001 | DRAFT_CREATED_PENDING_PHYSICAL_CROSSWALK | [40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md](40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md); physical header mapping and approved config values remain open. |
+| ARCH-001 | DRAFT_CREATED_PENDING_PROVIDER_BASELINE | [41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md](41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md); current provider quotas/turn-level budget measurement remain open. |
 
 ## 4A. Exact-ID completeness supplements
 
