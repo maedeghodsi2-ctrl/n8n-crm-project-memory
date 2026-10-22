@@ -1,7 +1,7 @@
 ## مرجع جاری برنامهٔ کامل هدف‌ها و تسک‌ها — 2026-10-22
 
 - **رجیستر کامل:** [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) — نگاشت G1–G19 به 62 شناسهٔ تسک یکتا، اولویت/وابستگی/معیار پذیرش، تصمیم‌های باز و Definition of Ready/Done.
-- **Backlog جزئیات:** [03_TASK_BACKLOG_AND_ACCEPTANCE.md](03_TASK_BACKLOG_AND_ACCEPTANCE.md). شش تسک تازه: SPEC-002، SCOPE-001، ID-001، CFG-001، ARCH-001، DATA-010، QA-005 و PERF-002 مشروط.
+- **Backlog جزئیات:** [03_TASK_BACKLOG_AND_ACCEPTANCE.md](03_TASK_BACKLOG_AND_ACCEPTANCE.md). هشت تسک تکمیلی: SPEC-002، SCOPE-001، ID-001، CFG-001، ARCH-001، DATA-010، QA-005 و PERF-002 مشروط.
 - **گام بعدی:** Gate 1 قرارداد منبع/هدر، identity bridge و schema استاندارد؛ هیچ workflow یا Sheet اصلی تغییر نمی‌کند. از T-396 به‌عنوان baseline استفاده کن و از جمع‌آوری تکی FX-009 تا FX-018 صرف‌نظر کن.
 - **آخرین ممیزی Adapter:** Execution 3125، 18/20 کنترل ساختاری پاس، 21 یافته و 11 blocker؛ [شواهد](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json). این نتیجه runtime PASS نیست.
 
