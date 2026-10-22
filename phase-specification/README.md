@@ -1,3 +1,10 @@
+## وضعیت جاری Fixture Adapter تا FX-006
+
+- **گام بعد:** read-back فقط‌خواندنی FX-007 و FX-008 طبق [پرامپت #31](31_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_BATCH_PROMPT.md)، سپس دو‌تا‌دو‌تا تا FX-018.
+- **ممیزی اجرای 3122:** [شواهد JSON](../backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json) و [گزارش یافته‌ها](33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md). 12/14 کنترل ساختاری پاس؛ 15 یافته، 9 blocker؛ هنوز تست runtime Adapter نیست.
+- **شکاف اصلی در FX-005/006:** ورودی حاوی تاریخچهٔ لازم برای تست 5-turn یا رکورد ناقص TURN_SYN_301 نیست؛ پس expected history از input قابل تولید/تأیید نیست. `Response_Status=sent` نیز بدون شواهد پاسخ آمده و User_ID به Customer_ID نگاشت نشده است.
+- قرارداد canonical باید با T-396 یکسان‌سازی شود و context rejected نباید برای Agent بعدی مصرف‌پذیر باشد، پیش از آن‌که actual-vs-expected runtime comparator ساخته شود.
+
 ## مرحلهٔ فعلی: استخراج دو ردیفی و ممیزی قرارداد Adapter
 
 - **پرامپت #31 — [read-back دو ردیفی Fixture Pack](31_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_BATCH_PROMPT.md):** فقط FX-005 و FX-006 را از تب موجود، مستقیم و فقط‌خواندنی از Google Sheets برگردان؛ سپس با فرمان «ادامهٔ read-back #31» هر بار دو ردیف بعدی را تا FX-018 بگیر. خروجی ۱۸ ردیف در یک پاسخ قبلاً در FX-005 قطع شد.
