@@ -1,15 +1,12 @@
-## اولویت فعلی — نگاشت schema بر اساس خروجی پرامپت #26 (2026-10-21)
+## اولویت فعلی — بعد از PASS تست C11 (2026-10-22)
 
-پرامپت **#26** اجرا شد و هدرهای مرتب و ۴۷ assertion را برگرداند. گزارش در `24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md` و تناقض مهم در `27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md` ثبت شد.
+**C11 / Execution 3036: PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION — 7/7 سناریو، 23/23 assertion.** شواهد: `backups/c11_summary_current_state_rollover_execution3036_2026-10-22.json`. هارنس `BXaRseRPdqNAkfrT` پس از اجرا همچنان inactive/unpublished، دو نود، بدون credential و بدون I/O است.
 
-**یافتهٔ بازدارنده:** فهرست `Customer_State` خودش ۹ نام هدر تکراری دارد (۱۰ تکرار اضافه)، با وجود اینکه همان گزارش ادعا می‌کند هدر تکراری وجود ندارد. این تب و نگاشت فیزیکی آن را دست‌نخورده نگه دار؛ از روی نام هدر به این ستون‌ها read/write نکن. تناقض را به معنی fail قطعی داده‌ها تعبیر نکن، اما پذیرش ادعای «بدون duplicate» نیز مجاز نیست.
+خروجی C11 تأیید کرد که summary و Current_State فقط پس از delivery confirmed جلو می‌روند؛ failure/unknown/pending جلو نمی‌روند؛ idempotency، tenant scope و provenance کنترل می‌شوند. این فقط تست قراردادی in-memory است و وجود write-path در workflow اصلی یا رفتار شیت را ثابت نمی‌کند. T-391/T-396 را تکرار نکن.
 
-**کار بعدی، بدون درخواست Gemini تازه:**
-1. نگاشت منطقی `CRM_Final` (۴۹ هدر مشخص)، `product`، `Services`، `Business_Config_Master` و `Business Profile` را در سند 14 کامل/بازبینی کن؛ مبهم‌ها را صریحاً OPEN بگذار.
-2. DATA-008 را برای header inventory گزارش‌شده جلو ببر، ولی duplicate-header conflict و تأیید فیزیکی n8n را باز نگه دار. DATA-003 را «۴۷ مورد PASS گزارش‌شده، نه مستقلاً اثبات‌شده» ثبت کن.
-3. سپس C11 را با fixture و harness مصنوعی no-I/O برای roll-forward شدن `Conversation_Summary` و `Current_State` طرح/اجرا کن؛ T-391/T-396 را تکرار نکن.
+**قدم بعدی:** تکمیل crosswalk منطقی و تصمیم source-of-truth برای `CRM_Final`، `product`، `Services` و تنظیمات کسب‌وکار. `Customer_State` به‌علت ۹ نام هدر تکراری در فهرست گزارش‌شده blocker باقی می‌ماند؛ بدون اصلاح/نوشتن، فقط با رفع ابهام غیرمخرب. هیچ پرامپت Gemini تازه‌ای فعلاً لازم نیست.
 
-هیچ Sheet، workflow اصلی، caller، sender، Indexer یا Qdrant نوشته/اجرا نشود. `bale_crm 2` inactive/unpublished می‌ماند.
+هیچ workflow اصلی، caller، sender، Google Sheet، Qdrant یا Indexer اجرا/تغییر داده نشود. `bale_crm 2` باید inactive/unpublished بماند.
 
 ---
 ## Latest decision — T-390 confirms value of recent conversation context (2026-10-20)
