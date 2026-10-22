@@ -1,6 +1,6 @@
 # فهرست تسک‌ها و معیارهای پذیرش فاز
 
-**وضعیت:** GOAL/TASK BASELINE RECONCILED — این Backlog اکنون 60 task ID یکتا دارد. نگاشت G1–G19 به اولویت، فاز، dependency، acceptance و وضعیت شواهد در `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md` متمرکز شده و رجیستر کلان در `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md` است. اجرای تسک‌ها، Gate 1 قرارداد منبع/schema و release همچنان باز است.  
+**وضعیت:** GOAL/TASK BASELINE RECONCILED — این Backlog اکنون 62 task ID یکتا دارد. نگاشت G1–G19 به اولویت، فاز، dependency، acceptance و وضعیت شواهد در `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md` متمرکز شده و رجیستر کلان در `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md` است. اجرای تسک‌ها، Gate 1 قرارداد منبع/schema و release همچنان باز است.  
 **قاعده:** تسکِ طراحی، تسکِ پیاده‌سازی و تسکِ آزمون جدا ثبت می‌شوند. PASS محدود به دامنهٔ همان تست است.
 
 ## گروه 0 — تثبیت نیازمندی و منبع داده
@@ -335,4 +335,20 @@ Acceptance: first determine whether an execution was created; if one exists, ins
 ## کنترل مشترک برای Definition of Ready و Definition of Done
 
 پیش از شروع هر تسک پیاده‌سازی، Definition of Ready باید نشان دهد: هدف/priority/fاز، dependencyها، قرارداد ورودی/خروجی، منبع و boundary، positive/negative acceptance، روش اجرای ایزوله، خطرهای I/O، و نیازمندی cleanup مشخص است. Definition of Done نیازمند actual output، business assertions، evidence/version، regression هدفمند، cleanup/read-back و وضعیت blockerهاست. «کد یا سند نوشته شد» و «execution success» به تنهایی پایان تسک نیستند.
+
+
+
+### CFG-001 — قرارداد معنایی تنظیمات هر کسب‌وکار
+**Priority:** MUST / Phase 1; field-level physical mapping gated by DATA-008.  
+**Status:** OPEN_CONFIG_CONTRACT.  
+**Dependencies:** DATA-002، DATA-006/008، GEN-002، SCOPE-001، SEC-001.  
+**Acceptance:** پیکربندی هر Business_ID یک قرارداد منطقی روشن داشته باشد و فقط فیلدهای لازم/تأییدشده را الزام کند؛ موارد قابل پیکربندی شامل locale/language، لحن پیش‌فرض برند، currency و unit (تومان فقط برای کسب‌وکار/دادهٔ مربوطه، بدون تعمیم به همهٔ کسب‌وکارها)، domainهای مجاز و sourceهایشان، contact/channel restrictions و business policies است. required/optional/unknown هر فیلد تعریف شود؛ نبود/تکرار config یا مقدار ناسازگار fail-closed باشد؛ دادهٔ یک کسب‌وکار به دیگری نشت نکند؛ هیچ مقدار واحد پول/سیاست از نام صنعت یا حدس مدل تولید نشود.  
+**Evidence:** logical config schema, source-to-field crosswalk, and two-business positive/negative contract cases. No live Sheet changes.
+
+### ARCH-001 — قرارداد معماری چند-Agent و بودجهٔ orchestration
+**Priority:** MUST / Phase 1 design.  
+**Status:** OPEN_AGENT_CONTRACT_AND_BUDGET.  
+**Dependencies:** ANS-001، TOK-001/002/003، PERF-001، QA-002، SCOPE-001.  
+**Acceptance:** نقش هر Agent/Workflow تخصصی، ورودی/خروجی، منبع evidence، مسئولیت‌های غیرهمپوشان، timeout/retry، قابلیت parallel vs sequential و نقش نهایی Guard مشخص شود؛ معماری monolithic پاسخ‌ساز پیش‌فرض نشود؛ Agent جدید یا موازی‌سازی تنها با سود قابل اندازه‌گیری اضافه شود؛ مدل/provider از گزینه‌های مجاز و فعلی با کنترل هزینه/کیفیت انتخاب شود. ترجیح ثبت‌شدهٔ مالک برای معماری چند-Agent و Groq تا benchmark بعدی حفظ شود؛ سقف TPM از وضعیت واقعی provider تأیید شود و عدد تاریخی/قدیمی بدون تأیید hard-code نشود؛ fallback هنگام rate-limit/quota/timeout کیفیت/ایمنی را قربانی نکند.  
+**Evidence:** role contract matrix, call graph/projection list, fixed synthetic workload with per-call and total-turn token/latency/quality measures.
 
