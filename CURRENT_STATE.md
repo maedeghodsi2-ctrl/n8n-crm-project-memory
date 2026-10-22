@@ -1,4 +1,14 @@
-## Checkpoint — Gemini reports 47/47 TEST_ QA PASS; original header dump remains next (2026-10-21)
+## Checkpoint — Prompt #26 header inventory returned; Customer_State duplicate-header conflict found (2026-10-21)
+
+- Prompt **#26** returned the ordered header inventory and a 47-item QA ledger. Full reconciliation: `phase-specification/27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md`.
+- Important contradiction: the supplied 58-column `Customer_State` list repeats 9 header names (10 extra occurrences), including `Memory_Version` in positions 29, 30 and 50. Gemini's claim that all original tabs have zero duplicates is therefore not consistent with its own list.
+- Status: DATA-008 = ordered inventory reported; duplicate-header conflict and physical n8n crosswalk still open. DATA-003 = 47 assertions itemized/reported PASS, but underlying row-level values are not independently verified. 19 scenario assertions across 18 rows are explained by two assertions mapped to SCN-18.
+- Continue the draft mapping for `CRM_Final` and unambiguous original catalogs/config tabs. Do not map `Customer_State` by duplicate header name or change any original tab. Then proceed with C11 using a synthetic no-I/O harness. T-391/T-396 are already scoped passes and must not be repeated without new coverage.
+- Safety: no Sheet or workflow was changed in this reconciliation. Main `bale_crm 2` remains inactive/unpublished; no caller, sender, Indexer or Qdrant write path may be run.
+
+---
+
+## Superseded checkpoint — before prompt #26 header report (2026-10-21)
 
 - Owner returned Gemini report for `Bale_CRM_Test`; summarized in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. Gemini reports six original tabs (CRM_Final 49 columns / 6 data rows; Customer_State 58 / 1; product 8 / 20; Services 11 / 50; Business_Config_Master 20 / 1; Business Profile 2 / 10) and nine newly created TEST_ tabs with row counts recorded in the report.
 - Reported synthetic layer: 2 businesses, 8 customers, 24 paired exchanges, 8 products, 8 services/courses, 10 purchases, 8 identity mappings, 18 scenarios and 8 legacy-shaped synthetic rows. Gemini reports all nine TEST_ header checks PASS and 47/47 QA checks PASS (0 FAIL, 0 not-checkable), plus zero blank/duplicate headers in the six original tabs.
