@@ -1,3 +1,7 @@
+## مرحلهٔ بعد: دادهٔ Adapter قابل اجرای واقعی
+
+- **پرامپت #29 — [ساخت Adapter Fixture Pack](29_GEMINI_BUILD_ADAPTER_FIXTURE_PACK_PROMPT.md):** یک تب تازه با حداقل ۱۸ مورد کامل JSON ورودی/خروجی موردانتظار بساز تا بعداً در هارنس n8n قابل اجرا و مقایسه باشد. گزارش تعداد PASS به‌تنهایی کافی نیست.
+
 ## ادامهٔ عملی بعد از ممیزی
 
 - **پرامپت #28 — ساخت fixture واقعی برای Canonical Adapter:** [28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md](28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md). این پرامپت از Gemini می‌خواهد چهار تب TEST_ تازه را ایجاد و پر کند، نه اینکه صرفاً گزارش بدهد. تب‌های اصلی و TEST_های قبلی باید دست‌نخورده بمانند.
