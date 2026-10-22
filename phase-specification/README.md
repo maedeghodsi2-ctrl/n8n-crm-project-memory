@@ -1,3 +1,9 @@
+## تصمیم فعلی — ساده‌سازی روند تست Adapter
+
+- با دریافت FX-001 تا FX-008، درخواست ردیف‌های باقی‌ماندهٔ Gemini را متوقف کردیم؛ جمع‌آوری ده Fixture دیگر به‌صورت رفت‌وبرگشت‌های جدا، قبل از تثبیت schema ارزش کافی ندارد.
+- **شواهد آخر:** [Execution 3125](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json): 18/20 assertion ساختاری پاس، 21 یافته و 11 blocker؛ تست runtime Adapter نیست.
+- **اقدام بعدی:** [تصمیم استفاده از T-396 به‌عنوان baseline](35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md). ابتدا schema canonical را یک‌بار مشخص کن، سپس فقط regressionهای واقعاً کم‌پوشش را در یک harness no-I/O تجمیع‌شده اجرا کن. هیچ workflow اصلی یا شیتی تغییر نکند.
+
 ## گام بعدی read-back: FX-007 و FX-008
 
 - پیام اخیر همان FX-005 و FX-006 را دوباره فرستاد؛ این ردیف‌ها قبلاً در Execution 3122 ممیزی شده‌اند و شاهد تازه نیستند.
