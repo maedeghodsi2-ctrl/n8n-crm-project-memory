@@ -1,3 +1,13 @@
+## Checkpoint — Goal/task completeness baseline recorded; implementation entry stays gated (2026-10-22)
+
+- Owner-directed change: finish the goals and all required tasks before starting main implementation. The goal/task documentation baseline is now consolidated in `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`: G1–G19 crosswalked; backlog contains 60 unique IDs; priorities, phases, dependencies, acceptance and evidence statuses normalized. New tasks: SPEC-002, SCOPE-001, ID-001, DATA-010, QA-005, and conditional PERF-002.
+- This closes the **documentation baseline**, not implementation or release. Gate 1 still blocks main-workflow changes: DATA-008 physical header ambiguity, DATA-006/002/007 source map, DATA-010 canonical Context schema, ID-001 identity bridge and SCOPE-001 approved domain/source matrix.
+- Adapter fixture audit Execution 3125, harness `Qa8xMXYYBfOLI4cD`, now evaluates FX-001…FX-008. Result 18/20 static structural assertions pass, 21 findings / 11 blockers. Evidence: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`. It is not an adapter runtime PASS.
+- Decision: no more serial Gemini read-back of FX-009…FX-018. The first eight expose enough system-level fixture/schema issues; use T-396 as the contract starting point and only build corrected no-I/O QA-005 cases once DATA-010/ID-001 are defined.
+- No main workflow, original Sheet, TEST_ tab, caller/sender, Qdrant or Product Indexer changed. Audit workflow remains inactive/unpublished, 2 nodes, no credentials or external I/O. Main `bale_crm 2` remains untouched/inactive/unpublished.
+
+---
+
 ## Checkpoint — Decision to stop repeated Gemini fixture retrieval (Execution 3125, 2026-10-22)
 
 - Owner asked whether this amount of back-and-forth is necessary. Decision: **no**. Stop requesting FX-009…FX-018 one pair at a time; eight rows already expose systemic fixture-contract defects. Do not create more repeated retrieval prompts unless a specifically missing test needs one.
