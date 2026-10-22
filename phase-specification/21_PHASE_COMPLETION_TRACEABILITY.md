@@ -1,6 +1,16 @@
+## Goal/task completeness baseline and Adapter fixture decision — 2026-10-22
+
+- The full crosswalk is [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md): all 19 listed goals G1–G19 are mapped to existing/new task IDs or explicit conditional/future/undefined statuses; backlog now contains 60 unique task IDs.
+- The new tasks are SPEC-002 (documentation closure gate), SCOPE-001 (approved domain/source capability matrix), ID-001 (identity bridge), DATA-010 (canonical context schema), QA-005 (compact corrected no-I/O regression), and PERF-002 (conditional scale benchmark). None of these design additions claims implementation complete.
+- Adapter fixture static audit: Execution 3125 / `FX-AUDIT-002`, 20 structural assertions (18 pass, 2 fail), 21 findings including 11 blockers, only FX-001…FX-008 available. Evidence: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`. It is not an Adapter runtime test.
+- Decision: stop serial Gemini harvesting of FX-009…FX-018. Use T-396 as the initial contract baseline, settle DATA-010/ID-001 and run only QA-005's corrected gap cases when inputs exist. No repeated fixture read-back is required.
+- Current implementation entry remains gated on Gate 1: DATA-008 non-destructive physical-header ambiguity resolution; DATA-006/002/007 source mapping; DATA-010 canonical schema; ID-001 identity rules; SCOPE-001 domain/source matrix. Main `bale_crm 2`, original Sheets, caller/sender, Qdrant and Product Indexer remain untouched under current constraints.
+
+---
+
 # Phase Completion Traceability — CRM Answer System, Persistence, Multi-business, Phase 2/4
 
-**Updated:** 2026-10-21  
+**Updated:** 2026-10-22  
 **Status:** Working traceability map, not a release-readiness statement.  
 **Purpose:** Keep verified evidence, scoped synthetic passes, implementation gaps, owner actions and release gates in one place. New contract-harness passes must never be counted as live integration passes. The broader goal/task register is `22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md`.
 
