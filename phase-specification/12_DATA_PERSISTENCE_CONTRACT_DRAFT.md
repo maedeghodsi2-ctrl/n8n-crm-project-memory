@@ -130,3 +130,8 @@ The proposed lifecycle was translated into a pure in-memory n8n harness and veri
 - Harness ID 1Qlh7sSD3eaBrbNv remains inactive/unpublished with no external I/O nodes.
 - This is only a model test. It does not pass DATA-004 end-to-end or prove the Google Sheets write path. Main workflow, Phase 2, Phase 4 and live storage were not executed.
 - Compact evidence: backups/crm_persistence_contract_harness_t391_execution3017_2026-10-20.json.
+
+
+## تکمیل ارتباط با Gate 1 — 2026-10-22
+
+قرارداد ساختار ورودی/خروجی Context در پیش‌نویس [37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md](37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md) تعریف شده؛ نگاشت source-of-truth/فیلدها در [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md) و شکاف‌های دقیق گراف در [42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) ثبت شده‌اند. این اسناد، قرارداد منطقی را برای طرح داده و تست ایزوله بهتر می‌کنند؛ هنوز source schema فیزیکی، transaction store، write path و delivery/receipt path را تأیید نمی‌کنند. هیچ tab یا workflow از این طریق تغییر نکرده است.
