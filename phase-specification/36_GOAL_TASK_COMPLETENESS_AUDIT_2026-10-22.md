@@ -7,7 +7,7 @@
 ## 1. Executive findings
 
 - The reconciled goal register contains **19 goals (G1–G19)**. Phase 3 is intentionally undefined, G18 is a future analytics/management candidate unless re-scoped, G16 (SQL alongside Qdrant) is conditional on a benchmark, and the 100–150-customer idea under G19 is not a mandatory fixed dataset size.
-- The backlog now contains **60 unique task IDs**: the existing 54 headings plus six additions made to close discovered specification gaps. Each task remains separate from its completion status; a planned or contract-only pass is not implementation completion.
+- The backlog now contains **62 unique task IDs**: the existing 54 headings plus eight additions made to close discovered specification gaps. Each task remains separate from its completion status; a planned or contract-only pass is not implementation completion.
 - The existing documents were strong on feature areas but uneven on metadata: several older task headings have acceptance prose but no local priority/status/dependency. This audit provides a normalized register and cross-document traceability rather than rewriting all 60 task descriptions in-place.
 - Recent Adapter fixtures FX-001–FX-008 exposed specification issues, not a need to harvest all 18 fixtures one pair at a time. The efficient decision is to stop that collection and use T-396 as the contract baseline; see [decision record](35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md) and [audit evidence through FX-008](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json).
 - **No implementation or main-workflow changes are authorized by this document.** The planning baseline is ready to use, but implementation entry remains gated by physical source/schema reconciliation and the applicable owner decisions.
@@ -16,7 +16,7 @@
 
 | Goal | Required outcome | Task coverage | Coverage status / gate |
 |---|---|---|---|
-| G1 | Generic, multi-business behaviour with no vertical hard-coding or cross-tenant leakage | GEN-001/002/003, ID-001, QA-004/005, SEC-001, DATA-010 | Tasks defined; implementation gap confirmed. Physical mapping precedes main edits. |
+| G1 | Generic, multi-business behaviour with no vertical hard-coding or cross-tenant leakage | GEN-001/002/003, ID-001, CFG-001, QA-004/005, SEC-001, DATA-010 | Tasks defined; implementation gap confirmed. Physical mapping precedes main edits. |
 | G2 | Answer every answerable part from evidence; unknown/error/conflict handled honestly | ANS-001/003/004/006, SCOPE-001, QA-002/005 | Tasks defined; broad integrated acceptance open. |
 | G3 | Correct product/service/approved-domain retrieval; exact filters; empty differs from error | ANS-002/003/004, SCOPE-001, DATA-002/007, RET-001, INDEX-001/002 | Product/Service scoped tests exist; authoritative product source and approved extra-domain source remain unresolved. Indexer risk stays separately deferred. |
 | G4 | Customer-appropriate tone without turning inference into fact | TONE-001, MEM-006, CTX-001, QA-005 | Tasks defined; integrated preference/supersession tests open. |
@@ -24,8 +24,8 @@
 | G6 | Keep durable memory, rolling conversation summary/current state, and recent turns separate | MEM-001–006, CTX-001–003, DATA-010, QA-005 | T-388/T-390 are scoped evidence; projection and rollover integration still open. Baseline window is five completed customer+assistant exchanges; current inbound is separate. |
 | G7 | Consistent turn history/current state, provenance, idempotency and retries | DATA-002/004/005/006/009/010, ID-001, MEM-002–004 | T-391/T-396 are contract-only passes; live persistence path and physical schema remain unverified. |
 | G8 | Never mark an unconfirmed response delivered/sent; reconcile unknown delivery safely | DATA-004/005/010, CHN-001, PH4-003, QA-002/005 | Contract coverage exists; no verified main sender/delivery receipt/write path. |
-| G9 | Balance response quality, actual provider tokens, latency, errors and cost | TOK-001/002/003, PERF-001, PERF-002 (conditional), QA-002 | Selected-call measurements exist; whole-turn baseline and safe fallback remain open. Numeric thresholds must be set from a measured baseline, not invented. |
-| G10 | Channel-neutral core; channel-specific identities, limits and delivery semantics | CHN-001–003, ID-001, SEC-001, QA-005 | Contract must be completed. First-release connector order is an explicit open decision; Telegram/Instagram rollout is staged. |
+| G9 | Balance response quality, actual provider tokens, latency, errors and cost | TOK-001/002/003, PERF-001/002 (conditional for scale), ARCH-001, QA-002 | Selected-call measurements exist; whole-turn baseline and safe fallback remain open. Numeric thresholds must be set from a measured baseline, not invented. |
+| G10 | Channel-neutral core; channel-specific identities, limits and delivery semantics | CHN-001–003, ID-001, CFG-001, SEC-001, QA-005 | Contract must be completed. First-release connector order is an explicit open decision; Telegram/Instagram rollout is staged. |
 | G11 | Repeatable isolated regression and owner-importable handoff | QA-001–005, REL-001/002, SPEC-002 | Fixtures/harnesses exist, but no accepted end-to-end isolated suite or owner handoff package yet. |
 | G12 | Deeper analysis in Phase 2 only after Phase 1 data commit | PH2-001/002/003, DATA-004/005/010 | Inactive partial scaffold; implementation gated on reliable Phase 1 commit. |
 | G13 | Phase 3 not defined by owner | No implementation task intentionally assigned | UNDEFINED / NOT A CURRENT DELIVERABLE. Do not infer scope from numbering. |
@@ -36,7 +36,7 @@
 | G18 | Management analytics, hot leads, Knowledge Gap Finder, Channel Tracker, aggregate objection analysis | Explicit Future register in 01/05/08/22; no release-critical implementation task | Future/candidate scope; only promote an item after explicit scope decision. |
 | G19 | Coherent synthetic one-month dataset and possible scale check | DATA-003, QA-001, PERF-002 (conditional) | Test seed only. 100–150 customers is an option, not a fixed requirement; derive test size from coverage/baseline. |
 
-## 3. Six task additions and why they are necessary
+## 3. Eight task additions and why they are necessary
 
 | New ID | Priority / phase | Purpose | Dependencies | Definition of done |
 |---|---|---|---|---|
@@ -46,6 +46,8 @@
 | DATA-010 | MUST / Phase 1 contract | Freeze one canonical customer-context schema and legacy adapter mapping | MEM-001/002/003/005/006, DATA-006/009, ID-001 | One versioned schema resolves casing/types, arrays vs objects, current inbound vs history, rejected output, provenance, legacy snapshots and delivery semantics. |
 | QA-005 | MUST / Phase 1 isolated regression | Compact corrected regression for the uncovered identity/context/provenance gaps | DATA-010, ID-001, QA-001, DATA-004/005, MEM-005/006 | One no-I/O suite covers identity isolation, fail-closed rejection, current-inbound dedupe, actual history inputs, delivery evidence, Facts/Insights/Needs and unknown preference provenance with actual-vs-expected assertions. |
 | PERF-002 | CONDITIONAL / performance | Scale benchmark without assuming a fixed customer count | DATA-003, QA-001, TOK-001/003, PERF-001 | Benchmark sizes and numeric thresholds derived from baseline and workload; or explicitly remain deferred. Not a Phase 1 entry blocker by itself. |
+| CFG-001 | MUST / Phase 1 config contract | Business-specific locale, tone, currency/unit, supported domains/source and contact policy | DATA-002/006/008, GEN-002, SCOPE-001, SEC-001 | Logical configuration contract and mapping; missing/duplicate config fails closed; no cross-business leakage. |
+| ARCH-001 | MUST / Phase 1 architecture contract | Role boundaries, multi-Agent orchestration, model/provider quota and budget policy | ANS-001, TOK-001/002/003, PERF-001, QA-002, SCOPE-001 | Non-overlapping role contracts, controlled parallelism/fallback, and measured call/turn budget; provider limits verified rather than guessed. |
 
 ## 4. Normalized task register (60 unique IDs)
 
