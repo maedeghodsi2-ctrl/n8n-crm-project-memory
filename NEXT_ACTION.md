@@ -1,3 +1,17 @@
+## اقدام بعدی — دریافت FX-007 و FX-008 (2026-10-22)
+
+کاربر FX-005 و FX-006 را ارسال کرد. هارنس ایزولهٔ `Qa8xMXYYBfOLI4cD` در Execution **3122** موفق اجرا شد؛ نتیجه: 12/14 کنترل ساختاری پاس و 15 یافته، شامل 9 blocker. این یک ممیزی ساختار/provenance برای Fixtureهاست، نه تست runtime Adapter. شواهد:
+- `backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json`
+- [گزارش بررسی FX-001 تا FX-006](phase-specification/33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md)
+
+یافتهٔ تازهٔ FX-005: پنج Recent Turn موردانتظار TURN_SYN_202–206 و رکورد قدیمی TURN_SYN_201 در هیچ ورودی Fixture موجود نیستند؛ Input_Legacy_Row_JSON فقط User_ID و پیام جاری را دارد. FX-006 هم رکورد ناقص TURN_SYN_301 را در ورودی ندارد، پس حذف آن عملاً قابل آزمون نیست. هر دو Expected_Context_JSON مقدار `Response_Status=sent` دارند بدون شواهد پاسخ. نگاشت صریح User_ID به Customer_ID هم غایب است.
+
+**اقدام مستقیم:** ادامهٔ read-back پرامپت #31 برای دو ردیف بعدی، **FX-007 و FX-008**؛ سپس جفت‌های بعدی تا FX-018. هیچ تغییری در Sheets نده. وقتی ۱۸ ردیف کامل شد، قرارداد schema و ورودی تاریخچه را اصلاح/تصمیم‌گیری کن و بعد comparator no-I/O بساز. فعلاً actual-vs-expected runtime test انجام نشده.
+
+Workflow ممیزی `Qa8xMXYYBfOLI4cD` اکنون با نام FX-001 تا FX-006 ثبت شده، ۲ نود، inactive/unpublished، بدون credential و بدون I/O است. `bale_crm 2` و سایر workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند.
+
+---
+
 ## اقدام بعدی — تکمیل read-back ردیف‌های Fixture، پرامپت #31 (2026-10-22)
 
 کاربر محتوای واقعی FX-001 تا FX-004 را فرستاد، اما پیام در میانهٔ FX-005 قطع شد؛ بنابراین فقط همین چهار ردیف کامل بررسی شدند. هارنس ایزولهٔ `Qa8xMXYYBfOLI4cD` در Execution **3114** موفق اجرا شد، ولی نتیجه فقط ممیزی قرارداد Fixture است، نه اجرای Adapter. شواهد:
