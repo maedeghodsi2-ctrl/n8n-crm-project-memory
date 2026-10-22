@@ -111,13 +111,13 @@ The acceptance detail remains in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`; this compa
 | QA-004 | Phase 1 / MUST | G1 | GEN-002/003, ID-001 | T-395 contract pass scoped; main gap remains |
 | DATA-009 | Phase 1 / MUST contract baseline | G6, G7 | DATA-006, DATA-010 | T-396 scoped contract pass; no live Sheet mapping proved |
 | SPEC-002 | Gate 0 / MUST documentation | G1–G19 | SPEC-001 and cross-document audit | CLOSED_DOCUMENTATION_BASELINE; not owner scope approval |
-| SCOPE-001 | Phase 1 / MUST design | G2, G3 | ANS-001, DATA-002/007, GEN-001 | Open pending domain/source capability matrix |
-| ID-001 | Phase 1 / MUST | G1, G7, G8, G10 | DATA-006/008, GEN-002/003, CHN-001, SEC-001 | Open identity-bridge contract |
-| DATA-010 | Phase 1 / MUST contract | G1, G6, G7, G8 | MEM-001/002/003/005/006, DATA-006/009, ID-001 | Draft candidate created; needs source crosswalk and contract review. See 37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md |
+| SCOPE-001 | Phase 1 / MUST design | G2, G3 | ANS-001, DATA-002/007, GEN-001 | Draft created; approved source and first-release domain decisions remain open. See 38_SCOPE_001_DOMAIN_SOURCE_CAPABILITY_MATRIX_DRAFT_2026-10-22.md |
+| ID-001 | Phase 1 / MUST | G1, G7, G8, G10 | DATA-006/008, GEN-002/003, CHN-001, SEC-001 | Draft created; physical map source and mapping approval remain open. See 39_ID_001_IDENTITY_BRIDGE_CONTRACT_DRAFT_2026-10-22.md |
+| DATA-010 | Phase 1 / MUST contract | G1, G6, G7, G8 | MEM-001/002/003/005/006, DATA-006/009, ID-001 | Draft created; physical mapping and output-shape review remain open. See 37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md |
 | QA-005 | Phase 1 / MUST test | G1, G2, G4, G6, G7, G8 | DATA-010, ID-001, QA-001, DATA-004/005 | Planned after contract freeze |
 | PERF-002 | Conditional benchmark | G9, G19 | DATA-003, QA-001, TOK-001/003, PERF-001 | Deferred until baseline/scope supports a scale test |
-| CFG-001 | Phase 1 / MUST | G1, G3, G4, G10 | DATA-002/006/008, GEN-002, SCOPE-001, SEC-001 | Open config semantics; physical mapping gated on DATA-008. |
-| ARCH-001 | Phase 1 / MUST | G2, G9, G11 | ANS-001, TOK-001/002/003, PERF-001, QA-002, SCOPE-001 | Open multi-agent role/orchestration/measurement contract. |
+| CFG-001 | Phase 1 / MUST | G1, G3, G4, G10 | DATA-002/006/008, GEN-002, SCOPE-001, SEC-001 | Logical draft created; exact physical headers and approved per-business values remain open. See 40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md |
+| ARCH-001 | Phase 1 / MUST | G2, G9, G11 | ANS-001, TOK-001/002/003, PERF-001, QA-002, SCOPE-001 | Role/orchestration draft created; provider quota/usage baseline remains open. See 41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md |
 
 ## 5. Open owner decisions — recorded, not silently guessed
 
