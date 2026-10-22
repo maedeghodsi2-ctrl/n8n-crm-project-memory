@@ -1,6 +1,16 @@
+## تکمیل baseline هدف/تسک و تصمیم Adapter fixture — 2026-10-22
+
+- رجیستر جامع در [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) اکنون G1–G19 را به 60 task ID یکتا متصل می‌کند. شش تکمیل‌کنندهٔ task اضافه شده‌اند: SPEC-002، SCOPE-001، ID-001، DATA-010، QA-005 و PERF-002 مشروط.
+- **FX-AUDIT-002 / Execution 3125** یک ممیزی قرارداد static برای FX-001…FX-008 است، نه تست اجرای Adapter: 20 assertion ساختاری، 18 PASS، 2 FAIL، 21 یافته، 11 blocker. مدرک: [fx_adapter_fixture_audit_execution3125_2026-10-22.json](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json).
+- مهم‌ترین gapها: FX-005/006 رکوردهای history موردانتظار را در input ندارند؛ چند Fixture مقدار `Response_Status=sent` بدون evidence دارند؛ rejected Fixtureها context پُر دارند؛ `User_ID` به `Customer_ID` صریح map نشده؛ و schema موردانتظار Gemini با T-396 یکی نیست.
+- **تصمیم برای کاهش زمان:** FX-009…FX-018 را یک‌به‌یک از Gemini جمع نکن. T-396 را baseline قراردادی بگیر، DATA-010 و ID-001 را تثبیت کن و از QA-005 فقط برای regressionهای واقعاً کم‌پوشش و دارای input صحیح استفاده کن.
+- اجرای 3125 روی هارنس no-I/O انجام شد؛ main workflow، Sheets و Product Indexer اجرا یا تغییر نکردند. این نتیجه هیچ PASS جدیدی برای main workflow یا Adapter runtime اضافه نمی‌کند.
+
+---
+
 # ماتریس وضعیت آزمون Phase 1 و قدم بعدی
 
-**وضعیت:** بازبینی اسنادی به‌روزشده در 2026-10-21 — T-391 و T-396 شواهد قراردادی تأییدشده‌اند؛ DATA-008 اکنون پیش‌نیاز قبل از تست تازه است. این ماتریس وضعیت پیاده‌سازی live یا آمادگی release را تأیید نمی‌کند.  
+**وضعیت:** بازبینی اسنادی به‌روزشده در 2026-10-22 — T-391 و T-396 شواهد قراردادی تأییدشده‌اند؛ DATA-008 اکنون پیش‌نیاز قبل از تست تازه است. این ماتریس وضعیت پیاده‌سازی live یا آمادگی release را تأیید نمی‌کند.  
 **هدف:** مشخص‌کردن آنچه قبلاً تست شده، آنچه فقط به‌صورت محدود PASS شده، آنچه هنوز باز است و آنچه به دلیل نبود مسیر ایزوله مسدود است.  
 **قاعده:** PASS_SCOPED فقط برای سناریوی مشخص است؛ به معنی پوشش کل هدف یا آمادگی Production نیست.
 
