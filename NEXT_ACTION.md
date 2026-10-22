@@ -1,3 +1,19 @@
+## تصمیم برای کاهش رفت‌وبرگشت — توقف جمع‌آوری تکی Fixtureهای باقی‌مانده (2026-10-22)
+
+حق با مالک پروژه است: تکرار read-back دو‌ردیفی و ممیزی هر جفت قبل از حل مشکل schema هزینهٔ زیادی داشت. **FX-009 تا FX-018 را دیگر یک‌به‌یک از Gemini مطالبه نکن.** هشت Fixture دریافت‌شده برای شناسایی مشکلات سطح قرارداد کافی‌اند.
+
+آخرین هارنس ممیزی `Qa8xMXYYBfOLI4cD`، Execution **3125**، inactive/unpublished و بدون I/O خارجی:
+- 20 assertion ساختاری؛ 18 پاس، 2 شکست (ورودی تاریخچهٔ FX-005/006 ناقص است).
+- 21 یافته، 11 blocker.
+- شواهد: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`.
+- تصمیم: `phase-specification/35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md`.
+
+**گام بعدی عملی:** از هارنس/قرارداد قبلی T-396 به‌عنوان نقطهٔ شروع استفاده کن؛ schema استاندارد خروجی را یک‌بار مشخص کن و فقط regressionهای واقعاً کم‌پوشش را با fixture مصنوعی اصلاح‌شده و no-I/O تست کن: نگاشت صریح User_ID به Customer_ID و tenant isolation، خروجی non-consumable در rejection، جداسازی Current_Inbound از Recent_Turns، حضور واقعی history rows در ورودی، الزام شواهد برای `Response_Status=sent`، و جداسازی fact/insight/preference provenance. پس از تثبیت قرارداد، مقایسهٔ actual-vs-expected را در یک اجرای تجمیعی انجام بده؛ تست‌های قدیمی PASS را تکرار نکن. فعلاً main workflow را تغییر نده.
+
+Workflow ممیزی `Qa8xMXYYBfOLI4cD` به‌روز شده: نامش و نام trigger به FX-001 تا FX-008 تغییر کرده‌اند؛ 2 نود، inactive/unpublished، بدون credential و I/O خارجی. `bale_crm 2` و مسیرهای caller/sender دست‌نخورده بمانند؛ هیچ Google Sheet، Qdrant یا Product Indexer تغییر/اجرا نشود.
+
+---
+
 ## اقدام بعدی — read-back مشخص FX-007 و FX-008، پرامپت #34 (2026-10-22)
 
 پیام اخیر دوباره همان دو ردیف `FX-005_FIVE_COMPLETE_RECENT_TURNS` و `FX-006_INCOMPLETE_RECENT_TURN` را فرستاد؛ این‌ها عیناً در ممیزی Execution 3122 لحاظ شده‌اند و دادهٔ تازه‌ای اضافه نکردند. از اجرای دوبارهٔ همان ممیزی خودداری کن.
