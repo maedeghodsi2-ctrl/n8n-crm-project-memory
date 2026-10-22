@@ -81,8 +81,8 @@
 - Harness 5yJEHqrfwJHHlVwK post-run read-back: inactive, activeVersionId=null, same version 067ef00a-661b-460c-b85d-da006d056211, 3 Manual Trigger/Code nodes, no external I/O. Execution history contains 3021.
 - Output verified externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
 - Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
-- T-396 only verifies the synthetic legacy-row-to-context adapter; it does not prove physical header order or final mapping. The tab-name/count portion of DATA-008 now has a Gemini report; exact header order and QA aggregates remain pending. The synthetic TEST_ layer is reported created, but needs header-level crosswalk and numeric QA.
-- Next: run phase-specification/18_GEMINI_TAB_RECONCILIATION_PROMPT.md through the Gemini connection and return the report. Do not change any Sheet or main workflow while waiting.
+- T-396 only verifies the synthetic legacy-row-to-context adapter; it does not prove physical header mapping. Prompt #26 subsequently returned an ordered-header inventory, but the supplied Customer_State list contradicts the report's zero-duplicate claim and the physical node-to-column crosswalk remains unverified. DATA-008 current status is `ORDERED_HEADERS_REPORTED; CUSTOMER_STATE_DUPLICATE_HEADER_CONFLICT_OPEN; PHYSICAL_N8N_CROSSWALK_NOT_VERIFIED`.
+- This old follow-up action is superseded. Do not rerun prompt #18/#26 by default; use current `NEXT_ACTION.md` and Gate 1 crosswalk docs 42/43. No original Sheet or main workflow change is implied.
 
 ---
 
