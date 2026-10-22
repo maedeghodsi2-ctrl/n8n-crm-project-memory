@@ -1,3 +1,13 @@
+## Checkpoint — Adapter fixture read-back repeated FX-005/006; next is FX-007/008 (2026-10-22)
+
+- User's latest message repeats the exact two complete fixture rows `FX-005_FIVE_COMPLETE_RECENT_TURNS` and `FX-006_INCOMPLETE_RECENT_TURN`; no new fixture IDs were delivered. Do not re-run or count them as new evidence.
+- Latest relevant audit remains FX-AUDIT-002 / n8n Execution 3122: harness `Qa8xMXYYBfOLI4cD` (renamed to FX-001–FX-006 audit), inactive/unpublished, 2 nodes, no external I/O. 12/14 structural assertions passed; 15 findings with 9 blockers. Evidence: `backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json`. Findings: `phase-specification/33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md`.
+- Prompts #31 was originally fixed to FX-005/006 and invited repetitive retrieval. A targeted **prompt #34** is now available at `phase-specification/34_GEMINI_READBACK_FX007_FX008_PROMPT.md`, and NEXT_ACTION/README point to it. Run only this next, requesting FX-007 and FX-008 directly from the existing Google Sheets tab, read-only.
+- Newest checkpoint after prompt #34 commit. No Google Sheets data changed. No actual-vs-expected adapter runtime comparison has happened. Wait for FX-007/008 output, then continue pairs FX-009/010, FX-011/012, FX-013/014, FX-015/016 and FX-017/018.
+- Safety: `bale_crm 2` and all main workflows remain untouched and inactive/unpublished; no callers/senders, Sheets writes, Qdrant or Product Indexer execution.
+
+---
+
 ## Checkpoint — C11 rollover contract PASS_SCOPED (Execution 3036, 2026-10-22)
 
 - Prompt #26 header report is recorded in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`; the duplicate-header contradiction is detailed in `phase-specification/27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md`. `Customer_State` still lists nine repeated header names; do not map/edit that tab by header name.
