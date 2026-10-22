@@ -1,3 +1,17 @@
+## اقدام بعدی — تکمیل read-back ردیف‌های Fixture، پرامپت #31 (2026-10-22)
+
+کاربر محتوای واقعی FX-001 تا FX-004 را فرستاد، اما پیام در میانهٔ FX-005 قطع شد؛ بنابراین فقط همین چهار ردیف کامل بررسی شدند. هارنس ایزولهٔ `Qa8xMXYYBfOLI4cD` در Execution **3114** موفق اجرا شد، ولی نتیجه فقط ممیزی قرارداد Fixture است، نه اجرای Adapter. شواهد:
+- `backups/fx_adapter_fixture_partial_audit_execution3114_2026-10-22.json`
+- [یافته‌های ممیزی جزئی](phase-specification/32_PARTIAL_ADAPTER_FIXTURE_CONTRACT_AUDIT_2026-10-22.md)
+
+نتیجه: 8/8 کنترل ساختاری پایه پاس؛ 9 یافته شامل 5 blocker و 4 مورد دیگر. Blockerها: FX-002 و FX-004 با context پر علی‌رغم status ردشده؛ FX-003 با `Response_Status=sent` بدون شواهد؛ خلاصهٔ گزارش با 10 ACCEPTED ولی 13 شناسه؛ و ناسازگاری schema بین expectedهای Gemini و قرارداد قبلی T-396. همچنین current-turn dedupe، تفاوت Customer_ID و User_ID، نبود ردیف decoy برای cross-tenant و منبع Needs/intent نیازمند توجه‌اند.
+
+**اقدام مستقیم:** اجرای [پرامپت #31 — read-back دو ردیفی](phase-specification/31_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_BATCH_PROMPT.md) برای FX-005 و FX-006. پس از آن، با فرمان «ادامهٔ read-back #31»، هر بار دو ردیف بعدی را بگیر تا FX-018. فقط خواندن؛ هیچ شیتی را تغییر نده. بعد از دریافت کامل ۱۸ ردیف، قرارداد canonical و خروجی fail-closed را روشن کن و سپس comparator مستقل no-I/O بساز. هنوز actual-vs-expected runtime test اجرا نشده است.
+
+Workflow ممیزی `Qa8xMXYYBfOLI4cD`، دو نود و inactive/unpublished است. `bale_crm 2` و تمام workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند؛ هیچ شیت، caller/sender، Qdrant یا Product Indexer اجرا/تغییر نکند.
+
+---
+
 ## اقدام بعدی — read-back واقعی ۱۸ Fixture موجود، پرامپت #30 (2026-10-21)
 
 گزارش Gemini دربارهٔ #29 می‌گوید تب `TEST_Adapter_V1_Fixture_Pack` با ۱۸ ردیف ساخته شده، اما محتوای واقعی سلول‌ها را برنگردانده و اسکریپت CSV هم با `FileNotFoundError` متوقف شده است؛ بنابراین هنوز ورودی/خروجی واقعی قابل اجرا برای harness در دست نیست. این خطای مسیر محلی به‌تنهایی نشانهٔ خرابی Google Sheets نیست. همچنین گزارش می‌گوید ۱۰ مورد `ACCEPTED` اما ۱۳ شناسه را زیر این وضعیت فهرست می‌کند؛ تعداد statusها باید مستقیماً از ۱۸ ردیف خوانده و محاسبه شود.
