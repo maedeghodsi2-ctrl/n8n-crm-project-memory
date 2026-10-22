@@ -174,3 +174,8 @@ Google Sheets ممکن است برای حجم، race condition یا atomicity م
 
 جزئیات پیشنهادی در [12_DATA_PERSISTENCE_CONTRACT_DRAFT.md](12_DATA_PERSISTENCE_CONTRACT_DRAFT.md) آمده است. ترتیب: inbox/idempotency → response preparation → delivery outcome → confirmation-gated state/summary update → independent persistence retry if the actual delivery was already confirmed. این ترتیب باید در synthetic no-I/O harness آزمایش شود؛ هیچ real sender یا Sheet write برای این تست مجاز نیست.
 
+
+
+## Gate 1 source/schema update — 2026-10-22
+
+The first logical contract drafts are recorded in files 37–41. The evidence-backed read-only constraints and source-to-entity map are now consolidated in [42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) and [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md). Current main graph selects the first unfiltered business-config row, state/CRM lookups are User_ID-only, and Customer_State header ambiguity is unresolved. These findings keep implementation behind Gate 1; no workflow or sheet changes are authorized by this documentation update.
