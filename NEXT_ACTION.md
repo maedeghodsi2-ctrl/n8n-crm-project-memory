@@ -1,3 +1,11 @@
+## اقدام بعدی — ساخت بستهٔ دادهٔ قابل اجرای Adapter، پرامپت #29 (2026-10-22)
+
+گزارش پرامپت #28 می‌گوید چهار تب Adapter ساخته و 17 validation PASS شده‌اند، اما در متن برگشتی، ورودی/خروجی JSON واقعیِ هر سناریو موجود نیست؛ پس فعلاً آن را بستهٔ اجرایی برای n8n فرض نکن.
+
+پرامپت **#29** در `phase-specification/29_GEMINI_BUILD_ADAPTER_FIXTURE_PACK_PROMPT.md` از Gemini می‌خواهد فقط یک تب تازه به نام `TEST_Adapter_V1_Fixture_Pack` بسازد و با حداقل 18 fixture کامل پر کند: ورودی legacy مصنوعی، current inbound جدا، scope binding، expected canonical context JSON، expected recent turns، warning/reject و assertionهای قابل بررسی. باید read-back کند و JSON معتبر بودن/شناسه‌ها/ارجاعات/پنج تبادل اخیر را کنترل کند.
+
+هیچ‌یک از 6 تب اصلی یا 13 تب TEST_ فعلی نباید تغییر کنند. داده‌ها باید مصنوعی و مستقل باشند؛ از ردیف‌های اصلی کپی نشود. اجرای workflow یا ادعای PASS اجرایی n8n ممنوع است. بعد از دریافت نتیجه، fixture pack را به یک harness no-I/O منتقل و واقعاً evaluate کن؛ actual و expected را با هم مقایسه کن.
+
 ## اقدام بعدی جدید — اجرای پرامپت ساخت Adapter، شمارهٔ #28 (2026-10-22)
 
 این اقدام جایگزین درخواست‌های قبلی برای گزارش‌گیری بیشتر است. پرامپت [28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md](phase-specification/28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md) از Gemini می‌خواهد **چهار تب TEST_ جدید را واقعاً ایجاد و با fixture مصنوعی پر کند**: Field Map، Source Scope، Context Output و Validation. فقط همین چهار نام جدید مجازند؛ تب‌های اصلی و TEST_های قبلی نباید تغییر کنند. هدف این است که قرارداد Adapter، ورودی/خروجی ساختاریافته، پنجرهٔ پنج تبادل و کنترل‌های fail-closed روی دادهٔ مشخص داشته باشیم، نه یک گزارش دیگر.
