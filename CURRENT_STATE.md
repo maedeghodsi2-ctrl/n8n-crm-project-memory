@@ -1,3 +1,19 @@
+## Checkpoint — Goal/task plan complete; Gate 1 logical contracts drafted (2026-10-22)
+
+- **Planning baseline:** G1–G19 are mapped to 62 unique task IDs. Validation read-back confirmed 62 backlog headings and 62 normalized-register entries, unique IDs, no missing/extra IDs.
+- **New first-Gate-1 drafts are now present:**
+  - DATA-010 canonical context envelope/compatibility projection: `phase-specification/37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md`.
+  - SCOPE-001 domain/source capability matrix: `phase-specification/38_SCOPE_001_DOMAIN_SOURCE_CAPABILITY_MATRIX_DRAFT_2026-10-22.md`.
+  - ID-001 Business/Channel/Platform identity bridge: `phase-specification/39_ID_001_IDENTITY_BRIDGE_CONTRACT_DRAFT_2026-10-22.md`.
+  - CFG-001 business-specific configuration semantics: `phase-specification/40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md`.
+  - ARCH-001 multi-Agent roles/orchestration/provider budget: `phase-specification/41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md`.
+- These are **logical drafts** and explicitly not approval/implementation. Key current read-only finding: `Build Customer Context` expects flat legacy input types and currently discards canonical Customer_ID, inbound IDs and some provenance in its output; the draft contract records this gap but no main node was changed.
+- Adapter FX-001…FX-008 static contract audit stays scoped to Execution 3125; 18/20 structural assertions pass, 21 findings/11 blockers. It is not adapter runtime evidence. Stop collecting FX-009…FX-018 one-by-one; use T-396 as a baseline only after DATA-010/ID-001 schema alignment.
+- Next: finalize non-destructive DATA-008 physical header/field crosswalk and DATA-002/006/007 source-of-truth decisions using existing owner-returned evidence; then reconcile/approve DATA-010/SCOPE-001/ID-001/CFG-001/ARCH-001 and prepare a compact no-I/O QA-005 regression.
+- No original Google Sheet, TEST_ tab, main workflow `bale_crm 2`, caller/sender, Qdrant or Product Indexer was changed or executed by these design updates. Main workflow remains inactive/unpublished.
+
+---
+
 ## Checkpoint — Goal/task completeness baseline recorded; implementation entry stays gated (2026-10-22)
 
 - Owner-directed change: finish the goals and all required tasks before starting main implementation. The goal/task documentation baseline is now consolidated in `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`: G1–G19 crosswalked; backlog contains 62 unique IDs; priorities, phases, dependencies, acceptance and evidence statuses normalized. New tasks: SPEC-002, SCOPE-001, ID-001, CFG-001, ARCH-001, DATA-010, QA-005, and conditional PERF-002.
