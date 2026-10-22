@@ -1,3 +1,9 @@
+## مرحلهٔ فعلی: استخراج دو ردیفی و ممیزی قرارداد Adapter
+
+- **پرامپت #31 — [read-back دو ردیفی Fixture Pack](31_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_BATCH_PROMPT.md):** فقط FX-005 و FX-006 را از تب موجود، مستقیم و فقط‌خواندنی از Google Sheets برگردان؛ سپس با فرمان «ادامهٔ read-back #31» هر بار دو ردیف بعدی را تا FX-018 بگیر. خروجی ۱۸ ردیف در یک پاسخ قبلاً در FX-005 قطع شد.
+- **ممیزی جزئی FX-001 تا FX-004:** [گزارش یافته‌ها و blockerها](32_PARTIAL_ADAPTER_FIXTURE_CONTRACT_AUDIT_2026-10-22.md)، شواهد اجرای ایزوله: [Execution 3114](../backups/fx_adapter_fixture_partial_audit_execution3114_2026-10-22.json). این یک fixture-contract audit با no-I/O است، نه تست اجرای Adapter.
+- پیش از actual-vs-expected runtime comparison باید پنج blocker بسته شود: context پر در FX-002/FX-004 با status ردشده؛ `Response_Status=sent` بدون شواهد در FX-003؛ تناقض شمارش ACCEPTED؛ اختلاف قرارداد schema با T-396. موارد دِداپ current inbound، نگاشت User_ID به Customer_ID، ردیف decoy چندمستاجری و منبع‌گذاری intent/needs هم ثبت شده‌اند.
+
 ## مرحلهٔ بعد: استخراج محتوای واقعی Fixture Pack
 
 - **پرامپت #30 — [استخراج فقط‌خواندنی ۱۸ ردیف موجود](30_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_PROMPT.md):** گزارش #29 وجود تب و ۱۸ ردیف را اعلام کرده، اما مقادیر واقعی سلول‌ها را تحویل نداده است. این پرامپت همان تب را مستقیم از Sheets می‌خواند و هر ۱۷ فیلد را در سه آرایهٔ JSON برمی‌گرداند؛ هیچ تغییری در Sheets انجام نمی‌دهد و به مسیر محلی CSV وابسته نیست.
