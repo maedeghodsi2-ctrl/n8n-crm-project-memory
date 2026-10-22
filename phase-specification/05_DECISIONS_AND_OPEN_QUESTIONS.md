@@ -143,3 +143,25 @@
 
 ### Service Indexer detail inspection status
 در 2026-10-21، ابتدا خواندن جزئیات Service Indexer با شناسه mEad1xwhDxR63Mmg خطا داد، اما یک read-only read-back بعدی موفق شد. draft غیرفعال آن به تب Bale_CRM_Test / Services وصل است و پس از Gemini embedding به Qdrant collection services/points می‌نویسد. این فقط مسیر تنظیم‌شده است؛ چون workflow غیرفعال است، دادهٔ زنده یا ingestion موفق تأیید نشده. هیچ اجرای آن انجام نشد.
+
+
+## تکمیل رجیستر هدف/تسک و تصمیم‌های 2026-10-22
+
+| ID | تصمیم/وضعیت | اثر عملی |
+|---|---|---|
+| DEC-034 | رجیستر اسناد، 19 هدف G1–G19 را به 60 task ID یکتا وصل می‌کند. سند جامع: `36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`. این یک baseline مستنداتی است، نه ادعای اجرای نیازمندی‌ها یا تأیید همهٔ scopeها. | برای هدف جدید، ابتدا crosswalk را به‌روزرسانی کن تا تسک تکراری ساخته نشود. |
+| DEC-035 | read-back جفتی Gemini برای FX-001…FX-008 تکرارهای غیرمفید ایجاد کرد و ورودی/expected چند سناریو ناسازگار بود. جمع‌آوری FX-009…FX-018 به‌شکل تکی متوقف شود؛ از T-396 به‌عنوان baseline و QA-005 برای gapهای واقعی استفاده شود. شواهد Execution 3125: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`. | هیچ نیازمندی محصولی فقط به‌دلیل دریافت 18 Fixture گزارش‌شده بسته نمی‌شود؛ برای regression لازم، fixture اصلاح‌شده و مستقل ساخته شود. |
+| DEC-036 | خروجی T-396 و Expected_Context_JSONهای Gemini هنوز قرارداد یکسان ندارند. | DATA-010 باید یک schema/version را قبل از comparison یا implementation تثبیت کند؛ هیچ‌کدام از دو شکل به‌صورت ضمنی مرجع نهایی فرض نشود. |
+| DEC-037 | `Customer_ID` نباید بدون نگاشت صریح با legacy/channel `User_ID` یکی فرض شود. | ID-001 یک نگاشت scopeدار `Business_ID + Channel/Account + Platform_User_ID → Customer_ID` و رفتار fail-closed برای collision/missing/ambiguity لازم دارد. |
+
+### تصمیم‌های scope باز که باید به task مربوطه وصل بمانند
+
+- **Domain scope Phase 1:** به SCOPE-001 وصل است. baseline پیشنهادی product، service، business config/rules و customer/CRM context از منبع approved است؛ technical/general knowledge تنها با منبع و رفتار مجاز مشخص. ادعای پشتیبانی از همهٔ دامنه‌ها بدون source/contract ممنوع است.
+- **اولین کانال release:** CHN-001 قرارداد MUST است؛ ترتیب live rollout برای Telegram/Instagram یا کانال‌های بعدی هنوز OPEN و هر اتصال واقعی نیازمند acceptance/authorization اختصاصی است.
+- **Physical schema/source-of-truth:** DATA-008، DATA-006، DATA-002، DATA-007 و DATA-010 موانع Gate 1 هستند. تب Customer_State را با هدر تکراری map/edit نکن.
+- **SLO عددی:** latency/token/cost پس از baseline اندازه‌گیری‌شده تعریف شود؛ عدد هدف از خود ساخته نشود.
+- **Phase 3:** همچنان تعریف‌نشده.
+- **SQL:** فقط با benchmark ثابت و source ساختاریافتهٔ معتبر؛ Conditional.
+- **100–150 مشتری:** ایدهٔ اندازه‌گیری است، نه حداقل dataset اجباری؛ PERF-002 مشروط است.
+- **Phase 2/4:** taskها تعریف شده‌اند، ولی Gate مستقل و dependency خودشان را دارند؛ sender واقعی خاموش می‌ماند.
+
