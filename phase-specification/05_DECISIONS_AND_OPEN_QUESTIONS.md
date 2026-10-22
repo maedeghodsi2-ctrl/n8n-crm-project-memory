@@ -149,7 +149,7 @@
 
 | ID | تصمیم/وضعیت | اثر عملی |
 |---|---|---|
-| DEC-034 | رجیستر اسناد، 19 هدف G1–G19 را به 60 task ID یکتا وصل می‌کند. سند جامع: `36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`. این یک baseline مستنداتی است، نه ادعای اجرای نیازمندی‌ها یا تأیید همهٔ scopeها. | برای هدف جدید، ابتدا crosswalk را به‌روزرسانی کن تا تسک تکراری ساخته نشود. |
+| DEC-034 | رجیستر اسناد، 19 هدف G1–G19 را به 62 task ID یکتا وصل می‌کند. سند جامع: `36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`. این یک baseline مستنداتی است، نه ادعای اجرای نیازمندی‌ها یا تأیید همهٔ scopeها. | برای هدف جدید، ابتدا crosswalk را به‌روزرسانی کن تا تسک تکراری ساخته نشود. |
 | DEC-035 | read-back جفتی Gemini برای FX-001…FX-008 تکرارهای غیرمفید ایجاد کرد و ورودی/expected چند سناریو ناسازگار بود. جمع‌آوری FX-009…FX-018 به‌شکل تکی متوقف شود؛ از T-396 به‌عنوان baseline و QA-005 برای gapهای واقعی استفاده شود. شواهد Execution 3125: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`. | هیچ نیازمندی محصولی فقط به‌دلیل دریافت 18 Fixture گزارش‌شده بسته نمی‌شود؛ برای regression لازم، fixture اصلاح‌شده و مستقل ساخته شود. |
 | DEC-036 | خروجی T-396 و Expected_Context_JSONهای Gemini هنوز قرارداد یکسان ندارند. | DATA-010 باید یک schema/version را قبل از comparison یا implementation تثبیت کند؛ هیچ‌کدام از دو شکل به‌صورت ضمنی مرجع نهایی فرض نشود. |
 | DEC-037 | `Customer_ID` نباید بدون نگاشت صریح با legacy/channel `User_ID` یکی فرض شود. | ID-001 یک نگاشت scopeدار `Business_ID + Channel/Account + Platform_User_ID → Customer_ID` و رفتار fail-closed برای collision/missing/ambiguity لازم دارد. |
@@ -164,4 +164,9 @@
 - **SQL:** فقط با benchmark ثابت و source ساختاریافتهٔ معتبر؛ Conditional.
 - **100–150 مشتری:** ایدهٔ اندازه‌گیری است، نه حداقل dataset اجباری؛ PERF-002 مشروط است.
 - **Phase 2/4:** taskها تعریف شده‌اند، ولی Gate مستقل و dependency خودشان را دارند؛ sender واقعی خاموش می‌ماند.
+
+
+
+| DEC-038 | قرارداد انتخاب config صرفاً lookup کردن Business_ID نیست؛ semantics فیلدهای کسب‌وکار (locale/tone، currency/unit، domain/source allowlist و تماس/کانال) باید مستقل تعریف شود. | ثبت در CFG-001؛ OPEN تا قرارداد منطقی و mapping |
+| DEC-039 | معماری چند-Agent باید نقش‌ها، I/O، evidence، parallelism، مدل/provider budget و fallback را مشخص کند؛ عدد محدودیت provider از وضعیت فعلی تأیید شود، نه از مقدار تاریخی. | ثبت در ARCH-001؛ OPEN تا قرارداد و benchmark |
 
