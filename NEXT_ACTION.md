@@ -1,3 +1,20 @@
+## اقدام بعدی — Gate 1: تثبیت قرارداد داده و هویت، نه Fixtureهای بیشتر (2026-10-22)
+
+فاز «تعریف هدف و تسک» به baseline مستنداتی رسید: 19 هدف G1–G19 به 60 تسک یکتا ردیابی شده‌اند. مرجع: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). این پایان طراحی رجیستر است، نه تأیید اجرای هدف‌ها.
+
+**گام فنی بعدی، همچنان مستندات/قرارداد و بدون تغییر workflow اصلی:**
+1. **DATA-008/DATA-006:** ابهام فیزیکی headerها و mapping شیت‌های موجود را غیرمخرب روشن کن؛ `Customer_State` با headerهای تکراری نباید با نام هدر تغییر داده یا map شود.
+2. **DATA-002/DATA-007:** منبع حقیقت، freshness و معنای فیلدهای Product/Service/CRM را روی شواهد موجود مشخص کن؛ Qdrant را master فرض نکن.
+3. **SCOPE-001/ID-001:** capability/source matrix دامنه‌ها و نگاشت صریح `Business_ID + Channel/Account + Platform_User_ID → Customer_ID` را تعریف کن.
+4. **DATA-010:** خروجی canonical Context/version را از قرارداد قبلی T-396 انتخاب و تثبیت کن؛ accepted/rejected, current inbound/history, Facts/Insights/Needs/Preferences, source provenance و delivery/response status دقیق شوند.
+5. پس از تثبیت این قراردادها، QA-005 را به‌صورت یک suite تجمیعی no-I/O بساز؛ FX-009…FX-018 را یک‌به‌یک از Gemini درخواست نکن.
+
+مرجع تصمیم کاهش رفت‌وبرگشت: `phase-specification/35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md`. نتایج FX-001…FX-008: Execution 3125، `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`; این static fixture audit است، نه Adapter runtime pass.
+
+**Safety:** `bale_crm 2` و سایر workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند. هیچ شیت، caller/sender، Qdrant یا Product Indexer اجرا/تغییر نکند. پس از تکمیل logical contract و physical mapping، برنامهٔ node-level تغییرات را جدا بساز؛ قبل از آن implementation اصلی شروع نشود.
+
+---
+
 ## تصمیم برای کاهش رفت‌وبرگشت — توقف جمع‌آوری تکی Fixtureهای باقی‌مانده (2026-10-22)
 
 حق با مالک پروژه است: تکرار read-back دو‌ردیفی و ممیزی هر جفت قبل از حل مشکل schema هزینهٔ زیادی داشت. **FX-009 تا FX-018 را دیگر یک‌به‌یک از Gemini مطالبه نکن.** هشت Fixture دریافت‌شده برای شناسایی مشکلات سطح قرارداد کافی‌اند.
