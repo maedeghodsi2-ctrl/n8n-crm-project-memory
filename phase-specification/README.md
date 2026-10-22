@@ -1,3 +1,8 @@
+## ادامهٔ عملی بعد از ممیزی
+
+- **پرامپت #28 — ساخت fixture واقعی برای Canonical Adapter:** [28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md](28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md). این پرامپت از Gemini می‌خواهد چهار تب TEST_ تازه را ایجاد و پر کند، نه اینکه صرفاً گزارش بدهد. تب‌های اصلی و TEST_های قبلی باید دست‌نخورده بمانند.
+- یافتهٔ blocker هدرهای تکراری: [27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md](27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md).
+
 # مشخصات مستقل فاز تکمیل CRM هوشمند
 
 **وضعیت:** DRAFT — نیازمندی‌ها و backlog تجمیع شده‌اند؛ نگاشت فیزیکی داده و پذیرش کامل dataset هنوز باز است، بنابراین آمادهٔ تغییر workflow یا شیت عملیاتی نیست.  
