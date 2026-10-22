@@ -100,3 +100,12 @@
 
 ## 7. قرارداد ثبت داده و وضعیت
 قرارداد پیشنهادی Conversation_Log / Customer_State، کلیدهای idempotency، delivery lifecycle، summary rollout، شکست write و معیارهای harness در [12_DATA_PERSISTENCE_CONTRACT_DRAFT.md](12_DATA_PERSISTENCE_CONTRACT_DRAFT.md) آمده است. این یک طرح منطقی است؛ به‌معنی تصویب فیزیکی tabها یا مجوز نوشتن در شیت نیست.
+
+
+## 8. تطبیق نهایی اهداف با تسک‌ها — 2026-10-22
+
+این سند منبع خواسته‌های محصولی مالک باقی می‌ماند؛ رجیستر taskها و اولویت/وابستگی/معیارهای پایان در [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) تجمیع شده است. اکنون ۱۹ هدف G1–G19 به ۶۰ شناسهٔ تسک یکتا وصل شده‌اند. این هم‌ترازی به معنی اجرای هدف‌ها نیست.
+
+شش تسک تکمیلی برای جلوگیری از gaps مشخص شد: SPEC-002 (بستن مستندات)، SCOPE-001 (domain/source capability matrix)، ID-001 (نگاشت هویت مشتری/کانال/کسب‌وکار)، DATA-010 (قرارداد canonical context)، QA-005 (رگرسیون متمرکز و ایزوله)، و PERF-002 (benchmark حجم، مشروط). هر هدف آینده یا تصمیم‌نگرفته همچنان به‌عنوان future/open نگه داشته می‌شود؛ Phase 3 حدس زده نشده و SQL/اندازهٔ دیتاست شرط ثابت تحویل پایه نیست.
+
+هیچ workflow یا Sheetی با این به‌روزرسانی تغییر نکرده است. ترتیب شروع فنی بعد از بسته‌شدن task baseline، Gate 1 و قراردادهای منبع/هویت/schema است؛ پیاده‌سازی main workflow تا آن موقع ممنوع می‌ماند.
