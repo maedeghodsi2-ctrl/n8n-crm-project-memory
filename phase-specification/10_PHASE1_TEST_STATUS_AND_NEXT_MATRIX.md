@@ -75,18 +75,17 @@ E1–E5 همه **BLOCKED_ON_SAFE_CALLER_ISOLATION** هستند. R-276 برای �
 ### Group F — integration
 F1–F6 همگی منتظر آمادگی fixture و مسیر ایزولهٔ مشترک هستند. این‌ها نباید به‌صورت main workflow run یا با callerهای زنده تست شوند. ترتیب پیشنهادی: ابتدا C5/C11 state rollover، بعد C12 delivery-gated persistence، سپس group-level regressions با mockها، و در نهایت F cases.
 
-## 3. اولویت بعدی پس از گزارش QA Gemini — exact header dump پیش از mapping
+## 3. اولویت بعدی پس از گزارش پرامپت #26 — mapping و C11
 
-**وضعیت گزارش جدید:** Gemini گزارش داده که ۹/۹ هدر TEST_ دقیقاً مطابق‌اند و ۴۷/۴۷ کنترل QA پاس شده‌اند. این نتیجه هنوز owner-returned است؛ فهرست لفظی هدرهای شش تب اصلی و تعریف/نام هر assertion از ۴۷ کنترل ارائه نشده است. بنابراین DATA-008 فقط در سطح نام و شمارش تب‌ها پیش رفته و field-level mapping هنوز باز است. T-391 (12/12 case, 48/48 assertions) و T-396 (15/15 case, 41/41 assertions) قبلاً اجرا شده‌اند و نباید بی‌دلیل تکرار شوند.
+پرامپت **#26** فهرست مرتب هدرها و ۴۷ assertion گزارش‌شده را برگرداند؛ جزئیات در `24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md` و تناقض مهم در `27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md` ثبت است.
 
-### اقدام بعدی واحد: exact header dump و QA assertion ledger
-1. پرامپت `26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md` را فقط‌خواندنی اجرا کن.
-2. فهرست دقیق و مرتب headerها را برای شش تب اصلی و هر ۹ تب TEST_ بگیر؛ هیچ مقدار یا متن ردیف اصلی را نمایش نده.
-3. برای scoreboard گزارش‌شدهٔ 47/47، نام و نتیجهٔ هر assertion را بخواه و روشن کن که ۱۹ تست پوشش سناریو چگونه از ۱۸ ردیف Scenario Matrix شمارش شده‌اند.
-4. پس از دریافت، DATA-006/002 را بر اساس headerهای واقعی و منبع حقیقت نهایی کن؛ سپس به C11 summary/state rollover با harness مصنوعی no-I/O برگرد.
-5. main workflow، callerها، Sheets، CRM، Qdrant و Product Indexer را اجرا یا تغییر نده.
+**تضاد باز:** فهرست `Customer_State` خودش ۹ نام هدر تکراری دارد، درحالی‌که گزارش مدعی صفر هدر تکراری است. بنابراین DATA-008 هنوز از نظر duplicate-header بسته نیست و هیچ نگاشت فیزیکی/تغییر شیتی مجاز نیست.
 
-T-391 و T-396 پاس‌های قراردادی‌اند، نه تست persistence واقعی. این بخش اکنون جایگزین برنامهٔ قبلی T-391 شده است.
+### ترتیب کار بعدی
+1. پیش‌نویس نگاشت منطقی `CRM_Final` و تب‌های اصلی بدون ابهام را تکمیل کن؛ منبع حقیقت یا معنای نامعلوم را حدس نزن. `Customer_State` تا راستی‌آزمایی غیرمخرب، blocker می‌ماند.
+2. سپس C11 را در harness مصنوعی no-I/O برای به‌روزرسانی `Conversation_Summary` و `Current_State` پس از delivery confirmed تست کن؛ شکست/نامشخص/بدون ACK نباید summary را جلو ببرد، provenance و idempotency باید حفظ شود.
+3. T-391 و T-396 پاس‌های قراردادی قبلی‌اند؛ بدون پوشش جدید تکرار نشوند. پرامپت Gemini دیگری لازم نیست.
+4. workflow اصلی، callerها، sender، Google Sheets، Qdrant و Product Indexer اجرا/تغییر داده نشوند.
 
 ## 4. محدودیت‌های باقی‌ماندهٔ پروژه
 
