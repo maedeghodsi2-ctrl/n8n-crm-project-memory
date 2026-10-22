@@ -164,9 +164,16 @@
 - **SQL:** فقط با benchmark ثابت و source ساختاریافتهٔ معتبر؛ Conditional.
 - **100–150 مشتری:** ایدهٔ اندازه‌گیری است، نه حداقل dataset اجباری؛ PERF-002 مشروط است.
 - **Phase 2/4:** taskها تعریف شده‌اند، ولی Gate مستقل و dependency خودشان را دارند؛ sender واقعی خاموش می‌ماند.
+ 
+### DEC-038 — Business configuration semantics
+قرارداد تنظیمات کسب‌وکار فقط انتخاب یک ردیف بر اساس Business_ID نیست؛ locale/tone، currency/unit، domain/source allowlist و contact/channel policy باید به‌عنوان semantics مستقل مشخص شوند. پیش‌نویس: [40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md](40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md). وضعیت: DRAFT_CREATED; physical crosswalk remains open.
 
+### DEC-039 — Multi-Agent role/budget contract
+معماری چند-Agent باید role I/O، evidence, parallelism, model/provider budget و fallback را مشخص کند؛ محدودیت provider باید هنگام اندازه‌گیری از وضعیت فعلی تأیید شود، نه از مقدار تاریخی. پیش‌نویس: [41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md](41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md). وضعیت: DRAFT_CREATED; provider baseline remains open.
 
+### DEC-040 — Read-only workflow tenant/config gaps
+بازخوانی read-only نسخهٔ ذخیره‌شدهٔ `bale_crm 2` نشان داد `Load Business Profile` بدون filter می‌خواند و `Build Business Profile` اولین row را می‌گیرد؛ `Identify Business` مقدار `A001` را hard-code می‌کند؛ `Load Customer State` و `CRM Lookup` با `User_ID` تنها فیلتر می‌کنند و business scope را enforce نمی‌کنند؛ `Build Customer Context` در نبود max_turns مقدار 20 می‌گذارد و بخشی از identity/provenance را در projection حذف می‌کند. جزئیات: [42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md). این‌ها design blockers ثبت می‌شوند؛ هیچ workflow/Sheet تغییر نکرده یا اجرا نشده است.
 
-| DEC-038 | قرارداد انتخاب config صرفاً lookup کردن Business_ID نیست؛ semantics فیلدهای کسب‌وکار (locale/tone، currency/unit، domain/source allowlist و تماس/کانال) باید مستقل تعریف شود. | ثبت در CFG-001؛ OPEN تا قرارداد منطقی و mapping |
-| DEC-039 | معماری چند-Agent باید نقش‌ها، I/O، evidence، parallelism، مدل/provider budget و fallback را مشخص کند؛ عدد محدودیت provider از وضعیت فعلی تأیید شود، نه از مقدار تاریخی. | ثبت در ARCH-001؛ OPEN تا قرارداد و benchmark |
+### DEC-041 — Crosswalk before further fixture work
+Source-of-truth, physical headers and identity/scope must be reconciled using [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md). Do not continue serial Gemini fixture harvesting; do not modify original Customer_State while duplicate header ambiguity remains.
 
