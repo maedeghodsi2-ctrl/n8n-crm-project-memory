@@ -1,6 +1,6 @@
 ## اقدام بعدی — Gate 1: crosswalk منبع و header، سپس تثبیت قراردادها (2026-10-22)
 
-فاز تعریف هدف/تسک بسته شده است: **19 هدف، 62 شناسهٔ تسک یکتا و هیچ ID تکراری/جاافتاده در رجیستر جامع**. مرجع: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). اکنون پنج سند Gate 1 ساخته شده‌اند (DATA-010، SCOPE-001، ID-001، CFG-001، ARCH-001؛ فایل‌های 37 تا 41 در پوشهٔ phase-specification). همه draft هستند، نه approval یا اجرای live.
+فاز تعریف هدف/تسک بسته شده است: **19 هدف، 62 شناسهٔ تسک یکتا و هیچ ID تکراری/جاافتاده در رجیستر جامع**. مرجع: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). اکنون پنج قرارداد منطقی و دو crosswalk پشتیبان ساخته شده‌اند: DATA-010، SCOPE-001، ID-001، CFG-001 و ARCH-001 (فایل‌های 37 تا 41)، به‌علاوهٔ [یافته‌های graph فقط‌خواندنی 42](phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) و [crosswalk منبع/فیلد 43](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md). همه draft مستنداتی‌اند، نه approval یا اجرای live.
 
 **گام بعدی مستنداتی، بدون تغییر workflow یا Sheet:**
 1. تکمیل غیرمخرب DATA-008/DATA-006: تطبیق headerهای گزارش‌شده با نگاشت 49 فیلد CRM_Final و قراردادهای node؛ ابهام 9 نام تکراری Customer_State را جدا نگه دار و آن را با حدس یا map-by-name حل نکن.
