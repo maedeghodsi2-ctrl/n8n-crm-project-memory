@@ -6,7 +6,7 @@
 
 ## 1. Executive status
 
-**Completeness audit (2026-10-22):** The full goal-to-task crosswalk, normalized 60-task register, new gap tasks and Definition of Ready/Done are in [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). Eight task additions close the explicit specification gaps: SPEC-002, SCOPE-001, ID-001, CFG-001, ARCH-001, DATA-010, QA-005 and conditional PERF-002. This closes the documentation baseline only; open owner decisions, physical schema/source gaps and all implementation remain open.
+**Completeness audit (2026-10-22):** The full goal-to-task crosswalk, normalized 62-task register, new gap tasks and Definition of Ready/Done are in [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). Eight task additions close the explicit specification gaps: SPEC-002, SCOPE-001, ID-001, CFG-001, ARCH-001, DATA-010, QA-005 and conditional PERF-002. This closes the documentation baseline only; open owner decisions, physical schema/source gaps and all implementation remain open.
 
 The product goal is now consolidated from the owner’s stated requirements and the existing project records. The remaining uncertainty is not whether the system should be generic, answer grounded questions, adapt tone and track customer state; those are confirmed goals. The open questions are primarily physical source/schema reconciliation, exact connector scope for the first handoff, and evidence required to prove the implementation.
 
@@ -223,7 +223,7 @@ Provide sanitized, versioned workflow exports; credential placeholders; environm
 
 ## 7. Next action and owner dependency
 
-The goal/task documentation baseline is now reconciled and tracked in `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`; 60 unique task IDs exist, with unresolved items assigned to explicit tasks or intentional deferrals. Do not continue collecting FX-009–FX-018 from Gemini one pair at a time; FX-001–FX-008 already exposed systemic expected-schema/input defects. Use T-396 as the baseline and proceed in documentation-first order: resolve DATA-008 header ambiguity, complete DATA-006/002/007 source mapping, freeze DATA-010 canonical context and ID-001 identity rules, then define the compact QA-005 suite. No main workflow or original Sheets changes until those gates are satisfied.
+The goal/task documentation baseline is now reconciled and tracked in `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`; 62 unique task IDs exist, with unresolved items assigned to explicit tasks or intentional deferrals. Do not continue collecting FX-009–FX-018 from Gemini one pair at a time; FX-001–FX-008 already exposed systemic expected-schema/input defects. Use T-396 as the baseline and proceed in documentation-first order: resolve DATA-008 header ambiguity, complete DATA-006/002/007 source mapping, freeze DATA-010 canonical context and ID-001 identity rules, then define the compact QA-005 suite. No main workflow or original Sheets changes until those gates are satisfied.
 
 ## 8. Core references
 
