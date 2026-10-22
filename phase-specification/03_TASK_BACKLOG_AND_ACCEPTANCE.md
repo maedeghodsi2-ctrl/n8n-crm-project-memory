@@ -313,7 +313,8 @@ Acceptance: first determine whether an execution was created; if one exists, ins
 
 ### DATA-010 — تثبیت قرارداد خروجی Canonical Customer Context
 **Priority:** MUST / پیش‌نیاز adapter و یکپارچه‌سازی Phase 1.  
-**Status:** OPEN_SCHEMA_RECONCILIATION.  
+**Status:** DRAFT_CREATED_PENDING_CROSSWALK_AND_REVIEW — logical contract candidate now exists; not yet approved or implemented.  
+**Reference:** [37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md](37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md).  
 **Dependencies:** MEM-001، MEM-002، MEM-003، MEM-005، MEM-006، DATA-006، DATA-009، ID-001.  
 **Acceptance:** دقیقاً یک schema/version canonical انتخاب شود و casing/type/shape هر فیلد ثابت باشد؛ current inbound از history جدا و با ID deduplicate شود؛ Recent_Turns فقط تبادل‌های کامل و دارای رکورد منبع را شامل شود؛ rejected context مصرف‌پذیر نباشد؛ missing/null/empty/0/false/unknown/error معانی جدا داشته باشند؛ `Response_Status=sent` فقط با شواهد معتبر lifecycle مجاز باشد و `Delivery_Status` جدا بماند؛ Facts، Insights، Needs، Preferences، evidence class، source refs و زمان/turn provenance از هم تفکیک شوند؛ legacy purchase/service snapshots منبع authoritative event تلقی نشوند؛ shapeهای T-396 و fixtureها پیش از تغییر پیاده‌سازی reconciliation شوند.  
 **Evidence:** schema versioned، examples valid/invalid و assertion suite. هیچ خروجی Gemini به‌تنهایی قرارداد نهایی یا runtime PASS محسوب نشود.
