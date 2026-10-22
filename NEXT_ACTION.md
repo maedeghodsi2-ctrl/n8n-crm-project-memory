@@ -1,3 +1,17 @@
+## اقدام بعدی — read-back مشخص FX-007 و FX-008، پرامپت #34 (2026-10-22)
+
+پیام اخیر دوباره همان دو ردیف `FX-005_FIVE_COMPLETE_RECENT_TURNS` و `FX-006_INCOMPLETE_RECENT_TURN` را فرستاد؛ این‌ها عیناً در ممیزی Execution 3122 لحاظ شده‌اند و دادهٔ تازه‌ای اضافه نکردند. از اجرای دوبارهٔ همان ممیزی خودداری کن.
+
+**گام بعدی:** [پرامپت #34 — استخراج FX-007 و FX-008](phase-specification/34_GEMINI_READBACK_FX007_FX008_PROMPT.md). این درخواست فقط همین دو شناسه را می‌خواهد و صریحاً بازفرستادن FX-005/006 را منع می‌کند. فقط read-back مستقیم از Sheets؛ هیچ سلولی را تغییر نده.
+
+پس از دریافت FX-007/008، جفت‌های FX-009/010، FX-011/012، FX-013/014، FX-015/016 و FX-017/018 را نیز به همین شکل جداگانه دریافت کن. وقتی همهٔ ۱۸ ردیف کامل شدند، قرارداد canonical و شکاف‌های ورودی history/identity/provenance را نهایی کن؛ تا آن زمان actual-vs-expected runtime comparison تأیید نشده است.
+
+آخرین ممیزی مفید: Execution 3122، `FX-AUDIT-002`, 12/14 کنترل ساختاری، 15 یافته از جمله 9 blocker؛ شواهد `backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json`. گزارش تحلیلی `phase-specification/33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md`.
+
+محدودهٔ ایمنی ثابت: workflow ممیزی `Qa8xMXYYBfOLI4cD` inactive/unpublished و بدون I/O خارجی؛ `bale_crm 2` و سایر workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند؛ هیچ شیت اصلی یا TEST_ تغییر نکند؛ no sender, no Qdrant, no Product Indexer.
+
+---
+
 ## اقدام بعدی — دریافت FX-007 و FX-008 (2026-10-22)
 
 کاربر FX-005 و FX-006 را ارسال کرد. هارنس ایزولهٔ `Qa8xMXYYBfOLI4cD` در Execution **3122** موفق اجرا شد؛ نتیجه: 12/14 کنترل ساختاری پاس و 15 یافته، شامل 9 blocker. این یک ممیزی ساختار/provenance برای Fixtureهاست، نه تست runtime Adapter. شواهد:
