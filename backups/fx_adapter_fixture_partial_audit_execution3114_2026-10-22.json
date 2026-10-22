@@ -1,0 +1,100 @@
+{
+  "test_id": "FX-AUDIT-001",
+  "title": "Partial Adapter Fixture Contract Audit — FX-001 to FX-004",
+  "date": "2026-10-22",
+  "n8n_workflow": {
+    "id": "Qa8xMXYYBfOLI4cD",
+    "name": "CRM — Adapter Fixture FX-001 to FX-004 Integrity Audit (Synthetic, No I/O)",
+    "active": false,
+    "published": false,
+    "node_count": 2,
+    "execution_id": "3114",
+    "execution_status": "success",
+    "execution_started_at": "2026-10-22T03:23:01.421Z",
+    "execution_stopped_at": "2026-10-22T03:23:01.444Z"
+  },
+  "scope": {
+    "fixture_rows_received_complete": 4,
+    "fixture_rows_reported_by_gemini": 18,
+    "reviewed_fixture_ids": [
+      "FX-001_BASIC_ACCEPT",
+      "FX-002_NO_BUSINESS_BINDING",
+      "FX-003_CROSS_TENANT_SAME_USER",
+      "FX-004_MISSING_CUSTOMER_ID"
+    ],
+    "no_external_io": true,
+    "live_storage_reads": false,
+    "live_storage_writes": false,
+    "real_delivery": false,
+    "production_adapter_executed": false,
+    "full_18_fixture_json_available": false,
+    "reason_full_pack_unavailable": "The user message was truncated in the middle of FX-005."
+  },
+  "summary": {
+    "structural_assertions": 8,
+    "structural_assertions_passed": 8,
+    "structural_assertions_failed": 0,
+    "findings": 9,
+    "blockers": 5,
+    "other_findings": 4,
+    "full_runtime_comparison_ready": false
+  },
+  "findings": [
+    {
+      "fixture_id": "FX-001_BASIC_ACCEPT",
+      "severity": "implementation_gap",
+      "code": "CURRENT_INBOUND_DEDUP_REQUIRED",
+      "detail": "The source row is a complete exchange with the same Turn_ID and Inbound_Message_ID as Current_Inbound, while expected Recent_Turns is empty. The existing T-396 adapter code does not explicitly filter current inbound IDs from historical Recent_Turns."
+    },
+    {
+      "fixture_id": "FX-001_BASIC_ACCEPT",
+      "severity": "implementation_gap",
+      "code": "IDENTITY_BRIDGE_REQUIRED",
+      "detail": "Canonical Customer_ID CUST_SYN_001 differs from legacy platform User_ID 900001. Preserve both namespaces and use an explicit identity binding; do not substitute one for the other."
+    },
+    {
+      "fixture_id": "FX-002_NO_BUSINESS_BINDING",
+      "severity": "blocker",
+      "code": "REJECT_WITH_POPULATED_CONTEXT",
+      "detail": "Expected status is REJECTED_MISSING_BUSINESS, but Expected_Context_JSON remains populated, including customer and current inbound placeholders. Expected contract should return context=null or a clearly non-consumable rejection envelope."
+    },
+    {
+      "fixture_id": "FX-004_MISSING_CUSTOMER_ID",
+      "severity": "blocker",
+      "code": "REJECT_WITH_POPULATED_CONTEXT",
+      "detail": "Expected status is REJECTED_MISSING_CUSTOMER, but Expected_Context_JSON remains populated, including current inbound and placeholder customer fields. Expected contract should be fail-closed."
+    },
+    {
+      "fixture_id": "FX-003_CROSS_TENANT_SAME_USER",
+      "severity": "blocker",
+      "code": "UNSUPPORTED_SENT_STATUS",
+      "detail": "Expected_Context_JSON sets Response_Status=sent, but the supplied legacy row has no Response_Status, Assistant_Response, or Last_Response_At evidence."
+    },
+    {
+      "fixture_id": "FX-003_CROSS_TENANT_SAME_USER",
+      "severity": "fixture_gap",
+      "code": "TENANT_DECOY_ROW_MISSING",
+      "detail": "Fixture describes a same-ID cross-tenant collision and includes negative assertions, but only one tenant's row is in the supplied input. Add the other-tenant decoy row or a paired fixture to prove isolation."
+    },
+    {
+      "fixture_id": "FX-003_CROSS_TENANT_SAME_USER",
+      "severity": "contract_question",
+      "code": "UNSOURCED_SEMANTIC_DERIVATION",
+      "detail": "Expected Needs=['سرفصل پایتون'] and currentIntent='course_inquiry' are not explicit legacy fields in the supplied row. Clarify whether a separate intent extractor supplies these values; do not attribute them to deterministic mapping without provenance."
+    },
+    {
+      "fixture_id": "FIXTURE_PACK_SUMMARY",
+      "severity": "blocker",
+      "code": "ACCEPTED_COUNT_MISMATCH",
+      "detail": "The Gemini summary reports 10 ACCEPTED but lists 13 IDs."
+    },
+    {
+      "fixture_id": "T-396_VS_CANONICAL_EXPECTED_SCHEMA",
+      "severity": "blocker",
+      "code": "ADAPTER_SCHEMA_CONTRACT_MISMATCH",
+      "detail": "Current T-396 adapter output differs from canonical expected contexts, including business_id/User_ID versus Business_ID/Customer_ID, Preferences object versus expected array, Recent_Turns wrapper versus expected array, and Purchase_History snapshot object versus expected array. Reconcile the contract before a meaningful actual-versus-expected runtime comparison."
+    }
+  ],
+  "next_action": "Obtain the complete FX-005 through FX-018 rows and settle the canonical adapter output shape; then build a separate no-I/O runtime comparator over the complete pack.",
+  "status_label": "PARTIAL_FIXTURE_CONTRACT_AUDIT_NOT_ADAPTER_RUNTIME"
+}
