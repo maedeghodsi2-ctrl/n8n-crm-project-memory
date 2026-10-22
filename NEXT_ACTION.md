@@ -1,18 +1,17 @@
-## اولویت فعلی — دریافت فهرست لفظی headerها و جزئیات ۴۷ کنترل QA (2026-10-21)
+## اولویت فعلی — نگاشت schema بر اساس خروجی پرامپت #26 (2026-10-21)
 
-T-396 اکنون بازیابی و ثبت شد: Execution 3021، 15/15 سناریو و 41/41 assertion موفق. هارنس پس از اجرا غیرفعال و بدون I/O باقی ماند. در ادامه، ماتریس جامع اهداف/تسک‌ها در `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md` ثبت و وضعیت SPEC-001 با این مبنا تطبیق شد؛ این تغییرات مستنداتی‌اند و هیچ workflow یا Sheetی تغییر نکرد. قرارداد adapter، مدیریت provenance، پنج تبادل کامل اخیر و تفاوت values مانند null/empty/unknown/zero/false را در مدل مصنوعی تأیید کرد؛ این نتیجه، وجود تب‌های شیت یا صحت مسیر فیزیکی را اثبات نمی‌کند.
+پرامپت **#26** اجرا شد و هدرهای مرتب و ۴۷ assertion را برگرداند. گزارش در `24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md` و تناقض مهم در `27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md` ثبت شد.
 
-گزارش دوم Gemini اکنون در همان سند ثبت شده است: تمام ۹ تطبیق هدر TEST_ و ۴۷/۴۷ کنترل QA به‌صورت PASS، بدون FAIL یا موارد غیرقابل ارزیابی، گزارش شده‌اند. بااین‌حال نام و ترتیب لفظی headerهای شش تب اصلی و فهرست assertionهای شمارش‌شده ارائه نشده است؛ بنابراین نگاشت فیزیکی هنوز قابل تأیید نیست.
+**یافتهٔ بازدارنده:** فهرست `Customer_State` خودش ۹ نام هدر تکراری دارد (۱۰ تکرار اضافه)، با وجود اینکه همان گزارش ادعا می‌کند هدر تکراری وجود ندارد. این تب و نگاشت فیزیکی آن را دست‌نخورده نگه دار؛ از روی نام هدر به این ستون‌ها read/write نکن. تناقض را به معنی fail قطعی داده‌ها تعبیر نکن، اما پذیرش ادعای «بدون duplicate» نیز مجاز نیست.
 
-اقدام بعدی واحد: فایل `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md` را در Gemini متصل به `Bale_CRM_Test` اجرا کن. این پیگیری فقط‌خواندنی است: نام و ترتیب لفظی headerها را برای شش تب اصلی و ۹ تب TEST_ برمی‌گرداند و assertionهای ۴۷ کنترل QA را موردبه‌مورد نام می‌برد؛ هیچ دادهٔ ردیفی تب اصلی را بازنشر و هیچ تب را ویرایش نمی‌کند. تا پیش از دریافت آن، نگاشت فیزیکی DATA-006/002 را نهایی نکن و هیچ workflow یا شیت اصلی را تغییر نده.
+**کار بعدی، بدون درخواست Gemini تازه:**
+1. نگاشت منطقی `CRM_Final` (۴۹ هدر مشخص)، `product`، `Services`، `Business_Config_Master` و `Business Profile` را در سند 14 کامل/بازبینی کن؛ مبهم‌ها را صریحاً OPEN بگذار.
+2. DATA-008 را برای header inventory گزارش‌شده جلو ببر، ولی duplicate-header conflict و تأیید فیزیکی n8n را باز نگه دار. DATA-003 را «۴۷ مورد PASS گزارش‌شده، نه مستقلاً اثبات‌شده» ثبت کن.
+3. سپس C11 را با fixture و harness مصنوعی no-I/O برای roll-forward شدن `Conversation_Summary` و `Current_State` طرح/اجرا کن؛ T-391/T-396 را تکرار نکن.
 
-- Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
-- DATA-008: INVENTORY_COUNTS_REPORTED; HEADER_ENUMERATION_PENDING. DATA-003: SYNTHETIC_LAYER_AND_QA_REPORTED_PASS_47_OF_47; EVIDENCE_ITEMIZATION_PENDING. نتایج گزارش‌شده را مستقل‌تأییدشده فرض نکن و schema فیزیکی یا write path را حدس نزن.
-- Product Indexer fail-open risk همچنان ثبت‌شده و deferred است؛ هیچ endpoint یا Qdrant PUT اجرا نشود.
-- هیچ workflow اصلی یا Sheet در T-396 اجرا یا تغییر داده نشد.
+هیچ Sheet، workflow اصلی، caller، sender، Indexer یا Qdrant نوشته/اجرا نشود. `bale_crm 2` inactive/unpublished می‌ماند.
 
 ---
-
 ## Latest decision — T-390 confirms value of recent conversation context (2026-10-20)
 
 - The owner clarified the purpose of the recent window: preserve conversational continuity for references like “اون یکی” in addition to durable customer memory gathered across the conversation. Keep it; do not remove it.
