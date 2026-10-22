@@ -1,7 +1,19 @@
+## Latest planning checkpoint — goal/task baseline and Gate 1 contracts (2026-10-22)
+
+**The current planning register contains 19 goals and 62 unique task IDs.** The normalized goal-to-task crosswalk and Definition of Ready/Done are in [phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md); task details remain in [phase-specification/03_TASK_BACKLOG_AND_ACCEPTANCE.md](phase-specification/03_TASK_BACKLOG_AND_ACCEPTANCE.md). Eight task additions are SPEC-002, SCOPE-001, ID-001, CFG-001, ARCH-001, DATA-010, QA-005 and conditional PERF-002. This closes the documentation baseline only; implementation/release is not complete.
+
+Five logical contract drafts exist for DATA-010, SCOPE-001, ID-001, CFG-001 and ARCH-001 (files 37–41 in `phase-specification/`). The directly inspected workflow constraints and physical/logical source crosswalk are in [42 — Read-only workflow/source findings](phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) and [43 — DATA-002/006/007 source crosswalk](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md).
+
+**Decision to reduce repeated fixture work:** do not request FX-009–FX-018 from Gemini one pair at a time. FX-001–FX-008 revealed enough systemic expected-schema, identity, history-input and response-provenance defects. The static fixture audit at [Execution 3125](backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json) is not Adapter runtime evidence.
+
+**Current execution gate:** finish the non-destructive physical header/field and source-of-truth crosswalk (DATA-008/006/002/007), especially the repeated `Customer_State` headers; reconcile/approve the logical contracts; only then build one compact no-I/O QA-005 regression suite. The main workflow, original sheets, callers/senders, Qdrant and Product Indexer remain untouched and inactive/unpublished under the current test boundary.
+
+---
+
 # Answer System Completion Roadmap — Adapter, Customer Context, Token Budget
 
-Updated: 2026-10-20
-Status: planning baseline; a separate inactive contract-only adapter harness has been created and tested. No production retrieval adapter or answer workflow change.
+Updated: 2026-10-22
+Status: planning baseline reconciled with 19 goals / 62 tasks; Gate 1 contracts remain in draft. A separate inactive contract-only adapter harness has been tested. No production retrieval adapter or main answer workflow change.
 
 ## Purpose and counting rule
 
