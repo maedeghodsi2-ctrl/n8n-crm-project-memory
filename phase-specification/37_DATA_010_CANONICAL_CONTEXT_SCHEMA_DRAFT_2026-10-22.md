@@ -16,7 +16,7 @@ The intended logical layers remain separate:
 4. **Provenance and diagnostics:** source refs, evidence class and warnings alongside values, not inferred from free text.
 5. **Lifecycle:** processing, response preparation and delivery are separate.
 
-This is a candidate schema; it becomes approved only after the physical DATA-006/DATA-008 crosswalk, identity contract ID-001, and the owner/domain config scope are reconciled.
+This is a candidate schema; it becomes approved only after the physical DATA-006/DATA-008 crosswalk, identity contract ID-001, and the owner/domain config scope are reconciled. Exact read-only node findings (including lost Customer_ID/inbound IDs, User_ID-only customer_exists logic, and the implicit max-turns default of 20) are documented in [42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md).
 
 ## 2. Top-level adapter result envelope
 
