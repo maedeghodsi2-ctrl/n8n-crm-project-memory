@@ -1,0 +1,92 @@
+{
+  "test_id": "C11",
+  "result": "PASS_SCOPED_IN_MEMORY_CONTRACT_SIMULATION",
+  "workflow": {
+    "id": "BXaRseRPdqNAkfrT",
+    "name": "CRM — C11 Summary and Current State Rollover (Synthetic, No I/O)",
+    "versionId": "871d66e7-21e2-412e-8b60-b70ab23dc3f6",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "nodes": [
+      "Run C11 Rollover Contract Matrix",
+      "Run and Verify C11 Cases"
+    ],
+    "targetProject": "Eren work (personal project)"
+  },
+  "execution": {
+    "id": "3036",
+    "workflowId": "BXaRseRPdqNAkfrT",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-22T02:07:04.488Z",
+    "stoppedAt": "2026-10-22T02:07:04.512Z"
+  },
+  "summary": {
+    "caseCount": 7,
+    "passedCases": 7,
+    "failedCases": 0,
+    "assertionCount": 23,
+    "passedAssertions": 23,
+    "failedAssertions": 0,
+    "allPassed": true
+  },
+  "cases": [
+    {
+      "id": "C11-01_CONFIRMED_ROLLOVER",
+      "result": "PASS",
+      "assertions": 6
+    },
+    {
+      "id": "C11_FAILED_NO_ROLLOVER",
+      "result": "PASS",
+      "assertions": 3
+    },
+    {
+      "id": "C11_UNKNOWN_NO_ROLLOVER",
+      "result": "PASS",
+      "assertions": 3
+    },
+    {
+      "id": "C11_PENDING_NO_ROLLOVER",
+      "result": "PASS",
+      "assertions": 3
+    },
+    {
+      "id": "C11-05_IDEMPOTENCY",
+      "result": "PASS",
+      "assertions": 3
+    },
+    {
+      "id": "C11-06_BUSINESS_SCOPE",
+      "result": "PASS",
+      "assertions": 2
+    },
+    {
+      "id": "C11-07_BAD_PROVENANCE",
+      "result": "PASS",
+      "assertions": 3
+    }
+  ],
+  "verifiedProperties": [
+    "Conversation_Summary and Current_State roll forward only after confirmed delivery with current-turn provenance.",
+    "Old active entities are replaced by the current entities; resolved open questions are removed while unrelated/new ones remain.",
+    "Failed, unknown and pending outcomes do not update committed summary/state or Last_Response_At.",
+    "Duplicate replay is a no-op; version and turn commit are applied once.",
+    "Business_ID and Customer_ID scope state selection.",
+    "A summary patch with mismatched source-turn provenance is rejected."
+  ],
+  "isolation": {
+    "externalIO": false,
+    "realDelivery": false,
+    "liveStorageReads": false,
+    "liveStorageWrites": false,
+    "credentials": false,
+    "postRunReadback": "PASS: workflow remains inactive/unpublished at the same version with the same two-node graph."
+  },
+  "limitations": [
+    "In-memory contract simulation only; does not prove the current main workflow implements summary persistence.",
+    "Does not test Google Sheets row/column mapping, durable storage, response-generation quality, or a real delivery acknowledgement.",
+    "No main workflow, live caller, sender, Sheet, Qdrant or Product Indexer was executed or changed."
+  ]
+}
