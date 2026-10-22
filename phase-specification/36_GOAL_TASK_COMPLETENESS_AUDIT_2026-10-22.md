@@ -57,7 +57,7 @@ The acceptance detail remains in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`; this compa
 |---|---|---|---|---|
 | SPEC-001 | Gate 0 / MUST | G1–G19 | Owner goal sources | Reconciled baseline |
 | DATA-001 | Gate 1 / MUST | G11, G15 | Exact inventory, read-only scope | PARTIAL; full row-quality scan not independently proven |
-| DATA-002 | Gate 1 / MUST | G1, G3, G7, G15 | DATA-007/008/010 | Open; source of truth and field semantics |
+| DATA-002 | Gate 1 / MUST | G1, G3, G7, G15 | DATA-007/008/010 | Draft logical source map in 43; source ownership/freshness/physical semantics still open |
 | DATA-003 | Gate 1 / MUST for fixtures | G11, G19 | DATA-006/008 | QA reported 47/47; source rows/itemized evidence still limited |
 | DATA-001A | Gate 1 / support | G11, G15 | DATA-001 | Closed only for identified inventory contradictions |
 | MEM-001 | Phase 1 / MUST | G6, G7 | DATA-006/008/010 | Draft; canonical field contract |
@@ -101,11 +101,11 @@ The acceptance detail remains in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`; this compa
 | PH4-003 | Phase 4 / MUST before any send | G8, G14 | PH4-002, CHN-001 | Mock consent/dedup/delivery acceptance open |
 | DATA-005 | Phase 1 / MUST | G7, G8 | DATA-004, DATA-010 | Contract model pass; implementation not started |
 | SEC-001 | Phase 1 / MUST | G1, G5, G10 | ID-001, GEN-002/003, QA-005 | Design/test gap |
-| DATA-006 | Gate 1 / MUST | G7, G15 | DATA-008, DATA-010 | Draft mapping; physical/schema semantics pending |
-| DATA-007 | Gate 1 / MUST | G3, G15, G16 | Approved source/owner evidence | Open; product source unresolved |
+| DATA-006 | Gate 1 / MUST | G7, G15 | DATA-008, DATA-010 | 49-field logical draft plus source crosswalk available; physical/schema semantics pending. See 14 and 43 |
+| DATA-007 | Gate 1 / MUST | G3, G15, G16 | Approved source/owner evidence | Source crosswalk draft in 43; authoritative Product/Service source and freshness still unresolved |
 | INDEX-001 | Separate safety gate / HIGH | G15 | Separate explicit authorization | Known active fail-open gap, deferred; no live endpoint test |
 | INDEX-002 | Separate safety gate / HIGH, conditional authorization | G15 | INDEX-001, exact snapshot, approved source/schema | Design draft; no candidate yet |
-| DATA-008 | Gate 1 / MUST | G1, G7, G15 | Read-only source evidence | Ordered headers reported; duplicate-header conflict and physical crosswalk open |
+| DATA-008 | Gate 1 / MUST | G1, G7, G15 | Read-only source evidence | Ordered headers reported; duplicate-header conflict and physical crosswalk open; read-only graph implications documented in 42 |
 | GEN-002 | Phase 1 / MUST | G1 | DATA-008, ID-001 | Implementation gap confirmed |
 | GEN-003 | Phase 1 / MUST | G1, G6, G7 | DATA-008, ID-001 | Implementation gap confirmed |
 | QA-004 | Phase 1 / MUST | G1 | GEN-002/003, ID-001 | T-395 contract pass scoped; main gap remains |
