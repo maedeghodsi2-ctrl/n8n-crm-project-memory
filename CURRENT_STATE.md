@@ -1,3 +1,13 @@
+## Checkpoint — Decision to stop repeated Gemini fixture retrieval (Execution 3125, 2026-10-22)
+
+- Owner asked whether this amount of back-and-forth is necessary. Decision: **no**. Stop requesting FX-009…FX-018 one pair at a time; eight rows already expose systemic fixture-contract defects. Do not create more repeated retrieval prompts unless a specifically missing test needs one.
+- The audit workflow is `Qa8xMXYYBfOLI4cD`, renamed `CRM — Adapter Fixture FX-001 to FX-008 Integrity Audit (Synthetic, No I/O)`; two nodes; inactive/unpublished; no credentials or external I/O. Latest execution 3125 succeeded. 20 structural assertions: 18 pass, 2 fail (FX-005/006 missing required history input); 21 findings, 11 blockers. Evidence: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`.
+- Key systemic problems: Gemini expected schema differs from existing T-396 adapter output; rejected FX-002/004 still contain populated contexts; several fixtures state `Response_Status=sent` without source evidence; history records are missing for FX-005/006; no explicit User_ID-to-Customer_ID link; FX-003 lacks a tenant-decoy row. FX-007 correctly keeps insight separate from Facts but derives Needs from current inbound text; FX-008 labels preference evidence as unknown but provenance shape remains unspecified.
+- Decision record: `phase-specification/35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md`.
+- Next step: take the existing T-396 contract/harness as baseline; define canonical schema once and add a small corrected no-I/O regression suite for only uncovered gaps. Do not alter `bale_crm 2`, original or existing TEST_ Sheets, callers, sender, Qdrant or Product Indexer. No actual-vs-expected adapter runtime comparison has been completed.
+
+---
+
 ## Checkpoint — Adapter fixture read-back repeated FX-005/006; next is FX-007/008 (2026-10-22)
 
 - User's latest message repeats the exact two complete fixture rows `FX-005_FIVE_COMPLETE_RECENT_TURNS` and `FX-006_INCOMPLETE_RECENT_TURN`; no new fixture IDs were delivered. Do not re-run or count them as new evidence.
