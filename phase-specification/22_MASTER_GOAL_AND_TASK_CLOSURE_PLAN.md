@@ -1,10 +1,12 @@
 # Master Goal & Task Closure Plan — CRM Answer System
 
-**Updated:** 2026-10-21  
+**Updated:** 2026-10-22  
 **Purpose:** Canonical crosswalk between owner goals, task IDs, existing evidence, remaining work, blockers and release gates.  
-**Status:** Goal baseline reconciled; implementation and release remain incomplete. This is not a production-readiness statement.
+**Status:** Goal/task baseline reconciled across G1–G19 and 60 unique task IDs; Gate 1 contracts and implementation/release remain incomplete. This is not a production-readiness statement.
 
 ## 1. Executive status
+
+**Completeness audit (2026-10-22):** The full goal-to-task crosswalk, normalized 60-task register, new gap tasks and Definition of Ready/Done are in [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). Six task additions close the explicit specification gaps: SPEC-002, SCOPE-001, ID-001, DATA-010, QA-005 and conditional PERF-002. This closes the documentation baseline only; open owner decisions, physical schema/source gaps and all implementation remain open.
 
 The product goal is now consolidated from the owner’s stated requirements and the existing project records. The remaining uncertainty is not whether the system should be generic, answer grounded questions, adapt tone and track customer state; those are confirmed goals. The open questions are primarily physical source/schema reconciliation, exact connector scope for the first handoff, and evidence required to prove the implementation.
 
@@ -35,17 +37,17 @@ Only the status actually evidenced may be reported. No project-wide percentage i
 
 | Goal ID | Confirmed goal | Acceptance outcome | Main tasks | Current evidence/status |
 |---|---|---|---|---|
-| G1 | Generic, multi-business operation; no automotive/store-specific hardcoding | Business configuration selected by explicit Business_ID; customer state keyed by business + customer/channel identity; no cross-business leakage; unknown/duplicate config fails closed | GEN-001/002/003, QA-004, SEC-001 | T-395 passed 10/10 cases and 30/30 assertions in memory. Main graph still hardcodes A001, takes first business-profile item and filters Customer_State by User_ID only. Contract PASS, implementation GAP. |
-| G2 | Answer every answerable part of a request from available evidence | Every explicit question/field is accounted for; known parts answered; missing/conflicting/error parts disclosed or clarified; no unsupported claim; evidence/covered/unresolved/Guard outputs agree | ANS-001/002/003/004/006, QA-002 | Historic 15/18 Base-Phase goal groups have scoped evidence; AS-10 remains PARTIAL. Multiple Guard regressions exist, but broad answer-path integration is not accepted. |
-| G3 | Accurate product/service/business retrieval | Source error differs from valid empty; explicit filters stay exact; evidence must belong to the selected record/entity; preserve known facts under partial retrieval; no cross-record borrowing | ANS-002/003/004, RET-001, DATA-007, R-274–R-282 | Many scoped Product/Service tests pass; generic extra-domain R-278 remains BLOCKED. Product source-of-truth remains unresolved. |
+| G1 | Generic, multi-business operation; no automotive/store-specific hardcoding | Business configuration selected by explicit Business_ID; customer state keyed by business + customer/channel identity; no cross-business leakage; unknown/duplicate config fails closed | GEN-001/002/003, ID-001, QA-004/005, SEC-001, DATA-010 | T-395 passed 10/10 cases and 30/30 assertions in memory. Main graph still hardcodes A001, takes first business-profile item and filters Customer_State by User_ID only. Contract PASS, implementation GAP. |
+| G2 | Answer every answerable part of a request from available evidence | Every explicit question/field is accounted for; known parts answered; missing/conflicting/error parts disclosed or clarified; no unsupported claim; evidence/covered/unresolved/Guard outputs agree | ANS-001/002/003/004/006, SCOPE-001, QA-002/005 | Historic 15/18 Base-Phase goal groups have scoped evidence; AS-10 remains PARTIAL. Multiple Guard regressions exist, but broad answer-path integration is not accepted. |
+| G3 | Accurate product/service/business retrieval | Source error differs from valid empty; explicit filters stay exact; evidence must belong to the selected record/entity; preserve known facts under partial retrieval; no cross-record borrowing | ANS-002/003/004, SCOPE-001, DATA-002/007/010, RET-001, R-274–R-282 | Many scoped Product/Service tests pass; generic extra-domain R-278 remains BLOCKED. Product source-of-truth remains unresolved. |
 | G4 | Customer-appropriate language and brand tone | Explicit preference wins; inferred preference remains labelled as inference; contradictory/stale preference is not silently overwritten; unknown preference uses safe business default | TONE-001, MEM-006, CTX-001 | Partial design/model evidence only; durable preference updates and an integrated style regression remain open. |
 | G5 | Detect customer/request status and react appropriately | Distinguish new/returning, open/resolved question, complaint/objection, ambiguity, retrieval failure and potential human handoff; hard opt-out/contact restrictions win | STATE-001, ANS-006, SEC-001 | Specialized agent paths exist; complete state transition and persistence behavior is not certified. |
-| G6 | Maintain three separate context layers | Durable sourced customer memory; rolling Conversation_Summary/Current_State; Recent_Turns as five completed customer+assistant exchanges; current inbound stays separate | MEM-001–006, CTX-001–003 | T-388 structural and T-390 scoped LLM checks passed; summary rollover, prompt projections, preference persistence and integration remain open. |
-| G7 | Keep turn history and customer state consistent | Append each inbound/paired response with stable IDs, timestamps, provenance, lifecycle status and idempotency; explicit append/update/supersede semantics; no duplicate retry | DATA-002/004/005/006/009, MEM-002–004 | T-391: 12/12 cases and 48/48 assertions in-memory. T-396: 15/15 cases and 41/41 assertions for a synthetic legacy-row-to-context adapter. Neither proves live Sheet compatibility or write path. |
-| G8 | Do not call a response sent before confirmed delivery | Delivery pending/confirmed/failed/unknown is separate from processing and response preparation; unknown is reconciled safely; persistence retry does not resend a confirmed message | DATA-004/005, CHN-001, QA-002 | Contract-only evidence in T-391; main graph lacks a verified sender/receipt and state write path. |
-| G9 | Keep answer quality, provider-token usage, latency and error rate balanced | Measure per-agent prompt/completion tokens where provided, aggregate tokens/retries/latency per turn, answer completeness and quota/timeout degradation; optimize only with controlled comparisons | TOK-001–003, PERF-001 | T-279 controlled prompt-token comparison and T-389/T-390 selected-call usage exist; total-turn budget and latency/error fallback are not proven. |
-| G10 | Support channel-neutral logic, extensible to Telegram, Instagram, Bale and others | Canonical inbound/outbound envelope; explicit identity/channel-account mapping; per-channel limits, receipts, opt-out, retries and capabilities; test adapters separately | CHN-001–003, SEC-001 | Contract/design only; no channel rollout or identity mapping is certified. First-release connector order remains open. |
-| G11 | Provide a repeatable isolated regression and owner-testable package | Stable synthetic fixtures, expected business assertions, rollback/read-back, sanitised export and configuration checklist; owner can import and test without auto-publication | QA-001–003, REL-001/002 | Fixtures/harnesses and per-test cleanup evidence exist; shared end-to-end test path and release package remain NOT READY. |
+| G6 | Maintain three separate context layers | Durable sourced customer memory; rolling Conversation_Summary/Current_State; Recent_Turns as five completed customer+assistant exchanges; current inbound stays separate | MEM-001–006, CTX-001–003, DATA-010, QA-005 | T-388 structural and T-390 scoped LLM checks passed; summary rollover, prompt projections, preference persistence and integration remain open. |
+| G7 | Keep turn history and customer state consistent | Append each inbound/paired response with stable IDs, timestamps, provenance, lifecycle status and idempotency; explicit append/update/supersede semantics; no duplicate retry | DATA-002/004/005/006/009/010, ID-001, MEM-002–004 | T-391: 12/12 cases and 48/48 assertions in-memory. T-396: 15/15 cases and 41/41 assertions for a synthetic legacy-row-to-context adapter. Neither proves live Sheet compatibility or write path. |
+| G8 | Do not call a response sent before confirmed delivery | Delivery pending/confirmed/failed/unknown is separate from processing and response preparation; unknown is reconciled safely; persistence retry does not resend a confirmed message | DATA-004/005/010, CHN-001, QA-002/005 | Contract-only evidence in T-391; main graph lacks a verified sender/receipt and state write path. |
+| G9 | Keep answer quality, provider-token usage, latency and error rate balanced | Measure per-agent prompt/completion tokens where provided, aggregate tokens/retries/latency per turn, answer completeness and quota/timeout degradation; optimize only with controlled comparisons | TOK-001–003, PERF-001, PERF-002 (conditional) | T-279 controlled prompt-token comparison and T-389/T-390 selected-call usage exist; total-turn budget and latency/error fallback are not proven. |
+| G10 | Support channel-neutral logic, extensible to Telegram, Instagram, Bale and others | Canonical inbound/outbound envelope; explicit identity/channel-account mapping; per-channel limits, receipts, opt-out, retries and capabilities; test adapters separately | CHN-001–003, ID-001, SEC-001 | Contract/design only; no channel rollout or identity mapping is certified. First-release connector order remains open. |
+| G11 | Provide a repeatable isolated regression and owner-testable package | Stable synthetic fixtures, expected business assertions, rollback/read-back, sanitised export and configuration checklist; owner can import and test without auto-publication | QA-001–005, REL-001/002, SPEC-002 | Fixtures/harnesses and per-test cleanup evidence exist; shared end-to-end test path and release package remain NOT READY. |
 
 ### Phase 2 — deeper analysis after a successful Phase 1 data commit
 
@@ -114,6 +116,12 @@ The detailed acceptance statements remain in `03_TASK_BACKLOG_AND_ACCEPTANCE.md`
 | SEC-001 | DESIGN/TEST GAP | Data minimization, identity separation and hard opt-out must be included in integration acceptance. |
 | INDEX-001/002 | HIGH OPEN / DEFERRED | T-392 and T-393 are synthetic/copy-only. Active Product Indexer’s fail-open mode gap is not fixed; candidate requires separate authorization and mock-only tests. |
 | AI-CO-001 | PROCESS REQUIREMENT / NOT AN IMPLEMENTATION GATE | Continue recording improvement suggestions and trade-offs without applying unapproved changes. |
+| SPEC-002 | CLOSED_DOCUMENTATION_BASELINE | [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) maps G1–G19 to 60 unique task IDs, records new gaps and defines Ready/Done gates. This is not owner approval or implementation completion. |
+| SCOPE-001 | OPEN_SCOPE_MATRIX | Define approved domain/source/capability matrix before claiming generic coverage; unsupported domains fail closed. |
+| ID-001 | OPEN_CONTRACT | Explicit Business_ID + channel/account + platform-user to Customer_ID bridge; collision and ambiguous mappings must fail closed. |
+| DATA-010 | OPEN_SCHEMA_RECONCILIATION | Select one canonical Context schema/version; resolve T-396 output shape versus fixture expectations before implementing or comparing. |
+| QA-005 | PLANNED_AFTER_DATA-010 | Small corrected no-I/O regression for identity, rejected-context fail-closed, real history input, current inbound separation, delivery evidence and fact/preference provenance. |
+| PERF-002 | CONDITIONAL_DEFERRED | Scale benchmark only after DATA-003 and baseline justify it; do not treat 100–150 customers as a mandatory minimum. |
 
 ## 4A. Exact-ID completeness supplements
 
@@ -136,6 +144,14 @@ The entries below are called out separately so that no task is hidden inside an 
 | QA-003 | PER-TEST CLEANUP EVIDENCE EXISTS; SUITE-LEVEL REGRESSION OPEN | Each candidate needs snapshot/version/read-back and restoration. Consolidate a deduplicated regression suite and prove rollback across the integrated candidate. |
 | REL-002 | NOT STARTED | Requires a complete sanitized package and owner-facing checklist first; owner's manual import/acceptance is a later separate gate. |
 | TOK-002 | PARTIAL CONTROLLED COMPARISONS | T-279 compared writer context/token use; T-388–T-390 compared window/projection and measured selected calls. Complete the fixed-input comparison with answer quality, evidence, clarification, aggregate token usage and latency. |
+
+### New exact IDs added by the 2026-10-22 completeness audit
+- **SPEC-002** — Gate 0 documentation baseline closed; this does not authorise implementation or mark owner decisions approved.
+- **SCOPE-001** — approved domain/source capability matrix; open prerequisite.
+- **ID-001** — cross-business/channel identity bridge; open prerequisite.
+- **DATA-010** — versioned canonical Context schema; open prerequisite.
+- **QA-005** — minimal corrected identity/context/provenance regression suite; after DATA-010/ID-001.
+- **PERF-002** — optional conditional scale benchmark, not current release-critical.
 
 ## 5. Remaining response-system regression inventory
 
@@ -169,7 +185,7 @@ A slot is not closed merely because a related test passed. The existing evidence
 **Exit:** physical source map signed off in documentation; no live Sheet modified.
 
 ### Gate 2 — finish Phase 1 contracts and isolated behavior
-1. Scope GEN-002/003 after the tab inventory is resolved.
+1. Scope GEN-002/003 and ID-001 after the tab inventory is resolved; then freeze DATA-010 canonical context schema.
 2. Validate adapter projections and summary/current-state rollover after confirmed delivery; keep inbound separate; prove idempotency and provenance.
 3. Finish the deduplicated Gate 10 tests, including paired negative/positive controls.
 4. Build a safe parent/caller isolation path or document R-276 as blocked if tools cannot mock it.
@@ -201,9 +217,7 @@ Provide sanitized, versioned workflow exports; credential placeholders; environm
 
 ## 7. Next action and owner dependency
 
-The goal/task reconciliation baseline is now recorded. The latest owner-returned report is appended to `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. It reports 47/47 QA checks PASS and exact order/count match for all nine TEST_ tabs, but literal header strings for the six original tabs and per-check QA definitions are not included. Next run `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md` read-only; do not edit n8n mappings or original Sheet tabs/rows before the field-level crosswalk is complete.
-
-After header enumeration, reconcile DATA-006/002 and source-of-truth. Then continue to the next Phase 1 acceptance gap (summary/current-state rollover after confirmed delivery), without rerunning completed contract tests needlessly.
+The goal/task documentation baseline is now reconciled and tracked in `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`; 60 unique task IDs exist, with unresolved items assigned to explicit tasks or intentional deferrals. Do not continue collecting FX-009–FX-018 from Gemini one pair at a time; FX-001–FX-008 already exposed systemic expected-schema/input defects. Use T-396 as the baseline and proceed in documentation-first order: resolve DATA-008 header ambiguity, complete DATA-006/002/007 source mapping, freeze DATA-010 canonical context and ID-001 identity rules, then define the compact QA-005 suite. No main workflow or original Sheets changes until those gates are satisfied.
 
 ## 8. Core references
 
