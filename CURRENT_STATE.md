@@ -1,3 +1,13 @@
+## Checkpoint — C11 rollover contract PASS_SCOPED (Execution 3036, 2026-10-22)
+
+- Prompt #26 header report is recorded in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`; the duplicate-header contradiction is detailed in `phase-specification/27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md`. `Customer_State` still lists nine repeated header names; do not map/edit that tab by header name.
+- C11 harness created: `CRM — C11 Summary and Current State Rollover (Synthetic, No I/O)`, ID `BXaRseRPdqNAkfrT`, version `871d66e7-21e2-412e-8b60-b70ab23dc3f6`; Execution 3036. Result: **7/7 cases, 23/23 assertions, 0 failures**. Evidence: `backups/c11_summary_current_state_rollover_execution3036_2026-10-22.json`.
+- Post-run read-back: inactive, activeVersionId=null, same version and two-node graph; no credentials or I/O nodes. Verified confirmed-delivery roll-forward, failed/unknown/pending gating, duplicate replay, Business_ID/customer scoping, and fail-closed provenance.
+- Limitation: in-memory contract only; it does not prove main-workflow implementation or Google Sheets writes. T-391/T-396 remain prior scoped passes; do not rerun without distinct coverage.
+- Next: complete logical crosswalk/source-of-truth decisions for `CRM_Final`, `product`, `Services` and business configuration. Keep `Customer_State` duplicate-header conflict open and read-only. No new Gemini prompt needed immediately; no main workflow, caller, sender, Sheet, Qdrant or Indexer run/change.
+
+---
+
 ## Checkpoint — Prompt #26 header inventory returned; Customer_State duplicate-header conflict found (2026-10-21)
 
 - Prompt **#26** returned the ordered header inventory and a 47-item QA ledger. Full reconciliation: `phase-specification/27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md`.
