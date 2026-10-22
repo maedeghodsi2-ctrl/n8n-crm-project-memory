@@ -90,3 +90,12 @@ A subsequent report from the owner/Gemini confirms the same workbook and reports
 - **DATA-002/DATA-006/DATA-007:** remain open/draft pending literal physical headers, semantic mapping and authoritative source/freshness decisions.
 
 Next step: run 26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md read-only. It asks for literal ordered headers and the itemized 47-check ledger, with no row values from any original tab and no edits to any tab.
+
+
+## 7. Reconciliation of prompt #26 report — 2026-10-21
+
+The exact header list and 47 QA assertions are now present in the owner-returned report. See [27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md](27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md).
+
+**Correction to earlier status:** the exact `Customer_State` list contradicts the report's earlier global claim of zero duplicate headers. Nine distinct header names repeat; `Memory_Version` appears at positions 29, 30 and 50. DATA-008 remains open for this conflict and physical mapping; no correction to the original Sheet is authorized.
+
+The report itemizes assertions 1–47 as PASS and explains that assertions 46–47 both use SCN-18. Record this as 47 reported assertions over 18 scenario rows, not as 47 independently verified outcomes. The submitted report did not include original cell values and was not independently inspected from Sheets. The “run prompt 26” instruction in section 5 is superseded: no fresh Gemini prompt is required for this immediate step; continue with the logical crosswalk and C11 no-I/O work.
