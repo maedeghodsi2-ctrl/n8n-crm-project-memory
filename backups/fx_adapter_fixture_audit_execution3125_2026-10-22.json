@@ -1,0 +1,97 @@
+{
+  "test_id": "FX-AUDIT-002",
+  "title": "Consolidated Adapter Fixture Contract Audit — FX-001 to FX-008",
+  "date": "2026-10-22",
+  "n8n_workflow": {
+    "id": "Qa8xMXYYBfOLI4cD",
+    "name": "CRM — Adapter Fixture FX-001 to FX-008 Integrity Audit (Synthetic, No I/O)",
+    "active": false,
+    "published": false,
+    "node_count": 2,
+    "latest_execution_id": "3125",
+    "latest_execution_status": "success",
+    "latest_execution_started_at": "2026-10-22T03:32:23.025Z",
+    "latest_execution_stopped_at": "2026-10-22T03:32:23.053Z"
+  },
+  "scope": {
+    "complete_fixture_rows_reviewed": 8,
+    "total_fixture_rows_reported": 18,
+    "ids": [
+      "FX-001_BASIC_ACCEPT",
+      "FX-002_NO_BUSINESS_BINDING",
+      "FX-003_CROSS_TENANT_SAME_USER",
+      "FX-004_MISSING_CUSTOMER_ID",
+      "FX-005_FIVE_COMPLETE_RECENT_TURNS",
+      "FX-006_INCOMPLETE_RECENT_TURN",
+      "FX-007_INSIGHTS_NOT_FACTS",
+      "FX-008_UNKNOWN_PREFERENCE_PROVENANCE"
+    ],
+    "no_external_io": true,
+    "live_storage_reads": false,
+    "live_storage_writes": false,
+    "real_delivery": false,
+    "production_adapter_executed": false
+  },
+  "result": {
+    "structural_assertions": 20,
+    "structural_assertions_passed": 18,
+    "structural_assertions_failed": 2,
+    "findings": 21,
+    "blockers": 11,
+    "other_findings": 10,
+    "runtime_comparison_ready": false
+  },
+  "new_findings": [
+    {
+      "fixture_id": "FX-007_INSIGHTS_NOT_FACTS",
+      "severity": "blocker",
+      "code": "UNSUPPORTED_SENT_STATUS",
+      "detail": "Expected Response_Status=sent has no supporting Response_Status or Assistant_Response in the legacy input."
+    },
+    {
+      "fixture_id": "FX-007_INSIGHTS_NOT_FACTS",
+      "severity": "contract_question",
+      "code": "UNSOURCED_NEEDS_DERIVATION",
+      "detail": "Expected Needs contains 'روغن ۲۰۶', derived from Customer_Message rather than an explicit legacy field. If semantic extraction belongs to a later classifier, document the boundary and provenance."
+    },
+    {
+      "fixture_id": "FX-007_INSIGHTS_NOT_FACTS",
+      "severity": "implementation_gap",
+      "code": "IDENTITY_BRIDGE_REQUIRED",
+      "detail": "Legacy User_ID 900007 has no explicit mapping to canonical Customer_ID CUST_SYN_007 in the supplied Scope_Binding_JSON."
+    },
+    {
+      "fixture_id": "FX-008_UNKNOWN_PREFERENCE_PROVENANCE",
+      "severity": "blocker",
+      "code": "UNSUPPORTED_SENT_STATUS",
+      "detail": "Expected Response_Status=sent has no supporting response status or assistant response in the legacy input."
+    },
+    {
+      "fixture_id": "FX-008_UNKNOWN_PREFERENCE_PROVENANCE",
+      "severity": "implementation_gap",
+      "code": "IDENTITY_BRIDGE_REQUIRED",
+      "detail": "Legacy User_ID 900008 has no explicit mapping to canonical Customer_ID CUST_SYN_008 in the supplied Scope_Binding_JSON."
+    },
+    {
+      "fixture_id": "FX-008_UNKNOWN_PREFERENCE_PROVENANCE",
+      "severity": "contract_question",
+      "code": "PREFERENCE_PROVENANCE_SHAPE_UNSPECIFIED",
+      "detail": "evidence_type=unknown is appropriate, but the canonical schema must define the representation for missing provenance and whether source_turn_id is omitted, null, or otherwise explicit."
+    }
+  ],
+  "carried_forward_findings": [
+    "FX-002 and FX-004 status is rejected while expected context remains populated; rejection should be fail-closed.",
+    "FX-003 expected Response_Status=sent lacks source evidence and no second-tenant decoy row is provided.",
+    "The report's accepted count says 10 but lists 13 IDs.",
+    "Gemini expected context schema differs from the existing T-396 adapter output contract.",
+    "FX-005 expected historical turns 202–206 and dropped turn 201 are absent from the input.",
+    "FX-006 expected incomplete turn 301 is absent from input.",
+    "Current inbound must be excluded from old Recent_Turns; identity mapping from User_ID to Customer_ID must be explicit."
+  ],
+  "decision": {
+    "stop_requesting_remaining_fixture_rows": true,
+    "reason": "The first eight rows already reveal systemic issues in the fixture contract, identity binding, response-status provenance, and current-vs-history input construction. Harvesting all remaining rows one pair at a time is not cost-effective before these contract-level issues are settled.",
+    "next_step": "Use the existing T-396 harness as the contract baseline, define the canonical output schema once, and create a small corrected no-I/O suite focused on the uncovered identity bridge, fail-closed rejection, current inbound de-duplication, history-window input completeness, and evidence provenance. Do not modify the main workflow yet."
+  },
+  "limitation": "This is a static fixture-contract audit, not an adapter runtime PASS. It checks the eight complete Gemini rows provided by the user; the remaining ten reported fixtures were not collected or evaluated."
+}
