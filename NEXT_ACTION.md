@@ -1,3 +1,19 @@
+## اقدام بعدی — Gate 1: crosswalk منبع و header، سپس تثبیت قراردادها (2026-10-22)
+
+فاز تعریف هدف/تسک بسته شده است: **19 هدف، 62 شناسهٔ تسک یکتا و هیچ ID تکراری/جاافتاده در رجیستر جامع**. مرجع: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). اکنون پنج سند Gate 1 ساخته شده‌اند (DATA-010، SCOPE-001، ID-001، CFG-001، ARCH-001؛ فایل‌های 37 تا 41 در پوشهٔ phase-specification). همه draft هستند، نه approval یا اجرای live.
+
+**گام بعدی مستنداتی، بدون تغییر workflow یا Sheet:**
+1. تکمیل غیرمخرب DATA-008/DATA-006: تطبیق headerهای گزارش‌شده با نگاشت 49 فیلد CRM_Final و قراردادهای node؛ ابهام 9 نام تکراری Customer_State را جدا نگه دار و آن را با حدس یا map-by-name حل نکن.
+2. DATA-002/DATA-007: منبع حقیقت و تازگی product/service/CRM history را فقط بر پایهٔ شواهد موجود مشخص کن؛ disabled Sheets loader/Service Indexer draft شاهد ingestion معتبر نیست و Qdrant master فرض نمی‌شود.
+3. بازبینی مشترک DATA-010/SCOPE-001/ID-001/CFG-001/ARCH-001: شکل Context، identity bridge، دامنه/منبع مجاز هر کسب‌وکار و ساختار agentها را یکپارچه کن؛ ابهام‌های owner-dependent را صریح ثبت کن، نه اینکه پنهانی فرض شوند.
+4. وقتی قراردادها سازگار شدند، QA-005 را یک‌جا به‌صورت no-I/O suite بساز و اجرا کن. دیگر FX-009…FX-018 را جفت‌به‌جفت از Gemini جمع نکن، مگر بعداً یک requirement واقعاً بدون fixture بماند.
+
+**مدرک وضعیت:** [Execution 3125](backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json) فقط ممیزی static Fixtureهاست؛ adapter runtime pass نیست.
+
+**Safety:** `bale_crm 2` و سایر workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند. هیچ Sheet، caller/sender، Qdrant یا Product Indexer اجرا/تغییر نکند. این گام فقط اسناد و تصمیم‌های قراردادی را می‌بندد.
+
+---
+
 ## اقدام بعدی — Gate 1: تثبیت قرارداد داده و هویت، نه Fixtureهای بیشتر (2026-10-22)
 
 فاز «تعریف هدف و تسک» به baseline مستنداتی رسید: 19 هدف G1–G19 به 62 تسک یکتا ردیابی شده‌اند. مرجع: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). این پایان طراحی رجیستر است، نه تأیید اجرای هدف‌ها.
