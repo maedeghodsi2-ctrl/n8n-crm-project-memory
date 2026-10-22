@@ -100,6 +100,6 @@
 ## 9. وضعیت کامل‌شدن Goal/Task baseline — 2026-10-22
 
 - G1–G19 از نظر task mapping بازبینی شدند؛ G13 (Phase 3) عمداً تعریف‌نشده مانده، G16 برای SQL مشروط به benchmark است، G18 کاندیدای آینده و G19 حجم 100–150 مشتری یک فرض قطعی نیست.
-- Backlog دارای 60 شناسهٔ تسک یکتا است. شش مورد تازه برای بستن شکاف‌های مشخص افزوده شدند: SPEC-002، SCOPE-001، ID-001، CFG-001، ARCH-001، DATA-010، QA-005 و PERF-002 مشروط.
+- Backlog دارای 62 شناسهٔ تسک یکتا است. هشت مورد تازه برای بستن شکاف‌های مشخص افزوده شدند: SPEC-002، SCOPE-001، ID-001، CFG-001، ARCH-001، DATA-010، QA-005 و PERF-002 مشروط.
 - مرجع جامع هدف ← تسک ← اولویت/وابستگی/معیار پایان: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). رجیستر کلی در [22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md](22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md) و جزئیات هر تسک در [03_TASK_BACKLOG_AND_ACCEPTANCE.md](03_TASK_BACKLOG_AND_ACCEPTANCE.md) است.
 - اولین اجرای فنی هنوز باید از Gate 1 عبور کند: حل غیرمخرب DATA-008، mapping منبع/فیلد DATA-006/002/007، schema استاندارد DATA-010 و identity bridge تسک ID-001. هیچ تغییر به workflow اصلی یا شیت اصلی بخشی از بستهٔ مستندات نیست.
