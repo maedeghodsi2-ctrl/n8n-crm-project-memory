@@ -17,33 +17,17 @@
 - **شواهد آخر:** [Execution 3125](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json): 18/20 assertion ساختاری پاس، 21 یافته و 11 blocker؛ تست runtime Adapter نیست.
 - **اقدام بعدی:** [تصمیم استفاده از T-396 به‌عنوان baseline](35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md). ابتدا schema canonical را یک‌بار مشخص کن، سپس فقط regressionهای واقعاً کم‌پوشش را در یک harness no-I/O تجمیع‌شده اجرا کن. هیچ workflow اصلی یا شیتی تغییر نکند.
 
-## وضعیت جاری Fixture Adapter تا FX-006
+## آرشیو Fixture prompts — منسوخ برای اقدام بعدی
 
-- **گام بعد:** read-back فقط‌خواندنی FX-007 و FX-008 طبق [پرامپت #31](31_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_BATCH_PROMPT.md)، سپس دو‌تا‌دو‌تا تا FX-018.
-- **ممیزی اجرای 3122:** [شواهد JSON](../backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json) و [گزارش یافته‌ها](33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md). 12/14 کنترل ساختاری پاس؛ 15 یافته، 9 blocker؛ هنوز تست runtime Adapter نیست.
-- **شکاف اصلی در FX-005/006:** ورودی حاوی تاریخچهٔ لازم برای تست 5-turn یا رکورد ناقص TURN_SYN_301 نیست؛ پس expected history از input قابل تولید/تأیید نیست. `Response_Status=sent` نیز بدون شواهد پاسخ آمده و User_ID به Customer_ID نگاشت نشده است.
-- قرارداد canonical باید با T-396 یکسان‌سازی شود و context rejected نباید برای Agent بعدی مصرف‌پذیر باشد، پیش از آن‌که actual-vs-expected runtime comparator ساخته شود.
+پرامپت‌های #28 تا #34 و گزارش‌های FX-001…FX-008 برای سابقه نگه داشته شده‌اند، اما دیگر نباید به‌عنوان مرحلهٔ بعد اجرا شوند. رفت‌وبرگشت جفتی باعث تکرار FX-005/006 شد و هشت ردیف موجود هم ناسازگاری‌های سیستمی در schema/provenance/identity را نشان دادند. بر اساس تصمیم [35](35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md)، جمع‌آوری FX-009…FX-018 متوقف است.
 
-## مرحلهٔ فعلی: استخراج دو ردیفی و ممیزی قرارداد Adapter
+- آخرین audit ایزوله: [Execution 3125](../backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json) — 18/20 static assertion پاس، 21 یافته/11 blocker؛ این Adapter runtime test نیست.
+- یافته‌های مستقیم read-only از graph: [42](42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md).
+- Crosswalk منبع/فیلد: [43](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md).
 
-- **پرامپت #31 — [read-back دو ردیفی Fixture Pack](31_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_BATCH_PROMPT.md):** فقط FX-005 و FX-006 را از تب موجود، مستقیم و فقط‌خواندنی از Google Sheets برگردان؛ سپس با فرمان «ادامهٔ read-back #31» هر بار دو ردیف بعدی را تا FX-018 بگیر. خروجی ۱۸ ردیف در یک پاسخ قبلاً در FX-005 قطع شد.
-- **ممیزی جزئی FX-001 تا FX-004:** [گزارش یافته‌ها و blockerها](32_PARTIAL_ADAPTER_FIXTURE_CONTRACT_AUDIT_2026-10-22.md)، شواهد اجرای ایزوله: [Execution 3114](../backups/fx_adapter_fixture_partial_audit_execution3114_2026-10-22.json). این یک fixture-contract audit با no-I/O است، نه تست اجرای Adapter.
-- پیش از actual-vs-expected runtime comparison باید پنج blocker بسته شود: context پر در FX-002/FX-004 با status ردشده؛ `Response_Status=sent` بدون شواهد در FX-003؛ تناقض شمارش ACCEPTED؛ اختلاف قرارداد schema با T-396. موارد دِداپ current inbound، نگاشت User_ID به Customer_ID، ردیف decoy چندمستاجری و منبع‌گذاری intent/needs هم ثبت شده‌اند.
+**گام جاری فقط از NEXT_ACTION.md پیگیری شود:** پایان دادن به Gate 1 source/header/identity/schema/config contracts، سپس QA-005 تجمیعی no-I/O. هیچ workflow اصلی یا Sheet تغییر نکند.
 
-## مرحلهٔ بعد: استخراج محتوای واقعی Fixture Pack
-
-- **پرامپت #30 — [استخراج فقط‌خواندنی ۱۸ ردیف موجود](30_GEMINI_READBACK_ADAPTER_FIXTURE_PACK_PROMPT.md):** گزارش #29 وجود تب و ۱۸ ردیف را اعلام کرده، اما مقادیر واقعی سلول‌ها را تحویل نداده است. این پرامپت همان تب را مستقیم از Sheets می‌خواند و هر ۱۷ فیلد را در سه آرایهٔ JSON برمی‌گرداند؛ هیچ تغییری در Sheets انجام نمی‌دهد و به مسیر محلی CSV وابسته نیست.
-- خطای `FileNotFoundError` قبلی فقط به مسیر محلیِ پیدا‌نشده مربوط است؛ نه اثبات خرابی تب Google Sheets است و نه اثبات موفقیت read-back.
-- بعد از دریافت ردیف‌های واقعی، آن‌ها را در یک harness جدا و no-I/O اجرا و actual را با expected مقایسه کن. هیچ runtime PASS از گزارش Gemini نتیجه نگیرد.
-
-## مرحلهٔ بعد: دادهٔ Adapter قابل اجرای واقعی
-
-- **پرامپت #29 — [ساخت Adapter Fixture Pack](29_GEMINI_BUILD_ADAPTER_FIXTURE_PACK_PROMPT.md):** یک تب تازه با حداقل ۱۸ مورد کامل JSON ورودی/خروجی موردانتظار بساز تا بعداً در هارنس n8n قابل اجرا و مقایسه باشد. گزارش تعداد PASS به‌تنهایی کافی نیست.
-
-## ادامهٔ عملی بعد از ممیزی
-
-- **پرامپت #28 — ساخت fixture واقعی برای Canonical Adapter:** [28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md](28_GEMINI_BUILD_CANONICAL_ADAPTER_FIXTURE_PROMPT.md). این پرامپت از Gemini می‌خواهد چهار تب TEST_ تازه را ایجاد و پر کند، نه اینکه صرفاً گزارش بدهد. تب‌های اصلی و TEST_های قبلی باید دست‌نخورده بمانند.
-- یافتهٔ blocker هدرهای تکراری: [27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md](27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md).
+---
 
 # مشخصات مستقل فاز تکمیل CRM هوشمند
 
