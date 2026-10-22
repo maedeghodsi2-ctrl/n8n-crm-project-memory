@@ -162,3 +162,10 @@ DATA-006 status: mapping coverage is complete as a draft against the 49-header l
 ## 10. T-396 adapter contract result (2026-10-21)
 
 The normalized legacy-to-context adapter was tested in a Code-only synthetic harness: T-396 / Execution 3021, 15/15 cases and 41/41 assertions passed. It preserves separate current inbound, up to five completed exchanges, known/missing distinctions, source provenance uncertainty, legacy delivery uncertainty, and non-authoritative purchase/service snapshots. This does not confirm physical CRM_Final header order or live storage/write-path correctness; DATA-008 remains partial until the exact header crosswalk/quality aggregates arrive, and no implementation or Sheet write-path changes are approved yet.
+
+
+## 4. Prompt #26 header finding — 2026-10-21
+
+Ordered headers have now been returned by Gemini, but this is owner-provided evidence, not direct Sheet read-back. Continue the draft crosswalk for `CRM_Final` (49 ordered headers), `product`, `Services`, `Business_Config_Master` and `Business Profile`; keep physical n8n mapping and source-of-truth decisions OPEN.
+
+**Blocker:** the listed `Customer_State` headers repeat nine names: `Memory_Version` at positions 29/30/50; `Conversation_Summary` at 17/33; `Memory_Summary` at 18/34; `Customer_Insights` at 19/35; `Last_Message_At` at 25/48; `Last_Response_At` at 26/49; `Processing_Status` at 27/51; `Response_Status` at 28/52; `Updated_At` at 5/58. Keep that tab read-only; header-name-based mapping is ambiguous until non-destructive verification. TEST_ schemas are synthetic and are not replacements for the original tabs. No operational data or workflow change follows from this inventory.
