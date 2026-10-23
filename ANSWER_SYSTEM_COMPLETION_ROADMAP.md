@@ -6,6 +6,8 @@ Five logical contract drafts exist for DATA-010, SCOPE-001, ID-001, CFG-001 and 
 
 **Decision to reduce repeated fixture work:** do not request FX-009–FX-018 from Gemini one pair at a time. FX-001–FX-008 revealed enough systemic expected-schema, identity, history-input and response-provenance defects. The static fixture audit at [Execution 3125](backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json) is not Adapter runtime evidence.
 
+**One-pass Gemini audit status (2026-10-23):** The owner returned the report; interpretation and recommended choices are in [46](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md). Before treating DATA-006 inventory as complete, reconcile the 15-column mismatch (the reported V2 per-tab column counts sum to 229, while summary says 214) and the 9-vs-10 TEST-tab discrepancy. A narrow verification prompt is prepared; no original data tab may be edited. Do not request more FX fixtures serially.
+
 **Current execution gate:** finish the non-destructive physical header/field and source-of-truth crosswalk (DATA-008/006/002/007), especially the repeated `Customer_State` headers; reconcile/approve the logical contracts; only then build one compact no-I/O QA-005 regression suite. The main workflow, original sheets, callers/senders, Qdrant and Product Indexer remain untouched and inactive/unpublished under the current test boundary.
 
 ---
