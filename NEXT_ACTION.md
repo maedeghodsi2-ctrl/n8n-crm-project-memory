@@ -1,3 +1,25 @@
+## اقدام فوری بعدی — پس از T-397 و crosswalk فقط‌خواندنی (2026-10-23)
+
+### نتیجه‌ای که اکنون قابل اتکاست
+- T-397 / Execution 3249 در harness مستقل n8n با **21/21 سناریو و 56/56 assertion PASS** تمام شد. workflow ID `HK5B0zKQJ6E24DqP`، دو node، بدون I/O، inactive/unpublished و post-run read-back سالم. این فقط PASS_SCOPED_N8N_SYNTHETIC_CONTRACT_HARNESS است؛ نه production adapter/runtime integration.
+- فایل‌ها: [spec 47](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md)، [harness source](tests/qa_005_n8n_harness_code_execution3249.js)، [result](backups/qa_005_contract_reference_model_result_2026-10-23.json)، [TEST_INDEX](TEST_INDEX.md).
+- [Crosswalk 48](phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md) مشخص می‌کند کدام فیلدهای تکراری در graph فعلی مصرف می‌شوند؛ اما **هیچ ستون فیزیکی را برای مقدار نهایی انتخاب نمی‌کند**.
+
+### ترتیب کار بعدی؛ بدون نیاز به دخالت مالک در این مرحله
+1. یک harness مجزای no-I/O برای Product/Service parent-call contract آماده و اجرا کن: child resultهای success-with-records، valid-empty، application error و transport-like failure را به‌صورت fixture تزریق کن. فقط قرارداد رفتار parent بررسی شود؛ Product/Service child اصلی، HTTP gateway و caller اصلی اجرا نشوند.
+2. هم‌زمان کاندید projection adapter را با synthetic canonical objects در harness جدا بررسی کن؛ ورودی legacy flat در برابر خروجی `crm.customer-context/1.0.0` و compatibility projection را assert کن. هر divergence از Build Customer Context فعلی در گزارش بماند، نه اینکه نود اصلی اصلاح شود.
+3. برای 24 متن عادیِ ستون‌های نامزد JSON، تا زمانی که نوع قراردادی/مصرف‌کننده معلوم نیست به‌صورت text نامعتبر برچسب نزن. هر فیلد بدون مدرک نوع همچنان OPEN بماند.
+4. هدرهای تکراری Customer_State: graph consumer مشخص شده، اما mapping فیزیکی BLOCKED است. برای تعیین ستون لازم است source position و serialization به‌شکل read-only و بدون افشای مقادیر مشتری قابل مشاهده باشد؛ اگر boundary امن/ابزار در دسترس نیست، از همین حد جلوتر نرو.
+5. فقط پس از عبور harnessها، موضوع integration candidate را با read-back ایزوله بررسی کن. هیچ تغییر main workflow پیش از قرارداد فیزیکی و پذیرش test evidence مجاز نیست.
+
+### Gates باز برای ورودی مالک (فقط وقتی واقعاً تصمیم‌ساز باشند)
+- تأیید مقدار هدف token/latency/cost، پس از baseline provider واقعی؛ character count جای token نیست.
+- هر تصمیمی که تعیین منبع حقیقت عملیاتی یا تغییر فیزیکی sheet را لازم داشته باشد؛ تا آن موقع candidateها synthetic می‌مانند.
+
+**قید ثابت:** `bale_crm 2` inactive/unpublished و دست‌نخورده؛ هیچ send، caller زنده، Sheets/CRM/Qdrant/HTTP access، Product Indexer یا fixture harvesting تکراری انجام نشود.
+
+---
+
 ## اقدام بعدی — crosswalk هدرهای تکراری تکمیل شد؛ موانع runtime مشخص‌تر شدند (2026-10-23)
 
 بازخوانی فقط‌خواندنی نسخهٔ ذخیره‌شدهٔ bale_crm 2 (versionId: 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51، 72 node، inactive/unpublished) برای هدرهای تکراری انجام شد. سند [48 — DATA-008 duplicate-header consumer crosswalk](phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md) ثبت شده است.
