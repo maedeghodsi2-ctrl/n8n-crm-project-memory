@@ -1,3 +1,13 @@
+## T-398 — Product/Service parent retrieval contract diagnostic (PARTIAL_KNOWN_CONTRACT_GAPS; 2026-10-23)
+
+- Harness: [CRM — Product Service Parent Caller Contract Diagnostic (Synthetic, No I/O)](https://desktop-60tp8ff.tail10f800.ts.net/workflow/WcBCiZQWWrssoK95), ID `WcBCiZQWWrssoK95`, version `8a9a412f-2ff5-4f2b-8f3f-347b5d59738f`.
+- Execution **3250 success**; 9 diagnostic cases: **7 matched, 2 known gaps**; harness read-back confirmed inactive/unpublished, unchanged version, 3 Code/Manual nodes and no external-I/O nodes.
+- Evidence: [spec 49](phase-specification/49_PARENT_CALLER_RETRIEVAL_CONTRACT_DIAGNOSTIC_2026-10-23.md), [report](backups/qa_parent_caller_contract_diagnostic_execution3250_2026-10-23.json), [source](tests/qa_parent_caller_contract_diagnostic_source_3250.js).
+- Gaps: (1) transport-like execution failure and application error both map to generic `error`; (2) `count=0` without required `products[]/services[]` is classified as `empty` instead of invalid/missing result.
+- A separate actual Execute Workflow boundary harness was created: [CRM — Parent Caller Stub Integration](https://desktop-60tp8ff.tail10f800.ts.net/workflow/j5BCnVByOS9Tvqfx), parent ID `j5BCnVByOS9Tvqfx`, child stub ID `S6a9RaCBjEgzlKLA`. Its execution request was blocked by tool safety checks; it has **no execution ID**, so no integration result is claimed. Both remain inactive/unpublished.
+- No original Product/Service child, HTTP gateway, caller, Sheet, CRM, Qdrant, sender or Product Indexer was executed.
+---
+
 ## T-397 — QA-005 DATA-010 canonical context contract reference model (PASS_SCOPED_N8N_SYNTHETIC_CONTRACT_HARNESS; 2026-10-23)
 
 - Harness: [CRM — QA-005 DATA-010 Contract Reference Model (Synthetic, No I/O)](https://desktop-60tp8ff.tail10f800.ts.net/workflow/HK5B0zKQJ6E24DqP), ID `HK5B0zKQJ6E24DqP`, version `da651a0a-5a31-4c5e-a12e-0a87ec8e399b`.
