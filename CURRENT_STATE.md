@@ -1,3 +1,14 @@
+## Latest diagnostic — T-398 retrieval classification has two reproducible gaps (2026-10-23)
+
+- T-398 / Execution **3250 SUCCESS** in isolated synthetic-only classifier diagnostic: 9 cases; 7 match the target contract, 2 gaps reproduced. Details: [spec 49](phase-specification/49_PARENT_CALLER_RETRIEVAL_CONTRACT_DIAGNOSTIC_2026-10-23.md), [execution report](backups/qa_parent_caller_contract_diagnostic_execution3250_2026-10-23.json), [source](tests/qa_parent_caller_contract_diagnostic_source_3250.js).
+- Gap A: application error and transport-like child failure both collapse to `error`; no separate `transport_error` status is retained.
+- Gap B: a payload with `count=0` but no required result array is classified as `empty`, even though Product/Service child parsers require `products[]/services[]`.
+- Static read-only finding: both child parsers throw if their result array is missing. Four main caller nodes have waitForSubWorkflow=true and no explicit onError/continueOnFail/retryOnFail fields. The saved Knowledge Builder catches direct node lookups and extracts a generic error string, but real Execute Workflow failure propagation is untested.
+- A parent/child stub integration harness was created but its execution request was blocked by tool safety checks. Parent: [j5BCnVByOS9Tvqfx](https://desktop-60tp8ff.tail10f800.ts.net/workflow/j5BCnVByOS9Tvqfx); synthetic child stub: [S6a9RaCBjEgzlKLA](https://desktop-60tp8ff.tail10f800.ts.net/workflow/S6a9RaCBjEgzlKLA). Both inactive/unpublished, no execution evidence. Do not bypass the block or count this as a test result.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No original Product/Service workflow, HTTP gateway, caller, Sheet, CRM, Qdrant, sender or Product Indexer was executed.
+
+---
+
 ## Latest checkpoint — T-397 n8n synthetic QA-005 PASS_SCOPED; production integration still gated (2026-10-23)
 
 - **Execution 3249 SUCCESS:** synthetic QA-005 harness `HK5B0zKQJ6E24DqP`; 21/21 scenarios and 56/56 assertions PASS, zero failures.
