@@ -1,3 +1,18 @@
+## اقدام بعدی — پس از T-399: تطبیق قرارداد با T-396 و ساخت زنجیرهٔ مصنوعی انتها‌به‌انتها (2026-10-23)
+
+**T-399:** Execution 3265، 21/21 case و 60/60 assertion PASS در projection کانونیکال به compatibility. Harness مستقل و inactive/unpublished باقی ماند. مرجع: [spec 50](phase-specification/50_T399_DATA010_COMPATIBILITY_PROJECTION_2026-10-23.md).
+
+### گام بعدی
+1. قرارداد و کد مدل T-396 را فقط‌خواندنی بخوان و بررسی کن آیا خروجی آن با ورودی DATA-010 هم‌شکل است یا نیاز به mapper آشکار بین Legacy flat row → canonical envelope → compatibility projection دارد.
+2. یک زنجیرهٔ مصنوعی جدید که هیچ workflow دیگری را صدا نمی‌زند بساز: legacy fixture → canonical envelope → T-399 projection → assertions. هیچ Google Sheets، Product/Service child، HTTP، CRM، Qdrant یا مسیر ارسال وصل نشود.
+3. برای هر shape mismatch، به‌جای auto-coercion، یک mapper صریح و versioned تعریف کن و آزمون منفی برای status/error/missing scope اضافه کن.
+4. خروجی موفق این زنجیره فقط `PASS_SCOPED_SYNTHETIC_END_TO_END_CONTRACT` است؛ integration/runtime فیزیکی تا رفع DATA-008 و منبع truth DATA-002/006/007 باز می‌ماند.
+5. پس از تطبیق زنجیره، گلوگاه بعدی parent caller tests با HTTP node pinned/mock خواهد بود، تنها در صورتی که ابزار تست bypass کامل gateway واقعی را تضمین کند.
+
+**منع ثابت:** T-396، main `bale_crm 2`، Sheet اصلی و childهای واقعی دست‌نخورده/اجرا‌نشده بمانند؛ هیچ live send، Qdrant یا Product Indexer operation.
+
+---
+
 ## اقدام بعدی — بعد از T-398: آداپتر projection کانونیکال به ورودی سازگار (2026-10-23)
 
 T-398 ثبت شد: اجرای 3255 چهار caller واقعی n8n را به mock child اختصاصی وصل کرد (4/4 case و 16/16 assertion PASS). اجرای 3262 نیز propagation یک exception واقعیِ مصنوعی از child به caller را آزمود (3/3 assertion PASS)؛ Execution 3263 خطای مورد انتظار child بود. سند: [49](phase-specification/49_T398_MOCK_CALLER_STATUS_AND_THROWN_ERROR_TEST_2026-10-23.md). Child/transport error envelopeها synthetic بودند؛ قطعی شبکه و gateway عملیاتی آزمایش نشده است.
