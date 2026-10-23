@@ -177,3 +177,36 @@
 ### DEC-041 — Crosswalk before further fixture work
 Source-of-truth, physical headers and identity/scope must be reconciled using [43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md](43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md). Do not continue serial Gemini fixture harvesting; do not modify original Customer_State while duplicate header ambiguity remains.
 
+
+
+## ممیزی یک‌بارهٔ Gemini و پیشنهاد پنج تصمیم داده — 2026-10-23
+
+### DEC-042 — Inventory هدرهای Customer_State تکمیل‌شده، resolution هنوز باز است
+گزارش نهایی Gemini نه header تکراری را در ستون‌های E/BF، Q/AG، R/AH، S/AI، Y/AV، Z/AW، AA/AY، AB/AZ و AC/AD/AX گزارش می‌کند؛ Memory_Version سه‌بار وجود دارد. طبقهٔ مدرک GEMINI-REPORT است. محل فیزیکی اکنون گزارش شده، اما برابری/تفاوت مقدارها، قصد معنایی و رفتار واقعی n8n مشخص نشده. تا پیش از مقایسه و بررسی consumerها، حذف/rename درجا یا map-by-name برای این فیلدها ممنوع است. جزئیات در سند 46 و بخش 7 سند 43 آمده‌اند.
+
+### DEC-043 — CRM_Final و V2_Legacy_CRM_Final فقط در schema/header منطبق گزارش شده‌اند
+Gemini گزارش کرده هر دو 49 header با متن، case و ترتیب یکسان دارند. این data-row equality نیست. V2_Legacy_CRM_Final مصنوعی می‌ماند و منبع عملیاتی محسوب نمی‌شود.
+
+### DEC-044 — هیچ مهاجرت کلی از شیت‌های اصلی به V2 تصویب نیست
+V2 تست مصنوعی است. منبع حقیقت باید به تفکیک موجودیت تعیین شود. طبق read-only graph findings، CRM_Final در مسیر CRM Lookup پیکربندی شده، اما ستون‌های آن event و snapshot را ترکیب می‌کنند؛ product و Services کاندید منبع کاتالوگ‌اند، و مالکیت/freshness جریان ingestion محصولات همچنان باز است. Qdrant شاخص جست‌وجوی مشتق‌شده تلقی شود، نه master اثبات‌شده. وضعیت: EVIDENCE_BACKED/DESIGN_RULE؛ migration approval ندارد.
+
+### DEC-045 — الگوی پیشنهادی multi-tenancy برای candidate schema
+پیشنهاد پیش‌فرض برای مدیریت ساده و توسعه به کسب‌وکارهای متعدد: جدول‌های مشترک با Business_ID اجباری و کلیدهای مرکب مطابق موجودیت، نه sheet تکراری برای هر کسب‌وکار. در هر lookup، scope معتبر و Customer_ID canonical لازم است؛ User_ID تنها یا first-row selection کافی نیست. وضعیت: PROPOSED, not owner-approved physical schema; workflow فعلی هنوز این شرط را کامل پیاده نکرده است.
+
+### DEC-046 — فارسی‌محور کردن لایهٔ مدیریتی با adapter صریح
+پیشنهاد: توضیحات/فرهنگ فیلدها فارسی؛ برای جدول‌های مدیریتی جدید header فارسی ممکن است، مشروط به adapter نسخه‌دار و بدون ابهام به کلید canonical فنی. headerهای شیت‌های اصلی و کلیدهایی که workflow فعلی مصرف می‌کند فعلاً تغییر نمی‌کنند. برای یک مفهوم دو ستون دوزبانهٔ تکراری ایجاد نشود. وضعیت: مطابق جهت‌گیری مالک؛ طراحی فیزیکیِ نهایی همچنان پیشنهادی است.
+
+### DEC-047 — نگرانی JSON تا ارائهٔ نمونهٔ خراب، failure بازتولیدشده نیست
+گزارش Gemini از رشته‌های JSON خام/ناصاف به‌عنوان ریسک نام می‌برد، اما نمونهٔ خراب یا نتیجهٔ parser ارائه نکرد. مورد را در QA-005 پوشش بده؛ آن را هنوز به‌عنوان باگ اثبات‌شده ثبت نکن.
+
+### DEC-048 — توقف رفت‌وبرگشت بیشتر Gemini برای موارد پوشش‌داده‌شده
+گزارش یک‌بارهٔ 2026-10-23 برای inventory و ساخت فرهنگ فیلد کافی است؛ فعلاً درخواست تازه‌ای برای Gemini و بازخوانی serial FX-009…FX-018 لازم نیست. فقط اگر QA-005 یا بررسی read-only یک حقیقت مادیِ مشخص را نتواند پیدا کند، شکاف دقیق را مستند کن؛ سپس یک درخواست هدفمند و تجمیعی مطرح شود.
+
+### پیشنهادهای پیش‌فرض برای بررسی مالک (تغییر عملیاتی اجرا نمی‌شود)
+1. هدرهای تکراری در شیت قدیمی را حذف/rename نکن؛ ابتدا مقایسهٔ non-empty/null/equality، منطق مصرف‌کننده و رفتار parse. برای schema پاک، کاندید جدید و adapter کم‌ریسک‌تر از اصلاح حدسی درجاست.
+2. شیت‌های V2 فقط fixture بمانند. هیچ انتقال کلیِ عملیاتی به داده‌های مصنوعی صورت نگیرد.
+3. candidate multi-tenant بر پایهٔ جدول مشترک + Business_ID اجباری و کلید مرکب طراحی شود.
+4. برای تب‌ها/هدرهای مدیریتی جدید، فارسی را ترجیح بده و canonical field mapping را یک‌جا در adapter اعمال کن.
+5. شواهد Sheets، n8n و Qdrant از هم تفکیک شوند؛ Gemini فقط دربارهٔ workbook evidence گزارش دهد.
+
+این توصیه‌ها با گزارش مالک سازگارند اما به‌تنهایی مجوز تغییر header، migration، workflow یا Qdrant نیستند.
