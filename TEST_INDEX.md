@@ -1,3 +1,13 @@
+## T-399 — DATA-010 Canonical Context Projection Candidate (PASS_SCOPED_N8N_SYNTHETIC_PROJECTION_QA; 2026-10-23)
+
+- Harness: [CRM — DATA-010 Canonical Context Projection Candidate (Synthetic, No I/O)](https://desktop-60tp8ff.tail10f800.ts.net/workflow/Ih1qai9ZELfQUAVl), ID `Ih1qai9ZELfQUAVl`, final version `d5ae1e37-afe6-40b8-b7a9-d5726835d0a2`.
+- **Final accepted Execution 3253: success; 22/22 cases PASS, 62/62 assertions PASS, 0 failures.**
+- Exercises synthetic legacy-flat CRM row → versioned DATA-010 canonical envelope plus distinct compatibility projection, exact active identity binding, cross-tenant separation, mixed/missing/ambiguous scope fail-closed, inbound dedup by either ID, five confirmed recent exchanges, Facts/Insights separation, preference provenance, stale/legacy states and non-authoritative snapshots.
+- Post-run read-back: inactive/unpublished, unchanged version, two nodes, no external I/O/credentials.
+- Evidence: [spec 50](phase-specification/50_DATA010_CANONICAL_PROJECTION_CANDIDATE_T399_2026-10-23.md), [source](tests/qa_data010_canonical_projection_candidate_t399.js), [report](backups/qa_data010_canonical_projection_candidate_execution3253_2026-10-23.json).
+- Scope limit: no physical CRM_Final/Customer_State tab read, no approved operational identity-map source, no live receipt semantics, and no modification or runtime proof of existing Build Customer Context/main integration. Earlier development attempts were not accepted as PASS; only execution 3253 is the final pass.
+---
+
 ## T-400 — Retrieval Result Contract Guard (PASS_SCOPED_N8N_RETRIEVAL_CONTRACT_GUARD; 2026-10-23)
 
 - Harness: [CRM — Retrieval Result Contract Guard (Synthetic, No I/O)](https://desktop-60tp8ff.tail10f800.ts.net/workflow/Y0ffcRswvLINF7mL), ID `Y0ffcRswvLINF7mL`, version `3ca8fe62-65be-48f1-b4ce-14d7ecddce1f`.
