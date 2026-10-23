@@ -1,3 +1,12 @@
+## T-397 — QA-005 DATA-010 canonical context contract reference model (PASS_SCOPED_LOCAL_SYNTHETIC_CONTRACT_QA; 2026-10-23)
+
+- Reference suite: [tests/qa_005_contract_reference_model.py](tests/qa_005_contract_reference_model.py); specification: [phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md).
+- **Result: 21/21 scenarios PASS; 56/56 assertions PASS; 0 failures.** Evidence: [backups/qa_005_contract_reference_model_result_2026-10-23.json](backups/qa_005_contract_reference_model_result_2026-10-23.json).
+- Covers scoped identity, cross-tenant collision, missing/ambiguous identity, duplicate-header blocking, five-turn history and current-inbound exclusion, incomplete turns, valid-empty vs source-error, delivery receipt, provenance, missing/null/empty/0/false/unknown, stale data, JSON declared types, legacy snapshots and token-metric discipline.
+- **Evidence boundary:** local synthetic reference-model check only. Not an n8n execution and not an adapter-runtime/integration PASS; no execution ID is claimed. No live Sheets/CRM/Qdrant/HTTP/caller/sender/Product Indexer access occurred.
+- Open: semantic resolution of nine duplicated Customer_State header groups; classification of 24 candidate-JSON text values; parent caller behaviour with mocked child outputs; numeric token/latency budgets.
+---
+
 ## T-396 — Legacy CRM_Final to Customer Context adapter contract (PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION; 2026-10-21)
 
 - Harness: CRM — Legacy Customer Context Adapter Contract (Synthetic, No I/O), ID 5yJEHqrfwJHHlVwK; version 067ef00a-661b-460c-b85d-da006d056211.
