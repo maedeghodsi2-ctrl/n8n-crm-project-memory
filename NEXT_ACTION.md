@@ -16,6 +16,8 @@
 
 **مدرک وضعیت:** [Execution 3125](backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json) فقط ممیزی static Fixtureهاست؛ adapter runtime pass نیست.
 
+**تنها read-back باقی‌مانده در سمت Gemini:** پیش از بستن DATA-006/DATA-008، یک ناسازگاری عددی باید حل شود: جمع ستون‌های 13 تب V2 از تعدادهای فهرست‌شده 229 است، اما گزارش total=214 می‌گوید؛ جمع کل به همین دلیل 377 می‌شود در حالی که total=362 گزارش شده. همچنین گزارش جدید 10 TEST می‌گوید در حالی که inventory قبلی 9 را ثبت کرده بود. پرامپت `Gemini_Audit_Consistency_Check_FA.txt` فقط همین ناسازگاری، فهرست واقعی تب‌ها، آمار مقایسهٔ duplicateها و قابلیت parse JSON را یک‌جا بررسی می‌کند؛ فقط خود دو تب گزارش Gemini قابل تصحیح‌اند. این تنها پیگیری workbook لازم فعلاً است؛ پس از آن دیگر Gemini را برای fixtureهای موردنیاز دوباره به کار نگیریم.
+
 **Safety:** `bale_crm 2` و سایر workflowهای اصلی دست‌نخورده و inactive/unpublished بمانند. هیچ Sheet، caller/sender، Qdrant یا Product Indexer اجرا/تغییر نکند. این گام فقط اسناد و تصمیم‌های قراردادی را می‌بندد.
 
 ---
