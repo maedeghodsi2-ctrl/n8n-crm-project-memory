@@ -1,3 +1,13 @@
+## Checkpoint — Persian-first data organization standard + V2 test tabs copied (2026-10-22)
+
+- Owner requirement recorded in [standard 44](phase-specification/44_PERSIAN_FIRST_DATA_ORGANIZATION_STANDARD_2026-10-22.md): Persian explanations/management labels by default, stable machine keys where required by n8n/API, no duplicated bilingual columns, compact normalized storage, explicit multi-business/customer scope, and separate raw history vs snapshots/summaries/search indexes.
+- V2 workbook: owner shared Gemini's read-back report saying all 13 `V2_*` tabs were copied into `Bale_CRM_Test` with expected reported row/column counts and original/TEST_/Adapter V1 tabs untouched. Evidence class is **GEMINI-REPORT**; no direct cell-by-cell or n8n integration verification is implied.
+- The V2 tabs are synthetic test fixtures only. Do not rename, merge into production, alter original tabs, connect them to the main path or infer adapter runtime PASS from the copy report.
+- Next safe work remains documentary: DATA-008/006 physical-header reconciliation (especially the duplicate Customer_State headers), DATA-002/007 source-of-truth ownership/freshness, then contract alignment and one no-I/O QA-005 suite.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No live send, caller/sender execution, Sheets/Qdrant write, Product Indexer execution or workflow mutation occurred as part of this checkpoint.
+
+---
+
 ## Checkpoint — Goal/task plan complete; Gate 1 logical contracts drafted (2026-10-22)
 
 - **Planning baseline:** G1–G19 are mapped to 62 unique task IDs. Validation read-back confirmed 62 backlog headings and 62 normalized-register entries, unique IDs, no missing/extra IDs.
