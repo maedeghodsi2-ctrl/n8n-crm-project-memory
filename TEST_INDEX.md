@@ -1,3 +1,14 @@
+## T-400 — Retrieval Result Contract Guard (PASS_SCOPED_N8N_RETRIEVAL_CONTRACT_GUARD; 2026-10-23)
+
+- Harness: [CRM — Retrieval Result Contract Guard (Synthetic, No I/O)](https://desktop-60tp8ff.tail10f800.ts.net/workflow/Y0ffcRswvLINF7mL), ID `Y0ffcRswvLINF7mL`, version `3ca8fe62-65be-48f1-b4ce-14d7ecddce1f`.
+- **Execution 3254: success; 18/18 cases PASS, 42/42 assertions PASS, 0 failures.**
+- Tests proposed normalization for product/service arrays, valid-empty, structured application error vs transport failure, `count=0` without required array, wrong-type/missing arrays, error precedence, duplicate rows, count mismatch, wrong domain and unsupported domain.
+- The two T-398 gaps are fixed in the candidate contract: `application_error` and `transport_error` are distinct; `count=0` without `products[]`/`services[]` is `missing_result`, never valid-empty.
+- Evidence: [spec 51](phase-specification/51_T400_RETRIEVAL_RESULT_CONTRACT_GUARD_2026-10-23.md), [source](tests/retrieval_result_contract_guard_t400.js), [report](backups/retrieval_result_contract_guard_execution3254_2026-10-23.json).
+- Post-run read-back: inactive/unpublished, unchanged version, two Code/Manual Trigger nodes, no credentials or external-I/O node.
+- **Scope limit:** This tests a proposed in-memory result normalizer, not the existing Knowledge Builder or actual Execute Workflow failure propagation. The separate parent/child stub boundary run was blocked by tool safety and has no execution ID. No original Product/Service child, gateway, caller, Sheet, CRM, Qdrant, sender or Product Indexer ran.
+---
+
 ## T-398 — Product/Service parent retrieval contract diagnostic (PARTIAL_KNOWN_CONTRACT_GAPS; 2026-10-23)
 
 - Harness: [CRM — Product Service Parent Caller Contract Diagnostic (Synthetic, No I/O)](https://desktop-60tp8ff.tail10f800.ts.net/workflow/WcBCiZQWWrssoK95), ID `WcBCiZQWWrssoK95`, version `8a9a412f-2ff5-4f2b-8f3f-347b5d59738f`.
