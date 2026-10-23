@@ -1,3 +1,14 @@
+## Checkpoint — Gemini one-pass audit received; count reconciliation required (2026-10-23)
+
+- Owner supplied Gemini's final report: 33 tabs inventoried; 9 repeated header names reported in `Customer_State`; CRM_Final and V2_Legacy_CRM_Final reported to have the same 49 headers in the same order; two audit tabs were created.
+- Interpretation and five proposed data decisions are in [46](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md); physical/source crosswalk extended in [43](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md); decisions DEC-042…DEC-049 recorded in the decision register.
+- **Material inconsistency:** 13 V2 tab column counts as individually reported sum to 229, not the report's stated 214; with 148 original columns the total is 377, not 362. This could be a summary math error or 15 missing field-dictionary rows and needs a single grouped read-back. The new report also says 10 TEST tabs while an earlier checkpoint said 9; exact names are required for reconciliation.
+- Prompt `Gemini_Audit_Consistency_Check_FA.txt` is prepared to reconcile the physical header counts against dictionary rows, list exact tab names, compare duplicate columns using aggregate counts only, and evaluate JSON parseability without exposing cell values. Only the two Gemini-created audit tabs may be corrected; all actual data tabs remain untouched.
+- Do not use the report to claim data rows are equal just because CRM_Final headers match V2_Legacy_CRM_Final. V2 remains synthetic; no all-at-once migration is approved.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No live send, caller/sender execution, original sheet change, Qdrant write, Product Indexer execution or workflow mutation occurred in this audit step.
+
+---
+
 ## Checkpoint — One-pass Gemini schema audit prepared (2026-10-23)
 
 - To minimize owner time in Gemini, one consolidated, read-only workbook audit is prepared in [plan 45](phase-specification/45_SINGLE_GEMINI_SCHEMA_AUDIT_PLAN_2026-10-23.md). It covers exact headers/positions, duplicate-header counts and safe aggregate comparison, CRM_Final vs V2_Legacy_CRM_Final, aggregate field profiles, source-role candidates, and a Persian field dictionary.
