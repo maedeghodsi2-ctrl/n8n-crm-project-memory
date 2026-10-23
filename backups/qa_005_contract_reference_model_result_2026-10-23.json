@@ -136,9 +136,43 @@
     }
   ],
   "limitations": [
-    "Reference-model checks do not execute a production adapter or n8n workflow.",
-    "Physical duplicate-column semantics in Customer_State remain unresolved; only fail-closed behavior was tested.",
-    "Numeric provider-token/latency budgets remain unset; characters must not be reported as tokens.",
-    "No live Sheets, CRM, Qdrant, HTTP, caller, sender, or Product Indexer access occurred."
-  ]
+    "The execution validates an in-memory reference model, not production adapter/runtime or live integration.",
+    "Physical duplicate-column semantics in Customer_State remain unresolved.",
+    "Numeric provider-token/latency target is not approved; character count is not token count.",
+    "No Sheets, CRM, Qdrant, HTTP gateway, live caller/sender or Product Indexer access occurred.",
+    "The harness is inactive and unpublished; main bale_crm 2 was not changed."
+  ],
+  "test_id": "T-397",
+  "evidence_status": "PASS_SCOPED_N8N_SYNTHETIC_CONTRACT_HARNESS",
+  "execution": {
+    "id": "3249",
+    "workflow_id": "HK5B0zKQJ6E24DqP",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-23T12:22:15.395Z",
+    "stoppedAt": "2026-10-23T12:22:16.061Z",
+    "lastNodeExecuted": "Run QA-005 Synthetic Contract Suite"
+  },
+  "workflow_readback": {
+    "name": "CRM — QA-005 DATA-010 Contract Reference Model (Synthetic, No I/O)",
+    "versionId": "da651a0a-5a31-4c5e-a12e-0a87ec8e399b",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "nodes": [
+      {
+        "name": "Manual Start",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1
+      },
+      {
+        "name": "Run QA-005 Synthetic Contract Suite",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2
+      }
+    ],
+    "has_external_io_nodes": false
+  },
+  "source_code_path": "tests/qa_005_n8n_harness_code_execution3249.js",
+  "workflow_url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/HK5B0zKQJ6E24DqP"
 }
