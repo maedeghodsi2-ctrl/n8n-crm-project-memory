@@ -1,42 +1,44 @@
 # QA-005 — DATA-010 قرارداد کانونیکال: آزمون ایزولهٔ مرجع (2026-10-23)
 
-**وضعیت:** `PASS_SCOPED_LOCAL_SYNTHETIC_CONTRACT_QA` — فقط مدل مرجع قرارداد؛ نه Adapter runtime و نه یکپارچه‌سازی n8n.
+**وضعیت:** `PASS_SCOPED_N8N_SYNTHETIC_CONTRACT_HARNESS` — آزمون واقعی در یک workflow مستقلِ بدون I/O؛ نه Adapter runtime و نه یکپارچه‌سازی عملیاتی.
 
 ## نتیجهٔ اجرا
 
-- **21/21 سناریو PASS**
-- **56/56 assertion PASS**
-- خطا: 0
-- اجرای شبکه، Google Sheets، CRM، Qdrant، HTTP، caller/sender یا Product Indexer: **هیچ‌کدام انجام نشد**
-- نسخهٔ قرارداد آزموده‌شده: `crm.customer-context/1.0.0`
-- Runner مرجع: [qa_005_contract_reference_model.py](../tests/qa_005_contract_reference_model.py)
-- گزارش ساخت‌یافته: [qa_005_contract_reference_model_result_2026-10-23.json](../backups/qa_005_contract_reference_model_result_2026-10-23.json)
+- **T-397 — Execution 3249: success**
+- **21/21 سناریو PASS؛ 56/56 assertion PASS؛ 0 خطا**
+- Workflow: `CRM — QA-005 DATA-010 Contract Reference Model (Synthetic, No I/O)`
+- Workflow ID: `HK5B0zKQJ6E24DqP`؛ versionId: `da651a0a-5a31-4c5e-a12e-0a87ec8e399b`
+- زمان اجرا: `2026-10-23T12:22:15.395Z` تا `2026-10-23T12:22:16.061Z` (UTC)
+- Read-back بعد از اجرا: `active=false`، `activeVersionId=null`، دو node، همان versionId؛ هیچ node خارجی یا credentialی ندارد.
+- کد ذخیره‌شدهٔ دقیق نود آزمون: [qa_005_n8n_harness_code_execution3249.js](../tests/qa_005_n8n_harness_code_execution3249.js)
+- اجرای ساخت‌یافته: [گزارش JSON](../backups/qa_005_contract_reference_model_result_2026-10-23.json)
+- workflow در n8n: https://desktop-60tp8ff.tail10f800.ts.net/workflow/HK5B0zKQJ6E24DqP
 
 ## پوشش
 
-| گروه | سناریوها | شرط اصلی |
+| گروه | سناریوها | کنترل |
 |---|---|---|
-| هویت و جداسازی | 01–05 | نگاشت مرکب کسب‌وکار/کانال/حساب/Platform_User_ID؛ شناسهٔ مشتری canonical جدا؛ نبود/ابهام باعث reject و context=null؛ برخورد شناسه بین دو کسب‌وکار به اختلاط منجر نمی‌شود |
-| هدر تکراری | 06 | نگاشت صرفاً بر اساس نام تکراری Block شود؛ موقعیت فقط وقتی مجاز است که صریحاً در قرارداد تأیید شده باشد |
-| سابقه و پیام فعلی | 07–08، 19 | پیام فعلی خارج از Recent_Turns؛ سقف پایه پنج تبادل واقعی؛ رکورد ناقص حذف شود؛ سابقهٔ ساختگی ایجاد نشود |
-| نتیجهٔ retrieval و lifecycle | 09–11 | valid-empty از source-error جدا؛ literal قدیمی `sent` بدون receipt، تحویل تأییدشده نیست؛ کنترل مثبت برای receipt موجود |
-| fact و provenance | 12–13، 15–16 | Facts از Insights و نیاز استنباطی جدا؛ ترجیح بدون منبع `unknown`؛ snapshot خرید/خدمت غیر authoritative؛ تازگی `stale` صریح |
-| نوع داده و ایمنی envelope | 14، 17–18 | missing/null/empty/0/false/unknown تفکیک؛ نوع JSON از قرارداد صریح فیلد می‌آید نه جست‌وجوی کلمهٔ JSON در نام ستون؛ خروجی reject/block فاقد context قابل مصرف |
-| context و projection | 20–21 | شمار کاراکتر به‌جای token گزارش نمی‌شود؛ سقف عددی token هنوز OPEN؛ شناسه‌ها و پیام ورودی در projection حفظ می‌شوند |
+| هویت و جداسازی | 01–05 | نگاشت مرکب کسب‌وکار/کانال/حساب/Platform_User_ID؛ Customer_ID جدا؛ رد scope مفقود/مبهم؛ عدم ادغام شناسهٔ یکسان میان کسب‌وکارها |
+| هدر تکراری | 06 | name-only mapping برای هدر تکراری block می‌شود؛ موقعیت صریح در fixture مرجع قابل تشخیص است |
+| history و inbound | 07–08، 19 | پیام فعلی به Recent_Turns نشت نمی‌کند؛ پنج تبادل واقعی و مرتب؛ حذف تبادل ناقص |
+| retrieval و delivery | 09–11 | valid-empty جدا از source-error؛ legacy `sent` بدون receipt برابر confirmed نیست؛ کنترل مثبت receipt |
+| fact و provenance | 12–13، 15–16 | Fact/Insight/نیاز استنباطی تفکیک؛ preference بدون منبع unknown؛ snapshot خرید/خدمت غیر authoritative؛ stale با هشدار |
+| نوع داده و envelope | 14، 17–18 | missing/null/empty/0/false/unknown؛ JSON بر اساس نوع قراردادی فیلد؛ context در reject/block برابر null |
+| projection و بودجه | 20–21 | کاراکتر به‌جای token گزارش نمی‌شود؛ شناسه‌ها و current inbound در قرارداد projection جدا می‌مانند |
 
 ## محدودیت شواهد
 
-این یک **reference-model conformance check** با دادهٔ ساختگی است. قبولی آن نشان می‌دهد معیارهای فوق در مدل مرجع قابل بیان و آزمودن‌اند؛ به معنی اجرای همین منطق در adapter عملیاتی یا تأیید رفتار n8n نیست. هیچ دسترسی به شیت یا دادهٔ مشتری وجود نداشت.
+این workflow فقط **مدل مرجع قراردادی** را در حافظه اجرا کرد. PASS آن رفتار همین منطق در نود فعلی Build Customer Context، Adapter عملیاتی، Google Sheets duplicate-header serialization، caller واقعی یا gateway retrieval را اثبات نمی‌کند. تست هیچ شیت/CRM/Qdrant/HTTP/caller/sender/Product Indexer را نخواند یا اجرا نکرد.
 
-موارد باز:
-1. معنای واقعی 9 گروه header تکراری در `Customer_State`؛ تا روشن‌شدن قرارداد فیزیکی، حذف/rename و map-by-name ممنوع.
-2. crosswalk فیزیکی DATA-008 / DATA-006 و مرجع حقیقت/تازگی DATA-002 / DATA-007.
-3. قرارداد نهایی اینکه تبادل دارای پاسخ متنی ولی delivery نامعلوم چه زمانی «تبادل کامل» حساب می‌شود؛ suite از پرچم مصنوعی `exchange_complete` استفاده می‌کند.
-4. سقف واقعی prompt/completion/total tokens و latency؛ هنوز عدد مصوبی وجود ندارد و این آزمون token provider را اندازه‌گیری نکرده است.
-5. parent-level Product/Service success/empty/error/transport tests نیازمند stub جداگانه‌اند؛ هیچ gateway زنده فراخوانی نشده است.
+بازها:
+1. معنا و مقدار درست 9 گروه هدر تکراری Customer_State؛ در نبود شواهد فیزیکی موقعیت، mapping همچنان BLOCKED است.
+2. crosswalk قطعی DATA-008/DATA-006 و مالکیت/تازگی source در DATA-002/DATA-007.
+3. قرارداد نهایی کامل‌بودن تبادل قبلی وقتی متن پاسخ هست ولی تأیید تحویل وجود ندارد؛ fixture این آزمون پرچم synthetic `exchange_complete` دارد.
+4. سقف واقعی token/latency؛ هنوز هدف عددی مصوب نیست و این آزمون token provider را اندازه نمی‌گیرد.
+5. تست رفتار parent/caller برای product/service نیازمند mock child resultهای success/empty/error/transport در یک harness مستقل دیگر است.
 
-## نتیجهٔ اجرایی
+## تصمیم اجرایی
 
-QA-005 در سطح **قرارداد مرجع مصنوعی** PASS_SCOPED شد. DATA-008 همچنان blocker نگاشت فیزیکی است. گام بعدی امن: یک crosswalk معنایی برای موقعیت‌های تکراری و نوع هر یک از 24 مقدار متنی کاندید JSON تعریف شود، فقط در حد گزارش/شواهد موجود؛ اگر موقعیت/مصرف‌کننده قابل اثبات نیست، آن فیلد BLOCKED بماند. پس از آن، مسیرهای parent/caller با stub بدون I/O و projection adapter واقعی در کپی ایزوله سنجیده شوند.
+QA-005 در محدودهٔ **synthetic contract harness** PASS_SCOPED شد؛ این مورد را به adapter/integration PASS تعمیم نده. DATA-008 همچنان blocker نگاشت فیزیکی است. گام بعدی: parent/caller stub harness بدون gateway خارجی، سپس candidate projection adapter با schema صریح و synthetic inputs. bale_crm 2 اصلی inactive/unpublished می‌ماند.
 
-هیچ workflow، node، شیت، source data، Qdrant یا مسیر ارسال تغییر نکرده است.
+هیچ node/workflow اصلی، Sheet، داده، endpoint، Qdrant، Product Indexer یا مسیر ارسال تغییر نکرده است.
