@@ -1,3 +1,24 @@
+## اقدام بعدی — پس از تشخیص دو شکاف در retrieval و محدودیت اجرای parent (2026-10-23)
+
+### شواهد جدید
+- T-397 / Execution 3249: **21/21 سناریو، 56/56 assertion PASS** در harness مرجع مصنوعی بدون I/O.
+- T-398 / Execution 3250: 9 حالت مصنوعی؛ 7 رفتار با قرارداد هدف مطابق، 2 شکاف:
+  1. خطای اپلیکیشن و شکست انتقال هر دو به `error` تبدیل می‌شوند.
+  2. `count=0` بدون آرایهٔ معتبر `products[]/services[]` به‌عنوان `empty` طبقه‌بندی می‌شود.
+- اسناد T-398: [spec 49](phase-specification/49_PARENT_CALLER_RETRIEVAL_CONTRACT_DIAGNOSTIC_2026-10-23.md)، [report](backups/qa_parent_caller_contract_diagnostic_execution3250_2026-10-23.json)، [code](tests/qa_parent_caller_contract_diagnostic_source_3250.js).
+- parent/child mock harness هم ساخته شد، اما فراخوانی اجرای workflow به‌دلیل safety check ابزار مسدود شد؛ **execution ID ندارد**. این محدودیت را دور نزن و نتیجهٔ runtime ادعا نکن. هر دو harness غیرفعال‌اند: [Parent](https://desktop-60tp8ff.tail10f800.ts.net/workflow/j5BCnVByOS9Tvqfx) و [Child Stub](https://desktop-60tp8ff.tail10f800.ts.net/workflow/S6a9RaCBjEgzlKLA).
+
+### ادامهٔ امن
+1. به‌جای تکرار اجرای مسدودشده، یک projection candidate جداگانه با ورودی‌های canonical مصنوعی بساز که T-396 flat legacy adapter را به envelope نسخه‌دار DATA-010 نگاشت کند؛ شرط accepted فقط با Business_ID, Customer_ID, Channel/Account/Platform_User_ID صریح و بدون alias ساختگی باشد.
+2. suite باید rejectهای هویت مفقود/مبهم، عدم نشت tenant، current inbound جدا، Recent_Turns حداکثر 5، provenance، legacy snapshot غیر authoritative و context=null در حالت رد را assert کند.
+3. در کنار آن، دو شکاف T-398 را به regression assertions ثابت تبدیل کن: `count=0` بدون آرایهٔ معتبر نباید valid-empty باشد؛ transport failure باید از application error جدا بماند. این اصلاح را فقط در قرارداد/کاندید ایزوله انجام بده، نه در Knowledge Builder اصلی.
+4. نگاشت فیزیکی Customer_State همچنان BLOCKED است؛ اگر ابزار امن برای تشخیص دقیق موقعیت duplicateها اجازه نمی‌دهد، تکرار اجرا یا خواندن ردیف زنده انجام نده. هدرها تغییر نکنند.
+5. قبل از integration candidate، کد canonical projection و parent/caller failure contract باید در harnessهای مستقل پاس شود و read-back نشان دهد همه غیرفعال و بدون I/O مانده‌اند.
+
+**ثابت:** main `bale_crm 2` inactive/unpublished؛ هیچ live Product/Service child یا gateway، caller/sender، Sheets/CRM/Qdrant، Product Indexer، یا send path اجرا نشود.
+
+---
+
 ## اقدام فوری بعدی — پس از T-397 و crosswalk فقط‌خواندنی (2026-10-23)
 
 ### نتیجه‌ای که اکنون قابل اتکاست
