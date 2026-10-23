@@ -1,0 +1,303 @@
+{
+  "suite": "T-400 Retrieval Result Contract Guard (Synthetic, No I/O)",
+  "evidence_status": "PASS_SCOPED_N8N_RETRIEVAL_CONTRACT_GUARD",
+  "run_scope": "in-memory synthetic results only; no child workflow, HTTP, Sheets, CRM, Qdrant or caller execution",
+  "runtime_integration_claim": false,
+  "cases_total": 18,
+  "cases_passed": 18,
+  "cases_failed": 0,
+  "assertions_total": 42,
+  "results": [
+    {
+      "case": "01_product_records_success",
+      "status": "PASS",
+      "expected": "success",
+      "actual": "success",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": 1,
+        "raw_count": 1,
+        "error_code": null,
+        "warnings": []
+      }
+    },
+    {
+      "case": "02_valid_empty_product_array",
+      "status": "PASS",
+      "expected": "empty",
+      "actual": "empty",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": 0,
+        "raw_count": 0,
+        "error_code": null,
+        "warnings": []
+      }
+    },
+    {
+      "case": "03_service_records_success",
+      "status": "PASS",
+      "expected": "success",
+      "actual": "success",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": 1,
+        "raw_count": 1,
+        "error_code": null,
+        "warnings": []
+      }
+    },
+    {
+      "case": "04_structured_application_error",
+      "status": "PASS",
+      "expected": "application_error",
+      "actual": "application_error",
+      "assertions": 3,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "UPSTREAM_REJECTED",
+        "warnings": []
+      }
+    },
+    {
+      "case": "05_transport_execution_error",
+      "status": "PASS",
+      "expected": "transport_error",
+      "actual": "transport_error",
+      "assertions": 3,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "LOOKUP_TRANSPORT_FAILURE",
+        "warnings": []
+      }
+    },
+    {
+      "case": "06_zero_count_without_required_array_is_missing_result",
+      "status": "PASS",
+      "expected": "missing_result",
+      "actual": "missing_result",
+      "assertions": 3,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "REQUIRED_RESULT_ARRAY_MISSING",
+        "warnings": []
+      }
+    },
+    {
+      "case": "07_absent_count_and_result_array",
+      "status": "PASS",
+      "expected": "missing_result",
+      "actual": "missing_result",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "REQUIRED_RESULT_ARRAY_MISSING",
+        "warnings": []
+      }
+    },
+    {
+      "case": "08_error_precedes_rows",
+      "status": "PASS",
+      "expected": "application_error",
+      "actual": "application_error",
+      "assertions": 3,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "GATEWAY_ERROR",
+        "warnings": []
+      }
+    },
+    {
+      "case": "09_duplicate_records_deduplicated",
+      "status": "PASS",
+      "expected": "success",
+      "actual": "success",
+      "assertions": 3,
+      "failed_checks": [],
+      "output_summary": {
+        "count": 1,
+        "raw_count": 2,
+        "error_code": null,
+        "warnings": [
+          "DUPLICATE_ROWS_REMOVED"
+        ]
+      }
+    },
+    {
+      "case": "10_wrong_domain_array_is_not_accepted",
+      "status": "PASS",
+      "expected": "missing_result",
+      "actual": "missing_result",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "REQUIRED_RESULT_ARRAY_MISSING",
+        "warnings": []
+      }
+    },
+    {
+      "case": "11_result_field_present_but_not_an_array",
+      "status": "PASS",
+      "expected": "invalid_result_schema",
+      "actual": "invalid_result_schema",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "REQUIRED_RESULT_FIELD_NOT_ARRAY",
+        "warnings": []
+      }
+    },
+    {
+      "case": "12_unknown_domain_rejected",
+      "status": "PASS",
+      "expected": "invalid_request",
+      "actual": "invalid_request",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "UNSUPPORTED_DOMAIN",
+        "warnings": []
+      }
+    },
+    {
+      "case": "13_count_mismatch_does_not_override_valid_array",
+      "status": "PASS",
+      "expected": "success",
+      "actual": "success",
+      "assertions": 3,
+      "failed_checks": [],
+      "output_summary": {
+        "count": 1,
+        "raw_count": 1,
+        "error_code": null,
+        "warnings": [
+          "COUNT_ARRAY_LENGTH_MISMATCH"
+        ]
+      }
+    },
+    {
+      "case": "14_empty_array_with_absent_count_is_still_valid_empty",
+      "status": "PASS",
+      "expected": "empty",
+      "actual": "empty",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": 0,
+        "raw_count": 0,
+        "error_code": null,
+        "warnings": []
+      }
+    },
+    {
+      "case": "15_transport_failure_precedes_partial_payload",
+      "status": "PASS",
+      "expected": "transport_error",
+      "actual": "transport_error",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "LOOKUP_TRANSPORT_FAILURE",
+        "warnings": []
+      }
+    },
+    {
+      "case": "16_application_error_envelope_not_confused_by_message_text",
+      "status": "PASS",
+      "expected": "application_error",
+      "actual": "application_error",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "NO_PERMISSION",
+        "warnings": []
+      }
+    },
+    {
+      "case": "17_string_application_error_without_execution_failure",
+      "status": "PASS",
+      "expected": "application_error",
+      "actual": "application_error",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": null,
+        "error_code": "APPLICATION_ERROR",
+        "warnings": []
+      }
+    },
+    {
+      "case": "18_count_as_numeric_string_with_empty_array",
+      "status": "PASS",
+      "expected": "empty",
+      "actual": "empty",
+      "assertions": 2,
+      "failed_checks": [],
+      "output_summary": {
+        "count": 0,
+        "raw_count": 0,
+        "error_code": null,
+        "warnings": []
+      }
+    }
+  ],
+  "confirmed_gaps_addressed": [
+    "Transport/execution failure now has a separate transport_error state from application_error.",
+    "count=0 is not sufficient for empty; a valid products[] / services[] array is required.",
+    "Errors suppress accompanying data; wrong-domain/missing/wrong-type arrays fail closed.",
+    "Deduplication is explicit and carries a diagnostic."
+  ],
+  "limitations": [
+    "This tests a proposed result-normalization contract only; it does not execute Knowledge Builder or a real Execute Workflow node.",
+    "Actual execution failure propagation through Execute Workflow and original child parsers remains NOT TESTED because the separate stub-boundary run was blocked by tool safety.",
+    "No current Product/Service child, HTTP gateway, caller, Sheets, CRM, Qdrant, sender or Product Indexer was run."
+  ],
+  "test_id": "T-400",
+  "workflow": {
+    "id": "Y0ffcRswvLINF7mL",
+    "name": "CRM — Retrieval Result Contract Guard (Synthetic, No I/O)",
+    "versionId": "3ca8fe62-65be-48f1-b4ce-14d7ecddce1f",
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/Y0ffcRswvLINF7mL",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "nodes": [
+      {
+        "name": "Manual Start",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1
+      },
+      {
+        "name": "Run Retrieval Result Contract Guard",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2
+      }
+    ],
+    "has_external_io_nodes": false,
+    "has_credentials": false
+  },
+  "execution": {
+    "id": "3254",
+    "workflowId": "Y0ffcRswvLINF7mL",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-23T12:59:00.661Z",
+    "stoppedAt": "2026-10-23T12:59:00.754Z",
+    "lastNodeExecuted": "Run Retrieval Result Contract Guard"
+  },
+  "source_code_path": "tests/retrieval_result_contract_guard_t400.js",
+  "audit_note": "This is an in-memory candidate result-normalization contract only. The existing Knowledge Builder classifier and live Execute Workflow parent/child propagation are unchanged and not claimed as tested."
+}
