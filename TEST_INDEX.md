@@ -1,10 +1,13 @@
-## T-397 — QA-005 DATA-010 canonical context contract reference model (PASS_SCOPED_LOCAL_SYNTHETIC_CONTRACT_QA; 2026-10-23)
+## T-397 — QA-005 DATA-010 canonical context contract reference model (PASS_SCOPED_N8N_SYNTHETIC_CONTRACT_HARNESS; 2026-10-23)
 
-- Reference suite: [tests/qa_005_contract_reference_model.py](tests/qa_005_contract_reference_model.py); specification: [phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md).
-- **Result: 21/21 scenarios PASS; 56/56 assertions PASS; 0 failures.** Evidence: [backups/qa_005_contract_reference_model_result_2026-10-23.json](backups/qa_005_contract_reference_model_result_2026-10-23.json).
-- Covers scoped identity, cross-tenant collision, missing/ambiguous identity, duplicate-header blocking, five-turn history and current-inbound exclusion, incomplete turns, valid-empty vs source-error, delivery receipt, provenance, missing/null/empty/0/false/unknown, stale data, JSON declared types, legacy snapshots and token-metric discipline.
-- **Evidence boundary:** local synthetic reference-model check only. Not an n8n execution and not an adapter-runtime/integration PASS; no execution ID is claimed. No live Sheets/CRM/Qdrant/HTTP/caller/sender/Product Indexer access occurred.
-- Open: semantic resolution of nine duplicated Customer_State header groups; classification of 24 candidate-JSON text values; parent caller behaviour with mocked child outputs; numeric token/latency budgets.
+- Harness: [CRM — QA-005 DATA-010 Contract Reference Model (Synthetic, No I/O)](https://desktop-60tp8ff.tail10f800.ts.net/workflow/HK5B0zKQJ6E24DqP), ID `HK5B0zKQJ6E24DqP`, version `da651a0a-5a31-4c5e-a12e-0a87ec8e399b`.
+- **Execution 3249: success; 21/21 scenarios PASS, 56/56 assertions PASS, 0 failures.** Manual execution on 2026-10-23 from 12:22:15.395Z to 12:22:16.061Z.
+- Post-run read-back: inactive/unpublished (`active=false`, `activeVersionId=null)), exactly 2 nodes (Manual Start + Code), no external I/O node or credential. Same version ID after run.
+- Exact source: [tests/qa_005_n8n_harness_code_execution3249.js](tests/qa_005_n8n_harness_code_execution3249.js); specification: [phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md); output: [backups/qa_005_contract_reference_model_result_2026-10-23.json](backups/qa_005_contract_reference_model_result_2026-10-23.json).
+- Coverage includes scoped identity/cross-tenant collision, fail-closed missing/ambiguous identity, duplicate-header blocking, 5-turn history and current-inbound exclusion, incomplete history, valid-empty vs source-error, delivery receipt, provenance/type semantics, stale data, JSON declared types, legacy snapshot limits and not inventing token counts.
+- **Evidence limit:** this is a real n8n execution of an in-memory synthetic reference model, not the production adapter, the existing Build Customer Context node, live Sheet parsing, or full caller/integration behavior. No live Sheets/CRM/Qdrant/HTTP/caller/sender/Product Indexer access occurred.
+- Open: physical semantics of 9 duplicated Customer_State header groups, 24 ordinary-text values in candidate JSON columns, product/service parent caller behavior through stubs, and approved numeric token/latency targets.
+---
 ---
 
 ## T-396 — Legacy CRM_Final to Customer Context adapter contract (PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION; 2026-10-21)
