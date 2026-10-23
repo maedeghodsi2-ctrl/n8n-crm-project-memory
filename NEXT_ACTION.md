@@ -1,3 +1,18 @@
+## اقدام بعدی — پس از PASS محدود QA-005 (2026-10-23)
+
+**نتیجهٔ تازه:** مدل مرجع QA-005 با 21/21 سناریو و 56/56 assertion بدون شکست گزارش شد؛ نتیجه فقط contract-level و synthetic است، نه adapter runtime یا n8n integration. اسناد: [specification 47](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md)، [runner](tests/qa_005_contract_reference_model.py)، [result](backups/qa_005_contract_reference_model_result_2026-10-23.json).
+
+### مسیر امن بعدی
+1. crosswalk معناییِ غیرمخرب برای 9 گروه هدر تکراری Customer_State بساز: موقعیت ستون، مصرف‌کنندهٔ workflow، نوع مورد انتظار، نقش منطقی احتمالی و درجهٔ قطعیت. مقدار خام ردیف را افشا نکن؛ header/ستون را تغییر نده؛ مورد غیرقابل‌اثبات BLOCKED بماند.
+2. 24 مقدار متنی گزارش‌شده در ستون‌های نامزد JSON را فقط وقتی طبقه‌بندی کن که نوع واقعی فیلد و مصرف‌کننده معلوم باشد. نام ستون به‌تنهایی قرارداد نیست.
+3. با stubهای مصنوعی، success / valid-empty / source-error / transport-error را در parent کپی مستقل آزمایش کن؛ childهای اصلی Product/Service و gatewayهای HTTP را اجرا نکن.
+4. سپس projection adapter را در harness جدا با DATA-010 تطبیق بده. تنها پس از PASS محدود و read-back می‌توان دربارهٔ integration candidate تصمیم گرفت؛ bale_crm 2 inactive/unpublished می‌ماند.
+5. سقف token/latency را جعل نکن؛ ابتدا usage/latency واقعی در harness مجاز baseline شود، سپس مقدار هدف تعیین گردد.
+
+**منع ثابت:** هیچ تغییر/اجرای main workflow، Sheet اصلی، Qdrant، Product Indexer، caller/sender واقعی یا send path؛ درخواست عمومی تکراری به Gemini و جمع‌آوری serial از FX-009…FX-018 ممنوع.
+
+---
+
 ## اقدام بعدی — پس از ممیزی یک‌بارهٔ Gemini: تثبیت قرارداد و QA ایزوله (2026-10-23)
 
 فاز تعریف هدف/تسک بسته شده است: **19 هدف، 62 شناسهٔ تسک یکتا و هیچ ID تکراری/جاافتاده در رجیستر جامع**. مرجع: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). اکنون پنج قرارداد منطقی و دو crosswalk پشتیبان ساخته شده‌اند: DATA-010، SCOPE-001، ID-001، CFG-001 و ARCH-001 (فایل‌های 37 تا 41)، به‌علاوهٔ [یافته‌های graph فقط‌خواندنی 42](phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) و [crosswalk منبع/فیلد 43](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md). همه draft مستنداتی‌اند، نه approval یا اجرای live.
