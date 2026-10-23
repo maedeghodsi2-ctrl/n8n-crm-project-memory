@@ -1,0 +1,144 @@
+{
+  "suite": "QA-005 DATA-010 Contract Reference Model",
+  "contract_version": "crm.customer-context/1.0.0",
+  "run_scope": "synthetic-only; zero external I/O",
+  "runtime_integration_claim": false,
+  "cases_total": 21,
+  "cases_passed": 21,
+  "cases_failed": 0,
+  "assertions_total": 56,
+  "results": [
+    {
+      "case": "01_valid_scoped_identity",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "02_missing_business_fail_closed",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "03_ambiguous_identity_fail_closed",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "04_missing_canonical_customer_id",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "05_cross_tenant_platform_id_collision",
+      "status": "PASS",
+      "assertions": 3,
+      "details": []
+    },
+    {
+      "case": "06_duplicate_header_fail_closed",
+      "status": "PASS",
+      "assertions": 3,
+      "details": []
+    },
+    {
+      "case": "07_five_real_turns_and_current_inbound_exclusion",
+      "status": "PASS",
+      "assertions": 3,
+      "details": []
+    },
+    {
+      "case": "08_incomplete_history_and_five_turn_cap",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "09_valid_empty_vs_source_error",
+      "status": "PASS",
+      "assertions": 3,
+      "details": []
+    },
+    {
+      "case": "10_legacy_sent_without_acknowledgement",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "11_delivery_acknowledgement_positive_control",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "12_facts_insights_and_inferred_needs_separated",
+      "status": "PASS",
+      "assertions": 3,
+      "details": []
+    },
+    {
+      "case": "13_preference_without_source_turn",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "14_missing_null_empty_zero_false_unknown_semantics",
+      "status": "PASS",
+      "assertions": 6,
+      "details": []
+    },
+    {
+      "case": "15_purchase_service_legacy_snapshot_not_authoritative",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "16_stale_data_provenance",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "17_json_contract_uses_declared_type_not_header_heuristic",
+      "status": "PASS",
+      "assertions": 5,
+      "details": []
+    },
+    {
+      "case": "18_blocked_result_has_no_consumable_payload",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "19_current_inbound_separate_from_recent_window",
+      "status": "PASS",
+      "assertions": 2,
+      "details": []
+    },
+    {
+      "case": "20_context_budget_does_not_fabricate_token_metrics",
+      "status": "PASS",
+      "assertions": 3,
+      "details": []
+    },
+    {
+      "case": "21_compatibility_projection_identity_and_inbound_ids",
+      "status": "PASS",
+      "assertions": 3,
+      "details": []
+    }
+  ],
+  "limitations": [
+    "Reference-model checks do not execute a production adapter or n8n workflow.",
+    "Physical duplicate-column semantics in Customer_State remain unresolved; only fail-closed behavior was tested.",
+    "Numeric provider-token/latency budgets remain unset; characters must not be reported as tokens.",
+    "No live Sheets, CRM, Qdrant, HTTP, caller, sender, or Product Indexer access occurred."
+  ]
+}
