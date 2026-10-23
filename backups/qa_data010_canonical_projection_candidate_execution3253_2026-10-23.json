@@ -1,0 +1,362 @@
+{
+  "test_id": "T-399",
+  "suite": "T-399 DATA-010 Canonical Context Projection Candidate",
+  "evidence_status": "PASS_SCOPED_N8N_SYNTHETIC_PROJECTION_QA",
+  "contract_version": "crm.customer-context/1.0.0",
+  "run_scope": "synthetic fixtures only; no external I/O",
+  "runtime_integration_claim": false,
+  "cases_total": 22,
+  "cases_passed": 22,
+  "cases_failed": 0,
+  "assertions_total": 62,
+  "results": [
+    {
+      "case": "01_valid_legacy_row_to_canonical_envelope",
+      "status": "PASS",
+      "assertions": 5,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "02_missing_business_rejected_without_context",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "REJECTED_MISSING_BUSINESS",
+      "error_code": "BUSINESS_ID_REQUIRED",
+      "canonical_context_present": false,
+      "projected_context_present": false,
+      "warnings": []
+    },
+    {
+      "case": "03_identity_binding_missing_never_aliases_User_ID_to_Customer_ID",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "REJECTED_MISSING_CUSTOMER",
+      "error_code": "CANONICAL_CUSTOMER_BINDING_NOT_FOUND",
+      "canonical_context_present": false,
+      "projected_context_present": false,
+      "warnings": []
+    },
+    {
+      "case": "04_ambiguous_identity_binding_fails_closed",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "REJECTED_AMBIGUOUS",
+      "error_code": "CANONICAL_CUSTOMER_BINDING_AMBIGUOUS",
+      "canonical_context_present": false,
+      "projected_context_present": false,
+      "warnings": []
+    },
+    {
+      "case": "05_same_platform_ID_in_two_businesses_stays_isolated",
+      "status": "PASS",
+      "assertions": 3,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "06_mixed_business_scoped_and_unscoped_rows_rejected",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "REJECTED_SCOPE_MISMATCH",
+      "error_code": "MIXED_BUSINESS_SCOPE_ROWS",
+      "canonical_context_present": false,
+      "projected_context_present": false,
+      "warnings": []
+    },
+    {
+      "case": "07_current_inbound_excluded_by_either_stable_ID",
+      "status": "PASS",
+      "assertions": 3,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "08_five_real_completed_receipt_confirmed_turns",
+      "status": "PASS",
+      "assertions": 4,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "LEGACY_REPLY_WITHOUT_DELIVERY_RECEIPT_EXCLUDED_FROM_RECENT_TURNS",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN",
+        "RECENT_TURNS_CAPPED_AT_FIVE"
+      ]
+    },
+    {
+      "case": "09_incomplete_turn_has_no_recent_history",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "10_facts_are_not_inferred_from_customer_insights",
+      "status": "PASS",
+      "assertions": 3,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "11_preference_explicitness_unknown_without_provenance",
+      "status": "PASS",
+      "assertions": 3,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "12_purchase_and_service_snapshots_not_event_truth",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "13_field_states_missing_null_empty_sentinel_zero_false_separate",
+      "status": "PASS",
+      "assertions": 5,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "14_declared_JSON_type_vs_ordinary_text",
+      "status": "PASS",
+      "assertions": 4,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN",
+        "FIELD_CONTRACT_ERROR:Facts:parse_error"
+      ]
+    },
+    {
+      "case": "15_compatibility_projection_preserves_identity_and_inbound",
+      "status": "PASS",
+      "assertions": 4,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "16_customer_ID_is_not_a_platform_ID_alias",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "NO_LEGACY_HISTORY_FOR_RESOLVED_CUSTOMER",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "17_no_history_is_accepted_with_explicit_warning",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "NO_LEGACY_HISTORY_FOR_RESOLVED_CUSTOMER",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "18_duplicate_Customer_State_aliases_block_by_source_kind",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "BLOCKED_AMBIGUOUS_HEADER",
+      "error_code": "SOURCE_HAS_UNRESOLVED_DUPLICATE_HEADER",
+      "canonical_context_present": false,
+      "projected_context_present": false,
+      "warnings": []
+    },
+    {
+      "case": "19_source_customer_ID_conflict_with_resolved_binding_rejected",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "REJECTED_SCOPE_MISMATCH",
+      "error_code": "SOURCE_CUSTOMER_ID_CONFLICTS_WITH_BINDING",
+      "canonical_context_present": false,
+      "projected_context_present": false,
+      "warnings": []
+    },
+    {
+      "case": "20_delivery_status_is_not_inferred_from_legacy_sent_text",
+      "status": "PASS",
+      "assertions": 4,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "LEGACY_REPLY_WITHOUT_DELIVERY_RECEIPT_EXCLUDED_FROM_RECENT_TURNS",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "21_source_reference_and_inbound_ref_deduplicated",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "ACCEPTED_WITH_WARNINGS",
+      "error_code": null,
+      "canonical_context_present": true,
+      "projected_context_present": true,
+      "warnings": [
+        "SOURCE_SCOPE_FROM_CONFIRMED_SINGLE_BUSINESS_BINDING",
+        "FACTS_MISSING_NOT_INFERRED_FROM_INSIGHTS",
+        "PREFERENCE_EXPLICITNESS_UNKNOWN"
+      ]
+    },
+    {
+      "case": "22_unresolved_physical_duplicate_not_guessed_for_other_source_fields",
+      "status": "PASS",
+      "assertions": 2,
+      "failed_checks": [],
+      "adapter_status": "BLOCKED_AMBIGUOUS_HEADER",
+      "error_code": "SOURCE_HAS_UNRESOLVED_DUPLICATE_HEADER",
+      "canonical_context_present": false,
+      "projected_context_present": false,
+      "warnings": []
+    }
+  ],
+  "workflow": {
+    "id": "Ih1qai9ZELfQUAVl",
+    "name": "CRM — DATA-010 Canonical Context Projection Candidate (Synthetic, No I/O)",
+    "versionId": "d5ae1e37-afe6-40b8-b7a9-d5726835d0a2",
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/Ih1qai9ZELfQUAVl",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "nodes": [
+      {
+        "name": "Manual Start",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1
+      },
+      {
+        "name": "Run Canonical Projection Candidate QA",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2
+      }
+    ],
+    "has_external_io_nodes": false,
+    "has_credentials": false
+  },
+  "execution": {
+    "id": "3253",
+    "workflowId": "Ih1qai9ZELfQUAVl",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-23T12:55:21.679Z",
+    "stoppedAt": "2026-10-23T12:55:21.759Z",
+    "lastNodeExecuted": "Run Canonical Projection Candidate QA"
+  },
+  "source_code_path": "tests/qa_data010_canonical_projection_candidate_t399.js",
+  "limitations": [
+    "This candidate maps synthetic legacy rows; it does not read the physical CRM_Final or Customer_State tabs.",
+    "Identity binding uses explicitly injected synthetic bindings; no operational identity-map source is approved.",
+    "Single-business legacy source binding is a test contract, not proof of live-source isolation.",
+    "Delivery-confirmed recent turns require a synthetic receipt field; the operational legacy source lacks verified receipt semantics.",
+    "Duplicate Customer_State header positions and serialization remain unresolved; the candidate fails closed when such source fields are used.",
+    "This does not modify or prove the existing Build Customer Context node or main workflow integration."
+  ],
+  "audit_note": "An earlier development run exposed three failing assertions and was not accepted. A subsequent code assembly attempt errored before final verification. Only final Execution 3253, after fixes and code read-back, is counted as PASS."
+}
