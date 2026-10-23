@@ -75,3 +75,38 @@ That classification is a **logical draft against a reported header list**, not p
 | SCOPE-001 | Each enabled domain is backed by a real approved source contract; unsupported domains stay unresolved. |
 
 This is a proposed crosswalk, not a data-store implementation or release approval.
+
+
+## 7. تکمیل inventory بر اساس ممیزی یک‌بارهٔ Gemini — 2026-10-23
+
+**Evidence class: GEMINI-REPORT**. این بخش بر گزارش نهایی مالک از Gemini تکیه دارد؛ بازخوانی سلول‌به‌سلول مستقل نیست و رفتار n8n را اثبات نمی‌کند.
+
+### 7.1 شمار و پوشش گزارش‌شده
+- 33 تب گزارش‌شده برای inventory: شش تب اصلی، 13 تب V2، ده تب TEST و چهار تب Adapter V1.
+- فرهنگ فیلد 362 ستون فیزیکی را فقط برای 19 تب پوشش می‌دهد: 148 ستون در شش تب اصلی + 214 ستون در 13 تب V2. TEST/Adapter V1 در عدد 362 منظور نشده‌اند.
+- ابعاد اصلی گزارش‌شده: CRM_Final = 6 داده / 49 ستون؛ Customer_State = 1 / 58؛ product = 20 / 8؛ Services = 50 / 11؛ Business_Config_Master = 1 / 20؛ Business Profile = 10 / 2.
+
+### 7.2 محل دقیق headerهای تکراری Customer_State
+- Updated_At: ستون‌های E/5 و BF/58.
+- Conversation_Summary: Q/17 و AG/33.
+- Memory_Summary: R/18 و AH/34.
+- Customer_Insights: S/19 و AI/35.
+- Last_Message_At: Y/25 و AV/48.
+- Last_Response_At: Z/26 و AW/49.
+- Processing_Status: AA/27 و AY/51.
+- Response_Status: AB/28 و AZ/52.
+- Memory_Version: AC/29، AD/30 و AX/50.
+
+این فهرست محل فیزیکی را روشن می‌کند، اما گزارش نهایی هیچ ماتریس مقایسهٔ مقدارهای تکراری/برابری ستون‌ها یا نتیجهٔ parse مصرف‌کننده را ارائه نمی‌کند. بنابراین DATA-008 برای inventory پیشرفت کرده، ولی معنای هر نسخه و استراتژی resolution همچنان باز است. تا رفع ابهام، به این نام‌ها با map-by-name تکیه نکن و header/مقادیر را درجا حذف یا rename نکن.
+
+### 7.3 CRM_Final در برابر V2_Legacy_CRM_Final
+طبق گزارش Gemini، 49 header از نظر متن، case و ترتیب کاملاً یکسان‌اند. این تطابق ساختار است، نه اثبات تساوی داده‌های ردیف‌ها. V2_Legacy_CRM_Final synthetic mirror است و منبع truth عملیاتی نیست.
+
+### 7.4 پیامدهای منبع/مالکیت
+- گزارش، وجود Business_ID را در 49 هدر CRM_Final یا 58 هدر Customer_State نشان نمی‌دهد؛ V2 یک fixture با کلیدهای multi-tenant است، نه proof of live enforcement.
+- وجود purchase/service counts یا last-item snapshots در CRM_Final، منبع رویداد مالی/خدمت را تأیید نمی‌کند.
+- ادعای نگرانی JSON خام بدون نمونهٔ خراب یا نتیجهٔ parser، finding قابل‌بازتولید نیست؛ به‌عنوان ریسک برای QA-005 نگهش دار، نه نقص اثبات‌شده.
+- پیشنهاد عملی برای tenancy این است که schema مشترک آینده Business_ID اجباری و کلیدهای مرکب scopeدار داشته باشد. این یک پیشنهاد برای candidate schema است؛ تغییر sheet یا workflow عملیاتی نیست.
+- پیشنهاد منبع حقیقت همچنان موجودیت‌به‌موجودیت است؛ انتقال یک‌باره به V2 صریحاً رد می‌شود چون V2 synthetic test data است.
+
+مرجع ترکیبی تفسیر و پنج توصیه: [46 — Gemini one-pass audit interpretation](46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md).
