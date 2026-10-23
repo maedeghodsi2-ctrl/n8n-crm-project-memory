@@ -1,0 +1,176 @@
+{
+  "test_id": "T-399",
+  "title": "DATA-010 canonical-to-legacy compatibility projection",
+  "evidence_status": "PASS_SCOPED_N8N_SYNTHETIC_CONTRACT_PROJECTION",
+  "contract_version": "crm.customer-context/1.0.0",
+  "workflow": {
+    "id": "NyxZioUdlTEfbvu6",
+    "name": "CRM — DATA-010 Compatibility Projection Harness (Synthetic, No I/O)",
+    "versionId": "22baa85f-ab4e-4377-bde1-35a1281e707e",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "externalIONodes": 0,
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/NyxZioUdlTEfbvu6"
+  },
+  "execution": {
+    "id": "3265",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-23T13:41:07.191Z",
+    "stoppedAt": "2026-10-23T13:41:07.229Z",
+    "casesTotal": 21,
+    "casesPassed": 21,
+    "casesFailed": 0,
+    "assertionsTotal": 60,
+    "assertionsPassed": 60,
+    "assertionsFailed": 0,
+    "results": [
+      {
+        "case": "P01_accepted_envelope_and_scope_identity",
+        "status": "PASS",
+        "assertions": 4,
+        "failed": 0
+      },
+      {
+        "case": "P02_current_inbound_ids_and_message_preserved",
+        "status": "PASS",
+        "assertions": 3,
+        "failed": 0
+      },
+      {
+        "case": "P03_five_completed_turns_current_excluded",
+        "status": "PASS",
+        "assertions": 4,
+        "failed": 0
+      },
+      {
+        "case": "P04_rejected_envelope_has_no_consumable_context",
+        "status": "PASS",
+        "assertions": 3,
+        "failed": 0
+      },
+      {
+        "case": "P05_missing_business_fail_closed",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P06_type_mismatch_fails_closed",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P07_invalid_recent_turn_shape_rejected",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P08_missing_current_inbound_rejected",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P09_contract_version_enforced",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P10_delivery_status_controls_last_response_time",
+        "status": "PASS",
+        "assertions": 3,
+        "failed": 0
+      },
+      {
+        "case": "P11_confirmed_delivery_positive_control",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P12_facts_and_insights_stay_separate",
+        "status": "PASS",
+        "assertions": 4,
+        "failed": 0
+      },
+      {
+        "case": "P13_provenance_unknown_not_inferred_explicit",
+        "status": "PASS",
+        "assertions": 3,
+        "failed": 0
+      },
+      {
+        "case": "P14_missing_null_empty_zero_false_unknown_preserved",
+        "status": "PASS",
+        "assertions": 8,
+        "failed": 0
+      },
+      {
+        "case": "P15_missing_object_default_is_auditable",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P16_opt_out_unknown_remains_unknown",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P17_explicit_zero_turn_window_not_defaulted",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P18_recent_window_capped_at_five",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P19_source_refs_deduplicated_and_used_refs_retained",
+        "status": "PASS",
+        "assertions": 3,
+        "failed": 0
+      },
+      {
+        "case": "P20_accepted_with_warnings_preserved",
+        "status": "PASS",
+        "assertions": 2,
+        "failed": 0
+      },
+      {
+        "case": "P21_upstream_rejection_not_overridden",
+        "status": "PASS",
+        "assertions": 3,
+        "failed": 0
+      }
+    ]
+  },
+  "coverage": [
+    "exact contract version and accepted/rejected envelope behavior",
+    "canonical Business_ID, Customer_ID, Channel, Channel_Account_ID, Platform_User_ID kept distinct",
+    "Current_Inbound Turn_ID and Inbound_Message_ID preserved separately",
+    "current inbound filtered out from recent turns by either ID",
+    "five-turn cap and conservative eligibility gating: both messages, complete flag, confirmed delivery, valid timestamp, non-empty source refs",
+    "rejected/invalid/type-mismatch envelopes provide no compatibility context",
+    "response status sent without confirmed delivery remains unknown_legacy and Last_Response_At becomes null",
+    "Facts separated from Insights; provenance retained",
+    "missing/null/empty/0/false/unknown and Opt_Out null semantics preserved",
+    "source refs deduplicated and used recent-turn refs included"
+  ],
+  "limitations": [
+    "Candidate projection code in a dedicated no-I/O harness only; it did not execute the current Build Customer Context node or production adapter.",
+    "Recent-turn inclusion gate is a conservative proposal pending final semantic approval for completed exchange.",
+    "Physical duplicated Customer_State headers and approved physical source mappings remain unresolved.",
+    "No token/latency provider measurements or live Sheets/CRM/Qdrant/HTTP/caller/sender access."
+  ],
+  "source_code_path": "tests/t399_data010_projection_matrix_node.js"
+}
