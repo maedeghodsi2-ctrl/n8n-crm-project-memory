@@ -1,3 +1,13 @@
+## Checkpoint — One-pass Gemini schema audit prepared (2026-10-23)
+
+- To minimize owner time in Gemini, one consolidated, read-only workbook audit is prepared in [plan 45](phase-specification/45_SINGLE_GEMINI_SCHEMA_AUDIT_PLAN_2026-10-23.md). It covers exact headers/positions, duplicate-header counts and safe aggregate comparison, CRM_Final vs V2_Legacy_CRM_Final, aggregate field profiles, source-role candidates, and a Persian field dictionary.
+- The complete paste-ready prompt was delivered as `Gemini_One_Pass_Schema_Audit_FA.txt` in the conversation. Gemini is permitted to add only `V2_SCHEMA_AUDIT_FA` and `V2_FIELD_DICTIONARY_FA` (or suffixed names if already present); no existing tab may be changed. Customer row values/messages must not be included.
+- **Status: prompt prepared, not yet executed/verified by this assistant.** Wait for the owner's single consolidated Gemini report before reconciling DATA-008/DATA-006/DATA-002/DATA-007. Do not request FX-009…FX-018 serially.
+- This Google Sheets audit cannot prove n8n runtime wiring, Qdrant source/freshness, endpoint tenant enforcement, or adapter runtime PASS. Those remain explicitly unverified.
+- Main workflow `bale_crm 2` remains inactive/unpublished and unchanged. No live send, caller/sender execution, external write, or Product Indexer operation is authorized by this step.
+
+---
+
 ## Checkpoint — Persian-first data organization standard + V2 test tabs copied (2026-10-22)
 
 - Owner requirement recorded in [standard 44](phase-specification/44_PERSIAN_FIRST_DATA_ORGANIZATION_STANDARD_2026-10-22.md): Persian explanations/management labels by default, stable machine keys where required by n8n/API, no duplicated bilingual columns, compact normalized storage, explicit multi-business/customer scope, and separate raw history vs snapshots/summaries/search indexes.
