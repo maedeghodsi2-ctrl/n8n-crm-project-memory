@@ -1,3 +1,13 @@
+## T-399 — DATA-010 canonical-to-legacy compatibility projection (PASS_SCOPED_N8N_SYNTHETIC_CONTRACT_PROJECTION; 2026-10-23)
+
+- Workflow `CRM — DATA-010 Compatibility Projection Harness (Synthetic, No I/O)`, ID `NyxZioUdlTEfbvu6`, final version `22baa85f-ab4e-4377-bde1-35a1281e707e`, inactive/unpublished.
+- Execution 3265 success: **21/21 cases PASS; 60/60 assertions PASS; 0 failures**.
+- Evidence: [phase-specification/50_T399_DATA010_COMPATIBILITY_PROJECTION_2026-10-23.md](phase-specification/50_T399_DATA010_COMPATIBILITY_PROJECTION_2026-10-23.md), [result](backups/t399_data010_projection_execution3265_2026-10-23.json), [exact Code-node source](tests/t399_data010_projection_matrix_node.js).
+- Covered canonical scope vs legacy User_ID, current-inbound ID preservation/exclusion, 5-turn cap, conservative completed-turn eligibility, fail-closed rejection/type validation, delivery status, Facts/Insights separation, provenance, missing/null/empty/0/false/unknown, Opt_Out null, and aggregate source refs.
+- A correction during the run added selected recent-turn source refs to outer Source_Refs; final Execution 3265 passes the added assertion as well.
+- Limit: candidate projection function only; no execution of main Build Customer Context, no physical Sheet mapping, and no production adapter integration. Recent-turn eligibility is a conservative proposed rule.
+---
+
 ## T-398 — Mock caller status envelopes + thrown child-error propagation (PASS_SCOPED_N8N_MOCK_CALLER_AND_ERROR_PROPAGATION; 2026-10-23)
 
 - Specification: [phase-specification/49_T398_MOCK_CALLER_STATUS_AND_THROWN_ERROR_TEST_2026-10-23.md](phase-specification/49_T398_MOCK_CALLER_STATUS_AND_THROWN_ERROR_TEST_2026-10-23.md); structured result: [backups/qa_caller_status_harness_t398_2026-10-23.json](backups/qa_caller_status_harness_t398_2026-10-23.json).
