@@ -1,3 +1,12 @@
+## Checkpoint — T-399 DATA-010 canonical-to-legacy projection (2026-10-23)
+
+- Execution 3265: **21/21 synthetic cases PASS; 60/60 assertions PASS; 0 failures**.
+- Workflow `NyxZioUdlTEfbvu6`, final version `22baa85f-ab4e-4377-bde1-35a1281e707e`; post-run `active=false`, `activeVersionId=null`, two Code/Manual Trigger nodes, no external I/O.
+- The candidate projection preserves canonical customer and platform identity separately, current inbound IDs, the five-turn cap, provenance, field-state distinctions, and source refs including those on selected recent turns. Rejected/bad-shape input produces no compatibility payload.
+- Evidence: [T-399 specification 50](phase-specification/50_T399_DATA010_COMPATIBILITY_PROJECTION_2026-10-23.md), [Execution 3265 report](backups/t399_data010_projection_execution3265_2026-10-23.json).
+- Scope limitation: not the production Build Customer Context node or an end-to-end adapter; no original Sheet or main workflow read/write/invocation. Recent-turn eligibility is conservatively proposed and not yet final product policy.
+---
+
 ## Checkpoint — T-398 caller-envelope and thrown-child error tests passed (2026-10-23)
 
 - New isolated parent caller harness Execution 3255: **4/4 status-envelope cases PASS; 16/16 assertions PASS**.
