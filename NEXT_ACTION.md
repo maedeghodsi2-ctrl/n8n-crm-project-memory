@@ -1,3 +1,19 @@
+## اقدام بعدی — crosswalk هدرهای تکراری تکمیل شد؛ موانع runtime مشخص‌تر شدند (2026-10-23)
+
+بازخوانی فقط‌خواندنی نسخهٔ ذخیره‌شدهٔ bale_crm 2 (versionId: 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51، 72 node، inactive/unpublished) برای هدرهای تکراری انجام شد. سند [48 — DATA-008 duplicate-header consumer crosswalk](phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md) ثبت شده است.
+
+یافتهٔ کلیدی: هشت نام تکراری به Build Customer Context می‌رسند، Updated_At در پیکربندی/کد ذخیره‌شدهٔ این workflow consumer مستقیم نداشت؛ اما این **ستون فیزیکی درست را مشخص نمی‌کند** و نبود literal reference اثبات نمی‌کند فیلد در جای دیگری مصرف نمی‌شود. خود نود هم tenant filter روی User_ID به‌تنهایی، default تاریخچه به 20، حذف شناسه/receipt/source از Recent_Turns، عدم dedupe پیام فعلی، و collapse بعضی حالت‌های خالی/نوع نامعتبر را دارد. هیچ‌یک اصلاح نشده‌اند.
+
+### اقدامات امن بعدی
+1. در harness جداگانهٔ no-I/O، با synthetic canonical envelopes رفتار قرارداد پیشنهادی را تثبیت کن و تفاوت‌های موجود Build Customer Context را به‌عنوان regression control نگه دار؛ نود اصلی را تغییر نده.
+2. parent/caller success، valid-empty، child error و transport-error را با mock childهای جداگانه در یک copy مستقل بیازمای. Product/Service childهای موجود و gatewayهای HTTP نباید فراخوانی شوند.
+3. برای هدرهای فیزیکی تکراری، اگر فقط گزارش Gemini و graph در دسترس است، آن‌ها را BLOCKED نگه دار؛ شواهد فعلی برای انتخاب E در برابر BF یا هر alias دیگر کافی نیست. در صورت نیاز به مقدار خام، روش read-only امنی لازم است که موقعیت ستون را حفظ کند و دادهٔ مشتری را افشا نکند.
+4. پس از تثبیت crosswalk و قرارداد، projection adapter در harness ایزوله به DATA-010 متصل و regression شود. سپس actual runtime proof جداگانه؛ تا آن زمان PASS_SCOPED به معنی integration PASS نیست.
+
+**ممنوع:** اجرای Google Sheets node، Product/Service child یا gateway زنده؛ تغییر/فعال‌سازی bale_crm 2؛ Qdrant یا Product Indexer؛ send/caller زنده؛ تغییر هدر یا دادهٔ اصلی.
+
+---
+
 ## اقدام بعدی — پس از PASS محدود QA-005 (2026-10-23)
 
 **نتیجهٔ تازه:** مدل مرجع QA-005 با 21/21 سناریو و 56/56 assertion بدون شکست گزارش شد؛ نتیجه فقط contract-level و synthetic است، نه adapter runtime یا n8n integration. اسناد: [specification 47](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md)، [runner](tests/qa_005_contract_reference_model.py)، [result](backups/qa_005_contract_reference_model_result_2026-10-23.json).
