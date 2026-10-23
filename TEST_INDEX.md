@@ -1,3 +1,13 @@
+## T-398 — Mock caller status envelopes + thrown child-error propagation (PASS_SCOPED_N8N_MOCK_CALLER_AND_ERROR_PROPAGATION; 2026-10-23)
+
+- Specification: [phase-specification/49_T398_MOCK_CALLER_STATUS_AND_THROWN_ERROR_TEST_2026-10-23.md](phase-specification/49_T398_MOCK_CALLER_STATUS_AND_THROWN_ERROR_TEST_2026-10-23.md); structured result: [backups/qa_caller_status_harness_t398_2026-10-23.json](backups/qa_caller_status_harness_t398_2026-10-23.json).
+- Parent Execute Sub-workflow harness, Execution 3255: **4/4 cases PASS, 16/16 assertions PASS**. Four real n8n Execute Sub-workflow calls targeted only a dedicated synthetic child workflow.
+- Actual thrown child error, parent Execution 3262: **1/1 case PASS, 3/3 assertions PASS**; child Execution 3263 failed as deliberately expected and parent `onError=continueRegularOutput` surfaced the error to the next node.
+- Combined evidence: **5/5 cases, 19/19 assertions PASS**; all four new workflows read back inactive/unpublished with no external I/O nodes.
+- Evidence limit: child-error and transport-error statuses in Execution 3255 are synthetic envelopes; no real gateway or network outage was tested. This is not a test of the real Product/Service child workflows or main caller nodes.
+- Code evidence: `tests/qa_caller_mock_child_stub_node.js`, `tests/qa_caller_status_verifier_node.js`, `tests/qa_throwing_child_stub_node.js`, `tests/qa_throwing_child_error_verifier_node.js`.
+---
+
 ## T-399 — DATA-010 Canonical Context Projection Candidate (PASS_SCOPED_N8N_SYNTHETIC_PROJECTION_QA; 2026-10-23)
 
 - Harness: [CRM — DATA-010 Canonical Context Projection Candidate (Synthetic, No I/O)](https://desktop-60tp8ff.tail10f800.ts.net/workflow/Ih1qai9ZELfQUAVl), ID `Ih1qai9ZELfQUAVl`, final version `d5ae1e37-afe6-40b8-b7a9-d5726835d0a2`.
