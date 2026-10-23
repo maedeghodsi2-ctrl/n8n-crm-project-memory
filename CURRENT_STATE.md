@@ -1,11 +1,13 @@
-## Checkpoint — Gemini one-pass audit received; count reconciliation required (2026-10-23)
+## Checkpoint — Gemini schema inventory reconciled; JSON contract remains partial (2026-10-23)
 
-- Owner supplied Gemini's final report: 33 tabs inventoried; 9 repeated header names reported in `Customer_State`; CRM_Final and V2_Legacy_CRM_Final reported to have the same 49 headers in the same order; two audit tabs were created.
-- Interpretation and five proposed data decisions are in [46](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md); physical/source crosswalk extended in [43](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md); decisions DEC-042…DEC-049 recorded in the decision register.
-- **Material inconsistency:** 13 V2 tab column counts as individually reported sum to 229, not the report's stated 214; with 148 original columns the total is 377, not 362. This could be a summary math error or 15 missing field-dictionary rows and needs a single grouped read-back. The new report also says 10 TEST tabs while an earlier checkpoint said 9; exact names are required for reconciliation.
-- Prompt `Gemini_Audit_Consistency_Check_FA.txt` is prepared to reconcile the physical header counts against dictionary rows, list exact tab names, compare duplicate columns using aggregate counts only, and evaluate JSON parseability without exposing cell values. Only the two Gemini-created audit tabs may be corrected; all actual data tabs remain untouched.
-- Do not use the report to claim data rows are equal just because CRM_Final headers match V2_Legacy_CRM_Final. V2 remains synthetic; no all-at-once migration is approved.
-- Main `bale_crm 2` remains inactive/unpublished and unchanged. No live send, caller/sender execution, original sheet change, Qdrant write, Product Indexer execution or workflow mutation occurred in this audit step.
+- Owner supplied Gemini's consolidated code/output report. Reported workbook inventory is 35 tabs: 6 main, 13 V2, 9 scenario TEST, 5 Adapter V1, and 2 audit/report tabs.
+- Reported physical header counts reconcile: main=148, V2=214, total=362; the field dictionary has 362 records and counts by source tab reportedly match. The earlier 229 V2 / 377 total came from stale preliminary values for V2_Customer_State (34 vs 21), V2_Scenario_Matrix (15 vs 14), and V2_Adapter_Fixture_Pack (18 vs 17).
+- The duplicate-header report for Customer_State shows 9 repeated names; most paired columns differ. Do not delete/rename or map these fields by name until consumers and semantic roles are resolved.
+- JSON audit is **PARTIAL**, not a demonstrated malformed-JSON defect: heuristic mistakenly classifies 36 cells in a narrative/report column as “needs contract.” Excluding that false-positive column leaves 24 ordinary-text values in candidate JSON fields; these are not malformed JSON by that fact alone and require contract classification in isolated QA. No additional general Gemini audit or serial fixture collection is needed.
+- Interpretation and follow-up are in [46](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md), with current safe steps in [NEXT_ACTION.md](NEXT_ACTION.md).
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No live send, caller/sender execution, original data tab changes, Qdrant write, Product Indexer execution or workflow mutation occurred.
+
+---
 
 ---
 
