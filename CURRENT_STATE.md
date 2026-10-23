@@ -1,3 +1,13 @@
+## Checkpoint — T-398 caller-envelope and thrown-child error tests passed (2026-10-23)
+
+- New isolated parent caller harness Execution 3255: **4/4 status-envelope cases PASS; 16/16 assertions PASS**.
+- Separate thrown-child error harness Execution 3262: **1/1 case PASS; 3/3 assertions PASS**. Throwing child Execution 3263 returned expected `error`; parent node with `onError=continueRegularOutput` preserved it and allowed the verifier node to run.
+- Combined: **5/5 cases, 19/19 assertions PASS**. All four new test workflows were read back inactive/unpublished with 2–7 nodes and no HTTP/Sheets/CRM/Qdrant/sender node.
+- Details: [T-398 report](phase-specification/49_T398_MOCK_CALLER_STATUS_AND_THROWN_ERROR_TEST_2026-10-23.md), [execution record](backups/qa_caller_status_harness_t398_2026-10-23.json).
+- Limitation: transport error is an explicit synthetic error envelope, not a real network outage; production Product/Service caller/gateway integration remains untested.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No real sends, production HTTP gateway calls, Sheets/CRM/Qdrant I/O or Product Indexer activity.
+---
+
 ## Checkpoint — T-399 projection candidate and T-400 retrieval contract guard PASS_SCOPED (2026-10-23)
 
 - **T-399 / Execution 3253:** synthetic legacy-flat CRM row → canonical `crm.customer-context/1.0.0` envelope + separately named compatibility projection; **22/22 cases, 62/62 assertions PASS**. Harness [Ih1qai9ZELfQUAVl](https://desktop-60tp8ff.tail10f800.ts.net/workflow/Ih1qai9ZELfQUAVl), inactive/unpublished, 2 nodes, no external I/O. Evidence: [spec 50](phase-specification/50_DATA010_CANONICAL_PROJECTION_CANDIDATE_T399_2026-10-23.md), [source](tests/qa_data010_canonical_projection_candidate_t399.js), [report](backups/qa_data010_canonical_projection_candidate_execution3253_2026-10-23.json).
