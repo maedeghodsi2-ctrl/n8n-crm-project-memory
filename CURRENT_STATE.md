@@ -1,3 +1,12 @@
+## Checkpoint — QA-005 reference-model checks completed; runtime gates remain open (2026-10-23)
+
+- QA-005 reference suite: **21/21 synthetic scenarios PASS; 56/56 assertions PASS; 0 failures**. See [specification 47](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md), [runner](tests/qa_005_contract_reference_model.py), and [result](backups/qa_005_contract_reference_model_result_2026-10-23.json).
+- Coverage includes fail-closed scoped identity, cross-tenant platform-ID collision, duplicate-header blocking, 5-turn/current-inbound separation, incomplete history, valid-empty/source-error distinction, delivery receipt, provenance/type semantics, stale data, legacy snapshots, declared JSON type and no fabricated token metrics.
+- Evidence label: **PASS_SCOPED_LOCAL_SYNTHETIC_CONTRACT_QA**. Not an n8n execution, production adapter runtime proof or physical Sheet/header mapping approval.
+- DATA-008 remains blocked on semantic resolution of duplicated Customer_State headers; DATA-002/006/007 source ownership/freshness and the 24 candidate-JSON text values remain open; parent Product/Service caller tests require no-I/O child stubs; numeric token/latency targets remain open.
+- No main workflow, node, Sheet, CRM, Qdrant, endpoint, Product Indexer, caller, sender or live data was changed/read/executed in this QA step.
+---
+
 ## Checkpoint — Gemini schema inventory reconciled; JSON contract remains partial (2026-10-23)
 
 - Owner supplied Gemini's consolidated code/output report. Reported workbook inventory is 35 tabs: 6 main, 13 V2, 9 scenario TEST, 5 Adapter V1, and 2 audit/report tabs.
