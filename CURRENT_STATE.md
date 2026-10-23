@@ -1,3 +1,12 @@
+## Read-only Gate update — DATA-008 header consumers and live-draft code gaps (2026-10-23)
+
+- Saved-draft read-only inspection of bale_crm 2: versionId 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51; 72 nodes; active=false; activeVersionId=null.
+- Crosswalk: [phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md](phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md). Based on the owner's Gemini report for positions plus a read-only scan of saved node config/code.
+- Eight of nine repeated names are direct inputs to Build Customer Context; Updated_At had no literal reference in the saved main graph. This cannot prove physical column identity or global non-use. Google Sheets' duplicate-header serialization was not tested.
+- Read-only code gaps remain: Load Customer State filters User_ID only and returns first match; Recent_Turns default is 20, not the agreed 5-turn baseline; current inbound is not filtered from history in the builder; recent items lose Inbound_Message_ID, Delivery_Status and source refs; customer_exists checks input.User_ID instead of resolved Current_User_ID; parse/default helpers collapse some missing/null/empty/invalid-type distinctions; Customer_ID and delivery receipt semantics are not preserved/proven through this projection.
+- These are findings, not fixes. No node/workflow/sheet/endpoint/data mutation or execution took place. Main workflow remains inactive and unpublished.
+---
+
 ## Checkpoint — QA-005 reference-model checks completed; runtime gates remain open (2026-10-23)
 
 - QA-005 reference suite: **21/21 synthetic scenarios PASS; 56/56 assertions PASS; 0 failures**. See [specification 47](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md), [runner](tests/qa_005_contract_reference_model.py), and [result](backups/qa_005_contract_reference_model_result_2026-10-23.json).
