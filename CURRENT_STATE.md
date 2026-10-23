@@ -1,3 +1,13 @@
+## Latest checkpoint — T-397 n8n synthetic QA-005 PASS_SCOPED; production integration still gated (2026-10-23)
+
+- **Execution 3249 SUCCESS:** synthetic QA-005 harness `HK5B0zKQJ6E24DqP`; 21/21 scenarios and 56/56 assertions PASS, zero failures.
+- Post-run read-back: version `da651a0a-5a31-4c5e-a12e-0a87ec8e399b`, exactly 2 nodes, `active=false`, `activeVersionId=null`, no external I/O node or credentials. Full evidence: [spec 47](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md), [exact Code node source](tests/qa_005_n8n_harness_code_execution3249.js), [execution report](backups/qa_005_contract_reference_model_result_2026-10-23.json), [T-397 entry](TEST_INDEX.md).
+- The harness runs only an in-memory contract reference model. It does NOT prove the production adapter, live Google Sheets duplicate-header parsing, main Build Customer Context behavior, or Product/Service parent caller integration.
+- Read-only saved-draft crosswalk: [48 DATA-008 duplicate-header consumers](phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md). Eight repeated names feed Build Customer Context; Updated_At had no literal consumer in the inspected main graph. This identifies code consumers, not the actual physical duplicate column to use.
+- Saved `bale_crm 2` draft remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished and unchanged. Static gaps remain: Customer_State lookup by User_ID only + returnFirstMatch; recent-turn default 20 rather than baseline 5; no current inbound de-dup; loss of message ID/delivery/source metadata in recent projection; customer_exists checks input.User_ID specifically; parser helpers collapse some invalid/missing/null/empty states.
+- No live Sheets/CRM/Qdrant/HTTP/caller/sender/Product Indexer execution or write occurred in T-397. Source of truth, physical duplicate-header semantics, candidate-JSON text contracts and token/latency targets remain open.
+---
+
 ## Read-only Gate update — DATA-008 header consumers and live-draft code gaps (2026-10-23)
 
 - Saved-draft read-only inspection of bale_crm 2: versionId 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51; 72 nodes; active=false; activeVersionId=null.
