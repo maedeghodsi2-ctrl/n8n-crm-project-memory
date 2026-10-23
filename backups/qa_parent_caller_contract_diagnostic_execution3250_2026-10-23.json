@@ -1,0 +1,198 @@
+{
+  "test_id": "T-398",
+  "suite": "Product/Service Parent Retrieval Contract Diagnostic (Synthetic, No I/O)",
+  "evidence_status": "PARTIAL_KNOWN_CONTRACT_GAPS",
+  "execution": {
+    "id": "3250",
+    "workflow_id": "WcBCiZQWWrssoK95",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-23T12:30:46.428Z",
+    "stoppedAt": "2026-10-23T12:30:46.565Z",
+    "lastNodeExecuted": "Diagnose Parent Retrieval Contract"
+  },
+  "workflow": {
+    "name": "CRM — Product Service Parent Caller Contract Diagnostic (Synthetic, No I/O)",
+    "versionId": "8a9a412f-2ff5-4f2b-8f3f-347b5d59738f",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 3,
+    "nodes": [
+      {
+        "name": "Manual Start",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1
+      },
+      {
+        "name": "Build Synthetic Child Outcomes",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2
+      },
+      {
+        "name": "Diagnose Parent Retrieval Contract",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2
+      }
+    ],
+    "hasExternalIONodes": false
+  },
+  "run_scope": "in-memory fixtures only; real child workflows and gateways not called",
+  "runtime_integration_claim": false,
+  "cases_total": 9,
+  "cases_passed": 7,
+  "cases_with_contract_gaps": 2,
+  "results": [
+    {
+      "case": "P01 product records",
+      "domain": "product",
+      "expected": "success",
+      "actual": "success",
+      "status": "PASS",
+      "dedupe": {
+        "raw_count": 1,
+        "unique_count": 1,
+        "assertion": "not_applicable"
+      },
+      "error_extracted": false,
+      "diagnostic": null
+    },
+    {
+      "case": "P02 valid empty product result",
+      "domain": "product",
+      "expected": "empty",
+      "actual": "empty",
+      "status": "PASS",
+      "dedupe": {
+        "raw_count": 0,
+        "unique_count": 0,
+        "assertion": "not_applicable"
+      },
+      "error_extracted": false,
+      "diagnostic": null
+    },
+    {
+      "case": "S01 service records",
+      "domain": "service",
+      "expected": "success",
+      "actual": "success",
+      "status": "PASS",
+      "dedupe": {
+        "raw_count": 1,
+        "unique_count": 1,
+        "assertion": "not_applicable"
+      },
+      "error_extracted": false,
+      "diagnostic": null
+    },
+    {
+      "case": "E01 application error envelope",
+      "domain": "product",
+      "expected": "error",
+      "actual": "error",
+      "status": "PASS",
+      "dedupe": {
+        "raw_count": 0,
+        "unique_count": 0,
+        "assertion": "not_applicable"
+      },
+      "error_extracted": true,
+      "diagnostic": null
+    },
+    {
+      "case": "E02 transport-like execution failure",
+      "domain": "service",
+      "expected": "transport_error",
+      "actual": "error",
+      "status": "GAP",
+      "dedupe": {
+        "raw_count": 0,
+        "unique_count": 0,
+        "assertion": "not_applicable"
+      },
+      "error_extracted": true,
+      "diagnostic": {
+        "code": "PARENT_CONTRACT_MISMATCH",
+        "detail": "actual status collapses or reclassifies the supplied outcome"
+      }
+    },
+    {
+      "case": "M01 count zero but result array missing",
+      "domain": "product",
+      "expected": "missing_result",
+      "actual": "empty",
+      "status": "GAP",
+      "dedupe": {
+        "raw_count": 0,
+        "unique_count": 0,
+        "assertion": "not_applicable"
+      },
+      "error_extracted": false,
+      "diagnostic": {
+        "code": "PARENT_CONTRACT_MISMATCH",
+        "detail": "actual status collapses or reclassifies the supplied outcome"
+      }
+    },
+    {
+      "case": "M02 result and count missing",
+      "domain": "service",
+      "expected": "missing_result",
+      "actual": "missing_result",
+      "status": "PASS",
+      "dedupe": {
+        "raw_count": 0,
+        "unique_count": 0,
+        "assertion": "not_applicable"
+      },
+      "error_extracted": false,
+      "diagnostic": null
+    },
+    {
+      "case": "E03 error must take precedence over accompanying rows",
+      "domain": "product",
+      "expected": "error",
+      "actual": "error",
+      "status": "PASS",
+      "dedupe": {
+        "raw_count": 1,
+        "unique_count": 1,
+        "assertion": "not_applicable"
+      },
+      "error_extracted": true,
+      "diagnostic": null
+    },
+    {
+      "case": "P03 exact duplicate lookup records deduplicated",
+      "domain": "product",
+      "expected": "success",
+      "actual": "success",
+      "status": "PASS",
+      "dedupe": {
+        "raw_count": 2,
+        "unique_count": 1,
+        "assertion": "PASS"
+      },
+      "error_extracted": false,
+      "diagnostic": null
+    }
+  ],
+  "confirmed_gap_summary": {
+    "application_error_actual": "error",
+    "transport_like_error_actual": "error",
+    "same_generic_error_status": true,
+    "zero_count_without_result_array_actual": "empty"
+  },
+  "limitations": [
+    "Diagnostic replicates the inspected Knowledge Builder error/result classifier; it does not call or execute the actual parent or child workflows.",
+    "Current Product/Service child parsers require products[] / services[] and throw if absent; real Execute Workflow failure propagation has not been tested.",
+    "Saved main caller nodes have no explicit onError/continueOnFail/retryOnFail configuration; live callers were not executed.",
+    "No live Sheets, CRM, Qdrant, HTTP, caller, sender or Product Indexer access."
+  ],
+  "source_path": "tests/qa_parent_caller_contract_diagnostic_source_3250.js",
+  "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/WcBCiZQWWrssoK95",
+  "interpretations": [
+    "The 7 PASS cases validate the current classifier behavior for record success, valid empty array, application error envelope, missing result without count, error precedence and duplicate-record de-duplication within this in-memory model.",
+    "The transport-like error is flattened to generic error; source classifier has no dedicated transport_error state.",
+    "A response containing count=0 but no required products[]/services[] array is classified as empty by the current classifier, hiding invalid result shape.",
+    "This does not prove how an Execute Workflow node propagates errors when a real child throws; saved main caller nodes were read only."
+  ]
+}
