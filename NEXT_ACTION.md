@@ -2,11 +2,15 @@
 
 فاز تعریف هدف/تسک بسته شده است: **19 هدف، 62 شناسهٔ تسک یکتا و هیچ ID تکراری/جاافتاده در رجیستر جامع**. مرجع: [36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md). اکنون پنج قرارداد منطقی و دو crosswalk پشتیبان ساخته شده‌اند: DATA-010، SCOPE-001، ID-001، CFG-001 و ARCH-001 (فایل‌های 37 تا 41)، به‌علاوهٔ [یافته‌های graph فقط‌خواندنی 42](phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md) و [crosswalk منبع/فیلد 43](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md). همه draft مستنداتی‌اند، نه approval یا اجرای live.
 
+**قید طراحی جدید مالک — زبان فارسی، کم‌حجمی و مدیریت ساده (2026-10-22):** استاندارد متمرکز در [فایل 44](phase-specification/44_PERSIAN_FIRST_DATA_ORGANIZATION_STANDARD_2026-10-22.md) ثبت شده است. مستندات و توضیحات انسانی فارسی باشند؛ کلیدهای فنی مصرف‌شده در n8n/API بدون بررسی تغییر نکنند؛ از ستون‌های دوگانهٔ فارسی/انگلیسی و تکرار بی‌دلیل داده پرهیز شود؛ مرز کسب‌وکار/مشتری در تمام lookupها صریح باشد.
+
+**نتیجهٔ انتقال بستهٔ V2 (GEMINI-REPORT، 2026-10-22):** طبق گزارش مالک از Gemini، ۱۳ تب `V2_*` به `Bale_CRM_Test` اضافه شده‌اند و تب‌های قبلی دست‌نخورده‌اند. این تأییدِ گزارش‌شدهٔ کپی تب‌هاست، نه تأیید محتوای تمام سلول‌ها، adapter runtime یا اتصال n8n. از این تب‌ها فقط برای تست مصنوعی استفاده شود؛ فعلاً rename، ادغام schema یا اتصال به workflow ممنوع است.
+
 **گام بعدی مستنداتی، بدون تغییر workflow یا Sheet:**
-1. تکمیل غیرمخرب DATA-008/DATA-006: تطبیق headerهای گزارش‌شده با نگاشت 49 فیلد CRM_Final و قراردادهای node؛ ابهام 9 نام تکراری Customer_State را جدا نگه دار و آن را با حدس یا map-by-name حل نکن.
-2. DATA-002/DATA-007: منبع حقیقت و تازگی product/service/CRM history را فقط بر پایهٔ شواهد موجود مشخص کن؛ disabled Sheets loader/Service Indexer draft شاهد ingestion معتبر نیست و Qdrant master فرض نمی‌شود.
-3. بازبینی مشترک DATA-010/SCOPE-001/ID-001/CFG-001/ARCH-001: شکل Context، identity bridge، دامنه/منبع مجاز هر کسب‌وکار و ساختار agentها را یکپارچه کن؛ ابهام‌های owner-dependent را صریح ثبت کن، نه اینکه پنهانی فرض شوند.
-4. وقتی قراردادها سازگار شدند، QA-005 را یک‌جا به‌صورت no-I/O suite بساز و اجرا کن. دیگر FX-009…FX-018 را جفت‌به‌جفت از Gemini جمع نکن، مگر بعداً یک requirement واقعاً بدون fixture بماند.
+1. DATA-008/DATA-006 را غیرمخرب تکمیل کن: headerهای گزارش‌شده را با نگاشت 49 فیلد CRM_Final و قراردادهای node تطبیق بده؛ برچسب فارسی و تعریف انسانی را در فرهنگ فیلد ثبت کن، نه با ساخت ستون فارسی/انگلیسی تکراری. ابهام 9 نام تکراری Customer_State را با حدس یا map-by-name حل نکن.
+2. DATA-002/DATA-007: منبع حقیقت، مالک، تازگی و قواعد تعارض محصول/خدمت/تاریخچه را فقط بر پایهٔ شواهد موجود مشخص کن؛ disabled Sheets loader/Service Indexer draft شاهد ingestion معتبر نیست و Qdrant master فرض نمی‌شود.
+3. یکپارچه‌سازی مستنداتی DATA-010/SCOPE-001/ID-001/CFG-001/ARCH-001 مطابق فایل 44: schema کانونیکال، هویت کسب‌وکار/کانال/مشتری، منابع مجاز و ساختار Agentها را همسو کن؛ دادهٔ خام، snapshot و خلاصه را از هم جدا نگه دار و حجم Context هر Agent را محدود کن.
+4. وقتی قراردادها سازگار شدند، QA-005 را یک‌جا به‌صورت no-I/O suite بساز و اجرا کن؛ سناریوهای جداسازی کسب‌وکار، هویت مبهم، source-empty در برابر error، دادهٔ stale و header مبهم را پوشش بده. دیگر FX-009…FX-018 را جفت‌به‌جفت از Gemini جمع نکن، مگر بعداً requirement واقعی بدون fixture بماند.
 
 **مدرک وضعیت:** [Execution 3125](backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json) فقط ممیزی static Fixtureهاست؛ adapter runtime pass نیست.
 
