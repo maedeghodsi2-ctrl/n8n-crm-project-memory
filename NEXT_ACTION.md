@@ -1,3 +1,18 @@
+## اقدام بعدی — بعد از T-398: آداپتر projection کانونیکال به ورودی سازگار (2026-10-23)
+
+T-398 ثبت شد: اجرای 3255 چهار caller واقعی n8n را به mock child اختصاصی وصل کرد (4/4 case و 16/16 assertion PASS). اجرای 3262 نیز propagation یک exception واقعیِ مصنوعی از child به caller را آزمود (3/3 assertion PASS)؛ Execution 3263 خطای مورد انتظار child بود. سند: [49](phase-specification/49_T398_MOCK_CALLER_STATUS_AND_THROWN_ERROR_TEST_2026-10-23.md). Child/transport error envelopeها synthetic بودند؛ قطعی شبکه و gateway عملیاتی آزمایش نشده است.
+
+### گام بعدی
+1. یک harness مستقل برای تبدیل `crm.customer-context/1.0.0` canonical envelope به compatibility input مورد انتظار `Build Customer Context` بساز؛ ورودی‌ها فقط synthetic باشند و هیچ adapter/main node زنده‌ای فراخوانی نشود.
+2. fail-closed rejected envelope؛ حفظ Business_ID/Customer_ID/Platform_User_ID و inbound Turn_ID/Inbound_Message_ID؛ current inbound خارج از Recent_Turns؛ حداکثر پنج تبادل قبلی؛ provenance و تفاوت missing/null/empty/0/false/unknown؛ type mismatch؛ و عدم تأیید delivery بدون receipt را assert کن.
+3. نتیجه باید ورودی flat سازگار را از metadata کانونیکال جدا نگه دارد؛ هیچ شیت یا نود اصلی تا پایان آزمون تغییر نکند.
+4. پس از PASS این projection، یک crosswalk شفاف میان DATA-010 و خروجی موجود T-396 بساز. فقط بعد از آن دربارهٔ candidate integration تصمیم بگیر.
+5. خطای واقعی HTTP transport فقط در harness مستقل و با HTTP node کاملاً pinned/mock بررسی شود؛ هیچ gateway زنده فراخوانی نشود.
+
+**منع ثابت:** bale_crm 2 و childهای واقعی Product/Service اجرا/ویرایش نشوند؛ هیچ Sheet/Qdrant/Product Indexer/send-path عملیات نشود؛ تمام harnessها inactive/unpublished باقی بمانند.
+
+---
+
 ## اقدام بعدی — پس از تشخیص دو شکاف در retrieval و محدودیت اجرای parent (2026-10-23)
 
 ### شواهد جدید
