@@ -1,3 +1,28 @@
+## T-403 — Knowledge Builder ↔ T-400 retrieval status compatibility mapping (PASS_SCOPED_SYNTHETIC_KB_STATUS_MAPPING; 2026-10-26)
+
+- Execution **3272**, success; **17/17 cases PASS, 20/20 assertions PASS**.
+- Harness: [CRM T-403 Knowledge Builder Status Mapping Contract — Synthetic No I/O](https://desktop-60tp8ff.tail10f800.ts.net/workflow/1tWmK0AyiS8xkgd1), ID `1tWmK0AyiS8xkgd1`, version `69ed7e1c-22b2-4faa-b3e1-a3d749405b54`; post-run inactive/unpublished, 2 nodes, no credentials/I/O.
+- Evidence: [spec 54](phase-specification/54_T403_KNOWLEDGE_BUILDER_T400_STATUS_CROSSWALK_2026-10-26.md), [result](backups/t403_knowledge_builder_status_mapping_execution3272_2026-10-26.json), [source](tests/t403_knowledge_builder_status_mapping_node.js).
+- Proposed compatibility mapping: T-400 application/transport/invalid-schema/invalid-request states map to legacy `error` with additive `source_status`, `failure_kind`, and `error_code`; `missing_result` stays distinct; only a validated domain array can be `empty`.
+- Open policy: optional-domain failures currently contribute to overall Knowledge Builder status even when all required domains succeed. T-403 records this as an explicit decision, not a silent assumption. No main workflow node was executed/changed.
+---
+
+## T-402 — T-398 Caller Envelope → T-400 Retrieval Result Contract Bridge (PASS_SCOPED_SYNTHETIC_RESULT_BRIDGE_CONTRACT; 2026-10-26)
+
+- Final accepted Execution **3271**, success; **13/13 cases PASS, 24/24 assertions PASS**. Earlier Execution 3270 exposed two faulty assertions in the test draft; those were corrected, and 3270 is not a PASS.
+- Harness: [CRM T-402 Caller Retrieval Result Bridge Contract — Synthetic No I/O](https://desktop-60tp8ff.tail10f800.ts.net/workflow/FZ619RDl6C3oZmQx), version `6e1acbd9-71cb-4e28-a902-59dfb5d0adc4`; inactive/unpublished, 2 nodes, no credentials/I/O.
+- Evidence: [spec 53](phase-specification/53_T402_CALLER_TO_RETRIEVAL_RESULT_BRIDGE_2026-10-26.md), [result](backups/t402_result_bridge_execution3271_2026-10-26.json), [source](tests/t402_caller_retrieval_result_bridge_node.js).
+- Findings: T-398 mock caller emits `data[]`; T-400 requires `products[]/services[]`. Passing the envelope directly mislabels success/empty as missing_result; transport_error also needs an explicit transport marker before normalisation. Candidate bridge passed success/empty/application/transport/schema/domain/dedup cases. This is not the production caller/gateway boundary.
+---
+
+## T-401 — Legacy → DATA-010 Canonical → T-399 Compatibility Chain (PASS_SCOPED_SYNTHETIC_END_TO_END_CONTRACT; 2026-10-26)
+
+- Final accepted Execution **3269**, success; **14/14 cases PASS, 38/38 assertions PASS**. Execution 3268 failed on an initial duplicate declaration and is excluded from PASS totals.
+- Harness: [CRM T-401 Legacy Canonical Compatibility Chain — Synthetic No I/O](https://desktop-60tp8ff.tail10f800.ts.net/workflow/xoW3rMBpUGLeeTE2), version `d12a0a40-55a0-4937-b722-be63146599ae`; inactive/unpublished, 2 nodes, no credentials/I/O.
+- Evidence: [spec 52](phase-specification/52_T401_LEGACY_CANONICAL_COMPATIBILITY_CHAIN_2026-10-26.md), [result](backups/t401_legacy_canonical_compatibility_execution3269_2026-10-26.json), [source](tests/t401_legacy_canonical_compatibility_chain_node.js).
+- This chains a newly explicit T-396-contract-compatible subset mapper with the exact T-399 projection helper. It does not call the T-396/T-399 workflows or read physical Google Sheets. Physical DATA-008 mapping and production integration remain open.
+---
+
 ## T-399 — DATA-010 canonical-to-legacy compatibility projection (PASS_SCOPED_N8N_SYNTHETIC_CONTRACT_PROJECTION; 2026-10-23)
 
 - Workflow `CRM — DATA-010 Compatibility Projection Harness (Synthetic, No I/O)`, ID `NyxZioUdlTEfbvu6`, final version `22baa85f-ab4e-4377-bde1-35a1281e707e`, inactive/unpublished.
