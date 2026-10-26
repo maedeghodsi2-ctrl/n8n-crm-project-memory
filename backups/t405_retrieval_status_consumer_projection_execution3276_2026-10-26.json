@@ -1,0 +1,150 @@
+{
+  "suite": "T-405 Retrieval Status Consumer Projection and Request-Part Contract",
+  "test_id": "T-405",
+  "evidence_status": "PASS_SCOPED_SYNTHETIC_CONSUMER_PROJECTION_CONTRACT",
+  "run_scope": "synthetic no-I/O projection model only; no live node, LLM, caller or gateway",
+  "runtime_integration_claim": false,
+  "cases_total": 12,
+  "cases_passed": 12,
+  "cases_failed": 0,
+  "assertions_total": 42,
+  "assertions_passed": 42,
+  "assertions_failed": 0,
+  "results": [
+    {
+      "case": "P01_required_success_optional_requested_transport_error",
+      "status": "PASS",
+      "assertions": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P02_nonrequested_optional_enrichment_failure",
+      "status": "PASS",
+      "assertions": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P03_required_error_optional_success",
+      "status": "PASS",
+      "assertions": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P04_required_valid_empty_not_answerable",
+      "status": "PASS",
+      "assertions": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P05_required_missing_result_blocks",
+      "status": "PASS",
+      "assertions": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P06_invalid_schema_metadata_survives",
+      "status": "PASS",
+      "assertions": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P07_transport_metadata_survives",
+      "status": "PASS",
+      "assertions": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P08_missing_request_part_mapping",
+      "status": "PASS",
+      "assertions": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P09_no_required_domains_not_readiness_success",
+      "status": "PASS",
+      "assertions": 2,
+      "assertions_passed": 2,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P10_partial_domain_task_level_resolution",
+      "status": "PASS",
+      "assertions": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P11_current_projection_discards_error_type",
+      "status": "PASS",
+      "assertions": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "failed": []
+    },
+    {
+      "case": "P12_top_level_partial_is_not_request_part_mapping",
+      "status": "PASS",
+      "assertions": 5,
+      "assertions_passed": 5,
+      "assertions_failed": 0,
+      "failed": []
+    }
+  ],
+  "observations": [
+    "Current Build Answer Context and Build Response Planning Context explicitly map search objects to status/query/counts/record IDs/error text and drop source_status/failure_kind/error_code; the proposed additive projection preserves them.",
+    "Global retrieval status is retained independently of required retrieval readiness.",
+    "task_role=optional is not synonymous with 'not a user-requested part'. If an optional task maps to an explicitly requested part and fails, that part remains unresolved and answer status is partial/unable-to-verify; an unrequested enrichment failure is diagnostic only.",
+    "A missing request-part mapping must be surfaced instead of guessing which part is covered/unresolved.",
+    "A valid-empty retrieval may complete retrieval execution but cannot establish an answer fact when no record supports the requested part."
+  ],
+  "limitations": [
+    "This is a test model, not execution of Build Answer Context, Build Response Planning Context, the Agent prompts, Response Writer Context or Response Guard.",
+    "No real LLM answer status was tested; actual prompt compliance requires an isolated deterministic or provider-backed test candidate.",
+    "No main workflow, caller, child, Sheet, CRM, Qdrant, HTTP, Product Indexer or sender ran."
+  ],
+  "workflow": {
+    "id": "9oZrIVrIa85UUade",
+    "name": "CRM T-405 Retrieval Status Consumer Projection Contract - Synthetic No I/O",
+    "versionId": "df0bf501-0647-4d87-9e7f-a541db164233",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "hasExternalIONodes": false,
+    "hasCredentials": false
+  },
+  "execution": {
+    "id": "3276",
+    "workflowId": "9oZrIVrIa85UUade",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-26T04:48:49.300Z",
+    "stoppedAt": "2026-10-26T04:48:49.372Z",
+    "lastNodeExecuted": "Run T-405 Retrieval Consumer Projection Matrix"
+  },
+  "source_code_path": "tests/t405_retrieval_status_consumer_projection_node.js",
+  "excluded_attempts": [
+    {
+      "id": "3275",
+      "status": "WORKFLOW_SUCCESS_WITH_ASSERTION_FAILURE",
+      "reason": "One assertion compared requiredReadiness enum 'ready' to the boolean required-completeness flag. The test contract was corrected to distinguish requiredReadiness from requiredComplete; only Execution 3276 is accepted."
+    }
+  ]
+}
