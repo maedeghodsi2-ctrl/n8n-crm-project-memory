@@ -1,3 +1,28 @@
+## Continuation session — T-401/T-402/T-403 contract chain and status crosswalk (2026-10-26)
+
+### T-401 — Legacy → DATA-010 canonical → T-399 compatibility
+- Harness: `xoW3rMBpUGLeeTE2`, final version `d12a0a40-55a0-4937-b722-be63146599ae`, inactive/unpublished, 2 nodes, no credentials/I/O.
+- Accepted Execution 3269: **14/14 cases PASS, 38/38 assertions PASS**. Execution 3268 was an initial duplicate-const code error and is not counted.
+- The harness contains a new explicit subset mapper compatible with the T-396 design contract followed by the exact T-399 projection helper; it does not invoke the T-396/T-399 workflows or read the physical sheet.
+- Evidence: `phase-specification/52_T401_LEGACY_CANONICAL_COMPATIBILITY_CHAIN_2026-10-26.md`, `backups/t401_legacy_canonical_compatibility_execution3269_2026-10-26.json`, `tests/t401_legacy_canonical_compatibility_chain_node.js`.
+
+### T-402 — T-398 caller envelope → T-400 result contract bridge
+- Harness: `FZ619RDl6C3oZmQx`, final version `6e1acbd9-71cb-4e28-a902-59dfb5d0adc4`, inactive/unpublished, 2 nodes, no credentials/I/O.
+- Accepted Execution 3271: **13/13 cases PASS, 24/24 assertions PASS**. Execution 3270 had two incorrectly specified assertions and is not counted.
+- Confirmed mismatch: T-398 uses `data[]`; T-400 expects `products[]/services[]`. Direct pass-through turns success/empty into `missing_result`; transport status needs an explicit marker. The proposed bridge preserves success/empty/errors/type failures/domain rejection/dedup in an in-memory contract model.
+- Evidence: `phase-specification/53_T402_CALLER_TO_RETRIEVAL_RESULT_BRIDGE_2026-10-26.md`, `backups/t402_result_bridge_execution3271_2026-10-26.json`, `tests/t402_caller_retrieval_result_bridge_node.js`.
+
+### T-403 — Knowledge Builder / T-400 compatibility mapping
+- Read-only inspected main `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`; active=false, activeVersionId=null, 72 nodes.
+- Accepted isolated Execution 3272: **17/17 cases PASS, 20/20 assertions PASS** in `1tWmK0AyiS8xkgd1`, inactive/unpublished with no external I/O.
+- Proposed mapping retains legacy categories (`success/empty/error/missing_result`) but adds `source_status`, `failure_kind`, `error_code`, and message; no code in the main graph changed.
+- Read-only code findings: app/transport error cause is collapsed to text; `count=0` without the expected domain array can be wrongly treated as empty; downstream Build Answer Context stringifies error values. Optional-domain errors contribute to overall status even when required retrieval completion is computed separately.
+- Evidence: `phase-specification/54_T403_KNOWLEDGE_BUILDER_T400_STATUS_CROSSWALK_2026-10-26.md`, `backups/t403_knowledge_builder_status_mapping_execution3272_2026-10-26.json`, `tests/t403_knowledge_builder_status_mapping_node.js`.
+
+### Current next gate
+T-404 should compare, using only synthetic matrix inputs, (A) the current policy where any requested-domain failure contributes to overall retrieval status and (B) a candidate where optional-domain failures remain diagnostic while required retrieval completeness is preserved. Do not change the policy before acceptance criteria are established. Main workflow and all real callers/children/gateways remain untouched; Customer_State duplicate-header physical mapping and operational identity binding are still blockers.
+
+---
 ## Blocker — T-380 post-T-379 regression preflight could not verify live n8n (2026-10-16)
 
 - **T-380 status: NOT STARTED.** In this continuation, read-only n8n workflow reads/searches failed at the tool layer; no fresh live workflow readback was obtained. No n8n mutation, staging, execution, or publication command was issued here. Do not count T-380 as tested.
