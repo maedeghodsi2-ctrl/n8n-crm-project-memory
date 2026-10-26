@@ -1,0 +1,433 @@
+{
+  "suite": "T-403 Knowledge Builder Compatibility Mapping for T-400 Retrieval Statuses",
+  "test_id": "T-403",
+  "contract_version": "retrieval-aggregation/1.0.0",
+  "evidence_status": "PASS_SCOPED_SYNTHETIC_KB_STATUS_MAPPING",
+  "run_scope": "synthetic in-memory status mapping only; not the current Knowledge Builder or live callers",
+  "runtime_integration_claim": false,
+  "cases_total": 17,
+  "cases_passed": 17,
+  "cases_failed": 0,
+  "assertions_total": 20,
+  "assertions_passed": 20,
+  "assertions_failed": 0,
+  "results": [
+    {
+      "case": "S01_success",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "S02_empty",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S03_application_error",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S04_transport_error",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S05_missing_result",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S06_invalid_result_schema",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S07_invalid_request",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S08_unknown_status_fail_closed",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S09_application_error_with_rows_suppressed",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S10_required_error_generates_unresolved",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S11_service_error_multiple_parts",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S12_partial_success_and_error",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S13_missing_task_output",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S14_all_required_failures",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S15_optional_error_scope",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    },
+    {
+      "case": "S16_nonrequested_domain",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "S17_empty_requires_valid_array_before_mapping",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": []
+    }
+  ],
+  "assertions": [
+    {
+      "assertion": "success status preserved",
+      "pass": true,
+      "actual": {
+        "status": "success",
+        "source_status": "success"
+      },
+      "case": "S01_success"
+    },
+    {
+      "assertion": "no failure flag",
+      "pass": true,
+      "actual": {
+        "status": "success",
+        "has_failures": false
+      },
+      "case": "S01_success"
+    },
+    {
+      "assertion": "record not lost",
+      "pass": true,
+      "actual": 1,
+      "case": "S01_success"
+    },
+    {
+      "assertion": "valid empty stays empty not failure",
+      "pass": true,
+      "actual": {
+        "attempt": "empty",
+        "domain": "empty"
+      },
+      "case": "S02_empty"
+    },
+    {
+      "assertion": "legacy error plus typed application cause",
+      "pass": true,
+      "actual": {
+        "source_node": "synthetic task 1",
+        "status": "error",
+        "source_status": "application_error",
+        "failure_kind": "application_error",
+        "error_code": "UPSTREAM_REJECTED",
+        "error": "Synthetic application rejection",
+        "result_field": "products",
+        "record_ids": [],
+        "reported_count": null,
+        "returned_count": null
+      },
+      "case": "S03_application_error"
+    },
+    {
+      "assertion": "legacy error status plus distinct transport cause",
+      "pass": true,
+      "actual": {
+        "source_node": "synthetic task 1",
+        "status": "error",
+        "source_status": "transport_error",
+        "failure_kind": "transport_error",
+        "error_code": "LOOKUP_TRANSPORT_FAILURE",
+        "error": "Synthetic transport failure",
+        "result_field": "services",
+        "record_ids": [],
+        "reported_count": null,
+        "returned_count": null
+      },
+      "case": "S04_transport_error"
+    },
+    {
+      "assertion": "missing result remains missing_result",
+      "pass": true,
+      "actual": {
+        "attempt": "missing_result",
+        "domain": "missing_result",
+        "failed": true
+      },
+      "case": "S05_missing_result"
+    },
+    {
+      "assertion": "invalid result/request fails closed with typed reason",
+      "pass": true,
+      "actual": {
+        "attempt": {
+          "source_node": "synthetic task 1",
+          "status": "error",
+          "source_status": "invalid_result_schema",
+          "failure_kind": "invalid_result_schema",
+          "error_code": "REQUIRED_RESULT_FIELD_NOT_ARRAY",
+          "error": "Result field is not an array",
+          "result_field": "services",
+          "record_ids": [],
+          "reported_count": null,
+          "returned_count": null
+        },
+        "domainStatus": "error"
+      },
+      "case": "S06_invalid_result_schema"
+    },
+    {
+      "assertion": "invalid result/request fails closed with typed reason",
+      "pass": true,
+      "actual": {
+        "attempt": {
+          "source_node": "synthetic task 1",
+          "status": "error",
+          "source_status": "invalid_request",
+          "failure_kind": "invalid_request",
+          "error_code": "UNSUPPORTED_DOMAIN",
+          "error": "Unsupported domain",
+          "result_field": "products",
+          "record_ids": [],
+          "reported_count": null,
+          "returned_count": null
+        },
+        "domainStatus": "error"
+      },
+      "case": "S07_invalid_request"
+    },
+    {
+      "assertion": "unknown normalized status fails closed and records source state",
+      "pass": true,
+      "actual": {
+        "source_node": "synthetic task 1",
+        "status": "error",
+        "source_status": "unexpected_new_state",
+        "failure_kind": "unknown_normalized_status",
+        "error_code": "UNKNOWN_RETRIEVAL_STATUS",
+        "error": "Lookup returned an unsupported normalized status.",
+        "result_field": "products",
+        "record_ids": [],
+        "reported_count": null,
+        "returned_count": null
+      },
+      "case": "S08_unknown_status_fail_closed"
+    },
+    {
+      "assertion": "error suppresses rows even if malformed candidate carries them",
+      "pass": true,
+      "actual": {
+        "source_node": "synthetic task 1",
+        "status": "error",
+        "source_status": "application_error",
+        "failure_kind": "application_error",
+        "error_code": "GATEWAY_ERROR",
+        "error": "Error wins over payload",
+        "result_field": "products",
+        "record_ids": [],
+        "reported_count": null,
+        "returned_count": null
+      },
+      "case": "S09_application_error_with_rows_suppressed"
+    },
+    {
+      "assertion": "required transport error generates requested field unresolved",
+      "pass": true,
+      "actual": {
+        "status": "error",
+        "unresolved": [
+          {
+            "request_part": "product_price",
+            "reason": "Required product retrieval returned error; it cannot be verified from current evidence."
+          }
+        ]
+      },
+      "case": "S10_required_error_generates_unresolved"
+    },
+    {
+      "assertion": "service failure resolves to both availability and duration unresolved parts",
+      "pass": true,
+      "actual": [
+        {
+          "request_part": "service_availability",
+          "reason": "Required service retrieval returned error; it cannot be verified from current evidence."
+        },
+        {
+          "request_part": "service_duration",
+          "reason": "Required service retrieval returned error; it cannot be verified from current evidence."
+        }
+      ],
+      "case": "S11_service_error_multiple_parts"
+    },
+    {
+      "assertion": "mixed successful and failed tasks yield partial and preserve failure details",
+      "pass": true,
+      "actual": {
+        "status": "partial",
+        "has_failures": true,
+        "result_count": 1,
+        "searches": [
+          {
+            "source_node": "synthetic task 1",
+            "status": "success",
+            "source_status": "success",
+            "failure_kind": null,
+            "error_code": null,
+            "error": null,
+            "result_field": "products",
+            "record_ids": [
+              "P1"
+            ],
+            "reported_count": 1,
+            "returned_count": 1,
+            "rows": [
+              {
+                "Product_ID": "P1"
+              }
+            ]
+          },
+          {
+            "source_node": "synthetic task 2",
+            "status": "error",
+            "source_status": "application_error",
+            "failure_kind": "application_error",
+            "error_code": "UPSTREAM_REJECTED",
+            "error": "one query failed",
+            "result_field": "products",
+            "record_ids": [],
+            "reported_count": null,
+            "returned_count": null
+          }
+        ]
+      },
+      "case": "S12_partial_success_and_error"
+    },
+    {
+      "assertion": "fewer outputs than planned tasks flags coverage gap",
+      "pass": true,
+      "actual": {
+        "status": "partial",
+        "coverage_complete": false,
+        "has_failures": true
+      },
+      "case": "S13_missing_task_output"
+    },
+    {
+      "assertion": "required transport failure does not become usable result",
+      "pass": true,
+      "actual": {
+        "status": "error",
+        "result_count": 0,
+        "has_failures": true,
+        "coverage_complete": false
+      },
+      "case": "S14_all_required_failures"
+    },
+    {
+      "assertion": "optional error remains visible without being treated as required task",
+      "pass": true,
+      "actual": {
+        "required": false,
+        "status": "error",
+        "has_failures": true
+      },
+      "case": "S15_optional_error_scope"
+    },
+    {
+      "assertion": "no task/no attempt remains not_requested",
+      "pass": true,
+      "actual": "not_requested",
+      "case": "S16_nonrequested_domain"
+    },
+    {
+      "assertion": "not_requested isn't marked failure",
+      "pass": true,
+      "actual": false,
+      "case": "S16_nonrequested_domain"
+    },
+    {
+      "assertion": "invalid count-zero-without-array is not empty",
+      "pass": true,
+      "actual": {
+        "status": "missing_result",
+        "domain": "missing_result"
+      },
+      "case": "S17_empty_requires_valid_array_before_mapping"
+    }
+  ],
+  "findings": [
+    "Use legacy status categories for downstream compatibility while preserving source_status, failure_kind, and error_code per attempt.",
+    "application_error and transport_error both map to legacy status error, but typed cause must survive.",
+    "missing_result must remain missing_result; count=0 without the required array is never empty.",
+    "invalid_result_schema and invalid_request should fail closed as error while preserving their distinct source_status and code.",
+    "Required error/missing_result should retain a deterministic unresolved-request path; it must not be mistaken for a successful or empty retrieval."
+  ],
+  "known_open_questions": [
+    "Current Knowledge Builder overall status considers failed optional domains in anyFailure; this may mark an otherwise sufficient request partial/failed even if all required domains succeed. T-403 exposes but does not decide this policy.",
+    "Current Knowledge Builder has no typed failure_kind/error_code fields; downstream Build Answer Context also stringifies search error to text. Any physical change requires a separate authorized candidate and compatibility test."
+  ],
+  "limitations": [
+    "This is a candidate mapping model. No original Knowledge Builder code was invoked or changed.",
+    "No Sheets, CRM, Qdrant, HTTP, Product/Service child, real caller or sender ran.",
+    "T-400 itself was not called; inputs are synthetic examples representing its normalized status enum.",
+    "Current main workflow code was read only; no node code changed or executed.",
+    "A policy decision remains open: optional-domain errors currently contribute to overall retrieval status through anyFailure even though required_retrieval_complete is calculated separately."
+  ],
+  "workflow": {
+    "id": "1tWmK0AyiS8xkgd1",
+    "name": "CRM T-403 Knowledge Builder Status Mapping Contract - Synthetic No I/O",
+    "versionId": "69ed7e1c-22b2-4faa-b3e1-a3d749405b54",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "hasExternalIONodes": false,
+    "hasCredentials": false
+  },
+  "execution": {
+    "id": "3272",
+    "workflowId": "1tWmK0AyiS8xkgd1",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-26T04:33:46.868Z",
+    "stoppedAt": "2026-10-26T04:33:47.013Z",
+    "lastNodeExecuted": "Run T-403 Knowledge Builder Status Mapping Matrix"
+  },
+  "source_code_path": "tests/t403_knowledge_builder_status_mapping_node.js"
+}
