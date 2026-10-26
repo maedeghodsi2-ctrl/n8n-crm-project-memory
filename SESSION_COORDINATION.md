@@ -1,3 +1,22 @@
+## Current bounded operation — T-403 status mapping complete; T-404 optional-failure policy test next (2026-10-26)
+
+- T-401 / Execution 3269: 14/14 synthetic cases, 38/38 assertions PASS; legacy-to-canonical-to-compatibility contract chain. Harness `xoW3rMBpUGLeeTE2`, inactive/unpublished.
+- T-402 / Execution 3271: 13/13 cases, 24/24 assertions PASS; mock caller envelope to T-400 result-contract bridge. Harness `FZ619RDl6C3oZmQx`, inactive/unpublished.
+- T-403 / Execution 3272: 17/17 cases, 20/20 assertions PASS; T-400 status mapping to current Knowledge Builder compatibility statuses. Harness `1tWmK0AyiS8xkgd1`, inactive/unpublished.
+- Specs/results/source are referenced from `TEST_INDEX.md` and phase-specifications 52–54.
+
+### Next bounded task
+Create a synthetic-only T-404 matrix comparing current versus candidate handling of failed optional retrieval tasks. Required outputs:
+- per-attempt legacy status plus `source_status/failure_kind/error_code` preservation;
+- required-completeness independent from optional diagnostic failure;
+- overall status and downstream unresolved behavior under both policies;
+- valid-empty remains distinct from error/missing result.
+Do not apply any candidate to main Knowledge Builder until expected behavior is explicitly justified and the matrix passes. No user input is required for this diagnostic matrix; only a product-policy decision should be escalated if the two policies materially differ.
+
+**Safety boundary:** main `bale_crm 2` (`5JoiNHqrA5YFLnYS`) stays inactive/unpublished and unchanged; no Product/Service children, main callers, HTTP gateway, Sheets, CRM, Qdrant, Product Indexer, sender, or real message is executed or changed. Physical Customer_State duplicate-header mapping and operational identity binding remain blocked independently.
+
+---
+
 ## Current bounded operation — DATA-008 Gemini tab reconciliation (2026-10-21)
 
 - T-396 is closed as PASS_SCOPED: Execution 3021, 15/15 cases and 41/41 assertions; evidence backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
