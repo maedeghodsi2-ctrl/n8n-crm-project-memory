@@ -1,0 +1,241 @@
+{
+  "suite": "T-402 T-398 Caller Envelope to T-400 Retrieval Contract Bridge",
+  "test_id": "T-402",
+  "evidence_status": "PASS_SCOPED_SYNTHETIC_RESULT_BRIDGE_CONTRACT",
+  "run_scope": "in-memory synthetic envelopes; no workflow-to-workflow call or external I/O",
+  "runtime_integration_claim": false,
+  "cases_total": 13,
+  "cases_passed": 13,
+  "cases_failed": 0,
+  "assertions_total": 24,
+  "assertions_passed": 24,
+  "assertions_failed": 0,
+  "unbridged_shape_mismatches": [
+    {
+      "case": "D01_direct_success_shape_gap",
+      "domain": "product",
+      "actual": "missing_result",
+      "desired": "success"
+    },
+    {
+      "case": "D02_direct_empty_shape_gap",
+      "domain": "product",
+      "actual": "missing_result",
+      "desired": "empty"
+    },
+    {
+      "case": "D04_direct_transport_shape_gap",
+      "domain": "service",
+      "actual": "application_error",
+      "desired": "transport_error"
+    }
+  ],
+  "results": [
+    {
+      "case": "D01_direct_success_shape_gap",
+      "layer": "direct",
+      "domain": "product",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "missing_result",
+      "desiredStatus": "success",
+      "rawStatus": null,
+      "errorCode": "REQUIRED_RESULT_ARRAY_MISSING",
+      "warnings": []
+    },
+    {
+      "case": "D02_direct_empty_shape_gap",
+      "layer": "direct",
+      "domain": "product",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "missing_result",
+      "desiredStatus": "empty",
+      "rawStatus": null,
+      "errorCode": "REQUIRED_RESULT_ARRAY_MISSING",
+      "warnings": []
+    },
+    {
+      "case": "D03_direct_child_error",
+      "layer": "direct",
+      "domain": "product",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "application_error",
+      "desiredStatus": "application_error",
+      "rawStatus": null,
+      "errorCode": "SYNTHETIC_CHILD_ERROR",
+      "warnings": []
+    },
+    {
+      "case": "D04_direct_transport_shape_gap",
+      "layer": "direct",
+      "domain": "service",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "application_error",
+      "desiredStatus": "transport_error",
+      "rawStatus": null,
+      "errorCode": "SYNTHETIC_TRANSPORT_ERROR",
+      "warnings": []
+    },
+    {
+      "case": "B05_bridge_product_success",
+      "layer": "bridge",
+      "domain": "product",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "success",
+      "desiredStatus": "success",
+      "rawStatus": "success_or_empty",
+      "errorCode": null,
+      "warnings": []
+    },
+    {
+      "case": "B06_bridge_valid_empty",
+      "layer": "bridge",
+      "domain": "product",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "empty",
+      "desiredStatus": "empty",
+      "rawStatus": "success_or_empty",
+      "errorCode": null,
+      "warnings": []
+    },
+    {
+      "case": "B07_bridge_child_error",
+      "layer": "bridge",
+      "domain": "product",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "application_error",
+      "desiredStatus": "application_error",
+      "rawStatus": "application_error",
+      "errorCode": "SYNTHETIC_CHILD_ERROR",
+      "warnings": []
+    },
+    {
+      "case": "B08_bridge_transport_error",
+      "layer": "bridge",
+      "domain": "service",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "transport_error",
+      "desiredStatus": "transport_error",
+      "rawStatus": "transport_error",
+      "errorCode": "LOOKUP_TRANSPORT_FAILURE",
+      "warnings": []
+    },
+    {
+      "case": "B09_bridge_wrong_type_array",
+      "layer": "bridge",
+      "domain": "product",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": [],
+      "observedStatus": "invalid_result_schema",
+      "desiredStatus": "invalid_result_schema",
+      "rawStatus": "invalid_schema_candidate",
+      "errorCode": "REQUIRED_RESULT_FIELD_NOT_ARRAY",
+      "warnings": []
+    },
+    {
+      "case": "B10_bridge_missing_data",
+      "layer": "bridge",
+      "domain": "service",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": [],
+      "observedStatus": "missing_result",
+      "desiredStatus": "missing_result",
+      "rawStatus": "missing_result_candidate",
+      "errorCode": "REQUIRED_RESULT_ARRAY_MISSING",
+      "warnings": []
+    },
+    {
+      "case": "B11_bridge_service_success",
+      "layer": "bridge",
+      "domain": "service",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": [],
+      "observedStatus": "success",
+      "desiredStatus": "success",
+      "rawStatus": "success_or_empty",
+      "errorCode": null,
+      "warnings": []
+    },
+    {
+      "case": "B12_bridge_unknown_domain",
+      "layer": "bridge",
+      "domain": "general",
+      "status": "PASS",
+      "assertions": 1,
+      "failed": [],
+      "observedStatus": "invalid_request",
+      "desiredStatus": "invalid_request",
+      "rawStatus": "invalid_request",
+      "errorCode": "UNSUPPORTED_DOMAIN",
+      "warnings": []
+    },
+    {
+      "case": "B13_bridge_duplicates_deduped",
+      "layer": "bridge",
+      "domain": "product",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": [],
+      "observedStatus": "success",
+      "desiredStatus": "success",
+      "rawStatus": "success_or_empty",
+      "errorCode": null,
+      "warnings": [
+        "DUPLICATE_ROWS_REMOVED"
+      ]
+    }
+  ],
+  "findings": [
+    "T-398 success/empty envelopes use data[]; T-400 requires products[] or services[]. Without an adapter, valid success and valid empty are reported as missing_result.",
+    "T-398 transport_error envelope includes an error code; T-400 sees that error before treating status=transport_error as transport state, unless the bridge sets failureKind=transport or transportError=true.",
+    "An explicit bridge can preserve valid rows/empty, application_error, transport_error, schema errors and unknown-domain rejection in this synthetic model."
+  ],
+  "limitations": [
+    "This executes a copied T-400 normalise function with a proposed bridge; it does not run T-398 or T-400 workflows as subworkflows.",
+    "No production Product/Service child, original caller, Knowledge Builder, Sheets, CRM, Qdrant, HTTP, sender or Product Indexer was called.",
+    "A candidate bridge must still be integrated and tested at an authorized isolated caller boundary before claiming caller/runtime integration."
+  ],
+  "workflow": {
+    "id": "FZ619RDl6C3oZmQx",
+    "name": "CRM T-402 Caller Retrieval Result Bridge Contract - Synthetic No I/O",
+    "versionId": "6e1acbd9-71cb-4e28-a902-59dfb5d0adc4",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "hasExternalIONodes": false,
+    "hasCredentials": false
+  },
+  "execution": {
+    "id": "3271",
+    "workflowId": "FZ619RDl6C3oZmQx",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-26T04:29:07.407Z",
+    "stoppedAt": "2026-10-26T04:29:07.459Z",
+    "lastNodeExecuted": "Run T-402 Result Bridge Matrix"
+  },
+  "source_code_path": "tests/t402_caller_retrieval_result_bridge_node.js",
+  "initial_draft_execution": {
+    "id": "3270",
+    "status": "workflow_success_test_assertion_failure",
+    "reason": "Two assertion definitions were incorrect in the first draft: direct application-error control was expected to differ from its desired status, and duplicate-row test expected input length instead of deduplicated output length. The isolated harness was corrected; only Execution 3271 is accepted."
+  }
+}
