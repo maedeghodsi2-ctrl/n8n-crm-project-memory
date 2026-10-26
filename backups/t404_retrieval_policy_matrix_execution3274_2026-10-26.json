@@ -1,0 +1,371 @@
+{
+  "suite": "T-404 Required Retrieval Readiness vs Overall Retrieval Status Matrix",
+  "test_id": "T-404",
+  "evidence_status": "PASS_SCOPED_SYNTHETIC_RETRIEVAL_POLICY_MATRIX",
+  "run_scope": "synthetic-only in-memory aggregation, no external I/O",
+  "runtime_integration_claim": false,
+  "cases_total": 11,
+  "cases_passed": 11,
+  "cases_failed": 0,
+  "assertions_total": 30,
+  "assertions_passed": 30,
+  "assertions_failed": 0,
+  "results": [
+    {
+      "case": "O01_required_success_optional_error",
+      "status": "PASS",
+      "assertions": 4,
+      "failed": []
+    },
+    {
+      "case": "O02_required_empty_optional_transport_error",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "O03_required_success_optional_missing_result",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "O04_required_error_optional_success",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "O05_required_error_only",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "O06_same_required_domain_success_and_error",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "O07_missing_one_required_task_output",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "O08_all_required_success",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "O09_optional_only_error_no_required_tasks",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "O10_required_mixed_success_and_empty",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "O11_optional_error_not_unresolved_by_required_guard",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    }
+  ],
+  "assertions": [
+    {
+      "assertion": "overall retrieval reflects optional retrieval failure",
+      "pass": true,
+      "actual": "partial",
+      "case": "O01_required_success_optional_error"
+    },
+    {
+      "assertion": "required retrieval remains complete",
+      "pass": true,
+      "actual": {
+        "requiredComplete": true,
+        "readiness": "ready"
+      },
+      "case": "O01_required_success_optional_error"
+    },
+    {
+      "assertion": "typed optional cause remains diagnostic",
+      "pass": true,
+      "actual": {
+        "status": "error",
+        "source_status": "transport_error",
+        "failure_kind": "transport_error",
+        "error_code": "LOOKUP_TRANSPORT_FAILURE",
+        "error": "network"
+      },
+      "case": "O01_required_success_optional_error"
+    },
+    {
+      "assertion": "optional error does not generate required unresolved",
+      "pass": true,
+      "actual": [],
+      "case": "O01_required_success_optional_error"
+    },
+    {
+      "assertion": "valid required empty stays a valid resolution",
+      "pass": true,
+      "actual": {
+        "status": "empty",
+        "failures": false
+      },
+      "case": "O02_required_empty_optional_transport_error"
+    },
+    {
+      "assertion": "optional failure remains visible globally",
+      "pass": true,
+      "actual": {
+        "overall": "partial",
+        "service": "error"
+      },
+      "case": "O02_required_empty_optional_transport_error"
+    },
+    {
+      "assertion": "required readiness still ready",
+      "pass": true,
+      "actual": "ready",
+      "case": "O02_required_empty_optional_transport_error"
+    },
+    {
+      "assertion": "optional missing result affects aggregate status",
+      "pass": true,
+      "actual": {
+        "overall": "partial",
+        "service": "missing_result"
+      },
+      "case": "O03_required_success_optional_missing_result"
+    },
+    {
+      "assertion": "required retrieval completeness stays true",
+      "pass": true,
+      "actual": true,
+      "case": "O03_required_success_optional_missing_result"
+    },
+    {
+      "assertion": "overall partial because one usable optional result exists",
+      "pass": true,
+      "actual": "partial",
+      "case": "O04_required_error_optional_success"
+    },
+    {
+      "assertion": "required retrieval fails",
+      "pass": true,
+      "actual": {
+        "complete": false,
+        "readiness": "blocked"
+      },
+      "case": "O04_required_error_optional_success"
+    },
+    {
+      "assertion": "unresolved tied only to required failed domain",
+      "pass": true,
+      "actual": [
+        {
+          "domain": "product",
+          "status": "error",
+          "required": true
+        }
+      ],
+      "case": "O04_required_error_optional_success"
+    },
+    {
+      "assertion": "all required failure makes global retrieval failed",
+      "pass": true,
+      "actual": "failed",
+      "case": "O05_required_error_only"
+    },
+    {
+      "assertion": "required readiness blocked",
+      "pass": true,
+      "actual": {
+        "complete": false,
+        "readiness": "blocked"
+      },
+      "case": "O05_required_error_only"
+    },
+    {
+      "assertion": "typed failure visible",
+      "pass": true,
+      "actual": {
+        "status": "error",
+        "failure_kind": "transport_error",
+        "error_code": "LOOKUP_TRANSPORT_FAILURE",
+        "error": "timeout"
+      },
+      "case": "O05_required_error_only"
+    },
+    {
+      "assertion": "mixed outcomes remain partial",
+      "pass": true,
+      "actual": {
+        "status": "partial",
+        "failures": true
+      },
+      "case": "O06_same_required_domain_success_and_error"
+    },
+    {
+      "assertion": "coverage not promoted to complete",
+      "pass": true,
+      "actual": {
+        "coverage": false,
+        "requiredComplete": false
+      },
+      "case": "O06_same_required_domain_success_and_error"
+    },
+    {
+      "assertion": "error metadata retained",
+      "pass": true,
+      "actual": {
+        "status": "error",
+        "failure_kind": "application_error",
+        "error_code": "UPSTREAM_REJECTED",
+        "error": "one lookup failed"
+      },
+      "case": "O06_same_required_domain_success_and_error"
+    },
+    {
+      "assertion": "missing output marks coverage gap",
+      "pass": true,
+      "actual": {
+        "status": "partial",
+        "hasFailures": true,
+        "coverage": false
+      },
+      "case": "O07_missing_one_required_task_output"
+    },
+    {
+      "assertion": "required completeness false",
+      "pass": true,
+      "actual": false,
+      "case": "O07_missing_one_required_task_output"
+    },
+    {
+      "assertion": "all required tasks complete",
+      "pass": true,
+      "actual": {
+        "overall": "complete",
+        "complete": true,
+        "readiness": "ready"
+      },
+      "case": "O08_all_required_success"
+    },
+    {
+      "assertion": "valid empty is included as successful resolution",
+      "pass": true,
+      "actual": {
+        "status": "empty",
+        "failures": false
+      },
+      "case": "O08_all_required_success"
+    },
+    {
+      "assertion": "current top-level status is failed for only optional failure",
+      "pass": true,
+      "actual": "failed",
+      "case": "O09_optional_only_error_no_required_tasks"
+    },
+    {
+      "assertion": "vacuous required-complete flag is separated from readiness",
+      "pass": true,
+      "actual": {
+        "complete": true,
+        "readiness": "no_required_domains"
+      },
+      "case": "O09_optional_only_error_no_required_tasks"
+    },
+    {
+      "assertion": "no required unresolved part is emitted",
+      "pass": true,
+      "actual": [],
+      "case": "O09_optional_only_error_no_required_tasks"
+    },
+    {
+      "assertion": "domain status can be partial without failure flag",
+      "pass": true,
+      "actual": {
+        "status": "partial",
+        "failures": false,
+        "coverage": true
+      },
+      "case": "O10_required_mixed_success_and_empty"
+    },
+    {
+      "assertion": "required readiness remains ready",
+      "pass": true,
+      "actual": {
+        "complete": true,
+        "readiness": "ready"
+      },
+      "case": "O10_required_mixed_success_and_empty"
+    },
+    {
+      "assertion": "retrieval diagnostic may be partial",
+      "pass": true,
+      "actual": "partial",
+      "case": "O11_optional_error_not_unresolved_by_required_guard"
+    },
+    {
+      "assertion": "required answer remains ready",
+      "pass": true,
+      "actual": {
+        "complete": true,
+        "readiness": "ready"
+      },
+      "case": "O11_optional_error_not_unresolved_by_required_guard"
+    },
+    {
+      "assertion": "no optional-only unresolved request is generated",
+      "pass": true,
+      "actual": [],
+      "case": "O11_optional_error_not_unresolved_by_required_guard"
+    }
+  ],
+  "observations": [
+    "The global retrieval status is an aggregate of all requested domains; optional error can make it partial or failed.",
+    "required_retrieval_complete can stay true despite an optional-domain failure; downstream Guard logic appears to consult each domain's required flag and error/missing_result status rather than relying only on top-level status.",
+    "When there are zero required domains, every([]) makes required_retrieval_complete true. A separate readiness label 'no_required_domains' avoids interpreting that vacuous truth as proof of required retrieval work.",
+    "A domain can be status=partial with has_failures=false and coverage_complete=true when planned attempts include both success and valid-empty outcomes; status label alone is not equivalent to failure."
+  ],
+  "limitations": [
+    "This is an executable semantic model of the saved Knowledge Builder aggregation logic, not execution of the live Knowledge Builder.",
+    "required_readiness is a test-only interpretation, not an existing production field.",
+    "No main workflow, caller/child, Sheet, CRM, Qdrant, HTTP, Product Indexer or sender ran."
+  ],
+  "workflow": {
+    "id": "gXko90T42ifHoHB5",
+    "name": "CRM T-404 Required vs Optional Retrieval Status Matrix - Synthetic No I/O",
+    "versionId": "8c8c2504-aee4-44e4-b5e1-3621eb9fd19c",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "hasExternalIONodes": false,
+    "hasCredentials": false
+  },
+  "execution": {
+    "id": "3274",
+    "workflowId": "gXko90T42ifHoHB5",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-26T04:39:06.811Z",
+    "stoppedAt": "2026-10-26T04:39:06.870Z",
+    "lastNodeExecuted": "Run T-404 Retrieval Policy Matrix"
+  },
+  "source_code_path": "tests/t404_retrieval_policy_matrix_node.js",
+  "excluded_attempts": [
+    {
+      "id": "3273",
+      "status": "WORKFLOW_SUCCESS_WITH_ASSERTION_FAILURE",
+      "reason": "One acceptance expectation incorrectly predicted required readiness=partial when the required domain itself had no usable evidence; corrected expected result is blocked. Only Execution 3274 is accepted."
+    }
+  ]
+}
