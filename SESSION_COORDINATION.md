@@ -1,3 +1,19 @@
+## Current bounded operation — T-404 PASS; retrieval-status consumer crosswalk next (2026-10-26)
+
+- T-401 / Execution 3269: 14/14 cases, 38/38 assertions PASS.
+- T-402 / Execution 3271: 13/13 cases, 24/24 assertions PASS.
+- T-403 / Execution 3272: 17/17 cases, 20/20 assertions PASS.
+- T-404 / Execution 3274: 11/11 cases, 30/30 assertions PASS. Execution 3273 is excluded because one expected readiness label in the test draft was incorrect and then corrected.
+
+### Key T-404 interpretation
+Global retrieval status = diagnostic summary of all planned retrieval attempts. Required retrieval completeness/readiness = whether user-required retrieval has adequate outcomes. An optional error may make global status partial without creating a required unresolved request. A failed required domain blocks readiness even when an optional domain succeeds. A zero-required-task workflow must be flagged as “no required domains” instead of relying on the vacuous true result of every([]).
+
+### Next bounded task
+Read-only crosswalk of the exact retrieval status fields and their consumers in Build Answer Context, agent prompts, Build Response Writer Context and Response Guard; document where global status vs per-domain required/failure fields are consumed, and whether failure types survive. Then create a synthetic no-I/O projection test if the crosswalk shows a real contract gap.
+
+**Safety:** No main bale_crm 2 execution or mutation; no actual Product/Service/CRM callers or children, gateways, Sheets, CRM data, Qdrant, Product Indexer, sender or live message. Original Customer_State duplicate headers and operational identity binding remain separate blockers.
+
+---
 ## Current bounded operation — T-403 status mapping complete; T-404 optional-failure policy test next (2026-10-26)
 
 - T-401 / Execution 3269: 14/14 synthetic cases, 38/38 assertions PASS; legacy-to-canonical-to-compatibility contract chain. Harness `xoW3rMBpUGLeeTE2`, inactive/unpublished.
