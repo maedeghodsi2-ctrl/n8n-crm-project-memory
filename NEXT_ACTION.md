@@ -1,30 +1,19 @@
-## اقدام بعدی — crosswalk مصرف‌کننده‌های retrieval status در Agentها و Guard (2026-10-26)
+## اقدام بعدی — بررسی read-only خروجی Planner برای نگاشت پایدار request-part پس از T-405 (2026-10-26)
 
-**آزمایش‌های اخیر بسته شدند:**
-- T-401 / Execution 3269: 14/14 case، 38/38 assertion PASS؛ legacy → canonical → compatibility chain.
-- T-402 / Execution 3271: 13/13 case، 24/24 assertion PASS؛ bridge قرارداد خروجی caller.
-- T-403 / Execution 3272: 17/17 case، 20/20 assertion PASS؛ نگاشت status کاندید T-400 به categoryهای فعلی Knowledge Builder.
-- T-404 / Execution 3274: 11/11 case، 30/30 assertion PASS؛ تفکیک global retrieval status از آمادگی retrievalهای الزامی.
-- مشخصات و شواهد در فایل‌های 52 تا 55 و ابتدای TEST_INDEX.md آمده‌اند. هیچ workflow اصلی یا gateway زنده اجرا نشده است.
+**وضعیت قابل اتکا:** T-405 / Execution 3276 با **12/12 case و 42/42 assertion PASS**؛ مرجع: [spec 57](phase-specification/57_T405_RETRIEVAL_STATUS_CONSUMER_PROJECTION_2026-10-26.md). این فقط قرارداد مصنوعی projection است و خروجی واقعی Planner یا پاسخ LLM را اثبات نمی‌کند.
 
-### یافتهٔ تثبیت‌شده از T-404
-Global retrieval.status می‌تواند به‌خاطر شکست lookup اختیاری partial/failed باشد، درحالی‌که required_retrieval_complete=true. پس دو مفهوم را یکی نکن:
-1. وضعیت کلی تلاش‌های retrieval برای diagnostics؛
-2. آمادگی پاسخ‌گویی به بخش‌های الزامی درخواست.
-Guard فعلی برای ساخت unresolved، domainهای دارای required=true و statusهای error/missing_result را بررسی می‌کند. در حالت صفر required task، [].every(...) هم true می‌شود؛ candidate بعدی باید این حالت را صریح برچسب بزند، نه اینکه آن را موفقیت واقعی فرض کند.
+### گام امن بعدی
+1. فقط‌خواندنی نسخهٔ ذخیره‌شدهٔ `bale_crm 2` را بررسی کن و کد/پارامترهای ساخت task در Planner را پیدا کن؛ تعیین کن خروجی واقعی چه فیلدهای پایداری برای intent، domain، task identity و درخواست‌های جداگانهٔ کاربر دارد. نام فیلد یا نگاشت را حدس نزن.
+2. با تکیه بر شکل واقعی خروجی، یک قاعدهٔ versioned برای map کردن taskها به request-partهای صریح تعریف کن؛ موارد لازم: product-only، service-only، درخواست ترکیبی، تفکیک چند بخش مثل قیمت/موجودی، و optional enrichment که واقعاً جزو درخواست نیست.
+3. اگر خروجی واقعی Planner امکان تمایز این حالت‌ها را نمی‌دهد، این را به‌عنوان gap ثبت کن و candidate قرارداد را جداگانه نگه دار؛ تا آن زمان `answer_status` را از `task_role` یا global `retrieval.status` به‌تنهایی استنتاج نکن.
+4. سپس candidate no-I/O جدا با fixtureهای برگرفته از شکل واقعی Planner بساز و mapping درست/مبهم/گمشده را آزمایش کن. فقط پس از PASS و read-back، پیشنهاد integration مطرح شود.
+5. هنگام نوشتن یا اجرای تست، main `bale_crm 2`، Agentها، Guard، callerهای اصلی، Product/Service child، Sheet/CRM/Qdrant، gateway، Product Indexer و send path دست‌نخورده بمانند.
 
-### گام امن بعدی: read-only consumer crosswalk
-1. از نسخهٔ ذخیره‌شدهٔ bale_crm 2، تمام مصرف‌های مستقیم retrieval.status, required_retrieval_complete، هر domain status، has_failures، و failed_domains را در Build Answer Context، promptهای Agentها، Build Response Writer Context و Response Guard فهرست کن.
-2. برای هر مصرف مشخص کن آیا به global retrieval status تکیه می‌کند یا domain-level required، coverage_complete، has_failures؛ کجا خطاها به text تقلیل داده می‌شوند و آیا هر status باعث complete/partial/unable_to_verify یا unresolved می‌شود.
-3. یک crosswalk مستند و پیشنهاد field contract افزایشی تهیه کن؛ تا زمانی‌که شواهد نشان نداده‌اند لازم است، کد اصلی را تغییر نده. اگر consumer هیچ status خاصی را نمی‌بیند، صریحاً ثبت کن.
-4. بعد از crosswalk، یک harness کوچک no-I/O برای projection همین status/metadata بساز و تست کن که global partial با required-ready، global failed با required-blocked، و no-required-domain با readiness ناشناخته درست و بدون تناقض برسند.
-5. سپس تصمیم دربارهٔ تغییر candidate از طریق harness جداگانه؛ main workflow همچنان inactive/unpublished.
+**محدودیت فعلی این نشست:** تلاش read-only برای دریافت جزئیات workflow از n8n MCP خطای داخلی ابزار داد؛ هیچ workflowی اجرا یا تغییر نکرد. ابتدا فقط یک read-only retrieval دقیق را دوباره امتحان کن؛ اگر باز هم خطا بود، این گام BLOCKED بماند و mapping را از روی fixture مصنوعی به‌عنوان واقعیت تولیدی اعلام نکن.
 
-**Safety:** به هیچ‌وجه callerهای اصلی Product/Service/CRM، child workflowهای اصلی، gateway، Google Sheets، CRM، Qdrant، Product Indexer، یا مسیر ارسال را اجرا/تغییر نده. هدرهای تکراری Customer_State و منبع هویت عملیاتی همچنان blockers مستقل‌اند. T-404 آزمون policy است، نه مجوز تغییر workflow.
+**Blockerهای مستقل باقی‌مانده:** نگاشت فیزیکی هدرهای تکراری Customer_State (DATA-008)، منبع هویت عملیاتی (ID-001)، نگاشت فیزیکی داده‌ها، و تعیین هدف عددی token/latency/cost هنوز حل نشده‌اند.
 
----
-
-## اقدام بعدی — بررسی سیاست خطای lookupهای اختیاری در برابر خطاهای الزامی (2026-10-26)
+## سابقهٔ اقدام — بررسی سیاست خطای lookupهای اختیاری در برابر خطاهای الزامی (superseded by T-404/T-405)
 
 **کارهای قراردادمحور تکمیل‌شده:**
 - T-401 / Execution 3269: زنجیرهٔ synthetic legacy row → DATA-010 canonical envelope → T-399 compatibility projection؛ **14/14 case و 38/38 assertion PASS**.
