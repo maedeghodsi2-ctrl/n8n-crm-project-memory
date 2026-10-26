@@ -1,3 +1,13 @@
+## T-404 — Required retrieval readiness vs overall retrieval status (PASS_SCOPED_SYNTHETIC_RETRIEVAL_POLICY_MATRIX; 2026-10-26)
+
+- Final accepted Execution **3274**: **11/11 cases PASS, 30/30 assertions PASS, 0 failures**.
+- Harness: [CRM T-404 Required vs Optional Retrieval Status Matrix — Synthetic No I/O](https://desktop-60tp8ff.tail10f800.ts.net/workflow/gXko90T42ifHoHB5), ID `gXko90T42ifHoHB5`, final version `8c8c2504-aee4-44e4-b5e1-3621eb9fd19c`; inactive/unpublished, 2 nodes, no credentials/I/O.
+- Evidence: [spec 55](phase-specification/55_T404_REQUIRED_OPTIONAL_RETRIEVAL_POLICY_2026-10-26.md), [report](backups/t404_retrieval_policy_matrix_execution3274_2026-10-26.json), [source](tests/t404_retrieval_policy_matrix_node.js).
+- Important result: overall retrieval status aggregates all requested domains; optional failure can make the aggregate partial/failed while `required_retrieval_complete=true`. The Guard's required-domain recovery path should determine whether user-required parts remain unresolved, rather than treating top-level `partial` alone as an answer failure.
+- Edge case: zero required domains makes `[].every(...)` true. For a future candidate, keep global retrieval status and answer-readiness as separate concepts; do not interpret the boolean as proof required work existed.
+- Execution 3273 is excluded: one incorrect expected readiness label was corrected; only 3274 counts as PASS.
+---
+
 ## T-403 — Knowledge Builder ↔ T-400 retrieval status compatibility mapping (PASS_SCOPED_SYNTHETIC_KB_STATUS_MAPPING; 2026-10-26)
 
 - Execution **3272**, success; **17/17 cases PASS, 20/20 assertions PASS**.
