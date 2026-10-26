@@ -1,3 +1,13 @@
+## T-405 — Retrieval status consumer projection and request-part contract (PASS_SCOPED_SYNTHETIC_CONSUMER_PROJECTION_CONTRACT; 2026-10-26)
+
+- Final accepted Execution **3276**: **12/12 cases PASS, 42/42 assertions PASS, 0 failures**.
+- Harness: [CRM T-405 Retrieval Status Consumer Projection Contract — Synthetic No I/O](https://desktop-60tp8ff.tail10f800.ts.net/workflow/9oZrIVrIa85UUade), final version `df0bf501-0647-4d87-9e7f-a541db164233`; inactive/unpublished, 2 nodes, no credentials/I/O.
+- Evidence: [spec 57](phase-specification/57_T405_RETRIEVAL_STATUS_CONSUMER_PROJECTION_2026-10-26.md), [report](backups/t405_retrieval_status_consumer_projection_execution3276_2026-10-26.json), [source](tests/t405_retrieval_status_consumer_projection_node.js).
+- Key distinction: `task_role=optional` does not mean a user did not ask for that part. A failed optional retrieval that maps to an explicit request part must remain unresolved; an unrequested enrichment failure remains diagnostic only. Valid-empty means the retrieval ran and returned no record, not that the requested fact was answered.
+- The current compaction layers drop additive `source_status/failure_kind/error_code`; the proposed projection preserved them. A missing request-part mapping is explicitly blocked rather than guessed.
+- Execution 3275 is excluded due to an incorrectly typed assertion comparing readiness enum `ready` with boolean `true`; only Execution 3276 counts as PASS.
+---
+
 ## T-404 — Required retrieval readiness vs overall retrieval status (PASS_SCOPED_SYNTHETIC_RETRIEVAL_POLICY_MATRIX; 2026-10-26)
 
 - Final accepted Execution **3274**: **11/11 cases PASS, 30/30 assertions PASS, 0 failures**.
