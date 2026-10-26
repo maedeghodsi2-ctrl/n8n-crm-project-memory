@@ -1,3 +1,14 @@
+## Continuation session — T-404 required/optional retrieval readiness matrix (2026-10-26)
+
+- Created isolated harness `gXko90T42ifHoHB5`, version `8c8c2504-aee4-44e4-b5e1-3621eb9fd19c`, inactive/unpublished, 2 nodes, no credentials/external I/O.
+- Execution 3273 returned workflow status success but one test assertion was wrong: required product failed and only optional service succeeded, so required answer readiness must be blocked, not partial. The test expectation was corrected in the isolated harness; Execution 3273 is excluded.
+- Accepted Execution **3274**: **11/11 cases PASS, 30/30 assertions PASS, zero failures**.
+- Verified the semantic distinction: overall retrieval status aggregates all requested-domain attempts; an optional-domain error can set global status partial while required retrieval remains complete. Failed required retrieval instead blocks readiness/unresolved handling. A domain may be status partial while has_failures=false and coverage_complete=true when it has a mix of valid success and valid-empty attempts.
+- A no-required-domain edge was also recorded: every([]) evaluates true, so required_retrieval_complete may be true when there were no required tasks. A candidate should represent “no required domains” explicitly instead of treating the boolean as proof work occurred.
+- Evidence: `phase-specification/55_T404_REQUIRED_OPTIONAL_RETRIEVAL_POLICY_2026-10-26.md`, `backups/t404_retrieval_policy_matrix_execution3274_2026-10-26.json`, `tests/t404_retrieval_policy_matrix_node.js`.
+- Next: read-only consumer crosswalk for global retrieval.status and domain status across Build Answer Context, Agent prompts, Build Response Writer Context and Response Guard. No main code or external workflow was executed/changed.
+
+---
 ## Continuation session — T-401/T-402/T-403 contract chain and status crosswalk (2026-10-26)
 
 ### T-401 — Legacy → DATA-010 canonical → T-399 compatibility
