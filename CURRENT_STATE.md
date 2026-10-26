@@ -1,11 +1,12 @@
-## Checkpoint — T-404 retrieval status policy matrix PASS (2026-10-26)
+## Checkpoint — T-405 retrieval status consumer projection PASS (2026-10-26)
 
-- Accepted run: **Execution 3274, 11/11 cases PASS, 30/30 assertions PASS**. Harness `gXko90T42ifHoHB5`, version `8c8c2504-aee4-44e4-b5e1-3621eb9fd19c`; read-back confirms inactive/unpublished, 2 nodes, no external I/O/credentials.
-- Evidence: [spec 55](phase-specification/55_T404_REQUIRED_OPTIONAL_RETRIEVAL_POLICY_2026-10-26.md), [report](backups/t404_retrieval_policy_matrix_execution3274_2026-10-26.json), [source](tests/t404_retrieval_policy_matrix_node.js).
-- Matrix confirms global `retrieval.status` can be partial/failed because an optional domain failed while `required_retrieval_complete=true`. Downstream answer readiness should be based on required-domain status/coverage, not top-level status alone.
-- The current Guard recovery loop checks only domains flagged `required` with status `error` or `missing_result`; optional-only failure is diagnostic and should not create required unresolved parts.
-- Edge case: zero required domains makes `[].every(...)` true even when only optional retrieval failed. A future candidate should expose `has_required_tasks` or a separate readiness enum without silently changing the existing boolean.
-- Execution 3273 is excluded due to one incorrect expected status in the test draft; corrected Execution 3274 is the sole accepted result.
+- Accepted run: **T-405 / Execution 3276, 12/12 cases PASS, 42/42 assertions PASS, 0 failures**. Execution 3275 is excluded because one assertion confused the `requiredReadiness="ready"` enum with the `required_retrieval_complete=true` boolean.
+- Isolated harness: `9oZrIVrIa85UUade`, version `df0bf501-0647-4d87-9e7f-a541db164233`; documented post-run read-back: inactive/unpublished, `activeVersionId=null`, 2 nodes, no credentials or external I/O.
+- Evidence: [spec 57](phase-specification/57_T405_RETRIEVAL_STATUS_CONSUMER_PROJECTION_2026-10-26.md), [report](backups/t405_retrieval_status_consumer_projection_execution3276_2026-10-26.json), [source](tests/t405_retrieval_status_consumer_projection_node.js), and [read-only consumer crosswalk](phase-specification/56_RETRIEVAL_STATUS_CONSUMER_CROSSWALK_2026-10-26.md).
+- Stable conclusion: keep global retrieval diagnostics, required retrieval execution/coverage, and explicit request-part answerability separate. `task_role=optional` does not mean the user did not request that answer part. Valid-empty means no matching record was found; it does not establish the requested fact. Missing request-part mapping must block status determination rather than guessing.
+- Candidate projections need to retain `source_status`, `failure_kind`, and `error_code`; the current compact projections drop these additive fields.
+- Scope limit: T-405 is a synthetic projection-contract model, not execution of the main Builder/Strategy/Writer/Guard, actual Planner output, or an LLM. No live CRM/storage/gateway/send path ran.
+- Main `bale_crm 2` remains recorded at draft version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished and unchanged by T-401–T-405.
 
 ## Recent completed contract suite
 
