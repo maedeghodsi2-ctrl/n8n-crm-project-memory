@@ -1,3 +1,26 @@
+## Checkpoint — T-403 Knowledge Builder status mapping crosswalk complete (2026-10-26)
+
+- T-403 / Execution 3272: **17/17 synthetic cases PASS; 20/20 assertions PASS; 0 failures**. Harness `1tWmK0AyiS8xkgd1` stays inactive/unpublished (2 nodes, no I/O/credentials).
+- Evidence: [spec 54](phase-specification/54_T403_KNOWLEDGE_BUILDER_T400_STATUS_CROSSWALK_2026-10-26.md), [report](backups/t403_knowledge_builder_status_mapping_execution3272_2026-10-26.json), [source](tests/t403_knowledge_builder_status_mapping_node.js).
+- Read-only graph confirms main `bale_crm 2` draft version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished. Its Knowledge Builder collapses structured failures to `error` text and can label `count=0` with no valid domain array as `empty`; T-400's typed result states are not yet integrated.
+- Compatibility recommendation: retain legacy `success/empty/error/missing_result` values for existing consumers, but preserve additive `source_status`, `failure_kind`, `error_code`, and bounded message per attempt. `missing_result` stays distinct; invalid schema/request fail closed as `error`.
+- Open policy: overall KB status currently incorporates errors from optional as well as required domains, while `required_retrieval_complete` is calculated separately. T-403 documented this but did not approve a policy or alter the graph.
+
+## Checkpoint — T-402 result bridge contract PASS (2026-10-26)
+
+- Execution 3271: **13/13 cases / 24/24 assertions PASS** in the dedicated inactive no-I/O harness `FZ619RDl6C3oZmQx`.
+- T-398 mock envelope `data[]` and T-400 `products[]/services[]` are different contracts; direct handoff misses valid success/empty. Transport errors need an explicit marker to avoid application-error classification.
+- Evidence: [spec 53](phase-specification/53_T402_CALLER_TO_RETRIEVAL_RESULT_BRIDGE_2026-10-26.md) and [result](backups/t402_result_bridge_execution3271_2026-10-26.json). No real child/caller/gateway ran.
+
+## Checkpoint — T-401 synthetic legacy → canonical → compatibility chain PASS (2026-10-26)
+
+- Execution 3269: **14/14 cases / 38/38 assertions PASS** in inactive harness `xoW3rMBpUGLeeTE2`.
+- A T-396-contract-compatible subset mapper was chained with the exact T-399 projection helper; this is end-to-end contract-chain evidence only, not a physical CRM_Final mapping or runtime adapter pass.
+- Evidence: [spec 52](phase-specification/52_T401_LEGACY_CANONICAL_COMPATIBILITY_CHAIN_2026-10-26.md) and [result](backups/t401_legacy_canonical_compatibility_execution3269_2026-10-26.json).
+- Main `bale_crm 2`, original data tabs, Qdrant, Indexer and sending path were not changed or executed by T-401/T-402/T-403.
+
+---
+
 ## Checkpoint — T-399 DATA-010 canonical-to-legacy projection (2026-10-23)
 
 - Execution 3265: **21/21 synthetic cases PASS; 60/60 assertions PASS; 0 failures**.
