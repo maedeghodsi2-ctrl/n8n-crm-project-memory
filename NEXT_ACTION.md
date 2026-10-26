@@ -1,3 +1,29 @@
+## اقدام بعدی — crosswalk مصرف‌کننده‌های retrieval status در Agentها و Guard (2026-10-26)
+
+**آزمایش‌های اخیر بسته شدند:**
+- T-401 / Execution 3269: 14/14 case، 38/38 assertion PASS؛ legacy → canonical → compatibility chain.
+- T-402 / Execution 3271: 13/13 case، 24/24 assertion PASS؛ bridge قرارداد خروجی caller.
+- T-403 / Execution 3272: 17/17 case، 20/20 assertion PASS؛ نگاشت status کاندید T-400 به categoryهای فعلی Knowledge Builder.
+- T-404 / Execution 3274: 11/11 case، 30/30 assertion PASS؛ تفکیک global retrieval status از آمادگی retrievalهای الزامی.
+- مشخصات و شواهد در فایل‌های 52 تا 55 و ابتدای TEST_INDEX.md آمده‌اند. هیچ workflow اصلی یا gateway زنده اجرا نشده است.
+
+### یافتهٔ تثبیت‌شده از T-404
+Global retrieval.status می‌تواند به‌خاطر شکست lookup اختیاری partial/failed باشد، درحالی‌که required_retrieval_complete=true. پس دو مفهوم را یکی نکن:
+1. وضعیت کلی تلاش‌های retrieval برای diagnostics؛
+2. آمادگی پاسخ‌گویی به بخش‌های الزامی درخواست.
+Guard فعلی برای ساخت unresolved، domainهای دارای required=true و statusهای error/missing_result را بررسی می‌کند. در حالت صفر required task، [].every(...) هم true می‌شود؛ candidate بعدی باید این حالت را صریح برچسب بزند، نه اینکه آن را موفقیت واقعی فرض کند.
+
+### گام امن بعدی: read-only consumer crosswalk
+1. از نسخهٔ ذخیره‌شدهٔ bale_crm 2، تمام مصرف‌های مستقیم retrieval.status, required_retrieval_complete، هر domain status، has_failures، و failed_domains را در Build Answer Context، promptهای Agentها، Build Response Writer Context و Response Guard فهرست کن.
+2. برای هر مصرف مشخص کن آیا به global retrieval status تکیه می‌کند یا domain-level required، coverage_complete، has_failures؛ کجا خطاها به text تقلیل داده می‌شوند و آیا هر status باعث complete/partial/unable_to_verify یا unresolved می‌شود.
+3. یک crosswalk مستند و پیشنهاد field contract افزایشی تهیه کن؛ تا زمانی‌که شواهد نشان نداده‌اند لازم است، کد اصلی را تغییر نده. اگر consumer هیچ status خاصی را نمی‌بیند، صریحاً ثبت کن.
+4. بعد از crosswalk، یک harness کوچک no-I/O برای projection همین status/metadata بساز و تست کن که global partial با required-ready، global failed با required-blocked، و no-required-domain با readiness ناشناخته درست و بدون تناقض برسند.
+5. سپس تصمیم دربارهٔ تغییر candidate از طریق harness جداگانه؛ main workflow همچنان inactive/unpublished.
+
+**Safety:** به هیچ‌وجه callerهای اصلی Product/Service/CRM، child workflowهای اصلی، gateway، Google Sheets، CRM، Qdrant، Product Indexer، یا مسیر ارسال را اجرا/تغییر نده. هدرهای تکراری Customer_State و منبع هویت عملیاتی همچنان blockers مستقل‌اند. T-404 آزمون policy است، نه مجوز تغییر workflow.
+
+---
+
 ## اقدام بعدی — بررسی سیاست خطای lookupهای اختیاری در برابر خطاهای الزامی (2026-10-26)
 
 **کارهای قراردادمحور تکمیل‌شده:**
