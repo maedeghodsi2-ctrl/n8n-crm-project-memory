@@ -56,3 +56,22 @@ T-404 also confirms that typed cause metadata such as `failure_kind` and `error_
 ## Next gate
 
 Perform a read-only consumer crosswalk of the top-level `retrieval.status` and `required_retrieval_complete` in the agent prompts and Response Guard, then propose one additive field contract for downstream consumers. Keep main `bale_crm 2` untouched until the crosswalk and isolated regression pass.
+
+
+## Consumer-crosswalk clarification added after T-404 (2026-10-26)
+
+A subsequent read-only review in [specification 56](56_RETRIEVAL_STATUS_CONSUMER_CROSSWALK_2026-10-26.md) found that **T-404 does not prove an optional retrieval failure can leave the final answer complete**:
+- The Response Strategy Agent receives the full projected context and its generic coverage rule says a requested domain reported partial/failed/truncated/incomplete prevents `answer_status=complete`.
+- The Response Writer also receives global and per-domain retrieval metadata and is instructed to disclose genuine gaps.
+- The Response Guard’s deterministic retrieval disclosure/unresolved loops are required-domain-scoped. It does not reset a Strategy partial status to complete merely because all required retrieval completed.
+- The Planner’s current prompt generally selects an optional domain only when it is an explicit complement/comparison/dependent request or otherwise needed to fulfil the act. Such a failed optional task may therefore correspond to an actual requested part and correctly make the answer partial.
+
+Consequently, interpret T-404’s `required_readiness=ready` only as **required retrieval execution/coverage readiness**, not as a guarantee that all user-requested answer parts are covered or that final `answer_status` should be complete. A valid-empty retrieval can be a successfully completed search while the request remains unresolved because no matching record was found.
+
+The next candidate should distinguish:
+1. retrieval execution status;
+2. required task coverage;
+3. whether each planned task maps to an explicit requested answer part;
+4. final answerability supported by returned records/fields.
+
+Do not apply a blanket rule that every optional error is ignorable or that every optional error must always force an answer partial. Preserve the current global diagnostic, and use a tested request-part mapping to determine which part is unresolved. No main workflow has been changed.
