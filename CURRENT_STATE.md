@@ -1,3 +1,21 @@
+## Checkpoint — T-404 retrieval status policy matrix PASS (2026-10-26)
+
+- Accepted run: **Execution 3274, 11/11 cases PASS, 30/30 assertions PASS**. Harness `gXko90T42ifHoHB5`, version `8c8c2504-aee4-44e4-b5e1-3621eb9fd19c`; read-back confirms inactive/unpublished, 2 nodes, no external I/O/credentials.
+- Evidence: [spec 55](phase-specification/55_T404_REQUIRED_OPTIONAL_RETRIEVAL_POLICY_2026-10-26.md), [report](backups/t404_retrieval_policy_matrix_execution3274_2026-10-26.json), [source](tests/t404_retrieval_policy_matrix_node.js).
+- Matrix confirms global `retrieval.status` can be partial/failed because an optional domain failed while `required_retrieval_complete=true`. Downstream answer readiness should be based on required-domain status/coverage, not top-level status alone.
+- The current Guard recovery loop checks only domains flagged `required` with status `error` or `missing_result`; optional-only failure is diagnostic and should not create required unresolved parts.
+- Edge case: zero required domains makes `[].every(...)` true even when only optional retrieval failed. A future candidate should expose `has_required_tasks` or a separate readiness enum without silently changing the existing boolean.
+- Execution 3273 is excluded due to one incorrect expected status in the test draft; corrected Execution 3274 is the sole accepted result.
+
+## Recent completed contract suite
+
+- T-403 / Execution 3272: **17/17 cases, 20/20 assertions PASS** — mapping candidate between T-400 statuses and legacy Knowledge Builder categories. Evidence: [spec 54](phase-specification/54_T403_KNOWLEDGE_BUILDER_T400_STATUS_CROSSWALK_2026-10-26.md).
+- T-402 / Execution 3271: **13/13 cases, 24/24 assertions PASS** — caller envelope/result-contract bridge. Evidence: [spec 53](phase-specification/53_T402_CALLER_TO_RETRIEVAL_RESULT_BRIDGE_2026-10-26.md).
+- T-401 / Execution 3269: **14/14 cases, 38/38 assertions PASS** — legacy → canonical → compatibility synthetic contract chain. Evidence: [spec 52](phase-specification/52_T401_LEGACY_CANONICAL_COMPATIBILITY_CHAIN_2026-10-26.md).
+- Main `bale_crm 2` remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, inactive/unpublished and unchanged. None of these tests executed the actual Knowledge Builder, main callers, Product/Service child workflows, or external gateways.
+
+---
+
 ## Checkpoint — T-403 Knowledge Builder status mapping crosswalk complete (2026-10-26)
 
 - T-403 / Execution 3272: **17/17 synthetic cases PASS; 20/20 assertions PASS; 0 failures**. Harness `1tWmK0AyiS8xkgd1` stays inactive/unpublished (2 nodes, no I/O/credentials).
