@@ -1,0 +1,141 @@
+{
+  "suite": "T-401 Legacy → Canonical → Compatibility End-to-End Contract",
+  "test_id": "T-401",
+  "contract_version": "crm.customer-context/1.0.0",
+  "evidence_status": "PASS_SCOPED_SYNTHETIC_END_TO_END_CONTRACT",
+  "run_scope": "synthetic-only; in-memory; zero external I/O",
+  "runtime_integration_claim": false,
+  "cases_total": 14,
+  "cases_passed": 14,
+  "cases_failed": 0,
+  "assertions_total": 38,
+  "assertions_passed": 38,
+  "assertions_failed": 0,
+  "results": [
+    {
+      "case": "E01_full_chain",
+      "status": "PASS",
+      "assertions": 7,
+      "failed": []
+    },
+    {
+      "case": "E02_tenant_collision",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "E03_missing_business",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "E04_ambiguous_binding",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "E05_mixed_scope",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "E06_unscoped_no_binding",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "E07_unscoped_confirmed_binding",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "E08_duplicate_state_header",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "E09_malformed_json_array",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "E10_empty_history",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "E11_no_receipt",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    },
+    {
+      "case": "E12_type_mismatch",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "E13_missing_binding",
+      "status": "PASS",
+      "assertions": 2,
+      "failed": []
+    },
+    {
+      "case": "E14_current_id_dedup",
+      "status": "PASS",
+      "assertions": 3,
+      "failed": []
+    }
+  ],
+  "limitations": [
+    "Explicit subset mapper based on T-396 contract documentation plus exact T-399 projection helper; not a physical 49-column mapping.",
+    "Synthetic rows/identity bindings only; no Sheet, CRM, Qdrant, HTTP, caller/sender, or Product Indexer access.",
+    "Duplicate Customer_State headers remain unresolved and cause fail-closed block.",
+    "Recent-turn completion and delivery evidence requirements remain proposed until source/receipt contract is approved.",
+    "A first draft Code node error (Execution 3268) was corrected only in this isolated inactive harness; final accepted evidence is Execution 3269.",
+    "The legacy mapper is a newly explicit contract-compatible subset based on T-396 design notes, not the same source-code invocation of the T-396 workflow."
+  ],
+  "workflow": {
+    "id": "xoW3rMBpUGLeeTE2",
+    "name": "CRM T-401 Legacy Canonical Compatibility Chain - Synthetic No I/O",
+    "versionId": "d12a0a40-55a0-4937-b722-be63146599ae",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 2,
+    "nodes": [
+      {
+        "name": "Manual Start",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1
+      },
+      {
+        "name": "Run T-401 End-to-End Contract Matrix",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2
+      }
+    ],
+    "has_external_io_nodes": false,
+    "has_credentials": false
+  },
+  "execution": {
+    "id": "3269",
+    "workflowId": "xoW3rMBpUGLeeTE2",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-26T04:25:19.666Z",
+    "stoppedAt": "2026-10-26T04:25:19.781Z",
+    "lastNodeExecuted": "Run T-401 End-to-End Contract Matrix"
+  },
+  "source_code_path": "tests/t401_legacy_canonical_compatibility_chain_node.js",
+  "initial_attempts_note": "Execution 3268 failed on duplicate const declaration during first draft and is excluded from PASS counts. A tool connection error during a subsequent request returned no execution ID; execution history was checked before retry and contained only 3268. Final accepted run is 3269."
+}
