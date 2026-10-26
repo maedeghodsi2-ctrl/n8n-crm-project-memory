@@ -1,3 +1,26 @@
+## اقدام بعدی — بررسی سیاست خطای lookupهای اختیاری در برابر خطاهای الزامی (2026-10-26)
+
+**کارهای قراردادمحور تکمیل‌شده:**
+- T-401 / Execution 3269: زنجیرهٔ synthetic legacy row → DATA-010 canonical envelope → T-399 compatibility projection؛ **14/14 case و 38/38 assertion PASS**.
+- T-402 / Execution 3271: قرارداد bridge بین mock caller و T-400؛ **13/13 case و 24/24 assertion PASS**.
+- T-403 / Execution 3272: نگاشت وضعیت‌های T-400 به دسته‌های سازگار Knowledge Builder؛ **17/17 case و 20/20 assertion PASS**.
+- شواهد و محدودیت هرکدام در specificationهای 52، 53 و 54 ثبت شده‌اند. هیچ‌کدام workflow اصلی یا gateway زنده را اجرا نکرده‌اند.
+
+### گلوگاه فعلی
+
+بازخوانی read-only کد اصلی Knowledge Builder نشان می‌دهد `overallStatus` با شکست هر domain درخواستی به `partial/failed` می‌رود؛ این شامل domain اختیاری هم می‌شود. هم‌زمان، `required_retrieval_complete` فقط از domain/taskهای الزامی محاسبه می‌شود. در این وضعیت ممکن است همهٔ نیازهای الزامی پاسخ‌دادنی باشند، اما شکست lookup اختیاری وضعیت کلی را پایین بیاورد. هنوز روشن نیست این رفتار، سیاست مطلوب محصول است یا بیش‌ازحد سخت‌گیرانه.
+
+### گام امن بعدی
+
+1. یک ماتریس کوچک T-404 فقط با دادهٔ مصنوعی بساز که دو سیاست را کنار هم بسنجد: **A)** هر شکست lookup در status کلی لحاظ شود؛ **B)** شکست optional فقط diagnostic بماند و وضعیت کامل‌شدن نیازهای الزامی را تغییر ندهد. در هر دو سیاست باید خطا و علت آن حفظ شود و هیچ شکست اختیاری به «نتیجهٔ خالی» تبدیل نشود.
+2. معیار تصمیم را از نظر رفتار پاسخ مشخص کن: اگر همهٔ required retrievalها موفق/خالیِ معتبرند و فقط یک optional lookup شکست خورده، آیا پاسخ grounded باید complete بماند یا partial شود؟ تا وقتی قرارداد acceptance روشن نیست، policy را تغییر نده.
+3. در همان ماتریس تأیید کن `application_error`, `transport_error`, `invalid_result_schema` و `invalid_request` در خروجی سازگار قدیمی به `error` نگاشت شوند ولی `source_status/failure_kind/error_code` از دست نروند؛ `missing_result` جدا بماند.
+4. بعد از PASS در T-404، فقط یک candidate no-I/O برای projection این status metadata ارزیابی شود. Knowledge Builder اصلی، callerها، childهای Product/Service و هر endpoint همچنان دست‌نخورده بمانند.
+
+**منع ثابت:** هیچ اجرای `bale_crm 2`، caller اصلی، Product/Service child یا gateway؛ هیچ تغییر شیت/CRM/Qdrant، Indexer، send path یا دادهٔ واقعی. هدرهای تکراری Customer_State و منبع هویت عملیاتی همچنان blockerهای مستقل DATA-008 / ID-001 هستند.
+
+---
+
 ## اقدام بعدی — پس از T-399: تطبیق قرارداد با T-396 و ساخت زنجیرهٔ مصنوعی انتها‌به‌انتها (2026-10-23)
 
 **T-399:** Execution 3265، 21/21 case و 60/60 assertion PASS در projection کانونیکال به compatibility. Harness مستقل و inactive/unpublished باقی ماند. مرجع: [spec 50](phase-specification/50_T399_DATA010_COMPATIBILITY_PROJECTION_2026-10-23.md).
