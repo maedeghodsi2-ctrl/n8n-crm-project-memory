@@ -3680,3 +3680,13 @@ Product Indexer review:
 - n8n `get_workflow_details`, `search_workflows`, and `search_executions` returned internal tool errors during this session. No main workflow/caller/child/gateway, data source, indexer, or sender was executed or changed.
 - Current next step is operationally blocked until read-only n8n access returns; do not attempt an unsafe substitute. Local synthetic contracts remain separate from n8n runtime evidence.
 
+
+
+## Status correction — canonical project roadmap and current next action (2026-10-27)
+
+- Verified `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md` is the canonical whole-project planning baseline: **19 goals and 62 unique task IDs**. This exists separately from the older `PROJECT_TASK_ROADMAP.md`, which is the narrower R-274–R-283 Base-Phase closure list.
+- Corrected `SYSTEM_COMPLETION_ROADMAP_2026-10-27.md` to reflect evidence later than the Oct 16 closeout: T-380 / Execution 2773 PASS_SCOPED 14/14 and T-381–T-386 scoped passes; Gate 10 remains PARTIAL broadly.
+- Corrected `NEXT_ACTION.md` and `TEST_INDEX.md`: T-380 is not the next test. First regain safe read-only access and reconcile current versions; then run the T-407/T-408/T-409 candidates in a separate no-I/O n8n harness if no newer accepted runtime evidence exists.
+- Remaining full-project blockers/status are summarized in the completion roadmap: DATA-008 / DATA-002/006/007 / DATA-010 / ID-001 / SCOPE-001, R-276 partial, R-278 blocked, Product Indexer active/draft safety, complete Writer/Guard acceptance, sender/delivery receipt, persistence/memory write-back, and numeric token/latency/cost budgets.
+- This entry corrects the initial stale status note in this session. No workflow, Sheet, data source, Qdrant, Indexer, caller, or sender was changed or executed.
+
