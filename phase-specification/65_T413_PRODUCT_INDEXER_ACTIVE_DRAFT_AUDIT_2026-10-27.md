@@ -44,3 +44,9 @@ Earlier Execution **3266** in the separate synthetic reproduction workflow passe
 ## Evidence boundary
 
 T-413 is a saved-source/pure-transform audit, not a live endpoint test. It proves the source-contract difference and the branch-selection/filter behavior for the tested inputs; it does not claim current remote Qdrant contents. The main `bale_crm 2` workflow remains separate and inactive/unpublished.
+
+
+## Saved-code evidence
+
+- Selected current active/draft nodes and relevant connections: [backups/product_indexer_active_draft_t413_selected_snapshot_2026-10-27.json](../backups/product_indexer_active_draft_t413_selected_snapshot_2026-10-27.json).
+- A later synthetic route-policy candidate is documented separately in [T-414](66_T414_INDEXER_ROUTE_POLICY_CANDIDATE_2026-10-27.md); that candidate does not change this audit's finding that the live active workflow is unpatched.
