@@ -1,0 +1,128 @@
+{
+  "test_id": "T-413",
+  "title": "Exact saved Product Indexer active-vs-draft loader contract audit",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_EXACT_SAVED_LOADER_CONTRACT",
+  "current_workflow": {
+    "id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "active": true,
+    "is_archived": false,
+    "updated_at": "2026-10-25T17:50:21.542Z",
+    "active_version_id": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "draft_version_id": "72c9deb5-fc0b-44de-b9d5-60c51aa0511d",
+    "active_node_count": 13,
+    "draft_node_count": 15,
+    "draft_only_nodes": [
+      "Validate Product Search Request",
+      "Validate Service Search Request"
+    ],
+    "active_loader_length": 7537,
+    "draft_loader_length": 11080
+  },
+  "test_method": {
+    "description": "Retrieved the exact saved JavaScript source for Default Data Loader1 from both the current active version and the draft. Each source body was evaluated as a pure transformation using synthetic input items, with no workflow execution and no external services.",
+    "source_node": "Default Data Loader1",
+    "exact_source_used": true,
+    "n8n_execution_performed": false,
+    "credentials_or_external_io_used": false
+  },
+  "results": {
+    "cases_total": 8,
+    "cases_passed": 8,
+    "assertions_total": 16,
+    "assertions_passed": 16,
+    "assertions_failed": 0,
+    "cases": [
+      {
+        "id": "IX01_missing_mode_defaults_to_index",
+        "pass": true,
+        "active": "operation=index",
+        "draft": "throws Missing or invalid mode"
+      },
+      {
+        "id": "IX02_unknown_mode_falls_through_to_index",
+        "pass": true,
+        "active": "operation=index",
+        "draft": "throws Unsupported mode"
+      },
+      {
+        "id": "IX03_persian_id_digit_normalization",
+        "pass": true,
+        "active": "filter Product_ID remains string '۱۲۳'",
+        "draft": "filter Product_ID becomes numeric 123"
+      },
+      {
+        "id": "IX04_arabic_indic_id_digit_normalization",
+        "pass": true,
+        "active": "filter Product_ID remains string '١٢٣'",
+        "draft": "filter Product_ID becomes numeric 123"
+      },
+      {
+        "id": "IX05_conflicting_mode_operation",
+        "pass": true,
+        "active": "mode=search wins over operation=index",
+        "draft": "throws Conflicting mode and operation fields"
+      },
+      {
+        "id": "IX06_valid_explicit_search",
+        "pass": true,
+        "active": "search/products",
+        "draft": "search/products"
+      },
+      {
+        "id": "IX07_empty_search_query",
+        "pass": true,
+        "active": "throws non-empty query",
+        "draft": "throws non-empty query"
+      },
+      {
+        "id": "IX08_array_filter_shape",
+        "pass": true,
+        "active": "array filter passes to search builder as an object-like array; no query-only schema rejection",
+        "draft": "throws that filters must be a non-array object"
+      }
+    ]
+  },
+  "confirmed_release_risks": [
+    "The Product Indexer is active, but its active version is not the current draft. The draft must not be published wholesale to change these behaviors.",
+    "The active loader defaults missing mode/operation to index. Unsupported mode values also enter the non-search/index branch. Exact saved-code tests reproduced both.",
+    "The active Product/Service query webhook routes do not contain the two validators that are present in the draft.",
+    "The active loader preserves Persian and Arabic-Indic record ID digits as strings, whereas draft normalizes them to numeric IDs. This may cause exact Qdrant metadata filters not to match numeric payload IDs.",
+    "Conflicting mode and operation values are not rejected by active code, while the draft rejects them."
+  ],
+  "historic_execution": {
+    "execution_id": "3267",
+    "started_at": "2026-10-25T17:49:59.607Z",
+    "stopped_at": "2026-10-25T17:50:03.175Z",
+    "status": "success",
+    "mode": "manual",
+    "node_run_data": [
+      "Default Data Loader1",
+      "Product Operation Switch",
+      "HTTP Qdrant1"
+    ],
+    "loader_output": {
+      "operation": "index",
+      "domain": "product",
+      "collection": "products",
+      "Product_ID": 987654
+    },
+    "http_qdrant1_status": "success",
+    "interpretation": "The historical execution traversed the HTTP Qdrant1 upsert/write path with operation=index. The returned run data does not provide an independent Qdrant read-after-write receipt, so persistent remote state is not claimed as verified. This is historical activity, not an operation performed in this audit."
+  },
+  "related_prior_evidence": {
+    "active_loader_reproduction_workflow_id": "zq98yBnqpyG2hLv1",
+    "active_loader_reproduction_execution_id": "3266",
+    "active_loader_reproduction_result": "22/22 cases and 67/67 assertions PASS, synthetic-only, externalIO=false, realHTTP=false, qdrantWrites=false",
+    "limitation": "Execution 3266 tested the exact loader core copied from the draft, not the active version; it cannot establish active-version safety."
+  },
+  "safety_this_audit": {
+    "indexer_workflow_executed": false,
+    "active_or_draft_workflow_mutated": false,
+    "draft_published": false,
+    "qdrant_operation_performed": false,
+    "external_io": false
+  },
+  "decision": "KEEP ACTIVE/DRAFT SEPARATION; do not publish the divergent draft. The active missing-mode → index behavior is a release blocker that must be addressed through a narrowly reviewed, active-based candidate and read-back in a separately approved change."
+}
