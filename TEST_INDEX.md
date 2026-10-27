@@ -1,3 +1,13 @@
+## T-416N — Compact caller route-binding contract in n8n (PASS_SCOPED_N8N_NO_IO_CALLER_ROUTE_BINDING; 2026-10-27)
+
+- **Execution 3329: 14/14 cases PASS, 28/28 assertions PASS.**
+- Workflow `msByZYHUYfajv6HI`, version `9db2f22b-b16a-4e05-9e97-edcc5ed75655`, two Code-only nodes, post-run inactive/unpublished, no credentials/I/O.
+- Product route stays bound to product despite `lookup_type=service_search`; Service route stays bound to service; mode conflicts, domain/collection override and index on search route fail closed; numeric Persian/Arabic-Indic IDs normalize; generic ingestion requires trusted server-side authorization and allowlisted synthetic source.
+- Candidate test only; route identity/auth are harness arguments, not proof live webhook integration is correct.
+- Evidence: [spec 69](phase-specification/69_T416N_CALLER_ROUTE_BINDING_N8N_HARNESS_2026-10-27.md), [source](tests/t416n_compact_caller_route_contract.js), [report](backups/t416n_caller_route_binding_execution3329_2026-10-27.json).
+
+---
+
 ## T-416 — Caller-shaped route binding candidate (PASS_SCOPED_LOCAL_SYNTHETIC_CALLER_ROUTE_BINDING; 2026-10-27)
 
 - **19/19 cases, 38/38 assertions PASS** in pure local JavaScript with synthetic fixtures.
