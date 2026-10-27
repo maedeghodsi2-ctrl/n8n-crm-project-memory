@@ -1,0 +1,125 @@
+{
+  "test_id": "T-418",
+  "title": "Search-route filter hardening regression on the T-417 candidate workflow",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_N8N_NO_IO_SEARCH_ROUTE_FILTER_HARDENING",
+  "workflow": {
+    "id": "7AhfVC7Cow8n818j",
+    "name": "CRM T-417 Active-Based Search Route Candidate — No I/O",
+    "hardened_version_id": "e573275d-b4bb-4ef0-bb75-df5cdd294fca",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 4,
+    "credentials": [],
+    "external_io_nodes": [],
+    "route_topology": {
+      "product": "POST candidate webhook → Bind Product Search Policy",
+      "service": "POST candidate webhook → Bind Service Search Policy"
+    }
+  },
+  "executions": [
+    {
+      "id": "3363",
+      "status": "success",
+      "mode": "manual",
+      "started_at": "2026-10-27T21:10:13.016Z",
+      "stopped_at": "2026-10-27T21:10:16.593Z",
+      "route": "product",
+      "cases_total": 18,
+      "cases_passed": 18,
+      "cases_failed": 0
+    },
+    {
+      "id": "3364",
+      "status": "success",
+      "mode": "manual",
+      "started_at": "2026-10-27T21:10:43.696Z",
+      "stopped_at": "2026-10-27T21:10:46.872Z",
+      "route": "service",
+      "cases_total": 15,
+      "cases_passed": 15,
+      "cases_failed": 0
+    }
+  ],
+  "results": {
+    "cases_total": 33,
+    "cases_passed": 33,
+    "cases_failed": 0
+  },
+  "added_hardening": [
+    "Numeric Product_ID and Service_ID fields normalize Persian and Arabic-Indic digit strings to numbers.",
+    "Nonnumeric string record IDs are preserved.",
+    "Object/array/boolean record IDs are rejected; conflicting ID aliases are rejected.",
+    "Unknown filter fields are rejected rather than silently dropped.",
+    "Object-valued exact filters are rejected.",
+    "Product numeric scalar/range filters and numeric aliases are validated and normalized.",
+    "All route outputs explicitly report externalIO=false and qdrantWrite=false."
+  ],
+  "checks_by_route": {
+    "product": {
+      "total": 18,
+      "passed": 18,
+      "cases": [
+        "valid Persian ID/query trim",
+        "missing mode",
+        "index-on-search",
+        "mode/operation conflict",
+        "domain override",
+        "collection override",
+        "empty query",
+        "array filters",
+        "object ID",
+        "Arabic-Indic ID",
+        "conflicting ID aliases",
+        "nonnumeric ID preserved",
+        "unknown field",
+        "object exact filter",
+        "invalid numeric filter",
+        "unknown range key",
+        "numeric alias normalization",
+        "nested numeric range normalization"
+      ]
+    },
+    "service": {
+      "total": 15,
+      "passed": 15,
+      "cases": [
+        "valid Persian ID/query trim",
+        "missing mode",
+        "index-on-search",
+        "mode/operation conflict",
+        "domain override",
+        "collection override",
+        "empty query",
+        "array filters",
+        "object ID",
+        "Arabic-Indic ID",
+        "conflicting ID aliases",
+        "nonnumeric ID preserved",
+        "unknown field",
+        "object exact filter",
+        "array/object category"
+      ]
+    }
+  },
+  "safety": {
+    "live_webhook_request": false,
+    "active_product_indexer_executed": false,
+    "indexer_changed": false,
+    "main_bale_crm_2_changed": false,
+    "external_io": false,
+    "qdrant_write": false,
+    "credentials_added": false,
+    "candidate_still_inactive": true
+  },
+  "limits": [
+    "T-418 hardens route validation only. It has no embedding, HTTP, Qdrant, or result parser nodes.",
+    "The candidate's webhooks have authentication=none. It must remain inactive until an approved authentication/source policy is configured.",
+    "The existing active Product Indexer remains unpatched; do not publish its divergent 15-node draft."
+  ],
+  "related_evidence": {
+    "original_t417_spec": "phase-specification/70_T417_ACTIVE_BASED_SEARCH_ROUTE_CANDIDATE_2026-10-27.md",
+    "current_route_node_sources": "tests/t417_active_based_search_route_nodes.js",
+    "current_hardened_workflow_version": "e573275d-b4bb-4ef0-bb75-df5cdd294fca"
+  }
+}
