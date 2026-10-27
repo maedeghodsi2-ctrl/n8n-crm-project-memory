@@ -1,3 +1,14 @@
+## اقدام بعدی فوری — گیت route binding در Indexer پس از T-415 (2026-10-27)
+
+T-415 callerهای شناخته‌شده را مشخص کرد. `Product Lookup` به `/webhook/product-search` با `mode=search` می‌زند، اما `domain` نمی‌فرستد و `lookup_type` را از درخواست عبور می‌دهد. Loader فعال اگر domain خالی باشد از `lookup_type` دامنه را حدس می‌زند. این مسیر باید در candidate بعدی با route ثابتِ server-side اصلاح شود. `Service Lookup` مسیر service و domain را صریح می‌فرستد. `Service Indexer` نیز که فعلاً غیرفعال است همان generic UUID path را دارد؛ فعال‌سازی‌اش فعلاً ممنوع بماند.
+
+1. **Candidate مبتنی بر active:** برای product-search دامنه را همیشه product و برای service-search همیشه service از route server-side تعیین کن؛ `lookup_type`، `domain` و `collection` ورودی نباید مسیر را عوض کنند. هر دو route باید فقط search بپذیرند.
+2. **Generic ingestion endpoint را فعلاً بازنویسی/منتشر نکن:** callerهای کامل، مجوز منبع و auth آن هنوز اثبات نشده‌اند. ابتدا caller contract و مسیر تست مورد تأیید را مشخص کن؛ `mode=index` بدون auth معتبر و source allowlist باید fail-closed باشد.
+3. **Draft فعلی را wholesale منتشر نکن:** نسخهٔ draft همزمان upsert URL/body را تغییر می‌دهد و فقط دو search validator را اضافه می‌کند؛ نسخهٔ active-based candidate باید diff محدود و شفاف داشته باشد.
+4. جدا از این، DATA-008/هویت فیزیکی هنوز به‌دلیل credential شیت مسدود است؛ gateهای request-part، Gate 10/12، R-276/R-278، پاسخ E2E، sender/receipt و persistence/memory همچنان باز هستند.
+
+---
+
 ## DATA-008 header-only read blocker (2026-10-27)
 
 The read-only Google Sheets metadata lookup failed before returning any workbook information: Google Sheets account needs reconnecting; Google Sheets account 2 has no access token. No sheet cells were read and no spreadsheet was modified. The two Gemini audit prompts exist in Library, but the completed exact header inventory is absent there.
