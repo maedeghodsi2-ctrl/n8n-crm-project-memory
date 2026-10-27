@@ -1,0 +1,183 @@
+{
+  "test_id": "T-417",
+  "title": "Active-based product/service search route candidate graph",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_N8N_NO_IO_ROUTE_GRAPH",
+  "workflow": {
+    "id": "7AhfVC7Cow8n818j",
+    "name": "CRM T-417 Active-Based Search Route Candidate — No I/O",
+    "version_id": "45eff5e3-870a-4bfd-aa4d-a9c9ff00234d",
+    "node_count": 4,
+    "nodes": [
+      {
+        "name": "Product Search Route — Candidate",
+        "type": "n8n-nodes-base.webhook",
+        "version": 2.1,
+        "credentialKeys": []
+      },
+      {
+        "name": "Bind Product Search Policy",
+        "type": "n8n-nodes-base.code",
+        "version": 2,
+        "credentialKeys": []
+      },
+      {
+        "name": "Service Search Route — Candidate",
+        "type": "n8n-nodes-base.webhook",
+        "version": 2.1,
+        "credentialKeys": []
+      },
+      {
+        "name": "Bind Service Search Policy",
+        "type": "n8n-nodes-base.code",
+        "version": 2,
+        "credentialKeys": []
+      }
+    ],
+    "route_paths": [
+      {
+        "node": "Product Search Route — Candidate",
+        "method": "POST",
+        "path": "crm-candidate-v1-product-search",
+        "direct_validator": "Bind Product Search Policy"
+      },
+      {
+        "node": "Service Search Route — Candidate",
+        "method": "POST",
+        "path": "crm-candidate-v1-service-search",
+        "direct_validator": "Bind Service Search Policy"
+      }
+    ],
+    "active": false,
+    "active_version_id": null,
+    "credential_nodes": [],
+    "external_io_nodes": []
+  },
+  "executions": [
+    {
+      "id": "3342",
+      "route": "product",
+      "status": "success",
+      "started_at": "2026-10-27T20:25:03.452Z",
+      "stopped_at": "2026-10-27T20:25:03.566Z",
+      "cases_total": 8,
+      "cases_passed": 8,
+      "cases_failed": 0
+    },
+    {
+      "id": "3344",
+      "route": "service",
+      "status": "success",
+      "started_at": "2026-10-27T20:26:16.403Z",
+      "stopped_at": "2026-10-27T20:26:16.434Z",
+      "cases_total": 7,
+      "cases_passed": 7,
+      "cases_failed": 0
+    }
+  ],
+  "totals": {
+    "cases_total": 15,
+    "cases_passed": 15,
+    "cases_failed": 0,
+    "assertions_total": 30,
+    "assertions_passed": 30,
+    "assertions_failed": 0
+  },
+  "product_cases": [
+    {
+      "id": "P01_ProductLookup_body_with_service_lookup_type",
+      "pass": true,
+      "actual": "ready product/products; lookup_type ignored"
+    },
+    {
+      "id": "P02_wrong_domain",
+      "pass": true,
+      "actual": "blocked domain_mismatch"
+    },
+    {
+      "id": "P03_missing_mode",
+      "pass": true,
+      "actual": "blocked search_only_route"
+    },
+    {
+      "id": "P04_index_mode",
+      "pass": true,
+      "actual": "blocked search_only_route"
+    },
+    {
+      "id": "P05_collection_override",
+      "pass": true,
+      "actual": "blocked collection_override"
+    },
+    {
+      "id": "P06_mode_operation_conflict",
+      "pass": true,
+      "actual": "blocked mode_operation_conflict"
+    },
+    {
+      "id": "P07_empty_query",
+      "pass": true,
+      "actual": "blocked query_required"
+    },
+    {
+      "id": "P08_array_filters",
+      "pass": true,
+      "actual": "blocked filter_shape_invalid"
+    }
+  ],
+  "service_cases": [
+    {
+      "id": "S01_ServiceLookup_body",
+      "pass": true,
+      "actual": "ready service/services"
+    },
+    {
+      "id": "S02_missing_domain_with_product_lookup_type",
+      "pass": true,
+      "actual": "ready service/services; route is authoritative"
+    },
+    {
+      "id": "S03_wrong_domain",
+      "pass": true,
+      "actual": "blocked domain_mismatch"
+    },
+    {
+      "id": "S04_index_mode",
+      "pass": true,
+      "actual": "blocked search_only_route"
+    },
+    {
+      "id": "S05_collection_override",
+      "pass": true,
+      "actual": "blocked collection_override"
+    },
+    {
+      "id": "S06_mode_operation_conflict",
+      "pass": true,
+      "actual": "blocked mode_operation_conflict"
+    },
+    {
+      "id": "S07_empty_query",
+      "pass": true,
+      "actual": "blocked query_required"
+    }
+  ],
+  "safety": {
+    "external_io": false,
+    "real_http": false,
+    "qdrant_read": false,
+    "qdrant_write": false,
+    "google_sheets_read": false,
+    "google_sheets_write": false,
+    "live_webhook_invoked": false,
+    "production_data_used": false,
+    "main_workflow_changed": false,
+    "indexer_changed": false
+  },
+  "limitations": [
+    "Webhook triggers were tested using synthetic/pinned trigger data; no live webhook was invoked or activated.",
+    "This candidate graph has route validators only; it does not include the shared loader, embeddings, Merge, Switch, or Qdrant branches.",
+    "The generic UUID ingestion route is intentionally omitted because caller, authorization and source allowlist remain unresolved.",
+    "Do not publish this workflow as a production endpoint; candidate webhook authentication is not a production contract."
+  ]
+}
