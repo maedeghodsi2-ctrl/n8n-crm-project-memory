@@ -29,7 +29,7 @@
 ## Full completion roadmap added (2026-10-27)
 
 - Ordered release gates and their present status are documented in [SYSTEM_COMPLETION_ROADMAP_2026-10-27.md](SYSTEM_COMPLETION_ROADMAP_2026-10-27.md).
-- Priority correction: T-380 Guard regression after T-379 is still **NOT STARTED** and should be the first runtime test after fresh read-only state reconciliation. Then run T-407/T-408/T-409 in a separate synthetic n8n harness. No current-draft parity or live state is asserted while n8n MCP read-only calls fail internally.
+- **Status correction (2026-10-27):** T-380 was already PASS_SCOPED / Execution 2773 / 14/14 assertions on 2026-10-18, with cleanup verified. T-381–T-386 also have scoped passes. The next step is fresh read-only state reconciliation, then T-407/T-408/T-409 in a separate no-I/O n8n harness; Gate 10 remains PARTIAL despite the scoped regressions.
 - The official Base-Phase ledger last reconciled on 2026-10-16 remains 15/18 goal groups with scoped positive evidence; AS-10, AS-12 and Retrieval D remain PARTIAL at that recorded checkpoint. R-276 remains PARTIAL and R-278 BLOCKED. New local T-407–T-409 results do not silently close those broad gates.
 
 
