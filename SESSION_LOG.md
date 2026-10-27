@@ -3669,3 +3669,14 @@ Product Indexer review:
 - Refreshed T-407/T-408 reports/specs and created T-409 source/report/spec. No main workflow, node, Agent prompt, caller/child, Sheet, CRM, Qdrant, gateway, Product Indexer, or sender was changed or run.
 - Next gate: current-draft read-only verification; if the archived T-406 gap is still present, port the T-407/T-408/T-409 suite into a separate inactive/unpublished no-I/O n8n harness. Current-draft parity remains blocked.
 
+
+
+## Continuation session — system completion roadmap and T-380 priority reconciliation (2026-10-27)
+
+- Reviewed the official Base-Phase ledger and the T-379/T-380 checkpoint alongside the newer T-405–T-409 contract work.
+- Identified an additional still-open gate: T-380 post-T-379 Response Guard regression remains NOT STARTED; Gate 10 is still PARTIAL in the last official acceptance ledger. T-407–T-409 contract tests must not eclipse this older Guard regression.
+- Created `SYSTEM_COMPLETION_ROADMAP_2026-10-27.md` with ordered gates for read-only state recovery, T-380, isolated n8n request-part harness, current Planner contract, retrieval-answerability, Gate 10/12 and R-278, R-276, DATA-008/ID-001/customer memory, Product Indexer, end-to-end answer path, sender, persistence, numeric latency/token/cost targets, and final release authorization.
+- Updated `NEXT_ACTION.md` to prioritize fresh read-only verification then T-380 first, followed by the T-407/T-408/T-409 n8n harness. Updated `CURRENT_STATE.md` with the roadmap pointer and historical acceptance boundaries.
+- n8n `get_workflow_details`, `search_workflows`, and `search_executions` returned internal tool errors during this session. No main workflow/caller/child/gateway, data source, indexer, or sender was executed or changed.
+- Current next step is operationally blocked until read-only n8n access returns; do not attempt an unsafe substitute. Local synthetic contracts remain separate from n8n runtime evidence.
+
