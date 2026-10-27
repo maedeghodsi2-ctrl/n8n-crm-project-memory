@@ -1,12 +1,11 @@
-## Checkpoint — T-405 retrieval status consumer projection PASS (2026-10-26)
+## Checkpoint — T-406 request-part data-flow audit partial; current draft parity blocked (2026-10-27)
 
-- Accepted run: **T-405 / Execution 3276, 12/12 cases PASS, 42/42 assertions PASS, 0 failures**. Execution 3275 is excluded because one assertion confused the `requiredReadiness="ready"` enum with the `required_retrieval_complete=true` boolean.
-- Isolated harness: `9oZrIVrIa85UUade`, version `df0bf501-0647-4d87-9e7f-a541db164233`; documented post-run read-back: inactive/unpublished, `activeVersionId=null`, 2 nodes, no credentials or external I/O.
-- Evidence: [spec 57](phase-specification/57_T405_RETRIEVAL_STATUS_CONSUMER_PROJECTION_2026-10-26.md), [report](backups/t405_retrieval_status_consumer_projection_execution3276_2026-10-26.json), [source](tests/t405_retrieval_status_consumer_projection_node.js), and [read-only consumer crosswalk](phase-specification/56_RETRIEVAL_STATUS_CONSUMER_CROSSWALK_2026-10-26.md).
-- Stable conclusion: keep global retrieval diagnostics, required retrieval execution/coverage, and explicit request-part answerability separate. `task_role=optional` does not mean the user did not request that answer part. Valid-empty means no matching record was found; it does not establish the requested fact. Missing request-part mapping must block status determination rather than guessing.
-- Candidate projections need to retain `source_status`, `failure_kind`, and `error_code`; the current compact projections drop these additive fields.
-- Scope limit: T-405 is a synthetic projection-contract model, not execution of the main Builder/Strategy/Writer/Guard, actual Planner output, or an LLM. No live CRM/storage/gateway/send path ran.
-- Main `bale_crm 2` remains recorded at draft version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished and unchanged by T-401–T-405.
+- Read-only archived-snapshot finding: Planner assignment-level `request_assignments` does not appear to survive as a stable field-level answer-part map through Task Generator → Build Final Tasks → Knowledge Builder → response-planning context in the 2026-10-14 saved snapshot.
+- Evidence: [T-406 spec 58](phase-specification/58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md) and archived snapshot `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json` (workflow version `260f1654-e0d5-409b-af9c-0e773f595a96`).
+- This is **PARTIAL_STATIC_FINDING_CURRENT_DRAFT_PARITY_BLOCKED**, not a live defect confirmation. The recorded current version is `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`; read-only n8n workflow search/details failed internally in this session. No execution ID; no workflow mutation/execution.
+- T-405 / Execution 3276 remains the latest accepted test: 12/12 cases and 42/42 assertions PASS in the isolated synthetic contract model.
+- Next: re-read only the relevant Planner/Task Generator/Build Final Tasks/Knowledge Builder/answer-context/Strategy/Guard nodes from the current saved draft. If confirmed, implement and test the additive request-part ledger in a separate no-I/O candidate before any main-graph change.
+- Fixed restrictions: no main workflow/caller/child/gateway execution, no Sheet/CRM/Qdrant/Indexer operation, no sender/send path.
 
 ## Recent completed contract suite
 
