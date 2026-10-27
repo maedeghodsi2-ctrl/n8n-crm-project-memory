@@ -1,0 +1,109 @@
+{
+  "test_id": "T-416N",
+  "title": "Compact caller-shaped route binding contract in isolated n8n harness",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_N8N_NO_IO_CALLER_ROUTE_BINDING",
+  "workflow": {
+    "id": "msByZYHUYfajv6HI",
+    "name": "CRM T-416N Compact Caller Route Contract — No I/O",
+    "version_id": "9db2f22b-b16a-4e05-9e97-edcc5ed75655",
+    "node_count": 2,
+    "active": false,
+    "active_version_id": null,
+    "node_names": [
+      "Start T-416N",
+      "Run Compact Caller Route Tests"
+    ],
+    "credentials": [],
+    "external_io_nodes": []
+  },
+  "execution": {
+    "id": "3329",
+    "status": "success",
+    "mode": "manual",
+    "started_at": "2026-10-27T20:16:05.267Z",
+    "stopped_at": "2026-10-27T20:16:05.537Z"
+  },
+  "result": {
+    "cases_total": 14,
+    "cases_passed": 14,
+    "cases_failed": 0,
+    "assertions_total": 28,
+    "assertions_passed": 28,
+    "assertions_failed": 0,
+    "cases": [
+      {
+        "id": "01_missing_mode",
+        "pass": true
+      },
+      {
+        "id": "02_product_ignores_lookup_type",
+        "pass": true
+      },
+      {
+        "id": "03_domain_override",
+        "pass": true
+      },
+      {
+        "id": "04_collection_override",
+        "pass": true
+      },
+      {
+        "id": "05_index_on_search",
+        "pass": true
+      },
+      {
+        "id": "06_mode_conflict",
+        "pass": true
+      },
+      {
+        "id": "07_service_route_fixed",
+        "pass": true
+      },
+      {
+        "id": "08_service_domain_override",
+        "pass": true
+      },
+      {
+        "id": "09_persian_id",
+        "pass": true
+      },
+      {
+        "id": "10_arabic_id",
+        "pass": true
+      },
+      {
+        "id": "11_ingest_no_mode",
+        "pass": true
+      },
+      {
+        "id": "12_body_auth_spoof",
+        "pass": true
+      },
+      {
+        "id": "13_ingest_unapproved",
+        "pass": true
+      },
+      {
+        "id": "14_ingest_envelope_only",
+        "pass": true
+      }
+    ]
+  },
+  "safety": {
+    "external_io": false,
+    "real_http": false,
+    "qdrant_read": false,
+    "qdrant_write": false,
+    "live_webhook_called": false,
+    "active_indexer_executed": false,
+    "main_workflow_executed": false,
+    "production_data_used": false
+  },
+  "limitations": [
+    "The route key and trusted authorization context are passed as server-side harness arguments; this proves candidate policy behavior, not that current live Webhook branches bind the same context.",
+    "The authorized source is synthetic only, not a production approval.",
+    "This harness is not connected to the current active Product Indexer or Qdrant.",
+    "No main workflow, Indexer active/draft graph, or sender was changed."
+  ]
+}
