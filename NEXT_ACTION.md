@@ -1,14 +1,14 @@
 
 
-## اولویت اجرایی پس از reconciliation — Roadmap کل تکمیل سیستم (2026-10-27)
+## اولویت اجرایی پس از reconciliation — Roadmap کل تکمیل سیستم (2026-10-27; تصحیح وضعیت T-380)
 
-مرجع گلوگاه‌ها و معیارهای پایان سیستم: [SYSTEM_COMPLETION_ROADMAP_2026-10-27.md](SYSTEM_COMPLETION_ROADMAP_2026-10-27.md).
+مرجع: [SYSTEM_COMPLETION_ROADMAP_2026-10-27.md](SYSTEM_COMPLETION_ROADMAP_2026-10-27.md). برنامهٔ جامع پروژه در [Goal–Task Completeness Audit](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md) شامل **۱۹ هدف و ۶۲ تسک** است؛ فایل جدید، لایهٔ وضعیت/ترتیب اجراست و جایگزین backlog مرجع نیست.
 
-**اولین اقدام live بعد از بازگشت read-only access، T-380 است**؛ زیرا رگرسیون Guard بعد از T-379 هنوز NOT STARTED است و Gate 10 طبق آخرین ledger رسمی PARTIAL مانده. پیش از آن فقط state/versions/harness fixture/current history خوانده و با snapshot ثبت‌شده تطبیق داده شود. سپس در صورت انطباق، T-380 فقط در harness مصنوعی موجود اجرا و cleanup/read-back شود.
+**T-380 شروع‌نشده نیست:** T-380 / Execution 2773 قبلاً PASS_SCOPED با 14/14 assertions و cleanup verified شده است؛ T-381 تا T-386 هم scoped evidence دارند. بااین‌حال Gate 10 هنوز PARTIAL است، چون این نتایج همهٔ ترکیب‌های پذیرش را نمی‌بندند.
 
-بعد از T-380، زنجیرهٔ T-407/T-408/T-409 در harness جدا، inactive/unpublished و بدون I/O در n8n اجرا شود. این سه تست محلی pass شده‌اند اما هنوز runtime n8n محسوب نمی‌شوند. هیچ main graph edit تا تأیید current-draft parity و PASS ایزوله مجاز نیست.
+**اقدام بعد از بازگشت read-only access:** ابتدا وضعیت فعلی main/harness/Indexer و execution history را تازه بخوان و اختلاف نسخه‌ها را با checkpointها تطبیق بده. سپس T-407/T-408/T-409 را فقط در harness جدا، inactive/unpublished و no-I/O در n8n اجرا کن؛ PASSهای فعلی محلی‌اند، نه n8n runtime. پس از آن به گلوگاه‌های Gate 1 و integration طبق roadmap ادامه بده. هیچ main graph edit یا external I/O تا تأیید وضعیت جاری و PASS ایزوله مجاز نیست.
 
-## اقدام بعدی — بازخوانی امن، سپس T-380 Guard regression و بعد harness ایزولهٔ request-part (2026-10-27)
+## اقدام بعدی — بازخوانی امن، سپس harness ایزولهٔ request-part و Gate 1 blockers (2026-10-27)
 
 **آماده‌شده و پاس‌شده در مدل محلی مصنوعی:**
 - T-407 lineage validator: **18/18 case PASS**.
