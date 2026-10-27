@@ -1,3 +1,25 @@
+## T-412 — Request-Part Lineage in Isolated n8n Harness (PASS_SCOPED_N8N_SYNTHETIC_REQUEST_PART_LINEAGE; 2026-10-27)
+
+- **Accepted Execution 3278: PASS**; 45/45 candidate cases (T-407 18/18; T-408 18/18; T-409 9/9) and **4/4 additional checks PASS**.
+- Workflow `2djHdiCAgo2X2xhc`, final version `3dc36953-275d-42d6-b786-7fd3c4b4ce75`, two nodes, no credentials/external-I/O nodes, post-run `active=false`, `activeVersionId=null`.
+- Current-shaped Planner output without per-fact `requested_parts` is rejected; additive price+inventory parts map separately; valid candidate lineage passes; lossy projection blocks.
+- Execution 3277 is excluded because one assertion expected a narrower diagnostic label. The assertion was corrected and 3278 re-run.
+- Scope: synthetic n8n runtime only; no main workflow, LLM fact extraction, caller/child, source I/O, Qdrant, Indexer or sender.
+- Evidence: [spec 64](phase-specification/64_T412_REQUEST_PART_LINEAGE_N8N_HARNESS_2026-10-27.md), [report](backups/t412_request_part_lineage_execution3278_2026-10-27.json).
+
+---
+
+## T-413 — Exact Saved Product Indexer Active/Draft Loader Contract (PASS_SCOPED_EXACT_SAVED_LOADER_CONTRACT; 2026-10-27)
+
+- **8/8 cases, 16/16 assertions PASS** by evaluating exact saved `Default Data Loader1` JS bodies from active and draft versions as pure transforms; no workflow or external service was invoked.
+- Active `Product Indexer` version `38f32a65-5c5e-456c-b565-893d197fc7e6` (13 nodes) differs from draft `72c9deb5-fc0b-44de-b9d5-60c51aa0511d` (15 nodes; two draft-only search validators).
+- Active mode fallback selects the index branch for missing/unknown mode and does not reject conflicting `mode/operation`. Draft requires mode, rejects conflicts and normalizes Persian/Arabic-Indic record-ID digits.
+- Historical Execution **3267** ran active loader `operation=index`, product ID `987654`, through HTTP Qdrant1 (PUT points) with node status success. The independent persistent-state read-back is not available in this report. This is historical I/O evidence, not a test performed here.
+- **No publication of the divergent draft and no live indexing allowed.** Prepare and test an active-based, narrowly reviewed candidate first.
+- Evidence: [spec 65](phase-specification/65_T413_PRODUCT_INDEXER_ACTIVE_DRAFT_AUDIT_2026-10-27.md), [report](backups/t413_product_indexer_loader_contract_audit_2026-10-27.json).
+
+---
+
 ## T-411 — Identity bridge fail-closed contract candidate (PASS_SCOPED_LOCAL_SYNTHETIC_IDENTITY_CONTRACT; 2026-10-27)
 
 - **21/21 cases PASS; 42/42 assertions PASS** in local JavaScript using only synthetic V2 identity/customer fixtures.
@@ -43,13 +65,13 @@
 - This is a schema/linkage PASS only. It does not prove current Planner output generates the proposed fields or that the live answer stack resolves every requested fact. Current-draft parity is still blocked because read-only n8n MCP calls fail internally.
 ---
 
-## T-406 — Planner request-part data-flow audit (PARTIAL_STATIC_FINDING_CURRENT_DRAFT_PARITY_BLOCKED; 2026-10-27)
+## T-406 — Planner request-part data-flow audit (CONFIRMED_CURRENT_DRAFT_GAP_BY_READ_ONLY_AUDIT; 2026-10-27)
 
 - Read-only analysis of archived snapshot `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json` (workflow version `260f1654-e0d5-409b-af9c-0e773f595a96`) found a likely gap: Planner has assignment-level `request_assignments`, while Task Generator emits only `tasks` and `optional_domains`; Build Final Tasks / Knowledge Builder / compact response-planning context do not reconstruct a stable field-level request-part mapping in that snapshot.
 - Spec: [58 — T-406 Planner Request-Part Data-Flow Audit](phase-specification/58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md).
-- **Not a PASS on the current draft:** snapshot is older than recorded current version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`. Fresh read-only n8n workflow search/details both returned internal tool errors; no live parity was verified. No n8n execution ID exists for this static audit.
+- **Current draft parity was checked read-only on 2026-10-27:** current version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51` still has no stable `request_assignment_id`, `requested_parts`, `request_part_id`, `requested_fact_key`, or task request-link fields. Planner assignment-level output is not preserved by Build Final Tasks/Knowledge Builder. No main workflow execution or edit occurred; see updated spec 58.
 - T-405 / Execution 3276 remains the latest accepted runtime result: 12/12 synthetic cases and 42/42 assertions PASS. T-405 does not prove the live Planner generates/propagates its synthetic `answer_parts` mapping.
-- No workflow, node, caller, child, Sheet, CRM, Qdrant, gateway, Indexer, or send path was changed or executed.
+- No workflow, node, caller, child, Sheet, CRM, Qdrant, gateway, Indexer, or send path was changed or executed for T-406.
 ---
 
 ## T-405 — Retrieval status consumer projection and request-part contract (PASS_SCOPED_SYNTHETIC_CONSUMER_PROJECTION_CONTRACT; 2026-10-26)
