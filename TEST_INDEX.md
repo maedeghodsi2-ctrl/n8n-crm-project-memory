@@ -4,7 +4,7 @@
 - Source: [tests/t409_planner_lineage_chain.js](tests/t409_planner_lineage_chain.js); report: [backups/t409_planner_lineage_chain_2026-10-27.json](backups/t409_planner_lineage_chain_2026-10-27.json); spec: [61](phase-specification/61_T409_PLANNER_LINEAGE_CHAIN_2026-10-27.md).
 - The chain covers single/multiple facts, mixed domains, explicitly requested optional tasks, marked unrequested enrichment, current-style Planner output without requested parts, unsupported fact keys, and fail-closed lossy/missing mappings.
 - This is a synthetic candidate-to-candidate contract PASS, not n8n or production integration. Current-draft parity remains blocked by n8n MCP internal errors.
-- **Next runtime gate after read-only access returns: T-380 Guard regression first** (previously defined after T-379, still NOT STARTED). Only after current state is reconciled and T-380 cleanup/read-back passes should T-407/T-408/T-409 be ported to a separate no-I/O n8n harness.
+- **Next runtime gate after read-only access returns:** fresh current-draft/harness/Indexer read-back, then run T-407/T-408/T-409 in a separate no-I/O n8n harness. **T-380 already PASS_SCOPED (Execution 2773, 14/14) and T-381–T-386 have scoped evidence**; Gate 10 remains PARTIAL at goal level, so only new uncovered Guard cases should be run.
 ---
 
 ## T-408 — Planner-to-Request-Part Mapper Candidate (PASS_SCOPED_LOCAL_SYNTHETIC_PLANNER_MAPPING; 2026-10-27)
