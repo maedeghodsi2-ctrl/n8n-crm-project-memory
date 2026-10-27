@@ -3736,3 +3736,12 @@ Product Indexer review:
 - Current active Indexer remains 13 nodes version 38f32a65-5c5e-456c-b565-893d197fc7e6; divergent 15-node draft version 72c9deb5-fc0b-44de-b9d5-60c51aa0511d. Do not publish the draft. Active missing/unsupported mode fallback and Persian/Arabic-Indic exact-ID mismatch remain release blockers pending an active-based candidate and no-I/O webhook-route proof.
 - Main bale_crm 2 remains unchanged, inactive/unpublished. No workflow sender, live Product/Service gateway, Google Sheet/CRM write, Qdrant operation or production send occurred in this session.
 
+
+
+## Continuation session — DATA-008 header inventory access attempt blocked (2026-10-27)
+
+- Searched the user's Library for completed exact-header audit output. Found the Gemini one-pass audit prompt and follow-up consistency prompt, but not their completed report.
+- Tried read-only tab metadata enumeration for Bale_CRM_Test using the two listed Google Sheets OAuth credentials. The first returned “needs to be reconnected”; the second returned “Unable to sign without access token”. No sheet tab metadata, row values or header values were returned. No sheet edit or write was performed.
+- DATA-008 and physical source crosswalk remain blocked; do not infer repeated-header position or choose a duplicate by name.
+- Next: reconnect an authorized read-only Google Sheets credential or have the existing Gemini header-inventory prompt return an exact header-only report. Keep customer row values out of the report. All current release gates remain open until source/identity and response/send/persistence gates are proven.
+
