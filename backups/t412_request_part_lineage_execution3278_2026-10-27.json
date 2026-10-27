@@ -87,5 +87,6 @@
     "T-407/T-408/T-409 are candidate schema/linkage logic; no LLM asked to extract requested facts.",
     "The harness confirms current-shaped Planner output lacking requested_parts is blocked by the candidate mapper; it does not itself make the production workflow emit those fields.",
     "No main workflow, caller/child, HTTP, Sheets, CRM, Qdrant, Indexer or sender was invoked."
-  ]
+  ],
+  "source_artifact": "tests/t412_request_part_lineage_n8n_harness.js"
 }
