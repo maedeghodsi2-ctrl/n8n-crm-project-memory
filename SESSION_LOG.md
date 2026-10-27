@@ -3754,3 +3754,12 @@ Product Indexer review:
 - The inactive Service Indexer is configured with the same generic UUID webhook path as the active Product Indexer. Do not activate it without path conflict resolution. Actual network ACLs and the generic ingestion webhook's full caller/auth contract remain unverified.
 - Created T-415 read-only audit and JSON report. Attempts to create an additional n8n route harness failed validation before creation; no workflow was created/modified by these attempts. Existing T-414 remains the latest accepted route-policy candidate (Execution 3284).
 - No parent or child workflow was executed, and no webhook, Google Sheets, HTTP, Qdrant, sender or CRM write was performed in this session.
+
+
+## Continuation session — T-416 caller-shape route-binding candidate (2026-10-27)
+
+- Built a small route-policy candidate based on the verified Product Lookup and Service Lookup caller body shapes; executed it locally as pure JavaScript with 19 synthetic cases and 38 assertions; all passed.
+- The product route is fixed to product/products even when the body sets `lookup_type=service_search`; service route is fixed to service/services; mode conflicts, missing mode/query, cross-domain/collection overrides and index-on-search are blocked. Generic ingestion requires separately supplied trusted server auth and an allowlisted synthetic source; body fields cannot self-authorize.
+- Saved source and report to GitHub and wrote spec 68. Attempting to wrap this source in an additional n8n workflow failed SDK parsing before any workflow was created. This is not an n8n runtime pass; T-414 Execution 3284 remains the latest accepted route-policy runtime evidence.
+- Active/draft Product Indexer and main workflow remain unchanged; no external I/O, webhook call, Qdrant operation, Sheets/CRM write or send occurred.
+
