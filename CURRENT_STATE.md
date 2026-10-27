@@ -1,6 +1,16 @@
+## Checkpoint — T-409 chained Planner lineage contract PASS locally; n8n integration remains gated (2026-10-27)
+
+- **T-409 / local synthetic chain: 9/9 cases PASS, 0 failures.** The committed T-408 mapper output was passed into the committed T-407 lineage validator for single-part, multiple-part, mixed-domain, optional/requested, unrequested enrichment, unsupported-key and lost-projection cases.
+- **T-408 / local synthetic mapper: 18/18 cases PASS.** **T-407 / local lineage validator: 18/18 cases PASS.**
+- Evidence: [spec 61](phase-specification/61_T409_PLANNER_LINEAGE_CHAIN_2026-10-27.md), [report](backups/t409_planner_lineage_chain_2026-10-27.json), [chain source](tests/t409_planner_lineage_chain.js), [T-408 mapper](tests/t408_planner_to_request_part_mapper_candidate.js), [T-407 validator](tests/t407_request_part_lineage_contract.js).
+- Contract reconciliation: tasks with no assignment link are allowed only when optional and explicitly marked `request_link_status=unrequested_enrichment` and `user_requested=false`. An optional task explicitly linked to a request remains `mapped` / `user_requested=true`; missing marker/link combinations fail closed.
+- Main `bale_crm 2` read-only state remains unavailable in this session. Fresh `get_workflow_details` and `search_executions` calls both returned internal errors; no live n8n execution or mutation occurred.
+- T-406 remains a historical snapshot finding, not yet confirmed against the current draft. Main recorded version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51` and inactive/unpublished state are stored checkpoint values, not a fresh live read.
+- Next: regain read-only n8n access and compare only the relevant Planner/Task Generator/final-task/KB/answer-context/Strategy/Writer/Guard nodes. If the gap persists, port T-407/T-408/T-409 into a separate inactive/unpublished no-I/O n8n harness before any main-graph integration.
+
 ## Checkpoint — T-407 request-part lineage contract PASS locally; n8n integration remains gated (2026-10-27)
 
-- Committed source `tests/t407_request_part_lineage_contract.js` was evaluated in an isolated JavaScript contract model: **16/16 cases PASS, 0 failures**. No n8n workflow, LLM, live source, external gateway, or send path was invoked.
+- Committed source `tests/t407_request_part_lineage_contract.js` was evaluated in an isolated JavaScript contract model: **18/18 cases PASS, 0 failures**. No n8n workflow, LLM, live source, external gateway, or send path was invoked.
 - Evidence: [spec 59](phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md), [report](backups/t407_local_request_part_lineage_contract_2026-10-27.json), [source](tests/t407_request_part_lineage_contract.js).
 - T-407 validates only proposed assignment → task → answer-part lineage and fail-closed handling for missing/duplicate IDs, owner conflicts, or lossy projections. It does not prove these fields exist in the main workflow, nor validate LLM fact extraction/evidence sufficiency.
 - T-406's archived-snapshot finding remains PARTIAL until current-draft parity can be read. Latest read-only n8n `search_workflows` and `get_workflow_details` calls returned internal errors; no live workflow mutation or execution took place.
