@@ -1,3 +1,12 @@
+## T-411 — Identity bridge fail-closed contract candidate (PASS_SCOPED_LOCAL_SYNTHETIC_IDENTITY_CONTRACT; 2026-10-27)
+
+- **21/21 cases PASS; 42/42 assertions PASS** in local JavaScript using only synthetic V2 identity/customer fixtures.
+- Exact evidence: [spec 63](phase-specification/63_T411_IDENTITY_BRIDGE_FAIL_CLOSED_CONTRACT_2026-10-27.md), [source](tests/t411_identity_bridge_contract_candidate.js), [report](backups/t411_identity_bridge_contract_2026-10-27.json).
+- Required key: Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID. Same platform ID 777001 stays isolated across A001/B002. Missing/untrusted scope, inactive/duplicate mappings, malformed ID, missing/duplicate customer row or scope mismatch fails closed.
+- Contract-only result: synthetic identity map not approved physical source; scope_source=trusted_workflow_config is a proposed field, not verified in main n8n. ID-001/DATA-008 and runtime integration remain open.
+
+---
+
 ## T-410 — V2 synthetic fixture pack consistency audit (PASS_SCOPED_OFFLINE_FIXTURE_AUDIT_WITH_REVIEW_ITEMS_OPEN; 2026-10-27)
 
 - Source: Library artifact `CRM_Test_Data_Pack_V2.xlsx`, version 1. Original artifact was inspected but not modified. Evidence: [spec 62](phase-specification/62_T410_V2_FIXTURE_PACK_AUDIT_2026-10-27.md), [structured report](backups/t410_v2_fixture_pack_audit_2026-10-27.json).
