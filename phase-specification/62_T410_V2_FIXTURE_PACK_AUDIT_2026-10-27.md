@@ -12,12 +12,12 @@ Audited the Library artifact `CRM_Test_Data_Pack_V2.xlsx`, version 1, using `art
 
 - **Adapter fixture contract checks: 96/96 PASS** across 18 rows in `V2_Adapter_Fixture_Pack`. Checks covered JSON readability, expected status agreement, accepted/rejected context behavior, preservation of the current inbound, a maximum five-turn history, exclusion of the current inbound from history, and source-history backing for projected turn IDs.
 - **Structural/data-integrity checks: 131/131 PASS.** These covered unique headers and keys, identity crosswalks, scoped customer/history references, purchase/product references, business-specific currency consistency, product stock-status/quantity consistency, synthetic-test flags, and exchange-pair completeness.
-- **Lifecycle semantics: 32 rows require review, not a hard failure.** 24 conversation-log rows and 8 customer-state rows show `Response_Status=prepared` while `Delivery_Status=confirmed`. The data is not normalized automatically because the authoritative meaning of `Response_Status` has not been approved.
+- **Lifecycle-state compatibility: 32 combinations match the DATA-010 draft's separation of fields.** 24 conversation-log rows show `Response_Status=prepared` with `Delivery_Status=confirmed` and a receipt ID. Eight customer-state rows show the same combination, and every referenced source conversation has a confirmed delivery status and receipt. This is not treated as a contradiction: the draft defines `Response_Status` as response preparation/finalization and says it does not itself prove delivery. Keep the pair as a regression case, and do not infer delivery from `Response_Status` alone. DATA-010 remains a draft, so physical integration is still gated on schema approval.
 - **Known identity-scope blocker: 1.** `V2_Legacy_CRM_Final` intentionally has no `Business_ID`; `User_ID=777001` appears under both A001 and B002. A legacy flat row cannot establish its tenant by itself. Trusted scope binding is required; otherwise the adapter must reject the match as ambiguous.
 
 ## Required decisions before these fixtures can support integration acceptance
 
-1. Define whether `Response_Status` represents response preparation only or the full response lifecycle. Keep delivery confirmation receipt-backed; a legacy string such as `sent` without a receipt must not be treated as confirmed delivery.
+1. Preserve the distinction in the DATA-010 draft: `Response_Status` tracks response preparation/finalization; `Delivery_Status` is independent and must be receipt-backed. Keep the `prepared` + `confirmed` combination and the legacy `sent`-without-receipt negative case in regression coverage.
 2. Keep the legacy identity ambiguity fail-closed. Do not infer the tenant from a repeated `User_ID`, row order, or unrelated legacy fields. Approve the source of the trusted Business/Channel/Account-to-Customer bridge before integration.
 
 ## Scope limits and next action
