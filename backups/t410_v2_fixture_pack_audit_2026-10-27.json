@@ -1,0 +1,71 @@
+{
+  "test_id": "T-410",
+  "title": "V2 synthetic fixture pack consistency audit",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_OFFLINE_FIXTURE_AUDIT_WITH_REVIEW_ITEMS_OPEN",
+  "source": {
+    "name": "CRM_Test_Data_Pack_V2.xlsx",
+    "library_version": "1",
+    "bytes": 60026,
+    "sha256": "316fc979aaa30bded22ea6f4b6bec0e13c5ad0afea898f9cec4b3d60f6303fa3",
+    "sheet_count": 13,
+    "note": "Inspected from the user Library copy using artifact_tool; original workbook was not modified or re-uploaded."
+  },
+  "results": {
+    "adapter_fixture_contract_checks": {
+      "passed": 96,
+      "failed": 0,
+      "total": 96,
+      "fixture_rows": 18
+    },
+    "structural_and_data_integrity_checks": {
+      "passed": 131,
+      "failed": 0,
+      "total": 131
+    },
+    "lifecycle_semantics_review": {
+      "rows": 32,
+      "details": "24 V2_Conversation_Log rows and 8 V2_Customer_State rows have Response_Status=prepared and Delivery_Status=confirmed."
+    },
+    "known_identity_scope_blockers": {
+      "count": 1,
+      "details": "V2_Legacy_CRM_Final has no Business_ID; User_ID=777001 occurs in both A001 and B002 rows, so the flat row alone cannot identify the tenant."
+    }
+  },
+  "audit_methods": [
+    "Unique sheet headers across all 13 V2_ tabs.",
+    "Primary/composite key uniqueness for customer, identity, customer state, conversation, product, service, purchase, scenario and adapter fixture records.",
+    "Customer/identity consistency and scoped foreign-key checks for state, conversation and purchase records.",
+    "Product Stock_Status/Stock_Qty consistency and catalogue currency matching V2_Business_Config.",
+    "Complete-exchange flag vs presence of customer and assistant messages; incomplete turn remains without an assistant response.",
+    "Adapter fixture JSON parsing, status-column/output agreement, accepted-vs-rejected Customer_Context behavior, exact current-inbound preservation, five-turn maximum, current-inbound exclusion, and recent-turn source-history linkage."
+  ],
+  "findings": [
+    {
+      "id": "T410-REVIEW-001",
+      "severity": "REVIEW",
+      "count": 32,
+      "decision_needed": "Define whether Response_Status is generation/preparation state or an end-to-end response lifecycle status. If it is lifecycle status, prepared + confirmed is inconsistent; if it is preparation-only, name/document it distinctly and keep Delivery_Status receipt-backed."
+    },
+    {
+      "id": "T410-BLOCKER-001",
+      "severity": "KNOWN_BLOCKER",
+      "decision_needed": "Never resolve a legacy row from User_ID alone when that ID repeats across businesses. Require trusted scope binding/identity bridge, or reject as ambiguous. Do not infer Business_ID from row content or list order."
+    }
+  ],
+  "safety": {
+    "n8n_read_only_access": "UNAVAILABLE_INTERNAL_TOOL_ERROR",
+    "n8n_execution_performed": false,
+    "workflow_or_node_mutation": false,
+    "live_sheet_or_crm_read_write": false,
+    "qdrant_or_indexer_activity": false,
+    "sender_or_send_path_activity": false,
+    "production_readiness_claimed": false
+  },
+  "next_action": [
+    "Re-establish read-only n8n access and reconcile current workflow/harness/Indexer versions before any n8n edits.",
+    "If no newer accepted runtime evidence exists, port T-407/T-408/T-409 into a separate inactive/unpublished no-I/O n8n harness.",
+    "Resolve T410-REVIEW-001 status semantics and the trusted identity scope source before promoting the V2 fixtures into identity/memory integration acceptance.",
+    "Continue DATA-008, ID-001, physical source mapping and remaining release gates; this audit does not close them."
+  ]
+}
