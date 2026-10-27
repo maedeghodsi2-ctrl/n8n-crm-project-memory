@@ -1,3 +1,11 @@
+## Latest checkpoint — T-415 confirms route-binding risk and known caller contracts (2026-10-27)
+
+- Read-only inspection of the main draft and its lookup children confirms `bale_crm 2` references `Product Lookup` and `Service Lookup`, which POST to the live Indexer’s `/webhook/product-search` and `/webhook/service-search` routes. Neither child was executed.
+- Product Lookup sends `mode=search` but no `domain`; it forwards `lookup_type` from its request. Active loader uses `lookup_type` to infer domain when `domain` is absent, so server-side Product-route binding is required.
+- Service Lookup fixes `domain=service` and `lookup_type=service_search`. Both child HTTP nodes lack configured credentials; external network access/ACLs were not tested.
+- An inactive standalone Service Indexer also uses the generic UUID webhook path configured on the active Product Indexer. Do not activate it before resolving path uniqueness and ingestion purpose.
+- Evidence: [T-415 route topology audit](phase-specification/67_T415_INDEXER_ROUTE_TOPOLOGY_AUDIT_2026-10-27.md) and [sanitized report](backups/t415_indexer_route_topology_audit_2026-10-27.json). No production/main workflow, Indexer, webhook, Sheets or Qdrant execution/change was performed.
+
 ## Schema-audit access blocker — exact physical headers remain unverified (2026-10-27)
 
 - Attempted only read-only sheet-tab metadata enumeration for the synthetic test workbook `Bale_CRM_Test` (spreadsheet ID `13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4`). No cell values were read and no sheet was modified.
