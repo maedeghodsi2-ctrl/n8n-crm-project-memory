@@ -2,7 +2,7 @@
   "test_id": "T-410",
   "title": "V2 synthetic fixture pack consistency audit",
   "date": "2026-10-27",
-  "status": "PASS_SCOPED_OFFLINE_FIXTURE_AUDIT_WITH_REVIEW_ITEMS_OPEN",
+  "status": "PASS_SCOPED_OFFLINE_FIXTURE_AUDIT_WITH_IDENTITY_SCOPE_BLOCKER",
   "source": {
     "name": "CRM_Test_Data_Pack_V2.xlsx",
     "library_version": "1",
@@ -30,6 +30,12 @@
     "known_identity_scope_blockers": {
       "count": 1,
       "details": "V2_Legacy_CRM_Final has no Business_ID; User_ID=777001 occurs in both A001 and B002 rows, so the flat row alone cannot identify the tenant."
+    },
+    "lifecycle_state_compatibility": {
+      "observed_combinations": 32,
+      "classification": "CONSISTENT_WITH_DATA010_DRAFT_SEPARATE_STATUS_FIELDS",
+      "details": "24 conversation rows carry Response_Status=prepared with Delivery_Status=confirmed and a non-empty Delivery_Receipt_ID. Eight customer-state rows carry the same status pair; every source reference resolves to conversation records whose Delivery_Status is confirmed and whose Delivery_Receipt_ID is present.",
+      "limitation": "DATA-010 is still a logical draft, so the lifecycle contract is not yet approved for physical integration. Preserve this combination as a regression case; never treat Response_Status alone as delivery evidence."
     }
   },
   "audit_methods": [
@@ -38,15 +44,10 @@
     "Customer/identity consistency and scoped foreign-key checks for state, conversation and purchase records.",
     "Product Stock_Status/Stock_Qty consistency and catalogue currency matching V2_Business_Config.",
     "Complete-exchange flag vs presence of customer and assistant messages; incomplete turn remains without an assistant response.",
-    "Adapter fixture JSON parsing, status-column/output agreement, accepted-vs-rejected Customer_Context behavior, exact current-inbound preservation, five-turn maximum, current-inbound exclusion, and recent-turn source-history linkage."
+    "Adapter fixture JSON parsing, status-column/output agreement, accepted-vs-rejected Customer_Context behavior, exact current-inbound preservation, five-turn maximum, current-inbound exclusion, and recent-turn source-history linkage.",
+    "Lifecycle cross-check: Response_Status and Delivery_Status are kept separate; every confirmed conversation has a receipt ID, and all 8 aggregate customer-state Delivery_Status values trace to source records that are confirmed with receipt IDs."
   ],
   "findings": [
-    {
-      "id": "T410-REVIEW-001",
-      "severity": "REVIEW",
-      "count": 32,
-      "decision_needed": "Define whether Response_Status is generation/preparation state or an end-to-end response lifecycle status. If it is lifecycle status, prepared + confirmed is inconsistent; if it is preparation-only, name/document it distinctly and keep Delivery_Status receipt-backed."
-    },
     {
       "id": "T410-BLOCKER-001",
       "severity": "KNOWN_BLOCKER",
@@ -65,7 +66,7 @@
   "next_action": [
     "Re-establish read-only n8n access and reconcile current workflow/harness/Indexer versions before any n8n edits.",
     "If no newer accepted runtime evidence exists, port T-407/T-408/T-409 into a separate inactive/unpublished no-I/O n8n harness.",
-    "Resolve T410-REVIEW-001 status semantics and the trusted identity scope source before promoting the V2 fixtures into identity/memory integration acceptance.",
-    "Continue DATA-008, ID-001, physical source mapping and remaining release gates; this audit does not close them."
+    "Keep Response_Status vs Delivery_Status separate as documented in the DATA-010 draft; preserve the prepared+confirmed combination as a regression case, and approve the canonical schema before physical integration.",
+    "Resolve DATA-008, ID-001 and physical source mapping; the repeated legacy User_ID needs trusted scope binding or fail-closed rejection."
   ]
 }
