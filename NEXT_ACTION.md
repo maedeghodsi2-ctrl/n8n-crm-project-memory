@@ -1,17 +1,17 @@
-## اقدام بعدی — بررسی read-only خروجی Planner برای نگاشت پایدار request-part پس از T-405 (2026-10-26)
+## اقدام بعدی — تأیید read-only قرارداد request-part در نسخهٔ فعلی و ساخت candidate ایزوله (2026-10-27)
 
-**وضعیت قابل اتکا:** T-405 / Execution 3276 با **12/12 case و 42/42 assertion PASS**؛ مرجع: [spec 57](phase-specification/57_T405_RETRIEVAL_STATUS_CONSUMER_PROJECTION_2026-10-26.md). این فقط قرارداد مصنوعی projection است و خروجی واقعی Planner یا پاسخ LLM را اثبات نمی‌کند.
+**یافتهٔ T-406:** در snapshot ذخیره‌شدهٔ ۱۴ اکتبر، Planner خروجی assignment-level دارد اما قرارداد Task Generator و projectionهای پایین‌دستی، نگاشت پایدار field-level به بخش‌های صریح درخواست را حفظ نمی‌کنند. مرجع: [spec 58](phase-specification/58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md).
 
-### گام امن بعدی
-1. فقط‌خواندنی نسخهٔ ذخیره‌شدهٔ `bale_crm 2` را بررسی کن و کد/پارامترهای ساخت task در Planner را پیدا کن؛ تعیین کن خروجی واقعی چه فیلدهای پایداری برای intent، domain، task identity و درخواست‌های جداگانهٔ کاربر دارد. نام فیلد یا نگاشت را حدس نزن.
-2. با تکیه بر شکل واقعی خروجی، یک قاعدهٔ versioned برای map کردن taskها به request-partهای صریح تعریف کن؛ موارد لازم: product-only، service-only، درخواست ترکیبی، تفکیک چند بخش مثل قیمت/موجودی، و optional enrichment که واقعاً جزو درخواست نیست.
-3. اگر خروجی واقعی Planner امکان تمایز این حالت‌ها را نمی‌دهد، این را به‌عنوان gap ثبت کن و candidate قرارداد را جداگانه نگه دار؛ تا آن زمان `answer_status` را از `task_role` یا global `retrieval.status` به‌تنهایی استنتاج نکن.
-4. سپس candidate no-I/O جدا با fixtureهای برگرفته از شکل واقعی Planner بساز و mapping درست/مبهم/گمشده را آزمایش کن. فقط پس از PASS و read-back، پیشنهاد integration مطرح شود.
-5. هنگام نوشتن یا اجرای تست، main `bale_crm 2`، Agentها، Guard، callerهای اصلی، Product/Service child، Sheet/CRM/Qdrant، gateway، Product Indexer و send path دست‌نخورده بمانند.
+**وضعیت:** یافته فقط static و بر مبنای نسخهٔ تاریخی است. تلاش مجدد برای `search_workflows` و `get_workflow_details` روی n8n MCP در این نشست خطای داخلی ابزار داد؛ current draft parity تأیید نشده. این را به‌عنوان عیب قطعی نسخهٔ فعلی گزارش نکن.
 
-**محدودیت فعلی این نشست:** تلاش read-only برای دریافت جزئیات workflow از n8n MCP خطای داخلی ابزار داد؛ هیچ workflowی اجرا یا تغییر نکرد. ابتدا فقط یک read-only retrieval دقیق را دوباره امتحان کن؛ اگر باز هم خطا بود، این گام BLOCKED بماند و mapping را از روی fixture مصنوعی به‌عنوان واقعیت تولیدی اعلام نکن.
+### اقدام بعدی
+1. فقط‌خواندنی از نسخهٔ ثبت‌شدهٔ فعلی `bale_crm 2` (version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`) نودهای Planner Agent، Task Generator Agent، CRM Dependency Check Agent، Build Final Tasks، Knowledge Builder، Build Answer Context، Build Response Planning Context، Response Strategy Agent، Build Response Writer Context و Response Guard را بخوان و فقط بخش‌های قرارداد/فیلدهای مرتبط را بردار.
+2. اگر ابزار هنوز unavailable است، ادامهٔ کار روی main workflow متوقف بماند؛ به‌جای تکرار بی‌پایان call یا حدس فیلد، قرارداد candidate و آزمون‌های مستقل را از روی T-406 آماده نگه دار.
+3. اگر gap در نسخهٔ فعلی تأیید شد، در candidate جدا request-assignment را از answer-part تفکیک کن؛ درخواستِ چند fact برای یک entity (مثل price و inventory) باید چند request-part مستقل داشته باشد. ارتباط هر part با domain/task و evidence باید صریح و قابل اعتبارسنجی باشد.
+4. Candidate no-I/O را برای product-only، service-only، mixed-domain، چند part برای یک entity، چند entity در یک domain، optional enrichment واقعاً درخواست‌نشده، owner مبهم، valid-empty، retrieval error، duplicate IDs و mapping گمشده بساز و اجرا کن. عدم وجود mapping باید fail-closed باشد.
+5. فقط بعد از candidate PASS و read-back می‌توان integration را بررسی کرد. هیچ main workflow edit تا آن زمان مجاز نیست.
 
-**Blockerهای مستقل باقی‌مانده:** نگاشت فیزیکی هدرهای تکراری Customer_State (DATA-008)، منبع هویت عملیاتی (ID-001)، نگاشت فیزیکی داده‌ها، و تعیین هدف عددی token/latency/cost هنوز حل نشده‌اند.
+**Blockerهای مستقل:** DATA-008 (هدرهای تکراری Customer_State)، ID-001 (منبع هویت عملیاتی)، شواهد منبع فیزیکی و target عددی token/latency/cost.
 
 ## سابقهٔ اقدام — بررسی سیاست خطای lookupهای اختیاری در برابر خطاهای الزامی (superseded by T-404/T-405)
 
