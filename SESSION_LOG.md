@@ -3658,3 +3658,14 @@ Product Indexer review:
 - Evidence: `phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md`, `backups/t407_local_request_part_lineage_contract_2026-10-27.json`, `tests/t407_request_part_lineage_contract.js`.
 - Updated `TEST_INDEX.md`, `CURRENT_STATE.md`, `NEXT_ACTION.md`, and this log. Result is a local contract PASS only—not an n8n execution, LLM semantic acceptance, or production integration.
 - Next gate: regain read-only current-draft access; if T-406 persists, port T-407 into a separate inactive/unpublished no-I/O n8n harness and test actual-shaped Planner fixtures. No main workflow or external data path was changed/executed.
+
+
+## Continuation session — T-408 mapper, T-409 chain, and optional-enrichment reconciliation (2026-10-27)
+
+- n8n MCP read-only calls for `bale_crm 2` (`get_workflow_details`, `search_executions`) still returned internal errors. No live execution/mutation was attempted.
+- T-408 candidate was added and evaluated: **18/18 cases PASS**. It maps proposed request-part records to configured domains and explicit task links; missing/unsupported owner/fact keys, unresolved assignments, duplicate IDs, role mismatch and ambiguous tasks fail closed.
+- T-409 was added and evaluated by composing the committed T-408 mapper and T-407 validator in the isolated JavaScript environment: **9/9 chain cases PASS**. This verifies synthetic source-to-source compatibility, not current main workflow behavior.
+- Found and resolved a candidate-contract mismatch: T-407 previously rejected all tasks with no assignment links, including an explicitly unrequested optional enrichment. It now permits an empty link list only when `task_role=optional`, `request_link_status=unrequested_enrichment`, and `user_requested=false`; unmarked empty links still block. A mapped optional task remains user-requested.
+- Refreshed T-407/T-408 reports/specs and created T-409 source/report/spec. No main workflow, node, Agent prompt, caller/child, Sheet, CRM, Qdrant, gateway, Product Indexer, or sender was changed or run.
+- Next gate: current-draft read-only verification; if the archived T-406 gap is still present, port the T-407/T-408/T-409 suite into a separate inactive/unpublished no-I/O n8n harness. Current-draft parity remains blocked.
+
