@@ -3773,3 +3773,15 @@ Product Indexer review:
 - Stored source/report/spec 69. This is scoped contract runtime only, not live webhook testing. No Product Indexer, main workflow, webhook, HTTP gateway, Qdrant, Google Sheets, CRM or sender was executed or changed.
 - Next: build an active-based graph candidate to wire the tested server-side route policy to each live route without I/O, resolve generic ingestion caller/auth + duplicate webhook path, keep draft unpublished, then continue physical schema/identity gates.
 
+
+
+## Continuation session — T-418 route filter hardening and T-419 Switch branch isolation (2026-10-27)
+
+- T-417 candidate workflow `7AhfVC7Cow8n818j` was re-read at version `45eff5e3-870a-4bfd-aa4d-a9c9ff00234d`, inactive/unpublished, 4 nodes. Initial routes: Exec 3342 product 8/8, Exec 3344 service 7/7.
+- Patched only the inactive T-417 candidate Code nodes after read-back; added Persian/Arabic-Indic ID normalization, conflicting ID-alias rejection, unknown field/object exact filter rejection, numeric and range value validation. Read-back version `e573275d-b4bb-4ef0-bb75-df5cdd294fca`, still 4 nodes/inactive/unpublished/no credentials/I/O.
+- Accepted T-418 Exec 3363: 18/18 product cases PASS; Exec 3364: 15/15 service cases PASS; total 33/33. No live webhook, active Indexer, HTTP, embeddings or Qdrant.
+- Created T-419 workflow `8WR2MqkOp6LEfZ1j`, version `2faa38bb-649c-419d-aad3-0738f3d7e0e2`, nine nodes; added real n8n Switch and two Code-only sentinels, explicit synthetic index probe; read-back confirmed connections complete, inactive/unpublished, zero credentials, zero I/O nodes.
+- Accepted T-419 Exec 3370 (product valid search + attempted index + wrong domain): only valid product reached Search Path Sentinel; blocked cases stopped before Switch; Index Block Sentinel did not execute. Exec 3371 did same for service. Exec 3372 explicit synthetic index probe reached only Index Block Sentinel with `indexWriteExecuted=false`, `qdrantWrite=false`, `externalIO=false`. All 3 executions succeeded, 7/7 scenario checks PASS.
+- Added T-419 spec 72, structured report and exact source snapshot; added T-418 spec 71/report and linked the T-417 topology baseline spec 70 to follow-on hardening.
+- Main `bale_crm 2`, active Product Indexer and Qdrant were not run or changed. Release still blocked by unauthenticated candidate webhook contract, live Indexer active/draft divergence, DATA-008/ID-001 physical sheet mapping, request-part integration, broad answer gates, sender/receipt, memory/persistence and numeric performance/cost approval.
+
