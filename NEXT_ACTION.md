@@ -1,3 +1,14 @@
+## اقدام بعدی فوری — بعد از T-417 (2026-10-27)
+
+T-417 گراف مستقل route validator را با **۱۵/۱۵ مورد و ۳۰/۳۰ assertion PASS** ثابت کرد (product: اجرای 3342، ۸/۸؛ service: اجرای 3344، ۷/۷). دو مسیر webhook فقط candidate هستند؛ گراف ۴ نودی inactive/unpublished است و هیچ I/O ندارد.
+
+1. **گام فنی بعدی:** یک candidate کامل‌تر بساز که دو route ثابت product/service را به validator و سپس به یک Switch واقعی هم‌شکلِ Switch فعلی متصل کند؛ شاخهٔ search فقط به sentinel درون‌حافظه‌ای برسد و شاخهٔ index فقط block sentinel داشته باشد. با اجرای pinned data ثابت کن هر دو route فقط شاخهٔ search را طی می‌کنند و index sentinel اجرا نمی‌شود. هنوز Qdrant/HTTP یا loader فعال را وارد نکن.
+2. سپس active-based candidate را با نسخهٔ فعلی Product Indexer مقایسه کن و diff همهٔ connectionها را ثبت کن؛ draft ۱۵ نودی موجود را wholesale منتشر نکن.
+3. مسیر generic UUID ingestion را تا تعیین caller، auth سمت سرور و allowlist منبع باز نکن؛ همین path در Service Indexer غیرفعال هم هست.
+4. DATA-008/ID-001 به دلیل credential شیت هنوز مسدود است؛ سپس request-part integration، Gate 10/12، R-276/R-278، response E2E، sender/receipt، persistence/memory و بودجه‌های عددی را ادامه بده.
+
+---
+
 ## اقدام بعدی فوری — بعد از T-416N (2026-10-27)
 
 T-416N در n8n ایزوله با Execution 3329 پاس شد: **۱۴/۱۴ مورد و ۲۸/۲۸ assertion**. این به معنای تست live endpoint نیست؛ policy/route در harness به‌صورت server-side ورودی داده شده بود.
