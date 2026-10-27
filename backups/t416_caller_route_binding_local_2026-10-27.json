@@ -1,0 +1,328 @@
+{
+  "test_id": "T-416",
+  "status": "PASS_SCOPED_LOCAL_SYNTHETIC_CALLER_ROUTE_BINDING",
+  "cases_total": 19,
+  "cases_passed": 19,
+  "cases_failed": 0,
+  "assertions_total": 38,
+  "assertions_passed": 38,
+  "assertions_failed": 0,
+  "route_config": {
+    "product": {
+      "kind": "search",
+      "domain": "product",
+      "collection": "products"
+    },
+    "service": {
+      "kind": "search",
+      "domain": "service",
+      "collection": "services"
+    },
+    "ingest": {
+      "kind": "ingest",
+      "domain": "product",
+      "collection": "products",
+      "sources": [
+        "SYNTH-SOURCE-01"
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "P01_product_lookup_caller_payload",
+      "passed": true,
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "reason": null,
+        "domain": "product",
+        "collection": "products",
+        "operation": "search",
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P02_product_route_rejects_service_domain",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "domain_mismatch",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P03_product_route_rejects_collection_override",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "collection_override",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P04_product_route_ignores_payload_route_key",
+      "passed": true,
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "reason": null,
+        "domain": "product",
+        "collection": "products",
+        "operation": "search",
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P05_product_route_missing_mode",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "search_mode_required",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P06_product_route_blocks_index",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "search_mode_required",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P07_mode_operation_conflict",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "mode_conflict",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P08_query_required",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "query_required",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P09_persian_id_filter",
+      "passed": true,
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "reason": null,
+        "domain": "product",
+        "collection": "products",
+        "operation": "search",
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "P10_arabic_indic_id_filter",
+      "passed": true,
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "reason": null,
+        "domain": "product",
+        "collection": "products",
+        "operation": "search",
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "S01_service_lookup_caller_payload",
+      "passed": true,
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "reason": null,
+        "domain": "service",
+        "collection": "services",
+        "operation": "search",
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "S02_service_route_rejects_product_domain",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "domain_mismatch",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "S03_service_route_blocks_index",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "search_mode_required",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "S04_service_route_ignores_payload_route_key",
+      "passed": true,
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "reason": null,
+        "domain": "service",
+        "collection": "services",
+        "operation": "search",
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "I01_ingestion_requires_explicit_mode",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "explicit_index_mode_required",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "I02_payload_cannot_self_authorize",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "trusted_server_auth_required",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "I03_bad_trusted_source",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "source_not_approved",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "I04_ingest_domain_mismatch",
+      "passed": true,
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "reason": "ingest_domain_mismatch",
+        "domain": null,
+        "collection": null,
+        "operation": null,
+        "record_id": null,
+        "qdrantWrite": false
+      }
+    },
+    {
+      "id": "I05_authorized_ingestion_envelope_only",
+      "passed": true,
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "reason": null,
+        "domain": "product",
+        "collection": "products",
+        "operation": "index",
+        "record_id": 123,
+        "qdrantWrite": false
+      }
+    }
+  ],
+  "safety": {
+    "externalIO": false,
+    "realHTTP": false,
+    "qdrantWrite": false,
+    "liveWebhookCalled": false,
+    "liveIndexerExecuted": false,
+    "productionData": false
+  },
+  "limitations": [
+    "Pure synthetic JavaScript execution only, not n8n runtime evidence.",
+    "Server route key and auth context are harness inputs, not trusted fields accepted from the caller body.",
+    "The authorized ingestion source is synthetic only; no real source or credential is approved.",
+    "A separate n8n harness creation attempt failed SDK parsing before workflow creation; no workflow was created or changed."
+  ],
+  "date": "2026-10-27",
+  "method": "Pure JavaScript synthetic contract execution via new Function; no n8n node/workflow was executed.",
+  "source_artifact": "tests/t416_caller_route_binding_candidate.js",
+  "caller_contract_sources": {
+    "product_lookup": {
+      "workflow_id": "Sos2bwKzNFh1Bnoq",
+      "endpoint": "/webhook/product-search",
+      "body": "mode=search, query, filters, user_id, inherited lookup_type; no domain/collection"
+    },
+    "service_lookup": {
+      "workflow_id": "gONgzHHGqdCHDDge",
+      "endpoint": "/webhook/service-search",
+      "body": "mode=search, domain=service, query, filters, user_id, lookup_type=service_search"
+    }
+  },
+  "release_boundary": "Candidate-only. Active Indexer, its divergent draft, main workflow, and all external services remain unchanged."
+}
