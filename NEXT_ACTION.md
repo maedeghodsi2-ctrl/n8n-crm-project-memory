@@ -1,3 +1,13 @@
+
+
+## اولویت اجرایی پس از reconciliation — Roadmap کل تکمیل سیستم (2026-10-27)
+
+مرجع گلوگاه‌ها و معیارهای پایان سیستم: [SYSTEM_COMPLETION_ROADMAP_2026-10-27.md](SYSTEM_COMPLETION_ROADMAP_2026-10-27.md).
+
+**اولین اقدام live بعد از بازگشت read-only access، T-380 است**؛ زیرا رگرسیون Guard بعد از T-379 هنوز NOT STARTED است و Gate 10 طبق آخرین ledger رسمی PARTIAL مانده. پیش از آن فقط state/versions/harness fixture/current history خوانده و با snapshot ثبت‌شده تطبیق داده شود. سپس در صورت انطباق، T-380 فقط در harness مصنوعی موجود اجرا و cleanup/read-back شود.
+
+بعد از T-380، زنجیرهٔ T-407/T-408/T-409 در harness جدا، inactive/unpublished و بدون I/O در n8n اجرا شود. این سه تست محلی pass شده‌اند اما هنوز runtime n8n محسوب نمی‌شوند. هیچ main graph edit تا تأیید current-draft parity و PASS ایزوله مجاز نیست.
+
 ## اقدام بعدی — آزمون زنجیرهٔ T-407/T-408 در n8n ایزوله پس از بازگشت read-only access (2026-10-27)
 
 **آماده‌شده و پاس‌شده در مدل محلی مصنوعی:**
