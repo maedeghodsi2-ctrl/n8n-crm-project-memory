@@ -1,3 +1,13 @@
+## T-415 — Product Indexer route topology and caller-contract audit (PASS_SCOPED_READ_ONLY_ROUTE_TOPOLOGY_AUDIT; 2026-10-27)
+
+- Active Indexer has three POST webhook routes; all connect directly to the shared loader with no route guard in the active version.
+- The known main-workflow children call product-search and service-search. Product Lookup forwards caller `lookup_type` without a domain field; active loader can use it to choose service vs product when domain is missing. Service Lookup sets `domain=service` explicitly.
+- The inactive Service Indexer shares the generic UUID webhook path with active Product Indexer. Keep it inactive until route uniqueness and ingestion contract are resolved.
+- Two attempts to create a separate n8n T-415 harness failed SDK parsing before any workflow was created. T-415 is static/read-only evidence; T-414 remains the latest accepted route-policy runtime candidate.
+- Evidence: [spec 67](phase-specification/67_T415_INDEXER_ROUTE_TOPOLOGY_AUDIT_2026-10-27.md), [report](backups/t415_indexer_route_topology_audit_2026-10-27.json).
+
+---
+
 ## DATA-008 — Header inventory attempt blocked (2026-10-27)
 
 - Read-only sheet resource lookup attempted for Bale_CRM_Test; Google Sheets account requires reconnection and Google Sheets account 2 has no access token. The call returned no tab metadata; no cell values were read and no sheet was changed.
