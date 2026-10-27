@@ -1,3 +1,11 @@
+## DATA-008 — Header inventory attempt blocked (2026-10-27)
+
+- Read-only sheet resource lookup attempted for Bale_CRM_Test; Google Sheets account requires reconnection and Google Sheets account 2 has no access token. The call returned no tab metadata; no cell values were read and no sheet was changed.
+- Exact physical Customer_State duplicate headers and CRM_Final/V2_Legacy_CRM_Final comparison remain **NOT VERIFIED**. The synthetic V2 fixture does not substitute for physical schema evidence.
+- Resume using [26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md](phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md) only with a read-only authorized path. No customer row values should be included in the evidence.
+
+---
+
 ## T-414 — Indexer Route-Policy Candidate (PASS_SCOPED_N8N_NO_IO_INDEXER_ROUTE_POLICY_CANDIDATE; 2026-10-27)
 
 - **Execution 3284: 18/18 cases PASS; 36/36 assertions PASS** in a separate 2-node Code-only n8n harness.
