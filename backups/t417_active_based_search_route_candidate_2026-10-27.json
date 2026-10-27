@@ -46,21 +46,23 @@
       "id": "3363",
       "status": "success",
       "mode": "manual",
-      "started_at": "2026-10-27T21:04:25Z",
+      "started_at": "2026-10-27T21:10:13.016Z",
       "route": "product",
       "cases_total": 18,
       "cases_passed": 18,
-      "cases_failed": 0
+      "cases_failed": 0,
+      "stopped_at": "2026-10-27T21:10:16.593Z"
     },
     {
       "id": "3364",
       "status": "success",
       "mode": "manual",
-      "started_at": "2026-10-27T21:04:42Z",
+      "started_at": "2026-10-27T21:10:43.696Z",
       "route": "service",
       "cases_total": 15,
       "cases_passed": 15,
-      "cases_failed": 0
+      "cases_failed": 0,
+      "stopped_at": "2026-10-27T21:10:46.872Z"
     }
   ],
   "results": {
