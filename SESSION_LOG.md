@@ -3690,3 +3690,15 @@ Product Indexer review:
 - Remaining full-project blockers/status are summarized in the completion roadmap: DATA-008 / DATA-002/006/007 / DATA-010 / ID-001 / SCOPE-001, R-276 partial, R-278 blocked, Product Indexer active/draft safety, complete Writer/Guard acceptance, sender/delivery receipt, persistence/memory write-back, and numeric token/latency/cost budgets.
 - This entry corrects the initial stale status note in this session. No workflow, Sheet, data source, Qdrant, Indexer, caller, or sender was changed or executed.
 
+
+
+## Continuation session — T-410 V2 synthetic fixture pack audit (2026-10-27)
+
+- Materialized and inspected the Library workbook `CRM_Test_Data_Pack_V2.xlsx` version 1 with `artifact_tool`; SHA-256 `316fc979aaa30bded22ea6f4b6bec0e13c5ad0afea898f9cec4b3d60f6303fa3`. The workbook itself was not modified.
+- Created T-410 specification 62 and structured report `backups/t410_v2_fixture_pack_audit_2026-10-27.json`.
+- Result: **96/96 fixture-contract checks PASS** across 18 adapter fixtures and **131/131 structural/data-integrity checks PASS** across the 13 V2 tabs. All reviewed fixture JSON and expected status/context/current-inbound/recent-turn constraints were consistent under the tested rules.
+- Open review: 32 rows (24 conversation-log + 8 customer-state) combine `Response_Status=prepared` with `Delivery_Status=confirmed`. This is not auto-labelled a failure because Response_Status semantics are not approved; define whether it is preparation-only or a lifecycle status before integration acceptance.
+- Open identity constraint: the legacy 49-column fixture has no Business_ID and repeats `User_ID=777001` across A001/B002; without external trusted scope binding, a legacy flat row cannot identify a tenant and must fail closed.
+- Re-tried n8n read-only calls for current workflow details, workflow search, and execution history; they failed internally. No main/harness workflow was changed or executed, and no sheet, CRM, Qdrant/Indexer, gateway, caller, sender or send path was touched.
+- Next: regain read-only n8n observability, reconcile current versions before any workflow change, then test T-407/T-408/T-409 in a separate inactive/unpublished no-I/O harness only if current accepted evidence is absent. Resolve lifecycle semantics and DATA-008/ID-001/source mapping before advancing customer context integration.
+
