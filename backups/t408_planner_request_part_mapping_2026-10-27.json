@@ -2,7 +2,7 @@
   "suite": "T-408 Planner-to-Request-Part Mapper Candidate (Synthetic Only)",
   "test_id": "T-408",
   "evidence_status": "PASS_SCOPED_LOCAL_SYNTHETIC_PLANNER_MAPPING",
-  "run_scope": "isolated JavaScript model; synthetic config/planner/tasks only; no n8n, LLM, network, live workflow or external I/O",
+  "run_scope": "isolated JavaScript model; synthetic config/planner/tasks only; no n8n, LLM, network, live workflow, or external I/O",
   "production_integration_claim": false,
   "cases_total": 18,
   "cases_passed": 18,
@@ -64,7 +64,9 @@
             "task_id": "task-001",
             "request_assignment_ids": [
               "assign-001"
-            ]
+            ],
+            "request_link_status": "mapped",
+            "user_requested": true
           }
         ],
         "final_context": {
@@ -89,7 +91,9 @@
               "task_id": "task-001",
               "request_assignment_ids": [
                 "assign-001"
-              ]
+              ],
+              "request_link_status": "mapped",
+              "user_requested": true
             }
           ]
         }
@@ -146,7 +150,9 @@
             "task_id": "task-001",
             "request_assignment_ids": [
               "assign-001"
-            ]
+            ],
+            "request_link_status": "mapped",
+            "user_requested": true
           }
         ],
         "final_context": {
@@ -180,7 +186,9 @@
               "task_id": "task-001",
               "request_assignment_ids": [
                 "assign-001"
-              ]
+              ],
+              "request_link_status": "mapped",
+              "user_requested": true
             }
           ]
         }
@@ -246,7 +254,9 @@
             "task_id": "task-001",
             "request_assignment_ids": [
               "assign-001"
-            ]
+            ],
+            "request_link_status": "mapped",
+            "user_requested": true
           },
           {
             "domain": "service",
@@ -257,7 +267,9 @@
             "task_id": "task-002",
             "request_assignment_ids": [
               "assign-002"
-            ]
+            ],
+            "request_link_status": "mapped",
+            "user_requested": true
           }
         ],
         "final_context": {
@@ -291,7 +303,9 @@
               "task_id": "task-001",
               "request_assignment_ids": [
                 "assign-001"
-              ]
+              ],
+              "request_link_status": "mapped",
+              "user_requested": true
             },
             {
               "domain": "service",
@@ -302,7 +316,9 @@
               "task_id": "task-002",
               "request_assignment_ids": [
                 "assign-002"
-              ]
+              ],
+              "request_link_status": "mapped",
+              "user_requested": true
             }
           ]
         }
@@ -351,7 +367,9 @@
             "task_id": "task-001",
             "request_assignment_ids": [
               "assign-001"
-            ]
+            ],
+            "request_link_status": "mapped",
+            "user_requested": true
           },
           {
             "domain": "service",
@@ -360,7 +378,9 @@
             "mission": "related service",
             "filters": {},
             "task_id": "task-002",
-            "request_assignment_ids": []
+            "request_assignment_ids": [],
+            "request_link_status": "unrequested_enrichment",
+            "user_requested": false
           }
         ],
         "final_context": {
@@ -385,7 +405,9 @@
               "task_id": "task-001",
               "request_assignment_ids": [
                 "assign-001"
-              ]
+              ],
+              "request_link_status": "mapped",
+              "user_requested": true
             },
             {
               "domain": "service",
@@ -394,7 +416,9 @@
               "mission": "related service",
               "filters": {},
               "task_id": "task-002",
-              "request_assignment_ids": []
+              "request_assignment_ids": [],
+              "request_link_status": "unrequested_enrichment",
+              "user_requested": false
             }
           ]
         }
@@ -441,7 +465,9 @@
             "task_id": "task-001",
             "request_assignment_ids": [
               "assign-001"
-            ]
+            ],
+            "request_link_status": "mapped",
+            "user_requested": true
           }
         ],
         "final_context": {
@@ -466,7 +492,9 @@
               "task_id": "task-001",
               "request_assignment_ids": [
                 "assign-001"
-              ]
+              ],
+              "request_link_status": "mapped",
+              "user_requested": true
             }
           ]
         }
@@ -686,7 +714,9 @@
             "task_id": "task-001",
             "request_assignment_ids": [
               "assign-001"
-            ]
+            ],
+            "request_link_status": "mapped",
+            "user_requested": true
           }
         ],
         "final_context": {
@@ -711,13 +741,16 @@
               "task_id": "task-001",
               "request_assignment_ids": [
                 "assign-001"
-              ]
+              ],
+              "request_link_status": "mapped",
+              "user_requested": true
             }
           ]
         }
       }
     }
   ],
+  "failures": [],
   "limitations": [
     "request assignments with requested_parts and supported_fact_keys are proposed fields, not current production fields.",
     "No natural-language extraction or LLM behavior was tested.",
@@ -725,6 +758,7 @@
   ],
   "source": {
     "path": "tests/t408_planner_to_request_part_mapper_candidate.js",
-    "chars": 11220
+    "blob_sha": "ef0574aa03f8404900945788836658f750409a9e",
+    "source_chars": 11649
   }
 }
