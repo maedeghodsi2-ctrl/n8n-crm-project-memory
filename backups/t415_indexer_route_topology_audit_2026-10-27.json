@@ -1,0 +1,121 @@
+{
+  "test_id": "T-415",
+  "title": "Product Indexer active/draft webhook-route topology audit",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_READ_ONLY_ROUTE_TOPOLOGY_AUDIT",
+  "active_version": {
+    "workflow_id": "HWl3w4iMas70Owsq",
+    "name": "Product Indexer",
+    "active": true,
+    "version_id": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+    "node_count": 13,
+    "routes": [
+      {
+        "node": "Webhook",
+        "method": "POST",
+        "path": "041989bd-549c-4673-a845-88b9c12f4a87",
+        "configured_auth_parameter": false,
+        "direct_to": "Default Data Loader1"
+      },
+      {
+        "node": "Product Search Webhook",
+        "method": "POST",
+        "path": "product-search",
+        "configured_auth_parameter": false,
+        "direct_to": "Default Data Loader1",
+        "validation_node": false
+      },
+      {
+        "node": "Service Search Webhook",
+        "method": "POST",
+        "path": "service-search",
+        "configured_auth_parameter": false,
+        "direct_to": "Default Data Loader1",
+        "validation_node": false
+      }
+    ],
+    "loader_mode_logic": "const mode = String(p.mode || p.operation || 'index').trim().toLowerCase(); if mode==='search' build search envelope; otherwise loader continues in product index branch except errors thrown by search/domain/query validation.",
+    "switch": {
+      "search_output": "HTTP Qdrant Product Search",
+      "index_output": "HTTP Qdrant1"
+    },
+    "search_http": {
+      "method": "POST",
+      "url": "dynamic collection: /collections/($json.collection || 'products')/points/search"
+    },
+    "upsert_http": {
+      "method": "PUT",
+      "url": "http://host.docker.internal:6333/collections/products/points"
+    },
+    "manual_path": [
+      "When clicking ‘Execute workflow’",
+      "HTTP Request",
+      "Get row(s) in sheet"
+    ],
+    "manual_path_finding": "The saved active graph has no edge from Get row(s) in sheet back to Default Data Loader1, so this path ends at the sheet-read node in the inspected graph."
+  },
+  "draft_version": {
+    "version_id": "72c9deb5-fc0b-44de-b9d5-60c51aa0511d",
+    "node_count": 15,
+    "added_nodes": [
+      "Validate Product Search Request",
+      "Validate Service Search Request"
+    ],
+    "route_effects": [
+      "Product Search Webhook passes through Validate Product Search Request before Default Data Loader1.",
+      "Service Search Webhook passes through Validate Service Search Request before Default Data Loader1.",
+      "Generic Webhook remains connected directly to Default Data Loader1.",
+      "Default Data Loader1 rejects missing/invalid/conflicting mode and normalizes Persian/Arabic-Indic numeric IDs.",
+      "HTTP Qdrant1 has a dynamic collection URL and service-aware payload/upsert body unlike the active version."
+    ]
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "critical",
+      "finding": "The active shared loader defaults absent mode/operation to index; an unsupported mode such as lookup also falls into the index branch.",
+      "evidence": "Exact active loader source and T-413 pure-transform test."
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "finding": "Both active query webhook paths feed directly into the shared loader without a route validator; public search routes therefore do not enforce server-bound search-only policy at the first node.",
+      "evidence": "Current active graph connections."
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "finding": "The saved webhook nodes show no auth setting in node parameters. External proxy/network restrictions were not inspected, so actual reachability is not asserted.",
+      "evidence": "Current active node parameters."
+    },
+    {
+      "id": "F4",
+      "severity": "high",
+      "finding": "Publishing the current draft wholesale would alter ingestion/upsert behavior as well as add route validators; the upsert URL/body differs from active.",
+      "evidence": "Active vs draft HTTP Qdrant1 configuration."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "finding": "The active manual-trigger path ends at Google Sheets row-read in the saved graph; there is no graph edge from that node back to the loader.",
+      "evidence": "Current active graph edge list."
+    }
+  ],
+  "safety": {
+    "main_workflow_modified": false,
+    "product_indexer_modified": false,
+    "active_or_draft_executed": false,
+    "webhook_invoked": false,
+    "google_sheets_read": false,
+    "qdrant_read_or_write": false,
+    "external_io": false,
+    "candidate_harness_created": false,
+    "candidate_harness_creation_note": "Two attempts to create a separate T-415 harness failed SDK parsing before any workflow was created; no workflow was changed."
+  },
+  "next_required": [
+    "Do not publish current draft wholesale.",
+    "Confirm intended caller/contract for the generic Webhook and a trusted server-side auth/source allowlist before preserving ingestion.",
+    "Build an active-based isolated route candidate: fixed product/service search policies, no index path reachable from query routes, ingestion policy only for an approved source and explicit mode=index.",
+    "Test route bindings and fail-closed behavior without HTTP/Qdrant, then compare the complete candidate connections against the current active version before any authorized release decision."
+  ]
+}
