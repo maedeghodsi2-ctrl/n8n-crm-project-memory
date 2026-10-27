@@ -1,3 +1,11 @@
+## Latest checkpoint — T-414 route-policy candidate PASS; active Indexer fix still pending (2026-10-27)
+
+- **T-414 / n8n Execution 3284 PASS:** 18/18 route-policy cases and 36/36 assertions passed in a separate two-node Code-only harness. It blocks missing/invalid/conflicting search modes, caller domain/collection overrides, index operation on search routes and invalid filters; normalizes Persian/Arabic-Indic numeric IDs; and requires a server-side approved-source policy for the separate ingestion contract. Post-run read-back: inactive/unpublished, no credentials or I/O nodes. Evidence: [spec 66](phase-specification/66_T414_INDEXER_ROUTE_POLICY_CANDIDATE_2026-10-27.md), [report](backups/t414_indexer_route_policy_execution3284_2026-10-27.json).
+- **T-413 remains the active/draft source audit:** active Product Indexer still defaults missing/unknown mode to the index branch; active version 38f32a65-5c5e-456c-b565-893d197fc7e6 differs from draft 72c9deb5-fc0b-44de-b9d5-60c51aa0511d. Do not publish the divergent draft wholesale. T-414 is a behavior candidate, not a fix to active.
+- Historical Execution 3267 remains an audit finding: active operation=index, Product_ID 987654 went through HTTP Qdrant1 PUT with status success; no independent remote read-after-write proof was returned. Nothing was written to Qdrant in the current continuation.
+- The current bale_crm 2 workflow is still inactive/unpublished and unchanged; T-412 is PASS-scoped candidate evidence only. T-406 confirms no stable request-part ledger in the current saved draft.
+- **Release status: NOT READY.** Next: prepare an active-based Indexer candidate and prove its webhook connections without Qdrant I/O; then prepare an additive request-part integration candidate; resolve DATA-008/physical source mapping, ID-001, DATA-010, CFG-001/SCOPE-001; finish broad Gate 10/12, R-276/R-278, end-to-end Writer/Guard, sender/receipt, persistence/memory and numeric performance/cost budgets.
+
 ## Latest checkpoint — T-412 n8n PASS; T-413 confirms active Indexer release blocker (2026-10-27)
 
 - **Main `bale_crm 2` read-only state reconciled:** ID `5JoiNHqrA5YFLnYS`, draft version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, updated `2026-10-23T11:54:52.041Z`, 72 nodes, `active=false`, `activeVersionId=null`. No main workflow execution or mutation was performed in this continuation.
