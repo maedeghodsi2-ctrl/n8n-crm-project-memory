@@ -1,3 +1,14 @@
+## اقدام بعدی فوری — پس از T-411، ورود به گیت runtime و هویت فیزیکی (2026-10-27)
+
+T-411 در مدل محلی synthetic با **21/21 case و 42/42 assertion PASS** ثبت شد؛ مرجع [spec 63](phase-specification/63_T411_IDENTITY_BRIDGE_FAIL_CLOSED_CONTRACT_2026-10-27.md). این تست فقط قرارداد full-composite identity را پوشش می‌دهد؛ V2_Identity_Map منبع فیزیکی approved نیست و فیلد candidate به نام scope_source=trusted_workflow_config در current main graph تأیید نشده است.
+
+1. **G0 هنوز BLOCKED است:** وضعیت فعلی main workflow، harnessها، Product Indexer و execution history را فقط‌خواندنی از n8n بخوان. در این نشست فراخوانی‌های مربوط خطای داخلی دادند؛ نسخه‌های قدیمی checkpoint را وضعیت زنده فرض نکن.
+2. پس از بازگشت read-only access، اختلاف نسخه/ساختار را ثبت کن و در صورت نبود runtime evidence جدید، T-407/T-408/T-409 را در harness جدا، inactive/unpublished و no-I/O اجرا کن.
+3. **ID-001 / DATA-008:** منبع فیزیکی identity، scope معتبر Business_ID، Customer_ID کانونیکال و هدرهای تکراری Customer_State باید تأیید شوند. شناسهٔ platform یا User_ID به‌تنهایی کافی نیست؛ legacy row مبهم باید رد شود.
+4. بعد از گیت‌های بالا، به Gate 10/12 و R-276/R-278 و سپس پاسخ انتهابه‌انتها، رسید تحویل، persistence/memory، بودجه‌های عددی و release approval طبق roadmap ادامه بده. بدون evidence و اجازهٔ صریح هیچ main-graph edit، publish، send یا external write انجام نشود.
+
+---
+
 ## اقدام بعدی فوری — ثبت T-410 و کنترل‌های باقیمانده (2026-10-27)
 
 T-410 audit فقط بستهٔ synthetic را بررسی کرد: 96/96 کنترل fixture و 131/131 کنترل ساختاری PASS؛ 32 ترکیب `Response_Status=prepared` و `Delivery_Status=confirmed` با پیش‌نویس DATA-010 سازگار است، چون وضعیت آماده‌سازی به‌تنهایی اثبات تحویل نیست و تحویل با رسید جداگانه پشتیبانی می‌شود. ابهام legacy identity برای `User_ID=777001` تا زمان scope binding همچنان fail-closed می‌ماند. مرجع: [spec 62](phase-specification/62_T410_V2_FIXTURE_PACK_AUDIT_2026-10-27.md) و [report](backups/t410_v2_fixture_pack_audit_2026-10-27.json).
