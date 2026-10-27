@@ -1,0 +1,252 @@
+{
+  "test_id": "T-419",
+  "title": "Search-vs-index Switch path isolation with in-memory sentinels",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_N8N_NO_IO_SEARCH_INDEX_SWITCH",
+  "workflow": {
+    "id": "8WR2MqkOp6LEfZ1j",
+    "name": "CRM T-419 Search vs Index Switch Sentinel — No I/O",
+    "version_id": "2faa38bb-649c-419d-aad3-0738f3d7e0e2",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 9,
+    "nodes": [
+      {
+        "name": "Product Search Route — Candidate",
+        "type": "n8n-nodes-base.webhook",
+        "credentials": []
+      },
+      {
+        "name": "Bind Product Search Policy",
+        "type": "n8n-nodes-base.code",
+        "credentials": []
+      },
+      {
+        "name": "Service Search Route — Candidate",
+        "type": "n8n-nodes-base.webhook",
+        "credentials": []
+      },
+      {
+        "name": "Bind Service Search Policy",
+        "type": "n8n-nodes-base.code",
+        "credentials": []
+      },
+      {
+        "name": "Manual Test Trigger — Synthetic Index Probe",
+        "type": "n8n-nodes-base.manualTrigger",
+        "credentials": []
+      },
+      {
+        "name": "Build Synthetic Index Probe",
+        "type": "n8n-nodes-base.code",
+        "credentials": []
+      },
+      {
+        "name": "Operation Switch — Search vs Index (Sentinel Only)",
+        "type": "n8n-nodes-base.switch",
+        "credentials": []
+      },
+      {
+        "name": "Search Path Sentinel — In-Memory",
+        "type": "n8n-nodes-base.code",
+        "credentials": []
+      },
+      {
+        "name": "Index Path Block Sentinel — In-Memory",
+        "type": "n8n-nodes-base.code",
+        "credentials": []
+      }
+    ],
+    "connections": {
+      "Product Search Route — Candidate": {
+        "main": [
+          [
+            {
+              "node": "Bind Product Search Policy",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Service Search Route — Candidate": {
+        "main": [
+          [
+            {
+              "node": "Bind Service Search Policy",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bind Product Search Policy": {
+        "main": [
+          [
+            {
+              "node": "Operation Switch — Search vs Index (Sentinel Only)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bind Service Search Policy": {
+        "main": [
+          [
+            {
+              "node": "Operation Switch — Search vs Index (Sentinel Only)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Manual Test Trigger — Synthetic Index Probe": {
+        "main": [
+          [
+            {
+              "node": "Build Synthetic Index Probe",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Synthetic Index Probe": {
+        "main": [
+          [
+            {
+              "node": "Operation Switch — Search vs Index (Sentinel Only)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Operation Switch — Search vs Index (Sentinel Only)": {
+        "main": [
+          [
+            {
+              "node": "Search Path Sentinel — In-Memory",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Index Path Block Sentinel — In-Memory",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "external_io_nodes": []
+  },
+  "executions": [
+    {
+      "id": "3370",
+      "status": "success",
+      "mode": "manual",
+      "started_at": "2026-10-27T21:22:33.945Z",
+      "stopped_at": "2026-10-27T21:22:34.328Z",
+      "scenario": "Product route: valid search + attempted index + wrong domain",
+      "checks": [
+        {
+          "case": "P_VALID_SEARCH",
+          "pass": true,
+          "observed": "Search Path Sentinel only",
+          "details": "operation=search, domain=product, collection=products, test_sentinel=search_branch_only, indexBranchReached=false, qdrantWrite=false"
+        },
+        {
+          "case": "P_INDEX_ON_SEARCH",
+          "pass": true,
+          "observed": "blocked before Switch",
+          "reason": "search_only_route"
+        },
+        {
+          "case": "P_WRONG_DOMAIN",
+          "pass": true,
+          "observed": "blocked before Switch",
+          "reason": "domain_mismatch"
+        }
+      ]
+    },
+    {
+      "id": "3371",
+      "status": "success",
+      "mode": "manual",
+      "started_at": "2026-10-27T21:22:42.442Z",
+      "stopped_at": "2026-10-27T21:22:42.510Z",
+      "scenario": "Service route: valid search + attempted index + wrong domain",
+      "checks": [
+        {
+          "case": "S_VALID_SEARCH",
+          "pass": true,
+          "observed": "Search Path Sentinel only",
+          "details": "operation=search, domain=service, collection=services, test_sentinel=search_branch_only, indexBranchReached=false, qdrantWrite=false"
+        },
+        {
+          "case": "S_INDEX_ON_SEARCH",
+          "pass": true,
+          "observed": "blocked before Switch",
+          "reason": "search_only_route"
+        },
+        {
+          "case": "S_WRONG_DOMAIN",
+          "pass": true,
+          "observed": "blocked before Switch",
+          "reason": "domain_mismatch"
+        }
+      ]
+    },
+    {
+      "id": "3372",
+      "status": "success",
+      "mode": "manual",
+      "started_at": "2026-10-27T21:22:48.823Z",
+      "stopped_at": "2026-10-27T21:22:49.024Z",
+      "scenario": "Synthetic explicit index probe",
+      "checks": [
+        {
+          "case": "I_INDEX_BRANCH_BLOCKS",
+          "pass": true,
+          "observed": "Index Path Block Sentinel only",
+          "reason": "index_branch_disabled_in_candidate",
+          "indexWriteExecuted": false,
+          "qdrantWrite": false,
+          "externalIO": false
+        }
+      ]
+    }
+  ],
+  "results": {
+    "executions_total": 3,
+    "executions_passed": 3,
+    "scenarios_total": 7,
+    "scenarios_passed": 7,
+    "scenarios_failed": 0
+  },
+  "safety": {
+    "product_indexer_executed": false,
+    "active_product_indexer_modified": false,
+    "main_bale_crm_2_modified": false,
+    "real_webhook_request": false,
+    "http_calls": false,
+    "embedding_calls": false,
+    "qdrant_writes": false,
+    "sheet_or_crm_writes": false,
+    "credentials_added": false,
+    "candidate_inactive_after_runs": true,
+    "external_io_nodes": 0
+  },
+  "limitations": [
+    "The candidate uses the exact hardened T-417 route validator source and a real n8n Switch, but the outputs are in-memory sentinels only.",
+    "It does not prove live retrieval result correctness or a Qdrant endpoint call; no HTTP/Qdrant/embedding node is present.",
+    "The candidate webhooks use authentication=none. Do not activate/publish until approved auth/source policy is implemented.",
+    "The active Product Indexer remains at version 38f32a65-5c5e-456c-b565-893d197fc7e6, separate from draft 72c9deb5-fc0b-44de-b9d5-60c51aa0511d. T-419 does not patch it."
+  ],
+  "next_gate": "Prepare an active-based processing candidate only after authentication and route policy review; then use a separate no-I/O sentinel or mock to prove the search route never connects to Qdrant upsert. Do not add the production Loader/HTTP/Qdrant path to this harness."
+}
