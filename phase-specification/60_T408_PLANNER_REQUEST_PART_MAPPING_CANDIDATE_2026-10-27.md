@@ -12,7 +12,7 @@
 ## Candidate behavior
 The mapper starts with explicit Planner assignments and explicit requested-part entries. It deterministically supplies turn-local assignment/part/task identifiers when omitted, links assignments to the single task for their configured domain, and preserves per-part `requested_fact_key` and `user_requested` semantics. Domain-specific allowed semantic fact keys are supplied by a proposed configuration contract `supported_fact_keys`; unsupported or unknown keys fail closed.
 
-A task in `optional_domains` without a corresponding explicit user request does not create a request part. It remains a diagnostic enrichment warning. If a request part exists in an optional domain, the part is still marked user-requested. This avoids conflating `task_role=optional` with “not requested”.
+A task in `optional_domains` without a corresponding explicit user request does not create a request part and is marked `request_link_status=unrequested_enrichment` plus `user_requested=false`. It remains a diagnostic enrichment warning and receives `request_link_status=unrequested_enrichment` plus `user_requested=false` so downstream lineage validation can distinguish it from a broken link. If a request part exists in an optional domain, the part is still marked user-requested. This avoids conflating `task_role=optional` with “not requested”.
 
 ## Cases covered
 - Current-style Planner assignment without a requested-parts list: block, do not guess.
@@ -22,6 +22,8 @@ A task in `optional_domains` without a corresponding explicit user request does 
 - Duplicate assignment/part IDs and domain/task ambiguity.
 - Missing task for an assignment, task-role mismatch, owner mismatch.
 - Deterministic ID assignment when source IDs are absent.
+
+The output shape is reconciled with T-407: mapped tasks carry `request_link_status=mapped` and `user_requested=true`; optional enrichment without a request assignment carries `unrequested_enrichment` and `false`. The chain-level regression is recorded in [T-409](61_T409_PLANNER_LINEAGE_CHAIN_2026-10-27.md).
 
 ## Limits
 This is a synthetic candidate only. In particular, `requested_parts` on Planner assignments and `supported_fact_keys` in domain configuration are **proposed contract fields**, not verified fields in the main workflow. The candidate does not test natural-language extraction, whether an LLM reliably creates these parts, field-level evidence sufficiency, or Response Strategy/Writer/Guard behavior. It assumes one task per selected domain, based on the archived 2026-10-14 Task Generator prompt; current-draft parity is not verified.
