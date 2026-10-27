@@ -4,8 +4,8 @@
   "evidence_status": "PASS_SCOPED_LOCAL_SYNTHETIC_LINEAGE_CONTRACT",
   "run_scope": "isolated JavaScript contract-model execution; synthetic data only; no n8n, LLM, live workflow, network, or external I/O",
   "production_integration_claim": false,
-  "cases_total": 16,
-  "cases_passed": 16,
+  "cases_total": 18,
+  "cases_passed": 18,
   "cases_failed": 0,
   "results": [
     {
@@ -177,8 +177,30 @@
         "diagnostics": []
       },
       "status": "PASS"
+    },
+    {
+      "case": "L17_explicit_unrequested_optional_enrichment_is_not_an_answer_part",
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "diagnostics": []
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "L18_empty_optional_link_without_explicit_enrichment_marker_blocks",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "ASSIGNMENT_NOT_LINKED_TO_TASK",
+          "TASK_ASSIGNMENT_LINKS_MISSING"
+        ]
+      },
+      "status": "PASS"
     }
   ],
+  "failures": [],
   "limitations": [
     "Schema/linkage only; no NLP requested-fact extraction or evidence sufficiency.",
     "Proposed fields are not confirmed production fields.",
@@ -186,7 +208,7 @@
   ],
   "source": {
     "path": "tests/t407_request_part_lineage_contract.js",
-    "blob_sha": "8eee0458738e88eb1bb39a880c4b5d4be6cad9f1",
-    "source_chars": 10843
+    "blob_sha": "b9b6139ed9924b6321389b32660822aae1f34f68",
+    "source_chars": 12510
   }
 }
