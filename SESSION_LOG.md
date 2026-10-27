@@ -3713,3 +3713,16 @@ Product Indexer review:
 - n8n read-only access still returns internal errors; T-411 is not n8n runtime evidence. No workflow, Sheet, CRM, Qdrant/Indexer, gateway, caller, sender or send path was executed or changed. ID-001 physical source remains unapproved.
 - Next: regain read-only n8n access; inspect the current saved draft/harness/Indexer before edits; if no newer accepted runtime proof exists, run T-407/T-408/T-409 in a separate inactive/unpublished no-I/O harness. Continue physical identity/header/source and release gates.
 
+
+
+## Continuation session — T-412 request-part n8n harness, current-draft confirmation, and T-413 Indexer safety audit (2026-10-27)
+
+- Fresh read-only n8n access recovered. Main `bale_crm 2` read-back: ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, updated 2026-10-23T11:54:52.041Z, 72 nodes, inactive/unpublished.
+- Confirmed T-406 gap against the actual current draft: Planner still emits assignment-level `request_assignments`; Task Generator output contract is `tasks/optional_domains`; Build Final Tasks does not preserve the assignment map; Knowledge Builder's task summary drops it and does not create stable request-part IDs/fact keys. Updated spec 58 status accordingly.
+- T-412 harness `2djHdiCAgo2X2xhc`, two Code-only nodes, inactive/unpublished, no credentials/I/O. Execution 3277 is excluded due to a too-specific diagnostic assertion. Corrected and reran **Execution 3278 PASS**: T-407 18/18, T-408 18/18, T-409 9/9, 45/45 candidate cases total and 4/4 additional integration checks. Post-run state re-read confirmed cleanup/inactive state.
+- T-413 executed the exact saved active and draft `Default Data Loader1` JS bodies as pure transformations against synthetic data: 8/8 cases, 16/16 assertions PASS. This is not an n8n workflow execution and used no external I/O.
+- Fresh Product Indexer read-back: active version `38f32a65-5c5e-456c-b565-893d197fc7e6`, 13 nodes; draft `72c9deb5-fc0b-44de-b9d5-60c51aa0511d`, 15 nodes and two draft-only query validators. Active code defaults missing mode to `index`, lets unsupported mode values fall into the index branch, and does not normalize Persian/Arabic-Indic record-ID filters. The draft rejects these unsafe modes and normalizes the digits; do not publish the divergent draft wholesale.
+- Historical Indexer Execution 3267 (2026-10-25) was inspected read-only: operation=index, product record ID 987654, Product Operation Switch then HTTP Qdrant1 PUT `/collections/products/points`; HTTP node status success. The returned runData does not provide an independent remote Qdrant read-after-write receipt. No new Indexer call or Qdrant operation was performed in this session.
+- Added T-412/T-413 specs and reports; T-406 spec updated to current-draft confirmed. Updated the roadmap/checkpoints without editing the main workflow or publishing the Indexer draft.
+- Remaining gates: active-based safe Indexer candidate + exact locale-ID tests; additive request-part ledger candidate integration review; DATA-008/identity/source mappings; broad Gate 10/12, R-276/R-278, response E2E, sender/receipt, persistence/memory, numeric budgets and release approval.
+
