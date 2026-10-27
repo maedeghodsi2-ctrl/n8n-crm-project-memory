@@ -127,5 +127,6 @@
     "Ingestion fixtures use a synthetic source ID and do not approve any real ingestion source or credential.",
     "An allowed candidate index envelope still produces qdrantWrite=false; no HTTP or Qdrant write is part of this harness."
   ],
-  "release_implication": "T-414 provides a runnable behavioral candidate for the active-loader safety patch, but does not resolve the live active/draft divergence or authorize publishing either version."
+  "release_implication": "T-414 provides a runnable behavioral candidate for the active-loader safety patch, but does not resolve the live active/draft divergence or authorize publishing either version.",
+  "source_artifact": "tests/t414_indexer_route_policy_candidate.js"
 }
