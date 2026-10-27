@@ -113,9 +113,71 @@
     "candidate_harness_creation_note": "Two attempts to create a separate T-415 harness failed SDK parsing before any workflow was created; no workflow was changed."
   },
   "next_required": [
+    "Pin product-search to product and service-search to service with server-side route identity; do not use caller lookup_type as a route selector.",
     "Do not publish current draft wholesale.",
     "Confirm intended caller/contract for the generic Webhook and a trusted server-side auth/source allowlist before preserving ingestion.",
     "Build an active-based isolated route candidate: fixed product/service search policies, no index path reachable from query routes, ingestion policy only for an approved source and explicit mode=index.",
     "Test route bindings and fail-closed behavior without HTTP/Qdrant, then compare the complete candidate connections against the current active version before any authorized release decision."
+  ],
+  "known_search_callers": [
+    {
+      "workflow": "Product Lookup",
+      "id": "Sos2bwKzNFh1Bnoq",
+      "active": false,
+      "version": "8103260e-3bd0-4774-a788-7c78f00e6c32",
+      "caller_node": "HTTP Product Search Gateway",
+      "method": "POST",
+      "endpoint": "/webhook/product-search",
+      "body_fields": [
+        "mode=search",
+        "query",
+        "filters",
+        "user_id",
+        "lookup_type"
+      ],
+      "domain_field_sent": false,
+      "collection_field_sent": false,
+      "lookup_type_source": "request.lookup_type || product_search"
+    },
+    {
+      "workflow": "Service Lookup",
+      "id": "gONgzHHGqdCHDDge",
+      "active": false,
+      "version": "df20c840-dc83-423d-b5bf-d117ad75cdaf",
+      "caller_node": "HTTP Service Search Gateway",
+      "method": "POST",
+      "endpoint": "/webhook/service-search",
+      "body_fields": [
+        "mode=search",
+        "domain=service",
+        "query",
+        "filters",
+        "user_id",
+        "lookup_type=service_search"
+      ],
+      "domain_fixed": true
+    },
+    {
+      "workflow": "Service Indexer",
+      "id": "mEad1xwhDxR63Mmg",
+      "active": false,
+      "version": "24ccaeb4-4111-481d-9b39-406f1b895b58",
+      "generic_webhook_path": "041989bd-549c-4673-a845-88b9c12f4a87",
+      "same_path_as_active_product_indexer": true
+    }
+  ],
+  "additional_findings": [
+    {
+      "id": "F6",
+      "severity": "high",
+      "finding": "Known Product Lookup caller does not send domain/collection and forwards lookup_type from the request; active loader uses lookup_type to default domain when domain is absent, so product route can resolve to the service collection if the lookup_type starts with service.",
+      "evidence": "Read-only current main Execute Workflow references and Product Lookup gateway/body/Prepare code."
+    },
+    {
+      "id": "F7",
+      "severity": "high",
+      "finding": "Inactive standalone Service Indexer uses the exact same generic webhook path as active Product Indexer. Do not activate it until path uniqueness and intended ingestion contract are resolved.",
+      "evidence": "Read-only Webhook path comparison."
+    }
   ]
 }
