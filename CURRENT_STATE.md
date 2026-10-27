@@ -1,3 +1,10 @@
+## Latest checkpoint — T-416N caller-shape route contract PASS in n8n (2026-10-27)
+
+- **T-416N / Execution 3329: 14/14 cases and 28/28 assertions PASS** in a dedicated two-node n8n Code-only harness (`msByZYHUYfajv6HI`, version `9db2f22b-b16a-4e05-9e97-edcc5ed75655`). It remains inactive/unpublished after read-back, has no credentials and no external-I/O nodes.
+- Cases cover fixed Product/Service route binding, ignoring caller `lookup_type` on product route, invalid/cross-domain overrides, mode conflict, Persian/Arabic-Indic ID normalization, and separate trusted-source requirements for the generic ingestion policy. Ingestion only creates an in-memory envelope; `qdrantWrite=false`.
+- Evidence: [spec 69](phase-specification/69_T416N_CALLER_ROUTE_BINDING_N8N_HARNESS_2026-10-27.md), [source](tests/t416n_compact_caller_route_contract.js), [report](backups/t416n_caller_route_binding_execution3329_2026-10-27.json).
+- **Still not a live endpoint test:** server route identity/auth are injected as harness arguments. Active Product Indexer is not modified; the generic ingestion caller/auth contract remains unverified; the existing 15-node draft must not be published wholesale. Main `bale_crm 2` remains inactive/unpublished.
+
 ## Latest checkpoint — T-416 caller-shaped route candidate PASS locally (2026-10-27)
 
 - **T-416: 19/19 cases and 38/38 assertions PASS** under pure local JavaScript execution with synthetic fixtures. Product route remains pinned to products even when the payload says `lookup_type=service_search`; service route remains pinned to services; index-mode requests on search routes, route overrides and body-supplied auth claims fail closed. See [spec 68](phase-specification/68_T416_CALLER_ROUTE_BINDING_CANDIDATE_2026-10-27.md), [source](tests/t416_caller_route_binding_candidate.js) and [report](backups/t416_caller_route_binding_local_2026-10-27.json).
