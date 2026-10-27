@@ -3702,3 +3702,14 @@ Product Indexer review:
 - Re-tried n8n read-only calls for current workflow details, workflow search, and execution history; they failed internally. No main/harness workflow was changed or executed, and no sheet, CRM, Qdrant/Indexer, gateway, caller, sender or send path was touched.
 - Next: regain read-only n8n observability, reconcile current versions before any workflow change, then test T-407/T-408/T-409 in a separate inactive/unpublished no-I/O harness only if current accepted evidence is absent. Resolve lifecycle semantics and DATA-008/ID-001/source mapping before advancing customer context integration.
 
+
+
+## Continuation session — T-411 identity bridge fail-closed contract candidate (2026-10-27)
+
+- Used synthetic V2_Identity_Map and V2_Customers rows from the existing Library test pack to create an isolated JavaScript candidate resolver, with no I/O.
+- Final accepted result: **21/21 cases PASS; 42/42 assertions PASS**. Cases cover full composite-key binding, shared platform ID across two tenants, missing/untrusted scope, wrong channel/account/business, unknown/inactive mapping, duplicate active binding, absent/duplicate customer row, cross-business identity corruption, numeric ID non-coercion and legacy User_ID-only input.
+- One early test expectation for a numeric Platform_User_ID was corrected to match the contract: malformed/non-string IDs are rejected as REJECTED_MISSING_PLATFORM_ID. Final source was rerun after correction and all tests passed.
+- Added spec 63, executable candidate source and JSON result report. Updated CURRENT_STATE, NEXT_ACTION, TEST_INDEX, SESSION_LOG and the system completion roadmap.
+- n8n read-only access still returns internal errors; T-411 is not n8n runtime evidence. No workflow, Sheet, CRM, Qdrant/Indexer, gateway, caller, sender or send path was executed or changed. ID-001 physical source remains unapproved.
+- Next: regain read-only n8n access; inspect the current saved draft/harness/Indexer before edits; if no newer accepted runtime proof exists, run T-407/T-408/T-409 in a separate inactive/unpublished no-I/O harness. Continue physical identity/header/source and release gates.
+
