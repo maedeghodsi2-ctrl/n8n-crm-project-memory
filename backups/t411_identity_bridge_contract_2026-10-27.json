@@ -1,0 +1,198 @@
+{
+  "test_id": "T-411",
+  "title": "Identity bridge fail-closed contract candidate",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_LOCAL_SYNTHETIC_IDENTITY_CONTRACT",
+  "fixture_source": "CRM_Test_Data_Pack_V2.xlsx / V2_Identity_Map and V2_Customers",
+  "cases_total": 21,
+  "cases_passed": 21,
+  "cases_failed": 0,
+  "assertions_total": 42,
+  "assertions_passed": 42,
+  "assertions_failed": 0,
+  "cases": [
+    {
+      "id": "I01-A001-exact",
+      "expected_status": "RESOLVED",
+      "actual_status": "RESOLVED",
+      "expected_customer": "C-A001-001",
+      "actual_customer": "C-A001-001",
+      "pass": true
+    },
+    {
+      "id": "I02-B002-same-platform-id-isolated",
+      "expected_status": "RESOLVED",
+      "actual_status": "RESOLVED",
+      "expected_customer": "C-B002-001",
+      "actual_customer": "C-B002-001",
+      "pass": true
+    },
+    {
+      "id": "I03-missing-business",
+      "expected_status": "REJECTED_MISSING_BUSINESS",
+      "actual_status": "REJECTED_MISSING_BUSINESS",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I04-untrusted-business-source",
+      "expected_status": "REJECTED_UNTRUSTED_BUSINESS_SCOPE",
+      "actual_status": "REJECTED_UNTRUSTED_BUSINESS_SCOPE",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I05-missing-channel",
+      "expected_status": "REJECTED_MISSING_CHANNEL",
+      "actual_status": "REJECTED_MISSING_CHANNEL",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I06-missing-account",
+      "expected_status": "REJECTED_MISSING_CHANNEL_ACCOUNT",
+      "actual_status": "REJECTED_MISSING_CHANNEL_ACCOUNT",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I07-missing-platform-id",
+      "expected_status": "REJECTED_MISSING_PLATFORM_ID",
+      "actual_status": "REJECTED_MISSING_PLATFORM_ID",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I08-unknown-platform-id",
+      "expected_status": "REJECTED_NO_ACTIVE_BINDING",
+      "actual_status": "REJECTED_NO_ACTIVE_BINDING",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I09-wrong-channel-account",
+      "expected_status": "REJECTED_NO_ACTIVE_BINDING",
+      "actual_status": "REJECTED_NO_ACTIVE_BINDING",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I10-business-account-mismatch",
+      "expected_status": "REJECTED_NO_ACTIVE_BINDING",
+      "actual_status": "REJECTED_NO_ACTIVE_BINDING",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I11-wrong-channel",
+      "expected_status": "REJECTED_NO_ACTIVE_BINDING",
+      "actual_status": "REJECTED_NO_ACTIVE_BINDING",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I12-inactive-only-binding",
+      "expected_status": "REJECTED_NO_ACTIVE_BINDING",
+      "actual_status": "REJECTED_NO_ACTIVE_BINDING",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I13-duplicate-active-different-customers",
+      "expected_status": "REJECTED_AMBIGUOUS_IDENTITY",
+      "actual_status": "REJECTED_AMBIGUOUS_IDENTITY",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I14-duplicate-active-same-customer",
+      "expected_status": "REJECTED_AMBIGUOUS_IDENTITY",
+      "actual_status": "REJECTED_AMBIGUOUS_IDENTITY",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I15-customer-id-cross-business",
+      "expected_status": "REJECTED_SCOPE_MISMATCH",
+      "actual_status": "REJECTED_SCOPE_MISMATCH",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I16-customer-directory-missing",
+      "expected_status": "REJECTED_CUSTOMER_NOT_FOUND",
+      "actual_status": "REJECTED_CUSTOMER_NOT_FOUND",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I17-platform-id-number-not-coerced",
+      "expected_status": "REJECTED_MISSING_PLATFORM_ID",
+      "actual_status": "REJECTED_MISSING_PLATFORM_ID",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I18-legacy-user-id-only",
+      "expected_status": "REJECTED_MISSING_BUSINESS",
+      "actual_status": "REJECTED_MISSING_BUSINESS",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I19-duplicate-customer-id-directory",
+      "expected_status": "REJECTED_AMBIGUOUS_CUSTOMER_ID",
+      "actual_status": "REJECTED_AMBIGUOUS_CUSTOMER_ID",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I20-no-fallback-to-other-business",
+      "expected_status": "REJECTED_NO_ACTIVE_BINDING",
+      "actual_status": "REJECTED_NO_ACTIVE_BINDING",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    },
+    {
+      "id": "I21-invalid-input-array",
+      "expected_status": "INVALID_INPUT",
+      "actual_status": "INVALID_INPUT",
+      "expected_customer": null,
+      "actual_customer": null,
+      "pass": true
+    }
+  ],
+  "rules_verified": [
+    "Full composite key: Business_ID + Channel + Channel_Account_ID + Platform_User_ID.",
+    "Business scope must come from the candidate trusted_workflow_config binding; message-derived/inferred scope rejects.",
+    "A platform ID reused across A001 and B002 resolves only when the full scope matches.",
+    "Missing scope, malformed or numeric platform ID, unknown/inactive binding, duplicate active bindings, missing/duplicate customer record, and scope mismatch all fail closed.",
+    "Rejected results return scope=null and Customer_ID=null.",
+    "No generic numeric coercion or cross-business fallback."
+  ],
+  "limitations": [
+    "Local JavaScript reference model only; not n8n runtime and not production integration.",
+    "V2_Identity_Map and V2_Customers are synthetic fixtures, not an approved physical identity source.",
+    "scope_source=trusted_workflow_config is a candidate test input, not a verified production field.",
+    "DATA-008, ID-001 physical mapping, DATA-010 approval and main workflow integration remain open.",
+    "No external I/O, live Sheets/CRM/Qdrant, caller/child/gateway, sender or send path used."
+  ]
+}
