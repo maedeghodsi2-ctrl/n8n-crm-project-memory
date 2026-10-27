@@ -1,3 +1,11 @@
+## T-407 — Request-Part Lineage Contract Candidate (PASS_SCOPED_LOCAL_SYNTHETIC_LINEAGE_CONTRACT; 2026-10-27)
+
+- **Committed-source execution:** 16/16 cases PASS, 0 failures in the isolated JavaScript contract model. No n8n/LLM/live workflow/external I/O was involved.
+- Source: [tests/t407_request_part_lineage_contract.js](tests/t407_request_part_lineage_contract.js); report: [backups/t407_local_request_part_lineage_contract_2026-10-27.json](backups/t407_local_request_part_lineage_contract_2026-10-27.json); spec: [59](phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md).
+- Cases cover valid/legacy schema, multiple facts per assignment, mixed-domain linkage, missing/duplicate IDs, owner mismatch, orphan refs, dropped projection links, unresolved owner, missing fact key, optional-but-requested tasks, and multiple assignments in one domain linked explicitly.
+- This is a schema/linkage PASS only. It does not prove current Planner output generates the proposed fields or that the live answer stack resolves every requested fact. Current-draft parity is still blocked because read-only n8n MCP calls fail internally.
+---
+
 ## T-406 — Planner request-part data-flow audit (PARTIAL_STATIC_FINDING_CURRENT_DRAFT_PARITY_BLOCKED; 2026-10-27)
 
 - Read-only analysis of archived snapshot `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json` (workflow version `260f1654-e0d5-409b-af9c-0e773f595a96`) found a likely gap: Planner has assignment-level `request_assignments`, while Task Generator emits only `tasks` and `optional_domains`; Build Final Tasks / Knowledge Builder / compact response-planning context do not reconstruct a stable field-level request-part mapping in that snapshot.
