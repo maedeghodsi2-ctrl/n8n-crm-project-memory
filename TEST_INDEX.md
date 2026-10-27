@@ -1,3 +1,12 @@
+## T-416 — Caller-shaped route binding candidate (PASS_SCOPED_LOCAL_SYNTHETIC_CALLER_ROUTE_BINDING; 2026-10-27)
+
+- **19/19 cases, 38/38 assertions PASS** in pure local JavaScript with synthetic fixtures.
+- Product Search route ignores caller `lookup_type` as a domain selector; Service route remains fixed to service; both search routes reject invalid mode/conflicts/overrides; ingestion requires separately trusted synthetic source auth and always returns `qdrantWrite=false`.
+- This is local-only evidence, not n8n runtime. A separate harness creation attempt failed SDK parsing before creating a workflow; no workflow was changed.
+- Evidence: [spec 68](phase-specification/68_T416_CALLER_ROUTE_BINDING_CANDIDATE_2026-10-27.md), [source](tests/t416_caller_route_binding_candidate.js), [report](backups/t416_caller_route_binding_local_2026-10-27.json).
+
+---
+
 ## T-415 — Product Indexer route topology and caller-contract audit (PASS_SCOPED_READ_ONLY_ROUTE_TOPOLOGY_AUDIT; 2026-10-27)
 
 - Active Indexer has three POST webhook routes; all connect directly to the shared loader with no route guard in the active version.
