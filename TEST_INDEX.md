@@ -1,3 +1,13 @@
+## T-417 — Active-based Product/Service Search Route Candidate Graph (PASS_SCOPED_N8N_NO_IO_ROUTE_GRAPH; 2026-10-27)
+
+- Candidate workflow 7AhfVC7Cow8n818j, version 45eff5e3-870a-4bfd-aa4d-a9c9ff00234d, four nodes, inactive/unpublished, no credentials or I/O.
+- Product route: Execution 3342, 8/8 cases PASS. Service route: Execution 3344, 7/7 cases PASS. **15/15 cases and 30/30 assertions PASS.**
+- Candidate-only unique webhook paths are connected directly to route validators. Product stays product/products even with caller lookup_type=service_search; service stays service/services even with caller lookup_type=product_search. Invalid mode, conflicts, wrong domain/collection, empty query and bad filter shape block.
+- No loader/Switch/HTTP/Qdrant or live webhook execution; no active workflow changed. Generic ingestion remains excluded.
+- Evidence: spec 70 (phase-specification/70_T417_ACTIVE_BASED_SEARCH_ROUTE_CANDIDATE_2026-10-27.md), product validator (tests/t417_product_search_route_validator_candidate.js), service validator (tests/t417_service_search_route_validator_candidate.js), report (backups/t417_route_binding_candidate_exec3342_3344_2026-10-27.json).
+
+---
+
 ## T-416N — Compact caller route-binding contract in n8n (PASS_SCOPED_N8N_NO_IO_CALLER_ROUTE_BINDING; 2026-10-27)
 
 - **Execution 3329: 14/14 cases PASS, 28/28 assertions PASS.**
