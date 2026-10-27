@@ -1,0 +1,730 @@
+{
+  "suite": "T-408 Planner-to-Request-Part Mapper Candidate (Synthetic Only)",
+  "test_id": "T-408",
+  "evidence_status": "PASS_SCOPED_LOCAL_SYNTHETIC_PLANNER_MAPPING",
+  "run_scope": "isolated JavaScript model; synthetic config/planner/tasks only; no n8n, LLM, network, live workflow or external I/O",
+  "production_integration_claim": false,
+  "cases_total": 18,
+  "cases_passed": 18,
+  "cases_failed": 0,
+  "results": [
+    {
+      "case": "M01_current_planner_without_requested_parts_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "ASSIGNMENT_PARTS_MISSING"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M02_single_fact_maps",
+      "status": "PASS",
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "diagnostics": [],
+        "warnings": [],
+        "planner_assignments": [
+          {
+            "request_assignment_id": "assign-001",
+            "request_text": "engine oil",
+            "owner_domain": "product",
+            "request_kind": "record_request",
+            "assignment_status": "assigned",
+            "request_part_ids": [
+              "part-001-01"
+            ]
+          }
+        ],
+        "request_parts": [
+          {
+            "request_part_id": "part-001-01",
+            "request_assignment_id": "assign-001",
+            "owner_domain": "product",
+            "request_text": "price",
+            "requested_fact_key": "price",
+            "user_requested": true,
+            "mapping_status": "assigned"
+          }
+        ],
+        "tasks": [
+          {
+            "domain": "product",
+            "task_role": "required",
+            "task_type": "search",
+            "mission": "engine oil",
+            "filters": {},
+            "task_id": "task-001",
+            "request_assignment_ids": [
+              "assign-001"
+            ]
+          }
+        ],
+        "final_context": {
+          "request_parts": [
+            {
+              "request_part_id": "part-001-01",
+              "request_assignment_id": "assign-001",
+              "owner_domain": "product",
+              "request_text": "price",
+              "requested_fact_key": "price",
+              "user_requested": true,
+              "mapping_status": "assigned"
+            }
+          ],
+          "tasks": [
+            {
+              "domain": "product",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "engine oil",
+              "filters": {},
+              "task_id": "task-001",
+              "request_assignment_ids": [
+                "assign-001"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "M03_two_facts_same_entity_stay_distinct",
+      "status": "PASS",
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "diagnostics": [],
+        "warnings": [],
+        "planner_assignments": [
+          {
+            "request_assignment_id": "assign-001",
+            "request_text": "engine oil",
+            "owner_domain": "product",
+            "request_kind": "record_request",
+            "assignment_status": "assigned",
+            "request_part_ids": [
+              "part-001-01",
+              "part-001-02"
+            ]
+          }
+        ],
+        "request_parts": [
+          {
+            "request_part_id": "part-001-01",
+            "request_assignment_id": "assign-001",
+            "owner_domain": "product",
+            "request_text": "price",
+            "requested_fact_key": "price",
+            "user_requested": true,
+            "mapping_status": "assigned"
+          },
+          {
+            "request_part_id": "part-001-02",
+            "request_assignment_id": "assign-001",
+            "owner_domain": "product",
+            "request_text": "stock",
+            "requested_fact_key": "inventory",
+            "user_requested": true,
+            "mapping_status": "assigned"
+          }
+        ],
+        "tasks": [
+          {
+            "domain": "product",
+            "task_role": "required",
+            "task_type": "search",
+            "mission": "engine oil",
+            "filters": {},
+            "task_id": "task-001",
+            "request_assignment_ids": [
+              "assign-001"
+            ]
+          }
+        ],
+        "final_context": {
+          "request_parts": [
+            {
+              "request_part_id": "part-001-01",
+              "request_assignment_id": "assign-001",
+              "owner_domain": "product",
+              "request_text": "price",
+              "requested_fact_key": "price",
+              "user_requested": true,
+              "mapping_status": "assigned"
+            },
+            {
+              "request_part_id": "part-001-02",
+              "request_assignment_id": "assign-001",
+              "owner_domain": "product",
+              "request_text": "stock",
+              "requested_fact_key": "inventory",
+              "user_requested": true,
+              "mapping_status": "assigned"
+            }
+          ],
+          "tasks": [
+            {
+              "domain": "product",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "engine oil",
+              "filters": {},
+              "task_id": "task-001",
+              "request_assignment_ids": [
+                "assign-001"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "M04_mixed_domains_map_separately",
+      "status": "PASS",
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "diagnostics": [],
+        "warnings": [],
+        "planner_assignments": [
+          {
+            "request_assignment_id": "assign-001",
+            "request_text": "engine oil",
+            "owner_domain": "product",
+            "request_kind": "record_request",
+            "assignment_status": "assigned",
+            "request_part_ids": [
+              "part-001-01"
+            ]
+          },
+          {
+            "request_assignment_id": "assign-002",
+            "request_text": "oil change",
+            "owner_domain": "service",
+            "request_kind": "service_request",
+            "assignment_status": "assigned",
+            "request_part_ids": [
+              "part-002-01"
+            ]
+          }
+        ],
+        "request_parts": [
+          {
+            "request_part_id": "part-001-01",
+            "request_assignment_id": "assign-001",
+            "owner_domain": "product",
+            "request_text": "price",
+            "requested_fact_key": "price",
+            "user_requested": true,
+            "mapping_status": "assigned"
+          },
+          {
+            "request_part_id": "part-002-01",
+            "request_assignment_id": "assign-002",
+            "owner_domain": "service",
+            "request_text": "duration",
+            "requested_fact_key": "duration",
+            "user_requested": true,
+            "mapping_status": "assigned"
+          }
+        ],
+        "tasks": [
+          {
+            "domain": "product",
+            "task_role": "required",
+            "task_type": "search",
+            "mission": "engine oil",
+            "filters": {},
+            "task_id": "task-001",
+            "request_assignment_ids": [
+              "assign-001"
+            ]
+          },
+          {
+            "domain": "service",
+            "task_role": "optional",
+            "task_type": "search",
+            "mission": "oil change",
+            "filters": {},
+            "task_id": "task-002",
+            "request_assignment_ids": [
+              "assign-002"
+            ]
+          }
+        ],
+        "final_context": {
+          "request_parts": [
+            {
+              "request_part_id": "part-001-01",
+              "request_assignment_id": "assign-001",
+              "owner_domain": "product",
+              "request_text": "price",
+              "requested_fact_key": "price",
+              "user_requested": true,
+              "mapping_status": "assigned"
+            },
+            {
+              "request_part_id": "part-002-01",
+              "request_assignment_id": "assign-002",
+              "owner_domain": "service",
+              "request_text": "duration",
+              "requested_fact_key": "duration",
+              "user_requested": true,
+              "mapping_status": "assigned"
+            }
+          ],
+          "tasks": [
+            {
+              "domain": "product",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "engine oil",
+              "filters": {},
+              "task_id": "task-001",
+              "request_assignment_ids": [
+                "assign-001"
+              ]
+            },
+            {
+              "domain": "service",
+              "task_role": "optional",
+              "task_type": "search",
+              "mission": "oil change",
+              "filters": {},
+              "task_id": "task-002",
+              "request_assignment_ids": [
+                "assign-002"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "M05_unrequested_optional_enrichment_adds_no_part",
+      "status": "PASS",
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "diagnostics": [],
+        "warnings": [
+          "OPTIONAL_TASK_WITHOUT_REQUEST_ASSIGNMENT:service"
+        ],
+        "planner_assignments": [
+          {
+            "request_assignment_id": "assign-001",
+            "request_text": "engine oil",
+            "owner_domain": "product",
+            "request_kind": "record_request",
+            "assignment_status": "assigned",
+            "request_part_ids": [
+              "part-001-01"
+            ]
+          }
+        ],
+        "request_parts": [
+          {
+            "request_part_id": "part-001-01",
+            "request_assignment_id": "assign-001",
+            "owner_domain": "product",
+            "request_text": "price",
+            "requested_fact_key": "price",
+            "user_requested": true,
+            "mapping_status": "assigned"
+          }
+        ],
+        "tasks": [
+          {
+            "domain": "product",
+            "task_role": "required",
+            "task_type": "search",
+            "mission": "engine oil",
+            "filters": {},
+            "task_id": "task-001",
+            "request_assignment_ids": [
+              "assign-001"
+            ]
+          },
+          {
+            "domain": "service",
+            "task_role": "optional",
+            "task_type": "search",
+            "mission": "related service",
+            "filters": {},
+            "task_id": "task-002",
+            "request_assignment_ids": []
+          }
+        ],
+        "final_context": {
+          "request_parts": [
+            {
+              "request_part_id": "part-001-01",
+              "request_assignment_id": "assign-001",
+              "owner_domain": "product",
+              "request_text": "price",
+              "requested_fact_key": "price",
+              "user_requested": true,
+              "mapping_status": "assigned"
+            }
+          ],
+          "tasks": [
+            {
+              "domain": "product",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "engine oil",
+              "filters": {},
+              "task_id": "task-001",
+              "request_assignment_ids": [
+                "assign-001"
+              ]
+            },
+            {
+              "domain": "service",
+              "task_role": "optional",
+              "task_type": "search",
+              "mission": "related service",
+              "filters": {},
+              "task_id": "task-002",
+              "request_assignment_ids": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "M06_explicit_optional_request_is_preserved",
+      "status": "PASS",
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "diagnostics": [],
+        "warnings": [],
+        "planner_assignments": [
+          {
+            "request_assignment_id": "assign-001",
+            "request_text": "engine oil",
+            "owner_domain": "product",
+            "request_kind": "record_request",
+            "assignment_status": "assigned",
+            "request_part_ids": [
+              "part-001-01"
+            ]
+          }
+        ],
+        "request_parts": [
+          {
+            "request_part_id": "part-001-01",
+            "request_assignment_id": "assign-001",
+            "owner_domain": "product",
+            "request_text": "price",
+            "requested_fact_key": "price",
+            "user_requested": true,
+            "mapping_status": "assigned"
+          }
+        ],
+        "tasks": [
+          {
+            "domain": "product",
+            "task_role": "optional",
+            "task_type": "search",
+            "mission": "engine oil",
+            "filters": {},
+            "task_id": "task-001",
+            "request_assignment_ids": [
+              "assign-001"
+            ]
+          }
+        ],
+        "final_context": {
+          "request_parts": [
+            {
+              "request_part_id": "part-001-01",
+              "request_assignment_id": "assign-001",
+              "owner_domain": "product",
+              "request_text": "price",
+              "requested_fact_key": "price",
+              "user_requested": true,
+              "mapping_status": "assigned"
+            }
+          ],
+          "tasks": [
+            {
+              "domain": "product",
+              "task_role": "optional",
+              "task_type": "search",
+              "mission": "engine oil",
+              "filters": {},
+              "task_id": "task-001",
+              "request_assignment_ids": [
+                "assign-001"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "M07_missing_owner_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "ASSIGNMENT_OWNER_MISSING",
+          "ASSIGNMENT_DOMAIN_NOT_SELECTED",
+          "DOMAIN_FACT_REGISTRY_MISSING",
+          "REQUIRED_TASK_WITHOUT_REQUEST_ASSIGNMENT",
+          "ASSIGNMENT_WITHOUT_TASK"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M08_unresolved_assignment_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "ASSIGNMENT_UNRESOLVED"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M09_unconfigured_domain_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "DOMAIN_FACT_REGISTRY_MISSING",
+          "TASK_DOMAIN_NOT_SELECTED",
+          "TASK_ROLE_MISMATCH",
+          "REQUIRED_TASK_WITHOUT_REQUEST_ASSIGNMENT",
+          "ASSIGNMENT_WITHOUT_TASK"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M10_unsupported_fact_key_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "FACT_KEY_NOT_SUPPORTED_BY_DOMAIN"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M11_missing_fact_key_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "FACT_KEY_MISSING"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M12_duplicate_assignment_ids_block",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "ASSIGNMENT_ID_DUPLICATE"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M13_duplicate_part_ids_block",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "PART_ID_DUPLICATE"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M14_assignment_without_task_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "ASSIGNMENT_WITHOUT_TASK"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M15_multiple_tasks_same_domain_are_ambiguous",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "DOMAIN_HAS_AMBIGUOUS_TASKS"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M16_role_mismatch_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "TASK_ROLE_MISMATCH"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M17_part_owner_mismatch_blocks",
+      "status": "PASS",
+      "expected": "blocked",
+      "actual": {
+        "status": "blocked",
+        "diagnostics": [
+          "PART_OWNER_DOMAIN_MISMATCH"
+        ],
+        "warnings": [],
+        "request_parts": [],
+        "planner_assignments": [],
+        "tasks": []
+      }
+    },
+    {
+      "case": "M18_ids_are_generated_deterministically_when_absent",
+      "status": "PASS",
+      "expected": "ready",
+      "actual": {
+        "status": "ready",
+        "diagnostics": [],
+        "warnings": [],
+        "planner_assignments": [
+          {
+            "request_assignment_id": "assign-001",
+            "request_text": "engine oil",
+            "owner_domain": "product",
+            "request_kind": "record_request",
+            "assignment_status": "assigned",
+            "request_part_ids": [
+              "part-001-01"
+            ]
+          }
+        ],
+        "request_parts": [
+          {
+            "request_part_id": "part-001-01",
+            "request_assignment_id": "assign-001",
+            "owner_domain": "product",
+            "request_text": "price",
+            "requested_fact_key": "price",
+            "user_requested": true,
+            "mapping_status": "assigned"
+          }
+        ],
+        "tasks": [
+          {
+            "domain": "product",
+            "task_role": "required",
+            "task_type": "search",
+            "mission": "engine oil",
+            "filters": {},
+            "task_id": "task-001",
+            "request_assignment_ids": [
+              "assign-001"
+            ]
+          }
+        ],
+        "final_context": {
+          "request_parts": [
+            {
+              "request_part_id": "part-001-01",
+              "request_assignment_id": "assign-001",
+              "owner_domain": "product",
+              "request_text": "price",
+              "requested_fact_key": "price",
+              "user_requested": true,
+              "mapping_status": "assigned"
+            }
+          ],
+          "tasks": [
+            {
+              "domain": "product",
+              "task_role": "required",
+              "task_type": "search",
+              "mission": "engine oil",
+              "filters": {},
+              "task_id": "task-001",
+              "request_assignment_ids": [
+                "assign-001"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "request assignments with requested_parts and supported_fact_keys are proposed fields, not current production fields.",
+    "No natural-language extraction or LLM behavior was tested.",
+    "The task/domain contract assumes one emitted task per selected domain, matching the archived Task Generator prompt; current-draft parity is unverified."
+  ],
+  "source": {
+    "path": "tests/t408_planner_to_request_part_mapper_candidate.js",
+    "chars": 11220
+  }
+}
