@@ -1,3 +1,15 @@
+## اقدام بعدی فوری — بعد از T-414 (2026-10-27)
+
+T-414 در n8n ایزوله با Execution 3284 پاس شد: **۱۸/۱۸ سناریو و ۳۶/۳۶ assertion**. این یک قرارداد candidate است، نه اصلاح Indexer زنده. workflow اصلی bale_crm 2 همچنان inactive/unpublished و بدون تغییر است.
+
+1. **Indexer را فعال‌سازی/انتشار نکن.** یک candidate مبتنی بر نسخهٔ active بساز که mode در search اجباری، conflict-safe و query-only باشد، Persian/Arabic-Indic ID را برای exact filter نرمال کند و مسیر ingestion را از search جدا کند. T-414 فقط منطق policy را ثابت کرده؛ مسیرهای واقعی Webhook/اتصال به Switch باید بدون Qdrant بررسی شوند. نسخهٔ ۱۵ نودی draft فعلی diverged است و انتشار کامل آن ممنوع بماند.
+2. **Request-part integration:** از T-412 و T-406 به‌عنوان مبنا، طرح additive برای request_assignment_id، یک request_part_id/fact-key برای هر fact صریح و لینک‌های task بساز؛ سپس propagation از Task Generator تا Guard را در harness مستقل ثابت کن. هنوز main graph را تغییر نده.
+3. **گلوگاه فیزیکی:** DATA-008، DATA-002/006/007، DATA-010، ID-001، CFG-001 و SCOPE-001 همچنان بازند. برای هدرهای تکراری و identity source حدس نزن؛ گزارش هدرهای مرتب و منبع واقعیِ نگاشت کسب‌وکار/کانال/مشتری لازم است.
+4. پس از آن، Gate 10/12، R-276/R-278، پاسخ کامل Writer/Guard، test sender/receipt و persistence/memory را فقط در محیط ایزوله دنبال کن؛ سپس target عددی token/latency/cost، rollback/monitoring و تأیید صریح انتشار.
+5. **هیچ** main workflow execution، Qdrant/Sheet/CRM write، Indexer mode=index یا real send در آزمون پاسخ اجرا نشود.
+
+---
+
 ## اقدام بعدی فوری — بعد از T-412/T-413 (2026-10-27)
 
 وضعیت read-only n8n برگشته و با نسخه‌ها تطبیق داده شده؛ بنابراین G0 دیگر مسدود نیست. **main `bale_crm 2` همچنان غیرفعال/منتشرنشده و تغییری نکرده است.** T-412 در اجرای n8n شماره 3278 با 45/45 تست پایه و 4/4 کنترل اضافی PASS شد. T-406 نیز اکنون روی نسخهٔ فعلی main تأیید می‌کند که ledger پایدار request-part از Planner تا Knowledge Builder حفظ نمی‌شود.
