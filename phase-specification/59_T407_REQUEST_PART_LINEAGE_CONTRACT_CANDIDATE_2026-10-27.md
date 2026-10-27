@@ -5,7 +5,7 @@
 
 ## Accepted local result
 
-- 16/16 cases PASS; 0 failures.
+- 18/18 cases PASS; 0 failures.
 - Report: [`backups/t407_local_request_part_lineage_contract_2026-10-27.json`](../backups/t407_local_request_part_lineage_contract_2026-10-27.json).
 - T-406 static audit: [spec 58](58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md).
 - Latest prior accepted n8n result remains T-405 / Execution 3276: 12/12 synthetic harness cases and 42/42 assertions PASS.
@@ -37,6 +37,12 @@ One assignment can have multiple distinct parts, such as price and inventory. An
 | Unresolved owner / missing fact key | PASS |
 | Optional task may still be user-requested | PASS |
 | Multiple assignments in the same domain explicitly linked | PASS |
+| Explicitly marked unrequested optional enrichment without a part link | PASS |
+| Empty optional link without the explicit enrichment marker is rejected | PASS |
+
+## Optional-enrichment contract reconciliation
+
+A task with no `request_assignment_ids` is accepted only when it is optional and explicitly carries `request_link_status=unrequested_enrichment` plus `user_requested=false`. Missing links without those exact markers fail closed. This distinction allows genuinely opportunistic enrichment to remain diagnostic without manufacturing a user-requested part, while preserving explicitly requested optional tasks as mapped/user-requested.
 
 ## Interpretation and limits
 
