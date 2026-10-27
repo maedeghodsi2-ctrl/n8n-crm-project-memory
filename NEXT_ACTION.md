@@ -1,3 +1,19 @@
+## اقدام بعدی فوری — بعد از T-412/T-413 (2026-10-27)
+
+وضعیت read-only n8n برگشته و با نسخه‌ها تطبیق داده شده؛ بنابراین G0 دیگر مسدود نیست. **main `bale_crm 2` همچنان غیرفعال/منتشرنشده و تغییری نکرده است.** T-412 در اجرای n8n شماره 3278 با 45/45 تست پایه و 4/4 کنترل اضافی PASS شد. T-406 نیز اکنون روی نسخهٔ فعلی main تأیید می‌کند که ledger پایدار request-part از Planner تا Knowledge Builder حفظ نمی‌شود.
+
+### ترتیب اجرایی ادامه
+
+1. **گیت فوری Product Indexer — BLOCKER:** نسخهٔ active برابر `38f32a65-5c5e-456c-b565-893d197fc7e6` (13 node) و draft برابر `72c9deb5-fc0b-44de-b9d5-60c51aa0511d` (15 node) است. active loader بدون `mode/operation` به `index` می‌افتد؛ Execution 3267 هم مسیر PUT به Qdrant را با `operation=index` و `Product_ID=987654` با وضعیت موفق نود اجرا کرده است. **draft فعلی را publish نکن و هیچ index/write اجرا نکن.** اقدام بعدی باید یک candidate مبتنی بر نسخهٔ active باشد: mode اجباری و conflict-safe، فیلتر ID عددی فارسی/عربی‌هندی، و جداسازی search-only از ingestion؛ فقط در harness بدون I/O تست شود.
+2. **درخواست‌ـ‌part:** بر اساس [spec 58](phase-specification/58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md) و PASS آزمایش ایزولهٔ [T-412](phase-specification/64_T412_REQUEST_PART_LINEAGE_N8N_HARNESS_2026-10-27.md)، قرارداد additive و تست‌های prompt/output را آماده کن. هنوز main graph را ویرایش نکن تا طرح فیلدها، منبع هر fact_key و تعامل با Guard مستقلاً review شود.
+3. **گیت فیزیکی هویت/داده:** DATA-008، DATA-002/006/007، DATA-010، ID-001، CFG-001 و SCOPE-001 باز هستند. شناسهٔ legacy بدون Business_ID/نگاشت trusted باید fail-closed بماند؛ هدرهای تکراری Customer_State را از روی نام انتخاب نکن.
+4. **پوشش پاسخ:** Gate 10/12 را فقط روی موارد واقعاً تست‌نشده ادامه بده؛ R-276 را تنها با stub امن و R-278 را فقط با منبع/domin غیر-Product/Service واقعی و تأییدشده دنبال کن.
+5. پس از رفع این گیت‌ها: آزمون end-to-end پاسخ و Guard در محیط ایزوله، sender/receipt آزمایشی، persistence/memory با storage مصنوعی یا tenant تأییدشده، بودجه‌های عددی token/latency/cost، سپس checklist و تأیید صریح انتشار.
+
+هیچ real send، main workflow execution، Google Sheets/CRM/Qdrant write، یا انتشار draft قبل از شواهد و مجوز صریح انجام نشود.
+
+---
+
 ## اقدام بعدی فوری — پس از T-411، ورود به گیت runtime و هویت فیزیکی (2026-10-27)
 
 T-411 در مدل محلی synthetic با **21/21 case و 42/42 assertion PASS** ثبت شد؛ مرجع [spec 63](phase-specification/63_T411_IDENTITY_BRIDGE_FAIL_CLOSED_CONTRACT_2026-10-27.md). این تست فقط قرارداد full-composite identity را پوشش می‌دهد؛ V2_Identity_Map منبع فیزیکی approved نیست و فیلد candidate به نام scope_source=trusted_workflow_config در current main graph تأیید نشده است.
