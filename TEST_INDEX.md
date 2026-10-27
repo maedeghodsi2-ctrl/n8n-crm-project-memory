@@ -2,7 +2,7 @@
 
 - Source: Library artifact `CRM_Test_Data_Pack_V2.xlsx`, version 1. Original artifact was inspected but not modified. Evidence: [spec 62](phase-specification/62_T410_V2_FIXTURE_PACK_AUDIT_2026-10-27.md), [structured report](backups/t410_v2_fixture_pack_audit_2026-10-27.json).
 - **96/96 adapter-fixture contract checks PASS** across 18 fixtures; **131/131 structural/data-integrity checks PASS** across the 13 `V2_` tabs.
-- 32 rows remain a **semantic review**: `Response_Status=prepared` with `Delivery_Status=confirmed` (24 conversation-log rows + 8 customer-state rows); do not silently normalize without approving what Response_Status means.
+- 32 status combinations are **consistent with the DATA-010 draft's separate fields**: 24 conversation-log rows have receipt IDs, and all 8 customer-state aggregates point to source conversations with confirmed receipt-backed delivery. Preserve `Response_Status=prepared` with `Delivery_Status=confirmed` as a regression case; the physical schema is still unapproved.
 - One known identity scope blocker: legacy flat rows lack `Business_ID`, and `User_ID=777001` is used in both A001/B002. Require trusted scope binding or fail closed.
 - Fixture-only PASS; no n8n workflow/LLM/live source/gateway/send/I/O was executed or modified. Main current-draft parity and release gates remain open.
 - Next: fresh read-only n8n reconciliation, then isolated T-407/T-408/T-409 runtime harness if warranted; resolve lifecycle and physical identity/source mapping before integration acceptance.
