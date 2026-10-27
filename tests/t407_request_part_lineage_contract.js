@@ -43,7 +43,15 @@ function validate(x) {
   }
   for (const t of ts) {
     const refs = t.request_assignment_ids;
-    if (!Array.isArray(refs) || !refs.length) { d.push("TASK_ASSIGNMENT_LINKS_MISSING"); continue; }
+    const explicitUnrequestedEnrichment = t.task_role === "optional" &&
+      t.request_link_status === "unrequested_enrichment" && t.user_requested === false;
+    if (!Array.isArray(refs)) { d.push("TASK_ASSIGNMENT_LINKS_MISSING"); continue; }
+    if (!refs.length) {
+      if (!explicitUnrequestedEnrichment) d.push("TASK_ASSIGNMENT_LINKS_MISSING");
+      continue;
+    }
+    if (t.request_link_status !== undefined && t.request_link_status !== "mapped") d.push("TASK_REQUEST_LINK_STATUS_MISMATCH");
+    if (t.user_requested !== undefined && t.user_requested !== true) d.push("TASK_REQUESTED_FLAG_MISMATCH");
     if (!unique(refs)) d.push("TASK_ASSIGNMENT_LINK_DUPLICATE");
     for (const ref of refs) {
       const a = byA.get(String(ref));
@@ -62,6 +70,7 @@ function validate(x) {
   if (!same(tids,ftids)) d.push("TASK_SET_OR_ORDER_NOT_PRESERVED");
   for (let i=0;i<Math.min(ts.length,fts.length);i++) {
     if (!same(ts[i].request_assignment_ids,fts[i].request_assignment_ids)) d.push("TASK_LINKS_NOT_PRESERVED");
+    if (ts[i].request_link_status !== fts[i].request_link_status || ts[i].user_requested !== fts[i].user_requested) d.push("TASK_REQUEST_SCOPE_NOT_PRESERVED");
   }
   return {status:d.length?"blocked":"ready",diagnostics:[...new Set(d)]};
 }
@@ -108,6 +117,10 @@ const opt=base(); opt.tasks[0].task_role="optional"; opt.final_context.tasks=clo
 test("L15_optional_task_can_still_be_requested",opt,"ready",(_,x)=>x.request_parts[0].user_requested===true&&x.tasks[0].task_role==="optional");
 const multi=base(); multi.planner_assignments.push({request_assignment_id:"ra2",request_text:"oil filter",owner_domain:"product",request_kind:"record_request",assignment_status:"assigned"}); multi.request_parts.push({request_part_id:"rp-filter-price",request_assignment_id:"ra2",owner_domain:"product",request_text:"oil filter price",requested_fact_key:"price",user_requested:true,mapping_status:"assigned"}); multi.tasks[0].request_assignment_ids.push("ra2"); multi.final_context={request_parts:clone(multi.request_parts),tasks:clone(multi.tasks)};
 test("L16_multiple_assignments_same_domain_explicitly_linked",multi,"ready",(_,x)=>x.tasks.length===1&&x.tasks[0].request_assignment_ids.length===2&&x.request_parts.length===2);
+const enrich=base(); enrich.tasks.push({task_id:"task-enrichment",domain:"service",task_role:"optional",task_type:"search",mission:"opportunistic enrichment",filters:{},request_assignment_ids:[],request_link_status:"unrequested_enrichment",user_requested:false}); enrich.final_context.tasks=clone(enrich.tasks);
+test("L17_explicit_unrequested_optional_enrichment_is_not_an_answer_part",enrich,"ready",(_,x)=>x.tasks[1].request_link_status==="unrequested_enrichment"&&x.tasks[1].user_requested===false&&x.request_parts.length===1);
+const unmarked=base(); unmarked.tasks[0].task_role="optional"; unmarked.tasks[0].request_assignment_ids=[]; unmarked.final_context.tasks=clone(unmarked.tasks);
+test("L18_empty_optional_link_without_explicit_enrichment_marker_blocks",unmarked,"blocked",a=>a.diagnostics.includes("TASK_ASSIGNMENT_LINKS_MISSING"));
 const failed=results.filter(r=>r.status!=="PASS");
 const report={suite:"T-407 Request-Part Lineage Contract Candidate",test_id:"T-407",evidence_status:failed.length?"FAIL":"PASS_SCOPED_LOCAL_SYNTHETIC_LINEAGE_CONTRACT",run_scope:"pure JavaScript; synthetic only; no external I/O",production_integration_claim:false,cases_total:results.length,cases_passed:results.length-failed.length,cases_failed:failed.length,results,limitations:["Schema/linkage only; no NLP requested-fact extraction or evidence sufficiency.","Proposed fields are not confirmed production fields.","Local execution does not replace an isolated n8n harness or current-draft parity check."]};
 if (typeof process !== "undefined" && process.stdout) process.stdout.write(JSON.stringify(report,null,2));
