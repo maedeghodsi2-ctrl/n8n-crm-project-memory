@@ -3648,3 +3648,13 @@ Product Indexer review:
 - A fresh read-only n8n `search_workflows` and `get_workflow_details` attempt both failed internally. Current-draft parity is therefore blocked; no n8n execution, mutation, publication, external I/O or sending took place.
 - Spec 58 records the findings, limits, and candidate additive contract. Updated `CURRENT_STATE.md`, `TEST_INDEX.md`, and `NEXT_ACTION.md` to register T-406 as a partial static finding, not a runtime PASS.
 - Next: retry read-only inspection of only the relevant nodes in the currently recorded draft; if the gap persists, test the additive answer-part ledger in an isolated no-I/O candidate before proposing a main-graph change.
+
+
+## Continuation session — T-407 committed-source contract execution (2026-10-27)
+
+- Re-checked latest live n8n access: `search_workflows` and `get_workflow_details` for `bale_crm 2` still returned internal tool errors. No live workflow execution/mutation was attempted.
+- Completed T-406's static data-flow audit from archived snapshot `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json`. A likely gap is Planner `request_assignments` → Task Generator `tasks` handoff without stable field-level answer-part lineage; this remains a historical-snapshot finding until current-draft parity is read.
+- Added `tests/t407_request_part_lineage_contract.js` and evaluated the exact committed source in an isolated JavaScript contract model: **16/16 cases PASS, 0 failures**. It checks assignment/part/task IDs, owner/domain consistency, projection preservation, fail-closed behavior, optional-but-requested intent, and explicit multi-assignment links.
+- Evidence: `phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md`, `backups/t407_local_request_part_lineage_contract_2026-10-27.json`, `tests/t407_request_part_lineage_contract.js`.
+- Updated `TEST_INDEX.md`, `CURRENT_STATE.md`, `NEXT_ACTION.md`, and this log. Result is a local contract PASS only—not an n8n execution, LLM semantic acceptance, or production integration.
+- Next gate: regain read-only current-draft access; if T-406 persists, port T-407 into a separate inactive/unpublished no-I/O n8n harness and test actual-shaped Planner fixtures. No main workflow or external data path was changed/executed.
