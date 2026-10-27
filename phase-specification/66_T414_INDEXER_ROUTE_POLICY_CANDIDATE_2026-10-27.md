@@ -26,3 +26,8 @@ T-414 is a **candidate policy test**, not a fix to the active `Product Indexer`,
 ## Next gate
 
 Use T-414 alongside T-413 to prepare a narrowly reviewed candidate from the **active version**, ensuring that the three live webhook entry points receive server-derived route policies, that search can never select an upsert path, and that any ingestion route requires an explicitly authorized source. Before any publication decision, prove route-connection parity, test the actual candidate webhook boundary without connecting Qdrant, and read back the complete active/draft diff. Do not publish the existing divergent draft and do not execute `mode=index` while testing answer logic.
+
+
+## Reproducible candidate source
+
+- Code-node source from the final inactive/unpublished harness: [tests/t414_indexer_route_policy_candidate.js](../tests/t414_indexer_route_policy_candidate.js).
