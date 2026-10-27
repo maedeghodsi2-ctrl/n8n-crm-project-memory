@@ -51,3 +51,8 @@ The main `bale_crm 2` draft (version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, ina
 - The same generic path `041989bd-549c-4673-a845-88b9c12f4a87` is configured on both active Product Indexer and inactive standalone Service Indexer (`mEad1xwhDxR63Mmg`). The latter remains inactive; do not activate it until the duplicate path is resolved.
 - These are the known Product/Service search callers found from the main workflow reference. The generic ingestion webhook's full caller set and intended authentication contract remain **unverified**; a search-by-workflow-name is not proof that no other caller exists.
 
+
+
+## Follow-up candidate — T-416 (local only)
+
+T-416 ran a caller-shaped product/service route-binding contract locally: **19/19 cases, 38/38 assertions PASS**. It proves the candidate should ignore caller `lookup_type` when choosing the domain and should not trust authorization booleans in the request body. This is local synthetic evidence, not an n8n/Webhook runtime test; see [spec 68](68_T416_CALLER_ROUTE_BINDING_CANDIDATE_2026-10-27.md).
