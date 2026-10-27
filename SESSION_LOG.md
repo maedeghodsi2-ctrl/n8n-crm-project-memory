@@ -3745,3 +3745,12 @@ Product Indexer review:
 - DATA-008 and physical source crosswalk remain blocked; do not infer repeated-header position or choose a duplicate by name.
 - Next: reconnect an authorized read-only Google Sheets credential or have the existing Gemini header-inventory prompt return an exact header-only report. Keep customer row values out of the report. All current release gates remain open until source/identity and response/send/persistence gates are proven.
 
+
+
+## Continuation session — T-415 route/caller topology and Product Search domain binding (2026-10-27)
+
+- Read-only inspection of Product Indexer active and draft graphs confirmed: active Webhook, Product Search Webhook and Service Search Webhook all connect directly to Default Data Loader1. Active loader defaults absent mode/operation to index; the Switch routes operation=index to HTTP Qdrant1 PUT for products and search to HTTP Qdrant Product Search. Draft adds product/service validators but leaves generic Webhook direct to loader and changes upsert URL/body as well.
+- Read-only inspection of main workflow Execute Workflow nodes and child workflow callers confirmed Product Lookup posts `mode=search`, query, filters, user_id and inherited lookup_type to `/webhook/product-search`, but does not set domain; active loader may infer service domain from lookup_type. Service Lookup sends `mode=search`, `domain=service`, query, filters, user_id, fixed service lookup_type to `/webhook/service-search`.
+- The inactive Service Indexer is configured with the same generic UUID webhook path as the active Product Indexer. Do not activate it without path conflict resolution. Actual network ACLs and the generic ingestion webhook's full caller/auth contract remain unverified.
+- Created T-415 read-only audit and JSON report. Attempts to create an additional n8n route harness failed validation before creation; no workflow was created/modified by these attempts. Existing T-414 remains the latest accepted route-policy candidate (Execution 3284).
+- No parent or child workflow was executed, and no webhook, Google Sheets, HTTP, Qdrant, sender or CRM write was performed in this session.
