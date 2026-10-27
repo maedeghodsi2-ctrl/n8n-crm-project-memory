@@ -1,3 +1,11 @@
+## DATA-008 header-only read blocker (2026-10-27)
+
+The read-only Google Sheets metadata lookup failed before returning any workbook information: Google Sheets account needs reconnecting; Google Sheets account 2 has no access token. No sheet cells were read and no spreadsheet was modified. The two Gemini audit prompts exist in Library, but the completed exact header inventory is absent there.
+
+**Do not guess the physical schema.** After credential reconnection, read row-1 header metadata only (no Customer_State/CRM_Final data rows), preserve physical column positions and duplicate names, compare CRM_Final with V2_Legacy_CRM_Final, and record the exact output in DATA-008/DATA-006. Existing prompt: [26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md](phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md). Until then, DATA-008 and the physical identity-source crosswalk remain release blockers.
+
+---
+
 ## اقدام بعدی فوری — بعد از T-414 (2026-10-27)
 
 T-414 در n8n ایزوله با Execution 3284 پاس شد: **۱۸/۱۸ سناریو و ۳۶/۳۶ assertion**. این یک قرارداد candidate است، نه اصلاح Indexer زنده. workflow اصلی bale_crm 2 همچنان inactive/unpublished و بدون تغییر است.
