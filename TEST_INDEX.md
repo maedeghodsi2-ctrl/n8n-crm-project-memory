@@ -1,3 +1,20 @@
+## T-419 — Search-vs-Index Switch isolation in n8n (PASS_SCOPED_N8N_NO_IO_SEARCH_INDEX_SWITCH; 2026-10-27)
+
+- Workflow `8WR2MqkOp6LEfZ1j`, version `2faa38bb-649c-419d-aad3-0738f3d7e0e2`, nine nodes, inactive/unpublished, no credentials or external-I/O nodes.
+- Executions **3370, 3371, 3372 SUCCESS**; **7/7 scenario checks PASS**. Valid product/service search reaches only `Search Path Sentinel — In-Memory`; index-on-search and wrong-domain inputs block before Switch; explicit synthetic index probe reaches only `Index Path Block Sentinel — In-Memory` and returns `indexWriteExecuted=false`, `qdrantWrite=false`, `externalIO=false`.
+- This is real n8n Switch-path evidence but sentinel-only; no embeddings, HTTP, Qdrant, active Indexer, or main workflow executed. Evidence: [spec 72](phase-specification/72_T419_SEARCH_INDEX_SWITCH_SENTINEL_N8N_HARNESS_2026-10-27.md), [report](backups/t419_search_index_switch_sentinel_2026-10-27.json), [source](tests/t419_search_index_switch_sentinel_nodes.js).
+
+---
+
+## T-418 — Search-route filter hardening (PASS_SCOPED_N8N_NO_IO_SEARCH_ROUTE_FILTER_HARDENING; 2026-10-27)
+
+- Candidate workflow `7AhfVC7Cow8n818j`, current version `e573275d-b4bb-4ef0-bb75-df5cdd294fca`, 4 nodes, inactive/unpublished.
+- Execution 3363 product: **18/18 PASS**. Execution 3364 service: **15/15 PASS**. Total **33/33 cases**; no I/O.
+- Covers fixed route binding, invalid modes, domain/collection override, malformed and unknown filters, Persian/Arabic-Indic ID normalization, record-ID alias conflicts, exact-filter types, and product numeric/range validation.
+- Candidate webhook authentication is none; not authorized for activation/publication. See [spec 71](phase-specification/71_T418_SEARCH_ROUTE_FILTER_HARDENING_2026-10-27.md), [T-417 topology spec 70](phase-specification/70_T417_ACTIVE_BASED_SEARCH_ROUTE_CANDIDATE_2026-10-27.md), [report](backups/t418_search_route_filter_hardening_2026-10-27.json).
+
+---
+
 ## T-417 — Active-based Product/Service Search Route Candidate Graph (PASS_SCOPED_N8N_NO_IO_ROUTE_GRAPH; 2026-10-27)
 
 - Candidate workflow 7AhfVC7Cow8n818j, version 45eff5e3-870a-4bfd-aa4d-a9c9ff00234d, four nodes, inactive/unpublished, no credentials or I/O.
