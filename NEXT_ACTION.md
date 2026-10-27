@@ -1,4 +1,21 @@
-## اقدام بعدی — تبدیل T-407 از قرارداد محلی به آزمون n8n ایزوله (2026-10-27)
+## اقدام بعدی — آزمون زنجیرهٔ T-407/T-408 در n8n ایزوله پس از بازگشت read-only access (2026-10-27)
+
+**آماده‌شده و پاس‌شده در مدل محلی مصنوعی:**
+- T-407 lineage validator: **18/18 case PASS**.
+- T-408 Planner-to-request-part mapper: **18/18 case PASS**.
+- T-409 زنجیرهٔ mapper → validator: **9/9 case PASS**.
+مراجع: [spec 59](phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md)، [spec 60](phase-specification/60_T408_PLANNER_REQUEST_PART_MAPPING_CANDIDATE_2026-10-27.md)، [spec 61](phase-specification/61_T409_PLANNER_LINEAGE_CHAIN_2026-10-27.md).
+
+### گام بعدی عملی
+1. دسترسی خواندنی n8n را دوباره امتحان کن. در همین نشست `get_workflow_details` و `search_executions` برای `bale_crm 2` هر دو خطای داخلی ابزار دادند؛ بنابراین main workflow هنوز read-back نشده است.
+2. پس از موفقیت read-only، فقط این نودها را از نسخهٔ current draft بررسی کن: Planner Agent، Task Generator Agent، CRM Dependency Check Agent، Build Final Tasks، Knowledge Builder، Build Answer Context، Build Response Planning Context، Response Strategy Agent، Build Response Writer Context و Response Guard.
+3. اگر gap T-406 در نسخهٔ فعلی تأیید شد، از T-409 به‌عنوان مبنای یک workflow جدا و inactive/unpublished با دو/چند Code node و بدون هیچ I/O خارجی استفاده کن. Fixtureها باید با prompt/schema فعلی هم‌شکل باشند. اجرای T-407/T-408/T-409 در آن harness باید به‌عنوان یک نتیجهٔ n8n مستقل ثبت شود.
+4. فقط بعد از PASS و read-back harness، دربارهٔ integration plan تصمیم بگیر. main workflow، caller/child، Google Sheets/CRM/Qdrant، gateway، Product Indexer و send path تا آن زمان دست‌نخورده و اجرا‌نشده بمانند.
+
+### معیارهای پذیرش باقی‌مانده
+نگاشت پایدار explicit request-part، حفظ field-level lineage تا Guard، تفکیک optional requested از unrequested enrichment، fail-closed در نبود mapping، حفظ typed retrieval error metadata و عدم ادعای answerability از روی valid-empty. موانع مستقل DATA-008، ID-001، physical source mapping و بودجهٔ عددی token/latency/cost همچنان بازند.
+
+## سابقهٔ اقدام — تبدیل T-407 از قرارداد محلی به آزمون n8n ایزوله (superseded by T-409; 2026-10-27)
 
 **وضعیت:** قرارداد lineage در مدل JavaScript مصنوعی تأیید شد؛ **16/16 case PASS**. فایل‌ها: [spec 59](phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md)، [source](tests/t407_request_part_lineage_contract.js)، [report](backups/t407_local_request_part_lineage_contract_2026-10-27.json).
 
