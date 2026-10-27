@@ -123,4 +123,5 @@ const unmarked=base(); unmarked.tasks[0].task_role="optional"; unmarked.tasks[0]
 test("L18_empty_optional_link_without_explicit_enrichment_marker_blocks",unmarked,"blocked",a=>a.diagnostics.includes("TASK_ASSIGNMENT_LINKS_MISSING"));
 const failed=results.filter(r=>r.status!=="PASS");
 const report={suite:"T-407 Request-Part Lineage Contract Candidate",test_id:"T-407",evidence_status:failed.length?"FAIL":"PASS_SCOPED_LOCAL_SYNTHETIC_LINEAGE_CONTRACT",run_scope:"pure JavaScript; synthetic only; no external I/O",production_integration_claim:false,cases_total:results.length,cases_passed:results.length-failed.length,cases_failed:failed.length,results,limitations:["Schema/linkage only; no NLP requested-fact extraction or evidence sufficiency.","Proposed fields are not confirmed production fields.","Local execution does not replace an isolated n8n harness or current-draft parity check."]};
-if (typeof process !== "undefined" && process.stdout) process.stdout.write(JSON.stringify(report,null,2));
+if (typeof module !== "undefined" && module.exports) module.exports = {validate, report};
+if (typeof process !== "undefined" && process.stdout && (typeof require === "undefined" || require.main === module)) process.stdout.write(JSON.stringify(report,null,2));
