@@ -1,3 +1,17 @@
+## اقدام بعدی فوری — پس از T-419 (2026-10-27)
+
+T-419 با سه اجرای مستقل n8n تأیید شد: **3370 product، 3371 service، 3372 synthetic index probe**؛ هر سه موفق و 7/7 کنترل PASS. Switch واقعی n8n مسیر search را فقط به sentinel درون‌حافظه‌ای و شاخهٔ index را فقط به block sentinel می‌فرستد. هیچ HTTP، embedding یا Qdrant در گراف وجود ندارد.
+
+1. **گیت بعدی، نه انتشار:** T-419 را به‌عنوان شواهد جداسازی مسیر ثبت کن، اما آن را retrieval E2E تلقی نکن. Candidate webhookها `authentication=none` دارند؛ تا سیاست authentication/source سمت سرور طراحی و آزمایش نشده، فعال‌سازی/انتشار ممنوع است.
+2. **Indexer فعال:** از نسخهٔ active، یک candidate بررسی‌شده بساز که route policy ثابت را به مسیرهای search وصل کند و هیچ راهی از search به upsert نداشته باشد. Loader/HTTP/Qdrant واقعی را وارد harness پاسخ نکن؛ فقط mock/sentinel یا boundary جداگانه. نسخهٔ ۱۵ نودی draft فعلی را wholesale منتشر نکن و `mode=index` اجرا نکن.
+3. **Request-part integration:** T-406 گپ را روی نسخهٔ فعلی تایید کرده و T-412 قرارداد جدا را پاس کرده؛ مرحلهٔ بعد طرح additive برای `request_assignment_id` و `request_part_id`/fact-key از Planner تا Guard است، اما main graph تا review قرارداد/منبع فیزیکی و تست projection و LLM نهایی ویرایش نشود.
+4. **گیت فیزیکی:** DATA-008/ID-001 هنوز به‌دلیل Google Sheets credentials غیرقابل‌استفاده مسدودند. هدرهای اصلی و duplicate positions را از روی report قدیمی یا V2 fixture حدس نزن. فقط header row را با مسیر read-only سالم دریافت کن؛ هیچ ردیف مشتری لازم نیست.
+5. بعد از آن، ادامهٔ Gate 10/12، R-276/R-278 فقط از طریق mock/stub و source/domain تأییدشده، Response Writer/Guard E2E، sender و receipt آزمایشی، persistence/memory synthetic، بودجهٔ عددی token/latency/cost، rollback/monitoring و تأیید صریح انتشار.
+
+Main `bale_crm 2`، Indexer active و مسیر ارسال واقعی دست‌نخورده بمانند؛ تمام candidate webhookها فعلاً غیرفعال‌اند.
+
+---
+
 ## اقدام بعدی فوری — بعد از T-417 (2026-10-27)
 
 T-417 گراف مستقل route validator را با **۱۵/۱۵ مورد و ۳۰/۳۰ assertion PASS** ثابت کرد (product: اجرای 3342، ۸/۸؛ service: اجرای 3344، ۷/۷). دو مسیر webhook فقط candidate هستند؛ گراف ۴ نودی inactive/unpublished است و هیچ I/O ندارد.
