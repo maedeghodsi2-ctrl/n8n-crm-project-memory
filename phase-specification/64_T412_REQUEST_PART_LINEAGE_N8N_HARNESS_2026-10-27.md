@@ -35,3 +35,8 @@ This is actual **n8n runtime evidence for the isolated synthetic harness**, not 
 ## Next gate
 
 Use the fresh current-draft audit (version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`) to prepare an additive integration candidate only after separate design review: stable per-assignment ID, per-requested-fact `request_part_id`/fact key, task links, explicit unrequested-enrichment marker, and fail-closed projection through the Knowledge Builder, answer-planning context and final Guard. Do not edit the main workflow until the candidate fields/prompt contract and tests are agreed. The main workflow remains inactive/unpublished.
+
+
+## Reproducible harness source
+
+- Code-node source copied from the final isolated harness after execution: [tests/t412_request_part_lineage_n8n_harness.js](../tests/t412_request_part_lineage_n8n_harness.js).
