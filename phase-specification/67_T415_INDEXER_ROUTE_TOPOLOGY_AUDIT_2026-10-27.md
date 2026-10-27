@@ -39,3 +39,15 @@ Two attempts to create a further route-binding harness failed SDK parsing before
 - Validate route wiring and negative cases in an isolated no-I/O candidate. Only after reviewing caller compatibility and the full active/candidate diff should a separate publication/release decision be considered.
 
 Main `bale_crm 2` remains inactive/unpublished and unchanged. No Google Sheets cell read/write, webhook invocation, Qdrant read/write or Indexer execution occurred for T-415.
+
+## Confirmed search-caller contract — read-only inspection of current main draft
+
+The main `bale_crm 2` draft (version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, inactive/unpublished) contains Execute Workflow nodes referencing both lookup children. These call-node references were inspected read-only; neither child nor parent was executed.
+
+- **Product Lookup** (`Sos2bwKzNFh1Bnoq`, draft version `8103260e-3bd0-4774-a788-7c78f00e6c32`, inactive standalone) posts to `/webhook/product-search` with `mode="search"`, query, filters, user_id and `lookup_type`. It does **not** send `domain` or `collection`. Its Prepare node copies `request.lookup_type`, defaulting to `product_search`.
+- **Service Lookup** (`gONgzHHGqdCHDDge`, draft version `df20c840-dc83-423d-b5bf-d117ad75cdaf`, inactive standalone) posts to `/webhook/service-search` with `mode="search"`, `domain="service"`, query, filters, user_id and fixed `lookup_type="service_search"`.
+- The active loader uses the requested domain when supplied; otherwise it chooses service if `lookup_type` begins with `service`, and product otherwise. Therefore the Product Search endpoint currently passes through a caller-controlled `lookup_type` that can influence which collection the shared loader selects. **The product endpoint should pin its domain to product based on server-side route identity, not trust `lookup_type`.**
+- No credentials/auth parameters were found on these child HTTP Request nodes. This is not a conclusion about network ACLs; endpoint reachability was not tested.
+- The same generic path `041989bd-549c-4673-a845-88b9c12f4a87` is configured on both active Product Indexer and inactive standalone Service Indexer (`mEad1xwhDxR63Mmg`). The latter remains inactive; do not activate it until the duplicate path is resolved.
+- These are the known Product/Service search callers found from the main workflow reference. The generic ingestion webhook's full caller set and intended authentication contract remain **unverified**; a search-by-workflow-name is not proof that no other caller exists.
+
