@@ -1,3 +1,10 @@
+## Schema-audit access blocker — exact physical headers remain unverified (2026-10-27)
+
+- Attempted only read-only sheet-tab metadata enumeration for the synthetic test workbook `Bale_CRM_Test` (spreadsheet ID `13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4`). No cell values were read and no sheet was modified.
+- n8n credential `Google Sheets account` requires reconnection; `Google Sheets account 2` has no access token. Therefore the exact live header order/duplicate semantics cannot be verified from this session. The Library contains the Gemini audit prompts, but not the completed physical header inventory.
+- **DATA-008 / physical source crosswalk remains BLOCKED.** Do not infer duplicate-header positions from the older reported list or the synthetic V2 workbook. The next safe step is to reconnect an authorized Google Sheets credential, then read header metadata only and return no customer row values. If this access remains unavailable, use the existing header-inventory prompt with Gemini and commit the returned header-only report.
+- T-412/T-413/T-414 source files and selected Indexer snapshot are now recorded for reproducibility. Release remains NOT READY.
+
 ## Latest checkpoint — T-414 route-policy candidate PASS; active Indexer fix still pending (2026-10-27)
 
 - **T-414 / n8n Execution 3284 PASS:** 18/18 route-policy cases and 36/36 assertions passed in a separate two-node Code-only harness. It blocks missing/invalid/conflicting search modes, caller domain/collection overrides, index operation on search routes and invalid filters; normalizes Persian/Arabic-Indic numeric IDs; and requires a server-side approved-source policy for the separate ingestion contract. Post-run read-back: inactive/unpublished, no credentials or I/O nodes. Evidence: [spec 66](phase-specification/66_T414_INDEXER_ROUTE_POLICY_CANDIDATE_2026-10-27.md), [report](backups/t414_indexer_route_policy_execution3284_2026-10-27.json).
