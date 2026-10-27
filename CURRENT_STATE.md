@@ -1,3 +1,12 @@
+## Checkpoint — T-410 V2 fixture pack audit; n8n integration remains gated (2026-10-27)
+
+- Audited Library artifact `CRM_Test_Data_Pack_V2.xlsx` version 1 offline using `artifact_tool`; source SHA-256 and reproducible counts are in [T-410 spec 62](phase-specification/62_T410_V2_FIXTURE_PACK_AUDIT_2026-10-27.md) and [report](backups/t410_v2_fixture_pack_audit_2026-10-27.json).
+- **96/96 adapter-fixture contract checks PASS; 131/131 structural/data-integrity checks PASS.**
+- **32 lifecycle rows need semantic review:** `Response_Status=prepared` coexists with `Delivery_Status=confirmed` in 24 conversation-log rows and 8 customer-state rows. This remains REVIEW until the authoritative status contract is approved.
+- **One known identity-scope blocker:** the 49-column legacy fixture has no `Business_ID`, and `User_ID=777001` is present in both A001 and B002. The legacy row alone must not resolve the tenant; require trusted scope binding or fail closed.
+- n8n read-only calls still return internal errors. This audit did not execute or change n8n, source sheets, CRM, Qdrant/Indexer, caller, sender, or send path. T-410 is fixture-only evidence and does not establish integration or release readiness.
+- Next: regain read-only access and reconcile current main/harness/Indexer versions; only then run T-407/T-408/T-409 in an isolated no-I/O n8n harness if no newer accepted runtime evidence exists. Resolve lifecycle semantics and physical identity/source mapping before promoting V2 fixture cases into integration acceptance.
+
 ## Checkpoint — T-409 chained Planner lineage contract PASS locally; n8n integration remains gated (2026-10-27)
 
 - **T-409 / local synthetic chain: 9/9 cases PASS, 0 failures.** The committed T-408 mapper output was passed into the committed T-407 lineage validator for single-part, multiple-part, mixed-domain, optional/requested, unrequested enrichment, unsupported-key and lost-projection cases.
