@@ -1,0 +1,159 @@
+{
+  "suite": "T-409 Planner Mapper to Request-Part Lineage Chain",
+  "test_id": "T-409",
+  "evidence_status": "PASS_SCOPED_LOCAL_SYNTHETIC_PLANNER_LINEAGE_CHAIN",
+  "run_scope": "isolated JavaScript source-to-source contract execution with synthetic fixtures only; no n8n, LLM, network, live workflow, or external I/O",
+  "production_integration_claim": false,
+  "cases_total": 9,
+  "cases_passed": 9,
+  "cases_failed": 0,
+  "results": [
+    {
+      "case": "J01_single_part_mapper_to_lineage",
+      "status": "PASS",
+      "expected": {
+        "mapper": "ready",
+        "lineage": "ready"
+      },
+      "actual": {
+        "mapper": "ready",
+        "lineage": "ready",
+        "mapperDiagnostics": [],
+        "lineageDiagnostics": []
+      }
+    },
+    {
+      "case": "J02_two_facts_one_assignment",
+      "status": "PASS",
+      "expected": {
+        "mapper": "ready",
+        "lineage": "ready"
+      },
+      "actual": {
+        "mapper": "ready",
+        "lineage": "ready",
+        "mapperDiagnostics": [],
+        "lineageDiagnostics": []
+      }
+    },
+    {
+      "case": "J03_mixed_product_service_domains",
+      "status": "PASS",
+      "expected": {
+        "mapper": "ready",
+        "lineage": "ready"
+      },
+      "actual": {
+        "mapper": "ready",
+        "lineage": "ready",
+        "mapperDiagnostics": [],
+        "lineageDiagnostics": []
+      }
+    },
+    {
+      "case": "J04_unrequested_optional_enrichment_explicitly_marked",
+      "status": "PASS",
+      "expected": {
+        "mapper": "ready",
+        "lineage": "ready"
+      },
+      "actual": {
+        "mapper": "ready",
+        "lineage": "ready",
+        "mapperDiagnostics": [],
+        "lineageDiagnostics": []
+      }
+    },
+    {
+      "case": "J05_explicit_request_in_optional_domain",
+      "status": "PASS",
+      "expected": {
+        "mapper": "ready",
+        "lineage": "ready"
+      },
+      "actual": {
+        "mapper": "ready",
+        "lineage": "ready",
+        "mapperDiagnostics": [],
+        "lineageDiagnostics": []
+      }
+    },
+    {
+      "case": "J06_current_planner_shape_without_fact_parts_fails_closed",
+      "status": "PASS",
+      "expected": {
+        "mapper": "blocked",
+        "lineage": "not_run"
+      },
+      "actual": {
+        "mapper": "blocked",
+        "lineage": null,
+        "mapperDiagnostics": [
+          "ASSIGNMENT_PARTS_MISSING"
+        ],
+        "lineageDiagnostics": []
+      }
+    },
+    {
+      "case": "J07_lossy_final_projection_fails_lineage",
+      "status": "PASS",
+      "expected": {
+        "mapper": "ready",
+        "lineage": "blocked"
+      },
+      "actual": {
+        "mapper": "ready",
+        "lineage": "blocked",
+        "mapperDiagnostics": [],
+        "lineageDiagnostics": [
+          "PART_SET_OR_ORDER_NOT_PRESERVED"
+        ]
+      }
+    },
+    {
+      "case": "J08_unrequested_enrichment_without_marker_fails_lineage",
+      "status": "PASS",
+      "expected": {
+        "mapper": "ready",
+        "lineage": "blocked"
+      },
+      "actual": {
+        "mapper": "ready",
+        "lineage": "blocked",
+        "mapperDiagnostics": [],
+        "lineageDiagnostics": [
+          "TASK_ASSIGNMENT_LINKS_MISSING"
+        ]
+      }
+    },
+    {
+      "case": "J09_unsupported_fact_key_fails_closed",
+      "status": "PASS",
+      "expected": {
+        "mapper": "blocked",
+        "lineage": "not_run"
+      },
+      "actual": {
+        "mapper": "blocked",
+        "lineage": null,
+        "mapperDiagnostics": [
+          "FACT_KEY_NOT_SUPPORTED_BY_DOMAIN"
+        ],
+        "lineageDiagnostics": []
+      }
+    }
+  ],
+  "source_sha": {
+    "t407": "b9b6139ed9924b6321389b32660822aae1f34f68",
+    "t408": "ef0574aa03f8404900945788836658f750409a9e"
+  },
+  "limitations": [
+    "This chains two synthetic candidate functions; it does not read the main n8n graph or prove production fields.",
+    "No natural-language fact extraction, live LLM behavior, or evidence sufficiency is tested.",
+    "Current-draft parity remains blocked by n8n MCP internal errors."
+  ],
+  "source": {
+    "path": "tests/t409_planner_lineage_chain.js",
+    "chars": 5449
+  }
+}
