@@ -8,7 +8,7 @@
 
 بعد از T-380، زنجیرهٔ T-407/T-408/T-409 در harness جدا، inactive/unpublished و بدون I/O در n8n اجرا شود. این سه تست محلی pass شده‌اند اما هنوز runtime n8n محسوب نمی‌شوند. هیچ main graph edit تا تأیید current-draft parity و PASS ایزوله مجاز نیست.
 
-## اقدام بعدی — آزمون زنجیرهٔ T-407/T-408 در n8n ایزوله پس از بازگشت read-only access (2026-10-27)
+## اقدام بعدی — بازخوانی امن، سپس T-380 Guard regression و بعد harness ایزولهٔ request-part (2026-10-27)
 
 **آماده‌شده و پاس‌شده در مدل محلی مصنوعی:**
 - T-407 lineage validator: **18/18 case PASS**.
