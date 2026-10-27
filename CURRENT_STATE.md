@@ -1,3 +1,11 @@
+## Latest checkpoint — T-417 route-bound candidate graph PASS (2026-10-27)
+
+- **T-417 PASS_SCOPED_N8N_NO_IO_ROUTE_GRAPH:** separate candidate workflow 7AhfVC7Cow8n818j, version 45eff5e3-870a-4bfd-aa4d-a9c9ff00234d, 4 nodes, inactive/unpublished, no credentials and no I/O nodes.
+- Product route tested in Execution 3342: **8/8 cases PASS**. Service route tested in Execution 3344: **7/7 cases PASS**. Total: **15/15 cases and 30/30 assertions PASS** after read-back normalization of absent-vs-null fields.
+- Actual candidate graph connects unique candidate-only POST webhook paths directly to route validators. Product always emits product/products, ignoring caller lookup_type=service_search; service always emits service/services, ignoring caller lookup_type=product_search. Both block wrong mode, conflicts, query/domain/collection mismatch and malformed filter shape.
+- No Loader, embedding, Merge, Switch, HTTP or Qdrant node is present; the graph is a route-validator stage only, and no live webhook was invoked. Evidence: spec 70 (phase-specification/70_T417_ACTIVE_BASED_SEARCH_ROUTE_CANDIDATE_2026-10-27.md), product source (tests/t417_product_search_route_validator_candidate.js), service source (tests/t417_service_search_route_validator_candidate.js), report (backups/t417_route_binding_candidate_exec3342_3344_2026-10-27.json).
+- The active Product Indexer remains unmodified; draft remains unpublished. The generic UUID ingestion route is deliberately excluded pending caller/auth review. Main bale_crm 2 stays inactive/unpublished.
+
 ## Latest checkpoint — T-416N caller-shape route contract PASS in n8n (2026-10-27)
 
 - **T-416N / Execution 3329: 14/14 cases and 28/28 assertions PASS** in a dedicated two-node n8n Code-only harness (`msByZYHUYfajv6HI`, version `9db2f22b-b16a-4e05-9e97-edcc5ed75655`). It remains inactive/unpublished after read-back, has no credentials and no external-I/O nodes.
