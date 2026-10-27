@@ -1,3 +1,12 @@
+## Checkpoint — T-407 request-part lineage contract PASS locally; n8n integration remains gated (2026-10-27)
+
+- Committed source `tests/t407_request_part_lineage_contract.js` was evaluated in an isolated JavaScript contract model: **16/16 cases PASS, 0 failures**. No n8n workflow, LLM, live source, external gateway, or send path was invoked.
+- Evidence: [spec 59](phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md), [report](backups/t407_local_request_part_lineage_contract_2026-10-27.json), [source](tests/t407_request_part_lineage_contract.js).
+- T-407 validates only proposed assignment → task → answer-part lineage and fail-closed handling for missing/duplicate IDs, owner conflicts, or lossy projections. It does not prove these fields exist in the main workflow, nor validate LLM fact extraction/evidence sufficiency.
+- T-406's archived-snapshot finding remains PARTIAL until current-draft parity can be read. Latest read-only n8n `search_workflows` and `get_workflow_details` calls returned internal errors; no live workflow mutation or execution took place.
+- Main `bale_crm 2` is still recorded at version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, inactive/unpublished, but that is stored checkpoint evidence, not a fresh live read.
+- Next: regain read-only access; inspect only the ten request-part data-flow nodes listed in `NEXT_ACTION.md`. If the gap is confirmed, port T-407 to a separate inactive/unpublished no-I/O n8n harness before any integration proposal.
+
 ## Checkpoint — T-406 request-part data-flow audit partial; current draft parity blocked (2026-10-27)
 
 - Read-only archived-snapshot finding: Planner assignment-level `request_assignments` does not appear to survive as a stable field-level answer-part map through Task Generator → Build Final Tasks → Knowledge Builder → response-planning context in the 2026-10-14 saved snapshot.
