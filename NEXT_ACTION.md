@@ -1,3 +1,14 @@
+## اقدام بعدی فوری — بعد از T-416 (2026-10-27)
+
+T-416 در اجرای محلی JavaScript با دادهٔ synthetic پاس شد: **۱۹/۱۹ مورد و ۳۸/۳۸ assertion**. این نتیجه هنوز n8n runtime نیست؛ تلاش ساخت harness مستقل از SDK parser عبور نکرد و workflow جدیدی نساخت.
+
+1. **مرحلهٔ بعدی Indexer:** candidate را بر اساس نسخهٔ active طراحی کن: route محصول به `product/products` و route خدمات به `service/services` قفل شود و `lookup_type` ورودی نتواند دامنه را تغییر دهد. هیچ مسیر search نباید به upsert برسد.
+2. قبل از تغییر مسیر generic UUID، callerها و auth/source contract واقعی آن را ثابت کن؛ هیچ منبعی را براساس `auth=true` در body معتبر تلقی نکن. همان UUID در Service Indexer غیرفعال هم هست و مسیر تکراری باید حل شود.
+3. برای n8n runtime proof از یک harness بسیار کوچک‌تر با schema معتبر استفاده کن؛ T-414 (Execution 3284) تنها PASS runtime پذیرش‌شدهٔ فعلی برای route policy است. active Indexer و draft را فعلاً اجرا/منتشر نکن.
+4. DATA-008/ID-001 و سایر blockerهای physical identity/source همچنان بازند؛ دسترسی Google Sheets باید با credential قابل‌استفاده برگردد. بعد Gate 10/12 و R-276/R-278، پاسخ E2E، sender/receipt، persistence/memory و budget/approval.
+
+---
+
 ## اقدام بعدی فوری — گیت route binding در Indexer پس از T-415 (2026-10-27)
 
 T-415 callerهای شناخته‌شده را مشخص کرد. `Product Lookup` به `/webhook/product-search` با `mode=search` می‌زند، اما `domain` نمی‌فرستد و `lookup_type` را از درخواست عبور می‌دهد. Loader فعال اگر domain خالی باشد از `lookup_type` دامنه را حدس می‌زند. این مسیر باید در candidate بعدی با route ثابتِ server-side اصلاح شود. `Service Lookup` مسیر service و domain را صریح می‌فرستد. `Service Indexer` نیز که فعلاً غیرفعال است همان generic UUID path را دارد؛ فعال‌سازی‌اش فعلاً ممنوع بماند.
