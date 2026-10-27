@@ -1,0 +1,131 @@
+{
+  "test_id": "T-414",
+  "title": "Indexer route policy candidate — search-only routes and separately authorized ingestion",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_N8N_NO_IO_INDEXER_ROUTE_POLICY_CANDIDATE",
+  "workflow": {
+    "id": "hzJcfkC3iYp7UgbM",
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/hzJcfkC3iYp7UgbM",
+    "name": "CRM T-414 Indexer Route Policy Candidate — Synthetic No I/O",
+    "version_id": "e8920290-9e93-4830-a394-9c1e951e53db",
+    "node_count": 2,
+    "active": false,
+    "active_version_id": null,
+    "credentials": [],
+    "io_nodes": []
+  },
+  "execution": {
+    "id": "3284",
+    "status": "success",
+    "mode": "manual",
+    "started_at": "2026-10-27T19:18:08.542Z",
+    "stopped_at": "2026-10-27T19:18:08.575Z"
+  },
+  "results": {
+    "cases_total": 18,
+    "cases_passed": 18,
+    "cases_failed": 0,
+    "assertions_total": 36,
+    "assertions_passed": 36,
+    "assertions_failed": 0
+  },
+  "cases": [
+    {
+      "id": "R01_missing_mode",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R02_unsupported_mode",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R03_index_rejected_on_search_route",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R04_conflict_rejected",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R05_wrong_domain",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R06_collection_override",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R07_query_missing",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R08_valid_product_search",
+      "pass": true,
+      "expected": "search/products"
+    },
+    {
+      "id": "R09_persian_id_normalized",
+      "pass": true,
+      "expected": "numeric Product_ID filter"
+    },
+    {
+      "id": "R10_arabic_indic_id_normalized",
+      "pass": true,
+      "expected": "numeric Product_ID filter"
+    },
+    {
+      "id": "R11_array_filters_rejected",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R12_invalid_numeric_filter",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R13_valid_service_search",
+      "pass": true,
+      "expected": "search/services"
+    },
+    {
+      "id": "R14_ingestion_missing_mode",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R15_ingestion_unauthorized",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R16_ingestion_unknown_source",
+      "pass": true,
+      "expected": "block"
+    },
+    {
+      "id": "R17_authorized_ingestion_contract",
+      "pass": true,
+      "expected": "normalized index envelope, no write"
+    },
+    {
+      "id": "R18_malformed_input",
+      "pass": true,
+      "expected": "block"
+    }
+  ],
+  "boundaries": [
+    "Candidate policy only; current Product Indexer active and draft were not changed.",
+    "Route policy and authorized source IDs must be injected from trusted server-side workflow/configuration; they must never be derived from caller-controlled route labels.",
+    "Ingestion fixtures use a synthetic source ID and do not approve any real ingestion source or credential.",
+    "An allowed candidate index envelope still produces qdrantWrite=false; no HTTP or Qdrant write is part of this harness."
+  ],
+  "release_implication": "T-414 provides a runnable behavioral candidate for the active-loader safety patch, but does not resolve the live active/draft divergence or authorize publishing either version."
+}
