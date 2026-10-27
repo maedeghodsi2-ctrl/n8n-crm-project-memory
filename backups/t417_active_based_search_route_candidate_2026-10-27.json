@@ -1,0 +1,124 @@
+{
+  "test_id": "T-417",
+  "title": "Active-based product/service search route candidate",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_N8N_WEBHOOK_ROUTE_POLICY_NO_IO",
+  "workflow": {
+    "id": "7AhfVC7Cow8n818j",
+    "name": "CRM T-417 Active-Based Search Route Candidate — No I/O",
+    "final_version_id": "e573275d-b4bb-4ef0-bb75-df5cdd294fca",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 4,
+    "nodes": [
+      {
+        "name": "Product Search Route — Candidate",
+        "type": "n8n-nodes-base.webhook",
+        "path": "crm-candidate-v1-product-search",
+        "http_method": "POST",
+        "authentication": "none"
+      },
+      {
+        "name": "Bind Product Search Policy",
+        "type": "n8n-nodes-base.code"
+      },
+      {
+        "name": "Service Search Route — Candidate",
+        "type": "n8n-nodes-base.webhook",
+        "path": "crm-candidate-v1-service-search",
+        "http_method": "POST",
+        "authentication": "none"
+      },
+      {
+        "name": "Bind Service Search Policy",
+        "type": "n8n-nodes-base.code"
+      }
+    ],
+    "credentials": [],
+    "external_io_nodes": [],
+    "connections": {
+      "Product Search Route — Candidate": "Bind Product Search Policy",
+      "Service Search Route — Candidate": "Bind Service Search Policy"
+    }
+  },
+  "executions": [
+    {
+      "id": "3363",
+      "status": "success",
+      "mode": "manual",
+      "started_at": "2026-10-27T21:04:25Z",
+      "route": "product",
+      "cases_total": 18,
+      "cases_passed": 18,
+      "cases_failed": 0
+    },
+    {
+      "id": "3364",
+      "status": "success",
+      "mode": "manual",
+      "started_at": "2026-10-27T21:04:42Z",
+      "route": "service",
+      "cases_total": 15,
+      "cases_passed": 15,
+      "cases_failed": 0
+    }
+  ],
+  "results": {
+    "cases_total": 33,
+    "cases_passed": 33,
+    "cases_failed": 0
+  },
+  "product_cases": [
+    "P01 valid product with Persian-numeral ID and query trimming",
+    "P02 missing mode blocked",
+    "P03 index rejected on search route",
+    "P04 conflicting mode/operation blocked",
+    "P05 domain override blocked",
+    "P06 collection override blocked",
+    "P07 empty query blocked",
+    "P08 array filters rejected",
+    "P09 object record ID rejected",
+    "P10 Arabic-Indic ID normalized",
+    "P11 conflicting record-ID aliases rejected",
+    "P12 nonnumeric string ID preserved",
+    "P13 unsupported filter field rejected",
+    "P14 object-valued exact filter rejected",
+    "P15 invalid numeric filter rejected",
+    "P16 unknown numeric-range key rejected",
+    "P17 numeric aliases normalized",
+    "P18 nested numeric range normalized"
+  ],
+  "service_cases": [
+    "S01 valid service with Persian-numeral ID and query trimming",
+    "S02 missing mode blocked",
+    "S03 index rejected on search route",
+    "S04 conflicting mode/operation blocked",
+    "S05 domain override blocked",
+    "S06 collection override blocked",
+    "S07 empty query blocked",
+    "S08 array filters rejected",
+    "S09 object record ID rejected",
+    "S10 Arabic-Indic ID normalized",
+    "S11 conflicting record-ID aliases rejected",
+    "S12 nonnumeric string ID preserved",
+    "S13 unsupported filter field rejected",
+    "S14 object-valued exact filter rejected",
+    "S15 array/object-shaped exact category rejected"
+  ],
+  "safety": {
+    "real_webhook_request": false,
+    "active_indexer_executed": false,
+    "indexer_mutated": false,
+    "main_bale_crm_2_mutated": false,
+    "external_io": false,
+    "qdrant_write": false,
+    "credentials_added": false,
+    "post_run_inactive": true
+  },
+  "release_limitations": [
+    "Candidate has no HTTP/Qdrant/embedding nodes; route/validation only.",
+    "Webhook authentication is currently none. Candidate remains inactive and must not be published until approved authentication/source policy is configured.",
+    "Candidate paths are new and do not alter existing active Product Indexer webhook routes.",
+    "The live Product Indexer remains separately blocked by T-413; T-417 is not a fix to the active workflow."
+  ]
+}
