@@ -1,3 +1,14 @@
+## اقدام بعدی فوری — ثبت T-410 و کنترل‌های باقیمانده (2026-10-27)
+
+T-410 audit فقط بستهٔ synthetic را بررسی کرد: 96/96 کنترل fixture و 131/131 کنترل ساختاری PASS؛ 32 ردیف status نیازمند تعیین معنای `Response_Status` هستند و ابهام legacy identity برای `User_ID=777001` تا زمان scope binding همچنان fail-closed می‌ماند. مرجع: [spec 62](phase-specification/62_T410_V2_FIXTURE_PACK_AUDIT_2026-10-27.md) و [report](backups/t410_v2_fixture_pack_audit_2026-10-27.json).
+
+1. اول فقط read-only access به n8n را دوباره بررسی کن و وضعیت زندهٔ `bale_crm 2`، harnessهای مرتبط، Product Indexer و executions را تازه بگیر. این نشست همهٔ فراخوانی‌های خواندنی مرتبط با خطای داخلی برگشتند؛ وضعیت فعلی از روی checkpoint تاریخی قطعی فرض نشود.
+2. اگر read-only برگشت، فقط version/node/sourceهای مرتبط را با checkpoint مقایسه کن. در نبود نتیجهٔ runtime جدید، T-407/T-408/T-409 را در harness مستقل inactive/unpublished و no-I/O اجرا کن.
+3. قبل از آزمون integration حافظه/هویت با دادهٔ V2، معنای lifecycle برای `Response_Status` در برابر `Delivery_Status` را مشخص کن. `sent` بدون receipt نباید delivery confirmed شود. هویت legacy بدون Business_ID نیز باید با scope source صریح تعیین شود یا reject گردد.
+4. پس از آن به DATA-008، DATA-002/006/007، DATA-010، ID-001، CFG-001 و SCOPE-001 طبق [roadmap](SYSTEM_COMPLETION_ROADMAP_2026-10-27.md) ادامه بده. هیچ main graph edit، انتشار، send یا external write قبل از evidence و gate approval انجام نشود.
+
+---
+
 
 
 ## اولویت اجرایی پس از reconciliation — Roadmap کل تکمیل سیستم (2026-10-27; تصحیح وضعیت T-380)
