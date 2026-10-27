@@ -1,3 +1,10 @@
+## Latest checkpoint — T-416 caller-shaped route candidate PASS locally (2026-10-27)
+
+- **T-416: 19/19 cases and 38/38 assertions PASS** under pure local JavaScript execution with synthetic fixtures. Product route remains pinned to products even when the payload says `lookup_type=service_search`; service route remains pinned to services; index-mode requests on search routes, route overrides and body-supplied auth claims fail closed. See [spec 68](phase-specification/68_T416_CALLER_ROUTE_BINDING_CANDIDATE_2026-10-27.md), [source](tests/t416_caller_route_binding_candidate.js) and [report](backups/t416_caller_route_binding_local_2026-10-27.json).
+- This is local contract evidence, not an n8n runtime pass; creation of a separate T-416 n8n harness failed SDK parsing before a workflow was created. T-414 / Execution 3284 remains the latest n8n runtime evidence for a route-policy candidate.
+- The active Product Indexer remains unpatched and the divergent draft is still not to be published. Generic ingestion caller/auth contract and duplicate generic webhook path remain unresolved. Main `bale_crm 2` remains inactive/unpublished.
+- DATA-008 physical sheet header inventory remains blocked because both available Google Sheets credentials are unusable; no sheet was changed or read.
+
 ## Latest checkpoint — T-415 confirms route-binding risk and known caller contracts (2026-10-27)
 
 - Read-only inspection of the main draft and its lookup children confirms `bale_crm 2` references `Product Lookup` and `Service Lookup`, which POST to the live Indexer’s `/webhook/product-search` and `/webhook/service-search` routes. Neither child was executed.
