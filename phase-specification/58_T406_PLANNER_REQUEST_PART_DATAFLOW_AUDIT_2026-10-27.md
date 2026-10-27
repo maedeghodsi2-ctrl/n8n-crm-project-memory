@@ -1,6 +1,6 @@
 # T-406 — Planner request-part data-flow audit (2026-10-27)
 
-**Status:** `PARTIAL_STATIC_FINDING_CURRENT_DRAFT_PARITY_BLOCKED`  
+**Status:** `CONFIRMED_CURRENT_DRAFT_GAP_BY_READ_ONLY_AUDIT`  
 **Purpose:** Determine whether the saved Planner → Task Generator → final task context carries a stable mapping from each explicit user-requested answer part to the task/evidence that can resolve it.
 
 ## Evidence and freshness
@@ -9,6 +9,20 @@
 - Snapshot workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, version `260f1654-e0d5-409b-af9c-0e773f595a96`, 72 nodes, inactive/unpublished.
 - T-405 accepted contract evidence: [spec 57](57_T405_RETRIEVAL_STATUS_CONSUMER_PROJECTION_2026-10-26.md), [source](../tests/t405_retrieval_status_consumer_projection_node.js), [report](../backups/t405_retrieval_status_consumer_projection_execution3276_2026-10-26.json).
 - **Freshness limit:** the snapshot is older than the main saved draft version recorded in the T-404/T-405 checkpoint (`2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`). Read-only n8n `search_workflows` and `get_workflow_details` calls returned internal tool errors in this session. This audit does not claim that every inspected node still matches the current draft.
+
+## Fresh current-draft read-back — 2026-10-27
+
+The read-only n8n connection recovered on 2026-10-27, so the finding below is now checked against the **current saved draft**, not just the 2026-10-14 snapshot.
+
+- Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, last updated `2026-10-23T11:54:52.041Z`, 72 nodes, `active=false`, `activeVersionId=null`.
+- **Planner Agent:** current system prompt returns `planner_status`, `required_domains`, `optional_domains`, and `request_assignments`. Each assignment asks for `request_text`, `owner_domain`, `request_kind`, `assignment_status`; it does not require `request_assignment_id`, `requested_parts`, `request_part_id`, or a `requested_fact_key` per independently requested fact.
+- **Task Generator Agent:** current output schema remains `{"tasks":[],"optional_domains":[]}`; each task has `domain`, `task_role`, `task_type`, `mission`, and `filters`. The Planner output is in its input context, but the required output schema does not carry stable assignment/part links.
+- **Build Final Tasks:** parses the generated `tasks` array, returns `planner_tasks: tasks`, and does not copy the Planner's `request_assignments` into the downstream task context.
+- **Knowledge Builder:** the current `taskSummary` projects only `domain`, `task_role`, `task_type`, `mission`, `filters`, and `execution_route`. It does not create or preserve a request-part ledger.
+- **Downstream:** `Response Strategy Agent` accepts `sections_to_cover[].request_part` as a free-form string. In a complete current-draft scan, `request_assignments` appears only on Planner Agent; stable IDs/fields such as `request_assignment_id`, `requested_parts`, `request_part_id`, `supported_fact_keys`, `request_link_status`, and `user_requested` are absent from the graph. Guard string checks for `request_part` do not constitute stable lineage.
+- The read-only scan examined only the relevant ten nodes and the actual saved source/configuration; no workflow execution or mutation was performed for this finding.
+
+**Current-draft conclusion:** the Planner → Task Generator → Build Final Tasks → Knowledge Builder path currently drops the assignment-level map and supplies no stable per-fact request-part ledger. The gap is confirmed in the saved draft. T-412 proves a candidate mapper can fail closed and preserve the ledger in a separate synthetic harness; it does not fix the main workflow.
 
 ## Static findings from the saved snapshot
 
@@ -56,7 +70,7 @@ In the inspected snapshot:
 
 ## Conclusion
 
-The archived graph shows a likely hand-off gap between assignment-level Planner intent and field-level answerability. An explicit request-part map appears to be absent from the required output contracts and from the compact context projection. **This is a static finding on the 2026-10-14 snapshot, not a confirmed defect in the current draft until live parity is re-read.**
+The 2026-10-14 snapshot and the fresh 2026-10-27 current-draft read-back independently show the same hand-off gap. **The current saved draft lacks a stable field-level request-part ledger.** The appropriate next action is to review and test an additive candidate in isolation; this audit does not authorize a main-workflow edit.
 
 No workflow was changed or executed for T-406. No LLM, caller/child workflow, Google Sheets, CRM, Qdrant, HTTP gateway, Product Indexer, or sender was invoked.
 
@@ -86,6 +100,6 @@ Compatibility requirements:
 
 ## Next gate
 
-1. Regain read-only access and inspect current draft version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51` before treating the archived findings as current. Compare only the relevant nodes: Planner Agent, Task Generator Agent, CRM Dependency Check Agent, Build Final Tasks, Knowledge Builder, Build Answer Context, Build Response Planning Context, Response Strategy Agent, Build Response Writer Context, and Response Guard.
-2. If the gap remains, create an isolated no-I/O candidate using exact-shaped synthetic fixtures derived from the current prompt/output contracts. Include product-only, service-only, mixed-domain requests, multiple facts for one entity, multiple entities in one domain, genuinely unrequested enrichment, unresolved owner, valid-empty, retrieval failure, duplicate IDs, and missing mapping.
-3. Require a PASS for mapping preservation and fail-closed behavior, then perform a separate current-draft integration review. Do not edit the main workflow until the candidate passes and independent blockers DATA-008 (duplicate Customer_State headers) and ID-001 (authoritative operational identity source) have been resolved or explicitly scoped out for the proposed release.
+1. T-412 has now passed in an isolated two-node, inactive/unpublished, no-I/O n8n harness (Execution 3278): 45/45 candidate cases and 4/4 additional checks passed. Its current-shaped Planner fixture without `requested_parts` blocks; the candidate map preserves multiple facts and fails closed on a lossy projection. See [spec 64](64_T412_REQUEST_PART_LINEAGE_N8N_HARNESS_2026-10-27.md).
+2. Prepare a separate, reviewed additive integration candidate that preserves assignment IDs and one request-part ID/fact key per explicit requested fact through Build Final Tasks, Knowledge Builder, both compact context builders, Strategy/Writer context and Guard. Keep a versioned field crosswalk; fail closed when a fact key cannot be mapped to configured result fields.
+3. Before main workflow editing, resolve or explicitly scope the independent physical-source blockers DATA-008 and ID-001, and agree how an unsupported request part appears in the final output. Main `bale_crm 2` remains inactive/unpublished; no main graph mutation was made by T-406 or T-412.
