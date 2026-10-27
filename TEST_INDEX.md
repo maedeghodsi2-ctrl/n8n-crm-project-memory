@@ -1,3 +1,12 @@
+## T-406 — Planner request-part data-flow audit (PARTIAL_STATIC_FINDING_CURRENT_DRAFT_PARITY_BLOCKED; 2026-10-27)
+
+- Read-only analysis of archived snapshot `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json` (workflow version `260f1654-e0d5-409b-af9c-0e773f595a96`) found a likely gap: Planner has assignment-level `request_assignments`, while Task Generator emits only `tasks` and `optional_domains`; Build Final Tasks / Knowledge Builder / compact response-planning context do not reconstruct a stable field-level request-part mapping in that snapshot.
+- Spec: [58 — T-406 Planner Request-Part Data-Flow Audit](phase-specification/58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md).
+- **Not a PASS on the current draft:** snapshot is older than recorded current version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`. Fresh read-only n8n workflow search/details both returned internal tool errors; no live parity was verified. No n8n execution ID exists for this static audit.
+- T-405 / Execution 3276 remains the latest accepted runtime result: 12/12 synthetic cases and 42/42 assertions PASS. T-405 does not prove the live Planner generates/propagates its synthetic `answer_parts` mapping.
+- No workflow, node, caller, child, Sheet, CRM, Qdrant, gateway, Indexer, or send path was changed or executed.
+---
+
 ## T-405 — Retrieval status consumer projection and request-part contract (PASS_SCOPED_SYNTHETIC_CONSUMER_PROJECTION_CONTRACT; 2026-10-26)
 
 - Final accepted Execution **3276**: **12/12 cases PASS, 42/42 assertions PASS, 0 failures**.
