@@ -1,4 +1,17 @@
-## اقدام بعدی — تأیید read-only قرارداد request-part در نسخهٔ فعلی و ساخت candidate ایزوله (2026-10-27)
+## اقدام بعدی — تبدیل T-407 از قرارداد محلی به آزمون n8n ایزوله (2026-10-27)
+
+**وضعیت:** قرارداد lineage در مدل JavaScript مصنوعی تأیید شد؛ **16/16 case PASS**. فایل‌ها: [spec 59](phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md)، [source](tests/t407_request_part_lineage_contract.js)، [report](backups/t407_local_request_part_lineage_contract_2026-10-27.json).
+
+### ترتیب ادامه
+1. ابتدا n8n MCP را فقط برای read-only retrieval دوباره امتحان کن. در این نشست `search_workflows` و `get_workflow_details` هر دو خطای داخلی دادند؛ این مرحله را دور نزن و main workflow را اجرا یا تغییر نده.
+2. اگر دسترسی برگشت، نسخهٔ فعلی ثبت‌شدهٔ `bale_crm 2` را بازخوانی کن و فقط این نودها را مقایسه کن: Planner Agent، Task Generator Agent، CRM Dependency Check Agent، Build Final Tasks، Knowledge Builder، Build Answer Context، Build Response Planning Context، Response Strategy Agent، Build Response Writer Context و Response Guard.
+3. اگر T-406 gap در current draft تأیید شد، یک workflow جدا، inactive/unpublished و بدون I/O بساز؛ در آن فقط قرارداد و fixtureهای T-407 را اجرا کن. تست باید ورودی‌های واقعی‌شکل Planner را حفظ کند و missing mapping را fail-closed نگه دارد.
+4. پس از PASS ایزوله، integration review جدا انجام بده. تا آن زمان هیچ تغییر main graph یا prompt، هیچ caller/child/gateway، Sheet/CRM/Qdrant/Indexer، و هیچ send path اجرا/ویرایش نشود.
+5. بعد از دسترسی، test matrix را به ورودی‌های product-only، service-only، درخواست ترکیبی، price+inventory برای یک محصول، چند entity در یک domain، optionalِ واقعاً درخواست‌نشده، owner نامشخص، valid-empty، retrieval error، و mapping گمشده گسترش بده.
+
+**Blockerهای مستقل:** DATA-008 (هدرهای تکراری Customer_State)، ID-001 (منبع هویت عملیاتی)، physical source mapping و بودجه‌های تأییدشدهٔ token/latency/cost همچنان باز هستند.
+
+## سابقهٔ اقدام — تأیید read-only قرارداد request-part در نسخهٔ فعلی و ساخت candidate ایزوله (superseded by T-407; 2026-10-27)
 
 **یافتهٔ T-406:** در snapshot ذخیره‌شدهٔ ۱۴ اکتبر، Planner خروجی assignment-level دارد اما قرارداد Task Generator و projectionهای پایین‌دستی، نگاشت پایدار field-level به بخش‌های صریح درخواست را حفظ نمی‌کنند. مرجع: [spec 58](phase-specification/58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md).
 
