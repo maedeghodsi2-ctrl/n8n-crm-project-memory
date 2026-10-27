@@ -1,3 +1,14 @@
+## اقدام بعدی فوری — بعد از T-416N (2026-10-27)
+
+T-416N در n8n ایزوله با Execution 3329 پاس شد: **۱۴/۱۴ مورد و ۲۸/۲۸ assertion**. این به معنای تست live endpoint نیست؛ policy/route در harness به‌صورت server-side ورودی داده شده بود.
+
+1. **Candidate مبتنی بر active Indexer:** همان policy را در یک graph مستقل به سه مسیر واقعی وصل کن: `product-search → product/products` و `service-search → service/services` به‌طور ثابت؛ `lookup_type` بدنه نباید دامنه را تغییر دهد؛ هیچ search route به `HTTP Qdrant1` upsert وصل نباشد.
+2. **Generic UUID webhook:** قبل از نگه‌داشتن ingestion، callerهای کامل، احراز هویت server-side و source allowlist را ثابت کن. یک `auth=true` در body کافی نیست. مسیر همان UUID در Service Indexer غیرفعال هم ثبت شده، پس تا تعیین نقش و یکتایی path آن را فعال نکن.
+3. **هیچ publish یا execution زنده‌ای:** active Indexer را اجرا نکن، draft ۱۵ نودی را منتشر نکن و Qdrant/Sheets را نخوان/ننویس. تست گراف کاندید باید no-I/O و پس از آن با read-back تأیید شود.
+4. DATA-008/ID-001 و سایر گیت‌های فیزیکی هنوز باز هستند؛ Google Sheets credentials نیاز به reconnect دارند. سپس ادامهٔ request-part integration، Gate 10/12، R-276/R-278، response E2E، sender/receipt، persistence/memory و بودجه‌های عددی.
+
+---
+
 ## اقدام بعدی فوری — بعد از T-416 (2026-10-27)
 
 T-416 در اجرای محلی JavaScript با دادهٔ synthetic پاس شد: **۱۹/۱۹ مورد و ۳۸/۳۸ assertion**. این نتیجه هنوز n8n runtime نیست؛ تلاش ساخت harness مستقل از SDK parser عبور نکرد و workflow جدیدی نساخت.
