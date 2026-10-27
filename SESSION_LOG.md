@@ -3726,3 +3726,13 @@ Product Indexer review:
 - Added T-412/T-413 specs and reports; T-406 spec updated to current-draft confirmed. Updated the roadmap/checkpoints without editing the main workflow or publishing the Indexer draft.
 - Remaining gates: active-based safe Indexer candidate + exact locale-ID tests; additive request-part ledger candidate integration review; DATA-008/identity/source mappings; broad Gate 10/12, R-276/R-278, response E2E, sender/receipt, persistence/memory, numeric budgets and release approval.
 
+
+
+## Continuation session — T-414 Indexer route-policy candidate (2026-10-27)
+
+- Built separate workflow hzJcfkC3iYp7UgbM with exactly two nodes (Manual Trigger + Code), no credentials or I/O nodes; validated through the n8n Workflow SDK and read it back inactive/unpublished.
+- Accepted Execution 3284 SUCCESS: 18/18 synthetic cases and 36/36 assertions PASS. Missing/unsupported/conflicting search mode, index mode on search routes, domain/collection override, empty query, malformed filter shape and invalid numeric filters fail closed; Persian/Arabic-Indic IDs normalize to numeric IDs; service/product search collections remain server-derived. An authorized-ingestion candidate returns an in-memory index envelope only; no write is performed.
+- Recorded spec 66 and structured JSON report. This candidate is not connected to Product Indexer or Qdrant and does not modify the active Indexer.
+- Current active Indexer remains 13 nodes version 38f32a65-5c5e-456c-b565-893d197fc7e6; divergent 15-node draft version 72c9deb5-fc0b-44de-b9d5-60c51aa0511d. Do not publish the draft. Active missing/unsupported mode fallback and Persian/Arabic-Indic exact-ID mismatch remain release blockers pending an active-based candidate and no-I/O webhook-route proof.
+- Main bale_crm 2 remains unchanged, inactive/unpublished. No workflow sender, live Product/Service gateway, Google Sheet/CRM write, Qdrant operation or production send occurred in this session.
+
