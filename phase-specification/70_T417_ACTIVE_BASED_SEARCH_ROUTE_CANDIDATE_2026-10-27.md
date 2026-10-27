@@ -38,3 +38,10 @@ All outputs remain in-memory and report `externalIO=false` and `qdrantWrite=fals
 This is **n8n runtime evidence for a separate candidate graph with simulated/pinned Webhook inputs**, not a call to a live endpoint. The candidate has no shared loader, embeddings, Merge, Switch or Qdrant branches, and the generic UUID ingestion route is intentionally omitted. The active Product Indexer and its divergent draft were not modified; main `bale_crm 2` remains inactive/unpublished. Do not publish this candidate.
 
 Next: separately review an active-based candidate that replaces the direct-to-loader path with equivalent route-bound validators, proves no search route can reach upsert, and preserves no ingestion path until the existing generic caller and trusted auth/source contract are established. Compare the complete candidate graph with the active version before any publication decision.
+
+
+## Follow-on revision — T-418 filter hardening
+
+T-417's original graph-topology result above refers to version `45eff5e3-870a-4bfd-aa4d-a9c9ff00234d` and executions 3342/3344 (15/15 cases). The same inactive four-node candidate was then hardened without adding any I/O nodes. The **current candidate version** is `e573275d-b4bb-4ef0-bb75-df5cdd294fca`; T-418 passes **33/33 cases** in executions 3363/3364 and adds ID normalization, malformed/unknown filter rejection and numeric/range validation. See [spec 71](71_T418_SEARCH_ROUTE_FILTER_HARDENING_2026-10-27.md), [report](../backups/t418_search_route_filter_hardening_2026-10-27.json), and [current Code-node source snapshot](../tests/t417_active_based_search_route_nodes.js).
+
+Do not treat T-418 as endpoint authentication or retrieval end-to-end acceptance. The candidate webhook authentication remains `none`, so the candidate stays inactive/unpublished until the approved auth/source policy is implemented.
