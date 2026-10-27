@@ -1,3 +1,13 @@
+## T-414 — Indexer Route-Policy Candidate (PASS_SCOPED_N8N_NO_IO_INDEXER_ROUTE_POLICY_CANDIDATE; 2026-10-27)
+
+- **Execution 3284: 18/18 cases PASS; 36/36 assertions PASS** in a separate 2-node Code-only n8n harness.
+- Workflow hzJcfkC3iYp7UgbM, version e8920290-9e93-4830-a394-9c1e951e53db, inactive/unpublished after run, no credentials or external-I/O nodes.
+- Blocks missing/invalid/conflicting mode, index on query-only routes, caller domain/collection override, missing query, malformed filters and invalid numeric filters; normalizes Persian/Arabic-Indic record IDs; separates ingestion under a server-side source-authorization policy.
+- Candidate result for ingestion contains qdrantWrite=false; no HTTP/Qdrant action was performed.
+- Does not fix or mutate the current active Product Indexer. Its active/draft divergence remains a release blocker; see [spec 66](phase-specification/66_T414_INDEXER_ROUTE_POLICY_CANDIDATE_2026-10-27.md) and [report](backups/t414_indexer_route_policy_execution3284_2026-10-27.json).
+
+---
+
 ## T-412 — Request-Part Lineage in Isolated n8n Harness (PASS_SCOPED_N8N_SYNTHETIC_REQUEST_PART_LINEAGE; 2026-10-27)
 
 - **Accepted Execution 3278: PASS**; 45/45 candidate cases (T-407 18/18; T-408 18/18; T-409 9/9) and **4/4 additional checks PASS**.
