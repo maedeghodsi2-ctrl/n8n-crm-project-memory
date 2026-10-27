@@ -1,6 +1,22 @@
+## T-409 — Planner Mapper → Request-Part Lineage Chain (PASS_SCOPED_LOCAL_SYNTHETIC_PLANNER_LINEAGE_CHAIN; 2026-10-27)
+
+- **9/9 chain cases PASS, 0 failures** by invoking the committed T-408 mapper and T-407 lineage validator against synthetic fixtures in an isolated JavaScript execution. No n8n/LLM/live workflow/external I/O.
+- Source: [tests/t409_planner_lineage_chain.js](tests/t409_planner_lineage_chain.js); report: [backups/t409_planner_lineage_chain_2026-10-27.json](backups/t409_planner_lineage_chain_2026-10-27.json); spec: [61](phase-specification/61_T409_PLANNER_LINEAGE_CHAIN_2026-10-27.md).
+- The chain covers single/multiple facts, mixed domains, explicitly requested optional tasks, marked unrequested enrichment, current-style Planner output without requested parts, unsupported fact keys, and fail-closed lossy/missing mappings.
+- This is a synthetic candidate-to-candidate contract PASS, not n8n or production integration. Current-draft parity remains blocked by n8n MCP internal errors.
+---
+
+## T-408 — Planner-to-Request-Part Mapper Candidate (PASS_SCOPED_LOCAL_SYNTHETIC_PLANNER_MAPPING; 2026-10-27)
+
+- **18/18 cases PASS, 0 failures**. Synthetic mapper generates turn-local IDs, maps explicit request parts to configured task domains, and fails closed on missing/unresolved owners, missing/unsupported fact keys, duplicate IDs, role mismatch, or task ambiguity.
+- Explicitly unrequested optional enrichment now carries `request_link_status=unrequested_enrichment` and `user_requested=false`; explicitly requested parts remain linked even when the domain task role is optional.
+- Source: [tests/t408_planner_to_request_part_mapper_candidate.js](tests/t408_planner_to_request_part_mapper_candidate.js); report: [backups/t408_planner_request_part_mapping_2026-10-27.json](backups/t408_planner_request_part_mapping_2026-10-27.json); spec: [60](phase-specification/60_T408_PLANNER_REQUEST_PART_MAPPING_CANDIDATE_2026-10-27.md).
+- Proposed `requested_parts` and `supported_fact_keys` fields are not verified production fields. The test is not an n8n execution.
+---
+
 ## T-407 — Request-Part Lineage Contract Candidate (PASS_SCOPED_LOCAL_SYNTHETIC_LINEAGE_CONTRACT; 2026-10-27)
 
-- **Committed-source execution:** 16/16 cases PASS, 0 failures in the isolated JavaScript contract model. No n8n/LLM/live workflow/external I/O was involved.
+- **Committed-source execution:** 18/18 cases PASS, 0 failures in the isolated JavaScript contract model. No n8n/LLM/live workflow/external I/O was involved.
 - Source: [tests/t407_request_part_lineage_contract.js](tests/t407_request_part_lineage_contract.js); report: [backups/t407_local_request_part_lineage_contract_2026-10-27.json](backups/t407_local_request_part_lineage_contract_2026-10-27.json); spec: [59](phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md).
 - Cases cover valid/legacy schema, multiple facts per assignment, mixed-domain linkage, missing/duplicate IDs, owner mismatch, orphan refs, dropped projection links, unresolved owner, missing fact key, optional-but-requested tasks, and multiple assignments in one domain linked explicitly.
 - This is a schema/linkage PASS only. It does not prove current Planner output generates the proposed fields or that the live answer stack resolves every requested fact. Current-draft parity is still blocked because read-only n8n MCP calls fail internally.
