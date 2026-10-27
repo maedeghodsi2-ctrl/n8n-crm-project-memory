@@ -56,7 +56,8 @@ function mapPlanner(planner, tasks, config) {
     const owned=outAssignments.filter(a=>a.owner_domain===domain).map(a=>a.request_assignment_id);
     const tid=String(t.task_id||("task-"+String(i+1).padStart(3,"0"))).trim();
     taskIds.push(tid);
-    normalizedTasks.push({...t,task_id:tid,request_assignment_ids:owned});
+    const requestLinkStatus=owned.length?"mapped":t.task_role==="optional"?"unrequested_enrichment":"unmapped";
+    normalizedTasks.push({...t,task_id:tid,request_assignment_ids:owned,request_link_status:requestLinkStatus,user_requested:owned.length>0});
     if(!owned.length && t.task_role==="optional") warnings.push("OPTIONAL_TASK_WITHOUT_REQUEST_ASSIGNMENT:"+domain);
     else if(!owned.length && t.task_role==="required") errors.push("REQUIRED_TASK_WITHOUT_REQUEST_ASSIGNMENT");
   }
@@ -83,7 +84,7 @@ add("M01_current_planner_without_requested_parts_blocks",f=>delete f.planner.req
 add("M02_single_fact_maps",()=>{},"ready",a=>a.request_parts.length===1&&a.request_parts[0].requested_fact_key==="price");
 add("M03_two_facts_same_entity_stay_distinct",f=>f.planner.request_assignments[0].requested_parts.push({request_text:"stock",requested_fact_key:"inventory"}),"ready",a=>a.request_parts.length===2&&new Set(a.request_parts.map(p=>p.request_assignment_id)).size===1);
 add("M04_mixed_domains_map_separately",f=>{f.planner.required_domains=["product"];f.planner.optional_domains=["service"];f.planner.request_assignments.push({request_text:"oil change",owner_domain:"service",request_kind:"service_request",assignment_status:"assigned",requested_parts:[{request_text:"duration",requested_fact_key:"duration"}]});f.tasks.push({domain:"service",task_role:"optional",task_type:"search",mission:"oil change",filters:{}});},"ready",a=>a.request_parts.length===2&&a.tasks[1].request_assignment_ids.length===1);
-add("M05_unrequested_optional_enrichment_adds_no_part",f=>{f.planner.optional_domains=["service"];f.tasks.push({domain:"service",task_role:"optional",task_type:"search",mission:"related service",filters:{}});},"ready",a=>a.request_parts.length===1&&a.warnings.includes("OPTIONAL_TASK_WITHOUT_REQUEST_ASSIGNMENT:service"));
+add("M05_unrequested_optional_enrichment_adds_no_part",f=>{f.planner.optional_domains=["service"];f.tasks.push({domain:"service",task_role:"optional",task_type:"search",mission:"related service",filters:{}});},"ready",a=>a.request_parts.length===1&&a.warnings.includes("OPTIONAL_TASK_WITHOUT_REQUEST_ASSIGNMENT:service")&&a.tasks[1].request_link_status==="unrequested_enrichment"&&a.tasks[1].user_requested===false);
 add("M06_explicit_optional_request_is_preserved",f=>{f.planner.optional_domains=["product"];f.planner.required_domains=[];f.planner.request_assignments[0].owner_domain="product";f.tasks[0].task_role="optional";},"ready",a=>a.request_parts[0].user_requested===true&&a.tasks[0].task_role==="optional");
 add("M07_missing_owner_blocks",f=>{f.planner.request_assignments[0].owner_domain="";},"blocked",a=>a.diagnostics.includes("ASSIGNMENT_OWNER_MISSING"));
 add("M08_unresolved_assignment_blocks",f=>{f.planner.request_assignments[0].assignment_status="unresolved";},"blocked",a=>a.diagnostics.includes("ASSIGNMENT_UNRESOLVED"));
