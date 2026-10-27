@@ -3763,3 +3763,13 @@ Product Indexer review:
 - Saved source and report to GitHub and wrote spec 68. Attempting to wrap this source in an additional n8n workflow failed SDK parsing before any workflow was created. This is not an n8n runtime pass; T-414 Execution 3284 remains the latest accepted route-policy runtime evidence.
 - Active/draft Product Indexer and main workflow remain unchanged; no external I/O, webhook call, Qdrant operation, Sheets/CRM write or send occurred.
 
+
+
+## Continuation session — T-416N caller route-binding n8n PASS (2026-10-27)
+
+- Built workflow `msByZYHUYfajv6HI` using the Workflow SDK: two nodes (Manual Trigger + Code), no credentials or I/O nodes, version `9db2f22b-b16a-4e05-9e97-edcc5ed75655`, inactive/unpublished.
+- Execution **3329 SUCCESS**: 14/14 cases, 28/28 assertions PASS. Post-run read-back reconfirmed inactive/unpublished and no credentials/I/O nodes.
+- Cases bind Product Search to products even when input includes `lookup_type=service_search`; keep Service Search on services; block mode/domain/collection conflicts and index on query routes; normalize Persian/Arabic-Indic numeric record IDs; require separate trusted server authorization for the synthetic ingestion envelope.
+- Stored source/report/spec 69. This is scoped contract runtime only, not live webhook testing. No Product Indexer, main workflow, webhook, HTTP gateway, Qdrant, Google Sheets, CRM or sender was executed or changed.
+- Next: build an active-based graph candidate to wire the tested server-side route policy to each live route without I/O, resolve generic ingestion caller/auth + duplicate webhook path, keep draft unpublished, then continue physical schema/identity gates.
+
