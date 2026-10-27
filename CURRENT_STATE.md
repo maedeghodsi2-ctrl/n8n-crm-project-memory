@@ -26,6 +26,13 @@
 - Next: re-read only the relevant Planner/Task Generator/Build Final Tasks/Knowledge Builder/answer-context/Strategy/Guard nodes from the current saved draft. If confirmed, implement and test the additive request-part ledger in a separate no-I/O candidate before any main-graph change.
 - Fixed restrictions: no main workflow/caller/child/gateway execution, no Sheet/CRM/Qdrant/Indexer operation, no sender/send path.
 
+## Full completion roadmap added (2026-10-27)
+
+- Ordered release gates and their present status are documented in [SYSTEM_COMPLETION_ROADMAP_2026-10-27.md](SYSTEM_COMPLETION_ROADMAP_2026-10-27.md).
+- Priority correction: T-380 Guard regression after T-379 is still **NOT STARTED** and should be the first runtime test after fresh read-only state reconciliation. Then run T-407/T-408/T-409 in a separate synthetic n8n harness. No current-draft parity or live state is asserted while n8n MCP read-only calls fail internally.
+- The official Base-Phase ledger last reconciled on 2026-10-16 remains 15/18 goal groups with scoped positive evidence; AS-10, AS-12 and Retrieval D remain PARTIAL at that recorded checkpoint. R-276 remains PARTIAL and R-278 BLOCKED. New local T-407–T-409 results do not silently close those broad gates.
+
+
 ## Recent completed contract suite
 
 - T-403 / Execution 3272: **17/17 cases, 20/20 assertions PASS** — mapping candidate between T-400 statuses and legacy Knowledge Builder categories. Evidence: [spec 54](phase-specification/54_T403_KNOWLEDGE_BUILDER_T400_STATUS_CROSSWALK_2026-10-26.md).
