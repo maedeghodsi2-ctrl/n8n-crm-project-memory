@@ -124,5 +124,6 @@
     "qdrant_operation_performed": false,
     "external_io": false
   },
-  "decision": "KEEP ACTIVE/DRAFT SEPARATION; do not publish the divergent draft. The active missing-mode → index behavior is a release blocker that must be addressed through a narrowly reviewed, active-based candidate and read-back in a separately approved change."
+  "decision": "KEEP ACTIVE/DRAFT SEPARATION; do not publish the divergent draft. The active missing-mode → index behavior is a release blocker that must be addressed through a narrowly reviewed, active-based candidate and read-back in a separately approved change.",
+  "selected_node_snapshot": "backups/product_indexer_active_draft_t413_selected_snapshot_2026-10-27.json"
 }
