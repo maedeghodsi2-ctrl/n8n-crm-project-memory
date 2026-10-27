@@ -31,3 +31,8 @@ This is **local synthetic contract evidence only**, not n8n runtime evidence or 
 2. Identify the full caller and intended authentication/source contract for the generic UUID ingestion Webhook. It currently has no visible auth setting in its saved node parameters; external ACLs were not inspected.
 3. Resolve the duplicate generic path also configured in the inactive Service Indexer.
 4. Test the route boundaries in a no-I/O n8n harness, then compare the candidate's full graph against the active version. Do not publish the divergent draft.
+
+
+## Follow-up n8n runtime evidence
+
+The compact subset of these rules was also executed in a separate n8n Code-only harness: [T-416N spec 69](69_T416N_CALLER_ROUTE_BINDING_N8N_HARNESS_2026-10-27.md), Execution 3329, **14/14 cases and 28/28 assertions PASS**. This lifts the selected rules from local-only evidence to scoped n8n runtime contract evidence, but still does not test a live webhook or the active Indexer graph.
