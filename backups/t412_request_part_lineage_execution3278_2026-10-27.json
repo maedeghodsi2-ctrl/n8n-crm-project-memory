@@ -1,0 +1,91 @@
+{
+  "test_id": "T-412",
+  "title": "Request-part lineage candidate chain in isolated n8n harness",
+  "date": "2026-10-27",
+  "status": "PASS_SCOPED_N8N_SYNTHETIC_REQUEST_PART_LINEAGE",
+  "workflow": {
+    "id": "2djHdiCAgo2X2xhc",
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/2djHdiCAgo2X2xhc",
+    "name": "CRM T-412 Request-Part Lineage — Synthetic No I/O",
+    "final_version_id": "3dc36953-275d-42d6-b786-7fd3c4b4ce75",
+    "node_count": 2,
+    "node_names": [
+      "Start T-412 Synthetic Tests",
+      "Run T-407 T-408 T-409 + Current Contract Checks"
+    ],
+    "active": false,
+    "active_version_id": null,
+    "credentials": [],
+    "external_io_nodes": []
+  },
+  "execution": {
+    "accepted_execution_id": "3278",
+    "status": "success",
+    "mode": "manual",
+    "started_at": "2026-10-27T19:03:57.552Z",
+    "stopped_at": "2026-10-27T19:03:57.750Z",
+    "excluded_execution_id": "3277",
+    "excluded_reason": "One integration-check assertion expected a narrower diagnostic label; validator correctly returned PART_SET_OR_ORDER_NOT_PRESERVED for an empty final projection. Harness assertion was corrected, read-back verified, and Execution 3278 rerun."
+  },
+  "suites": [
+    {
+      "test_id": "T-407",
+      "cases_total": 18,
+      "cases_passed": 18,
+      "cases_failed": 0,
+      "status": "PASS_SCOPED_LOCAL_SYNTHETIC_LINEAGE_CONTRACT"
+    },
+    {
+      "test_id": "T-408",
+      "cases_total": 18,
+      "cases_passed": 18,
+      "cases_failed": 0,
+      "status": "PASS_SCOPED_LOCAL_SYNTHETIC_PLANNER_MAPPING"
+    },
+    {
+      "test_id": "T-409",
+      "cases_total": 9,
+      "cases_passed": 9,
+      "cases_failed": 0,
+      "status": "PASS_SCOPED_LOCAL_SYNTHETIC_PLANNER_LINEAGE_CHAIN"
+    }
+  ],
+  "candidate_cases_total": 45,
+  "candidate_cases_passed": 45,
+  "candidate_failures": 0,
+  "integration_checks": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "results": [
+      {
+        "name": "current-draft-shaped Planner without requested_parts blocks",
+        "expected": "blocked",
+        "actual": "blocked",
+        "diagnostic": "ASSIGNMENT_PARTS_MISSING"
+      },
+      {
+        "name": "additive candidate maps two distinct requested facts under one assignment",
+        "expected": "ready with two request parts",
+        "actual": "ready with two request parts"
+      },
+      {
+        "name": "candidate lineage passes through final context",
+        "expected": "ready",
+        "actual": "ready"
+      },
+      {
+        "name": "lossy final projection fails closed",
+        "expected": "blocked",
+        "actual": "blocked",
+        "diagnostic": "PART_SET_OR_ORDER_NOT_PRESERVED"
+      }
+    ]
+  },
+  "scope_limits": [
+    "This is an n8n runtime execution of a two-node, Code-only synthetic harness, not an execution of the main workflow.",
+    "T-407/T-408/T-409 are candidate schema/linkage logic; no LLM asked to extract requested facts.",
+    "The harness confirms current-shaped Planner output lacking requested_parts is blocked by the candidate mapper; it does not itself make the production workflow emit those fields.",
+    "No main workflow, caller/child, HTTP, Sheets, CRM, Qdrant, Indexer or sender was invoked."
+  ]
+}
