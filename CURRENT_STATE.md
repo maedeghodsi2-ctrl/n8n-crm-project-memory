@@ -1,3 +1,12 @@
+## Checkpoint — T-411 identity bridge fail-closed contract PASS locally; physical identity integration remains blocked (2026-10-27)
+
+- **T-411: 21/21 cases PASS; 42/42 assertions PASS** in a local JavaScript synthetic contract model using the eight records in V2_Identity_Map and the eight records in V2_Customers. Evidence: [spec 63](phase-specification/63_T411_IDENTITY_BRIDGE_FAIL_CLOSED_CONTRACT_2026-10-27.md), [source](tests/t411_identity_bridge_contract_candidate.js), [report](backups/t411_identity_bridge_contract_2026-10-27.json).
+- Verified full composite scope (Business_ID + Channel + Channel_Account_ID + Platform_User_ID), source-trusted business binding, no numeric ID coercion, duplicate/inactive/missing mapping rejection, customer-directory consistency, and fail-closed handling for legacy User_ID-only input.
+- The same synthetic Platform_User_ID 777001 correctly resolves to different scoped customer IDs in A001 and B002 only when the full trusted key matches. Missing/untrusted scope returns null scope and null Customer_ID.
+- T-411 remains **local contract-only**: the identity map is synthetic; candidate field scope_source=trusted_workflow_config is not confirmed as a main-workflow input. ID-001 and physical identity source approval remain open.
+- Read-only n8n calls still return internal errors in this session. No workflow was executed or mutated; no live Sheet/CRM/Qdrant/Indexer/caller/sender/send path was touched.
+- Next: restore read-only n8n access and reconcile current versions; then, if absent newer runtime evidence, test T-407/T-408/T-409 in an isolated inactive/unpublished no-I/O n8n harness. Resolve actual physical identity source and DATA-008/ID-001 before integration.
+
 ## Checkpoint — T-410 V2 fixture pack audit; n8n integration remains gated (2026-10-27)
 
 - Audited Library artifact `CRM_Test_Data_Pack_V2.xlsx` version 1 offline using `artifact_tool`; source SHA-256 and reproducible counts are in [T-410 spec 62](phase-specification/62_T410_V2_FIXTURE_PACK_AUDIT_2026-10-27.md) and [report](backups/t410_v2_fixture_pack_audit_2026-10-27.json).
