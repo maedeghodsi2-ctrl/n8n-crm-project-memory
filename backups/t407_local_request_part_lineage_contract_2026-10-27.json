@@ -1,0 +1,111 @@
+{
+  "suite": "T-407 Request-Part Lineage Contract Candidate (Local Synthetic Only)",
+  "test_id": "T-407",
+  "evidence_status": "PASS_SCOPED_LOCAL_SYNTHETIC_LINEAGE_CONTRACT",
+  "run_scope": "local pure JavaScript contract model; no n8n, LLM, network, live workflow, or external I/O",
+  "production_integration_claim": false,
+  "cases_total": 16,
+  "cases_passed": 16,
+  "cases_failed": 0,
+  "failures": [],
+  "cases": [
+    {
+      "test_case": "L01_legacy_contract_fails_closed",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L02_single_part_valid",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L03_two_facts_one_entity_stay_distinct",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L04_mixed_domains_linked",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L05_missing_part_id_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L06_duplicate_part_id_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L07_owner_mismatch_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L08_orphan_assignment_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L09_task_link_missing_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L10_projection_dropping_part_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L11_projection_dropping_task_link_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L12_duplicate_assignment_id_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L13_unresolved_owner_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L14_missing_fact_key_blocks",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L15_optional_task_can_still_be_requested",
+      "status": "PASS"
+    },
+    {
+      "test_case": "L16_multiple_assignments_same_domain_explicitly_linked",
+      "status": "PASS"
+    }
+  ],
+  "candidate_contract": {
+    "assignment_fields": [
+      "request_assignment_id",
+      "request_text",
+      "owner_domain",
+      "request_kind",
+      "assignment_status"
+    ],
+    "request_part_fields": [
+      "request_part_id",
+      "request_assignment_id",
+      "owner_domain",
+      "request_text",
+      "requested_fact_key",
+      "user_requested",
+      "mapping_status"
+    ],
+    "task_link_field": "request_assignment_ids",
+    "integrity_rules": [
+      "Unique assignment IDs, task IDs, and request_part IDs",
+      "Every part references a known assignment with matching owner domain",
+      "Only assigned source assignments can resolve answer parts",
+      "Every assignment links to exactly one task; one task can explicitly link multiple assignments of the same domain",
+      "Every task has nonempty unique assignment links; all references exist and owner domains match",
+      "Final context preserves part set/order/metadata and task IDs/order/assignment links",
+      "Missing fields, unresolved owners, duplicate IDs and lossy projection block status"
+    ]
+  },
+  "limitations": [
+    "Schema/linkage only: no natural-language requested-fact extraction or field-level evidence-sufficiency test.",
+    "Candidate field names are proposed, not asserted to exist in the production workflow.",
+    "The current main draft was not freshly read because n8n MCP read-only calls failed internally.",
+    "This is not an n8n execution and does not replace an isolated no-I/O n8n harness."
+  ]
+}
