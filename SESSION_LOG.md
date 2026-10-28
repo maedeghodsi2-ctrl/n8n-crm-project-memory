@@ -3807,3 +3807,13 @@ Product Indexer review:
 - Next: design and document an additive prompt/output contract for actual Planner, Task Generator and CRM Dependency Check based on current saved prompt schemas; provide the Planner a bounded source field dictionary so it can assign requested_fact_key only when supported. Then prepare synthetic golden-output examples and only later test real LLM semantic extraction if provider/cost test is approved. Current prompt schema has not been changed.
 - Release blockers remain: T-420 header-auth credential binding and endpoint auth test, DATA-008/ID-001 physical schema/identity source, active Indexer fallback-to-index risk, current main prompt/request-part gap, broad response gates, sender/receipt, persistence/memory and numeric provider budgets.
 
+
+
+## Continuation session — T-415/T-416 route and Loader candidate validation (2026-10-28)
+
+- Read-only history for Indexer webhook calls: Execution 2999 (generic Webhook) produced product search; Executions 2668/2669 produced service search; 2667 produced product search. No endpoint was called during the continuation.
+- Created T-415 `KRi8dYyUGYMwNSEi`, a two-node inactive/unpublished no-I/O harness. Execution 3426 PASS: 22/22 route boundary cases, 44/44 assertions. Candidate treats all three public webhook entrypoints as search-only and derives fixed product/service route behavior from server route identity.
+- Created T-416 `1G2RUn7hXUiZcq3H`, a two-node inactive/unpublished no-I/O harness embedding the exact active Loader code body behind a simulated server route guard. First execution 3427 was excluded because an assertion compared case IDs with record-ID filters. Corrected the assertion narrowly; accepted Execution 3428 PASS: 18/18 cases, 36/36 assertions. Valid routes passed through the exact active Loader body; rejected inputs did not invoke it; locale-digit numeric ID filters were normalized.
+- Stored test source/report/spec for T-415 and T-416. No Product Indexer workflow change/publish/execution, no webhook call, no HTTP/Gemini/Qdrant/Sheets/CRM write was performed.
+- Next: prepare and review the exact active-based connection candidate, verify no webhook path can bypass route guard, then request-part candidate integration; physical DATA-008 remains blocked on the two unusable Google Sheets OAuth credentials. Main `bale_crm 2` remains inactive/unpublished.
+
