@@ -1,0 +1,78 @@
+{
+  "test_id": "T-420",
+  "title": "T-419 request-part prompt/output fixture matrix integrity audit",
+  "date": "2026-10-28",
+  "status": "PASS_SCOPED_FIXTURE_MATRIX_INTEGRITY",
+  "source": "backups/t419_request_part_prompt_output_fixtures_2026-10-28.json",
+  "fixture_cases": 14,
+  "checks_total": 15,
+  "checks_passed": 15,
+  "checks_failed": 0,
+  "tests": [
+    {
+      "name": "case_count_is_14",
+      "pass": true
+    },
+    {
+      "name": "fixture_ids_unique",
+      "pass": true
+    },
+    {
+      "name": "all_cases_have_nonempty_persian_message",
+      "pass": true
+    },
+    {
+      "name": "all_cases_have_expected_contract",
+      "pass": true
+    },
+    {
+      "name": "one_entity_price_and_inventory",
+      "pass": true
+    },
+    {
+      "name": "two_entities_same_domain",
+      "pass": true
+    },
+    {
+      "name": "mixed_product_and_service",
+      "pass": true
+    },
+    {
+      "name": "unsupported_fact_explicitly_unresolved",
+      "pass": true
+    },
+    {
+      "name": "ambiguous_followup_blocks_retrieval",
+      "pass": true
+    },
+    {
+      "name": "greeting_only_bypasses_retrieval",
+      "pass": true
+    },
+    {
+      "name": "greeting_plus_question_keeps_assignment",
+      "pass": true
+    },
+    {
+      "name": "valid_empty_not_out_of_stock",
+      "pass": true
+    },
+    {
+      "name": "retrieval_error_requires_error_code",
+      "pass": true
+    },
+    {
+      "name": "comparison_links_required",
+      "pass": true
+    },
+    {
+      "name": "matrix_remains_planned_not_pass",
+      "pass": true
+    }
+  ],
+  "limitations": [
+    "Structural fixture audit only; no LLM or current n8n behavior was tested.",
+    "No external I/O, live source, Sheets, CRM, Qdrant or sender was executed.",
+    "T-419 fixtures remain planned and unexecuted."
+  ]
+}
