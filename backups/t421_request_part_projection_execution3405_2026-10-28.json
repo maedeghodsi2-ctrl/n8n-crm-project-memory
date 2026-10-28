@@ -1,0 +1,105 @@
+{
+  "test_id": "T-421",
+  "title": "Request-part lineage and projection contract through Guard",
+  "date": "2026-10-28",
+  "status": "PASS_SCOPED_N8N_SYNTHETIC_REQUEST_PART_PROJECTION",
+  "workflow": {
+    "id": "zxA9l9QWg9uCB2af",
+    "name": "CRM T-421 Request-Part Projection Chain — Synthetic No I/O",
+    "version_id": "62e06f22-0aff-4f79-82ed-406eb026b3e9",
+    "node_count": 11,
+    "active": false,
+    "active_version_id": null,
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/zxA9l9QWg9uCB2af"
+  },
+  "execution": {
+    "id": "3405",
+    "status": "success",
+    "mode": "manual",
+    "started_at": "2026-10-28T04:33:09.684Z",
+    "stopped_at": "2026-10-28T04:33:10.486Z"
+  },
+  "results": {
+    "cases_total": 22,
+    "cases_passed": 22,
+    "cases_failed": 0,
+    "assertions_total": 80,
+    "assertions_passed": 80,
+    "assertions_failed": 0
+  },
+  "scenario_groups": {
+    "positive": {
+      "total": 4,
+      "checks": [
+        "product price + inventory two parts",
+        "service duration + availability two parts",
+        "mixed product/service request",
+        "two separate entities in the same domain"
+      ]
+    },
+    "blocked_contract": {
+      "total": 13,
+      "checks": [
+        "missing requested parts",
+        "unmapped owner",
+        "missing/unmapped fact key",
+        "duplicate assignment/part IDs",
+        "task assignment-link loss",
+        "final-task projection loss",
+        "Knowledge Builder projection loss",
+        "response-planning projection loss",
+        "free-form writer part without stable ID",
+        "duplicate writer part",
+        "reordered part set"
+      ]
+    },
+    "partial_answerability": {
+      "total": 4,
+      "checks": [
+        "requested retrieval error remains unresolved",
+        "valid-empty retrieval remains unresolved",
+        "source field mismatch remains unresolved",
+        "missing source provenance remains unresolved"
+      ]
+    },
+    "unrequested_enrichment": {
+      "total": 1,
+      "checks": [
+        "unrequested enrichment failure remains diagnostic only and does not block otherwise complete explicit answer"
+      ]
+    }
+  },
+  "mechanisms_verified": [
+    "request_assignment_id distinct from request_part_id",
+    "task links preserve assignment and requested-part IDs",
+    "each explicit fact has a config-mapped source field in the synthetic map",
+    "every projection maintains ordered request-part ledger",
+    "Writer covers only exact source-field evidence with source record provenance",
+    "retrieval error, valid-empty, field mismatch and missing provenance remain unresolved",
+    "Guard rejects duplicate/missing/reordered parts and invalid evidence",
+    "unrequested optional failure is diagnostic-only"
+  ],
+  "safety": {
+    "main_workflow_executed": false,
+    "main_workflow_modified": false,
+    "active_indexer_executed": false,
+    "credentials": [],
+    "external_io_nodes": 0,
+    "http_calls": false,
+    "embedding_calls": false,
+    "sheets_reads_or_writes": false,
+    "crm_writes": false,
+    "qdrant_writes": false,
+    "sender_calls": false,
+    "active_after_run": false,
+    "active_version_id_after_run": null
+  },
+  "limitations": [
+    "All entities, part IDs, facts, record IDs and source mappings are synthetic.",
+    "This tests deterministic contract/projection plumbing only; no LLM semantic extraction is tested.",
+    "The synthetic Product/Service fact-key crosswalk is not an approved physical source-field map.",
+    "T-421 does not implement the proposed request-part fields in the main workflow."
+  ],
+  "source_bundle": "tests/t421_request_part_projection_candidate_sources.json",
+  "source_bundle_sha": "ef0356f417971a735e2a81fffcd29cc44c0de2f3"
+}
