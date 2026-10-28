@@ -1,3 +1,12 @@
+## اقدام بعدی فوری — بعد از T-417/T-418 (2026-10-28)
+
+- **گام اول با بازگشت n8n:** فقط read-only، اجرای/تاریخچهٔ SKpifO3CrybYwciz را بخوان؛ اجرای T-417 به‌علت قطع MCP تأیید نشده. قبل از اجرای دوباره مطمئن شو وضعیت/تاریخچه معلوم است. اگر اجرا ثبت نشده، هر route را با pinned synthetic data جداگانه تست کن و بعد inactive/unpublished بودن، نبود credential و نبود I/O را دوباره بخوان.
+- **گام دوم، Indexer:** T-415/T-416 رفتار candidate را پوشش داده‌اند؛ حالا باید graph واقعی candidate ثابت کند هر سه Webhook فقط از Guard می‌گذرند و هیچ bypass به Loader/Switch وجود ندارد. هیچ live webhook، embedding API یا Qdrant را تست نکن؛ نسخهٔ فعال و draft دست‌نخورده بمانند.
+- **گام سوم، request-part:** T-418 را به harness ایزولهٔ n8n ببَر و با خروجی‌های actual-shaped Planner/Task Generator تست کن. قرارداد جدید دو entity در یک domain را به دو task مجزا نگاشت می‌کند، fact ناشناخته را unresolved نگه می‌دارد و یک task-per-domain را برای چند entity کافی فرض نمی‌کند. هنوز main graph را تغییر نده.
+- **گام چهارم، منابع فیزیکی:** DATA-008، ID-001، DATA-010، CFG-001/SCOPE-001 و source-field crosswalk را پس از برقراری read-only Google Sheets تکمیل کن؛ فعلاً duplicate header position و canonical identity source قابل تأیید نیست.
+- سپس Gate 10/12، R-276/R-278، پاسخ Writer/Guard end-to-end، sender/receipt، persistence/memory، عددهای latency/token/cost، rollback/monitoring و تأیید صریح انتشار.
+
+---
 ## اقدام بعدی فوری — پس از T-415/T-416 (2026-10-28)
 
 T-415 با اجرای 3426: **22/22 case و 44/44 assertion PASS**. T-416 با اجرای 3428: **18/18 case و 36/36 assertion PASS**؛ بدنهٔ دقیق Loader نسخهٔ فعال در harness ایزوله پشت Guard آزمایش شد. این نتایج candidate-level هستند، نه patch روی live Indexer.
