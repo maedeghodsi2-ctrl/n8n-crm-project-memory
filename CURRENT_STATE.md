@@ -1,3 +1,12 @@
+## Latest checkpoint — T-415/T-416 PASS; active Indexer remains unpatched (2026-10-28)
+
+- **T-415 / Execution 3426 PASS:** 22/22 route-boundary cases, 44/44 assertions. The generic legacy `Webhook` is treated as search-only (requires product/service domain); Product Search and Service Search routes are fixed-domain query-only; `index`, missing/invalid mode, conflicts and route/domain/collection misuse fail closed. Historical webhook executions 2999/2669/2667 are consistent with product/service search use. Source: [spec 67](phase-specification/67_T415_WEBHOOK_ROUTE_BOUNDARY_CANDIDATE_2026-10-28.md).
+- **T-416 / Execution 3428 PASS:** 18/18 cases, 36/36 assertions. Simulated route guards are placed before the exact active Product Indexer Loader code; valid searches for all route types pass; unsafe modes and malformed requests are blocked; Persian/Arabic-Indic IDs normalize correctly. Execution 3427 is excluded due to a test assertion bug corrected before accepted rerun 3428. Source: [spec 68](phase-specification/68_T416_ACTIVE_LOADER_ROUTE_GUARD_2026-10-28.md).
+- Both harnesses are separate two-node Code-only workflows, inactive/unpublished, no credentials/I/O. The actual Product Indexer active version and divergent draft remain unchanged. Candidate passes do **not** prove live webhooks were patched.
+- Product Indexer release blocker remains: active `38f32a65-5c5e-456c-b565-893d197fc7e6` (13 nodes) vs divergent draft `72c9deb5-fc0b-44de-b9d5-60c51aa0511d` (15 nodes). Do not publish the draft wholesale or run live indexing.
+- DATA-008 physical header mapping remains blocked because both available Google Sheets OAuth credentials are unusable. Exact physical duplicate header locations / CRM_Final mirror parity are unverified.
+- Main `bale_crm 2` is still inactive/unpublished and unmodified. Release remains **NOT READY** until Indexer candidate integration, request-part integration, physical schema/identity, broad response gates, sender/receipt, persistence/memory, performance budgets and explicit approval are cleared.
+
 ## Latest checkpoint — T-422 candidate Planner/Task schema PASS; real LLM and current graph integration still pending (2026-10-28)
 
 - **T-422 / n8n Execution 3417 PASS:** 27/27 cases and 124/124 assertions PASS in an 11-node inactive/unpublished, no-credential, no-I/O candidate. It tests Planner-shaped assignment/part output through Task Generator, CRM Dependency Check, final-task/context projections, Writer candidate and Guard.
