@@ -1,3 +1,13 @@
+## T-420 — Auth-configured Search Route Candidate (PASS_SCOPED_N8N_ROUTE_GRAPH_WITH_AUTH_CREDENTIAL_BLOCKER; 2026-10-28)
+
+- Candidate `43exUcsOdxr8DDYT`, version `a20a398a-56a6-4aa8-b378-544c094a9fed`, 9 nodes, inactive/unpublished.
+- Executions 3393–3397 succeeded; **7/7 scenario checks PASS** across product valid search, service valid search, both index-on-search attempts, both wrong-domain attempts, and a synthetic explicit-index probe. Search routes reached only the in-memory search sentinel; explicit index reached only the index-block sentinel. `qdrantWrite=false`, `externalIO=false`.
+- Candidate product/service webhooks declare `authentication=headerAuth` with unique non-production paths, **but credentials are not bound** and endpoint authentication was not tested because runs used pinned data, not HTTP.
+- Do not activate/publish. Owner must provision/attach an approved Header Auth credential and run negative/positive endpoint checks without Qdrant. Generic UUID ingestion is intentionally excluded pending owner/source/path review.
+- Evidence: [spec 73](phase-specification/73_T420_AUTH_CONFIGURED_SEARCH_ROUTE_CANDIDATE_2026-10-28.md), [report](backups/t420_authenticated_search_route_candidate_2026-10-28.json).
+
+---
+
 ## T-419 — Search-vs-Index Switch isolation in n8n (PASS_SCOPED_N8N_NO_IO_SEARCH_INDEX_SWITCH; 2026-10-27)
 
 - Workflow `8WR2MqkOp6LEfZ1j`, version `2faa38bb-649c-419d-aad3-0738f3d7e0e2`, nine nodes, inactive/unpublished, no credentials or external-I/O nodes.
