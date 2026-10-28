@@ -1,0 +1,281 @@
+{
+  "test_id": "T-419",
+  "title": "Request-part integration prompt/output fixture plan",
+  "date": "2026-10-28",
+  "status": "PLANNED_NOT_EXECUTED",
+  "scope": "Synthetic Persian-language messages and expected mapping constraints. Not customer data; not executed against any LLM or workflow.",
+  "schema_expectations": {
+    "planner_assignment_fields": [
+      "request_text",
+      "owner_domain_candidate",
+      "request_kind",
+      "requested_parts"
+    ],
+    "request_part_candidate_fields": [
+      "request_text",
+      "requested_fact_candidate"
+    ],
+    "deterministic_normalized_fields": [
+      "request_assignment_id",
+      "request_part_id",
+      "owner_domain",
+      "requested_fact_key",
+      "user_requested",
+      "mapping_status",
+      "unresolved_reason"
+    ],
+    "task_link_fields": [
+      "task_id",
+      "request_assignment_id",
+      "request_part_ids",
+      "domain",
+      "task_role",
+      "task_type",
+      "mission",
+      "filters"
+    ]
+  },
+  "cases": [
+    {
+      "id": "FX419-01",
+      "label": "One product entity asks for price and inventory",
+      "message": "قیمت و موجودی روغن کاسترول مناسب پژو ۲۰۶ چقدر است؟",
+      "expected": {
+        "assignment_count": 1,
+        "request_parts": [
+          {
+            "fact_candidate": "price",
+            "mapping": "assigned"
+          },
+          {
+            "fact_candidate": "inventory",
+            "mapping": "assigned"
+          }
+        ],
+        "task_rule": "One task may link both part IDs only if the same product record/query can resolve both."
+      },
+      "assertions": [
+        "Price and inventory are separate request parts.",
+        "Brand and vehicle remain tied to one product assignment."
+      ]
+    },
+    {
+      "id": "FX419-02",
+      "label": "Two product entities in one domain",
+      "message": "قیمت روغن موتور کاسترول و قیمت فیلتر روغن پژو ۲۰۶ را بگو.",
+      "expected": {
+        "assignment_count": 2,
+        "request_parts": [
+          {
+            "entity": "engine oil",
+            "fact_candidate": "price"
+          },
+          {
+            "entity": "oil filter",
+            "fact_candidate": "price"
+          }
+        ],
+        "task_rule": "Two separately linked tasks; no domain-only merging."
+      },
+      "assertions": [
+        "Assignment IDs differ.",
+        "Each task only links to its own assignment and part."
+      ]
+    },
+    {
+      "id": "FX419-03",
+      "label": "Mixed product and service request",
+      "message": "قیمت روغن کاسترول چقدر است و تعویض روغن چقدر زمان می‌برد؟",
+      "expected": {
+        "assignment_count": 2,
+        "requested_parts": [
+          {
+            "domain_candidate": "product",
+            "fact_candidate": "price"
+          },
+          {
+            "domain_candidate": "service",
+            "fact_candidate": "duration"
+          }
+        ]
+      },
+      "assertions": [
+        "Part IDs are distinct.",
+        "Service duration is not attached to the product task."
+      ]
+    },
+    {
+      "id": "FX419-04",
+      "label": "Two facts for one service",
+      "message": "تعویض روغن امروز انجام می‌شود و چقدر زمان می‌برد؟",
+      "expected": {
+        "assignment_count": 1,
+        "requested_parts": [
+          {
+            "fact_candidate": "availability"
+          },
+          {
+            "fact_candidate": "duration"
+          }
+        ]
+      },
+      "assertions": [
+        "Availability and duration remain separately traceable."
+      ]
+    },
+    {
+      "id": "FX419-05",
+      "label": "Unsupported warranty fact",
+      "message": "گارانتی این روغن چند ماه است؟",
+      "expected": {
+        "assignment_count": 1,
+        "request_part": {
+          "fact_candidate": "warranty",
+          "mapping_status": "unresolved",
+          "requested_fact_key": null
+        }
+      },
+      "assertions": [
+        "No physical source column is invented.",
+        "The unresolved fact is not converted into an unsupported retrieval filter."
+      ]
+    },
+    {
+      "id": "FX419-06",
+      "label": "Ambiguous follow-up referent",
+      "message": "قیمت همون یکی چنده؟",
+      "expected": {
+        "planner_status": "clarification_required_or_unresolved",
+        "retrieval_allowed": false
+      },
+      "assertions": [
+        "Resolve only from verified recent/customer context.",
+        "Never choose the first matching item by row order."
+      ]
+    },
+    {
+      "id": "FX419-07",
+      "label": "User-requested service in an optional domain",
+      "message": "قیمت روغن و مدت تعویض آن را بگو.",
+      "expected": {
+        "assignment_count": 2,
+        "user_requested": true,
+        "request_parts": [
+          "product price",
+          "service duration"
+        ]
+      },
+      "assertions": [
+        "A service task marked optional may still be user-requested.",
+        "task_role optional is not the same as unrequested."
+      ]
+    },
+    {
+      "id": "FX419-08",
+      "label": "Genuine unrequested enrichment",
+      "message": "قیمت روغن کاسترول چقدر است؟",
+      "expected": {
+        "assignment_count": 1,
+        "requested_parts": [
+          "price"
+        ],
+        "enrichment_part_count": 0
+      },
+      "assertions": [
+        "Any optional related-service task must carry explicit unrequested_enrichment markers."
+      ]
+    },
+    {
+      "id": "FX419-09",
+      "label": "Unsupported configured capability",
+      "message": "برای تعمیر، رزرو آنلاین انجام بده.",
+      "expected": {
+        "planner_status": "unresolved_or_clarification_required",
+        "requested_fact_key": null,
+        "unresolved_reason": "CAPABILITY_NOT_CONFIGURED"
+      },
+      "assertions": [
+        "No fictional domain adapter or capability is created."
+      ]
+    },
+    {
+      "id": "FX419-10",
+      "label": "Greeting only",
+      "message": "سلام",
+      "expected": {
+        "planner_status": "direct_reply",
+        "assignment_count": 0,
+        "retrieval_allowed": false
+      },
+      "assertions": [
+        "No fake request part or retrieval task is emitted."
+      ]
+    },
+    {
+      "id": "FX419-11",
+      "label": "Greeting plus explicit product question",
+      "message": "سلام، قیمت روغن کاسترول چقدر است؟",
+      "expected": {
+        "planner_status": "planned",
+        "assignment_count": 1,
+        "requested_parts": [
+          "price"
+        ]
+      },
+      "assertions": [
+        "Greeting does not suppress the actual question."
+      ]
+    },
+    {
+      "id": "FX419-12",
+      "label": "Inventory request with valid-empty retrieval",
+      "message": "آیا این روغن در انبار موجود است؟",
+      "expected": {
+        "requested_parts": [
+          "inventory"
+        ],
+        "coverage_if_valid_empty": "unresolved_no_match_not_out_of_stock"
+      },
+      "assertions": [
+        "Valid-empty is distinct from explicit inventory zero/out-of-stock."
+      ]
+    },
+    {
+      "id": "FX419-13",
+      "label": "Retrieval transport failure",
+      "message": "قیمت روغن کاسترول را بگو.",
+      "expected": {
+        "requested_parts": [
+          "price"
+        ],
+        "coverage_if_error": {
+          "status": "retrieval_error",
+          "requires": [
+            "failure_kind",
+            "error_code"
+          ]
+        }
+      },
+      "assertions": [
+        "A transport failure must not be converted to valid-empty."
+      ]
+    },
+    {
+      "id": "FX419-14",
+      "label": "Comparison across two entities and two criteria",
+      "message": "بین دو روغن، کدام باکیفیت‌تر است و قیمت کدام کمتر است؟",
+      "expected": {
+        "assignment_count": 2,
+        "criteria": [
+          "quality",
+          "price"
+        ],
+        "comparison_links_required": true
+      },
+      "assertions": [
+        "Preserve both entities and both requested comparison criteria.",
+        "Do not merge two entities into one unconstrained task."
+      ]
+    }
+  ]
+}
