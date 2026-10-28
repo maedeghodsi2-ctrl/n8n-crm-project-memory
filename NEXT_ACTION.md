@@ -1,3 +1,17 @@
+## اقدام بعدی فوری — پس از T-415/T-416 (2026-10-28)
+
+T-415 با اجرای 3426: **22/22 case و 44/44 assertion PASS**. T-416 با اجرای 3428: **18/18 case و 36/36 assertion PASS**؛ بدنهٔ دقیق Loader نسخهٔ فعال در harness ایزوله پشت Guard آزمایش شد. این نتایج candidate-level هستند، نه patch روی live Indexer.
+
+1. **مرحلهٔ Indexer:** یک active-based patch proposal بساز: Guard جدا جلوی هر سه Webhook، یک Loader که mode نامشخص را هرگز index تلقی نکند، و یک Switch که از هر ورودی عمومیِ جست‌وجو تنها به شاخهٔ search برسد. مسیر ingestion باید جدا، source-authorized و صریح باشد؛ تا وقتی owner/قراردادش معلوم نیست، روی Webhook عمومی فعال نشود. پیش‌نویس متفاوت فعلی را publish نکن.
+2. **پیش از هر تغییر روی draft:** طرح اتصال را از روی snapshot ذخیره‌شده review کن؛ مطمئن شو هیچ ورودی به Loader یا Switch از مسیر Guard bypass نمی‌کند. ابتدا candidate جدا و no-I/O، سپس read-back ساختار/اتصالات؛ هیچ اجرای endpoint یا Qdrant.
+3. **Request-part integration:** طراحی additive از Planner تا Guard را ادامه بده؛ T-412 chain را به fixtureهای actual-shaped وصل کن و source-backed fact keyها را از پیکربندی واقعی/تأییدشده بگیر، نه حدس.
+4. **DATA-008/ID-001:** هنوز نیازمند header inventory واقعی است. دسترسی Sheets شکست خورده؛ V2 fixture را جای headerهای اصلی ننشان و duplicate header را map-by-name انتخاب نکن.
+5. سپس Gate 10/12، R-276/R-278، پاسخ انتهابه‌انتها، send/receipt آزمایشی، persistence/memory، عددهای token/latency/cost و release approval.
+
+تا آن زمان main `bale_crm 2` inactive/unpublished بماند و هیچ real send یا external write اجرا نشود.
+
+---
+
 ## اقدام بعدی فوری — بعد از T-422 (2026-10-28)
 
 T-422 در اجرای n8n شماره 3417 پاس شد: **۲۷/۲۷ سناریو و ۱۲۴/۱۲۴ assertion**؛ T-421 نیز ۲۲/۲۲ و ۸۰/۸۰ پاس است. این دو تست قرارداد و projection مصنوعی را تأیید می‌کنند، نه دقت LLM یا اجرای main graph را.
