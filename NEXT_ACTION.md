@@ -1,3 +1,14 @@
+## اقدام بعدی فوری — پس از T-419/T-420 (2026-10-28)
+
+1. **اولین کار با بازگشت n8n:** فقط read-only، history مربوط به `SKpifO3CrybYwciz` را بخوان؛ اجرای T-417 با خطای اتصال مواجه شد و `executionId` برنگشت. پیش از هر retry باید مشخص شود هیچ اجرای قبلی ثبت نشده و وضعیت پس از تلاش چه بوده است. بعد از آن وضعیت زندهٔ main workflow و Product Indexer را دوباره بخوان.
+2. **T-417/T-416 Indexer:** کاندید T-417 را route به route با pinned synthetic data تست کن. Valid search باید فقط به Search sentinel برسد؛ mode نامعتبر/index، conflict و domain/collection اشتباه باید قبل از Loader متوقف شوند. بعد از اجرا inactive/unpublished، بدون credential/I/O را read-back کن. هیچ live webhook یا Qdrant را فراخوانی نکن.
+3. **T-418/T-419 request-part:** 30/30 local contract و 15/15 fixture-integrity پاس‌اند، اما fixtureها هنوز اجرا نشده‌اند. T-418 را در harness جدا و no-I/O در n8n ببر و 14 fixture T-419 را با outputهای actual-shaped Planner/Task Generator بررسی کن؛ LLM behavior را فقط پس از برگشت دسترسی/مجوز provider آزمایش کن. Main graph را هنوز ویرایش نکن.
+4. **DATA-008/ID-001:** Google Sheets OAuth همچنان قابل استفاده نیست؛ موقعیت فیزیکی هدرهای تکراری و source هویت canonical تأیید نشده‌اند. تا زمان header-only read واقعی، هیچ mapping-by-name یا حدس دربارهٔ ستون فیزیکی انجام نده.
+5. پس از این‌ها Gate 10/12، R-276/R-278، Writer/Guard end-to-end، sender/receipt آزمایشی، persistence/memory، اعداد token/latency/cost، rollback/monitoring و release approval.
+
+Main `bale_crm 2` را inactive/unpublished نگه دار؛ هیچ main execution، Qdrant/Sheet/CRM write یا real send قبل از تکمیل evidence و مجوز صریح انجام نشود.
+
+---
 ## اقدام بعدی فوری — بعد از T-417/T-418 (2026-10-28)
 
 - **گام اول با بازگشت n8n:** فقط read-only، اجرای/تاریخچهٔ SKpifO3CrybYwciz را بخوان؛ اجرای T-417 به‌علت قطع MCP تأیید نشده. قبل از اجرای دوباره مطمئن شو وضعیت/تاریخچه معلوم است. اگر اجرا ثبت نشده، هر route را با pinned synthetic data جداگانه تست کن و بعد inactive/unpublished بودن، نبود credential و نبود I/O را دوباره بخوان.
