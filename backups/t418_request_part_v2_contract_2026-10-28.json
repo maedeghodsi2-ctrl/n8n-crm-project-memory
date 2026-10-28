@@ -1,0 +1,275 @@
+{
+  "test_id": "T-418",
+  "title": "Request-part lineage v2: per-assignment tasks and unresolved-part preservation",
+  "date": "2026-10-28",
+  "status": "PASS_SCOPED_LOCAL_SYNTHETIC_REQUEST_PART_V2",
+  "cases_total": 30,
+  "cases_passed": 30,
+  "cases_failed": 0,
+  "assertions_total": 60,
+  "assertions_passed": 60,
+  "assertions_failed": 0,
+  "results": [
+    {
+      "name": "P01_single_fact",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P02_two_facts_one_assignment",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P03_mixed_domains",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P04_distinct_entities_same_domain_get_distinct_tasks",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P05_mixed_supported_and_unknown_fact",
+      "expected": "ready_with_unresolved",
+      "actual_status": "ready_with_unresolved",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P06_all_unknown_fact_preserved",
+      "expected": "ready_with_unresolved",
+      "actual_status": "ready_with_unresolved",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P07_owner_domain_unknown",
+      "expected": "ready_with_unresolved",
+      "actual_status": "ready_with_unresolved",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P08_source_assignment_unresolved",
+      "expected": "ready_with_unresolved",
+      "actual_status": "ready_with_unresolved",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P09_missing_parts_blocks",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "ASSIGNMENT_PARTS_MISSING"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P10_duplicate_assignment_id",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "REQUEST_ASSIGNMENT_ID_DUPLICATE"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P11_duplicate_part_id",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "REQUEST_PART_ID_DUPLICATE"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P12_missing_part_text",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "PART_TEXT_MISSING"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P13_missing_task_assignment_link",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "TASK_ASSIGNMENT_LINK_MISSING",
+        "ASSIGNED_PART_NOT_LINKED_TO_TASK"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P14_orphan_task_assignment",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "TASK_ORPHAN_ASSIGNMENT_REF",
+        "ASSIGNED_PART_NOT_LINKED_TO_TASK"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P15_cross_domain_task",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "TASK_OWNER_DOMAIN_MISMATCH",
+        "TASK_PART_DOMAIN_MISMATCH"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P16_unresolved_part_linked",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "TASK_LINKS_UNRESOLVED_ASSIGNMENT",
+        "TASK_LINKS_UNRESOLVED_PART",
+        "UNRESOLVED_PART_LINKED_TO_TASK"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P17_assigned_part_without_task",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "ASSIGNED_PART_NOT_LINKED_TO_TASK"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P18_duplicate_task_links",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "ASSIGNED_PART_LINKED_MULTIPLE_TIMES"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P19_explicit_unrequested_enrichment",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P20_unmarked_optional_task",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "TASK_ASSIGNMENT_LINK_MISSING"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P21_optional_role_can_be_requested",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P22_projection_drops_part",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "PART_SET_OR_ORDER_NOT_PRESERVED"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P23_projection_changes_mapping_state",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "PART_METADATA_NOT_PRESERVED:mapping_status"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P24_valid_empty_no_stock_claim",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P25_valid_empty_claims_out_of_stock",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "VALID_EMPTY_MISREPRESENTED_AS_STOCK_FACT"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P26_retrieval_error_has_typed_code",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    },
+    {
+      "name": "P27_retrieval_error_no_error_code",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "RETRIEVAL_FAILURE_NOT_PRESERVED"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P28_supported_claim_requires_evidence",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "SUPPORTED_COVERAGE_WITHOUT_EVIDENCE"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P29_unresolved_part_cannot_be_supported",
+      "expected": "blocked",
+      "actual_status": "blocked",
+      "diagnostics": [
+        "UNRESOLVED_PART_OVERCLAIMED"
+      ],
+      "pass": true
+    },
+    {
+      "name": "P30_capability_gap_is_kept_unresolved",
+      "expected": "ready",
+      "actual_status": "ready",
+      "diagnostics": [],
+      "pass": true
+    }
+  ],
+  "limitations": [
+    "Pure local candidate contract only; not n8n runtime or LLM extraction proof.",
+    "supported_fact_keys are synthetic test configuration, not approved production source mapping.",
+    "No main workflow was changed; DATA-008/ID-001 and current prompt integration remain open."
+  ],
+  "safety": {
+    "externalIO": false,
+    "liveWorkflowExecution": false,
+    "googleSheetsReadWrite": false,
+    "qdrantWrite": false,
+    "sendPath": false
+  }
+}
