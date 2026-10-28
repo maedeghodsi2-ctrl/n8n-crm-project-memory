@@ -1,0 +1,84 @@
+{
+  "test_id": "T-417",
+  "title": "Active Indexer route-graph candidate",
+  "date": "2026-10-28",
+  "status": "VALIDATED_CANDIDATE_GRAPH_RUNTIME_TEST_BLOCKED_BY_MCP_CONNECTION",
+  "workflow": {
+    "id": "SKpifO3CrybYwciz",
+    "name": "CRM T-417 Active Indexer Route Graph — No I/O",
+    "version_id": "4343bc28-ee76-4c93-9a1e-612fb1849cb2",
+    "node_count": 13,
+    "last_pre_test_readback": {
+      "active": false,
+      "active_version_id": null,
+      "credentials": [],
+      "external_io_nodes": []
+    }
+  },
+  "nodes": [
+    "Webhook",
+    "Tag Generic Webhook Route",
+    "Server Route Guard",
+    "Product Search Webhook",
+    "Tag Product Search Route",
+    "Service Search Webhook",
+    "Tag Service Search Route",
+    "Route Allowed?",
+    "Default Data Loader1 (Active Source, Candidate)",
+    "Rejected Request Sentinel",
+    "Candidate Operation Switch",
+    "Search Branch Sentinel (No I/O)",
+    "Index Branch Sentinel (Must Be Unreachable)"
+  ],
+  "connections": {
+    "Webhook": [
+      "Tag Generic Webhook Route"
+    ],
+    "Tag Generic Webhook Route": [
+      "Server Route Guard"
+    ],
+    "Product Search Webhook": [
+      "Tag Product Search Route"
+    ],
+    "Tag Product Search Route": [
+      "Server Route Guard"
+    ],
+    "Service Search Webhook": [
+      "Tag Service Search Route"
+    ],
+    "Tag Service Search Route": [
+      "Server Route Guard"
+    ],
+    "Server Route Guard": [
+      "Route Allowed?"
+    ],
+    "Route Allowed? (true)": [
+      "Default Data Loader1 (Active Source, Candidate)"
+    ],
+    "Route Allowed? (false)": [
+      "Rejected Request Sentinel"
+    ],
+    "Default Data Loader1 (Active Source, Candidate)": [
+      "Candidate Operation Switch"
+    ],
+    "Candidate Operation Switch (search)": [
+      "Search Branch Sentinel (No I/O)"
+    ],
+    "Candidate Operation Switch (index)": [
+      "Index Branch Sentinel (Must Be Unreachable)"
+    ]
+  },
+  "attempted_test": {
+    "execution_id": null,
+    "status": "UNAVAILABLE",
+    "error": "MCP connection failed",
+    "post_attempt_state": "NOT_REVERIFIED"
+  },
+  "safety": {
+    "live_indexer_changed": false,
+    "main_workflow_changed": false,
+    "publication_performed": false,
+    "public_test_webhook_called": false
+  },
+  "next_action": "Read execution history before any retry when n8n MCP recovers."
+}
