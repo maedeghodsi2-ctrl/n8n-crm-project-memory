@@ -3824,3 +3824,11 @@ Product Indexer review:
 - T-418: designed and ran a local pure-JavaScript contract to improve request-part mapping. Final run 30/30 cases, 60/60 assertions PASS. Added tests/t418_request_part_v2_contract.js, JSON report and spec 69. It tests per-assignment tasks for same-domain multiple entities, unsupported/missing facts retained as unresolved rather than guessed, exact task-part links, explicit unrequested enrichment, projection preservation, valid-empty semantics, typed retrieval errors and evidence requirements.
 - T-417/T-418 specs and structured reports stored in GitHub. No production workflow was edited/published; no public webhook call, external I/O, Qdrant/Sheet/CRM write, or send occurred.
 - Release remains NOT READY: T-417 runtime/post-run state must be reconciled; T-418 still needs n8n runtime and actual-shaped LLM/prompt fixtures; physical DATA-008/ID-001 remain blocked by unusable Google Sheets credentials; all broader response/send/persistence/performance gates remain open.
+
+## Continuation session — T-419/T-420 and repeated n8n MCP outage (2026-10-28)
+
+- Saved T-419 additive request-part integration contract and 14 Persian synthetic prompt/output fixtures; they remain planned/unexecuted.
+- Ran T-420 fixture-matrix integrity checks: **15/15 PASS** across the 14 cases. This checks matrix consistency only; no LLM/n8n response was tested.
+- Re-attempted read-only n8n readback for T-417, T-417 executions and main `bale_crm 2`; all three calls returned `UNAVAILABLE / Connection failed`. No accepted T-417 execution ID was available, so its post-attempt state remains unverified and must be inspected before retrying.
+- Main workflow was not deliberately mutated/published. No live webhook, Qdrant, Sheet/CRM write or production send occurred in this continuation.
+- Next: restore read-only n8n observability, inspect T-417 history first, then verify the candidate's post-attempt state before any test retry; port T-418 into isolated n8n and execute T-419 fixtures only under no-I/O/provider-approved conditions.
