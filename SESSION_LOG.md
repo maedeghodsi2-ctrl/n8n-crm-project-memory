@@ -3796,3 +3796,14 @@ Product Indexer review:
 - Saved T-420 spec 73, JSON report and sanitized graph snapshot in GitHub. No real HTTP request, Qdrant/embedding, webhook activation, Google Sheets/CRM write, main workflow execution, or production send occurred.
 - Remaining: actual authorized Header Auth credential binding and HTTP endpoint rejection/acceptance test; generic UUID ingestion caller/source/path resolution; additive request-part projection to Guard; DATA-008/ID-001 physical header/identity mapping; broad Gate 10/12, R-276/R-278, E2E response/sender/persistence and performance/release gates.
 
+
+
+## Continuation session — T-421/T-422 request-part projection and Planner/Task schema candidates (2026-10-28)
+
+- T-421 isolated no-I/O workflow `zxA9l9QWg9uCB2af`, accepted Execution 3405: **22/22 cases; 80/80 assertions PASS**. First run 3400 had one diagnostic-label expectation mismatch, not a lineage logic failure; patched only B10's expected reason, re-read inactive candidate and reran 3405. Source bundle: `tests/t421_request_part_projection_candidate_sources.json`.
+- T-422 isolated no-I/O workflow `c1n0Ahv3DuLQWsl6`, version `fef4d5f2-df63-41c1-9d94-91c3e6f1671e`, 11 nodes, inactive/unpublished, no credentials/I/O. Execution 3417 SUCCESS: **27/27 cases and 124/124 assertions PASS**.
+- T-422 tests Planner-shaped assignment/part output through Task Generator and CRM Dependency projections, final tasks, Knowledge Builder, Response Planning, Writer and Guard. Unknown/missing fact-key or unresolved owner stays a part with null key and a bounded unresolved reason, allowing other supported parts to be answered and final outcome to remain partial. Duplicate IDs, lost task links, dropped ledgers, free-form writer part and reorder fail closed. Unrequested enrichment error remains diagnostic-only.
+- Added T-422 spec 75 and JSON report; source bundle `tests/t422_planner_task_candidate_contract_sources.json` stored in GitHub. Updated T-421/T-422 checkpoint sections; no main graph or external sources were touched.
+- Next: design and document an additive prompt/output contract for actual Planner, Task Generator and CRM Dependency Check based on current saved prompt schemas; provide the Planner a bounded source field dictionary so it can assign requested_fact_key only when supported. Then prepare synthetic golden-output examples and only later test real LLM semantic extraction if provider/cost test is approved. Current prompt schema has not been changed.
+- Release blockers remain: T-420 header-auth credential binding and endpoint auth test, DATA-008/ID-001 physical schema/identity source, active Indexer fallback-to-index risk, current main prompt/request-part gap, broad response gates, sender/receipt, persistence/memory and numeric provider budgets.
+
