@@ -1,0 +1,102 @@
+{
+  "test_id": "T-422",
+  "title": "Candidate Planner/Task Generator output schema and request-part lineage contract",
+  "date": "2026-10-28",
+  "status": "PASS_SCOPED_N8N_CANDIDATE_PLANNER_TASK_SCHEMA",
+  "workflow": {
+    "id": "c1n0Ahv3DuLQWsl6",
+    "name": "CRM T-422 Planner/Task Generator Candidate Contract — Synthetic No I/O",
+    "version_id": "fef4d5f2-df63-41c1-9d94-91c3e6f1671e",
+    "node_count": 11,
+    "active": false,
+    "active_version_id": null,
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/c1n0Ahv3DuLQWsl6"
+  },
+  "execution": {
+    "id": "3417",
+    "status": "success",
+    "mode": "manual",
+    "started_at": "2026-10-28T04:38:32.081Z",
+    "stopped_at": "2026-10-28T04:38:32.619Z"
+  },
+  "results": {
+    "cases_total": 27,
+    "cases_passed": 27,
+    "cases_failed": 0,
+    "assertions_total": 124,
+    "assertions_passed": 124,
+    "assertions_failed": 0
+  },
+  "scenario_groups": {
+    "mapped_positive": {
+      "cases": [
+        "C01_product_price",
+        "C02_product_price_inventory",
+        "C03_service_duration_availability",
+        "C04_mixed_product_service",
+        "C05_two_entities_same_domain"
+      ],
+      "count": 5
+    },
+    "explicit_unresolved_part": {
+      "cases": [
+        "C06_unknown_fact_key_preserved_as_unresolved",
+        "C07_unresolved_owner_preserved",
+        "C08_explicit_unresolved_mapping_preserved",
+        "C09_missing_fact_key_becomes_unresolved"
+      ],
+      "count": 4
+    },
+    "retrieval_unresolved": {
+      "cases": [
+        "C10_requested_retrieval_error",
+        "C11_valid_empty_result",
+        "C12_source_field_mismatch",
+        "C13_missing_provenance"
+      ],
+      "count": 4
+    },
+    "unrequested_enrichment": {
+      "cases": [
+        "C14_unrequested_enrichment_failure_is_diagnostic"
+      ],
+      "count": 1
+    },
+    "fail_closed_integrity": {
+      "cases": [
+        "B01_current_planner_shape_missing_parts",
+        "B02_missing_assignment_id",
+        "B03_duplicate_assignment_id",
+        "B04_missing_part_id",
+        "B05_duplicate_part_id",
+        "B06_task_links_lost",
+        "B07_dependency_projection_loses_links",
+        "B08_final_projection_drops_ledger",
+        "B09_knowledge_builder_drops_ledger",
+        "B10_response_planning_drops_part",
+        "B11_writer_freeform_part_string",
+        "B12_writer_duplicate_part",
+        "B13_planning_reorders_parts"
+      ],
+      "count": 13
+    }
+  },
+  "verified": [
+    "Per inbound assignment ID is separate from per requested-part ID.",
+    "Task Generator candidate projects one task per selected domain and carries the linked assignment IDs and assigned part IDs.",
+    "CRM Dependency Check candidate preserves the part links when adding a route.",
+    "Final Tasks, Knowledge Builder and Response Planning projections preserve the complete ordered request-part ledger.",
+    "Unmapped or unavailable fact keys are converted to an explicit unresolved part with a bounded reason and no fabricated source field.",
+    "A valid supported fact can still be covered when another requested part remains unresolved; final outcome is partial.",
+    "Retrieval error, valid-empty, source-field mismatch and missing provenance remain unresolved.",
+    "Lost links, missing/duplicate IDs, dropped/reordered ledger, free-form writer IDs and duplicate writer parts fail closed."
+  ],
+  "boundaries": [
+    "Synthetic Planner/Task Generator/Dependency output fixtures only; no LLM provider was called.",
+    "Product price/inventory and service duration/availability mappings in this harness are synthetic test dictionary values, not approved physical schema mappings.",
+    "This candidate does not change the main graph or establish current prompts generate the proposed fields.",
+    "Main workflow, active Indexer, sheets, CRM, Qdrant, HTTP, sender and external I/O were not used."
+  ],
+  "source_bundle": "tests/t422_planner_task_candidate_contract_sources.json",
+  "source_bundle_sha": "fad3398b20a98abf8c583386ba5a4c158cb26f5e"
+}
