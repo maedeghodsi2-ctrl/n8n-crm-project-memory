@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-10-27",
+  "captured_at": "2026-10-28",
   "snapshot_type": "SANITIZED_SELECTED_NODE_AND_CONNECTION_SNAPSHOT",
   "workflow": {
     "id": "HWl3w4iMas70Owsq",
@@ -491,5 +491,47 @@
     },
     "http_qdrant1_execution_status": "success",
     "remote_read_after_write_receipt": "NOT_RETURNED_IN_INSPECTED_RUN_DATA"
-  }
+  },
+  "webhook_route_historic_evidence": [
+    {
+      "execution_id": "2999",
+      "operation": "search",
+      "domain": "product",
+      "collection": "products"
+    },
+    {
+      "execution_id": "2669",
+      "operation": "search",
+      "domain": "service",
+      "collection": "services"
+    },
+    {
+      "execution_id": "2667",
+      "operation": "search",
+      "domain": "product",
+      "collection": "products"
+    }
+  ],
+  "candidate_harnesses": [
+    {
+      "id": "KRi8dYyUGYMwNSEi",
+      "name": "CRM T-415 Webhook Route Boundary — Synthetic No I/O",
+      "version": "fb3ec689-ad36-44fc-895a-33a85d6ac115",
+      "active": false,
+      "node_count": 2,
+      "accepted_execution_id": "3426",
+      "cases_passed": 22,
+      "assertions_passed": 44
+    },
+    {
+      "id": "1G2RUn7hXUiZcq3H",
+      "name": "CRM T-416 Active Loader + Server Route Guard — No I/O",
+      "version": "476df76b-c5f3-48fe-a82d-c5e5ec1244b2",
+      "active": false,
+      "node_count": 2,
+      "accepted_execution_id": "3428",
+      "cases_passed": 18,
+      "assertions_passed": 36
+    }
+  ]
 }
