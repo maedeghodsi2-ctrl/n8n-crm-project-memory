@@ -1,3 +1,21 @@
+## T-422 — Candidate Planner/Task Generator schema and request-part lineage PASS (2026-10-28)
+
+- **Execution 3417: 27/27 cases PASS; 124/124 assertions PASS** in an 11-node n8n synthetic no-I/O candidate.
+- Workflow `c1n0Ahv3DuLQWsl6`, version `fef4d5f2-df63-41c1-9d94-91c3e6f1671e`, inactive/unpublished after run, no credentials or I/O nodes.
+- Candidate schema preserves distinct assignment and per-fact part IDs across Planner-shaped output, Task Generator, CRM Dependency Check, Build Final Tasks, Knowledge Builder, Response Planning, Writer and Guard projections.
+- Unknown/missing fact-key or owner mapping remains explicitly unresolved and makes the turn partial while supported parts can still be answered. Retrieval error/empty/wrong-field/missing provenance remain unresolved. Missing/duplicate IDs, dropped links/ledger, free-form writer part and reorder fail closed.
+- Evidence: [spec 75](phase-specification/75_T422_PLANNER_TASK_REQUEST_PART_SCHEMA_2026-10-28.md), [report](backups/t422_planner_task_candidate_execution3417_2026-10-28.json), [source bundle](tests/t422_planner_task_candidate_contract_sources.json).
+- T-422 is deterministic synthetic evidence only: no LLM call and no main graph edit. It does not prove the real prompt contracts emit the candidate schema.
+---
+
+## T-421 — Request-Part Lineage and Projection Chain through Guard (PASS_SCOPED_N8N_SYNTHETIC_REQUEST_PART_PROJECTION; 2026-10-28)
+
+- Execution 3405: **22/22 cases and 80/80 assertions PASS** in the isolated 11-node candidate `zxA9l9QWg9uCB2af`, still inactive/unpublished, no credentials/I/O.
+- Verified preservation of assignment IDs and per-fact part IDs through Task Generator, final tasks, Knowledge Builder, Answer Context, Response Planning, Writer and Guard; exact source-field/provenance checks; fail-closed on lost/reordered IDs and invalid writer parts; unresolved required facts stay partial; unrequested enrichment failure remains diagnostic.
+- Evidence: [spec 74](phase-specification/74_T421_REQUEST_PART_PROJECTION_GUARD_N8N_2026-10-28.md), [report](backups/t421_request_part_projection_execution3405_2026-10-28.json), [sources](tests/t421_request_part_projection_candidate_sources.json).
+- Deterministic candidate plumbing only; no LLM extraction or main workflow implementation.
+---
+
 ## T-420 — Auth-configured Search Route Candidate (PASS_SCOPED_N8N_ROUTE_GRAPH_WITH_AUTH_CREDENTIAL_BLOCKER; 2026-10-28)
 
 - Candidate `43exUcsOdxr8DDYT`, version `a20a398a-56a6-4aa8-b378-544c094a9fed`, 9 nodes, inactive/unpublished.
