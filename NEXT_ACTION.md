@@ -1,3 +1,13 @@
+## اقدام بعدی فوری — بعد از T-422 (2026-10-28)
+
+T-422 در اجرای n8n شماره 3417 پاس شد: **۲۷/۲۷ سناریو و ۱۲۴/۱۲۴ assertion**؛ T-421 نیز ۲۲/۲۲ و ۸۰/۸۰ پاس است. این دو تست قرارداد و projection مصنوعی را تأیید می‌کنند، نه دقت LLM یا اجرای main graph را.
+
+1. **گام بعدی: قرارداد خروجی promptها را برای یک candidate بازطراحی و تست کن.** بازخوانی فعلی نشان می‌دهد Planner فقط assignment-level output دارد، Task Generator فقط `tasks/optional_domains`، و CRM Dependency Check همین ساختار محدود را حفظ می‌کند. باید برای Planner یک `request_assignment_id` و `requested_parts[]` شامل `request_part_id`, `requested_fact_key`, `user_requested`, `mapping_status` و `unresolved_reason` تعریف شود؛ fact key فقط وقتی assigned شود که از dictionary/field mapping واقعی پشتیبانی شود. اطلاعات محدود source dictionary باید در ورودی Planner هم در دسترس باشد؛ وگرنه مدل نمی‌تواند قابلیت نگاشت را اثبات کند.
+2. **Task Generator و CRM Dependency Check** باید شناسه‌های assignment/part را بی‌تغییر کپی کنند. Build Final Tasks، Knowledge Builder، Build Answer Context، Build Response Planning Context، Writer و Guard باید ledger را کامل و با ترتیب ثابت حفظ کنند. این تغییر فعلاً فقط در candidate/documentation/harness انجام شود؛ main graph را هنوز ویرایش نکن.
+3. پس از candidate review، یک مجموعهٔ golden examples با خروجی هدف تعریف کن و فقط پس از تأیید provider/cost policy، تست semantic extraction مدل را از دادهٔ مصنوعی بگیر. آزمون deterministic به‌تنهایی PASS LLM محسوب نمی‌شود.
+4. گیت‌های موازی همچنان مسدودند: T-420 credential binding/HTTP auth، DATA-008 header-only read و ID-001 identity source، Product Indexer active/draft safety. هیچ publication، main execution، Qdrant/Sheet/CRM write یا real send انجام نشود.
+5. بعد: broad Gate 10/12، R-276/R-278، end-to-end Writer/Guard، sender/receipt، persistence/memory، عددهای token/latency/cost، rollback/monitoring و مجوز انتشار.
+
 ## اقدام بعدی فوری — بعد از T-420 (2026-10-28)
 
 T-420 پنج اجرای دستی n8n را با ۷/۷ کنترل موفق گذراند، اما فقط مسیر graph را سنجید: webhookها `authentication=headerAuth` دارند و هنوز credential واقعی به هیچ‌کدام وصل نیست. در نتیجه authentication واقعی هنوز **BLOCKED/NOT TESTED** است، نه PASS امنیتی.
