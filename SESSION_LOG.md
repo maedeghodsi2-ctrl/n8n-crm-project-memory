@@ -3817,3 +3817,10 @@ Product Indexer review:
 - Stored test source/report/spec for T-415 and T-416. No Product Indexer workflow change/publish/execution, no webhook call, no HTTP/Gemini/Qdrant/Sheets/CRM write was performed.
 - Next: prepare and review the exact active-based connection candidate, verify no webhook path can bypass route guard, then request-part candidate integration; physical DATA-008 remains blocked on the two unusable Google Sheets OAuth credentials. Main `bale_crm 2` remains inactive/unpublished.
 
+
+## Continuation session — T-417 graph candidate / T-418 request-part v2 (2026-10-28)
+
+- T-417: created Workflow SDK candidate SKpifO3CrybYwciz, version 4343bc28-ee76-4c93-9a1e-612fb1849cb2, 13 nodes. Last pre-test read-back was inactive/unpublished, no credentials and no I/O nodes. A pinned test batch returned MCP UNAVAILABLE/Connection failed before any execution ID; subsequent read-only workflow and execution history calls failed similarly. No accepted result is claimed; next session must read executions before retrying.
+- T-418: designed and ran a local pure-JavaScript contract to improve request-part mapping. Final run 30/30 cases, 60/60 assertions PASS. Added tests/t418_request_part_v2_contract.js, JSON report and spec 69. It tests per-assignment tasks for same-domain multiple entities, unsupported/missing facts retained as unresolved rather than guessed, exact task-part links, explicit unrequested enrichment, projection preservation, valid-empty semantics, typed retrieval errors and evidence requirements.
+- T-417/T-418 specs and structured reports stored in GitHub. No production workflow was edited/published; no public webhook call, external I/O, Qdrant/Sheet/CRM write, or send occurred.
+- Release remains NOT READY: T-417 runtime/post-run state must be reconciled; T-418 still needs n8n runtime and actual-shaped LLM/prompt fixtures; physical DATA-008/ID-001 remain blocked by unusable Google Sheets credentials; all broader response/send/persistence/performance gates remain open.
