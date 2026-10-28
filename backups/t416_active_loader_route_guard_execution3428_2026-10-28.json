@@ -1,0 +1,55 @@
+{
+  "test_id": "T-416",
+  "title": "Current active Loader behind proposed server-side route guard",
+  "date": "2026-10-28",
+  "status": "PASS_SCOPED_ACTIVE_LOADER_ROUTE_GUARD_CANDIDATE",
+  "source_active_version_id": "38f32a65-5c5e-456c-b565-893d197fc7e6",
+  "source_node": "Default Data Loader1",
+  "exact_active_loader_body_embedded": true,
+  "candidate_workflow": {
+    "id": "1G2RUn7hXUiZcq3H",
+    "name": "CRM T-416 Active Loader + Server Route Guard — No I/O",
+    "version_id": "476df76b-c5f3-48fe-a82d-c5e5ec1244b2",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 2,
+    "credentials": [],
+    "io_nodes": []
+  },
+  "executions": [
+    {
+      "id": "3427",
+      "status": "success",
+      "accepted": false,
+      "reason": "Assertion bug compared case IDs with record ID filter values; result excluded from acceptance."
+    },
+    {
+      "id": "3428",
+      "status": "success",
+      "accepted": true,
+      "started_at": "2026-10-28T05:08:55.379Z",
+      "stopped_at": "2026-10-28T05:08:55.712Z"
+    }
+  ],
+  "results": {
+    "cases_total": 18,
+    "cases_passed": 18,
+    "cases_failed": 0,
+    "assertions_total": 36,
+    "assertions_passed": 36,
+    "assertions_failed": 0
+  },
+  "confirmed_checks": [
+    "Valid search passed through the exact saved active Loader body on generic product, generic service, fixed product and fixed service route fixtures.",
+    "Missing mode, index mode, mode/operation conflict, domain mismatch, collection override, empty query, malformed filter shape, unknown route and missing generic domain failed before invoking the Loader body.",
+    "Persian Product_ID and Arabic-Indic Service_ID were normalized to numeric 123 and survived the exact Loader body as numeric Qdrant filter values.",
+    "Non-numeric textual exact ID value ABC-1 remained a string.",
+    "No Qdrant write or HTTP call was executed."
+  ],
+  "limitations": [
+    "The code is an isolated candidate; the three route guards are not connected to the live Product Indexer.",
+    "Does not test the embedding HTTP endpoint or live Qdrant filters.",
+    "Production ingestion route/authorization remains undefined; current public search routes must not be treated as ingestion endpoints."
+  ],
+  "release_implication": "Candidate compatibility is demonstrated, but an active-based route connection patch, actual route authorization review and non-published read-back are still required before any publication decision."
+}
