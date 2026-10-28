@@ -1,3 +1,22 @@
+## T-416 — Active Loader + Server Route Guard candidate (PASS_SCOPED_ACTIVE_LOADER_ROUTE_GUARD_CANDIDATE; 2026-10-28)
+
+- Accepted n8n Execution **3428**: **18/18 cases PASS; 36/36 assertions PASS**.
+- The candidate embeds the exact active Product Indexer Loader code body behind a simulated server-side route guard. Search route positives for generic/product/service inputs pass; missing mode, index, mode-operation conflict, domain/collection overrides, missing query, invalid filters and unknown routes block before the Loader runs. Persian/Arabic-Indic ID filters normalize to numeric 123.
+- Execution 3427 is excluded because the harness assertion accidentally compared case IDs with record-ID filters; the test source was narrowly corrected, read back and re-executed successfully as 3428.
+- Workflow `1G2RUn7hXUiZcq3H`, version `476df76b-c5f3-48fe-a82d-c5e5ec1244b2`, 2 Code/Manual nodes, inactive/unpublished, no credentials or I/O. It is not wired into the active Indexer.
+- Evidence: [spec 68](phase-specification/68_T416_ACTIVE_LOADER_ROUTE_GUARD_2026-10-28.md), [source](tests/t416_active_loader_route_guard_candidate.js), [report](backups/t416_active_loader_route_guard_execution3428_2026-10-28.json).
+
+---
+
+## T-415 — Webhook Route Boundary Policy (PASS_SCOPED_N8N_WEBHOOK_ROUTE_BOUNDARY_NO_IO; 2026-10-28)
+
+- Execution **3426: 22/22 cases PASS; 44/44 assertions PASS**.
+- Public Webhook, Product Search Webhook and Service Search Webhook are all treated as search-only in the candidate. Generic route requires an explicit product/service domain; fixed routes derive their domain/collection from trusted route configuration. All three reject index mode and malformed/conflicting input.
+- Historical execution read-back shows the generic Webhook was used for product and service search; it does not prove ingestion is intended on that endpoint.
+- Evidence: [spec 67](phase-specification/67_T415_WEBHOOK_ROUTE_BOUNDARY_CANDIDATE_2026-10-28.md), [source](tests/t415_webhook_route_boundary_candidate.js), [report](backups/t415_webhook_route_boundary_execution3426_2026-10-28.json).
+
+---
+
 ## T-422 — Candidate Planner/Task Generator schema and request-part lineage PASS (2026-10-28)
 
 - **Execution 3417: 27/27 cases PASS; 124/124 assertions PASS** in an 11-node n8n synthetic no-I/O candidate.
