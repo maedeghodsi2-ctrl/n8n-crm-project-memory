@@ -1,3 +1,11 @@
+## Latest checkpoint — T-422 candidate Planner/Task schema PASS; real LLM and current graph integration still pending (2026-10-28)
+
+- **T-422 / n8n Execution 3417 PASS:** 27/27 cases and 124/124 assertions PASS in an 11-node inactive/unpublished, no-credential, no-I/O candidate. It tests Planner-shaped assignment/part output through Task Generator, CRM Dependency Check, final-task/context projections, Writer candidate and Guard.
+- **Unresolved-part semantics are explicit:** an unknown/missing fact-key mapping or unresolved owner retains the request-part ID and a bounded reason, clears unsupported fact/source-field mapping, and contributes to a partial answer while other supported facts can still be covered. No invented field mapping is allowed. Retrieval error, valid-empty, field mismatch and missing provenance stay unresolved. Duplicate IDs, dropped links/ledger, free-form writer part and reordering fail closed.
+- Evidence: [T-422 spec 75](phase-specification/75_T422_PLANNER_TASK_REQUEST_PART_SCHEMA_2026-10-28.md), [report](backups/t422_planner_task_candidate_execution3417_2026-10-28.json), [source bundle](tests/t422_planner_task_candidate_contract_sources.json). T-421 also remains PASS: Execution 3405, 22/22 cases and 80/80 assertions; [spec 74](phase-specification/74_T421_REQUEST_PART_PROJECTION_GUARD_N8N_2026-10-28.md).
+- **Evidence boundary:** both are deterministic synthetic pipeline contracts, not real LLM semantic extraction and not implementation of the fields in main `bale_crm 2`. The candidate fact-field map is synthetic.
+- **Release status: NOT READY.** T-420 webhooks are headerAuth-configured but lack credential bindings; DATA-008/ID-001 physical source mapping remains blocked by Google Sheets credentials; active Indexer missing-mode→index risk remains open; current main prompt/output contract still lacks per-fact request parts. Broad Gate 10/12, R-276/R-278, response E2E, sender/receipt, persistence/memory, numeric budgets and release approval remain open.
+
 ## Latest checkpoint — T-420 authenticated-route graph wiring PASS_SCOPED; credential binding blocks endpoint auth (2026-10-28)
 
 - Candidate workflow [T-420](https://desktop-60tp8ff.tail10f800.ts.net/workflow/43exUcsOdxr8DDYT), ID `43exUcsOdxr8DDYT`, read-back version `a20a398a-56a6-4aa8-b378-544c094a9fed`, 9 nodes, `active=false`, `activeVersionId=null`.
