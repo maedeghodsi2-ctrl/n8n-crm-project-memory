@@ -3785,3 +3785,14 @@ Product Indexer review:
 - Added T-419 spec 72, structured report and exact source snapshot; added T-418 spec 71/report and linked the T-417 topology baseline spec 70 to follow-on hardening.
 - Main `bale_crm 2`, active Product Indexer and Qdrant were not run or changed. Release still blocked by unauthenticated candidate webhook contract, live Indexer active/draft divergence, DATA-008/ID-001 physical sheet mapping, request-part integration, broad answer gates, sender/receipt, memory/persistence and numeric performance/cost approval.
 
+
+
+## Continuation session — T-420 authenticated search-route graph (2026-10-28)
+
+- Re-read live active/draft Product Indexer and main workflow. Main `bale_crm 2` remained inactive/unpublished version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`; active Product Indexer and divergent draft were not modified.
+- Created isolated candidate `43exUcsOdxr8DDYT`; initial SDK validation succeeded but read-back exposed the wrong branch connection (search sentinel connected to index block). Corrected the candidate by removing that connection and wiring Switch output 1 directly to Index Block Sentinel; read-back verified proper two-output isolation. Candidate stayed inactive.
+- Configured the two candidate search Webhook nodes with `authentication=headerAuth` and unique candidate-only paths. SDK credential placeholders did not appear in read-back; no actual credential was created or attached. Thus the workflow is not authentication-ready.
+- Five manual/pinned-data executions: 3394 product valid search + index attempt; 3395 service valid search + index attempt; 3396 product wrong domain; 3397 service wrong domain; 3393 explicit synthetic index probe. All succeeded, **7/7 scenario checks PASS**. Valid requests reached only search sentinel; wrong-domain/index attempts were blocked before Switch; explicit index probe reached index-block sentinel only.
+- Saved T-420 spec 73, JSON report and sanitized graph snapshot in GitHub. No real HTTP request, Qdrant/embedding, webhook activation, Google Sheets/CRM write, main workflow execution, or production send occurred.
+- Remaining: actual authorized Header Auth credential binding and HTTP endpoint rejection/acceptance test; generic UUID ingestion caller/source/path resolution; additive request-part projection to Guard; DATA-008/ID-001 physical header/identity mapping; broad Gate 10/12, R-276/R-278, E2E response/sender/persistence and performance/release gates.
+
