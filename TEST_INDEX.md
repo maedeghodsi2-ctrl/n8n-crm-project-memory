@@ -1,3 +1,19 @@
+## T-418 — Request-part lineage v2 candidate (PASS_SCOPED_LOCAL_SYNTHETIC_REQUEST_PART_V2; 2026-10-28)
+
+- **30/30 cases PASS; 60/60 assertions PASS**, local JavaScript only.
+- Addresses the same-domain multi-entity merge risk: every task must carry an explicit assignment link and exact part IDs. Supported facts link to tasks; unknown fact/domain/owner stays in the ledger as mapping_status=unresolved with a bounded reason and no retrieval link.
+- Projection loss, mutation, orphan/duplicate/cross-domain links fail closed; valid-empty is not out-of-stock, retrieval errors require failure_kind and error_code, supported claims require evidence.
+- Evidence: [spec 69](phase-specification/69_T418_REQUEST_PART_LINEAGE_V2_2026-10-28.md), [source](tests/t418_request_part_v2_contract.js), [report](backups/t418_request_part_v2_contract_2026-10-28.json).
+
+---
+
+## T-417 — Active Indexer route-graph candidate (VALIDATED, RUNTIME TEST NOT VERIFIED; 2026-10-28)
+
+- Workflow SKpifO3CrybYwciz, candidate graph 13 nodes, version 4343bc28-ee76-4c93-9a1e-612fb1849cb2. Last pre-test read-back: inactive/unpublished, no credentials/I/O nodes.
+- A pinned test batch returned MCP UNAVAILABLE/Connection failed; subsequent workflow/execution read-back failed too. No execution ID or accepted runtime result was returned; post-attempt state is not verified. Do not call it PASS.
+- When access returns, inspect history first; then run pinned tests one route at a time and read back inactive/no-I/O state. Spec: [70](phase-specification/70_T417_ACTIVE_INDEXER_ROUTE_GRAPH_CANDIDATE_2026-10-28.md).
+
+---
 ## T-416 — Active Loader + Server Route Guard candidate (PASS_SCOPED_ACTIVE_LOADER_ROUTE_GUARD_CANDIDATE; 2026-10-28)
 
 - Accepted n8n Execution **3428**: **18/18 cases PASS; 36/36 assertions PASS**.
