@@ -1,0 +1,64 @@
+{
+  "test_id": "T-415",
+  "title": "Webhook route boundary policy against current Product Indexer routes",
+  "date": "2026-10-28",
+  "status": "PASS_SCOPED_N8N_WEBHOOK_ROUTE_BOUNDARY_NO_IO",
+  "workflow": {
+    "id": "KRi8dYyUGYMwNSEi",
+    "name": "CRM T-415 Webhook Route Boundary — Synthetic No I/O",
+    "version_id": "fb3ec689-ad36-44fc-895a-33a85d6ac115",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 2,
+    "credentials": [],
+    "io_nodes": []
+  },
+  "execution": {
+    "id": "3426",
+    "status": "success",
+    "mode": "manual",
+    "started_at": "2026-10-28T05:06:00.811Z",
+    "stopped_at": "2026-10-28T05:06:01.581Z"
+  },
+  "results": {
+    "cases_total": 22,
+    "cases_passed": 22,
+    "cases_failed": 0,
+    "assertions_total": 44,
+    "assertions_passed": 44,
+    "assertions_failed": 0
+  },
+  "route_policy": {
+    "Webhook": "legacy generic search only; explicit product or service domain required",
+    "ProductSearchWebhook": "product search only",
+    "ServiceSearchWebhook": "service search only",
+    "ingestion": "not approved on any of these public webhook routes"
+  },
+  "historical_evidence": [
+    {
+      "execution_id": "2999",
+      "operation": "search",
+      "domain": "product",
+      "collection": "products"
+    },
+    {
+      "execution_id": "2669",
+      "operation": "search",
+      "domain": "service",
+      "collection": "services"
+    },
+    {
+      "execution_id": "2667",
+      "operation": "search",
+      "domain": "product",
+      "collection": "products"
+    }
+  ],
+  "safety": {
+    "public_webhooks_called": false,
+    "external_io": false,
+    "qdrant_write": false,
+    "indexer_workflow_executed": false
+  },
+  "limitation": "Pure route-policy candidate. Does not alter or test the live public webhook endpoints. Historical executions establish prior search use but do not by themselves prove the complete intended API contract."
+}
