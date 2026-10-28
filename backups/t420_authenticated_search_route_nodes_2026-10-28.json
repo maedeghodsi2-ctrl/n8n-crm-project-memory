@@ -1,0 +1,350 @@
+{
+  "test_id": "T-420",
+  "snapshot_type": "SANITIZED_CANDIDATE_ROUTE_GRAPH_READBACK",
+  "captured_at": "2026-10-28",
+  "workflow": {
+    "id": "43exUcsOdxr8DDYT",
+    "name": "CRM T-420 Authenticated Search Route Candidate — No I/O",
+    "version_id": "a20a398a-56a6-4aa8-b378-544c094a9fed",
+    "active": false,
+    "active_version_id": null,
+    "node_count": 9
+  },
+  "nodes": [
+    {
+      "name": "Authenticated Product Search — Candidate Only",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        -300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-candidate-v3-auth-product-search",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode"
+      },
+      "credential_types": [],
+      "credential_binding_present": false
+    },
+    {
+      "name": "Bind Authenticated Product Route Policy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        -300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nreturn $input.all().map(item => {\n  const root = item.json || {};\n  const p = root.body && typeof root.body === \"object\" ? root.body : root;\n  const fail = reason => ({ json: { route_status: \"blocked\", reason, externalIO: false, qdrantWrite: false } });\n  if (String(p.mode || \"\").trim().toLowerCase() !== \"search\") return fail(\"search_only_route\");\n  if (p.operation != null && String(p.operation).trim() && String(p.operation).trim().toLowerCase() !== \"search\") return fail(\"mode_operation_conflict\");\n  if (p.domain != null && String(p.domain).trim().toLowerCase() !== \"product\") return fail(\"domain_mismatch\");\n  if (p.collection != null && String(p.collection).trim() !== \"products\") return fail(\"collection_override\");\n  if (typeof p.query !== \"string\" || !p.query.trim()) return fail(\"query_required\");\n  if (p.filters != null && (typeof p.filters !== \"object\" || Array.isArray(p.filters))) return fail(\"filter_shape_invalid\");\n  const filters = p.filters && typeof p.filters === \"object\" && !Array.isArray(p.filters) ? { ...p.filters } : {};\n  const normalizeRecordIdFilters = keys => {\n    const seen = [];\n    for (const key of keys) {\n      if (!Object.prototype.hasOwnProperty.call(filters, key) || filters[key] === undefined || filters[key] === null) continue;\n      let value = filters[key];\n      if (typeof value === \"number\") {\n        if (!Number.isFinite(value)) return { ok: false, reason: \"record_id_filter_invalid\" };\n      } else if (typeof value === \"string\") {\n        value = value.trim();\n        if (!value) { delete filters[key]; continue; }\n        value = value\n          .replace(/[۰-۹]/g, d => String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d)))\n          .replace(/[٠-٩]/g, d => String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)));\n        if (/^[0-9]+$/.test(value)) value = Number(value);\n      } else {\n        return { ok: false, reason: \"record_id_filter_invalid\" };\n      }\n      filters[key] = value;\n      seen.push(JSON.stringify(value));\n    }\n    if (new Set(seen).size > 1) return { ok: false, reason: \"record_id_alias_conflict\" };\n    return { ok: true };\n  };\n  const idCheck = normalizeRecordIdFilters([\"Product_ID\",\"product_id\",\"id\"]);\n  if (!idCheck.ok) return fail(idCheck.reason);\n\n  const validateFilterContract = () => {\n    const idKeys = [\"Product_ID\",\"product_id\",\"id\"];\n    const exactKeys = [\"brand\",\"car\",\"category\"];\n    const numericKeys = [\"price\",\"inventory\"];\n    const numericAliases = [\"min_price\",\"max_price\",\"price_min\",\"price_max\",\"price_gt\",\"price_gte\",\"price_lt\",\"price_lte\",\"min_inventory\",\"max_inventory\",\"inventory_min\",\"inventory_max\",\"inventory_gt\",\"inventory_gte\",\"inventory_lt\",\"inventory_lte\"];\n    const allowed = new Set([...idKeys, ...exactKeys, ...numericKeys, ...numericAliases]);\n    const unknown = Object.keys(filters).find(key => !allowed.has(key));\n    if (unknown) return { ok: false, reason: \"unsupported_filter_field:\" + unknown };\n    for (const key of exactKeys) {\n      if (filters[key] == null) continue;\n      if (typeof filters[key] === \"object\") return { ok: false, reason: \"exact_filter_value_invalid:\" + key };\n      if (typeof filters[key] === \"string\") filters[key] = filters[key].trim();\n    }\n    const toFiniteNumber = (raw, label) => {\n      if (typeof raw === \"number\") return Number.isFinite(raw) ? {ok:true,value:raw} : {ok:false,reason:\"numeric_filter_invalid:\" + label};\n      if (typeof raw !== \"string\") return {ok:false,reason:\"numeric_filter_invalid:\" + label};\n      const normalized = raw.trim()\n        .replace(/[۰-۹]/g, d => String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d)))\n        .replace(/[٠-٩]/g, d => String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)))\n        .replace(/[٬,\\s]/g, \"\");\n      const value = Number(normalized);\n      return normalized !== \"\" && Number.isFinite(value)\n        ? {ok:true,value}\n        : {ok:false,reason:\"numeric_filter_invalid:\" + label};\n    };\n    for (const key of numericKeys) {\n      if (filters[key] == null) continue;\n      const raw = filters[key];\n      if (typeof raw === \"object\") {\n        if (Array.isArray(raw)) return {ok:false,reason:\"numeric_filter_invalid:\" + key};\n        const accepted = [\"gt\",\"gte\",\"lt\",\"lte\",\"min\",\"max\",\"min_value\",\"max_value\",\"eq\"];\n        const unknownRange = Object.keys(raw).find(k => !accepted.includes(k));\n        if (unknownRange) return {ok:false,reason:\"numeric_range_key_invalid:\" + key};\n        const present = Object.entries(raw).filter(([k,v]) => v !== undefined && v !== null);\n        if (!present.length) return {ok:false,reason:\"numeric_range_empty:\" + key};\n        for (const [subkey, value] of present) {\n          const parsed = toFiniteNumber(value, key + \".\" + subkey);\n          if (!parsed.ok) return parsed;\n          filters[key][subkey] = parsed.value;\n        }\n      } else {\n        const parsed = toFiniteNumber(raw, key);\n        if (!parsed.ok) return parsed;\n        filters[key] = parsed.value;\n      }\n    }\n    for (const key of numericAliases) {\n      if (filters[key] == null) continue;\n      const parsed = toFiniteNumber(filters[key], key);\n      if (!parsed.ok) return parsed;\n      filters[key] = parsed.value;\n    }\n    return {ok:true};\n  };\n  const filterContract = validateFilterContract();\n  if (!filterContract.ok) return fail(filterContract.reason);\n  return { json: {\n    route_status: \"ready\",\n    operation: \"search\",\n    domain: \"product\",\n    collection: \"products\",\n    query: p.query.trim(),\n    filters,\n    user_id: p.user_id == null ? null : p.user_id,\n    lookup_type_ignored_for_route: true,\n    route_binding: \"product-search\",\n    externalIO: false,\n    qdrantWrite: false\n  }};\n});"
+      },
+      "credential_types": [],
+      "credential_binding_present": false
+    },
+    {
+      "name": "Operation Switch — Search vs Index (Sentinel Only)",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        -160
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "search",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "419d4b22-4a99-4f61-b9f7-0e4d8c078011"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "index",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "419d4b22-4a99-4f61-b9f7-0e4d8c078012"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credential_types": [],
+      "credential_binding_present": false
+    },
+    {
+      "name": "Authenticated Service Search — Candidate Only",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        -580
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-candidate-v3-auth-service-search",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode"
+      },
+      "credential_types": [],
+      "credential_binding_present": false
+    },
+    {
+      "name": "Bind Authenticated Service Route Policy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        -580
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nreturn $input.all().map(item => {\n  const root = item.json || {};\n  const p = root.body && typeof root.body === \"object\" ? root.body : root;\n  const fail = reason => ({ json: { route_status: \"blocked\", reason, externalIO: false, qdrantWrite: false } });\n  if (String(p.mode || \"\").trim().toLowerCase() !== \"search\") return fail(\"search_only_route\");\n  if (p.operation != null && String(p.operation).trim() && String(p.operation).trim().toLowerCase() !== \"search\") return fail(\"mode_operation_conflict\");\n  if (p.domain != null && String(p.domain).trim().toLowerCase() !== \"service\") return fail(\"domain_mismatch\");\n  if (p.collection != null && String(p.collection).trim() !== \"services\") return fail(\"collection_override\");\n  if (typeof p.query !== \"string\" || !p.query.trim()) return fail(\"query_required\");\n  if (p.filters != null && (typeof p.filters !== \"object\" || Array.isArray(p.filters))) return fail(\"filter_shape_invalid\");\n  const filters = p.filters && typeof p.filters === \"object\" && !Array.isArray(p.filters) ? { ...p.filters } : {};\n  const normalizeRecordIdFilters = keys => {\n    const seen = [];\n    for (const key of keys) {\n      if (!Object.prototype.hasOwnProperty.call(filters, key) || filters[key] === undefined || filters[key] === null) continue;\n      let value = filters[key];\n      if (typeof value === \"number\") {\n        if (!Number.isFinite(value)) return { ok: false, reason: \"record_id_filter_invalid\" };\n      } else if (typeof value === \"string\") {\n        value = value.trim();\n        if (!value) { delete filters[key]; continue; }\n        value = value\n          .replace(/[۰-۹]/g, d => String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d)))\n          .replace(/[٠-٩]/g, d => String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)));\n        if (/^[0-9]+$/.test(value)) value = Number(value);\n      } else {\n        return { ok: false, reason: \"record_id_filter_invalid\" };\n      }\n      filters[key] = value;\n      seen.push(JSON.stringify(value));\n    }\n    if (new Set(seen).size > 1) return { ok: false, reason: \"record_id_alias_conflict\" };\n    return { ok: true };\n  };\n  const idCheck = normalizeRecordIdFilters([\"Service_ID\",\"service_id\",\"id\"]);\n  if (!idCheck.ok) return fail(idCheck.reason);\n\n  const validateFilterContract = () => {\n    const idKeys = [\"Service_ID\",\"service_id\",\"id\"];\n    const exactKeys = [\"category\",\"service_type\",\"car\",\"model\",\"related_product\",\"brand\",\"specification\",\"availability\"];\n    const numericKeys = [];\n    const numericAliases = [];\n    const allowed = new Set([...idKeys, ...exactKeys, ...numericKeys, ...numericAliases]);\n    const unknown = Object.keys(filters).find(key => !allowed.has(key));\n    if (unknown) return { ok: false, reason: \"unsupported_filter_field:\" + unknown };\n    for (const key of exactKeys) {\n      if (filters[key] == null) continue;\n      if (typeof filters[key] === \"object\") return { ok: false, reason: \"exact_filter_value_invalid:\" + key };\n      if (typeof filters[key] === \"string\") filters[key] = filters[key].trim();\n    }\n    const toFiniteNumber = (raw, label) => {\n      if (typeof raw === \"number\") return Number.isFinite(raw) ? {ok:true,value:raw} : {ok:false,reason:\"numeric_filter_invalid:\" + label};\n      if (typeof raw !== \"string\") return {ok:false,reason:\"numeric_filter_invalid:\" + label};\n      const normalized = raw.trim()\n        .replace(/[۰-۹]/g, d => String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d)))\n        .replace(/[٠-٩]/g, d => String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)))\n        .replace(/[٬,\\s]/g, \"\");\n      const value = Number(normalized);\n      return normalized !== \"\" && Number.isFinite(value)\n        ? {ok:true,value}\n        : {ok:false,reason:\"numeric_filter_invalid:\" + label};\n    };\n    for (const key of numericKeys) {\n      if (filters[key] == null) continue;\n      const raw = filters[key];\n      if (typeof raw === \"object\") {\n        if (Array.isArray(raw)) return {ok:false,reason:\"numeric_filter_invalid:\" + key};\n        const accepted = [\"gt\",\"gte\",\"lt\",\"lte\",\"min\",\"max\",\"min_value\",\"max_value\",\"eq\"];\n        const unknownRange = Object.keys(raw).find(k => !accepted.includes(k));\n        if (unknownRange) return {ok:false,reason:\"numeric_range_key_invalid:\" + key};\n        const present = Object.entries(raw).filter(([k,v]) => v !== undefined && v !== null);\n        if (!present.length) return {ok:false,reason:\"numeric_range_empty:\" + key};\n        for (const [subkey, value] of present) {\n          const parsed = toFiniteNumber(value, key + \".\" + subkey);\n          if (!parsed.ok) return parsed;\n          filters[key][subkey] = parsed.value;\n        }\n      } else {\n        const parsed = toFiniteNumber(raw, key);\n        if (!parsed.ok) return parsed;\n        filters[key] = parsed.value;\n      }\n    }\n    for (const key of numericAliases) {\n      if (filters[key] == null) continue;\n      const parsed = toFiniteNumber(filters[key], key);\n      if (!parsed.ok) return parsed;\n      filters[key] = parsed.value;\n    }\n    return {ok:true};\n  };\n  const filterContract = validateFilterContract();\n  if (!filterContract.ok) return fail(filterContract.reason);\n  return { json: {\n    route_status: \"ready\",\n    operation: \"search\",\n    domain: \"service\",\n    collection: \"services\",\n    query: p.query.trim(),\n    filters,\n    user_id: p.user_id == null ? null : p.user_id,\n    route_binding: \"service-search\",\n    externalIO: false,\n    qdrantWrite: false\n  }};\n});"
+      },
+      "credential_types": [],
+      "credential_binding_present": false
+    },
+    {
+      "name": "Manual Test Trigger — Synthetic Index Probe",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        220
+      ],
+      "parameters": {},
+      "credential_types": [],
+      "credential_binding_present": false
+    },
+    {
+      "name": "Build Synthetic Index Probe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        220
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nreturn [{json:{\n  route_status:\"ready\",\n  operation:\"index\",\n  domain:\"product\",\n  collection:\"products\",\n  query:\"T419 synthetic index branch probe\",\n  filters:{Product_ID:123},\n  synthetic_probe:true,\n  externalIO:false,\n  qdrantWrite:false\n}}];\n"
+      },
+      "credential_types": [],
+      "credential_binding_present": false
+    },
+    {
+      "name": "Search Path Sentinel — In-Memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -280
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nreturn $input.all().map(item => {\n  const x = item.json || {};\n  const expectedCollection = x.domain === \"product\" ? \"products\" : x.domain === \"service\" ? \"services\" : null;\n  const valid = x.route_status === \"ready\" && x.operation === \"search\" && expectedCollection === x.collection;\n  return { json: {\n    test_sentinel: valid ? \"search_branch_only\" : \"blocked\",\n    reason: valid ? null : \"unexpected_operation_or_collection\",\n    operation: x.operation ?? null,\n    domain: x.domain ?? null,\n    collection: x.collection ?? null,\n    query: x.query ?? null,\n    source_route: x.route_binding ?? null,\n    externalIO: false,\n    qdrantWrite: false,\n    indexBranchReached: false\n  }};\n});\n"
+      },
+      "credential_types": [],
+      "credential_binding_present": false
+    },
+    {
+      "name": "Index Path Block Sentinel — In-Memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nreturn $input.all().map(item => {\n  const x = item.json || {};\n  return { json: {\n    test_sentinel: \"blocked\",\n    reason: \"index_branch_disabled_in_candidate\",\n    attemptedOperation: x.operation ?? null,\n    domain: x.domain ?? null,\n    collection: x.collection ?? null,\n    externalIO: false,\n    qdrantWrite: false,\n    indexWriteExecuted: false\n  }};\n});\n"
+      },
+      "credential_types": [],
+      "credential_binding_present": false
+    }
+  ],
+  "connections": {
+    "Authenticated Product Search — Candidate Only": {
+      "main": [
+        [
+          {
+            "node": "Bind Authenticated Product Route Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bind Authenticated Product Route Policy": {
+      "main": [
+        [
+          {
+            "node": "Operation Switch — Search vs Index (Sentinel Only)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operation Switch — Search vs Index (Sentinel Only)": {
+      "main": [
+        [
+          {
+            "node": "Search Path Sentinel — In-Memory",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Index Path Block Sentinel — In-Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authenticated Service Search — Candidate Only": {
+      "main": [
+        [
+          {
+            "node": "Bind Authenticated Service Route Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bind Authenticated Service Route Policy": {
+      "main": [
+        [
+          {
+            "node": "Operation Switch — Search vs Index (Sentinel Only)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger — Synthetic Index Probe": {
+      "main": [
+        [
+          {
+            "node": "Build Synthetic Index Probe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Synthetic Index Probe": {
+      "main": [
+        [
+          {
+            "node": "Operation Switch — Search vs Index (Sentinel Only)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "security_observation": {
+    "product_webhook": {
+      "authentication": "headerAuth",
+      "path": "crm-candidate-v3-auth-product-search",
+      "credential_binding_present": false
+    },
+    "service_webhook": {
+      "authentication": "headerAuth",
+      "path": "crm-candidate-v3-auth-service-search",
+      "credential_binding_present": false
+    },
+    "generic_ingestion_route_added": false
+  },
+  "executions": [
+    {
+      "id": "3393",
+      "status": "success",
+      "scenario": "explicit synthetic index probe",
+      "observed": "Index block sentinel only",
+      "qdrantWrite": false,
+      "externalIO": false
+    },
+    {
+      "id": "3394",
+      "status": "success",
+      "scenario": "product valid search + index attempt",
+      "observed": "valid product reached search sentinel; index attempt blocked pre-Switch",
+      "qdrantWrite": false,
+      "externalIO": false
+    },
+    {
+      "id": "3395",
+      "status": "success",
+      "scenario": "service valid search + index attempt",
+      "observed": "valid service reached search sentinel; index attempt blocked pre-Switch",
+      "qdrantWrite": false,
+      "externalIO": false
+    },
+    {
+      "id": "3396",
+      "status": "success",
+      "scenario": "product route wrong domain",
+      "observed": "blocked with domain_mismatch before Switch",
+      "qdrantWrite": false,
+      "externalIO": false
+    },
+    {
+      "id": "3397",
+      "status": "success",
+      "scenario": "service route wrong domain",
+      "observed": "blocked with domain_mismatch before Switch",
+      "qdrantWrite": false,
+      "externalIO": false
+    }
+  ],
+  "limitations": [
+    "The runs used n8n manual test execution with pinned trigger data. They did not make an HTTP request to either webhook and did not verify credential authentication.",
+    "Both webhook nodes have authentication=headerAuth but no credential binding. Until an approved Header Auth credential is created and attached, these endpoints are not release-ready.",
+    "Generic UUID ingestion path is intentionally excluded pending caller/source identity and duplicate-path resolution.",
+    "Only in-memory sentinels are present. No live Indexer, Qdrant, HTTP, embedding, Google Sheets, CRM or sender node exists."
+  ]
+}
