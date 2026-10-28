@@ -1,3 +1,12 @@
+## اقدام بعدی فوری — بعد از T-420 (2026-10-28)
+
+T-420 پنج اجرای دستی n8n را با ۷/۷ کنترل موفق گذراند، اما فقط مسیر graph را سنجید: webhookها `authentication=headerAuth` دارند و هنوز credential واقعی به هیچ‌کدام وصل نیست. در نتیجه authentication واقعی هنوز **BLOCKED/NOT TESTED** است، نه PASS امنیتی.
+
+1. **مانع امنیتی:** پیش از فعال‌سازی مسیر Product/Service، مالک مجاز باید credential واقعی Header Auth را از مسیر مجاز ایجاد/تأیید و به webhookهای candidate وصل کند. سپس روی endpoint آزمایشی غیرفعیر، درخواست بدون header باید رد شود و درخواست مجاز به sentinel جست‌وجو برسد؛ تا آن موقع candidate را فعال/منتشر نکن. مسیر UUID عمومی ingestion را هم وارد candidate نکن؛ مالک/منبع و تداخل مسیر هنوز نامشخص است.
+2. **موازی، ادامهٔ پاسخ‌ساز:** T-406 گپ assignment/part را در draft تأیید کرد و T-412 قرارداد mapper را پاس کرده است. اکنون یک candidate schema/projection ایزوله بساز که request assignment و هر part صریح را از taskها تا Writer/Guard نگه دارد؛ تست کن حذف/تغییر part یا fact-key fail-closed شود. هیچ main workflow edit تا review فیلدها و منابع واقعی انجام نشود.
+3. **فیزیکی:** DATA-008/ID-001 همچنان به‌علت credentials غیرقابل‌استفادهٔ Google Sheets مسدودند. Header row دقیق را فقط‌خواندنی بگیر؛ از روی V2 fixture یا گزارش متناقض headerها را حدس نزن.
+4. سپس پوشش Gate 10/12، R-276/R-278، response E2E, sender/receipt, persistence/memory, عددهای token/latency/cost و rollback/monitoring را تکمیل و قبل از انتشار تأیید صریح بگیر.
+
 ## اقدام بعدی فوری — پس از T-419 (2026-10-27)
 
 T-419 با سه اجرای مستقل n8n تأیید شد: **3370 product، 3371 service، 3372 synthetic index probe**؛ هر سه موفق و 7/7 کنترل PASS. Switch واقعی n8n مسیر search را فقط به sentinel درون‌حافظه‌ای و شاخهٔ index را فقط به block sentinel می‌فرستد. هیچ HTTP، embedding یا Qdrant در گراف وجود ندارد.
