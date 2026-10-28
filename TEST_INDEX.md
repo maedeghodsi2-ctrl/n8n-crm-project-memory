@@ -1,3 +1,27 @@
+## T-419 — Request-part integration contract and planned prompts (DESIGN_CANDIDATE_NOT_IMPLEMENTED; 2026-10-28)
+
+- Created additive integration contract and 14 Persian synthetic prompt/output fixtures. Status remains **PLANNED_NOT_EXECUTED**.
+- Design requires `request_assignment_id`/`request_part_id`, a configured fact/alias registry, explicit task links, separate tasks for different same-domain entities, unresolved-part preservation and Guard coverage per part.
+- Evidence: [spec 71](phase-specification/71_T419_REQUEST_PART_INTEGRATION_CONTRACT_2026-10-28.md), [14-case matrix](backups/t419_request_part_prompt_output_fixtures_2026-10-28.json).
+- The fixture set has not been run against an LLM or current n8n graph.
+
+---
+
+## T-420 — T-419 fixture matrix integrity audit (PASS_SCOPED_FIXTURE_MATRIX_INTEGRITY; 2026-10-28)
+
+- **15/15 structural checks PASS** over 14 planned cases: unique IDs, Persian messages, expected contracts and critical edge-case presence.
+- This is fixture-integrity evidence only. It does not test LLM extraction, answer quality or n8n runtime. T-419 remains planned/unexecuted.
+- Evidence: [spec 72](phase-specification/72_T420_REQUEST_PART_FIXTURE_MATRIX_AUDIT_2026-10-28.md), [validator](tests/t420_request_part_fixture_matrix_validator.js), [report](backups/t420_request_part_fixture_matrix_audit_2026-10-28.json).
+
+---
+
+## T-417 — Active Indexer route graph candidate (RUNTIME TEST NOT VERIFIED; 2026-10-28)
+
+- Candidate `SKpifO3CrybYwciz`, 13 nodes, was validated and read back inactive/no-I/O before test attempt.
+- Pinned test batch and subsequent read-only workflow/execution checks returned MCP connection failures; no execution ID was returned, and current candidate state is unknown.
+- Do not mark PASS or retry blindly. Read history first once n8n MCP access returns. See [spec 70](phase-specification/70_T417_ACTIVE_INDEXER_ROUTE_GRAPH_CANDIDATE_2026-10-28.md).
+
+---
 ## T-418 — Request-part lineage v2 candidate (PASS_SCOPED_LOCAL_SYNTHETIC_REQUEST_PART_V2; 2026-10-28)
 
 - **30/30 cases PASS; 60/60 assertions PASS**, local JavaScript only.
