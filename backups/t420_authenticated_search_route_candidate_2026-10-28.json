@@ -1,0 +1,99 @@
+{
+  "test_id": "T-420",
+  "title": "Auth-configured search route candidate graph",
+  "date": "2026-10-28",
+  "status": "PASS_SCOPED_N8N_ROUTE_GRAPH_WITH_AUTH_CREDENTIAL_BLOCKER",
+  "workflow": {
+    "id": "43exUcsOdxr8DDYT",
+    "name": "CRM T-420 Authenticated Search Route Candidate — No I/O",
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/43exUcsOdxr8DDYT",
+    "version_id": "a20a398a-56a6-4aa8-b378-544c094a9fed",
+    "node_count": 9,
+    "active": false,
+    "active_version_id": null
+  },
+  "results": {
+    "executions_total": 5,
+    "executions_passed": 5,
+    "scenarios_total": 7,
+    "scenarios_passed": 7,
+    "scenarios_failed": 0,
+    "checks": [
+      {
+        "execution": "3394",
+        "case": "P_VALID_SEARCH",
+        "passed": true,
+        "observed": "search sentinel; domain=product, collection=products; qdrantWrite=false"
+      },
+      {
+        "execution": "3394",
+        "case": "P_INDEX_ON_SEARCH",
+        "passed": true,
+        "observed": "blocked by search_only_route before Switch"
+      },
+      {
+        "execution": "3395",
+        "case": "S_VALID_SEARCH",
+        "passed": true,
+        "observed": "search sentinel; domain=service, collection=services; qdrantWrite=false"
+      },
+      {
+        "execution": "3395",
+        "case": "S_INDEX_ON_SEARCH",
+        "passed": true,
+        "observed": "blocked by search_only_route before Switch"
+      },
+      {
+        "execution": "3396",
+        "case": "P_WRONG_DOMAIN",
+        "passed": true,
+        "observed": "blocked by domain_mismatch before Switch"
+      },
+      {
+        "execution": "3397",
+        "case": "S_WRONG_DOMAIN",
+        "passed": true,
+        "observed": "blocked by domain_mismatch before Switch"
+      },
+      {
+        "execution": "3393",
+        "case": "I_INDEX_BLOCK",
+        "passed": true,
+        "observed": "Index Block Sentinel only; indexWriteExecuted=false"
+      }
+    ]
+  },
+  "authentication": {
+    "product": {
+      "authentication": "headerAuth",
+      "path": "crm-candidate-v3-auth-product-search",
+      "credential_binding_present": false
+    },
+    "service": {
+      "authentication": "headerAuth",
+      "path": "crm-candidate-v3-auth-service-search",
+      "credential_binding_present": false
+    },
+    "operational_authentication_tested": false,
+    "status": "BLOCKED_CREDENTIAL_BINDING_AND_ENDPOINT_AUTH_TEST"
+  },
+  "safety": {
+    "manual_test_with_pinned_data": true,
+    "real_webhook_request": false,
+    "external_io": false,
+    "qdrant_write": false,
+    "active_indexer_executed": false,
+    "main_workflow_executed": false,
+    "workflow_changed": false
+  },
+  "limitations": [
+    "No real Header Auth credential has been attached. Do not treat the candidate as secured or ready for activation.",
+    "Generic ingestion UUID path excluded due unresolved caller/source authorization and route collision.",
+    "All sentinels are in-memory; no retrieval/embedding/Qdrant path is present."
+  ],
+  "next_action": [
+    "Provision an approved Header Auth credential using the authorized owner process and attach it to both candidate route nodes.",
+    "Run non-production endpoint-level negative (no auth) and positive (valid auth) checks without Qdrant or production caller.",
+    "Keep candidate inactive and do not modify/publish the active Indexer until credential and endpoint boundaries pass."
+  ]
+}
