@@ -1,3 +1,12 @@
+## Urgent guardrail — prior Gemini sheet proliferation; read-only inventory required (2026-10-29)
+
+- Owner reports prior Gemini rounds did not settle the schema and created many extra sheets/tabs. No clean-up action has been performed in this turn.
+- Direct Google Drive/Sheets connector is disabled by admin in this ChatGPT session; no Gemini-session connector is exposed. Therefore no claim of live sync. Saved a one-pass read-only prompt: [GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md](GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md).
+- Historical tab counts differ: older snapshot 15; first Gemini report 33; later corrected report 35. The fresh Gemini result must settle the current inventory before any cleanup recommendation.
+- Protect original source tabs `CRM_Final`, `Customer_State`, `product`, `Services`, `Business_Config_Master`, and `Business Profile`. No new tabs; no deletes/renames/moves/writes. Historical `V2_*`, `TEST_*`, Adapter V1 and report tabs are not automatically garbage and not operational truth.
+- Next: owner runs the prompt once in the already-connected Gemini session and returns the report; reconcile exact file IDs/tab names against GitHub source crosswalk and n8n references. Deletion/archive requires a separate owner decision.
+
+---
 ## Latest owner-priority checkpoint — T-426 accepted; P3 scoped contracts mapped; P4 owner schema stage next (2026-10-29)
 
 - T-426 accepted execution 3444: 9/9 cases and 49/49 assertions PASS; candidate cMPJFL6dRGWSrtmq version ebc6004e-662f-4f81-891a-fb3919c6e50b, inactive/unpublished, four Code/Manual Trigger nodes, no I/O. Initial 3443 failure remains excluded and documented.
