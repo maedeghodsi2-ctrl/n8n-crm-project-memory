@@ -13,6 +13,10 @@ The current goal is **not** to test answer quality or execute the system yet. Fi
 - The previous read-back for the main workflow and Indexer succeeded earlier in the session, but subsequent n8n read-only calls began returning internal tool errors. **Do not use the previous snapshots to overwrite a potentially newer live draft.** Structural edits are paused until fresh read-back works.
 - The main workflow must stay inactive/unpublished. Do not activate or publish the Indexer draft. Do not run any workflow or node, including manual triggers; do not test LLMs/response paths; do not call HTTP/Gemini/Qdrant, sender, caller or child workflow; do not read/write Google Sheets or CRM in this phase.
 
+## Detailed Product Indexer target wiring
+
+The route-by-route connection proposal is in [PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md](PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md). The key rule is to connect the manual product-sheet route through a separate explicit ingestion-preparation node; do not wire the Sheet reader directly into the shared Loader, because that Loader is also reached from webhooks and may reach the upsert branch.
+
 ## Static graph audit results (read-only snapshots)
 
 See the detailed [Static Workflow Graph Audit](WORKFLOW_GRAPH_AUDIT_2026-10-28.md). Key findings: the historical main snapshot has no dangling targets but one potentially temporary/unreachable `Edit Fields` input; Product Indexer active and draft both have a second manual setup/read component that ends after reading product rows; the saved T-420 candidate graph is fully connected but lacks a bound Header Auth credential and is only a sentinel candidate. These are snapshot-based findings; current n8n read-back is still unavailable, so no workflow mutations are safe yet.
