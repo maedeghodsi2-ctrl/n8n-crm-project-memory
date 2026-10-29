@@ -1,3 +1,10 @@
+## Current owner-priority override (2026-10-29)
+
+The historical base acceptance closeout below records prior evidence; use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) for today's task order. Owner-confirmed immediate queue: P1 request-part contract integration, P2 unique Gate 10/12 cases, P3 customer memory/state rollover, P4 later owner-run Gemini sheet/schema/identity mapping, then remaining dependencies (R-276, real-source R-278, GEN-001/002/003, DATA-004/005, QA-005/QA-003 and release packaging). Do not confuse scoped PASS ratios with production readiness.
+Security hardening and general CRM/message receive/send completion are deferred by owner direction. Do not run real send/receive workflows as part of P1–P3.
+
+---
+
 ## Latest checkpoint — T-297–T-303 active Product Indexer verification (2026-10-16)
 
 - **T-297 / Execution 2642 — PASS (active version, Product):** explicit `mode=search`, exact `Car="پژو 206"`, price 1,000,000–1,400,000; IDs 1001/1006/1005 returned within bounds; Qdrant upsert absent. A tool timeout was reconciled by searching and inspecting Execution 2642, without retry.
