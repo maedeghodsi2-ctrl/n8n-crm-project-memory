@@ -1,11 +1,13 @@
-## Urgent guardrail — prior Gemini sheet proliferation; read-only inventory required (2026-10-29)
+## Latest checkpoint — 35-CSV export inventory reconciled; no cleanup authorized (2026-10-29)
 
-- Owner reports prior Gemini rounds did not settle the schema and created many extra sheets/tabs. No clean-up action has been performed in this turn.
-- Direct Google Drive/Sheets connector is disabled by admin in this ChatGPT session; no Gemini-session connector is exposed. Therefore no claim of live sync. Saved a one-pass read-only prompt: [GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md](GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md).
-- Historical tab counts differ: older snapshot 15; first Gemini report 33; later corrected report 35. The fresh Gemini result must settle the current inventory before any cleanup recommendation.
-- Protect original source tabs `CRM_Final`, `Customer_State`, `product`, `Services`, `Business_Config_Master`, and `Business Profile`. No new tabs; no deletes/renames/moves/writes. Historical `V2_*`, `TEST_*`, Adapter V1 and report tabs are not automatically garbage and not operational truth.
-- Next: owner runs the prompt once in the already-connected Gemini session and returns the report; reconcile exact file IDs/tab names against GitHub source crosswalk and n8n references. Deletion/archive requires a separate owner decision.
+- The owner returned code/output listing 35 CSV exports: 6 originals + 9 TEST fixtures + 5 Adapter V1 fixtures + 13 V2 candidate fixtures + 2 V2 report/reference exports.
+- This reconciles the historical 15/33/35 counts for the supplied export set only. The code reads local CSVs and does not prove the live Google Spreadsheet File ID/current tab count; CRM_Test_Data_Pack_V2.xlsx was listed but its sheets were not inspected.
+- Cleanup decision: do not delete, rename, move, hide, clear or archive any tabs now. Protect the six originals and retain TEST/V2/Adapter/report assets. No tab is evidenced safe to remove. No further broad Gemini inventory pass is required.
+- The duplicate-column script assumes positions and compares only the first data row; it does not validate actual headers at every position or compute all-row equality/null statistics. Customer_State mapping remains blocked, especially the reported Memory_Version positions AC/AD/AX where AD showed service text.
+- Read-only source notes identify Business_Config_Master, Customer_State and CRM_Final as used in inspected drafts. Current observed reads are not Business_ID-scoped; product and Services remain catalog/source candidates; Business Profile is protected with unresolved role.
+- Full reconciliation and the exact remaining blockers are in [spec 82](phase-specification/82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md). No Google Sheet, workflow/node, CRM row, Qdrant record or message path was modified.
 
+---
 ---
 ## Latest owner-priority checkpoint — T-426 accepted; P3 scoped contracts mapped; P4 owner schema stage next (2026-10-29)
 
