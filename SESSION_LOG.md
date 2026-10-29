@@ -3852,3 +3852,12 @@ Product Indexer review:
 - Product Indexer snapshot confirms active=13 nodes/12 edges and draft=15 nodes/14 edges, with a second component `Manual Trigger → HTTP Request (create collection) → Get row(s) in sheet` that ends before embedding/upsert. The direct wire fix would be unsafe because the Loader is shared with query webhooks and requires explicit mode; propose a separate trusted ingestion-preparation route. Do not publish the divergent draft.
 - Known inventory includes main `bale_crm 2`, Product Indexer, inactive Service Indexer with a duplicate generic UUID path, Product Lookup, Service Lookup, T-417 candidate with unknown post-attempt state, T-420 connected candidate without a bound Header Auth credential, and inactive T-412/T-414 evidence harnesses. Instance-wide list remains incomplete due tool failure.
 - Updated the structure-preparation instructions and added an override to NEXT_ACTION.md: historical T-417–T-422 test-oriented actions are superseded by the user's no-test instruction. Only read-only graph inspection and reviewed draft-only structural corrections may continue after fresh read-back.
+
+
+## Product Indexer target graph map (structure-only; 2026-10-28)
+
+- Created `PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md` documenting proposed route wiring for the current saved Product Indexer topology without running or changing workflows.
+- Product Search path: Webhook → fixed Product Search validator → Loader/embedding/Merge → Switch search output → Qdrant search HTTP → parse response. Service route mirrors this with fixed Service scope/collection.
+- Manual product ingestion path: Manual Trigger → collection setup → product Sheet read → a new trusted explicit ingestion-preparation node → Loader/embedding/Merge → Switch index output → upsert. This is a plan only, not implemented.
+- The generic UUID Webhook must not remain a direct Loader bypass while its owner/source/auth contract is unknown and it overlaps the inactive Service Indexer path. Keep it blocked/isolated until the owner and unique route are confirmed.
+- n8n `get_workflow_details` still fails internally; no node was connected, renamed, removed or moved. The user has paused tests, so no test or workflow execution was performed. See [static graph audit](WORKFLOW_GRAPH_AUDIT_2026-10-28.md).
