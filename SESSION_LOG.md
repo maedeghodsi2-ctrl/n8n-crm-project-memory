@@ -1,3 +1,14 @@
+## Continuation session — 35-CSV export inventory reconciled (2026-10-29)
+
+- Added spec 82 with the reported export groups, dimensions, source cross-check, header comparison limitations and cleanup decision.
+- The supplied CSV set reconciles to 35 files: 6 original, 9 TEST, 5 Adapter V1, 13 V2 candidate fixtures and 2 V2 report/reference files.
+- The script reads local CSVs; it does not prove live Spreadsheet File ID/current tab count, and the listed XLSX workbook was not inspected.
+- The duplicate-header script uses hard-coded positions and compares one data row; physical Customer_State mapping remains blocked.
+- Decision: retain all sheet assets for now; no archive/delete action justified. No broad Gemini inventory rerun needed.
+- Updated CURRENT_STATE, NEXT_ACTION, CURRENT_WORK_CHECKPOINT and owner-priority P4 documentation. No n8n workflow/node or live business data path was modified or executed.
+
+---
+
 ## Continuation session — T-404 required/optional retrieval readiness matrix (2026-10-26)
 
 - Created isolated harness `gXko90T42ifHoHB5`, version `8c8c2504-aee4-44e4-b5e1-3621eb9fd19c`, inactive/unpublished, 2 nodes, no credentials/external I/O.
