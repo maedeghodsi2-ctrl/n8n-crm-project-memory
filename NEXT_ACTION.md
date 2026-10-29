@@ -1,5 +1,14 @@
 ## اقدام بعدی — فقط مرتب‌سازی workflowها؛ تست‌ها متوقف تا زمان تکمیل ساختار (2026-10-28)
 
+
+## Current structural work product — target connection map (2026-10-28)
+
+- Created [WORKFLOW_GRAPH_AUDIT_2026-10-28.md](WORKFLOW_GRAPH_AUDIT_2026-10-28.md) from saved snapshots, and [PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md](PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md) with the safe target route wiring for Product Search, Service Search, manual product ingestion and the blocked generic UUID endpoint.
+- **No n8n connection has yet been changed.** The last attempts to read the live graph still fail internally. Do not run or test T-417/T-418/T-419/T-420 or any workflow; wait for read-only access to recover, then inspect the saved draft and implement only the reviewed structural changes.
+- The proposed Product Indexer map explicitly avoids a direct `Get row(s) in sheet → Default Data Loader1` wire. Add the separate `Prepare Product Ingestion Payload` stage first, and ensure no query-only route can select the upsert output. Keep the ambiguous generic UUID path blocked until caller/source/auth are agreed.
+
+---
+
 > **Instruction override (2026-10-28):** this structure-only task supersedes every older test-oriented action listed later in this file. Do not execute T-417, T-418, T-419, T-420, T-421, T-422, any other test, or any workflow. Continue only with read-only graph inventory, connection/layout review and draft-only structural corrections after fresh read-back. The final output to the user is a structural readiness report and unresolved-risk list; the user decides whether to publish.
 
 کاربر صریحاً خواسته فعلاً سیستم اجرا/تست نشود. هدف این مرحله فقط این است که node graphها و workflowها مرتب و برای تصمیم انتشار آماده شوند؛ پس از تکمیل ساختار، مشکلات باقیمانده گزارش شود و تصمیم انتشار با کاربر بماند.
