@@ -1,3 +1,13 @@
+## Latest owner-priority checkpoint — T-423 archived; P2 starts next (2026-10-29)
+
+- T-423 isolated request-part candidate CcbkJxqFMavCLYTB, version 384d74ca-2a0e-426b-b472-07f118c5c98a, inactive/unpublished, 12 Code/Manual Trigger nodes, no credentials/I/O. Execution 3439: 14/14 T-419 fixture-shaped cases and 280/280 assertions PASS.
+- Scope is deterministic synthetic normalization and lineage only. No live LLM extraction and no bale_crm 2 modifications or executions. The live Planner prompt still lacks a required fact-level requested_parts[] output; Task Generator’s one-task-per-domain instruction conflicts with different entities in one domain. Main integration remains open.
+- Next: P2 Gate 10/Gate 12 evidence deduplication and residual assertion mapping. Do not rerun accepted T-384–T-386 or unchanged T-421/T-422. R-278 real-source adapter remains BLOCKED pending owner’s later Gemini/source-schema stage.
+- Artifacts: [spec 76](phase-specification/76_T423_RAW_PLANNER_REQUEST_PART_NORMALIZATION_N8N_2026-10-29.md), [execution 3439](backups/t423_raw_planner_normalization_execution3439_2026-10-29.json), [candidate graph](backups/t423_raw_planner_normalization_candidate_graph_2026-10-29.json).
+- Main workflow baseline: bale_crm 2, ID 5JoiNHqrA5YFLnYS, 72 nodes, inactive, no active published version, Response Guard disconnected; unchanged by T-423. Product Indexer remains at its known active version and was not tested or modified.
+- Candidate creation was reported as landing in the personal n8n project Eren work; it remains inactive/unpublished.
+
+---
 ## Owner-prioritized checkpoint — request parts → Gate 10/12 → customer memory (2026-10-29)
 
 - Canonical order/remaining-task map: [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md). This owner decision supersedes any older immediate next-action ordering below when they conflict.
