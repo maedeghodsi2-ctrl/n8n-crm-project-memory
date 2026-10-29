@@ -1,3 +1,13 @@
+## Latest owner-priority checkpoint — T-424/T-425 residual Gate evidence archived; P3 next (2026-10-29)
+
+- T-424 / executions 3440–3441: 2/2 Gate 10 A3 cases and 13/13 assertions PASS with exact current draft `Response Guard` copied into an isolated 8-node no-I/O candidate. Unsupported completed-booking claim safely replaced; availability-only control preserved. Main workflow unchanged.
+- T-425 / execution 3442: 6/6 Gate 12 contract cases and 38/38 assertions PASS, covering unknown filter fail-closed, configured alias exact mapping, partial/complete requested fields, missing mode and invalid mode. Candidate is 4 nodes, inactive/unpublished, no I/O.
+- Gate 10 remains PARTIAL (A4 not approved/configured; A5 residual combinations). Gate 12 B3/B8/B10 now have scoped contract evidence; B1/B4/B5 remain blocked on an approved real source/schema, B9 remains open; R-278 remains BLOCKED.
+- Evidence map: [79](phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md). T-424 spec/results/graph [77](phase-specification/77_T424_GATE10_BOOKING_CLAIM_GUARD_2026-10-29.md); [results](backups/t424_gate10_booking_claim_results_2026-10-29.json); [graph](backups/t424_gate10_booking_candidate_graph_2026-10-29.json). T-425 [78](phase-specification/78_T425_GATE12_RESIDUAL_ADAPTER_CONTRACT_2026-10-29.md); [results](backups/t425_gate12_residual_contract_execution3442_2026-10-29.json); [graph](backups/t425_gate12_residual_candidate_graph_2026-10-29.json).
+- Next: P3 memory/state rollover audit. Reuse T-388/T-390/T-391; identify true gaps and only add synthetic no-I/O coverage. Messaging and real persistence stay outside the test boundary.
+- Main `bale_crm 2` remains inactive/unpublished, 72 nodes, unchanged by these tests. Product Indexer remains untouched.
+
+---
 ## Latest owner-priority checkpoint — T-423 archived; P2 starts next (2026-10-29)
 
 - T-423 isolated request-part candidate CcbkJxqFMavCLYTB, version 384d74ca-2a0e-426b-b472-07f118c5c98a, inactive/unpublished, 12 Code/Manual Trigger nodes, no credentials/I/O. Execution 3439: 14/14 T-419 fixture-shaped cases and 280/280 assertions PASS.
