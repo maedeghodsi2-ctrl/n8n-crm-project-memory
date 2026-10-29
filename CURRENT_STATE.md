@@ -1,3 +1,14 @@
+## Owner-prioritized checkpoint — request parts → Gate 10/12 → customer memory (2026-10-29)
+
+- Canonical order/remaining-task map: [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md). This owner decision supersedes any older immediate next-action ordering below when they conflict.
+- Product Indexer is active and published at `9c2e7a59-cdc4-4436-a174-5b5c33d69055` (13 nodes). Real Apps Script → original UUID Webhook → validation → Loader → Gemini embedding → Qdrant upsert succeeded in execution 3437; Qdrant acknowledged operation_id 53. Backup: `backups/product_indexer_published_2026-10-29_9c2e7a59.json`. The owner says the Sheet row mismatch has been corrected.
+- Current focus chosen by owner: (P1) integrate request-part/multi-part answer lineage based on T-419/T-421/T-422 without repeating existing synthetic PASSes; (P2) finish unique Gate 10 and Gate 12 acceptance gaps; (P3) test customer memory/state rollover in an isolated no-I/O candidate. Keep the 5-completed-exchange window baseline and simple per-agent token-cap guardrail.
+- Defer physical sheet/source-schema reconciliation with Gemini (DATA-008/006/002/007/010, ID-001) until after P1–P3. Defer security hardening and general CRM/message receive/send graph completion by owner direction. These are deferred, not resolved.
+- Latest read-only main workflow check on 2026-10-29: `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, 72 nodes, inactive/unpublished (`activeVersionId=null`), `Response Guard` has no outgoing connection. The owner handles general graph completion; do not build sender/receiver paths now.
+- No workflow/test execution occurred as part of this prioritization update.
+
+---
+
 ## Latest checkpoint — Product Indexer webhook route restored, tested, and backed up (2026-10-29)
 
 - **Published Product Indexer backup completed (2026-10-29).** Workflow `HWl3w4iMas70Owsq` remains active, published version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`, 13 nodes. Sanitized graph snapshot: `backups/product_indexer_published_2026-10-29_9c2e7a59.json`.
