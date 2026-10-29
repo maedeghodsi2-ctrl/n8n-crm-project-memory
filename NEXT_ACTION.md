@@ -1,5 +1,7 @@
 ## اقدام بعدی — فقط مرتب‌سازی workflowها؛ تست‌ها متوقف تا زمان تکمیل ساختار (2026-10-28)
 
+> **Instruction override (2026-10-28):** this structure-only task supersedes every older test-oriented action listed later in this file. Do not execute T-417, T-418, T-419, T-420, T-421, T-422, any other test, or any workflow. Continue only with read-only graph inventory, connection/layout review and draft-only structural corrections after fresh read-back. The final output to the user is a structural readiness report and unresolved-risk list; the user decides whether to publish.
+
 کاربر صریحاً خواسته فعلاً سیستم اجرا/تست نشود. هدف این مرحله فقط این است که node graphها و workflowها مرتب و برای تصمیم انتشار آماده شوند؛ پس از تکمیل ساختار، مشکلات باقیمانده گزارش شود و تصمیم انتشار با کاربر بماند.
 
 1. اول read-only n8n را مجدداً بازیابی کن و تمام workflowهای مرتبط را با ID، version، activity و نام فهرست کن. آخرین تلاش `get_workflow_details/search_workflows` خطای داخلی داد؛ تا read-back تازه موفق نشده هیچ تغییر workflow اعمال نکن.
