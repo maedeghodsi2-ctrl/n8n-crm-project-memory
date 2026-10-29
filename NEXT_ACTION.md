@@ -1,3 +1,15 @@
+## Next action — P1 request-part integration candidate (owner-prioritized 2026-10-29)
+
+Read [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) first; it is the authoritative queue and supersedes older immediate action sequences below.
+
+Work only on P1: request-part / multi-part answer contract. Freshly read the current main draft and relevant node prompts/projections, then create/continue an isolated synthetic no-I/O candidate using the existing 14 T-419 fixtures plus the T-421/T-422 accepted contracts. Preserve assignment/part IDs through Planner → Task Generator → final tasks/Knowledge Builder/Answer Context → Writer → Guard; support different entities in the same domain as separate tasks; use only approved existing field mappings; keep unknown facts unresolved and grounded facts sourced. Do not rerun T-421/T-422 unchanged, and do not run the live parent, product/service HTTP callers, sender, Sheets or Qdrant.
+
+After P1, proceed to the remaining unique Gate 10 and Gate 12 acceptance checks (deduplicate against existing PASS evidence; keep real-source R-278 blocked pending the owner's later Gemini/source-schema stage), then P3 synthetic customer memory/state rollover tests. Keep the existing 5 paired completed exchanges as the baseline and only ensure each agent stays within its own configured token/context cap; do not start a broad cost/latency optimization project.
+
+Deferred by owner: security hardening; general CRM graph completion and message receive/send; physical Sheet/source schema and identity reconciliation with Gemini (after P1–P3); Phase 2/4/3 and conditional scale benchmarks. Details and additional backlog tasks are in the priority file.
+
+---
+
 ## Current next action — continue from successful Product Indexer webhook ingestion (2026-10-29)
 
 - **Current Product Indexer source contract supersedes older manual/Sheet-reader plans.** User-provided saved plan/code confirms Apps Script On Edit pushes the complete changed product row to the existing UUID webhook. Keep the existing input and do not use native Google Sheets Trigger, watched columns, polling, Manual Trigger, or Get row(s) in sheet for change events.
