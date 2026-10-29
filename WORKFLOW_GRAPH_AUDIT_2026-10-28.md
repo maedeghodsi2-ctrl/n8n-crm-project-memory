@@ -92,3 +92,21 @@ Do not run or change this candidate during the current structure-only phase. It 
 - [Main workflow saved snapshot (2026-10-19)](backups/bale_crm_2_t386_live_recheck_pretest_snapshot_2026-10-19.json)
 - [T-420 saved candidate graph read-back (2026-10-28)](backups/t420_authenticated_search_route_nodes_2026-10-28.json)
 - [Structure-only release-preparation instructions](WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md)
+
+
+## 6. Known workflow inventory from read-only snapshots (not a current instance-wide list)
+
+| Workflow | ID | Last recorded state | Relationship / handling |
+|---|---|---|---|
+| Main `bale_crm 2` | `5JoiNHqrA5YFLnYS` | Last read: draft v`2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished | Main response graph. In historical graph snapshot its only trigger was `TEMP Caller Test Trigger`; confirm intended production/subworkflow entrypoint before release. |
+| Product Indexer | `HWl3w4iMas70Owsq` | Active v`38f32a65-5c5e-456c-b565-893d197fc7e6`, 13 nodes; draft v`72c9deb5-fc0b-44de-b9d5-60c51aa0511d`, 15 nodes | Primary search/ingestion gateway; active/draft divergence and missing ingestion continuation block release. |
+| Standalone Service Indexer | `mEad1xwhDxR63Mmg` | Last recorded inactive | Shares the generic UUID webhook path with Product Indexer. Must remain inactive until path ownership/uniqueness and source auth are resolved. |
+| Product Lookup | `Sos2bwKzNFh1Bnoq` | Last recorded inactive; draft v`8103260e-3bd0-4774-a788-7c78f00e6c32` | Main calls it via Execute Workflow. HTTP request sends `mode=search` to `/webhook/product-search`; does not send `domain` or `collection`, and has no credential in saved read-back. |
+| Service Lookup | `gONgzHHGqdCHDDge` | Last recorded inactive; draft v`df20c840-dc83-423d-b5bf-d117ad75cdaf` | Main calls it via Execute Workflow. Sends `mode=search`, fixed `domain=service` to `/webhook/service-search`; no credential in saved read-back. |
+| T-417 Active Indexer Route Graph candidate | `SKpifO3CrybYwciz` | Last pre-run read-back v`4343bc28-ee76-4c93-9a1e-612fb1849cb2`, inactive, 13 nodes; post-attempt state unknown | Must not run tests or archive it during this phase. Re-read saved graph state only after n8n access returns. |
+| T-420 Authenticated Search Route candidate | `43exUcsOdxr8DDYT` | Snapshot v`a20a398a-56a6-4aa8-b378-544c094a9fed`, inactive, 9 nodes | Graph has no dangling edges and one component; candidate has headerAuth configured but no credential binding and only in-memory sentinels, so it is not a production search workflow. |
+| T-412 lineage harness | `2djHdiCAgo2X2xhc` | Last recorded inactive/unpublished, 2 Code-only nodes | Evidence harness; leave inactive and clearly categorized as candidate. |
+| T-414 route-policy harness | `hzJcfkC3iYp7UgbM` | Last recorded inactive/unpublished, 2 Code-only nodes | Evidence harness; leave inactive and clearly categorized as candidate. |
+
+This is a **known-in-scope subset**, not an authoritative full instance inventory: live `search_workflows` failed internally and the generic `CRM Lookup` workflow ID/configuration has not been recovered from a fresh n8n read-back. Do not infer there are no other workflows/callers because this list is incomplete. The old `bale_crm` workflow remains out of scope.
+
