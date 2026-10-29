@@ -45,22 +45,27 @@ Still open — do not mark P1 as a live/main PASS:
 
 Candidate-stage done: archived the deterministic normalization/lineage candidate with complete PASS evidence and limitations. Proceed to P2 acceptance-evidence mapping now; retain actual LLM/main integration as open.
 
-### P2 — Finish the remaining acceptance gates, especially Gate 10 and Gate 12
+### P2 — Residual Gate 10 / Gate 12 acceptance evidence mapped; some goals remain open
 
-**Task links:** Answer System `AS-10/Gate 10`, `AS-12/Gate 12`; roadmap Group A and Group B; `ANS-002`, `ANS-003`, `ANS-004`; Retrieval `R-278` only to the extent its source prerequisite permits.
+**Crosswalk:** `phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md`.
 
-**Gate 10 — evidence/claim correctness:**
-- First map existing accepted executions to exact acceptance assertions and deduplicate. Do not replay T-384–T-386 or other unchanged PASS evidence.
-- Close genuinely uncovered field combinations: explicit vs missing Availability; valid Duration when Availability is missing; independent treatment of Price/currency/Inventory/Duration; true empty vs retrieval error; partial data; selected-row attribution; no borrowing fields from unrelated records; no unsupported booking/capability claims unless the capability is in the approved response scope.
-- Use a paired positive/negative control where one is needed. Preserve `valid-empty`, `missing field`, `retrieval error`, `unsupported request` as distinct states.
-- Acceptance requires field-level evidence, correct covered/unresolved ledger, correct answer status and Guard result—not merely n8n execution status `success`.
+**New scoped candidate results:**
+- **T-424 / executions 3440–3441:** 2/2 cases and 13/13 assertions PASS against a copy of the exact current draft Response Guard. Unsupported booking-success claim becomes an evidence-limited capacity response plus explicit no-booking disclosure, `booking_request` unresolved, `partial / review_required`; availability-only positive control remains complete/passed. Candidate only, no main edits, no booking action/sender.
+- **T-425 / execution 3442:** 6/6 cases and 38/38 assertions PASS. Unknown filter fails closed without returning decoy rows; configured filter alias maps exactly; partial fields preserve available values and flag only missing Owner; complete control succeeds; missing and invalid search mode are rejected with no records. Candidate is synthetic no-I/O only.
 
-**Gate 12 — genericity / extra-domain contract:**
-- Review contract behavior that can be tested with existing synthetic fixtures: unsupported domain fails closed; configured aliases/filters are not silently broadened; source error is not empty; field provenance remains intact; request mode stays explicit.
-- **Keep real-source R-278 subcases blocked** until an approved non-Product/Service business domain/source/schema is available. The existing T-387 harness is contract-only and must not be described as end-to-end adapter completion.
-- Do not fabricate a real domain source to force Gate 12 to PASS. After the later source-schema/Gemini stage, revisit R-278 end-to-end cases.
+**Gate 10:**
+- A1/A2: reuse T-380 and T-382–T-386 scoped row-level Availability results; no unchanged reruns.
+- A3: T-424 provides scoped unsupported booking-success claim coverage.
+- A4: remains open/not in approved scope until a real booking action and its source/capability contract are explicitly approved/configured. Availability/capacity is not a reservation.
+- A5: partial. T-334–T-339 and later tests cover multiple currency/price/inventory/Duration cases; only genuinely new combinations may be added.
+- Goal-level Gate 10 remains PARTIAL; no production readiness claim.
 
-**Done when:** exact residual cases are listed with expected/actual/assertion evidence; Gate 10 residuals close; Gate 12 closes only for supported contract behavior and states the real-source dependency honestly. Record each gate as scoped PASS/PARTIAL/BLOCKED.
+**Gate 12 / R-278:**
+- B2/B6/B7 reuse T-387 contract-only evidence. B3/B8/B10 have new scoped synthetic contract coverage in T-425 (T-387's earlier `mode=index` case was not repeated).
+- B1/B4/B5 remain BLOCKED on owner-approved real non-Product/Service source/schema. B9 locale-digit and near-match contract gap remains OPEN.
+- R-278 remains BLOCKED for end-to-end generic adapter. `policy_catalog` and aliases in synthetic contracts do not imply a real source exists.
+
+**Candidate stage done:** archive T-424/T-425, update the evidence crosswalk, and advance to P3. Do not rerun accepted tests unchanged or touch the main workflow, Product Indexer, real messages, sender, or data writes.
 
 ### P3 — Customer memory, recent context and state rollover
 
