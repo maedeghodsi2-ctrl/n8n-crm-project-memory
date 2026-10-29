@@ -53,3 +53,10 @@ As of the last attempt, current n8n `get_workflow_details` and `search_workflows
 - Main response path remains disconnected from real sender/customer writes during release preparation.
 - Every changed workflow is read back, diffed and left in draft; no workflow is activated/published.
 - The user receives an honest list of unresolved functional risks before deciding publication.
+
+
+## Known workflow inventory from saved evidence
+
+The static inventory currently identifies `bale_crm 2` (`5JoiNHqrA5YFLnYS`), Product Indexer (`HWl3w4iMas70Owsq`), an inactive Service Indexer (`mEad1xwhDxR63Mmg`) sharing the generic UUID webhook path, Product Lookup (`Sos2bwKzNFh1Bnoq`), Service Lookup (`gONgzHHGqdCHDDge`), T-417 candidate (`SKpifO3CrybYwciz`, post-attempt state unknown), T-420 route candidate (`43exUcsOdxr8DDYT`, no credential bound), and evidence-only T-412/T-414 harnesses. This is a partial inventory because instance-wide `search_workflows` currently fails internally; the generic CRM Lookup ID and any other callers still require a fresh read-only list/details scan.
+
+**No further system tests, harness executions or webhook calls are to be run under the user's current instruction.** T-417's unverified execution history should be reviewed only as a read-only metadata lookup if access returns; no retry or replay is authorized in this phase.
