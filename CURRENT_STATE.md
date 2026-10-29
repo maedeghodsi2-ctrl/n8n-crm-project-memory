@@ -1,3 +1,13 @@
+## Latest owner-priority checkpoint — T-426 accepted; P3 scoped contracts mapped; P4 owner schema stage next (2026-10-29)
+
+- T-426 accepted execution 3444: 9/9 cases and 49/49 assertions PASS; candidate cMPJFL6dRGWSrtmq version ebc6004e-662f-4f81-891a-fb3919c6e50b, inactive/unpublished, four Code/Manual Trigger nodes, no I/O. Initial 3443 failure remains excluded and documented.
+- T-423/T-424/T-425/T-426 artifacts and latest results are recorded in TEST_INDEX.md and specs 76–81.
+- Group C C1–C12 now has scoped evidence across T-388/T-390/T-391/T-426; not an end-to-end PASS. Memory/state writes and main integration remain unproven.
+- Gate 10 remains PARTIAL (A4 not approved/configured; A5 residual combinations). Gate 12 R-278 remains BLOCKED for real source; B9 remains open.
+- Owner-confirmed next dependency: P4 Gemini source/schema/identity reconciliation. Do not guess physical mappings; this should be done by the owner with Gemini after P1–P3.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged; Product Indexer, senders, source lookups and writes were not touched.
+
+---
 ## Latest owner-priority checkpoint — T-424/T-425 residual Gate evidence archived; P3 next (2026-10-29)
 
 - T-424 / executions 3440–3441: 2/2 Gate 10 A3 cases and 13/13 assertions PASS with exact current draft `Response Guard` copied into an isolated 8-node no-I/O candidate. Unsupported completed-booking claim safely replaced; availability-only control preserved. Main workflow unchanged.
