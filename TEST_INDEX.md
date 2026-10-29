@@ -1,3 +1,14 @@
+## T-426 — Memory State Rollover and History Distinction Contract (PASS_SCOPED_MEMORY_STATE_ROLLOVER_CONTRACT; 2026-10-29)
+
+- Accepted execution **3444: 9/9 cases, 49/49 assertions PASS** in inactive/unpublished candidate `cMPJFL6dRGWSrtmq`, version `ebc6004e-662f-4f81-891a-fb3919c6e50b`, four Code/Manual Trigger nodes, no credentials/I/O.
+- Added scoped tests: missing vs valid-empty vs retrieval-error history; explicit current product-only intent supersedes stale service context; opt-out prevents proactive follow-up without suppressing an inbound answer; successful acknowledgement rolls Conversation_Summary and paired Recent_Turns forward once; failed delivery leaves prior summary/version/history unchanged; durable source-backed preference survives recent-window clipping; stale preference is superseded without losing provenance.
+- Execution 3443 is a retained excluded initial failure: the first candidate omitted the failed-delivery branch. After fixing and readback, accepted execution 3444 passed 49/49. The failed attempt is not counted as PASS.
+- Reused unchanged evidence: T-388 window projections, T-390 actual-LLM recent reference/clarification, T-391 in-memory persistence/preference/idempotency/business-isolation cases. No duplicate reruns.
+- Spec: [80](phase-specification/80_T426_MEMORY_STATE_ROLLOVER_CONTRACT_2026-10-29.md); [execution 3444](backups/t426_memory_state_rollover_execution3444_2026-10-29.json); [candidate snapshot](backups/t426_memory_state_rollover_candidate_graph_2026-10-29.json).
+- Group C evidence crosswalk: [81](phase-specification/81_GROUP_C_MEMORY_STATE_EVIDENCE_CROSSWALK_2026-10-29.md). C1–C12 now have scoped evidence distributed across T-388/T-390/T-391/T-426; this is not an end-to-end Group C or main-workflow PASS. Physical persistence/source mapping remains deferred.
+
+---
+
 ## T-425 — Gate 12 residual adapter contract (PASS_SCOPED_GATE12_FILTER_FIELD_MODE_CONTRACT; 2026-10-29)
 
 - Execution 3442: **6/6 cases, 38/38 assertions PASS** in isolated inactive/unpublished candidate `WHLi4aZI5QEXSdSx`, 4 Manual Trigger/Code nodes, no credentials/I/O.
