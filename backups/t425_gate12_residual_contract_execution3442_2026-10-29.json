@@ -1,0 +1,639 @@
+{
+  "test_id": "T-425",
+  "status": "PASS_SCOPED_GATE12_FILTER_FIELD_MODE_CONTRACT",
+  "workflow": {
+    "id": "WHLi4aZI5QEXSdSx",
+    "name": "CRM T-425 Gate 12 Residual Adapter Contract — Synthetic No I/O",
+    "versionId": "e575f60c-5fa4-4a00-b262-c2213be8fa3b",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 4
+  },
+  "executionId": "3442",
+  "summary": {
+    "cases_total": 6,
+    "cases_passed": 6,
+    "cases_failed": 0,
+    "assertions_total": 38,
+    "assertions_passed": 38,
+    "assertions_failed": 0,
+    "failures": []
+  },
+  "results": [
+    {
+      "test_id": "G12-B3-UNKNOWN-FILTER",
+      "label": "Unknown filter alias fails closed",
+      "passed": true,
+      "checks": [
+        {
+          "name": "expected_status",
+          "pass": true,
+          "detail": {
+            "actual": "invalid_request",
+            "expected": "invalid_request"
+          }
+        },
+        {
+          "name": "expected_error_code",
+          "pass": true,
+          "detail": [
+            {
+              "code": "unsupported_filter",
+              "field": "filters.site_unknown"
+            }
+          ]
+        },
+        {
+          "name": "expected_record_count",
+          "pass": true,
+          "detail": {
+            "actual": 0,
+            "expected": 0
+          }
+        },
+        {
+          "name": "unresolved_count_matches",
+          "pass": true,
+          "detail": [
+            {
+              "request_id": "T425-REQ",
+              "domain": "policy_catalog",
+              "reason": "unsupported_filter"
+            }
+          ]
+        },
+        {
+          "name": "unknown_filter_does_not_broaden_to_decoy_records",
+          "pass": true,
+          "detail": {
+            "records": [],
+            "status": "invalid_request",
+            "errors": [
+              {
+                "code": "unsupported_filter",
+                "field": "filters.site_unknown"
+              }
+            ]
+          }
+        },
+        {
+          "name": "no_external_io_or_writes",
+          "pass": true,
+          "detail": {
+            "source_io_performed": false,
+            "writes_performed": false,
+            "index_mode_used": false
+          }
+        }
+      ],
+      "failures": [],
+      "actual": {
+        "status": "invalid_request",
+        "errors": [
+          {
+            "code": "unsupported_filter",
+            "field": "filters.site_unknown"
+          }
+        ],
+        "normalized_filters": {},
+        "requested_source_fields": [
+          "Name"
+        ],
+        "records": [],
+        "unresolved": [
+          {
+            "request_id": "T425-REQ",
+            "domain": "policy_catalog",
+            "reason": "unsupported_filter"
+          }
+        ],
+        "side_effects": {
+          "source_io_performed": false,
+          "writes_performed": false,
+          "index_mode_used": false
+        }
+      }
+    },
+    {
+      "test_id": "G12-B3-KNOWN-FILTER-CONTROL",
+      "label": "Configured filter alias maps exactly",
+      "passed": true,
+      "checks": [
+        {
+          "name": "expected_status",
+          "pass": true,
+          "detail": {
+            "actual": "success",
+            "expected": "success"
+          }
+        },
+        {
+          "name": "no_unexpected_validation_error",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "expected_record_count",
+          "pass": true,
+          "detail": {
+            "actual": 1,
+            "expected": 1
+          }
+        },
+        {
+          "name": "exact_record_id_preserved",
+          "pass": true,
+          "detail": [
+            "SYNTH-POL-01"
+          ]
+        },
+        {
+          "name": "known_filter_alias_maps_exactly",
+          "pass": true,
+          "detail": {
+            "Status": "active"
+          }
+        },
+        {
+          "name": "no_external_io_or_writes",
+          "pass": true,
+          "detail": {
+            "source_io_performed": false,
+            "writes_performed": false,
+            "index_mode_used": false
+          }
+        }
+      ],
+      "failures": [],
+      "actual": {
+        "status": "success",
+        "errors": [],
+        "normalized_filters": {
+          "Status": "active"
+        },
+        "requested_source_fields": [
+          "Name"
+        ],
+        "records": [
+          {
+            "record_id": "SYNTH-POL-01",
+            "fields": {
+              "Name": "سیاست نمونه",
+              "Status": "active"
+            },
+            "source_id": "synthetic-source",
+            "source_fields": [
+              "Name",
+              "Status"
+            ],
+            "retrieval_metadata": {},
+            "result_index": 0
+          }
+        ],
+        "unresolved": [],
+        "side_effects": {
+          "source_io_performed": false,
+          "writes_performed": false,
+          "index_mode_used": false
+        }
+      }
+    },
+    {
+      "test_id": "G12-B8-PARTIAL-RECORD",
+      "label": "Present field retained, missing field unresolved",
+      "passed": true,
+      "checks": [
+        {
+          "name": "expected_status",
+          "pass": true,
+          "detail": {
+            "actual": "partial",
+            "expected": "partial"
+          }
+        },
+        {
+          "name": "no_unexpected_validation_error",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "exact_record_id_preserved",
+          "pass": true,
+          "detail": [
+            "SYNTH-POL-02"
+          ]
+        },
+        {
+          "name": "provided_field_kept_without_invention",
+          "pass": true,
+          "detail": [
+            {
+              "record_id": "SYNTH-POL-02",
+              "fields": {
+                "Name": "سیاست ناقص",
+                "Status": "active"
+              },
+              "source_id": "synthetic-source",
+              "source_fields": [
+                "Name",
+                "Status"
+              ],
+              "retrieval_metadata": {},
+              "result_index": 0
+            }
+          ]
+        },
+        {
+          "name": "missing_field_not_fabricated",
+          "pass": true,
+          "detail": [
+            {
+              "record_id": "SYNTH-POL-02",
+              "fields": {
+                "Name": "سیاست ناقص",
+                "Status": "active"
+              },
+              "source_id": "synthetic-source",
+              "source_fields": [
+                "Name",
+                "Status"
+              ],
+              "retrieval_metadata": {},
+              "result_index": 0
+            }
+          ]
+        },
+        {
+          "name": "unresolved_count_matches",
+          "pass": true,
+          "detail": [
+            {
+              "request_id": "T425-REQ",
+              "domain": "policy_catalog",
+              "request_part": "Owner",
+              "reason": "requested_field_missing_from_source"
+            }
+          ]
+        },
+        {
+          "name": "only_missing_requested_field_is_unresolved",
+          "pass": true,
+          "detail": [
+            {
+              "request_id": "T425-REQ",
+              "domain": "policy_catalog",
+              "request_part": "Owner",
+              "reason": "requested_field_missing_from_source"
+            }
+          ]
+        },
+        {
+          "name": "no_external_io_or_writes",
+          "pass": true,
+          "detail": {
+            "source_io_performed": false,
+            "writes_performed": false,
+            "index_mode_used": false
+          }
+        }
+      ],
+      "failures": [],
+      "actual": {
+        "status": "partial",
+        "errors": [],
+        "normalized_filters": {
+          "Status": "active"
+        },
+        "requested_source_fields": [
+          "Name",
+          "Owner"
+        ],
+        "records": [
+          {
+            "record_id": "SYNTH-POL-02",
+            "fields": {
+              "Name": "سیاست ناقص",
+              "Status": "active"
+            },
+            "source_id": "synthetic-source",
+            "source_fields": [
+              "Name",
+              "Status"
+            ],
+            "retrieval_metadata": {},
+            "result_index": 0
+          }
+        ],
+        "unresolved": [
+          {
+            "request_id": "T425-REQ",
+            "domain": "policy_catalog",
+            "request_part": "Owner",
+            "reason": "requested_field_missing_from_source"
+          }
+        ],
+        "side_effects": {
+          "source_io_performed": false,
+          "writes_performed": false,
+          "index_mode_used": false
+        }
+      }
+    },
+    {
+      "test_id": "G12-B8-COMPLETE-CONTROL",
+      "label": "Complete requested fields remain covered",
+      "passed": true,
+      "checks": [
+        {
+          "name": "expected_status",
+          "pass": true,
+          "detail": {
+            "actual": "success",
+            "expected": "success"
+          }
+        },
+        {
+          "name": "no_unexpected_validation_error",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "exact_record_id_preserved",
+          "pass": true,
+          "detail": [
+            "SYNTH-POL-03"
+          ]
+        },
+        {
+          "name": "provided_field_kept_without_invention",
+          "pass": true,
+          "detail": [
+            {
+              "record_id": "SYNTH-POL-03",
+              "fields": {
+                "Name": "سیاست کامل",
+                "Owner": "دفتر نمونه",
+                "Status": "active"
+              },
+              "source_id": "synthetic-source",
+              "source_fields": [
+                "Name",
+                "Owner",
+                "Status"
+              ],
+              "retrieval_metadata": {},
+              "result_index": 0
+            }
+          ]
+        },
+        {
+          "name": "unresolved_count_matches",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_io_or_writes",
+          "pass": true,
+          "detail": {
+            "source_io_performed": false,
+            "writes_performed": false,
+            "index_mode_used": false
+          }
+        }
+      ],
+      "failures": [],
+      "actual": {
+        "status": "success",
+        "errors": [],
+        "normalized_filters": {
+          "Status": "active"
+        },
+        "requested_source_fields": [
+          "Name",
+          "Owner"
+        ],
+        "records": [
+          {
+            "record_id": "SYNTH-POL-03",
+            "fields": {
+              "Name": "سیاست کامل",
+              "Owner": "دفتر نمونه",
+              "Status": "active"
+            },
+            "source_id": "synthetic-source",
+            "source_fields": [
+              "Name",
+              "Owner",
+              "Status"
+            ],
+            "retrieval_metadata": {},
+            "result_index": 0
+          }
+        ],
+        "unresolved": [],
+        "side_effects": {
+          "source_io_performed": false,
+          "writes_performed": false,
+          "index_mode_used": false
+        }
+      }
+    },
+    {
+      "test_id": "G12-B10-MISSING-MODE",
+      "label": "Missing mode is rejected",
+      "passed": true,
+      "checks": [
+        {
+          "name": "expected_status",
+          "pass": true,
+          "detail": {
+            "actual": "invalid_request",
+            "expected": "invalid_request"
+          }
+        },
+        {
+          "name": "expected_error_code",
+          "pass": true,
+          "detail": [
+            {
+              "code": "search_mode_required",
+              "field": "mode"
+            }
+          ]
+        },
+        {
+          "name": "expected_record_count",
+          "pass": true,
+          "detail": {
+            "actual": 0,
+            "expected": 0
+          }
+        },
+        {
+          "name": "unresolved_count_matches",
+          "pass": true,
+          "detail": [
+            {
+              "request_id": "T425-REQ",
+              "domain": "policy_catalog",
+              "reason": "search_mode_required"
+            }
+          ]
+        },
+        {
+          "name": "mode_gate_rejects_without_returning_records",
+          "pass": true,
+          "detail": {
+            "status": "invalid_request",
+            "records": [],
+            "errors": [
+              {
+                "code": "search_mode_required",
+                "field": "mode"
+              }
+            ]
+          }
+        },
+        {
+          "name": "no_external_io_or_writes",
+          "pass": true,
+          "detail": {
+            "source_io_performed": false,
+            "writes_performed": false,
+            "index_mode_used": false
+          }
+        }
+      ],
+      "failures": [],
+      "actual": {
+        "status": "invalid_request",
+        "errors": [
+          {
+            "code": "search_mode_required",
+            "field": "mode"
+          }
+        ],
+        "normalized_filters": {
+          "Status": "active"
+        },
+        "requested_source_fields": [
+          "Name"
+        ],
+        "records": [],
+        "unresolved": [
+          {
+            "request_id": "T425-REQ",
+            "domain": "policy_catalog",
+            "reason": "search_mode_required"
+          }
+        ],
+        "side_effects": {
+          "source_io_performed": false,
+          "writes_performed": false,
+          "index_mode_used": false
+        }
+      }
+    },
+    {
+      "test_id": "G12-B10-INVALID-MODE",
+      "label": "Unrecognized mode is rejected",
+      "passed": true,
+      "checks": [
+        {
+          "name": "expected_status",
+          "pass": true,
+          "detail": {
+            "actual": "invalid_request",
+            "expected": "invalid_request"
+          }
+        },
+        {
+          "name": "expected_error_code",
+          "pass": true,
+          "detail": [
+            {
+              "code": "search_mode_required",
+              "field": "mode"
+            }
+          ]
+        },
+        {
+          "name": "expected_record_count",
+          "pass": true,
+          "detail": {
+            "actual": 0,
+            "expected": 0
+          }
+        },
+        {
+          "name": "unresolved_count_matches",
+          "pass": true,
+          "detail": [
+            {
+              "request_id": "T425-REQ",
+              "domain": "policy_catalog",
+              "reason": "search_mode_required"
+            }
+          ]
+        },
+        {
+          "name": "mode_gate_rejects_without_returning_records",
+          "pass": true,
+          "detail": {
+            "status": "invalid_request",
+            "records": [],
+            "errors": [
+              {
+                "code": "search_mode_required",
+                "field": "mode"
+              }
+            ]
+          }
+        },
+        {
+          "name": "no_external_io_or_writes",
+          "pass": true,
+          "detail": {
+            "source_io_performed": false,
+            "writes_performed": false,
+            "index_mode_used": false
+          }
+        }
+      ],
+      "failures": [],
+      "actual": {
+        "status": "invalid_request",
+        "errors": [
+          {
+            "code": "search_mode_required",
+            "field": "mode"
+          }
+        ],
+        "normalized_filters": {
+          "Status": "active"
+        },
+        "requested_source_fields": [
+          "Name"
+        ],
+        "records": [],
+        "unresolved": [
+          {
+            "request_id": "T425-REQ",
+            "domain": "policy_catalog",
+            "reason": "search_mode_required"
+          }
+        ],
+        "side_effects": {
+          "source_io_performed": false,
+          "writes_performed": false,
+          "index_mode_used": false
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Synthetic adapter contract only; no source connector was called and no real non-Product/Service source exists in this candidate.",
+    "Field/filter aliases are test-owned synthetic config, not physical Sheet mappings or an approved production schema.",
+    "T-387 mode=index rejection was not re-executed; this candidate covers the distinct missing and other-invalid mode cases."
+  ]
+}
