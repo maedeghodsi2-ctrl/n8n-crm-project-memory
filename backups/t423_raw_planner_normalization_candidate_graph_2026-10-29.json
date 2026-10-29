@@ -1,0 +1,329 @@
+{
+  "snapshot_type": "sanitized_n8n_workflow_readback",
+  "test_id": "T-423",
+  "captured_at": "2026-10-29",
+  "workflow": {
+    "id": "CcbkJxqFMavCLYTB",
+    "name": "CRM T-423 Raw Planner Normalization and Request-Part Lineage — Synthetic No I/O",
+    "versionId": "384d74ca-2a0e-426b-b472-07f118c5c98a",
+    "active": false,
+    "activeVersionId": null,
+    "isArchived": false,
+    "updatedAt": "2026-10-29T04:22:03.325Z",
+    "nodeCount": 12,
+    "triggerCount": 0,
+    "scopes": [
+      "execution:reveal",
+      "workflow:create",
+      "workflow:delete",
+      "workflow:disableRedaction",
+      "workflow:enableRedaction",
+      "workflow:execute",
+      "workflow:execute-chat",
+      "workflow:export",
+      "workflow:import",
+      "workflow:list",
+      "workflow:move",
+      "workflow:publish",
+      "workflow:read",
+      "workflow:share",
+      "workflow:unpublish",
+      "workflow:unshare",
+      "workflow:update"
+    ],
+    "nodes": [
+      {
+        "name": "Start T-423 Raw Planner Contract Suite",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {}
+      },
+      {
+        "name": "Build T-423 Raw Planner Fixtures",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          224,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nconst part=(fact,text,extra={})=>({request_text:text||fact,requested_fact_candidate:fact,user_requested:extra.user_requested!==false,...extra});\nconst ass=(domain,entity,parts,extra={})=>({request_text:extra.request_text||entity||\"synthetic request\",owner_domain_candidate:domain,request_kind:domain===\"service\"?\"service_request\":\"record_request\",entity_ref_candidate:entity||null,entity_resolution_status:extra.entity_resolution_status||\"resolved\",requested_parts:parts,filters_candidate:extra.filters_candidate||{}});\nconst expected=(assignments,parts,tasks,unmapped,unresolved,covered,extra={})=>({assignment_count:assignments,request_part_count:parts,linked_task_count:tasks,unresolved_mapping_count:unmapped,response_unresolved_count:unresolved,covered_count:covered,unrequested_enrichment_count:0,optional_linked_task_count:0,...extra});\nconst fx=(id,label,message,assignments,expect,opts={})=>{\n const domains=[...new Set(assignments.map(a=>a.owner_domain_candidate).filter(Boolean))],optional=opts.optional_domains||[];\n return {json:{case_id:id,label,message,fixture_contract_version:\"planner-request-parts-candidate/1\",planner_output:{planner_status:opts.planner_status||\"planned\",required_domains:domains.filter(d=>!optional.includes(d)),optional_domains:optional,request_assignments:assignments},available_domains:[\"product\",\"service\"],capabilities:{online_booking:false},result_overrides:opts.result_overrides||[],unrequested_enrichment:opts.unrequested_enrichment||[],expected:expect}};\n};\nreturn [\nfx(\"FX419-01\",\"One product entity asks for price and inventory\",\"قیمت و موجودی روغن کاسترول مناسب پژو ۲۰۶ چقدر است؟\",[ass(\"product\",\"روغن کاسترول مناسب پژو ۲۰۶\",[part(\"price\",\"قیمت\"),part(\"inventory\",\"موجودی\")],{filters_candidate:{brand:\"Castrol\",car:\"Peugeot 206\"}})],expected(1,2,1,0,0,2)),\nfx(\"FX419-02\",\"Two product entities in one domain\",\"قیمت روغن موتور کاسترول و قیمت فیلتر روغن پژو ۲۰۶ را بگو.\",[ass(\"product\",\"روغن موتور کاسترول\",[part(\"price\",\"قیمت روغن موتور\")]),ass(\"product\",\"فیلتر روغن پژو ۲۰۶\",[part(\"price\",\"قیمت فیلتر\")])],expected(2,2,2,0,0,2,{same_domain_separate_tasks:true})),\nfx(\"FX419-03\",\"Mixed product and service request\",\"قیمت روغن کاسترول چقدر است و تعویض روغن چقدر زمان می‌برد؟\",[ass(\"product\",\"روغن کاسترول\",[part(\"price\",\"قیمت روغن\")]),ass(\"service\",\"تعویض روغن\",[part(\"duration\",\"مدت تعویض روغن\")])],expected(2,2,2,0,0,2)),\nfx(\"FX419-04\",\"Two facts for one service\",\"تعویض روغن امروز انجام می‌شود و چقدر زمان می‌برد؟\",[ass(\"service\",\"تعویض روغن\",[part(\"availability\",\"امکان انجام امروز\"),part(\"duration\",\"مدت انجام\")])],expected(1,2,1,0,0,2)),\nfx(\"FX419-05\",\"Unsupported warranty fact\",\"گارانتی این روغن چند ماه است؟\",[ass(\"product\",\"این روغن\",[part(\"warranty\",\"مدت گارانتی\")])],expected(1,1,0,1,1,0,{unresolved_reason:\"FACT_MAPPING_NOT_CONFIGURED\"})),\nfx(\"FX419-06\",\"Ambiguous follow-up referent\",\"قیمت همون یکی چنده؟\",[ass(\"product\",\"همون یکی\",[part(\"price\",\"قیمت\")],{entity_resolution_status:\"ambiguous\"})],expected(1,1,0,1,1,0,{unresolved_reason:\"AMBIGUOUS_ENTITY_REFERENCE\",planner_status:\"clarification_required\",requires_no_retrieval:true}),{planner_status:\"clarification_required\"}),\nfx(\"FX419-07\",\"User-requested service in an optional domain\",\"قیمت روغن و مدت تعویض آن را بگو.\",[ass(\"product\",\"روغن\",[part(\"price\",\"قیمت روغن\")]),ass(\"service\",\"تعویض روغن\",[part(\"duration\",\"مدت تعویض\")])],expected(2,2,2,0,0,2,{optional_linked_task_count:1,service_optional_still_requested:true}),{optional_domains:[\"service\"]}),\nfx(\"FX419-08\",\"Genuine unrequested enrichment\",\"قیمت روغن کاسترول چقدر است؟\",[ass(\"product\",\"روغن کاسترول\",[part(\"price\",\"قیمت روغن\")])],expected(1,1,1,0,0,1,{unrequested_enrichment_count:1}),{optional_domains:[\"service\"],unrequested_enrichment:[{domain:\"service\",task_type:\"related_service_recommendation\",request_text:\"related service enrichment\"}]}),\nfx(\"FX419-09\",\"Unsupported online-booking capability\",\"برای تعمیر، رزرو آنلاین انجام بده.\",[ass(\"service\",\"رزرو آنلاین تعمیر\",[part(\"online_booking\",\"رزرو آنلاین\")])],expected(1,1,0,1,1,0,{unresolved_reason:\"CAPABILITY_NOT_CONFIGURED\",planner_status:\"partial\",requires_no_retrieval:true})),\nfx(\"FX419-10\",\"Greeting only\",\"سلام\",[],expected(0,0,0,0,0,0,{planner_status:\"direct_reply\",response_status:\"casual\",requires_no_retrieval:true}),{planner_status:\"direct_reply\"}),\nfx(\"FX419-11\",\"Greeting plus explicit product question\",\"سلام، قیمت روغن کاسترول چقدر است؟\",[ass(\"product\",\"روغن کاسترول\",[part(\"price\",\"قیمت روغن\")])],expected(1,1,1,0,0,1)),\nfx(\"FX419-12\",\"Inventory request with valid-empty retrieval\",\"آیا این روغن در انبار موجود است؟\",[ass(\"product\",\"این روغن\",[part(\"inventory\",\"موجودی\")])],expected(1,1,1,0,1,0,{valid_empty_count:1,unresolved_reason:\"VALID_EMPTY_NO_MATCH\",requires_no_out_of_stock_claim:true}),{result_overrides:[{assignment_index:0,fact_candidate:\"inventory\",status:\"valid_empty\"}]}),\nfx(\"FX419-13\",\"Retrieval transport failure\",\"قیمت روغن کاسترول را بگو.\",[ass(\"product\",\"روغن کاسترول\",[part(\"price\",\"قیمت\")])],expected(1,1,1,0,1,0,{retrieval_error_count:1,unresolved_reason:\"RETRIEVAL_ERROR\"}),{result_overrides:[{assignment_index:0,fact_candidate:\"price\",status:\"retrieval_error\",failure_kind:\"transport\",error_code:\"synthetic_timeout\"}]}),\nfx(\"FX419-14\",\"Comparison across two entities and two criteria\",\"بین دو روغن، کدام باکیفیت‌تر است و قیمت کدام کمتر است؟\",[ass(\"product\",\"روغن A\",[part(\"quality\",\"کیفیت\"),part(\"price\",\"قیمت\")]),ass(\"product\",\"روغن B\",[part(\"quality\",\"کیفیت\"),part(\"price\",\"قیمت\")])],expected(2,4,2,2,2,2,{same_domain_separate_tasks:true,quality_unmapped_count:2,comparison_parts_preserved:true}))\n];\n"
+        }
+      },
+      {
+        "name": "Normalize Planner Request-Part Ledger",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          448,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nconst FACT_REGISTRY={product:{price:{source_field:\"Price\",aliases:[\"price\",\"قیمت\",\"قیمت محصول\"]},inventory:{source_field:\"Inventory\",aliases:[\"inventory\",\"stock\",\"موجودی\",\"موجودی انبار\"]}},service:{duration:{source_field:\"Duration\",aliases:[\"duration\",\"مدت\",\"مدت زمان\",\"زمان انجام\"]},availability:{source_field:\"Availability\",aliases:[\"availability\",\"امکان انجام\",\"وضعیت دسترسی\",\"موجودی نوبت\"]}}};\nconst canonical=v=>String(v??\"\").normalize(\"NFKC\").trim().toLowerCase().replace(/[\\u200b-\\u200f\\ufeff]/g,\" \").replace(/[\\s_-]+/g,\" \");\nconst resolveFact=(domain,candidate)=>{const value=canonical(candidate),registry=FACT_REGISTRY[domain]||{};for(const [key,def] of Object.entries(registry)){if(canonical(key)===value||def.aliases.some(a=>canonical(a)===value))return {key,source_field:def.source_field};}return null;};\nreturn $input.all().map(item=>{\n const s={...item.json},p=s.planner_output||{},raw=Array.isArray(p.request_assignments)?p.request_assignments:[],ledger=[],assignments=[],available=new Set(Array.isArray(s.available_domains)?s.available_domains:[]);\n if(p.planner_status===\"direct_reply\"&&raw.length===0){s.normalized_status=\"direct_reply\";s.request_assignments=[];s.request_part_ledger=[];s.retrieval_allowed=false;s.trace={normalized_part_ids:[]};return {json:s};}\n for(let ai=0;ai<raw.length;ai++){\n  const a=raw[ai]||{},assignmentId=s.case_id+\"-A\"+String(ai+1).padStart(2,\"0\"),candidateDomain=a.owner_domain_candidate??a.owner_domain??a.domain??null,owner=typeof candidateDomain===\"string\"&&available.has(candidateDomain)?candidateDomain:null,entityState=String(a.entity_resolution_status||\"resolved\"),rawParts=Array.isArray(a.requested_parts)?a.requested_parts:(Array.isArray(a.request_parts)?a.request_parts:[]),requestedParts=[];\n  for(let pi=0;pi<rawParts.length;pi++){\n   const part=rawParts[pi]||{},partId=assignmentId+\"-P\"+String(pi+1).padStart(2,\"0\"),candidate=part.requested_fact_candidate??part.requested_fact_key??part.fact_key??null;\n   let mapped=owner?resolveFact(owner,candidate):null,reason=null;\n   if(entityState===\"ambiguous\")reason=\"AMBIGUOUS_ENTITY_REFERENCE\";\n   else if(!owner)reason=\"DOMAIN_MAPPING_NOT_CONFIGURED\";\n   else if([\"online booking\",\"رزرو آنلاین\"].includes(canonical(candidate)))reason=\"CAPABILITY_NOT_CONFIGURED\";\n   else if(!mapped)reason=\"FACT_MAPPING_NOT_CONFIGURED\";\n   const status=reason?\"unresolved\":\"assigned\";\n   const q={request_assignment_id:assignmentId,request_part_id:partId,request_text:String(part.request_text||candidate||\"requested fact\"),owner_domain:owner,request_kind:String(a.request_kind||(owner===\"service\"?\"service_request\":\"record_request\")),requested_fact_candidate:candidate===null?null:String(candidate),requested_fact_key:status===\"assigned\"?mapped.key:null,source_field:status===\"assigned\"?mapped.source_field:null,user_requested:part.user_requested!==false,mapping_status:status,unresolved_reason:reason,assignment_index:ai,part_index:pi,entity_ref_candidate:a.entity_ref_candidate??null,entity_resolution_status:entityState};\n   requestedParts.push(q);ledger.push(q);\n  }\n  assignments.push({request_assignment_id:assignmentId,request_text:String(a.request_text||\"\"),owner_domain:owner,request_kind:String(a.request_kind||(owner===\"service\"?\"service_request\":\"record_request\")),assignment_status:owner&&entityState===\"resolved\"?\"assigned\":\"unresolved\",entity_ref_candidate:a.entity_ref_candidate??null,entity_resolution_status:entityState,filters_candidate:a.filters_candidate&&typeof a.filters_candidate===\"object\"?a.filters_candidate:{},request_part_ids:requestedParts.map(x=>x.request_part_id)});\n }\n const hasAmbiguous=ledger.some(p=>p.unresolved_reason===\"AMBIGUOUS_ENTITY_REFERENCE\"),hasCapabilityGap=ledger.some(p=>p.unresolved_reason===\"CAPABILITY_NOT_CONFIGURED\"),anyMapped=ledger.some(p=>p.mapping_status===\"assigned\");\n s.normalized_status=hasAmbiguous?\"clarification_required\":(!anyMapped&&(hasCapabilityGap||ledger.some(p=>p.mapping_status===\"unresolved\"))?\"partial\":String(p.planner_status||\"planned\"));\n s.request_assignments=assignments;s.request_part_ledger=ledger;s.retrieval_allowed=ledger.some(p=>p.mapping_status===\"assigned\");s.trace={normalized_part_ids:ledger.map(p=>p.request_part_id)};return {json:s};\n});\n"
+        }
+      },
+      {
+        "name": "Task Generator Assignment-Linked Projection",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          672,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nreturn $input.all().map(item=>{\n const s={...item.json},ledger=s.request_part_ledger||[],tasks=[];\n for(const a of (s.request_assignments||[])){\n  const linked=ledger.filter(p=>p.request_assignment_id===a.request_assignment_id&&p.mapping_status===\"assigned\"&&p.user_requested===true);\n  if(!linked.length)continue;\n  const optional=(s.planner_output?.optional_domains||[]).includes(a.owner_domain);\n  tasks.push({task_id:\"TASK-\"+a.request_assignment_id,domain:a.owner_domain,task_role:optional?\"optional\":\"required\",task_type:a.request_kind===\"service_request\"?\"service_request\":\"record_lookup\",mission:a.request_text,filters:{...(a.filters_candidate||{})},request_assignment_ids:[a.request_assignment_id],request_part_ids:linked.map(p=>p.request_part_id),user_requested:true,request_link_status:\"user_requested\",entity_ref_candidate:a.entity_ref_candidate,entity_resolution_status:a.entity_resolution_status});\n }\n const enrichment=[];\n for(let i=0;i<(s.unrequested_enrichment||[]).length;i++){const e=s.unrequested_enrichment[i]||{},t={task_id:\"ENR-\"+s.case_id+\"-\"+(i+1),domain:e.domain||null,task_role:\"optional\",task_type:e.task_type||\"enrichment\",mission:e.request_text||\"\",request_assignment_ids:[],request_part_ids:[],user_requested:false,request_link_status:\"unrequested_enrichment\"};tasks.push(t);enrichment.push(t);}\n s.tasks=tasks;s.unrequested_enrichment_tasks=enrichment;s.trace.task_part_ids=tasks.flatMap(t=>t.request_part_ids||[]);s.trace.task_assignment_ids=tasks.flatMap(t=>t.request_assignment_ids||[]);return {json:s};\n});\n"
+        }
+      },
+      {
+        "name": "CRM Dependency Link Preservation",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          896,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nreturn $input.all().map(item=>{const s={...item.json};s.dependency_tasks=(s.tasks||[]).map(t=>({...t,request_assignment_ids:[...(t.request_assignment_ids||[])],request_part_ids:[...(t.request_part_ids||[])]}));s.trace.dependency_part_ids=s.dependency_tasks.flatMap(t=>t.request_part_ids||[]);s.trace.dependency_assignment_ids=s.dependency_tasks.flatMap(t=>t.request_assignment_ids||[]);return {json:s};});\n"
+        }
+      },
+      {
+        "name": "Build Final Tasks and Ledger",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1120,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nreturn $input.all().map(item=>{const s={...item.json};s.final_tasks=(s.dependency_tasks||[]).map(t=>({...t,filters:{...(t.filters||{})},request_assignment_ids:[...(t.request_assignment_ids||[])],request_part_ids:[...(t.request_part_ids||[])]}));s.final_request_part_ledger=(s.request_part_ledger||[]).map(p=>({...p}));s.trace.final_ledger_ids=s.final_request_part_ledger.map(p=>p.request_part_id);return {json:s};});\n"
+        }
+      },
+      {
+        "name": "Knowledge Builder Source-State Projection",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1344,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nreturn $input.all().map(item=>{\n const s={...item.json},ledger=s.final_request_part_ledger||[],overrides=s.result_overrides||[];\n const facts=ledger.filter(p=>p.mapping_status===\"assigned\").map(p=>{\n  const o=overrides.find(x=>Number(x.assignment_index)===Number(p.assignment_index)&&String(x.fact_candidate)===String(p.requested_fact_candidate));\n  if(o&&o.status===\"valid_empty\")return {request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,domain:p.owner_domain,requested_fact_key:p.requested_fact_key,status:\"valid_empty\",field:null,value:null,source_record_id:null,failure_kind:null,error_code:null,result_count:0};\n  if(o&&o.status===\"retrieval_error\")return {request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,domain:p.owner_domain,requested_fact_key:p.requested_fact_key,status:\"retrieval_error\",field:null,value:null,source_record_id:null,failure_kind:o.failure_kind||\"transport\",error_code:o.error_code||\"synthetic_error\",result_count:null};\n  return {request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,domain:p.owner_domain,requested_fact_key:p.requested_fact_key,status:\"success\",field:p.source_field,value:\"SYNTHETIC_VALUE_\"+p.requested_fact_key,source_record_id:\"SYNTH-REC-\"+p.request_assignment_id,failure_kind:null,error_code:null,result_count:1};\n });\n s.knowledge_context={tasks:s.final_tasks.map(t=>({...t})),request_part_ledger:ledger.map(p=>({...p})),fact_results:facts,unrequested_enrichment_tasks:(s.unrequested_enrichment_tasks||[]).map(t=>({...t}))};\n s.trace.knowledge_ledger_ids=s.knowledge_context.request_part_ledger.map(p=>p.request_part_id);s.trace.knowledge_task_part_ids=s.knowledge_context.tasks.flatMap(t=>t.request_part_ids||[]);return {json:s};\n});\n"
+        }
+      },
+      {
+        "name": "Build Answer Context Projection",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1568,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nreturn $input.all().map(item=>{const s={...item.json},k=s.knowledge_context||{};s.answer_context={tasks:(k.tasks||[]).map(t=>({...t})),request_part_ledger:(k.request_part_ledger||[]).map(p=>({...p})),fact_results:(k.fact_results||[]).map(f=>({...f})),unrequested_enrichment_tasks:(k.unrequested_enrichment_tasks||[]).map(t=>({...t}))};s.trace.answer_ledger_ids=s.answer_context.request_part_ledger.map(p=>p.request_part_id);s.trace.answer_task_part_ids=s.answer_context.tasks.flatMap(t=>t.request_part_ids||[]);return {json:s};});\n"
+        }
+      },
+      {
+        "name": "Build Response Planning Context Projection",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nreturn $input.all().map(item=>{const s={...item.json},a=s.answer_context||{};s.response_planning_context={request_part_ledger:(a.request_part_ledger||[]).map(p=>({...p})),fact_results:(a.fact_results||[]).map(f=>({...f})),tasks:(a.tasks||[]).map(t=>({...t})),unrequested_enrichment_tasks:(a.unrequested_enrichment_tasks||[]).map(t=>({...t}))};s.trace.planning_part_ids=s.response_planning_context.request_part_ledger.map(p=>p.request_part_id);s.trace.planning_task_part_ids=s.response_planning_context.tasks.flatMap(t=>t.request_part_ids||[]);return {json:s};});\n"
+        }
+      },
+      {
+        "name": "Writer Candidate + Request-Part Ledger",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2016,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nreturn $input.all().map(item=>{\n const s={...item.json},ctx=s.response_planning_context||{},facts=ctx.fact_results||[],ledger=ctx.request_part_ledger||[],response_parts=[],covered_requests=[],unresolved_requests=[],claims=[];\n for(const p of ledger){\n  if(p.mapping_status!==\"assigned\"){const u={request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,requested_fact_key:null,status:\"unresolved\",reason:p.unresolved_reason||\"FACT_MAPPING_NOT_CONFIGURED\",source_status:null};unresolved_requests.push(u);response_parts.push({request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,status:\"unresolved\",reason:u.reason});continue;}\n  const f=facts.find(x=>x.request_part_id===p.request_part_id);\n  if(f&&f.status===\"success\"&&f.field===p.source_field&&f.source_record_id){const e={request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,record_id:f.source_record_id,domain:p.owner_domain,requested_fact_key:p.requested_fact_key,source_field:f.field,value:f.value};covered_requests.push({request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,requested_fact_key:p.requested_fact_key,evidence:[e]});claims.push({request_part_id:p.request_part_id,claim_type:\"source_backed_fact\",record_id:f.source_record_id,source_field:f.field});response_parts.push({request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,status:\"supported\"});}\n  else {let reason=\"SOURCE_EVIDENCE_INVALID\";if(f?.status===\"valid_empty\")reason=\"VALID_EMPTY_NO_MATCH\";else if(f?.status===\"retrieval_error\")reason=\"RETRIEVAL_ERROR\";unresolved_requests.push({request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,requested_fact_key:p.requested_fact_key,status:\"unresolved\",reason,source_status:f?.status||\"missing\",failure_kind:f?.failure_kind||null,error_code:f?.error_code||null});response_parts.push({request_assignment_id:p.request_assignment_id,request_part_id:p.request_part_id,status:\"unresolved\",reason});}\n }\n const direct=s.normalized_status===\"direct_reply\";s.writer_output={answer_status:direct?\"casual\":(unresolved_requests.length?\"partial\":\"complete\"),response_parts,covered_requests,unresolved_requests,claims,diagnostics:unresolved_requests.filter(x=>x.reason===\"RETRIEVAL_ERROR\").map(x=>({request_part_id:x.request_part_id,code:x.error_code||\"retrieval_error\",failure_kind:x.failure_kind}))};s.trace.writer_part_ids=response_parts.map(p=>p.request_part_id);return {json:s};\n});\n"
+        }
+      },
+      {
+        "name": "Response Guard Request-Part Acceptance",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2240,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nconst same=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>x===b[i]);\nconst fieldMap={product:{price:\"Price\",inventory:\"Inventory\"},service:{duration:\"Duration\",availability:\"Availability\"}};\nreturn $input.all().map(item=>{\n const s={...item.json},checks=[],ledger=s.request_part_ledger||[],w=s.writer_output||{},e=s.expected||{},tr=s.trace||{},tasks=s.final_tasks||[],ids=ledger.map(p=>p.request_part_id),assigned=ledger.filter(p=>p.mapping_status===\"assigned\").map(p=>p.request_part_id),linked=tasks.flatMap(t=>t.request_part_ids||[]);\n const add=(name,pass,detail=null)=>checks.push({name,pass:!!pass,detail});\n add(\"deterministic_ids_created_after_raw_planner\",ids.every(id=>id.startsWith(s.case_id+\"-A\"))&&new Set(ids).size===ids.length,ids);\n add(\"assignment_and_part_counts_match\",(s.request_assignments||[]).length===e.assignment_count&&ledger.length===e.request_part_count,{actual_assignments:(s.request_assignments||[]).length,actual_parts:ledger.length});\n add(\"assignment_linked_tasks_do_not_merge_entities\",tasks.filter(t=>(t.request_part_ids||[]).length>0).length===e.linked_task_count,tasks.filter(t=>(t.request_part_ids||[]).length>0).map(t=>({id:t.task_id,domain:t.domain,assignments:t.request_assignment_ids,parts:t.request_part_ids})));\n add(\"mapped_parts_have_only_registry_fields\",ledger.every(p=>{if(p.mapping_status===\"unresolved\")return p.requested_fact_key===null&&p.source_field===null&&!!p.unresolved_reason;return !!p.requested_fact_key&&!!p.source_field&&p.source_field===(fieldMap[p.owner_domain]||{})[p.requested_fact_key];}),ledger.map(p=>({id:p.request_part_id,key:p.requested_fact_key,field:p.source_field,status:p.mapping_status,reason:p.unresolved_reason})));\n add(\"unresolved_parts_are_never_retrieval_linked\",ledger.filter(p=>p.mapping_status===\"unresolved\").every(p=>!linked.includes(p.request_part_id),ledger.filter(p=>p.mapping_status===\"unresolved\").map(p=>p.request_part_id)));\n add(\"each_mapped_part_links_to_exactly_one_correct_task\",ledger.filter(p=>p.mapping_status===\"assigned\").every(p=>tasks.filter(t=>(t.request_part_ids||[]).includes(p.request_part_id)&&(t.request_assignment_ids||[]).includes(p.request_assignment_id)&&t.domain===p.owner_domain).length===1)&&same([...linked].sort(),[...assigned].sort()),{linked,assigned});\n add(\"dependency_projection_preserved_links\",same(tr.task_part_ids,tr.dependency_part_ids)&&same(tr.task_assignment_ids,tr.dependency_assignment_ids),{task:tr.task_part_ids,dependency:tr.dependency_part_ids});\n const stageIds=[tr.normalized_part_ids,tr.final_ledger_ids,tr.knowledge_ledger_ids,tr.answer_ledger_ids,tr.planning_part_ids,tr.writer_part_ids];\n add(\"ledger_ids_and_order_survive_all_downstream_stages\",stageIds.every(a=>same(a,ids)),stageIds);\n add(\"writer_part_ledger_partitions_every_request_once\",same((w.response_parts||[]).map(p=>p.request_part_id),ids)&&new Set((w.response_parts||[]).map(p=>p.request_part_id)).size===ids.length&&(w.covered_requests||[]).length+(w.unresolved_requests||[]).length===ids.length,{response:(w.response_parts||[]).map(p=>p.request_part_id),covered:(w.covered_requests||[]).length,unresolved:(w.unresolved_requests||[]).length});\n add(\"covered_claims_have_exact_source_provenance\",(w.covered_requests||[]).every(c=>{const p=ledger.find(x=>x.request_part_id===c.request_part_id);return p&&p.mapping_status===\"assigned\"&&c.requested_fact_key===p.requested_fact_key&&(c.evidence||[]).some(ev=>ev.request_assignment_id===p.request_assignment_id&&ev.domain===p.owner_domain&&ev.source_field===p.source_field&&ev.record_id&&ev.value!==null&&ev.value!==undefined);}),w.covered_requests||[]);\n add(\"unrequested_enrichment_is_explicit_and_unlinked\",tasks.filter(t=>t.request_link_status===\"unrequested_enrichment\").every(t=>t.user_requested===false&&t.task_role===\"optional\"&&!(t.request_assignment_ids||[]).length&&!(t.request_part_ids||[]).length)&&(s.unrequested_enrichment_tasks||[]).length===e.unrequested_enrichment_count,{enrichment:s.unrequested_enrichment_tasks});\n add(\"valid_empty_does_not_become_out_of_stock\",ledger.filter(p=>p.requested_fact_key===\"inventory\").every(p=>{const f=(s.knowledge_context?.fact_results||[]).find(x=>x.request_part_id===p.request_part_id),u=(w.unresolved_requests||[]).find(x=>x.request_part_id===p.request_part_id);return f?.status!==\"valid_empty\"||(u?.reason===\"VALID_EMPTY_NO_MATCH\"&&!((w.claims||[]).some(c=>String(c.claim_type).toLowerCase().includes(\"out_of_stock\"))));}),s.knowledge_context?.fact_results?.filter(f=>f.status===\"valid_empty\")||[]);\n add(\"retrieval_error_keeps_failure_class_and_code\",(s.knowledge_context?.fact_results||[]).filter(f=>f.status===\"retrieval_error\").every(f=>!!f.failure_kind&&!!f.error_code&&(w.unresolved_requests||[]).some(u=>u.request_part_id===f.request_part_id&&u.reason===\"RETRIEVAL_ERROR\"&&u.failure_kind===f.failure_kind&&u.error_code===f.error_code)),s.knowledge_context?.fact_results?.filter(f=>f.status===\"retrieval_error\")||[]);\n add(\"optional_linked_task_stays_user_requested\",tasks.filter(t=>t.task_role===\"optional\"&&(t.request_part_ids||[]).length>0).every(t=>t.user_requested===true&&t.request_link_status===\"user_requested\")&&tasks.filter(t=>t.task_role===\"optional\"&&(t.request_part_ids||[]).length>0).length===e.optional_linked_task_count,tasks.filter(t=>t.task_role===\"optional\"));\n add(\"unmapped_part_count_matches\",ledger.filter(p=>p.mapping_status===\"unresolved\").length===e.unresolved_mapping_count,ledger.filter(p=>p.mapping_status===\"unresolved\").map(p=>p.unresolved_reason));\n add(\"covered_and_unresolved_counts_match\",(w.covered_requests||[]).length===e.covered_count&&(w.unresolved_requests||[]).length===e.response_unresolved_count,{covered:(w.covered_requests||[]).length,unresolved:(w.unresolved_requests||[]).length});\n add(\"retrieval_is_suppressed_when_expected\",e.requires_no_retrieval!==true||(s.retrieval_allowed===false&&(s.knowledge_context?.fact_results||[]).length===0),{retrieval_allowed:s.retrieval_allowed,fact_count:s.knowledge_context?.fact_results?.length||0});\n add(\"special_unresolved_reason_matches\",!e.unresolved_reason||(ledger.some(p=>p.mapping_status===\"unresolved\")?ledger.filter(p=>p.mapping_status===\"unresolved\").every(p=>p.unresolved_reason===e.unresolved_reason):(w.unresolved_requests||[]).some(u=>u.reason===e.unresolved_reason)),{mapping:ledger.filter(p=>p.mapping_status===\"unresolved\").map(p=>p.unresolved_reason),response:(w.unresolved_requests||[]).map(u=>u.reason)});\n add(\"normalized_planner_status_matches\",!e.planner_status||s.normalized_status===e.planner_status,s.normalized_status);\n add(\"expected_response_status_matches\",!e.response_status||w.answer_status===e.response_status,w.answer_status);\n const passed=checks.every(c=>c.pass);\n return {json:{case_id:s.case_id,label:s.label,expected_outcome:e,actual:{assignment_count:(s.request_assignments||[]).length,request_part_count:ledger.length,linked_task_count:tasks.filter(t=>(t.request_part_ids||[]).length>0).length,unresolved_mapping_count:ledger.filter(p=>p.mapping_status===\"unresolved\").length,response_unresolved_count:(w.unresolved_requests||[]).length,covered_count:(w.covered_requests||[]).length,answer_status:w.answer_status,valid_empty_count:(s.knowledge_context?.fact_results||[]).filter(f=>f.status===\"valid_empty\").length,retrieval_error_count:(s.knowledge_context?.fact_results||[]).filter(f=>f.status===\"retrieval_error\").length},passed,checks,failures:checks.filter(c=>!c.pass),unresolved_reasons:(w.unresolved_requests||[]).map(u=>({request_part_id:u.request_part_id,reason:u.reason,failure_kind:u.failure_kind,error_code:u.error_code})),task_trace:tasks.map(t=>({task_id:t.task_id,domain:t.domain,role:t.task_role,assignment_ids:t.request_assignment_ids,part_ids:t.request_part_ids,requested:t.user_requested,link_status:t.request_link_status}))}};\n});\n"
+        }
+      },
+      {
+        "name": "Summarize T-423 Results",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2464,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nconst rows=$input.all().map(i=>i.json||{}),failed=rows.filter(r=>r.passed!==true),checks=rows.flatMap(r=>(r.checks||[]).map(c=>({case_id:r.case_id,...c})));\nreturn [{json:{test_id:\"T-423\",status:rows.length===14&&failed.length===0?\"PASS_SCOPED_N8N_RAW_PLANNER_NORMALIZATION_AND_LINEAGE\":\"FAIL\",cases_total:rows.length,cases_passed:rows.length-failed.length,cases_failed:failed.length,assertions_total:checks.length,assertions_passed:checks.filter(c=>c.pass).length,assertions_failed:checks.filter(c=>!c.pass).length,failures:failed.map(r=>({case_id:r.case_id,label:r.label,failures:r.failures})),results:rows.map(r=>({case_id:r.case_id,label:r.label,passed:r.passed,actual:r.actual,failures:r.failures})),limitations:[\"Synthetic Persian Planner proposals are deterministic fixtures; no live LLM was called.\",\"The candidate field registry is a narrow contract fixture for Product Price/Inventory and Service Duration/Availability. Physical Sheets column mappings remain owner-deferred.\",\"No main workflow, Product/Service HTTP child, sender, Google Sheets, CRM or Qdrant was used.\",\"This proves deterministic raw-proposal normalization and lineage only; it does not prove the real Planner prompt emits the proposed requested_parts array.\"]}}];\n"
+        }
+      }
+    ],
+    "connections": {
+      "Start T-423 Raw Planner Contract Suite": {
+        "main": [
+          [
+            {
+              "node": "Build T-423 Raw Planner Fixtures",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build T-423 Raw Planner Fixtures": {
+        "main": [
+          [
+            {
+              "node": "Normalize Planner Request-Part Ledger",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Normalize Planner Request-Part Ledger": {
+        "main": [
+          [
+            {
+              "node": "Task Generator Assignment-Linked Projection",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Task Generator Assignment-Linked Projection": {
+        "main": [
+          [
+            {
+              "node": "CRM Dependency Link Preservation",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CRM Dependency Link Preservation": {
+        "main": [
+          [
+            {
+              "node": "Build Final Tasks and Ledger",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Final Tasks and Ledger": {
+        "main": [
+          [
+            {
+              "node": "Knowledge Builder Source-State Projection",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Knowledge Builder Source-State Projection": {
+        "main": [
+          [
+            {
+              "node": "Build Answer Context Projection",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Answer Context Projection": {
+        "main": [
+          [
+            {
+              "node": "Build Response Planning Context Projection",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Response Planning Context Projection": {
+        "main": [
+          [
+            {
+              "node": "Writer Candidate + Request-Part Ledger",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Writer Candidate + Request-Part Ledger": {
+        "main": [
+          [
+            {
+              "node": "Response Guard Request-Part Acceptance",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Response Guard Request-Part Acceptance": {
+        "main": [
+          [
+            {
+              "node": "Summarize T-423 Results",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "safety_review": {
+    "all_nodes_are_manual_trigger_or_code_only": true,
+    "credential_bound_nodes": [],
+    "no_io_claim": "All 12 nodes are Manual Trigger/Code; no credential, HTTP, Sheets, CRM or Qdrant nodes."
+  }
+}
