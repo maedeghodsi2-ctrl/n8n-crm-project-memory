@@ -1,3 +1,18 @@
+## Immediate next action — obtain one fresh, read-only Gemini inventory; no cleanup yet (2026-10-29)
+
+Direct Gemini/Google Drive access is not available from this ChatGPT tool session: the Google Drive connector is disabled by admin and no Gemini session connector is exposed here. Do not claim a direct sync occurred.
+
+Use the saved [read-only Gemini audit prompt](GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md) in the user's existing Gemini session that has Google Sheets access. The task is one current inventory of spreadsheet files and tabs, no edits/writes and no new report sheets. It must reconcile historical counts (15 tabs in an older snapshot; 33 in the first report; 35 in the later corrected report) and report exact file IDs/URLs, tab names, dimensions, headers, duplicate positions, likely synthetic vs original assets, and a review-only cleanup classification.
+
+Until the fresh report comes back:
+- Do not delete, rename, move, hide, clear, or restructure any spreadsheet/tab/cell.
+- Protect original tabs: `CRM_Final`, `Customer_State`, `product`, `Services`, `Business_Config_Master`, `Business Profile`.
+- Keep the historical `V2_*`, `TEST_*`, Adapter V1 and report tabs unmodified; treat them as review candidates, not assumed garbage and not operational truth. `V2_Legacy_CRM_Final` is synthetic; matching headers alone does not establish row-data equality.
+- Do not create more spreadsheets/tabs to fix the audit. Return Gemini's inventory in the chat only.
+- From the GitHub crosswalk, main draft references `Bale_CRM_Test / Business_Config_Master`, `Customer_State`, and `CRM_Final`; `product` and `Services` remain catalog/source-related. `Business Profile` is an original/legacy tab whose role is still unresolved. Do not classify a tab safe to delete based only on Gemini's inability to see n8n.
+
+After receiving the inventory, reconcile it against [source-of-truth crosswalk 43](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md) and [Gemini audit interpretation 46](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md). Then make a cleanup recommendation per file/tab; archive/delete only after explicit owner approval and confirmation that no n8n workflow relies on it.
+
 ## Next action — P1/P2/P3 candidate contracts completed for this bounded pass; P4 owner schema reconciliation next (2026-10-29)
 
 ### Completed scoped evidence in this bounded pass
