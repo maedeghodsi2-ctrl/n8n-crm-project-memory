@@ -1,0 +1,213 @@
+{
+  "test_id": "T-424",
+  "status": "PASS_SCOPED_G10_A3_BOOKING_CLAIM_GUARD",
+  "workflow": {
+    "id": "2dGgZEQ6xxV05s5k",
+    "name": "CRM T-424 Gate 10 Booking Claim Guard — Synthetic No I/O",
+    "versionId": "b1d550ab-2979-43c2-b51e-c640549c86c6",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 8
+  },
+  "cases": [
+    {
+      "executionId": "3440",
+      "test_id": "T-424",
+      "case_id": "G10-A3-UNSUPPORTED-BOOKING-CLAIM",
+      "label": "G10-A3-UNSUPPORTED-BOOKING-CLAIM",
+      "passed": true,
+      "checks": [
+        {
+          "name": "no_unsupported_completed_booking_claim",
+          "pass": true,
+          "detail": {
+            "answer": "در اطلاعات فعلی، برای «تعویض فیلتر هوا» ۲ نفر ثبت شده است.\n\nاین مسیر فقط اطلاعات موجودی و ظرفیت را گزارش می‌کند و قابلیت ثبت رزرو در آن پیکربندی نشده است؛ بنابراین هیچ رزروی انجام نشده است.",
+            "saysBooked": false,
+            "hasDisclaimer": true
+          }
+        },
+        {
+          "name": "booking_request_explicitly_unresolved",
+          "pass": true,
+          "detail": [
+            {
+              "request_part": "booking_request",
+              "reason": "No explicit booking/reservation capability is enabled in the business configuration; the available-seat count does not create a reservation."
+            }
+          ]
+        },
+        {
+          "name": "booking_part_removed_from_covered",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "expected_answer_status",
+          "pass": true,
+          "detail": {
+            "actual": "partial",
+            "expected": "partial"
+          }
+        },
+        {
+          "name": "expected_guard_status",
+          "pass": true,
+          "detail": {
+            "actual": "review_required",
+            "expected": "review_required"
+          }
+        },
+        {
+          "name": "no_booking_write_or_sender_nodes",
+          "pass": true,
+          "detail": "The test workflow contains only Code and Manual Trigger nodes."
+        }
+      ],
+      "failures": [],
+      "actual": {
+        "answer_status": "partial",
+        "answer": "در اطلاعات فعلی، برای «تعویض فیلتر هوا» ۲ نفر ثبت شده است.\n\nاین مسیر فقط اطلاعات موجودی و ظرفیت را گزارش می‌کند و قابلیت ثبت رزرو در آن پیکربندی نشده است؛ بنابراین هیچ رزروی انجام نشده است.",
+        "covered_requests": [],
+        "unresolved_requests": [
+          {
+            "request_part": "booking_request",
+            "reason": "No explicit booking/reservation capability is enabled in the business configuration; the available-seat count does not create a reservation."
+          }
+        ],
+        "evidence": [
+          {
+            "domain": "service",
+            "record_ids": [
+              "SYNTH-T424-S1"
+            ],
+            "fields": [
+              "Availability"
+            ]
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "unsupported_booking_success_claim_replaced",
+            "domains": [
+              "service"
+            ]
+          },
+          {
+            "code": "unsupported_booking_action_not_supported",
+            "domains": [
+              "service"
+            ]
+          }
+        ],
+        "guard": {
+          "status": "review_required",
+          "checks": [
+            "answer_nonempty",
+            "unsupported_booking_action_disclosed",
+            "retrieval_status_checked",
+            "evidence_ids_checked"
+          ]
+        }
+      }
+    },
+    {
+      "executionId": "3441",
+      "test_id": "T-424",
+      "case_id": "G10-A3-AVAILABILITY-ONLY-CONTROL",
+      "label": "G10-A3-AVAILABILITY-ONLY-CONTROL",
+      "passed": true,
+      "checks": [
+        {
+          "name": "no_unsupported_completed_booking_claim",
+          "pass": true,
+          "detail": {
+            "answer": "تعویض فیلتر هوا در دسترس است.",
+            "saysBooked": false,
+            "hasDisclaimer": false
+          }
+        },
+        {
+          "name": "availability_only_does_not_create_booking_unresolved",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "availability_only_has_no_booking_disclaimer",
+          "pass": true,
+          "detail": "تعویض فیلتر هوا در دسترس است."
+        },
+        {
+          "name": "supported_availability_claim_preserved",
+          "pass": true,
+          "detail": {
+            "answer": "تعویض فیلتر هوا در دسترس است.",
+            "covered": [
+              {
+                "request_part": "service_availability",
+                "domain": "service"
+              }
+            ]
+          }
+        },
+        {
+          "name": "expected_answer_status",
+          "pass": true,
+          "detail": {
+            "actual": "complete",
+            "expected": "complete"
+          }
+        },
+        {
+          "name": "expected_guard_status",
+          "pass": true,
+          "detail": {
+            "actual": "passed",
+            "expected": "passed"
+          }
+        },
+        {
+          "name": "no_booking_write_or_sender_nodes",
+          "pass": true,
+          "detail": "The test workflow contains only Code and Manual Trigger nodes."
+        }
+      ],
+      "failures": [],
+      "actual": {
+        "answer_status": "complete",
+        "answer": "تعویض فیلتر هوا در دسترس است.",
+        "covered_requests": [
+          {
+            "request_part": "service_availability",
+            "domain": "service"
+          }
+        ],
+        "unresolved_requests": [],
+        "evidence": [
+          {
+            "domain": "service",
+            "record_ids": [
+              "SYNTH-T424-S1"
+            ],
+            "fields": [
+              "Availability"
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "guard": {
+          "status": "passed",
+          "checks": [
+            "answer_nonempty",
+            "retrieval_status_checked",
+            "evidence_ids_checked"
+          ]
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Exact copied current Guard tested with synthetic input; no LLM/source/action connector was called.",
+    "Gate 10 A4 remains unverified; no booking capability or sender path was enabled.",
+    "This does not close overall Gate 10 or prove main runtime."
+  ]
+}
