@@ -1,0 +1,751 @@
+{
+  "test_id": "T-426",
+  "status": "PASS_SCOPED_MEMORY_STATE_ROLLOVER_CONTRACT",
+  "workflow": {
+    "id": "cMPJFL6dRGWSrtmq",
+    "name": "CRM T-426 Memory State Rollover and History Distinctions — Synthetic No I/O",
+    "versionId": "ebc6004e-662f-4f81-891a-fb3919c6e50b",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 4,
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/cMPJFL6dRGWSrtmq"
+  },
+  "accepted_execution": {
+    "id": "3444",
+    "status": "success",
+    "summary": {
+      "test_id": "T-426",
+      "status": "PASS_SCOPED_MEMORY_STATE_ROLLOVER_CONTRACT",
+      "cases_total": 9,
+      "cases_passed": 9,
+      "cases_failed": 0,
+      "assertions_total": 49,
+      "assertions_passed": 49,
+      "assertions_failed": 0,
+      "failures": [],
+      "results": [
+        {
+          "case_id": "C9-HISTORY-SOURCE-MISSING",
+          "label": "History source missing is not valid empty",
+          "passed": true,
+          "checks": [
+            {
+              "name": "history_state_distinct_from_empty_and_missing",
+              "pass": true,
+              "detail": {
+                "actual": "history_source_missing",
+                "expected": "history_source_missing"
+              }
+            },
+            {
+              "name": "history_record_count_matches",
+              "pass": true,
+              "detail": {
+                "count": 0,
+                "expected": 0
+              }
+            },
+            {
+              "name": "history_error_code_preserved",
+              "pass": true,
+              "detail": null
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "history_state": "history_source_missing",
+            "history_records": [],
+            "history_error_code": null
+          }
+        },
+        {
+          "case_id": "C9-HISTORY-VALID-EMPTY",
+          "label": "Valid empty history differs from source missing",
+          "passed": true,
+          "checks": [
+            {
+              "name": "history_state_distinct_from_empty_and_missing",
+              "pass": true,
+              "detail": {
+                "actual": "valid_empty",
+                "expected": "valid_empty"
+              }
+            },
+            {
+              "name": "history_record_count_matches",
+              "pass": true,
+              "detail": {
+                "count": 0,
+                "expected": 0
+              }
+            },
+            {
+              "name": "history_error_code_preserved",
+              "pass": true,
+              "detail": null
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "history_state": "valid_empty",
+            "history_records": [],
+            "history_error_code": null
+          }
+        },
+        {
+          "case_id": "C9-HISTORY-RETRIEVAL-ERROR",
+          "label": "History transport error differs from valid empty",
+          "passed": true,
+          "checks": [
+            {
+              "name": "history_state_distinct_from_empty_and_missing",
+              "pass": true,
+              "detail": {
+                "actual": "retrieval_error",
+                "expected": "retrieval_error"
+              }
+            },
+            {
+              "name": "history_record_count_matches",
+              "pass": true,
+              "detail": {
+                "count": 0,
+                "expected": 0
+              }
+            },
+            {
+              "name": "history_error_code_preserved",
+              "pass": true,
+              "detail": "history_timeout"
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "history_state": "retrieval_error",
+            "history_records": [],
+            "history_error_code": "history_timeout"
+          }
+        },
+        {
+          "case_id": "C10-CURRENT-INTENT-OVERRIDES-STALE-SUMMARY",
+          "label": "Current explicit no-service product request overrides stale service intent",
+          "passed": true,
+          "checks": [
+            {
+              "name": "current_explicit_intent_wins",
+              "pass": true,
+              "detail": {
+                "actual": "product_question",
+                "expected": "product_question"
+              }
+            },
+            {
+              "name": "old_service_open_flag_cleared",
+              "pass": true,
+              "detail": false
+            },
+            {
+              "name": "stale_pending_question_cleared",
+              "pass": true,
+              "detail": null
+            },
+            {
+              "name": "stale_service_intent_not_retained",
+              "pass": true,
+              "detail": {
+                "active_topic": "قیمت روغن پژو ۲۰۶",
+                "pending_question": null
+              }
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "effective_intent": "product_question",
+            "service_request_open": false,
+            "pending_question": null,
+            "stale_service_intent_retained": false
+          }
+        },
+        {
+          "case_id": "C10-OPTOUT-STAYS-HARD-CONSTRAINT",
+          "label": "Current inbound answer remains allowed while proactive follow-up stays suppressed",
+          "passed": true,
+          "checks": [
+            {
+              "name": "current_inbound_reply_not_suppressed",
+              "pass": true,
+              "detail": true
+            },
+            {
+              "name": "proactive_followup_remains_suppressed",
+              "pass": true,
+              "detail": false
+            },
+            {
+              "name": "optout_flag_preserved",
+              "pass": true,
+              "detail": {
+                "opt_out": true,
+                "followup_state": "suppressed"
+              }
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "current_reply_allowed": true,
+            "proactive_followup_allowed": false,
+            "opt_out": true,
+            "followup_state": "suppressed"
+          }
+        },
+        {
+          "case_id": "C11-ROLL-FORWARD-AFTER-DELIVERY",
+          "label": "Successful delivered response rolls thread summary and pairs current turn",
+          "passed": true,
+          "checks": [
+            {
+              "name": "commit_only_after_ack",
+              "pass": true,
+              "detail": true
+            },
+            {
+              "name": "version_increments_exactly_once",
+              "pass": true,
+              "detail": 3
+            },
+            {
+              "name": "last_five_completed_exchange_ids_match",
+              "pass": true,
+              "detail": [
+                "T008",
+                "T009",
+                "T010",
+                "T011",
+                "T012"
+              ]
+            },
+            {
+              "name": "paired_turn_keeps_both_speakers",
+              "pass": true,
+              "detail": {
+                "last": {
+                  "turn_id": "T012",
+                  "inbound_message_id": "M012",
+                  "customer_message": "بین همون دو گزینه کدوم بهتره؟",
+                  "assistant_response": "با داده فعلی کیفیت را با مشخصات منبع مقایسه می‌کنیم؛ واحد بودجه همچنان نامشخص است.",
+                  "created_at": "2026-10-29T10:00:05+03:30",
+                  "completed": true
+                }
+              }
+            },
+            {
+              "name": "current_inbound_separate_before_commit",
+              "pass": true,
+              "detail": true
+            },
+            {
+              "name": "thread_summary_rolls_forward",
+              "pass": true,
+              "detail": {
+                "summary": {
+                  "active_topic": "انتخاب روغن موتور",
+                  "decision_state": "awaiting_source_backed_comparison",
+                  "pending_question": null,
+                  "active_constraints": [
+                    "فعلاً سرویس نمی‌خواهم",
+                    "واحد پول بودجه نامشخص"
+                  ],
+                  "resolved_items": [
+                    "مقایسه دو گزینه و کمک به انتخاب"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "active_constraints_preserved",
+              "pass": true,
+              "detail": [
+                "فعلاً سرویس نمی‌خواهم",
+                "واحد پول بودجه نامشخص"
+              ]
+            },
+            {
+              "name": "durable_summary_does_not_gain_unsupported_facts",
+              "pass": true,
+              "detail": {
+                "unchanged": true,
+                "facts": [
+                  {
+                    "key": "quality_priority",
+                    "value": "high",
+                    "status": "explicit",
+                    "source_turn_id": "T006",
+                    "observed_at": "2026-09-02T10:12:00+03:30"
+                  },
+                  {
+                    "key": "budget_expression",
+                    "value": "زیر ۲.۵",
+                    "currency_unit": "unknown",
+                    "status": "explicit_but_unit_ambiguous",
+                    "source_turn_id": "T010"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "older_sourced_preference_kept",
+              "pass": true,
+              "detail": [
+                {
+                  "key": "quality_priority",
+                  "value": "high",
+                  "status": "explicit",
+                  "source_turn_id": "T006",
+                  "observed_at": "2026-09-02T10:12:00+03:30"
+                },
+                {
+                  "key": "budget_expression",
+                  "value": "زیر ۲.۵",
+                  "currency_unit": "unknown",
+                  "status": "explicit_but_unit_ambiguous",
+                  "source_turn_id": "T010"
+                }
+              ]
+            },
+            {
+              "name": "ambiguous_budget_unit_not_inferred",
+              "pass": true,
+              "detail": [
+                {
+                  "key": "quality_priority",
+                  "value": "high",
+                  "status": "explicit",
+                  "source_turn_id": "T006",
+                  "observed_at": "2026-09-02T10:12:00+03:30"
+                },
+                {
+                  "key": "budget_expression",
+                  "value": "زیر ۲.۵",
+                  "currency_unit": "unknown",
+                  "status": "explicit_but_unit_ambiguous",
+                  "source_turn_id": "T010"
+                }
+              ]
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "committed": true,
+            "Memory_Version": 3,
+            "Conversation_Summary": {
+              "active_topic": "انتخاب روغن موتور",
+              "decision_state": "awaiting_source_backed_comparison",
+              "pending_question": null,
+              "active_constraints": [
+                "فعلاً سرویس نمی‌خواهم",
+                "واحد پول بودجه نامشخص"
+              ],
+              "resolved_items": [
+                "مقایسه دو گزینه و کمک به انتخاب"
+              ]
+            },
+            "Recent_Turns": {
+              "max_turns": 5,
+              "items": [
+                {
+                  "turn_id": "T008",
+                  "inbound_message_id": "MT008",
+                  "customer_message": "همون 10W40 مناسبه؟",
+                  "assistant_response": "سازگاری را باید بررسی کنیم.",
+                  "completed": true
+                },
+                {
+                  "turn_id": "T009",
+                  "inbound_message_id": "MT009",
+                  "customer_message": "فعلاً سرویس نمی‌خوام.",
+                  "assistant_response": "فقط انتخاب محصول را بررسی می‌کنیم.",
+                  "completed": true
+                },
+                {
+                  "turn_id": "T010",
+                  "inbound_message_id": "MT010",
+                  "customer_message": "بودجه‌ام زیر ۲.۵ است.",
+                  "assistant_response": "واحد بودجه روشن نیست.",
+                  "completed": true
+                },
+                {
+                  "turn_id": "T011",
+                  "inbound_message_id": "MT011",
+                  "customer_message": "فیلتر هم لازمه؟",
+                  "assistant_response": "سؤال به‌تنهایی درخواست سرویس نیست.",
+                  "completed": true
+                },
+                {
+                  "turn_id": "T012",
+                  "inbound_message_id": "M012",
+                  "customer_message": "بین همون دو گزینه کدوم بهتره؟",
+                  "assistant_response": "با داده فعلی کیفیت را با مشخصات منبع مقایسه می‌کنیم؛ واحد بودجه همچنان نامشخص است.",
+                  "created_at": "2026-10-29T10:00:05+03:30",
+                  "completed": true
+                }
+              ]
+            },
+            "memory_summary_unchanged": true
+          }
+        },
+        {
+          "case_id": "C11-FAILED-DELIVERY-NO-ROLLOVER",
+          "label": "Failed delivery does not commit a delivered assistant turn or roll summary",
+          "passed": true,
+          "checks": [
+            {
+              "name": "failed_delivery_does_not_commit",
+              "pass": true,
+              "detail": false
+            },
+            {
+              "name": "version_unchanged",
+              "pass": true,
+              "detail": 2
+            },
+            {
+              "name": "conversation_summary_unchanged",
+              "pass": true,
+              "detail": {
+                "active_topic": "انتخاب روغن",
+                "decision_state": "comparing_options",
+                "pending_question": "مقایسه دو گزینه",
+                "active_constraints": [
+                  "واحد بودجه نامشخص"
+                ],
+                "resolved_items": []
+              }
+            },
+            {
+              "name": "recent_history_unchanged",
+              "pass": true,
+              "detail": [
+                "T007",
+                "T008",
+                "T009",
+                "T010",
+                "T011"
+              ]
+            },
+            {
+              "name": "current_inbound_remains_pending",
+              "pass": true,
+              "detail": true
+            },
+            {
+              "name": "durable_fact_provenance_retained",
+              "pass": true,
+              "detail": {
+                "memory_summary_unchanged": true
+              }
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "committed": false,
+            "Memory_Version": 2,
+            "Conversation_Summary": {
+              "active_topic": "انتخاب روغن",
+              "decision_state": "comparing_options",
+              "pending_question": "مقایسه دو گزینه",
+              "active_constraints": [
+                "واحد بودجه نامشخص"
+              ],
+              "resolved_items": []
+            },
+            "Recent_Turns": {
+              "max_turns": 5,
+              "items": [
+                {
+                  "turn_id": "T007",
+                  "inbound_message_id": "MT007",
+                  "customer_message": "a",
+                  "assistant_response": "a",
+                  "completed": true
+                },
+                {
+                  "turn_id": "T008",
+                  "inbound_message_id": "MT008",
+                  "customer_message": "b",
+                  "assistant_response": "b",
+                  "completed": true
+                },
+                {
+                  "turn_id": "T009",
+                  "inbound_message_id": "MT009",
+                  "customer_message": "c",
+                  "assistant_response": "c",
+                  "completed": true
+                },
+                {
+                  "turn_id": "T010",
+                  "inbound_message_id": "MT010",
+                  "customer_message": "d",
+                  "assistant_response": "d",
+                  "completed": true
+                },
+                {
+                  "turn_id": "T011",
+                  "inbound_message_id": "MT011",
+                  "customer_message": "e",
+                  "assistant_response": "e",
+                  "completed": true
+                }
+              ]
+            },
+            "memory_summary_unchanged": true
+          }
+        },
+        {
+          "case_id": "D5-DURABLE-PREFERENCE-SURVIVES-RECENT-WINDOW",
+          "label": "Sourced durable memory survives recent-turn clipping; ambiguous budget stays ambiguous",
+          "passed": true,
+          "checks": [
+            {
+              "name": "five_prior_turns_exactly_retained",
+              "pass": true,
+              "detail": [
+                "T007",
+                "T008",
+                "T009",
+                "T010",
+                "T011"
+              ]
+            },
+            {
+              "name": "old_durable_fact_kept_with_provenance",
+              "pass": true,
+              "detail": {
+                "key": "quality_priority",
+                "value": "high",
+                "status": "explicit",
+                "source_turn_id": "T006",
+                "observed_at": "2026-09-02T10:12:00+03:30"
+              }
+            },
+            {
+              "name": "budget_unit_ambiguity_preserved",
+              "pass": true,
+              "detail": {
+                "key": "budget_expression",
+                "value": "زیر ۲.۵",
+                "currency_unit": "unknown",
+                "status": "explicit_but_unit_ambiguous",
+                "source_turn_id": "T010"
+              }
+            },
+            {
+              "name": "current_inbound_not_duplicated_in_recent_window",
+              "pass": true,
+              "detail": true
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "context_projection": {
+              "recent_turn_ids": [
+                "T007",
+                "T008",
+                "T009",
+                "T010",
+                "T011"
+              ],
+              "current_request": {
+                "turn_id": "T012",
+                "message": "بین همون دو گزینه کدوم بهتره؟"
+              },
+              "durable_memory_facts": [
+                {
+                  "key": "quality_priority",
+                  "value": "high",
+                  "status": "explicit",
+                  "source_turn_id": "T006",
+                  "observed_at": "2026-09-02T10:12:00+03:30"
+                },
+                {
+                  "key": "budget_expression",
+                  "value": "زیر ۲.۵",
+                  "currency_unit": "unknown",
+                  "status": "explicit_but_unit_ambiguous",
+                  "source_turn_id": "T010"
+                }
+              ]
+            },
+            "durable_fact": {
+              "key": "quality_priority",
+              "value": "high",
+              "status": "explicit",
+              "source_turn_id": "T006",
+              "observed_at": "2026-09-02T10:12:00+03:30"
+            },
+            "budget_fact": {
+              "key": "budget_expression",
+              "value": "زیر ۲.۵",
+              "currency_unit": "unknown",
+              "status": "explicit_but_unit_ambiguous",
+              "source_turn_id": "T010"
+            }
+          }
+        },
+        {
+          "case_id": "C7-STALE-PREFERENCE-KEEPS-PROVENANCE",
+          "label": "A new explicit preference supersedes stale explicit value without discarding provenance",
+          "passed": true,
+          "checks": [
+            {
+              "name": "state_version_increments_once",
+              "pass": true,
+              "detail": 8
+            },
+            {
+              "name": "stale_preference_superseded_not_deleted",
+              "pass": true,
+              "detail": {
+                "key": "price_sensitivity",
+                "value": "high",
+                "status": "superseded_stale",
+                "source_turn_id": "T101",
+                "observed_at": "2024-01-01T10:00:00Z",
+                "superseded_by_turn_id": "T426-09"
+              }
+            },
+            {
+              "name": "new_explicit_preference_sourced_to_current_turn",
+              "pass": true,
+              "detail": {
+                "key": "quality_priority",
+                "value": "high",
+                "status": "current_explicit",
+                "source_turn_id": "T426-09",
+                "observed_at": "2026-10-29T10:00:00Z"
+              }
+            },
+            {
+              "name": "old_and_new_preference_provenance_retained",
+              "pass": true,
+              "detail": [
+                {
+                  "key": "price_sensitivity",
+                  "value": "high",
+                  "status": "superseded_stale",
+                  "source_turn_id": "T101",
+                  "observed_at": "2024-01-01T10:00:00Z",
+                  "superseded_by_turn_id": "T426-09"
+                },
+                {
+                  "key": "quality_priority",
+                  "value": "high",
+                  "status": "current_explicit",
+                  "source_turn_id": "T426-09",
+                  "observed_at": "2026-10-29T10:00:00Z"
+                }
+              ]
+            },
+            {
+              "name": "synthetic_only_no_io_marker",
+              "pass": true,
+              "detail": "Deterministic in-memory contract model; no sender/storage/source calls."
+            }
+          ],
+          "failures": [],
+          "actual": {
+            "Memory_Version": 8,
+            "old_fact": {
+              "key": "price_sensitivity",
+              "value": "high",
+              "status": "superseded_stale",
+              "source_turn_id": "T101",
+              "observed_at": "2024-01-01T10:00:00Z",
+              "superseded_by_turn_id": "T426-09"
+            },
+            "new_fact": {
+              "key": "quality_priority",
+              "value": "high",
+              "status": "current_explicit",
+              "source_turn_id": "T426-09",
+              "observed_at": "2026-10-29T10:00:00Z"
+            },
+            "facts": [
+              {
+                "key": "price_sensitivity",
+                "value": "high",
+                "status": "superseded_stale",
+                "source_turn_id": "T101",
+                "observed_at": "2024-01-01T10:00:00Z",
+                "superseded_by_turn_id": "T426-09"
+              },
+              {
+                "key": "quality_priority",
+                "value": "high",
+                "status": "current_explicit",
+                "source_turn_id": "T426-09",
+                "observed_at": "2026-10-29T10:00:00Z"
+              }
+            ]
+          }
+        }
+      ],
+      "limitations": [
+        "Deterministic synthetic in-memory contract only; no live LLM was invoked and no durable source was read or written.",
+        "Uses a small explicit phrase classifier in one C10 fixture; this is a contract invariant test, not proof that a live LLM correctly classifies every request.",
+        "Delivery acknowledgement is a mock. No sender, Google Sheets, CRM, DataTable, Qdrant, Product Indexer, or main workflow was executed.",
+        "Physical source mapping and end-to-end persistence remain deferred; T-391 persistence evidence is not repeated here."
+      ]
+    }
+  },
+  "excluded_initial_execution": {
+    "id": "3443",
+    "reason": "Initial draft omitted explicit failed-delivery transition branch, causing the C11 failed-delivery scenario to have no result fields. Branch was added, node read back, accepted execution 3444 passed; 3443 is not counted."
+  },
+  "limitations": [
+    "Deterministic synthetic in-memory contract only; no live LLM was invoked and no durable source was read or written.",
+    "Uses a small explicit phrase classifier in one C10 fixture; this is a contract invariant test, not proof that a live LLM correctly classifies every request.",
+    "Delivery acknowledgement is a mock. No sender, Google Sheets, CRM, DataTable, Qdrant, Product Indexer, or main workflow was executed.",
+    "Physical source mapping and end-to-end persistence remain deferred; T-391 persistence evidence is not repeated here."
+  ]
+}
