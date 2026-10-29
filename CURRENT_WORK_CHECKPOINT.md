@@ -1,3 +1,11 @@
+## Latest checkpoint — T-423 candidate pass; P2 next (2026-10-29)
+
+- Candidate CcbkJxqFMavCLYTB, execution 3439: 14/14 T-419 cases and 280/280 assertions PASS. Inactive/unpublished, 12 Code/Manual Trigger nodes, no credentials/I/O.
+- Candidate pass is not live Planner/LLM or main-graph integration proof. Planner does not yet mandate fact-level requested_parts[]; Task Generator still prescribes one task per domain; main workflow remains unchanged and inactive.
+- Next bounded task: map residual Gate 10 and Gate 12 assertions to accepted evidence; skip unchanged T-384–T-386/T-421/T-422; execute only uncovered synthetic no-I/O cases. R-278 real source remains blocked pending owner-controlled physical source/schema mapping.
+- See [T-423 spec 76](phase-specification/76_T423_RAW_PLANNER_REQUEST_PART_NORMALIZATION_N8N_2026-10-29.md), [execution 3439](backups/t423_raw_planner_normalization_execution3439_2026-10-29.json), [candidate snapshot](backups/t423_raw_planner_normalization_candidate_graph_2026-10-29.json).
+
+---
 ## Authoritative owner priority checkpoint (2026-10-29)
 
 - Use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) as the single current work queue; it supersedes earlier checkpoint ordering if conflicting.
