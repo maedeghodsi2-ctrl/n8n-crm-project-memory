@@ -67,25 +67,20 @@ Candidate-stage done: archived the deterministic normalization/lineage candidate
 
 **Candidate stage done:** archive T-424/T-425, update the evidence crosswalk, and advance to P3. Do not rerun accepted tests unchanged or touch the main workflow, Product Indexer, real messages, sender, or data writes.
 
-### P3 — Customer memory, recent context and state rollover
+### P3 — Memory/state rollover scoped contracts covered; live integration remains open
 
-**Task links:** roadmap Group C; `MEM-001`–`MEM-006`; `DATA-004`, `DATA-005`; `STATE-001`; `TONE-001`; relevant `CTX-001`–`CTX-003`.
+**Crosswalk:** `phase-specification/81_GROUP_C_MEMORY_STATE_EVIDENCE_CROSSWALK_2026-10-29.md`.
 
-**Existing evidence to reuse:**
-- T-388 has scoped structural evidence for ordered 5- and 10-exchange windows; downstream agent prompt slices can still truncate the window.
-- T-389 showed stale `Conversation_Summary`/`Current_State` can hide relevant alternatives; a larger raw window by itself did not reliably fix this.
-- T-390 shows the last **5 completed exchanges** can resolve a near reference while an out-of-window referent should trigger clarification.
-- These results do not prove state rollover, persistence, complete customer profile, preference lifecycle or the current main graph end-to-end.
+**T-426 / accepted Execution 3444:** 9/9 cases and 49/49 assertions PASS in an inactive/unpublished 4-node in-memory no-I/O candidate. Initial Execution 3443 is excluded and archived: the first draft did not contain an explicit failed-delivery transition branch; after that branch was added/read back, 3444 passed.
 
-**Next bounded work:**
-1. Preserve the two-layer summary design: durable sourced `Memory_Summary` plus live `Conversation_Summary`/`Current_State`, in addition to the sliding `Recent_Turns` window.
-2. Keep the 5 prior completed exchanges as baseline, each with customer message + paired assistant response; keep the current inbound message separate. Do not default every agent to 10 turns. Inspect each role's actual projection.
-3. Define/test synthetic cases for explicit vs inferred preferences; source/time/version; stale and conflicting facts; supersession; clear vs ambiguous references; current intent overriding stale context; business/customer isolation; missing vs empty vs retrieval error; no duplicate turns on retry; compact summary retaining critical facts/provenance.
-4. Test rolling summary and customer state updates in a no-I/O candidate. For delivery-dependent state semantics, use a **mocked** outcome in the harness only; do not build or invoke a live sender now.
-5. Design `DATA-004/005` persistence/idempotency/failure reconciliation as a contract/harness, but defer any real physical Sheet writeback until the owner's later schema/identity stage. Never claim memory is persisted end-to-end while it is only in-memory or a mock.
-6. Maintain the lightweight token guardrail throughout: actual current request always included, retrieve/forward only role-relevant fields, keep an agent's rendered input plus reserved output inside its configured limit, and use actual provider usage when available. If a cap/quota failure is reproduced, reduce the responsible role's projection/summary instead of increasing every agent's window.
+**Deduplicated Group C evidence:**
+- C1/C2 recent windows and per-role projection reuse T-388 (structural, not end-to-end); C3/C4 clear follow-up and safe clarification reuse T-390's narrow actual-LLM cases.
+- C5/C6/C7 conflict/C8 business isolation/C12 delivery gate reuse T-391 (12/12, 48/48 in-memory contract). T-426 adds stale preference provenance, missing vs empty vs error history, explicit current intent versus stale thread summary, opt-out vs inbound-response distinction, successful conversation-summary roll-forward, failed-delivery no-rollover, and durable memory after recent-window clipping.
+- T-426's small phrase classifier is deterministic fixture logic, not a live semantic-classification result; delivery acknowledgement is mocked.
 
-**Done when:** synthetic memory/state cases pass their stated contracts, stale or ambiguous history causes clarification rather than guessing, summaries retain sourced facts, and the candidate makes no live writes. Physical persistence and customer-sheet integration remain explicitly pending DATA-008/ID-001.
+**P3 scoped completion:** all C1–C12 have some mapped scoped evidence across T-388/T-390/T-391/T-426; no unchanged tests should be replayed. This does **not** establish complete Group C end-to-end PASS: main graph currently has no proven write-back downstream of `Response Guard`, no live sender or durable state write ran, and physical schema mappings remain deferred.
+
+**After P3:** proceed to the owner-led P4 Gemini reconciliation. Do not implement real physical writes or guess mappings before approved tab/column/identity crosswalk. Keep the five completed exchanges as baseline plus separate current inbound; no global increase to ten turns.
 
 ### P4 — Owner-run physical source/schema reconciliation using Gemini (deferred)
 
