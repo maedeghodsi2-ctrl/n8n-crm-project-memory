@@ -1,3 +1,13 @@
+## Owner-priority override — current execution order (2026-10-29)
+
+Read [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) before following older execution-order paragraphs in this historical roadmap. Owner-confirmed order is P1 request-part integration; P2 remaining unique Gate 10/Gate 12 acceptance gaps; P3 customer memory/state rollover; P4 owner-run Gemini source/schema/identity reconciliation after P1–P3; P5 other dependent tasks (R-276, real-source R-278, multi-business scoping, persistence integration, consolidated regression/release package).
+- Existing T-421/T-422 are scoped synthetic contract passes, not main graph/LLM end-to-end completion. T-388/T-390 provide scoped recent-context evidence; prioritize summary/state rollover rather than enlarging every history window.
+- Do not start security hardening, overall CRM graph/message receive/send completion, or broad cost/latency optimization during P1–P3. Keep the existing 5-exchange baseline and make sure each Agent remains within configured context/output limits.
+- Physical Sheet field mapping remains deferred until after the owner performs the Gemini reconciliation. This means real-source R-278 and physical persistence cannot be falsely marked complete beforehand.
+
+
+---
+
 ## Latest planning checkpoint — goal/task baseline and Gate 1 contracts (2026-10-22)
 
 **The current planning register contains 19 goals and 62 unique task IDs.** The normalized goal-to-task crosswalk and Definition of Ready/Done are in [phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md); task details remain in [phase-specification/03_TASK_BACKLOG_AND_ACCEPTANCE.md](phase-specification/03_TASK_BACKLOG_AND_ACCEPTANCE.md). Eight task additions are SPEC-002, SCOPE-001, ID-001, CFG-001, ARCH-001, DATA-010, QA-005 and conditional PERF-002. This closes the documentation baseline only; implementation/release is not complete.
