@@ -1,3 +1,12 @@
+## Authoritative owner priority checkpoint (2026-10-29)
+
+- Use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) as the single current work queue; it supersedes earlier checkpoint ordering if conflicting.
+- Priority sequence: P1 request-part integration (T-419 fixtures, T-421/T-422 contracts reused); P2 unique Gate 10/Gate 12 acceptance gaps; P3 customer memory/state rollover in no-I/O synthetic candidate; then owner-run Gemini physical schema/identity mapping; then remaining caller isolation, real-source R-278, multi-business scoping, consolidated regression and release packaging.
+- Product Indexer remains active, version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`. Execution 3437 succeeded through Qdrant upsert acknowledgement. Backup path: `backups/product_indexer_published_2026-10-29_9c2e7a59.json`. Owner confirms the product Sheet mismatch has been corrected.
+- Do not spend current work on Indexer security or general CRM/send/receive completion. Do not implement physical Sheets writes or guessed mappings before the owner’s later Gemini stage. The main `bale_crm 2` workflow was last read inactive/unpublished, 72 nodes, Guard disconnected; owner is handling overall graph completion.
+
+---
+
 # Current Work Checkpoint — Retrieval foundation
 
 - Checkpoint date: 2026-10-11
