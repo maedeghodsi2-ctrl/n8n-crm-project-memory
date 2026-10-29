@@ -1,3 +1,11 @@
+## Latest checkpoint — pause P4 schema work pending read-only Gemini inventory (2026-10-29)
+
+- Google Drive connector is disabled by admin here; direct Gemini sync was not possible. Do not claim otherwise.
+- Created [read-only Gemini spreadsheet inventory prompt](GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md). It requires a one-pass inventory in Gemini, no spreadsheet/tab/cell changes and no new report sheets; reconciles historical tab counts 15 / 33 / 35.
+- No deletions or edits to the user's spreadsheet were made. Protect six original tabs: `CRM_Final`, `Customer_State`, `product`, `Services`, `Business_Config_Master`, `Business Profile`.
+- Next: get current Gemini inventory, cross-check against source-of-truth docs 43/46 and read-only n8n references, then produce per-tab keep/test/archive-review recommendations. Never label a tab safe to delete without checking n8n use.
+
+---
 ## Latest checkpoint — T-426 accepted; P3 scoped evidence mapped; P4 owner schema stage next (2026-10-29)
 
 - T-426 accepted execution 3444: 9/9 scenarios, 49/49 assertions PASS. Execution 3443 is an excluded first-draft failure, retained transparently.
