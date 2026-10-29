@@ -1,3 +1,15 @@
+## اقدام بعدی — فقط مرتب‌سازی workflowها؛ تست‌ها متوقف تا زمان تکمیل ساختار (2026-10-28)
+
+کاربر صریحاً خواسته فعلاً سیستم اجرا/تست نشود. هدف این مرحله فقط این است که node graphها و workflowها مرتب و برای تصمیم انتشار آماده شوند؛ پس از تکمیل ساختار، مشکلات باقیمانده گزارش شود و تصمیم انتشار با کاربر بماند.
+
+1. اول read-only n8n را مجدداً بازیابی کن و تمام workflowهای مرتبط را با ID، version، activity و نام فهرست کن. آخرین تلاش `get_workflow_details/search_workflows` خطای داخلی داد؛ تا read-back تازه موفق نشده هیچ تغییر workflow اعمال نکن.
+2. برای هر workflow فقط static graph audit بگیر: تمام nodeها، edgeها، trigger-to-sink paths، disconnected/orphan nodes، invalid targets، branchهای Switch/IF و child-workflow references. چند trigger مستقل می‌تواند چند component عمدی داشته باشد؛ برای متصل کردن ظاهری، nodeها را کورکورانه به هم وصل نکن.
+3. **Product Indexer:** مسیر دستی فعلی از Manual Trigger به ساخت collection و سپس خواندن product Sheet می‌رود، اما بعد از Sheet متوقف می‌شود. این گسست برای ingestion واقعی باید با یک مسیر آماده‌سازی/route قابل‌اعتماد و explicit حل شود؛ فقط به shared loader یک wire ساده اضافه نکن چون loader مسیر webhook/search را هم می‌گیرد. query-only routeها نباید به upsert برسند. پیش‌نویس ۱۵ نودی فعلی را publish نکن.
+4. **bale_crm 2:** بررسی اتصالات همهٔ ۷۲ نود و callهای child workflow را ادامه بده؛ main graph و ارسال واقعی دست‌نخورده و inactive/unpublished بماند. فقط missing connections قطعی، در draft و بعد از read-back قابل‌اعتماد، اصلاح شوند.
+5. بعد از اصلاح ساختار، هر draft را دوباره فقط‌خواندنی بخوان و diff کن؛ هیچ execution/test انجام نده. در پایان گزارش بده کدام مسیرها کاملاً وصل‌اند، چه componentهایی عمداً مستقل‌اند، چه نقص ساختاری باقی مانده و چه مشکلات functional/release را باید برای تصمیم انتشار به کاربر اعلام کرد.
+
+مراجع: [ساختار و گیت انتشار](WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md)، [T-413 Indexer audit](phase-specification/65_T413_PRODUCT_INDEXER_ACTIVE_DRAFT_AUDIT_2026-10-27.md)، [T-414 route-policy candidate](phase-specification/66_T414_INDEXER_ROUTE_POLICY_CANDIDATE_2026-10-27.md).
+
 ## اقدام بعدی فوری — پس از T-419/T-420 (2026-10-28)
 
 1. **اولین کار با بازگشت n8n:** فقط read-only، history مربوط به `SKpifO3CrybYwciz` را بخوان؛ اجرای T-417 با خطای اتصال مواجه شد و `executionId` برنگشت. پیش از هر retry باید مشخص شود هیچ اجرای قبلی ثبت نشده و وضعیت پس از تلاش چه بوده است. بعد از آن وضعیت زندهٔ main workflow و Product Indexer را دوباره بخوان.
