@@ -1,12 +1,16 @@
-## Next action — P1 request-part integration candidate (owner-prioritized 2026-10-29)
+## Next action — T-423 candidate archived; start Gate 10/12 residual audit (2026-10-29)
 
-Read [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) first; it is the authoritative queue and supersedes older immediate action sequences below.
+The T-423 isolated candidate is archived: execution 3439 passed all 14 existing T-419 scenarios and 280 assertions. This closes the candidate-harness run for the current bounded pass; it does not close main-graph integration, live Planner extraction, or production readiness.
 
-Work only on P1: request-part / multi-part answer contract. Freshly read the current main draft and relevant node prompts/projections, then create/continue an isolated synthetic no-I/O candidate using the existing 14 T-419 fixtures plus the T-421/T-422 accepted contracts. Preserve assignment/part IDs through Planner → Task Generator → final tasks/Knowledge Builder/Answer Context → Writer → Guard; support different entities in the same domain as separate tasks; use only approved existing field mappings; keep unknown facts unresolved and grounded facts sourced. Do not rerun T-421/T-422 unchanged, and do not run the live parent, product/service HTTP callers, sender, Sheets or Qdrant.
+Next work is P2 evidence mapping only:
+1. Map accepted T-382–T-386 results to exact Gate 10 assertions and exclude already-covered cases.
+2. List genuinely uncovered combinations: explicit vs missing service Availability; Duration when Availability is absent; independent Price/currency/Inventory/Duration; valid-empty vs retrieval error; partial records; selected-row attribution; no borrowing between rows; unsupported booking/capability claims where in scope.
+3. Review Gate 12 contract evidence against unsupported domains, alias/filter non-broadening, source error vs valid-empty and exact configured mappings. Keep real-source R-278 BLOCKED until the owner's later Gemini/source-schema stage.
+4. Add new tests only for uncovered assertions, using synthetic inputs and no I/O. Then continue to P3 memory/state rollover.
 
-After P1, proceed to the remaining unique Gate 10 and Gate 12 acceptance checks (deduplicate against existing PASS evidence; keep real-source R-278 blocked pending the owner's later Gemini/source-schema stage), then P3 synthetic customer memory/state rollover tests. Keep the existing 5 paired completed exchanges as the baseline and only ensure each agent stays within its own configured token/context cap; do not start a broad cost/latency optimization project.
+The main draft bale_crm 2 (5JoiNHqrA5YFLnYS) remains inactive/unpublished, 72 nodes at the most recent read, and unchanged by T-423. Do not execute it, Product/Service child workflows, messaging paths, Sheets, CRM, Product Indexer or Qdrant. Do not change physical field mappings. The new candidate was reported by n8n as landing in the personal project Eren work; keep it inactive/unpublished.
 
-Deferred by owner: security hardening; general CRM graph completion and message receive/send; physical Sheet/source schema and identity reconciliation with Gemini (after P1–P3); Phase 2/4/3 and conditional scale benchmarks. Details and additional backlog tasks are in the priority file.
+T-423 artifacts: [spec 76](phase-specification/76_T423_RAW_PLANNER_REQUEST_PART_NORMALIZATION_N8N_2026-10-29.md), [execution 3439](backups/t423_raw_planner_normalization_execution3439_2026-10-29.json), [candidate graph](backups/t423_raw_planner_normalization_candidate_graph_2026-10-29.json).
 
 ---
 
