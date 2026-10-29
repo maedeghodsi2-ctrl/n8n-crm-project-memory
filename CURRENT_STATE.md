@@ -1,3 +1,11 @@
+## Current objective — structure-only release preparation (2026-10-28)
+
+The user explicitly paused system testing. The current work is to make all in-scope workflows/nodes orderly and structurally connected, then report the remaining issues so the user can decide whether to publish. Do not run tests, activate/publish workflows, or perform external I/O in this phase.
+
+Last successfully read versions: main `bale_crm 2` v`2876a51e-a8f6-4a2e-ac2a-15fab14e4f51` (72 nodes; inactive/unpublished); Product Indexer active v`38f32a65-5c5e-456c-b565-893d197fc7e6` (13 nodes) and divergent draft v`72c9deb5-fc0b-44de-b9d5-60c51aa0511d` (15 nodes). Subsequent n8n read-only calls failed internally, so don't mutate using stale state.
+
+A known static Product Indexer graph gap: its manual-trigger setup path currently runs `When clicking Execute workflow → HTTP Request (create products collection) → Get row(s) in sheet` and ends there; it has no edge to embed/upsert processing. A direct wire to the shared loader is not safe because it requires explicit mode and is also used by webhook input. The draft needs a separate trusted ingestion-preparation/routing node and a clear separation between query routes and the Qdrant upsert route. Details/sequence: [WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md](WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md).
+
 ## Latest checkpoint — T-419/T-420 saved; n8n outage still gates integration (2026-10-28)
 
 - **T-419 integration contract + 14 Persian fixtures created**, status `DESIGN_CANDIDATE_NOT_IMPLEMENTED` / `PLANNED_NOT_EXECUTED`. The design specifies assignment and part IDs, approved fact/alias mapping, distinct tasks for distinct same-domain entities, unresolved preservation, and Guard coverage per part. Evidence: [spec 71](phase-specification/71_T419_REQUEST_PART_INTEGRATION_CONTRACT_2026-10-28.md), [fixture matrix](backups/t419_request_part_prompt_output_fixtures_2026-10-28.json).
