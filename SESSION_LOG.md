@@ -5,7 +5,7 @@
 - The script reads local CSVs; it does not prove live Spreadsheet File ID/current tab count, and the listed XLSX workbook was not inspected.
 - The duplicate-header script uses hard-coded positions and compares one data row; physical Customer_State mapping remains blocked.
 - Decision: retain all sheet assets for now; no archive/delete action justified. No broad Gemini inventory rerun needed.
-- Updated CURRENT_STATE, NEXT_ACTION, CURRENT_WORK_CHECKPOINT and owner-priority P4 documentation. No n8n workflow/node or live business data path was modified or executed.
+- Updated CURRENT_STATE, NEXT_ACTION, CURRENT_WORK_CHECKPOINT, owner-priority P4 documentation and source crosswalk 43. Spec 82 is the detailed report. No n8n workflow/node or live business data path was modified or executed.
 
 ---
 
