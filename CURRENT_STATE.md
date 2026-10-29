@@ -1,3 +1,11 @@
+## Structure-audit checkpoint — main graph snapshot and workflow inventory findings (2026-10-28)
+
+- Saved-snapshot audit report: [WORKFLOW_GRAPH_AUDIT_2026-10-28.md](WORKFLOW_GRAPH_AUDIT_2026-10-28.md).
+- Main historical snapshot (2026-10-19): 72 nodes, 91 edges, no dangling connection references. One potential orphan/alternate input `Edit Fields` is unreachable from the only recorded `TEMP Caller Test Trigger`; recheck current live graph before deciding to connect/remove it. Groq models are AI subnodes, not ordinary flow-orphans. Last newer main draft read (2026-10-23) was 72 nodes and inactive/unpublished, but current edge graph cannot be re-read because n8n calls fail.
+- Product Indexer last read-back: active 13 nodes / 12 edges and draft 15 nodes / 14 edges, both with two weakly connected components. The manual component `When clicking Execute workflow → HTTP Request (create products collection) → Get row(s) in sheet` ends after the product sheet reader; it is not connected to embedding/upsert. A direct wire to the shared Loader is unsafe; a separate trusted ingestion-preparation route is needed.
+- Known related routes: Product Lookup `Sos2bwKzNFh1Bnoq` and Service Lookup `gONgzHHGqdCHDDge` feed Product Indexer search webhooks; inactive Service Indexer `mEad1xwhDxR63Mmg` shares the generic UUID path; T-420 candidate `43exUcsOdxr8DDYT` is structurally connected in snapshot but lacks a bound Header Auth credential. Current list is incomplete because instance-wide n8n search/details calls fail internally.
+- **No tests/executions** are authorized until graph layout/connections are organized. No live workflow mutation was made due stale-read risk.
+
 ## Current objective — structure-only release preparation (2026-10-28)
 
 The user explicitly paused system testing. The current work is to make all in-scope workflows/nodes orderly and structurally connected, then report the remaining issues so the user can decide whether to publish. Do not run tests, activate/publish workflows, or perform external I/O in this phase.
