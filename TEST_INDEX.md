@@ -1,3 +1,23 @@
+## T-425 — Gate 12 residual adapter contract (PASS_SCOPED_GATE12_FILTER_FIELD_MODE_CONTRACT; 2026-10-29)
+
+- Execution 3442: **6/6 cases, 38/38 assertions PASS** in isolated inactive/unpublished candidate `WHLi4aZI5QEXSdSx`, 4 Manual Trigger/Code nodes, no credentials/I/O.
+- Added scoped contracts: unknown filter alias rejected with no decoy records/broadening; known alias `status → Status` maps exactly; partial record preserves Name and marks only Owner missing; complete control remains success; missing and invalid `mode=search` reject before returning records. `mode=index` remains covered by existing T-387 and was not repeated.
+- Contract-only synthetic source/config. B1/B4/B5 real non-Product/Service source cases remain BLOCKED, B9 locale-digit/near-match remains OPEN; R-278 remains BLOCKED.
+- Spec: [78](phase-specification/78_T425_GATE12_RESIDUAL_ADAPTER_CONTRACT_2026-10-29.md); execution [3442](backups/t425_gate12_residual_contract_execution3442_2026-10-29.json); candidate snapshot [graph](backups/t425_gate12_residual_candidate_graph_2026-10-29.json).
+
+## T-424 — Gate 10 unsupported booking claim Guard (PASS_SCOPED_G10_A3_BOOKING_CLAIM_GUARD; 2026-10-29)
+
+- Executions 3440/3441: **2/2 cases, 13/13 assertions PASS** in inactive/unpublished candidate `2dGgZEQ6xxV05s5k`, 8 Manual Trigger/Code nodes. It used the exact current 87,261-character draft Guard copied into an isolated candidate, no external I/O.
+- Negative: synthetic “رزرو ... با موفقیت ثبت شد” with booking capability disabled was replaced with source-limited capacity + clear no-booking disclosure; booking was removed from covered and marked unresolved; answer `partial`, Guard `review_required`. Positive: supported Availability-only answer stayed `complete / passed` with row source evidence and no irrelevant booking disclaimer.
+- No actual booking action, real sender, LLM, source connector, or main-workflow run. Gate 10 A4 remains unverified/out of scope until an approved booking operation exists; Gate 10 remains PARTIAL.
+- Spec: [77](phase-specification/77_T424_GATE10_BOOKING_CLAIM_GUARD_2026-10-29.md); results [3440/3441](backups/t424_gate10_booking_claim_results_2026-10-29.json); candidate snapshot [graph](backups/t424_gate10_booking_candidate_graph_2026-10-29.json).
+
+## Gate 10 / Gate 12 residual crosswalk (2026-10-29)
+
+- [Residual evidence map 79](phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md) reconciles existing T-380/T-382–T-386 and T-334–T-339 evidence with T-424; and T-387 with T-425. Gate 10 remains PARTIAL (A4 not approved/configured, A5 has residual combinations). Gate 12 B3/B8/B10 are PASS_SCOPED contract-only; B1/B4/B5 blocked on approved real source, B9 remains open; R-278 BLOCKED.
+
+---
+
 ## T-423 — Raw Planner Request-Part Normalization and Lineage (PASS_SCOPED_N8N_RAW_PLANNER_NORMALIZATION_AND_LINEAGE; 2026-10-29)
 
 - Execution 3439: 14/14 existing T-419 Persian fixture-shaped cases and 280/280 assertions PASS.
