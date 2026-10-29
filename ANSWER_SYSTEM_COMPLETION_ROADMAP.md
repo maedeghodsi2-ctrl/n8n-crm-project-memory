@@ -1,3 +1,11 @@
+## Latest gate evidence checkpoint — T-424/T-425 and residual crosswalk (2026-10-29)
+
+- T-424: 2/2 Gate 10 A3 cases and 13/13 assertions PASS using an isolated copy of the exact current draft Response Guard. No booking action or real sender was used; A4 remains open/not-in-scope pending approved capability/action.
+- T-425: 6/6 Gate 12 contract cases and 38/38 assertions PASS for unknown filter fail-closed, exact configured alias, partial-vs-complete source fields, and missing/invalid mode. T-387's earlier `mode=index` rejection was not repeated.
+- Evidence crosswalk: [phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md](phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md). Gate 10 remains PARTIAL. Gate 12 real-source R-278 remains BLOCKED; B9 remains open.
+- Continue P3 memory/state rollover; reuse T-388/T-390/T-391 and target uncovered assertions only. No main workflow or Product Indexer was changed or executed.
+
+---
 ## Owner-priority override — current execution order (2026-10-29)
 
 Read [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) before following older execution-order paragraphs in this historical roadmap. Owner-confirmed order is P1 request-part integration; P2 remaining unique Gate 10/Gate 12 acceptance gaps; P3 customer memory/state rollover; P4 owner-run Gemini source/schema/identity reconciliation after P1–P3; P5 other dependent tasks (R-276, real-source R-278, multi-business scoping, persistence integration, consolidated regression/release package).
