@@ -1,3 +1,10 @@
+## Current owner-prioritized work queue (2026-10-29)
+
+Use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) as the authoritative, owner-confirmed order of current tasks. It supersedes historical roadmap action ordering when conflicting. Current focus: request-part integration → unique Gate 10/12 tests → customer memory/state rollover → owner-run Gemini physical source/schema mapping → remaining dependent Phase 1 tasks. Security hardening, overall CRM graph completion and actual message receive/send work are deferred by the owner.
+
+
+---
+
 # n8n CRM — Project Memory
 
 این مخزن حافظهٔ پایدار و مشترک پروژه است تا هر چت، حتی اگر چت قبلی در دسترس نباشد، مسیر را پیدا کند و دقیقاً از checkpoint بعدی ادامه دهد. **مدیر مرکزی لازم نیست**؛ کاربر چت‌ها را به‌صورت ترتیبی استفاده می‌کند و هر چت باید وضعیت ذخیره‌شده را بخواند، کار را انجام دهد و آن را به‌روز کند.
