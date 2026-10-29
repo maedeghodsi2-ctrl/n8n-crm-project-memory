@@ -1,3 +1,10 @@
+## Latest structure preparation output — Indexer target graph mapped, live edits still blocked (2026-10-28)
+
+- Created [PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md](PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md) with a route-by-route wiring proposal; it deliberately does not change workflows.
+- The target graph separates Product Search, Service Search, trusted manual product ingestion and the unresolved generic UUID endpoint. It avoids a direct Sheets-reader → shared-Loader wire and keeps search routes away from Qdrant upsert.
+- The latest n8n read-only call for candidate T-417 also failed internally. Current live graph state cannot be re-read, so no workflow connection or node layout changes were applied.
+- **No tests/executions** under the user's current instruction. The next action is read-only graph inventory once access returns, followed by reviewed draft-only structural edits and saved-state diff; then a blocker report for the user's publication decision.
+
 ## Structure-audit checkpoint — main graph snapshot and workflow inventory findings (2026-10-28)
 
 - Saved-snapshot audit report: [WORKFLOW_GRAPH_AUDIT_2026-10-28.md](WORKFLOW_GRAPH_AUDIT_2026-10-28.md).
