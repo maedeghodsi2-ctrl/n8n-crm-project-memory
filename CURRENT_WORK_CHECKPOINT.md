@@ -1,10 +1,12 @@
-## Latest checkpoint — pause P4 schema work pending read-only Gemini inventory (2026-10-29)
+## Latest checkpoint — supplied inventory reconciled; narrow P4 remains (2026-10-29)
 
-- Google Drive connector is disabled by admin here; direct Gemini sync was not possible. Do not claim otherwise.
-- Created [read-only Gemini spreadsheet inventory prompt](GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md). It requires a one-pass inventory in Gemini, no spreadsheet/tab/cell changes and no new report sheets; reconciles historical tab counts 15 / 33 / 35.
-- No deletions or edits to the user's spreadsheet were made. Protect six original tabs: `CRM_Final`, `Customer_State`, `product`, `Services`, `Business_Config_Master`, `Business Profile`.
-- Next: get current Gemini inventory, cross-check against source-of-truth docs 43/46 and read-only n8n references, then produce per-tab keep/test/archive-review recommendations. Never label a tab safe to delete without checking n8n use.
+- The owner supplied a 35-CSV export inventory: 6 originals + 9 TEST + 5 Adapter V1 + 13 V2 candidate fixtures + 2 V2 report/reference exports.
+- The count is reconciled for the exported CSV set, not independently verified for the live Google Spreadsheet; no live File ID or URL was included.
+- Do not delete, archive, rename or migrate any sheet. Protect the six originals and retain test/schema/reference assets.
+- Customer_State physical mapping remains blocked: the duplicate-column script assumes positions and compares only one data row; the reported Memory_Version position AD contained service text.
+- See [spec 82](phase-specification/82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md). No further broad inventory round; continue with source/identity crosswalk using existing docs 42/43/46.
 
+---
 ---
 ## Latest checkpoint — T-426 accepted; P3 scoped evidence mapped; P4 owner schema stage next (2026-10-29)
 
