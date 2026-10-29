@@ -1,3 +1,11 @@
+## Current next action — continue from successful Product Indexer webhook ingestion (2026-10-29)
+
+- **Current Product Indexer source contract supersedes older manual/Sheet-reader plans.** User-provided saved plan/code confirms Apps Script On Edit pushes the complete changed product row to the existing UUID webhook. Keep the existing input and do not use native Google Sheets Trigger, watched columns, polling, Manual Trigger, or Get row(s) in sheet for change events.
+- Published Product Indexer workflow `HWl3w4iMas70Owsq` is active on version `9c2e7a59-cdc4-4436-a174-5b5c33d69055` (13 nodes). Backup: `backups/product_indexer_published_2026-10-29_9c2e7a59.json`.
+- Execution 3437 passed the real Apps Script → webhook → validation → loader → Gemini embedding → merge → index switch → Qdrant upsert route. Qdrant returned `ok/acknowledged` with operation_id 53. No extra run needed at this checkpoint.
+
+---
+
 ## اقدام بعدی — فقط مرتب‌سازی workflowها؛ تست‌ها متوقف تا زمان تکمیل ساختار (2026-10-28)
 
 
