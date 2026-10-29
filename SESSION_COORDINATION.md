@@ -1,3 +1,13 @@
+## Current owner-confirmed priorities — 2026-10-29
+
+- Before continuing, read [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md). It is the current authority for scope/ordering and supersedes historical NEXT_ACTION notes when they conflict.
+- Active work order: P1 integrate request-part lineage to Writer/Guard in an isolated synthetic candidate; P2 finish unique Gate 10/12 acceptance gaps; P3 finish customer memory/context/state-rollover contract tests; only afterward does the owner plan to reconcile physical Sheet schema/identity with Gemini.
+- Keep Product Indexer active at published version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; execution 3437 was successful, Qdrant acknowledged operation_id 53. Backup `backups/product_indexer_published_2026-10-29_9c2e7a59.json`.
+- Current work explicitly excludes security hardening and general CRM graph/message receive/send completion. Use no-I/O/synthetic candidates for answer contract and memory work; no real sender or physical Sheet/CRM persistence writes.
+- Token scope is lightweight: keep the 5 completed-exchange baseline; per-agent projections must fit configured context/output limits. No broad performance benchmark unless an actual limit/quota issue is reproduced.
+
+---
+
 ## Current bounded operation — T-404 PASS; retrieval-status consumer crosswalk next (2026-10-26)
 
 - T-401 / Execution 3269: 14/14 cases, 38/38 assertions PASS.
