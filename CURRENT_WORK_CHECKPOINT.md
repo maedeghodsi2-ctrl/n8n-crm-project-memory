@@ -1,3 +1,12 @@
+## Latest checkpoint — T-426 accepted; P3 scoped evidence mapped; P4 owner schema stage next (2026-10-29)
+
+- T-426 accepted execution 3444: 9/9 scenarios, 49/49 assertions PASS. Execution 3443 is an excluded first-draft failure, retained transparently.
+- T-423 through T-426 contract results are archived; crosswalks 79 (Gate 10/12) and 81 (Group C C1–C12) exist.
+- C1–C12 each have some scoped evidence in T-388/T-390/T-391/T-426, but there is no complete live main workflow or physical state-writeback PASS.
+- Gate 10 PARTIAL; R-278 real-source adapter BLOCKED; Gate 12 B9 open. Owner-managed Gemini physical-source/schema/identity reconciliation is the next dependency.
+- No main workflow/Product Indexer activation/run or live data/message action occurred.
+
+---
 ## Latest checkpoint — Gate 10/12 residual tests archived; P3 memory/state next (2026-10-29)
 
 - T-424: 2/2 cases, 13/13 assertions PASS; unsupported-booking claim removed with explicit no-booking disclosure; availability-only response retained. Exact current Guard only copied into isolated no-I/O candidate.
