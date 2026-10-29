@@ -1,3 +1,13 @@
+## Latest checkpoint — Product Indexer webhook route restored, tested, and backed up (2026-10-29)
+
+- **Published Product Indexer backup completed (2026-10-29).** Workflow `HWl3w4iMas70Owsq` remains active, published version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`, 13 nodes. Sanitized graph snapshot: `backups/product_indexer_published_2026-10-29_9c2e7a59.json`.
+- The user-provided original plan/code is the source of truth for ingestion input: Google Sheet `On Edit` → Apps Script sends the full changed product row → Tailscale Funnel → the original n8n POST Webhook path `041989bd-549c-4673-a845-88b9c12f4a87` → validation/normalization → product text/embedding → Qdrant upsert. Do not add a native Google Sheets Trigger, watched columns, polling, Manual Trigger, or a Sheet reader to the event-based update path.
+- Successful real webhook execution `3437` (2026-10-29 03:13:10–03:13:35 UTC): Product_ID `1001`, Price `1400000`, Inventory `15`; validation, Loader, Gemini embedding (3072 dimensions), Merge, Switch and Qdrant1 all succeeded; Qdrant returned `status=ok`, `result.status=acknowledged`, operation_id `53`.
+- No new execution was run for backup. Snapshot is sanitized; credentials/secrets may be omitted/redacted and the JSON is a recovery reference, not a guaranteed direct-import export.
+- Keep the Product Indexer active as the user requested. Do not publish another version or execute extra tests without need.
+
+---
+
 ## Latest structure preparation output — Indexer target graph mapped, live edits still blocked (2026-10-28)
 
 - Created [PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md](PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md) with a route-by-route wiring proposal; it deliberately does not change workflows.
