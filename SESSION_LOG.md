@@ -3832,3 +3832,13 @@ Product Indexer review:
 - Re-attempted read-only n8n readback for T-417, T-417 executions and main `bale_crm 2`; all three calls returned `UNAVAILABLE / Connection failed`. No accepted T-417 execution ID was available, so its post-attempt state remains unverified and must be inspected before retrying.
 - Main workflow was not deliberately mutated/published. No live webhook, Qdrant, Sheet/CRM write or production send occurred in this continuation.
 - Next: restore read-only n8n observability, inspect T-417 history first, then verify the candidate's post-attempt state before any test retry; port T-418 into isolated n8n and execute T-419 fixtures only under no-I/O/provider-approved conditions.
+
+
+## Continuation session — user requested structure-only release preparation (2026-10-28)
+
+- User explicitly said not to test the system now; they want node connections and workflows organized first, then a report of remaining issues so they can decide whether to publish.
+- Stopped workflow execution/testing plans. No workflows were run or published after this instruction.
+- Created `WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md` with scope, completion criteria and graph-audit sequence.
+- Last successful Product Indexer graph inspection found the manual path `Manual Trigger → HTTP Request (create products collection) → Get row(s) in sheet` disconnected from the embedding/loader/upsert path. A direct edge is not safe: the current draft requires explicit mode and the shared loader also accepts webhook input. Plan a separate trusted ingestion-preparation route and keep search routes unable to reach upsert.
+- Repeated read-only n8n details/search calls now fail internally. No workflow was mutated using stale snapshots. Main `bale_crm 2` remains at last known inactive/unpublished version; Product Indexer active/draft divergence remains unresolved.
+- Next: restore fresh read-only graph access; inventory all in-scope workflows; static-audit every node/edge/call reference; make only unambiguous draft structural corrections; read back and diff; then report blockers, without further tests, activation or publication.
