@@ -3861,3 +3861,18 @@ Product Indexer review:
 - Manual product ingestion path: Manual Trigger → collection setup → product Sheet read → a new trusted explicit ingestion-preparation node → Loader/embedding/Merge → Switch index output → upsert. This is a plan only, not implemented.
 - The generic UUID Webhook must not remain a direct Loader bypass while its owner/source/auth contract is unknown and it overlaps the inactive Service Indexer path. Keep it blocked/isolated until the owner and unique route are confirmed.
 - n8n `get_workflow_details` still fails internally; no node was connected, renamed, removed or moved. The user has paused tests, so no test or workflow execution was performed. See [static graph audit](WORKFLOW_GRAPH_AUDIT_2026-10-28.md).
+
+
+## 2026-10-29 — Owner priorities reordered for request parts, acceptance gates and customer memory
+
+- Recorded date: 2026-10-29 (exact logging hour not independently checked).
+- Evidence types: USER_PROVIDED for scope decisions; LIVE_VERIFIED for current workflow read-back; EXECUTION_VERIFIED for Product Indexer execution 3437.
+- Owner decision: current order is P1 multi-part/request-part lineage integration; P2 remaining unique Gate 10/Gate 12 acceptance checks; P3 customer memory and state rollover. After P1–P3, the owner will handle physical Sheet/source-schema and identity reconciliation with Gemini.
+- Explicitly deferred by owner for the current queue: Indexer/Webhook security hardening, general CRM graph completion and message receive/send implementation. These are deferred, not resolved.
+- Token policy: no broad token-cost/latency optimization project now. Keep per-agent prompt/context/output within configured limits, use the accepted 5-completed-exchange baseline, avoid globally increasing every agent to 10 turns, and react only to reproduced caps/quota or evidence-backed projection problems.
+- Existing evidence reused, not re-run: T-419 contract plus 14 Persian fixtures (planned/unexecuted); T-421 PASS 22/22 and 80/80; T-422 PASS 27/27 and 124/124; T-388 structural 5/10-window evidence; T-389 partial LLM context finding; T-390 scoped actual-LLM recent-reference case.
+- Created `OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md` with P1–P5 queue, dependent task IDs, completion criteria, token boundaries and deferrals. Added links/override notes to CURRENT_STATE.md, NEXT_ACTION.md, CURRENT_WORK_CHECKPOINT.md, SESSION_COORDINATION.md, README.md, ANSWER_SYSTEM_COMPLETION_ROADMAP.md, PROJECT_TASK_ROADMAP.md and PROJECT_TASK_TRACKER.md.
+- Product Indexer baseline retained: active/published version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; execution 3437 succeeded through Qdrant acknowledgement operation_id 53; backup `backups/product_indexer_published_2026-10-29_9c2e7a59.json`. Owner says the Sheet row mismatch is corrected.
+- Main `bale_crm 2` was last read on 2026-10-29 as 72 nodes, inactive/unpublished, activeVersionId=null; Response Guard has no outgoing connection. Owner handles general CRM graph completion.
+- No workflow execution, new test, live message, or business-data write occurred during this planning/documentation update.
+- Next bounded task: P1 only — inspect the current answer-node contracts on a fresh read and prepare the request-part/Planner→Writer→Guard integration as an isolated synthetic no-I/O candidate. Do not alter unrelated paths or repeat accepted PASS tests.
