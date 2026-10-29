@@ -21,25 +21,29 @@
 
 ## Ordered queue
 
-### P1 — Integrate request-part lineage into the answer contract
+### P1 — Request-part lineage candidate stage: T-423 PASS_SCOPED; main integration remains open
 
-**Task links:** `ANS-006`; T-419 design/fixture contract; T-421/T-422 schema and projection candidates; `ANS-001`, `ANS-003`, `ANS-004` where needed.
+Task links: ANS-006; T-419 design/fixtures; T-421/T-422; ANS-001, ANS-003, ANS-004 where needed.
 
-**Evidence already available (do not repeat unchanged):**
-- T-419: 14 Persian synthetic fixture cases and an integration contract exist, but remain `PLANNED_NOT_EXECUTED`.
-- T-421: isolated n8n projection/Guard contract, 22/22 cases and 80/80 assertions, scoped synthetic PASS.
-- T-422: isolated Planner/Task/Guard-shaped contract, 27/27 cases and 124/124 assertions, scoped synthetic PASS.
-- These passes prove deterministic candidate plumbing, not the current main workflow or actual LLM semantic extraction.
+Evidence reused / new result:
+- T-419 supplies 14 Persian fixtures; this is a fixture/contract source, not an actual LLM run.
+- T-421: 22/22 cases and 80/80 assertions; T-422: 27/27 cases and 124/124 assertions. Do not repeat unchanged.
+- T-423 / Execution 3439: 14/14 fixture-shaped cases and 280/280 assertions PASS in independent candidate CcbkJxqFMavCLYTB, version 384d74ca-2a0e-426b-b472-07f118c5c98a, inactive/unpublished, 12 Code/Manual Trigger nodes, no credentials/I/O. Spec 76; execution JSON and graph snapshot are archived in phase-specification/ and backups/.
 
-**Next bounded work:**
-1. Read the live answer-node prompts/projections needed for the current contract only; use fresh read-back before edits.
-2. Build or update an isolated candidate using the existing 14 T-419 fixtures and actual-shaped Planner/Task outputs. Keep main send paths and live business callers out of the candidate.
-3. Preserve `request_assignment_id` and each `request_part_id` through Planner → Task Generator → dependency/final-task projection → Knowledge Builder/Answer Context → Writer → Guard.
-4. Split different entities into separate tasks even when they are in the same domain. Map a requested fact only when the existing approved field/alias contract supports it. Unknown/unsupported mappings remain explicit `unresolved`; do not invent field keys or evidence.
-5. Keep supported sub-answers when another part is unresolved; require exact evidence/provenance for supported claims; ensure no missing/empty/error part becomes a negative fact or is silently marked covered.
-6. Use synthetic/no-I/O fixtures first. Actual LLM semantic checks may use synthetic messages only and must stay within configured model token caps. Do not run the live parent, product/service HTTP callers, sender, Google Sheets, or Qdrant to verify this contract.
+What T-423 established:
+- Deterministic local assignment/part IDs are created from synthetic Planner-shaped proposals.
+- Only the narrow candidate registry keys are mapped; unknown warranty/quality facts and ambiguous references stay unresolved and do not create retrieval links.
+- Different same-domain entities have distinct tasks; optional-but-requested stays user-requested; true enrichment is explicitly unlinked.
+- Part IDs/order survive Dependency → Final Tasks → Knowledge Builder → Answer Context → Planning → Writer/Guard-shaped projection; supported facts must carry source-field provenance.
+- Valid-empty is not out-of-stock; retrieval failure keeps its failure kind and error code.
 
-**Done when:** the 14 fixture cases are artifact-reviewed and any genuinely new cases pass through the candidate; assignment/part IDs and ordering survive to Guard; supported versus unresolved parts and evidence are correct; read-back confirms no live main path changed. Then update TEST_INDEX and all checkpoints with exact evidence and limitations.
+Still open — do not mark P1 as a live/main PASS:
+- Current live Planner prompt does not require a fact-level requested_parts[] output.
+- Current live Task Generator says exactly one task per selected domain, conflicting with separate tasks for independent same-domain entities.
+- Current main Build Final Tasks flow does not yet preserve an approved full request-part ledger through downstream nodes.
+- T-423 did not call an LLM and did not touch the main workflow. Candidate aliases Price, Inventory, Duration and Availability are synthetic fixtures, not owner-approved physical Google Sheets mappings. Main-graph implementation requires a later explicitly authorized stage and fresh read-back.
+
+Candidate-stage done: archived the deterministic normalization/lineage candidate with complete PASS evidence and limitations. Proceed to P2 acceptance-evidence mapping now; retain actual LLM/main integration as open.
 
 ### P2 — Finish the remaining acceptance gates, especially Gate 10 and Gate 12
 
