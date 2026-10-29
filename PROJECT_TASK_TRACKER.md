@@ -1,3 +1,10 @@
+## Current owner-priority override (2026-10-29)
+
+Current order is defined in [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md). This override supersedes old 'next task' paragraphs below when conflicting: P1 request-part integration; P2 remaining Gate 10/12 tests; P3 customer memory/state rollover; P4 owner-run Gemini physical source/schema/identity reconciliation after P1–P3; P5 remaining task dependencies such as R-276, R-278 after approved source, multi-business scoping, persistence integration, QA/regression and release packaging.
+Owner has deferred security hardening, general CRM graph completion, and message receive/send work. Existing tests/snapshots remain historical evidence and must not be presented as current runtime state without read-back.
+
+---
+
 ## Blocker — T-380 post-T-379 regression preflight could not verify live n8n (2026-10-16)
 
 - **T-380 status: NOT STARTED.** In this continuation, read-only n8n workflow reads/searches failed at the tool layer; no fresh live workflow readback was obtained. No n8n mutation, staging, execution, or publication command was issued here. Do not count T-380 as tested.
