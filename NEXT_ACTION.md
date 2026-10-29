@@ -1,16 +1,21 @@
-## Next action — T-423 candidate archived; start Gate 10/12 residual audit (2026-10-29)
+## Next action — Gate 10/12 residual audit archived; proceed to P3 memory/state rollover (2026-10-29)
 
-The T-423 isolated candidate is archived: execution 3439 passed all 14 existing T-419 scenarios and 280 assertions. This closes the candidate-harness run for the current bounded pass; it does not close main-graph integration, live Planner extraction, or production readiness.
+T-424 and T-425 residual tests and the Gate 10/12 evidence crosswalk are archived. T-424 passed 2/2 cases and 13/13 assertions against an isolated copy of the exact current draft Response Guard. T-425 passed 6/6 contract cases and 38/38 assertions. Do not repeat unchanged prior evidence.
 
-Next work is P2 evidence mapping only:
-1. Map accepted T-382–T-386 results to exact Gate 10 assertions and exclude already-covered cases.
-2. List genuinely uncovered combinations: explicit vs missing service Availability; Duration when Availability is absent; independent Price/currency/Inventory/Duration; valid-empty vs retrieval error; partial records; selected-row attribution; no borrowing between rows; unsupported booking/capability claims where in scope.
-3. Review Gate 12 contract evidence against unsupported domains, alias/filter non-broadening, source error vs valid-empty and exact configured mappings. Keep real-source R-278 BLOCKED until the owner's later Gemini/source-schema stage.
-4. Add new tests only for uncovered assertions, using synthetic inputs and no I/O. Then continue to P3 memory/state rollover.
+### Gate outcome
+- Gate 10 remains PARTIAL: A1/A2 reuse T-380/T-382–T-386 scoped row-level evidence; A3 now has T-424 scoped coverage; A4 remains open/not-in-scope until a real booking action is expressly approved/configured; A5 still has residual Price/currency/Inventory/Duration combinations despite T-334–T-339 and later field-ledger coverage.
+- Gate 12 contract cases B2/B6/B7 reuse T-387. B3/B8/B10 have new scoped evidence in T-425 (B10 `mode=index` was already covered by T-387; T-425 tested missing and invalid mode). B1/B4/B5 remain BLOCKED on an owner-approved real non-Product/Service source/schema; B9 remains open. R-278 is still BLOCKED.
+- Crosswalk: [phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md](phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md). T-424: [spec 77](phase-specification/77_T424_GATE10_BOOKING_CLAIM_GUARD_2026-10-29.md); T-425: [spec 78](phase-specification/78_T425_GATE12_RESIDUAL_ADAPTER_CONTRACT_2026-10-29.md).
 
-The main draft bale_crm 2 (5JoiNHqrA5YFLnYS) remains inactive/unpublished, 72 nodes at the most recent read, and unchanged by T-423. Do not execute it, Product/Service child workflows, messaging paths, Sheets, CRM, Product Indexer or Qdrant. Do not change physical field mappings. The new candidate was reported by n8n as landing in the personal project Eren work; keep it inactive/unpublished.
+### Next task: P3, customer memory/state rollover
+1. Deduplicate existing T-388 structural recent-turn evidence, T-390 actual LLM follow-up/clarification evidence, and T-391 synthetic persistence contract (12/12 cases, 48/48 assertions). Do not replay them unchanged.
+2. Inspect which C5–C12 assertions are not actually covered, especially Memory_Summary/Conversation_Summary provenance and rollover, explicit vs inferred/stale preference, customer/tenant separation, missing-vs-error history, and opt-out/current-intent precedence.
+3. Add or extend only an isolated synthetic no-I/O candidate for genuinely uncovered cases. Mock delivery outcome only; never call a sender or make live persistence writes.
 
-T-423 artifacts: [spec 76](phase-specification/76_T423_RAW_PLANNER_REQUEST_PART_NORMALIZATION_N8N_2026-10-29.md), [execution 3439](backups/t423_raw_planner_normalization_execution3439_2026-10-29.json), [candidate graph](backups/t423_raw_planner_normalization_candidate_graph_2026-10-29.json).
+Keep the five-completed-exchange baseline and current inbound message separate. Do not modify/execute `bale_crm 2`, run Product/Service child callers, or touch Product Indexer, real messages, Sheets, CRM, Qdrant, physical column mappings, or deferred security scope.
+
+Artifacts are archived in `phase-specification/77`, `78`, `79` and corresponding `backups/t424_*`, `backups/t425_*` files.
+
 
 ---
 
