@@ -110,3 +110,15 @@ This is a proposed crosswalk, not a data-store implementation or release approva
 - پیشنهاد منبع حقیقت همچنان موجودیت‌به‌موجودیت است؛ انتقال یک‌باره به V2 صریحاً رد می‌شود چون V2 synthetic test data است.
 
 مرجع ترکیبی تفسیر و پنج توصیه: [46 — Gemini one-pass audit interpretation](46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md).
+
+
+## 8. Reconciliation of the supplied CSV export report — 2026-10-29
+
+**Evidence label: OWNER-SUPPLIED-CODE-OUTPUT**, detailed in [spec 82](82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md).
+
+- The supplied local-file script listed 35 CSV exports: 6 original tabs, 9 TEST fixtures, 5 Adapter V1 fixtures, 13 V2 candidate fixtures and 2 V2 report/reference exports. This reconciles the historical count of 15/33/35 for the supplied export set.
+- The script did not query Google Sheets, provide the live Spreadsheet File ID/URL, or inspect the sheet list in the adjacent CRM_Test_Data_Pack_V2.xlsx. Therefore, the live workbook's exact current tab count is not independently verified here.
+- Current cleanup decision: protect the six originals and retain TEST/V2/Adapter/reference exports. No sheet/tab is evidenced safe to delete or archive at this stage. No further broad Gemini inventory is required for this decision.
+- The latest duplicate-header comparison is not physical-schema acceptance: it uses hard-coded positions and values from one Customer_State data row; it does not validate every header at those positions or calculate all-row equality/null statistics. In particular, the value shown at AD for the reported Memory_Version group is service text. Preserve the original sheet and keep DATA-008 physical mapping blocked until the ordered header/field alignment is established.
+- This additional report does not resolve source ownership, freshness, multi-business scoping or canonical identity. The graph findings in document 42 still apply: Business_Config_Master selection and Customer_State/CRM history lookups were not shown to use a complete trusted Business_ID + canonical Customer_ID scope. Do not implement physical writes or migrations from the inventory report alone.
+
