@@ -16,7 +16,7 @@
 1. Do **not** spend current work on Indexer/Webhook security review or security hardening. These are deferred by owner scope, **not marked resolved**.
 2. Do **not** take over general CRM completion or message receiving/sending. The owner will handle that part, and delivery integrations are a later stage after the response system is ready.
 3. The immediate engineering priorities are: **(P1) request-part / multi-part answer contract integration; (P2) remaining answer acceptance tests, especially Gate 10 and Gate 12; (P3) customer memory and state rollover.**
-4. Physical Google Sheets/source-schema reconciliation using Gemini is intentionally deferred until after the current P1–P3 problems. The owner will perform that work with Gemini later. Keep the physical mapping open; do not guess column positions or claim it is complete.
+4. P1–P3 candidate-contract work is complete for this bounded pass. The owner has supplied a 35-CSV export inventory; use spec 82 and do not repeat broad Gemini inventory. Export counts are reconciled, but live Spreadsheet identity/tab count and exact Customer_State header semantics remain unverified. Keep physical mappings open.
 5. Token work should be pragmatic for now: ensure each agent stays within its own input/output/context limits; do not start a broad token-cost/latency optimization project unless a real cap/quota failure or an evidence-backed prompt problem requires it. Keep the existing 5-completed-exchange baseline; do not feed 10 turns to every agent by default.
 
 ## Ordered queue
@@ -82,19 +82,17 @@ Candidate-stage done: archived the deterministic normalization/lineage candidate
 
 **After P3:** proceed to the owner-led P4 Gemini reconciliation. Do not implement real physical writes or guess mappings before approved tab/column/identity crosswalk. Keep the five completed exchanges as baseline plus separate current inbound; no global increase to ten turns.
 
-### P4 — Fresh Gemini inventory first; physical source/schema reconciliation remains owner-led
+### P4 — Inventory reconciled; finish the narrow physical schema/identity contract
 
-The prior Gemini rounds did not settle the schema and reportedly created many candidate sheets/tabs. Do **not** start another schema rewrite and do **not** create new Sheets to hold reports.
+Use the returned report in [spec 82](phase-specification/82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md). Do not launch another broad Gemini inventory round.
 
-Direct Gemini/Google Drive connector availability in this ChatGPT session is blocked (`DISABLED_BY_ADMIN` / `NOT_AVAILABLE`), so a live sync cannot be claimed here. The owner should run the saved [read-only inventory prompt](GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md) once in the existing Gemini session with Google Sheets access.
+- The supplied export set contains 35 CSVs: 6 originals, 9 TEST fixtures, 5 Adapter V1 fixtures, 13 V2 candidates and 2 V2 report/reference tabs.
+- This is not an independent live Google Sheets read: File ID/URL/current tab count are not in the output, and the listed local workbook CRM_Test_Data_Pack_V2.xlsx was not inspected.
+- Do not delete, archive, rename, move, hide, clear or migrate any sheet/tab. Retain all test/schema/reference assets; none is evidenced safe to remove.
+- The duplicate-header comparison uses assumed positions and only the first data row. Customer_State field mapping remains blocked, particularly the reported Memory_Version group at AC/AD/AX where AD showed service text.
+- Use docs 42/43/46 and spec 82 to finish exact field meaning, source ownership, freshness/provenance and stable Business_ID + channel/platform identity to Customer_ID. Do not guess physical mappings or write to live Sheets.
+- If exact ordered headers are strictly needed, do one narrow extraction from the already-exported files; no broad inventory rerun and no new report tab.
 
-Required output from that one pass: current spreadsheet file IDs/URLs and titles; exact per-workbook tab inventory and dimensions; header positions/duplicates; classification of original versus synthetic V2/TEST/Adapter/report tabs; reconciliation of historical 15/33/35 tab counts; review-only cleanup table with `NEEDS_N8N_REFERENCE_CHECK` whenever n8n use cannot be determined from Sheets.
-
-**Protected original tabs:** `CRM_Final`, `Customer_State`, `product`, `Services`, `Business_Config_Master`, `Business Profile`. GitHub/n8n read-only evidence specifically names `Bale_CRM_Test / Business_Config_Master`, `Customer_State`, and `CRM_Final`; product/Services are catalog/source-related; Business Profile is legacy/unclear but original. Duplicate `Customer_State` headers must not be renamed/deleted based on guesses.
-
-Until the fresh audit and reference cross-check are reconciled: no new sheets/tabs, no edit/rename/move/clear, no deletes and no migration. V2, TEST, Adapter V1 and report tabs are not automatically garbage; V2 candidate schemas are not operational truth. Matching headers do not prove matching rows.
-
-Only after the report returns, compare exact file IDs and tabs against [42 workflow/source findings](phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md), [43 source-of-truth crosswalk](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md), and [46 Gemini audit interpretation](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md). Then present per-item keep / keep-test / archive-review / unknown recommendations. Archive/delete is never automatic and requires owner approval.
 
 ### P5 — Additional required Phase 1 work after P1–P4
 
