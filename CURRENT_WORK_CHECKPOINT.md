@@ -1,3 +1,12 @@
+## Latest checkpoint — Gate 10/12 residual tests archived; P3 memory/state next (2026-10-29)
+
+- T-424: 2/2 cases, 13/13 assertions PASS; unsupported-booking claim removed with explicit no-booking disclosure; availability-only response retained. Exact current Guard only copied into isolated no-I/O candidate.
+- T-425: 6/6 cases, 38/38 assertions PASS; unknown filter fail-closed, exact alias mapping, partial vs complete fields, missing/invalid search mode rejected. Contract-only synthetic tests.
+- Gate 10 remains PARTIAL, with A4 unapproved/out of scope and A5 remaining unique field combinations. Gate 12 B3/B8/B10 have scoped synthetic contract coverage; B1/B4/B5 blocked on real approved source/schema and B9 open; R-278 remains BLOCKED.
+- Residual crosswalk: [79](phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md). Detailed evidence: [77](phase-specification/77_T424_GATE10_BOOKING_CLAIM_GUARD_2026-10-29.md), [78](phase-specification/78_T425_GATE12_RESIDUAL_ADAPTER_CONTRACT_2026-10-29.md).
+- Next: P3 memory/state rollover. Reuse T-388/T-390/T-391 and test only uncovered assertions using synthetic no-I/O. Main workflow and Product Indexer remain untouched.
+
+---
 ## Latest checkpoint — T-423 candidate pass; P2 next (2026-10-29)
 
 - Candidate CcbkJxqFMavCLYTB, execution 3439: 14/14 T-419 cases and 280/280 assertions PASS. Inactive/unpublished, 12 Code/Manual Trigger nodes, no credentials/I/O.
