@@ -1,3 +1,11 @@
+## Latest Group C checkpoint — T-426 accepted and C1–C12 evidence mapped (2026-10-29)
+
+- T-426 accepted execution 3444: **9/9 cases, 49/49 assertions PASS** in an isolated in-memory contract candidate. Initial execution 3443 is excluded because the first test draft omitted the failed-delivery branch; the corrected version was read back and passed as 3444.
+- Group C C1–C12 each have scoped evidence mapped across T-388/T-390/T-391/T-426; see [crosswalk 81](phase-specification/81_GROUP_C_MEMORY_STATE_EVIDENCE_CROSSWALK_2026-10-29.md). This is not an end-to-end or physical write-back PASS.
+- T-426 spec 80: [memory state rollover](phase-specification/80_T426_MEMORY_STATE_ROLLOVER_CONTRACT_2026-10-29.md); accepted execution [3444](backups/t426_memory_state_rollover_execution3444_2026-10-29.json); sanitized candidate [graph](backups/t426_memory_state_rollover_candidate_graph_2026-10-29.json).
+- P4 owner-run Gemini physical source/schema/identity reconciliation is the next dependency; physical persistence, real-source R-278 and main workflow write-back remain deferred until approval. No main workflow/Product Indexer was changed or executed.
+
+---
 ## Latest gate evidence checkpoint — T-424/T-425 and residual crosswalk (2026-10-29)
 
 - T-424: 2/2 Gate 10 A3 cases and 13/13 assertions PASS using an isolated copy of the exact current draft Response Guard. No booking action or real sender was used; A4 remains open/not-in-scope pending approved capability/action.
