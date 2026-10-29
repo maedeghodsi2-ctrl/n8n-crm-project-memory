@@ -1,0 +1,108 @@
+{
+  "snapshot_type": "sanitized_n8n_workflow_readback",
+  "test_id": "T-425",
+  "captured_on": "2026-10-29",
+  "workflow": {
+    "id": "WHLi4aZI5QEXSdSx",
+    "name": "CRM T-425 Gate 12 Residual Adapter Contract — Synthetic No I/O",
+    "versionId": "e575f60c-5fa4-4a00-b262-c2213be8fa3b",
+    "active": false,
+    "activeVersionId": null,
+    "updatedAt": "2026-10-29T04:32:12.631Z",
+    "nodeCount": 4,
+    "nodes": [
+      {
+        "name": "Start T-425 Gate 12 Synthetic Adapter Suite",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {}
+      },
+      {
+        "name": "Build Gate 12 Residual Fixtures",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          224,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nconst base={schema_version:\"1.0\",request_id:\"T425-REQ\",business_id:\"BIZ-SYNTH-T425\",domain:\"policy_catalog\",mode:\"search\",query:\"synthetic policy lookup\",adapter_config:{config_version:\"synthetic-v1\",allowed_domains:[\"policy_catalog\"],filter_aliases:{status:\"Status\",policy_type:\"Policy_Type\"},field_aliases:{name:\"Name\",owner:\"Owner\"},allowed_source_fields:[\"Status\",\"Policy_Type\",\"Name\",\"Owner\"]}};\nconst cases=[\n {...base,test_id:\"G12-B3-UNKNOWN-FILTER\",label:\"Unknown filter alias fails closed\",filters:{site_unknown:\"Helsinki\"},requested_fields:[\"name\"],source_result:{status:\"success\",records:[{record_id:\"SYNTH-POL-DECOY\",fields:{Name:\"decoy\",Status:\"active\"},source_id:\"synthetic\",source_fields:[\"Name\",\"Status\"]}]},expected:{status:\"invalid_request\",error:\"unsupported_filter\",records_count:0,unresolved_count:1,side_effects:false}},\n {...base,test_id:\"G12-B3-KNOWN-FILTER-CONTROL\",label:\"Configured filter alias maps exactly\",filters:{status:\"active\"},requested_fields:[\"name\"],source_result:{status:\"success\",records:[{record_id:\"SYNTH-POL-01\",fields:{Name:\"سیاست نمونه\",Status:\"active\"},source_id:\"synthetic-source\",source_fields:[\"Name\",\"Status\"]}]},expected:{status:\"success\",error:null,records_count:1,record_id:\"SYNTH-POL-01\",normalized_filter_field:\"Status\",side_effects:false}},\n {...base,test_id:\"G12-B8-PARTIAL-RECORD\",label:\"Present field retained, missing field unresolved\",filters:{status:\"active\"},requested_fields:[\"name\",\"owner\"],source_result:{status:\"success\",records:[{record_id:\"SYNTH-POL-02\",fields:{Name:\"سیاست ناقص\",Status:\"active\"},source_id:\"synthetic-source\",source_fields:[\"Name\",\"Status\"]}]},expected:{status:\"partial\",record_id:\"SYNTH-POL-02\",present_field:\"Name\",missing_field:\"Owner\",unresolved_count:1,side_effects:false}},\n {...base,test_id:\"G12-B8-COMPLETE-CONTROL\",label:\"Complete requested fields remain covered\",filters:{status:\"active\"},requested_fields:[\"name\",\"owner\"],source_result:{status:\"success\",records:[{record_id:\"SYNTH-POL-03\",fields:{Name:\"سیاست کامل\",Owner:\"دفتر نمونه\",Status:\"active\"},source_id:\"synthetic-source\",source_fields:[\"Name\",\"Owner\",\"Status\"]}]},expected:{status:\"success\",record_id:\"SYNTH-POL-03\",present_field:\"Owner\",unresolved_count:0,side_effects:false}},\n {...base,test_id:\"G12-B10-MISSING-MODE\",label:\"Missing mode is rejected\",mode:undefined,filters:{status:\"active\"},requested_fields:[\"name\"],source_result:{status:\"success\",records:[{record_id:\"SYNTH-POL-DECOY\",fields:{Name:\"should not pass\"},source_id:\"synthetic-source\",source_fields:[\"Name\"]}]},expected:{status:\"invalid_request\",error:\"search_mode_required\",records_count:0,unresolved_count:1,side_effects:false}},\n {...base,test_id:\"G12-B10-INVALID-MODE\",label:\"Unrecognized mode is rejected\",mode:\"fetch_all\",filters:{status:\"active\"},requested_fields:[\"name\"],source_result:{status:\"success\",records:[{record_id:\"SYNTH-POL-DECOY\",fields:{Name:\"should not pass\"},source_id:\"synthetic-source\",source_fields:[\"Name\"]}]},expected:{status:\"invalid_request\",error:\"search_mode_required\",records_count:0,unresolved_count:1,side_effects:false}}\n];\nreturn cases.map(c=>({json:c}));\n"
+        }
+      },
+      {
+        "name": "Normalize Synthetic Adapter Contract",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          448,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nconst txt=v=>typeof v===\"string\"&&v.trim().length>0;\nreturn $input.all().map(item=>{\n const d=item.json&&typeof item.json===\"object\"?item.json:{},cfg=d.adapter_config&&typeof d.adapter_config===\"object\"?d.adapter_config:{},src=d.source_result&&typeof d.source_result===\"object\"?d.source_result:null,errors=[];\n if(d.schema_version!==\"1.0\")errors.push({code:\"unsupported_schema_version\",field:\"schema_version\"});\n if(!txt(d.request_id))errors.push({code:\"request_id_required\",field:\"request_id\"});\n if(!txt(d.business_id))errors.push({code:\"business_id_required\",field:\"business_id\"});\n if(d.mode!==\"search\")errors.push({code:\"search_mode_required\",field:\"mode\"});\n if(!txt(d.domain))errors.push({code:\"domain_required\",field:\"domain\"});\n if(!txt(d.query))errors.push({code:\"query_required\",field:\"query\"});\n const domains=Array.isArray(cfg.allowed_domains)?cfg.allowed_domains.map(String):[];\n if(txt(d.domain)&&domains.length&&!domains.includes(d.domain))errors.push({code:\"unsupported_domain\",field:\"domain\"});\n if(txt(d.domain)&&!domains.length)errors.push({code:\"domain_config_missing\",field:\"adapter_config.allowed_domains\"});\n const fieldMap=cfg.field_aliases&&typeof cfg.field_aliases===\"object\"?cfg.field_aliases:{};\n const filterMap=cfg.filter_aliases&&typeof cfg.filter_aliases===\"object\"?cfg.filter_aliases:{};\n const allowedFields=new Set(Array.isArray(cfg.allowed_source_fields)?cfg.allowed_source_fields.map(String):[]);\n const normalizedFilters={};const filters=d.filters&&typeof d.filters===\"object\"?d.filters:{};\n for(const [alias,value] of Object.entries(filters)){\n  const target=Object.prototype.hasOwnProperty.call(filterMap,alias)?filterMap[alias]:null;\n  if(!target||typeof target!==\"string\"||!allowedFields.has(target))errors.push({code:\"unsupported_filter\",field:\"filters.\"+alias});\n  else normalizedFilters[target]=value;\n }\n if(src&& ![\"success\",\"empty\",\"error\"].includes(src.status))errors.push({code:\"invalid_source_status\",field:\"source_result.status\"});\n if(src&&src.status===\"success\"&&!Array.isArray(src.records))errors.push({code:\"source_records_must_be_array\",field:\"source_result.records\"});\n const status0=errors.length?(errors.some(e=>e.code===\"unsupported_domain\"||e.code===\"domain_config_missing\")?\"unsupported_domain\":\"invalid_request\"):!src?\"error\":src.status===\"error\"?\"error\":(src.status===\"empty\"||(src.status===\"success\"&&Array.isArray(src.records)&&src.records.length===0))?\"empty\":\"success\";\n let records=[],unresolved=[],requestedSourceFields=(Array.isArray(d.requested_fields)?d.requested_fields:[]).map(key=>Object.prototype.hasOwnProperty.call(fieldMap,key)?fieldMap[key]:key);\n if(status0===\"success\"){\n  records=src.records.map((r,i)=>{\n   const rec=r&&typeof r===\"object\"?r:{},fields=rec.fields&&typeof rec.fields===\"object\"?rec.fields:{};\n   return {record_id:rec.record_id==null?null:String(rec.record_id),fields,source_id:rec.source_id==null?null:String(rec.source_id),source_fields:Array.isArray(rec.source_fields)?rec.source_fields.map(String):Object.keys(fields),retrieval_metadata:rec.retrieval_metadata&&typeof rec.retrieval_metadata===\"object\"?rec.retrieval_metadata:{},result_index:i};\n  });\n  for(const field of requestedSourceFields){\n   if(!allowedFields.has(field)){unresolved.push({request_id:d.request_id,domain:d.domain,request_part:String(field),reason:\"field_mapping_not_configured\"});continue;}\n   const present=records.some(r=>r.fields[field]!==undefined&&r.fields[field]!==null&&String(r.fields[field]).trim()!==\"\");\n   if(!present)unresolved.push({request_id:d.request_id,domain:d.domain,request_part:String(field),reason:\"requested_field_missing_from_source\"});\n  }\n }\n let status=status0;\n if(status0===\"success\"&&unresolved.some(u=>u.reason===\"requested_field_missing_from_source\"||u.reason===\"field_mapping_not_configured\"))status=\"partial\";\n if(status===\"error\")unresolved.push({request_id:d.request_id||null,domain:d.domain||null,reason:\"retrieval_error_or_source_result_missing\"});\n if([\"invalid_request\",\"unsupported_domain\"].includes(status0))unresolved=[{request_id:d.request_id||null,domain:d.domain||null,reason:errors.map(e=>e.code).join(\",\")}];\n return {json:{test_id:d.test_id,label:d.label,expected:d.expected,request_id:d.request_id||null,business_id:d.business_id||null,domain:d.domain||null,mode:d.mode??null,config_version:cfg.config_version||null,status,errors,normalized_filters:normalizedFilters,requested_source_fields:requestedSourceFields,records,unresolved,side_effects:{source_io_performed:false,writes_performed:false,index_mode_used:false},adapter_kind:\"contract_normalizer_no_io\"}};\n});\n"
+        }
+      },
+      {
+        "name": "Verify Gate 12 Residual Assertions",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          672,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "\nconst rows=$input.all().map(i=>i.json||{}),results=rows.map(r=>{\n const e=r.expected||{},c=[];const add=(name,pass,detail=null)=>c.push({name,pass:!!pass,detail});\n add(\"expected_status\",r.status===e.status,{actual:r.status,expected:e.status});\n if(e.error)add(\"expected_error_code\",r.errors.some(x=>x.code===e.error),r.errors);\n else add(\"no_unexpected_validation_error\",r.errors.length===0,r.errors);\n if(e.records_count!==undefined)add(\"expected_record_count\",r.records.length===e.records_count,{actual:r.records.length,expected:e.records_count});\n if(e.record_id)add(\"exact_record_id_preserved\",r.records.length===1&&r.records[0].record_id===e.record_id,r.records.map(x=>x.record_id));\n if(e.normalized_filter_field)add(\"known_filter_alias_maps_exactly\",Object.keys(r.normalized_filters).length===1&&Object.prototype.hasOwnProperty.call(r.normalized_filters,e.normalized_filter_field),r.normalized_filters);\n if(e.present_field)add(\"provided_field_kept_without_invention\",r.records.length===1&&r.records[0].fields[e.present_field]!==undefined,r.records);\n if(e.missing_field)add(\"missing_field_not_fabricated\",r.records.length===1&&!Object.prototype.hasOwnProperty.call(r.records[0].fields,e.missing_field),r.records);\n if(e.unresolved_count!==undefined)add(\"unresolved_count_matches\",r.unresolved.length===e.unresolved_count,r.unresolved);\n if(r.test_id===\"G12-B3-UNKNOWN-FILTER\")add(\"unknown_filter_does_not_broaden_to_decoy_records\",r.records.length===0&&r.status===\"invalid_request\"&&r.errors.some(x=>x.code===\"unsupported_filter\"),{records:r.records,status:r.status,errors:r.errors});\n if(r.test_id===\"G12-B8-PARTIAL-RECORD\")add(\"only_missing_requested_field_is_unresolved\",r.unresolved.length===1&&r.unresolved[0].request_part===\"Owner\"&&r.unresolved[0].reason===\"requested_field_missing_from_source\",r.unresolved);\n if(r.test_id===\"G12-B10-MISSING-MODE\"||r.test_id===\"G12-B10-INVALID-MODE\")add(\"mode_gate_rejects_without_returning_records\",r.status===\"invalid_request\"&&r.records.length===0&&r.errors.some(x=>x.code===\"search_mode_required\"),{status:r.status,records:r.records,errors:r.errors});\n add(\"no_external_io_or_writes\",r.side_effects?.source_io_performed===false&&r.side_effects?.writes_performed===false&&r.side_effects?.index_mode_used===false,r.side_effects);\n return {test_id:r.test_id,label:r.label,passed:c.every(x=>x.pass),checks:c,failures:c.filter(x=>!x.pass),actual:{status:r.status,errors:r.errors,normalized_filters:r.normalized_filters,requested_source_fields:r.requested_source_fields,records:r.records,unresolved:r.unresolved,side_effects:r.side_effects}};\n});\nconst checks=results.flatMap(r=>r.checks.map(c=>({test_id:r.test_id,...c}))),failed=results.filter(r=>!r.passed);\nreturn [{json:{test_id:\"T-425\",status:results.length===6&&failed.length===0?\"PASS_SCOPED_GATE12_FILTER_FIELD_MODE_CONTRACT\":\"FAIL\",cases_total:results.length,cases_passed:results.length-failed.length,cases_failed:failed.length,assertions_total:checks.length,assertions_passed:checks.filter(c=>c.pass).length,assertions_failed:checks.filter(c=>!c.pass).length,failures:failed.map(r=>({test_id:r.test_id,failures:r.failures})),results,limitations:[\"Synthetic adapter contract only; no source connector was called and no real non-Product/Service source exists in this candidate.\",\"Field/filter aliases are test-owned synthetic config, not physical Sheet mappings or an approved production schema.\",\"T-387 mode=index rejection was not re-executed; this candidate covers the distinct missing and other-invalid mode cases.\"]}}];\n"
+        }
+      }
+    ],
+    "connections": {
+      "Start T-425 Gate 12 Synthetic Adapter Suite": {
+        "main": [
+          [
+            {
+              "node": "Build Gate 12 Residual Fixtures",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Gate 12 Residual Fixtures": {
+        "main": [
+          [
+            {
+              "node": "Normalize Synthetic Adapter Contract",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Normalize Synthetic Adapter Contract": {
+        "main": [
+          [
+            {
+              "node": "Verify Gate 12 Residual Assertions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "safety_review": {
+    "credential_nodes": [],
+    "all_nodes_code_or_manual_trigger": true,
+    "no_io": "Candidate has no credential/HTTP/Sheets/CRM/Qdrant/source connector node."
+  }
+}
