@@ -82,11 +82,19 @@ Candidate-stage done: archived the deterministic normalization/lineage candidate
 
 **After P3:** proceed to the owner-led P4 Gemini reconciliation. Do not implement real physical writes or guess mappings before approved tab/column/identity crosswalk. Keep the five completed exchanges as baseline plus separate current inbound; no global increase to ten turns.
 
-### P4 — Owner-run physical source/schema reconciliation using Gemini (deferred)
+### P4 — Fresh Gemini inventory first; physical source/schema reconciliation remains owner-led
 
-**Task links:** `DATA-001`, `DATA-002`, `DATA-006`, `DATA-007`, `DATA-008`, `DATA-010`, `ID-001`, `SCOPE-001`, `CFG-001`; crosswalk documents 42/43 and field map 14.
+The prior Gemini rounds did not settle the schema and reportedly created many candidate sheets/tabs. Do **not** start another schema rewrite and do **not** create new Sheets to hold reports.
 
-The owner intends to complete this with Gemini **after P1–P3**. At that point reconcile the real tab inventory, exact ordered/duplicate headers, canonical Context shape, customer/business/channel identity bridge, source of truth and freshness policy. No original Sheet tabs should be edited just to fix a mapping report. This phase unlocks real-source R-278 cases, physical memory writes and multi-business scoping work.
+Direct Gemini/Google Drive connector availability in this ChatGPT session is blocked (`DISABLED_BY_ADMIN` / `NOT_AVAILABLE`), so a live sync cannot be claimed here. The owner should run the saved [read-only inventory prompt](GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md) once in the existing Gemini session with Google Sheets access.
+
+Required output from that one pass: current spreadsheet file IDs/URLs and titles; exact per-workbook tab inventory and dimensions; header positions/duplicates; classification of original versus synthetic V2/TEST/Adapter/report tabs; reconciliation of historical 15/33/35 tab counts; review-only cleanup table with `NEEDS_N8N_REFERENCE_CHECK` whenever n8n use cannot be determined from Sheets.
+
+**Protected original tabs:** `CRM_Final`, `Customer_State`, `product`, `Services`, `Business_Config_Master`, `Business Profile`. GitHub/n8n read-only evidence specifically names `Bale_CRM_Test / Business_Config_Master`, `Customer_State`, and `CRM_Final`; product/Services are catalog/source-related; Business Profile is legacy/unclear but original. Duplicate `Customer_State` headers must not be renamed/deleted based on guesses.
+
+Until the fresh audit and reference cross-check are reconciled: no new sheets/tabs, no edit/rename/move/clear, no deletes and no migration. V2, TEST, Adapter V1 and report tabs are not automatically garbage; V2 candidate schemas are not operational truth. Matching headers do not prove matching rows.
+
+Only after the report returns, compare exact file IDs and tabs against [42 workflow/source findings](phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md), [43 source-of-truth crosswalk](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md), and [46 Gemini audit interpretation](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md). Then present per-item keep / keep-test / archive-review / unknown recommendations. Archive/delete is never automatic and requires owner approval.
 
 ### P5 — Additional required Phase 1 work after P1–P4
 
