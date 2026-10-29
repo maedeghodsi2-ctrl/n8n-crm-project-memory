@@ -1,3 +1,9 @@
+## User-directed mode change — structure only (2026-10-28)
+
+The user paused system testing and requested an orderly set of connected workflows first, followed by a blocker/risk report for their publication decision. No further tests/executions are authorized in this phase. Follow [WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md](WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md).
+
+Static graph issue already identified in the last successful Product Indexer read-back: the manual path creates a products collection and reads product rows, then stops; it does not feed the loader/embedding/upsert route. Do not add a direct wire to the shared loader without a trusted ingestion-preparation node, because the shared loader also serves public webhooks and requires explicit mode in the draft. Main workflow and active Indexer must not be activated/published; after a fresh n8n read-back, make only reviewed draft changes and verify by saved-state inspection (not tests).
+
 # CRM Answer System — System Completion Roadmap (2026-10-27)
 
 **Purpose:** This is the current execution-status overlay—not a replacement for the canonical project plan. The full planning baseline is already documented in [Goal–Task Completeness Audit](phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md): **19 goals (G1–G19), 62 unique task IDs**, dependencies, priorities, acceptance criteria and scope decisions. Detailed task definitions remain in `03_TASK_BACKLOG_AND_ACCEPTANCE.md` and the goal/task traceability documents. The older `PROJECT_TASK_ROADMAP.md` is the narrower R-274–R-283 Base-Phase closure list; it is not the full project backlog.
