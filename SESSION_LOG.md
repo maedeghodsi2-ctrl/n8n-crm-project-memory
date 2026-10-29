@@ -3876,3 +3876,12 @@ Product Indexer review:
 - Main `bale_crm 2` was last read on 2026-10-29 as 72 nodes, inactive/unpublished, activeVersionId=null; Response Guard has no outgoing connection. Owner handles general CRM graph completion.
 - No workflow execution, new test, live message, or business-data write occurred during this planning/documentation update.
 - Next bounded task: P1 only — inspect the current answer-node contracts on a fresh read and prepare the request-part/Planner→Writer→Guard integration as an isolated synthetic no-I/O candidate. Do not alter unrelated paths or repeat accepted PASS tests.
+
+## T-423 — Raw Planner normalization / request-part lineage candidate (2026-10-29)
+
+- Created isolated no-I/O candidate CcbkJxqFMavCLYTB, 12 Code/Manual Trigger nodes, version 384d74ca-2a0e-426b-b472-07f118c5c98a, inactive/unpublished, in the personal n8n project returned as Eren work.
+- SDK validation passed; fresh post-create read-back confirmed inactive/unpublished and no credential/I/O nodes.
+- Execution 3439 SUCCESS; Guard summary: 14/14 cases and 280/280 assertions PASS over the existing T-419 Persian fixture scenarios. Evidence is in phase-specification/76_T423_RAW_PLANNER_REQUEST_PART_NORMALIZATION_N8N_2026-10-29.md, backups/t423_raw_planner_normalization_execution3439_2026-10-29.json, and backups/t423_raw_planner_normalization_candidate_graph_2026-10-29.json.
+- Limitations: deterministic synthetic Planner-shaped inputs/results; no actual LLM, main workflow execution/edit, live business child, sender, Sheets, CRM or Qdrant. Candidate evidence only; not main integration or production readiness.
+- Live prompt blockers: Planner does not mandate fact-level requested_parts[]; Task Generator asks for exactly one task per domain, contrary to separate tasks for independent same-domain entities; Build Final Tasks does not preserve the complete request-part ledger. Main bale_crm 2 remains inactive/unpublished and unchanged.
+- Next action: P2 Gate 10/Gate 12 exact assertion-to-evidence mapping; deduplicate accepted T-384–T-386/T-421/T-422 and run only uncovered synthetic no-I/O cases. Keep R-278 blocked until owner-run Gemini source/schema mapping.
