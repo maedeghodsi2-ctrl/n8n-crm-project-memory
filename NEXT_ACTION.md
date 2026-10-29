@@ -1,20 +1,25 @@
-## Next action — Gate 10/12 residual audit archived; proceed to P3 memory/state rollover (2026-10-29)
+## Next action — P1/P2/P3 candidate contracts completed for this bounded pass; P4 owner schema reconciliation next (2026-10-29)
 
-T-424 and T-425 residual tests and the Gate 10/12 evidence crosswalk are archived. T-424 passed 2/2 cases and 13/13 assertions against an isolated copy of the exact current draft Response Guard. T-425 passed 6/6 contract cases and 38/38 assertions. Do not repeat unchanged prior evidence.
+### Completed scoped evidence in this bounded pass
+- T-423: request-part normalization/lineage candidate — 14/14 cases, 280/280 assertions PASS; no live LLM or main-workflow integration.
+- T-424: unsupported booking-claim Guard — 2/2 cases, 13/13 assertions PASS using the exact current draft Guard in an isolated no-I/O candidate.
+- T-425: residual Gate 12 contract — 6/6 cases, 38/38 assertions PASS.
+- T-426: memory/state rollover contract — accepted execution 3444, 9/9 cases, 49/49 assertions PASS. Initial execution 3443 is excluded due a test-harness branch omission and is retained transparently.
+- Crosswalks: Gate10/Gate12 [79](phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md); Group C [81](phase-specification/81_GROUP_C_MEMORY_STATE_EVIDENCE_CROSSWALK_2026-10-29.md).
 
-### Gate outcome
-- Gate 10 remains PARTIAL: A1/A2 reuse T-380/T-382–T-386 scoped row-level evidence; A3 now has T-424 scoped coverage; A4 remains open/not-in-scope until a real booking action is expressly approved/configured; A5 still has residual Price/currency/Inventory/Duration combinations despite T-334–T-339 and later field-ledger coverage.
-- Gate 12 contract cases B2/B6/B7 reuse T-387. B3/B8/B10 have new scoped evidence in T-425 (B10 `mode=index` was already covered by T-387; T-425 tested missing and invalid mode). B1/B4/B5 remain BLOCKED on an owner-approved real non-Product/Service source/schema; B9 remains open. R-278 is still BLOCKED.
-- Crosswalk: [phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md](phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md). T-424: [spec 77](phase-specification/77_T424_GATE10_BOOKING_CLAIM_GUARD_2026-10-29.md); T-425: [spec 78](phase-specification/78_T425_GATE12_RESIDUAL_ADAPTER_CONTRACT_2026-10-29.md).
+### Current bounded completion status
+- Candidate-stage P1 normalization/lineage, P2 residual contract cases, and P3 C1–C12 individual scoped evidence have been archived. This does **not** mean the main answer workflow or production is complete.
+- Gate 10 remains PARTIAL: A4 is not approved/configured and A5 has residual field combinations. Gate 12 real source R-278 remains BLOCKED; B1/B4/B5 need approved source/schema, B9 is open.
+- P3 has scoped contract evidence for C1–C12 through T-388/T-390/T-391/T-426; actual durable storage writes and live main workflow integration remain unproven.
 
-### Next task: P3, customer memory/state rollover
-1. Deduplicate existing T-388 structural recent-turn evidence, T-390 actual LLM follow-up/clarification evidence, and T-391 synthetic persistence contract (12/12 cases, 48/48 assertions). Do not replay them unchanged.
-2. Inspect which C5–C12 assertions are not actually covered, especially Memory_Summary/Conversation_Summary provenance and rollover, explicit vs inferred/stale preference, customer/tenant separation, missing-vs-error history, and opt-out/current-intent precedence.
-3. Add or extend only an isolated synthetic no-I/O candidate for genuinely uncovered cases. Mock delivery outcome only; never call a sender or make live persistence writes.
+### Next dependency: P4 — owner-run Gemini source/schema/identity reconciliation
+Owner’s agreed order is to do this with Gemini after P1–P3. Reconcile real tabs/ordered and duplicate headers, canonical `Customer_State` versus `Conversation_Log`, exact physical mappings, Business_ID + channel identity + Platform_User_ID → Customer_ID, freshness/provenance and approved source matrix. No physical column map should be guessed or written by this pass.
 
-Keep the five-completed-exchange baseline and current inbound message separate. Do not modify/execute `bale_crm 2`, run Product/Service child callers, or touch Product Indexer, real messages, Sheets, CRM, Qdrant, physical column mappings, or deferred security scope.
+### What can happen after P4
+Implement physical persistence/idempotency and complete approved-source R-278, multi-business scoping, safe mocked caller tests for R-276, and consolidated QA/release package in dependency order. Keep security hardening and general message receive/send graph out of this queue per owner decision.
 
-Artifacts are archived in `phase-specification/77`, `78`, `79` and corresponding `backups/t424_*`, `backups/t425_*` files.
+Main `bale_crm 2` (`5JoiNHqrA5YFLnYS`) remains inactive/unpublished, unchanged by the T-423 through T-426 candidates. Product Indexer and all live send, source, Sheet, CRM and Qdrant paths remain untouched.
+
 
 
 ---
