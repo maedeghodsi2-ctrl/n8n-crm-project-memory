@@ -1,0 +1,289 @@
+{
+  "test_id": "T-423",
+  "status": "PASS_SCOPED_N8N_RAW_PLANNER_NORMALIZATION_AND_LINEAGE",
+  "workflow": {
+    "id": "CcbkJxqFMavCLYTB",
+    "name": "CRM T-423 Raw Planner Normalization and Request-Part Lineage — Synthetic No I/O",
+    "versionId": "384d74ca-2a0e-426b-b472-07f118c5c98a",
+    "active": false,
+    "activeVersionId": null,
+    "nodeCount": 12,
+    "url": "https://desktop-60tp8ff.tail10f800.ts.net/workflow/CcbkJxqFMavCLYTB",
+    "project": {
+      "id": "tMufGxwGrR88hvA4",
+      "name": "Eren work <eren7work@gmail.com>",
+      "type": "personal"
+    }
+  },
+  "execution": {
+    "id": "3439",
+    "workflowId": "CcbkJxqFMavCLYTB",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-10-29T04:22:33.441Z",
+    "stoppedAt": "2026-10-29T04:22:37.027Z"
+  },
+  "result": {
+    "test_id": "T-423",
+    "status": "PASS_SCOPED_N8N_RAW_PLANNER_NORMALIZATION_AND_LINEAGE",
+    "cases_total": 14,
+    "cases_passed": 14,
+    "cases_failed": 0,
+    "assertions_total": 280,
+    "assertions_passed": 280,
+    "assertions_failed": 0,
+    "failures": [],
+    "results": [
+      {
+        "case_id": "FX419-01",
+        "label": "One product entity asks for price and inventory",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 2,
+          "linked_task_count": 1,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 0,
+          "covered_count": 2,
+          "answer_status": "complete",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-02",
+        "label": "Two product entities in one domain",
+        "passed": true,
+        "actual": {
+          "assignment_count": 2,
+          "request_part_count": 2,
+          "linked_task_count": 2,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 0,
+          "covered_count": 2,
+          "answer_status": "complete",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-03",
+        "label": "Mixed product and service request",
+        "passed": true,
+        "actual": {
+          "assignment_count": 2,
+          "request_part_count": 2,
+          "linked_task_count": 2,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 0,
+          "covered_count": 2,
+          "answer_status": "complete",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-04",
+        "label": "Two facts for one service",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 2,
+          "linked_task_count": 1,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 0,
+          "covered_count": 2,
+          "answer_status": "complete",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-05",
+        "label": "Unsupported warranty fact",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 1,
+          "linked_task_count": 0,
+          "unresolved_mapping_count": 1,
+          "response_unresolved_count": 1,
+          "covered_count": 0,
+          "answer_status": "partial",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-06",
+        "label": "Ambiguous follow-up referent",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 1,
+          "linked_task_count": 0,
+          "unresolved_mapping_count": 1,
+          "response_unresolved_count": 1,
+          "covered_count": 0,
+          "answer_status": "partial",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-07",
+        "label": "User-requested service in an optional domain",
+        "passed": true,
+        "actual": {
+          "assignment_count": 2,
+          "request_part_count": 2,
+          "linked_task_count": 2,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 0,
+          "covered_count": 2,
+          "answer_status": "complete",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-08",
+        "label": "Genuine unrequested enrichment",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 1,
+          "linked_task_count": 1,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 0,
+          "covered_count": 1,
+          "answer_status": "complete",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-09",
+        "label": "Unsupported online-booking capability",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 1,
+          "linked_task_count": 0,
+          "unresolved_mapping_count": 1,
+          "response_unresolved_count": 1,
+          "covered_count": 0,
+          "answer_status": "partial",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-10",
+        "label": "Greeting only",
+        "passed": true,
+        "actual": {
+          "assignment_count": 0,
+          "request_part_count": 0,
+          "linked_task_count": 0,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 0,
+          "covered_count": 0,
+          "answer_status": "casual",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-11",
+        "label": "Greeting plus explicit product question",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 1,
+          "linked_task_count": 1,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 0,
+          "covered_count": 1,
+          "answer_status": "complete",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-12",
+        "label": "Inventory request with valid-empty retrieval",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 1,
+          "linked_task_count": 1,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 1,
+          "covered_count": 0,
+          "answer_status": "partial",
+          "valid_empty_count": 1,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-13",
+        "label": "Retrieval transport failure",
+        "passed": true,
+        "actual": {
+          "assignment_count": 1,
+          "request_part_count": 1,
+          "linked_task_count": 1,
+          "unresolved_mapping_count": 0,
+          "response_unresolved_count": 1,
+          "covered_count": 0,
+          "answer_status": "partial",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 1
+        },
+        "failures": []
+      },
+      {
+        "case_id": "FX419-14",
+        "label": "Comparison across two entities and two criteria",
+        "passed": true,
+        "actual": {
+          "assignment_count": 2,
+          "request_part_count": 4,
+          "linked_task_count": 2,
+          "unresolved_mapping_count": 2,
+          "response_unresolved_count": 2,
+          "covered_count": 2,
+          "answer_status": "partial",
+          "valid_empty_count": 0,
+          "retrieval_error_count": 0
+        },
+        "failures": []
+      }
+    ],
+    "limitations": [
+      "Synthetic Persian Planner proposals are deterministic fixtures; no live LLM was called.",
+      "The candidate field registry is a narrow contract fixture for Product Price/Inventory and Service Duration/Availability. Physical Sheets column mappings remain owner-deferred.",
+      "No main workflow, Product/Service HTTP child, sender, Google Sheets, CRM or Qdrant was used.",
+      "This proves deterministic raw-proposal normalization and lineage only; it does not prove the real Planner prompt emits the proposed requested_parts array."
+    ]
+  },
+  "limitations": [
+    "Synthetic Persian Planner proposals are deterministic fixtures; no live LLM was called.",
+    "The candidate field registry is a narrow contract fixture for Product Price/Inventory and Service Duration/Availability. Physical Sheets column mappings remain owner-deferred.",
+    "No main workflow, Product/Service HTTP child, sender, Google Sheets, CRM or Qdrant was used.",
+    "This proves deterministic raw-proposal normalization and lineage only; it does not prove the real Planner prompt emits the proposed requested_parts array."
+  ]
+}
