@@ -7,6 +7,19 @@
 - **Next single action:** resolve the exact 20 ordered headers in the existing Business_Config_Master export and map only fields the evidence supports. No new sheet, no broader inventory audit, no physical column guesses.
 - Current live baseline: bale_crm 2 ID 5JoiNHqrA5YFLnYS, version 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51, 72 nodes, inactive, activeVersionId=null. No main workflow, live child, Sheet, CRM, Qdrant, Product Indexer or sender path was executed or modified for T-430.
 
+
+## Product Indexer scoped follow-up — corrected row re-indexed; retrieval proof pending (2026-10-30)
+
+- This is a user-resumed, scoped Product Indexer review. It does not supersede the owner-prioritized Phase 1 P4 Business_Config_Master mapping action.
+- Fresh read-only live read: Product Indexer `HWl3w4iMas70Owsq`, 13 nodes, active and published at `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; `updatedAt=2026-10-29T03:09:52.260Z`.
+- Confirmed source route: Google Sheet On Edit → Apps Script sends the complete changed product row → Tailscale Funnel → original POST UUID Webhook `041989bd-549c-4673-a845-88b9c12f4a87` → Validate Product Ingestion Webhook → Loader → Gemini embedding/Merge → Switch index output → Qdrant upsert. Do not reintroduce a native Google Sheets Trigger, polling, Manual Trigger, or Sheet reader into this event-based path.
+- Execution 3437 succeeded with Product_ID 1001, name containing `5W20`, Price 1400000, Inventory 15; Qdrant acknowledged operation_id 53.
+- Execution 3438 also succeeded and was inspected separately. It was a second **index/upsert**, not a search/read-after-write: Product_ID 1001 was re-sent with corrected name containing `5W30`, matching the description's `5W30`; Price 1400000 and Inventory 15 remained. Qdrant acknowledged operation_id 54.
+- The intentional source aliases `Installment → Brand` and `Warranty → Car` are documented in the original input-restoration record; do not alter them without new source-header evidence.
+- Static route check: Product Search validator sets the product-only search intent; Service Search validator sets service-only search intent. The shared Loader feeds Switch output 0 → Qdrant search, while output 1 → Qdrant upsert. Product ingestion reaches the Loader only through the product-ingestion validator.
+- **Status:** corrected product row re-indexed successfully; independent post-upsert retrieval of Product_ID 1001 is still **PENDING**. The generic execute-workflow webhook input does not expose a trigger-name selector, while this workflow has multiple webhook triggers; avoid an ambiguous execution that could select the ingestion route. Next Indexer-specific check is one targeted Product Search request with `mode=search`, `domain=product`, and exact `Product_ID=1001`, verifying exactly one result with the corrected 5W30 name/description and no `HTTP Qdrant1` upsert execution.
+- No workflow/node configuration was changed and no new execution, Sheet access/write, CRM write, or Qdrant operation was launched during this review.
+
 ---
 ## Latest checkpoint — T-428 caller boundary and T-429 generic B9 contract accepted (2026-10-30)
 
