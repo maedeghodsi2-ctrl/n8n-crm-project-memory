@@ -33,7 +33,7 @@ A PASS here means only the named acceptance scenario has supporting scoped evide
 | B6: valid empty differs from error | T-387 execution 2979 | PASS_SCOPED synthetic contract | Not a real source probe |
 | B7: source/transport failure differs from empty/no-match | T-387 execution 2980 | PASS_SCOPED synthetic contract | Not a real source probe |
 | B8: partial source record preserves present facts and marks only missing requested fields unresolved | T-425, execution 3442 cases G12-B8-PARTIAL-RECORD and COMPLETE-CONTROL | PASS_SCOPED: 2/2 controls | Synthetic configured fields only |
-| B9: Latin/Persian/Arabic-Indic IDs plus negative near-match | Existing notes report historical active-vs-draft exact-ID gaps in other retrieval/indexing code; no dedicated additional-domain adapter pass closes this | OPEN / KNOWN GAP | Do not confuse Product/Service active Indexer tests with R-278 extra-domain evidence; don't touch Product Indexer in this queue |
+| B9: Latin/Persian/Arabic-Indic IDs plus negative near-match | T-429 Execution 3468, 15 cases / 83 assertions PASS: generic adapter contract covers Latin, Persian, Arabic-Indic and mixed digits, leading zeros, alphanumeric/zero IDs, exact equality, prefix/suffix/near-match negatives, tenant scope and duplicate ambiguity | PASS_SCOPED_GENERIC_ID_CONTRACT_ONLY | Synthetic allow-list/records only; no provider filter or approved real non-Product/Service source. R-278 remains BLOCKED; Product Indexer T-415/T-416 are not extra-domain proof. |
 | B10: explicit `mode=search`; missing/invalid modes reject with no indexing | T-387 execution 2981 already covered `mode=index`; T-425 execution 3442 covers missing and `fetch_all` invalid modes | PASS_SCOPED for these three rejection forms | No real adapter/index route was called; side-effect flags remain false |
 
 ### T-425 outcome (contract-only)
@@ -50,3 +50,9 @@ A PASS here means only the named acceptance scenario has supporting scoped evide
 4. Later owner-run Gemini reconciliation controls physical column mappings and real-source R-278; do not guess those mappings.
 
 Main `bale_crm 2` (`5JoiNHqrA5YFLnYS`) remained inactive/unpublished and unchanged by T-424/T-425. Product Indexer and all source/write/send paths were untouched.
+
+
+## B9 update — generic locale-digit/exact-ID contract (2026-10-30)
+
+- [T-429 spec 86](86_T429_GENERIC_EXACT_ID_NORMALIZATION_2026-10-30.md) adds a synthetic no-I/O exact ID contract: 15/15 cases, 83/83 assertions PASS, execution 3468.
+- B9 normalization/near-match contract now has scoped evidence. This is not proof of provider query behavior or an actual extra-domain source. R-278 remains BLOCKED on approved real source/schema; B1/B4/B5 remain blocked and other open conditions are unchanged.
