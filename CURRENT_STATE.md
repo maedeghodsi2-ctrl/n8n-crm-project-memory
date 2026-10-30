@@ -1,4 +1,19 @@
-## Latest checkpoint — T-430 exact-one active Business Config resolver accepted (2026-10-30)
+## Latest checkpoint — T-431 P4 physical adapter tested; live Sheet credential blocked (2026-10-30)
+
+- **Fresh n8n main-graph read succeeded** after a 5-second retry on transient MCP connection failure. `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, updated `2026-10-23T11:54:52.041Z`; inactive, `activeVersionId=null`, triggerCount=0.
+- Live nodes confirm: `Identify Business` hardcodes A001; `Load Business Profile` reads `Bale_CRM_Test / Business_Config_Master` (ID `13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4`, gid `925179641`) without business_id/status filters; `Build Business Profile` selects first item, silently maps malformed object JSON to `{}`, and adds an A001-only `price_currency_unit="تومان"` pilot fallback. `Merge1` combines by position. T-430 resolver is not integrated.
+- **T-431 / Execution 3499: 9/10 PASS, 1/10 FAIL.** Candidate `Dckq1Z4TU69xIGOe`, version `90d4d7a4-6948-4e83-8cc8-0a804ab83af8`, two nodes (Manual Trigger + Code), personal Eren work, inactive/unpublished, no credentials/I/O. Workflow execution success; embedded result PARTIAL_FAIL.
+- T-431 confirms physical 20-column historical row mapping, nested branch parsing, explicit true/false behavior flags, exact trusted-tenant selection, refusal of inbound tenant override, no-match/inactive fail-closed behavior, duplicate-active ambiguity, and A001-only currency fallback boundary.
+- **T431-10 failure:** current live parser turns malformed nested JSON into `{}`; resolver-style validation accepts it. Strict parser must reject malformed JSON. A001 passes unit validation only through the special pilot fallback; the historical row contains no explicit currency/unit property, and a different tenant fails without one.
+- Spec [90](phase-specification/90_T431_BUSINESS_CONFIG_PHYSICAL_ADAPTER_COMPATIBILITY_2026-10-30.md); Test Index T-431 entry at top of `TEST_INDEX.md`.
+- Google Sheets v4.7 read candidate using `business_id={{$json.workflow_business_id}}` AND `config_status=active`, with return-all-matches, passed node schema validation. It was not executed: credential `Google Sheets account` needs reconnect; `Google Sheets account 2` has no access token. No fresh live Sheet row/value/count was read.
+- **Next:** reconnect one authorized Google Sheets credential, then perform only the exact filtered read of Business_Config_Master. Verify current 20 headers/row, active match count and nested values. Resolve unit policy from real config. Then design a minimal strict parser + exact-one trusted-tenant integration; keep main workflow inactive and do not execute it.
+- Product Indexer remains a separate queue: implementation/config scope finalized; one exact Product Search read-after-write proof for Product_ID 1001 / corrected 5W30 remains pending; no Indexer execution this pass.
+- No main workflow, Sheet, CRM, Customer_State, Qdrant, sender or real-message path was modified or executed. The only manual execution was isolated T-431.
+
+---
+
+## Previous checkpoint — T-430 exact-one active Business Config resolver accepted (2026-10-30)
 
 - **T-430 / Execution 3479: 14/14 cases, 26/26 assertions PASS** in candidate MVXdM74yBOASvToR, version 14525564-9e38-4108-9d29-b32256577e17, 3 Manual Trigger/Code nodes, personal Eren work, inactive/unpublished, no credentials/I/O.
 - Covers exact Business_ID match independent of row order, inactive rows excluded, zero active matches fail closed, duplicate active rows REJECTED_AMBIGUOUS, missing Business_ID, invalid typed config, unsupported domain, and preservation of explicit false values.
