@@ -1,13 +1,12 @@
-## Latest checkpoint — T-433 combined physical adapter + strict parser PASS (2026-10-30)
+## Latest checkpoint — T-433 PASS; Gate 10 A5 evidence matrix reconciled (2026-10-30)
 
-- **T-433 / Execution 3504: 14/14 cases, 14/14 assertions PASS.** Candidate `JuBMSVa7mduVlddg`, accepted version `bd89f65f-1ae1-43eb-86c4-de7ce16c8eb7`, two nodes (Manual Trigger + Code), personal Eren work project, inactive/unpublished, no credentials/I/O.
-- Combines the recovered 20-column Business_Config_Master physical adapter with trusted exact-one active tenant selection, T-432 strict JSON parsing, strict Boolean handling and required nested branch validation.
-- Rejects malformed JSON/non-object roots, missing required containers, empty required domain branches, invalid Boolean text, zero active matches and duplicate active rows. Explicit false is preserved. The A001 `تومان` fallback is marked as legacy pilot compatibility only; generic amount-unit policy remains unresolved.
-- T-431 remains historically **PARTIAL_FAIL (9/10)**. T-433 provides a new combined successor contract; it does not rewrite the original execution result. T-430 and T-432 remain reusable and were not rerun.
-- Spec [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md).
-- Main `bale_crm 2` remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished, `activeVersionId=null`, zero production triggers. T-433 remains inactive/unpublished after execution.
-- The owner confirmed the prior Google Sheets/Gemini audit is already complete and should not be repeated. This session used the archived A001 row/header map for synthetic tests; it did not perform a fresh live Sheet read and makes no new current-row/freshness claim.
-- No main workflow edit/run/publish; no Google Sheets, CRM, Customer_State, Qdrant, Product Indexer, HTTP gateway, sender, or real-message path was executed or written. Only isolated T-433 executed.
+- T-433 / Execution 3504: **14/14 cases, 14/14 assertions PASS** in isolated candidate `JuBMSVa7mduVlddg`, version `bd89f65f-1ae1-43eb-86c4-de7ce16c8eb7`; inactive/unpublished, no credentials or external I/O. Spec [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md).
+- Gate 10 A5 evidence matrix is now recorded in [spec 93](phase-specification/93_GATE10_A5_RESIDUAL_FIELD_COMBINATION_MATRIX_2026-10-30.md), reusing existing T-334–T-356 execution artifacts; no repeat tests were run.
+- Product-only Price/Inventory, Service-only Availability/Duration, and mixed Inventory+Service combinations have scoped evidence for the exact recorded fixtures. Failed intermediate executions are distinguished from accepted retests.
+- Unproven intersection identified: mixed Product Price with missing currency unit alongside Service Availability/Duration. A5 remains PARTIAL; no claim of exhaustive combination coverage.
+- Main `bale_crm 2` remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished, activeVersionId null, triggerCount 0. T-433 remains inactive/unpublished after execution.
+- No Google Sheets/Gemini audit was repeated; no fresh live Sheet read is claimed. No main workflow edit/run/publish, no Sheet/CRM/Customer_State/Qdrant write, no Product Indexer, HTTP gateway, caller, sender or real-message path was executed.
+- Next: check exact-current-Guard harness parity for the Price+Service mixed A5 candidate; test only if it can be isolated with pinned synthetic outputs and no external I/O. Otherwise record the blocker and continue elsewhere.
 
 ---
 
