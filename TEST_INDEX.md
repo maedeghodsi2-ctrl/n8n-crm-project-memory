@@ -1,3 +1,13 @@
+## Gate 10 A5 — residual field-combination coverage matrix (PARTIAL; 2026-10-30)
+
+- [Spec 93](phase-specification/93_GATE10_A5_RESIDUAL_FIELD_COMBINATION_MATRIX_2026-10-30.md) reconciles T-334–T-356 evidence without rerunning tests.
+- Accepted coverage includes Product-only Price/Inventory present/missing, missing currency-unit behavior, Service Availability/Duration positive and missing-selected-field cases, and mixed Inventory+Service positive/negative/partial controls (T-342 retest, T-349/T-350, T-355/T-356). T-352 exact-current-prompt recheck is accepted for its specific negative/positive fixtures.
+- Failed intermediate T-340/342/344/348/351/353/354 attempts are not counted; targeted accepted retests are called out in spec 93.
+- **Not yet demonstrated:** mixed Product Price with unspecified currency unit alongside Service Availability/Duration. A5 remains PARTIAL; this is a targeted candidate, not a claim of exhaustive Cartesian coverage.
+- Reuse existing accepted executions; next test only if the exact current Response Guard and required context-building path can be staged in the isolated no-I/O harness with pinned synthetic model outputs. Do not use a reduced Guard approximation.
+
+---
+
 ## T-433 — Combined Business Config Physical Adapter + Strict Parser (PASS_SCOPED_COMBINED_PHYSICAL_ADAPTER; 2026-10-30)
 
 - **Execution 3504: 14/14 cases, 14/14 assertions PASS.**
