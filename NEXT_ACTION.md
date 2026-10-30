@@ -2,7 +2,7 @@
 
 - T-434 / execution 3509 reproduced a real current-Guard scope defect: a Service row selected for Availability/Duration is also treated as a Price row, creating a false `price` unresolved item during a mixed Product Price request.
 - T-435 / execution 3510 passed the scoped positive control using an isolated copy of the exact current Guard plus a narrow Price-row scoping fix. Product Price, Service Availability and Duration stayed covered; only missing `price_currency_unit` remained unresolved.
-- T-436 negative control candidate exists (`IwQkgqQhAqiAT0KU`, pre-run version `f9331e79-c94f-4698-b4f9-7471db1853a7)); execution returned no ID due two n8n MCP connection failures. It is NOT counted.
+- T-436 negative control candidate exists (`IwQkgqQhAqiAT0KU`, pre-run version `f9331e79-c94f-4698-b4f9-7471db1853a7`); execution returned no ID due two n8n MCP connection failures. It is NOT counted.
 - Spec [94](phase-specification/94_T434_T435_MIXED_PRICE_SERVICE_GUARD_SCOPE_2026-10-30.md).
 
 ### Next steps
