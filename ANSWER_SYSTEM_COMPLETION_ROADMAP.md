@@ -1,3 +1,16 @@
+## Latest remaining-test reconciliation — T-427/T-428/T-429 accepted; Group A–F status rechecked (2026-10-30)
+
+- New consolidated review: [phase-specification/87_PHASE1_REMAINING_TESTS_RECONCILIATION_2026-10-30.md](phase-specification/87_PHASE1_REMAINING_TESTS_RECONCILIATION_2026-10-30.md).
+- T-427 accepted: 10/10 cases, 31/31 assertions (physical positional map/identity fail-closed contract).
+- T-428 accepted: 9/9 scenarios, 14/14 assertions using the actual n8n Execute Sub-workflow boundary with a synthetic child stub. R-276 remains PARTIAL because real infrastructure transport and live production child integration are not tested.
+- T-429 accepted: 15/15 cases, 83/83 assertions (generic locale-digit/exact-ID/near-match contract). B9 is PASS_SCOPED; R-278 remains BLOCKED on real approved source/schema/provider filtering.
+- Current Group map: A1/A2/A3 PASS_SCOPED, A4 OPEN/not authorized, A5 PARTIAL; B2/B3/B6/B7/B8/B9/B10 PASS_SCOPED and B1/B4/B5 BLOCKED on approved real source; C1–C12 each have scoped evidence but no end-to-end/durable write PASS; D1/D3/D7/D8 PARTIAL and D2/D4/D5/D6 OPEN; E has generic parent-child stub evidence but E5 real native transport failure and production caller branches remain untested; F1–F6 not yet accepted as an integrated suite.
+- The historical 46-slot total is a planning estimate from before T-427/428/429, not a current outstanding-test count. Review 87 records at least 15 fully open named slots plus partial groups and cross-cutting schema/config/identity/persistence work; it does not imply exactly 15 n8n executions remain.
+- **Next action:** GEN-002/CFG-001 synthetic no-I/O exact-one active Business_Config resolver. Do not guess physical Business_Config_Master headers or modify the Sheet/main graph.
+- Fresh read-only n8n status: main bale_crm 2 version 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51, 72 nodes, inactive, activeVersionId=null. T-427/428 parent+child/429 candidates remain inactive/unpublished with no credentials/no external-I/O nodes.
+
+---
+
 ## Latest Group C checkpoint — T-426 accepted and C1–C12 evidence mapped (2026-10-29)
 
 - T-426 accepted execution 3444: **9/9 cases, 49/49 assertions PASS** in an isolated in-memory contract candidate. Initial execution 3443 is excluded because the first test draft omitted the failed-delivery branch; the corrected version was read back and passed as 3444.
