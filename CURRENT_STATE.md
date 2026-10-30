@@ -8,7 +8,20 @@
 - Current live baseline: bale_crm 2 ID 5JoiNHqrA5YFLnYS, version 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51, 72 nodes, inactive, activeVersionId=null. No main workflow, live child, Sheet, CRM, Qdrant, Product Indexer or sender path was executed or modified for T-430.
 
 
-## Product Indexer scoped follow-up — corrected row re-indexed; retrieval proof pending (2026-10-30)
+## P4 checkpoint — Business_Config_Master physical header map recovered (2026-10-30)
+
+- Recovered the exact 20-position header list from the supplied read-only `Pasted text(2).txt` audit: the report records 20 columns, 1 data row, zero blank/duplicate headers. This audit artifact is dated 2026-10-22; it is the latest exact header evidence currently in Library, not a fresh 2026-10-30 live Sheet read.
+- Physical positions: A `business_id`; B `business_name`; C `business_type`; D `business_category`; E `business_summary`; F `business_areas`; G `business_goals`; H `supported_domains`; I `response_tone`; J `greeting_enabled`; K `emoji_enabled`; L `offer_help`; M `domain_configs`; N `field_mappings`; O `relation_rules`; P `indexer_configs`; Q `data_sources`; R `config_version`; S `config_status`; T `config_updated_at`.
+- Supported map: tenant ID candidate, profile fields, domains, tone/behavior flags, nested domain/mapping/relation/indexer/source containers, version, status and timestamp.
+- No standalone `currency_code`, `currency_unit`, `price_currency_unit`, or `is_active` header appears in the recovered list. `domain_configs` may contain currency/price-unit metadata, but its actual row value is not in the header-only audit. Do not invent a nested key. The T-430 synthetic resolver's currency/unit requirement therefore remains physically unproven.
+- `config_status` is the physical lifecycle-status candidate; its current value and active-row uniqueness need a fresh read. `business_id` exists in the config table, but trusted inbound Business_ID provenance is still unresolved. Original Customer_State/CRM_Final headers lack Business_ID, Channel, Channel_Account_ID and canonical Customer_ID; TEST/V2 identity maps remain fixtures only.
+- `Business Profile` remains protected legacy Key/Value source with usage unresolved; inspected main path reads Business_Config_Master.
+- Spec 89 records the physical map, unsupported flat fields, Indexer closure boundary and next actions.
+- **Next:** obtain/read only the current 20-column Business_Config_Master export plus its single config row; verify header parity, inspect nested `domain_configs`/`data_sources` and `config_status` without writes, then resolve trusted Business_ID/identity ownership. No new tabs or workflow edits.
+
+---
+
+## Product Indexer implementation finalization — implementation closed; one read-after-write proof remains (2026-10-30)
 
 - This is a user-resumed, scoped Product Indexer review. It does not supersede the owner-prioritized Phase 1 P4 Business_Config_Master mapping action.
 - Fresh read-only live read: Product Indexer `HWl3w4iMas70Owsq`, 13 nodes, active and published at `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; `updatedAt=2026-10-29T03:09:52.260Z`.
