@@ -1,3 +1,29 @@
+## T-432 — Strict Business Config JSON Parser Contract (PASS_SCOPED_STRICT_CONFIG_JSON_PARSER; 2026-10-30)
+
+- Execution **3500**: **8/8 cases, 8/8 assertions PASS**.
+- Candidate G1L067SN8UvVJdSr, version 55f80d5a-d290-401c-b9f9-9bf41296ccc6, two nodes (Manual Trigger + Code), personal Eren work, inactive/unpublished, no credentials/I/O.
+- Accepts valid JSON objects and already-parsed plain objects; rejects malformed JSON, array/null/primitive roots; preserves explicit false values; distinguishes missing optional containers from parse failure.
+- This directly defines a strict-parser behavior for T-431's failed malformed-JSON case. Synthetic contract only; not integrated into main workflow.
+- Spec: [91](phase-specification/91_T432_STRICT_BUSINESS_CONFIG_JSON_PARSER_2026-10-30.md).
+- Reuse T-432; do not rerun unchanged. Main adapter integration waits for live Business_Config_Master read and currency/unit decision.
+
+---
+
+## T-431 — Business_Config_Master Physical Adapter Compatibility (PARTIAL_FAIL; 2026-10-30)
+
+- Execution **3499**: workflow execution succeeded; embedded test result **9/10 cases PASS, 1/10 FAIL**.
+- Candidate workflow Dckq1Z4TU69xIGOe, version 90d4d7a4-6948-4e83-8cc8-0a804ab83af8, two nodes (Manual Trigger + Code), personal Eren work project, inactive/unpublished, no credentials/I/O.
+- Uses the full historical A001 row (2026-08-29) from the archived project conversation and the current main Build Business Profile parser/fallback semantics; not a live Google Sheets read.
+- PASS coverage: physical 20-column row mapping, exact trusted tenant selection independent of row order, inbound tenant spoof rejection, no-match/inactive fail-closed, duplicate-active ambiguity, nested object branch parsing, explicit true/false policy flags, A001-only pilot unit behavior, and no inheritance of that fallback by a different tenant.
+- **T431-10 FAIL:** malformed nested JSON silently parses to {} in the current Build Business Profile adapter; T-430-style validation accepts it. The parser must reject malformed JSON rather than coerce it to an empty object.
+- Live main graph read confirms Identify Business hardcodes A001, Load Business Profile has no Business_ID/active filter, Build Business Profile selects $input.first(), has A001-only "تومان" fallback and silent malformed-object handling; Merge1 combines by position; T-430 is not integrated.
+- Candidate Google Sheets read schema with exact business_id + config_status=active AND filters and returnAllMatches passed node-config validation, but was not executed: Google Sheets account needs reconnect; Google Sheets account 2 has no access token.
+- No main workflow edit/run, Sheet/CRM/Qdrant writes, Product Indexer run, message or sender path.
+- Spec: [90](phase-specification/90_T431_BUSINESS_CONFIG_PHYSICAL_ADAPTER_COMPATIBILITY_2026-10-30.md).
+- **Next:** reconnect one Google Sheets credential, read the current Business_Config_Master row with the validated exact filters, then make currency/unit and main-adapter decisions. Do not rerun T-430/T-431 unchanged.
+
+---
+
 ## T-431 — Business_Config_Master Physical Adapter Compatibility (PARTIAL_FAIL; 2026-10-30)
 
 - Execution **3499**: workflow execution succeeded; embedded test result **9/10 cases PASS, 1/10 FAIL**.
