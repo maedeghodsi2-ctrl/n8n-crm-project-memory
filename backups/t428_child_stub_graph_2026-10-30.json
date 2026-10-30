@@ -1,0 +1,51 @@
+{
+  "workflowId": "JooSygSUfo9e3fHk",
+  "name": "CRM T-428 Child Stub - Synthetic No I/O",
+  "versionId": "9192b084-a1e1-437e-bd97-670b81d14f42",
+  "active": false,
+  "activeVersionId": null,
+  "nodes": [
+    {
+      "id": "aedaf964-011c-4db7-8b3d-60d4cd7fdce7",
+      "name": "When Called by Parent",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "091a7209-00e9-4199-aab1-2e377f111245",
+      "name": "Return Synthetic Child Envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst items=$input.all();\nreturn items.map(item=>{\n const x=item.json||{},s=String(x.scenario||\"success\");\n if(s===\"runtime_failure\")throw new Error(\"T428_SYNTHETIC_CHILD_RUNTIME_FAILURE\");\n let result;\n if(s===\"success\")result={status:\"success\",data:[{id:\"ITEM-1\",name:\"synthetic result\"}],source_status:\"success\"};\n else if(s===\"empty\")result={status:\"success\",data:[],source_status:\"empty\"};\n else if(s===\"child_error\")result={status:\"error\",error_code:\"CHILD_VALIDATION\",message:\"synthetic child application error\",source_status:\"application_error\"};\n else if(s===\"transport_error\")result={status:\"transport_error\",error_code:\"LOOKUP_TRANSPORT_FAILURE\",message:\"synthetic child transport envelope\",failure_kind:\"transport\",source_status:\"transport_error\"};\n else if(s===\"malformed\")result={status:\"success\",data:{not_an_array:true},source_status:\"success\"};\n else if(s===\"missing_result\")result={status:\"success\",source_status:\"missing_result\"};\n else result={status:\"error\",error_code:\"UNKNOWN_STUB_SCENARIO\",source_status:\"application_error\"};\n return {json:{suite:x.suite,synthetic_only:x.synthetic_only===true,external_io:x.external_io===false?false:x.external_io,case_id:x.case_id,request_group:x.request_group,scenario:s,required:x.required!==false,domain:x.domain||\"product\",child_result:result,child_execution:\"completed\"}};\n});\n"
+      }
+    }
+  ],
+  "connections": {
+    "When Called by Parent": {
+      "main": [
+        [
+          {
+            "node": "Return Synthetic Child Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "note": "Synthetic child response stub; no external I/O."
+}
