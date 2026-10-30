@@ -1,3 +1,16 @@
+## T-433 — Combined Business Config Physical Adapter + Strict Parser (PASS_SCOPED_COMBINED_PHYSICAL_ADAPTER; 2026-10-30)
+
+- **Execution 3504: 14/14 cases, 14/14 assertions PASS.**
+- Candidate workflow `JuBMSVa7mduVlddg`, version `bd89f65f-1ae1-43eb-86c4-de7ce16c8eb7`, two nodes (Manual Trigger + Code), personal Eren work project, inactive/unpublished, no credentials or external-I/O nodes.
+- Combines the prior 20-column Business_Config_Master physical map with exact trusted Business_ID selection, exact-one active-row behavior, T-432 strict JSON parsing, strict TRUE/FALSE handling and required nested branch validation.
+- Covered: physical width/order mapping; exact tenant selection independent of row order; inbound tenant spoof ignored; no-match/inactive and duplicate-active handling; nested product/service/crm/technical_specs, mappings, five relation rules and source/indexer branches; false boolean preservation; A001 legacy unit fallback boundary; no fallback leakage to B002; malformed JSON, array/null/primitive roots, missing required containers, empty required nested object and invalid boolean rejection.
+- T-433 supplies a combined successor contract for T-431's one failed behavior. **T-431 remains historically PARTIAL_FAIL (9/10); its historical result is not rewritten.** T-433 demonstrates the strict combined behavior in a fresh isolated candidate.
+- **Important limits:** fixtures reuse the archived A001 row dated 2026-08-29 and the previously audited 20-column order. No fresh Sheet read, live tenant uniqueness proof, main-workflow integration or approved price-unit policy is established. The A001 `تومان` fallback is tagged as a legacy pilot behavior only, not a generic configuration decision.
+- Execution JSON can be retrieved from workflow `JuBMSVa7mduVlddg`, execution `3504`. Main `bale_crm 2` remained unchanged/inactive; T-433 remained inactive/unpublished after the run. No Sheet/CRM/Customer_State/Qdrant/HTTP/sender/customer-message I/O.
+- Spec: [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md). Reuse this result; do not rerun unchanged.
+
+---
+
 ## T-432 — Strict Business Config JSON Parser Contract (PASS_SCOPED_STRICT_CONFIG_JSON_PARSER; 2026-10-30)
 
 - Execution **3500**: **8/8 cases, 8/8 assertions PASS**.
