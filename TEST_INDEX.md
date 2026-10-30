@@ -1,3 +1,13 @@
+## T-430 — Exact-One Active Business Config Resolver (PASS_SCOPED_SYNTHETIC_CONFIG_RESOLVER; 2026-10-30)
+
+- Execution **3479**: **14/14 cases and 26/26 assertions PASS**.
+- Candidate workflow MVXdM74yBOASvToR, version 14525564-9e38-4108-9d29-b32256577e17, 3 nodes (Manual Trigger + 2 Code), personal project Eren work, inactive/unpublished, no credentials or I/O.
+- Covers exact Business_ID selection independent of row order, ignores inactive rows, no active match returns CONFIG_NOT_FOUND, multiple active matches return REJECTED_AMBIGUOUS, missing tenant rejected, malformed required/nested fields rejected, unsupported domain rejected, explicit false booleans preserved.
+- Synthetic logical config records only. Does not verify physical Business_Config_Master headers, actual active row, trusted tenant binding or main-workflow integration.
+- Spec: [88](phase-specification/88_T430_CFG001_EXACT_ONE_ACTIVE_CONFIG_RESOLVER_2026-10-30.md); graph [backup](backups/t430_exact_one_config_resolver_graph_2026-10-30.json); execution [3479](backups/t430_exact_one_config_execution3479_2026-10-30.json).
+- Reuse T-430; do not rerun unchanged. Next: one narrow read of the existing Business_Config_Master 20-column header row; no broad inventory or Sheet edits.
+
+---
 ## T-429 — Generic Exact-ID Filter and Locale-Digit Normalization (PASS_SCOPED_SYNTHETIC_GATE12_B9_ID_NORMALIZATION; 2026-10-30)
 
 - Execution 3468: **15/15 cases, 83/83 assertions PASS** in candidate 4Xwgv5R9u6yKP1Fs, version 2010246b-db49-4184-ab21-43a339986b5a, 4 Manual Trigger/Code nodes, inactive/unpublished, no credentials/I/O.
