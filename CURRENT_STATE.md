@@ -1,3 +1,13 @@
+## Latest checkpoint — T-430 exact-one active Business Config resolver accepted (2026-10-30)
+
+- **T-430 / Execution 3479: 14/14 cases, 26/26 assertions PASS** in candidate MVXdM74yBOASvToR, version 14525564-9e38-4108-9d29-b32256577e17, 3 Manual Trigger/Code nodes, personal Eren work, inactive/unpublished, no credentials/I/O.
+- Covers exact Business_ID match independent of row order, inactive rows excluded, zero active matches fail closed, duplicate active rows REJECTED_AMBIGUOUS, missing Business_ID, invalid typed config, unsupported domain, and preservation of explicit false values.
+- T-430 closes only the **synthetic logical resolver contract** for GEN-002/CFG-001. It does not establish physical Business_Config_Master field positions, a trusted live Business_ID source, actual row uniqueness, or main workflow integration.
+- Spec [88](phase-specification/88_T430_CFG001_EXACT_ONE_ACTIVE_CONFIG_RESOLVER_2026-10-30.md); graph [backup](backups/t430_exact_one_config_resolver_graph_2026-10-30.json); execution [3479](backups/t430_exact_one_config_execution3479_2026-10-30.json).
+- **Next single action:** resolve the exact 20 ordered headers in the existing Business_Config_Master export and map only fields the evidence supports. No new sheet, no broader inventory audit, no physical column guesses.
+- Current live baseline: bale_crm 2 ID 5JoiNHqrA5YFLnYS, version 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51, 72 nodes, inactive, activeVersionId=null. No main workflow, live child, Sheet, CRM, Qdrant, Product Indexer or sender path was executed or modified for T-430.
+
+---
 ## Latest checkpoint — T-428 caller boundary and T-429 generic B9 contract accepted (2026-10-30)
 
 - T-427 accepted: execution 3446, 10/10 cases and 31/31 assertions. Positional Customer_State adapter contract; [spec 84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md).
