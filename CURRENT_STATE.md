@@ -1,4 +1,17 @@
-## Latest checkpoint — T-431 P4 physical adapter tested; live Sheet credential blocked (2026-10-30)
+## Latest checkpoint — T-432 strict config parser contract PASS; P4 live Sheet access blocked (2026-10-30)
+
+- **T-432 / Execution 3500: 8/8 cases, 8/8 assertions PASS.** Candidate `G1L067SN8UvVJdSr`, version `55f80d5a-d290-401c-b9f9-9bf41296ccc6`, two nodes (Manual Trigger + Code), personal Eren work, inactive/unpublished, no credentials/I/O.
+- Strict parser contract accepts a valid JSON object string or plain object; rejects malformed JSON and array/null/primitive roots; preserves explicit false booleans; keeps missing optional containers distinct from parse failure. Spec [91](phase-specification/91_T432_STRICT_BUSINESS_CONFIG_JSON_PARSER_2026-10-30.md). This is scoped contract evidence, not main-workflow integration.
+- T-431 remains **PARTIAL_FAIL**, Execution 3499: 9/10 cases. The failed case is the current Build Business Profile parser silently coercing malformed JSON to `{}`. T-432 now supplies the tested target behavior; it does not erase T-431's result. Spec [90](phase-specification/90_T431_BUSINESS_CONFIG_PHYSICAL_ADAPTER_COMPATIBILITY_2026-10-30.md).
+- Main `bale_crm 2` remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, inactive/unpublished, no production triggers, unchanged. Identify Business still hardcodes A001; Load Business Profile is unfiltered; Build Business Profile selects first row and has an A001-only "تومان" fallback; T-430 resolver not integrated.
+- Google Sheets read candidate with trusted Business_ID + `config_status=active` AND filters and return-all-matches passed schema validation but could not be executed: one available credential requires reconnect; the other has no access token. No fresh live Sheet row/active-match count is known.
+- **Next:** reconnect one authorized Google Sheets credential and perform only the filtered Business_Config_Master read. Verify current header/row and active-match count; settle the unit policy from the real row. Then design the minimal exact-one/trusted-ID adapter using T-432 strict-parser behavior. Keep main workflow inactive; do not execute it.
+- Product Indexer is separate: configuration scope finalized, strict Product_ID 1001/5W30 search read-after-write proof still pending. It was not touched here.
+- No main workflow or business data was modified. No Sheet, CRM, Customer_State, Qdrant, sender, Product Indexer, live child/gateway or real-message path was executed. Only isolated T-431 and T-432 manual tests were run.
+
+---
+
+## Previous checkpoint — T-431 P4 physical adapter tested; live Sheet credential blocked (2026-10-30)
 
 - **Fresh n8n main-graph read succeeded** after a 5-second retry on transient MCP connection failure. `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, updated `2026-10-23T11:54:52.041Z`; inactive, `activeVersionId=null`, triggerCount=0.
 - Live nodes confirm: `Identify Business` hardcodes A001; `Load Business Profile` reads `Bale_CRM_Test / Business_Config_Master` (ID `13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4`, gid `925179641`) without business_id/status filters; `Build Business Profile` selects first item, silently maps malformed object JSON to `{}`, and adds an A001-only `price_currency_unit="تومان"` pilot fallback. `Merge1` combines by position. T-430 resolver is not integrated.
