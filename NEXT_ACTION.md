@@ -1,37 +1,34 @@
-## Immediate next action — P4 live Business_Config_Master read and strict adapter design (2026-10-30)
+## Immediate next action — continue release-gate closure after T-433 (2026-10-30)
 
-**Latest live read and T-431 supersede the older P4 access-status notes below. Do not request another export or repeat T-430/T-431 unchanged.**
+**Owner direction:** the Google Sheets/Gemini audit has already been done; do not ask for another export or repeat the same Sheet inspection. Gemini may be used only if a concrete unresolved decision needs it. No new credentials or user-supplied data are required for the synthetic work below.
 
-### Current verified state
-- Main workflow `bale_crm 2`: ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, **inactive**, `activeVersionId=null`, no production triggers. Read-only graph snapshot last updated 2026-10-23.
-- `Identify Business` still hardcodes `A001` as a test constant; historical deployment design says final tenant ID must come from workflow-owned/deployment-scoped configuration and never inbound customer data.
-- `Load Business Profile` reads the existing `Bale_CRM_Test / Business_Config_Master` (spreadsheet ID `13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4`, tab gid `925179641`) without filtering `business_id` or `config_status`.
-- `Build Business Profile` selects `$input.first()`; malformed nested JSON silently becomes `{}`; A001-only fallback inserts `price_currency_unit="تومان"` although the historical physical row has no such field. `Merge1` is combine-by-position; the main graph does not invoke T-430.
-- T-430 remains accepted logical evidence: 14/14 cases, 26/26 assertions, synthetic only. Reuse it.
+### Latest accepted isolated result — T-433
+- Execution 3504: **14/14 cases and 14/14 assertions PASS** in candidate `JuBMSVa7mduVlddg`, version `bd89f65f-1ae1-43eb-86c4-de7ce16c8eb7`; two nodes (Manual Trigger + Code), personal Eren work project, inactive/unpublished, no credentials/I/O.
+- T-433 combines the historical 20-column physical adapter, trusted exact-one active Business_ID selection, T-432 strict object JSON parser, strict boolean parsing and required nested-branch validation.
+- Malformed JSON/non-object roots, missing required containers, empty required branches, invalid boolean text, no match/inactive-only and duplicate-active rows all fail closed.
+- T-431 remains historically 9/10 PARTIAL_FAIL; T-433 is a new combined successor contract, not a rewrite of that record. Spec [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md).
 
-### Latest new test — T-431 (PARTIAL_FAIL)
-- Candidate `Dckq1Z4TU69xIGOe`, version `90d4d7a4-6948-4e83-8cc8-0a804ab83af8`, Execution **3499**; two Manual Trigger/Code nodes; inactive/unpublished; no credentials or I/O.
-- **9/10 cases PASS.** Physical 20-column row mapping, nested branches, booleans, trusted exact tenant selection, inbound tenant override rejection, no-match/inactive handling, duplicate active rejection, and A001-only currency fallback boundaries passed.
-- **T431-10 FAIL:** malformed nested JSON is silently coerced to an empty object by the current adapter and accepted. The adapter must reject invalid JSON explicitly.
-- Spec: [90](phase-specification/90_T431_BUSINESS_CONFIG_PHYSICAL_ADAPTER_COMPATIBILITY_2026-10-30.md). Results are synthetic against the historical A001 row dated 2026-08-29, not a fresh live Sheet read.
-- Follow-up **T-432 / Execution 3500: 8/8 cases and 8/8 assertions PASS**. Candidate `G1L067SN8UvVJdSr`, version `55f80d5a-d290-401c-b9f9-9bf41296ccc6`, inactive/unpublished, two nodes, no credentials/I/O. It accepts plain-object JSON, rejects malformed/non-object JSON roots, preserves false, and distinguishes missing optional fields. Reusable parser contract only; not integrated. Spec [91](phase-specification/91_T432_STRICT_BUSINESS_CONFIG_JSON_PARSER_2026-10-30.md).
+### Current main workflow safety baseline
+- `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished, `activeVersionId=null`, zero production triggers.
+- T-433 candidate is also inactive/unpublished after execution. No main workflow edit/run/publish, no live Sheet/CRM/Customer_State/Qdrant write, no sender or real-message path occurred.
 
-### Current access blocker
-- Google Sheets credential `Google Sheets account` (`oPyLUTsUiJxIxZKG`) needs reconnect.
-- `Google Sheets account 2` (`xBQv7jKUavCJLkdD`) has no access token.
-- These are credential-authentication failures, not n8n MCP outages. The n8n MCP graph read succeeded after the agreed 5-second retry.
-- A read-node candidate with `business_id = {{$json.workflow_business_id}}` AND `config_status=active`, returning **all matches**, passed node-schema validation; it was not executed because both credentials failed.
+### P4 / Business_Config_Master disposition
+- Use the already archived full A001 row and the previously completed owner/Gemini audit; do not repeat it merely to make the checklist longer.
+- The current session did not perform a fresh live Sheet read. The archived physical map and 2026-08-29 row are sufficient for synthetic compatibility testing, not for claiming the current live active-row count or freshness.
+- Trusted Business_ID still needs an operational workflow/deployment-owned binding in the main graph; inbound message fields must never choose the tenant.
+- The A001-only `تومان` fallback is compatibility behavior, not an approved generic amount-unit contract. Do not generalize or silently remove it without the precise source/value decision.
+- No main graph integration is justified from stale row evidence alone. Keep inactive.
 
-### Single next action
-Reconnect one authorized Google Sheets credential in n8n, then read only the existing `Business_Config_Master` row using the validated exact filters. Do not send another export. Verify current headers/row values, active-match count, and nested config. Resolve unit semantics from the actual config—not a sample price. Keep strict fail-closed handling for malformed JSON and exact-one active row selection. Only after the live read is available should a narrowly scoped main-graph change be designed; keep `bale_crm 2` inactive and do not run it.
+### Remaining release work in dependency order
+1. **Gate 10 A5:** enumerate only residual Price / currency-unit / Inventory / Duration / service-status combinations not already accepted; reuse T-334–T-356 evidence and add no duplicate cases. A4 remains unapproved until an actual booking capability/action and source contract are explicitly authorized; Availability is not a reservation.
+2. **Gate 12 / R-278:** B1/B4/B5 remain blocked until an approved non-Product/Service source/schema and provider filter exist. B9 locale-digit normalization is scoped synthetic evidence only; provider-specific exact filtering is not established.
+3. **R-276:** synthetic parent/child caller boundary is PASS_SCOPED; actual provider/network transport and live child integration remain partial. Do not call live gateways as a shortcut.
+4. **Group C / persistence:** C1–C12 contract coverage exists, but durable store writeback, delivery-acknowledgement gating, physical duplicate-column write precedence and an approved canonical customer identity bridge remain unproven.
+5. **Product Indexer:** implementation scope is finalized; the exact Product_ID 1001 / corrected 5W30 read-after-write proof remains pending. Do not execute the ambiguous multi-webhook endpoint or change the active Indexer to force the test.
+6. **Release QA:** after approved source/identity/persistence gates, complete the consolidated integrated regression, token/latency/cost measurements, rollback/monitoring and final release decision.
 
-### Remaining Product Indexer proof — separate queue
-- Implementation/configuration scope remains finalized; Product Indexer `HWl3w4iMas70Owsq`, active/published version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`.
-- Executions 3437/3438 ingested Product_ID 1001; corrected 5W30 version was upserted (operation 54). T-415/T-416 passed.
-- One strict read-after-write proof remains: targeted Product Search for exact Product_ID 1001 must return the corrected 5W30 payload once and prove `HTTP Qdrant1` was not executed. Do not send an ambiguous multi-webhook request. No Indexer code change is justified by current evidence. Security hardening remains deferred.
- 
-### Safety
-No main workflow edit/run/publish; no Google Sheet, CRM, Customer_State, Qdrant, sender or real-message write/test. No Product Indexer execution this pass. The only manual run was isolated T-431.
+### Immediate safe next work
+Extract the existing T-334–T-356 accepted assertions into a compact Gate 10 A5 coverage matrix, identify only true uncovered combinations, and build a no-I/O candidate for those cases. Do not rerun accepted tests or use the main workflow.
 
 ---
 
