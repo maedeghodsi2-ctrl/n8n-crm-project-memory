@@ -1,22 +1,11 @@
-## Latest checkpoint — T-427 PASS; R-276 caller boundary next (2026-10-30)
+## Latest checkpoint — T-427, T-428 and T-429 accepted; GEN-002 config resolver next (2026-10-30)
 
-- T-427 accepted execution 3446: 10/10 cases, 31/31 assertions PASS. Candidate RL7VQ8TB6ewSoQAs, version 07d2ae58-61e5-4c54-9b72-5c5bda13051f, 4 nodes, inactive/unpublished, no credentials/I/O.
-- Execution 3445 is excluded due an off-by-one CRM_Final fixture issue discovered by output inspection; fixture and assertions were corrected before accepted execution 3446.
-- Covers 58-column positional map, preservation of duplicates, raw AD/BD/BE handling, identity tuple isolation and fail-closed missing/invalid/ambiguous cases, five prior completed exchanges + separate current inbound, 49-column CRM_Final event/snapshot split, and invalid physical row width.
-- Details: [spec 84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md); graph backup [here](backups/t427_customer_state_positional_adapter_graph_2026-10-30.json).
-- This is synthetic contract evidence only. No physical Sheet read/write, operational identity map, main workflow integration, persistence, sender, Qdrant or external source.
-- P4 header inventory and positional adapter candidate evidence are now recorded. P4 source/identity acceptance still has bounded blockers. Do not rerun broad Gemini audit.
-- Next action: R-276 isolated parent Caller + child stubs (success, valid-empty, returned error, malformed envelope, transport failure, required/optional behavior), reusing T-387/T-398/T-400/T-401/T-402.
-- No live workflow was changed or executed; main bale_crm 2 remains inactive/unpublished.
-
----
-
-- Owner supplied Customer_State headers A:BF (58/58) and CRM_Final A:AW (49/49), plus first-row samples. Exact mapping and logical adapter keys: [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md).
-- Ordered header inventory is PASS for supplied CSVs. Full source/identity approval is still PARTIAL.
-- Critical physical ambiguities are now isolated: duplicated summary/time/status/version columns; AD says Memory_Version but sample is a service title; BD is boolean-like while BE is timestamp-like; no Business_ID/Channel/Channel_Account_ID/Customer_ID in either original header list.
-- Business Profile remains protected but its operational consumer is not established by inspected graph evidence. Business_Config_Master is the configured source but its exact field and exact-one-active-row contract still needs proof.
-- Next: isolated no-I/O positional adapter contract, preserving raw ambiguous fields and rejecting identity ambiguity. No broad Gemini audit, physical Sheet write, main workflow edit/run, sender or external source I/O.
-- Spec 83 and source crosswalk 43 record the findings. No live system changes occurred.
+- T-427: 10/10, 31/31 PASS scoped positional adapter.
+- T-428: 9/9, 14/14 PASS scoped actual Execute Sub-workflow boundary with synthetic child stub. R-276 remains PARTIAL overall for live/infrastructure transport.
+- T-429: 15/15, 83/83 PASS scoped generic B9 digit normalization/exact-ID contract. R-278 remains BLOCKED on real approved source/provider filter.
+- Full evidence: specs 84, 85, 86; TEST_INDEX updated. All candidate workflows remain inactive/unpublished, no credentials/I/O.
+- Next: GEN-002/CFG-001 isolated exact-one active business-config resolver using synthetic logical records; no physical Sheet mapping assumptions.
+- No main workflow, live data path, sender, Product Indexer or Qdrant was changed or executed.
 
 ---
 ---
