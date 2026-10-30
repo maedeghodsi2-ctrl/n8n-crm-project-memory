@@ -1,3 +1,13 @@
+## Continuation session — T-428 and T-429 accepted; GEN-002 next (2026-10-30)
+
+- T-428 parent Caller boundary accepted at execution 3458: 9/9 scenarios, 14/14 assertions; actual Execute Sub-workflow node called synthetic child stub, normal/error outputs merged. Execution 3447 is diagnostic/excluded due correlation metadata loss; stub output envelope fixed before acceptance.
+- R-276 is scoped PASS for synthetic child-stub parent boundary, but still PARTIAL overall for real infrastructure/provider transport and live production child integration.
+- T-429 generic ID normalization accepted at execution 3468: 15/15 cases, 83/83 assertions; B9 digit/exact ID/near-match contract has scoped evidence. Real source/provider filtering and R-278 remain BLOCKED.
+- Added specs 85/86, graph and execution backups, TEST_INDEX entries, B9 crosswalk update and owner-priority changes. No main workflow, real child/gateway, Sheets, CRM, Qdrant, sender or Product Indexer touched.
+- Next: isolated GEN-002/CFG-001 exact-one active business-config resolver; synthetic logical config records only, no physical Sheet assumptions.
+
+---
+
 ## Continuation session — T-427 positional adapter accepted; R-276 next (2026-10-30)
 
 - Created isolated no-I/O candidate RL7VQ8TB6ewSoQAs in personal project Eren work; 4 nodes, no credentials, inactive/unpublished.
