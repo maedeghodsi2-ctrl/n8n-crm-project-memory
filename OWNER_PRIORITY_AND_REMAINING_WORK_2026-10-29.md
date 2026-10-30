@@ -82,23 +82,13 @@ Candidate-stage done: archived the deterministic normalization/lineage candidate
 
 **After P3:** proceed to the owner-led P4 Gemini reconciliation. Do not implement real physical writes or guess mappings before approved tab/column/identity crosswalk. Keep the five completed exchanges as baseline plus separate current inbound; no global increase to ten turns.
 
-### P4 — Ordered headers received; complete positional adapter and bounded semantics
+### P4 — Ordered headers + positional adapter contract recorded
 
-The owner supplied all ordered headers for Customer_State (58) and CRM_Final (49), with one-row samples. The complete map is [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md), and source crosswalk 43 is updated. Do not repeat broad Gemini inventory.
+The owner supplied all ordered headers for Customer_State (58) and CRM_Final (49), with one-row samples. Complete map: [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md).
 
-**Closed evidence:** the ordered header inventory for both supplied CSV exports; physical-position access as the safe approach for duplicate Customer_State headers; mixed event-vs-snapshot classification in CRM_Final; no-delete cleanup decision.
+**T-427 accepted:** execution 3446, 10/10 cases and 31/31 assertions PASS in inactive/unpublished no-I/O candidate RL7VQ8TB6ewSoQAs (4 Manual Trigger/Code nodes). It verifies physical positional mapping, duplicate-field preservation, raw handling of AD/BD/BE, scoped identity matching and fail-closed rejection, five prior completed exchanges with current inbound separate, CRM_Final event/snapshot projection and invalid row-width rejection. Spec [84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md); graph backup [here](backups/t427_customer_state_positional_adapter_graph_2026-10-30.json). Execution 3445 is excluded for a first fixture off-by-one discovered and fixed before 3446.
 
-**Next bounded work:** one isolated no-I/O positional adapter candidate. It must preserve duplicate physical values, keep AD/BD/BE raw when ambiguous, separate event from snapshot data, enforce the five-completed-exchange window, and fail closed on missing/ambiguous tenant/customer identity. Reuse accepted T-388/T-390/T-391/T-395/T-426 evidence; only test uncovered adapter assertions.
-
-**Still open / do not guess:**
-- duplicate-column read/write precedence between Q/R/S and AG/AH/AI, Y/Z and AV/AW, AA/AB and AY/AZ, AC and AX;
-- AD's sample suggests Last_Service but the physical header says Memory_Version; semantic approval is missing;
-- BD Contact_Preference and BE Opt_Out have incompatible/unclear sample types;
-- neither original CSV schema contains Business_ID, Channel, Channel_Account_ID or canonical Customer_ID; the identity source/owner is not implemented;
-- exact Business_Config_Master physical field and exact-one-active-business selection, plus catalog source freshness/ownership;
-- Business Profile is protected but no inspected main-graph consumer is established.
-
-No broad Gemini audit, new Sheet, physical write, or real integration test is required for the positional adapter candidate. Live main workflow, external sources, CRM/Google Sheet writes, Qdrant writes, and senders remain outside this work package.
+**P4 status:** ordered header inventory and isolated positional-adapter contract now have scoped PASS evidence. Full source/identity approval remains PARTIAL. Keep unresolved: duplicate-column writer precedence, AD semantic name, BD/BE consent semantics, Business_Config_Master active-row/physical key map, identity-map source ownership and catalog freshness. No broad Gemini audit or new Sheet required.
 
 
 ### P5 — Additional required Phase 1 work after P1–P4
