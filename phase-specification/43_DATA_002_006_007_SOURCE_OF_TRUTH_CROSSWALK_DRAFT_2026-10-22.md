@@ -122,3 +122,20 @@ This is a proposed crosswalk, not a data-store implementation or release approva
 - The latest duplicate-header comparison is not physical-schema acceptance: it uses hard-coded positions and values from one Customer_State data row; it does not validate every header at those positions or calculate all-row equality/null statistics. In particular, the value shown at AD for the reported Memory_Version group is service text. Preserve the original sheet and keep DATA-008 physical mapping blocked until the ordered header/field alignment is established.
 - This additional report does not resolve source ownership, freshness, multi-business scoping or canonical identity. The graph findings in document 42 still apply: Business_Config_Master selection and Customer_State/CRM history lookups were not shown to use a complete trusted Business_ID + canonical Customer_ID scope. Do not implement physical writes or migrations from the inventory report alone.
 
+
+
+## 9. Physical column sequence received and reconciled — 2026-10-30
+
+The owner supplied the ordered CSV header listing for Customer_State (58/58 columns) and CRM_Final (49/49 columns), with the first data row's sample values. The complete position-by-position mapping and safe adapter contract are recorded in [spec 83](83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md).
+
+Key decisions:
+- The ordered header inventory is now complete for these two supplied CSV exports; do not ask Gemini for another broad column inventory.
+- Duplicate header names must be mapped positionally. Never collapse Customer_State into a key-value object keyed only by header text.
+- Customer_State AD is physically labelled Memory_Version but contains a service label in the shown sample. It is a mislabeled/unmapped field; last-service label is a candidate meaning, not yet approved.
+- Q/R/S vs AG/AH/AI, Y/Z vs AV/AW, AA/AB vs AY/AZ and AC vs AX remain distinct physical values. Sample chronology suggests later copies, but exact write precedence is not proven. Preserve both until the consumer/writer contract is known.
+- BD Contact_Preference is shown as false; BE Opt_Out is shown as a timestamp. Preserve raw values and do not silently coerce either field.
+- The supplied CRM_Final layout mixes interaction/event fields with customer and commerce snapshots. Purchase/service counts and last-item fields are not an authoritative transaction ledger.
+- Neither supplied original header list carries Business_ID, Channel, Channel_Account_ID or canonical Customer_ID. The proposed identity bridge remains unimplemented; TEST/V2 maps are fixtures only.
+- Business Profile remains protected but use in the inspected main graph is not demonstrated; the graph directly reads Business_Config_Master. product and Services remain catalogue-source candidates pending freshness/ownership verification.
+
+This evidence closes ordered header enumeration, not the full P4 source/identity approval or any physical write-back. No sheet or workflow was modified.
