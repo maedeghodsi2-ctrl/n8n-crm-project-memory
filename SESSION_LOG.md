@@ -1,3 +1,15 @@
+## Continuation session — T-427 positional adapter accepted; R-276 next (2026-10-30)
+
+- Created isolated no-I/O candidate RL7VQ8TB6ewSoQAs in personal project Eren work; 4 nodes, no credentials, inactive/unpublished.
+- Execution 3445 is excluded because output review found off-by-one placement in the CRM_Final lifecycle sample and insufficient lifecycle assertions. Corrected the fixture and added full 49-position/lifecycle and duplicate-copy assertions.
+- Accepted execution 3446: **10/10 cases, 31/31 assertions PASS**.
+- Coverage: 58-position Customer_State mapping with duplicates independent; AD not interpreted as Memory_Version; BD/BE raw preservation; scoped shared Platform_User_ID across two businesses; missing/invalid/ambiguous identity fail-closed; five completed previous exchanges/incomplete removal/current inbound separation; all 49 CRM_Final positions and event-vs-snapshot split; malformed row length rejected.
+- Spec 84 and sanitized candidate graph backup stored; TEST_INDEX, CURRENT_STATE, NEXT_ACTION, CURRENT_WORK_CHECKPOINT, owner-priority P4 updated. Source crosswalk 43 and spec 83 already contain physical header map.
+- This is synthetic-only. No live Sheets/CRM/Qdrant read/write, no main workflow, child caller, sender or external service executed. Physical write precedence, AD/BD/BE semantics, operational identity source, Business_Config_Master mapping and catalog freshness remain open.
+- Next bounded task: R-276 parent Caller + child stubs; reuse T-387/T-398/T-400/T-401/T-402; no live gateway and no unchanged test reruns.
+
+---
+
 ## Continuation session — P4 ordered physical schema maps received and documented (2026-10-30)
 
 - Owner supplied ordered header/value output for Customer_State (58 columns) and CRM_Final (49 columns). Created spec 83 with full positional mapping and adapter-safe logical keys.
