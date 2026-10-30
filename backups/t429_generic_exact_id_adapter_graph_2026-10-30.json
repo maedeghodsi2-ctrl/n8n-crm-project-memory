@@ -1,0 +1,101 @@
+{
+  "workflowId": "4Xwgv5R9u6yKP1Fs",
+  "name": "CRM T-429 Generic Exact ID Filter and Locale Digit Normalization - Synthetic No I/O",
+  "versionId": "2010246b-db49-4184-ab21-43a339986b5a",
+  "active": false,
+  "activeVersionId": null,
+  "nodes": [
+    {
+      "id": "78cb1495-fd86-402b-8518-45bbc63ce262",
+      "name": "Start T-429 Generic ID Filter Tests",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c4d6cc3f-c9ab-430d-838b-6da8e22a1dce",
+      "name": "Build T-429 Synthetic ID Fixtures",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst records=[\n {Business_ID:\"BIZ_A\",Record_ID:\"123\",Name:\"A-123\"},\n {Business_ID:\"BIZ_B\",Record_ID:\"123\",Name:\"B-123\"},\n {Business_ID:\"BIZ_A\",Record_ID:\"00123\",Name:\"A-00123\"},\n {Business_ID:\"BIZ_A\",Record_ID:\"AB-12\",Name:\"A-AB-12\"},\n {Business_ID:\"BIZ_A\",Record_ID:\"0\",Name:\"A-zero\"}\n];\nconst cases=[\n {case_id:\"T429-01-LATIN-EXACT\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"123\",expected:\"ACCEPTED\",expected_id:\"123\",expected_name:\"A-123\"},\n {case_id:\"T429-02-PERSIAN-DIGITS\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"۱۲۳\",expected:\"ACCEPTED\",expected_id:\"123\",expected_name:\"A-123\"},\n {case_id:\"T429-03-ARABIC_INDIC-DIGITS\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"١٢٣\",expected:\"ACCEPTED\",expected_id:\"123\",expected_name:\"A-123\"},\n {case_id:\"T429-04-MIXED_DIGIT_SCRIPTS\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"1۲٣\",expected:\"ACCEPTED\",expected_id:\"123\",expected_name:\"A-123\"},\n {case_id:\"T429-05-NEAR_MATCH_NEGATIVE\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"124\",expected:\"VALID_EMPTY\"},\n {case_id:\"T429-06-PREFIX_TRAP_NEGATIVE\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"1234\",expected:\"VALID_EMPTY\"},\n {case_id:\"T429-07-SUFFIX_TRAP_NEGATIVE\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"123-XY\",expected:\"VALID_EMPTY\"},\n {case_id:\"T429-08-LEADING_ZERO_PRESERVED\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"۰۰۱۲۳\",expected:\"ACCEPTED\",expected_id:\"00123\",expected_name:\"A-00123\"},\n {case_id:\"T429-09-ALPHANUMERIC_ID\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"AB-۱۲\",expected:\"ACCEPTED\",expected_id:\"AB-12\",expected_name:\"A-AB-12\"},\n {case_id:\"T429-10-DUPLICATE_EXACT_ID\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"123\",records:[...records,{Business_ID:\"BIZ_A\",Record_ID:\"123\",Name:\"A-duplicate\"}],expected:\"REJECTED_AMBIGUOUS\"},\n {case_id:\"T429-11-CROSS_TENANT_SAME_ID\",business_id:\"BIZ_B\",filter_alias:\"record_id\",id:\"۱۲۳\",expected:\"ACCEPTED\",expected_id:\"123\",expected_name:\"B-123\"},\n {case_id:\"T429-12-MISSING_BUSINESS\",business_id:\"\",filter_alias:\"record_id\",id:\"123\",expected:\"REJECTED_MISSING_BUSINESS\"},\n {case_id:\"T429-13-MISSING_ID\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"\",expected:\"REJECTED_MISSING_ID\"},\n {case_id:\"T429-14-UNKNOWN_FILTER_ALIAS\",business_id:\"BIZ_A\",filter_alias:\"unapproved_id\",id:\"123\",expected:\"REJECTED_UNSUPPORTED_FILTER\"},\n {case_id:\"T429-15-ZERO_ID_PRESERVED\",business_id:\"BIZ_A\",filter_alias:\"record_id\",id:\"۰\",expected:\"ACCEPTED\",expected_id:\"0\",expected_name:\"A-zero\"}\n];\nreturn cases.map(c=>({json:{suite:\"T-429\",synthetic_only:true,external_io:false,fixture_records:c.records||records,...c,records:undefined}}));\n"
+      }
+    },
+    {
+      "id": "59334e6f-52d1-4547-ae37-e311196b9a8a",
+      "name": "Apply T-429 Exact ID Adapter Contract",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst mapDigits=s=>String(s).replace(/[۰-۹]/g,ch=>String(ch.charCodeAt(0)-0x06F0)).replace(/[٠-٩]/g,ch=>String(ch.charCodeAt(0)-0x0660));\nreturn $input.all().map(item=>{\n const x=item.json||{};\n let status=\"ACCEPTED\",normalizedId=null,field=null,matches=[];\n const business=String(x.business_id??\"\").trim(),raw=x.id;\n if(!business)status=\"REJECTED_MISSING_BUSINESS\";\n else if(String(x.filter_alias||\"\")!==\"record_id\")status=\"REJECTED_UNSUPPORTED_FILTER\";\n else if(raw===null||raw===undefined||String(raw).trim()===\"\")status=\"REJECTED_MISSING_ID\";\n else if(!(typeof raw===\"string\"||(typeof raw===\"number\"&&Number.isFinite(raw)&&Number.isInteger(raw))))status=\"REJECTED_INVALID_ID_TYPE\";\n else {\n  normalizedId=mapDigits(String(raw));field=\"Record_ID\";\n  matches=(Array.isArray(x.fixture_records)?x.fixture_records:[]).filter(r=>r&&String(r.Business_ID??\"\")===business&&String(r[field]??\"\")===normalizedId);\n  if(matches.length===0)status=\"VALID_EMPTY\";\n  else if(matches.length>1)status=\"REJECTED_AMBIGUOUS\";\n }\n return {json:{...x,adapter_result:{status,normalized_id:normalizedId,filter_field:field,match_count:matches.length,matched_record:matches.length===1?matches[0]:null,exact_match_only:true,tenant_scoped:true}}};\n});\n"
+      }
+    },
+    {
+      "id": "38e80987-1d38-4fdf-9a1c-9a79a029070a",
+      "name": "Verify T-429 B9 Assertions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst rows=$input.all().map(i=>i.json||{}),results=rows.map(x=>{\n const a=x.adapter_result||{},e=x.expected,checks=[];\n const add=(name,pass,detail)=>checks.push({name,pass:!!pass,detail:detail??null});\n add(\"expected_filter_status\",a.status===e,{actual:a.status,expected:e});\n if(e===\"ACCEPTED\"){add(\"normalized_id_exact\",a.normalized_id===x.expected_id,{actual:a.normalized_id,expected:x.expected_id});add(\"exact_record_returned\",a.match_count===1&&a.matched_record?.Name===x.expected_name,{count:a.match_count,name:a.matched_record?.Name,expected:x.expected_name});}\n if(e===\"VALID_EMPTY\")add(\"no_prefix_suffix_or_near_match\",a.match_count===0&&a.matched_record===null,{count:a.match_count,normalized:a.normalized_id});\n if(e===\"REJECTED_AMBIGUOUS\")add(\"ambiguous_duplicates_not_first_matched\",a.match_count===2&&a.matched_record===null,a);\n if(e===\"REJECTED_MISSING_BUSINESS\"||e===\"REJECTED_MISSING_ID\"||e===\"REJECTED_UNSUPPORTED_FILTER\"||e===\"REJECTED_INVALID_ID_TYPE\")add(\"rejected_before_record_selection\",a.match_count===0&&a.matched_record===null,a);\n add(\"business_scope_enforced\",a.tenant_scoped===true,a.tenant_scoped);\n add(\"exact_equality_not_substring\",a.exact_match_only===true,a.exact_match_only);\n add(\"synthetic_no_io\",x.synthetic_only===true&&x.external_io===false,\"Synthetic local fixture only.\");\n return {case_id:x.case_id,passed:checks.every(c=>c.pass),checks,failures:checks.filter(c=>!c.pass),result:a};\n});\nconst checks=results.flatMap(r=>r.checks);\nreturn [{json:{test_id:\"T-429\",status:results.length===15&&results.every(r=>r.passed)?\"PASS\":\"FAIL\",cases_total:results.length,cases_passed:results.filter(r=>r.passed).length,cases_failed:results.filter(r=>!r.passed).length,assertions_total:checks.length,assertions_passed:checks.filter(c=>c.pass).length,assertions_failed:checks.filter(c=>!c.pass).length,failures:results.filter(r=>!r.passed).map(r=>({case_id:r.case_id,failures:r.failures})),results,limitations:[\"Synthetic in-memory records only; no extra-domain source or Qdrant queried.\",\"This tests generic contract behavior, not the real R-278 adapter or a provider filter implementation.\",\"The alias record_id -> Record_ID is synthetic; production alias and ID type need an approved source schema.\",\"Numeric digits are normalized to Latin characters as strings; leading zeros are preserved when supplied as strings.\"]}}];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Start T-429 Generic ID Filter Tests": {
+      "main": [
+        [
+          {
+            "node": "Build T-429 Synthetic ID Fixtures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build T-429 Synthetic ID Fixtures": {
+      "main": [
+        [
+          {
+            "node": "Apply T-429 Exact ID Adapter Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply T-429 Exact ID Adapter Contract": {
+      "main": [
+        [
+          {
+            "node": "Verify T-429 B9 Assertions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "note": "Sanitized inactive synthetic-only candidate; no credentials or external I/O."
+}
