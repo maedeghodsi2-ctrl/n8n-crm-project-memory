@@ -1,3 +1,14 @@
+## Continuation session — T-430 exact-one active Business Config resolver accepted (2026-10-30)
+
+- Created isolated candidate MVXdM74yBOASvToR (3 nodes, inactive/unpublished, no credentials/I/O); accepted version 14525564-9e38-4108-9d29-b32256577e17.
+- Execution 3479 succeeded: **14/14 cases and 26/26 assertions PASS**.
+- Covered exact Business_ID selection independent of row order; inactive config exclusion; no-match / duplicate-active fail-closed outcomes; missing tenant; typed/required config validation; unsupported domain; explicit false-value preservation.
+- Added spec 88, sanitized graph snapshot and execution summary. TEST_INDEX, CURRENT_STATE, NEXT_ACTION and CURRENT_WORK_CHECKPOINT updated.
+- Logical GEN-002/CFG-001 resolver contract is PASS_SCOPED only. Physical Business_Config_Master headers, real active-row uniqueness, trusted tenant binding and main-workflow integration remain open.
+- Next is one bounded extraction of the existing Business_Config_Master 20 ordered headers. No new Sheet/tab, no broad re-inventory and no Sheet mutation.
+- No main workflow, live child/gateway, Google Sheets, CRM, Qdrant, Product Indexer or sender path was executed or modified.
+
+---
 ## Continuation session — T-428 and T-429 accepted; GEN-002 next (2026-10-30)
 
 - T-428 parent Caller boundary accepted at execution 3458: 9/9 scenarios, 14/14 assertions; actual Execute Sub-workflow node called synthetic child stub, normal/error outputs merged. Execution 3447 is diagnostic/excluded due correlation metadata loss; stub output envelope fixed before acceptance.
