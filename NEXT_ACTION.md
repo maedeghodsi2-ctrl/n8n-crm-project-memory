@@ -14,6 +14,7 @@
 - **9/10 cases PASS.** Physical 20-column row mapping, nested branches, booleans, trusted exact tenant selection, inbound tenant override rejection, no-match/inactive handling, duplicate active rejection, and A001-only currency fallback boundaries passed.
 - **T431-10 FAIL:** malformed nested JSON is silently coerced to an empty object by the current adapter and accepted. The adapter must reject invalid JSON explicitly.
 - Spec: [90](phase-specification/90_T431_BUSINESS_CONFIG_PHYSICAL_ADAPTER_COMPATIBILITY_2026-10-30.md). Results are synthetic against the historical A001 row dated 2026-08-29, not a fresh live Sheet read.
+- Follow-up **T-432 / Execution 3500: 8/8 cases and 8/8 assertions PASS**. Candidate `G1L067SN8UvVJdSr`, version `55f80d5a-d290-401c-b9f9-9bf41296ccc6`, inactive/unpublished, two nodes, no credentials/I/O. It accepts plain-object JSON, rejects malformed/non-object JSON roots, preserves false, and distinguishes missing optional fields. Reusable parser contract only; not integrated. Spec [91](phase-specification/91_T432_STRICT_BUSINESS_CONFIG_JSON_PARSER_2026-10-30.md).
 
 ### Current access blocker
 - Google Sheets credential `Google Sheets account` (`oPyLUTsUiJxIxZKG`) needs reconnect.
