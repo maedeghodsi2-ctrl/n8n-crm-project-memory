@@ -1,27 +1,31 @@
-## Immediate next action — R-276 parent Caller + child-stub boundary (2026-10-30)
+## Immediate next action — isolated GEN-002 / CFG-001 business-config resolver (2026-10-30)
 
-T-427 is accepted and archived: [10/10 cases, 31/31 assertions PASS](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md), execution 3446. Candidate remains inactive/unpublished. Do not rerun T-427 unchanged.
+Accepted evidence now archived:
+- T-427: 10/10 cases, 31/31 assertions (spec 84).
+- T-428: 9/9 scenarios, 14/14 assertions for actual parent Execute Sub-workflow + synthetic child stub boundary (spec 85); R-276 remains PARTIAL overall for actual infrastructure/provider transport and live child integration.
+- T-429: 15/15 cases, 83/83 assertions for generic locale-digit/exact-ID contract (spec 86); B9 PASS_SCOPED, R-278 remains BLOCKED on approved real source/provider filter.
 
-### Next isolated work package
+### Next isolated package: exact-one active Business Config resolver
 
-Work on R-276 / ANS-005 / QA-002 using a no-I/O parent Caller harness with child stubs. Cover only uncovered parent boundary semantics:
-- child success with expected domain result;
-- valid empty vs missing result;
-- child returned error;
-- malformed/missing result envelope;
-- transport-level failure vs child-level error;
-- optional vs required child failure and final readiness/partial/block behavior;
-- correlation/request identity preserved through each return shape.
+Build a no-I/O candidate around logical config rows, not physical Sheet columns. Cover:
+- exact Business_ID selection when multiple tenant configs coexist;
+- inactive rows excluded;
+- exactly one active match accepted regardless of row order;
+- no active match -> CONFIG_NOT_FOUND / fail closed;
+- multiple active matches -> REJECTED_AMBIGUOUS;
+- missing Business_ID -> REJECTED_MISSING_BUSINESS;
+- malformed required policy fields (currency/unit/tone/domains) rejected rather than defaulting from another tenant;
+- unknown requested domain/capability does not broaden supported domains;
+- permutation invariance and no first-row selection.
 
-Reuse accepted T-387, T-398, T-400, T-401 and T-402 evidence. Before adding assertions, map each required behavior to its existing accepted evidence; do not rerun unchanged cases.
+Reuse GEN-002/CFG-001 prior evidence if found; only add uncovered cases. Synthetic config schema is a contract proposal, not approval of physical Business_Config_Master headers. No Sheet read/write, no main graph, no live child, Qdrant, sender or Product Indexer operation.
 
-### Safety and acceptance
+### Current explicit blockers retained
 
-- No live HTTP Request, child workflow, webhook gateway, Sheets, CRM, Qdrant, sender or main workflow.
-- Parent Caller and child responses must be simulated/pinned; candidate must be inactive/unpublished with no credentials.
-- Acceptance requires each error class to remain distinct from valid-empty, correct required/optional readiness behavior, correlation preserved, no false success on transport failure, and all assertions pass.
-
-P4 ordered schema/positional adapter evidence is stored in specs 83/84. Do not restart Gemini inventory. Keep physical source ownership, duplicate-column writer precedence, AD/BD/BE semantics, Business_Config_Master exact field binding, and operational identity source as explicit blockers; do not guess these while doing R-276.
+- P4: duplicate-column writer precedence; AD meaning; BD/BE consent semantics; Business_Config_Master physical header/key mapping; approved identity-map source/ownership; Product/Service source freshness.
+- R-276: real network/provider transport failure and live production child integration not tested.
+- R-278: approved non-Product/Service source/schema and real provider filtering remain blocked.
+- Gate 10 remains PARTIAL with residual A4/A5 conditions.
 
 
 ## Next action — P1/P2/P3 candidate contracts completed for this bounded pass; P4 owner schema reconciliation next (2026-10-29)
