@@ -9,8 +9,6 @@
 
 ---
 
----
-
 ## Previous checkpoint — T-431 P4 physical adapter tested; live Sheet credential blocked (2026-10-30)
 
 - **Fresh n8n main-graph read succeeded** after a 5-second retry on transient MCP connection failure. `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, updated `2026-10-23T11:54:52.041Z`; inactive, `activeVersionId=null`, triggerCount=0.
