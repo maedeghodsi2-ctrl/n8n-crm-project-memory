@@ -1,90 +1,39 @@
-## Immediate next action — finish P4 Business_Config_Master source reconciliation (2026-10-30)
+## Immediate next action — P4 live Business_Config_Master read and strict adapter design (2026-10-30)
 
-**T-430 is accepted and archived. Reuse it; do not repeat it.** T-415/T-416 are also accepted; do not rerun Indexer route tests unchanged.
+**Latest live read and T-431 supersede the older P4 access-status notes below. Do not request another export or repeat T-430/T-431 unchanged.**
 
-### Product Indexer disposition
-- Implementation/configuration scope is finalized and remains active/published at `9c2e7a59-cdc4-4436-a174-5b5c33d69055`.
-- Live ingestion executions 3437 and 3438 succeeded; operation IDs 53 and 54 were acknowledged by Qdrant. 3438 carried the corrected Product_ID 1001 / 5W30 data.
-- Route fixtures T-415/T-416 and the synthetic product/service search executions 3247/3248 remain accepted evidence.
-- The one outstanding strict E2E proof is read-only Product Search of exact Product_ID 1001 after the latest update, confirming the corrected payload and proving `HTTP Qdrant1` did not execute. Do not send an ambiguous request through the multi-webhook Indexer executor. No Indexer code change is presently justified.
-- Security hardening remains deferred, not resolved. Product Indexer is not the current work queue.
+### Current verified state
+- Main workflow `bale_crm 2`: ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, **inactive**, `activeVersionId=null`, no production triggers. Read-only graph snapshot last updated 2026-10-23.
+- `Identify Business` still hardcodes `A001` as a test constant; historical deployment design says final tenant ID must come from workflow-owned/deployment-scoped configuration and never inbound customer data.
+- `Load Business Profile` reads the existing `Bale_CRM_Test / Business_Config_Master` (spreadsheet ID `13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4`, tab gid `925179641`) without filtering `business_id` or `config_status`.
+- `Build Business Profile` selects `$input.first()`; malformed nested JSON silently becomes `{}`; A001-only fallback inserts `price_currency_unit="تومان"` although the historical physical row has no such field. `Merge1` is combine-by-position; the main graph does not invoke T-430.
+- T-430 remains accepted logical evidence: 14/14 cases, 26/26 assertions, synthetic only. Reuse it.
 
+### Latest new test — T-431 (PARTIAL_FAIL)
+- Candidate `Dckq1Z4TU69xIGOe`, version `90d4d7a4-6948-4e83-8cc8-0a804ab83af8`, Execution **3499**; two Manual Trigger/Code nodes; inactive/unpublished; no credentials or I/O.
+- **9/10 cases PASS.** Physical 20-column row mapping, nested branches, booleans, trusted exact tenant selection, inbound tenant override rejection, no-match/inactive handling, duplicate active rejection, and A001-only currency fallback boundaries passed.
+- **T431-10 FAIL:** malformed nested JSON is silently coerced to an empty object by the current adapter and accepted. The adapter must reject invalid JSON explicitly.
+- Spec: [90](phase-specification/90_T431_BUSINESS_CONFIG_PHYSICAL_ADAPTER_COMPATIBILITY_2026-10-30.md). Results are synthetic against the historical A001 row dated 2026-08-29, not a fresh live Sheet read.
 
-## Updated P4 continuation — full A001 config recovered from the existing conversation (2026-10-30)
+### Current access blocker
+- Google Sheets credential `Google Sheets account` (`oPyLUTsUiJxIxZKG`) needs reconnect.
+- `Google Sheets account 2` (`xBQv7jKUavCJLkdD`) has no access token.
+- These are credential-authentication failures, not n8n MCP outages. The n8n MCP graph read succeeded after the agreed 5-second retry.
+- A read-node candidate with `business_id = {{$json.workflow_business_id}}` AND `config_status=active`, returning **all matches**, passed node-schema validation; it was not executed because both credentials failed.
 
-**Do not ask the owner for the Business_Config_Master row/export again.** The archived project conversation already contains the full final A001 row (dated 2026-08-29) and its parsed Build Business Profile output. The later 2026-10-22 read-only Gemini report confirms the same 20-column / one-data-row structure, though it reports headers only. This closes the "obtain/read the row" task using existing evidence, with a freshness caveat.
+### Single next action
+Reconnect one authorized Google Sheets credential in n8n, then read only the existing `Business_Config_Master` row using the validated exact filters. Do not send another export. Verify current headers/row values, active-match count, and nested config. Resolve unit semantics from the actual config—not a sample price. Keep strict fail-closed handling for malformed JSON and exact-one active row selection. Only after the live read is available should a narrowly scoped main-graph change be designed; keep `bale_crm 2` inactive and do not run it.
 
-### Recovered row values
-- A001, business type `automotive`, category `اتو سرویس`, version 1, status `active`, historical updated date 2026-08-29.
-- Supported domains: product, service, crm, technical_specs.
-- `domain_configs` has product, service, crm and technical_specs branches. Product/Service branches define Google Sheets source tab names, record IDs, semantic/structured retrieval, filter fields, optional filters, sorting and result fields. CRM is structured retrieval from CRM_Final.
-- `field_mappings` is populated for product/service/crm.
-- `relation_rules.product_to_service` has five mappings.
-- `indexer_configs` is populated for product/service/crm with IDs, semantic fields and metadata fields.
-- `data_sources` records Google Sheets sources Product, Service and CRM_Final.
-- Parsed Build Business Profile output confirms nested containers are converted into objects and behavior flags preserve greeting=true, emoji=false, offer_help=true.
-- No currency-code/price-unit/display-unit key exists in the recorded row's nested configuration. A "250,000 toman" service-price example elsewhere in the archived conversation is not an authoritative config entry. The actual amount unit remains unresolved in the configuration contract; do not infer it into the row.
-
-### Trusted Business_ID source — historical architecture found
-The same conversation explicitly defines **one workflow instance per business**, instantiated from a common template. During provisioning, the Business_ID for that business is set in that workflow's own trusted configuration. The old `Identify Business` code used hard-coded `A001` only as the current test constant and stated that the final ID would come from the workflow's configuration—not from the customer message.
-
-- Use this as the target source contract: workflow/deployment-scoped Business_ID is authoritative.
-- Never trust an inbound body/query `business_id` to select the tenant.
-- Separate this from the customer identity bridge. T-427's target key remains `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID`; no approved operational identity-map source exists in the original CRM tabs. T-427's synthetic fixture is not production data.
-- T-430 remains accepted for exact-one active config resolution. Do not rerun it.
-- **Live integration remains unverified:** the 2026-10-30 T-430 summary says the main draft still has a hard-coded A001 Identify Business node. We need a fresh read-only graph check to confirm whether a deployment-scoped config node/setting has replaced it. Do not mutate the main workflow using a stale graph.
-
-### Immediate next bounded action
-When n8n read-only access is available, inspect only `Identify Business`, `Load Business Config`, `Build Business Profile`, and their merge/request-validator boundary in `bale_crm 2`. Confirm:
-1. Is A001 still hard-coded, or is the ID read from workflow-owned deployment config?
-2. Can request-supplied Business_ID override the trusted value? It must not.
-3. Does Load Business Config exact-filter on the trusted ID, then return exactly one active row?
-4. Does Build Business Profile parse the recorded nested configuration without swallowing malformed JSON as empty objects?
-5. Where should the currency/amount-unit contract live—most naturally inside the existing nested domain/config JSON without adding a new column—and should it be a required config property for every priced domain?
-
-The last n8n read-only call failed with a connection error. Until access returns, use the existing row and saved graph evidence; no new sheet/export is required.
-
-### Physical Business_Config_Master map — recovered with freshness limitation
-The exact 20-position header sequence was recovered from the supplied read-only audit `Pasted text(2).txt` (2026-10-22): A `business_id`; B `business_name`; C `business_type`; D `business_category`; E `business_summary`; F `business_areas`; G `business_goals`; H `supported_domains`; I `response_tone`; J `greeting_enabled`; K `emoji_enabled`; L `offer_help`; M `domain_configs`; N `field_mappings`; O `relation_rules`; P `indexer_configs`; Q `data_sources`; R `config_version`; S `config_status`; T `config_updated_at`.
-
-- The audit reports 20 columns, 1 data row, zero blank headers and zero duplicate headers. It is the latest exact header artifact currently available in Library, but is not a fresh 2026-10-30 Google Sheets read.
-- Header-supported map: business identity candidate, profile/context, domain allow-list, tone/behavior switches, nested domain/field/relation/indexer/source containers, config version/status/timestamp.
-- No top-level `currency_code`, `currency_unit`, `price_currency_unit`, or `is_active` exists in that 20-header list. `domain_configs` may contain price/currency settings, but the actual nested cell value has not been inspected. Do not guess.
-- `config_status` is the lifecycle-status field candidate; fresh value and exact-one-active uniqueness remain unverified.
-- The presence of `business_id` in the config table does not establish a trusted inbound Business_ID source. Original `CRM_Final` and `Customer_State` headers lack Business_ID, Channel, Channel_Account_ID and canonical Customer_ID. TEST/V2 identity maps are fixtures, not approved operational sources.
-- `Business Profile` remains protected legacy Key/Value data with consumer usage unresolved.
-
-### One bounded next task
-Read only the **latest** existing `Business_Config_Master` export (20-column header + its single configuration row) and compare it to the map above. Inspect only:
-1. Whether the 20 headers are unchanged.
-2. `domain_configs` inner keys/types relevant to currency and price unit.
-3. `data_sources` ownership/freshness references.
-4. `config_status` and the count of active rows for the relevant business.
-
-If the nested fields or row values are unavailable, preserve UNKNOWN and request an owner decision; do not add columns, create tabs, or alter the Sheet. The current latest export is not present in the Library. The Google Drive connector is disabled by admin, so a current export supplied in the conversation is the available route for this bounded read.
-
-### After this extraction
-1. Resolve trusted Business_ID provenance and identity-map ownership; do not use legacy User_ID, first-row selection, or hard-coded A001 as a generic tenant resolver.
-2. Reconcile T-430's required currency/unit contract with the physical schema. If there is no approved nested representation, change the logical contract only through a reviewed design decision; do not silently weaken validation.
-3. Then proceed to ID-001 / GEN-003 and persistence only against an approved identity/source contract.
-
-### Existing evidence to reuse — do not rerun
-- T-427: positional row adapter contract, 10/10 cases, 31/31 assertions (spec 84).
-- T-428: actual n8n parent Execute Sub-workflow + synthetic child stub, 9/9 cases, 14/14 assertions (spec 85); R-276 remains partial for real infrastructure/provider transport and production child integration.
-- T-429: generic exact-ID/locale-digit contract, 15/15 cases, 83/83 assertions (spec 86); R-278 remains blocked on approved real source/provider filter.
-- T-430: exact-one active Business Config logical resolver, 14/14 cases, 26/26 assertions (spec 88).
-- Product Indexer T-415/T-416: reuse accepted evidence; strict post-upsert Product Search of ID 1001 remains a separate read-only proof.
-
-### Release blockers that remain
-- P4: trusted tenant binding and live identity source; Customer_State writer precedence/AD/BD/BE meanings; Product/Service source freshness and ownership; Business_Config_Master nested currency/config values.
-- Gate 10: A4 is open/not authorized; A5 remains partial.
-- Gate 12/R-278: B1/B4/B5 remain blocked on a real approved non-Product/Service source and provider filtering.
-- Group C: C1-C12 have scoped evidence, but no durable physical write-back or main end-to-end store cycle.
-- Remaining groups: D2/D4/D5/D6 open; D1/D3/D7/D8 partial; E5 actual infrastructure transport is untested; F1-F6 are not accepted as an integrated regression suite.
-- DATA-004/005 persistence/idempotency/reconciliation and QA-005 remain after the canonical identity/schema is approved.
-
-No main workflow run/edit/publish, live child/gateway, Google Sheets/CRM/Qdrant write, sender, or Product Indexer execution is authorized by this checkpoint.
+### Remaining Product Indexer proof — separate queue
+- Implementation/configuration scope remains finalized; Product Indexer `HWl3w4iMas70Owsq`, active/published version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`.
+- Executions 3437/3438 ingested Product_ID 1001; corrected 5W30 version was upserted (operation 54). T-415/T-416 passed.
+- One strict read-after-write proof remains: targeted Product Search for exact Product_ID 1001 must return the corrected 5W30 payload once and prove `HTTP Qdrant1` was not executed. Do not send an ambiguous multi-webhook request. No Indexer code change is justified by current evidence. Security hardening remains deferred.
  
+### Safety
+No main workflow edit/run/publish; no Google Sheet, CRM, Customer_State, Qdrant, sender or real-message write/test. No Product Indexer execution this pass. The only manual run was isolated T-431.
+
+---
+
 ## Next action — P1/P2/P3 candidate contracts completed for this bounded pass; P4 owner schema reconciliation next (2026-10-29)
 
 ### Completed scoped evidence in this bounded pass
