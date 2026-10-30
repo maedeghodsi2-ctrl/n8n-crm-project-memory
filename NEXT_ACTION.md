@@ -1,33 +1,48 @@
-## Immediate next action — isolated GEN-002 / CFG-001 business-config resolver (2026-10-30)
+## Immediate next action — resolve the existing Business_Config_Master 20-column map (2026-10-30)
 
-Accepted evidence now archived:
-- T-427: 10/10 cases, 31/31 assertions (spec 84).
-- T-428: 9/9 scenarios, 14/14 assertions for actual parent Execute Sub-workflow + synthetic child stub boundary (spec 85); R-276 remains PARTIAL overall for actual infrastructure/provider transport and live child integration.
-- T-429: 15/15 cases, 83/83 assertions for generic locale-digit/exact-ID contract (spec 86); B9 PASS_SCOPED, R-278 remains BLOCKED on approved real source/provider filter.
+**T-430 is complete and archived. Reuse it; do not repeat it.**
 
-### Next isolated package: exact-one active Business Config resolver
+Accepted logical resolver evidence:
+- T-430 / Execution 3479: 14/14 cases, 26/26 assertions PASS. Spec 88; graph and execution summaries in backups.
+- Exact Business_ID + exactly one active config; no first-row selection; inactive ignored; zero match -> CONFIG_NOT_FOUND; multiple active -> REJECTED_AMBIGUOUS; invalid required/typed fields and unsupported domains fail closed.
+- Synthetic contract only. Physical headers/tenant identity remain unverified.
 
-Build a no-I/O candidate around logical config rows, not physical Sheet columns. Cover:
-- exact Business_ID selection when multiple tenant configs coexist;
-- inactive rows excluded;
-- exactly one active match accepted regardless of row order;
-- no active match -> CONFIG_NOT_FOUND / fail closed;
-- multiple active matches -> REJECTED_AMBIGUOUS;
-- missing Business_ID -> REJECTED_MISSING_BUSINESS;
-- malformed required policy fields (currency/unit/tone/domains) rejected rather than defaulting from another tenant;
-- unknown requested domain/capability does not broaden supported domains;
-- permutation invariance and no first-row selection.
+### One bounded next task
 
-Reuse GEN-002/CFG-001 prior evidence if found; only add uncovered cases. Synthetic config schema is a contract proposal, not approval of physical Business_Config_Master headers. No Sheet read/write, no main graph, no live child, Qdrant, sender or Product Indexer operation.
+Read only the existing Business_Config_Master export's ordered 20-column header row and establish which columns, if any, represent:
+- Business_ID
+- config status / active flag
+- config version
+- currency and price unit
+- response tone
+- supported domains/capabilities
+- nested field/domain/source mappings
 
-### Current explicit blockers retained
+Do not run another 35-tab inventory. Do not create or edit a Sheet. Do not infer a physical field from the Code node's expected key names. If a header does not establish a field, keep it UNKNOWN.
 
-- P4: duplicate-column writer precedence; AD meaning; BD/BE consent semantics; Business_Config_Master physical header/key mapping; approved identity-map source/ownership; Product/Service source freshness.
-- R-276: real network/provider transport failure and live production child integration not tested.
-- R-278: approved non-Product/Service source/schema and real provider filtering remain blocked.
-- Gate 10 remains PARTIAL with residual A4/A5 conditions.
+### After this extraction
 
+1. Close the supported physical Business_Config_Master map or explicitly mark missing physical fields.
+2. Resolve the trusted Business_ID source and identity-map ownership; original CRM_Final and Customer_State headers do not contain Business_ID, Channel, Channel_Account_ID or Customer_ID. TEST/V2 identity maps remain fixtures, not approved live masters.
+3. Continue GEN-003/ID-001 and persistence work only against an approved source/identity contract.
 
+### Existing evidence to reuse — do not rerun
+
+- T-427: positional row adapter contract, 10/10 cases, 31/31 assertions (spec 84).
+- T-428: actual n8n parent Execute Sub-workflow + synthetic child stub, 9/9 cases, 14/14 assertions (spec 85); R-276 remains partial for real infrastructure/provider transport and production child integration.
+- T-429: generic exact-ID/locale-digit contract, 15/15 cases, 83/83 assertions (spec 86); R-278 remains blocked on approved real source/provider filter.
+- T-430: exact-one active Business Config logical resolver, 14/14 cases, 26/26 assertions (spec 88).
+
+### Release blockers that remain
+
+- P4: Business_Config_Master physical map; trusted tenant binding and live identity source; Customer_State writer precedence/AD/BD/BE meanings; Product/Service source freshness and ownership.
+- Gate 10: A4 is open/not authorized; A5 remains partial.
+- Gate 12/R-278: B1/B4/B5 remain blocked on a real approved non-Product/Service source and provider filtering.
+- Group C: C1-C12 have scoped evidence, but no durable physical write-back or main end-to-end store cycle.
+- Remaining groups: D2/D4/D5/D6 open; D1/D3/D7/D8 partial; E5 actual infrastructure transport is untested; F1-F6 are not accepted as an integrated regression suite.
+- DATA-004/005 persistence/idempotency/reconciliation and QA-005 remain after the canonical identity/schema is approved.
+
+No main workflow run/edit/publish, live child/gateway, Google Sheets/CRM/Qdrant write, sender, or Product Indexer action is authorized by this checkpoint.
 ## Next action — P1/P2/P3 candidate contracts completed for this bounded pass; P4 owner schema reconciliation next (2026-10-29)
 
 ### Completed scoped evidence in this bounded pass
