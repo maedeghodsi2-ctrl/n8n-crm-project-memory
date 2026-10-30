@@ -1,3 +1,16 @@
+## T-428 — Parent Caller + Child Stub Boundary (PASS_SCOPED_SYNTHETIC_PARENT_CALLER_BOUNDARY; 2026-10-30)
+
+- Accepted parent Execution **3458: 9/9 scenarios, 14/14 assertions PASS**. Parent candidate 0JhirhE9LZYmW8l4, accepted version 88d78d24-36cf-4398-aa61-ddef649875e8, five nodes; child stub JooSygSUfo9e3fHk, accepted version 9192b084-a1e1-437e-bd97-670b81d14f42, two nodes. Both in personal project Eren work, inactive/unpublished, no credentials/I/O.
+- This calls the **actual n8n Execute Sub-workflow node** in each-item mode, waits for the child stub, routes normal output and continueErrorOutput through a Merge append, and tests the returned envelope. It is not an in-memory copy of the caller boundary.
+- Covered child success/data, valid empty vs missing result, application error, transport-error envelope, malformed data type, required failure block, optional error leaves answer readiness ready while overall retrieval is partial, actual child Code runtime exception reaches the parent error output and blocks readiness, correlation fields survive, and synthetic/no-I/O markers remain.
+- Parent Execution 3447 is diagnostic/excluded: it exposed correlation loss because the child did not echo request_group/scenario/synthetic flags in normal results. The stub envelope was fixed and accepted Execution 3458 verified all nine cases. No re-run of earlier T-401/T-402/T-404 contracts.
+- **R-276 scope:** PASS_SCOPED for parent Execute Sub-workflow boundary with synthetic child envelopes and child runtime failure. Actual network/provider transport outage and live Product/Service/CRM child callers remain NOT TESTED/BLOCKED; do not mark global R-276 production integration complete.
+- No live children, gateway, HTTP, Sheet, CRM, Qdrant, sender, Product Indexer or main bale_crm 2 ran. No main workflow change.
+- Spec: [85](phase-specification/85_T428_PARENT_CALLER_CHILD_STUB_BOUNDARY_2026-10-30.md); parent backup [graph](backups/t428_parent_caller_child_stub_graph_2026-10-30.json); child backup [graph](backups/t428_child_stub_graph_2026-10-30.json); execution [3458](backups/t428_parent_caller_execution3458_2026-10-30.json).
+- Next: Gate 12 B9 is the next bounded open contract candidate. Existing Product Indexer locale-digit tests are not the extra-domain adapter B9 acceptance; do not touch Product Indexer. Check only the exact test gap and add a synthetic no-I/O normalizer/near-match case if not already covered.
+
+---
+
 ## T-427 — Customer_State Positional Adapter and Identity Fail-Closed Contract (PASS_SCOPED_SYNTHETIC_NO_IO_POSITIONAL_ADAPTER; 2026-10-30)
 
 - Accepted execution **3446: 10/10 cases, 31/31 assertions PASS** in candidate RL7VQ8TB6ewSoQAs, accepted version 07d2ae58-61e5-4c54-9b72-5c5bda13051f; 4 nodes, Manual Trigger + 3 Code nodes, personal project Eren work, inactive/unpublished, no credentials/I/O.
