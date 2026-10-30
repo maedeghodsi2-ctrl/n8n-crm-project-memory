@@ -1,13 +1,15 @@
-## Latest checkpoint — T-432 strict config parser contract PASS; P4 live Sheet access blocked (2026-10-30)
+## Latest checkpoint — T-433 combined physical adapter + strict parser PASS (2026-10-30)
 
-- **T-432 / Execution 3500: 8/8 cases, 8/8 assertions PASS.** Candidate `G1L067SN8UvVJdSr`, version `55f80d5a-d290-401c-b9f9-9bf41296ccc6`, two nodes (Manual Trigger + Code), personal Eren work, inactive/unpublished, no credentials/I/O.
-- Strict parser contract accepts a valid JSON object string or plain object; rejects malformed JSON and array/null/primitive roots; preserves explicit false booleans; keeps missing optional containers distinct from parse failure. Spec [91](phase-specification/91_T432_STRICT_BUSINESS_CONFIG_JSON_PARSER_2026-10-30.md). This is scoped contract evidence, not main-workflow integration.
-- T-431 remains **PARTIAL_FAIL**, Execution 3499: 9/10 cases. The failed case is the current Build Business Profile parser silently coercing malformed JSON to `{}`. T-432 now supplies the tested target behavior; it does not erase T-431's result. Spec [90](phase-specification/90_T431_BUSINESS_CONFIG_PHYSICAL_ADAPTER_COMPATIBILITY_2026-10-30.md).
-- Main `bale_crm 2` remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, inactive/unpublished, no production triggers, unchanged. Identify Business still hardcodes A001; Load Business Profile is unfiltered; Build Business Profile selects first row and has an A001-only "تومان" fallback; T-430 resolver not integrated.
-- Google Sheets read candidate with trusted Business_ID + `config_status=active` AND filters and return-all-matches passed schema validation but could not be executed: one available credential requires reconnect; the other has no access token. No fresh live Sheet row/active-match count is known.
-- **Next:** reconnect one authorized Google Sheets credential and perform only the filtered Business_Config_Master read. Verify current header/row and active-match count; settle the unit policy from the real row. Then design the minimal exact-one/trusted-ID adapter using T-432 strict-parser behavior. Keep main workflow inactive; do not execute it.
-- Product Indexer is separate: configuration scope finalized, strict Product_ID 1001/5W30 search read-after-write proof still pending. It was not touched here.
-- No main workflow or business data was modified. No Sheet, CRM, Customer_State, Qdrant, sender, Product Indexer, live child/gateway or real-message path was executed. Only isolated T-431 and T-432 manual tests were run.
+- **T-433 / Execution 3504: 14/14 cases, 14/14 assertions PASS.** Candidate `JuBMSVa7mduVlddg`, accepted version `bd89f65f-1ae1-43eb-86c4-de7ce16c8eb7`, two nodes (Manual Trigger + Code), personal Eren work project, inactive/unpublished, no credentials/I/O.
+- Combines the recovered 20-column Business_Config_Master physical adapter with trusted exact-one active tenant selection, T-432 strict JSON parsing, strict Boolean handling and required nested branch validation.
+- Rejects malformed JSON/non-object roots, missing required containers, empty required domain branches, invalid Boolean text, zero active matches and duplicate active rows. Explicit false is preserved. The A001 `تومان` fallback is marked as legacy pilot compatibility only; generic amount-unit policy remains unresolved.
+- T-431 remains historically **PARTIAL_FAIL (9/10)**. T-433 provides a new combined successor contract; it does not rewrite the original execution result. T-430 and T-432 remain reusable and were not rerun.
+- Spec [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md).
+- Main `bale_crm 2` remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished, `activeVersionId=null`, zero production triggers. T-433 remains inactive/unpublished after execution.
+- The owner confirmed the prior Google Sheets/Gemini audit is already complete and should not be repeated. This session used the archived A001 row/header map for synthetic tests; it did not perform a fresh live Sheet read and makes no new current-row/freshness claim.
+- No main workflow edit/run/publish; no Google Sheets, CRM, Customer_State, Qdrant, Product Indexer, HTTP gateway, sender, or real-message path was executed or written. Only isolated T-433 executed.
+
+---
 
 ---
 
