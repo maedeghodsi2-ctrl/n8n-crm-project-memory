@@ -1,3 +1,15 @@
+## T-427 — Customer_State Positional Adapter and Identity Fail-Closed Contract (PASS_SCOPED_SYNTHETIC_NO_IO_POSITIONAL_ADAPTER; 2026-10-30)
+
+- Accepted execution **3446: 10/10 cases, 31/31 assertions PASS** in candidate RL7VQ8TB6ewSoQAs, accepted version 07d2ae58-61e5-4c54-9b72-5c5bda13051f; 4 nodes, Manual Trigger + 3 Code nodes, personal project Eren work, inactive/unpublished, no credentials/I/O.
+- Execution 3445 is excluded from accepted evidence because output inspection identified an off-by-one placement in the synthetic CRM_Final lifecycle fixture and incomplete lifecycle assertions. Fixture was corrected; accepted execution 3446 added explicit 49-column/lifecycle alignment checks.
+- Covers: 58-position Customer_State positional mapping; duplicate physical columns remain independent (including summary/time/status/version/update copies); AD is preserved raw rather than parsed as Memory_Version; BD/BE values remain raw; identity match scoped by Business_ID + Channel + Channel_Account_ID + Platform_User_ID; missing/invalid/ambiguous identity fails closed; 5 prior completed exchanges excludes incomplete turns and keeps current inbound separate; all 49 CRM_Final positions mapped and event fields split from commerce snapshots; wrong row width rejected.
+- No live Google Sheets/CRM/Qdrant reads or writes, no operational identity source, no main workflow or caller, no source gateway, no sender, no Product Indexer. Synthetic identity map only. Duplicate-column writer precedence, AD meaning, BD/BE consent semantics and physical identity ownership remain unapproved.
+- Spec: [84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md); candidate backup: [graph](backups/t427_customer_state_positional_adapter_graph_2026-10-30.json).
+- This closes isolated positional-adapter contract coverage only. It is not live Sheet mapping, durable persistence, multi-business main-workflow integration, or end-to-end PASS. Reuse T-427; do not replay unchanged.
+- Next: R-276 isolated parent Caller + child-stub success/empty/error/transport contract. Reuse prior T-387/T-398/T-400/T-401/T-402 evidence; only add uncovered caller-boundary cases.
+
+---
+
 ## T-426 — Memory State Rollover and History Distinction Contract (PASS_SCOPED_MEMORY_STATE_ROLLOVER_CONTRACT; 2026-10-29)
 
 - Accepted execution **3444: 9/9 cases, 49/49 assertions PASS** in inactive/unpublished candidate `cMPJFL6dRGWSrtmq`, version `ebc6004e-662f-4f81-891a-fb3919c6e50b`, four Code/Manual Trigger nodes, no credentials/I/O.
