@@ -1,3 +1,26 @@
+## T-429 — Generic Exact-ID Filter and Locale-Digit Normalization (PASS_SCOPED_SYNTHETIC_GATE12_B9_ID_NORMALIZATION; 2026-10-30)
+
+- Execution 3468: **15/15 cases, 83/83 assertions PASS** in candidate 4Xwgv5R9u6yKP1Fs, version 2010246b-db49-4184-ab21-43a339986b5a, 4 Manual Trigger/Code nodes, inactive/unpublished, no credentials/I/O.
+- Covers Latin, Persian and Arabic-Indic digits; mixed scripts; text-preserving normalization; leading zeros; alphanumeric IDs; zero as valid ID; strict exact matching vs near/prefix/suffix negatives; mandatory Business_ID scope; same ID across tenants; ambiguous duplicate IDs; missing ID/business and unknown aliases fail closed.
+- Synthetic in-memory records and allow-listed alias only. No extra-domain source, Qdrant, Product Indexer, HTTP gateway, Google Sheet or CRM was queried. This closes only a scoped B9 generic normalizer/near-match contract; provider-specific filters and R-278 real source remain BLOCKED.
+- Spec: [86](phase-specification/86_T429_GENERIC_EXACT_ID_NORMALIZATION_2026-10-30.md); candidate graph [backup](backups/t429_generic_exact_id_adapter_graph_2026-10-30.json); execution [3468](backups/t429_generic_exact_id_execution3468_2026-10-30.json).
+- Reuse T-429; do not rerun unchanged. The earlier Product Indexer tests T-415/T-416 are distinct and no Indexer workflow was modified or run here.
+
+---
+
+## T-428 — Parent Caller + Child Stub Boundary (PASS_SCOPED_SYNTHETIC_PARENT_CALLER_BOUNDARY; 2026-10-30)
+
+- Accepted parent Execution 3458: **9/9 scenarios, 14/14 assertions PASS**. Parent candidate 0JhirhE9LZYmW8l4, version 88d78d24-36cf-4398-aa61-ddef649875e8, five nodes; child stub JooSygSUfo9e3fHk, version 9192b084-a1e1-437e-bd97-670b81d14f42, two nodes. Both inactive/unpublished in personal Eren work, no credentials/I/O.
+- Uses actual n8n Execute Sub-workflow in each-item mode, waits for the designated stub, routes normal and continueErrorOutput streams through Merge append, then normalizes/asserts results.
+- Covers child success/data, valid empty vs missing, application error, transport-error envelope, malformed result type, required/optional readiness, missing result, correlation preservation, and an actual child Code runtime exception reaching parent error output.
+- Parent Execution 3447 is excluded: it showed correlation loss because normal child output omitted request_group/scenario/flags. Stub envelope was fixed; 3458 accepted all nine.
+- R-276 is PASS_SCOPED for this parent/child stub boundary, but remains PARTIAL overall: real network/provider transport failure and live Product/Service/CRM child integration are NOT TESTED/BLOCKED.
+- No live child/gateway, HTTP, Sheets, CRM, Qdrant, sender, Product Indexer or main bale_crm 2 was executed or changed.
+- Spec: [85](phase-specification/85_T428_PARENT_CALLER_CHILD_STUB_BOUNDARY_2026-10-30.md); parent/child backups [parent](backups/t428_parent_caller_child_stub_graph_2026-10-30.json) / [child](backups/t428_child_stub_graph_2026-10-30.json); execution [3458](backups/t428_parent_caller_execution3458_2026-10-30.json).
+- Reuse T-428 and T-387/T-398/T-400/T-401/T-402/T-404; do not rerun unchanged.
+
+---
+
 ## T-428 — Parent Caller + Child Stub Boundary (PASS_SCOPED_SYNTHETIC_PARENT_CALLER_BOUNDARY; 2026-10-30)
 
 - Accepted parent Execution **3458: 9/9 scenarios, 14/14 assertions PASS**. Parent candidate 0JhirhE9LZYmW8l4, accepted version 88d78d24-36cf-4398-aa61-ddef649875e8, five nodes; child stub JooSygSUfo9e3fHk, accepted version 9192b084-a1e1-437e-bd97-670b81d14f42, two nodes. Both in personal project Eren work, inactive/unpublished, no credentials/I/O.
