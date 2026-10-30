@@ -1,40 +1,27 @@
-## Immediate next action — build the positional Customer_State adapter contract (2026-10-30)
+## Immediate next action — R-276 parent Caller + child-stub boundary (2026-10-30)
 
-Use [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md) as the current column map. The owner supplied all 58 ordered Customer_State headers and 49 CRM_Final headers. Do not repeat Gemini inventory or print the full headers again.
+T-427 is accepted and archived: [10/10 cases, 31/31 assertions PASS](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md), execution 3446. Candidate remains inactive/unpublished. Do not rerun T-427 unchanged.
 
-### First executable work package
+### Next isolated work package
 
-Build a **separate no-I/O positional adapter candidate** that:
-- accepts an A:BF row array and produces uniquely named logical fields;
-- preserves every duplicated physical value in separate keys (Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, AC/AX, E/BF);
-- never parses AD as Memory_Version; preserve raw AD and expose only a non-authoritative candidate last-service label;
-- preserves BD/BE raw values and flags their type/consent ambiguity instead of coercing;
-- applies five previous completed exchanges plus the current inbound separate;
-- rejects missing/invalid/ambiguous business/customer identity and never picks first-match;
-- projects CRM_Final event fields separately from snapshot fields;
-- performs no Sheet, CRM, Qdrant, HTTP gateway, sender or other external I/O.
+Work on R-276 / ANS-005 / QA-002 using a no-I/O parent Caller harness with child stubs. Cover only uncovered parent boundary semantics:
+- child success with expected domain result;
+- valid empty vs missing result;
+- child returned error;
+- malformed/missing result envelope;
+- transport-level failure vs child-level error;
+- optional vs required child failure and final readiness/partial/block behavior;
+- correlation/request identity preserved through each return shape.
 
-Add only tests for these specific unproven adapter behaviors; reuse T-388/T-390/T-391/T-395/T-426 and existing accepted evidence without replaying it.
+Reuse accepted T-387, T-398, T-400, T-401 and T-402 evidence. Before adding assertions, map each required behavior to its existing accepted evidence; do not rerun unchanged cases.
 
-### Acceptance
+### Safety and acceptance
 
-- all 58 physical positions map without duplicate-key loss;
-- no sample value is silently reclassified or discarded;
-- AD / BD / BE remain raw and ambiguity-marked;
-- identity missing/ambiguous paths fail closed;
-- five completed historical exchanges and current inbound remain separated;
-- CRM_Final snapshots are never treated as transaction events;
-- zero external I/O and candidate remains inactive/unpublished.
+- No live HTTP Request, child workflow, webhook gateway, Sheets, CRM, Qdrant, sender or main workflow.
+- Parent Caller and child responses must be simulated/pinned; candidate must be inactive/unpublished with no credentials.
+- Acceptance requires each error class to remain distinct from valid-empty, correct required/optional readiness behavior, correlation preserved, no false success on transport failure, and all assertions pass.
 
-### Owner decisions still required later
-
-- final write precedence for duplicated summary/status/time/version copies;
-- confirmation whether AD is actually Last_Service;
-- definition of Contact_Preference and Opt_Out types;
-- approved physical ownership/source for canonical identity and Business_ID-scoped records;
-- exact active-row/business-key fields in Business_Config_Master.
-
-No broad Gemini audit is required. No real write/integration test is authorized in this package.
+P4 ordered schema/positional adapter evidence is stored in specs 83/84. Do not restart Gemini inventory. Keep physical source ownership, duplicate-column writer precedence, AD/BD/BE semantics, Business_Config_Master exact field binding, and operational identity source as explicit blockers; do not guess these while doing R-276.
 
 
 ## Next action — P1/P2/P3 candidate contracts completed for this bounded pass; P4 owner schema reconciliation next (2026-10-29)
