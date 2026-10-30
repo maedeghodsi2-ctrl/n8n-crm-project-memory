@@ -9,6 +9,41 @@
 - The one outstanding strict E2E proof is read-only Product Search of exact Product_ID 1001 after the latest update, confirming the corrected payload and proving `HTTP Qdrant1` did not execute. Do not send an ambiguous request through the multi-webhook Indexer executor. No Indexer code change is presently justified.
 - Security hardening remains deferred, not resolved. Product Indexer is not the current work queue.
 
+
+## Updated P4 continuation — full A001 config recovered from the existing conversation (2026-10-30)
+
+**Do not ask the owner for the Business_Config_Master row/export again.** The archived project conversation already contains the full final A001 row (dated 2026-08-29) and its parsed Build Business Profile output. The later 2026-10-22 read-only Gemini report confirms the same 20-column / one-data-row structure, though it reports headers only. This closes the "obtain/read the row" task using existing evidence, with a freshness caveat.
+
+### Recovered row values
+- A001, business type `automotive`, category `اتو سرویس`, version 1, status `active`, historical updated date 2026-08-29.
+- Supported domains: product, service, crm, technical_specs.
+- `domain_configs` has product, service, crm and technical_specs branches. Product/Service branches define Google Sheets source tab names, record IDs, semantic/structured retrieval, filter fields, optional filters, sorting and result fields. CRM is structured retrieval from CRM_Final.
+- `field_mappings` is populated for product/service/crm.
+- `relation_rules.product_to_service` has five mappings.
+- `indexer_configs` is populated for product/service/crm with IDs, semantic fields and metadata fields.
+- `data_sources` records Google Sheets sources Product, Service and CRM_Final.
+- Parsed Build Business Profile output confirms nested containers are converted into objects and behavior flags preserve greeting=true, emoji=false, offer_help=true.
+- No currency-code/price-unit/display-unit key exists in the recorded row's nested configuration. A "250,000 toman" service-price example elsewhere in the archived conversation is not an authoritative config entry. The actual amount unit remains unresolved in the configuration contract; do not infer it into the row.
+
+### Trusted Business_ID source — historical architecture found
+The same conversation explicitly defines **one workflow instance per business**, instantiated from a common template. During provisioning, the Business_ID for that business is set in that workflow's own trusted configuration. The old `Identify Business` code used hard-coded `A001` only as the current test constant and stated that the final ID would come from the workflow's configuration—not from the customer message.
+
+- Use this as the target source contract: workflow/deployment-scoped Business_ID is authoritative.
+- Never trust an inbound body/query `business_id` to select the tenant.
+- Separate this from the customer identity bridge. T-427's target key remains `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID`; no approved operational identity-map source exists in the original CRM tabs. T-427's synthetic fixture is not production data.
+- T-430 remains accepted for exact-one active config resolution. Do not rerun it.
+- **Live integration remains unverified:** the 2026-10-30 T-430 summary says the main draft still has a hard-coded A001 Identify Business node. We need a fresh read-only graph check to confirm whether a deployment-scoped config node/setting has replaced it. Do not mutate the main workflow using a stale graph.
+
+### Immediate next bounded action
+When n8n read-only access is available, inspect only `Identify Business`, `Load Business Config`, `Build Business Profile`, and their merge/request-validator boundary in `bale_crm 2`. Confirm:
+1. Is A001 still hard-coded, or is the ID read from workflow-owned deployment config?
+2. Can request-supplied Business_ID override the trusted value? It must not.
+3. Does Load Business Config exact-filter on the trusted ID, then return exactly one active row?
+4. Does Build Business Profile parse the recorded nested configuration without swallowing malformed JSON as empty objects?
+5. Where should the currency/amount-unit contract live—most naturally inside the existing nested domain/config JSON without adding a new column—and should it be a required config property for every priced domain?
+
+The last n8n read-only call failed with a connection error. Until access returns, use the existing row and saved graph evidence; no new sheet/export is required.
+
 ### Physical Business_Config_Master map — recovered with freshness limitation
 The exact 20-position header sequence was recovered from the supplied read-only audit `Pasted text(2).txt` (2026-10-22): A `business_id`; B `business_name`; C `business_type`; D `business_category`; E `business_summary`; F `business_areas`; G `business_goals`; H `supported_domains`; I `response_tone`; J `greeting_enabled`; K `emoji_enabled`; L `offer_help`; M `domain_configs`; N `field_mappings`; O `relation_rules`; P `indexer_configs`; Q `data_sources`; R `config_version`; S `config_status`; T `config_updated_at`.
 
