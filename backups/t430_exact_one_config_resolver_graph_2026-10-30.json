@@ -1,0 +1,78 @@
+{
+  "workflowId": "MVXdM74yBOASvToR",
+  "name": "CRM T-430 Exact-One Active Business Config Resolver - Synthetic No I/O",
+  "versionId": "14525564-9e38-4108-9d29-b32256577e17",
+  "active": false,
+  "activeVersionId": null,
+  "nodeCount": 3,
+  "nodes": [
+    {
+      "id": "b3064f21-2a0b-4278-861a-30b090dd6de2",
+      "name": "Start T-430",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {},
+      "disabled": false
+    },
+    {
+      "id": "b16468b2-d131-45de-93eb-7d14c26d4f8f",
+      "name": "Build Synthetic Config Cases",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst rows = {\n  A: { business_id: \"BIZ_A\", config_status: \"active\", config_version: 3, price_currency_unit: \"تومان\", response_tone: \"friendly\", supported_domains: [\"product\", \"service\", \"crm\"], greeting_enabled: false, emoji_enabled: false, offer_help: true, domain_configs: {}, field_mappings: {}, relation_rules: {}, data_sources: {} },\n  B: { business_id: \"BIZ_B\", config_status: \"active\", config_version: 8, price_currency_unit: \"EUR\", response_tone: \"concise\", supported_domains: [\"general\"], greeting_enabled: true, emoji_enabled: false, offer_help: false, domain_configs: {}, field_mappings: {}, relation_rules: {}, data_sources: {} },\n  A_INACTIVE: { business_id: \"BIZ_A\", config_status: \"inactive\", config_version: 2, price_currency_unit: \"ریال\", response_tone: \"formal\", supported_domains: [\"crm\"], greeting_enabled: true, emoji_enabled: true, offer_help: false, domain_configs: {}, field_mappings: {}, relation_rules: {}, data_sources: {} },\n  A_DUPLICATE: { business_id: \"BIZ_A\", config_status: \"active\", config_version: 4, price_currency_unit: \"تومان\", response_tone: \"formal\", supported_domains: [\"product\"], greeting_enabled: true, emoji_enabled: true, offer_help: true, domain_configs: {}, field_mappings: {}, relation_rules: {}, data_sources: {} }\n};\nconst cases = [\n  { id: \"T430-01\", name: \"exact tenant selected when another tenant is first\", requestedBusinessId: \"BIZ_A\", rows: [rows.B, rows.A], requestedDomain: \"product\", expected: \"ACCEPTED\", expectedVersion: 3 },\n  { id: \"T430-02\", name: \"inactive duplicate ignored\", requestedBusinessId: \"BIZ_A\", rows: [rows.A_INACTIVE, rows.A], requestedDomain: \"crm\", expected: \"ACCEPTED\", expectedVersion: 3 },\n  { id: \"T430-03\", name: \"one active plus several inactive remains unique\", requestedBusinessId: \"BIZ_A\", rows: [rows.A_INACTIVE, rows.A, {...rows.A_INACTIVE, config_version: 1}], requestedDomain: \"service\", expected: \"ACCEPTED\", expectedVersion: 3 },\n  { id: \"T430-04\", name: \"row permutation does not change selected config\", requestedBusinessId: \"BIZ_A\", rows: [rows.A, rows.B], requestedDomain: \"product\", expected: \"ACCEPTED\", expectedVersion: 3 },\n  { id: \"T430-05\", name: \"missing trusted Business_ID\", requestedBusinessId: \"\", rows: [rows.A, rows.B], requestedDomain: \"product\", expected: \"REJECTED_MISSING_BUSINESS\" },\n  { id: \"T430-06\", name: \"no active match never falls back to first row\", requestedBusinessId: \"BIZ_C\", rows: [rows.B, rows.A], requestedDomain: \"product\", expected: \"CONFIG_NOT_FOUND\" },\n  { id: \"T430-07\", name: \"only inactive matching config is not accepted\", requestedBusinessId: \"BIZ_A\", rows: [rows.A_INACTIVE, rows.B], requestedDomain: \"crm\", expected: \"CONFIG_NOT_FOUND\" },\n  { id: \"T430-08\", name: \"two active records for exact tenant fail closed\", requestedBusinessId: \"BIZ_A\", rows: [rows.A, rows.A_DUPLICATE], requestedDomain: \"product\", expected: \"REJECTED_AMBIGUOUS\" },\n  { id: \"T430-09\", name: \"missing currency unit rejects config\", requestedBusinessId: \"BIZ_A\", rows: [{...rows.A, price_currency_unit: \"\"}], requestedDomain: \"product\", expected: \"REJECTED_INVALID_CONFIG\" },\n  { id: \"T430-10\", name: \"empty response tone rejects config\", requestedBusinessId: \"BIZ_A\", rows: [{...rows.A, response_tone: \"  \"}], requestedDomain: \"product\", expected: \"REJECTED_INVALID_CONFIG\" },\n  { id: \"T430-11\", name: \"malformed supported domains rejects config\", requestedBusinessId: \"BIZ_A\", rows: [{...rows.A, supported_domains: \"product,service\"}], requestedDomain: \"product\", expected: \"REJECTED_INVALID_CONFIG\" },\n  { id: \"T430-12\", name: \"unsupported domain cannot be enabled by request\", requestedBusinessId: \"BIZ_A\", rows: [rows.A], requestedDomain: \"technical_specs\", expected: \"REJECTED_UNSUPPORTED_DOMAIN\" },\n  { id: \"T430-13\", name: \"explicit false policy booleans are preserved\", requestedBusinessId: \"BIZ_A\", rows: [rows.A], requestedDomain: \"crm\", expected: \"ACCEPTED\", expectedVersion: 3, assertFalseBooleans: true },\n  { id: \"T430-14\", name: \"malformed nested mapping fails validation\", requestedBusinessId: \"BIZ_A\", rows: [{...rows.A, field_mappings: \"not-an-object\"}], requestedDomain: \"product\", expected: \"REJECTED_INVALID_CONFIG\" }\n];\nreturn [{ json: { suite: \"T430\", cases } }];\n"
+      },
+      "disabled": false
+    },
+    {
+      "id": "e0ddfa71-34f5-4479-a2fb-7129a594a5b9",
+      "name": "Resolve Exact Active Config and Assert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst input = $input.first()?.json || {};\nconst cases = Array.isArray(input.cases) ? input.cases : [];\nconst nonEmptyString = value => typeof value === \"string\" && value.trim().length > 0;\nconst isPlainObject = value => !!value && typeof value === \"object\" && !Array.isArray(value);\n\nfunction resolveConfig(requestedBusinessId, rows, requestedDomain) {\n  if (!nonEmptyString(requestedBusinessId)) {\n    return { status: \"REJECTED_MISSING_BUSINESS\", config: null, reason: \"trusted_business_id_missing\" };\n  }\n  if (!Array.isArray(rows)) {\n    return { status: \"REJECTED_INVALID_CONFIG_SOURCE\", config: null, reason: \"config_rows_not_array\" };\n  }\n  const target = requestedBusinessId.trim();\n  const exactActive = rows.filter(row =>\n    isPlainObject(row) &&\n    nonEmptyString(row.business_id) &&\n    row.business_id.trim() === target &&\n    typeof row.config_status === \"string\" &&\n    row.config_status.trim().toLowerCase() === \"active\"\n  );\n  if (exactActive.length === 0) {\n    return { status: \"CONFIG_NOT_FOUND\", config: null, reason: \"no_exact_active_config\" };\n  }\n  if (exactActive.length > 1) {\n    return { status: \"REJECTED_AMBIGUOUS\", config: null, reason: \"multiple_exact_active_configs\", match_count: exactActive.length };\n  }\n  const selected = exactActive[0];\n  const invalidFields = [];\n  if (!nonEmptyString(selected.price_currency_unit)) invalidFields.push(\"price_currency_unit\");\n  if (!nonEmptyString(selected.response_tone)) invalidFields.push(\"response_tone\");\n  if (!Array.isArray(selected.supported_domains) || selected.supported_domains.length === 0 ||\n      selected.supported_domains.some(domain => !nonEmptyString(domain))) invalidFields.push(\"supported_domains\");\n  for (const key of [\"domain_configs\", \"field_mappings\", \"relation_rules\", \"data_sources\"]) {\n    if (selected[key] !== undefined && selected[key] !== null && !isPlainObject(selected[key])) invalidFields.push(key);\n  }\n  for (const key of [\"greeting_enabled\", \"emoji_enabled\", \"offer_help\"]) {\n    if (selected[key] !== undefined && typeof selected[key] !== \"boolean\") invalidFields.push(key);\n  }\n  if (invalidFields.length) {\n    return { status: \"REJECTED_INVALID_CONFIG\", config: null, reason: \"required_or_typed_config_field_invalid\", invalid_fields: invalidFields };\n  }\n  if (requestedDomain !== undefined && requestedDomain !== null && String(requestedDomain).trim()) {\n    const domain = String(requestedDomain).trim().toLowerCase();\n    const allowed = selected.supported_domains.map(value => value.trim().toLowerCase());\n    if (!allowed.includes(domain)) {\n      return { status: \"REJECTED_UNSUPPORTED_DOMAIN\", config: null, reason: \"domain_not_enabled_for_business\", business_id: target, requested_domain: domain, supported_domains: allowed };\n    }\n  }\n  return {\n    status: \"ACCEPTED\",\n    config: JSON.parse(JSON.stringify(selected)),\n    reason: \"exactly_one_active_config\",\n    selected_business_id: target,\n    active_match_count: 1\n  };\n}\n\nconst results = cases.map(testCase => {\n  const result = resolveConfig(testCase.requestedBusinessId, testCase.rows, testCase.requestedDomain);\n  const checks = [];\n  checks.push({ name: \"expected_status\", pass: result.status === testCase.expected, actual: result.status, expected: testCase.expected });\n  if (testCase.expectedVersion !== undefined) {\n    checks.push({ name: \"selected_config_version\", pass: result.config?.config_version === testCase.expectedVersion, actual: result.config?.config_version ?? null, expected: testCase.expectedVersion });\n  }\n  if (testCase.assertFalseBooleans) {\n    checks.push({ name: \"false_greeting_preserved\", pass: result.config?.greeting_enabled === false });\n    checks.push({ name: \"false_emoji_preserved\", pass: result.config?.emoji_enabled === false });\n    checks.push({ name: \"true_offer_help_preserved\", pass: result.config?.offer_help === true });\n  }\n  if (testCase.id === \"T430-04\") {\n    const reversed = resolveConfig(testCase.requestedBusinessId, [...testCase.rows].reverse(), testCase.requestedDomain);\n    checks.push({ name: \"permutation_invariant\", pass: reversed.status === \"ACCEPTED\" && reversed.config?.config_version === 3 });\n  }\n  if (testCase.id === \"T430-08\") {\n    checks.push({ name: \"no_first_match_fallback\", pass: result.status === \"REJECTED_AMBIGUOUS\" && result.config === null });\n  }\n  if (testCase.id === \"T430-06\") {\n    checks.push({ name: \"no_cross_tenant_fallback\", pass: result.status === \"CONFIG_NOT_FOUND\" && result.config === null });\n  }\n  if (testCase.id === \"T430-12\") {\n    checks.push({ name: \"no_capability_broadening\", pass: result.status === \"REJECTED_UNSUPPORTED_DOMAIN\" && result.config === null });\n  }\n  return { id: testCase.id, name: testCase.name, status: checks.every(check => check.pass) ? \"PASS\" : \"FAIL\", checks, resolver_result: result };\n});\nconst assertionCount = results.reduce((sum, item) => sum + item.checks.length, 0);\nconst passedAssertions = results.reduce((sum, item) => sum + item.checks.filter(check => check.pass).length, 0);\nconst failures = results.filter(item => item.status !== \"PASS\");\nreturn [{\n  json: {\n    test_id: \"T-430\",\n    status: failures.length === 0 ? \"PASS_SCOPED_SYNTHETIC_CONFIG_RESOLVER\" : \"FAIL\",\n    case_count: results.length,\n    passed_cases: results.length - failures.length,\n    assertion_count: assertionCount,\n    passed_assertions: passedAssertions,\n    failed_assertions: assertionCount - passedAssertions,\n    results,\n    limitations: [\n      \"Synthetic logical config records only; no physical Business_Config_Master header mapping or Sheet read was tested.\",\n      \"This does not prove an operational trusted Business_ID source or main-workflow integration.\",\n      \"No credentials, external I/O, Sheet write, CRM write, Qdrant write or sender path were used.\"\n    ]\n  }\n}];\n"
+      },
+      "disabled": false
+    }
+  ],
+  "connections": {
+    "Start T-430": {
+      "main": [
+        [
+          {
+            "node": "Build Synthetic Config Cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Synthetic Config Cases": {
+      "main": [
+        [
+          {
+            "node": "Resolve Exact Active Config and Assert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "tags": [],
+  "note": "Synthetic no-I/O candidate. No credentials or external I/O nodes. This sanitized graph snapshot is a recovery/reference artifact, not a guaranteed direct-import n8n export."
+}
