@@ -1,0 +1,855 @@
+{
+  "test_id": "T-429",
+  "workflowId": "4Xwgv5R9u6yKP1Fs",
+  "versionId": "2010246b-db49-4184-ab21-43a339986b5a",
+  "executionId": "3468",
+  "executionStatus": "success",
+  "result": {
+    "test_id": "T-429",
+    "status": "PASS",
+    "cases_total": 15,
+    "cases_passed": 15,
+    "cases_failed": 0,
+    "assertions_total": 83,
+    "assertions_passed": 83,
+    "assertions_failed": 0,
+    "failures": [],
+    "results": [
+      {
+        "case_id": "T429-01-LATIN-EXACT",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "ACCEPTED",
+              "expected": "ACCEPTED"
+            }
+          },
+          {
+            "name": "normalized_id_exact",
+            "pass": true,
+            "detail": {
+              "actual": "123",
+              "expected": "123"
+            }
+          },
+          {
+            "name": "exact_record_returned",
+            "pass": true,
+            "detail": {
+              "count": 1,
+              "name": "A-123",
+              "expected": "A-123"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "ACCEPTED",
+          "normalized_id": "123",
+          "filter_field": "Record_ID",
+          "match_count": 1,
+          "matched_record": {
+            "Business_ID": "BIZ_A",
+            "Record_ID": "123",
+            "Name": "A-123"
+          },
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-02-PERSIAN-DIGITS",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "ACCEPTED",
+              "expected": "ACCEPTED"
+            }
+          },
+          {
+            "name": "normalized_id_exact",
+            "pass": true,
+            "detail": {
+              "actual": "123",
+              "expected": "123"
+            }
+          },
+          {
+            "name": "exact_record_returned",
+            "pass": true,
+            "detail": {
+              "count": 1,
+              "name": "A-123",
+              "expected": "A-123"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "ACCEPTED",
+          "normalized_id": "123",
+          "filter_field": "Record_ID",
+          "match_count": 1,
+          "matched_record": {
+            "Business_ID": "BIZ_A",
+            "Record_ID": "123",
+            "Name": "A-123"
+          },
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-03-ARABIC_INDIC-DIGITS",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "ACCEPTED",
+              "expected": "ACCEPTED"
+            }
+          },
+          {
+            "name": "normalized_id_exact",
+            "pass": true,
+            "detail": {
+              "actual": "123",
+              "expected": "123"
+            }
+          },
+          {
+            "name": "exact_record_returned",
+            "pass": true,
+            "detail": {
+              "count": 1,
+              "name": "A-123",
+              "expected": "A-123"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "ACCEPTED",
+          "normalized_id": "123",
+          "filter_field": "Record_ID",
+          "match_count": 1,
+          "matched_record": {
+            "Business_ID": "BIZ_A",
+            "Record_ID": "123",
+            "Name": "A-123"
+          },
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-04-MIXED_DIGIT_SCRIPTS",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "ACCEPTED",
+              "expected": "ACCEPTED"
+            }
+          },
+          {
+            "name": "normalized_id_exact",
+            "pass": true,
+            "detail": {
+              "actual": "123",
+              "expected": "123"
+            }
+          },
+          {
+            "name": "exact_record_returned",
+            "pass": true,
+            "detail": {
+              "count": 1,
+              "name": "A-123",
+              "expected": "A-123"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "ACCEPTED",
+          "normalized_id": "123",
+          "filter_field": "Record_ID",
+          "match_count": 1,
+          "matched_record": {
+            "Business_ID": "BIZ_A",
+            "Record_ID": "123",
+            "Name": "A-123"
+          },
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-05-NEAR_MATCH_NEGATIVE",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "VALID_EMPTY",
+              "expected": "VALID_EMPTY"
+            }
+          },
+          {
+            "name": "no_prefix_suffix_or_near_match",
+            "pass": true,
+            "detail": {
+              "count": 0,
+              "normalized": "124"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "VALID_EMPTY",
+          "normalized_id": "124",
+          "filter_field": "Record_ID",
+          "match_count": 0,
+          "matched_record": null,
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-06-PREFIX_TRAP_NEGATIVE",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "VALID_EMPTY",
+              "expected": "VALID_EMPTY"
+            }
+          },
+          {
+            "name": "no_prefix_suffix_or_near_match",
+            "pass": true,
+            "detail": {
+              "count": 0,
+              "normalized": "1234"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "VALID_EMPTY",
+          "normalized_id": "1234",
+          "filter_field": "Record_ID",
+          "match_count": 0,
+          "matched_record": null,
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-07-SUFFIX_TRAP_NEGATIVE",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "VALID_EMPTY",
+              "expected": "VALID_EMPTY"
+            }
+          },
+          {
+            "name": "no_prefix_suffix_or_near_match",
+            "pass": true,
+            "detail": {
+              "count": 0,
+              "normalized": "123-XY"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "VALID_EMPTY",
+          "normalized_id": "123-XY",
+          "filter_field": "Record_ID",
+          "match_count": 0,
+          "matched_record": null,
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-08-LEADING_ZERO_PRESERVED",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "ACCEPTED",
+              "expected": "ACCEPTED"
+            }
+          },
+          {
+            "name": "normalized_id_exact",
+            "pass": true,
+            "detail": {
+              "actual": "00123",
+              "expected": "00123"
+            }
+          },
+          {
+            "name": "exact_record_returned",
+            "pass": true,
+            "detail": {
+              "count": 1,
+              "name": "A-00123",
+              "expected": "A-00123"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "ACCEPTED",
+          "normalized_id": "00123",
+          "filter_field": "Record_ID",
+          "match_count": 1,
+          "matched_record": {
+            "Business_ID": "BIZ_A",
+            "Record_ID": "00123",
+            "Name": "A-00123"
+          },
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-09-ALPHANUMERIC_ID",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "ACCEPTED",
+              "expected": "ACCEPTED"
+            }
+          },
+          {
+            "name": "normalized_id_exact",
+            "pass": true,
+            "detail": {
+              "actual": "AB-12",
+              "expected": "AB-12"
+            }
+          },
+          {
+            "name": "exact_record_returned",
+            "pass": true,
+            "detail": {
+              "count": 1,
+              "name": "A-AB-12",
+              "expected": "A-AB-12"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "ACCEPTED",
+          "normalized_id": "AB-12",
+          "filter_field": "Record_ID",
+          "match_count": 1,
+          "matched_record": {
+            "Business_ID": "BIZ_A",
+            "Record_ID": "AB-12",
+            "Name": "A-AB-12"
+          },
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-10-DUPLICATE_EXACT_ID",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "REJECTED_AMBIGUOUS",
+              "expected": "REJECTED_AMBIGUOUS"
+            }
+          },
+          {
+            "name": "ambiguous_duplicates_not_first_matched",
+            "pass": true,
+            "detail": {
+              "status": "REJECTED_AMBIGUOUS",
+              "normalized_id": "123",
+              "filter_field": "Record_ID",
+              "match_count": 2,
+              "matched_record": null,
+              "exact_match_only": true,
+              "tenant_scoped": true
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "REJECTED_AMBIGUOUS",
+          "normalized_id": "123",
+          "filter_field": "Record_ID",
+          "match_count": 2,
+          "matched_record": null,
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-11-CROSS_TENANT_SAME_ID",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "ACCEPTED",
+              "expected": "ACCEPTED"
+            }
+          },
+          {
+            "name": "normalized_id_exact",
+            "pass": true,
+            "detail": {
+              "actual": "123",
+              "expected": "123"
+            }
+          },
+          {
+            "name": "exact_record_returned",
+            "pass": true,
+            "detail": {
+              "count": 1,
+              "name": "B-123",
+              "expected": "B-123"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "ACCEPTED",
+          "normalized_id": "123",
+          "filter_field": "Record_ID",
+          "match_count": 1,
+          "matched_record": {
+            "Business_ID": "BIZ_B",
+            "Record_ID": "123",
+            "Name": "B-123"
+          },
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-12-MISSING_BUSINESS",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "REJECTED_MISSING_BUSINESS",
+              "expected": "REJECTED_MISSING_BUSINESS"
+            }
+          },
+          {
+            "name": "rejected_before_record_selection",
+            "pass": true,
+            "detail": {
+              "status": "REJECTED_MISSING_BUSINESS",
+              "normalized_id": null,
+              "filter_field": null,
+              "match_count": 0,
+              "matched_record": null,
+              "exact_match_only": true,
+              "tenant_scoped": true
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "REJECTED_MISSING_BUSINESS",
+          "normalized_id": null,
+          "filter_field": null,
+          "match_count": 0,
+          "matched_record": null,
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-13-MISSING_ID",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "REJECTED_MISSING_ID",
+              "expected": "REJECTED_MISSING_ID"
+            }
+          },
+          {
+            "name": "rejected_before_record_selection",
+            "pass": true,
+            "detail": {
+              "status": "REJECTED_MISSING_ID",
+              "normalized_id": null,
+              "filter_field": null,
+              "match_count": 0,
+              "matched_record": null,
+              "exact_match_only": true,
+              "tenant_scoped": true
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "REJECTED_MISSING_ID",
+          "normalized_id": null,
+          "filter_field": null,
+          "match_count": 0,
+          "matched_record": null,
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-14-UNKNOWN_FILTER_ALIAS",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "REJECTED_UNSUPPORTED_FILTER",
+              "expected": "REJECTED_UNSUPPORTED_FILTER"
+            }
+          },
+          {
+            "name": "rejected_before_record_selection",
+            "pass": true,
+            "detail": {
+              "status": "REJECTED_UNSUPPORTED_FILTER",
+              "normalized_id": null,
+              "filter_field": null,
+              "match_count": 0,
+              "matched_record": null,
+              "exact_match_only": true,
+              "tenant_scoped": true
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "REJECTED_UNSUPPORTED_FILTER",
+          "normalized_id": null,
+          "filter_field": null,
+          "match_count": 0,
+          "matched_record": null,
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      },
+      {
+        "case_id": "T429-15-ZERO_ID_PRESERVED",
+        "passed": true,
+        "checks": [
+          {
+            "name": "expected_filter_status",
+            "pass": true,
+            "detail": {
+              "actual": "ACCEPTED",
+              "expected": "ACCEPTED"
+            }
+          },
+          {
+            "name": "normalized_id_exact",
+            "pass": true,
+            "detail": {
+              "actual": "0",
+              "expected": "0"
+            }
+          },
+          {
+            "name": "exact_record_returned",
+            "pass": true,
+            "detail": {
+              "count": 1,
+              "name": "A-zero",
+              "expected": "A-zero"
+            }
+          },
+          {
+            "name": "business_scope_enforced",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "exact_equality_not_substring",
+            "pass": true,
+            "detail": true
+          },
+          {
+            "name": "synthetic_no_io",
+            "pass": true,
+            "detail": "Synthetic local fixture only."
+          }
+        ],
+        "failures": [],
+        "result": {
+          "status": "ACCEPTED",
+          "normalized_id": "0",
+          "filter_field": "Record_ID",
+          "match_count": 1,
+          "matched_record": {
+            "Business_ID": "BIZ_A",
+            "Record_ID": "0",
+            "Name": "A-zero"
+          },
+          "exact_match_only": true,
+          "tenant_scoped": true
+        }
+      }
+    ],
+    "limitations": [
+      "Synthetic in-memory records only; no extra-domain source or Qdrant queried.",
+      "This tests generic contract behavior, not the real R-278 adapter or a provider filter implementation.",
+      "The alias record_id -> Record_ID is synthetic; production alias and ID type need an approved source schema.",
+      "Numeric digits are normalized to Latin characters as strings; leading zeros are preserved when supplied as strings."
+    ]
+  }
+}
