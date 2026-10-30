@@ -1,3 +1,13 @@
+## T-434 / T-435 — Mixed Product Price + Service fields (2026-10-30)
+
+- [Spec 94](phase-specification/94_T434_T435_MIXED_PRICE_SERVICE_GUARD_SCOPE_2026-10-30.md) records a concrete Gate 10 A5 cross-domain scope defect found using the exact current main Response Guard.
+- **T-434 / execution 3509:** exact main Guard candidate reproduced a false generic `price` unresolved item when Product Price was present but the selected Service row (included only for Availability/Duration) had no Price. The Product Price was cited but incorrectly removed from covered.
+- **T-435 / execution 3510:** candidate-only narrow fix passed the mixed positive output review. Product Price and selected Service Availability/Duration remained covered/evidenced; only `price_currency_unit` unresolved. No guessed currency.
+- **T-436:** negative candidate with Service Availability missing and Duration present was created (workflow `IwQkgqQhAqiAT0KU`) but its execution status is unconfirmed: n8n connection failed twice; no Execution ID. It is not counted as a test result.
+- No main graph patch or execution. Gate 10 A5 remains PARTIAL; T-435 patch still needs T-436 negative and a service-price positive regression before any integration decision.
+
+---
+
 ## Gate 10 A5 — residual field-combination coverage matrix (PARTIAL; 2026-10-30)
 
 - [Spec 93](phase-specification/93_GATE10_A5_RESIDUAL_FIELD_COMBINATION_MATRIX_2026-10-30.md) reconciles T-334–T-356 evidence without rerunning tests.
