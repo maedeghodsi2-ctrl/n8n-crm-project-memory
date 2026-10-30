@@ -1,3 +1,14 @@
+## Latest checkpoint — T-427 positional adapter PASS; next is R-276 caller boundary (2026-10-30)
+
+- P4 physical header inventory for supplied CSV exports: Customer_State 58/58 and CRM_Final 49/49 positions received. Full maps: [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md); source crosswalk 43 updated.
+- T-427 accepted execution **3446: 10/10 cases and 31/31 assertions PASS**. Candidate RL7VQ8TB6ewSoQAs, version 07d2ae58-61e5-4c54-9b72-5c5bda13051f, 4 Manual Trigger/Code nodes, inactive/unpublished, no credentials/I/O. Initial 3445 excluded after fixture alignment inspection; accepted fixture was corrected and lifecycle assertions added.
+- T-427 proves only synthetic positional mapping and fail-closed identity contract behavior: duplicate column copies kept separate; AD not treated as Memory_Version; BD/BE left raw; shared platform ID scoped by business/account; missing/invalid/ambiguous identity rejected; five previous completed exchanges kept separate from current inbound; CRM event fields separated from snapshots; invalid 57-cell row rejected.
+- T-427 does not establish a live identity source, production column write precedence, AD/BD/BE semantics, physical Sheet reads/writes, persistence, or main workflow integration. Business_Config_Master active-row mapping, Business Profile usage, catalog freshness and R-278 source remain open.
+- Detailed evidence [spec 84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md), candidate backup [graph](backups/t427_customer_state_positional_adapter_graph_2026-10-30.json). TEST_INDEX.md updated.
+- **Next:** R-276 isolated parent Caller + child stubs for success/empty/error/transport, reusing T-387/T-398/T-400/T-401/T-402 without replaying unchanged tests. No live HTTP/gateway or main workflow.
+- No Sheet, CRM row, Qdrant item, sender, Product Indexer, or main workflow was changed or executed.
+
+---
 ## Latest checkpoint — P4 ordered physical schema received; unresolved semantics isolated (2026-10-30)
 
 - Owner supplied full ordered header/sample output for Customer_State (58 columns) and CRM_Final (49 columns). Exact physical positions and logical adapter keys are archived in [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md); source crosswalk 43 is updated.
