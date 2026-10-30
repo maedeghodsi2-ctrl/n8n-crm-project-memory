@@ -1,0 +1,319 @@
+{
+  "test_id": "T-428",
+  "parentWorkflowId": "0JhirhE9LZYmW8l4",
+  "childWorkflowId": "JooSygSUfo9e3fHk",
+  "parentVersion": "88d78d24-36cf-4398-aa61-ddef649875e8",
+  "childVersion": "9192b084-a1e1-437e-bd97-670b81d14f42",
+  "executionId": "3458",
+  "executionStatus": "success",
+  "result": {
+    "test_id": "T-428",
+    "status": "PASS",
+    "cases_total": 9,
+    "assertions_total": 14,
+    "assertions_passed": 14,
+    "assertions_failed": 0,
+    "failures": [],
+    "normalized": [
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-01-REQUIRED-SUCCESS",
+        "request_group": "REQ_SUCCESS",
+        "scenario": "success",
+        "required": true,
+        "domain": "product",
+        "child_result": {
+          "status": "success",
+          "data": [
+            {
+              "id": "ITEM-1",
+              "name": "synthetic result"
+            }
+          ],
+          "source_status": "success"
+        },
+        "child_execution": "completed",
+        "normalized_status": "success",
+        "records": [
+          {
+            "id": "ITEM-1",
+            "name": "synthetic result"
+          }
+        ],
+        "error_code": null,
+        "failure_kind": null
+      },
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-02-VALID-EMPTY",
+        "request_group": "REQ_EMPTY",
+        "scenario": "empty",
+        "required": true,
+        "domain": "product",
+        "child_result": {
+          "status": "success",
+          "data": [],
+          "source_status": "empty"
+        },
+        "child_execution": "completed",
+        "normalized_status": "valid_empty",
+        "records": [],
+        "error_code": null,
+        "failure_kind": null
+      },
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-03-CHILD-APPLICATION-ERROR",
+        "request_group": "REQ_APP_ERROR",
+        "scenario": "child_error",
+        "required": true,
+        "domain": "product",
+        "child_result": {
+          "status": "error",
+          "error_code": "CHILD_VALIDATION",
+          "message": "synthetic child application error",
+          "source_status": "application_error"
+        },
+        "child_execution": "completed",
+        "normalized_status": "application_error",
+        "records": [],
+        "error_code": "CHILD_VALIDATION",
+        "failure_kind": "application_error"
+      },
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-04-TRANSPORT-ERROR-ENVELOPE",
+        "request_group": "REQ_TRANSPORT",
+        "scenario": "transport_error",
+        "required": true,
+        "domain": "product",
+        "child_result": {
+          "status": "transport_error",
+          "error_code": "LOOKUP_TRANSPORT_FAILURE",
+          "message": "synthetic child transport envelope",
+          "failure_kind": "transport",
+          "source_status": "transport_error"
+        },
+        "child_execution": "completed",
+        "normalized_status": "transport_error",
+        "records": [],
+        "error_code": "LOOKUP_TRANSPORT_FAILURE",
+        "failure_kind": "transport"
+      },
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-05-MALFORMED-RESULT",
+        "request_group": "REQ_MALFORMED",
+        "scenario": "malformed",
+        "required": true,
+        "domain": "product",
+        "child_result": {
+          "status": "success",
+          "data": {
+            "not_an_array": true
+          },
+          "source_status": "success"
+        },
+        "child_execution": "completed",
+        "normalized_status": "invalid_result_schema",
+        "records": [],
+        "error_code": null,
+        "failure_kind": "invalid_result_schema"
+      },
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-06-MISSING-RESULT",
+        "request_group": "REQ_MISSING",
+        "scenario": "missing_result",
+        "required": true,
+        "domain": "product",
+        "child_result": {
+          "status": "success",
+          "source_status": "missing_result"
+        },
+        "child_execution": "completed",
+        "normalized_status": "missing_result",
+        "records": [],
+        "error_code": null,
+        "failure_kind": "missing_result"
+      },
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-07-OPTIONAL-GROUP-REQUIRED-SUCCESS",
+        "request_group": "OPT_GRP",
+        "scenario": "success",
+        "required": true,
+        "domain": "product",
+        "child_result": {
+          "status": "success",
+          "data": [
+            {
+              "id": "ITEM-1",
+              "name": "synthetic result"
+            }
+          ],
+          "source_status": "success"
+        },
+        "child_execution": "completed",
+        "normalized_status": "success",
+        "records": [
+          {
+            "id": "ITEM-1",
+            "name": "synthetic result"
+          }
+        ],
+        "error_code": null,
+        "failure_kind": null
+      },
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-08-OPTIONAL-GROUP-OPTIONAL-ERROR",
+        "request_group": "OPT_GRP",
+        "scenario": "child_error",
+        "required": false,
+        "domain": "service",
+        "child_result": {
+          "status": "error",
+          "error_code": "CHILD_VALIDATION",
+          "message": "synthetic child application error",
+          "source_status": "application_error"
+        },
+        "child_execution": "completed",
+        "normalized_status": "application_error",
+        "records": [],
+        "error_code": "CHILD_VALIDATION",
+        "failure_kind": "application_error"
+      },
+      {
+        "suite": "T-428",
+        "synthetic_only": true,
+        "external_io": false,
+        "case_id": "T428-09-CHILD-RUNTIME-FAILURE",
+        "request_group": "RUNTIME_FAILURE",
+        "scenario": "runtime_failure",
+        "required": true,
+        "domain": "product",
+        "error": "T428_SYNTHETIC_CHILD_RUNTIME_FAILURE [line 3]",
+        "normalized_status": "child_execution_failure",
+        "records": [],
+        "error_code": "SUBWORKFLOW_EXECUTION_FAILED",
+        "failure_kind": "subworkflow_execution"
+      }
+    ],
+    "summary": [
+      {
+        "request_group": "REQ_SUCCESS",
+        "required_complete": true,
+        "overall_status": "success",
+        "answer_readiness": "ready",
+        "failed_required": [],
+        "failed_optional": []
+      },
+      {
+        "request_group": "REQ_EMPTY",
+        "required_complete": true,
+        "overall_status": "success",
+        "answer_readiness": "ready",
+        "failed_required": [],
+        "failed_optional": []
+      },
+      {
+        "request_group": "REQ_APP_ERROR",
+        "required_complete": false,
+        "overall_status": "partial",
+        "answer_readiness": "blocked",
+        "failed_required": [
+          "application_error"
+        ],
+        "failed_optional": []
+      },
+      {
+        "request_group": "REQ_TRANSPORT",
+        "required_complete": false,
+        "overall_status": "partial",
+        "answer_readiness": "blocked",
+        "failed_required": [
+          "transport_error"
+        ],
+        "failed_optional": []
+      },
+      {
+        "request_group": "REQ_MALFORMED",
+        "required_complete": false,
+        "overall_status": "partial",
+        "answer_readiness": "blocked",
+        "failed_required": [
+          "invalid_result_schema"
+        ],
+        "failed_optional": []
+      },
+      {
+        "request_group": "REQ_MISSING",
+        "required_complete": false,
+        "overall_status": "partial",
+        "answer_readiness": "blocked",
+        "failed_required": [
+          "missing_result"
+        ],
+        "failed_optional": []
+      },
+      {
+        "request_group": "OPT_GRP",
+        "required_complete": true,
+        "overall_status": "partial",
+        "answer_readiness": "ready",
+        "failed_required": [],
+        "failed_optional": [
+          "application_error"
+        ]
+      },
+      {
+        "request_group": "RUNTIME_FAILURE",
+        "required_complete": false,
+        "overall_status": "partial",
+        "answer_readiness": "blocked",
+        "failed_required": [
+          "child_execution_failure"
+        ],
+        "failed_optional": []
+      }
+    ],
+    "limitations": [
+      "The child is a synthetic stub; no real Product/Service/CRM child or HTTP gateway executed.",
+      "Transport envelope is returned by stub; a real infrastructure outage is not generated.",
+      "One child Code-node runtime exception is tested at the Execute Workflow boundary.",
+      "No main bale_crm 2 workflow or live CRM/Sheet/Qdrant/source/sender path executed."
+    ]
+  },
+  "subExecutionIdsByOutput": [
+    [
+      "3459",
+      "3460",
+      "3461",
+      "3462",
+      "3463",
+      "3464",
+      "3465",
+      "3466"
+    ],
+    [
+      "3467"
+    ]
+  ]
+}
