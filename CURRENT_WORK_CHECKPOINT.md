@@ -1,4 +1,14 @@
-## Latest checkpoint — T-427, T-428 and T-429 accepted; GEN-002 config resolver next (2026-10-30)
+## Latest checkpoint — remaining tests reconciled after T-427/T-428/T-429 (2026-10-30)
+
+- Created [spec 87](phase-specification/87_PHASE1_REMAINING_TESTS_RECONCILIATION_2026-10-30.md) after rereading CURRENT_STATE, NEXT_ACTION, TEST_INDEX, Group A/B map 79, Group C map 81 and roadmap; also freshly read the main and three recent candidates.
+- Current test status: A1/A2/A3 scoped pass; A4 open/not authorized and A5 partial. B2/B3/B6/B7/B8/B9/B10 scoped pass; B1/B4/B5 blocked on approved real source. C1–C12 each have scoped evidence but no durable/main end-to-end pass. D1/D3/D7/D8 partial, D2/D4/D5/D6 open. E generic child-stub caller has scoped evidence, but real transport and production Product/Service branch callers remain open. F1–F6 not accepted as an integrated suite.
+- R-276 = PASS_SCOPED parent/child boundary, PARTIAL overall. R-278 = BLOCKED on approved non-Product/Service source/schema/provider filtering. Gate 10 = PARTIAL.
+- Historical 46-slot count is obsolete as a current count. Spec 87 identifies at least 15 fully open named case slots plus partial groups and cross-cutting GEN/config/identity/schema/persistence work; it is not an exact execution estimate.
+- Next action from NEXT_ACTION: GEN-002/CFG-001 exact-one active Business_Config resolver with synthetic logical rows only.
+- Fresh main read-back: bale_crm 2 version 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51, 72 nodes, inactive, activeVersionId=null. T-427/T-428 parent and child/T-429 all inactive/unpublished, no credentials or external-I/O nodes.
+- No workflow, Sheet, CRM, Qdrant, sender, Product Indexer or live source was changed or executed during the review.
+
+---## Latest checkpoint — T-427, T-428 and T-429 accepted; GEN-002 config resolver next (2026-10-30)
 
 - T-427: 10/10, 31/31 PASS scoped positional adapter.
 - T-428: 9/9, 14/14 PASS scoped actual Execute Sub-workflow boundary with synthetic child stub. R-276 remains PARTIAL overall for live/infrastructure transport.
