@@ -82,3 +82,63 @@
 - No Product Indexer node/code/connection/credential/version was modified, executed, or republished during this review.
 - No Google Sheet, CRM row, Customer_State record, Qdrant point, sender path, or main `bale_crm 2` workflow was modified or executed.
 - GitHub documentation/checkpoint files only were updated.
+
+
+## 2A. Full A001 configuration row recovered from the existing project conversation
+
+**Important correction to the earlier evidence note:** the full configured A001 row is present in the archived conversation `ادامه-بررسی-گفتگو (27)(2).txt` at the original final-row section dated 2026-08-29, and its parsed Build Business Profile output is also preserved later in that conversation. No new export is required to inspect the historical nested configuration. The 2026-10-22 Gemini audit independently reports the same 20-column, one-data-row, no-duplicate/no-blank header shape, but does not expose values. Treat the row below as the last recorded full config row—not a fresh 2026-10-30 live Sheet read.
+
+### Observed values and nested structure
+
+| Physical field | Recorded A001 value / structure | Evidence-level interpretation |
+|---|---|---|
+| `business_id` | `A001` | Existing test/deployment tenant identifier. |
+| `business_name` | `اتو سرویس رضایی` | Automotive service-business name. |
+| `business_type` / `business_category` | `automotive` / `اتو سرویس` | Current business classification. |
+| `business_areas` / `business_goals` | Populated JSON arrays | Main activities and goals. |
+| `supported_domains` | `product`, `service`, `crm`, `technical_specs` | Current configured domain allow-list. |
+| `response_tone` and behavior flags | `professional`; greeting true, emoji false, offer_help true | Explicit behavior configuration; false is intentional, not missing. |
+| `domain_configs` | Top-level keys: `product`, `service`, `crm`, `technical_specs` | Product and Service each define source, record ID, retrieval modes, filters, optional filters, sorting, and result fields. CRM defines structured retrieval and its allowed filters/result fields. technical_specs defines semantic retrieval. |
+| `field_mappings` | Top-level keys: `product`, `service`, `crm` | Explicit logical-to-physical field names are present for the three domains. |
+| `relation_rules` | `product_to_service` with five category/service relationships | Product/service relationship rules are populated, not empty. |
+| `indexer_configs` | Top-level keys: `product`, `service`, `crm` | Per-domain ID, semantic and metadata fields are declared. |
+| `data_sources` | `product` → Google Sheets / `Product`; `service` → Google Sheets / `Service`; `crm` → Google Sheets / `CRM_Final` | Source names are recorded. This does not establish current tab freshness, credential ownership, or live runtime access. |
+| `config_version` | `1` | Recorded configuration version. |
+| `config_status` | `active` | Recorded lifecycle state. |
+| `config_updated_at` | `2026-08-29` | Historical row's update date. |
+
+### What the full row resolves
+
+- The nested JSON containers are populated and parseable in the archived Build Business Profile output; the prior "actual nested values not inspected" statement is superseded for this historical A001 row.
+- The source-name mapping and exact per-domain field mappings can now be reused; do not reconstruct them from scratch or ask for them again.
+- The row supports T-430's exact-one-active resolver identity/status fields at the logical level (`A001`, `active`, version 1). It does not prove there is exactly one currently active row in the live Sheet on 2026-10-30.
+- The recorded `domain_configs` / `field_mappings` / `relation_rules` / `indexer_configs` / `data_sources` values contain no currency code, price currency unit, or display-unit property. The word "تومان" appears in an example service-price statement elsewhere in the conversation, but is not a currency declaration in this A001 configuration row. Do not silently treat that example as a complete multi-domain currency contract.
+- The earlier row's JSON describes `Product`, whereas the published Product Indexer source/Apps Script contract uses the existing product catalog; reconcile exact tab-name casing only when the current source reference is freshly read. Do not rename any tab from this historical text alone.
+
+## 2B. Trusted Business_ID provenance from the saved deployment design
+
+The same archived conversation contains an explicit deployment design:
+- Each business receives its own workflow instantiated from a common template.
+- During provisioning, that workflow is configured with the Business_ID for its tenant.
+- The `Identify Business` code used `A001` as a test constant and explicitly stated that, in the final version, that ID is supplied by that workflow's own configuration—not from the customer's message.
+- The deployment outline is: instantiate workflow from template → set Business_ID → connect that tenant's data sources/APIs → load its Business_Config.
+
+**Evidence-qualified target source:** a trusted workflow/deployment-scoped Business_ID is the best-supported candidate in the saved architecture. This is distinct from customer identity resolution. Incoming `User_ID`, username, query, or any body-supplied `business_id` must not override the configured tenant identity.
+
+**Not yet operationally proven:** the currently inspected main draft still used a hard-coded `A001` Identify Business node. No current workflow read or deployment metadata confirms that a protected workflow-level setting has replaced the test constant. Do not mark the implementation integrated until the main graph can be re-read and the source can be shown to be deployment-controlled.
+
+### Separate customer identity problem
+
+The workflow-scoped Business_ID scopes the tenant; it does not by itself create a canonical customer identity. T-427's four-part bridge contract remains a distinct target:
+`Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID`.
+Original `CRM_Final` and `Customer_State` do not physically contain all these fields. The test identity map is synthetic; no approved operational identity source/bridge has been established. Do not reuse the test fixture as a production master or broaden a User_ID-only match across tenants.
+
+## 2C. P4 status update
+
+- Historical A001 nested configuration extraction: **CLOSED_FROM_EXISTING_CONVERSATION_EVIDENCE**.
+- 20-column header map: **CLOSED_FOR_RECORDED_SCHEMA**, freshness-qualified against the 2026-10-22 audit.
+- A001 status/version as last recorded: **active / 1**, with no fresh live uniqueness proof.
+- Currency/amount-unit configuration: **OPEN**; no explicit value in the recorded config row. The commercial display example "تومان" elsewhere is insufficient to populate an authoritative config field.
+- Workflow-level Business_ID provenance: **DESIGN_IDENTIFIED**, but **LIVE_INTEGRATION_UNVERIFIED** (current main draft previously had test constant A001).
+- Canonical customer identity bridge: **BLOCKED** pending an approved operational source/owner. T-427 synthetic contract is reusable; do not repeat it.
+- Next: resume from read-only main-graph/source reconciliation when n8n access is available; inspect only `Identify Business`, `Load Business Config`, `Build Business Profile`, and the merge/request-validator boundary. Confirm whether the deployed workflow gets its tenant ID from a protected deployment setting or still uses the test constant. Keep the main workflow inactive/unpublished and make no Sheet/CRM/Qdrant/sender writes.
