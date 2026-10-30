@@ -1,0 +1,106 @@
+{
+  "workflowId": "MVXdM74yBOASvToR",
+  "executionId": "3479",
+  "mode": "manual",
+  "status": "success",
+  "startedAt": "2026-10-30T12:30:48.106Z",
+  "stoppedAt": "2026-10-30T12:30:49.143Z",
+  "testId": "T-430",
+  "result": "PASS_SCOPED_SYNTHETIC_CONFIG_RESOLVER",
+  "caseCount": 14,
+  "passedCases": 14,
+  "assertionCount": 26,
+  "passedAssertions": 26,
+  "failedAssertions": 0,
+  "cases": [
+    {
+      "id": "T430-01",
+      "status": "PASS",
+      "checkCount": 2,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-02",
+      "status": "PASS",
+      "checkCount": 2,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-03",
+      "status": "PASS",
+      "checkCount": 2,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-04",
+      "status": "PASS",
+      "checkCount": 3,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-05",
+      "status": "PASS",
+      "checkCount": 1,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-06",
+      "status": "PASS",
+      "checkCount": 2,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-07",
+      "status": "PASS",
+      "checkCount": 1,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-08",
+      "status": "PASS",
+      "checkCount": 2,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-09",
+      "status": "PASS",
+      "checkCount": 1,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-10",
+      "status": "PASS",
+      "checkCount": 1,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-11",
+      "status": "PASS",
+      "checkCount": 1,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-12",
+      "status": "PASS",
+      "checkCount": 2,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-13",
+      "status": "PASS",
+      "checkCount": 5,
+      "failedChecks": []
+    },
+    {
+      "id": "T430-14",
+      "status": "PASS",
+      "checkCount": 1,
+      "failedChecks": []
+    }
+  ],
+  "limitations": [
+    "Synthetic logical config records only; no physical Business_Config_Master header mapping or Sheet read was tested.",
+    "This does not prove an operational trusted Business_ID source or main-workflow integration.",
+    "No credentials, external I/O, Sheet write, CRM write, Qdrant write or sender path were used."
+  ]
+}
