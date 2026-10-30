@@ -1,3 +1,12 @@
+# Owner-priority update — 2026-10-30
+
+- T-427/T-428/T-429 remain accepted; T-430 is now accepted: 14/14 cases, 26/26 assertions for the synthetic exact-one active Business Config resolver (Execution 3479; spec 88).
+- The logical GEN-002/CFG-001 selection rule is now PASS_SCOPED. This does not approve physical Business_Config_Master headers, an operational trusted Business_ID source or main-graph integration.
+- Next bounded action: inspect only the existing Business_Config_Master 20-column ordered header row. No broad Gemini inventory pass, no new Sheets/tabs, no physical mapping guesses.
+- Preserve all existing authorization limits: main workflow remains inactive/unpublished, no real sender/receiver, no live child/gateway, no Sheet/CRM/Qdrant writes, and Product Indexer remains untouched.
+- Use [Phase 1 remaining evidence map 87](phase-specification/87_PHASE1_REMAINING_TESTS_RECONCILIATION_2026-10-30.md) for open acceptance slots and [T-430 spec 88](phase-specification/88_T430_CFG001_EXACT_ONE_ACTIVE_CONFIG_RESOLVER_2026-10-30.md) for the accepted resolver. Do not repeat T-427 through T-430 unchanged.
+
+---
 # Owner-Prioritized Work Queue — 2026-10-29
 
 **Authority:** This is the current owner-confirmed order for work. It supersedes older "next action" sequences in historical checkpoints where they conflict with this ordering. Historical evidence and old task IDs remain valid; do not re-run already-passed tests just because the priority order changed.
