@@ -1,13 +1,40 @@
-## Immediate next action — narrow P4 source/schema reconciliation; no repeated inventory audit (2026-10-29)
+## Immediate next action — build the positional Customer_State adapter contract (2026-10-30)
 
-The owner supplied a 35-file CSV export report. Reconciliation is recorded in [spec 82](phase-specification/82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md).
+Use [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md) as the current column map. The owner supplied all 58 ordered Customer_State headers and 49 CRM_Final headers. Do not repeat Gemini inventory or print the full headers again.
 
-- Export-set count reconciliation is complete: 6 originals + 9 TEST fixtures + 5 Adapter V1 fixtures + 13 V2 candidate fixtures + 2 V2 report/reference files = 35 CSVs.
-- This is not proof of live Google Spreadsheet File ID/current tab count; the provided code reads local CSV files and did not inspect CRM_Test_Data_Pack_V2.xlsx.
-- Cleanup decision: no deletion, rename, move, hide, clear or archive now. Keep all current assets; protect six original tabs. No item is evidenced safe to remove.
-- Do not repeat the broad Gemini audit. The only physical-schema issue still open is precise: ordered/meaning of duplicate Customer_State headers and approved source/identity semantics. The duplicate script assumes positions and compares only the single existing data row; it cannot approve mapping or merging.
-- Reuse [workflow/source findings 42](phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md), [source crosswalk 43](phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md), [Gemini interpretation 46](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md), and [spec 82](phase-specification/82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md). Proceed on the concrete physical source/identity contract; do not guess columns.
-- No real Sheet/CRM/Qdrant writes, live retrieval gateway execution, message sending, or main workflow edits are authorized by this checkpoint.
+### First executable work package
+
+Build a **separate no-I/O positional adapter candidate** that:
+- accepts an A:BF row array and produces uniquely named logical fields;
+- preserves every duplicated physical value in separate keys (Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, AC/AX, E/BF);
+- never parses AD as Memory_Version; preserve raw AD and expose only a non-authoritative candidate last-service label;
+- preserves BD/BE raw values and flags their type/consent ambiguity instead of coercing;
+- applies five previous completed exchanges plus the current inbound separate;
+- rejects missing/invalid/ambiguous business/customer identity and never picks first-match;
+- projects CRM_Final event fields separately from snapshot fields;
+- performs no Sheet, CRM, Qdrant, HTTP gateway, sender or other external I/O.
+
+Add only tests for these specific unproven adapter behaviors; reuse T-388/T-390/T-391/T-395/T-426 and existing accepted evidence without replaying it.
+
+### Acceptance
+
+- all 58 physical positions map without duplicate-key loss;
+- no sample value is silently reclassified or discarded;
+- AD / BD / BE remain raw and ambiguity-marked;
+- identity missing/ambiguous paths fail closed;
+- five completed historical exchanges and current inbound remain separated;
+- CRM_Final snapshots are never treated as transaction events;
+- zero external I/O and candidate remains inactive/unpublished.
+
+### Owner decisions still required later
+
+- final write precedence for duplicated summary/status/time/version copies;
+- confirmation whether AD is actually Last_Service;
+- definition of Contact_Preference and Opt_Out types;
+- approved physical ownership/source for canonical identity and Business_ID-scoped records;
+- exact active-row/business-key fields in Business_Config_Master.
+
+No broad Gemini audit is required. No real write/integration test is authorized in this package.
 
 
 ## Next action — P1/P2/P3 candidate contracts completed for this bounded pass; P4 owner schema reconciliation next (2026-10-29)
