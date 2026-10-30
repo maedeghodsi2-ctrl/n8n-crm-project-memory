@@ -95,7 +95,7 @@ The owner supplied all ordered headers for Customer_State (58) and CRM_Final (49
 
 These remain in the repository's 62-task backlog and should not disappear just because they are not today's first three priorities:
 
-- **R-276 / ANS-005 / QA-002:** isolate parent caller success/empty/error/transport behavior using child stubs with no live HTTP gateway. Current status remains PARTIAL/BLOCKED on the safe caller-mock boundary. Do not run the live parent or callers to bypass this.
+- **R-276 / ANS-005 / QA-002:** accepted scoped parent Caller + synthetic child-stub boundary in T-428 (Execution 3458: 9/9 cases, 14/14 assertions PASS). Actual n8n Execute Sub-workflow normal/error outputs, correlation preservation, returned success/empty/application/transport-envelope/malformed/missing results, optional-vs-required readiness, and child runtime-error branch are covered. **R-276 remains PARTIAL overall** because actual infrastructure-level network transport failure and live production child integration were not tested; do not run live gateways to bypass this.
 - **R-278 / adapter:** after P4 provides a real approved non-Product/Service source, implement and test normalized source adapter behavior end-to-end; until then contract-only PASS does not close it.
 - **GEN-001/GEN-002/GEN-003 + ID-001:** complete multi-business configuration and customer-state scoping so the graph does not hard-code A001 or select state only by User_ID/first row. Requires approved source/identity mapping and isolated regression.
 - **DATA-004/DATA-005 + QA-005:** finish persistence/idempotency/error reconciliation against the approved canonical schema; use synthetic fixtures and mock outcomes first.
