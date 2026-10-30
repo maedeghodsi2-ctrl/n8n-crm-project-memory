@@ -1,3 +1,13 @@
+## Latest checkpoint — P4 ordered physical schema received; unresolved semantics isolated (2026-10-30)
+
+- Owner supplied full ordered header/sample output for Customer_State (58 columns) and CRM_Final (49 columns). Exact physical positions and logical adapter keys are archived in [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md); source crosswalk 43 is updated.
+- **Closed:** ordered header inventory for both CSV exports; CRM_Final event-like fields separated from purchase/service/profile/memory snapshots; positional access chosen for duplicate-header Customer_State.
+- **Still open (bounded):** (1) Customer_State duplicate-copy read/write precedence Q/R/S vs AG/AH/AI, Y/Z vs AV/AW, AA/AB vs AY/AZ and AC vs AX; (2) AD physically says Memory_Version but the sample is a service label, likely mislabeled Last_Service but not approved; (3) BD/BE type/consent semantics; (4) identity bridge Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID has no approved original physical source; (5) Business_Config_Master exact field/unique-active-row map and product/Services freshness ownership need confirmation.
+- Do not ask for another broad Gemini inventory or header audit. Use spec 83 and the supplied export; remaining work is a narrow positional adapter contract and no-I/O test coverage, followed by the owner decisions that genuinely cannot be inferred.
+- The Gemini labels Business Profile as APPROVED_SOURCE, but existing read-only graph evidence says the inspected main path loads Business_Config_Master and does not show Business Profile as a consumer. Keep Business Profile protected with usage unresolved.
+- No Sheet, n8n workflow/node, CRM row, Qdrant item or message path was changed/executed in this documentation pass. Main bale_crm 2 remains inactive/unpublished under existing guardrails.
+
+---
 ## Latest checkpoint — 35-CSV export inventory reconciled; no cleanup authorized (2026-10-29)
 
 - The owner returned code/output listing 35 CSV exports: 6 originals + 9 TEST fixtures + 5 Adapter V1 fixtures + 13 V2 candidate fixtures + 2 V2 report/reference exports.
