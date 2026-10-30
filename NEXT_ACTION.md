@@ -1,48 +1,55 @@
-## Immediate next action — resolve the existing Business_Config_Master 20-column map (2026-10-30)
+## Immediate next action — finish P4 Business_Config_Master source reconciliation (2026-10-30)
 
-**T-430 is complete and archived. Reuse it; do not repeat it.**
+**T-430 is accepted and archived. Reuse it; do not repeat it.** T-415/T-416 are also accepted; do not rerun Indexer route tests unchanged.
 
-Accepted logical resolver evidence:
-- T-430 / Execution 3479: 14/14 cases, 26/26 assertions PASS. Spec 88; graph and execution summaries in backups.
-- Exact Business_ID + exactly one active config; no first-row selection; inactive ignored; zero match -> CONFIG_NOT_FOUND; multiple active -> REJECTED_AMBIGUOUS; invalid required/typed fields and unsupported domains fail closed.
-- Synthetic contract only. Physical headers/tenant identity remain unverified.
+### Product Indexer disposition
+- Implementation/configuration scope is finalized and remains active/published at `9c2e7a59-cdc4-4436-a174-5b5c33d69055`.
+- Live ingestion executions 3437 and 3438 succeeded; operation IDs 53 and 54 were acknowledged by Qdrant. 3438 carried the corrected Product_ID 1001 / 5W30 data.
+- Route fixtures T-415/T-416 and the synthetic product/service search executions 3247/3248 remain accepted evidence.
+- The one outstanding strict E2E proof is read-only Product Search of exact Product_ID 1001 after the latest update, confirming the corrected payload and proving `HTTP Qdrant1` did not execute. Do not send an ambiguous request through the multi-webhook Indexer executor. No Indexer code change is presently justified.
+- Security hardening remains deferred, not resolved. Product Indexer is not the current work queue.
+
+### Physical Business_Config_Master map — recovered with freshness limitation
+The exact 20-position header sequence was recovered from the supplied read-only audit `Pasted text(2).txt` (2026-10-22): A `business_id`; B `business_name`; C `business_type`; D `business_category`; E `business_summary`; F `business_areas`; G `business_goals`; H `supported_domains`; I `response_tone`; J `greeting_enabled`; K `emoji_enabled`; L `offer_help`; M `domain_configs`; N `field_mappings`; O `relation_rules`; P `indexer_configs`; Q `data_sources`; R `config_version`; S `config_status`; T `config_updated_at`.
+
+- The audit reports 20 columns, 1 data row, zero blank headers and zero duplicate headers. It is the latest exact header artifact currently available in Library, but is not a fresh 2026-10-30 Google Sheets read.
+- Header-supported map: business identity candidate, profile/context, domain allow-list, tone/behavior switches, nested domain/field/relation/indexer/source containers, config version/status/timestamp.
+- No top-level `currency_code`, `currency_unit`, `price_currency_unit`, or `is_active` exists in that 20-header list. `domain_configs` may contain price/currency settings, but the actual nested cell value has not been inspected. Do not guess.
+- `config_status` is the lifecycle-status field candidate; fresh value and exact-one-active uniqueness remain unverified.
+- The presence of `business_id` in the config table does not establish a trusted inbound Business_ID source. Original `CRM_Final` and `Customer_State` headers lack Business_ID, Channel, Channel_Account_ID and canonical Customer_ID. TEST/V2 identity maps are fixtures, not approved operational sources.
+- `Business Profile` remains protected legacy Key/Value data with consumer usage unresolved.
 
 ### One bounded next task
+Read only the **latest** existing `Business_Config_Master` export (20-column header + its single configuration row) and compare it to the map above. Inspect only:
+1. Whether the 20 headers are unchanged.
+2. `domain_configs` inner keys/types relevant to currency and price unit.
+3. `data_sources` ownership/freshness references.
+4. `config_status` and the count of active rows for the relevant business.
 
-Read only the existing Business_Config_Master export's ordered 20-column header row and establish which columns, if any, represent:
-- Business_ID
-- config status / active flag
-- config version
-- currency and price unit
-- response tone
-- supported domains/capabilities
-- nested field/domain/source mappings
-
-Do not run another 35-tab inventory. Do not create or edit a Sheet. Do not infer a physical field from the Code node's expected key names. If a header does not establish a field, keep it UNKNOWN.
+If the nested fields or row values are unavailable, preserve UNKNOWN and request an owner decision; do not add columns, create tabs, or alter the Sheet. The current latest export is not present in the Library. The Google Drive connector is disabled by admin, so a current export supplied in the conversation is the available route for this bounded read.
 
 ### After this extraction
-
-1. Close the supported physical Business_Config_Master map or explicitly mark missing physical fields.
-2. Resolve the trusted Business_ID source and identity-map ownership; original CRM_Final and Customer_State headers do not contain Business_ID, Channel, Channel_Account_ID or Customer_ID. TEST/V2 identity maps remain fixtures, not approved live masters.
-3. Continue GEN-003/ID-001 and persistence work only against an approved source/identity contract.
+1. Resolve trusted Business_ID provenance and identity-map ownership; do not use legacy User_ID, first-row selection, or hard-coded A001 as a generic tenant resolver.
+2. Reconcile T-430's required currency/unit contract with the physical schema. If there is no approved nested representation, change the logical contract only through a reviewed design decision; do not silently weaken validation.
+3. Then proceed to ID-001 / GEN-003 and persistence only against an approved identity/source contract.
 
 ### Existing evidence to reuse — do not rerun
-
 - T-427: positional row adapter contract, 10/10 cases, 31/31 assertions (spec 84).
 - T-428: actual n8n parent Execute Sub-workflow + synthetic child stub, 9/9 cases, 14/14 assertions (spec 85); R-276 remains partial for real infrastructure/provider transport and production child integration.
 - T-429: generic exact-ID/locale-digit contract, 15/15 cases, 83/83 assertions (spec 86); R-278 remains blocked on approved real source/provider filter.
 - T-430: exact-one active Business Config logical resolver, 14/14 cases, 26/26 assertions (spec 88).
+- Product Indexer T-415/T-416: reuse accepted evidence; strict post-upsert Product Search of ID 1001 remains a separate read-only proof.
 
 ### Release blockers that remain
-
-- P4: Business_Config_Master physical map; trusted tenant binding and live identity source; Customer_State writer precedence/AD/BD/BE meanings; Product/Service source freshness and ownership.
+- P4: trusted tenant binding and live identity source; Customer_State writer precedence/AD/BD/BE meanings; Product/Service source freshness and ownership; Business_Config_Master nested currency/config values.
 - Gate 10: A4 is open/not authorized; A5 remains partial.
 - Gate 12/R-278: B1/B4/B5 remain blocked on a real approved non-Product/Service source and provider filtering.
 - Group C: C1-C12 have scoped evidence, but no durable physical write-back or main end-to-end store cycle.
 - Remaining groups: D2/D4/D5/D6 open; D1/D3/D7/D8 partial; E5 actual infrastructure transport is untested; F1-F6 are not accepted as an integrated regression suite.
 - DATA-004/005 persistence/idempotency/reconciliation and QA-005 remain after the canonical identity/schema is approved.
 
-No main workflow run/edit/publish, live child/gateway, Google Sheets/CRM/Qdrant write, sender, or Product Indexer action is authorized by this checkpoint.
+No main workflow run/edit/publish, live child/gateway, Google Sheets/CRM/Qdrant write, sender, or Product Indexer execution is authorized by this checkpoint.
+ 
 ## Next action — P1/P2/P3 candidate contracts completed for this bounded pass; P4 owner schema reconciliation next (2026-10-29)
 
 ### Completed scoped evidence in this bounded pass
