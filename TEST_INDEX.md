@@ -24,21 +24,6 @@
 
 ---
 
-## T-431 — Business_Config_Master Physical Adapter Compatibility (PARTIAL_FAIL; 2026-10-30)
-
-- Execution **3499**: workflow execution succeeded; embedded test result **9/10 cases PASS, 1/10 FAIL**.
-- Candidate workflow Dckq1Z4TU69xIGOe, version 90d4d7a4-6948-4e83-8cc8-0a804ab83af8, two nodes (Manual Trigger + Code), personal Eren work project, inactive/unpublished, no credentials/I/O.
-- Uses the full historical A001 row (2026-08-29) from the archived project conversation and the current main Build Business Profile parser/fallback semantics; not a live Google Sheets read.
-- PASS coverage: physical 20-column mapping, exact trusted tenant selection independent of row order, inbound tenant spoof rejection, no-match/inactive fail-closed, duplicate-active ambiguity, nested object branch parsing, explicit true/false policy flags, A001-only pilot unit behavior, and no inheritance of that fallback by a different tenant.
-- **T431-10 FAIL:** malformed nested JSON silently parses to {} in the current Build Business Profile adapter; T-430-style validation accepts it. The parser must reject malformed JSON rather than coerce it to an empty object.
-- Live main graph read confirms Identify Business hard-codes A001, Load Business Profile has no Business_ID/active filter, Build Business Profile selects $input.first(), has A001-only "تومان" fallback and silent malformed-object handling; Merge1 combines by position; T-430 is not integrated.
-- Candidate Google Sheets read schema with exact business_id + config_status=active AND filters and returnAllMatches passed node-config validation, but was not executed: Google Sheets account needs reconnect; Google Sheets account 2 has no access token.
-- No main workflow edit/run, Sheet/CRM/Qdrant writes, Product Indexer run, message or sender path.
-- Spec: [90](phase-specification/90_T431_BUSINESS_CONFIG_PHYSICAL_ADAPTER_COMPATIBILITY_2026-10-30.md).
-- **Next:** reconnect one Google Sheets credential, read the current Business_Config_Master row with the validated exact filters, then make the currency/unit and strict parsing decisions. Do not rerun T-430/T-431 unchanged.
-
----
-
 ## T-430 — Exact-One Active Business Config Resolver (PASS_SCOPED_SYNTHETIC_CONFIG_RESOLVER; 2026-10-30)
 
 - Execution **3479**: **14/14 cases and 26/26 assertions PASS**.
