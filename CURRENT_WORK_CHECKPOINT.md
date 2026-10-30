@@ -1,10 +1,11 @@
-## Latest checkpoint — supplied inventory reconciled; narrow P4 remains (2026-10-29)
+## Latest checkpoint — ordered 58/49 headers received; positional adapter is next (2026-10-30)
 
-- The owner supplied a 35-CSV export inventory: 6 originals + 9 TEST + 5 Adapter V1 + 13 V2 candidate fixtures + 2 V2 report/reference exports.
-- The count is reconciled for the exported CSV set, not independently verified for the live Google Spreadsheet; no live File ID or URL was included.
-- Do not delete, archive, rename or migrate any sheet. Protect the six originals and retain test/schema/reference assets.
-- Customer_State physical mapping remains blocked: the duplicate-column script assumes positions and compares only one data row; the reported Memory_Version position AD contained service text.
-- See [spec 82](phase-specification/82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md). No further broad inventory round; continue with source/identity crosswalk using existing docs 42/43/46.
+- Owner supplied Customer_State headers A:BF (58/58) and CRM_Final A:AW (49/49), plus first-row samples. Exact mapping and logical adapter keys: [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md).
+- Ordered header inventory is PASS for supplied CSVs. Full source/identity approval is still PARTIAL.
+- Critical physical ambiguities are now isolated: duplicated summary/time/status/version columns; AD says Memory_Version but sample is a service title; BD is boolean-like while BE is timestamp-like; no Business_ID/Channel/Channel_Account_ID/Customer_ID in either original header list.
+- Business Profile remains protected but its operational consumer is not established by inspected graph evidence. Business_Config_Master is the configured source but its exact field and exact-one-active-row contract still needs proof.
+- Next: isolated no-I/O positional adapter contract, preserving raw ambiguous fields and rejecting identity ambiguity. No broad Gemini audit, physical Sheet write, main workflow edit/run, sender or external source I/O.
+- Spec 83 and source crosswalk 43 record the findings. No live system changes occurred.
 
 ---
 ---
