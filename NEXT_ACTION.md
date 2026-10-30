@@ -1,26 +1,20 @@
-## Immediate next action — targeted Gate 10 A5 intersection after T-433 (2026-10-30)
+## Immediate next action — finish T-434/T-435 cross-domain Guard scope check (2026-10-30)
 
-### Latest accepted state
-- T-433: Execution 3504, 14/14 cases and 14/14 assertions PASS; combined synthetic physical config adapter + strict parser. Spec [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md).
-- Gate 10 A5 coverage was reconciled in [spec 93](phase-specification/93_GATE10_A5_RESIDUAL_FIELD_COMBINATION_MATRIX_2026-10-30.md); no existing tests were rerun.
-- Product-only Price/Inventory and Service-only Availability/Duration cases are covered for the specific accepted fixtures. Mixed Inventory+Service positive/negative/partial cases also have accepted evidence.
-- The mixed **Product Price + missing currency unit + Service Availability/Duration** intersection is not established by the reviewed T-334–T-356 artifacts. Gate 10 A5 remains PARTIAL.
+- T-434 / execution 3509 reproduced a real current-Guard scope defect: a Service row selected for Availability/Duration is also treated as a Price row, creating a false `price` unresolved item during a mixed Product Price request.
+- T-435 / execution 3510 passed the scoped positive control using an isolated copy of the exact current Guard plus a narrow Price-row scoping fix. Product Price, Service Availability and Duration stayed covered; only missing `price_currency_unit` remained unresolved.
+- T-436 negative control candidate exists (`IwQkgqQhAqiAT0KU`, pre-run version `f9331e79-c94f-4698-b4f9-7471db1853a7)); execution returned no ID due two n8n MCP connection failures. It is NOT counted.
+- Spec [94](phase-specification/94_T434_T435_MIXED_PRICE_SERVICE_GUARD_SCOPE_2026-10-30.md).
 
-### Next bounded task
-1. Check whether the existing isolated harness can stage the exact current `Response Guard` (not reduced), plus its current Build Answer Context / Writer input projection and pinned synthetic agent outputs, without invoking Groq or any external I/O.
-2. If exact parity can be established, run only the positive and negative mixed Price+Service controls described in spec 93. Do not rerun T-334–T-356 or other accepted cases.
-3. If the exact Guard/context path cannot be safely isolated, do not approximate it with handwritten logic. Record the precise blocker and advance another independent release task instead.
-4. Do not modify the main workflow, activate/publish anything, run live caller/gateway paths, or write to Sheets/CRM/Customer_State/Qdrant/sender.
-5. Keep A4 booking operation explicitly out of scope until capability/source are approved; Availability is not a booking.
+### Next steps
+1. When n8n connectivity is available, execute T-436 once and inspect whether unsupported positive Availability is removed while Product Price and selected Service Duration survive; do not claim success until readback.
+2. Add a service-price positive regression (explicit Service Price request / Service-only one-row request) to ensure the patch still checks a genuinely requested Service Price.
+3. Keep the correction in isolated candidates. Do not edit, run, publish or activate `bale_crm 2` during this test tranche.
+4. After A5 controls, return to remaining independent release gates: R-278 real approved-source blocker; R-276 provider transport/live-child partial; Group C durable persistence/identity; Product Indexer exact read-after-write; D and F integrated/performance/QA.
 
-### Other release gates still open
-- Gate 12 / R-278 B1/B4/B5: approved extra-domain source/schema/provider filters absent.
-- R-276: parent/child stub boundary is scoped PASS; actual provider/network transport and production child integration remain partial.
-- Group C: C1–C12 have scoped contract evidence; durable persistence, delivery receipt and canonical identity bridge are not integrated.
-- Product Indexer: strict Product_ID 1001 / corrected 5W30 read-after-write proof pending; do not execute ambiguous multi-webhook route.
-- Group D: D2/D4/D5/D6 open; D1/D3/D7/D8 partial; fixed-workload whole-turn token/cost/latency benchmark not accepted.
-- Group F integrated regression F1–F6 not accepted.
-- Final release QA, rollback/monitoring and owner approval still pending.
+### Latest live-safety baseline
+- Main workflow version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51` last read inactive/unpublished, 72 nodes, activeVersionId=null, triggerCount=0.
+- T-434/T-435 candidates were read back inactive/unpublished; T-436 was read back inactive before the connection-failed execution attempt. No main graph update was made.
+- No Sheet, CRM, Customer_State, Qdrant, HTTP, live caller, Product Indexer, sender or customer-message I/O.
 
 ---
 
