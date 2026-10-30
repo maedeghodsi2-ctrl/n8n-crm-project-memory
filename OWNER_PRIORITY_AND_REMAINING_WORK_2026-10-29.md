@@ -82,16 +82,23 @@ Candidate-stage done: archived the deterministic normalization/lineage candidate
 
 **After P3:** proceed to the owner-led P4 Gemini reconciliation. Do not implement real physical writes or guess mappings before approved tab/column/identity crosswalk. Keep the five completed exchanges as baseline plus separate current inbound; no global increase to ten turns.
 
-### P4 — Inventory reconciled; finish the narrow physical schema/identity contract
+### P4 — Ordered headers received; complete positional adapter and bounded semantics
 
-Use the returned report in [spec 82](phase-specification/82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md). Do not launch another broad Gemini inventory round.
+The owner supplied all ordered headers for Customer_State (58) and CRM_Final (49), with one-row samples. The complete map is [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md), and source crosswalk 43 is updated. Do not repeat broad Gemini inventory.
 
-- The supplied export set contains 35 CSVs: 6 originals, 9 TEST fixtures, 5 Adapter V1 fixtures, 13 V2 candidates and 2 V2 report/reference tabs.
-- This is not an independent live Google Sheets read: File ID/URL/current tab count are not in the output, and the listed local workbook CRM_Test_Data_Pack_V2.xlsx was not inspected.
-- Do not delete, archive, rename, move, hide, clear or migrate any sheet/tab. Retain all test/schema/reference assets; none is evidenced safe to remove.
-- The duplicate-header comparison uses assumed positions and only the first data row. Customer_State field mapping remains blocked, particularly the reported Memory_Version group at AC/AD/AX where AD showed service text.
-- Use docs 42/43/46 and spec 82 to finish exact field meaning, source ownership, freshness/provenance and stable Business_ID + channel/platform identity to Customer_ID. Do not guess physical mappings or write to live Sheets.
-- If exact ordered headers are strictly needed, do one narrow extraction from the already-exported files; no broad inventory rerun and no new report tab.
+**Closed evidence:** the ordered header inventory for both supplied CSV exports; physical-position access as the safe approach for duplicate Customer_State headers; mixed event-vs-snapshot classification in CRM_Final; no-delete cleanup decision.
+
+**Next bounded work:** one isolated no-I/O positional adapter candidate. It must preserve duplicate physical values, keep AD/BD/BE raw when ambiguous, separate event from snapshot data, enforce the five-completed-exchange window, and fail closed on missing/ambiguous tenant/customer identity. Reuse accepted T-388/T-390/T-391/T-395/T-426 evidence; only test uncovered adapter assertions.
+
+**Still open / do not guess:**
+- duplicate-column read/write precedence between Q/R/S and AG/AH/AI, Y/Z and AV/AW, AA/AB and AY/AZ, AC and AX;
+- AD's sample suggests Last_Service but the physical header says Memory_Version; semantic approval is missing;
+- BD Contact_Preference and BE Opt_Out have incompatible/unclear sample types;
+- neither original CSV schema contains Business_ID, Channel, Channel_Account_ID or canonical Customer_ID; the identity source/owner is not implemented;
+- exact Business_Config_Master physical field and exact-one-active-business selection, plus catalog source freshness/ownership;
+- Business Profile is protected but no inspected main-graph consumer is established.
+
+No broad Gemini audit, new Sheet, physical write, or real integration test is required for the positional adapter candidate. Live main workflow, external sources, CRM/Google Sheet writes, Qdrant writes, and senders remain outside this work package.
 
 
 ### P5 — Additional required Phase 1 work after P1–P4
