@@ -1,3 +1,14 @@
+## Continuation session — P4 ordered physical schema maps received and documented (2026-10-30)
+
+- Owner supplied ordered header/value output for Customer_State (58 columns) and CRM_Final (49 columns). Created spec 83 with full positional mapping and adapter-safe logical keys.
+- Source crosswalk 43, CURRENT_STATE, NEXT_ACTION, CURRENT_WORK_CHECKPOINT and owner-priority P4 section updated. P4 ordered-header inventory is PASS for the supplied CSV exports; full source/identity approval remains PARTIAL.
+- Key blockers are explicitly bounded: Customer_State duplicate-copy precedence; AD mislabeled as Memory_Version while sample is a service title; BD/BE consent/opt-out type ambiguity; absent canonical tenant/customer identity fields in original CSV headers; Business_Config_Master active-row schema and catalog freshness/ownership.
+- Business Profile remains protected but main-graph use is not established; do not adopt Gemini APPROVED_SOURCE label as proof of active workflow use.
+- Next action: isolated no-I/O positional adapter; preserve raw ambiguous fields, fail closed on identity issues, and reuse existing accepted T-388/T-390/T-391/T-395/T-426 evidence.
+- No Sheet, n8n workflow/node, CRM row, Qdrant record, live source, or message path was changed or executed. No new test was claimed.
+
+---
+
 ## Continuation session — 35-CSV export inventory reconciled (2026-10-29)
 
 - Added spec 82 with the reported export groups, dimensions, source cross-check, header comparison limitations and cleanup decision.
