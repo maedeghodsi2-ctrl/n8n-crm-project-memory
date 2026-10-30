@@ -1,4 +1,15 @@
-## Latest checkpoint — ordered 58/49 headers received; positional adapter is next (2026-10-30)
+## Latest checkpoint — T-427 PASS; R-276 caller boundary next (2026-10-30)
+
+- T-427 accepted execution 3446: 10/10 cases, 31/31 assertions PASS. Candidate RL7VQ8TB6ewSoQAs, version 07d2ae58-61e5-4c54-9b72-5c5bda13051f, 4 nodes, inactive/unpublished, no credentials/I/O.
+- Execution 3445 is excluded due an off-by-one CRM_Final fixture issue discovered by output inspection; fixture and assertions were corrected before accepted execution 3446.
+- Covers 58-column positional map, preservation of duplicates, raw AD/BD/BE handling, identity tuple isolation and fail-closed missing/invalid/ambiguous cases, five prior completed exchanges + separate current inbound, 49-column CRM_Final event/snapshot split, and invalid physical row width.
+- Details: [spec 84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md); graph backup [here](backups/t427_customer_state_positional_adapter_graph_2026-10-30.json).
+- This is synthetic contract evidence only. No physical Sheet read/write, operational identity map, main workflow integration, persistence, sender, Qdrant or external source.
+- P4 header inventory and positional adapter candidate evidence are now recorded. P4 source/identity acceptance still has bounded blockers. Do not rerun broad Gemini audit.
+- Next action: R-276 isolated parent Caller + child stubs (success, valid-empty, returned error, malformed envelope, transport failure, required/optional behavior), reusing T-387/T-398/T-400/T-401/T-402.
+- No live workflow was changed or executed; main bale_crm 2 remains inactive/unpublished.
+
+---
 
 - Owner supplied Customer_State headers A:BF (58/58) and CRM_Final A:AW (49/49), plus first-row samples. Exact mapping and logical adapter keys: [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md).
 - Ordered header inventory is PASS for supplied CSVs. Full source/identity approval is still PARTIAL.
