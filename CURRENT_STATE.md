@@ -1,3 +1,14 @@
+## Latest checkpoint — T-428 caller boundary and T-429 generic B9 contract accepted (2026-10-30)
+
+- T-427 accepted: execution 3446, 10/10 cases and 31/31 assertions. Positional Customer_State adapter contract; [spec 84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md).
+- T-428 accepted scoped parent Caller boundary: execution 3458, 9/9 scenarios and 14/14 assertions. Actual Execute Sub-workflow node called a synthetic child stub; normal and error outputs merged; child runtime failure captured. Parent 0JhirhE9LZYmW8l4 (5 nodes) and child JooSygSUfo9e3fHk (2 nodes), both inactive/unpublished/no credentials. [spec 85](phase-specification/85_T428_PARENT_CALLER_CHILD_STUB_BOUNDARY_2026-10-30.md).
+- R-276 is PASS_SCOPED for the synthetic parent/child caller boundary, but remains PARTIAL overall: actual provider/network transport outage and live production child integration were not tested.
+- T-429 accepted scoped Gate 12 B9 contract: execution 3468, 15/15 cases and 83/83 assertions. Latin/Persian/Arabic-Indic and mixed digit normalization, leading zeros, exact matching/near-match negatives, tenant scope and duplicate ambiguity. [spec 86](phase-specification/86_T429_GENERIC_EXACT_ID_NORMALIZATION_2026-10-30.md).
+- B9 has scoped generic normalizer evidence; R-278 remains BLOCKED for approved real source/schema and actual provider filtering. Product Indexer T-415/T-416 remains separate/untouched.
+- T-427/428/429 candidates are inactive/unpublished with no credentials and no external I/O. Main bale_crm 2, live children/gateways, Product Indexer, Google Sheets, CRM, Qdrant and sender paths were not executed or modified.
+- Next bounded work: isolated exact-one active business-config selection contract for GEN-002/CFG-001, using synthetic logical config records only. Do not guess physical Business_Config_Master header positions or edit the main graph.
+
+---
 ## Latest checkpoint — T-427 positional adapter PASS; next is R-276 caller boundary (2026-10-30)
 
 - P4 physical header inventory for supplied CSV exports: Customer_State 58/58 and CRM_Final 49/49 positions received. Full maps: [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md); source crosswalk 43 updated.
