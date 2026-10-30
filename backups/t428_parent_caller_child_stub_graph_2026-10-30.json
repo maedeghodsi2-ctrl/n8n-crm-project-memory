@@ -1,0 +1,159 @@
+{
+  "workflowId": "0JhirhE9LZYmW8l4",
+  "name": "CRM T-428 Parent Caller with Child Stub - Synthetic No I/O",
+  "versionId": "88d78d24-36cf-4398-aa61-ddef649875e8",
+  "active": false,
+  "activeVersionId": null,
+  "nodes": [
+    {
+      "id": "63049f0a-65e6-48da-9bf0-113d9a3348b6",
+      "name": "Start T-428 Parent Caller Tests",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6a898061-5cf8-4c00-90f3-d2941d1f708f",
+      "name": "Build T-428 Caller Request Fixtures",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst cases=[\n {case_id:\"T428-01-REQUIRED-SUCCESS\",request_group:\"REQ_SUCCESS\",scenario:\"success\",required:true,domain:\"product\"},\n {case_id:\"T428-02-VALID-EMPTY\",request_group:\"REQ_EMPTY\",scenario:\"empty\",required:true,domain:\"product\"},\n {case_id:\"T428-03-CHILD-APPLICATION-ERROR\",request_group:\"REQ_APP_ERROR\",scenario:\"child_error\",required:true,domain:\"product\"},\n {case_id:\"T428-04-TRANSPORT-ERROR-ENVELOPE\",request_group:\"REQ_TRANSPORT\",scenario:\"transport_error\",required:true,domain:\"product\"},\n {case_id:\"T428-05-MALFORMED-RESULT\",request_group:\"REQ_MALFORMED\",scenario:\"malformed\",required:true,domain:\"product\"},\n {case_id:\"T428-06-MISSING-RESULT\",request_group:\"REQ_MISSING\",scenario:\"missing_result\",required:true,domain:\"product\"},\n {case_id:\"T428-07-OPTIONAL-GROUP-REQUIRED-SUCCESS\",request_group:\"OPT_GRP\",scenario:\"success\",required:true,domain:\"product\"},\n {case_id:\"T428-08-OPTIONAL-GROUP-OPTIONAL-ERROR\",request_group:\"OPT_GRP\",scenario:\"child_error\",required:false,domain:\"service\"},\n {case_id:\"T428-09-CHILD-RUNTIME-FAILURE\",request_group:\"RUNTIME_FAILURE\",scenario:\"runtime_failure\",required:true,domain:\"product\"}\n];\nreturn cases.map(c=>({json:{suite:\"T-428\",synthetic_only:true,external_io:false,...c}}));\n"
+      }
+    },
+    {
+      "id": "84106e52-143c-4ce1-b472-2e9c419d0ebd",
+      "name": "Call Synthetic T-428 Child Stub",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JooSygSUfo9e3fHk",
+          "cachedResultName": "CRM T-428 Child Stub - Synthetic No I/O",
+          "cachedResultUrl": "/workflow/JooSygSUfo9e3fHk"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{$json.case_id}}",
+            "request_group": "={{$json.request_group}}",
+            "scenario": "={{$json.scenario}}",
+            "required": "={{$json.required}}",
+            "domain": "={{$json.domain}}",
+            "synthetic_only": "={{$json.synthetic_only}}",
+            "external_io": "={{$json.external_io}}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5d92d39a-3a97-4305-b7a4-fdc5d873904c",
+      "name": "Merge Caller Success and Error Outputs",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      }
+    },
+    {
+      "id": "e4e1f95f-c776-44f9-a10d-2f22719d4ea5",
+      "name": "Normalize Caller Results and Verify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst rows=$input.all().map(i=>i.json||{});\nconst normalized=rows.map((x,index)=>{\n const r=x.child_result||null;\n let status,records=[],errorCode=null,failureKind=null;\n if(x.error||x.executionError){status=\"child_execution_failure\";errorCode=x.error?.message||x.executionError?.message||x.message||\"SUBWORKFLOW_EXECUTION_FAILED\";failureKind=\"subworkflow_execution\";}\n else if(!r||(r.status===\"success\"&&!Object.prototype.hasOwnProperty.call(r,\"data\")&&r.source_status===\"missing_result\")){status=\"missing_result\";failureKind=\"missing_result\";}\n else if(r.status===\"success\"){\n  if(!Object.prototype.hasOwnProperty.call(r,\"data\")){status=\"missing_result\";failureKind=\"missing_result\";}\n  else if(!Array.isArray(r.data)){status=\"invalid_result_schema\";failureKind=\"invalid_result_schema\";}\n  else if(r.data.length===0){status=\"valid_empty\";}\n  else{status=\"success\";records=r.data;}\n }else if(r.status===\"error\"){status=\"application_error\";errorCode=r.error_code||\"CHILD_APPLICATION_ERROR\";failureKind=\"application_error\";}\n else if(r.status===\"transport_error\"){status=\"transport_error\";errorCode=r.error_code||\"LOOKUP_TRANSPORT_FAILURE\";failureKind=\"transport\";}\n else{status=\"invalid_result_schema\";failureKind=\"unknown_or_malformed_status\";}\n return {...x,normalized_status:status,records,error_code:errorCode,failure_kind:failureKind};\n});\nconst groups={};\nfor(const x of normalized){const id=x.request_group||\"unknown\";(groups[id]??=[]).push(x);}\nconst summary=Object.entries(groups).map(([request_group,items])=>{\n const required=items.filter(x=>x.required!==false),optional=items.filter(x=>x.required===false);\n const failedRequired=required.filter(x=>![\"success\",\"valid_empty\"].includes(x.normalized_status));\n const optionalFailed=optional.filter(x=>![\"success\",\"valid_empty\"].includes(x.normalized_status));\n return {request_group,required_complete:failedRequired.length===0,overall_status:failedRequired.length||optionalFailed.length?\"partial\":\"success\",\n  answer_readiness:failedRequired.length?\"blocked\":\"ready\",failed_required:failedRequired.map(x=>x.normalized_status),failed_optional:optionalFailed.map(x=>x.normalized_status)};\n});\nconst checks=[];const add=(name,pass,detail)=>checks.push({name,pass:!!pass,detail:detail??null});\nconst find=id=>normalized.find(x=>x.case_id===id);\nadd(\"success_envelope_preserved\",find(\"T428-01-REQUIRED-SUCCESS\")?.normalized_status===\"success\",find(\"T428-01-REQUIRED-SUCCESS\"));\nadd(\"valid_empty_distinct_from_missing\",find(\"T428-02-VALID-EMPTY\")?.normalized_status===\"valid_empty\"&&find(\"T428-06-MISSING-RESULT\")?.normalized_status===\"missing_result\",{validEmpty:find(\"T428-02-VALID-EMPTY\")?.normalized_status,missing:find(\"T428-06-MISSING-RESULT\")?.normalized_status});\nadd(\"child_application_error_distinct\",find(\"T428-03-CHILD-APPLICATION-ERROR\")?.normalized_status===\"application_error\"&&find(\"T428-03-CHILD-APPLICATION-ERROR\")?.error_code===\"CHILD_VALIDATION\",find(\"T428-03-CHILD-APPLICATION-ERROR\"));\nadd(\"transport_envelope_distinct\",find(\"T428-04-TRANSPORT-ERROR-ENVELOPE\")?.normalized_status===\"transport_error\"&&find(\"T428-04-TRANSPORT-ERROR-ENVELOPE\")?.failure_kind===\"transport\",find(\"T428-04-TRANSPORT-ERROR-ENVELOPE\"));\nadd(\"malformed_data_type_rejected\",find(\"T428-05-MALFORMED-RESULT\")?.normalized_status===\"invalid_result_schema\",find(\"T428-05-MALFORMED-RESULT\"));\nconst opt=summary.find(x=>x.request_group===\"OPT_GRP\");\nadd(\"optional_error_does_not_block_required_answer\",opt?.required_complete===true&&opt?.answer_readiness===\"ready\"&&opt?.overall_status===\"partial\",opt);\nconst app=summary.find(x=>x.request_group===\"REQ_APP_ERROR\");\nconst trans=summary.find(x=>x.request_group===\"REQ_TRANSPORT\");\nconst bad=summary.find(x=>x.request_group===\"REQ_MALFORMED\");\nconst miss=summary.find(x=>x.request_group===\"REQ_MISSING\");\nadd(\"required_child_error_blocks\",app?.answer_readiness===\"blocked\",app);\nadd(\"required_transport_error_blocks\",trans?.answer_readiness===\"blocked\",trans);\nadd(\"required_malformed_result_blocks\",bad?.answer_readiness===\"blocked\",bad);\nadd(\"required_missing_result_blocks\",miss?.answer_readiness===\"blocked\",miss);\nconst runtime=normalized.find(x=>x.scenario===\"runtime_failure\");\nadd(\"runtime_child_failure_captured\",runtime?.normalized_status===\"child_execution_failure\",runtime);\nadd(\"runtime_child_failure_blocks\",summary.find(x=>x.request_group===\"RUNTIME_FAILURE\")?.answer_readiness===\"blocked\",summary.find(x=>x.request_group===\"RUNTIME_FAILURE\"));\nadd(\"all_cases_correlated\",normalized.every(x=>typeof x.case_id===\"string\"&&typeof x.request_group===\"string\"),normalized.map(x=>({case_id:x.case_id,group:x.request_group,scenario:x.scenario})));\nadd(\"synthetic_no_io\",normalized.every(x=>x.synthetic_only===true&&x.external_io===false),\"Only subworkflow stub, no real gateway.\");\nreturn [{json:{test_id:\"T-428\",status:normalized.length===9&&checks.every(x=>x.pass)?\"PASS\":\"FAIL\",cases_total:normalized.length,assertions_total:checks.length,assertions_passed:checks.filter(x=>x.pass).length,assertions_failed:checks.filter(x=>!x.pass).length,failures:checks.filter(x=>!x.pass),normalized,summary,limitations:[\"The child is a synthetic stub; no real Product/Service/CRM child or HTTP gateway executed.\",\"Transport envelope is returned by stub; a real infrastructure outage is not generated.\",\"One child Code-node runtime exception is tested at the Execute Workflow boundary.\",\"No main bale_crm 2 workflow or live CRM/Sheet/Qdrant/source/sender path executed.\"]}}];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Start T-428 Parent Caller Tests": {
+      "main": [
+        [
+          {
+            "node": "Build T-428 Caller Request Fixtures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build T-428 Caller Request Fixtures": {
+      "main": [
+        [
+          {
+            "node": "Call Synthetic T-428 Child Stub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Synthetic T-428 Child Stub": {
+      "main": [
+        [
+          {
+            "node": "Merge Caller Success and Error Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Caller Success and Error Outputs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Caller Success and Error Outputs": {
+      "main": [
+        [
+          {
+            "node": "Normalize Caller Results and Verify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "note": "Sanitized isolated parent caller candidate. References only synthetic child stub. No credentials."
+}
