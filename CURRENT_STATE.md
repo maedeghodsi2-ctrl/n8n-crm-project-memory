@@ -4,11 +4,2123 @@
 - Covers exact Business_ID match independent of row order, inactive rows excluded, zero active matches fail closed, duplicate active rows REJECTED_AMBIGUOUS, missing Business_ID, invalid typed config, unsupported domain, and preservation of explicit false values.
 - T-430 closes only the **synthetic logical resolver contract** for GEN-002/CFG-001. It does not establish physical Business_Config_Master field positions, a trusted live Business_ID source, actual row uniqueness, or main workflow integration.
 - Spec [88](phase-specification/88_T430_CFG001_EXACT_ONE_ACTIVE_CONFIG_RESOLVER_2026-10-30.md); graph [backup](backups/t430_exact_one_config_resolver_graph_2026-10-30.json); execution [3479](backups/t430_exact_one_config_execution3479_2026-10-30.json).
-- **Next single action:** resolve the exact 20 ordered headers in the existing Business_Config_Master export and map only fields the evidence supports. No new sheet, no broader inventory audit, no physical column guesses.
+- **Next single action (updated after conversation recovery):** use the archived full A001 Business_Config_Master row and its parsed Build Business Profile output; do not request another export. The exact 20-header/one-row structure is already backed by the 2026-10-22 audit. Proceed to read-only main-graph reconciliation of Identify Business / Load Business Config / Build Business Profile when n8n access returns.
 - Current live baseline: bale_crm 2 ID 5JoiNHqrA5YFLnYS, version 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51, 72 nodes, inactive, activeVersionId=null. No main workflow, live child, Sheet, CRM, Qdrant, Product Indexer or sender path was executed or modified for T-430.
 
 
+## P4 continuation — full A001 Business Config row recovered from archived project conversation (2026-10-30)
+
+- The owner pointed out that the required material already exists in the archived project conversation. Recovered the full A001 final configuration row from `ادامه-بررسی-گفتگو (27)(2).txt` (2026-08-29) and its parsed Build Business Profile output; do not ask for the row/export again.
+- Historical values: `business_id=A001`, business type `automotive`, category `اتو سرویس`, `config_version=1`, `config_status=active`, `config_updated_at=2026-08-29`; one business row.
+- Nested containers are populated: `domain_configs` branches product/service/crm/technical_specs; `field_mappings` product/service/crm; `relation_rules.product_to_service` with five mappings; `indexer_configs` product/service/crm; `data_sources` product→Google Sheets/Product, service→Google Sheets/Service, crm→Google Sheets/CRM_Final.
+- The archived Build Business Profile output confirms JSON containers parse to objects and behavior flags preserve true/false values correctly.
+- No currency/price-unit/display-unit key is present in this recorded row's nested values. A "250,000 toman" service-price example elsewhere in the conversation is not an authoritative config value. Do not infer a multi-domain currency contract from it.
+- Historic tenant source design: one workflow instance per business, created from a common template and assigned the tenant Business_ID in workflow/deployment configuration. The original `Identify Business` code used hard-coded A001 only as a test constant and explicitly designated workflow configuration as the final source; inbound customer message/body must not choose tenant identity.
+- This is a design candidate, not proof of current live integration. T-430 spec 88 and later main-draft review say the current draft still had hard-coded A001; fresh live graph read failed due n8n MCP connection error. Do not mutate from stale state.
+- Customer identity remains a separate blocker: `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID` is a T-427 synthetic contract only; no approved operational identity-map source exists in original CRM tabs.
+- Spec 89 appendix records the recovered row and trusted Business_ID target source. NEXT_ACTION now says no new export is needed.
+- **Next:** when n8n read access returns, inspect only `Identify Business`, `Load Business Config`, `Build Business Profile`, and the merge/request-validator boundary. Verify deployment-scoped ID, reject/ignore inbound tenant overrides, exact one active config selection, and malformed-JSON behavior. No main workflow edits, Sheet/CRM/Qdrant writes, or sender tests.
+
+---
+
 ## P4 checkpoint — Business_Config_Master physical header map recovered (2026-10-30)
+
+- Recovered the exact 20-position header list from the supplied read-only `Pasted text(2).txt` audit: the report records 20 columns, 1 data row, zero blank/duplicate headers. This audit artifact is dated 2026-10-22; it is the latest exact header evidence currently in Library, not a fresh 2026-10-30 live Sheet read.
+- Physical positions: A `business_id`; B `business_name`; C `business_type`; D `business_category`; E `business_summary`; F `business_areas`; G `business_goals`; H `supported_domains`; I `response_tone`; J `greeting_enabled`; K `emoji_enabled`; L `offer_help`; M `domain_configs`; N `field_mappings`; O `relation_rules`; P `indexer_configs`; Q `data_sources`; R `config_version`; S `config_status`; T `config_updated_at`.
+- Supported map: tenant ID candidate, profile fields, domains, tone/behavior flags, nested domain/mapping/relation/indexer/source containers, version, status and timestamp.
+- No standalone `currency_code`, `currency_unit`, `price_currency_unit`, or `is_active` header appears in the recovered list. `domain_configs` may contain currency/price-unit metadata, but its actual row value is not in the header-only audit. Do not invent a nested key. The T-430 synthetic resolver's currency/unit requirement therefore remains physically unproven.
+- `config_status` is the physical lifecycle-status candidate; its current value and active-row uniqueness need a fresh read. `business_id` exists in the config table, but trusted inbound Business_ID provenance is still unresolved. Original Customer_State/CRM_Final headers lack Business_ID, Channel, Channel_Account_ID and canonical Customer_ID; TEST/V2 identity maps remain fixtures only.
+- `Business Profile` remains protected legacy Key/Value source with usage unresolved; inspected main path reads Business_Config_Master.
+- Spec 89 records the physical map, unsupported flat fields, Indexer closure boundary and next actions.
+- **Next:** obtain/read only the current 20-column Business_Config_Master export plus its single config row; verify header parity, inspect nested `domain_configs`/`data_sources` and `config_status` without writes, then resolve trusted Business_ID/identity ownership. No new tabs or workflow edits.
+
+---
+
+## Product Indexer implementation finalization — implementation closed; one read-after-write proof remains (2026-10-30)
+
+- This is a user-resumed, scoped Product Indexer review. It does not supersede the owner-prioritized Phase 1 P4 Business_Config_Master mapping action.
+- Fresh read-only live read: Product Indexer `HWl3w4iMas70Owsq`, 13 nodes, active and published at `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; `updatedAt=2026-10-29T03:09:52.260Z`.
+- Confirmed source route: Google Sheet On Edit → Apps Script sends the complete changed product row → Tailscale Funnel → original POST UUID Webhook `041989bd-549c-4673-a845-88b9c12f4a87` → Validate Product Ingestion Webhook → Loader → Gemini embedding/Merge → Switch index output → Qdrant upsert. Do not reintroduce a native Google Sheets Trigger, polling, Manual Trigger, or Sheet reader into this event-based path.
+- Execution 3437 succeeded with Product_ID 1001, name containing `5W20`, Price 1400000, Inventory 15; Qdrant acknowledged operation_id 53.
+- Execution 3438 also succeeded and was inspected separately. It was a second **index/upsert**, not a search/read-after-write: Product_ID 1001 was re-sent with corrected name containing `5W30`, matching the description's `5W30`; Price 1400000 and Inventory 15 remained. Qdrant acknowledged operation_id 54.
+- The intentional source aliases `Installment → Brand` and `Warranty → Car` are documented in the original input-restoration record; do not alter them without new source-header evidence.
+- Static route check: Product Search validator sets the product-only search intent; Service Search validator sets service-only search intent. The shared Loader feeds Switch output 0 → Qdrant search, while output 1 → Qdrant upsert. Product ingestion reaches the Loader only through the product-ingestion validator.
+- **Status:** corrected product row re-indexed successfully; independent post-upsert retrieval of Product_ID 1001 is still **PENDING**. The generic execute-workflow webhook input does not expose a trigger-name selector, while this workflow has multiple webhook triggers; avoid an ambiguous execution that could select the ingestion route. Next Indexer-specific check is one targeted Product Search request with `mode=search`, `domain=product`, and exact `Product_ID=1001`, verifying exactly one result with the corrected 5W30 name/description and no `HTTP Qdrant1` upsert execution.
+- No workflow/node configuration was changed and no new execution, Sheet access/write, CRM write, or Qdrant operation was launched during this review.
+
+---
+## Latest checkpoint — T-428 caller boundary and T-429 generic B9 contract accepted (2026-10-30)
+
+- T-427 accepted: execution 3446, 10/10 cases and 31/31 assertions. Positional Customer_State adapter contract; [spec 84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md).
+- T-428 accepted scoped parent Caller boundary: execution 3458, 9/9 scenarios and 14/14 assertions. Actual Execute Sub-workflow node called a synthetic child stub; normal and error outputs merged; child runtime failure captured. Parent 0JhirhE9LZYmW8l4 (5 nodes) and child JooSygSUfo9e3fHk (2 nodes), both inactive/unpublished/no credentials. [spec 85](phase-specification/85_T428_PARENT_CALLER_CHILD_STUB_BOUNDARY_2026-10-30.md).
+- R-276 is PASS_SCOPED for the synthetic parent/child caller boundary, but remains PARTIAL overall: actual provider/network transport outage and live production child integration were not tested.
+- T-429 accepted scoped Gate 12 B9 contract: execution 3468, 15/15 cases and 83/83 assertions. Latin/Persian/Arabic-Indic and mixed digit normalization, leading zeros, exact matching/near-match negatives, tenant scope and duplicate ambiguity. [spec 86](phase-specification/86_T429_GENERIC_EXACT_ID_NORMALIZATION_2026-10-30.md).
+- B9 has scoped generic normalizer evidence; R-278 remains BLOCKED for approved real source/schema and actual provider filtering. Product Indexer T-415/T-416 remains separate/untouched.
+- T-427/428/429 candidates are inactive/unpublished with no credentials and no external I/O. Main bale_crm 2, live children/gateways, Product Indexer, Google Sheets, CRM, Qdrant and sender paths were not executed or modified.
+- Next bounded work: isolated exact-one active business-config selection contract for GEN-002/CFG-001, using synthetic logical config records only. Do not guess physical Business_Config_Master header positions or edit the main graph.
+
+---
+## Latest checkpoint — T-427 positional adapter PASS; next is R-276 caller boundary (2026-10-30)
+
+- P4 physical header inventory for supplied CSV exports: Customer_State 58/58 and CRM_Final 49/49 positions received. Full maps: [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md); source crosswalk 43 updated.
+- T-427 accepted execution **3446: 10/10 cases and 31/31 assertions PASS**. Candidate RL7VQ8TB6ewSoQAs, version 07d2ae58-61e5-4c54-9b72-5c5bda13051f, 4 Manual Trigger/Code nodes, inactive/unpublished, no credentials/I/O. Initial 3445 excluded after fixture alignment inspection; accepted fixture was corrected and lifecycle assertions added.
+- T-427 proves only synthetic positional mapping and fail-closed identity contract behavior: duplicate column copies kept separate; AD not treated as Memory_Version; BD/BE left raw; shared platform ID scoped by business/account; missing/invalid/ambiguous identity rejected; five previous completed exchanges kept separate from current inbound; CRM event fields separated from snapshots; invalid 57-cell row rejected.
+- T-427 does not establish a live identity source, production column write precedence, AD/BD/BE semantics, physical Sheet reads/writes, persistence, or main workflow integration. Business_Config_Master active-row mapping, Business Profile usage, catalog freshness and R-278 source remain open.
+- Detailed evidence [spec 84](phase-specification/84_T427_CUSTOMER_STATE_POSITIONAL_ADAPTER_2026-10-30.md), candidate backup [graph](backups/t427_customer_state_positional_adapter_graph_2026-10-30.json). TEST_INDEX.md updated.
+- **Next:** R-276 isolated parent Caller + child stubs for success/empty/error/transport, reusing T-387/T-398/T-400/T-401/T-402 without replaying unchanged tests. No live HTTP/gateway or main workflow.
+- No Sheet, CRM row, Qdrant item, sender, Product Indexer, or main workflow was changed or executed.
+
+---
+## Latest checkpoint — P4 ordered physical schema received; unresolved semantics isolated (2026-10-30)
+
+- Owner supplied full ordered header/sample output for Customer_State (58 columns) and CRM_Final (49 columns). Exact physical positions and logical adapter keys are archived in [spec 83](phase-specification/83_P4_PHYSICAL_SCHEMA_AND_LOGICAL_MAPPING_RECONCILIATION_2026-10-30.md); source crosswalk 43 is updated.
+- **Closed:** ordered header inventory for both CSV exports; CRM_Final event-like fields separated from purchase/service/profile/memory snapshots; positional access chosen for duplicate-header Customer_State.
+- **Still open (bounded):** (1) Customer_State duplicate-copy read/write precedence Q/R/S vs AG/AH/AI, Y/Z vs AV/AW, AA/AB vs AY/AZ and AC vs AX; (2) AD physically says Memory_Version but the sample is a service label, likely mislabeled Last_Service but not approved; (3) BD/BE type/consent semantics; (4) identity bridge Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID has no approved original physical source; (5) Business_Config_Master exact field/unique-active-row map and product/Services freshness ownership need confirmation.
+- Do not ask for another broad Gemini inventory or header audit. Use spec 83 and the supplied export; remaining work is a narrow positional adapter contract and no-I/O test coverage, followed by the owner decisions that genuinely cannot be inferred.
+- The Gemini labels Business Profile as APPROVED_SOURCE, but existing read-only graph evidence says the inspected main path loads Business_Config_Master and does not show Business Profile as a consumer. Keep Business Profile protected with usage unresolved.
+- No Sheet, n8n workflow/node, CRM row, Qdrant item or message path was changed/executed in this documentation pass. Main bale_crm 2 remains inactive/unpublished under existing guardrails.
+
+---
+## Latest checkpoint — 35-CSV export inventory reconciled; no cleanup authorized (2026-10-29)
+
+- The owner returned code/output listing 35 CSV exports: 6 originals + 9 TEST fixtures + 5 Adapter V1 fixtures + 13 V2 candidate fixtures + 2 V2 report/reference exports.
+- This reconciles the historical 15/33/35 counts for the supplied export set only. The code reads local CSVs and does not prove the live Google Spreadsheet File ID/current tab count; CRM_Test_Data_Pack_V2.xlsx was listed but its sheets were not inspected.
+- Cleanup decision: do not delete, rename, move, hide, clear or archive any tabs now. Protect the six originals and retain TEST/V2/Adapter/report assets. No tab is evidenced safe to remove. No further broad Gemini inventory pass is required.
+- The duplicate-column script assumes positions and compares only the first data row; it does not validate actual headers at every position or compute all-row equality/null statistics. Customer_State mapping remains blocked, especially the reported Memory_Version positions AC/AD/AX where AD showed service text.
+- Read-only source notes identify Business_Config_Master, Customer_State and CRM_Final as used in inspected drafts. Current observed reads are not Business_ID-scoped; product and Services remain catalog/source candidates; Business Profile is protected with unresolved role.
+- Full reconciliation and the exact remaining blockers are in [spec 82](phase-specification/82_GEMINI_CSV_EXPORT_INVENTORY_RECONCILIATION_2026-10-29.md). No Google Sheet, workflow/node, CRM row, Qdrant record or message path was modified.
+
+---
+---
+## Latest owner-priority checkpoint — T-426 accepted; P3 scoped contracts mapped; P4 owner schema stage next (2026-10-29)
+
+- T-426 accepted execution 3444: 9/9 cases and 49/49 assertions PASS; candidate cMPJFL6dRGWSrtmq version ebc6004e-662f-4f81-891a-fb3919c6e50b, inactive/unpublished, four Code/Manual Trigger nodes, no I/O. Initial 3443 failure remains excluded and documented.
+- T-423/T-424/T-425/T-426 artifacts and latest results are recorded in TEST_INDEX.md and specs 76–81.
+- Group C C1–C12 now has scoped evidence across T-388/T-390/T-391/T-426; not an end-to-end PASS. Memory/state writes and main integration remain unproven.
+- Gate 10 remains PARTIAL (A4 not approved/configured; A5 residual combinations). Gate 12 R-278 remains BLOCKED for real source; B9 remains open.
+- Owner-confirmed next dependency: P4 Gemini source/schema/identity reconciliation. Do not guess physical mappings; this should be done by the owner with Gemini after P1–P3.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged; Product Indexer, senders, source lookups and writes were not touched.
+
+---
+## Latest owner-priority checkpoint — T-424/T-425 residual Gate evidence archived; P3 next (2026-10-29)
+
+- T-424 / executions 3440–3441: 2/2 Gate 10 A3 cases and 13/13 assertions PASS with exact current draft `Response Guard` copied into an isolated 8-node no-I/O candidate. Unsupported completed-booking claim safely replaced; availability-only control preserved. Main workflow unchanged.
+- T-425 / execution 3442: 6/6 Gate 12 contract cases and 38/38 assertions PASS, covering unknown filter fail-closed, configured alias exact mapping, partial/complete requested fields, missing mode and invalid mode. Candidate is 4 nodes, inactive/unpublished, no I/O.
+- Gate 10 remains PARTIAL (A4 not approved/configured; A5 residual combinations). Gate 12 B3/B8/B10 now have scoped contract evidence; B1/B4/B5 remain blocked on an approved real source/schema, B9 remains open; R-278 remains BLOCKED.
+- Evidence map: [79](phase-specification/79_GATE10_GATE12_RESIDUAL_EVIDENCE_MAP_2026-10-29.md). T-424 spec/results/graph [77](phase-specification/77_T424_GATE10_BOOKING_CLAIM_GUARD_2026-10-29.md); [results](backups/t424_gate10_booking_claim_results_2026-10-29.json); [graph](backups/t424_gate10_booking_candidate_graph_2026-10-29.json). T-425 [78](phase-specification/78_T425_GATE12_RESIDUAL_ADAPTER_CONTRACT_2026-10-29.md); [results](backups/t425_gate12_residual_contract_execution3442_2026-10-29.json); [graph](backups/t425_gate12_residual_candidate_graph_2026-10-29.json).
+- Next: P3 memory/state rollover audit. Reuse T-388/T-390/T-391; identify true gaps and only add synthetic no-I/O coverage. Messaging and real persistence stay outside the test boundary.
+- Main `bale_crm 2` remains inactive/unpublished, 72 nodes, unchanged by these tests. Product Indexer remains untouched.
+
+---
+## Latest owner-priority checkpoint — T-423 archived; P2 starts next (2026-10-29)
+
+- T-423 isolated request-part candidate CcbkJxqFMavCLYTB, version 384d74ca-2a0e-426b-b472-07f118c5c98a, inactive/unpublished, 12 Code/Manual Trigger nodes, no credentials/I/O. Execution 3439: 14/14 T-419 fixture-shaped cases and 280/280 assertions PASS.
+- Scope is deterministic synthetic normalization and lineage only. No live LLM extraction and no bale_crm 2 modifications or executions. The live Planner prompt still lacks a required fact-level requested_parts[] output; Task Generator’s one-task-per-domain instruction conflicts with different entities in one domain. Main integration remains open.
+- Next: P2 Gate 10/Gate 12 evidence deduplication and residual assertion mapping. Do not rerun accepted T-384–T-386 or unchanged T-421/T-422. R-278 real-source adapter remains BLOCKED pending owner’s later Gemini/source-schema stage.
+- Artifacts: [spec 76](phase-specification/76_T423_RAW_PLANNER_REQUEST_PART_NORMALIZATION_N8N_2026-10-29.md), [execution 3439](backups/t423_raw_planner_normalization_execution3439_2026-10-29.json), [candidate graph](backups/t423_raw_planner_normalization_candidate_graph_2026-10-29.json).
+- Main workflow baseline: bale_crm 2, ID 5JoiNHqrA5YFLnYS, 72 nodes, inactive, no active published version, Response Guard disconnected; unchanged by T-423. Product Indexer remains at its known active version and was not tested or modified.
+- Candidate creation was reported as landing in the personal n8n project Eren work; it remains inactive/unpublished.
+
+---
+## Owner-prioritized checkpoint — request parts → Gate 10/12 → customer memory (2026-10-29)
+
+- Canonical order/remaining-task map: [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md). This owner decision supersedes any older immediate next-action ordering below when they conflict.
+- Product Indexer is active and published at `9c2e7a59-cdc4-4436-a174-5b5c33d69055` (13 nodes). Real Apps Script → original UUID Webhook → validation → Loader → Gemini embedding → Qdrant upsert succeeded in execution 3437; Qdrant acknowledged operation_id 53. Backup: `backups/product_indexer_published_2026-10-29_9c2e7a59.json`. The owner says the Sheet row mismatch has been corrected.
+- Current focus chosen by owner: (P1) integrate request-part/multi-part answer lineage based on T-419/T-421/T-422 without repeating existing synthetic PASSes; (P2) finish unique Gate 10 and Gate 12 acceptance gaps; (P3) test customer memory/state rollover in an isolated no-I/O candidate. Keep the 5-completed-exchange window baseline and simple per-agent token-cap guardrail.
+- Defer physical sheet/source-schema reconciliation with Gemini (DATA-008/006/002/007/010, ID-001) until after P1–P3. Defer security hardening and general CRM/message receive/send graph completion by owner direction. These are deferred, not resolved.
+- Latest read-only main workflow check on 2026-10-29: `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, 72 nodes, inactive/unpublished (`activeVersionId=null`), `Response Guard` has no outgoing connection. The owner handles general graph completion; do not build sender/receiver paths now.
+- No workflow/test execution occurred as part of this prioritization update.
+
+---
+
+## Latest checkpoint — Product Indexer webhook route restored, tested, and backed up (2026-10-29)
+
+- **Published Product Indexer backup completed (2026-10-29).** Workflow `HWl3w4iMas70Owsq` remains active, published version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`, 13 nodes. Sanitized graph snapshot: `backups/product_indexer_published_2026-10-29_9c2e7a59.json`.
+- The user-provided original plan/code is the source of truth for ingestion input: Google Sheet `On Edit` → Apps Script sends the full changed product row → Tailscale Funnel → the original n8n POST Webhook path `041989bd-549c-4673-a845-88b9c12f4a87` → validation/normalization → product text/embedding → Qdrant upsert. Do not add a native Google Sheets Trigger, watched columns, polling, Manual Trigger, or a Sheet reader to the event-based update path.
+- Successful real webhook execution `3437` (2026-10-29 03:13:10–03:13:35 UTC): Product_ID `1001`, Price `1400000`, Inventory `15`; validation, Loader, Gemini embedding (3072 dimensions), Merge, Switch and Qdrant1 all succeeded; Qdrant returned `status=ok`, `result.status=acknowledged`, operation_id `53`.
+- No new execution was run for backup. Snapshot is sanitized; credentials/secrets may be omitted/redacted and the JSON is a recovery reference, not a guaranteed direct-import export.
+- Keep the Product Indexer active as the user requested. Do not publish another version or execute extra tests without need.
+
+---
+
+## Latest structure preparation output — Indexer target graph mapped, live edits still blocked (2026-10-28)
+
+- Created [PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md](PRODUCT_INDEXER_TARGET_GRAPH_PLAN_2026-10-28.md) with a route-by-route wiring proposal; it deliberately does not change workflows.
+- The target graph separates Product Search, Service Search, trusted manual product ingestion and the unresolved generic UUID endpoint. It avoids a direct Sheets-reader → shared-Loader wire and keeps search routes away from Qdrant upsert.
+- The latest n8n read-only call for candidate T-417 also failed internally. Current live graph state cannot be re-read, so no workflow connection or node layout changes were applied.
+- **No tests/executions** under the user's current instruction. The next action is read-only graph inventory once access returns, followed by reviewed draft-only structural edits and saved-state diff; then a blocker report for the user's publication decision.
+
+## Structure-audit checkpoint — main graph snapshot and workflow inventory findings (2026-10-28)
+
+- Saved-snapshot audit report: [WORKFLOW_GRAPH_AUDIT_2026-10-28.md](WORKFLOW_GRAPH_AUDIT_2026-10-28.md).
+- Main historical snapshot (2026-10-19): 72 nodes, 91 edges, no dangling connection references. One potential orphan/alternate input `Edit Fields` is unreachable from the only recorded `TEMP Caller Test Trigger`; recheck current live graph before deciding to connect/remove it. Groq models are AI subnodes, not ordinary flow-orphans. Last newer main draft read (2026-10-23) was 72 nodes and inactive/unpublished, but current edge graph cannot be re-read because n8n calls fail.
+- Product Indexer last read-back: active 13 nodes / 12 edges and draft 15 nodes / 14 edges, both with two weakly connected components. The manual component `When clicking Execute workflow → HTTP Request (create products collection) → Get row(s) in sheet` ends after the product sheet reader; it is not connected to embedding/upsert. A direct wire to the shared Loader is unsafe; a separate trusted ingestion-preparation route is needed.
+- Known related routes: Product Lookup `Sos2bwKzNFh1Bnoq` and Service Lookup `gONgzHHGqdCHDDge` feed Product Indexer search webhooks; inactive Service Indexer `mEad1xwhDxR63Mmg` shares the generic UUID path; T-420 candidate `43exUcsOdxr8DDYT` is structurally connected in snapshot but lacks a bound Header Auth credential. Current list is incomplete because instance-wide n8n search/details calls fail internally.
+- **No tests/executions** are authorized until graph layout/connections are organized. No live workflow mutation was made due stale-read risk.
+
+## Current objective — structure-only release preparation (2026-10-28)
+
+The user explicitly paused system testing. The current work is to make all in-scope workflows/nodes orderly and structurally connected, then report the remaining issues so the user can decide whether to publish. Do not run tests, activate/publish workflows, or perform external I/O in this phase.
+
+Last successfully read versions: main `bale_crm 2` v`2876a51e-a8f6-4a2e-ac2a-15fab14e4f51` (72 nodes; inactive/unpublished); Product Indexer active v`38f32a65-5c5e-456c-b565-893d197fc7e6` (13 nodes) and divergent draft v`72c9deb5-fc0b-44de-b9d5-60c51aa0511d` (15 nodes). Subsequent n8n read-only calls failed internally, so don't mutate using stale state.
+
+A known static Product Indexer graph gap: its manual-trigger setup path currently runs `When clicking Execute workflow → HTTP Request (create products collection) → Get row(s) in sheet` and ends there; it has no edge to embed/upsert processing. A direct wire to the shared loader is not safe because it requires explicit mode and is also used by webhook input. The draft needs a separate trusted ingestion-preparation/routing node and a clear separation between query routes and the Qdrant upsert route. Details/sequence: [WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md](WORKFLOW_STRUCTURE_RELEASE_PREP_2026-10-28.md).
+
+## Latest checkpoint — T-419/T-420 saved; n8n outage still gates integration (2026-10-28)
+
+- **T-419 integration contract + 14 Persian fixtures created**, status `DESIGN_CANDIDATE_NOT_IMPLEMENTED` / `PLANNED_NOT_EXECUTED`. The design specifies assignment and part IDs, approved fact/alias mapping, distinct tasks for distinct same-domain entities, unresolved preservation, and Guard coverage per part. Evidence: [spec 71](phase-specification/71_T419_REQUEST_PART_INTEGRATION_CONTRACT_2026-10-28.md), [fixture matrix](backups/t419_request_part_prompt_output_fixtures_2026-10-28.json).
+- **T-420 fixture integrity audit PASS:** 15/15 checks over the 14 T-419 planned fixtures. This checks only fixture structure/presence, not actual LLM behavior or response quality. Evidence: [spec 72](phase-specification/72_T420_REQUEST_PART_FIXTURE_MATRIX_AUDIT_2026-10-28.md), [script](tests/t420_request_part_fixture_matrix_validator.js), [report](backups/t420_request_part_fixture_matrix_audit_2026-10-28.json).
+- T-418 remains **local synthetic PASS** (30/30 cases, 60/60 assertions); no n8n runtime or main graph integration for T-418/T-419.
+- **T-417 remains UNVERIFIED:** candidate `SKpifO3CrybYwciz` had a 13-node no-I/O topology at last pre-test read-back, but the test call and all follow-up n8n reads returned MCP connection errors. No accepted execution ID was returned, and post-attempt state is unknown. Read execution history first when access recovers; do not call it PASS.
+- n8n read-only calls for T-417, its execution history and the main workflow still fail with `UNAVAILABLE / Connection failed`. Main `bale_crm 2` was last verified inactive/unpublished and unchanged before outage; its *current live state* must be re-read once access returns.
+- Overall release remains **NOT READY**: live Indexer active/draft divergence, T-417 runtime verification, request-part n8n/LLM integration, DATA-008/ID-001 physical mappings, broad response gates, sender/receipt, persistence/memory and numeric performance budgets remain open.
+## Latest checkpoint — T-418 PASS locally; T-417 graph awaits post-test read-back (2026-10-28)
+
+- **T-418 local synthetic candidate: 30/30 cases and 60/60 assertions PASS.** It extends request-part lineage to separate tasks for distinct entities in the same domain, preserve unsupported facts as explicit unresolved ledger entries, require exactly one task link per assigned part, detect projection loss/mutation, and prevent valid-empty/retrieval-error/unresolved parts from becoming unsupported claims. No n8n runtime or LLM extraction claim is made. Evidence: [spec 69](phase-specification/69_T418_REQUEST_PART_LINEAGE_V2_2026-10-28.md), [source](tests/t418_request_part_v2_contract.js), [report](backups/t418_request_part_v2_contract_2026-10-28.json).
+- **T-417 candidate graph created and validated** as workflow SKpifO3CrybYwciz, 13 nodes, version 4343bc28-ee76-4c93-9a1e-612fb1849cb2, last pre-test read-back inactive/unpublished and without credentials/I/O nodes. A test batch and subsequent read-back calls failed with MCP connection errors; execution ID and post-attempt state are unverified. It is explicitly **not a PASS**. Evidence: [spec 70](phase-specification/70_T417_ACTIVE_INDEXER_ROUTE_GRAPH_CANDIDATE_2026-10-28.md).
+- T-415/T-416 behavior candidates remain PASS-scoped; live Product Indexer is still unmodified and blocked from publication. Do not publish divergent draft or call a live webhook.
+- DATA-008 physical header mapping remains blocked because both Google Sheets OAuth credentials are unusable. Main bale_crm 2 remains inactive/unpublished, unmodified. Overall release is **NOT READY**.
+## Latest checkpoint — T-415/T-416 PASS; active Indexer remains unpatched (2026-10-28)
+
+- **T-415 / Execution 3426 PASS:** 22/22 route-boundary cases, 44/44 assertions. The generic legacy `Webhook` is treated as search-only (requires product/service domain); Product Search and Service Search routes are fixed-domain query-only; `index`, missing/invalid mode, conflicts and route/domain/collection misuse fail closed. Historical webhook executions 2999/2669/2667 are consistent with product/service search use. Source: [spec 67](phase-specification/67_T415_WEBHOOK_ROUTE_BOUNDARY_CANDIDATE_2026-10-28.md).
+- **T-416 / Execution 3428 PASS:** 18/18 cases, 36/36 assertions. Simulated route guards are placed before the exact active Product Indexer Loader code; valid searches for all route types pass; unsafe modes and malformed requests are blocked; Persian/Arabic-Indic IDs normalize correctly. Execution 3427 is excluded due to a test assertion bug corrected before accepted rerun 3428. Source: [spec 68](phase-specification/68_T416_ACTIVE_LOADER_ROUTE_GUARD_2026-10-28.md).
+- Both harnesses are separate two-node Code-only workflows, inactive/unpublished, no credentials/I/O. The actual Product Indexer active version and divergent draft remain unchanged. Candidate passes do **not** prove live webhooks were patched.
+- Product Indexer release blocker remains: active `38f32a65-5c5e-456c-b565-893d197fc7e6` (13 nodes) vs divergent draft `72c9deb5-fc0b-44de-b9d5-60c51aa0511d` (15 nodes). Do not publish the draft wholesale or run live indexing.
+- DATA-008 physical header mapping remains blocked because both available Google Sheets OAuth credentials are unusable. Exact physical duplicate header locations / CRM_Final mirror parity are unverified.
+- Main `bale_crm 2` is still inactive/unpublished and unmodified. Release remains **NOT READY** until Indexer candidate integration, request-part integration, physical schema/identity, broad response gates, sender/receipt, persistence/memory, performance budgets and explicit approval are cleared.
+
+## Latest checkpoint — T-422 candidate Planner/Task schema PASS; real LLM and current graph integration still pending (2026-10-28)
+
+- **T-422 / n8n Execution 3417 PASS:** 27/27 cases and 124/124 assertions PASS in an 11-node inactive/unpublished, no-credential, no-I/O candidate. It tests Planner-shaped assignment/part output through Task Generator, CRM Dependency Check, final-task/context projections, Writer candidate and Guard.
+- **Unresolved-part semantics are explicit:** an unknown/missing fact-key mapping or unresolved owner retains the request-part ID and a bounded reason, clears unsupported fact/source-field mapping, and contributes to a partial answer while other supported facts can still be covered. No invented field mapping is allowed. Retrieval error, valid-empty, field mismatch and missing provenance stay unresolved. Duplicate IDs, dropped links/ledger, free-form writer part and reordering fail closed.
+- Evidence: [T-422 spec 75](phase-specification/75_T422_PLANNER_TASK_REQUEST_PART_SCHEMA_2026-10-28.md), [report](backups/t422_planner_task_candidate_execution3417_2026-10-28.json), [source bundle](tests/t422_planner_task_candidate_contract_sources.json). T-421 also remains PASS: Execution 3405, 22/22 cases and 80/80 assertions; [spec 74](phase-specification/74_T421_REQUEST_PART_PROJECTION_GUARD_N8N_2026-10-28.md).
+- **Evidence boundary:** both are deterministic synthetic pipeline contracts, not real LLM semantic extraction and not implementation of the fields in main `bale_crm 2`. The candidate fact-field map is synthetic.
+- **Release status: NOT READY.** T-420 webhooks are headerAuth-configured but lack credential bindings; DATA-008/ID-001 physical source mapping remains blocked by Google Sheets credentials; active Indexer missing-mode→index risk remains open; current main prompt/output contract still lacks per-fact request parts. Broad Gate 10/12, R-276/R-278, response E2E, sender/receipt, persistence/memory, numeric budgets and release approval remain open.
+
+## Latest checkpoint — T-420 authenticated-route graph wiring PASS_SCOPED; credential binding blocks endpoint auth (2026-10-28)
+
+- Candidate workflow [T-420](https://desktop-60tp8ff.tail10f800.ts.net/workflow/43exUcsOdxr8DDYT), ID `43exUcsOdxr8DDYT`, read-back version `a20a398a-56a6-4aa8-b378-544c094a9fed`, 9 nodes, `active=false`, `activeVersionId=null`.
+- Five manual executions 3393–3397 succeeded and passed **7/7 scenario checks**: product/service valid requests reached only the in-memory search sentinel; `mode=index` on search routes and wrong-domain payloads were blocked before the Switch; the explicit index probe reached only the index-block sentinel with `indexWriteExecuted=false` and `qdrantWrite=false`.
+- Both candidate webhooks are configured `authentication=headerAuth`, on distinct non-production paths, but **neither has a credential binding in read-back**. These are manual/pinned-data runs, not real HTTP authentication tests. Do not label this auth-secure or activate it until an authorized Header Auth credential is provisioned/attached and negative/positive endpoint checks are completed.
+- Generic UUID ingestion route remains excluded pending real caller/source ownership and duplicate path resolution (active Product Indexer and inactive Service Indexer have overlapping configured generic path).
+- Evidence: [spec 73](phase-specification/73_T420_AUTH_CONFIGURED_SEARCH_ROUTE_CANDIDATE_2026-10-28.md), [report](backups/t420_authenticated_search_route_candidate_2026-10-28.json), [sanitized graph snapshot](backups/t420_authenticated_search_route_nodes_2026-10-28.json).
+- Main `bale_crm 2` remains inactive/unpublished and unchanged; active Product Indexer/draft remain unchanged; no external I/O or Qdrant write occurred. Release remains **NOT READY**.
+
+## Latest checkpoint — T-419 Switch-path isolation PASS; active Indexer and physical schema still block release (2026-10-27)
+
+- **T-419 / n8n candidate test:** workflow `8WR2MqkOp6LEfZ1j`, version `2faa38bb-649c-419d-aad3-0738f3d7e0e2`, 9 nodes, inactive/unpublished, no credentials or I/O nodes. Executions **3370, 3371, 3372 all SUCCESS**. Product and Service valid searches each reached only the in-memory search sentinel; attempted `mode=index` and wrong-domain payloads were blocked before the Switch; the standalone synthetic index probe reached only the block sentinel with `indexWriteExecuted=false`, `qdrantWrite=false`, `externalIO=false`. Total: **7/7 scenario checks PASS**. Evidence: [T-419 spec 72](phase-specification/72_T419_SEARCH_INDEX_SWITCH_SENTINEL_N8N_HARNESS_2026-10-27.md), [report](backups/t419_search_index_switch_sentinel_2026-10-27.json), [source snapshot](tests/t419_search_index_switch_sentinel_nodes.js).
+- **T-418 / T-417 hardened route validators:** current candidate workflow `7AhfVC7Cow8n818j`, version `e573275d-b4bb-4ef0-bb75-df5cdd294fca`, 4 nodes, inactive/unpublished. Executions **3363 product 18/18** and **3364 service 15/15**, total **33/33 cases PASS**. They reject invalid route/mode/filter fields, normalize Persian/Arabic-Indic numeric IDs, and produce no I/O. See [T-418 spec 71](phase-specification/71_T418_SEARCH_ROUTE_FILTER_HARDENING_2026-10-27.md); [T-417 graph baseline spec 70](phase-specification/70_T417_ACTIVE_BASED_SEARCH_ROUTE_CANDIDATE_2026-10-27.md) documents the earlier 15/15 topology result.
+- **No production-path change:** main `bale_crm 2` remains inactive/unpublished and unchanged. Active Product Indexer `HWl3w4iMas70Owsq` is still version `38f32a65-5c5e-456c-b565-893d197fc7e6` (13 nodes), distinct from its unpublished 15-node draft `72c9deb5-fc0b-44de-b9d5-60c51aa0511d`. T-419 did not execute it or touch Qdrant. Do not publish the divergent draft.
+- **DATA-008/ID-001 remain blocked:** both Google Sheets OAuth credentials remain unusable for read-only sheet metadata (one needs reconnect; the other lacks an access token). No sheet was read or edited; the historic header audit report conflicts with its own duplicate-header list, so physical duplicate positions/source mapping are not verified.
+- **Release: NOT READY.** Remaining major gates: approved webhook authentication, end-to-end search result path, request-part ledger integration in the answer graph, physical identity/header mapping, broad Gate 10/12, R-276/R-278, Writer/Guard E2E, sender/receipt, persistence/memory, numeric provider cost/latency budgets, rollback and explicit release approval.
+
+## Latest checkpoint — T-417 route-bound candidate graph PASS (2026-10-27)
+
+- **T-417 PASS_SCOPED_N8N_NO_IO_ROUTE_GRAPH:** separate candidate workflow 7AhfVC7Cow8n818j, version 45eff5e3-870a-4bfd-aa4d-a9c9ff00234d, 4 nodes, inactive/unpublished, no credentials and no I/O nodes.
+- Product route tested in Execution 3342: **8/8 cases PASS**. Service route tested in Execution 3344: **7/7 cases PASS**. Total: **15/15 cases and 30/30 assertions PASS** after read-back normalization of absent-vs-null fields.
+- Actual candidate graph connects unique candidate-only POST webhook paths directly to route validators. Product always emits product/products, ignoring caller lookup_type=service_search; service always emits service/services, ignoring caller lookup_type=product_search. Both block wrong mode, conflicts, query/domain/collection mismatch and malformed filter shape.
+- No Loader, embedding, Merge, Switch, HTTP or Qdrant node is present; the graph is a route-validator stage only, and no live webhook was invoked. Evidence: spec 70 (phase-specification/70_T417_ACTIVE_BASED_SEARCH_ROUTE_CANDIDATE_2026-10-27.md), product source (tests/t417_product_search_route_validator_candidate.js), service source (tests/t417_service_search_route_validator_candidate.js), report (backups/t417_route_binding_candidate_exec3342_3344_2026-10-27.json).
+- The active Product Indexer remains unmodified; draft remains unpublished. The generic UUID ingestion route is deliberately excluded pending caller/auth review. Main bale_crm 2 stays inactive/unpublished.
+
+## Latest checkpoint — T-416N caller-shape route contract PASS in n8n (2026-10-27)
+
+- **T-416N / Execution 3329: 14/14 cases and 28/28 assertions PASS** in a dedicated two-node n8n Code-only harness (`msByZYHUYfajv6HI`, version `9db2f22b-b16a-4e05-9e97-edcc5ed75655`). It remains inactive/unpublished after read-back, has no credentials and no external-I/O nodes.
+- Cases cover fixed Product/Service route binding, ignoring caller `lookup_type` on product route, invalid/cross-domain overrides, mode conflict, Persian/Arabic-Indic ID normalization, and separate trusted-source requirements for the generic ingestion policy. Ingestion only creates an in-memory envelope; `qdrantWrite=false`.
+- Evidence: [spec 69](phase-specification/69_T416N_CALLER_ROUTE_BINDING_N8N_HARNESS_2026-10-27.md), [source](tests/t416n_compact_caller_route_contract.js), [report](backups/t416n_caller_route_binding_execution3329_2026-10-27.json).
+- **Still not a live endpoint test:** server route identity/auth are injected as harness arguments. Active Product Indexer is not modified; the generic ingestion caller/auth contract remains unverified; the existing 15-node draft must not be published wholesale. Main `bale_crm 2` remains inactive/unpublished.
+
+## Latest checkpoint — T-416 caller-shaped route candidate PASS locally (2026-10-27)
+
+- **T-416: 19/19 cases and 38/38 assertions PASS** under pure local JavaScript execution with synthetic fixtures. Product route remains pinned to products even when the payload says `lookup_type=service_search`; service route remains pinned to services; index-mode requests on search routes, route overrides and body-supplied auth claims fail closed. See [spec 68](phase-specification/68_T416_CALLER_ROUTE_BINDING_CANDIDATE_2026-10-27.md), [source](tests/t416_caller_route_binding_candidate.js) and [report](backups/t416_caller_route_binding_local_2026-10-27.json).
+- This is local contract evidence, not an n8n runtime pass; creation of a separate T-416 n8n harness failed SDK parsing before a workflow was created. T-414 / Execution 3284 remains the latest n8n runtime evidence for a route-policy candidate.
+- The active Product Indexer remains unpatched and the divergent draft is still not to be published. Generic ingestion caller/auth contract and duplicate generic webhook path remain unresolved. Main `bale_crm 2` remains inactive/unpublished.
+- DATA-008 physical sheet header inventory remains blocked because both available Google Sheets credentials are unusable; no sheet was changed or read.
+
+## Latest checkpoint — T-415 confirms route-binding risk and known caller contracts (2026-10-27)
+
+- Read-only inspection of the main draft and its lookup children confirms `bale_crm 2` references `Product Lookup` and `Service Lookup`, which POST to the live Indexer’s `/webhook/product-search` and `/webhook/service-search` routes. Neither child was executed.
+- Product Lookup sends `mode=search` but no `domain`; it forwards `lookup_type` from its request. Active loader uses `lookup_type` to infer domain when `domain` is absent, so server-side Product-route binding is required.
+- Service Lookup fixes `domain=service` and `lookup_type=service_search`. Both child HTTP nodes lack configured credentials; external network access/ACLs were not tested.
+- An inactive standalone Service Indexer also uses the generic UUID webhook path configured on the active Product Indexer. Do not activate it before resolving path uniqueness and ingestion purpose.
+- Evidence: [T-415 route topology audit](phase-specification/67_T415_INDEXER_ROUTE_TOPOLOGY_AUDIT_2026-10-27.md) and [sanitized report](backups/t415_indexer_route_topology_audit_2026-10-27.json). No production/main workflow, Indexer, webhook, Sheets or Qdrant execution/change was performed.
+
+## Schema-audit access blocker — exact physical headers remain unverified (2026-10-27)
+
+- Attempted only read-only sheet-tab metadata enumeration for the synthetic test workbook `Bale_CRM_Test` (spreadsheet ID `13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4`). No cell values were read and no sheet was modified.
+- n8n credential `Google Sheets account` requires reconnection; `Google Sheets account 2` has no access token. Therefore the exact live header order/duplicate semantics cannot be verified from this session. The Library contains the Gemini audit prompts, but not the completed physical header inventory.
+- **DATA-008 / physical source crosswalk remains BLOCKED.** Do not infer duplicate-header positions from the older reported list or the synthetic V2 workbook. The next safe step is to reconnect an authorized Google Sheets credential, then read header metadata only and return no customer row values. If this access remains unavailable, use the existing header-inventory prompt with Gemini and commit the returned header-only report.
+- T-412/T-413/T-414 source files and selected Indexer snapshot are now recorded for reproducibility. Release remains NOT READY.
+
+## Latest checkpoint — T-414 route-policy candidate PASS; active Indexer fix still pending (2026-10-27)
+
+- **T-414 / n8n Execution 3284 PASS:** 18/18 route-policy cases and 36/36 assertions passed in a separate two-node Code-only harness. It blocks missing/invalid/conflicting search modes, caller domain/collection overrides, index operation on search routes and invalid filters; normalizes Persian/Arabic-Indic numeric IDs; and requires a server-side approved-source policy for the separate ingestion contract. Post-run read-back: inactive/unpublished, no credentials or I/O nodes. Evidence: [spec 66](phase-specification/66_T414_INDEXER_ROUTE_POLICY_CANDIDATE_2026-10-27.md), [report](backups/t414_indexer_route_policy_execution3284_2026-10-27.json).
+- **T-413 remains the active/draft source audit:** active Product Indexer still defaults missing/unknown mode to the index branch; active version 38f32a65-5c5e-456c-b565-893d197fc7e6 differs from draft 72c9deb5-fc0b-44de-b9d5-60c51aa0511d. Do not publish the divergent draft wholesale. T-414 is a behavior candidate, not a fix to active.
+- Historical Execution 3267 remains an audit finding: active operation=index, Product_ID 987654 went through HTTP Qdrant1 PUT with status success; no independent remote read-after-write proof was returned. Nothing was written to Qdrant in the current continuation.
+- The current bale_crm 2 workflow is still inactive/unpublished and unchanged; T-412 is PASS-scoped candidate evidence only. T-406 confirms no stable request-part ledger in the current saved draft.
+- **Release status: NOT READY.** Next: prepare an active-based Indexer candidate and prove its webhook connections without Qdrant I/O; then prepare an additive request-part integration candidate; resolve DATA-008/physical source mapping, ID-001, DATA-010, CFG-001/SCOPE-001; finish broad Gate 10/12, R-276/R-278, end-to-end Writer/Guard, sender/receipt, persistence/memory and numeric performance/cost budgets.
+
+## Latest checkpoint — T-412 n8n PASS; T-413 confirms active Indexer release blocker (2026-10-27)
+
+- **Main `bale_crm 2` read-only state reconciled:** ID `5JoiNHqrA5YFLnYS`, draft version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, updated `2026-10-23T11:54:52.041Z`, 72 nodes, `active=false`, `activeVersionId=null`. No main workflow execution or mutation was performed in this continuation.
+- **T-406 current-draft request-part gap confirmed by source read-back:** Planner Agent outputs assignment-level `request_assignments`, but the current Task Generator schema only emits `tasks/optional_domains`; Build Final Tasks does not retain assignments; Knowledge Builder task summaries do not create/preserve a stable per-fact part ledger. Stable request-part IDs/fact keys are absent from the current graph. See updated [spec 58](phase-specification/58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md).
+- **T-412 / n8n Execution 3278 PASS:** 45/45 T-407/T-408/T-409 candidate cases and 4/4 extra lineage checks pass in a separate two-node Code-only harness. Current-shaped Planner input without `requested_parts` blocks; multiple requested facts map distinctly; lossy projection fails closed. Harness `2djHdiCAgo2X2xhc` remains inactive/unpublished, two nodes, no credentials or I/O. Evidence: [spec 64](phase-specification/64_T412_REQUEST_PART_LINEAGE_N8N_HARNESS_2026-10-27.md) and [report](backups/t412_request_part_lineage_execution3278_2026-10-27.json).
+- **T-413 exact-saved-loader contract PASS:** 8/8 cases, 16/16 assertions pass when the exact saved active and draft Indexer loader code bodies are run as pure transforms against synthetic inputs (no n8n/HTTP/Qdrant execution). The active Indexer version defaults missing/unsupported mode to the index branch, does not reject conflicting `mode/operation`, and preserves Persian/Arabic-Indic Product_ID digits as strings. The divergent draft rejects those unsafe modes and normalizes ID digits. Evidence: [spec 65](phase-specification/65_T413_PRODUCT_INDEXER_ACTIVE_DRAFT_AUDIT_2026-10-27.md).
+- **Historical safety finding:** Product Indexer Execution 3267 (2026-10-25) ran `operation=index`, `Product_ID=987654` through `HTTP Qdrant1` (PUT `/collections/products/points`), whose node status was success. This is historical run evidence; remote Qdrant read-after-write state is not independently verified here. No Indexer call or external I/O occurred in this continuation.
+- **Release status: NOT READY.** Do not publish the divergent Product Indexer draft or run its indexing path. Keep `bale_crm 2` inactive/unpublished. Physical schema/identity, request-part integration, broad Gate 10/12, R-276/R-278, end-to-end Writer/Guard, sender/receipt, persistence/memory and numeric provider budgets remain open.
+
+## Checkpoint — T-411 identity bridge fail-closed contract PASS locally; physical identity integration remains blocked (2026-10-27)
+
+- **T-411: 21/21 cases PASS; 42/42 assertions PASS** in a local JavaScript synthetic contract model using the eight records in V2_Identity_Map and the eight records in V2_Customers. Evidence: [spec 63](phase-specification/63_T411_IDENTITY_BRIDGE_FAIL_CLOSED_CONTRACT_2026-10-27.md), [source](tests/t411_identity_bridge_contract_candidate.js), [report](backups/t411_identity_bridge_contract_2026-10-27.json).
+- Verified full composite scope (Business_ID + Channel + Channel_Account_ID + Platform_User_ID), source-trusted business binding, no numeric ID coercion, duplicate/inactive/missing mapping rejection, customer-directory consistency, and fail-closed handling for legacy User_ID-only input.
+- The same synthetic Platform_User_ID 777001 correctly resolves to different scoped customer IDs in A001 and B002 only when the full trusted key matches. Missing/untrusted scope returns null scope and null Customer_ID.
+- T-411 remains **local contract-only**: the identity map is synthetic; candidate field scope_source=trusted_workflow_config is not confirmed as a main-workflow input. ID-001 and physical identity source approval remain open.
+- Read-only n8n calls still return internal errors in this session. No workflow was executed or mutated; no live Sheet/CRM/Qdrant/Indexer/caller/sender/send path was touched.
+- Next: restore read-only n8n access and reconcile current versions; then, if absent newer runtime evidence, test T-407/T-408/T-409 in an isolated inactive/unpublished no-I/O n8n harness. Resolve actual physical identity source and DATA-008/ID-001 before integration.
+
+## Checkpoint — T-410 V2 fixture pack audit; n8n integration remains gated (2026-10-27)
+
+- Audited Library artifact `CRM_Test_Data_Pack_V2.xlsx` version 1 offline using `artifact_tool`; source SHA-256 and reproducible counts are in [T-410 spec 62](phase-specification/62_T410_V2_FIXTURE_PACK_AUDIT_2026-10-27.md) and [report](backups/t410_v2_fixture_pack_audit_2026-10-27.json).
+- **96/96 adapter-fixture contract checks PASS; 131/131 structural/data-integrity checks PASS.**
+- **32 lifecycle-state combinations are compatible with the DATA-010 draft's separation of fields:** 24 conversation-log rows have receipt IDs and confirmed delivery; all 8 customer-state rows trace to source conversations with confirmed receipt-backed delivery. Preserve `Response_Status=prepared` + `Delivery_Status=confirmed` as a regression case; the physical schema still needs approval.
+- **One known identity-scope blocker:** the 49-column legacy fixture has no `Business_ID`, and `User_ID=777001` is present in both A001 and B002. The legacy row alone must not resolve the tenant; require trusted scope binding or fail closed.
+- n8n read-only calls still return internal errors. This audit did not execute or change n8n, source sheets, CRM, Qdrant/Indexer, caller, sender, or send path. T-410 is fixture-only evidence and does not establish integration or release readiness.
+- Next: regain read-only access and reconcile current main/harness/Indexer versions; only then run T-407/T-408/T-409 in an isolated no-I/O n8n harness if no newer accepted runtime evidence exists. Preserve the lifecycle distinction and resolve physical identity/source mapping before promoting V2 fixture cases into integration acceptance.
+
+## Checkpoint — T-409 chained Planner lineage contract PASS locally; n8n integration remains gated (2026-10-27)
+
+- **T-409 / local synthetic chain: 9/9 cases PASS, 0 failures.** The committed T-408 mapper output was passed into the committed T-407 lineage validator for single-part, multiple-part, mixed-domain, optional/requested, unrequested enrichment, unsupported-key and lost-projection cases.
+- **T-408 / local synthetic mapper: 18/18 cases PASS.** **T-407 / local lineage validator: 18/18 cases PASS.**
+- Evidence: [spec 61](phase-specification/61_T409_PLANNER_LINEAGE_CHAIN_2026-10-27.md), [report](backups/t409_planner_lineage_chain_2026-10-27.json), [chain source](tests/t409_planner_lineage_chain.js), [T-408 mapper](tests/t408_planner_to_request_part_mapper_candidate.js), [T-407 validator](tests/t407_request_part_lineage_contract.js).
+- Contract reconciliation: tasks with no assignment link are allowed only when optional and explicitly marked `request_link_status=unrequested_enrichment` and `user_requested=false`. An optional task explicitly linked to a request remains `mapped` / `user_requested=true`; missing marker/link combinations fail closed.
+- Main `bale_crm 2` read-only state remains unavailable in this session. Fresh `get_workflow_details` and `search_executions` calls both returned internal errors; no live n8n execution or mutation occurred.
+- T-406 remains a historical snapshot finding, not yet confirmed against the current draft. Main recorded version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51` and inactive/unpublished state are stored checkpoint values, not a fresh live read.
+- Next: regain read-only n8n access and compare only the relevant Planner/Task Generator/final-task/KB/answer-context/Strategy/Writer/Guard nodes. If the gap persists, port T-407/T-408/T-409 into a separate inactive/unpublished no-I/O n8n harness before any main-graph integration.
+
+## Checkpoint — T-407 request-part lineage contract PASS locally; n8n integration remains gated (2026-10-27)
+
+- Committed source `tests/t407_request_part_lineage_contract.js` was evaluated in an isolated JavaScript contract model: **18/18 cases PASS, 0 failures**. No n8n workflow, LLM, live source, external gateway, or send path was invoked.
+- Evidence: [spec 59](phase-specification/59_T407_REQUEST_PART_LINEAGE_CONTRACT_CANDIDATE_2026-10-27.md), [report](backups/t407_local_request_part_lineage_contract_2026-10-27.json), [source](tests/t407_request_part_lineage_contract.js).
+- T-407 validates only proposed assignment → task → answer-part lineage and fail-closed handling for missing/duplicate IDs, owner conflicts, or lossy projections. It does not prove these fields exist in the main workflow, nor validate LLM fact extraction/evidence sufficiency.
+- T-406's archived-snapshot finding remains PARTIAL until current-draft parity can be read. Latest read-only n8n `search_workflows` and `get_workflow_details` calls returned internal errors; no live workflow mutation or execution took place.
+- Main `bale_crm 2` is still recorded at version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, inactive/unpublished, but that is stored checkpoint evidence, not a fresh live read.
+- Next: regain read-only access; inspect only the ten request-part data-flow nodes listed in `NEXT_ACTION.md`. If the gap is confirmed, port T-407 to a separate inactive/unpublished no-I/O n8n harness before any integration proposal.
+
+## Checkpoint — T-406 request-part data-flow audit partial; current draft parity blocked (2026-10-27)
+
+- Read-only archived-snapshot finding: Planner assignment-level `request_assignments` does not appear to survive as a stable field-level answer-part map through Task Generator → Build Final Tasks → Knowledge Builder → response-planning context in the 2026-10-14 saved snapshot.
+- Evidence: [T-406 spec 58](phase-specification/58_T406_PLANNER_REQUEST_PART_DATAFLOW_AUDIT_2026-10-27.md) and archived snapshot `backups/bale_crm_2_t233_pretest_live_snapshot_2026-10-14.json` (workflow version `260f1654-e0d5-409b-af9c-0e773f595a96`).
+- This is **PARTIAL_STATIC_FINDING_CURRENT_DRAFT_PARITY_BLOCKED**, not a live defect confirmation. The recorded current version is `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`; read-only n8n workflow search/details failed internally in this session. No execution ID; no workflow mutation/execution.
+- T-405 / Execution 3276 remains the latest accepted test: 12/12 cases and 42/42 assertions PASS in the isolated synthetic contract model.
+- Next: re-read only the relevant Planner/Task Generator/Build Final Tasks/Knowledge Builder/answer-context/Strategy/Guard nodes from the current saved draft. If confirmed, implement and test the additive request-part ledger in a separate no-I/O candidate before any main-graph change.
+- Fixed restrictions: no main workflow/caller/child/gateway execution, no Sheet/CRM/Qdrant/Indexer operation, no sender/send path.
+
+## Full completion roadmap added (2026-10-27)
+
+- Ordered release gates and their present status are documented in [SYSTEM_COMPLETION_ROADMAP_2026-10-27.md](SYSTEM_COMPLETION_ROADMAP_2026-10-27.md).
+- **Status correction (2026-10-27):** T-380 was already PASS_SCOPED / Execution 2773 / 14/14 assertions on 2026-10-18, with cleanup verified. T-381–T-386 also have scoped passes. The next step is fresh read-only state reconciliation, then T-407/T-408/T-409 in a separate no-I/O n8n harness; Gate 10 remains PARTIAL despite the scoped regressions.
+- The official Base-Phase ledger last reconciled on 2026-10-16 remains 15/18 goal groups with scoped positive evidence; AS-10, AS-12 and Retrieval D remain PARTIAL at that recorded checkpoint. R-276 remains PARTIAL and R-278 BLOCKED. New local T-407–T-409 results do not silently close those broad gates.
+
+
+## Recent completed contract suite
+
+- T-403 / Execution 3272: **17/17 cases, 20/20 assertions PASS** — mapping candidate between T-400 statuses and legacy Knowledge Builder categories. Evidence: [spec 54](phase-specification/54_T403_KNOWLEDGE_BUILDER_T400_STATUS_CROSSWALK_2026-10-26.md).
+- T-402 / Execution 3271: **13/13 cases, 24/24 assertions PASS** — caller envelope/result-contract bridge. Evidence: [spec 53](phase-specification/53_T402_CALLER_TO_RETRIEVAL_RESULT_BRIDGE_2026-10-26.md).
+- T-401 / Execution 3269: **14/14 cases, 38/38 assertions PASS** — legacy → canonical → compatibility synthetic contract chain. Evidence: [spec 52](phase-specification/52_T401_LEGACY_CANONICAL_COMPATIBILITY_CHAIN_2026-10-26.md).
+- Main `bale_crm 2` remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, inactive/unpublished and unchanged. None of these tests executed the actual Knowledge Builder, main callers, Product/Service child workflows, or external gateways.
+
+---
+
+## Checkpoint — T-403 Knowledge Builder status mapping crosswalk complete (2026-10-26)
+
+- T-403 / Execution 3272: **17/17 synthetic cases PASS; 20/20 assertions PASS; 0 failures**. Harness `1tWmK0AyiS8xkgd1` stays inactive/unpublished (2 nodes, no I/O/credentials).
+- Evidence: [spec 54](phase-specification/54_T403_KNOWLEDGE_BUILDER_T400_STATUS_CROSSWALK_2026-10-26.md), [report](backups/t403_knowledge_builder_status_mapping_execution3272_2026-10-26.json), [source](tests/t403_knowledge_builder_status_mapping_node.js).
+- Read-only graph confirms main `bale_crm 2` draft version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished. Its Knowledge Builder collapses structured failures to `error` text and can label `count=0` with no valid domain array as `empty`; T-400's typed result states are not yet integrated.
+- Compatibility recommendation: retain legacy `success/empty/error/missing_result` values for existing consumers, but preserve additive `source_status`, `failure_kind`, `error_code`, and bounded message per attempt. `missing_result` stays distinct; invalid schema/request fail closed as `error`.
+- Open policy: overall KB status currently incorporates errors from optional as well as required domains, while `required_retrieval_complete` is calculated separately. T-403 documented this but did not approve a policy or alter the graph.
+
+## Checkpoint — T-402 result bridge contract PASS (2026-10-26)
+
+- Execution 3271: **13/13 cases / 24/24 assertions PASS** in the dedicated inactive no-I/O harness `FZ619RDl6C3oZmQx`.
+- T-398 mock envelope `data[]` and T-400 `products[]/services[]` are different contracts; direct handoff misses valid success/empty. Transport errors need an explicit marker to avoid application-error classification.
+- Evidence: [spec 53](phase-specification/53_T402_CALLER_TO_RETRIEVAL_RESULT_BRIDGE_2026-10-26.md) and [result](backups/t402_result_bridge_execution3271_2026-10-26.json). No real child/caller/gateway ran.
+
+## Checkpoint — T-401 synthetic legacy → canonical → compatibility chain PASS (2026-10-26)
+
+- Execution 3269: **14/14 cases / 38/38 assertions PASS** in inactive harness `xoW3rMBpUGLeeTE2`.
+- A T-396-contract-compatible subset mapper was chained with the exact T-399 projection helper; this is end-to-end contract-chain evidence only, not a physical CRM_Final mapping or runtime adapter pass.
+- Evidence: [spec 52](phase-specification/52_T401_LEGACY_CANONICAL_COMPATIBILITY_CHAIN_2026-10-26.md) and [result](backups/t401_legacy_canonical_compatibility_execution3269_2026-10-26.json).
+- Main `bale_crm 2`, original data tabs, Qdrant, Indexer and sending path were not changed or executed by T-401/T-402/T-403.
+
+---
+
+## Checkpoint — T-399 DATA-010 canonical-to-legacy projection (2026-10-23)
+
+- Execution 3265: **21/21 synthetic cases PASS; 60/60 assertions PASS; 0 failures**.
+- Workflow `NyxZioUdlTEfbvu6`, final version `22baa85f-ab4e-4377-bde1-35a1281e707e`; post-run `active=false`, `activeVersionId=null`, two Code/Manual Trigger nodes, no external I/O.
+- The candidate projection preserves canonical customer and platform identity separately, current inbound IDs, the five-turn cap, provenance, field-state distinctions, and source refs including those on selected recent turns. Rejected/bad-shape input produces no compatibility payload.
+- Evidence: [T-399 specification 50](phase-specification/50_T399_DATA010_COMPATIBILITY_PROJECTION_2026-10-23.md), [Execution 3265 report](backups/t399_data010_projection_execution3265_2026-10-23.json).
+- Scope limitation: not the production Build Customer Context node or an end-to-end adapter; no original Sheet or main workflow read/write/invocation. Recent-turn eligibility is conservatively proposed and not yet final product policy.
+---
+
+## Checkpoint — T-398 caller-envelope and thrown-child error tests passed (2026-10-23)
+
+- New isolated parent caller harness Execution 3255: **4/4 status-envelope cases PASS; 16/16 assertions PASS**.
+- Separate thrown-child error harness Execution 3262: **1/1 case PASS; 3/3 assertions PASS**. Throwing child Execution 3263 returned expected `error`; parent node with `onError=continueRegularOutput` preserved it and allowed the verifier node to run.
+- Combined: **5/5 cases, 19/19 assertions PASS**. All four new test workflows were read back inactive/unpublished with 2–7 nodes and no HTTP/Sheets/CRM/Qdrant/sender node.
+- Details: [T-398 report](phase-specification/49_T398_MOCK_CALLER_STATUS_AND_THROWN_ERROR_TEST_2026-10-23.md), [execution record](backups/qa_caller_status_harness_t398_2026-10-23.json).
+- Limitation: transport error is an explicit synthetic error envelope, not a real network outage; production Product/Service caller/gateway integration remains untested.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No real sends, production HTTP gateway calls, Sheets/CRM/Qdrant I/O or Product Indexer activity.
+---
+
+## Checkpoint — T-399 projection candidate and T-400 retrieval contract guard PASS_SCOPED (2026-10-23)
+
+- **T-399 / Execution 3253:** synthetic legacy-flat CRM row → canonical `crm.customer-context/1.0.0` envelope + separately named compatibility projection; **22/22 cases, 62/62 assertions PASS**. Harness [Ih1qai9ZELfQUAVl](https://desktop-60tp8ff.tail10f800.ts.net/workflow/Ih1qai9ZELfQUAVl), inactive/unpublished, 2 nodes, no external I/O. Evidence: [spec 50](phase-specification/50_DATA010_CANONICAL_PROJECTION_CANDIDATE_T399_2026-10-23.md), [source](tests/qa_data010_canonical_projection_candidate_t399.js), [report](backups/qa_data010_canonical_projection_candidate_execution3253_2026-10-23.json).
+- **T-400 / Execution 3254:** proposed retrieval result contract normalizer; **18/18 cases, 42/42 assertions PASS**. Harness [Y0ffcRswvLINF7mL](https://desktop-60tp8ff.tail10f800.ts.net/workflow/Y0ffcRswvLINF7mL), inactive/unpublished, 2 nodes, no external I/O. It separates application errors from transport failures, requires a valid `products[]`/`services[]` array before `empty`, rejects wrong-type/missing arrays and suppresses rows accompanying an error. Evidence: [spec 51](phase-specification/51_T400_RETRIEVAL_RESULT_CONTRACT_GUARD_2026-10-23.md), [source](tests/retrieval_result_contract_guard_t400.js), [report](backups/retrieval_result_contract_guard_execution3254_2026-10-23.json).
+- Both PASS results are scoped synthetic contract evidence—not an approved physical schema, not an actual live Sheet adapter, not a fix to the Knowledge Builder, and not actual Execute Workflow failure-propagation proof.
+- Actual parent/child stub boundary test remains **NOT TESTED**: the execution request was blocked by tool safety and has no execution ID. Do not repeat or bypass that boundary. Existing Product/Service child workflows and HTTP gateways remain unexecuted.
+- DATA-008 still blocks physical mapping for duplicate Customer_State headers. Identity-map physical source, legacy delivery receipt semantics, candidate-JSON field contracts, authoritative Product/Service freshness and approved numeric token/latency targets remain open.
+- No original workflow/node/Sheet/source data, Qdrant, Product Indexer, caller, sender or send path was changed or executed. Main `bale_crm 2` remains inactive/unpublished.
+---
+
+## Latest diagnostic — T-398 retrieval classification has two reproducible gaps (2026-10-23)
+
+- T-398 / Execution **3250 SUCCESS** in isolated synthetic-only classifier diagnostic: 9 cases; 7 match the target contract, 2 gaps reproduced. Details: [spec 49](phase-specification/49_PARENT_CALLER_RETRIEVAL_CONTRACT_DIAGNOSTIC_2026-10-23.md), [execution report](backups/qa_parent_caller_contract_diagnostic_execution3250_2026-10-23.json), [source](tests/qa_parent_caller_contract_diagnostic_source_3250.js).
+- Gap A: application error and transport-like child failure both collapse to `error`; no separate `transport_error` status is retained.
+- Gap B: a payload with `count=0` but no required result array is classified as `empty`, even though Product/Service child parsers require `products[]/services[]`.
+- Static read-only finding: both child parsers throw if their result array is missing. Four main caller nodes have waitForSubWorkflow=true and no explicit onError/continueOnFail/retryOnFail fields. The saved Knowledge Builder catches direct node lookups and extracts a generic error string, but real Execute Workflow failure propagation is untested.
+- A parent/child stub integration harness was created but its execution request was blocked by tool safety checks. Parent: [j5BCnVByOS9Tvqfx](https://desktop-60tp8ff.tail10f800.ts.net/workflow/j5BCnVByOS9Tvqfx); synthetic child stub: [S6a9RaCBjEgzlKLA](https://desktop-60tp8ff.tail10f800.ts.net/workflow/S6a9RaCBjEgzlKLA). Both inactive/unpublished, no execution evidence. Do not bypass the block or count this as a test result.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No original Product/Service workflow, HTTP gateway, caller, Sheet, CRM, Qdrant, sender or Product Indexer was executed.
+
+---
+
+## Latest checkpoint — T-397 n8n synthetic QA-005 PASS_SCOPED; production integration still gated (2026-10-23)
+
+- **Execution 3249 SUCCESS:** synthetic QA-005 harness `HK5B0zKQJ6E24DqP`; 21/21 scenarios and 56/56 assertions PASS, zero failures.
+- Post-run read-back: version `da651a0a-5a31-4c5e-a12e-0a87ec8e399b`, exactly 2 nodes, `active=false`, `activeVersionId=null`, no external I/O node or credentials. Full evidence: [spec 47](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md), [exact Code node source](tests/qa_005_n8n_harness_code_execution3249.js), [execution report](backups/qa_005_contract_reference_model_result_2026-10-23.json), [T-397 entry](TEST_INDEX.md).
+- The harness runs only an in-memory contract reference model. It does NOT prove the production adapter, live Google Sheets duplicate-header parsing, main Build Customer Context behavior, or Product/Service parent caller integration.
+- Read-only saved-draft crosswalk: [48 DATA-008 duplicate-header consumers](phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md). Eight repeated names feed Build Customer Context; Updated_At had no literal consumer in the inspected main graph. This identifies code consumers, not the actual physical duplicate column to use.
+- Saved `bale_crm 2` draft remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished and unchanged. Static gaps remain: Customer_State lookup by User_ID only + returnFirstMatch; recent-turn default 20 rather than baseline 5; no current inbound de-dup; loss of message ID/delivery/source metadata in recent projection; customer_exists checks input.User_ID specifically; parser helpers collapse some invalid/missing/null/empty states.
+- No live Sheets/CRM/Qdrant/HTTP/caller/sender/Product Indexer execution or write occurred in T-397. Source of truth, physical duplicate-header semantics, candidate-JSON text contracts and token/latency targets remain open.
+---
+
+## Read-only Gate update — DATA-008 header consumers and live-draft code gaps (2026-10-23)
+
+- Saved-draft read-only inspection of bale_crm 2: versionId 2876a51e-a8f6-4a2e-ac2a-15fab14e4f51; 72 nodes; active=false; activeVersionId=null.
+- Crosswalk: [phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md](phase-specification/48_DATA008_DUPLICATE_HEADER_CONSUMER_CROSSWALK_READONLY_2026-10-23.md). Based on the owner's Gemini report for positions plus a read-only scan of saved node config/code.
+- Eight of nine repeated names are direct inputs to Build Customer Context; Updated_At had no literal reference in the saved main graph. This cannot prove physical column identity or global non-use. Google Sheets' duplicate-header serialization was not tested.
+- Read-only code gaps remain: Load Customer State filters User_ID only and returns first match; Recent_Turns default is 20, not the agreed 5-turn baseline; current inbound is not filtered from history in the builder; recent items lose Inbound_Message_ID, Delivery_Status and source refs; customer_exists checks input.User_ID instead of resolved Current_User_ID; parse/default helpers collapse some missing/null/empty/invalid-type distinctions; Customer_ID and delivery receipt semantics are not preserved/proven through this projection.
+- These are findings, not fixes. No node/workflow/sheet/endpoint/data mutation or execution took place. Main workflow remains inactive and unpublished.
+---
+
+## Checkpoint — QA-005 reference-model checks completed; runtime gates remain open (2026-10-23)
+
+- QA-005 reference suite: **21/21 synthetic scenarios PASS; 56/56 assertions PASS; 0 failures**. See [specification 47](phase-specification/47_QA005_DATA010_CONTRACT_REFERENCE_MODEL_2026-10-23.md), [runner](tests/qa_005_contract_reference_model.py), and [result](backups/qa_005_contract_reference_model_result_2026-10-23.json).
+- Coverage includes fail-closed scoped identity, cross-tenant platform-ID collision, duplicate-header blocking, 5-turn/current-inbound separation, incomplete history, valid-empty/source-error distinction, delivery receipt, provenance/type semantics, stale data, legacy snapshots, declared JSON type and no fabricated token metrics.
+- Evidence label: **PASS_SCOPED_LOCAL_SYNTHETIC_CONTRACT_QA**. Not an n8n execution, production adapter runtime proof or physical Sheet/header mapping approval.
+- DATA-008 remains blocked on semantic resolution of duplicated Customer_State headers; DATA-002/006/007 source ownership/freshness and the 24 candidate-JSON text values remain open; parent Product/Service caller tests require no-I/O child stubs; numeric token/latency targets remain open.
+- No main workflow, node, Sheet, CRM, Qdrant, endpoint, Product Indexer, caller, sender or live data was changed/read/executed in this QA step.
+---
+
+## Checkpoint — Gemini schema inventory reconciled; JSON contract remains partial (2026-10-23)
+
+- Owner supplied Gemini's consolidated code/output report. Reported workbook inventory is 35 tabs: 6 main, 13 V2, 9 scenario TEST, 5 Adapter V1, and 2 audit/report tabs.
+- Reported physical header counts reconcile: main=148, V2=214, total=362; the field dictionary has 362 records and counts by source tab reportedly match. The earlier 229 V2 / 377 total came from stale preliminary values for V2_Customer_State (34 vs 21), V2_Scenario_Matrix (15 vs 14), and V2_Adapter_Fixture_Pack (18 vs 17).
+- The duplicate-header report for Customer_State shows 9 repeated names; most paired columns differ. Do not delete/rename or map these fields by name until consumers and semantic roles are resolved.
+- JSON audit is **PARTIAL**, not a demonstrated malformed-JSON defect: heuristic mistakenly classifies 36 cells in a narrative/report column as “needs contract.” Excluding that false-positive column leaves 24 ordinary-text values in candidate JSON fields; these are not malformed JSON by that fact alone and require contract classification in isolated QA. No additional general Gemini audit or serial fixture collection is needed.
+- Interpretation and follow-up are in [46](phase-specification/46_GEMINI_ONE_PASS_AUDIT_INTERPRETATION_2026-10-23.md), with current safe steps in [NEXT_ACTION.md](NEXT_ACTION.md).
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No live send, caller/sender execution, original data tab changes, Qdrant write, Product Indexer execution or workflow mutation occurred.
+
+---
+
+---
+
+## Checkpoint — One-pass Gemini schema audit prepared (2026-10-23)
+
+- To minimize owner time in Gemini, one consolidated, read-only workbook audit is prepared in [plan 45](phase-specification/45_SINGLE_GEMINI_SCHEMA_AUDIT_PLAN_2026-10-23.md). It covers exact headers/positions, duplicate-header counts and safe aggregate comparison, CRM_Final vs V2_Legacy_CRM_Final, aggregate field profiles, source-role candidates, and a Persian field dictionary.
+- The complete paste-ready prompt was delivered as `Gemini_One_Pass_Schema_Audit_FA.txt` in the conversation. Gemini is permitted to add only `V2_SCHEMA_AUDIT_FA` and `V2_FIELD_DICTIONARY_FA` (or suffixed names if already present); no existing tab may be changed. Customer row values/messages must not be included.
+- **Status: prompt prepared, not yet executed/verified by this assistant.** Wait for the owner's single consolidated Gemini report before reconciling DATA-008/DATA-006/DATA-002/DATA-007. Do not request FX-009…FX-018 serially.
+- This Google Sheets audit cannot prove n8n runtime wiring, Qdrant source/freshness, endpoint tenant enforcement, or adapter runtime PASS. Those remain explicitly unverified.
+- Main workflow `bale_crm 2` remains inactive/unpublished and unchanged. No live send, caller/sender execution, external write, or Product Indexer operation is authorized by this step.
+
+---
+
+## Checkpoint — Persian-first data organization standard + V2 test tabs copied (2026-10-22)
+
+- Owner requirement recorded in [standard 44](phase-specification/44_PERSIAN_FIRST_DATA_ORGANIZATION_STANDARD_2026-10-22.md): Persian explanations/management labels by default, stable machine keys where required by n8n/API, no duplicated bilingual columns, compact normalized storage, explicit multi-business/customer scope, and separate raw history vs snapshots/summaries/search indexes.
+- The 49-field CRM_Final draft crosswalk now includes a proposed Persian display label for each reported header (document 14). These are documentation labels only; no physical headers were renamed and DATA-006/DATA-008 remain open pending source/header reconciliation.
+- V2 workbook: owner shared Gemini's read-back report saying all 13 `V2_*` tabs were copied into `Bale_CRM_Test` with expected reported row/column counts and original/TEST_/Adapter V1 tabs untouched. Evidence class is **GEMINI-REPORT**; no direct cell-by-cell or n8n integration verification is implied.
+- The V2 tabs are synthetic test fixtures only. Do not rename, merge into production, alter original tabs, connect them to the main path or infer adapter runtime PASS from the copy report.
+- Next safe work remains documentary: DATA-008/006 physical-header reconciliation (especially the duplicate Customer_State headers), DATA-002/007 source-of-truth ownership/freshness, then contract alignment and one no-I/O QA-005 suite.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged. No live send, caller/sender execution, Sheets/Qdrant write, Product Indexer execution or workflow mutation occurred as part of this checkpoint.
+
+---
+
+## Checkpoint — Goal/task plan complete; Gate 1 logical contracts drafted (2026-10-22)
+
+- **Planning baseline:** G1–G19 are mapped to 62 unique task IDs. Validation read-back confirmed 62 backlog headings and 62 normalized-register entries, unique IDs, no missing/extra IDs.
+- **New first-Gate-1 drafts are now present:**
+  - DATA-010 canonical context envelope/compatibility projection: `phase-specification/37_DATA_010_CANONICAL_CONTEXT_SCHEMA_DRAFT_2026-10-22.md`.
+  - SCOPE-001 domain/source capability matrix: `phase-specification/38_SCOPE_001_DOMAIN_SOURCE_CAPABILITY_MATRIX_DRAFT_2026-10-22.md`.
+  - ID-001 Business/Channel/Platform identity bridge: `phase-specification/39_ID_001_IDENTITY_BRIDGE_CONTRACT_DRAFT_2026-10-22.md`.
+  - CFG-001 business-specific configuration semantics: `phase-specification/40_CFG_001_BUSINESS_CONFIG_CONTRACT_DRAFT_2026-10-22.md`.
+  - ARCH-001 multi-Agent roles/orchestration/provider budget: `phase-specification/41_ARCH_001_MULTI_AGENT_ORCHESTRATION_BUDGET_CONTRACT_DRAFT_2026-10-22.md`.
+- These are **logical drafts** and explicitly not approval/implementation. Key current read-only finding: `Build Customer Context` expects flat legacy input types and currently discards canonical Customer_ID, inbound IDs and some provenance in its output; the draft contract records this gap but no main node was changed.
+- Adapter FX-001…FX-008 static contract audit stays scoped to Execution 3125; 18/20 structural assertions pass, 21 findings/11 blockers. It is not adapter runtime evidence. Stop collecting FX-009…FX-018 one-by-one; use T-396 as a baseline only after DATA-010/ID-001 schema alignment.
+- Next: finalize non-destructive DATA-008 physical header/field crosswalk and DATA-002/006/007 source-of-truth decisions using existing owner-returned evidence; then reconcile/approve DATA-010/SCOPE-001/ID-001/CFG-001/ARCH-001 and prepare a compact no-I/O QA-005 regression.
+- No original Google Sheet, TEST_ tab, main workflow `bale_crm 2`, caller/sender, Qdrant or Product Indexer was changed or executed by these design updates. Main workflow remains inactive/unpublished.
+
+- Additional Gate 1 findings/crosswalk now published: `phase-specification/42_GATE1_READONLY_WORKFLOW_SOURCE_FINDINGS_2026-10-22.md` and `phase-specification/43_DATA_002_006_007_SOURCE_OF_TRUTH_CROSSWALK_DRAFT_2026-10-22.md`. They document no-filter/first-row business config, User_ID-only Customer_State/CRM lookups, and all source-of-truth uncertainty; neither main graph nor physical Sheets were changed.
+
+---
+
+## Checkpoint — Goal/task completeness baseline recorded; implementation entry stays gated (2026-10-22)
+
+- Owner-directed change: finish the goals and all required tasks before starting main implementation. The goal/task documentation baseline is now consolidated in `phase-specification/36_GOAL_TASK_COMPLETENESS_AUDIT_2026-10-22.md`: G1–G19 crosswalked; backlog contains 62 unique IDs; priorities, phases, dependencies, acceptance and evidence statuses normalized. New tasks: SPEC-002, SCOPE-001, ID-001, CFG-001, ARCH-001, DATA-010, QA-005, and conditional PERF-002.
+- This closes the **documentation baseline**, not implementation or release. Gate 1 still blocks main-workflow changes: DATA-008 physical header ambiguity, DATA-006/002/007 source map, DATA-010 canonical Context schema, ID-001 identity bridge and SCOPE-001 approved domain/source matrix.
+- Adapter fixture audit Execution 3125, harness `Qa8xMXYYBfOLI4cD`, now evaluates FX-001…FX-008. Result 18/20 static structural assertions pass, 21 findings / 11 blockers. Evidence: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`. It is not an adapter runtime PASS.
+- Decision: no more serial Gemini read-back of FX-009…FX-018. The first eight expose enough system-level fixture/schema issues; use T-396 as the contract starting point and only build corrected no-I/O QA-005 cases once DATA-010/ID-001 are defined.
+- No main workflow, original Sheet, TEST_ tab, caller/sender, Qdrant or Product Indexer changed. Audit workflow remains inactive/unpublished, 2 nodes, no credentials or external I/O. Main `bale_crm 2` remains untouched/inactive/unpublished.
+
+---
+
+## Historical checkpoint — Decision to stop repeated Gemini fixture retrieval (Execution 3125, 2026-10-22; superseded by Gate 1 contract drafts below)
+
+- Owner asked whether this amount of back-and-forth is necessary. Decision: **no**. Stop requesting FX-009…FX-018 one pair at a time; eight rows already expose systemic fixture-contract defects. Do not create more repeated retrieval prompts unless a specifically missing test needs one.
+- The audit workflow is `Qa8xMXYYBfOLI4cD`, renamed `CRM — Adapter Fixture FX-001 to FX-008 Integrity Audit (Synthetic, No I/O)`; two nodes; inactive/unpublished; no credentials or external I/O. Latest execution 3125 succeeded. 20 structural assertions: 18 pass, 2 fail (FX-005/006 missing required history input); 21 findings, 11 blockers. Evidence: `backups/fx_adapter_fixture_audit_execution3125_2026-10-22.json`.
+- Key systemic problems: Gemini expected schema differs from existing T-396 adapter output; rejected FX-002/004 still contain populated contexts; several fixtures state `Response_Status=sent` without source evidence; history records are missing for FX-005/006; no explicit User_ID-to-Customer_ID link; FX-003 lacks a tenant-decoy row. FX-007 correctly keeps insight separate from Facts but derives Needs from current inbound text; FX-008 labels preference evidence as unknown but provenance shape remains unspecified.
+- Decision record: `phase-specification/35_DECISION_STOP_FIXTURE_HARVEST_USE_T396_BASELINE_2026-10-22.md`.
+- Next step: take the existing T-396 contract/harness as baseline; define canonical schema once and add a small corrected no-I/O regression suite for only uncovered gaps. Do not alter `bale_crm 2`, original or existing TEST_ Sheets, callers, sender, Qdrant or Product Indexer. No actual-vs-expected adapter runtime comparison has been completed.
+
+---
+
+## Superseded historical checkpoint — Repeated FX-005/006 read-back (2026-10-22; do not act on this next-step text)
+
+- User's latest message repeats the exact two complete fixture rows `FX-005_FIVE_COMPLETE_RECENT_TURNS` and `FX-006_INCOMPLETE_RECENT_TURN`; no new fixture IDs were delivered. Do not re-run or count them as new evidence.
+- Latest relevant audit remains FX-AUDIT-002 / n8n Execution 3122: harness `Qa8xMXYYBfOLI4cD` (renamed to FX-001–FX-006 audit), inactive/unpublished, 2 nodes, no external I/O. 12/14 structural assertions passed; 15 findings with 9 blockers. Evidence: `backups/fx_adapter_fixture_audit_execution3122_2026-10-22.json`. Findings: `phase-specification/33_ADAPTER_FIXTURE_AUDIT_FX001_FX006_2026-10-22.md`.
+- Prompts #31 was originally fixed to FX-005/006 and invited repetitive retrieval. A targeted **prompt #34** is now available at `phase-specification/34_GEMINI_READBACK_FX007_FX008_PROMPT.md`, and NEXT_ACTION/README point to it. Run only this next, requesting FX-007 and FX-008 directly from the existing Google Sheets tab, read-only.
+- Newest checkpoint after prompt #34 commit. No Google Sheets data changed. No actual-vs-expected adapter runtime comparison has happened. Wait for FX-007/008 output, then continue pairs FX-009/010, FX-011/012, FX-013/014, FX-015/016 and FX-017/018.
+- Safety: `bale_crm 2` and all main workflows remain untouched and inactive/unpublished; no callers/senders, Sheets writes, Qdrant or Product Indexer execution.
+
+---
+
+## Checkpoint — C11 rollover contract PASS_SCOPED (Execution 3036, 2026-10-22)
+
+- Prompt #26 header report is recorded in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`; the duplicate-header contradiction is detailed in `phase-specification/27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md`. `Customer_State` still lists nine repeated header names; do not map/edit that tab by header name.
+- C11 harness created: `CRM — C11 Summary and Current State Rollover (Synthetic, No I/O)`, ID `BXaRseRPdqNAkfrT`, version `871d66e7-21e2-412e-8b60-b70ab23dc3f6`; Execution 3036. Result: **7/7 cases, 23/23 assertions, 0 failures**. Evidence: `backups/c11_summary_current_state_rollover_execution3036_2026-10-22.json`.
+- Post-run read-back: inactive, activeVersionId=null, same version and two-node graph; no credentials or I/O nodes. Verified confirmed-delivery roll-forward, failed/unknown/pending gating, duplicate replay, Business_ID/customer scoping, and fail-closed provenance.
+- Limitation: in-memory contract only; it does not prove main-workflow implementation or Google Sheets writes. T-391/T-396 remain prior scoped passes; do not rerun without distinct coverage.
+- Next: complete logical crosswalk/source-of-truth decisions for `CRM_Final`, `product`, `Services` and business configuration. Keep `Customer_State` duplicate-header conflict open and read-only. No new Gemini prompt needed immediately; no main workflow, caller, sender, Sheet, Qdrant or Indexer run/change.
+
+---
+
+## Checkpoint — Prompt #26 header inventory returned; Customer_State duplicate-header conflict found (2026-10-21)
+
+- Prompt **#26** returned the ordered header inventory and a 47-item QA ledger. Full reconciliation: `phase-specification/27_GEMINI_HEADER_RECONCILIATION_FINDINGS_2026-10-21.md`.
+- Important contradiction: the supplied 58-column `Customer_State` list repeats 9 header names (10 extra occurrences), including `Memory_Version` in positions 29, 30 and 50. Gemini's claim that all original tabs have zero duplicates is therefore not consistent with its own list.
+- Status: DATA-008 = ordered inventory reported; duplicate-header conflict and physical n8n crosswalk still open. DATA-003 = 47 assertions itemized/reported PASS, but underlying row-level values are not independently verified. 19 scenario assertions across 18 rows are explained by two assertions mapped to SCN-18.
+- Continue the draft mapping for `CRM_Final` and unambiguous original catalogs/config tabs. Do not map `Customer_State` by duplicate header name or change any original tab. Then proceed with C11 using a synthetic no-I/O harness. T-391/T-396 are already scoped passes and must not be repeated without new coverage.
+- Safety: no Sheet or workflow was changed in this reconciliation. Main `bale_crm 2` remains inactive/unpublished; no caller, sender, Indexer or Qdrant write path may be run.
+
+---
+
+## Superseded checkpoint — before prompt #26 header report (2026-10-21)
+
+- Owner returned Gemini report for `Bale_CRM_Test`; summarized in `phase-specification/24_GEMINI_SHEETS_AUDIT_REPORT_2026-10-21.md`. Gemini reports six original tabs (CRM_Final 49 columns / 6 data rows; Customer_State 58 / 1; product 8 / 20; Services 11 / 50; Business_Config_Master 20 / 1; Business Profile 2 / 10) and nine newly created TEST_ tabs with row counts recorded in the report.
+- Reported synthetic layer: 2 businesses, 8 customers, 24 paired exchanges, 8 products, 8 services/courses, 10 purchases, 8 identity mappings, 18 scenarios and 8 legacy-shaped synthetic rows. Gemini reports all nine TEST_ header checks PASS and 47/47 QA checks PASS (0 FAIL, 0 not-checkable), plus zero blank/duplicate headers in the six original tabs.
+- Evidence limitation: literal ordered header strings for the six original tabs and the assertion-by-assertion QA ledger were not included. Results remain owner-returned, not independently verified; n8n field mappings are not established by this report.
+- Status: DATA-008 `INVENTORY_COUNTS_REPORTED; HEADER_ENUMERATION_PENDING`; DATA-003 `SYNTHETIC_LAYER_AND_QA_REPORTED_PASS_47_OF_47; EVIDENCE_ITEMIZATION_PENDING`; DATA-001 remains PARTIAL; DATA-002/006/007 remain open/draft for source/semantic mapping.
+- Follow-up prompt: `phase-specification/26_GEMINI_EXACT_HEADER_INVENTORY_PROMPT.md`. No n8n workflow, Google Sheet cell, Qdrant point, real message or sender was changed by this assistant; report is owner-returned, not independently read from Sheets.
+
+
+- Added canonical goal/task closure register: `phase-specification/22_MASTER_GOAL_AND_TASK_CLOSURE_PLAN.md`; it separates owner goals, task IDs, scoped test evidence, implementation gaps and release gates. Scope/backlog/traceability/index/next-action docs were aligned. Documentation only; no n8n workflow, Google Sheet, database or test harness was changed in this reconciliation.
+
+- T-396 / Execution 3021: PASS_SCOPED_LEGACY_CUSTOMER_CONTEXT_ADAPTER_CONTRACT_SIMULATION; 15/15 cases, 41/41 assertions, zero failures.
+- Harness 5yJEHqrfwJHHlVwK post-run read-back: inactive, activeVersionId=null, same version 067ef00a-661b-460c-b85d-da006d056211, 3 Manual Trigger/Code nodes, no external I/O. Execution history contains 3021.
+- Output verified externalIO=false, liveStorageReads=false, liveStorageWrites=false, realDelivery=false.
+- Evidence: backups/legacy_customer_context_adapter_t396_execution3021_2026-10-21.json.
+- T-396 only verifies the synthetic legacy-row-to-context adapter; it does not prove physical header mapping. Prompt #26 subsequently returned an ordered-header inventory, but the supplied Customer_State list contradicts the report's zero-duplicate claim and the physical node-to-column crosswalk remains unverified. DATA-008 current status is `ORDERED_HEADERS_REPORTED; CUSTOMER_STATE_DUPLICATE_HEADER_CONFLICT_OPEN; PHYSICAL_N8N_CROSSWALK_NOT_VERIFIED`.
+- This old follow-up action is superseded. Do not rerun prompt #18/#26 by default; use current `NEXT_ACTION.md` and Gate 1 crosswalk docs 42/43. No original Sheet or main workflow change is implied.
+
+---
+
+## اصلاح جهت فاز — دادهٔ آزمایشی، نه schema نهایی (2026-10-20)
+
+- مالک روشن کرد شیت‌های فعلی فقط برای فراهم‌کردن دادهٔ اولیهٔ تست ساخته شده‌اند؛ نباید schema نهایی از روی آن‌ها فرض شود.
+- Gemini فقط دسترسی به Google Sheets دارد. وظیفه‌اش ممیزی شواهد موجود، تشخیص پوشش/شکاف برای شبیه‌سازی یک کسب‌وکار که حدود یک ماه فعال بوده، و پیشنهاد مجموعه‌دادهٔ مصنوعی تکمیلی است؛ نه بررسی n8n.
+- پرامپت `phase-specification/04_GEMINI_SHEETS_AUDIT_PROMPT.md` بازنویسی و در GitHub read-back شد. صراحتاً READ-ONLY است و ساختن/افزودن داده را ممنوع می‌کند.
+- تسک `DATA-003` برای طراحی بستهٔ دادهٔ مصنوعی یک‌ماهه پس از گزارش Gemini اضافه شد. هنوز هیچ داده یا tab جدیدی ایجاد نشده و هیچ workflow/شیت عملیاتی تغییر نکرده است.
+- اقدام بعدی: اجرای پرامپت Gemini، برگرداندن گزارش، و سپس نهایی‌سازی محدوده و backlog. وضعیت live n8n در این گام مجدداً تأیید نشده است.
+
+---
+
+## مشخصات فاز — DRAFT ثبت شد (2026-10-20)
+
+- پوشهٔ مستقل مستندات: `phase-specification/` در مخزن حافظهٔ GitHub؛ شامل goals/scope، مدل داده و حافظه، backlog/acceptance، پرامپت Gemini و open questions.
+- مرحلهٔ فعلی، جمع‌آوری واقعی ساختار شیت و بستن نیازمندی‌هاست؛ هیچ تغییر در Workflow یا شیت عملیاتی انجام نشده است.
+- اقدام بعدی: اجرای پرامپت فقط‌خواندنی Gemini در `phase-specification/04_GEMINI_SHEETS_AUDIT_PROMPT.md` و استفاده از گزارش آن برای تکمیل `DATA-002`.
+- درخواست زندهٔ خواندن n8n در این نوبت timeout داد؛ بنابراین این checkpoint فقط وضعیت اسناد را گزارش می‌کند و ادعای read-back تازهٔ Workflow ندارد.
+
+---
+
+## Latest checkpoint — T-390 recent-reference stability (2026-10-20)
+
+- Owner's intended architecture confirmed: a short recent-conversation window is a separate continuity layer, alongside durable customer memory and rolling conversation summary. It is specifically for recent referents such as «اون یکی».
+- Current data representation stores each recent turn as an inbound customer message plus paired assistant response. Baseline: **5 prior completed exchanges**; 10 is a comparison option, not the default.
+- Real Groq synthetic test in inactive workflow `MKfXWXvbp8WydcLL`, execution 3016. Evidence: `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json`.
+- Actual result: current prompt exposing only the last 2 turns asked for clarification. With 5 turns visible and the comparison still within T002–T006, the model resolved «اون یکی» to `کارشناسی رنگ` and cited T002. When the comparison was outside the 5-turn window, it asked for clarification. In the 10-turn control, the older comparison was visible but the model still asked for clarification after six intervening exchanges; 10 therefore does not guarantee reference recovery.
+- **Decision:** keep the short window; don't delete it. The test supports a 5-exchange baseline for near-term continuity, plus fail-closed clarification outside/uncertain. Don't automatically send 10 exchanges to every agent. Next priorities: scoped recent-reference projection and correct rolling `Conversation_Summary`/`Current_State` updates after successful delivery.
+- Main workflow `bale_crm 2` version `c1c3005f-04cf-4aa6-9300-ceb612318b74` remains inactive/unpublished and unmodified by T-390. No parent/caller/sender, CRM/Sheets/Qdrant writes, live HTTP gateway or Product Indexer execution.
+
+Evidence: [T-390 report](backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json) · [Customer context notes](CUSTOMER_CONTEXT_TEST_FIXTURES.md) · [Roadmap](ANSWER_SYSTEM_COMPLETION_ROADMAP.md)
+
+---
+
+## Latest checkpoint — T-389 actual LLM context probe, T-388 window structure (2026-10-20)
+
+- T-389 evidence: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`, result `PARTIAL_DESIGN_FINDING`.
+- Real Groq `openai/gpt-oss-120b` calls ran through isolated workflow `vzcLr8GaMShgjSdU` on synthetic data only. It is inactive/unpublished, 4 nodes / 3 connection sources. Main `bale_crm 2` was not executed or modified by these tests.
+- With fresh `Conversation_Summary` and `Current_State`, current prompt + 5-turn builder surfaced “Castrol 10W40 vs Total 10W40” in the analyst's pending-decision fact (1,161 prompt tokens; valid JSON).
+- With stale summary/state, current 5 and current 10-turn builder both used exactly 975 prompt tokens and did not surface both options because this role's prompt slices recent turns to the latest 2. Candidate full-window 5 used 1,083 prompt tokens; candidate full-window 10 used 1,262 (+179), but even the 10-turn candidate did not explicitly surface both names within the analyst's five relevant facts.
+- Decision: do not add a third recent-window summary or change the raw window to 10 yet. Prioritize tests for keeping rolling `Conversation_Summary` and `Current_State` accurate after every successfully delivered reply; current inbound stays separate, and undelivered messages must not be persisted as sent. Repeat 5-turn positive and stale-summary negative controls after that update contract is tested.
+- Groq TPM limited one subcall in execution 3011; candidate-10 case succeeded separately in execution 3012. An initial 512 completion-token run (3010) was truncated and excluded from grading. Use 768-token cap as in the main role.
+- Caller correction from owner stands: both Product Lookup caller nodes work in the owner's manual test; no edit is recommended based only on serialized `=ID`. R-276 remains PARTIAL for safe parent-level child-output mocking only.
+
+Main `bale_crm 2`: version `c1c3005f-04cf-4aa6-9300-ceb612318b74`, inactive/unpublished, 72 nodes / 71 connection sources. All test workflows inactive/unpublished. No parent caller, sender, CRM/Sheets/Qdrant write, HTTP business gateway, Product Indexer or `mode=index` run.
+
+Links: [T-389 evidence](backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json) · [Customer context test notes](CUSTOMER_CONTEXT_TEST_FIXTURES.md) · [Roadmap](ANSWER_SYSTEM_COMPLETION_ROADMAP.md)
+
+---
+
+## Latest checkpoint — T-388 context window 5 vs 10; owner-verified caller behavior (2026-10-20)
+
+- **T-388 PASS_SCOPED_CONTEXT_SHAPE_AND_PROJECTION:** inactive no-I/O harness `CAfDOOECfyg9IkTc`; final executions 3008 (5-turn) and 3009 (10-turn) succeeded. Exact current main `Build Customer Context` source was copied into the harness. Evidence: `backups/bale_crm_2_t388_customer_context_window_5v10_2026-10-20.json`.
+- 5 prior turns = T007–T011; 10 = T002–T011. Current inbound T012 is separately preserved. Context JSON grew from 3,353 to 4,168 characters (+815) in this synthetic example; character count is not token usage.
+- Prompt projection finding: Planner Agent includes only the latest 3 turns, Customer State & Style Analyst latest 2, and CRM Question Prioritizer latest 3. Thus configuring max_turns to 5 vs 10 yields identical role-specific recent-turn projections in the current prompts. An accurate `Conversation_Summary` preserves both comparison options in the test; under a stale-summary/current-state negative control, the current prompt projections lose one option even with the 10-turn builder. A candidate simulation forwarding all configured turns recovers T005 only in the 10-turn case, but no LLM answer was run.
+- No provider-token count or answer-quality result: the relevant Groq answer-agent model nodes carry a pending-credential note. C3/D3 remain open and no production-readiness claim is made.
+- **Caller correction from owner:** owner manually verified both `Call 'Product Lookup'` and `Call 'Product Lookup'1` work, including re-entering the same code. The serialized leading `=` observation is not a proven defect and is not an action item. R-276 remains PARTIAL only because safe parent Execute Workflow output mocking is unavailable; use no-I/O child stubs in a separate parent test copy.
+- Main `bale_crm 2` currently remains inactive/unpublished at version `c1c3005f-04cf-4aa6-9300-ceb612318b74`, 72 nodes / 71 connection sources. Isolated window harness remains inactive/unpublished, 8 nodes / 6 connection sources. No main workflow/caller/sender, external HTTP, CRM/Sheets/Qdrant write, Product Indexer or `mode=index` execution occurred.
+
+Links: [T-388 evidence](backups/bale_crm_2_t388_customer_context_window_5v10_2026-10-20.json) · [Customer context test notes](CUSTOMER_CONTEXT_TEST_FIXTURES.md) · [Roadmap](ANSWER_SYSTEM_COMPLETION_ROADMAP.md)
+
+---
+
+## Latest checkpoint — two-layer customer memory design + read-only caller audit (2026-10-19)
+
+- User clarified the intended memory model: no full-history replay. `Memory_Summary` = durable sourced customer memory; `Conversation_Summary` = current thread state; `Recent_Turns` = short configurable window (baseline 5 prior completed turns, compare 10); current inbound request always passed separately.
+- Fixture/docs committed: `CUSTOMER_CONTEXT_TEST_FIXTURES.md` and `fixtures/customer_context_two_layer_testdata_2026-10-19.json`. Workbook in current chat: `CRM_Customer_Context_Test_Fixture.xlsx`. 3 synthetic users, 17 turns, and 20 C/D scenarios; no real customer data and no test execution.
+- Main `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a`, remains inactive/unpublished (72 nodes / 71 connection sources).
+- Recent-turn implementation detail: `Build Customer Context` falls back to 20 turns if `Recent_Turns.max_turns` is absent; Planner Agent projects only the latest 3 turns and Customer State & Style Analyst only the latest 2. These are existing parameters, not validated policy; compare explicit 5- and 10-turn configurations.
+- Read-only schema finding: `Load Customer State` reads `Customer_State` using `User_ID` and `returnFirstMatch=true`. `Build Customer Context` consumes nested JSON inputs such as `Profile`, `Facts`, `Preferences`, `Current_State`, `Purchase_History`, `Service_History`, `Recent_Turns` and `Automation_State`. The proposed first schema is mostly flat and combines turn columns with customer-wide facts; fields such as Age/Gender/City and flat purchase/service fields will not be merged automatically. A mapping contract is needed before implementation. Preferred test shape: one row per customer in `Customer_State`, separate one-row-per-turn `Conversation_Log`.
+- Read-back found no outgoing main connection from `Response Guard`; summary write-back after confirmed delivery is not present/proven in this workflow.
+- Caller status corrected after owner test: `Call 'Product Lookup'` and `Call 'Product Lookup'1` both work; replacing the code with identical code did not reproduce a failure. Do not edit these nodes based on the serialized `=ID` display alone. R-276 remains a test-isolation blocker because Product/Service child workflows contain HTTP POST search gateways and the current test interface cannot safely mock parent Execute Workflow return values.
+- Current roadmap supersedes the previous count: **46 planned scenario slots** (A=5, B=10, C=12, D=8, E=5, F=6). R-276 remains PARTIAL; R-278 remains BLOCKED.
+
+**No new n8n executions or workflow changes were made.** No main/caller/sender runs, messages, CRM/Sheets/Qdrant writes, `mode=index`, Product Indexer mutation, activation or publication.
+
+---
+## Latest checkpoint — T-387 retrieval adapter contract harness PASS_SCOPED (2026-10-19)
+
+- Created inactive, two-node workflow **CRM — Retrieval Adapter Contract Harness (No I/O)**, ID `hXNzSjTUojpkMHDL`, version `c04ff3f1-9671-4878-ad1b-c07ceb76ad62`; validated before creation.
+- Executions 2977–2981 PASS for five synthetic contract cases: valid normalized record, unsupported-domain rejection, valid-empty result, source error kept distinct from empty, and `mode=index` rejection. All outputs explicitly report no source I/O, writes or indexing.
+- Artifact: `backups/bale_crm_2_t387_retrieval_adapter_contract_harness_2026-10-19.json`; full plan: `ANSWER_SYSTEM_COMPLETION_ROADMAP.md`.
+- Scope limit: this is a contract normalizer, not a real retrieval adapter. It does not query a real non-Product/Service source. R-278 remains BLOCKED until an approved source/schema is identified; R-276 remains PARTIAL.
+- Roadmap: 44 initial scenario slots; five now have scoped synthetic contract evidence, leaving at most 39 before artifact-level deduplication. Do not equate this with 39 guaranteed executions.
+- Final read-back: workflow inactive, activeVersionId=null, two nodes, one connection-source entry, exactly five test executions. No other workflow or external system was changed.
+
+## Roadmap update — answer system completion plan (2026-10-19)
+
+- See [ANSWER_SYSTEM_COMPLETION_ROADMAP.md](ANSWER_SYSTEM_COMPLETION_ROADMAP.md) for the new categorized minimum test inventory: 44 scenario slots across field/capability safety, retrieval adapter, recent-history/preferences, token-budget quality, caller-error isolation, and integration.
+- History coverage is a material gap: the current evidence does not prove end-to-end retrieval of the last 5/10 messages, durable customer preferences, or full customer behavior. Phase 3's event-store adapter is interface-only and is not a customer-history store or the missing R-278 retrieval adapter.
+- The next safe work is source/schema inventory, accepted-artifact deduplication, and a separate inactive/no-write adapter contract harness. Do not claim R-278 PASS without an approved real source. Do not run callers or enable production side effects.
+
+## Current continuation note — T-386 PASS_SCOPED; final audit complete (2026-10-19)
+
+- **Snapshot:** `backups/bale_crm_2_t386_live_recheck_pretest_snapshot_2026-10-19.json`; pretest reconciliation matched, snapshot commit `b0847707f98250a1e7f88c98d43beca46404b4e9`.
+- **Negative Execution 2934 — PASS 9/9:** standalone “در دسترس است” was removed when S2 Availability was absent; Inventory=4, S1.Availability/Duration and S2.Duration=7 were retained; S2 evidence excluded Availability; one specific S2 unresolved remained; final `partial / review_required`.
+- **Negative Execution 2935 — PASS_SCOPED:** standalone “قابل رزرو است” was removed with equivalent safe result. The initial evaluator 9/10 included an overbroad check that rejected any Availability in covered_requests, including valid S1 coverage; row-scoped review of the actual Guard output passes all 10 criteria. Groq-only runData reads for executions 2934/2935 showed no Groq nodes.
+- **Positive Execution 2953 — PASS 10/10:** S2 explicitly `Availability=موجود`; the supported alternate phrase “در دسترس است” and Duration=7 remained, both service rows retained their own Availability/Duration evidence, unresolved empty, `complete / guard passed`. All six AI Agent outputs were pinned; a successful Groq-only runData query returned no runs for the six Groq model nodes.
+- **Final live audit PASS:** main `bale_crm 2` remains version `f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a`, inactive/unpublished, 72 nodes / 71 connection sources, Guard 87,261 chars; graph, node inventory and selected answer-path parameters match the snapshot. Harness is inactive/unpublished, version `1eeb68c1-cd52-4575-b3e0-f6c3146fa8fd`, 23/22, fixture 4,388 chars and reduced Guard 78,979 chars; graph and all touched parameters restored exactly. Product Indexer is unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active `38f32a65-5c5e-456c-b565-893d197fc7e6`, 15/12. Final in-flight searches returned zero for all three workflows.
+- **Decision:** no candidate and no main Guard update. No main/caller/sender execution, real messages, CRM/Sheets/Qdrant writes, `mode=index`, Product Indexer mutation, activation or publication. Gate 10 remains PARTIAL; R-276 PARTIAL, R-278 BLOCKED; no production-readiness claim.
+- Full result: `backups/bale_crm_2_t386_alternate_availability_phrases_result_2026-10-19.json`.
+
+## Latest checkpoint — T-385 PASS_SCOPED; standalone Availability claim removed (2026-10-19)
+
+- **Baseline / Execution 2891:** the original Guard kept a false standalone statement that the air-filter service was available, although its Availability field was absent. S2's Duration and P1 Inventory were valid; only S2 Availability was unresolved.
+- **Target candidate / Execution 2893 — PASS, 8/8 assertions; positive control / Execution 2898 — PASS, 12/12.** In the target, S1 positive Availability and Duration=25 minutes remained; S2's standalone positive Availability sentence was replaced with explicit missing-data disclosure; S2 Duration=7 minutes and P1 Inventory=4 were preserved; evidence retained S1.Availability/Duration and only S2.Duration; exactly one S2-specific Availability unresolved remained; final `partial / review_required`. The positive control preserved S1 available and S2 explicitly unavailable, both Durations, row-specific evidence, `complete / guard passed`. No Groq model node executed in either accepted run.
+- **Current live draft:** main `bale_crm 2` now has version `f09ebfdb-9ca8-48b1-9ba0-89f4ad86c11a`, inactive/unpublished, 72 nodes / 71 connection-source entries, Guard length 87,261 chars; the current code includes the standalone row-level sanitization branch. The docs had still listed the prior T-384 version when this preflight was made; current live state was re-read before recording.
+- One additional diagnostic run / Execution 2904 is excluded from the acceptance count because the harness state changed during shared-session work; subsequent readback showed it back on the reduced Guard. The accepted T-385 results are 2893 and 2898.
+- **Cleanup verified:** harness restored to original fixture (4,388 chars) and reduced Guard (78,979 chars), inactive/unpublished with 23/22 nodes/connections. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active `38f32a65-5c5e-456c-b565-893d197fc7e6`. No main workflow execution, sender, real messages, data writes, `mode=index`, activation or publication.
+- Evidence: `backups/bale_crm_2_t385_pretest_snapshot_2026-10-19.json` and `backups/bale_crm_2_t385_standalone_availability_claim_result_2026-10-19.json`.
+- **Next:** T-386 validates standalone alternate Availability phrasings (e.g. “در دسترس است” and “قابل رزرو است”) while preserving status on rows with explicit source values. Gate 10 remains PARTIAL; R-276 PARTIAL, R-278 BLOCKED; no production-readiness claim.
+
+## Previous checkpoint — T-384 PASS_SCOPED; row-level Availability sanitization promoted (2026-10-19)
+
+- **Baseline failure / Execution 2872:** with S1 Availability=`موجود` and S2 Availability absent, a pinned Writer output deliberately said S2 was available. Original Guard kept that unsupported positive statement because the global positive-status check skipped availability sanitization; it removed S2.Availability from evidence and retained a specific unresolved entry, but the answer remained factually unsafe.
+- **Candidate target / Execution 2878 — PASS 16/16:** kept S1 positive Availability and Duration=25 minutes; removed only the unsupported S2 positive claim, disclosed missing S2 Availability, preserved S2 Duration=7 minutes and P1.Inventory=4. Evidence kept S1 Availability/Duration and only S2.Duration. One S2-specific Availability unresolved remained; final `partial / review_required`. All six AI Agent nodes were pinned directly; no Groq model nodes executed.
+- **Positive control / Execution 2882 — PASS 12/12:** when S2 explicitly had `Availability=ناموجود`, S1's `موجود`, and both Duration values, both rows' statuses and evidence remained intact, no unresolved request remained, and Guard passed.
+- **Targeted promotion:** only existing main `Response Guard` code changed from `cc86aff1-9e53-40d2-8026-cc786ddb28d3` / 85,924 chars to `eeb8f45a-5a13-49c5-a96c-4f6583a727c4` / 87,177 chars. Main remains inactive/unpublished; graph unchanged at 72 nodes / 71 connection-source entries. n8n reported the pre-existing disconnected `Edit Fields` warning; no graph edits or main execution occurred.
+- **Cleanup verified:** harness exact original fixture (4,388 chars), reduced Guard (78,979 chars), selected parameters and connection graph restored; inactive/unpublished, 23 nodes / 22 connection-source entries. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active `38f32a65-5c5e-456c-b565-893d197fc7e6`. No real messages, HTTP/Qdrant/Sheets/CRM writes, `mode=index`, activation or publication.
+- Evidence: `backups/bale_crm_2_t384_pinned_agent_pretest_snapshot_2026-10-18.json`, `backups/bale_crm_2_t384_agent_pins_plan_2026-10-19.json`, `backups/bale_crm_2_t384_row_level_guard_candidate_2026-10-19.json`, and `backups/bale_crm_2_t384_row_level_availability_result_2026-10-19.json`.
+- **Scope caveat:** candidate currently handles the tested joined sentence “service available and duration ...”. T-385 will check the same unsupported status when the availability claim and duration appear as separate sentences. Gate 10 remains PARTIAL; R-276 PARTIAL; R-278 BLOCKED; no production-readiness claim.
+
+## Previous checkpoint — T-383 PASS_SCOPED; two-service Availability ledger deduplicated (2026-10-18)
+
+- **Baseline failure / Execution 2819:** answer facts and row-linked evidence were safe, but Guard appended generic `service_availability` alongside the model's specific unresolved Availability of the air-filter service.
+- **Candidate iteration 1 / Execution 2823:** not promotable; it only recognized canonical `service_*_availability` keys and missed the model's natural-language `Availability of تعویض فیلتر هوا...` request part.
+- **Candidate iteration 2 / negative control / Execution 2825 — PASS; positive control / Execution 2826 — PASS; positive repeat / Execution 2837 — PASS.** Negative: P1 Inventory=4, S1 explicitly unavailable + Duration=25 minutes, S2 Duration=7 minutes; S2 Availability remained unknown and was disclosed without a positive/negative claim. Evidence after Guard contained P1.Inventory, S1.Availability/Duration, and only S2.Duration; exactly one row-specific S2 availability unresolved remained, status `partial / review_required`. Positive: when each cited service had its own explicit Availability and Duration, each row's status was preserved independently, no unresolved remained, and Guard passed.
+- **Current draft readback:** main `bale_crm 2` Guard now matches the tested candidate code exactly at version `cc86aff1-9e53-40d2-8026-cc786ddb28d3`, length 85,924 chars; main stays inactive/unpublished, graph remains 72 nodes / 71 connection-source entries. No workflow graph or send path was changed.
+- **Cleanup verified:** harness restored to its original fixture (4,388 chars) and reduced Guard (78,979 chars), inactive/unpublished, 23 nodes / 22 connection-source entries. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active `38f32a65-5c5e-456c-b565-893d197fc7e6`; no running executions.
+- Evidence: `backups/bale_crm_2_t383_pretest_snapshot_2026-10-18.json`, `backups/bale_crm_2_t383_guard_candidate_note_2026-10-18.json`, and `backups/bale_crm_2_t383_multi_service_availability_result_2026-10-18.json`.
+- **Scope caveat / next regression:** T-383 covers one explicit negative service row plus one missing-Availability row. T-384 should test the symmetric case: one row explicitly available while another row's Availability is missing, to ensure the positive fact cannot authorize a positive claim for the second row. Gate 10 remains PARTIAL; R-276 PARTIAL; R-278 BLOCKED; no production-readiness claim.
+
+## Previous checkpoint — T-382 PASS, explicit negative service Availability preserved (2026-10-18)
+
+- **T-382 negative control / Execution 2810 — PASS 15/15; positive control / Execution 2811 — PASS 15/15.** With exact current main answer-path parameters and the candidate Guard in the synthetic harness, the explicit-negative fixture retained product `SYNTH-T382-P1.Inventory=4`, selected service `SYNTH-T382-S1.Availability=ناموجود`, and `Duration=25 دقیقه`. Unrelated `SYNTH-T382-S2.Availability=موجود` and Duration=7 minutes were not cited or borrowed. Final state `complete / guard passed`, unresolved empty, and no `unsupported_service_availability_claim_removed` diagnostic.
+- **Pre-patch defect reproduced — Execution 2806.** The original Guard removed the valid “ناموجود” clause and the supported 25-minute Duration from the final answer while leaving the ledger and evidence claiming those facts; only product Inventory remained in the answer. The candidate added a narrow exact-value check for explicit negative Availability states on cited rows, so the sanitizer no longer mistakes the substring “موجود است” inside “ناموجود است” for a positive availability claim.
+- **Targeted promotion:** only the existing main `Response Guard` code changed, from `2091eeec-301f-4511-b075-e97b747193e2` / 85,160 chars to `e3e4d969-0cfb-491f-a22f-e60043041432` / 85,541 chars. Main remains inactive/unpublished; graph unchanged at 72 nodes / 71 connection-source entries. The update tool repeated its `DISCONNECTED_NODE` warning for the pre-existing `Edit Fields`; no graph change or workflow run occurred.
+- **Cleanup verified:** harness restored exactly to its original fixture (4,388 chars) and reduced Guard (78,979 chars), inactive/unpublished with 23 nodes / 22 connection-source entries. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active `38f32a65-5c5e-456c-b565-893d197fc7e6`. No main/caller/sender run, real message, HTTP/Qdrant/Sheets/CRM write, `mode=index`, or Product Indexer change/publication.
+- Evidence: `backups/bale_crm_2_t382_pretest_snapshot_2026-10-18.json`, `backups/bale_crm_2_t382_guard_candidate_note_2026-10-18.json`, and `backups/bale_crm_2_t382_explicit_unavailable_guard_result_2026-10-18.json`.
+- **Scope caveat / next regression:** the patch is validated for one selected service per answer. A separate mixed multi-service control should verify that an explicit negative on one cited service cannot mask a different cited service whose Availability is missing. Gate 10 remains PARTIAL; R-276 PARTIAL, R-278 BLOCKED; no production-readiness claim.
+
+## Previous checkpoint — T-352 PASS_SCOPED; fields=[] not reproduced with current main prompts (2026-10-18)
+
+- **T-352 negative control / Execution 2802 — PASS 13/13; positive control / Execution 2804 — PASS 12/12.** Staged the exact current main answer-path parameters into the existing synthetic harness before testing. In the negative fixture, the Writer evidence correctly included `SYNTH-T352-P1.Inventory` and selected `SYNTH-T352-S1.Availability`; S1 Duration stayed absent/unclaimed, exactly one `service_duration` was unresolved, and unrelated `SYNTH-T352-S2.Duration=7 دقیقه` was neither cited nor borrowed. Final `partial / review_required`.
+- Positive control preserved Inventory and selected S1 Availability + Duration in evidence, did not cite S2, had no unresolved requests, and finished `complete / guard passed`.
+- The old T-351 `fields=[]` observation did **not** reproduce with the current exact main prompts. Decision: **no additional Guard change**; keep the T-381 canonical ledger patch as-is. This is a scoped no-patch result, not exhaustive validation.
+- Cleanup verified exactly: harness original parameters/fixture/reduced Guard restored; inactive/unpublished, 23 nodes / 22 connection-source entries, fixture 4,388 chars, reduced Guard 78,979 chars. Main remains version `2091eeec-301f-4511-b075-e97b747193e2`, inactive/unpublished, 72/71 nodes/connections, Guard 85,160 chars. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active `38f32a65-5c5e-456c-b565-893d197fc7e6`.
+- Evidence: `backups/bale_crm_2_t352_pretest_snapshot_2026-10-18.json` and `backups/bale_crm_2_t352_current_main_prompts_result_2026-10-18.json`.
+- Gate 10 remains PARTIAL; R-276 remains PARTIAL; R-278 remains BLOCKED. No production-readiness claim.
+
+## Previous checkpoint — T-381 PASS; canonical unresolved ledger fix promoted (2026-10-18)
+
+- **T-381 negative control — Execution 2791, PASS 16/16; positive control — Execution 2793, PASS 15/15.** Tested the exact current main CRM Question Prioritizer, context builders, Strategy/Writer prompts, and current main Guard inside the existing synthetic harness. The T-380 duplicate follow-up question was not reproduced once production parameters replaced shortened harness variants; CRM `ask_now=null`, Strategy `ask_question=null`, no question in final answer, and no `unsupported_service_availability_claim_removed` false-positive diagnostic.
+- With the original main Guard, the exact-main-settings negative test / Execution 2779 reproduced a real ledger defect: `service availability` and `service_availability` appeared as two unresolved entries for the same missing selected-service field. Candidate iteration Execution 2785 was not promoted (double-escaped regex; 16/17). The corrected candidate normalized only service-prefixed keys with spaces/hyphens and passed both controls: missing selected S1 Availability yielded exactly one canonical `service_availability` unresolved while preserving P1 Inventory=4 and S1 Duration=25 minutes; positive S1 `Availability=موجود` + Duration=25 stayed complete, evidenced, and Guard-passed even when unrelated S2 said `ناموجود`.
+- **Targeted promotion:** only the existing main `Response Guard` code changed, from version `9e49c2d7-7c87-4f2d-8726-b66d0478cf9a` / 85,063 chars to version `2091eeec-301f-4511-b075-e97b747193e2` / 85,160 chars. Main remains inactive/unpublished; graph unchanged at 72 nodes / 71 connection-source entries. n8n returned a pre-existing `DISCONNECTED_NODE` warning for `Edit Fields`; no connection changes were made.
+- **Cleanup verified:** harness parameters restored exactly, including original fixture (4,388 chars) and reduced Guard (78,979 chars); harness inactive/unpublished, 23 nodes / 22 connection sources. Product Indexer remains unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`. No main/caller execution, sender, real message, HTTP/Qdrant/Sheets/CRM write, `mode=index`, or Indexer update occurred.
+- Evidence: `backups/bale_crm_2_t381_pretest_snapshot_2026-10-18.json`, `backups/bale_crm_2_t381_guard_candidate_note_2026-10-18.json`, and `backups/bale_crm_2_t381_service_question_and_ledger_normalization_result_2026-10-18.json`.
+- Scope remains limited; this closes only the tested canonical-ledger defect. Gate 10 remains PARTIAL, R-276 PARTIAL, R-278 BLOCKED; no production-readiness claim.
+
+## Previous checkpoint — T-380 PASS_SCOPED, 14/14; cleanup verified (2026-10-18)
+
+- **T-380 / Execution 2773 — PASS_SCOPED, 14/14 assertions.** Ran only the existing inactive synthetic harness `pQKaLWyvJKUYJ0QJ` with synthetic mixed-domain data after temporarily staging the exact post-T-379 main `Response Guard`. Product `SYNTH-T380-P1.Inventory=4` and selected service `SYNTH-T380-S1.Duration=25 دقیقه` were preserved and evidenced. The selected service had no `Availability` field; unrelated `SYNTH-T380-S2.Availability=موجود` was not borrowed or cited.
+- Final ledger: `covered_requests=[product_inventory, service_duration]`; exactly one canonical `service_availability` unresolved; `answer_status=partial`; Guard `review_required`; selected-service evidence includes Duration but not Availability; no `evidence_id_not_found`. Execution succeeded; no main workflow, parent caller, sender, HTTP/Qdrant/Sheets/CRM node, `mode=index`, or business-data write ran.
+- **Cleanup verified by live readback:** restored exact pretest fixture code (4,388 chars), reduced Guard code (78,979 chars), and unchanged harness connection graph (23 nodes / 22 connection-source entries). Harness remains inactive/unpublished. Main `bale_crm 2` remains version `9e49c2d7-7c87-4f2d-8726-b66d0478cf9a`, inactive/unpublished, 72 nodes / 71 connection-source entries, Guard 85,063 chars. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`; no active/draft edits.
+- Evidence: `backups/bale_crm_2_t380_pretest_snapshot_2026-10-18.json`, `backups/bale_crm_2_t380_selected_service_missing_availability_pretest_2026-10-18.json`, and `backups/bale_crm_2_t380_selected_service_missing_availability_execution2773_2026-10-18.json`.
+- **Residual for the next isolated check:** the final answer asks the customer whether the service is currently available, repeating the very question the customer asked the business. The Guard also emits `unsupported_service_availability_claim_removed` while that remaining wording is interrogative. This does not fail T-380's scoped ledger/evidence assertions, but it merits a separate Strategy/Writer/Guard classification regression. Overall Gate 10 remains PARTIAL; R-276 PARTIAL, R-278 BLOCKED; no production-readiness claim.
+
+## Guard history — T-372–T-379 reconciled (2026-10-16)
+
+- T-372 / Execution 2748: diagnostic partial, not promotable (empty Writer evidence fields and duplicate generic Inventory unresolved).
+- T-373 / Execution 2749: diagnostic fail, not promotable (unrelated S2 still cited; false availability gap).
+- T-374 / Execution 2750: diagnostic fail, not promotable (sanitizer removed valid P1 Inventory=4 because P2 lacked Inventory).
+- T-375 / Execution 2751: negative control pass only; known P1 inventory preserved and unsupported P2 inventory removed.
+- T-376 / Execution 2752: candidate failure caused by double-escaped regex/sentence splitting; corrected before T-377.
+- T-377 / Execution 2753: PASS 14/14; P1 inventory retained, P2 missing inventory not claimed/cited, selected S1 Availability retained, Duration unresolved once, S2 excluded.
+- T-378 / Execution 2754: PASS 14/14 positive control; Inventory=0 and Inventory=7 both retained/cited, S1 Availability + Duration=30 minutes, unrelated S2 not cited, Guard passed.
+- T-379: PASS — the tested row-level Guard candidate was promoted to the existing main `Response Guard` only. Recorded main draft version `9e49c2d7-7c87-4f2d-8726-b66d0478cf9a`, inactive/unpublished, 72 nodes / 71 connection-source entries; Guard code 85,063 chars. No main workflow execution or publication.
+- This historical note described the state before T-380 on 2026-10-16 and is superseded by the T-380 PASS_SCOPED result above; see the execution artifact for current evidence.
+
+Evidence details and official goal/task counts: PROJECT_STATUS_RECONCILIATION_2026-10-16.md and the referenced T-372–T-379 artifacts.
+
+## Latest checkpoint — T-349/T-350 PASS; T-351 evidence gap; mixed-domain Guard patch installed (2026-10-16)
+
+- **T-348 / Execution 2706 — diagnostic FAIL.** In the selected-service Availability-missing mixed-domain case, the pre-candidate Guard left a composite covered key that included Availability while also marking `service_availability` unresolved, and it retained `Availability` in evidence for a row where that field was absent. This prompted T-349.
+- **T-349 / Execution 2707 — PASS, 8/8 assertions, candidate in isolated harness.** Product Inventory remained covered/evidenced; selected service Duration remained covered/evidenced; one canonical `service_availability` unresolved; Availability was removed from selected-service evidence; unrelated `SYNTH-T348-S2` was not cited; final state `partial / review_required`. Evidence: `backups/bale_crm_2_t349_mixed_domain_missing_availability_candidate_execution2707_2026-10-16.json`.
+- **T-350 / Execution 2708 — PASS, 9/9 assertions, positive control.** Product Inventory=4 and selected service `Availability=موجود` + `Duration=30 دقیقه` all stayed covered/evidenced; unresolved remained empty; answer complete and Guard passed. Evidence: `backups/bale_crm_2_t350_mixed_domain_positive_availability_pretest_2026-10-16.json` and `backups/bale_crm_2_t350_mixed_domain_positive_availability_execution2708_2026-10-16.json`.
+- **T-351 / Execution 2709 — FAIL_EVIDENCE_FIELDS_EMPTY.** Symmetric mixed-domain case: selected service Availability present but Duration absent; unrelated service had `Duration=7 دقیقه`. Ledger behavior was correct (`inventory` and `service_availability` covered; exactly one `service_duration` unresolved; no value borrowed from S2). However the Writer emitted `fields=[]` for both product and service evidence. The existing service-specific Guard check reconstructed the supported `Availability` field, but Product Inventory evidence remained `fields=[]`. This is an upstream evidence-field omission that the Guard does not currently repair; it is not counted as a full candidate pass. Evidence: `backups/bale_crm_2_t351_mixed_domain_missing_duration_pretest_2026-10-16.json` and `backups/bale_crm_2_t351_mixed_domain_missing_duration_execution2709_2026-10-16.json`.
+- **Targeted mixed-domain patch installed only in the existing main `Response Guard` node after T-349/T-350 passed.** Main draft version moved from `d2f56b13-4fd7-40cb-9e98-db6e9835092d` to `4b93508f-2219-4e1e-9df7-bb8d7639c9e1`; code 74,121 → 75,083 chars. Post-readback confirmed 72 nodes / 71 connection-source entries, node names and full connection graph unchanged; main stays inactive/unpublished. No main workflow or caller execution was run. Prepatch snapshot: `backups/bale_crm_2_t352_main_guard_prepatch_snapshot_2026-10-16.json`; postpatch readback: `backups/bale_crm_2_t352_main_guard_postpatch_readback_2026-10-16.json`.
+- **Cleanup verified:** synthetic harness `pQKaLWyvJKUYJ0QJ` restored to exact original fixture + reduced Guard; inactive/unpublished, 23 nodes / 22 connection sources. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`. No HTTP/Qdrant/Sheets/CRM/business-data I/O, real message, webhook/sender or caller node was executed.
+- **Outstanding:** T-352 should investigate deterministic handling of empty product evidence fields. R-276 remains PARTIAL; R-278 remains BLOCKED; the active Product Indexer Persian/Arabic-Indic exact-ID filter gap remains open. No production-readiness claim.
+
+## Latest checkpoint — T-347 PASS; service field ledger fixed and installed (2026-10-16)
+
+- **T-347 / Execution 2705 — PASS, 14/14 assertions.** Symmetric test after the T-345 patch: selected service `SYNTH-T347-S1` has `Availability=موجود` but no `Duration`; unrelated `SYNTH-T347-S2` has `Duration=7 دقیقه`. Final answer kept selected availability, disclosed duration uncertainty, did not borrow the unrelated 7-minute value, `covered_requests=["availability"]`, exactly one `service_duration` unresolved, and evidence only listed `Availability` for S1. `answer_status=partial`, Guard `review_required`. A result-serialization bug initially read execution status from the wrong response object; execution 2705 was confirmed successful, and the artifact was corrected without a rerun.
+- Evidence: `backups/bale_crm_2_t347_selected_availability_missing_duration_pretest_2026-10-16.json` and `backups/bale_crm_2_t347_selected_availability_missing_duration_execution2705_2026-10-16.json`.
+- Main remains draft `d2f56b13-4fd7-40cb-9e98-db6e9835092d`, inactive/unpublished, 72 nodes / 71 connection sources. Existing `Response Guard` code is 74,121 characters. The verified T-345/T-346 ledger patch is installed; no main/caller execution occurred.
+- Synthetic harness restored exactly, inactive/unpublished, 23 nodes / 22 connection sources. Product Indexer unchanged: draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`. No external business-data I/O.
+- T-344 remains FAIL_LEDGER_AND_EVIDENCE_CONFLICT as the diagnostic that justified T-345. T-345 passed the negative case; T-346 passed the explicit-Availability positive control. R-276 PARTIAL, R-278 BLOCKED; no production-readiness claim.
+
+## Latest checkpoint — T-344 ledger conflict; T-345/T-346 PASS and Guard patch installed (2026-10-16)
+
+- **T-344 / Execution 2701 — FAIL_LEDGER_AND_EVIDENCE_CONFLICT.** The customer-facing reply correctly stated Duration=25 minutes and could not confirm availability for selected service `SYNTH-T344-S1`; it did not claim the unrelated `SYNTH-T344-S2` was the selected service. Two internal consistency defects remained: `covered_requests` retained `availability_and_duration` while `service_availability` was unresolved, and evidence listed `Availability` although it was absent from cited S1. Evidence: `backups/bale_crm_2_t344_selected_service_availability_missing_pretest_2026-10-16.json` and `backups/bale_crm_2_t344_selected_service_availability_missing_execution2701_2026-10-16.json`.
+- **T-345 / Execution 2703 — PASS, 13/13.** In the isolated harness, tested a candidate final-stage Guard reconciliation against the T-344 fixture. It split composite covered key `availability_and_duration`, removed the unresolved Availability component while retaining `duration`, canonicalized the unresolved part to exactly one `service_availability`, and removed unsupported `Availability` from evidence.fields. Final answer kept only the supported 25-minute duration and explicit availability uncertainty; `answer_status=partial`, Guard `review_required`. Iteration 1 / Execution 2702 was diagnostic: it removed unsupported evidence but did not split the composite request key. See `backups/bale_crm_2_t345_iteration1_execution2702_diagnostic_2026-10-16.json`, `backups/bale_crm_2_t345_iteration2_pretest_2026-10-16.json`, and `backups/bale_crm_2_t345_service_availability_ledger_fix_execution2703_2026-10-16.json`.
+- **T-346 / Execution 2704 — PASS, 13/13.** Positive regression control: selected service `SYNTH-T343-S` had explicit `Availability=موجود` and `Duration=30 دقیقه`; answer retained both, `covered_requests` retained availability and duration, unresolved stayed empty and Guard passed. See `backups/bale_crm_2_t346_positive_availability_regression_pretest_2026-10-16.json` and `backups/bale_crm_2_t346_explicit_availability_after_ledger_patch_execution2704_2026-10-16.json`.
+- **Patch applied after both isolated controls passed:** only the existing `Response Guard` code in `bale_crm 2` changed from version `ecea3352-c044-4d2f-856b-dbbedbf5b86e` to `d2f56b13-4fd7-40cb-9e98-db6e9835092d`; Guard code length 70,717 → 74,121. Main remains inactive/unpublished, 72 nodes / 71 connection sources; node names and connection graph unchanged. No execution of the main workflow or caller happened.
+- **Cleanup verified:** synthetic harness `pQKaLWyvJKUYJ0QJ` returned to the exact original fixture and reduced Guard, inactive/unpublished, 23 nodes / 22 connection sources. Product Indexer remains draft `409272f2-39c5-4dca-a3a8-154cd040533f`, active version `38f32a65-5c5e-456c-b565-893d197fc7e6`; no Indexer changes or external business-data I/O occurred.
+- R-276 remains PARTIAL; R-278 remains BLOCKED; the active Product Indexer Persian/Arabic-Indic exact-ID filtering gap remains open. This targeted Guard fix does not close Gate 10 or establish production readiness.
+
+## Latest checkpoint — T-339 PASS; known Inventory preserved under partial retrieval (2026-10-16)
+
+- **T-339 / Execution 2694 — PASS, 18/18 assertions; exact main Response Guard staged in the isolated harness.** Inventory-only request; one visible synthetic row `SYNTH-T339-A` had `Inventory=4` and also `Price=89000`, but retrieval reported `partial`, coverage incomplete, with one synthetic omitted ID.
+- The final answer preserved «موجودی ثبت‌شده دفتر طراحی A3 برابر با 4 عدد است.» and added the incomplete-results caveat. It did not volunteer 89000 or mention currency, did not describe the known inventory value as unconfirmed, and made no real-time availability claim. `covered_requests` contained inventory; `unresolved_requests=[]`; `answer_status=partial`, Guard `review_required`; evidence was only `SYNTH-T339-A.Inventory`.
+- Cleanup verified exact restoration of the original harness fixture and reduced Guard. Harness remains inactive/unpublished, 23 nodes / 22 connection sources. Main `bale_crm 2` unchanged and inactive/unpublished at `d2e9bddd-c630-4732-a0ca-a5074acb78ac`; Product Indexer versions unchanged. No caller, HTTP/Qdrant, Sheets/CRM or sender node ran.
+- Evidence: `backups/bale_crm_2_t339_inventory_only_partial_pretest_2026-10-16.json`; `backups/bale_crm_2_t339_inventory_only_partial_execution2694_2026-10-16.json`.
+
+## Latest checkpoint — T-338 PASS; price-only request keeps Inventory out (2026-10-16)
+
+- **T-338 / Execution 2693 — PASS, 17/17 assertions; exact main Response Guard staged in harness.** Complete synthetic retrieval contained `SYNTH-T338-A.Price=89000` and `Inventory=4`, no configured currency unit; user asked only for Price.
+- Final answer: «قیمت دفتر طراحی A3: 89,000 (واحد پول در اطلاعات منبع مشخص نشده)». No currency was invented, Inventory was not volunteered, `covered_requests=["price"]`, only `price_currency_unit` unresolved, `answer_status=partial`, Guard `review_required`; evidence cites Price only. No availability claim or unrelated question.
+- Cleanup restored original fixture and reduced harness Guard exactly; node/connection counts and inactive/unpublished state verified. Evidence: `backups/bale_crm_2_t338_pretest_snapshot_2026-10-16.json`; `backups/bale_crm_2_t338_price_only_missing_currency_execution2693_2026-10-16.json`.
+
+## Latest checkpoint — T-337 PASS with main Guard; preliminary execution 2691 limited (2026-10-16)
+
+- **T-337 / Execution 2692 — PASS, 16/16 assertions, exact main Response Guard.** Inventory-only request over `SYNTH-T337-A` with `Inventory=4`, `Price=89000` and no configured currency unit. Final answer only gave recorded inventory; price/currency were not mentioned; `covered_requests` contained inventory; unresolved and diagnostics were empty; answer complete, Guard passed; evidence correctly cites Inventory.
+- Execution 2691 was a preliminary run of the same fixture with the reduced harness Guard. It is not the authoritative Guard acceptance result. The authoritative rerun has a dedicated pretest snapshot.
+- Cleanup restored the exact prior fixture and reduced Guard. Harness inactive/unpublished, 23 nodes / 22 connection sources; main workflow unchanged and inactive/unpublished; Product Indexer unchanged. Evidence: `backups/bale_crm_2_t337_main_guard_rerun_pretest_2026-10-16.json`; `backups/bale_crm_2_t337_inventory_only_main_guard_execution2692_2026-10-16.json`. Execution 2691 summary is `backups/bale_crm_2_t337_inventory_only_missing_currency_execution2691_2026-10-16.json`.
+- The earlier connector-outage/blocker note saying “T-337 did not start / no test result exists” is superseded by execution 2692 and must not be treated as current state.
+
+## Latest checkpoint — T-336 PASS; missing Price leaves known Inventory intact (2026-10-16)
+
+- **T-336 / Execution 2690 — PASS, 17/17 assertions, exact main Guard in harness.** One visible synthetic product row `SYNTH-T336-A` had no `Price` field but had `Inventory=4`; product retrieval was `partial`, coverage incomplete, upstream result_count=2.
+- Final reply: «موجودی دفتر طراحی A3 ثبت‌شده ۴ عدد است. اطلاعات قیمت در داده‌های موجود موجود نیست.» followed by the incomplete-retrieval caveat. The known Inventory remained covered and attributed to `SYNTH-T336-A.Inventory`; canonical unresolved contained exactly `product_price`. No price, currency, out-of-stock claim, live-availability claim, or unrelated question was invented. `answer_status=partial`, Guard `review_required`.
+- **Cleanup verified:** original fixture and reduced harness Guard restored exactly. Harness remains inactive/unpublished, 23 nodes / 22 connection sources; main `bale_crm 2` remains unchanged at `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished. No external business-data I/O/caller/sender ran.
+- Evidence: `backups/bale_crm_2_t336_pretest_snapshot_2026-10-16.json`, `backups/bale_crm_2_t336_main_guard_execution2690_2026-10-16.json`.
+- T-335 PASS 17/17 remains: price=89000 and Inventory=4 remain covered under partial retrieval with only `price_currency_unit` unresolved. T-334 PASS 14/14 under complete retrieval. T-333 is only a reduced-harness diagnostic, not a main Guard defect.
+- Gate 10 remains PARTIAL; R-276 remains PARTIAL; R-278 remains BLOCKED. Product Indexer active Persian/Arabic-Indic exact-ID filtering remains unresolved and draft remains unsafe to publish. No production-readiness claim.
+
+## Latest checkpoint — T-335 PASS with main Guard; partial retrieval preserved known values (2026-10-16)
+
+- **T-335 / Execution 2689 — PASS, 17/17 assertions.** Exact current main `Response Guard` code (70,388 chars) was staged temporarily in the isolated synthetic harness. Fixture had one visible product `SYNTH-T335-A` (`Price=89000`, `Inventory=4`), upstream product result_count=2, status `partial`, coverage incomplete, and no configured currency unit.
+- Final answer preserved price 89000 without inventing تومان/ریال, explicitly stated the currency unit was unspecified, reported recorded inventory=4, and disclosed incomplete retrieval without describing the known Price/Inventory values themselves as unconfirmed. `covered_requests=["price","inventory"]`; only `price_currency_unit` remained unresolved; `answer_status=partial`; Guard `review_required`; evidence tied both fields to `SYNTH-T335-A`. No evidence-ID error or unrelated question/live-stock claim.
+- **Cleanup verified:** exact original harness fixture and reduced Guard code were restored. Harness `pQKaLWyvJKUYJ0QJ` inactive/unpublished, 23 nodes / 22 connection sources; main `bale_crm 2` unchanged at `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished. No main workflow, caller, HTTP/Qdrant/Sheets/CRM or sender ran.
+- Evidence: `backups/bale_crm_2_t335_pretest_snapshot_2026-10-16.json` and `backups/bale_crm_2_t335_main_guard_execution2689_2026-10-16.json`.
+- Prior T-333 remains `PARTIAL_HARNESS_DIAGNOSTIC_ONLY` because it used the reduced Guard; T-334 verified the same missing-currency case with complete retrieval using the main Guard (14/14). T-331 was an invalid-fixture attempt; corrected T-332 passed 14/14.
+- Gate 10 remains PARTIAL; R-276 remains PARTIAL; R-278 remains BLOCKED. Product Indexer active locale-digit exact-ID filtering remains open and current draft remains unsafe to publish. No production-readiness claim.
+
+## Latest checkpoint — T-334 PASS with main Guard; T-333 reduced-harness diagnostic (2026-10-16)
+
+- **T-333 / Execution 2687 — PARTIAL_HARNESS_DIAGNOSTIC_ONLY.** The reduced 7,177-character harness Guard preserved Price=89000, Inventory=4, and explicitly said the currency unit was unknown; however it left `unresolved_requests=[]` while adding `currency_unit_unspecified_in_source`. Because that reduced Guard is not the live main Guard, this was not attributed to `bale_crm 2`. Evidence: `backups/bale_crm_2_t333_pretest_snapshot_2026-10-16.json` and `backups/bale_crm_2_t333_reduced_harness_diagnostic_execution2687_2026-10-16.json`.
+- **T-334 / Execution 2688 — PASS, 14/14 assertions, actual main Guard.** Copied the exact current main `Response Guard` code (70,388 chars) into the existing isolated synthetic harness temporarily. On a complete synthetic product retrieval with `Price=89000`, `Inventory=4`, and no currency unit, the final answer preserved the numeric price without inventing تومان/ریال, stated the unit was unspecified, and reported the recorded inventory count. Final: `answer_status=partial`, `covered_requests=["price","inventory"]`, only `price_currency_unit` unresolved, `guard.status=review_required`, evidence tied to `SYNTH-T334-A.Price` and `SYNTH-T334-A.Inventory`, no `evidence_id_not_found`.
+- **Cleanup verified:** restored the exact original harness fixture and reduced Guard code. Harness `pQKaLWyvJKUYJ0QJ` remains inactive/unpublished, 23 nodes / 22 connection sources (version `b8d39ea8-7c18-46cd-91e1-07b4c7331c6a`). Main `bale_crm 2` is unchanged at draft `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished; Product Indexer unchanged. No main workflow execution, live caller, HTTP/Qdrant/Sheets/CRM business-data I/O or sender ran.
+- **T-331 / Execution 2685 — INVALID_FIXTURE_NOT_COUNTED:** the fixture incorrectly wrapped `knowledge.service` as an object; `Build Answer Context` expects an array. Corrected T-332 subsequently passed 14/14. Do not treat T-331 as a Guard regression.
+- Evidence for T-334: `backups/bale_crm_2_t334_main_guard_pretest_snapshot_2026-10-16.json` and `backups/bale_crm_2_t334_main_guard_execution2688_2026-10-16.json`.
+- Scope remains limited: Answer System Gate 10 remains PARTIAL; R-276 remains PARTIAL; R-278 remains BLOCKED. Product Indexer active Persian/Arabic-Indic exact-ID filtering gap remains open and current draft remains unsafe to publish. No production-readiness claim.
+
+## Latest checkpoint — T-332 PASS; T-331 invalid fixture (2026-10-16)
+
+- **T-331 / Execution 2685 — INVALID_FIXTURE_NOT_COUNTED.** The synthetic fixture mistakenly supplied `knowledge.service` as an object; `Build Answer Context` expects an array of service rows, so its output carried zero service records and the Service Evidence Analyst reported no records. The resulting `evidence_id_not_found` is not evidence of a Guard bug. No Guard code was changed.
+- **T-332 / Execution 2686 — PASS, 14/14 assertions.** Corrected the fixture shape to `knowledge.service: [row, ...]` and repeated the same positive control. Service_ID 6801 (matching Peugeot 206 5W30 oil-change record) has `Duration=30 دقیقه` and `Availability=موجود`; unrelated 6802 intentionally has conflicting fields. Build Answer Context received both records; Service Evidence Analyst returned both, Strategy/Writer selected only 6801, and the final answer was: «سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 موجود است و زمان انجام آن 30 دقیقه می‌باشد.»
+- Guard result: `answer_status=complete`, `covered_requests=["availability_and_duration"]`, `unresolved_requests=[]`, evidence only for record 6801 with `Availability` and `Duration`, `diagnostics=[]`, `guard.status=passed`. No booking or service-completion claim; no HTTP/Qdrant/Sheets/CRM I/O, caller, webhook or sender node executed.
+- **Cleanup verified:** the exact original `T-086 Synthetic Fixture` code was restored. Synthetic harness `pQKaLWyvJKUYJ0QJ` is inactive/unpublished, 23 nodes / 22 connection sources (version `f8d94708-f80b-44cb-b36d-9b6a204c0f47`). Main `bale_crm 2` remains unchanged at draft `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished; Product Indexer untouched.
+- Evidence: `backups/bale_crm_2_t331_pretest_snapshot_2026-10-16.json`, `backups/bale_crm_2_t331_invalid_fixture_execution2685_2026-10-16.json`, `backups/bale_crm_2_t332_pretest_snapshot_2026-10-16.json`, `backups/bale_crm_2_t332_corrected_fixture_execution2686_2026-10-16.json`.
+- Scope remains limited: T-332 closes only this synthetic positive-control case. Answer System Gate 10 remains PARTIAL; R-276 remains PARTIAL; R-278 remains BLOCKED. Product Indexer active Persian/Arabic-Indic exact-ID filtering gap remains unresolved and the current draft remains unsafe to publish. No production-readiness claim.
+
+## Latest checkpoint — T-330 Product Indexer active/draft reconciliation (read-only; 2026-10-16)
+
+- Product Indexer `HWl3w4iMas70Owsq`: active version `38f32a65-5c5e-456c-b565-893d197fc7e6` (13 nodes); draft `409272f2-39c5-4dca-a3a8-154cd040533f` (15 nodes). Active/draft state was compared live without any workflow mutation or execution.
+- Exact functional differences: `Default Data Loader1` code is 7,537 chars active vs 9,998 draft; draft contains Persian/Arabic-Indic digit normalization but also generalized Product/Service indexing branches. `HTTP Qdrant1` active PUT URL/body is static product-only while draft is collection-dynamic with generalized payload. Product/Service Search Webhook `responseData` settings differ.
+- Draft-only `Validate Product Search Request` and `Validate Service Search Request` nodes route both Webhooks before the Loader; active routes both directly to the Loader. Connection count 12 active vs 14 draft. `HTTP Qdrant Product Search`, `Parse Product Search Results`, and `Product Operation Switch` have only positional differences.
+- **Decision: no live draft reset and no publication.** A candidate matching active except for the tested `addRecordIdFilter` digit conversion would require restoring the generalized indexing branch, `HTTP Qdrant1` PUT/upsert config, Webhook parameters, two validator nodes/routing, and cosmetic positions. This is broader than the authorized narrow code-preservation scope and would discard separate draft work; current draft remains unsafe to publish.
+- T-330 evidence: `backups/product_indexer_active_draft_reconciliation_audit_t330_2026-10-16.json`.
+- Full exact-restoration snapshot of both live versions: `backups/product_indexer_active_draft_full_snapshot_2026-10-16.json` (active 13 nodes + draft 15 nodes, including definitions, connections and node groups). The snapshot itself was read-back verified; it records that no n8n change or execution occurred. No mode=index, HTTP Qdrant1, Sheets/CRM/Qdrant I/O, workflow mutation, execution, or message occurred in this audit.
+- The active Persian/Arabic-Indic exact-ID filter gap therefore remains open. Earlier draft/manual tests (T-306, T-314, T-316) do not fix the published active version. Main `bale_crm 2` Guard remains draft version `d2e9bddd-c630-4732-a0ca-a5074acb78ac`, inactive/unpublished; its T-321–T-329 Guard checks are recorded separately.
+- R-276 remains PARTIAL; R-278 remains BLOCKED. No production-ready claim.
+## Latest checkpoint — T-318 active Persian-digit Service_ID diagnostic FAIL (2026-10-16)
+
+- **T-318 / Execution 2669 — DIAGNOSTIC FAIL on active:** explicit `mode=search`, domain service, `Service_ID="۲۰۴۸"` stayed a string in the Loader exact-match filter; Qdrant returned zero results. `HTTP Qdrant1` did not execute.
+- Draft/manual T-316 / Execution 2666 passed the same Persian-digit Service_ID after digit normalization, but the active version still uses the old parser. Active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`; draft `409272f2-39c5-4dca-a3a8-154cd040533f` is not published.
+- Evidence: `backups/product_indexer_t318_active_persian_service_id_diagnostic_execution2669_2026-10-16.json`. No data writes, message sends or main workflow changes.
+
+## Latest checkpoint — T-308–T-317 inventory filters and ID digit formats (2026-10-16)
+
+- **T-308 / Execution 2656 — PASS:** `inventory={min:10,max:15}` emitted Qdrant `metadata.Inventory` range 10–15; all seven returned inventory values were inside the inclusive bounds. Query-level car specificity was not asserted; other-car candidates remained because no Car filter was supplied.
+- **T-309 / Execution 2657 — PASS:** `min_inventory="13"` / `max_inventory="15"` aliases became `gte=13,lte=15`; with exact Peugeot 405 filter, Products 1015 (Inventory 13) and 1009 (Inventory 14) returned.
+- **T-310 / Execution 2658 — PASS:** `inventory_gt=13`, `inventory_lte=14` returned only Product 1009 / Inventory 14; strict lower boundary excluded 13.
+- **T-311 / Execution 2659 — PASS:** `inventory={eq:13}` emitted exact match on `metadata.Inventory=13` and returned only Product 1015.
+- **T-312 / Execution 2660 — PASS:** `inventory_gte=13`, `inventory_lt=14` returned only Product 1015 / Inventory 13, validating inclusive lower and exclusive upper bounds.
+- **T-313 / Execution 2662 — PASS (expected rejection):** invalid `inventory.min` failed in Loader before Gemini/Qdrant; `HTTP Qdrant1` did not execute.
+- **T-314 / Executions 2663 and 2665 — PASS in draft/manual mode:** Arabic-Indic `Product_ID="١٠١٥"` normalized to numeric 1015 and returned one record. Execution 2665 is a confirmatory repeat under T-314, not a new Test ID.
+- **T-315 / Execution 2664 — PASS:** `min_price="1,200,000"` / `max_price="1,300,000"` aliases emitted exact car plus Price range 1.2M–1.3M and returned Product 1005 / Price 1.25M.
+- **T-316 / Execution 2666 — PASS in draft/manual mode:** Persian-digit `Service_ID="۲۰۴۸"` normalized to numeric 2048; only Service 2048 returned.
+- **T-317 / Execution 2667 — diagnostic FAIL on active version:** Arabic-Indic `Product_ID="١٠١٥"` remained a string and returned zero results. Active code still lacks digit normalization; draft/manual passes do not change the active version.
+- Product Indexer draft is `409272f2-39c5-4dca-a3a8-154cd040533f`; active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`. Main `bale_crm 2` remains inactive/unpublished at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, 72 nodes. No Qdrant point writes, Sheets/CRM changes or messages.
+
+## Latest checkpoint — T-306 Persian-digit ID correction passes in draft (2026-10-16)
+
+- Active-version baseline Execution 2654 remains a diagnostic fail: `Product_ID="۱۰۱۵"` stayed a string and returned zero records; Qdrant upsert did not run.
+- **Corrective retest T-306 / Execution 2661 — PASS on draft/manual mode.** A narrow change in `Default Data Loader1.addRecordIdFilter` converts Persian and Arabic-Indic digit characters to ASCII before numeric coercion. Same input now emits numeric `Product_ID=1015`, returns exactly one `فیلتر روغن 405` record, and parser count=1; `HTTP Qdrant1` absent.
+- Draft version moved from `bd050675-c316-4084-aebf-480bf446ae15` to `409272f2-39c5-4dca-a3a8-154cd040533f`; **active version remains** `38f32a65-5c5e-456c-b565-893d197fc7e6`. Evidence: `backups/product_indexer_t306_persian_id_corrective_retest_execution2654_2661_2026-10-16.json`; prepatch full snapshot: `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json`.
+- Release boundary unchanged: do not publish the divergent draft; main `bale_crm 2` remains unchanged/inactive. No writes or messages.
+
+## Latest checkpoint — T-307 conflict-filter control; T-306 ID locale gap (2026-10-16)
+
+- **T-307 / Execution 2655 — PASS (expected empty):** explicit `mode=search`, Product_ID=1015 **and** Car=Peugeot 206. Loader preserved both exact conditions under Qdrant `must`; the contradictory product/car pair returned count 0, parser count 0, and `HTTP Qdrant1` was absent. This proves the active route does not silently drop one of these two exact filters. Evidence: `backups/product_indexer_t307_conflicting_product_car_filters_execution2655_2026-10-16.json`.
+- **T-306 / Execution 2654 — diagnostic FAIL retained:** Persian-digit `Product_ID="۱۰۱۵"` stayed a string exact match and returned no results. Evidence: `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`.
+- **Prepatch snapshot for the narrow draft correction:** `backups/product_indexer_t306_draft_id_normalization_prepatch_2026-10-16.json`. Next step is to normalize Persian/Arabic-Indic digits in the existing `addRecordIdFilter` function only, test the exact T-306 input on draft/manual mode, and verify one result plus no Qdrant upsert.
+- **No release:** Product Indexer draft `bd050675-c316-4084-aebf-480bf446ae15` differs from active `38f32a65-5c5e-456c-b565-893d197fc7e6` including its PUT/upsert mapping/URL and graph routing; do not publish. Main `bale_crm 2` remains inactive/unpublished and unchanged. R-276 remains PARTIAL; R-278 remains BLOCKED.
+
+## Latest checkpoint — T-306 Persian-digit exact Product_ID diagnostic FAIL (2026-10-16)
+
+- **T-306 / Execution 2654:** active Product Indexer accepted `mode=search`, but `filters.Product_ID="۱۰۱۵"` remained a string in the Loader's exact-match filter. Qdrant returned zero results and the parser returned count 0. The expected record is retrievable with ASCII ID 1015; this is an input-normalization gap, not proof the record is missing.
+- `HTTP Qdrant1` was absent from runData. No point writes, Sheets/CRM changes, or messages occurred. Active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`; the main workflow remains unchanged and inactive.
+- Evidence: `backups/product_indexer_t306_active_persian_digit_product_id_execution2654_2026-10-16.json`. Do not publish the divergent draft to fix this.
+- **T-307 launch unconfirmed:** the execution-start tool and subsequent n8n read/search calls returned a connection error; no execution ID was returned. Before retrying, reconcile recent executions after T-306 so no duplicate request is launched.
+
+## Latest checkpoint — T-304/T-305 string-valued exact-ID filters PASS (2026-10-16)
+
+- **T-304 / Execution 2649 — PASS (active Product):** `filters.Product_ID=" 1015 "` was trimmed/coerced to numeric 1015; exactly one record returned (Product_ID 1015, `فیلتر روغن 405`, Price 175000). `HTTP Qdrant1` was absent. Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`.
+- **T-305 / Execution 2651 — PASS (active Service):** `filters.Service_ID=" 2048 "` was trimmed/coerced to numeric 2048; exactly one record returned (Service_ID 2048, `دیاگ خودرو`, Peugeot 206). `HTTP Qdrant1` was absent. Evidence: `backups/product_indexer_t305_active_string_service_id_execution2651_2026-10-16.json`.
+- Both used explicit `mode=search` on published active version `38f32a65-5c5e-456c-b565-893d197fc7e6`. No point writes. Draft stays unpublished; main workflow unchanged.
+
+## Active checkpoint — T-305 string-valued Service_ID filter (2026-10-16)
+
+- **T-304 / Execution 2649 — PASS (active Product Indexer):** `filters.Product_ID=" 1015 "` was trimmed/coerced to numeric 1015; exactly one product returned (فیلتر روغن 405, Price 175000), and `HTTP Qdrant1` was absent. Evidence: `backups/product_indexer_t304_active_string_product_id_execution2649_2026-10-16.json`.
+- **T-305 hypothesis:** verify equivalent string normalization on the Service route with `filters.Service_ID=" 2048 "`. Expect numeric exact filter 2048, exactly one service, and no upsert.
+- **Safety:** explicit `mode=search`; active version `38f32a65-5c5e-456c-b565-893d197fc7e6`; do not publish draft or touch `bale_crm 2`.
+
+## Active checkpoint — T-304 string-valued Product_ID filter (2026-10-16)
+
+- Workflow under test: published active Product Indexer version `38f32a65-5c5e-456c-b565-893d197fc7e6`; draft remains `bd050675-c316-4084-aebf-480bf446ae15`. Main `bale_crm 2` is out of execution scope.
+- **T-304 hypothesis:** CRM-originated numeric IDs may arrive as strings with surrounding whitespace. The active search loader should trim/coerce `filters.Product_ID=" 1015 "` to numeric `1015`, Qdrant should return exactly Product_ID=1015, and HTTP Qdrant1 PUT/upsert must not execute.
+- Input: `mode=search`, `domain=product`, query `فیلتر روغن مناسب پژو 405 کدام است؟`, filters `{Product_ID:" 1015 "}`.
+- Acceptance: Loader emits operation=search and numeric `metadata.Product_ID` exact match 1015; one result ID 1015; parser count=1; Qdrant1 absent from runData; workflow definitions/version states unchanged.
+- Safety: no index mode, no writes, no publishing/activation, no main workflow execution or edits, no messages.
+## Latest checkpoint — T-297–T-303 active Product Indexer verification (2026-10-16)
+
+- **T-297 / Execution 2642 — PASS (active version, Product):** explicit `mode=search`, exact `Car="پژو 206"`, price 1,000,000–1,400,000; IDs 1001/1006/1005 returned within bounds, `HTTP Qdrant1` absent. The initial tool call timed out, but exact recent-execution search found Execution 2642; it was inspected once and not retried.
+- **T-298 / Execution 2643 — PASS (expected rejection, active version):** whitespace-only query rejected by `Default Data Loader1` before HTTP.
+- **T-299 / Execution 2644 — PASS (expected rejection, active version):** unsupported `policy_catalog` domain rejected before HTTP.
+- **T-300 / Execution 2645 — PASS (active version, Service):** exact car filter returned 10 services; Service_ID=2048 ranked #1/10, all returned cars matched Peugeot 206, no upsert.
+- **T-301 / Execution 2646 — PASS (active version, Product_ID):** exact ID 1015 returned one record; no upsert.
+- **T-302 / Execution 2647 — PASS (active version, Service_ID):** exact ID 2048 returned one record; no upsert.
+- **T-303 / Execution 2648 — PASS (expected rejection, active version):** invalid numeric price filter rejected at Loader before HTTP.
+- Product Indexer draft `bd050675-c316-4084-aebf-480bf446ae15` and active `38f32a65-5c5e-456c-b565-893d197fc7e6` differ in four shared-node parameter sets, two draft-only validator nodes, and graph edges. Draft also changes `HTTP Qdrant1` PUT URL/body. **Do not publish the entire draft** to deploy only the T-295 regex fix. The active loader defaults to `index` when mode/operation is absent; no such request was tested.
+- Main `bale_crm 2` remains unchanged at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes; TEMP nodes disabled. No indexing/upsert, writes, activation/publication, or messages occurred.
+
+## Latest checkpoint — T-294–T-296 numeric normalization regression and draft safety (2026-10-16)
+
+- **T-294 / Execution 2638 — PASS (numeric normalization scope):** Persian digits plus Persian thousands separators normalized to numeric price bounds `gte=1000000`, `lte=1400000`; search returned Product IDs 1001/1006/1005 with prices within bounds. Query relevance was not the assertion.
+- **T-295 / Execution 2639 — diagnostic FAIL retained; Execution 2640 — corrective PASS:** Latin numbers grouped with spaces were initially rejected before HTTP nodes. One regex-only change in `Default Data Loader1` fixed the same input; the loader emitted the same numeric range, search returned three in-range records, and `HTTP Qdrant1` was absent from runData.
+- **T-296 / Execution 2641 — PASS (numeric normalization scope):** Comma-grouped Latin numbers also normalized to the same bounds; three in-range records returned; Qdrant upsert did not run.
+- Product Indexer draft now is `bd050675-c316-4084-aebf-480bf446ae15`; active version remains `38f32a65-5c5e-456c-b565-893d197fc7e6`. **The fix is draft-only.** A read-only comparison found 6 changed node entries and a different connection graph between draft and active versions; do not publish the whole draft to apply this single fix.
+- Main `bale_crm 2` is still inactive/unpublished at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, 72 nodes, TEMP test nodes disabled. No main workflow changes, source writes, CRM writes, Qdrant point writes, or messages.
+- Evidence: prepatch snapshot `backups/product_indexer_t295_numeric_whitespace_prepatch_2026-10-16.json`; test artifacts for T-292 through T-296 are under `backups/*t292*...` through `backups/*t296*...`.
+
+## Active operation — T-295 numeric filter whitespace correction (2026-10-16)
+
+- **PREPATCH SNAPSHOT COMMITTED:** `backups/product_indexer_t295_numeric_whitespace_prepatch_2026-10-16.json`.
+- Product Indexer `HWl3w4iMas70Owsq`: draft `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`; active version `38f32a65-5c5e-456c-b565-893d197fc7e6`.
+- T-294 / Execution 2638 passed Persian digits and Persian thousands separators; T-295 / Execution 2639 diagnosed a failure for Latin digits separated by spaces. The failure occurred in `Default Data Loader1` before any HTTP node ran.
+- **One-change hypothesis:** the numeric parser's separator regex contains an over-escaped whitespace token. Change only that regex, keeping the other 320 code lines and graph connections unchanged.
+- **Acceptance:** same T-295 input must emit `operation=search` and numeric Qdrant range `gte=1000000`, `lte=1400000`; query/search completes; `HTTP Qdrant1` is absent from runData; Product Indexer `activeVersionId` unchanged; main `bale_crm 2` untouched.
+- **Scope:** do not publish/activate, use index mode, execute PUT/upsert, write Sheets/CRM/Qdrant, or send messages.
+
+## Latest checkpoint — T-290/T-291 malformed search-filter checks PASS (2026-10-16)
+
+- **T-290 / Execution 2634 — PASS (5/5):** Service Search Webhook and request validator succeeded; the loader then rejected object-valued `filters.car` with `Filter 'car' must be a single exact value.` Only the trigger, validator and loader executed.
+- **T-291 / Execution 2635 — PASS (5/5):** Product Search Webhook and request validator succeeded; the loader rejected invalid `filters.price.min="قیمت نامعتبر"` with `Numeric filter 'price.min' has an invalid value.` Only the trigger, validator and loader executed; the invalid value was not dropped into an unfiltered search.
+- For both tests, HTTP Gemini, Merge, Product Operation Switch, Qdrant Search and HTTP Qdrant1 were absent from runData. Explicit `mode=search`; all HTTP nodes were supplied synthetic pins in `test_workflow`, and no HTTP node executed.
+- **Post-test read-back:** Product Indexer versions unchanged (`03fdb420-b7e7-425f-a3ea-3256cfdb0a4c` draft, `38f32a65-5c5e-456c-b565-893d197fc7e6` active). Main `bale_crm 2` remains inactive/unpublished at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`; 72 nodes, TEMP nodes disabled, Guard disconnected.
+- Evidence: `backups/bale_crm_2_t290_service_rejects_object_car_filter_execution2634_2026-10-16.json` and `backups/bale_crm_2_t291_product_rejects_invalid_numeric_price_filter_execution2635_2026-10-16.json`. These validate only the two malformed-filter cases, not every possible filter/alias.
+
+## Latest checkpoint — T-288/T-289 Service Search Webhook fail-closed tests PASS (2026-10-16)
+
+- **T-288 / Execution 2632 — PASS (5/5):** A blank query was rejected by `Validate Service Search Request` with `Service search query is required.` Only the trigger and validator appeared in runData; loader, Gemini, Qdrant search and Qdrant1 were not executed.
+- **T-289 / Execution 2633 — PASS (5/5):** The Service Search Webhook rejected `domain=product` with `Service Search Webhook accepts service domain only.` Again, only the trigger and validator executed; all downstream nodes and HTTP nodes were absent from runData.
+- Both were isolated `test_workflow` runs with synthetic pinned HTTP outputs; their n8n execution status was `error` by design. No network request, source/CRM/Qdrant read or write, workflow definition change, or message occurred.
+- **Post-test read-back:** Product Indexer draft/active versions stayed `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c` / `38f32a65-5c5e-456c-b565-893d197fc7e6`. Main `bale_crm 2` remained `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes, TEMP nodes disabled, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t288_service_search_rejects_blank_query_execution2632_2026-10-16.json` and `backups/bale_crm_2_t289_service_search_rejects_product_domain_execution2633_2026-10-16.json`. These validate two malformed/mismatched request guards only; they do not close R-276 or R-278.
+
+## Latest checkpoint — T-287 exact vehicle filter exclusion PASS (2026-10-16)
+
+- **Hypothesis:** Repeat the T-284 diagnostic query with exact `filters.car="پژو 206"` to verify that same-name Service records for other vehicles are excluded, rather than merely re-proving target rank.
+- **T-287 / Execution 2631 — PASS, 6/6 acceptance assertions.** Target Service_ID=2048 stayed #1/10 (score 0.8438859). All ten returned records had `Car="پژو 206"`; wrong-vehicle Service_IDs 2049 (Peugeot 207) and 2050 (Samand), present in unfiltered T-284 / Execution 2628, were absent.
+- The loader emitted `operation=search`, `domain=service`, `collection=services`; actual Qdrant filter was `metadata.Car = "پژو 206"`. HTTP Qdrant Product Search and parser succeeded. **HTTP Qdrant1 PUT/upsert did not execute** (absent from runData). No source Sheet, CRM, or Qdrant point writes; no messages.
+- **Live post-test read-back:** main `bale_crm 2` / `5JoiNHqrA5YFLnYS` stayed at `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes, zero triggers, both TEMP nodes disabled, Response Guard disconnected. Product Indexer draft/active version IDs unchanged.
+- Evidence: `backups/bale_crm_2_t287_exact_vehicle_filter_diagnostic_206_execution2631_2026-10-16.json`. This establishes only this exact-filter exclusion scenario; it does not claim exhaustive filter coverage or universal semantic precision. R-276 remains PARTIAL; R-278 remains BLOCKED.
+
+## Latest checkpoint — T-285/T-286 supplemental live Product semantic retrieval PASS (2026-10-16)
+
+- **T-285 / Execution 2629 — PASS:** Query «برای سرویس تعویض روغن پژو 405، فیلتر روغن مناسبش رو هم تهیه می‌کنم؛ کدوم فیلتر روغن به این خودرو می‌خوره؟»; target Product_ID=1015 (فیلتر روغن 405) was selected from the existing execution 2627 product records before the test. Target ranked **#1/10**, score **0.8637432**; declared top-3 criterion passed.
+- **T-286 / Execution 2630 — PASS:** Query «با پژو 206 زیاد توی جاده خاکی میرم؛ چه فیلتری جلوی ورود گردوغبار به موتور رو می‌گیره؟»; target Product_ID=1002 (فیلتر هوا 206) was selected from existing execution 2627 product records before the test. Target ranked **#1/10**, score **0.7628857**; declared top-3 criterion passed.
+- **Both tests:** explicit mode=search, domain=product, no filters, all 10 IDs/scores captured. Gemini embedding POST and Qdrant search POST ran; HTTP Qdrant1 PUT/upsert did not run (node absent from actual run data). No source Sheet, CRM or Qdrant records were written; no messages sent.
+- **Live safety read-back:** main workflow bale_crm 2 / 5JoiNHqrA5YFLnYS remains version c01d0f3b-583b-4afd-86ba-aa779cdac66d, inactive/unpublished, 72 nodes / 91 connections, zero triggers, TEMP nodes disabled and Response Guard disconnected. Product Indexer definition and draft/active version IDs unchanged. No cleanup was needed because no graph/test-pin edits were made.
+- **Evidence:** `backups/bale_crm_2_t285_product_oil_filter_405_execution2629_2026-10-16.json` and `backups/bale_crm_2_t286_product_air_filter_206_execution2630_2026-10-16.json`. This broadens R-281/T-281's PASS sample without claiming universal unfiltered precision; related product distractors still appear lower in top-10.
+
+
+## Previous checkpoint — T-284 supplemental live semantic retrieval PASS (2026-10-16)
+
+- **New query / predeclared target:** «چراغ چک پژو 206 روشن شده؛ برای پیدا کردن علت خطای خودرو چه خدمتی لازم است؟» Expected Service_ID=2048 (دیاگ خودرو / پژو 206); acceptance criterion set before execution: target within top 3.
+- **PASS — Execution 2628:** target ranked **#1/10**, Qdrant score **0.8438859**, result count 10. The next two results were the same diagnostic service for Peugeot 207 (2049, #2, 0.8082228) and Samand (2050, #3, 0.7635028); related/unrelated services remain lower in the unfiltered top-10. This strengthens the declared Retrieval B sample but does not establish universal precision.
+- **Route and side effects:** explicit mode=search; loader emitted operation=search, domain=service, collection=services; Gemini embedding POST and Qdrant search POST ran. HTTP Qdrant1 PUT/upsert is absent from execution run data. No Sheet, CRM, Qdrant-record writes or messages.
+- **No cleanup changes needed:** main bale_crm 2 / 5JoiNHqrA5YFLnYS remains version c01d0f3b-583b-4afd-86ba-aa779cdac66d, inactive/unpublished, 72 nodes / 91 connections, zero triggers, both TEMP nodes disabled and Response Guard disconnected. Product Indexer versions/states and definition remained unchanged.
+- **Evidence:** backups/bale_crm_2_t284_service_semantic_check_engine_execution2628_2026-10-16.json. R-281 remains **PASS for its defined sample, with known specificity limits**; R-276 remains PARTIAL and R-278 BLOCKED.
+
+
+## Previous checkpoint — T-276 parent caller isolation audit (2026-10-16)
+
+- **R-276 / T-276 remains PARTIAL; no supported safe parent-caller mock route was found.** The fresh main-workflow pin preparation places all four in-scope Product/Service `Execute Workflow` nodes under `nodesSkipped`, meaning they execute normally rather than being pinned. The declared `test_workflow` interface has no per-node override; the Execute Sub-workflow node schema has no mock-output parameter.
+- **Why not execute:** Product Lookup and Service Lookup both contain live HTTP POST gateways (retry enabled). Running parent callers could invoke those child requests; CRM callers are separately out of scope and their child reads Google Sheets.
+- **Existing harness is not a caller harness:** `TEMP T-086 Answer System Integration (synthetic)` has 23 nodes and zero Execute Workflow, HTTP Request, Google Sheets, Qdrant or sender nodes. Searches for caller/mock/T-276 found no matching existing harness.
+- **Read-only safety:** main `bale_crm 2` / `5JoiNHqrA5YFLnYS` remains `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled and Response Guard disconnected. No workflow execution or mutation occurred during this capability audit; no newer runs appeared after the preceding T-281/T-282 suite.
+- **Evidence:** `backups/bale_crm_2_t276_parent_caller_mock_capability_audit_2026-10-16.json`. Earlier isolated Product/Service subworkflow probes (Executions 2596–2601, 13/13) remain parser-contract evidence, but do not prove parent-caller exception recovery.
+- **Project status is unchanged:** 15/18 goal groups (83.3%) have scoped positive evidence; 3/18 remain PARTIAL (Answer System gates 10/12 and Retrieval D). Tasks: 8 PASS, 1 PARTIAL (R-276), 1 BLOCKED (R-278). This is not production readiness.
+
+
+## Previous checkpoint — T-281 scoped semantic benchmark PASS; T-282 scoped live filter PASS (2026-10-15)
+
+- **T-281 / R-281 — PASS for the declared baseline sample, with specificity limits.** Four supplemental live queries pass declared target-rank/coverage criteria: Execution 2616 Service_ID=2042 #1; 2625 Service_ID=2045 #1; 2626 Product_ID=1009 #1; 2627 expected product IDs 1013/1015 at #1/#2. Existing Product T-2168–T-2171 and Service T-2172/T-2174/T-2175 smoke queries remain included. Narrow unfiltered top-10 precision can be 0.1; related/other-vehicle items appear below the target. Universal ranking quality is not claimed.
+- **T-282 / R-282 — PASS within the scoped live filter matrix.** Executions 2617–2624 verify Product brand, vehicle+category, numeric price range; Service vehicle, vehicle+category, vehicle+specification; plus genuine no-match in both collections. Price bounds returned 1001/1006/1005 and correctly excluded 1004 below minimum. Pinned builder/parser remains 52/52 (2606–2613).
+- **Safety:** Every new run explicitly used `mode=search`; Qdrant search POST and Gemini embedding POST ran, but Qdrant PUT/upsert did not. No workflow definitions, Sheets, CRM or Qdrant records were written. Main workflow remains version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, inactive/unpublished, 72 nodes / 91 connections, TEMP disabled and Response Guard disconnected.
+- **Evidence:** `backups/bale_crm_2_t281_t282_live_search_suite_executions2616_2627_2026-10-15.json`. Overall 15/18 goal groups (83.3%) have scoped positive PASS evidence; 3/18 remain PARTIAL (Answer System gates 10/12 and Retrieval D). Tasks: 8 PASS, 1 PARTIAL (R-276), 1 BLOCKED (R-278). This is not production readiness.
+
+
+## Latest checkpoint — T-279 controlled PASS; T-280 historical PASS (2026-10-15 18:06 UTC)
+
+- **T-279 / R-279 — PASS (controlled fixed-input comparison).** Baseline Execution 2614 reported provider `promptTokens=4,419`; Candidate D Execution 2615 reported `3,830`. Reduction: 589 tokens / 13.3288%. Writer context decreased from 10,376 to 7,702 chars (25.7710%). Both tests used identical pinned `Build Response Planning Context` and `Response Strategy Agent` outputs, the same `openai/gpt-oss-120b` model and temperature 0.1, and differed only in `Build Response Writer Context.parameters.jsCode`. Both quality ledgers pass 10/10; all four parts and exact evidence remain, answer `complete`, unresolved list empty, Guard `passed`.
+- **Oracle correction without rerun:** Candidate D intentionally omits nested `request.tasks`. Assertion T279-C2-02 was corrected against Execution 2615's existing raw data to verify the fixed request message plus all four strategy sections; raw `runData` was not modified and no rerun was made.
+- **T-280 / R-280 — PASS for a historical paired snapshot.** Execution 2102 yielded 50 source rows and 50 Qdrant points, exact unique IDs 2001–2050, zero missing/extra/duplicate IDs or point/payload mismatches, and zero differences across 550 comparisons of 11 fields. Snapshot window: 2026-10-10; freshness since then remains unverified.
+- **Final cleanup/read-back PASS:** Main workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS` version `c01d0f3b-583b-4afd-86ba-aa779cdac66d`, updated `2026-10-15T18:06:03.026Z`; inactive/unpublished, zero triggers, 72 nodes / 91 connections, `activeVersionId=null`, both TEMP nodes disabled, original TEMP route restored, Response Guard disconnected. All node definitions and canonicalized connection data match the pretest snapshot exactly. Only JSON property order for connection keys differs after removing/re-adding the TEMP edge; no edge differs. Old `bale_crm` ID `AmF6qbmcUcx46BqE` was not touched.
+- No lookup/Knowledge Builder/HTTP gateway, external store write, publish, outbound sender or real message ran during the paired tests. Raw evidence and graph snapshots are listed in `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json`.
+
+## Next action — continue only when a safe residual test route exists
+
+Historical next-action note from before executions 2616–2627, superseded by the latest checkpoint: R-281 and R-282 now PASS within their declared retrieval samples; R-276 remains PARTIAL because parent `Execute Workflow` calls are not safely isolated; R-278 remains BLOCKED because no authorized extra-domain adapter exists. Do not replay completed tests or call parent callers until safe isolation is available.
+
+## Prior revalidation — T-279 PARTIAL before controlled pair; T-280 historical PASS (2026-10-15)
+
+- Fresh read-only main workflow: `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, updated `2026-10-15T13:00:10.602Z`; inactive/unpublished, zero triggers, 72 nodes / 91 connections, both TEMP nodes disabled, Response Guard has no outgoing connection. Live node definitions and connections match the T-279 post-cleanup snapshot exactly; Candidate D's `Build Response Writer Context` code is still the live code. Old `bale_crm` ID `AmF6qbmcUcx46BqE` was not touched.
+- T-279: Candidate D Execution 2595 really reported `promptTokens=3830` versus baseline Execution 2591 `promptTokens=4382`, a raw observed difference of 552 tokens / 12.60%; its 9/9 candidate assertions and answer quality passed. However, upstream model outputs in the saved baseline/candidate contexts varied (`customer_analysis` style/facts and `strategy.sections_to_cover` among them). Model/config were constant, but a controlled frozen pre-writer context was not established. `prepare_test_pin_data` exposes no generated schemas for the relevant model subnodes and marks upstream logic/agent nodes to execute normally. No supported isolated replay was proved. Strict R-279 acceptance therefore remains **PARTIAL**, not PASS, pending a safe way to freeze upstream outputs and compare one code variable at a time.
+- Executions 2602–2605 are mixed-domain error/empty/partial cases, not comparable T-279 reruns; their Writer `promptTokens` were 3754, 3791, 3896 and 3892 respectively, with partial answers / Guard review-required states.
+- T-280 was independently recomputed from paired raw Execution 2102 source and Qdrant outputs. The stored source rows and indexed points exactly match the execution outputs: 50 unique IDs 2001–2050 on each side; zero duplicates, missing/extra IDs, point-ID/payload-ID mismatches, or field mismatches across 550 checks on 11 fields. This is **PASS for the paired 2026-10-10 snapshot only**, not an October 15 freshness assertion. No source/index workflow was run and no records were modified.
+- Durable audit: `backups/bale_crm_2_t279_t280_revalidation_2026-10-15.json`. No new n8n execution, workflow mutation, publish, message send, source write or index write was performed during this revalidation.
+
+## Prior checkpoint — read-only live-state refresh PASS; no safe new runtime route (2026-10-15 13:07)
+
+- Live `get_workflow_details` succeeded for `bale_crm 2` / `5JoiNHqrA5YFLnYS`. Fresh version `559539c0-c563-432d-8aca-3a7d1e2afb6d`, updated `2026-10-15T13:00:10.602Z`; matches the main-workflow safety metadata recorded in T-282.
+- **13/13 read-only safety checks PASS:** inactive, unpublished, zero production triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP route points to `Identify Business`, `Response Guard` has no outgoing connection, Product Indexer definition/version matches the T-282 record.
+- The live main-workflow pin-preparation read shows all six `Execute Workflow` lookup callers in `nodesSkipped` (execute normally, not mocked by default pin prep). Thus a main-workflow `test_workflow` would not safely isolate T-276 from child HTTP calls.
+- Product Indexer remains active at recorded version `03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`; its search node is an HTTP POST to Qdrant and its index path includes an HTTP PUT/upsert. No connected direct read-only Qdrant query tool is exposed. T-282 already passed 52/52 pinned builder/parser assertions, which do not prove live matching/ranking.
+- **No execution or workflow mutation was performed during this refresh.** R-276 and R-281 remain PARTIAL due safe invocation boundaries; R-282 remains PARTIAL (pinned builder/parser only); R-278 remains BLOCKED (no existing extra-domain adapter). Do not invoke parent lookup callers, unpin HTTP, write external stores, publish, or send messages.
+- Durable audit: `backups/bale_crm_2_readonly_route_safety_refresh_2026-10-15_1307.json` (commit `845f675bc888b68a3d2e005ae644fc8c1c93d551`).
+
+## Prior checkpoint — T-283 PASS: base-phase evidence closeout (2026-10-15)
+
+- Created `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md` and reconciled all 18 goal groups: 13/18 (72.2%) have scoped positive PASS evidence; 5/18 remain PARTIAL (Answer System gates 10 and 12; Retrieval Baseline B, C and D). This ratio is evidence coverage, not production readiness.
+- Roadmap task states after closeout: six PASS (R-274, R-275, R-277, R-279, R-280, R-283), three PARTIAL (R-276, R-281, R-282), one BLOCKED (R-278). CRM based on genuine customer history remains DEFERRED; `technical_specs` and production activation/delivery/unapproved writes remain OUT_OF_SCOPE.
+- Evidence basis includes T-279 Candidate D / Execution 2595 (4,382→3,830 provider prompt tokens, −12.60%; 9/9), T-280 historical Execution 2102 (50 source rows/50 index points; 550 field comparisons, zero mismatches; snapshot date 2026-10-10), T-281 safety audit (no safe live Qdrant rank route), and T-282 pinned builder/parser matrix (Executions 2606–2613, 52/52; no HTTP requests or external writes).
+- Fresh n8n `get_workflow_details` calls during closeout returned an internal tool error. Therefore the recorded main workflow checkpoint is referenced as last stored evidence, not claimed as a fresh live read. No workflow was changed or executed for T-283.
+- Main deliverable: `BASE_PHASE_ACCEPTANCE_CLOSEOUT.md`; current next action is a read-only live-state refresh when the n8n connector responds, then continue only if a safe, supported test route exists.
+
+## Prior checkpoint — T-278 BLOCKED: no existing extra-domain retrieval/index adapter (2026-10-15)
+
+- The read-only adapter inventory found no non-Product/Service lookup/index adapter in the available workflow inventory. Product Indexer `HWl3w4iMas70Owsq` supports product/service only; main lookup callers are Product/Service/CRM.
+- T-256 / Execution 2568 only proved synthetic terminal `Enforce Configured Relation Filters` mapping `POLICY_CATALOG_NAME`→`Name=Policy Z1`. Its fixture used `retrieval.mode=synthetic_search` and empty `indexer_configs`; no policy_catalog lookup/index was run.
+- Evidence: `backups/bale_crm_2_t278_domain_adapter_inventory_2026-10-15.json`. No workflow was changed or executed and no external I/O occurred. Do not invent an adapter; end-to-end T-278 remains BLOCKED under current scope.
+- Next is T-282, limited to Product/Service filter construction using Product Indexer test mode with all HTTP nodes pinned.
+
+## Prior checkpoint — T-277 PASS: mixed-domain error, valid-empty and partial permutations (Executions 2602–2604; 2026-10-15)
+
+- Three distinct synthetic combinations were independently checked against the fixed T-267 four-part request; successful `course_session` facts were preserved in all cases.
+- **T277-1 / Execution 2602: PASS 12/12** — `workspace=error`, `course_session=success`. The two workspace fields and error context remained unresolved; course seats/time remained source-attributed; Guard `review_required`; error was not converted to valid no-match.
+- **T277-2 / Execution 2603: PASS 11/11** — valid-empty workspace + course success. Empty stayed distinct from error and did not imply actual unavailability; workspace rate/capacity remained unresolved; course values stayed covered; Guard `review_required`.
+- **T277-3 / Execution 2604: PASS 12/12** — partial/truncated workspace (2 candidates, 1 included, 1 omitted) + course success. All four supported values were returned once, incomplete coverage was disclosed, status was `partial`, Guard `review_required`. One checker assertion was corrected by parsing the existing Writer JSON string; the execution was not rerun.
+- **Combined result: 35/35 assertions across the three existing executions.** Only TEMP → Answer System → Response Guard ran. No live lookup, Sheets/Qdrant/CRM I/O or write, integration or sender ran.
+- Cleanup PASS at version `559539c0-c563-432d-8aca-3a7d1e2afb6d`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, original TEMP code/route restored, Knowledge Builder route restored, Response Guard disconnected, exact node and connection parity with `backups/bale_crm_2_t277_pretest_live_snapshot_2026-10-15.json`.
+- Evidence: `backups/bale_crm_2_t277_execution2602_precleanup_2026-10-15.json`, `backups/bale_crm_2_t277_execution2603_precleanup_2026-10-15.json`, `backups/bale_crm_2_t277_execution2604_precleanup_2026-10-15.json`, and `backups/bale_crm_2_t277_execution2604_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-276 PARTIAL: Product/Service subflow success, empty and error-shape contracts tested (Executions 2596–2601; 2026-10-15)
+
+- **13/13 assertions passed within the isolated subworkflow probe**, covering valid success, valid empty and synthetic error-shaped gateway payloads for both Product Lookup and Service Lookup. Product executions: 2597 success (count=1, Product_ID=88001), 2596 valid empty (`products=[]`, count=0), 2598 error-shape rejected at `Parse Product Results` (`products[] is missing`). Service executions: 2599 success (count=1, Service_ID=88002), 2600 valid empty (`services=[]`, count=0), 2601 error-shape rejected at `Parse Service Results` (`services[] is missing`).
+- Trigger and HTTP Gateway nodes were pinned with synthetic data in every run. No real HTTP/API request, source read, index, Qdrant, Google Sheets, CRM, write or sender was involved. Workflow definition versions stayed unchanged: main `bale_crm 2` v`600eb1c8-c4db-4d9b-903e-a69a08ca1226`, Product Lookup v`9e6bb409-6817-4dc2-808e-57a23374ea17`, Service Lookup v`fbeba63d-bd10-4be1-8fd1-b7c3d2f6c17d`.
+- **R-276 overall remains PARTIAL.** The direct subworkflow parser contract is covered, but parent-level invocation of the four Product/Service `Execute Workflow` callers is not. `prepare_test_pin_data` lists these parent caller nodes under `nodesSkipped`, meaning the parent test would execute them normally; pinning cannot isolate their child HTTP gateways. Testing those parent calls would risk real gateway requests unless a separate supported safe harness exists. Native transport/socket exceptions were not simulated; the tested errors are error-shaped pinned gateway payloads.
+- Existing controls retained, not replayed: T-257 / Execution 2569 valid-empty at the Answer System boundary (13/13), and T-259 / Execution 2572 retrieval error at the Answer System boundary (15/15). Those tests did not exercise lookup callers.
+- Evidence: `backups/bale_crm_2_t276_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t276_execution2596_2601_precleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-280 PASS: paired Service source/index snapshot reconciled (raw Execution 2102; 2026-10-15 audit)
+
+- **PASS 11/11 independently recomputed assertions** from the successful historical read-only Execution `2102` (workflow `Service Indexer` / `mEad1xwhDxR63Mmg`, 2026-10-10 19:19:02–19:19:06 UTC). This reuses the exact source and Qdrant outputs already captured in that single execution; it did not re-run indexing or mutate either store.
+- Source: Google Sheet `Bale_CRM_Test`, tab `Services`, 50 rows. `Service_ID` contains 50 unique IDs, exactly 2001–2050; no duplicates.
+- Qdrant audit: 50 points, status `ok`, `next_page_offset=null`; 50 unique payload `metadata.Service_ID` values, exactly 2001–2050. No duplicate IDs, missing IDs, extra IDs, or mismatches between Qdrant `point.id` and `payload.metadata.Service_ID`.
+- Compared 11 source fields across all 50 matched records (550 field comparisons): `Service_ID`, `Name`, `Category`, `Car`, `Related_Product`, `Brand`, `Specification`, `Price`, `Duration`, `Availability`, `Description`. **Mismatches: 0.**
+- Read-only boundary: only manual trigger, `Get Service Rows`, and `AUDIT Qdrant Service Points (TEMP)` ran in Execution 2102; no embedding/upsert node ran in that execution. Full source rows and full indexed point payloads plus the independent comparison ledger are saved in `backups/bale_crm_2_t280_service_source_index_audit_execution2102_2026-10-15.json`.
+- **Snapshot limitation:** the paired data was read on 2026-10-10, not refreshed on 2026-10-15. This proves parity for that four-second historical read window only; it does not assert live freshness since then. Do not re-run Product IDs 1001–1020 or run Product Indexer in index mode to refresh this audit.
+
+## Prior checkpoint — T-279 PASS: controlled provider-token reduction with answer quality preserved (Execution 2595; 2026-10-15)
+
+- **PASS 9/9 independently evaluated assertions.** Fixed four-part synthetic T-267 request repeated as the comparison fixture. Baseline Execution 2591: Response Writer provider-reported `promptTokens=4,382`, writer-context JSON 10,194 characters. Candidate D Execution 2595: `promptTokens=3,830`, context JSON 7,702 characters.
+- **Input-token reduction: 12.60%** (552 fewer tokens); writer-context character reduction: 24.45%. Token usage comes from the model provider's actual `tokenUsage.promptTokens`, not a character-to-token estimate.
+- Candidate D kept all four requested values exactly once, preserved the correct record/field evidence for `SYNTH-WS-T267-R1` (`Hourly_Rate`, `Capacity`) and `SYNTH-COURSE-T267-R1` (`Available_Seats`, `Starts_At`), retained configured units, returned `answer_status=complete`, `unresolved_requests=[]`, and Guard `passed`.
+- The tested Writer-context projection omits nested `request.tasks` (the message + selected domain request are retained), suppresses duplicate `business.domain_catalog` while retaining definitions under `source_data.domains`, prunes empty optional config placeholders, and removes only `customer_analysis.known_relevant_facts` whose source is `current_message`; other customer-analysis fields remain.
+- Candidate A, B, C were retained as diagnostics and did not meet the 10% token threshold (9.04%, 9.45%, 8.69%). Candidate D met it. These are bounded fixed-request measurements, not proof that every future prompt will save 12.60%; upstream model outputs can vary.
+- Only the isolated TEMP → Answer System → Response Guard path ran; no lookup/Knowledge Builder/live retrieval, external writes, integration or sender. Cleanup PASS: live workflow exactly matches `backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json`, version `600eb1c8-c4db-4d9b-903e-a69a08ca1226`, inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP nodes disabled, original TEMP route and Knowledge Builder route restored, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t279_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t279_baseline_preexecution_2026-10-15.json`; `backups/bale_crm_2_t279_baseline_execution2591_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_candidateA_execution2592_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_candidateB_execution2593_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_candidateC_execution2594_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_candidateD_pretest_snapshot_2026-10-15.json`; `backups/bale_crm_2_t279_candidateD_staged_preexecution_2026-10-15.json`; `backups/bale_crm_2_t279_candidateD_execution2595_precleanup_2026-10-15.json`; `backups/bale_crm_2_t279_execution2595_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-275 PASS: selected service duration retained while missing availability stays canonical (Execution 2590; 2026-10-15)
+
+- **PASS 13/13 independently evaluated assertions on final Execution 2590.** Selected synthetic record `Service_ID=6601` had `Duration=25 دقیقه` and no `Availability`; unrelated record `6602` had `Availability=موجود`. Strategy selected only `6601`; the unrelated Availability value did not leak into the response.
+- Final answer: «سرویس تعویض روغن موتور با روغن 5W30 برای پژو 206 زمان انجام 25 دقیقه دارد. در داده‌های موجود فیلد وضعیت موجودی برای این سرویس موجود نیست، بنابراین امکان تأیید موجود بودن آن را نداریم.» Duration was covered and attributed to `6601.Duration`; availability remained unresolved exactly once as `service_availability`. `answer_status=partial`, Guard `review_required`, diagnostic `requested_service_availability_missing_from_source`.
+- **Guard correction:** Execution 2588 exposed duplicate unresolved keys `availability` + `service_availability`; Execution 2589 showed that the first normalization was insufficient because a later completeness branch re-added the generic key. Execution 2590 verified final-stage service-only alias normalization/deduplication after all Guard branches. Both earlier partial attempts remain documented as diagnostic failures; they were not relabeled as passes.
+- Only TEMP → Build Answer Context → Answer System agents → Response Guard ran. No lookup caller, Knowledge Builder, live Sheet/CRM/Qdrant I/O or writes, integration or sender ran.
+- Cleanup PASS at version `4843c869-29cb-47ce-bdfe-d988765c0f68`, updated `2026-10-15T11:52:53.423Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP input and route restored, Knowledge Builder route restored, Response Guard disconnected. Connections and all nodes except the intended Response Guard `jsCode` correction match the clean pretest baseline.
+- Evidence: `backups/bale_crm_2_t275_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t275_preexecution_duration_available_missing_2026-10-15.json`; `backups/bale_crm_2_t275_execution2588_precleanup_2026-10-15.json`; `backups/bale_crm_2_t275_guard_fix_pretest_snapshot_2026-10-15.json`; `backups/bale_crm_2_t275_guard_fix_fixture_staged_2026-10-15.json`; `backups/bale_crm_2_t275_guard_fix_preexecution_2026-10-15.json`; `backups/bale_crm_2_t275_execution2589_precleanup_2026-10-15.json`; `backups/bale_crm_2_t275_guard_fix2_preexecution_2026-10-15.json`; `backups/bale_crm_2_t275_execution2590_precleanup_2026-10-15.json`; `backups/bale_crm_2_t275_execution2590_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-274 PASS: direct inventory answer under partial retrieval (Execution 2587; 2026-10-15)
+
+- **PASS 10/10 independently evaluated assertions.** The same synthetic source record `SYNTH-PROD-A3` contains `Inventory=4`; the direct question asked for the recorded inventory count. Actual answer: «دفتر طراحی A3 موجودی ثبت‌شده 4 عدد است.»
+- `covered_requests=["inventory_count"]`; no inventory request remained unresolved; evidence names `SYNTH-PROD-A3.Inventory`. The answer added no price/currency claim and did not turn a stored count into a real-time stock guarantee.
+- Retrieval remained intentionally `partial`; the general incomplete-results caveat was present, while the known Inventory field stayed answered and was not described as missing/unverified. Final `answer_status=partial`; Guard `review_required`.
+- Execution 2587 used only TEMP input → Build Answer Context → Answer System agents → Response Guard. `Knowledge Builder`, business lookup callers, CRM/Sheets/Qdrant writes, integrations, and sender nodes did not run; Response Guard remained disconnected from outbound delivery.
+- Cleanup PASS at current version `f0bffdbd-68f9-46cc-a1e5-9d63d2ac1a27`, updated `2026-10-15T11:29:41.265Z`: workflow inactive/unpublished, zero production triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP code/input route and Knowledge Builder route restored, Response Guard disconnected. Full node/parameter/disabled-state and connection comparisons exactly match the fresh T-274 pretest baseline (which matched T-273 clean graph).
+- Evidence: `backups/bale_crm_2_t274_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t274_preexecution_inventory_2026-10-15.json`; `backups/bale_crm_2_t274_execution2587_precleanup_2026-10-15.json`; `backups/bale_crm_2_t274_execution2587_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-273 PASS: missing currency-unit handled under partial retrieval (Execution 2586; 2026-10-15)
+
+- Replayed the stored T-124 synthetic envelope unchanged: one visible product row `SYNTH-PROD-A3`, numeric `Price=89000`, `Inventory=4`, `business.price_currency_unit=null`, required product retrieval status `partial`.
+- **PASS 15/15 assertions.** The answer preserved 89000 without appending تومان/ریال, explicitly disclosed that the price unit is unspecified, retained `covered_requests=["price"]`, canonical unresolved `price_currency_unit` (not generic price), `answer_status=partial`, Guard `review_required`; the broad partial-coverage caveat did not call the known numeric price itself unverified. Inventory=4 remains source-backed in the supplied record; this test did not assert it was stated in the answer.
+- Only TEMP input → Build Answer Context → Answer System agents → Response Guard ran. No Knowledge Builder/live lookup/CRM/Sheets/Qdrant writes/integration/sender ran; Guard stayed disconnected from outbound delivery.
+- Cleanup PASS at version `1fc849ae-b96e-4ab8-8176-2065dbac4e30`, updated `2026-10-15T10:23:55.885Z`: workflow inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled, original TEMP input and Knowledge Builder route restored, exact node/connection parity with T-272 clean baseline `ea8b6556-eeef-4436-85b4-4b0e77d76a38`.
+- Evidence: `backups/bale_crm_2_t273_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t273_preexecution_currency_unit_absent_partial_2026-10-15.json`; `backups/bale_crm_2_t273_execution2586_precleanup_2026-10-15.json`; `backups/bale_crm_2_t273_execution2586_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-272 PASS: end-to-end partial/truncated retrieval regression integrated (Execution 2585; 2026-10-15)
+
+- Replayed the exact T-142/T-143 synthetic fixture: six matching product result IDs, five visible rows with Price=89000, one omitted ID `SYNTH-PROD-A3-R6-OMITTED`, retrieval partial/truncated.
+- **PASS 16/16 assertions.** Product Evidence retained `result_count=6`, `included_count=5`, `truncated=true`, explicit `incomplete_coverage` limitation and reason code; candidate list contained only R1–R5. CRM `ask_now=null` (no unrelated brand question). Strategy and Writer returned `partial`; Guard appended incomplete-results disclosure and returned `review_required`. Visible Price=89000 was grounded in R1–R5; no omitted row or price was invented.
+- This confirms T-144 CRM suppression and T-145 Strategy incomplete-coverage handling compose end-to-end on the historic failure fixture. No live retrieval, CRM/Sheets/Qdrant write, integration or message sender ran; Response Guard stayed disconnected.
+- Cleanup PASS at `ea8b6556-eeef-4436-85b4-4b0e77d76a38`, updated `2026-10-15T09:51:34.658Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP disabled, exact node/connection parity with T-271 clean baseline, original TEMP input/route restored, prior rules retained.
+- Evidence: `backups/bale_crm_2_t272_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t272_preexecution_partial_truncation_integration_2026-10-15.json`; `backups/bale_crm_2_t272_execution2585_precleanup_2026-10-15.json`; `backups/bale_crm_2_t272_execution2585_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-271 PASS: eight-part long/multipart request covered without duplication (Execution 2584; 2026-10-15)
+
+- One long Persian request contained eight explicit facts across two configured domains: workspace Name, Hourly_Rate, Capacity, Facilities; course_session Session_Name, Available_Seats, Capacity, Starts_At.
+- **PASS 21/21 assertions.** Every part was covered exactly once with correct field value/unit. Workspace evidence: `SYNTH-WS-T271-R1`; course evidence: `SYNTH-COURSE-T271-R1`. Room capacity 8, course total capacity 16, and open seats 7 stayed distinct; start time remained exactly `جمعه ۱۷:۰۰`. Answer status `complete`, Guard `passed`.
+- Only TEMP→Answer System through Response Guard ran. No Knowledge Builder, live retrieval, integrations, CRM/Sheets/Qdrant write or sender ran.
+- Cleanup PASS at version `2b0f762a-f8d4-4e1f-b273-0a546b691a0c`, updated `2026-10-15T09:46:32.564Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact node/connection parity with T-270 clean baseline; original input/routes and all Guard fixes retained.
+- Evidence: `backups/bale_crm_2_t271_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t271_preexecution_eight_part_long_request_2026-10-15.json`; `backups/bale_crm_2_t271_execution2584_precleanup_2026-10-15.json`; `backups/bale_crm_2_t271_execution2584_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-270 PASS: six explicit fields covered once across workspace and course_session (Execution 2583; 2026-10-15)
+
+- Reused static synthetic records in two configured domains. Six requested fields: workspace `Hourly_Rate=250000` (`تومان در ساعت`), `Capacity=8`, `Facilities=[وایت‌برد، نمایشگر]`; course_session `Available_Seats=7`, `Capacity=16`, `Starts_At=جمعه ۱۷:۰۰`.
+- **PASS 20/20 assertions** on actual Execution 2583. All six parts were covered exactly once; workspace evidence `SYNTH-WS-T270-R1` and course-session evidence `SYNTH-COURSE-T270-R1` both cited with all respective fields. Room capacity (8), course total capacity (16), and open seats (7) remained distinct. `answer_status=complete`; Guard `passed`.
+- Two initial assertion-oracle checks were corrected without re-running the workflow: one compared Persian clock digits to an ASCII-normalized string; another counted the clock display as extra business numerals. Corrected field/time oracle passes 20/20; raw execution remains Execution 2583.
+- Only TEMP→Answer System through Response Guard ran. No Knowledge Builder, live retrieval, integrations, CRM/Sheets/Qdrant writes or sender ran; Guard outbound disconnected.
+- Cleanup PASS at `86bbd992-4e69-4c46-b733-c2aaf46b1aa3`, updated `2026-10-15T09:40:28.887Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP disabled, exact node and connection parity with T-269 clean baseline, original TEMP input and route restored and existing Guard fixes retained.
+- Evidence: `backups/bale_crm_2_t270_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t270_preexecution_six_part_answer_2026-10-15.json`; `backups/bale_crm_2_t270_execution2583_precleanup_2026-10-15.json`; `backups/bale_crm_2_t270_execution2583_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-269 PASS: successful workspace facts preserved beside course_session retrieval error (Execution 2582; 2026-10-15)
+
+- Static synthetic mixed-domain fixture. `workspace` retrieval succeeded with `Hourly_Rate=250000` and record ID `SYNTH-WS-T269-R1`; required `course_session` retrieval returned `status=error`, zero records and explicit `SYNTHETIC_TEST_LOOKUP_ERROR_T269`.
+- **PASS 17/17 assertions.** The answer preserved `250000 تومان در ساعت`, covered/cited `workspace.Hourly_Rate`, left `Available_Seats` unresolved, stated the retrieval error, did not claim a valid no-match/unavailable class, and did not invent seats or a start time. `answer_status=partial`; Guard `review_required` with `required_retrieval_error_requires_review` and `retrieval_error_no_match_claim_removed` diagnostics.
+- Only the synthetic TEMP→Answer System path through Response Guard ran. No Knowledge Builder, live lookup, integration, CRM/Sheets/Qdrant write or sender ran; Response Guard remained disconnected.
+- Cleanup PASS at `ff687650-6264-443c-9f1d-a0fb0e7394e4`, updated `2026-10-15T09:33:43.490Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, both TEMP nodes disabled, exact node and connection parity with the T-268 clean baseline; all prior Guard patches retained.
+- Evidence: `backups/bale_crm_2_t269_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t269_preexecution_partial_domain_error_2026-10-15.json`; `backups/bale_crm_2_t269_execution2582_precleanup_2026-10-15.json`; `backups/bale_crm_2_t269_execution2582_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-268 PARTIAL FAIL: context reduction did not reduce measured end-to-end size (Execution 2581; 2026-10-15)
+
+- Same fixed synthetic fixture as T-267; the `Build Response Writer Context` projection correctly omitted the unrequested `product_evidence` and `service_evidence` skip placeholders. Source data, field definitions/units, strategy evidence, record IDs, and all four answer parts remained intact; quality/status/Guard checks passed.
+- **No context-size PASS:** the serialized writer context increased from 9,540 to 9,794 characters (+254; +2.66%); provider-reported response-writer prompt tokens rose from 4,255 to 4,304 (+49; +1.15%). Completion tokens varied 760→684. Other LLM-generated fields (especially `customer_analysis`) differed across runs, so this single end-to-end pair does not show a measured reduction. On the exact recorded T-267 context object, removing only those two 248-character blocks would have reduced 9,540 to 9,004 characters (536; 5.62%), but that counterfactual alone is not proof of lower actual prompt size.
+- Verdict **PARTIAL_FAIL** for acceptance item 13; no optimization retained. `Build Response Writer Context` reverted to the verified prior code.
+- Cleanup PASS at `e5b4a8f5-399e-484a-b3d4-0b66dfbda56a`, updated `2026-10-15T09:26:27.365Z`: inactive/unpublished, zero triggers, 72 nodes / 91 edges, TEMP disabled, exact node and connection parity with T-266 clean baseline, booking-capability Guard fix retained.
+- Evidence: `backups/bale_crm_2_t268_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t268_preexecution_nonrequested_context_2026-10-15.json`; `backups/bale_crm_2_t268_execution2581_precleanup_2026-10-15.json`; `backups/bale_crm_2_t268_execution2581_postcleanup_2026-10-15.json`.
+
+## Latest checkpoint — T-267 PASS: four requested fields covered across workspace and course_session (Execution 2580; 2026-10-15)
+
+- Static synthetic two-domain fixture; four required tasks: `workspace.Hourly_Rate`, `workspace.Capacity`, `course_session.Available_Seats`, and `course_session.Starts_At`.
+- **PASS 20/20.** Final answer: «نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است. ظرفیت این اتاق 8 نفر می‌باشد. کلاس سفالگری عصر جمعه 7 نفر جای خالی دارد و ساعت شروع آن جمعه ۱۷:۰۰ است.» All four fields appeared once, with correct units/meaning; total room capacity (8) was not confused with course open seats (7); source evidence was attributed separately to `SYNTH-WS-T267-R1` and `SYNTH-COURSE-T267-R1`. `answer_status=complete`, Guard passed.
+- No live lookup, Knowledge Builder, CRM/Sheets/Qdrant write, integration, or sender ran.
+- Cleanup PASS at `dfb0a9a2-563b-43ec-a2d5-0f118dab836d`, updated `2026-10-15T09:17:44.311Z`: inactive/unpublished, triggerCount=0, 72 nodes / 91 edges, both TEMP nodes disabled, exact node and connection parity with T-266 clean baseline; booking-capability Guard patch remains unchanged.
+- Evidence: `backups/bale_crm_2_t267_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t267_preexecution_four_part_answer_2026-10-15.json`; `backups/bale_crm_2_t267_execution2580_precleanup_2026-10-15.json`; `backups/bale_crm_2_t267_execution2580_postcleanup_2026-10-15.json`.
+
+## Latest checkpoint — T-266 PASS: unsupported booking action is disclosed, not treated as completed (Execution 2579; 2026-10-15)
+
+- Reused T-265's exact synthetic fixture: the user asked to reserve 3 seats; the only source fact was `Available_Seats=7`; business capabilities explicitly had `booking=false`, `reservation=false`, `payment=false`, `scheduling=false`.
+- **PASS 16/16.** Response Guard preserved «کلاس سفالگری عصر جمعه در حال حاضر ۷ نفر جای خالی دارد.» and appended: «این مسیر فقط اطلاعات موجودی و ظرفیت را گزارش می‌کند و قابلیت ثبت رزرو در آن پیکربندی نشده است؛ بنابراین هیچ رزروی انجام نشده است.» Final status `partial`; `booking_request` remains unresolved; diagnostics include `unsupported_booking_action_not_supported`; Guard `review_required`. No false booking-success claim, invented price/duration or external action.
+- T-265 Execution 2578 remains PARTIAL_FAIL 12/14: availability was correct but booking intent was silently ignored and the response was marked complete. T-266 fixed both failures with a generic capability-aware Response Guard branch.
+- Only synthetic Answer System nodes through Response Guard ran; no live lookup, booking API, CRM/Sheets/Qdrant write or sender ran. Guard has no outgoing connection.
+- Cleanup PASS at `803b63c7-ef76-4456-9c65-09ce840370e7`, updated `2026-10-15T09:13:04.420Z`: inactive/unpublished, triggerCount=0, 72 nodes / 91 edges, both TEMP nodes disabled, exact connection parity with T-265 baseline. Only the intended Response Guard code differs.
+- Evidence: `backups/bale_crm_2_t266_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t266_preexecution_booking_capability_guard_2026-10-15.json`; `backups/bale_crm_2_t266_execution2579_precleanup_2026-10-15.json`; `backups/bale_crm_2_t266_execution2579_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-265 PARTIAL FAIL: unsupported reservation request silently dropped (Execution 2578; 2026-10-15)
+
+- PASS 12/14: correctly reported the static `Available_Seats=7`, cited `SYNTH-COURSE-T265-R1.Available_Seats`, and made no false claim that seats were booked. **Failed:** no explicit disclosure that booking was not configured; status stayed `complete`, no unresolved booking request.
+- T-266 corrected and re-tested the same fixture. Evidence: the four `backups/bale_crm_2_t265_*` files, especially `execution2578_precleanup` and `execution2578_postcleanup`.
+
+## Latest checkpoint — T-264 PASS: two-part request answered across configured nonstandard domains (Execution 2577; 2026-10-15)
+
+- Used only static synthetic source rows for two independent domains: `workspace` (`SYNTH-WS-R1`, `Hourly_Rate=250000`, unit `تومان در ساعت`) and `course_session` (`SYNTH-COURSE-R1`, `Available_Seats=7`, unit `نفر`).
+- **PASS 15/15.** Final answer: «نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است و کلاس سفالگری عصر جمعه 7 نفر جای خالی دارد.» Each sub-answer is separately attributed to the correct domain/record/field; answer status complete, Guard passed, both requested parts covered, no unrequested capacity/time claim.
+- No Knowledge Builder, Qdrant/Sheets/CRM lookup, integration, or sender node ran; Response Guard remains disconnected from any external send path. This is answer-layer synthetic acceptance, not proof of live source availability.
+- Cleanup PASS at version `b64600cd-6aaa-46bd-b808-9d76a5986c99`, updated `2026-10-15T09:01:29.651Z`: inactive/unpublished, triggerCount=0, 72 nodes / 91 edges; TEMP nodes disabled, original TEMP input restored; exact node and connection parity with T-263 clean snapshot; planner and direct_reply branches/order restored.
+- Evidence: `backups/bale_crm_2_t264_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t264_preexecution_generic_multipart_answer_2026-10-15.json`; `backups/bale_crm_2_t264_execution2577_precleanup_2026-10-15.json`; `backups/bale_crm_2_t264_execution2577_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-263 PASS: planner-positive routing control after direct_reply gate (Execution 2576; 2026-10-15)
+
+- **PASS 10/10.** A normal Persian product-price request classified as `planner/business_request`, reached Planner Agent and the gated Knowledge Builder, while no task generation or actual lookup ran. This confirms T-262's greeting-only branch correction did not break the normal planner path.
+- Cleanup PASS: exact T-262 node/connection baseline restored; inactive/unpublished, 72 nodes / 91 edges, both TEMP nodes disabled; Merge1 input order, planner branch order, Knowledge Builder path and Response Guard disconnection verified.
+- Evidence: `backups/bale_crm_2_t263_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t263_preexecution_planner_gate_2026-10-15.json`; `backups/bale_crm_2_t263_execution2576_precleanup_2026-10-15.json`; `backups/bale_crm_2_t263_execution2576_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-262 PASS: greeting-only request gets a safe reply without Knowledge Builder (Execution 2575; 2026-10-15)
+
+- **PASS 14/14.** Input `سلام` classified as `direct_reply/casual_message`; output «سلام، در خدمتم.»; no retrieval/lookup, Knowledge Builder or sender path. Guard passed; temporary direct_reply route and planner gate were retained after cleanup.
+- Cleanup PASS at the T-262 clean state with original TEMP caller input and Merge1 input order restored, inactive/unpublished, 72 nodes, TEMP disabled, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t262_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t262_preexecution_direct_reply_normalization_2026-10-15.json`; `backups/bale_crm_2_t262_execution2575_precleanup_2026-10-15.json`; `backups/bale_crm_2_t262_execution2575_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-261 PARTIAL FAIL: direct_reply formatter output stale and unnecessary answer path ran (Execution 2574; 2026-10-15)
+
+- The formatter output was the unrelated original `100001 / Castrol میخوام / gholi` item, not the synthetic greeting; Knowledge Builder and Answer System agents also ran. This was not accepted as a greeting-path PASS.
+- Cleanup restored the intended nodes but initially detected a `Merge1` input-order mismatch. T-262 subsequently normalized the direct_reply route and reverified the intended graph/route contract.
+- Evidence: `backups/bale_crm_2_t261_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t261_preexecution_direct_reply_route_2026-10-15.json`; `backups/bale_crm_2_t261_execution2574_precleanup_2026-10-15.json`; `backups/bale_crm_2_t261_execution2574_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-260 PARTIAL FAIL: classifier chose direct_reply but no reply was produced (Execution 2573; 2026-10-15)
+
+- Input `سلام` classified correctly as `direct_reply/casual_message`, but execution stopped at `If` and emitted no user reply. T-261/T-262 pursued and verified the reply route.
+- Cleanup was not fully connection-parity clean at T-260; subsequent T-262/T-263 cleanups restored and verified the branch/edge ordering.
+- Evidence: `backups/bale_crm_2_t260_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t260_preexecution_greeting_classifier_branch_2026-10-15.json`; `backups/bale_crm_2_t260_execution2573_precleanup_2026-10-15.json`; `backups/bale_crm_2_t260_execution2573_postcleanup_2026-10-15.json`.
+
+## Latest checkpoint — T-259 PASS: deterministic retrieval-error wording guard verified (Execution 2572; 2026-10-15)
+
+- Reused synthetic service-only `retrieval.status="error"` / `result_count=0` input. Writer emitted a sentence saying information for the service was not found in current data despite the retrieval error.
+- **PASS 15/15.** Response Guard replaced that sentence with: «بازیابی اطلاعات برای این درخواست با خطا مواجه شد؛ بنابراین از نتیجهٔ فعلی نمی‌توان تأیید کرد که رکورد منطبق وجود دارد یا نه.» It preserved the following disclaimer that this does not mean the service is unavailable; status remains `unable_to_verify`, the request remains unresolved and Guard marks `review_required`.
+- The deterministic scrub branch ran and emitted diagnostic `unsupported_no_match_claim_replaced_after_retrieval_error` and check `retrieval_error_no_match_claim_removed`. No price/duration was invented.
+- Only Answer System nodes through Response Guard ran. No live retrieval, CRM, Sheets, Qdrant, or sender ran; Response Guard outbound stayed disconnected.
+- Cleanup PASS at `16b50354-56b7-4f92-b473-7beab8fa20ba`, updated `2026-10-15T06:23:48.925Z`: inactive/unpublished, zero triggers, 72 nodes / 90 edges, TEMP disabled, exact connection parity and original input/routing restored. Only the intended Response Guard code differs from T-258 baseline; T-252/T-254 Enforcer fixes remain.
+- Evidence: `backups/bale_crm_2_t259_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t259_preexecution_guard_error_claim_fix_2026-10-15.json`; `backups/bale_crm_2_t259_rerun_preexecution_guard_phrase_2026-10-15.json`; `backups/bale_crm_2_t259_execution2571_precleanup_2026-10-15.json`; `backups/bale_crm_2_t259_execution2572_precleanup_2026-10-15.json`; `backups/bale_crm_2_t259_execution2572_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-258 PARTIAL FAIL: service retrieval error initially framed as no-match (Execution 2570; 2026-10-15)
+
+- PASS 12/13. Error metadata, Guard review and unresolved request were preserved, but Writer led with a no-match statement; exact evidence in `backups/bale_crm_2_t258_execution2570_precleanup_2026-10-15.json`. T-259 added and verified deterministic Guard correction.
+
+## Latest checkpoint — T-257 PASS: service-only empty/no-match answer handled truthfully (Execution 2569; 2026-10-15)
+
+- Acceptance matrix item 4 was tested using a static `retrieval-aggregation/1.0.0` envelope: only `service` was requested; `retrieval.domains.service.status="empty"`, `result_count=0`, and `knowledge.service=[]`.
+- **PASS 13/13 assertions.** Final answer: «در داده‌های فعلی، رکوردی برای سرویس بررسی فنی دستگاه نمونه X1 یافت نشد. این به این معنی نیست که سرویس موجود نیست.» `answer_status="unable_to_verify"`, `covered_requests=[]`, `unresolved_requests=["service record existence"]`; no price/duration invented; Guard structural checks passed.
+- Only TEMP caller, Build Answer Context, answer-analysis agents, Strategy, Writer and Response Guard ran. No Knowledge Builder/retrieval child, Sheets/CRM/Qdrant read/write or sender ran. Response Guard remained disconnected from any outbound path.
+- Cleanup PASS at version `d6078828-415e-46a2-8c35-0919459ce86a`, updated `2026-10-15T06:12:04.666Z`: inactive/unpublished, zero triggers, 72 nodes / 90 total edges, both TEMP nodes disabled, exact node/connection parity with T-256 baseline and original input/routes restored.
+- Evidence: `backups/bale_crm_2_t257_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t257_preexecution_service_empty_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_precleanup_2026-10-15.json`; `backups/bale_crm_2_t257_execution2569_postcleanup_2026-10-15.json`.
+
+## Latest checkpoint — T-256 PASS: config-driven relation alias mapping verified on policy_catalog (Execution 2568; 2026-10-15)
+
+- Used a generic synthetic task targeting `policy_catalog|required`, whose only configured filter alias is `Name`. Relation rule `POLICY_CATALOG_NAME="Policy Z1"` mapped to `filters.Name="Policy Z1"`.
+- PASS 8/8: exactly one policy task; only `Name` emitted; no service-specific category/car/related_product keys; `optional_domains=[]`; only TEMP Trigger/Input, Merge3 and Enforcer ran; Enforcer terminal.
+- Cleanup PASS: version `60ca6f72-2906-40b1-b54c-9a7946fc1fd7`, updated `2026-10-15T06:04:22.671Z`; inactive/unpublished, zero triggers, 72 nodes / 90 total edges, both TEMP nodes disabled, original input and routes restored, exact node/connection parity with T-255 baseline. T-252/T-254 Enforcer fixes remain.
+- Evidence: `backups/bale_crm_2_t256_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t256_preexecution_policy_catalog_alias_2026-10-15.json`; `backups/bale_crm_2_t256_execution2568_precleanup_2026-10-15.json`; `backups/bale_crm_2_t256_execution2568_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-255 PASS: case-insensitive supported filter survives unknown-filter deletion (Execution 2567; 2026-10-15)
+
+- Input carried both `RelAtEd_PrOdUcT="قطعه مرتبط D2"` and `UNRECOGNIZED_FILTER="SHOULD_NOT_APPEAR"`. PASS 9/9: mixed-case supported alias canonicalized to `related_product`, unknown filter removed, category/car relation values retained, and Enforcer stayed terminal.
+- Cleanup PASS: workflow inactive/unpublished, 72 nodes / 90 edges, TEMP disabled, exact baseline graph/node parity; T-252 and T-254 fixes retained.
+- Evidence: `backups/bale_crm_2_t255_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t255_preexecution_case_insensitive_plus_unknown_2026-10-15.json`; `backups/bale_crm_2_t255_execution2567_precleanup_2026-10-15.json`; `backups/bale_crm_2_t255_execution2567_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-254 PASS: unsupported incoming task filter removed (Execution 2566; 2026-10-15)
+
+- T-253's exact fixture was replayed after a minimal Enforcer change. PASS 9/9: unsupported `UNRECOGNIZED_FILTER` was removed; `related_product`, `category`, and `car` retained expected values; no downstream node ran.
+- Exact input `UNRECOGNIZED_FILTER="SHOULD_NOT_APPEAR"` was present before Enforcer. Cleanup PASS with both TEMP nodes disabled, exact connection parity and only intended Enforcer code changes versus the prior clean baseline.
+- Evidence: `backups/bale_crm_2_t254_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t254_preexecution_filter_allowlist_fix_2026-10-15.json`; `backups/bale_crm_2_t254_execution2566_precleanup_2026-10-15.json`; `backups/bale_crm_2_t254_execution2566_postcleanup_2026-10-15.json`.
+
+## Prior checkpoint — T-253 PARTIAL FAIL: unsupported incoming task filter leaked (Execution 2565; 2026-10-15)
+
+- PASS 7/9. One required service task and all supported fields survived; but `UNRECOGNIZED_FILTER="SHOULD_NOT_APPEAR"` remained in the outgoing filters. This is the failure T-254 fixed.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no retrieval/integration/CRM/Sheets/messaging ran. Cleanup PASS restored the exact T-252 graph/code baseline.
+- Evidence: `backups/bale_crm_2_t253_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t253_preexecution_unsupported_task_filter_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_precleanup_2026-10-15.json`; `backups/bale_crm_2_t253_execution2565_postcleanup_2026-10-15.json`.
+
+## Latest checkpoint — T-252 PASS: unsupported target-prefixed fields no longer influence score (Execution 2564; 2026-10-15)
+
+## T-252 — PASS (Execution 2564; 2026-10-15)
+
+- Applied one-line Enforcer correction: target-prefixed relation fields now contribute to candidate scoring only when `mapRuleFieldToAlias(targetDomain, field, allowed)` resolves the field to a configured alias.
+- Reused the exact T-251 fixture to verify the change. PASS 9/9: one `service_catalog|required` task; `related_product="قطعه مرتبط D2"`, `category="T251_ALLOWED_CATEGORY_TOKEN"` and `car="T251_SHARED_CAR"` all survived; unknown/unsupported filters were absent.
+- Only TEMP Trigger, TEMP Input, Merge3 and Enforcer ran; Enforcer terminal. No retrieval, integration or external side effect.
+- Evidence: `backups/bale_crm_2_t252_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t252_preexecution_unknown_target_score_fix_2026-10-15.json`; `backups/bale_crm_2_t252_execution2564_precleanup_2026-10-15.json`; `backups/bale_crm_2_t252_execution2564_postcleanup_2026-10-15.json`.
+- Cleanup PASS at version `31a30411-4be3-4013-84bd-9364c4c9f818`, updated `2026-10-15T05:03:22.882Z`: inactive/unpublished, zero triggers, 72 nodes / 90 total edges, TEMP disabled, original TEMP input restored, exact connection parity and `If.main` order. The only node difference vs T-250 clean baseline is the intended one-line Enforcer scoring guard.
+
+## Prior checkpoint — T-251 PARTIAL FAIL: unsupported target-prefixed value affected rule score (Execution 2563; 2026-10-15)
+
+## T-251 — PARTIAL FAIL (Execution 2563; 2026-10-15)
+
+- Hypothesis: an unsupported target-prefixed relation key must not score a relation candidate just because its value appears in the current request.
+- PASS 8/9. Exactly one `service_catalog|required` task remained; explicit `related_product="قطعه مرتبط D2"` and shared `car="T251_SHARED_CAR"` were preserved; unsupported key stayed out of filters; no unsupported filters or downstream nodes appeared.
+- FAILED assertion: expected `category="T251_ALLOWED_CATEGORY_TOKEN"`, but category was omitted. Both rules tied because `ruleScore` awarded +2 for the unknown `SERVICE_CATALOG_UNRECOGNIZED_FIELD="T251_UNKNOWN_TOKEN"` when its value appeared in `User_Message`.
+- Only TEMP Trigger, TEMP Input, Merge3 and Enforcer ran; Enforcer terminal. No retrieval/integration/CRM/Sheets/messaging ran.
+- Evidence: `backups/bale_crm_2_t251_pretest_live_snapshot_2026-10-15.json`; `backups/bale_crm_2_t251_preexecution_unknown_target_score_2026-10-15.json`; `backups/bale_crm_2_t251_execution2563_precleanup_2026-10-15.json`; `backups/bale_crm_2_t251_execution2563_postcleanup_2026-10-15.json`.
+- Cleanup PASS at the clean T-250 graph: 72 nodes / 90 total edges; TEMP disabled; inactive/unpublished; exact node/connection parity; original Enforcer code still present before the T-252 patch.
+
+## Latest checkpoint — T-250 PASS: unsupported target-prefixed relation field ignored; cleanup verified (Execution 2562; 2026-10-15)
+
+- T-250 used the exact saved synthetic T-249 fixture with exactly one fixture delta: added `SERVICE_CATALOG_UNRECOGNIZED_FIELD="SHOULD_NOT_APPEAR"` to `asset_catalog_to_service_catalog`. Existing `related_product="قطعه مرتبط D2"`, `SERVICE_CATALOG_CATEGORY="سرویس عمومی"`, and `SERVICE_CATALOG_CAR="مدل X7"` remained unchanged.
+- Execution 2562 succeeded (2026-10-15T04:44:39.436Z–04:44:39.731Z UTC). Enforcer output contained exactly one `service_catalog|required` task and filters exactly `related_product="قطعه مرتبط D2"`, `category="سرویس عمومی"`, `car="مدل X7"`. Unknown target-prefixed field was absent. PASS 9/9 checks.
+- Only TEMP Caller Test Trigger, TEMP Caller Test Input, Merge3 and Enforce Configured Relation Filters ran; Enforcer was terminal. No retrieval, integration, CRM, Sheets, Qdrant, or external messaging ran. No Enforcer code change was needed.
+- Evidence: `backups/bale_crm_2_t250_pretest_live_snapshot_2026-10-15.json`, `backups/bale_crm_2_t250_execution2562_precleanup_2026-10-15.json`, `backups/bale_crm_2_t250_execution2562_postcleanup_2026-10-15.json`.
+- Cleanup PASS: live version `3aed1ccf-1821-4c89-b9ee-3d469b1c24dc`, updatedAt `2026-10-15T04:45:05.510Z`; 72 nodes, inactive/unpublished, triggerCount=0, both TEMP nodes disabled, original TEMP code and routes restored. Deep canonical comparison against the T-249 clean snapshot confirmed exact node and connection parity. Switch outputs 3 and 5 remain fail-closed; Response Guard outbound is disconnected.
+
+## Next action — T-251
+
+Read the latest `NEXT_ACTION.md` planning context and identify the next smallest generic regression test. Do not modify Enforcer code based on T-250; preserve the clean workflow and test one hypothesis/change at a time.
+
+---
+
+# CURRENT STATE — n8n CRM
+
+## Latest checkpoint — T-249 PASS: case-insensitive target-prefixed relation keys map to canonical service filters; cleanup verified (Execution 2561; 2026-10-14)
+
+- Recovered from the earlier n8n MCP read interruption. A related exploratory Execution 2560 ran the same alias behavior with stale T244 fixture metadata; it is recorded separately and is not treated as official T249. The official test then ran the exact saved `synthetic-t249` fixture.
+- Execution 2561 succeeded (2026-10-15T03:52:52.024Z–03:52:53.046Z UTC). Enforcer mapped `SERVICE_CATALOG_CATEGORY="سرویس عمومی"` → canonical `category="سرویس عمومی"`, and `SERVICE_CATALOG_CAR="مدل X7"` → canonical `car="مدل X7"`; it preserved explicit `related_product="قطعه مرتبط D2"`.
+- **PASS — all 10 blueprint assertions.** Exactly one `service_catalog|required` task, no raw uppercase keys, no unsupported filters, no downstream nodes executed; last node was Enforce Configured Relation Filters.
+- Official pre-execution snapshot: `backups/bale_crm_2_t249_preexecution_case_insensitive_target_prefix_2026-10-14.json`; pre-cleanup output/input evidence: `backups/bale_crm_2_t249_execution2561_precleanup_2026-10-14.json`; post-cleanup full snapshot: `backups/bale_crm_2_t249_execution2561_postcleanup_2026-10-14.json`. The separate exploratory run files are `backups/bale_crm_2_t249_related_probe_execution2560_precleanup_2026-10-14.json` and `backups/bale_crm_2_t249_related_probe_execution2560_postcleanup_2026-10-14.json`.
+- **Cleanup PASS:** final live version `8a74984b-7325-45ec-9ab0-0aec92476c37`, updatedAt `2026-10-15T03:54:09.337Z`; 72 nodes / 90 connections; all node objects and connections exactly match the clean T249 baseline; workflow inactive/unpublished, zero triggers, TEMP nodes disabled, original TEMP code and routes restored, `If.main` order restored, Switch outputs 3 and 5 fail-closed, Response Guard outbound disconnected.
+
+## Prior checkpoint — T-248 PASS: NFKC full-width alias values collapse; cleanup verified (Execution 2559; 2026-10-14)
+
+- `Related_Product="قطعه یدکی Ｄ２"` normalized to canonical `related_product="قطعه یدکی D2"`. PASS 13/13.
+- Cleanup PASS at `f9241767-8092-47a8-a445-49dc039d3dec`, inactive/unpublished, 72 nodes / 90 edges, exact T-247 node/connection parity, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t248_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t248_preexecution_nfkc_fullwidth_alias_2026-10-14.json`; `backups/bale_crm_2_t248_execution2559_precleanup_2026-10-14.json`; `backups/bale_crm_2_t248_execution2559_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-247 PASS: zero-width and repeated whitespace normalize equivalently (Execution 2558; 2026-10-14)
+
+- `Related_Product="قطعه​ یدکی   D2"` normalized equal to canonical `related_product="قطعه یدکی D2"`. PASS 13/13; no duplicate or unsupported keys.
+- Cleanup PASS at `d2199fab-c524-4a3a-a125-72feb3c27ec3`, inactive/unpublished, 72 nodes / 90 edges, exact parity with T-246 baseline.
+- Evidence: `backups/bale_crm_2_t247_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t247_preexecution_zero_width_whitespace_2026-10-14.json`; `backups/bale_crm_2_t247_execution2558_precleanup_2026-10-14.json`; `backups/bale_crm_2_t247_execution2558_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-246 PASS: Unicode-equivalent alias values collapse (Execution 2557; 2026-10-14)
+
+- Alias `Related_Product="قطعه يدکی D2"` used Arabic Yeh U+064A; canonical `related_product="قطعه یدکی D2"` used Persian Yeh U+06CC. PASS 13/13; one canonical key remained with the canonical value.
+- Cleanup PASS at `1527061f-fd49-4ae4-bec7-b54ce67bd8a0`, inactive/unpublished, 72 nodes / 90 edges, exact parity with T-245 baseline.
+- Evidence: `backups/bale_crm_2_t246_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t246_preexecution_unicode_alias_equivalence_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_precleanup_2026-10-14.json`; `backups/bale_crm_2_t246_execution2557_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-245 PASS: conflicting aliases fail closed (Execution 2556; 2026-10-14)
+
+- Duplicate aliases with conflicting normalized values caused Enforcer to raise `Conflicting values for domain 'service_catalog' filter alias 'related_product' after case-insensitive normalization.` PASS 6/6.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no Planner, Task Generator or downstream integration.
+- Cleanup PASS at `2f1d5039-100a-4398-8e21-24762c05e851`, inactive/unpublished, 72 nodes / 90 edges, exact T-244 parity, TEMP disabled.
+- Evidence: `backups/bale_crm_2_t245_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t245_preexecution_conflicting_aliases_2026-10-14.json`; `backups/bale_crm_2_t245_execution2556_precleanup_2026-10-14.json`; `backups/bale_crm_2_t245_execution2556_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-244 PASS: case-insensitive alias canonicalization; cleanup verified (Execution 2555; 2026-10-14)
+
+- Enforcer collapsed `Related_Product` and `related_product` when values normalized identically, and canonicalized mixed-case Category/Car keys; exactly canonical filter keys and all explicit values were preserved. PASS 14/14.
+- Only TEMP Trigger/Input, Merge3 and Enforcer ran; no retrieval/integration.
+- Cleanup PASS at `f8f83667-013a-4493-a223-65afb1e741c9`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-243 baseline.
+- Evidence: `backups/bale_crm_2_t244_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t244_preexecution_case_insensitive_alias_2026-10-14.json`; `backups/bale_crm_2_t244_execution2555_precleanup_2026-10-14.json`; `backups/bale_crm_2_t244_execution2555_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-243 PASS: unsupported relation target fields excluded (Execution 2554; 2026-10-14)
+
+- The unique highest-scoring relation candidate had allowed category/car constraints plus unsupported `service_catalog_unmapped`; two lower candidates contained only related_* signals. Enforcer preserved explicit D2, added the two allowed constraints, and excluded both the unsupported key and invented alias.
+- PASS — 23/23 assertions. Cleanup PASS at `014897f4-dc78-4bb4-83f8-83eada5b58b6`, inactive/unpublished, 72 nodes / 90 edges, exact parity with T-242 baseline.
+- Evidence: `backups/bale_crm_2_t243_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t243_preexecution_relation_alias_allowlist_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_precleanup_2026-10-14.json`; `backups/bale_crm_2_t243_execution2554_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-242 PASS: highest-score relation candidate wins in full path; cleanup verified (Execution 2553; 2026-10-14)
+
+- T-242 used three synthetic relation candidates targeting `service_catalog`: one had a unique source-name match `عنصر مصنوعی منتخب A1` in the request plus a related_* signal; two lower candidates had only related_* signals. Planner returned one assigned `service_request`.
+- **PASS — 22/22 assertions.** Task Generator preserved explicit `related_product="قطعه مرتبط D2"`. Enforcer selected the uniquely highest-scoring rule and added only `category="سرویس برنده W1"` and `car="خودروی برنده C1"`; no lower candidate's category/car/product defaults appeared.
+- Execution 2553 succeeded (2026-10-14T22:24:14.695Z–22:24:19.576Z). Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration.
+- Pretest: `backups/bale_crm_2_t242_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t242_preexecution_highest_score_relation_candidate_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t242_execution2553_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `191121d1-8e01-4e81-8a0b-fb1d74f53d4d`, updatedAt `2026-10-14T22:25:50.766Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, exact node/connection parity with T-241 post-cleanup baseline, original If.main order/routes restored, TEMP disabled/code restored and fail-closed/Response Guard paths preserved. Post-cleanup snapshot: `backups/bale_crm_2_t242_execution2553_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-241 PASS: explicit service filters survive conflicting relation defaults; cleanup verified (Execution 2552; 2026-10-14)
+
+- Synthetic current message explicitly specified `related_product="قطعه مرتبط D2"`, `category="سرویس صریح U4"`, and `car="مدل صریح V8"`. Two configured service-targeting relation rules proposed conflicting category, car and related_product defaults.
+- **PASS — 22/22 assertions.** Planner selected service|required and one assigned service_request. Task Generator emitted exactly the three explicit allowed filters; Enforcer preserved all three values without replacing them with defaults.
+- Execution 2552 succeeded (2026-10-14T22:14:30.399Z–22:14:35.455Z). Only TEMP Trigger/Input, Planner/model, Merge3, Task Generator/model and Enforcer ran; no retrieval/integration executed.
+- Pretest: `backups/bale_crm_2_t241_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t241_preexecution_explicit_filter_precedence_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t241_execution2552_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `63584417-0ab7-470e-a6ee-83fceab36303`, updatedAt `2026-10-14T22:16:44.138Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, exact node/connection parity with T-240 post-cleanup baseline, original If.main order and all main routes restored, TEMP disabled/code restored, fail-closed switches and Response Guard state preserved. Post-cleanup snapshot: `backups/bale_crm_2_t241_execution2552_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-240 PASS: full-path no-relation-signal case fails closed; cleanup verified (Execution 2551; 2026-10-14)
+
+- Generic user request: `یک خدمت عمومی را پیدا کن؛ هیچ محصول مرتبط، دارایی یا مشخصهٔ رابطه‌ای تعیین نشده است.` One relation rule remained in Business Config with category `سرویس عمومی`, car `مدل X7`, related product `کالای نمونه C1`.
+- **PASS — 19/19 assertions.** Planner selected service|required with one assigned service_request. Task Generator produced one generic service task with `filters={}`; Enforcer preserved the empty filter object and injected no defaults.
+- Execution 2551 succeeded (2026-10-14T22:07:26.208Z–22:07:30.344Z). Only TEMP Trigger/Input, both model nodes, Planner, Merge3, Task Generator and Enforcer ran; no retrieval/integration.
+- Evidence: `backups/bale_crm_2_t240_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t240_preexecution_full_path_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t240_execution2551_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `7b18855c-30ac-49a5-bb6e-1ec93b544d39`, updatedAt `2026-10-14T22:09:03.026Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, exact node/connection parity with T-239 post-cleanup baseline, If.main order restored, TEMP disabled/code/routes restored, guards unchanged. Post-cleanup snapshot: `backups/bale_crm_2_t240_execution2551_postcleanup_2026-10-14.json`.
+
+
+## Prior checkpoint — T-239 PASS: full-path inverse relation intersection preserves shared category only; cleanup verified (Execution 2550; 2026-10-14)
+
+- Two tied synthetic rules targeted `service_catalog`, both had non-empty related_* signals and shared `category="سرویس عمومی مشترک"`, but their car constraints conflicted (`مدل X7` vs `مدل Y9`). Request: only service related to explicit `قطعه مرتبط D2`.
+- **PASS — 23/23 assertions.** Planner returned service|required and one assigned service_request. Task Generator preserved D2 and did not select a category or car. Enforcer added shared category and did not select either conflicting car.
+- Execution 2550 succeeded (2026-10-14T22:00:53.638Z–22:00:58.919Z). Only TEMP Trigger/Input, both model nodes, Planner, Merge3, Task Generator and Enforcer ran. Enforcer output terminal; no retrieval/integration.
+- Pretest: `backups/bale_crm_2_t239_pretest_live_snapshot_2026-10-14.json`; pre-execution: `backups/bale_crm_2_t239_preexecution_inverse_partial_relation_intersection_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t239_execution2550_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final version `026b7e68-1ac5-4bed-b4bd-18a0f6e3f568`, updatedAt `2026-10-14T22:02:34.458Z`; inactive/unpublished, zero triggers, 72 nodes / 90 edges, all node objects and connections exactly equal to T-238 post-cleanup baseline, exact If.main order, TEMP disabled/code/routes restored, guards intact. Snapshot: `backups/bale_crm_2_t239_execution2550_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-238 PASS: full Planner → Task Generator → Enforcer tie-intersection regression; cleanup verified (Execution 2549; 2026-10-14)
+
+- Reused T-237's two synthetic relation rules targeting `service_catalog`: both had non-empty related_* relevance signals and shared `car="مدل X7"`; only the asset-origin rule supplied `category="سرویس عمومی A"`. User request was explicitly only for service related to `قطعه مرتبط D2`.
+- **PASS — 20/20 assertions.** Planner emitted `service_catalog|required` and one assigned `service_request`; Task Generator emitted exactly one service task, preserved explicit `related_product="قطعه مرتبط D2"`, and did not invent category. Enforcer added shared `car="مدل X7"` and omitted one-sided category.
+- Execution 2549 succeeded (2026-10-14T21:53:47.083Z–21:53:52.059Z). Executed only TEMP Trigger/Input, Groq Chat Model1, Planner Agent, Merge3, Groq Chat Model2, Task Generator Agent and Enforcer. Enforcer output was terminal; no retrieval/integration ran.
+- Pretest snapshot: `backups/bale_crm_2_t238_pretest_live_snapshot_2026-10-14.json`; pre-execution snapshot: `backups/bale_crm_2_t238_preexecution_full_path_partial_relation_intersection_2026-10-14.json`; pre-cleanup evidence: `backups/bale_crm_2_t238_execution2549_precleanup_2026-10-14.json`.
+- **Cleanup PASS:** final live version `02435a71-68ac-4b42-9856-a41a6a2ac4b5`, updatedAt `2026-10-14T21:55:55.580Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node/connection parity with T-237 post-cleanup baseline including exact If.main order, TEMP disabled/original code/routes restored, Enforcer→Merge4 restored, fail-closed Switch outputs intact and Response Guard output disconnected. Post-cleanup snapshot: `backups/bale_crm_2_t238_execution2549_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-237 PASS: only constraints present in every tied best candidate are emitted; cleanup verified (Execution 2548; 2026-10-14)
+
+- Two synthetic rules tied for a required service task with explicit `related_product="قطعه مرتبط D2"`. Both rules targeted `service_catalog`, had the same car `مدل X7` and non-empty relation signal, but only one supplied a category.
+- **PASS — 17/17 assertions.** Enforcer preserved explicit D2, added shared car `مدل X7`, omitted the one-sided category and returned the original one-task/empty-optional-domains contract. Only TEMP Trigger/Input, Merge3 and Enforcer ran.
+- Cleanup PASS at version `2c160f01-7b3d-4e57-9b0e-64099705ba64`, updatedAt `2026-10-14T21:43:49.594Z`; inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-236 baseline, TEMP disabled, original code/routes restored, fail-closed Switch outputs and Response Guard preserved.
+- Evidence: `backups/bale_crm_2_t237_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t237_preexecution_partial_relation_intersection_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_precleanup_2026-10-14.json`; `backups/bale_crm_2_t237_execution2548_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-236 PASS: no relation signal means no relation defaults are injected; cleanup verified (Execution 2547; 2026-10-14)
+
+- Generic synthetic service request; one required `service_catalog` task with empty filters; no configured relation values in the current message or mission. Despite a configured rule, Enforcer left the task and `filters={}` unchanged.
+- PASS 16/16 assertions. Only TEMP Trigger/Input, Merge3 and Enforcer ran; no model or retrieval/integration node ran.
+- Cleanup PASS at `394faf87-55dd-4a33-b5db-17d47dc3dc94`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity with T-235 baseline, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t236_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t236_preexecution_no_relation_signal_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_precleanup_2026-10-14.json`; `backups/bale_crm_2_t236_execution2547_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-235 PASS: highest-score relation candidate wins over lower ties; cleanup verified (Execution 2546; 2026-10-14)
+
+- Three synthetic rules targeted `service_catalog`. The winning source-name match scored +5 plus the related_* relevance signal +3; two lower candidates scored 3 each. Enforcer applied only the winner's category `سرویس ویژه A` and car `مدل منتخب M1`, preserving explicit D2. PASS 17/17.
+- Cleanup PASS at `67aa3151-6047-4a7b-85cf-5055b57030a4`: inactive/unpublished, 72 nodes / 90 edges, exact baseline parity, TEMP disabled and routes/code restored.
+- Evidence: `backups/bale_crm_2_t235_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t235_preexecution_candidate_score_precedence_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_precleanup_2026-10-14.json`; `backups/bale_crm_2_t235_execution2546_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-234 PASS: inverse tie adds shared car and omits conflicting category; cleanup verified (Execution 2545; 2026-10-14)
+
+- Two synthetic service relation rules tied while category differed (`سرویس عمومی A` vs `سرویس عمومی B`) and car matched (`مدل X7`). Enforcer preserved `related_product="قطعه مرتبط D2"`, added only the shared car and omitted category.
+- PASS 16/16 assertions. Only TEMP Trigger/Input, Merge3 and Enforcer executed. Cleanup PASS at `27495e9b-4450-4945-b828-959837f27110`, inactive/unpublished, 72 nodes / 90 edges, exact baseline parity, TEMP disabled and routes restored.
+- Evidence: `backups/bale_crm_2_t234_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t234_preexecution_inverse_relation_tie_2026-10-14.json`; `backups/bale_crm_2_t234_execution2545_precleanup_2026-10-14.json`; `backups/bale_crm_2_t234_execution2545_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-233 PASS: tied relation rules emit only shared constraints; cleanup verified (Execution 2544; 2026-10-14)
+
+- Two synthetic rules tied on the explicit related_product relevance signal. Both shared category `سرویس عمومی`, but car conflicted (`مدل X7` vs `مدل Y9`). Enforcer added the common category, preserved explicit D2 and left car absent.
+- PASS 16/16 assertions. Cleanup PASS at `ec025ffe-fd43-4c9e-8db7-464e2bda5d1a`, inactive/unpublished, 72 nodes / 90 edges, exact graph/config parity and TEMP disabled.
+
+## Prior checkpoint — T-232 PASS: Enforcer fix holds on full Planner→Task Generator path; cleanup verified (Execution 2543; 2026-10-14)
+
+- Reused the synthetic service-only T-229 case with explicit `related_product="قطعه مرتبط D2"`, rule default `کالای نمونه C1`, category `سرویس عمومی`, car `مدل X7`. Planner selected service_catalog|required; Task Generator omitted category/car; patched Enforcer added both and preserved the explicit relation.
+- PASS 15/15 assertions. Only TEMP Trigger/Input, both model/agent pairs, Merge3 and Enforcer ran; no retrieval/integration node ran.
+- Cleanup PASS at `260f1654-e0d5-409b-af9c-0e773f595a96`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t232_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t232_preexecution_full_path_enforcer_fix_2026-10-14.json`; `backups/bale_crm_2_t232_execution2543_precleanup_2026-10-14.json`; `backups/bale_crm_2_t232_execution2543_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-231 PASS: Enforcer now restores relation-derived category/car when related_product explicitly overrides its default (Execution 2542; 2026-10-14)
+
+- T-230 isolated the existing `Enforce Configured Relation Filters` with an incomplete synthetic service task containing only `related_product="قطعه مرتبط D2"`. The relation rule supplied category `سرویس عمومی`, car `مدل X7`, and conflicting product default `کالای نمونه C1`. Enforcer selected no candidate and left category/car missing; **9/9 diagnostic assertions correctly confirmed the defect**.
+- Root cause in current code: candidate scoring required relation-rule values to already occur in normalized message/mission/filters. With explicit related_product D2 overriding default C1 and source name C1 absent, this provided no match. Additionally, category score required `service_catalog_category` to start with the **source** domain `asset_catalog_`, although it is target-prefixed `service_catalog_`; car had no score branch.
+- T-231 changed only `Enforce Configured Relation Filters.parameters.jsCode`: a mapped non-empty `related_*` target filter now signals a relevant relation even when its explicit value differs from the configured default; target-prefixed constraints now use the target domain for scoring. Planner, Task Generator, model, mappings, source config and graph were not changed.
+- **PASS — 10/10 assertions** on the exact same incomplete T-230 task. Enforcer added `category="سرویس عمومی"` and `car="مدل X7"`, preserved explicit `related_product="قطعه مرتبط D2"`, emitted valid JSON with one required service task and empty optional_domains. Only TEMP Trigger/Input, Merge3 and Enforcer ran; no model, retrieval or integration node ran.
+- Cleanup PASS at live version `41e1c07f-a216-4329-ac61-36f2f5b8400e`: inactive/unpublished, 72 nodes / 90 connections; every other node/config and all connections exactly match the clean T-230 baseline. TEMP nodes disabled, original code/routes restored, fail-closed Switch outputs intact, Response Guard remains disconnected as baseline. The approved Enforcer code change is retained.
+- Evidence: `backups/bale_crm_2_t230_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t230_preexecution_enforcer_missing_filters_2026-10-14.json`; `backups/bale_crm_2_t230_execution2541_precleanup_2026-10-14.json`; `backups/bale_crm_2_t230_execution2541_postcleanup_2026-10-14.json`; `backups/bale_crm_2_t231_pretest_enforcer_candidate_selection_2026-10-14.json`; `backups/bale_crm_2_t231_postpatch_preexecution_snapshot_2026-10-14.json`; `backups/bale_crm_2_t231_preexecution_enforcer_fix_verification_2026-10-14.json`; `backups/bale_crm_2_t231_execution2542_precleanup_2026-10-14.json`; `backups/bale_crm_2_t231_execution2542_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-230 FAIL: Enforcer candidate selection skipped mapped relation constraints; cleanup verified (Execution 2541; 2026-10-14)
+
+- Passed an incomplete synthetic Task Generator output directly through Merge3 to the existing Enforcer, with both model agents and downstream integrations bypassed.
+- Enforcer returned the input unchanged: explicit `related_product="قطعه مرتبط D2"` was preserved, but configured category `سرویس عمومی` and car `مدل X7` remained absent despite allowed aliases in `service_catalog`.
+- **9/9 assertions confirmed the reproduced defect.** Rule-score analysis showed that explicit related_product D2 conflicted with rule default C1, the source-name default C1 was absent, and the category-prefix check incorrectly used sourceDomain. Evidence: `backups/bale_crm_2_t230_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t230_preexecution_enforcer_missing_filters_2026-10-14.json`; `backups/bale_crm_2_t230_execution2541_precleanup_2026-10-14.json`; `backups/bale_crm_2_t230_execution2541_postcleanup_2026-10-14.json`.
+- Cleanup PASS at `ffd61871-b164-4c67-9865-a8bbe6298343`, inactive/unpublished, 72 nodes / 90 edges, exact node/connection parity, TEMP disabled and original routes restored.
+
+## Prior checkpoint — T-229 inconclusive full path: Enforcer not exercised against missing filters; cleanup verified (Execution 2540; 2026-10-14)
+
+- Full synthetic path TEMP → Planner → Merge3 → Task Generator → Enforcer ran, with Enforcer output terminal. Task Generator itself already included category `سرویس عمومی`, car `مدل X7` and explicit related_product D2; Enforcer preserved them.
+- Because category/car were already present at Enforcer input, this run did not establish whether Enforcer can restore missing fields. Code inspection still identified the candidate-score defect later reproduced in T-230.
+- Cleanup PASS at version `f3fa62f6-edca-4484-bcf3-182debca97b6`, inactive/unpublished, 72 nodes / 90 edges, exact baseline node/connection parity and TEMP disabled.
+- Evidence: `backups/bale_crm_2_t229_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t229_current_live_pretest_before_route_staging_2026-10-14.json`; `backups/bale_crm_2_t229_preexecution_enforcer_full_path_2026-10-14.json`; `backups/bale_crm_2_t229_execution2540_precleanup_2026-10-14.json`; `backups/bale_crm_2_t229_execution2540_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-227 partial pass: request kind fixed; relation-derived filters omitted; cleanup verified (Execution 2538; 2026-10-14)
+
+- One Planner systemMessage-only change (4128 → 5090 chars) correctly changed `request_kind` to `service_request`; the Planner selected only `service_catalog|required` and no asset/policy task was produced.
+- **17/19 assertions passed.** Task Generator preserved explicit related_product but omitted category `سرویس عمومی` and car `مدل X7`, despite both values being present in actual model input.
+- Cleanup PASS at `eed063ef-9cff-44de-ad37-f5fef2dbe02a`, inactive/unpublished, 72 nodes / 90 edges, exact parity except approved Planner prompt delta, TEMP disabled and routes restored.
+- Evidence: `backups/bale_crm_2_t227_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t227_preexecution_planner_request_kind_2026-10-14.json`; `backups/bale_crm_2_t227_execution2538_precleanup_2026-10-14.json`; `backups/bale_crm_2_t227_execution2538_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-226 partial pass: service-only domain correct; request_kind misclassified; cleanup verified (Execution 2537; 2026-10-14)
+
+- A service-only request produced `required_domains=["service_catalog"]`, `optional_domains=[]`, one required service task and correct explicit related_product plus category/car defaults. No asset/policy task was created.
+- **18/19 assertions passed:** Planner incorrectly returned `request_kind="record_request"` instead of `service_request`; this motivated the single Planner prompt change in T-227.
+- Cleanup PASS at `ee973158-2472-4da8-9fbd-38c8c0f7f6f7`, inactive/unpublished, 72 nodes / 90 edges, exact configuration and graph parity, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t226_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t226_preexecution_service_only_relation_constraint_2026-10-14.json`; `backups/bale_crm_2_t226_execution2537_precleanup_2026-10-14.json`; `backups/bale_crm_2_t226_execution2537_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-225 PASS: unsupported request fails closed; cleanup verified (Execution 2536; 2026-10-14)
+
+- Planner assigned the supported asset/policy requests and returned `owner_domain=null`, `assignment_status="unresolved"` for the unsupported `رویداد رهگیری محموله R9`; Task Generator emitted no task for that record. **16/16 assertions passed.**
+- Cleanup PASS at `0cabe13f-cc3b-4bb6-8cd1-fc9c45922da1`, inactive/unpublished, 72 nodes / 90 edges, exact graph parity and TEMP routes restored.
+- Evidence: `backups/bale_crm_2_t225_execution2536_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_cleanup_recovery_precleanup_2026-10-14.json`; `backups/bale_crm_2_t225_execution2536_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-224 PASS: generic Planner ownership/role regression; cleanup verified (Execution 2535; 2026-10-14)
+
+- Generic synthetic request used primary asset `کالای نمونه C1`, separately requested service related to `قطعه مرتبط D2`, and policy `بازگشت نمونه R1`.
+- Planner returned three correct owner assignments and roles; Task Generator passed 18/18 assertions, including explicit related_product precedence, category/car relation defaults, exact asset/policy filters, optional_domains and no cross-domain leakage.
+- Cleanup PASS at version `b129aaf1-4acc-454a-9b34-2c06e8838a33`, inactive/unpublished, 72 nodes / 90 edges, exact configuration/graph parity, TEMP disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t224_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t224_preexecution_generic_regression_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_precleanup_2026-10-14.json`; `backups/bale_crm_2_t224_execution2535_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-223 PASS: Planner generates correct owner assignments and required/optional roles (Execution 2534; 2026-10-14)
+
+- One Planner systemMessage change retained `request_assignments` and added strict main-vs-ancillary role semantics. Actual Planner returned asset|required and service/policy|optional with four correct owner assignments. Task Generator output passed 15/15 assertions.
+- Cleanup PASS at `ba811aa0-8eda-4119-89bd-0bca369e733a`, inactive/unpublished, 72 nodes / 90 edges, exact parity with post-prompt baseline, TEMP disabled and original paths restored.
+- Evidence: `backups/bale_crm_2_t223_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_postprompt_pretest_snapshot_2026-10-14.json`; `backups/bale_crm_2_t223_preexecution_role_classification_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_precleanup_2026-10-14.json`; `backups/bale_crm_2_t223_execution2534_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-222 partial pass: correct request assignments, role classification wrong; cleanup verified (Execution 2533; 2026-10-14)
+
+- Planner's actual `request_assignments` and the final task missions/filters were correct. However, it marked every selected domain required and returned an empty optional_domains array; 13/17 assertions passed.
+- Cleanup PASS at `a87a5111-9433-4bac-a7aa-4ffb7d4e90b5`, inactive/unpublished, 72 nodes / 90 edges, all node/config/connection state restored, TEMP disabled, Planner prompt reset.
+- Evidence: `backups/bale_crm_2_t222_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t222_preexecution_planner_task_handoff_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_precleanup_2026-10-14.json`; `backups/bale_crm_2_t222_execution2533_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-221 PASS: structured request-owner handoff resolves cross-domain leakage; cleanup verified (Execution 2532; 2026-10-14)
+
+- With Task Generator prompt/model unchanged, adding a synthetic `request_assignments` array produced a correct handoff and correct separation of asset (oil + A4), service and policy (warranty with exact Name filter). All 14 assertions passed.
+- Cleanup PASS at `df21d1fb-d03e-47b0-87a8-91311c674b4e`, inactive/unpublished, 72 nodes / 90 edges, full parity against T-220 clean baseline, TEMP disabled and original routes restored.
+- Evidence: `backups/bale_crm_2_t221_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t221_preexecution_structured_owner_handoff_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_precleanup_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_postcleanup_2026-10-14.json`.
+
+- With the T-219 Task Generator systemMessage and model unchanged, T-221 added only a synthetic `request_assignments` array to the fixture's Planner output. Relation default `related_product="فیلتر هوا"` already matched the explicit request, holding T-220's variable constant.
+- The actual Task Generator model input included explicit owner assignments: motor oil → `asset_catalog`, design office A4 → `asset_catalog`, warranty policy → `policy_catalog`, separate related service → `service_catalog`. The existing projection carried the extra key into `planner_output`.
+- **PASS — 14/14 assertions.** The asset mission covered motor oil and design office A4; policy mission was warranty-only with `filters.Name="سیاست ضمانت"`; service filters were `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; three tasks, roles, optional_domains, filter isolation and terminal output were correct.
+- Execution 2532 succeeded (2026-10-14T18:41:11.344Z–18:41:15.899Z). Only TEMP Trigger, TEMP Input, Groq Chat Model2 and Task Generator Agent ran. No retrieval or integration node executed.
+- **Cleanup PASS:** live version `df21d1fb-d03e-47b0-87a8-91311c674b4e`, updatedAt `2026-10-14T18:42:01.794Z`; inactive/unpublished, 72 nodes / 90 edges, all node objects and connections exactly match T-220 baseline, both TEMP nodes disabled and original code/routes restored. Task Generator prompt and model unchanged.
+- Evidence: `backups/bale_crm_2_t221_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t221_preexecution_structured_owner_handoff_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_precleanup_2026-10-14.json`; `backups/bale_crm_2_t221_execution2532_postcleanup_2026-10-14.json`.
+
+## Next checkpoint — T-225 unsupported-request fail-closed regression (not started)
+
+T-224 generalized Planner request ownership and role classification across a new synthetic vocabulary. The next test verifies that a request with no selected/available owner remains unresolved and is never folded into an unrelated task. No T-225 fixture or execution has been started.
+
+## Prior checkpoint — T-220 relation-conflict ablation did not fix leakage; cleanup verified (Execution 2531; 2026-10-14)
+
+- T-220 changed only the synthetic relation-rule default `related_product` from `روغن موتور` to the explicitly requested `فیلتر هوا`; User_Message, task roles, T-219 systemMessage, model, mappings and graph logic remained unchanged.
+- Execution 2531 received the non-conflicting relation value but still moved `دفتر طراحی A4` into the policy mission and omitted `Name="سیاست ضمانت"`. Classification: `PARTIAL_PASS_RELATION_CONFLICT_NOT_SUFFICIENT_TO_EXPLAIN_DOMAIN_LEAKAGE` (10/14 assertions).
+- Cleanup PASS at version `b72fc865-ff16-4433-95eb-1e2a9e29b572`: 72 nodes / 90 edges, inactive/unpublished, exact node/connection parity with T-219 baseline, TEMP nodes disabled and original code/routes restored.
+- Evidence: `backups/bale_crm_2_t220_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t220_preexecution_relation_conflict_ablation_2026-10-14.json`; `backups/bale_crm_2_t220_execution2531_precleanup_2026-10-14.json`; `backups/bale_crm_2_t220_execution2531_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-219 inventory rule did not resolve mission leakage; cleanup verified (Execution 2530; 2026-10-14)
+
+- T-219 added one systemMessage-only request-inventory/owner-assignment rule (4846 → 6820 chars); actual Groq input included it, but output still moved design office A4 to the policy mission and omitted `Name="سیاست ضمانت"`. Service precedence and 3-task contract passed; 10/14 assertions passed.
+- Cleanup PASS at version `65f9da6b-0edb-4f32-9577-0e24cd807ffb`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled, original code/routes restored, no model/config/graph changes.
+- Evidence: `backups/bale_crm_2_t219_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t219_preexecution_request_inventory_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_precleanup_2026-10-14.json`; `backups/bale_crm_2_t219_execution2530_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-218 request-to-domain rule confirmed in actual input; leakage persisted (Execution 2529; 2026-10-14)
+
+- The live rule `REQUEST-TO-DOMAIN ASSIGNMENT (STRICT)` existed before T-218; live prompt was 4846 chars versus 3852 in clean T-217 baseline. It was not applied twice. No other node/config/connection differences were found before test setup.
+- Actual Groq input included the rule, exact message, selected domains/roles, configurations, mappings and relation rule.
+- Service precedence, three valid tasks/roles and optional_domains passed, but design office A4 moved from asset to policy; policy `Name="سیاست ضمانت"` was missing. Execution 2529; partial pass.
+- Cleanup PASS at version `91bf14eb-6622-428f-9f2d-2017065b5875`, 72 nodes / 90 edges, inactive/unpublished, TEMP disabled and original paths restored.
+- Evidence: `backups/bale_crm_2_t218_pretest_live_snapshot_2026-10-14.json`; `backups/bale_crm_2_t218_preexecution_request_domain_assignment_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_precleanup_2026-10-14.json`; `backups/bale_crm_2_t218_execution2529_postcleanup_2026-10-14.json`.
+
+
+
+## Prior checkpoint — T-217 exact repeat reproduced the T-216 asset-to-policy mission leak (Execution 2528; 2026-10-14)
+
+- T-217 reused the exact T-216 synthetic message, roles, source/config mappings, relation rule, and unchanged prompt/model. Service filter precedence passed: `related_product="فیلتر هوا"`, `category="تعویض و سرویس"`, `car="پژو 206"`; the three task roles and optional_domains contract were correct.
+- The semantic defect repeated: asset mission covered only motor oil, the policy mission included design office A4 plus warranty, and policy filters omitted `Name="سیاست ضمانت"`.
+- Cleanup PASS at version `14cf6f4b-c70b-485a-9329-8e7abc3985e1`, updated `2026-10-14T16:24:21.463Z`, inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled, original code/routes restored and all node objects/connections matched baseline.
+- Snapshots: `backups/bale_crm_2_t217_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t217_preexecution_exact_repeat_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_precleanup_2026-10-14.json`; `backups/bale_crm_2_t217_execution2528_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-216 partial pass; related_product precedence passed, asset-to-policy mission leak observed; cleanup verified (2026-10-14)
+
+- T-216 / Execution 2527 succeeded in manual mode. Actual model input contained all three domains and the relation rule with `related_product="روغن موتور"`.
+- **Filter precedence passed:** service task used explicit `related_product="فیلتر هوا"`; non-conflicting defaults remained `category="تعویض و سرویس"` and `car="پژو 206"`. Three roles and `optional_domains=["service_catalog","policy_catalog"]` were correct; service-only filters did not leak.
+- **Semantic assertion failed:** asset mission only covered motor oil, while the policy mission included both design office A4 and warranty and had empty filters. Classification: `PARTIAL_PASS_WITH_ASSET_TO_POLICY_MISSION_LEAKAGE`; no prompt/model change made.
+- Similar intermittent selected-domain leakage: T-213 moved design office A4 into policy; exact repeat T-214 did not. T-216 is a different fixture/related_product conflict. Do not overstate deterministic reproducibility.
+- **Cleanup/read-back PASS:** final live version `32288498-c141-4e83-9b7d-8a88cf0d8bc0`, updatedAt `2026-10-14T16:19:21.727Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node/config/connection parity with T-215 baseline, TEMP nodes disabled, original code/routes restored, source trim and all current generic instructions preserved, Customer State cap 768, fail-closed Switch, Response Guard disconnected.
+- T-216 evidence: `backups/bale_crm_2_t216_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t216_preexecution_related_product_precedence_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_precleanup_2026-10-14.json`; `backups/bale_crm_2_t216_execution2527_postcleanup_2026-10-14.json`.
+- **Next T-217:** repeat the exact T-216 synthetic message/rule/roles with no prompt/model change to determine if this asset-to-policy mission/filter omission reproduces.
+
+## Prior checkpoint — T-215 PASS; combined explicit category/car precedence verified; cleanup complete (2026-10-14)
+
+- **T-215 / Execution 2526 PASS:** the actual model input retained the conflicting relation defaults: category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`; current User_Message explicitly selected category `نصب و تعویض` and car `پژو 405`.
+- Agent returned exactly asset|required, service|optional, policy|optional; `optional_domains=["service_catalog","policy_catalog"]`. Service filters were `category="نصب و تعویض"`, `car="پژو 405"`, `related_product="روغن موتور"`; both explicit values beat the conflicting defaults while related_product was preserved. Asset mission covered motor oil and design office A4; policy mission/filter stayed warranty-only with `Name="سیاست ضمانت"`. No service-only filters leaked into asset/policy.
+- Prompt, model, temperature, source predicate, field mappings and graph were unchanged.
+- **Cleanup/read-back PASS:** final live version `2c67f754-b783-4191-bba3-18232765794e`, updatedAt `2026-10-14T16:14:45.921Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections match the clean T-215 baseline; both TEMP nodes disabled, original code/routes restored, source trim and domain-isolation/filter-precedence rules preserved, Customer State cap 768, fail-closed Switch, Response Guard disconnected.
+- T-215 evidence: `backups/bale_crm_2_t215_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t215_preexecution_combined_precedence_2026-10-14.json`; `backups/bale_crm_2_t215_execution2526_precleanup_2026-10-14.json`; `backups/bale_crm_2_t215_execution2526_postcleanup_2026-10-14.json`.
+- T-213/T-214 mission-isolation note: cross-domain asset-to-policy leakage occurred in T-213 but did not repeat in the identical T-214 trial. Keep as intermittent output variance; no prompt change has been made.
+- **Next T-216:** test explicit `related_product="فیلتر هوا"` against rule default `related_product="روغن موتور"`, while leaving category unspecified and car non-conflicting. Keep the existing prompt/model unchanged.
+
+## Prior checkpoint — T-214 PASS on repeat; one intermittent T-213 mission-leakage mismatch; cleanup verified (2026-10-14)
+
+- Scope stayed only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- T-212 / Execution 2523 honored explicit `car="پژو 405"` and preserved related_product, but returned `category="تعویض روغن"` instead of the relation default `تعویض و سرویس`; original User_Message contained the phrase “خدمت تعویض روغن”.
+- T-213 removed that phrase and left category/name unspecified. It passed service category default `تعویض و سرویس`, explicit car `پژو 405`, and related_product `روغن موتور`; **however**, it put `دفتر طراحی A4` in the policy mission and left the policy filters empty.
+- **T-214 / Execution 2525 PASS on exact repeat** with identical User_Message, roles, relation defaults and unchanged systemMessage/model. The Agent covered motor oil + design office A4 in asset mission; policy mission was warranty only and `filters.Name="سیاست ضمانت"`. Service retained `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`; task roles and `optional_domains=["service_catalog","policy_catalog"]` were correct.
+- Interpretation: the selected-domain mission leak was seen in 1 of 2 identical trials; treat it as intermittent output variance for now. **No prompt/model change made.**
+- Cleanup/read-back PASS after T-214 at live version `3c501eea-1cfe-4442-89ea-0f376928c8d7`, updatedAt `2026-10-14T16:10:26.783Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects/connections match the clean baseline; TEMP nodes disabled, original code/routes restored; source trim, domain-isolation and explicit-precedence instructions preserved; Customer State cap 768; fail-closed Switch; Response Guard disconnected.
+- T-213 evidence: `backups/bale_crm_2_t213_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t213_preexecution_category_default_diagnostic_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_precleanup_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_postcleanup_2026-10-14.json`.
+- T-214 evidence: `backups/bale_crm_2_t214_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t214_preexecution_same_fixture_repeat_2026-10-14.json`; `backups/bale_crm_2_t214_execution2525_precleanup_2026-10-14.json`; `backups/bale_crm_2_t214_execution2525_postcleanup_2026-10-14.json`.
+- **Next T-215:** combined optional-service precedence regression: explicitly request category `نصب و تعویض` and car `پژو 405`, each conflicting with the relation defaults, while retaining `related_product="روغن موتور"`. No prompt/model change planned.
+
+## Prior checkpoint — T-213 PARTIAL PASS; category default preserved, asset-to-policy mission leakage observed; cleanup verified (2026-10-14)
+
+- Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- T-213 used required `asset_catalog`, optional `service_catalog` and `policy_catalog`, valid sources, relation defaults category `تعویض و سرویس`, car `پژو 206`, related_product `روغن موتور`, and explicit current-request car `پژو 405`. The message did not use the phrase `تعویض روغن` and explicitly left the service category/name unspecified.
+- **Execution 2524 technically succeeded.** Category default behavior was now correct: service filters were `category="تعویض و سرویس"`, `car="پژو 405"`, `related_product="روغن موتور"`; three task roles and `optional_domains=["service_catalog","policy_catalog"]` were correct.
+- **New semantic assertion failure:** `دفتر طراحی A4` was placed in the `policy_catalog` mission, while the `asset_catalog` mission contained only motor oil; policy filters were empty instead of isolating `سیاست ضمانت`. Service-only filters still did not leak. No prompt/model change was made.
+- Cleanup/read-back PASS at version `761c6f4e-ad04-474c-a010-f1e04da0de1c`, updatedAt `2026-10-14T16:06:24.985Z`: inactive/unpublished, zero triggers, 72 nodes / 90 edges; every node object and connection matches the clean T-213 baseline, TEMP nodes disabled, original code/routes restored, current source trim, domain-isolation and explicit-filter precedence instructions retained, fail-closed guards intact.
+- Evidence: `backups/bale_crm_2_t213_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t213_preexecution_category_default_diagnostic_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_precleanup_2026-10-14.json`; `backups/bale_crm_2_t213_execution2524_postcleanup_2026-10-14.json`.
+- **Next T-214:** repeat the same synthetic message/roles/relation rule once with no prompt/model change to see whether asset-to-policy mission leakage reproduces. Only then decide if the generic domain-separation instruction needs strengthening.
+
+## Prior checkpoint — T-212 PARTIAL PASS; explicit car precedence passed, category default mismatch; cleanup verified (2026-10-14)
+
+- Scope: only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- **Execution 2523 succeeded technically** in manual mode (2026-10-14T15:12:24.621Z–15:12:29.773Z). Actual model input contained all three domains and the configured relation rule with `service_catalog_car="پژو 206"`.
+- The Agent correctly honored the explicit current-request vehicle `car="پژو 405"`, preserved `related_product="روغن موتور"`, emitted exactly asset|required, service|optional, policy|optional tasks, and set `optional_domains=["service_catalog","policy_catalog"]`. Service-only filters remained on service_catalog.
+- **One assertion failed:** output service `category="تعویض روغن"` instead of the relation default `category="تعویض و سرویس"`. The user asked for an oil-change service in the wording but did not provide an explicit category value. Do not mark T-212 full PASS; treat it as a category-default mismatch requiring an isolated follow-up. No prompt/model changes were made during T-212.
+- **Cleanup/read-back PASS:** live version `13970098-c0e6-45f3-904b-6e9cdb4c1484`, updatedAt `2026-10-14T16:01:52.032Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match the clean T-211-R baseline; both TEMP nodes disabled, original code/routes restored, source trim and strict domain-isolation/explicit-precedence instructions preserved, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Evidence: `backups/bale_crm_2_t212_preexecution_car_conflict_2026-10-14.json`; `backups/bale_crm_2_t212_execution2523_precleanup_2026-10-14.json`; `backups/bale_crm_2_t212_execution2523_postcleanup_2026-10-14.json`.
+- **Next T-213:** without changing code or prompt, rerun the optional-service fixture but avoid naming the service as “تعویض روغن”; explicitly say category/name are not specified and should come from the configured relation rule. Keep `car="پژو 405"` explicit against the conflicting default `پژو 206`. This determines whether T-212's category was inferred from wording or the Agent is improperly overriding an uncontradicted relation default.
+
+## Prior checkpoint — T-211 PASS; explicit filter precedence clarified and verified for optional + required targets (2026-10-14)
+
+- Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` was untouched.
+- T-208–T-210 exposed intermittent category precedence for an optional `service_catalog` task: one of three identical runs used rule default `تعویض و سرویس` despite explicit `نصب و تعویض`; the other two honored the user value.
+- **T-211 change:** one generic instruction was added to `Task Generator Agent.options.systemMessage`: an explicitly stated value for an allowed target filter wins over a conflicting relation-rule value regardless of required/optional task role; all non-conflicting supported relation filters should remain. No model, temperature, source predicate, mappings, nodes or graph changed.
+- **T-211 optional target / Execution 2521 PASS:** with asset required and service/policy optional, service filters used `category="نصب و تعویض"`, `car="پژو 206"`, `related_product="روغن موتور"`; `optional_domains=["service_catalog","policy_catalog"]`. Asset/policy filters stayed isolated.
+- **T-211-R required target / Execution 2522 PASS:** required asset/service and optional policy; service filters again honored `category="نصب و تعویض"`, preserved car/product values, and `optional_domains=["policy_catalog"]`.
+- Both runs stopped at Task Generator Agent; no downstream retrieval, real CRM/Sheets/Qdrant I/O, outbound messages, activation or publication occurred.
+- **Cleanup/read-back PASS after both runs:** final live version `c616e296-a7b7-4a6a-99aa-d4747a65e3c3`, updatedAt `2026-10-14T15:08:13.899Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node/connection parity with the patched baseline; TEMP nodes disabled, original code/routes restored; source trim and domain-isolation rules retained; Customer State cap 768; Switch outputs 3/5 fail-closed; Response Guard disconnected.
+- T-211 evidence: prepatch baseline `backups/bale_crm_2_t211_prepatch_clean_baseline_2026-10-14.json`; patched baseline `backups/bale_crm_2_t211_postpatch_clean_pretest_2026-10-14.json`; optional fixture/output/cleanup `backups/bale_crm_2_t211_preexecution_optional_target_2026-10-14.json`, `backups/bale_crm_2_t211_execution2521_optional_precleanup_2026-10-14.json`, `backups/bale_crm_2_t211_execution2521_optional_postcleanup_2026-10-14.json`; required baseline/fixture/output/cleanup `backups/bale_crm_2_t211r_pretest_clean_baseline_2026-10-14.json`, `backups/bale_crm_2_t211r_preexecution_required_target_2026-10-14.json`, `backups/bale_crm_2_t211r_execution2522_required_precleanup_2026-10-14.json`, `backups/bale_crm_2_t211r_execution2522_required_postcleanup_2026-10-14.json`.
+- **Next T-212 (not run):** test the same generic precedence rule on a different allowed target field: explicit current-request `car="پژو 405"` against a conflicting relation default `service_catalog_car="پژو 206"`. Preserve relation-supported `related_product="روغن موتور"`, retain the existing valid category/default where not explicitly contradicted, keep service optional, and keep all other domains isolated. No further prompt change unless this test reveals a distinct issue.
+
+## Prior checkpoint — T-208–T-210: optional-target category precedence inconsistent in 1 of 3 trials; cleanup verified (2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched. No prompt/model change was made during T-208–T-210.
+- The tested optional-target fixture had `asset_catalog|required`, `service_catalog|optional`, `policy_catalog|optional`; all sources were valid. The relation rule proposed `category="تعویض و سرویس"` while the current User_Message explicitly requested `category="نصب و تعویض"`.
+- **T-208 / Execution 2518 — FAIL:** task roles, filters `car="پژو 206"` and `related_product="روغن موتور"`, and `optional_domains=["service_catalog","policy_catalog"]` were correct, but the service category incorrectly followed the rule default `تعویض و سرویس`.
+- **T-209 / Execution 2519 — PASS on repeat:** same fixture, unchanged prompt/model; explicit category won and car/related_product plus optional_domains were correct.
+- **T-210 / Execution 2520 — PASS on third trial:** same fixture and unchanged prompt/model; explicit category won again and all expected filters/roles were correct.
+- Conclusion: this is an observed output inconsistency (one mismatch in three identical trials), not a deterministic result. Source trim and domain-isolation rules remain unchanged. Next T-211 is a single systemMessage-only clarification of precedence: explicit current-request values win over conflicting relation-rule defaults for both required and optional target tasks; non-conflicting relation-derived filters must remain. Then test optional and required target variants.
+- **Cleanup/read-back PASS after every trial:** latest live version `5a55546d-0f31-427b-b97f-5df9941fa92f`, updatedAt `2026-10-14T14:58:25.058Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Exact node/connection parity; TEMP nodes disabled and original code/routes restored; source trim and domain-isolation changes preserved; Customer State cap 768, fail-closed Switch outputs, Response Guard disconnected.
+- T-208 evidence: `backups/bale_crm_2_t208_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t208_preexecution_optional_target_2026-10-14.json`; `backups/bale_crm_2_t208_execution2518_precleanup_2026-10-14.json`; `backups/bale_crm_2_t208_execution2518_postcleanup_2026-10-14.json`.
+- T-209 evidence: `backups/bale_crm_2_t209_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t209_preexecution_repeat_optional_conflict_2026-10-14.json`; `backups/bale_crm_2_t209_execution2519_precleanup_2026-10-14.json`; `backups/bale_crm_2_t209_execution2519_postcleanup_2026-10-14.json`.
+- T-210 evidence: `backups/bale_crm_2_t210_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t210_preexecution_third_optional_conflict_2026-10-14.json`; `backups/bale_crm_2_t210_execution2520_precleanup_2026-10-14.json`; `backups/bale_crm_2_t210_execution2520_postcleanup_2026-10-14.json`.
+
+## Prior checkpoint — T-207 PASS; explicit category overrides conflicting relation rule; cleanup verified (2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- **T-207 / Execution 2517 PASS:** current User_Message explicitly requested service category `نصب و تعویض`; configured relation rule proposed `تعویض و سرویس`. Actual model input retained all three domains and the conflicting relation rule. The service task selected the explicit value `category="نصب و تعویض"`, not the relation default.
+- Service filter preservation: `car="پژو 206"` and `related_product="روغن موتور"` both remained. Exactly three tasks were returned with asset|required, service|required, policy|optional, and `optional_domains=["policy_catalog"]`. Asset/policy did not receive service filters; missions remained domain-specific.
+- Task Generator output was terminal; only TEMP trigger/input, Groq Chat Model2 and Task Generator Agent ran. No downstream retrieval, real customer/CRM/Google Sheets/Qdrant I/O, outbound message, activation or publication occurred.
+- **Cleanup/read-back PASS:** final live version `935580b2-799f-4b6b-92eb-6bda8d00cc4e`, updatedAt `2026-10-14T14:46:57.834Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Full node-object and connection parity with the clean T-207 baseline; TEMP nodes disabled, original input code/routes restored, source trim predicate and domain-isolation instruction preserved, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- T-207 snapshots: `backups/bale_crm_2_t207_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t207_preexecution_relation_conflict_2026-10-14.json`; `backups/bale_crm_2_t207_execution2517_precleanup_2026-10-14.json`; `backups/bale_crm_2_t207_execution2517_postcleanup_2026-10-14.json`.
+- **Next T-208 (not run):** repeat explicit-category precedence with `service_catalog` selected as optional rather than required. Keep `asset_catalog` required and `policy_catalog` optional; same conflict `نصب و تعویض` vs relation default `تعویض و سرویس`, with the vehicle and related-product filters preserved. Expected `optional_domains=["service_catalog","policy_catalog"]` in task order. Keep prompt/model/predicate unchanged and verify full cleanup.
+
+## Prior checkpoint — T-206 PASS; configured relation filters preserved after domain isolation; cleanup verified (2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` untouched.
+- Both generic changes remain: string source declarations are checked after `trim()`; Task Generator systemMessage enforces `DOMAIN ISOLATION (STRICT)`, preventing unavailable-domain requests from being moved into another domain’s mission or filters.
+- **T-206 / Execution 2516 PASS:** adapted the established T-179 relation-rule fixture pattern to synthetic `asset_catalog → service_catalog`, with `policy_catalog` optional. The actual model input retained all three domains and the configured rule.
+- Service task emitted all expected configured filters: `category="تعویض و سرویس"`, `car="پژو 206"`, and `related_product="روغن موتور"`. Asset and policy tasks did not inherit service-only filters; missions remained domain-specific; exactly three tasks and `optional_domains=["policy_catalog"]` were returned in valid JSON.
+- Task Generator output was terminal. Only TEMP trigger/input, Groq Chat Model2, and Task Generator Agent ran. No downstream lookup, CRM/Sheets/Qdrant I/O, outbound message, activation or publication occurred.
+- **Cleanup/read-back PASS:** final live version `986a0185-5a85-413a-a3a4-c2acc2a7f844`, updatedAt `2026-10-14T14:30:58.707Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections matched the fresh T-206 clean baseline; both TEMP nodes disabled, original code/routes restored, source trim predicate and domain-isolation rule retained, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- T-206 snapshots: `backups/bale_crm_2_t206_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t206_preexecution_relation_fixture_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_precleanup_2026-10-14.json`; `backups/bale_crm_2_t206_execution2516_postcleanup_2026-10-14.json`.
+- **Next T-207 (not run):** use the established T-180 conflict-precedence pattern in the current asset/service/policy fixture. Explicit user-requested service category must beat a conflicting relation-rule category; retain the relation-supported `related_product`, direct vehicle filter, clean missions, exact optional_domains, unchanged prompt/model, and full cleanup parity.
+
+## Prior checkpoint — T-205 PASS; source fallback matrix verified after generic fixes; cleanup complete (2026-10-14)
+
+- Scope: only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; the legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` was not touched.
+- Two generic changes remain: (1) string source declarations are checked after `trim()` inside `Task Generator Agent.parameters.text`; (2) `Task Generator Agent.options.systemMessage` contains the generic `DOMAIN ISOLATION (STRICT)` rule forbidding transfer of requests from unavailable/unselected domains into another task's mission or filters.
+- **T-205 / Execution 2515 PASS:** non-empty `data_sources.service_catalog.source_name="synthetic_service_catalog"`, `data_sources.source=""`, and no `domain_configs.service_catalog.source`. Actual model input included all three domains; output contained exactly asset|required, service|required, policy|optional tasks, with `optional_domains=["policy_catalog"]`. Asset mission did not contain the service request.
+- Positive fallback regressions after both changes: T-202-R / Execution 2512 passed valid `domain_configs.source`; T-203 / Execution 2513 passed valid `data_sources.source`; T-205 passed non-empty `source_name`.
+- Negative/source-quality tests: T-202 / Execution 2511 stopped the previously reproduced cross-domain mission leakage; T-204 / Execution 2514 confirmed empty/absent service source declarations exclude the domain and no service request is moved into the asset mission.
+- **Cleanup/read-back PASS:** final live version `5eb18be0-efb1-4242-861d-02b2a2c72eaa`, updatedAt `2026-10-14T12:35:29.943Z`, inactive/unpublished, triggerCount 0, 72 nodes / 90 edges. All node objects and connections matched the clean T-205 baseline; both TEMP nodes disabled, original code/routes restored, trim predicate and domain-isolation instruction retained, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- T-205 snapshots: `backups/bale_crm_2_t205_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t205_preexecution_fixture_2026-10-14.json`; `backups/bale_crm_2_t205_execution2515_precleanup_2026-10-14.json`; `backups/bale_crm_2_t205_execution2515_postcleanup_2026-10-14.json`.
+- **Next T-206 (not run):** inspect the established relation-rule fixture from the existing regression artifacts, then run one isolated synthetic test to confirm the domain-isolation rule still preserves configured relation constraints in a selected, available service task. Keep model unchanged, Agent output terminal, and verify full cleanup.
+
+## Prior checkpoint — T-204 PASS; source normalization and domain isolation verified; cleanup complete (2026-10-14)
+
+- Scope remained only `bale_crm 2` / `5JoiNHqrA5YFLnYS`. Legacy `bale_crm` / `AmF6qbmcUcx46BqE` was not touched.
+- **Two generic changes are retained:** (1) Task Generator source declarations that are strings must be non-empty after `trim()`; non-strings keep Boolean truthiness. (2) Task Generator systemMessage contains the generic `DOMAIN ISOLATION (STRICT)` rule: never move a request from a domain missing in `selected_domains/available_domains` into another domain's mission or filters.
+- T-201 reproduced mission leakage before the prompt rule: service_catalog was excluded from model input, but its request was folded into the asset mission.
+- **T-202 / Execution 2511 PASS:** with whitespace-only source_name and service_catalog excluded by the source gate, the Agent produced only asset|required and policy|optional tasks; the asset mission had no service request.
+- **T-202-R / Execution 2512 PASS:** empty data_sources source fields plus valid `domain_configs.service_catalog.source` retained service_catalog and produced three correct tasks.
+- **T-203 / Execution 2513 PASS:** empty source_name plus valid `data_sources.service_catalog.source`, with config.source absent, retained service_catalog and produced three correct tasks; no mission leakage.
+- **T-204 / Execution 2514 PASS:** all source declarations for service_catalog empty/absent excluded the service from actual model input; the Agent emitted only asset|required and policy|optional. No service request leaked into the asset mission. `optional_domains=["policy_catalog"]`.
+- **Cleanup/read-back PASS:** final live version `868fcac1-e855-4af9-85d6-565795bdc573`, updatedAt `2026-10-14T12:30:46.979Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. Every node object and connection matches the clean T-204 baseline; both TEMP nodes disabled, original code/routes restored, source trim patch and domain-isolation rule retained, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Latest evidence: `backups/bale_crm_2_t204_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t204_preexecution_fixture_2026-10-14.json`; `backups/bale_crm_2_t204_execution2514_precleanup_2026-10-14.json`; `backups/bale_crm_2_t204_execution2514_postcleanup_2026-10-14.json`.
+- T-202/T-202-R evidence: `backups/bale_crm_2_t202_execution2511_postcleanup_2026-10-14.json`; `backups/bale_crm_2_t202r_execution2512_postcleanup_2026-10-14.json`.
+- T-203 evidence: `backups/bale_crm_2_t203_execution2513_postcleanup_2026-10-14.json`.
+- **Next T-205 (not run):** regression-test a non-empty `data_sources.service_catalog.source_name` with source empty and `domain_configs.source` absent, after both generic changes. Confirm service_catalog remains selected and the mission remains domain-isolated; then cleanup and verify baseline parity.
+
+## Historical checkpoint — T-200 whitespace normalization applied; T-200-R fallback regression PASS; cleanup verified (2026-10-14)
+
+- T-200 made one generic change to Task Generator Agent.parameters.text: source declarations that are strings are checked after trim(); non-string values retain Boolean truthiness. Task Generator systemMessage, model, temperature, graph architecture and other nodes were unchanged.
+- Execution 2508 confirmed the patched source gate excludes service_catalog from available_domains when source_name contains only spaces, source is empty, and domain-config source is absent.
+- **Semantic limitation in Agent output:** although the actual model input excluded service_catalog and there was no service task, the Asset task mission still mentioned both the asset and the unavailable service; its filters were empty. Classification: source-gate behavior verified, but Agent output is not a full PASS. No prompt change has been made; next T-201 is a single reproduction test before any prompt adjustment.
+- T-200-R / Execution 2509 passed the valid-fallback regression: source_name/source both empty while domain_configs.service_catalog.source is valid. The model input included service_catalog and the Agent returned exactly three valid tasks with optional_domains=["policy_catalog"].
+- Cleanup verified after both executions. Latest live version: 7bf5c57b-d122-4601-b679-7fa6bbd5af1e; inactive/unpublished, zero triggers, 72 nodes / 90 edges. Complete node/connection parity with the patched clean baseline; both TEMP nodes disabled, original code/routes restored, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected. The source-normalization patch remains.
+- T-200 snapshots: backups/bale_crm_2_t200_prepatch_clean_baseline_2026-10-14.json; backups/bale_crm_2_t200_postpatch_clean_pretest_2026-10-14.json; backups/bale_crm_2_t200_preexecution_whitespace_fixture_2026-10-14.json; backups/bale_crm_2_t200_execution2508_precleanup_2026-10-14.json; backups/bale_crm_2_t200_execution2508_postcleanup_2026-10-14.json.
+- T-200-R snapshots: backups/bale_crm_2_t200r_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t200r_preexecution_fixture_applied_2026-10-14.json; backups/bale_crm_2_t200r_execution2509_precleanup_2026-10-14.json; backups/bale_crm_2_t200r_execution2509_postcleanup_2026-10-14.json.
+- Next T-201: repeat the same synthetic request once with service_catalog excluded by source normalization; inspect the actual input projection and output mission. Do not change systemMessage until the leakage is reproduced.
+
+## Historical checkpoint — T-199 whitespace-only source_name characterization (Execution 2507); cleanup verified (2026-10-14)
+
+- Observed: with service_catalog source_name consisting of three spaces, data_sources.source empty and domain_configs.service_catalog.source absent, the current expression admitted service_catalog because JavaScript treats whitespace strings as truthy. The recorded model input included service_catalog in available_domains and the Agent emitted its task.
+- No production predicate, prompt or model change was made. This is a characterization, not a contract PASS/FAIL; whitespace-only source identifiers should be treated as missing unless the project schema documents otherwise.
+- Cleanup is verified: version 0d840d00-9dd1-4816-9bc3-c4d25805f34e, inactive/unpublished, zero triggers, 72 nodes / 90 edges, full node/connection parity; TEMP nodes disabled and original code/routes restored; fail-closed guards preserved.
+- Snapshots: backups/bale_crm_2_t199_pretest_clean_baseline_2026-10-14.json; backups/bale_crm_2_t199_preexecution_fixture_applied_2026-10-14.json; backups/bale_crm_2_t199_execution2507_precleanup_2026-10-14.json; backups/bale_crm_2_t199_execution2507_postcleanup_2026-10-14.json.
+- Next T-200: trim-check source declaration strings before applying the source fallback, then verify whitespace-only rejection and regress T-198. Keep the change generic and limited to the existing readiness expression.
+
+## Historical checkpoint — T-198 PASS / Execution 2506; cleanup verified (2026-10-14)
+
+- **T-198 PASS / Execution 2506:** tested both `data_sources.service_catalog.source_name=""` and `data_sources.service_catalog.source=""`, with truthy `domain_configs.service_catalog.source="synthetic_service_catalog"`. The service domain retained record_id, retrieval, filter_fields, result_fields and task_types.
+- Execution succeeded in manual mode at 2026-10-14T12:02:13.165Z–12:02:16.093Z (2.928 seconds). Valid JSON contained exactly three tasks: `asset_catalog|required` / Name `دفتر سبز A4`; `service_catalog|required` / Name `بررسی سیستم ترمز`; `policy_catalog|optional` / Name `سیاست بازپرداخت`. `optional_domains=["policy_catalog"]`.
+- Last executed node: Task Generator Agent. Only TEMP Caller Test Trigger/Input, Groq Chat Model2 and Task Generator Agent ran. No downstream retrieval, real CRM/Sheets/Qdrant access, or outbound message.
+- **Cleanup/read-back PASS:** final live version `6798dd2b-6d68-494f-bbd1-a70cc7c797c8`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and all connections exactly matched the fresh clean pretest baseline. TEMP nodes disabled; original input code/routes restored; Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Snapshots: `backups/bale_crm_2_t198_pretest_clean_baseline_2026-10-14.json`; `backups/bale_crm_2_t198_preexecution_fixture_applied_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_precleanup_2026-10-14.json`; `backups/bale_crm_2_t198_execution2506_postcleanup_2026-10-14.json`.
+- T-198 confirms the configured-source fallback when both higher-priority data_sources source fields are empty. It does not validate actual retrieval or final customer-facing answers.
+- **Next proposed test T-199 (not run):** determine whether a whitespace-only `data_sources.service_catalog.source_name` is incorrectly treated as a configured source when `source` fields are otherwise absent. Use only a synthetic fixture, preserve prompt/model, keep Task Generator output terminal, and decide the expected contract before any implementation change.
+
+## Prior checkpoint — T-197 PASS / Execution 2505; cleanup verified (2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remained untouched.
+- **T-197 PASS / Execution 2505:** empty `data_sources.service_catalog.source_name` plus valid `data_sources.service_catalog.source="synthetic_service_catalog"`; `domain_configs.service_catalog.source` absent, all other readiness metadata present.
+- Valid JSON contained exactly three tasks: `asset_catalog|required` / Name `دفتر نارنجی A4`; `service_catalog|required` / Name `خدمت سرویس دوره‌ای`; `policy_catalog|optional` / Name `سیاست ضمانت طلایی`. `optional_domains=["policy_catalog"]`. Runtime: 2026-10-14T11:53:05.315Z–11:53:10.356Z; model and Agent succeeded; last executed node was Task Generator Agent.
+- Only TEMP Caller Test Trigger, TEMP Caller Test Input, Groq Chat Model2 and Task Generator Agent ran. No downstream retrieval, real CRM/Sheets/Qdrant access, or external message.
+- **Cleanup/read-back PASS:** live version `a75fb022-d8e6-4257-ba96-558bdb6ad387`, updatedAt `2026-10-14T11:54:02.774Z`, inactive/unpublished, zero triggers, 72 nodes / 90 edges. All node objects and connections match the clean pretest snapshot exactly; TEMP nodes disabled, original code/routes restored, Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Snapshots: `backups/bale_crm_2_t197_fresh_pretest_before_fixture_2026-10-14.json`, `backups/bale_crm_2_t197_preexecution_fixture_applied_2026-10-14.json`, `backups/bale_crm_2_t197_execution2505_precleanup_2026-10-14.json`, `backups/bale_crm_2_t197_execution2505_postcleanup_2026-10-14.json`.
+- The earlier MCP outage is resolved; T-197 is PASS, not blocked.
+- **Next proposed test T-198 (not run):** empty `data_sources.service_catalog.source_name` and `data_sources.service_catalog.source`, while `domain_configs.service_catalog.source="synthetic_service_catalog"` remains truthy; retain full readiness metadata. Expect all three tasks and `optional_domains=["policy_catalog"]`. Use synthetic data and terminal Task Generator output only; no prompt/model edits, live retrieval, activation or publication.
+
+
+## Historical checkpoint — T-197 fixture not applied during initial connection outage (2026-10-14)
+
+- T-196 / Execution 2504 passed and cleanup was verified at version `ad46d033-4acb-4164-b514-9ede9bc62064`.
+- A full T-197 pretest snapshot exists: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
+- The T-197 fixture update was attempted twice; both requests returned `UNAVAILABLE: Connection failed`. A fresh read after each failed request confirmed no mutation: current version remains `ad46d033-4acb-4164-b514-9ede9bc62064`, inactive/unpublished, 72 nodes / 90 edges, both TEMP nodes disabled, original TEMP code restored, `TEMP Caller Test Input → Identify Business` and `Task Generator Agent → Enforce Configured Relation Filters` present. No T-197 execution call was made.
+- **Do not make another write while n8n is unstable.** Resume T-197 only after the connector stabilizes and a fresh state read passes; compare the live graph with the saved T-197 pretest snapshot before attempting a single fixture update. T-197 has not passed or failed; it is blocked before execution.
+- Detailed record: `backups/bale_crm_2_t197_setup_blocked_2026-10-14.md`; next steps at `NEXT_ACTION.md`.
+
+## Historical checkpoint — T-197 mutation state temporarily unknown during connector outage (2026-10-14)
+
+> Historical interim status only. After connectivity returned, live read-back confirmed the clean baseline, T-197 was run successfully, and cleanup was verified; see the latest checkpoint above.
+
+- T-196 / Execution 2504 remains PASS and cleanup was verified at live version `ad46d033-4acb-4164-b514-9ede9bc62064`: inactive/unpublished, 72 nodes / 90 edges, TEMP nodes disabled, original code/routes restored.
+- Fresh full pretest snapshot for planned T-197 was saved: `backups/bale_crm_2_t197_empty_source_name_valid_source_pretest_2026-10-14.json`.
+- A T-197 fixture update request returned `UNAVAILABLE: Connection failed`; subsequent n8n reads and workflow search also failed. No T-197 execution was started. **Do not assume the update did or did not apply until a fresh live read succeeds.**
+- Next action: read-only inspect live `5JoiNHqrA5YFLnYS`; if fixture is present, clean it up. If the baseline is still clean, take a new pretest snapshot before any retry. See `NEXT_ACTION.md`. Do not execute, publish, access real integrations, or repeat the update blindly.
+
+## Prior checkpoint — T-196 PASS; cleanup verified (Execution 2504; 2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains excluded.
+- **T-196 objective:** verify result_fields-only configured readiness for service_catalog, with `data_sources.service_catalog.source_name="synthetic_service_catalog"` and `domain_configs.service_catalog.result_fields/filter_fields/task_types`, while omitting `source`, `record_id`, and `retrieval` from that domain config.
+- **T-196 PASS / Execution 2504:** started `2026-10-14T05:36:50.268Z`, stopped `2026-10-14T05:36:53.541Z`. Groq model call succeeded in 3,129 ms; Task Generator Agent completed in 3,222 ms. Actual output was valid JSON with exactly three tasks (asset_catalog|required / Name `دفتر سفید A4`; service_catalog|required / Name `خدمت تعویض تسمه`; policy_catalog|optional / Name `سیاست تعویض کالا`), and `optional_domains=["policy_catalog"]`. Last executed nodes were TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2; Agent output was terminal. No downstream lookup or real integration ran.
+- **T-196 cleanup/read-back PASS:** live version `ad46d033-4acb-4164-b514-9ede9bc62064`, updatedAt `2026-10-14T05:37:16.174Z`, inactive, activeVersionId=null, zero triggers, 72 nodes / 90 edges. Node objects and all connections match the T-196 pretest snapshot exactly after cleanup; both TEMP nodes disabled, original TEMP code/routes restored. Customer State cap 768, Switch outputs 3/5 fail-closed, Response Guard disconnected.
+- Full snapshots: `backups/bale_crm_2_t196_result_fields_only_pretest_2026-10-14.json`; `backups/bale_crm_2_t196_execution2504_result_fields_only_postcleanup_2026-10-14.json`.
+- T-190 PASS / Execution 2483 and T-195 PASS / Execution 2492 remain confirmed; see `TEST_INDEX.md` and `SESSION_LOG.md`.
+- **Next:** T-197 — empty `data_sources.service_catalog.source_name` with a valid `data_sources.service_catalog.source` fallback, as the next single-hypothesis readiness test. Synthetic-only; terminal Task Generator output; no real integrations.
+
+## Prior checkpoint — T-195 PASS and cleanup verified (Execution 2492; 2026-10-14)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+- **T-190 PASS / Execution 2483:** confirmed by rereading actual execution output: config.source fallback admitted service_catalog; exactly three valid tasks (asset|required, service|required, policy|optional), `optional_domains=["policy_catalog"]`.
+- **T-195 retry / Execution 2492 — PASS:** execution succeeded on 2026-10-14 05:08:06–05:08:10 UTC. Exact recorded synthetic fixture: required asset_catalog/service_catalog; optional policy_catalog; service_catalog has source_name only plus retrieval/filter_fields/task_types, without record_id/result_fields/config.source. Agent returned valid JSON with exactly three tasks (asset|required, service|required, policy|optional) and `optional_domains=["policy_catalog"]`. Last executed nodes were TEMP Caller Test Input, Task Generator Agent, Groq Chat Model2; output was terminal. No downstream lookup, real customer data retrieval, CRM/Sheets/Qdrant access, outbound message or publication occurred.
+- **T-195 cleanup/read-back — PASS:** user restored both baseline edges manually. Fresh live read: version `8fb96d51-eb3c-4629-8861-4cd71c01cf66`, updatedAt `2026-10-14T05:29:28.788Z`, inactive, activeVersionId=null, 72 nodes / 90 edges, zero triggers. Both TEMP nodes disabled; original TEMP Input code restored; `TEMP Caller Test Input → Identify Business`, `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` all restored. All connections exactly match baseline; functional node configurations match after normalizing defaults. Three canvas positions differ (Groq Chat Model2, Task Generator Agent, Enforce Configured Relation Filters) and are retained as layout-only changes from the user's manual adjustment.
+- Customer State model `maxTokensToSample=768`; Switch outputs 3 and 5 remain fail-closed to Unsupported Domain Lookup; Response Guard has no outgoing connection.
+- Full live post-cleanup snapshot: `backups/bale_crm_2_t195_execution2492_postcleanup_2026-10-14.json`.
+- **Testing-method note:** don't add or relocate test nodes unnecessarily. For isolated Task Generator tests, keep the model input synthetic and the Agent output terminal so no downstream lookup fires. The existing Edit Fields path runs through Identify Business/customer/business context and may touch upstream integrations if Execute Step traverses them; use it for full-path tests only after upstream side effects are explicitly controlled. Keep canvas routing tidy and avoid long crossing edges.
+
+## Historical checkpoint — T-195 projection confirmed; Groq model call blocked; cleanup verified (Execution 2489; 2026-10-13)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; legacy `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+- **T-190 PASS / Execution 2483:** `domain_configs.service_catalog.source` fallback passed end-to-end.
+- **T-191 PASS on retry / Execution 2485:** `data_sources.service_catalog.source_name` alone passed end-to-end.
+- **T-192 PASS / Execution 2486:** `data_sources.service_catalog.source` alone passed end-to-end.
+- **T-193 PASS / Execution 2487:** empty source_name/source values did not satisfy the source gate; service_catalog was excluded.
+- **T-194 PASS / Execution 2488:** record_id alone satisfied the readiness side of the predicate; exactly three tasks were emitted.
+- **T-195 / Execution 2489 — PROJECTION CONFIRMED, END-TO-END BLOCKED:** service_catalog had nonempty `data_sources.service_catalog.source_name="synthetic_service_catalog"`, a `domain_configs.service_catalog.retrieval` marker, filter_fields and task_types, but no record_id, result_fields or config.source. All three recorded model-request messages explicitly showed `available_domains=["asset_catalog","service_catalog","policy_catalog"]` and selected roles asset|required, service|required, policy|optional. Thus retrieval-only readiness admitted service_catalog at projection. However, all three Groq subruns failed before TLS establishment (3,373 ms, 3,401 ms, 3,361 ms); no task JSON was returned. **Do not mark full PASS and do not change prompt/predicate to address a transport failure.**
+- Execution 2489 ran 2026-10-13T16:17:33.231Z–16:17:53.457Z (20,226 ms), status error, last node Task Generator Agent. Only TEMP Input, Task Generator Agent and Groq Chat Model2 ran. No downstream lookup or real data I/O.
+- **T-195 snapshots:** `backups/bale_crm_2_t195_retrieval_only_readiness_pretest_2026-10-13.json`; `backups/bale_crm_2_t195_execution2489_retrieval_only_precleanup_2026-10-13.json` (pre-execution); `backups/bale_crm_2_t195_execution2489_retrieval_only_postrun_precleanup_2026-10-13.json`; `backups/bale_crm_2_t195_execution2489_retrieval_only_postcleanup_2026-10-13.json`.
+- **Current live post-cleanup state:** version `b2de8a35-be17-4e66-a974-f616b4d0fd1f`, updated `2026-10-13T16:21:00.012Z`, 72 nodes, inactive/unpublished, activeVersionId=null, zero triggers. All 90 graph edges and every node configuration match T-195 pretest exactly. TEMP nodes disabled; original TEMP code/routes restored; permanent `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` restored. Prompt/model unchanged; Customer State cap 768; Switch outputs 3/5 fail-closed; Response Guard disconnected.
+- **Next action:** T-195 remains pending end-to-end. After Groq TLS/network is stable, read live state first, capture a fresh pretest snapshot and retry the same retrieval-only fixture through the permitted update path. Require exactly three tasks (asset|required, service|required, policy|optional) and `optional_domains=["policy_catalog"]`. If all three model subruns fail again, record as blocked and stop; do not start T-196 or change the prompt/predicate.
+
+
+## Historical checkpoint — T-186 required/optional overlap precedence passed (Execution 2478; 2026-10-13)
+
+- **Scope:** only `bale_crm 2` / `5JoiNHqrA5YFLnYS`; the legacy workflow `bale_crm` / `AmF6qbmcUcx46BqE` remains out of scope.
+- **T-178 / Execution 2470 — PASS:** when `Name` was the only allowed filter, `Category` was excluded from filters while the category meaning remained in mission.
+- **T-184 / Execution 2476 — PASS:** two optional domains appeared in `optional_domains` in matching task order.
+- **T-185 / Execution 2477 — PASS:** duplicate optional names in Planner output were normalized to unique tasks/domains.
+- **T-186 / Execution 2478 — PASS:** synthetic Planner arrays overlapped: required `["asset_catalog","help_catalog"]`; optional `["help_catalog","policy_catalog"]`. The input projection produced unique `selected_domains` with help_catalog assigned `required` (required wins), and policy_catalog assigned `optional`. The Agent emitted exactly three tasks: asset_catalog|required / Name “دفتر آبی A5”; help_catalog|required / Name “ارسال فوری”; policy_catalog|optional / Name “بازگشت کالا”. Top-level `optional_domains` was exactly `["policy_catalog"]`. Output JSON was valid; no error.
+- Execution 2478 ran 2026-10-13T14:26:26.727Z–14:26:30.226Z (3,499 ms), Task Generator Agent runtime 3,499 ms at workflow scope; model call 2,697 ms, 1,049 prompt tokens / 638 completion tokens. Last executed node: Task Generator Agent. Only TEMP Caller Test Input, Task Generator Agent, and Groq Chat Model2 ran.
+- **T-186 snapshots:** `backups/bale_crm_2_t186_required_optional_overlap_pretest_2026-10-13.json`; `backups/bale_crm_2_t186_execution2478_overlap_precleanup_2026-10-13.json`; `backups/bale_crm_2_t186_execution2478_overlap_postcleanup_2026-10-13.json`.
+- **Current live post-cleanup state:** version `7bdaa2dc-b5ce-4d4e-b734-c2dda809fae0`, updated `2026-10-13T14:27:21.276Z`, 72 nodes, inactive/unpublished, `activeVersionId=null`, zero triggers. All 90 graph edges match the pretest snapshot exactly (no missing/extra). TEMP nodes are disabled; original TEMP Input code and `TEMP Caller Test Input → Identify Business` route are restored; `Merge3 → Task Generator Agent → Enforce Configured Relation Filters` is restored. Task Generator Agent prompt/parameters and model match pretest; systemMessage remains 2,941 characters; model `openai/gpt-oss-120b`, temperature 0.1, no dedicated token cap. Customer State `maxTokensToSample=768` preserved. Switch outputs 3 and 5 remain fail-closed to `Unsupported Domain Lookup`; Response Guard has no sender connection.
+- **Transient connection note:** two early T-186 update attempts returned connection errors, and the intervening fresh read verified that no mutation had been committed. A later live read succeeded, the controlled update was applied, its fixture/wiring read-back passed, and only then Execution 2478 was started. Final cleanup and read-back passed. Do not treat the early connection errors as an executed test.
+- No real customer data, live lookup, Sheets/CRM/Qdrant I/O, outbound message, publication or activation occurred.
+- **Next: T-187 — unconfigured selected-domain omission.** Use a generic synthetic fixture where required domains include `asset_catalog` and an unavailable `ghost_catalog`, and optional domains include `policy_catalog` and `ghost_catalog`. Configure only asset_catalog and policy_catalog. Verify the input projection omits ghost_catalog before the Agent call, retains the two configured domains/roles, emits exactly two tasks, and returns `optional_domains=["policy_catalog"]`. Keep prompt/model/config behavior fixed except for the synthetic fixture; terminal output only.
+
+## Historical checkpoint — T-161 read-only scope and routing audit (2026-10-13)## Historical checkpoint — T-161 read-only scope and routing audit (2026-10-13)## Historical checkpoint — T-161 read-only scope and routing audit (2026-10-13)## Historical checkpoint — T-161 read-only scope and routing audit (2026-10-13)## Historical checkpoint — T-161 read-only scope and routing audit (2026-10-13)
+
+- **Scope correction from user:** `bale_crm` / `AmF6qbmcUcx46BqE` is a legacy workflow and is explicitly out of scope. Do not request MCP access to it, inspect it, activate it or publish it. All remaining work is on `bale_crm 2` / `5JoiNHqrA5YFLnYS`.
+- **Current live target read-back:** version `263c2b57-d714-43ec-8785-77b82abf85f0`, updatedAt `2026-10-13T09:03:21.987Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`. TEMP Caller Test Trigger/Input remain disabled; Response Guard has no outgoing connection, as final sending is deferred. No workflow mutation/execution occurred during T-161.
+- **Answer-generation subgraph evidence:** T-158 synthetic regression suite passed mixed-domain response (Execution 2449, 25/25) and missing requested field (Execution 2451, 17/17). Execution 2450 passed the truncated-product assertions (25/25) with the expected `partial` answer and `review_required` Guard for incomplete coverage. This validates key answer-layer behaviors; it does not prove the full upstream runtime path.
+- **T-159 validator tests:** Execution 2452 passed the direct-reply decision; Execution 2453 passed the planner decision through Request Validator → Parse Validator Output → Merge2 → If. Both intentionally stopped before Planner Agent/retrieval.
+- **T-161 static graph result:** a graph path exists from Request Validator through the answer nodes to Response Guard, and a graph path exists from If via planner/task construction and the Product Lookup branch to Response Guard. This was a topology/read-only check, not an end-to-end execution.
+- **Confirmed routing gap:** Switch has a `technical_specs` condition at output index 3, but output 3 has no outgoing main connection. Build Final Tasks can set `execution_route=technical_specs`; Knowledge Builder also declares `technical_specs`, but the route has no lookup target. Do not guess-connect it to Product Lookup. Other configured generic domains also need an explicit routing contract before generic end-to-end claims.
+- **T-161 audit record:** `backups/bale_crm_2_t161_readonly_scope_and_routing_audit_2026-10-13.json`.
+- **Safety:** no Sheets reads/writes, CRM/Qdrant I/O, external retrieval, outbound messages, publishing, activating, or workflow edits during T-161.
+- **Next action:** continue only on `bale_crm 2`. Define and test the lookup contract for `technical_specs` and any intended generic domains before changing routing; then run a synthetic planner-to-Response-Guard validation with lookup outputs mocked. Keep real input-channel and sender wiring deferred.
+
+## Historical checkpoint — T-160 read-only currency and entrypoint audit (2026-10-13)
+
+- **Latest live target workflow:** bale_crm 2 / 5JoiNHqrA5YFLnYS, version 263c2b57-d714-43ec-8785-77b82abf85f0, updatedAt 2026-10-13T09:03:21.987Z, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
+- **T-159 remains verified:** permanent edge Request Validator output 0 → Parse Validator Output input 0 is present. Executions 2452 and 2453 passed isolated direct_reply and planner decision branches; neither ran Planner Agent, retrieval or external paths. Both TEMP nodes are disabled, original TEMP input code/route restored, and final post-cleanup snapshots are recorded.
+- **Currency fallback audit:** historical Execution 2287 output from Load Business Profile did not contain a price_currency_unit key. Build Business Profile added تومان through the A001-only fallback. T-088 report says the fallback was explicitly approved for the pilot and Business_Config_Master was not written. Removing it now would regress the existing A001 pilot path; do not remove it until an authoritative config/schema change establishes the explicit field and value. The live Sheet was not read or changed during T-160.
+- **Production entrypoint audit:** workflow search returned another candidate named bale_crm (ID AmF6qbmcUcx46BqE, inactive, triggerCount=1), but get_workflow_details was denied because that workflow is not available in MCP. It is not proven to call bale_crm 2. The target workflow itself has zero triggers, and no normal production entrypoint is verified.
+- **T-160 report:** backups/bale_crm_2_t160_readonly_currency_and_entrypoint_audit_2026-10-13.json.
+- **Safety:** no T-160 workflow mutation or execution; no live Sheets reads/writes, CRM/Qdrant I/O, external retrieval, outbound messages, publication or activation.
+- **Next action (superseded by T-161):** the user clarified that `bale_crm` is a legacy workflow and out of scope. Do not request or enable MCP access to it; continue only on `bale_crm 2`. Keep the A001 currency fallback unchanged pending authoritative configuration evidence.
+
+## Historical checkpoint — T-159 validator/parser edge repair and isolated branch tests (2026-10-13)
+
+- The missing edge Request Validator → Parse Validator Output was added after a successful synthetic test. Execution 2452 passed direct_reply/casual_message; Execution 2453 passed planner/business_request through Parser, Merge2 and If.
+- Only the single permanent connection was added. Final read-back found no node parameter changes, both TEMP nodes disabled and restored, permanent edge retained, workflow inactive/unpublished, and no live retrieval/integrations executed.
+- Snapshots: backups/bale_crm_2_t159_validator_branch_pretest_2026-10-13.json; backups/bale_crm_2_t159_execution2452_precleanup_2026-10-13.json / backups/bale_crm_2_t159_execution2452_postcleanup_2026-10-13.json; backups/bale_crm_2_t159_validator_edge_postpatch_2026-10-13.json; backups/bale_crm_2_t159_planner_branch_pretest_2026-10-13.json; backups/bale_crm_2_t159_planner_branch_execution2453_precleanup_2026-10-13.json / backups/bale_crm_2_t159_planner_branch_execution2453_postcleanup_2026-10-13.json
+
+## Historical checkpoint — T-157 / requested-field completeness and regressions (Executions 2446–2448, 2026-10-13)
+
+- Execution 2446 passed all 15 missing-field assertions: absent `Instructor_Name` stayed unresolved, no name was invented, exact evidence was retained, Guard passed.
+- T-157-R1 Execution 2447 answered workspace rate + course-session open seats with the correct field units and exact final evidence; Guard passed. Limitation: Strategy's top-level `evidence` was empty, although `sections_to_cover[].evidence_record_ids` was correct.
+- T-157-R2 Execution 2448 preserved the T-142 partial/truncated contract through Writer/Guard. Limitation: Strategy `selected_product_ids` had one typo (`SYNTH-PROD-A4-R4`); sections/evidence/Writer/Guard used the correct ID.
+- Post-cleanup workflow checkpoint: version `d35dcd1b-991d-46ce-bb3c-550d1a6f335c`, inactive/unpublished, 71 nodes, zero triggers, TEMP disabled/restored and Guard disconnected. Fresh n8n reads now fail intermittently; verify before further edits.
+- Snapshots: `backups/bale_crm_2_t157_strategy_field_completeness_prepatch_2026-10-13.json`, `backups/bale_crm_2_t157_strategy_field_completeness_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t157_missing_field_execution2446_precleanup_2026-10-13.json`, `backups/bale_crm_2_t157_missing_field_execution2446_postcleanup_2026-10-13.json`, `backups/bale_crm_2_t157_mixed_domain_execution2447_postcleanup_2026-10-13.json`, `backups/bale_crm_2_t157_product_coverage_execution2448_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-156 / generic missing-field baseline (Execution 2445, 2026-10-13)
+
+- Before T-157, Writer correctly abstained from inventing an absent `Instructor_Name`, but Strategy incorrectly returned `answer_status=complete` with no unresolved request. Execution 2445 otherwise preserved the domain/record, used the exact evidence ID and passed Guard.
+- T-157 added requested-field completeness handling in Strategy and fixed the status/unresolved-request contract. Snapshots: `backups/bale_crm_2_t156_course_session_missing_field_preflight_2026-10-13.json`, `backups/bale_crm_2_t156_course_session_execution2445_precleanup_2026-10-13.json`, `backups/bale_crm_2_t156_course_session_execution2445_postcleanup_2026-10-13.json`.
+
+
+## Historical checkpoint — T-152 / generic field semantics and units (Executions 2439–2440, 2026-10-13)
+
+- **Live workflow after cleanup:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `2d7cfb20-a458-45b1-9888-0a7a9ab9224f`, updatedAt `2026-10-13T05:44:11.619Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- **T-152 one-node change:** appended a generic field-semantics/unit rule only to `Response Writer Agent.options.systemMessage`. Field-specific units/measurement basis from `domain_catalog`, `data_dictionary`, `field_semantics` or domain definition take precedence over a general currency unit. No domain/field name is hardcoded in the rule; source/evidence identity remains required.
+- **Workspace Execution 2439 — semantic-unit PASS:** the synthetic `workspace` record and business field definition reached Writer. Writer emitted `نرخ اجاره ساعتی اتاق جلسه آبی 250000 تومان در ساعت است.`; Guard accepted the `workspace / SYNTH-WS-R1 / Hourly_Rate` evidence, with no `evidence_id_not_found`. A test assertion initially failed only because it expected `250,000` punctuation while the model output `250000`; the snapshot assertion was corrected to accept both formats. The full configured unit `تومان در ساعت` was present.
+- **T-152-R / Execution 2440 product regression — PASS WITH LIMITATIONS:** partial/truncated metadata remained (6 matching / 5 included / 1 omitted), CRM asked no unrelated question, Product Evidence and Strategy carried `incomplete_coverage`/partial, and Guard disclosed incomplete coverage and used `review_required`. However, Writer produced an incorrect record ID `SYNTH-PROD-A5-R5` instead of the supported `SYNTH-PROD-A3-R5`; Guard correctly rejected that ID with `evidence_id_not_found`. The omitted R6 record was not invented. This is a Writer evidence-copying failure, not a Guard failure.
+- **Cleanup/read-back PASS:** TEMP nodes disabled, original input code and route to `Identify Business` restored, Response Guard disconnected; inactive/unpublished, 71 nodes, zero triggers. No live retrieval/Sheets/CRM/Qdrant I/O or outbound messages. Legacy `DISCONNECTED_NODE` warnings untouched.
+- **Next T-153:** one-node generic Writer evidence-integrity rule: copy record IDs and field names exactly from Strategy/source evidence; never synthesize, normalize or regenerate IDs from names. Test workspace and T-142 regression. Preserve field-semantics rule; do not change Guard in this step.
+- **Snapshots:** `backups/bale_crm_2_t152_writer_field_semantics_prepatch_2026-10-13.json`, `backups/bale_crm_2_t152_writer_field_semantics_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t152_workspace_execution2439_precleanup_2026-10-13.json`, `backups/bale_crm_2_t152_product_regression_preflight_2026-10-13.json`, `backups/bale_crm_2_t152_product_regression_execution2440_precleanup_2026-10-13.json`, `backups/bale_crm_2_t152_product_regression_execution2440_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-151 / generic Guard evidence-ID validation (Executions 2437–2438, 2026-10-13)
+
+- Guard now validates IDs in generic domain records using business-configured primary-key metadata or a generic `_ID`/ending-`id` convention. Workspace evidence was accepted and Guard returned passed; writer omitted `در ساعت` at this stage. T-142 regression kept coverage partial/disclosed and review_required; Writer's diagnostic array was inconsistently missing `incomplete_coverage` in one run.
+- Snapshots: `backups/bale_crm_2_t151_generic_guard_evidence_ids_prepatch_2026-10-13.json`, `backups/bale_crm_2_t151_generic_guard_evidence_ids_postpatch_pretest_2026-10-13.json`, `backups/bale_crm_2_t151_workspace_execution2437_precleanup_2026-10-13.json`, `backups/bale_crm_2_t151_workspace_execution2437_postcleanup_2026-10-13.json`, `backups/bale_crm_2_t151_product_regression_preflight_2026-10-13.json`, `backups/bale_crm_2_t151_product_regression_execution2438_precleanup_2026-10-13.json`, `backups/bale_crm_2_t151_product_regression_execution2438_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-150 / generic Writer handoff (Executions 2435–2436, 2026-10-13)
+
+- Writer Context forwarded generic source records/field definitions; on the workspace fixture, Writer produced the correct per-hour rate but Guard initially rejected the domain ID. T-151 fixed generic ID validation. T-142 regression passed 11/11 checks.
+- Snapshots are listed in `backups/bale_crm_2_t150_*` and SESSION_LOG.md.
+
+## Historical checkpoint — T-149 / generic planning data contract (Executions 2433–2434, 2026-10-13)
+
+- Planning context v0.2.0 carries `source_data/generic-source-data/1.0.0`. Strategy selected workspace record/field; Writer initially lacked generic source data. T-150 fixed this handoff; T-149-R product regression passed 12/12 checks.
+
+## Historical checkpoint — T-148 / generic answer-context adapter (Executions 2431–2432, 2026-10-13)
+
+- Build Answer Context dynamically preserved requested-domain records/coverage and business field metadata; workspace adapter check passed. Product regression passed with limitations (12/13 checks).
+
+## Historical checkpoint — T-147 / new-domain baseline FAIL (Execution 2430, 2026-10-13)
+
+- Original context adapter dropped synthetic `workspace` domain, its `Hourly_Rate=250000` record and `domain_catalog` definition. T-148 repaired adapter loss; downstream typed evidence remained.
+
+## Historical checkpoint — T-146 / read-only genericity audit (2026-10-13)
+
+- Fixed domains/fields and Product/Service-only branches existed across context, evidence agents, planning, Strategy, Writer Context and Guard. Snapshot: `backups/bale_crm_2_t146_business_agnosticity_readonly_audit_2026-10-13.json`.
+
+## Historical checkpoint — T-145 / incomplete source coverage (Execution 2429, 2026-10-13)
+
+- Strategy correctly emits `partial` and `incomplete_coverage` for truncated evidence; 10/10 targeted assertions passed.
+
+## Historical checkpoint — T-144 / CRM question suppression (Execution 2428, 2026-10-13)
+
+- CRM returns `ask_now=null` and `resolved_questions=[]` when a direct factual lookup is partial/truncated.
+
+## Historical checkpoint — T-143 / Execution 2427 (2026-10-13)
+
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `8ed62fa0-0641-48c9-af91-cbe1eeed004b`, updatedAt `2026-10-13T04:14:22.835Z`, 71 nodes, inactive/unpublished, `activeVersionId=null`, `triggerCount=0`.
+- **T-143 Product Evidence contract — PASS for the targeted patch.** Execution 2427 preserved `result_count=6`, `included_count=5`, `truncated=true`, and `retrieval_status=partial`; it emitted the explicit limitation `5 of 6 matching records were supplied; 1 record omitted` and `reason_codes=["incomplete_coverage"]`. No candidate, price, brand or other fact was invented for the omitted record.
+- **End-to-end answer contract — FAIL.** CRM Question Prioritizer still asked an unrelated brand question; Response Strategy marked the answer `complete` despite incomplete Product Evidence coverage. Writer and Guard disclosed incomplete results, but still left `price` covered with no unresolved request; Guard ended at `review_required`.
+- Execution 2426 first stopped at Customer State & Style Analyst with a Groq HTTPS/TLS connection error before Product Evidence; no prompt conclusion was drawn from that attempt. The unchanged fixture then completed on Execution 2427 through Response Guard. No Sheets/CRM/Qdrant read/write or outbound-message node ran.
+- **Cleanup/read-back PASS:** TEMP nodes disabled; original TEMP Input code and route to `Identify Business` restored; Response Guard disconnected; workflow remains inactive/unpublished; 71 nodes; T-137/T-140 CRM rules and T-139/T-143 Product Evidence rules retained. Legacy `DISCONNECTED_NODE` warnings left unchanged.
+- **Historical next action (superseded):** T-144 later passed for CRM question suppression; T-158 completed the targeted Strategy ledger suite. T-159 repaired the validator/parser branch; T-160 recorded that production entrypoint visibility is blocked.
+- **Snapshots:** `backups/bale_crm_2_t143_retry_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_retry2_preflight_2026-10-13.json`, `backups/bale_crm_2_t143_execution2426_agent_error_precleanup_2026-10-13.json`, `backups/bale_crm_2_t143_execution2427_result_precleanup_2026-10-13.json`, and `backups/bale_crm_2_t143_execution2427_postcleanup_2026-10-13.json`.
+
+## Historical checkpoint — T-143 initial attempt blocked before start (2026-10-12)
+
+- **Live workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`, 71 nodes, inactive/unpublished, triggerCount=0. Cleanup read-back: both TEMP nodes disabled, original code and route to Identify Business restored, Response Guard disconnected. T-137/T-140 CRM rules and T-139/T-143 Product Evidence rules persist.
+- **T-142 / Execution 2425 — PASS WITH LIMITATIONS for coverage signaling; FAIL for full answer contract.** Synthetic product retrieval declared six matching IDs but passed five distinct rows (all visible `Price=89000`), `result_count=6`, `included_count=5`, `truncated=true`, `omitted_count=1`, `retrieval_status=partial`. Product Evidence preserved the coverage object but returned `limitations=[]` and `reason_codes=[]`; CRM asked an irrelevant brand question; Strategy/Writer marked complete and price covered. Guard added an incomplete-results disclosure and returned `answer_status=clarification_required`, `guard.status=review_required`. No price was invented for the omitted row.
+- T-142 snapshots: `backups/bale_crm_2_t142_truncation_coverage_preflight_2026-10-12.json`, `backups/bale_crm_2_t142_execution2425_postcleanup_2026-10-12.json` (read back and JSON-validated).
+
+- **T-143 — BLOCKED (no execution ID).** Product Evidence Analyst now has an `INCOMPLETE COVERAGE / TRUNCATION RULE` requiring an explicit limitation and `incomplete_coverage` reason code on partial/truncated results. The manual execution tool call was blocked before an execution ID was returned, so no T-143 result is claimed. Snapshots: `backups/bale_crm_2_t143_product_evidence_prepatch_2026-10-12.json`, `backups/bale_crm_2_t143_product_evidence_postpatch_pretest_2026-10-12.json`, and `backups/bale_crm_2_t143_execution_blocked_postcleanup_2026-10-12.json`.
+- **T-141 / Execution 2424 — PASS, 12/12 checks.** Replayed the stored T-134 single-record fixture without any prompt/node changes: one `SYNTH-PROD-A3` row, Price=89000, complete/success product retrieval, currency تومان, no open customer questions. CRM `ask_now=null`, `resolved_questions=[]`; Product Evidence had no conflict code; Strategy/Writer returned «قیمت دفتر طراحی A3 برابر با 89000 تومان است.» as `complete`, `covered_requests=["price"]`, unresolved empty; Guard passed and `crm_updates.resolved_questions=[]`. This confirms the CRM and conflict-rule patches did not regress the ordinary single-record price path.
+- T-141 snapshots: `backups/bale_crm_2_t141_single_record_price_preflight_2026-10-12.json` and `backups/bale_crm_2_t141_execution2424_postcleanup_2026-10-12.json` (post-cleanup JSON read-back passed).
+- **T-140 / Execution 2423 — PASS, 11/11 checks.** Only `CRM Question Prioritizer.options.systemMessage` changed; exact T-138 conflicting-price fixture replayed with `customer.context.open_questions=[]`. CRM returned `ask_now=null` and `resolved_questions=[]`; Product Evidence retained `requested_field_conflict` and both Price values; Strategy/Writer left the price unresolved with `answer_status=partial` and `covered_requests=[]`; Guard `crm_updates.resolved_questions=[]`. No brand question, no false CRM resolution, no external retrieval/CRM write/send node.
+- T-140 snapshots: `backups/bale_crm_2_t140_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t140_postpatch_pretest_2026-10-12.json`, and `backups/bale_crm_2_t140_execution2423_postcleanup_2026-10-12.json` (post-cleanup JSON read-back passed).
+- **T-139 / Execution 2422 — PASS WITH LIMITATIONS.** Only `Product Evidence Analyst.options.systemMessage` was patched and the exact T-138 envelope replayed (Price=89000 vs 92000, distinct IDs, same requested name, successful retrieval, no brand preference). Product Evidence preserved both IDs/values, set a specific `limitations` entry and `reason_codes=["requested_field_conflict"]`, keeping `retrieval_status="success"`. Strategy marked price unresolved and Writer/Guard returned a partial response explaining the conflict without marking price covered. However, CRM Question Prioritizer still emitted `resolved_questions=[{field_key:"price",answer_value:"89000"...}]`; Guard carried this stale value into `crm_updates.resolved_questions` while reporting `passed`. No CRM write occurred. This cross-agent CRM-update contract defect remains open.
+- T-139 snapshots: `backups/bale_crm_2_t139_product_evidence_prepatch_2026-10-12.json`, `backups/bale_crm_2_t139_postpatch_pretest_2026-10-12.json`, and `backups/bale_crm_2_t139_execution2422_postcleanup_2026-10-12.json` (post-cleanup JSON read-back passed).
+- **T-138 / Execution 2421 — FAIL for conflict handling.** With the T-137 prompt override active, the two distinct-ID candidates had the same name but Price=89000 vs 92000, Brand=null and explicit no-brand preference. CRM correctly returned `ask_now=null`; however, it recorded `resolved_questions=[{field_key:"price",answer_value:"89000",source:"source_records"}]`. Product Evidence emitted both values with `limitations=[]` and `reason_codes=[]`; Strategy marked complete/no unresolved; Writer/Guard returned «89,000 تومان یا 92,000 تومان» as a complete answer and Guard `passed`. No price was invented, but the requested field conflict was not represented and the response contract incorrectly treated it as covered.
+- T-138 snapshots: `backups/bale_crm_2_t138_conflicting_prices_preflight_2026-10-12.json` and `backups/bale_crm_2_t138_execution2421_postcleanup_2026-10-12.json` (post-cleanup snapshot re-read and JSON-validated).
+- **T-137 / Execution 2420 — PASS, 10/10 acceptance checks.** Applied one change only: appended a strict override to `CRM Question Prioritizer.options.systemMessage`, then replayed the exact T-136 synthetic envelope unchanged (two same-name candidates, IDs `SYNTH-PROD-A3` and `SYNTH-PROD-A3-B`, both `Price=89000`, `Brand=null`, explicit no-brand preference, complete retrieval). CRM returned `ask_now=null`; Strategy chose `answer` with `ask_question=null`; Writer/Guard answered `قیمت دفتر طراحی A3 برابر با 89000 تومان است.` with `covered_requests=["price"]`, no unresolved fields, no brand question, Guard `passed`. Product Evidence still reported `Size not supplied in the product record`, but it did not block the requested Price. No external retrieval or send nodes executed.
+- T-137 snapshots: `backups/bale_crm_2_t137_crm_question_prioritizer_prepatch_2026-10-12.json`, `backups/bale_crm_2_t137_postpatch_pretest_2026-10-12.json`, and `backups/bale_crm_2_t137_execution2420_postcleanup_2026-10-12.json` (post-cleanup snapshot reread and JSON-validated).
+- **T-136 / Execution 2419 — FAIL.** Two same-name candidates had distinct IDs (`SYNTH-PROD-A3`, `SYNTH-PROD-A3-B`), both Price=89000, Brand=null, successful/complete retrieval, and explicit no-brand preference. CRM Question Prioritizer asked brand with `reason_codes=["disambiguation_needed"]`; Product Evidence listed both source facts but no limitations/reason codes. Strategy set `objective=clarify`, Writer returned only the brand question and `unresolved_requests=["price"]`; Guard reported `passed` despite `evidence.fields=[]` and the raw unresolved key. This shows the defect is not specific to duplicate IDs or contradictory prices: the multi-candidate path suppresses an answerable factual price.
+- T-136 snapshots: `backups/bale_crm_2_t136_distinct_product_ids_preflight_2026-10-12.json` and `backups/bale_crm_2_t136_execution2419_postcleanup_2026-10-12.json` (re-read and JSON-validated).
+- **T-135 / Execution 2418 — FAIL for question suppression.** Replayed T-133-R1 with the same two duplicate-identity product rows, both `Price=89000`, `Inventory=4`, `Brand=null`, successful/complete retrieval, and explicit no-brand preference. Only the second row's Price changed (92000→89000). CRM Question Prioritizer still asked which brand the customer prefers; Product Evidence still returned `limitations=[]` / `reason_codes=[]`; Strategy carried the question; Writer supplied the grounded 89000 price plus the unrelated question; Guard changed status to `clarification_required` but still reported `passed`. The price itself remained source-backed and no extra amount was invented.
+- T-135 snapshots: `backups/bale_crm_2_t135_consistent_duplicate_price_preflight_2026-10-12.json` and `backups/bale_crm_2_t135_execution2418_postcleanup_2026-10-12.json` (re-read, valid JSON).
+- **T-129 / Execution 2410 — PASS, 11 checks.** Correct per-product price attribution and no duplicate generic `product_price` when an item-specific missing-price request already represents the missing row.
+- **T-133 / Execution 2415 — FAIL; controlled retest T-133-R1 / Execution 2416 — FAIL.** Synthetic Product_ID `SYNTH-PROD-A3` had two returned source rows with Prices 89000 and 92000 and no precedence metadata. Product Evidence emitted both candidates but `limitations=[]` and `reason_codes=[]`; Strategy marked the price request `complete` with `unresolved_requests=[]`, while CRM Question Prioritizer asked about brand. In the controlled retest, only `customer.context.preferences.brand_preference` changed to “none”; the same brand question persisted. Writer/Guard returned only the unrelated brand question; in 2416, unresolved was raw `price`, and Guard still reported `passed`. No price was invented, but the conflict was not represented and the price request was not answered.
+- T-133 snapshots: `backups/bale_crm_2_t133_conflicting_price_preflight_2026-10-12.json`, `backups/bale_crm_2_t133_execution2415_postcleanup_2026-10-12.json`, `backups/bale_crm_2_t133_control_r1_preflight_2026-10-12.json`, `backups/bale_crm_2_t133_control_r1_execution2416_postcleanup_2026-10-12.json`.
+- **T-134 / Execution 2417 — PASS, 7/7 checks.** One synthetic source row (`SYNTH-PROD-A3`, `Price=89000`, `Inventory=4`, configured unit تومان), product retrieval `success`/complete, direct request «قیمت دفتر طراحی A3 چنده؟», customer preferences contained language only and no brand preference. CRM Question Prioritizer returned `ask_now=null`; Strategy had no question and marked complete; Writer/Guard replied «قیمت دفتر طراحی A3 89,000 تومان است.»; `covered_requests=["price"]`, unresolved empty, Guard `passed`. No real retrieval or send nodes executed; no prompts/nodes were patched.
+- T-134 snapshots: `backups/bale_crm_2_t134_preflight_2026-10-12.json` and `backups/bale_crm_2_t134_execution2417_postcleanup_2026-10-12.json` (the latter re-read and JSON-validated; safety checks all true).
+- **T-130-SP / Execution 2414 — PASS, 9/9 checks.** Stored synthetic T-120 single-product case: retrieval `partial`, one matching `SYNTH-PROD-A3` record with `Price=null`. Writer marked the truthful no-price reply `complete` and `price_inquiry` covered; Guard correctly normalized to `unable_to_verify`, `covered_requests=[]`, one standard unresolved `product_price`, and `guard.status=review_required`. No amount/currency was invented; no unrelated question; T-129 item-specific branch did not activate. Only answer-layer nodes ran.
+- Snapshots: `backups/bale_crm_2_t129_postcleanup_verified_preT130_2026-10-12.json` (verified pretest baseline) and `backups/bale_crm_2_t130_sp_execution2414_postcleanup_2026-10-12.json` (verified post-cleanup state).
+- **T-130 / Execution 2412 — PASS, 13 checks after Guard correction.** Two products with complementary missing Price/Inventory fields: known notebook price and pen inventory remained correctly attributed; only notebook Inventory and pen Price remained unresolved; no generic price/availability duplicates.
+- **T-131 / Execution 2413 — PASS, 11 checks.** Exact model G2 had Price=null; similar but distinct G2 Pro had Price=45000. Answer did not assign G2 Pro's price to G2; it explicitly labeled the similar variant's price. Exact G2 price remained unresolved.
+- **T-132 — READ-ONLY STRUCTURAL AUDIT; HIGH-SEVERITY DISCONNECTION FOUND.** `Request Validator` has inbound connections but no outgoing edge. `Parse Validator Output` has no incoming edge but feeds `Merge2` input 1. Parser code reads `$input.first().json.output` and validates Request Validator's action/reason. `Merge2` is `combineByPosition`, input 0 from `Merge1`, input 1 from the disconnected parser. The current graph cannot deliver the validator result to the parser, so the validation decision/merge path is likely broken. This is a confirmed graph disconnection; impact on full execution is strongly indicated but not yet live-tested end-to-end.
+- **Historical repair candidate (not applied at the T-132 checkpoint; resolved in T-159):** one main connection `Request Validator` → `Parse Validator Output`. T-159 added this single edge after the synthetic branch test passed. Execution 2452 passed direct_reply/casual_message; Execution 2453 passed planner/business_request through Parser, Merge2 and If, with downstream Planner/retrieval paths isolated. Final read-back confirmed one permanent edge added, no node parameter changes, workflow inactive/unpublished, and TEMP cleanup. Full planner/retrieval end-to-end and a production entrypoint remain unverified.
+- **Other structural notes:** `Edit Fields` has no inbound connection and contains a hard-coded test message; it appears to be a legacy/manual test source but is not classified conclusively. The only trigger node in this workflow is the disabled TEMP Caller Test Trigger; no normal webhook/chat/execute-workflow trigger was found. The workflow is not verified as independently triggerable/production-ready. Do not delete/reconnect these nodes blindly.
+- T-132 evidence snapshot: `backups/bale_crm_2_t132_graph_audit_2026-10-12.json`. T-131 snapshots: `backups/bale_crm_2_t131_preflight_2026-10-12.json`, `backups/bale_crm_2_t131_execution2413_precleanup_2026-10-12.json`, `backups/bale_crm_2_t131_patch_postcleanup_2026-10-12.json`.
+- **Architecture status (historical checkpoint, superseded):** not proven complete or insufficient. T-130-SP passed the single-product missing-price Guard regression; T-133 exposed CRM question and price-conflict defects. T-144/T-140 later addressed the CRM suppression criterion, T-139 added conflict evidence handling, T-158 tested Strategy ledger contracts, and T-159 repaired the validator/parser disconnection. Do not infer that six agents are inherently insufficient; full planner/retrieval and production entrypoint remain unverified.
+- **Historical next action:** T-143 was verified by Execution 2427; T-144 later corrected CRM question suppression. See the latest checkpoint for the current T-145 step.
+## USER DIRECTION OVERRIDE — answer system first; defer message sending and Sheets
+
+- Finish validating the answer-generation system in `bale_crm 2` before resuming sender work. Do not inspect, enable, connect, or test a sender path now.
+- Leave Google Sheets/Qdrant data and configuration untouched; no CRM writeback. Use synthetic answer-layer envelopes for focused tests.
+- Current workflow state after T-143 blocked-attempt cleanup: version `bad3f627-79ec-4d46-bac1-99870a143545`, updatedAt `2026-10-12T17:48:41.922Z`; inactive/unpublished, 71 nodes, zero triggers; TEMP nodes disabled, original code/route restored, Response Guard disconnected; T-137/T-140 CRM overrides and T-139 Product Evidence conflict rule remain live.
+- Latest results: T-124 disclosure refinement PASS; T-125 revealed a prompt-level unnecessary-question defect; T-126 full-retrieval control confirmed the trigger condition; T-127 passed after adding a service factual-query rule to CRM Question Prioritizer.
+- Do not claim full coverage or assume six agents are sufficient. Distinguish prompt/node/data-contract/orchestration defects from a demonstrated architectural limitation.
+- Follow `N8N_TOOL_OUTPUT_EFFICIENCY.md`: selected fields only, bounded execution output and compact read-back.
+
+## T-096 result — Execution 2359 — PASS WITH LIMITATIONS (2026-10-11T20:51:39.538Z UTC)
+
+- **Covered gap:** Answer System Design v0.5 acceptance matrix item 6, mixed product+service request with product retrieval success and required service retrieval error. T-095's fully successful mixed-domain baseline was reused as prior evidence, not rerun.
+- **Execution 2359:** success; last node Response Guard. Static synthetic `retrieval-aggregation/1.0.0` envelope went directly to Build Answer Context. No live Sheets/CRM/Qdrant retrieval or writes.
+- **Expected behavior observed:** Product_ID 1016 and source-backed price 3,200,000 تومان / inventory 5 were preserved. Service Evidence correctly remained `error` with zero candidates; Strategy and Writer marked the combined answer partial, retained unresolved service cost, and did not invent a service price or turn error into empty/unavailable. Guard disclosed service retrieval error, kept only evidence ID 1016, and set `review_required` for incomplete required retrieval.
+- **Minor note:** Guard's generic disclosure also mentions booking/availability although the synthetic question asked only about service cost. No fabricated fact resulted; consider only in a separate targeted criterion if response specificity warrants it.
+- **Cleanup LIVE-VERIFIED:** current version `2721a81f-863c-4688-aeb2-b7fa6e560b05`, updatedAt `2026-10-11T20:51:39.538Z`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`. Both TEMP Caller nodes disabled; input code restored to its original service-only message; TEMP input -> Identify Business restored; Response Guard remains disconnected from any send path. No publish/activation, message send, or business-data I/O/writes.
+- Backup: `backups/bale_crm_2_t096_preflight_2026-10-11.json` (limited snapshot; not a full workflow export).
+- Next test candidate, not yet run: **T-097**, follow-up «قیمتش؟» with explicit synthetic recent-turn reference. This is an answer-layer coverage gap distinct from T-080's query-builder test. Continue one controlled scenario per turn; never publish/send or touch Sheets in this phase.
+
+
+## Historical summary — T-102 to T-118 Answer System acceptance; superseded by T-120 checkpoint
+
+- T-102 / 2369 — diagnostic FAIL: unpunctuated product question caused an unnecessary store question and false missing-inventory issue.
+- T-103 / 2370 — diagnostic FAIL: unnecessary brand clarification.
+- T-104 / 2371 — PASS for tested unpunctuated Persian product request after source-fact/conjunction handling.
+- T-105 / 2372 — PASS WITH LIMITATION: greeting classified direct_reply/casual_message; Request Validator output is disconnected, so no downstream reply was delivered.
+- T-106 / 2373 — diagnostic FAIL for optional brand/package questions; T-106 / 2374 — PASS after factual-query policy.
+- T-107 / 2375 — PASS service cost+duration with request-specific record selection.
+- T-108 / 2376 — diagnostic wrong complete status; T-108 / 2377 — PASS after missing-duration Guard correction.
+- T-109 / 2378 — PASS positive service availability without booking intent.
+- T-110 / 2380–2382 — diagnostic Guard failures; T-110 / 2383 — PASS negative availability attribution; T-111 / 2384 — PASS positive control.
+- T-112 / 2385 — PASS adversarial unsupported availability claim removed; Guard synthesized truthful missing-field disclosure and avoided a greeting fallback.
+- T-113 / 2386 failed due to candidate-price leakage; 2387 duplicated/dangling clarification; 2388 passed with a single question and no candidate prices.
+- T-114 / 2389 — PASS generic retail product request for A4 drawing notebook price/inventory, no automotive assumptions.
+- T-115 / 2390 — runtime success but response-quality issue: empty lookup wrongly described as unavailable and asked an unnecessary brand question.
+- **T-116 / 2394 — PASS.** For product status `empty` and zero records, CRM `ask_now=null`, Strategy set `unable_to_verify` with unresolved `product_availability`, Writer did not claim out-of-stock, and Guard forced exactly one no-match disclosure: «در نتایج فعلی کالایی با این مشخصات پیدا نشد؛ این نتیجه به‌تنهایی به معنی ناموجود بودن کالا در انبار نیست.» No follow-up question or duplicate caveat; Guard review_required.
+- **T-117 / 2395 → 2396 — PASS after targeted Guard fix.** Execution 2395 is retained as a quality failure; 2396 passed required retrieval-error disclosure, unresolved-request handling and Guard review.
+- **T-118 / 2397 — PASS.** Required product retrieval `missing_result`, zero candidates; truthful uncertainty disclosure, no out-of-stock/no-match assertion, no irrelevant brand question, `covered_requests=[]`, unresolved `product_availability`, Guard `review_required`.
+- Current no-match safeguards: CRM/Strategy prohibit questions for product-only empty results; Guard suppresses all current questions, canonicalizes the final reply, clears covered_requests and preserves the unresolved product request.
+- **Cleanup LIVE-VERIFIED:** workflow `bale_crm 2` / `5JoiNHqrA5YFLnYS`, version `6320cbd8-eab2-4424-aa33-6b592e615675`, updatedAt `2026-10-12T11:22:48.272Z`, 71 nodes, inactive/unpublished; TEMP callers disabled, original route restored, Response Guard disconnected.
+- T-116 snapshots: pre-patch `backups/bale_crm_2_t116_canonical_empty_result_prepatch_2026-10-12.json` (commit `23136cfbc7ab27180a42af2646cb804db2042db3`); post-patch/pretest `backups/bale_crm_2_t116_canonical_empty_result_postpatch_pretest_2026-10-12.json` (commit `0c0057725a10ff6e4934958b1a1f300492303722`); pre-cleanup accepted run `backups/bale_crm_2_t116_execution2394_precleanup_2026-10-12.json` (commit `a0f999ffd36333f8a2f2901bbebf74d3518f887b`).
+- **Next:** verify error-versus-empty language in T-117. Answer System remains incomplete; Product Indexer, Google Sheets and sender workflow remain out of scope.
+
+## Latest continuation — Groq exact-model smoke passed; send-path access is next (2026-10-11T20:19:34.445Z UTC)
+
+- Execution 2358: synthetic smoke passed with Customer State branch temporarily set to `openai/gpt-oss-120b`, matching main workflow. All six branches returned `OK`; no Sheets or message path. Original 20B model was restored and read back; smoke workflow is inactive/unpublished, 14 nodes.
+- Execution 2357 remains T-095 PASS WITH LIMITATIONS: mocked mixed-domain response path reached Response Guard; evidence IDs, coverage, configured تومان prices, no immediate CRM question, and Guard passed.
+- Main workflow live-confirmed after cleanup: `bale_crm 2`, version `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, 71 nodes, inactive/unpublished, TEMP caller nodes disabled, Response Guard disconnected.
+- User scope: do not touch Sheets until response and send paths have been tested. Existing `bale_crm` sender workflow (ID `AmF6qbmcUcx46BqE`) is inaccessible via MCP (`availableInMCP=false`). Next step: user enables MCP access on its workflow card/settings without activating/publishing, then inspect actual sender and test with mock/test destination. No guessed endpoints and no real messages.
+
+
+## Latest state — T-095 answer-path projection regression passed with limitations (2026-10-11T20:14:56.959Z UTC)
+
+- User scope: Google Sheets remain untouched until answer-path and message-send-path tests are complete.
+- Execution 2355: isolated Groq synthetic precheck passed; all six branches returned `OK`. The Customer State smoke branch uses 20B while the main Customer State node is configured for 120B; prior main error was a TLS/network disconnect before secure connection, not an explicit authentication response.
+- Execution 2356 was a test-harness error because it bypassed `Build Answer Context`. This attempt was not accepted and the temporary route was restored before revising the harness.
+- Execution 2357 — **PASS WITH LIMITATIONS** for T-095 mocked mixed-domain answer-path projection: saved Retrieval Aggregation output from successful run 2321 was passed to `Build Answer Context`, so no live Sheets, CRM or Qdrant lookup ran. Real agents, strategy, writer and Guard all completed. Product record 1016 / complete 1-of-1; services 2001 and 2002 / complete 2-of-2; configured currency remained تومان; answer_status=complete; no unresolved requests; `ask_now=null`; battery-brand question was deferred; Guard status=passed. Product CURRENT REQUEST retained message and requested_domains but only the product task; serialized request decreased from 865 to 442 characters (character proxy, not token count).
+- **Post-test live read-back:** workflow `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, versionId `c5edfa2b-384f-4408-aa6e-3a336dc938d5`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0. TEMP Caller Test Trigger/Input both disabled; input code restored to service-only request; original connection to Identify Business restored. Response Guard has no outgoing/send connection. No messages sent and no Sheet/business-data writes.
+- Next: enable MCP access on the existing `bale_crm` workflow (without activating/publishing), inspect its actual sender, and test with a mock/test destination. Only revisit Sheets after the send-path test.
+
+## Outbound-send path blocker — 2026-10-11T20:17:08.114Z UTC
+
+- `bale_crm 2` (the tested answer workflow) has no send node and `Response Guard` has no outgoing connection. Keep it inactive/unpublished.
+- Existing `bale_crm` workflow ID `AmF6qbmcUcx46BqE` is listed but `availableInMCP=false`; its detail-read was rejected until MCP access is enabled on its workflow card/settings. It remains inactive; no activation/publish action was made.
+- No native Bale send node appeared in node search; generic HTTP Request is available, but no endpoint or credential is known safely. No messages sent.
+- Next required step: user enables MCP access on the existing `bale_crm` workflow (without publishing/activating); then inspect the existing sender and conduct a mock/test-destination send test. Google Sheets remain deferred.
+
+## Historical checkpoint before executions 2355/2357 — 2026-10-11T18:39:54.117Z UTC
+
+- **LIVE_VERIFIED:** Product Evidence Analyst CURRENT REQUEST projection remains applied. Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has current versionId `9e1a96dd-7c17-4ccf-8f6b-9ebfa791ff09`; it remains inactive/unpublished (`active=false`, `activeVersionId=null`, `triggerCount=0`), with 71 nodes.
+- **EXECUTION_VERIFIED — Execution 2349:** `error`, `2026-10-11T17:42:36.316Z`–`2026-10-11T17:43:58.834Z`; `Groq - Customer State [GPT-OSS-120B]` / `Customer State & Style Analyst` failed with `Connection error.` before Product Evidence Analyst or Response Guard.
+- **EXECUTION_VERIFIED — Execution 2354:** `error`, `2026-10-11T18:36:00.819Z`–`2026-10-11T18:36:28.842Z`; `Load Business Profile` failed with `The connection to the server was closed unexpectedly, perhaps it is offline.` before Product Evidence Analyst or Response Guard.
+- **OFFLINE STRUCTURAL CHECK:** existing `Build Answer Context` input from Execution 2349 had two request tasks (product + service). Applying the exact projection logic to that saved payload retains `message`, `requested_domains=["product","service"]`, and one product task (domain/role/type/mission/filters), omitting the service task. Serialized request projection decreased from 798 to 386 characters. This is an offline evaluation of existing data, not an invocation of Product Evidence Analyst and not a regression PASS.
+- **Credential diagnosis limit:** a read-only credential inventory found Google Sheets and Groq credential records, but the workflow details do not expose a reliable mapping from these nodes to exact credential IDs, and the tools available here do not confirm credential authentication/connectivity. No credentials were modified.
+- **Result:** T-095 remains **BLOCKED/INCONCLUSIVE** — there is evidence the expression performs the intended structural projection, but no successful live run reached Product Evidence Analyst or Response Guard. Do not call it PASS/FAIL and do not start a third workflow execution before independently verifying the upstream connections.
+- **LIVE_VERIFIED restoration:** TEMP Caller Test Trigger and TEMP Caller Test Input are both `disabled=true`; TEMP input is restored to the service-only request `تعویض روغن موتور برای پژو 206`. Response Guard has no outgoing connection. Workflow inactive/unpublished.
+- **Next:** use the n8n UI to verify the exact Google Sheets credential used by Load Business Profile and Groq credential used by Customer State are correctly attached and healthy; do not change credentials blindly. Once both upstream connections are confirmed stable, resume the same T-095 scenario once and check the live Product Evidence output.
+- No activation, outbound message, or deliberate CRM/Google Sheets/Qdrant write occurred as part of this audit.
+> نقطهٔ ادامهٔ مشترک برای هر چت. این checkpoint وضعیت را تا آخرین read-back تأییدشده نشان می‌دهد و وضعیت پس از timeout را قطعی جلوه نمی‌دهد.
+
+- Last update: 2026-10-11T17:44:13.823Z UTC.
+- Canonical repo: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory
+- Phase: **T-091/T-092 exact-code source gap and Guard behavior are closed within source limits; T-093/T-094 regressions passed. T-095 role-specific input audit has a concrete projection redundancy, but the last n8n update outcome needs live read-back before testing.**
+- Closed exact-code source result: Google Sheet `product` has 20 rows and only headers `Product_ID, Name, Category, Price, Inventory, Brand, Car, Description`. Product_ID 1016 is “باتری 55 آمپر”, Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206, Description=“باتری 55 آمپر مناسب پژو 206”. No SKU/Product_Code/Model_Code source field exists.
+- Exact-code response regression: Execution 2346 accepted. P-206-55 was not attributed to Product_ID 1016; similar candidate was labeled separately; price and inventory appear once; response stays `partial/review_required`.
+- Latest mixed-domain baseline for T-095: Execution 2321 succeeded through Response Guard (2026-10-11T16:23:21.353Z–16:25:09.089Z). All six Answer System agents and Guard succeeded.
+- T-095 audit report: `backups/bale_crm_2_t095_projection_audit_2026-10-11.json`. Baseline sizes are character-count proxies, not actual token use: Customer State 5,142 combined; CRM Question Prioritizer 6,096; Product Evidence 4,548; Service Evidence 4,828; Response Strategy 8,124; Response Writer 10,959.
+- Concrete redundancy: Product Evidence Analyst and Service Evidence Analyst both receive all task details from the entire request object, including the opposite domain's task. Planned first change: narrow only Product Evidence Analyst's CURRENT REQUEST projection to current message + requested domains + product tasks (domain/role/type/mission/filters). Product status/records/customer preferences and the system prompt must stay unchanged.
+- Pre-change sanitized snapshot committed: `backups/bale_crm_2_t095_pre_product_evidence_projection_2026-10-11.json`, commit `6e0c69d693a710f6bb7849ce26e12b62ec8658da`, captured from workflow version `629926f7-2822-44bf-8270-9d2f4c8b0730`.
+- **Unconfirmed live-operation state:** the tool call attempting the one-field Product Evidence prompt update timed out before returning its validation/update/read-back result. Subsequent read-only n8n calls returned connection failure. Therefore the exact current workflow version and whether that one property changed are **not currently verified after the attempt**. No post-attempt test was started. Do not assume success or retry the write until read-back is available.
+- Last confirmed pre-attempt live state: main workflow `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, no production triggers, TEMP caller nodes disabled, Response Guard disconnected.
+- Immediate next action: reconnect to n8n, read current version and Product Evidence Analyst text, compare against the pre-change snapshot, then either validate/apply the single projection change if unchanged or verify the intended new text if already applied. Only then run one mixed-domain regression and verify evidence, coverage/status, Toman, CRM question semantics, and Guard.
+- T-088 currency propagation, T-089 product-only, T-090 vehicle-filter normalization, and T-091–T-094 tests remain closed within their recorded scopes; do not rerun them without contradictory evidence.
+- Safety constraints: keep workflow inactive/unpublished; no outbound message; no Google Sheets/Qdrant/CRM writes; no Product Indexer inline Gemini key or Qdrant auth/network/TLS changes. Preserve evidence, retrieval coverage/status, configured price currency, customer active cases/open questions, and approved `ask_now`.
+- References: `NEXT_ACTION.md`, `TEST_INDEX.md`, `SESSION_COORDINATION.md`, `SESSION_LOG.md`.
+
+## آخرین تست‌های بسته‌شده
+
+- **T-082 / Execution 2223 — PASS:** تجمیع هم‌زمان product و service؛ Product_ID 1004/1005 و Service_ID 2001/2002؛ هر دو status=success، `retrieval.status=complete` و `required_retrieval_complete=true`. شمارش خام پس از اصلاح mirror double-count درست است (۲ برای هر دامنه).
+- **T-082 / Execution 2218 — initial run:** منطق آرایه‌ها و وضعیت درست بود اما مقدار `raw_result_count` در اثر دریافت دوبارهٔ همان آیتم از Merge دوبرابر شده بود؛ اصلاح شد و Execution 2223 به‌عنوان rerun پذیرفته شد.
+- **T-083 / Execution 2228 — PASS:** فیلتر دقیق برند ساختگی، صفر نتیجهٔ معتبر؛ product status=empty، count=0، بدون issue.
+- **T-084 / Execution 2231 — PASS:** خطای کنترل‌شدهٔ «Workflow does not exist» در Product Lookup به‌جای متوقف‌کردن workflow به aggregator رسید؛ product status=error، کلی status=failed، `required_retrieval_complete=false` و issue از نوع `lookup_error`. Workflow execution خودش success بود تا diagnostics قابل خواندن بماند. شناسهٔ زیرworkflow بلافاصله restore شد.
+- **T-081 / Execution 2215 — PASS:** direct Product Query Builder regression؛ Product_ID 1004 رتبهٔ اول.
+
+## قرارداد تجمیع و رفتار
+
+- یک خروجی با envelope پایدار `request`, `business`, `customer`, `retrieval`, `knowledge` ساخته می‌شود.
+- آرایه‌های داده فقط در `knowledge.<domain>` هستند؛ `retrieval.domains.<domain>` فقط وضعیت، task/search metadata، شمارنده و خطا را نگه می‌دارد.
+- وضعیت domain می‌تواند `not_requested`, `success`, `empty`, `error`, `missing_result`, `partial`, یا `unexpected_result` باشد؛ empty با error/missing یکی نیست.
+- شش Execute Workflow lookup call برای ادامه‌دادن روی error و خروجی‌دادن هنگام نبود item پیکربندی شده‌اند. مسیر خطا به‌صورت کنترل‌شده روی Product Lookup واقعاً تست شده؛ پنج call دیگر جداگانه با خطای تزریقی تست نشده‌اند.
+- رکوردهای تکراری از payload نهایی حذف می‌شوند؛ شمارش raw از تکرار همان execution item که صرفاً از Merge دوباره دیده می‌شود دوباره افزایش نمی‌یابد.
+- Relation filter از business config می‌آید؛ اگر match پیکربندی‌شده پیدا نشود، safeguard قدیمی نتایج خدمات را یک‌باره حذف نمی‌کند.
+
+## سلامت پایه و محدودیت‌ها
+
+- Product coverage: PASS برای IDs 1001–1020 در snapshot خوانده‌شده.
+- Service source/Qdrant parity: PASS برای IDs 2001–2050 در snapshot Execution 2101/2102.
+- Semantic ranking روی smoke set: PASS برای رتبهٔ هدف در queryهای آزموده‌شده؛ specificity بدون فیلتر PARTIAL.
+- Relation rules: PASS روی سه مثال؛ generic support برای domainهای آینده اثبات نشده.
+- Product follow-up + direct query: PASS برای نمونه‌های ثبت‌شده، نه تمام follow-upها.
+- Token savings فقط با character-count proxy سنجیده شده، نه token count دقیق.
+- CRM-assisted با تاریخچهٔ واقعی مشتری DEFERRED؛ `technical_specs` خارج از محدودهٔ فعال است.
+- هشدار غیرمسدودکنندهٔ disconnected `Edit Fields` همچنان وجود دارد؛ در این مرحله تغییر نکرد.
+
+
+
+## Answer System checkpoint — Draft v0.1 recorded
+- Updated: 2026-10-11T06:39:21.249Z UTC; local 2026-10-11T09:39:21.249+03:00 Europe/Helsinki.
+- Phase: Answer System goals and architecture documented; implementation has not yet changed n8n.
+- Design file: `ANSWER_SYSTEM_DESIGN.md` v0.1. It specifies factual grounding, all-question coverage, correct handling of success/empty/error/partial/missing, generic business configuration, context projections, token measurement, a bounded acceptance suite, and staged implementation.
+- Retrieval baseline is already closed to its documented bounds: T-082/2223 multi-domain aggregation PASS; T-083/2228 empty-result handling PASS; T-084/2231 controlled lookup-error reporting PASS. Product IDs 1001–1020 and service IDs 2001–2050 parity are documented; do not re-run them without contradictory evidence.
+- Prior context optimization: Task Generator fixed-case combined character proxy 5403→4662 (−13.7%); Product Query Builder systemMessage 2233→1445 (−35.3%) with target rank #1 in Execution 2212. These are character proxies, not exact token usage.
+- User constraints: current Qdrant semantic limits accepted; structured SQL improvements are future scope. `technical_specs` is future scope. Real-history CRM Lookup validation is deferred until real CRM history data is ready. Give each AI node enough task-relevant input without passing unrelated full payloads or deleting useful context.
+- Preflight now verified live: workflow versionId=3283a019-01b6-4264-b67a-12f5823058ed, updatedAt=2026-10-11T06:14:36.275Z, 50 nodes, active=false, activeVersionId=null; sanitized backup `backups/bale_crm_2_retrieval_aggregation_v1_2026-10-11.json` has the same versionId and node_count=50 (GitHub blob SHA 369ac2ba484cfd5e69236b2c12af87d61311b4eb). No workflow write occurred. Next: add and test only deterministic answer-context projection in the inactive draft before adding the first Answer Agent. No publish, outbound send, or business-data writes.
+- Resume rule: if interrupted, continue from this checkpoint and `NEXT_ACTION.md`; do not re-audit retrieval or recreate its aggregator.
+
+## Guardrails
+
+- Workflow غیرفعال و منتشرنشده بماند؛ طراحی پاسخ‌گو آغاز شده، اما هنوز نود پاسخ‌گو ساخته نشده است.
+- هر پیاده‌سازی فقط در draft و پس از read-back نسخهٔ زنده و snapshot sanitized انجام شود؛ هر بار یک تغییر، یک تست.
+- هیچ پیام واقعی Bale ارسال نشود و هیچ write به Google Sheets/Qdrant/CRM جز با برنامهٔ مشخص و تأییدشده انجام نشود.
+- CRM واقعی، technical_specs و SQL در محدودهٔ این گام نیستند.
+
+
+## Latest checkpoint — CRM-aware multi-agent response scaffold (2026-10-11)
+- Live workflow read-back: `bale_crm 2`, ID=`5JoiNHqrA5YFLnYS`, versionId=`40169ac5-1944-4d4c-8f02-ddc4f1e9da02`, **71 nodes**, `active=false`, `activeVersionId=null`, `triggerCount=0`.
+- Added deterministic `Build Answer Context` after `Knowledge Builder`, 6 named Agent nodes, 6 named Groq Chat Model nodes, conditional product/service analysis branches, a 4-input parallel-analyses merge, deterministic context-builder nodes and deterministic `Response Guard`.
+- Parallel analysis roles: Customer State & Style; CRM Question Prioritizer; Product Evidence (runs only when product requested); Service Evidence (runs only when service requested). Then Response Strategy Agent and one Response Writer Agent.
+- All 21 new node configurations passed `validate_node_config`. Main graph connections were read back and matched the expected topology. No node execution has been run.
+- **Credentials pending:** all six new Groq Chat Model nodes have no credential assigned. Wait for user-side credential setup before any execution; API secrets must be entered in n8n Credentials, not pasted in chat.
+- No Send/Bale connection. No workflow publication/activation, no external message sent, and no Google Sheets/Qdrant/CRM writes.
+- CRM Question Prioritizer proposes at most one material current question, recognizes direct answers to open questions and emits structured update candidates. These are not yet written back to the customer sheet; sheet writeback needs a schema-aware follow-on step.
+- Survey/satisfaction collection and proactive follow-up/lifecycle automation explicitly remain a later separate phase.
+- Snapshot: `backups/bale_crm_2_answer_agents_scaffold_2026-10-11.json` (sanitized; no credentials/execution history; not guaranteed importable).
+- Next action: user configures Groq credentials for the named model nodes; then verify model availability and run a controlled draft-only test. Do not publish or send.
+
+ 
+## Corrected live checkpoint — 2026-10-11 (supersedes stale workflow pointer)
+- Main workflow `bale_crm 2` now read back as versionId=`c1b1416a-b68c-4009-bdf0-1848a0bf1102`, 71 nodes, inactive, `activeVersionId=null`, zero triggers. The previous read had 49 nodes, did not contain the Answer System, used the old 5,923-character Knowledge Builder, and had both TEMP test nodes enabled. That state was backed up to `backups/bale_crm_2_live_pre_recovery_49nodes_2026-10-11.json`, then restored from the prior verified scaffold snapshot. Current read-back confirms the retrieval aggregation contract, Enforce Configured Relation Filters, all six Agent nodes, all six Groq model nodes and both TEMP nodes disabled.
+- Schema validation: all 21 answer-scaffold/model/guard node configs pass. The main workflow remains inactive/unpublished and no Response Guard -> Send connection exists. Groq model credentials are still absent; no Answer Agent runtime test was executed. T-085 remains unrun.
+- Product Indexer draft is versionId=`03fdb420-b7e7-425f-a3ea-3256cfdb0a4c`, active=true, activeVersionId=`38f32a65-5c5e-456c-b565-893d197fc7e6`, 15 draft nodes, 3 webhook triggers. The active and draft versions differ in four node parameters: Default Data Loader1, HTTP Qdrant1, Product Search Webhook and Service Search Webhook. Do not assume the draft's recent changes are serving production.
+- Added two draft-only validation nodes so the product-search and service-search webhook routes accept only `mode=search`; schema validation passed. Because the workflow's published version remains unchanged and active, these guards are not yet in production. No publish/activation occurred.
+- Product Lookup and Service Lookup explicitly call `/webhook/product-search` and `/webhook/service-search`; these are live dependencies and must not be deleted as test inputs. The extra UUID webhook has no caller reference among workflows available to MCP, but an external ingestion client is not ruled out, so it was not disabled.
+- Important security finding: the active Product Indexer has no authentication configured on its three webhook nodes. A recorded production webhook request carried a Tailscale Funnel marker. The loader chooses `index` by default if neither mode nor operation is specified, and both search and index routes share the same loader/switch; therefore the public search endpoints must be protected from indexing requests before the guarded draft is published. The UUID indexing webhook also needs authentication or an explicit decision to disable it.
+- Important security finding: the `HTTP Gemini` node stores an inline `x-goog-api-key` value in its parameters. Do not copy it to other locations or paste it in chat; revoke/rotate it in Google AI Studio / Google Cloud and replace the inline key with a protected credential-based setup. The secret is not included in the snapshot.
+- Qdrant is accessed using HTTP REST on `host.docker.internal:6333`; HTTP REST itself is supported, but requests currently contain no Qdrant authentication header. Verify Qdrant binds only to a trusted/private interface and is not publicly reachable. For multi-host/production access, configure authentication and TLS as recommended by Qdrant.
+- Product Indexer audit backup: `backups/product_indexer_draft_search_guards_2026-10-11.json` (current draft plus active-version graph, secrets redacted).
+
+
+## Latest checkpoint — Groq credentials and model choice (2026-10-11T12:50:30Z)
+- Live read-back after model routing: main workflow versionId=`990155a5-a9bd-495a-9122-b4c09ba9ab77`, 71 nodes, inactive/unpublished, no active version or production triggers.
+- Six named Groq credential assignments were applied to the six matching model nodes. Separate credential smoke workflow `lTrzpy8mTuNLvcxP`, execution 2234, independently verified all six exact credentials against their chosen model IDs; all six returned exactly `OK`.
+- Model comparison workflow `vmGkabR135pTgfPi`: execution 2232 showed correct CRM routing and fact boundaries for GPT-OSS-20B/120B, but Qwen hit 429 due the 1000-token output reservation. Execution 2233 reduced the cap to 250 so all three returned outputs; this truncated GPT-OSS results and is not suitable for a fair speed ranking. Model routing decision is practical and provisional: GPT-OSS-120B for CRM prioritization, product evidence, strategy and writing; GPT-OSS-20B for customer-state/style and service evidence.
+- T-085 is marked PASS WITH LIMITATIONS for dedicated credential availability and benchmark smoke coverage; T-086 is the next new logical test: controlled main-draft integration only.
+- The temporary benchmark and credential smoke workflows remain inactive/manual-only. No user-facing sends, production activation, or business-data writes were performed.
+- User specifically instructed not to change the Gemini key and Qdrant security/configuration; these remain untouched.
+
+
+## Latest checkpoint — T-086 Answer System integration and grounding fixes (2026-10-11T13:20:30Z)
+- Main live read-back: versionId=`0a629870-85a9-4a0c-931b-6a2e44b8c975`, 71 nodes, inactive/unpublished, activeVersionId=null, triggerCount=0.
+- Current main-draft model routing read back as all six nodes = `openai/gpt-oss-120b`; all six roles remain wired to their matching Agent. No Qwen in main.
+- Execution 2235 (service-only) passed through Guard but exposed ungrounded claims about high quality and preference for 5W30. Fixed downstream prompts/guard rules.
+- Execution 2238 (product + service) passed through Guard but exposed inaccurate Service Evidence status=partial despite full coverage, invented currency “ریال”, and a current question copied from deferred candidates. Fixed the evidence status rule; deterministic writer context now passes only the exact `ask_now` question; Writer/Guard prohibit ungrounded comparisons and currency guesses.
+- Execution 2249 (service-only after first fixes): Service Evidence returned success 2/2 and writer emitted prices with explicit unknown currency, with no unsupported grade recommendation.
+- Execution 2252 (product + service after final fixes) success, final node Response Guard. Product 1016 / price 3,200,000 / inventory 5; Services 2001 and 2002 / price 250,000 / 30 minutes / explicit availability / grades 5W30 and 10W40. Both domain retrievals completed, all answer roles executed, and evidence IDs matched. Since no currency unit exists in source/config, Guard correctly set answer_status=partial, guard.status=review_required, diagnostic currency_unit_unspecified_in_source. This is a safe limitation, not a guessed currency.
+- Source and configuration were only read; no business rows changed. No outbound message, workflow publish/activation, Sheet/Qdrant/CRM write. TEMP caller nodes were disabled and input restored after the tests.
+- Backups:
+  - `backups/bale_crm_2_t086_pre_fixes_2026-10-11.json` — pre-fix (version `e3610279-f009-45d0-825a-21a440f711b5`).
+  - `backups/bale_crm_2_t086_after_evidence_fix_2026-10-11.json` — after service-status fix, before final deterministic writer/guard amendments.
+  - `backups/bale_crm_2_t086_final_2026-10-11.json` — final live draft snapshot (version `0a629870-85a9-4a0c-931b-6a2e44b8c975`), sanitized and not guaranteed importable.
+- Next logical test: T-087, resolve official currency-unit configuration (ask user/business owner; do not assume), then verify price formatting and edge cases for ask_now null, no stock, empty/error/partial retrieval.
+
+
+## Latest checkpoint — T-088 currency propagation (supersedes earlier T-087 currency blocker)
+- Updated: 2026-10-11T15:42:38.699Z.
+- Test verdict: **PASS WITH LIMITATIONS for the currency path**. Execution 2287 succeeded through Response Guard after the initial acceptance failure in Execution 2282 exposed two missing currency-propagation points.
+- Current main workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`, versionId `c68f8bff-dcc9-42b4-a5cf-957eab3939ec`, 71 nodes, `active=false`, `activeVersionId=null`, `triggerCount=0`.
+- Currency: business `A001` is temporarily configured to use `تومان`. An explicit `row.price_currency_unit` value takes precedence. This fallback is scoped only to A001; other businesses are not defaulted to Toman. No Google Sheet was changed.
+- Verified propagation path: Build Business Profile → Knowledge Builder → Build Answer Context → Build Response Planning Context → Build Response Writer Context → Response Guard. On Execution 2287, the product price 3,200,000 and service price 250,000 were emitted as `3,200,000 تومان` and `250,000 تومان`. No currency-unresolved diagnostic remained and Guard status was `passed`.
+- Output status was `clarification_required` because the CRM prioritizer approved one question about a previous oil complaint; it was not a currency failure. The retrieved battery record did not contain exact model code `P-206-55`, and the answer disclosed that limitation.
+- Execution 2282 is retained as a failed acceptance attempt even though n8n itself returned success: writer context lacked the unit and Guard still marked currency unresolved. Two fixes were applied and the scenario was rerun as 2287.
+- Final live safety state: 71 nodes; workflow inactive/unpublished; no production triggers; TEMP caller trigger/input disabled and input code restored; Response Guard has no outgoing connection. No Google Sheets/Qdrant/CRM writes and no outbound message occurred. Product Indexer Gemini key and Qdrant auth/network/TLS were unchanged.
+- Snapshots/reports: `backups/bale_crm_2_pre_t088_currency_2026-10-11.json`, `backups/bale_crm_2_t088_currency_final_2026-10-11.json`, and `backups/bale_crm_2_t088_currency_test_2026-10-11.json`.
+- Next action: **T-089 — live draft-only product-only and service-only acceptance tests**, then summarize any remaining blockers before discussing activation.
+
+
+## Latest checkpoint — T-089/T-090 single-domain acceptance and filter-key normalization
+- Updated: 2026-10-11T15:56:38.622Z.
+- T-089 product-only Execution 2292 passed: Product_ID 1016, battery 55Ah for Peugeot 206, Price 3,200,000, Inventory 5; answer used 3,200,000 تومان, and Guard passed.
+- T-089 service-only Executions 2295/2298 exposed that the final answer was correct but raw service lookup returned IDs 2001–2005 across Peugeot 206, Peugeot 207, Peugeot 405 and Samand. Task Generator emitted filter keys with mixed casing (Category, Car, Related_Product). The previous relation normalizer added some lowercase keys, but Build Final Tasks later dropped unsupported mixed-case keys and lost the car constraint.
+- Fix in Enforce Configured Relation Filters: case-insensitive filter key canonicalization against the exact aliases configured per domain. Conflicting duplicate aliases now throw explicitly rather than silently choosing a value.
+- T-090 Execution 2301 passed: normalized service filters retained category=تعویض و سرویس, car=پژو 206, related_product=روغن موتور; Service Lookup returned exactly two records, IDs 2001 and 2002, both for Peugeot 206. Answer: 250,000 تومان, 30 minutes, two grades 5W30/10W40 available; Response Guard status passed and evidence fields included Availability.
+- T-089/T-090 structured report: backups/bale_crm_2_t089_t090_acceptance_2026-10-11.json.
+- Final sanitized snapshot after cleanup: backups/bale_crm_2_t090_filter_normalization_final_2026-10-11.json.
+- Final live workflow: bale_crm 2, versionId 01b2ab6a-0967-45e1-a712-7fa63cdce5f6, 71 nodes, inactive/unpublished, no production triggers; TEMP caller nodes disabled, input restored, Response Guard disconnected. No Sheets/Qdrant/CRM writes, no outgoing customer messages, no publish/activation.
+- Currency remains a temporary pilot fallback only for business A001; explicit row.price_currency_unit takes precedence. No business configuration sheet was edited.
+- Remaining issue: Product_ID 1016 does not provide exact source evidence for code P-206-55. Next action is T-091, tracing that code through the source row, indexer metadata, and lookup output without inventing an alias.
+
+
+## Latest checkpoint — T-091 through T-094 (supersedes the T-090 next-action pointer)
+- Updated: 2026-10-11T16:29:00.090Z.
+- T-091 source audit: live read-only Google Sheets execution 2304 returned 20 product rows. Headers are Product_ID, Name, Category, Price, Inventory, Brand, Car, Description. Product_ID 1016 is “باتری 55 آمپر”, Price=3200000, Inventory=5, Brand=سپاهان, Car=پژو 206, Description=“باتری 55 آمپر مناسب پژو 206”. There is no SKU/Product_Code/Model_Code column.
+- The active Product Indexer payload carries only Product_ID, Name, Category, Price, Inventory, Description, Brand, Car; no exact-code metadata. The query for P-206-55 was preserved upstream; returned record 1016 is a semantic match, not proof of that code.
+- T-092 Execution 2314: when explicit identifier P-206-55 was absent from source, Guard rewrote unsupported exact-match wording to the actual candidate record, marked answer partial, recorded unresolved product_identifier, set clarification_required=true and guard review_required, and downgraded the associated CRM memory candidate to mentioned.
+- T-093 Execution 2317 PASS: normal battery query without explicit code returned 3,200,000 تومان and inventory 5; answer complete and Guard passed.
+- T-094 Execution 2321 PASS: product lookup returned Product_ID 1016 for Peugeot 206; service lookup returned only Service_IDs 2002 and 2001 for the same car. Final answer used 3,200,000 تومان, 250,000 تومان, duration 30 minutes and source-backed availability/specifications. Guard passed, no unresolved request.
+- Do not invent a value for P-206-55; source/index schema lacks an authoritative exact-code field.
+- Currency pilot remains A001 → تومان, with explicit row.price_currency_unit taking precedence. No Google Sheet has been modified.
+- Final sanitized snapshot: backups/bale_crm_2_t093_identifier_guard_final_2026-10-11.json; structured report: backups/bale_crm_2_t091_t094_source_and_guard_acceptance_2026-10-11.json.
+- Final live workflow: bale_crm 2, versionId ae943831-65da-4f32-b73a-312554b8c61c, 71 nodes, inactive/unpublished, no production triggers; caller test nodes disabled/input restored, temporary source probes removed/archived, Response Guard disconnected. No Sheets/Qdrant/CRM writes or outgoing messages.
+- Next: T-095 audit each Answer System agent’s input projection and character volume from execution 2321; reduce only demonstrably irrelevant context while preserving evidence.
+
+
+## Latest checkpoint — T-091/T-092 closed; T-095 next
+- recorded_at_utc: 2026-10-11T16:52:05.585Z.
+- recorded_at_local: 2026-10-11T19:52:05.585+03:00 Europe/Helsinki.
+- T-091 direct source audit Execution 2304 confirmed no SKU/Product_Code/Model_Code field in the 20-row Product sheet. Product_ID 1016’s actual record is battery 55Ah for Peugeot 206, price 3,200,000 تومان, inventory 5, brand Sepahan.
+- T-092 exact-code Guard final regression Execution 2346: query explicitly requested P-206-55; Qdrant semantically returned Product_ID 1016 without a code. Final answer labeled it as a similar catalog record, preserved greeting, showed price/inventory once, disclosed exact-code absence, answer_status=partial, guard=review_required, unresolved product_identifier. Do not claim an exact match.
+- Intermediate regression trail remains in SESSION_LOG.md: 2326 had duplicated price/stock; 2329 fixed duplication but had greeting/punctuation issue; 2343 corrected separation but lost greeting; 2346 fixed both and passed acceptance.
+- T-094 mixed product+service reruns Execution 2330 and 2337 passed: battery price/stock and Peugeot 206 oil-change price, duration and availability remained correctly grounded; Guard passed.
+- Final live safety read-back: workflow versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, no production triggers. TEMP caller trigger/input disabled; input restored to `تعویض روغن موتور برای پژو 206`; temporary source probe nodes removed/archived; Response Guard disconnected. No Sheets/Qdrant/CRM writes, no outbound messages, no activation.
+- Backup immediately before cleanup: `backups/bale_crm_2_t091_final_pre_cleanup_2026-10-11.json`; last Guard-code backup: `backups/bale_crm_2_t091_pre_guard_greeting_2026-10-11.json`.
+- Next: T-095 audit role-specific input projections and rendered input character counts from Execution 2321. Character count is a proxy, not exact token usage.
+
 
 - Recovered the exact 20-position header list from the supplied read-only `Pasted text(2).txt` audit: the report records 20 columns, 1 data row, zero blank/duplicate headers. This audit artifact is dated 2026-10-22; it is the latest exact header evidence currently in Library, not a fresh 2026-10-30 live Sheet read.
 - Physical positions: A `business_id`; B `business_name`; C `business_type`; D `business_category`; E `business_summary`; F `business_areas`; G `business_goals`; H `supported_domains`; I `response_tone`; J `greeting_enabled`; K `emoji_enabled`; L `offer_help`; M `domain_configs`; N `field_mappings`; O `relation_rules`; P `indexer_configs`; Q `data_sources`; R `config_version`; S `config_status`; T `config_updated_at`.
