@@ -1,12 +1,11 @@
-## Latest checkpoint — T-433 PASS; Gate 10 A5 evidence matrix reconciled (2026-10-30)
+## Latest checkpoint — T-435 mixed Price/Service positive control PASS; T-436 negative control awaiting execution (2026-10-30)
 
-- T-433 / Execution 3504: **14/14 cases, 14/14 assertions PASS** in isolated candidate `JuBMSVa7mduVlddg`, version `bd89f65f-1ae1-43eb-86c4-de7ce16c8eb7`; inactive/unpublished, no credentials or external I/O. Spec [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md).
-- Gate 10 A5 evidence matrix is now recorded in [spec 93](phase-specification/93_GATE10_A5_RESIDUAL_FIELD_COMBINATION_MATRIX_2026-10-30.md), reusing existing T-334–T-356 execution artifacts; no repeat tests were run.
-- Product-only Price/Inventory, Service-only Availability/Duration, and mixed Inventory+Service combinations have scoped evidence for the exact recorded fixtures. Failed intermediate executions are distinguished from accepted retests.
-- Unproven intersection identified: mixed Product Price with missing currency unit alongside Service Availability/Duration. A5 remains PARTIAL; no claim of exhaustive combination coverage.
-- Main `bale_crm 2` remains version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished, activeVersionId null, triggerCount 0. T-433 remains inactive/unpublished after execution.
-- No Google Sheets/Gemini audit was repeated; no fresh live Sheet read is claimed. No main workflow edit/run/publish, no Sheet/CRM/Customer_State/Qdrant write, no Product Indexer, HTTP gateway, caller, sender or real-message path was executed.
-- Next: check exact-current-Guard harness parity for the Price+Service mixed A5 candidate; test only if it can be isolated with pinned synthetic outputs and no external I/O. Otherwise record the blocker and continue elsewhere.
+- **T-434 / execution 3509** reproduced a current-Guard defect: Price completeness aggregated selected Service rows even when only Service Availability/Duration were requested, so a missing Service.Price incorrectly made Product Price unresolved.
+- **T-435 / execution 3510** passed the scoped positive output review in isolated candidate `1XGBAUywtPtuyt96`, version `6a470d0f-ed3b-455f-b04f-a1c09d3fc9ba`. Exact current 87,261-character Guard source plus narrow candidate Price-row scoping patch; Product Price and selected Service Availability/Duration retained; only `price_currency_unit` unresolved.
+- **T-436** negative candidate `IwQkgqQhAqiAT0KU` was created and read back inactive before execution attempt. The n8n call failed twice (one five-second retry); no Execution ID returned. It is not counted as PASS or FAIL. Spec [94](phase-specification/94_T434_T435_MIXED_PRICE_SERVICE_GUARD_SCOPE_2026-10-30.md).
+- Gate 10 A5 remains **PARTIAL**. The patch is candidate-only; a negative Availability-missing control and explicit Service Price regression remain.
+- Main `bale_crm 2` remains last verified at version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, inactive/unpublished, 72 nodes, activeVersionId null, triggerCount 0. No main graph mutation or execution.
+- No Sheet/Gemini audit was repeated; no live Google Sheets/CRM/Customer_State/Qdrant/HTTP, Product Indexer, child gateway, sender or real-message path ran.
 
 ---
 
