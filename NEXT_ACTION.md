@@ -1,34 +1,26 @@
-## Immediate next action — continue release-gate closure after T-433 (2026-10-30)
+## Immediate next action — targeted Gate 10 A5 intersection after T-433 (2026-10-30)
 
-**Owner direction:** the Google Sheets/Gemini audit has already been done; do not ask for another export or repeat the same Sheet inspection. Gemini may be used only if a concrete unresolved decision needs it. No new credentials or user-supplied data are required for the synthetic work below.
+### Latest accepted state
+- T-433: Execution 3504, 14/14 cases and 14/14 assertions PASS; combined synthetic physical config adapter + strict parser. Spec [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md).
+- Gate 10 A5 coverage was reconciled in [spec 93](phase-specification/93_GATE10_A5_RESIDUAL_FIELD_COMBINATION_MATRIX_2026-10-30.md); no existing tests were rerun.
+- Product-only Price/Inventory and Service-only Availability/Duration cases are covered for the specific accepted fixtures. Mixed Inventory+Service positive/negative/partial cases also have accepted evidence.
+- The mixed **Product Price + missing currency unit + Service Availability/Duration** intersection is not established by the reviewed T-334–T-356 artifacts. Gate 10 A5 remains PARTIAL.
 
-### Latest accepted isolated result — T-433
-- Execution 3504: **14/14 cases and 14/14 assertions PASS** in candidate `JuBMSVa7mduVlddg`, version `bd89f65f-1ae1-43eb-86c4-de7ce16c8eb7`; two nodes (Manual Trigger + Code), personal Eren work project, inactive/unpublished, no credentials/I/O.
-- T-433 combines the historical 20-column physical adapter, trusted exact-one active Business_ID selection, T-432 strict object JSON parser, strict boolean parsing and required nested-branch validation.
-- Malformed JSON/non-object roots, missing required containers, empty required branches, invalid boolean text, no match/inactive-only and duplicate-active rows all fail closed.
-- T-431 remains historically 9/10 PARTIAL_FAIL; T-433 is a new combined successor contract, not a rewrite of that record. Spec [92](phase-specification/92_T433_COMBINED_BUSINESS_CONFIG_PHYSICAL_ADAPTER_2026-10-30.md).
+### Next bounded task
+1. Check whether the existing isolated harness can stage the exact current `Response Guard` (not reduced), plus its current Build Answer Context / Writer input projection and pinned synthetic agent outputs, without invoking Groq or any external I/O.
+2. If exact parity can be established, run only the positive and negative mixed Price+Service controls described in spec 93. Do not rerun T-334–T-356 or other accepted cases.
+3. If the exact Guard/context path cannot be safely isolated, do not approximate it with handwritten logic. Record the precise blocker and advance another independent release task instead.
+4. Do not modify the main workflow, activate/publish anything, run live caller/gateway paths, or write to Sheets/CRM/Customer_State/Qdrant/sender.
+5. Keep A4 booking operation explicitly out of scope until capability/source are approved; Availability is not a booking.
 
-### Current main workflow safety baseline
-- `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes, inactive/unpublished, `activeVersionId=null`, zero production triggers.
-- T-433 candidate is also inactive/unpublished after execution. No main workflow edit/run/publish, no live Sheet/CRM/Customer_State/Qdrant write, no sender or real-message path occurred.
-
-### P4 / Business_Config_Master disposition
-- Use the already archived full A001 row and the previously completed owner/Gemini audit; do not repeat it merely to make the checklist longer.
-- The current session did not perform a fresh live Sheet read. The archived physical map and 2026-08-29 row are sufficient for synthetic compatibility testing, not for claiming the current live active-row count or freshness.
-- Trusted Business_ID still needs an operational workflow/deployment-owned binding in the main graph; inbound message fields must never choose the tenant.
-- The A001-only `تومان` fallback is compatibility behavior, not an approved generic amount-unit contract. Do not generalize or silently remove it without the precise source/value decision.
-- No main graph integration is justified from stale row evidence alone. Keep inactive.
-
-### Remaining release work in dependency order
-1. **Gate 10 A5:** enumerate only residual Price / currency-unit / Inventory / Duration / service-status combinations not already accepted; reuse T-334–T-356 evidence and add no duplicate cases. A4 remains unapproved until an actual booking capability/action and source contract are explicitly authorized; Availability is not a reservation.
-2. **Gate 12 / R-278:** B1/B4/B5 remain blocked until an approved non-Product/Service source/schema and provider filter exist. B9 locale-digit normalization is scoped synthetic evidence only; provider-specific exact filtering is not established.
-3. **R-276:** synthetic parent/child caller boundary is PASS_SCOPED; actual provider/network transport and live child integration remain partial. Do not call live gateways as a shortcut.
-4. **Group C / persistence:** C1–C12 contract coverage exists, but durable store writeback, delivery-acknowledgement gating, physical duplicate-column write precedence and an approved canonical customer identity bridge remain unproven.
-5. **Product Indexer:** implementation scope is finalized; the exact Product_ID 1001 / corrected 5W30 read-after-write proof remains pending. Do not execute the ambiguous multi-webhook endpoint or change the active Indexer to force the test.
-6. **Release QA:** after approved source/identity/persistence gates, complete the consolidated integrated regression, token/latency/cost measurements, rollback/monitoring and final release decision.
-
-### Immediate safe next work
-Extract the existing T-334–T-356 accepted assertions into a compact Gate 10 A5 coverage matrix, identify only true uncovered combinations, and build a no-I/O candidate for those cases. Do not rerun accepted tests or use the main workflow.
+### Other release gates still open
+- Gate 12 / R-278 B1/B4/B5: approved extra-domain source/schema/provider filters absent.
+- R-276: parent/child stub boundary is scoped PASS; actual provider/network transport and production child integration remain partial.
+- Group C: C1–C12 have scoped contract evidence; durable persistence, delivery receipt and canonical identity bridge are not integrated.
+- Product Indexer: strict Product_ID 1001 / corrected 5W30 read-after-write proof pending; do not execute ambiguous multi-webhook route.
+- Group D: D2/D4/D5/D6 open; D1/D3/D7/D8 partial; fixed-workload whole-turn token/cost/latency benchmark not accepted.
+- Group F integrated regression F1–F6 not accepted.
+- Final release QA, rollback/monitoring and owner approval still pending.
 
 ---
 
