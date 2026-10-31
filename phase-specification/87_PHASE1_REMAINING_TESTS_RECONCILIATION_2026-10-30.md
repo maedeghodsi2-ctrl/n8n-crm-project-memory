@@ -1,3 +1,31 @@
+# Latest response-only closeout — 2026-10-31
+
+This update supersedes the older “next action” ordering below where it conflicts with current owner direction and the latest response-system evidence.
+
+## Current owner order
+- Finish the Response Builder only.
+- After it is complete, stop and wait for the owner's explicit instructions before starting data extraction/collection.
+- Do not design, code, test, or integrate data extraction/Customer_State writes now.
+- Do not touch Phase 2 until all of Phase 1 has been completed and formally finalized.
+
+## Latest main draft snapshot
+- Main `bale_crm 2`: ID `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-8514-aaa123cdb14b`, 70 nodes / 74 edges, inactive/unpublished, activeVersionId null, triggerCount 0.
+- Exact T-435 Guard patch integrated; main Guard is 88,506 characters and byte-identical to the tested T-435 candidate.
+- Strict exact-one active Business Config adapter integrated; tenant ID is sourced from the workflow/deployment-owned `Identify Business` node, not customer input. T-438 10/10 and T-439 integration output PASS.
+- Execute Workflow Trigger added as main entry; static Edit Fields and old TEMP caller input nodes removed.
+- `Build Answer Context` now projects five complete recent customer/assistant turn pairs; T-440 3/3 PASS.
+- T-436 / 3511 and T-437 / 3512 accepted by actual output review; T-441 / 3526 integrated deterministic pipeline 10/10 PASS.
+- Evidence details and release limitations: [Spec 99](99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md).
+
+## Remaining response-system release boundaries
+- No full main execution was run because its Google Sheets and Product/Service/CRM child paths can perform external reads/HTTP requests. No real customer message, sender, live data write, Qdrant operation or publication occurred.
+- Live Business_Config_Master current row count/values remain unverified in this session; T-438/T-439 use synthetic fixtures and archived audited data.
+- `Load Customer State` still filters by User_ID alone; tenant/canonical Customer_ID isolation remains unproven. Do not work around this by starting data collection early.
+- R-276 remains PARTIAL for actual live child/provider network transport. R-278 remains BLOCKED for extra domains without an approved real source. Gate 10 A5 now has scoped evidence for the previously missing mixed Price/Service intersection, but the full Cartesian matrix remains partial; booking A4 is not authorized.
+- Whole-model budget/performance and F1–F6 full acceptance remain incomplete. Do not claim production readiness or activate/publish.
+
+---
+
 # Phase 1 remaining tests and release blockers — reconciliation 2026-10-30
 
 **Basis:** current GitHub checkpoint, NEXT_ACTION, Test Index, Group A/B residual map 79, Group C crosswalk 81, schema/adaptor specs 83/84, caller spec 85 and B9 spec 86; plus read-only n8n read-back of main and T-427/428/429 candidates on 2026-10-30.
