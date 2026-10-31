@@ -1,3 +1,21 @@
+## Owner-confirmed priority — close current response path and essential state; defer deep analysis (2026-10-30)
+
+**Scope decision:** The current release includes the Response Builder/Guard plus a fast post-response extractor that persists the essential compact Customer_State required for the next turn. It also requires minimal durable capture of each customer/assistant turn pair so no raw exchange is lost. Full conversation interpretation/enrichment is **Phase 2** and must not hold up the customer-facing response or current release.
+
+**Immediate next actions**
+1. Resume T-436 once n8n execution connectivity is available; inspect its actual output. Do not count the prior failed MCP attempt as a result.
+2. Run the explicit Service Price positive regression against the isolated T-435 candidate patch. Promote nothing until both the Availability-missing negative case and genuine Service Price positive case pass.
+3. Complete the Response Builder/Guard current-phase acceptance and only then plan its safe integration into the main response path, using fresh readback. Keep `bale_crm 2` inactive/unpublished and do not invoke the sender.
+4. Add the bounded essential extractor after the final answer is determined: current turn + final assistant answer + existing compact state only. Persist confirmed/high-value Customer_State changes and append the paired raw turn to the existing Conversation_Log (or approved durable equivalent) with tenant/customer identity, order, timestamp and idempotency. No full-transcript analysis in this step.
+5. Close operational trusted Business_ID and canonical Customer_ID mapping; reuse the audited sheet schema/artifacts and do not repeat Gemini sheet auditing or request another export. Then verify write acknowledgement/retry behavior and next-turn reload of compact summary + latest 5/10 paired turns through isolated/synthetic tests.
+6. Run final configured Product/Service/CRM V1 acceptance. Keep Phase 2 deep conversation analysis as a separately scoped follow-on.
+
+**Current release blockers remain real:** T-436 plus Service Price regression; candidate patch integration; fast essential-state and durable turn persistence; trusted tenant/customer identity; next-turn reload and final integrated regression. R-278 extra-domain adapters and A4 booking are not V1 requirements. See [Spec 95](phase-specification/95_RESPONSE_BUILDER_ESSENTIAL_STATE_AND_PHASE2_CONVERSATION_ANALYSIS_2026-10-30.md).
+
+**Safety:** no main-workflow edits/executions, real messages, sender path, Sheet/CRM/Customer_State/Conversation_Log/Qdrant writes, or publication in this continuation.
+
+---
+
 ## Immediate next action — finish T-434/T-435 cross-domain Guard scope check (2026-10-30)
 
 - T-434 / execution 3509 reproduced a real current-Guard scope defect: a Service row selected for Availability/Duration is also treated as a Price row, creating a false `price` unresolved item during a mixed Product Price request.
