@@ -1,3 +1,12 @@
+## Response Builder probe update — actual Groq call blocked; synthetic harness restored (2026-10-31)
+
+- T-443 actual Groq Agent-chain execution was attempted only after preparing synthetic-only data in the isolated T-086 harness. The host safety check blocked the request before an Execution ID was returned; **no provider run is counted**.
+- T-086 was restored from the stored Code-node and agent/model parameter snapshots. Fresh readback: 23 nodes / 21 edges, inactive/unpublished, no HTTP/Sheets/child/Qdrant/sender nodes, original Code-node lengths restored. No harness change remains for T-443.
+- T-441 / Execution 3526 remains the accepted deterministic integration test using current main context projections + exact main Guard (10/10). Actual Groq provider-chain behavior remains unverified in this pass.
+- Full record: [Spec 99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md).
+
+---
+
 ## Latest checkpoint — Response Builder core corrections integrated; final response gates still open (2026-10-31)
 
 - Main `bale_crm 2` draft: ID `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-8514-aaa123cdb14b`, 70 nodes / 74 edges, inactive/unpublished, activeVersionId null, triggerCount 0.
