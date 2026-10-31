@@ -1,3 +1,18 @@
+## Latest checkpoint — Response Builder core corrections integrated; final response gates still open (2026-10-31)
+
+- Main `bale_crm 2` draft: ID `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-8514-aaa123cdb14b`, 70 nodes / 74 edges, inactive/unpublished, activeVersionId null, triggerCount 0.
+- **Response Guard:** exact T-435 patch integrated and verified byte-for-byte against accepted T-435 candidate; code length 88,506. Backup: `backups/bale_crm_2_response_guard_pre_T435_integration_2026-10-31.js`.
+- **Business Config:** strict exact-one active row selection for the deployment-owned Business_ID is integrated in `Build Business Profile`; malformed JSON, duplicate/no active rows, invalid Boolean and missing required branches fail closed. `Identify Business` uses workflow-owned A001 for this pilot instance, not inbound tenant ID. Backups: `backups/bale_crm_2_business_config_nodes_pre_T438_integration_2026-10-31.json`.
+- **Entry:** added `When Executed by Another Workflow` (passthrough) → `Identify Business`; removed static `Edit Fields` and old TEMP caller-test inputs. Pre-change snapshot: `backups/bale_crm_2_entry_boundary_pre_execute_workflow_trigger_2026-10-31.json`.
+- **Recent context:** `Build Answer Context` now projects the latest five paired customer/assistant turns in order. Backup: `backups/bale_crm_2_build_answer_context_pre_recent_five_2026-10-31.js`.
+- Accepted tests: T-436 / Execution 3511 PASS by output review; T-437 / 3512 PASS by output review; T-438 / 3513 10/10; T-439 / 3514 PASS; T-440 / 3520 3/3; T-441 / 3526 10/10. Details: [Spec 99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md).
+- The exact mixed Product Price + Service Availability/Duration intersection is now PASS_SCOPED; Gate 10 A5 overall remains partial because not all combinations are covered. Booking A4 remains unsupported/not authorized. R-276 is PARTIAL for live child/provider transport; R-278 remains BLOCKED for additional unapproved domains. Context budget/performance dimensions D and full F1–F6 acceptance remain incomplete.
+- **No main workflow execution or publication** was done. No fresh live Google Sheets read, live Product/Service/CRM child, HTTP, Qdrant, real customer message, sender, CRM/customer-memory write or data extraction ran. T-441 uses current deterministic projections + exact Guard with synthetic data and mocked structured agent outputs, not live LLM/provider transport.
+- **Owner sequence remains binding:** Response Builder first; after it is complete, pause for the owner's separate data-extraction instructions. Do not design/test/implement extraction or touch Phase 2 until all of Phase 1 is complete and formally finalized.
+- Release position: **draft core corrected; not yet production-ready or approved to publish.** See [Spec 99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md).
+
+---
+
 ## Latest owner priority — Response Builder first; no extraction or Phase 2 work yet (2026-10-31)
 
 - Owner explicitly reset the immediate priority: **finish the Response Builder / answer system first**. Current work must stay within response-system implementation, integration, remaining gates and acceptance.
