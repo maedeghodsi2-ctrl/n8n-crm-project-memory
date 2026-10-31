@@ -1,15 +1,34 @@
-## Latest response-only continuation — T-444/T-445/T-446 accepted; T-447 recovery pending (2026-10-31)
+## Latest response-only continuation — T-444 through T-452; strict Guard fix integrated (2026-10-31)
 
-- T-444 Execution 3531: five context projection cases, 22/22 assertions PASS_SCOPED.
-- T-445 Execution 3532: mixed Product/Service/CRM history plus distractors, 7/7 assertions PASS_SCOPED.
-- T-446 Execution 3533: partial service retrieval with supported product/availability facts, unresolved duration, 8/8 assertions PASS_SCOPED.
-- Full evidence: [spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
-- T-447 update request and immediate read-only recovery both returned UNAVAILABLE. **Do not repeat mutation or execution blindly.** First reconnect/read candidate `JLpDY9SJyhTOibIa` metadata, recent executions, and selected fixture/mock/verifier sources. Last confirmed pre-update version `489ac889-da93-4cd1-b4d2-9877d59c73b0`, inactive, 10 Manual/Code nodes; T-446 Execution 3533 is accepted.
-- After recovery, continue synthetic F3 retrieval-error/no-match regression and F5 long-history positive/negative claim controls; then F6 release matrix/read-back.
-- D1/D2/D6/D8 token budget/performance remain open: actual provider tokenizer/input-output budgets and latency parity are not available; projection character/array caps are not token counts.
-- T-443 live Groq call remains blocked before Execution ID. Do not bypass through another path.
-- Main `bale_crm 2` remains inactive/unpublished and untouched. Do not start extraction/persistence/Phase 2, Product Indexer, real callers/sender, or activation/publication.
+- T-444 Execution 3531: 5 context projection cases, 22/22 assertions PASS_SCOPED.
+- T-445 Execution 3532: Product + Service + CRM purchase history and distractors, 7/7 PASS.
+- T-446 Execution 3533: partial service retrieval, valid product/availability facts retained and duration unresolved, 8/8 PASS.
+- T-447 Execution 3534: required retrieval error kept distinct from valid empty/no-match; historical purchase preserved, current price/stock unresolved, 7/7 PASS.
+- T-448 Execution 3535: **FAIL 6/9** exposed a real Guard defect: unsupported direct comparative-quality wording passed. Keep this failure in history; do not relabel as pass.
+- T-449 Execution 3537: strict same-row + explicitly cited comparative-field Guard fix passed 9/9.
+- T-450 Execution 3539: generic Quality_Rating on selected row plus comparison evidence on unrelated/unselected row did not authorize the claim; 9/9 PASS.
+- T-451 Execution 3540: positive control, cited same-row non-empty comparative evidence authorizes the claim; 5/5 PASS.
+- T-452 Execution 3541: same-row comparative field not cited in final evidence does not authorize the claim; 5/5 PASS.
+- Detailed evidence: [Spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md). Previous main Guard backup: `backups/bale_crm_2_response_guard_pre_T449_row_scoped_comparative_quality_2026-10-31.js`.
+
+### Main workflow integration status
+- Main `bale_crm 2` (`5JoiNHqrA5YFLnYS`) now version `375383d9-5267-4ad9-b23d-64eec304f427`; read-back confirms inactive/unpublished (`activeVersionId=null`), 70 nodes / 74 edges.
+- Exactly one main node parameter changed: `Response Guard`, now byte-for-byte identical to the T-449 Guard candidate (89,865 characters). Original 88,506-character Guard backed up in GitHub before update.
+- Main graph was not executed. No Sheets/CRM/Qdrant/HTTP/caller/sender/Product Indexer or data extraction path ran. All T-444–T-452 executions were isolated Manual Trigger + Code-only synthetic harness runs (except the non-accepted T-448 fixture setup error on Execution 3538).
+
+### Still open — do not mark Response Builder fully released
+- D1/D2/D6/D8: provider-specific tokenizer, approved numeric input/output budget, near-limit reserve/degrade, and same-input baseline/optimized latency-cost comparison are not established. Array/string caps are not token measurements.
+- D3/D4: the five paired-turn window is bounded; semantic relevance ranking/compaction and live model retention still need authorized model evidence.
+- D5: deterministic provenance projection is tested; live model use of preferences/history is not.
+- D7: native Groq rate/quota/transport error behavior remains untested; T-443 actual Groq chain was blocked before any Execution ID. Do not bypass the host safety block.
+- F6: final release regression matrix and read-back remain open. T-444–T-452 prove scoped deterministic contracts, not a full live-provider/production end-to-end release.
+- R-276 remains PARTIAL for native transport; R-278 remains BLOCKED on an approved additional real source/schema.
+- Customer State tenant-key identity, live source mappings, caller branches, and actual delivered-turn persistence are not proven by these response-only synthetic fixtures.
  
+**Binding owner priority:** finish only the Response Builder work. Do not start Product Indexer correction, data extraction/collection, CRM persistence or Phase 2. After the response builder reaches its accepted completion boundary, stop and await the owner's direction. Keep main inactive/unpublished.
+
+---
+
 ## Latest Response Builder boundary — T-443 Groq execution blocked before run (2026-10-31)
 
 - Do not count T-443 as PASS or FAIL: the actual Groq Agent-chain execution request was blocked by the host safety check before an Execution ID existed. Do not retry through an alternate route to bypass that block.
