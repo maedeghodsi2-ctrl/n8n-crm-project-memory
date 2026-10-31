@@ -1,3 +1,14 @@
+## Owner-confirmed release boundary — Response Builder + essential customer memory now; deep conversation analysis in Phase 2 (2026-10-30)
+
+- Owner clarified the intended architecture: finish the customer-facing Response Builder, then run a **fast essential-data extraction and persistence step in the current phase** so the next customer turn can continue without delay. **Deeper conversation analysis is Phase 2**, not a prerequisite for the current release.
+- Current-phase post-response responsibilities are distinct: (1) update compact Customer_State with only confirmed/high-value changes needed for continuity; (2) durably retain the paired customer/assistant turn in the existing Conversation_Log (or approved equivalent), with stable identity/order/idempotency, so Phase 2 can later analyze the complete exchange without data loss.
+- The immediate path must use bounded context (compact long-term summary + latest 5/10 paired turns), not replay 100 messages. The deeper Phase 2 analyzer may process retained conversation history off the response-critical path and enrich long-term state only under provenance/conflict-precedence rules.
+- This scope does not authorize real customer messages, sender activation, production Sheet/CRM writes, or publication. Main `bale_crm 2` remains inactive/unpublished until explicit release approval.
+- Full scope and acceptance contract: [Spec 95](phase-specification/95_RESPONSE_BUILDER_ESSENTIAL_STATE_AND_PHASE2_CONVERSATION_ANALYSIS_2026-10-30.md).
+- The only project change in this scope update is GitHub documentation; no n8n workflow/node or customer data was changed.
+
+---
+
 ## Latest checkpoint — T-435 mixed Price/Service positive control PASS; T-436 negative control awaiting execution (2026-10-30)
 
 - **T-434 / execution 3509** reproduced a current-Guard defect: Price completeness aggregated selected Service rows even when only Service Availability/Duration were requested, so a missing Service.Price incorrectly made Product Price unresolved.
