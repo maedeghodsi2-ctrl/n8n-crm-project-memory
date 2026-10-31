@@ -1,3 +1,15 @@
+## Latest checkpoint — T-436/T-437 targeted Guard regressions PASS; post-response persistence path still absent (2026-10-30)
+
+- **T-436 / Execution 3511 — PASS by full output review.** In the mixed Product Price + Service Availability/Duration case, Guard removed the unsupported positive Availability claim, preserved Product Price and selected Service Duration, retained only `service_availability` and `price_currency_unit` unresolved, and did not create a false generic `price` unresolved item. No separate 14-assertion ledger exists; do not label it 14/14.
+- **T-437 / Execution 3512 — PASS by full output review.** Explicit Service Price request with selected Service.Price=250,000 and configured `تومان` remained covered; evidence pointed to the exact Service.Price field; answer stayed complete and Guard passed.
+- Both executions used isolated, inactive, synthetic Manual Trigger + Code workflows with no external I/O. T-437 candidate `h4eX4E067KXzZeyr`, version `dc189cda-6051-4d68-9d6f-2fbb50230297`, remains inactive/unpublished. Exact evidence: [Spec 96](phase-specification/96_T436_T437_MIXED_PRICE_SERVICE_GUARD_REGRESSION_2026-10-30.md). The patch is candidate-only; main Guard has not been updated.
+- Fresh main read: `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `2876a51e-a8f6-4a2e-ac2a-15fab14e4f51`, 72 nodes / 76 edges, inactive/unpublished. Its 87,261-character `Response Guard` remains terminal with no outgoing connection. No post-answer extractor or persistence node is connected. `Load Customer State` is a pre-answer read filtered only by `User_ID`, not trusted tenant + canonical Customer_ID.
+- Existing `CRM — Persistence Contract Harness` Execution 3017 passed 12/12 cases and 48/48 assertions, but it is an in-memory synthetic contract only, not a real Sheet write.
+- Existing `n8n crm phase 2` remains a separate inactive 20-node draft. Latest Execution 2851 was planning-only; LLM analysis/runtime was not enabled and the Phase 2 history/DataTable persistence nodes are disconnected. Phase 2 stays deferred.
+- No main workflow change, publication, real Sheet/CRM/customer-history write, sender, Qdrant, HTTP, Product Indexer or customer-message I/O occurred in this continuation. Read-only status audit: [Spec 97](phase-specification/97_CURRENT_PHASE_POST_RESPONSE_PERSISTENCE_AND_PHASE2_STATUS_AUDIT_2026-10-30.md).
+
+---
+
 ## Owner-confirmed release boundary — Response Builder + essential customer memory now; deep conversation analysis in Phase 2 (2026-10-30)
 
 - Owner clarified the intended architecture: finish the customer-facing Response Builder, then run a **fast essential-data extraction and persistence step in the current phase** so the next customer turn can continue without delay. **Deeper conversation analysis is Phase 2**, not a prerequisite for the current release.
