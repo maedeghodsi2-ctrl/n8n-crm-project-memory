@@ -1,3 +1,15 @@
+## T-443 — Current-prompt Groq Agent-chain probe (BLOCKED / NOT RUN; 2026-10-31)
+
+- Synthetic T-086 harness was temporarily aligned to current main prompt/context/Guard code and model settings.
+- Execution request blocked by the host safety check before any Execution ID; no LLM/provider result exists. Do not count PASS or FAIL and do not bypass the block.
+- Harness restored from backups and read back: original 23-node / 21-edge inactive graph, no external-I/O nodes. Pre-probe snapshot files:
+  - `backups/temp_t086_answer_harness_pre_T443_code_snapshot_2026-10-31.js`
+  - `backups/temp_t086_agent_prompts_and_models_pre_T443_2026-10-31.json`
+- T-441 remains the accepted deterministic integrated response test (Execution 3526, 10/10) and does not prove live Groq execution.
+- Details: [Spec 99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md).
+
+---
+
 ## T-441 — Integrated mixed Product Price + Service Availability/Duration + current Guard (2026-10-31)
 
 - **Execution 3526 — PASS, 10/10 assertions.**
