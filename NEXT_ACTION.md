@@ -1,3 +1,27 @@
+## Immediate next action — finish Response Builder only (owner priority, 2026-10-31)
+
+**Hard sequencing rule:** current priority is exclusively the Response Builder / answer system. Do not start post-response extraction/data collection until the Response Builder is complete; then pause for the owner's instructions. Do not touch Phase 2 in any way until the complete Phase 1 is finalized.
+
+### Accepted response evidence
+- T-436 / Execution 3511: PASS by full output review. Mixed Product Price + Service Availability-missing case; unsupported Availability removed, known Product Price and Service Duration preserved, only canonical Availability and missing currency-unit items unresolved.
+- T-437 / Execution 3512: PASS by full output review. Explicit Service Price positive regression; service price retained with correct evidence and configured currency, Guard passed.
+- Both targeted regressions reuse the same narrow Guard candidate patch. See [Spec 96](phase-specification/96_T436_T437_MIXED_PRICE_SERVICE_GUARD_REGRESSION_2026-10-30.md). The patch is **not yet integrated into main**.
+
+### Next response-only steps
+1. Freshly read main `bale_crm 2` version, current `Response Guard` source and connection graph.
+2. Compare the tested T-435 Guard candidate patch against the current main Guard source. Prepare and review the smallest safe integration; keep main inactive/unpublished and do not run real-message or sender paths.
+3. Continue only remaining response-system requirements: configured business selection/trusted context, retrieval and child-caller boundaries, supported product/service answer behavior, Guard correctness, and integrated response acceptance. Reuse already accepted tests; do not replay them unchanged.
+4. After the Response Builder passes its completion criteria, stop. Wait for the owner to specify how the separate data-extraction/data-collection section should be handled.
+5. Do not design, code, test, or implement any extractor/storage/Conversation_Log branch now. Do not advance Phase 2 until all of Phase 1 is complete and finalized.
+
+**Explicitly superseded:** earlier suggestions to implement fast Customer_State extraction, durable turn persistence, persistence adapters, or Phase 2 work immediately after Guard integration are not current instructions. Those tasks must wait for the owner's later direction and the completion of the preceding Phase 1 work.
+
+Binding decision: [Spec 98](phase-specification/98_OWNER_PRIORITY_RESPONSE_BUILDER_FIRST_2026-10-31.md). Historical status audit remains for reference only: [Spec 97](phase-specification/97_CURRENT_PHASE_POST_RESPONSE_PERSISTENCE_AND_PHASE2_STATUS_AUDIT_2026-10-30.md).
+
+**Safety:** main workflow remains inactive/unpublished. No real messages, sender, live data writes, Qdrant mutation, Product Indexer path, extraction tests, or Phase 2 activity.
+
+---
+
 ## Next action — connect the tested Response Guard and essential state persistence without pulling Phase 2 into V1 (2026-10-30)
 
 ### Accepted and reusable evidence
