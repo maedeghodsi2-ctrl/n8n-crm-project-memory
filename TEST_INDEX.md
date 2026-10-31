@@ -1,9 +1,32 @@
-## T-447 — Required retrieval error vs false no-match (BLOCKED / NOT RUN; 2026-10-31)
+## T-452 — Same-row comparative field not cited in final evidence (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `c18cf920-b472-4fdc-b1ed-b262f8461f69`; Execution **3541**, success: **5/5 assertions PASS**.
+- A selected Product row contained an explicit `comparative_recommendation` value, but the final evidence ledger cited only Price and Inventory. Guard removed the comparative sentence; supported Price/Inventory remained; comparison field stayed uncited; result `partial / review_required`.
+- Proves a source field on the same row does not authorize a claim unless the response evidence ledger cites it. Synthetic Code-only; no provider or external I/O. See Spec 100.
 
-- Candidate update for a synthetic required-product retrieval error fixture was requested, but n8n returned `UNAVAILABLE / Connection failed`. The immediate read-only recovery request also failed; write outcome unknown.
-- No T-447 execution ID exists. Do not retry the update or execute until read-only recovery confirms the candidate's exact version and node parameters.
-- Last confirmed candidate state before the update: `JLpDY9SJyhTOibIa`, version `489ac889-da93-4cd1-b4d2-9877d59c73b0`, inactive, 10 Manual/Code nodes; accepted T-446 Execution 3533.
-- See [spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+## T-451 — Positive control for cited same-row comparative evidence (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `455c7fb5-1a1b-49a4-8c4e-f47da1121c66`; Execution **3540**, success: **5/5 assertions PASS**.
+- Selected Product source row contained a non-empty `comparative_recommendation`; exact same row ID and field were cited in the final evidence ledger. The source-backed comparison sentence remained; Guard passed and answer stayed complete.
+- Positive control complements T-449/T-450/T-452 negative controls. Synthetic Code-only; no provider or external I/O. See Spec 100.
+
+## T-450 — Unrelated-row quality evidence cannot authorize comparison (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `c0ae3efc-3ca4-4a04-baea-eeacb949fdc3`; Execution **3539**, success: **9/9 assertions PASS**.
+- Selected Product row had a generic `Quality_Rating`; a different, unselected distractor row carried `comparative_recommendation`. The unsupported claim was removed; selected Price/Inventory facts remained and exact selected evidence IDs/fields were preserved; Guard returned `partial / review_required`.
+- An initial fixture attempt Execution 3538 failed before the Guard because the synthetic fixture omitted its `longTurns` declaration; it is not a product/Guard result and was corrected before Execution 3539. See Spec 100.
+
+## T-449 — Row-scoped comparative-quality claim Guard (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `5ac047fc-61bd-4ea2-8e3c-2cfaeb9a730b`; Execution **3537**, success: **9/9 assertions PASS**.
+- Removed unsupported direct comparative wording `کیفیت بالاتری دارد`; retained source-backed Price and positive Inventory; exact evidence preserved; Guard set `partial / review_required`.
+- This is the accepted strict Guard candidate: only a cited, non-empty comparison field on the same Product/Service row may authorize comparative-quality claims. The broad intermediate T-448 patch was tightened before acceptance. See Spec 100.
+
+## T-448 — Initial F5 long-history quality-claim probe (FAIL; defect found; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `3729b0a2-cc3e-4234-a1f3-773399cdd756`; Execution **3535**, workflow success but verifier **FAIL 6/9 assertions**.
+- Guard let unsupported sentence `این روغن کیفیت بالاتری دارد` pass without comparative evidence, leaving answer `complete / passed`. This was a real Guard defect, not a provider failure.
+- A first broad candidate correction passed Execution 3536 9/9, but was then tightened because generic/uncited quality fields or unrelated rows must not authorize a comparison. Do not count initial T-448 as PASS; accepted replacement is T-449 and its controls T-450–T-452. See Spec 100.
+
+## T-447 — Required retrieval error vs false no-match (PASS_SCOPED_F3; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `7f03eb07-12bd-428b-af40-11b8dce5437a`; Execution **3534**, success: **7/7 assertions PASS**.
+- Required Product lookup `error` could not become a no-match/out-of-stock assertion. Guard replaced the false no-match sentence with a retrieval-error disclosure, preserved genuine historical purchase context, kept current price/Inventory unresolved, and required review.
+- Synthetic error fixture and deterministic agent mocks; no live retrieval/provider or external I/O. See Spec 100.
 
 ## T-446 — Partial service retrieval with product fact and customer history (PASS_SCOPED_F2; 2026-10-31)
 
