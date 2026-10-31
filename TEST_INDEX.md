@@ -1,3 +1,23 @@
+## T-441 — Integrated mixed Product Price + Service Availability/Duration + current Guard (2026-10-31)
+
+- **Execution 3526 — PASS, 10/10 assertions.**
+- Candidate workflow `kcZ9lcEgjA9FUzAM`, version `e49eaf96-0ded-43fa-ac8c-0a29f03cff06`, 10 Code/Manual Trigger nodes, inactive/unpublished, no external-I/O nodes.
+- Uses the current main `Build Answer Context`, `Build Response Planning Context`, `Build Response Writer Context`, and exact current `Response Guard`; fixture and all four structured agent outputs are synthetic/mock Code-node data.
+- Product Price=1,400,000 and currency missing; selected Service Availability=موجود and Duration=30 minutes. Guard preserves all three requested facts; removes the invented currency; discloses unit unknown; leaves only `price_currency_unit` unresolved; no generic `price` unresolved; preserves exact Product.Price and Service.Availability/Duration evidence; returns partial/review_required.
+- **No live LLM, Google Sheets, Product/Service/CRM child, HTTP, Qdrant, customer data or sender was used.** This is deterministic integration of the composition + Guard path, not a full provider/transport test.
+- Spec: [99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md).
+
+---
+
+## T-438 / T-439 / T-440 — strict Business Config, trusted entry and recent five pairs (2026-10-31)
+
+- **T-438 / Execution 3513 — PASS, 10/10 cases and assertions.** Strict exact-one active config parser: trusted Business_ID, no-match, inactive, duplicate, malformed JSON, Boolean rejection, false preservation, tenant fallback boundary and consumer output contract. Synthetic no-I/O only. Candidate `RXIklQXY1uEc5gsx`.
+- **T-439 / Execution 3514 — PASS.** Integrated synthetic `Identify Business → Build Business Profile` contract; the trusted workflow ID selected A001 even when a B002 row was also supplied; emitted the existing `business_config` shape. Candidate `4gbdCKDDZH64tFxE`, no I/O.
+- **T-440 / Execution 3520 — PASS, 3/3 assertions.** Current `Build Answer Context` projected the latest five paired customer/assistant turns in order, with both messages and turn IDs. Candidate `9YtBr6w3u1TcNTCP`, no I/O.
+- Main integrations are documented in Spec 99. The main workflow remains inactive/unpublished; no fresh live Sheet read or main execution was performed.
+
+---
+
 ## T-436 / T-437 — Mixed Product Price / Service fields and explicit Service Price regressions (2026-10-30)
 
 - **T-436 / Execution 3511 — PASS by output review:** Guard removes unsupported Service Availability, preserves Product Price and selected Service Duration, leaves only `service_availability` + `price_currency_unit` unresolved, and does not create generic `price` unresolved.
