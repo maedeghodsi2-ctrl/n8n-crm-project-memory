@@ -1,3 +1,19 @@
+# Owner clarification — response-first sequence; extraction waits for owner instruction; Phase 2 stays frozen
+
+**Confirmed:** 2026-10-31
+
+This clarification supersedes any earlier implementation order in this document that suggests starting post-response extraction, Customer_State writes, conversation-log persistence, or Phase 2 work while the Response Builder is still being completed.
+
+1. **Current priority: finish the Response Builder / answer system only.** Complete its remaining Guard integration, response-specific gates, configuration/retrieval/caller requirements, and integrated acceptance. Do not divert effort into the data-extraction/storage section now.
+2. **After the Response Builder is complete:** stop before implementing the data-collection/extraction section. The owner will provide the intended design and instructions for that section. Do not pre-design it, create nodes, run tests for it, choose a storage destination, or write customer-state/conversation data before those instructions arrive.
+3. **Phase 2 is frozen until all of Phase 1 is fully completed and finalized.** Do not build, enable, integrate, test, or otherwise advance Phase 2 before that point. The existing Phase 2 draft may remain untouched.
+4. Do not interpret this sequencing decision as removing data extraction or Phase 2 from the overall project. It is a strict order-of-work decision: Response Builder first; owner-directed data collection next; complete and finalize all Phase 1; only then consider Phase 2.
+5. Existing T-436/T-437 PASS evidence remains valid. The T-435 Guard patch is still candidate-only and has not been applied to the main workflow. Continue with response-system work only.
+
+No workflow, node, Sheet, CRM record, customer memory, or conversation-history data was changed by this clarification. Only project documentation is updated.
+
+---
+
 # Current-phase persistence and Phase 2 status — read-only integration audit
 
 **Date:** 2026-10-30  
