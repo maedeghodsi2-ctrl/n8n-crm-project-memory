@@ -1,0 +1,135 @@
+{
+  "workflow_id": "5JoiNHqrA5YFLnYS",
+  "version_id": "0a50090b-35da-4e25-bd21-769721bb6cf2",
+  "node_count": 72,
+  "connection_count": 71,
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13cd3094-43fb-4f43-8ee2-69d2a01579ac",
+              "name": "User_ID",
+              "value": "100001",
+              "type": "string"
+            },
+            {
+              "id": "4da8c150-b3d1-4819-b737-3d28d7ef56e8",
+              "name": "User_Message",
+              "value": "باتری برای پژو 206 می‌خوام",
+              "type": "string"
+            },
+            {
+              "id": "03c1ebfb-dd27-4530-aeac-e6acb610b5bd",
+              "name": "User_Profile",
+              "value": "gholi",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2928,
+        -112
+      ],
+      "id": "a8b4a2ab-2b0f-4848-bc73-9a6348e4a7c4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Trusted deployment-scoped Business_ID.\n// This workflow instance is provisioned for one business. Change this constant only\n// when provisioning a separate business-specific instance from the common template.\n// Never trust Business_ID supplied by an inbound customer message or webhook payload.\nconst input = $input.first()?.json || {};\nconst WORKFLOW_BUSINESS_ID = \"A001\";\nif (!WORKFLOW_BUSINESS_ID || !/^[A-Za-z0-9_-]{2,64}$/.test(WORKFLOW_BUSINESS_ID)) {\n  throw new Error(\"TRUSTED_WORKFLOW_BUSINESS_ID_INVALID\");\n}\nreturn [{ json: { ...input, business_id: WORKFLOW_BUSINESS_ID } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2704,
+        -112
+      ],
+      "id": "ed4675de-4fbc-41c4-9273-1ff236cf592f",
+      "name": "Identify Business"
+    },
+    {
+      "parameters": {},
+      "id": "60056ff7-ab40-4e99-949b-923c61002863",
+      "name": "TEMP Caller Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3488,
+        -528
+      ],
+      "disabled": true,
+      "notes": "TEMP ONLY: remove after one caller diagnostic. Not for production."
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { User_ID: '100001', User_Message: 'تعویض روغن موتور برای پژو 206', User_Profile: 'gholi' } }];"
+      },
+      "id": "fd60c5ae-5403-4a9a-a811-a04bc01be0e4",
+      "name": "TEMP Caller Test Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3264,
+        -528
+      ],
+      "disabled": true,
+      "notes": "TEMP ONLY: controlled input to bypass Edit Fields for one diagnostic. Remove after test."
+    }
+  ],
+  "connections": {
+    "Identify Business": {
+      "main": [
+        [
+          {
+            "node": "Prepare Customer Input",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Customer State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "TEMP Caller Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP Caller Test Input": {
+      "main": [
+        [
+          {
+            "node": "Identify Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
