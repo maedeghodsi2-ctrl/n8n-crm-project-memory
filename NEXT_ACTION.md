@@ -1,3 +1,25 @@
+## Next action — connect the tested Response Guard and essential state persistence without pulling Phase 2 into V1 (2026-10-30)
+
+### Accepted and reusable evidence
+- T-436 and T-437 now pass their targeted mixed-price/service regressions on the exact candidate Guard patch; see [Spec 96](phase-specification/96_T436_T437_MIXED_PRICE_SERVICE_GUARD_REGRESSION_2026-10-30.md). The main Guard has **not** yet been changed.
+- Reuse Persistence Harness Execution 3017: 12/12 cases, 48/48 assertions PASS for the synthetic in-memory persistence contract. Do not rerun unchanged.
+- Reuse T-427's positional Customer_State adapter contract. Do not repeat the Gemini sheet audit.
+
+### Remaining current-release work
+1. **Guard integration:** perform a fresh source/version comparison and prepare the narrow T-435 patch for the main `Response Guard`. Keep the main workflow inactive/unpublished; no sender or live-message test.
+2. **Delivery boundary:** trace the actual parent/caller response-delivery acknowledgement path before selecting the persistence insertion point. The main graph itself has no sender node, and assistant-side state must not be committed as delivered without a positive acknowledgement.
+3. **Essential extraction + write:** reuse the current response's `crm_updates` / confirmed CRM-question outputs and final Guard result; build a bounded deterministic extractor for only confirmed/high-value state changes. Map to the existing `Customer_State` physical schema. Keep this fast; do not invoke Phase 2 analysis here.
+4. **Identity safety:** fix/complete the trusted Business_ID + canonical Customer_ID binding. Current `Load Customer State` filters only by `User_ID`; this is insufficient for tenant-safe continuity.
+5. **Durable history source:** identify the already-approved complete-turn source. The `TEST_Conversation_Log` tab is a test artifact, not an approved production destination. Do not create another Sheet/tab or write to TEST by assumption. The chosen source must support exact turn ordering and replay so Phase 2 can recover the full exchange.
+6. **Next-turn reload:** test compact long-term summary + latest 5/10 paired turns, confirmed-fact precedence, idempotent retry, delivery failure/unknown cases and write failure recovery with isolated tests.
+7. **V1 closeout:** run integrated configured Product/Service/CRM acceptance. Keep the existing `n8n crm phase 2` analysis workflow separate and deferred; its present state is planning-only, not operational.
+
+**Do not confuse these states:** the persistence contract has synthetic PASS evidence, but no live Sheet integration; Phase 2 has a draft scaffold, but no enabled LLM/storage execution. Full audit: [Spec 97](phase-specification/97_CURRENT_PHASE_POST_RESPONSE_PERSISTENCE_AND_PHASE2_STATUS_AUDIT_2026-10-30.md).
+
+**Safety:** no main graph edits/executions, publication, real messages, sender, live Sheet/CRM/history writes, HTTP, Qdrant, or Product Indexer activity until explicitly within the approved release procedure.
+
+---
+
 ## Owner-confirmed priority — close current response path and essential state; defer deep analysis (2026-10-30)
 
 **Scope decision:** The current release includes the Response Builder/Guard plus a fast post-response extractor that persists the essential compact Customer_State required for the next turn. It also requires minimal durable capture of each customer/assistant turn pair so no raw exchange is lost. Full conversation interpretation/enrichment is **Phase 2** and must not hold up the customer-facing response or current release.
