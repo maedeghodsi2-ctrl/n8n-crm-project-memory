@@ -77,3 +77,15 @@ T-441 reuses the current main `Build Answer Context`, `Build Response Planning C
 **Status: RESPONSE BUILDER DRAFT — CORE CORRECTIONS INTEGRATED; NOT YET PRODUCTION-READY / NOT APPROVED FOR PUBLICATION.**
 
 The exact Guard defect, strict synthetic Business Config adapter, subworkflow input boundary and recent-five projection are integrated in the inactive main draft and have targeted acceptance evidence. Do not activate or publish. Close only the remaining response-system blockers that can be safely verified without live business-data/sender effects. Keep data extraction/collection paused for owner instruction and keep Phase 2 frozen until all of Phase 1 is finalized.
+
+
+## T-443 — attempted actual Groq Agent chain check (not executed; preserve as blocked)
+
+- The isolated `TEMP T-086 Answer System Integration (synthetic)` harness was inspected: 23 nodes / 21 edges, inactive/unpublished, no HTTP, Google Sheets, Execute Workflow, webhook, Data Table, Qdrant or sender node. It contains six Groq GPT-OSS-120B model subnodes and six Response Builder agents.
+- Prior to the probe, exact current main deterministic context/Guard code and exact current main agent prompts/model settings were staged into that isolated harness with a synthetic-only Persian product/service request. The changed original Code-node source and original agent/model parameters were backed up at:
+  - `backups/temp_t086_answer_harness_pre_T443_code_snapshot_2026-10-31.js`
+  - `backups/temp_t086_agent_prompts_and_models_pre_T443_2026-10-31.json`
+- The manual execution request was blocked by the host safety check before any Execution ID was returned. No provider execution is confirmed; T-443 is **BLOCKED / NOT RUN**, not PASS and not a product failure.
+- The harness was then restored from both backups. Fresh readback confirms original Code-node lengths (fixture 4,388; Build Answer Context 4,219; Planning Context 1,888; Writer Context 2,384; Guard 78,979), 23 nodes / 21 edges, inactive/unpublished, and no external I/O nodes. The original last accepted harness execution remains 2953; no new execution is counted.
+- Do not attempt to bypass the host safety block. The deterministic current-main response projections + exact Guard remain covered by T-441 / Execution 3526 (10/10); actual Groq-provider execution with the current main prompts remains unverified.
+
