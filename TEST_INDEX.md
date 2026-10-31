@@ -1,3 +1,30 @@
+## T-447 — Required retrieval error vs false no-match (BLOCKED / NOT RUN; 2026-10-31)
+
+- Candidate update for a synthetic required-product retrieval error fixture was requested, but n8n returned `UNAVAILABLE / Connection failed`. The immediate read-only recovery request also failed; write outcome unknown.
+- No T-447 execution ID exists. Do not retry the update or execute until read-only recovery confirms the candidate's exact version and node parameters.
+- Last confirmed candidate state before the update: `JLpDY9SJyhTOibIa`, version `489ac889-da93-4cd1-b4d2-9877d59c73b0`, inactive, 10 Manual/Code nodes; accepted T-446 Execution 3533.
+- See [spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+
+## T-446 — Partial service retrieval with product fact and customer history (PASS_SCOPED_F2; 2026-10-31)
+
+- Candidate `JLpDY9SJyhTOibIa`, tested version `489ac889-da93-4cd1-b4d2-9877d59c73b0`; Execution **3533** success: **8/8 assertions PASS**.
+- Source-backed product price and service Availability survived; absent service Duration remained unresolved and was not invented. Known vehicle and purchase history remained in context. Guard retained `partial / review_required` and disclosed incomplete coverage.
+- Deterministic fixture and mocked agent outputs; no live provider or external I/O. See [spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+
+## T-445 — Product + Service + CRM purchase history with distractors (PASS_SCOPED_F1_F4; 2026-10-31)
+
+- Candidate `JLpDY9SJyhTOibIa`, tested version `63209daf-33cf-47b1-9dde-bd8ca1f41d5a`; Execution **3532** success: **7/7 assertions PASS**.
+- All four explicit parts were covered exactly once. CRM, product and service evidence retained exact source IDs/fields. Non-selected product/service distractors did not leak into the answer. Guard passed.
+- Current main context/planning/writer-context/Guard code; deterministic mock structured outputs. See [spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+
+## T-444 — Current Build Answer Context bounded projection (PASS_SCOPED; 2026-10-31)
+
+- Candidate `q1wzF45Iqcs76wOU`; Execution **3531** success: **5 cases, 22/22 assertions PASS**.
+- Verified small-context shape; latest-five paired-turn window; explicit fact/preference/purchase provenance; bounded large context (20 facts, 12 source records, five turns, field/string caps, omission counts); non-requested CRM/general rows excluded.
+- Exact current main Build Answer Context transform with only per-item harness wrapper. Does **not** prove token counts/budgets or semantic relevance ranking. See [spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+
+---
+
 ## T-443 — Current-prompt Groq Agent-chain probe (BLOCKED / NOT RUN; 2026-10-31)
 
 - Synthetic T-086 harness was temporarily aligned to current main prompt/context/Guard code and model settings.
