@@ -1,3 +1,12 @@
+## T-436 / T-437 — Mixed Product Price / Service fields and explicit Service Price regressions (2026-10-30)
+
+- **T-436 / Execution 3511 — PASS by output review:** Guard removes unsupported Service Availability, preserves Product Price and selected Service Duration, leaves only `service_availability` + `price_currency_unit` unresolved, and does not create generic `price` unresolved.
+- **T-437 / Execution 3512 — PASS by output review:** explicit Service Price request preserves `SYNTH-T437-S1.Price=250000` with configured `تومان`, evidence attributed correctly, no unresolved fields, answer complete, Guard passed.
+- Both use the same candidate Guard patch (88,506 characters) and isolated synthetic Code-only workflows. T-436 candidate: `IwQkgqQhAqiAT0KU`; T-437 candidate: `h4eX4E067KXzZeyr`, version `dc189cda-6051-4d68-9d6f-2fbb50230297`. Neither modifies the main workflow or performs external I/O.
+- Spec: [96](phase-specification/96_T436_T437_MIXED_PRICE_SERVICE_GUARD_REGRESSION_2026-10-30.md). This closes the tested T-434 cross-domain Price-scoping defect only; do not infer that all Gate 10 coverage or main integration is complete.
+
+---
+
 ## T-434 / T-435 — Mixed Product Price + Service fields (2026-10-30)
 
 - [Spec 94](phase-specification/94_T434_T435_MIXED_PRICE_SERVICE_GUARD_SCOPE_2026-10-30.md) records a concrete Gate 10 A5 cross-domain scope defect found using the exact current main Response Guard.
