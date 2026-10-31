@@ -1,3 +1,13 @@
+## Latest Response Builder boundary — T-443 Groq execution blocked before run (2026-10-31)
+
+- Do not count T-443 as PASS or FAIL: the actual Groq Agent-chain execution request was blocked by the host safety check before an Execution ID existed. Do not retry through an alternate route to bypass that block.
+- T-086 isolated harness was restored from backups and read back at original 23 nodes / 21 edges, inactive/unpublished, no business-data I/O.
+- T-441 deterministic integrated projection + exact main Guard remains PASS 10/10. T-436/T-437, T-438/T-439, T-440 also remain accepted as recorded.
+- Actual provider/LLM run using the current main prompts remains an external-verification limitation. Do not execute the main graph to compensate; it can invoke Sheets and live Product/Service/CRM child gateways.
+- Continue only safe response-specific acceptance. Do not begin data extraction/collection; after Response Builder closure wait for the owner's instructions. Phase 2 remains frozen.
+
+---
+
 ## Immediate next action — finish the remaining Response Builder gates only (2026-10-31)
 
 **Owner sequence is binding:** work only on the Response Builder now. After it is complete, stop and wait for the owner to explain the data-extraction/collection section. Do not design, code, test or connect that section now. Do not touch Phase 2 until all Phase 1 is finalized.
