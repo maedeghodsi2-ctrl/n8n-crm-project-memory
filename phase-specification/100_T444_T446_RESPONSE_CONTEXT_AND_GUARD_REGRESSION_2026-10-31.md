@@ -1,10 +1,10 @@
-# T-444 through T-447 — Response context and Guard regression checkpoint (2026-10-31)
+# T-444 through T-452 — Response context, Guard regression and strict claim-evidence checkpoint (2026-10-31)
 
 ## Scope and safety
 
-Only the response system was tested. The live main workflow `bale_crm 2` was not executed or edited. All new test candidates are Manual Trigger + Code-only, inactive/unpublished, with synthetic fixtures and mocked structured agent outputs. No Groq/provider call, HTTP, child workflow, Google Sheets, CRM, Qdrant, customer write, Indexer or sender path ran.
+Only the response system was tested. The live main workflow `bale_crm 2` was never executed; after the isolated T-449 verification, its single `Response Guard` Code-node parameter was updated by exact code parity. No other main node or connection was intentionally changed. All new test candidates are Manual Trigger + Code-only, inactive/unpublished, with synthetic fixtures and mocked structured agent outputs. No Groq/provider call, HTTP, child workflow, Google Sheets, CRM, Qdrant, customer write, Indexer or sender path ran.
 
-Main workflow baseline used: `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-8514-aaa123cdb14b`, inactive/unpublished, 70 nodes / 74 edges.
+Main workflow baseline before the T-449 Guard integration: `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-8514-aaa123cdb14b`, inactive/unpublished, 70 nodes / 74 edges. Post-integration read-back: version `375383d9-5267-4ad9-b23d-64eec304f427`, still inactive/unpublished (`activeVersionId=null`), same 70 nodes / 74 edges. The live Guard is byte-for-byte equal to the verified T-449 candidate Guard. Pre-change source backup: `backups/bale_crm_2_response_guard_pre_T449_row_scoped_comparative_quality_2026-10-31.js` (88,506 characters).
 
 ## T-444 — Current main Build Answer Context projection (PASS_SCOPED)
 
@@ -36,12 +36,46 @@ Main workflow baseline used: `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-851
 - Prior confirmed vehicle/purchase context remained available. The Guard disclosed incomplete coverage and retained `partial / review_required`; no unapproved clarification question was added.
 - **Limit:** this is synthetic response-level behavior with mocked agent outputs; no live catalogue lookup or provider call occurred.
 
-## T-447 — Retrieval-error regression setup (BLOCKED / NOT RUN)
+## T-447 — Retrieval-error regression (PASS_SCOPED F3)
 
-- The request to update the T-445 Code-only candidate for a required product retrieval-error fixture returned `UNAVAILABLE / Connection failed`.
-- A subsequent read-only workflow/execution recovery call also returned `UNAVAILABLE`. The write's outcome is therefore unknown; do not assume it applied or failed and do not repeat it blindly.
-- Last confirmed pre-update read-back: candidate `JLpDY9SJyhTOibIa`, version `489ac889-da93-4cd1-b4d2-9877d59c73b0`, inactive, 10 nodes, every node Manual Trigger or Code. Execution 3533 is the accepted T-446 result. No T-447 execution ID exists.
-- **Next step:** when n8n access is available, read the candidate metadata, selected node sources and recent executions first. Only then reconcile whether the T-447 fixture/mocks/verifier update landed. Run T-447 only after that read-back confirms the complete intended source set and the candidate remains inactive/Code-only.
+- Candidate `JLpDY9SJyhTOibIa`, version `7f03eb07-12bd-428b-af40-11b8dce5437a`; Execution **3534**, success: **7/7 assertions passed**.
+- Required Product lookup error was not converted to a no-match/out-of-stock claim; Guard replaced the false no-match sentence with a retrieval-error disclosure, preserved legitimate historical purchase context, left current Price/Inventory unresolved, and required review.
+- Synthetic fixture/mocked agents; no provider or external I/O.
+
+
+## T-448 — Initial quality-claim probe found a Guard defect (FAIL; 2026-10-31)
+
+- Candidate version `3729b0a2-cc3e-4234-a1f3-773399cdd756`; Execution **3535** completed, but the verifier returned **FAIL 6/9**.
+- The Guard allowed an unsupported direct comparative-quality sentence despite no comparative evidence. It left the answer complete and Guard passed. This finding was retained as a failure; it was not hidden or counted as a pass.
+- A broad intermediate candidate correction passed Execution 3536 (9/9), but review identified that generic or unrelated Quality_Rating/evidence could globally bypass the guard. That intermediate was tightened before final acceptance.
+
+## T-449 — Strict row-scoped comparative-quality Guard (PASS_SCOPED; 2026-10-31)
+
+- Candidate `JLpDY9SJyhTOibIa`, version `5ac047fc-61bd-4ea2-8e3c-2cfaeb9a730b`; Execution **3537**, **9/9 assertions passed**.
+- Unsupported `کیفیت بالاتری دارد` sentence removed; supported Price and Inventory preserved; Guard moved to `partial / review_required`.
+- Only a non-empty, explicitly cited comparison field (`comparative_recommendation`, `quality_comparison`, `quality_comparison_evidence`, or `comparative_quality_evidence`) on the same cited Product/Service row authorizes comparative wording.
+
+## T-450 — Unrelated-row/generic-rating negative control (PASS_SCOPED; 2026-10-31)
+
+- Candidate version `c0ae3efc-3ca4-4a04-baea-eeacb949fdc3`; Execution **3539**, **9/9 assertions passed**.
+- Selected row's generic `Quality_Rating` and another unselected row's comparative field did not authorize a claim about the selected item. Price/Inventory remained; unsupported comparative sentence was removed.
+- Execution 3538 was a fixture setup error (`longTurns` missing), corrected before the accepted 3539 run; it is not a Guard test result.
+
+## T-451 — Positive evidence control (PASS_SCOPED; 2026-10-31)
+
+- Candidate version `455c7fb5-1a1b-49a4-8c4e-f47da1121c66`; Execution **3540**, **5/5 assertions passed**.
+- A selected record carried a non-empty `comparative_recommendation` field and the final evidence cited that exact field and exact row ID. The supported comparison remained; Guard passed and answer stayed complete.
+
+## T-452 — Same-row but uncited comparative field negative control (PASS_SCOPED; 2026-10-31)
+
+- Candidate version `c18cf920-b472-4fdc-b1ed-b262f8461f69`; Execution **3541**, **5/5 assertions passed**.
+- Even though the selected row contained a comparative field, the final evidence ledger cited only Price/Inventory. The comparison sentence was removed; supported values remained; Guard required review.
+
+## Main Guard integration and read-back
+
+- Before editing main, the original exact 88,506-character main Guard was saved to `backups/bale_crm_2_response_guard_pre_T449_row_scoped_comparative_quality_2026-10-31.js` and re-read byte-for-byte.
+- The candidate T-449 Guard was proven to equal the original main Guard with only the isolated quality section replaced. Exactly one operation then updated the main `Response Guard` node parameters.
+- Post-write read-back: main version `375383d9-5267-4ad9-b23d-64eec304f427`, `active=false`, `activeVersionId=null`, 70 nodes / 74 edges; main Guard length 89,865 and exact equality with the candidate T-449 Guard. Main workflow was not executed, activated, or published.
 
 ## Remaining response-only gates
 
@@ -51,6 +85,6 @@ Main workflow baseline used: `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-851
 - D5: fact and preference provenance survives deterministic projection; model-level retention/use is not proven.
 - D7: native provider rate/quota failure path not tested.
 - D8: no same-input live-provider optimized-vs-baseline token/latency comparison.
-- F1/F2/F4 have scoped deterministic evidence as above; F3 retrieval-error and F5 long-history positive/negative claim regression remain to be tested on a safe Code-only candidate after n8n recovery; F6 final release matrix/read-back remains open.
+- F1/F2/F3/F4/F5 now have scoped deterministic evidence through T-445–T-452. F5 includes unsupported direct comparison removal, unrelated-row and uncited-field negative controls, and an explicit same-row cited-field positive control. F6 final release matrix/read-back remains open.
 - T-443's live Groq execution was blocked by the host safety check before any Execution ID. Do not use an alternate route to bypass that block.
-- Main workflow remains inactive/unpublished and untouched. Do not start data extraction, persistence, Phase 2, Product Indexer, caller/send paths or activation/publication.
+- Main workflow remains inactive/unpublished; only its Response Guard Code parameter was updated as documented above. Do not start data extraction, persistence, Phase 2, Product Indexer, caller/send paths or activation/publication.
