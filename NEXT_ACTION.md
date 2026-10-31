@@ -1,3 +1,15 @@
+## Latest response-only continuation — T-444/T-445/T-446 accepted; T-447 recovery pending (2026-10-31)
+
+- T-444 Execution 3531: five context projection cases, 22/22 assertions PASS_SCOPED.
+- T-445 Execution 3532: mixed Product/Service/CRM history plus distractors, 7/7 assertions PASS_SCOPED.
+- T-446 Execution 3533: partial service retrieval with supported product/availability facts, unresolved duration, 8/8 assertions PASS_SCOPED.
+- Full evidence: [spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+- T-447 update request and immediate read-only recovery both returned UNAVAILABLE. **Do not repeat mutation or execution blindly.** First reconnect/read candidate `JLpDY9SJyhTOibIa` metadata, recent executions, and selected fixture/mock/verifier sources. Last confirmed pre-update version `489ac889-da93-4cd1-b4d2-9877d59c73b0`, inactive, 10 Manual/Code nodes; T-446 Execution 3533 is accepted.
+- After recovery, continue synthetic F3 retrieval-error/no-match regression and F5 long-history positive/negative claim controls; then F6 release matrix/read-back.
+- D1/D2/D6/D8 token budget/performance remain open: actual provider tokenizer/input-output budgets and latency parity are not available; projection character/array caps are not token counts.
+- T-443 live Groq call remains blocked before Execution ID. Do not bypass through another path.
+- Main `bale_crm 2` remains inactive/unpublished and untouched. Do not start extraction/persistence/Phase 2, Product Indexer, real callers/sender, or activation/publication.
+ 
 ## Latest Response Builder boundary — T-443 Groq execution blocked before run (2026-10-31)
 
 - Do not count T-443 as PASS or FAIL: the actual Groq Agent-chain execution request was blocked by the host safety check before an Execution ID existed. Do not retry through an alternate route to bypass that block.
