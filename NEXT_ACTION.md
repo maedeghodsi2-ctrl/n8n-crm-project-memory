@@ -1,3 +1,30 @@
+## Immediate next action — finish the remaining Response Builder gates only (2026-10-31)
+
+**Owner sequence is binding:** work only on the Response Builder now. After it is complete, stop and wait for the owner to explain the data-extraction/collection section. Do not design, code, test or connect that section now. Do not touch Phase 2 until all Phase 1 is finalized.
+
+### Accepted and integrated
+- T-435 narrow mixed Product/Service Price patch is integrated into main Guard and exact-match readback passed.
+- T-436/T-437 targeted negative and positive Guard regressions passed by actual output review.
+- T-438/T-439 strict trusted Business Config resolver and compatibility output passed synthetic tests.
+- Main workflow now has an Execute Workflow Trigger entry; static/TEMP caller test inputs removed.
+- T-440 latest five customer/assistant paired turns projection passed 3/3.
+- T-441 current deterministic response projections + exact main Guard passed 10/10 in an isolated synthetic mixed Product Price + Service Availability/Duration run.
+- See [Spec 99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md), [Test Index](TEST_INDEX.md), and [Spec 93](phase-specification/93_GATE10_A5_RESIDUAL_FIELD_COMBINATION_MATRIX_2026-10-30.md).
+
+### Remaining response-only work / acceptance boundaries
+1. Close the response context-budget and relevance safeguards that remain useful for V1 (D2/D4/D5/D6 plus scoped D1/D3/D7/D8); reuse accepted 5-pair memory and prior token benchmarks, do not replay all prior history.
+2. Finish any remaining safe synthetic response-level regression permutations and record which F1–F6 portions are genuinely covered. Do not call the main workflow while it can invoke live Sheets or Product/Service/CRM child gateways.
+3. Complete read-only release reconciliation of the supported first-release domains and parent caller contract. R-276 remains PARTIAL for native provider/network transport; test only through a safe stub unless an approved isolated provider path exists.
+4. R-278 extra-domain adapter remains blocked until an additional real source/schema is approved. Do not claim arbitrary domain support without that adapter.
+5. `Load Customer State` still looks up by User_ID alone; canonical tenant/customer identity isolation is not proven. Do not begin the separately owner-directed extraction/collection section to work around this; record the limitation and keep the main workflow inactive.
+6. When all safe response-only checks are closed, report the precise remaining external/authorization blockers. Do not activate/publish until explicit release authorization.
+
+**Do not start:** Customer_State writes, fast extractor, Conversation_Log persistence, post-response branch, phase 2, or any other data-collection work. The owner will direct that section only after Response Builder completion.
+
+**Safety:** main workflow stays inactive/unpublished. No real customer messages, sender, live data writes, Qdrant mutations, Product Indexer, or Phase 2 activity.
+
+---
+
 ## Immediate next action — finish Response Builder only (owner priority, 2026-10-31)
 
 **Hard sequencing rule:** current priority is exclusively the Response Builder / answer system. Do not start post-response extraction/data collection until the Response Builder is complete; then pause for the owner's instructions. Do not touch Phase 2 in any way until the complete Phase 1 is finalized.
