@@ -85,3 +85,14 @@ Phase 2 may enrich or propose changes to Customer_State, but it must use explici
 - Replaying 100-message histories for each customer answer.
 - New business-domain adapters that are not already configured and approved.
 - Booking/transaction actions, real customer messaging, or production activation without separate owner approval.
+
+
+## Read-only implementation audit correction — 2026-10-30
+
+The main `bale_crm 2` graph currently does **not** contain a connected post-Response-Guard extractor/store branch. `Response Guard` is terminal; `Load Customer State` is only a pre-answer read and currently filters on `User_ID` alone. Therefore the immediate essential-state persistence described above is a required implementation item, not an already-integrated feature.
+
+The current workbook audit shows `TEST_Conversation_Log` as a test artifact, not an approved production conversation store. The full-turn source must be identified (e.g. an existing channel history or explicitly approved store); do not assume the TEST tab is production or create another tab without an owner decision.
+
+Reuse the existing synthetic persistence contract harness: Execution 3017 passed 12/12 scenarios and 48/48 assertions, including delivery acknowledgement, idempotency, retry-without-resend, provenance/conflict handling, business isolation and null/zero/false semantics. It does not prove live Sheet writes.
+
+The existing `n8n crm phase 2` workflow remains inactive and planning-only. Execution 2851 did not run LLM analysis or storage; provider/runtime settings were incomplete and the configured work-unit cap blocked dispatch. The Phase 2 history record and DataTable persistence nodes are disconnected from the executed path. Defer it rather than folding it into the current response path.
