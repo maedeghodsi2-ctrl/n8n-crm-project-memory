@@ -1,3 +1,15 @@
+## Latest owner priority — Response Builder first; no extraction or Phase 2 work yet (2026-10-31)
+
+- Owner explicitly reset the immediate priority: **finish the Response Builder / answer system first**. Current work must stay within response-system implementation, integration, remaining gates and acceptance.
+- **Do not start the data-extraction / data-collection section yet.** After the Response Builder is complete, pause and wait for the owner's instructions for how that section should work. Until then do not design its architecture, create nodes, run extraction tests, choose storage, or write Customer_State/CRM/Conversation_Log data.
+- **Do not touch Phase 2 at all until the entire Phase 1 is complete and formally finalized.** Existing Phase 2 workflow stays untouched; no design/build/enable/integration/execution/testing.
+- T-436 / Execution 3511 and T-437 / Execution 3512 both PASS by actual output review using the same candidate Guard patch. Exact records: [Spec 96](phase-specification/96_T436_T437_MIXED_PRICE_SERVICE_GUARD_REGRESSION_2026-10-30.md).
+- T-435 Guard correction remains candidate-only; it has not been applied to main `bale_crm 2`. Main remains inactive/unpublished. Continue only with response-system work and do not activate or publish it.
+- This priority supersedes earlier sequencing recommendations in Specs 95 and 97. Binding owner decision: [Spec 98](phase-specification/98_OWNER_PRIORITY_RESPONSE_BUILDER_FIRST_2026-10-31.md).
+- Documentation-only update; no n8n workflow, node, customer data, Sheet, CRM, or conversation-history data changed.
+
+---
+
 ## Latest checkpoint — T-436/T-437 targeted Guard regressions PASS; post-response persistence path still absent (2026-10-30)
 
 - **T-436 / Execution 3511 — PASS by full output review.** In the mixed Product Price + Service Availability/Duration case, Guard removed the unsupported positive Availability claim, preserved Product Price and selected Service Duration, retained only `service_availability` and `price_currency_unit` unresolved, and did not create a false generic `price` unresolved item. No separate 14-assertion ledger exists; do not label it 14/14.
