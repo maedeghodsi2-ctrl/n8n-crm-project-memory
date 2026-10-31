@@ -83,3 +83,18 @@ Do not implement a Guard patch before a reproducible failure. Do not use a reduc
 - A4 remains **OPEN / NOT AUTHORIZED** until an actual booking operation and source contract are explicitly approved. Service Availability does not mean a reservation was made.
 - The result does not authorize any live workflow execution, Google Sheets/CRM/Customer_State/Qdrant writes, sender action or publication.
 - Reuse accepted evidence above; do not rerun unchanged T-334–T-356 cases.
+
+
+## Supplemental cross-domain Price / Service intersection — 2026-10-31
+
+The specific intersection identified in this matrix is now covered by the new targeted regression set:
+
+- **T-436 / Execution 3511 — PASS by complete output review:** Product Price exists with no source currency unit; selected Service Duration exists and Availability is missing. The exact patched Guard removes the unsupported Availability claim, preserves Product Price and Service Duration, keeps only `service_availability` and `price_currency_unit` unresolved, and does not create generic `price` unresolved.
+- **T-441 / Execution 3526 — PASS 10/10 assertions:** exact current main Build Answer Context, Build Response Planning Context, Build Response Writer Context and Response Guard were executed together in a synthetic no-I/O harness. Product Price exists with no currency unit; selected Service Availability and Duration are present. Product Price remains numeric with unit uncertainty disclosed, both Service fields remain covered, evidence IDs/fields remain correctly scoped, only `price_currency_unit` is unresolved, and Guard remains partial/review_required.
+- **T-437 / Execution 3512 — PASS by complete output review:** explicit Service Price request continues to validate and preserve Service.Price with configured `تومان`.
+
+**Updated decision:** the previously missing mixed Product Price + missing currency + Service field intersection is now **PASS_SCOPED** for the tested positive and negative fixtures, including one deterministic integrated pipeline pass. Do not replay the same cases unchanged.
+
+**A5 overall remains PARTIAL** because this targeted pair does not prove every Cartesian combination across all Product Price/Inventory, currency, Service Availability/Duration, selected-row count and retrieval-completeness states. This is a scoped closure of the named intersection, not a universal Gate 10 PASS. Booking A4 remains not authorized/out of scope.
+
+Evidence: [Spec 96](96_T436_T437_MIXED_PRICE_SERVICE_GUARD_REGRESSION_2026-10-30.md) and [Spec 99](99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md).
