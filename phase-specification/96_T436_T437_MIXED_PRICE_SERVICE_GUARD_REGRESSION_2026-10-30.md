@@ -54,3 +54,10 @@ This closes the specific cross-domain Price-scoping defect reproduced in T-434 f
 - The patch remains candidate-only. Do not silently assume that the main `Response Guard` is updated.
 - Before any integration, freshly read the main workflow/version and exact Guard source; compare the base source, snapshot the current node, and apply only the reviewed narrow patch if the owner-approved change path permits it.
 - Keep `bale_crm 2` inactive/unpublished. No main execution, customer message, sender, Sheet/CRM/Customer_State/Conversation_Log/Qdrant write, HTTP call, or Product Indexer run occurred in these tests.
+
+
+## Superseding integration update — 2026-10-31
+
+The T-435 patch is no longer candidate-only: after fresh main readback and a full source diff, the exact reviewed narrow block was integrated into the inactive main `bale_crm 2` draft. Main Guard now matches this candidate source byte-for-byte (88,506 characters). The pre-integration Guard is backed up at `backups/bale_crm_2_response_guard_pre_T435_integration_2026-10-31.js`.
+
+T-436 negative and T-437 explicit Service Price controls remain accepted. T-441 / Execution 3526 additionally passed 10/10 assertions through the current deterministic response projections and the exact integrated main Guard in a synthetic no-I/O harness. Main workflow was not executed or published. Full current integration/limitations: [Spec 99](99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md).
