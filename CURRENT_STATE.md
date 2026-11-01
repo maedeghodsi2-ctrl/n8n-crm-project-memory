@@ -1,3 +1,13 @@
+## T-474/T-475 preflight note — n8n connection outage and record-ledger defect found offline (2026-11-01)
+
+- n8n MCP reads/searches began returning connection failures during T-474 candidate staging. The last attempted fixture/verifier update may or may not have landed; live candidate state is **UNKNOWN**. Last fully read-back candidate was `cc4d81dd-174f-44a5-9e5e-f71320ca959a`, before the ambiguous update. No writes or executions are to be repeated until fresh read-only recovery.
+- Offline JavaScript simulation found and corrected a bug in the candidate record-degrade logic: the first version changed the original input object rather than the compacted output clone, so coverage metadata could stay falsely complete. The corrected offline simulation compacted 12 rows to 3 and correctly emitted result_count=12, included_count=3, omitted_count=9, truncated=true, retrieval status=partial and required_retrieval_complete=false.
+- Separate offline negative simulation: a 25,000-character protected current message fails closed at 25,364 chars against the 17,000-character Answer Context cap. These are not n8n test executions and do not count toward the accepted suite.
+- T-474 and T-475 remain unaccepted until the corrected helper is read back and run on the isolated candidate. Main workflow remains untouched; no main or live provider execution occurred.
+- Details: [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
+
+---
+
 ## Latest checkpoint — T-473 global serialized-context budget PASS_SCOPED (2026-11-01)
 
 - Accepted suite: **23 groups / 171 assertions PASS_SCOPED**. T-473 Execution 3576 passed 11/11 after global per-stage character budgets were added to an isolated candidate.
