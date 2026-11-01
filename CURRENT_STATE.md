@@ -1,3 +1,17 @@
+## Latest verified checkpoint — T-481 retained evidence identity and provenance PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **31 groups / 271 assertions PASS_SCOPED** (30/255 through T-480 + T-481, 16/16).
+- T-481 accepted Execution **3634**, 16/16. Preliminary Execution 3632 was 14/16 and excluded: the verifier originally grouped selected and distractor IDs in one evidence item, which the Guard intentionally rejects for quality claims. The fixture was corrected to use two independent evidence objects.
+- A 12-row Product set was compacted to 1 retained row (source/included/omitted 12/1/11). Selected Product T481-SELECTED-P1 and exact source provenance survived Answer, Planning and Writer: system Bale_CRM_Test, tab product, source row PRD-081, source field comparative_recommendation, timestamp and nested Evidence_Provenance.
+- A same-name distractor row T481-DISTRACTOR-SAME-NAME carried a conflicting comparison. Writer supplied separate evidence entries for selected and distractor. Guard retained only selected ID + comparative_recommendation, removed distractor with unselected_evidence_record_removed, kept the selected comparison in covered_requests, and did not cross-join or use the distractor value.
+- Because 11 other Product rows were omitted, Guard correctly returned partial/review_required and disclosed incomplete retrieval while retaining the supported selected-row claim.
+- Cleanup read-back: candidate version **942c34b7-3a57-411e-9427-80e07adda666**, inactive/unpublished, 10 nodes; clean T-480 baseline fixture and four mock nodes restored; T-481 verifier retained. T-480 Answer/Planning error metadata preservation and exact-size telemetry remain.
+- Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged.
+- Backups: backups/bale_crm_2_t481_pre_provenance_identity_2026-11-01.json; backups/bale_crm_2_t481_separate_evidence_pre_rerun_2026-11-01.json; backups/bale_crm_2_t481_pass_3634_pre_cleanup_2026-11-01.json.
+- Next: T-482 global schema/rules preservation under context compaction. T-500 remains only an illustrative horizon; stop earlier when acceptance is complete.
+
+---
+
 ## Latest verified checkpoint — T-480 retrieval-error metadata preservation under budget pressure PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **30 groups / 255 assertions PASS_SCOPED** (29/240 through T-479 + T-480, 15/15).
