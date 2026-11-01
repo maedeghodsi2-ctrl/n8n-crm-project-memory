@@ -1,3 +1,17 @@
+## T-484 — omission-diagnostic integrity and mirrored-record de-duplication (PASS_SCOPED; 2026-11-01)
+
+- Accepted candidate Execution **3687**, **14/14 PASS**. Preliminary 3686 (13/14) excluded because test_only was overwritten when the stress fixture replaced customer metadata; the marker was placed after fixture generation and the complete rerun passed.
+- All three context stages now emit omission entries with path, kind, reason, count and count_unit. Count units distinguish keys, characters, array items, optional branches and records. omission_count is the number of normalized unique path/kind diagnostics; omitted_by_unit provides per-unit totals. No silent 24-entry slice remains.
+- Fixed mirrored record-ledger double counting: trim the knowledge and source_data paths first, then update the logical domain ledger once from source totals and actual included rows. Mirrored record paths retain their own audit diagnostics, but omitted_by_unit.records counts the shared logical records once.
+- The mirror fixture validated two copies each 12→1; each path recorded 11 removed rows, while the logical record total was **11**, not 22. knowledge/source_data/retrieval ledgers all reconciled 12/1/11.
+- Key-cap removals reconciled to source key counts; optional-branch drops were separately classified; no omission diagnostic contradicted retained facts or output structure.
+- Final sizes Answer/Planning/Writer: **9,435 / 7,660 / 7,660**; serialized-size telemetry exact and under hard caps.
+- Cleanup: candidate **2d0ef436-7f7b-484e-819c-1253a65860cf**, inactive, 10 nodes; clean fixture restored, T-484-only mirror injection removed. Main unchanged/inactive.
+
+Current accepted suite: **34 groups / 316 assertions PASS_SCOPED**. Next T-485 final size accounting after diagnostics.
+
+---
+
 ## T-483 — customer facts, preferences and recent paired-turn continuity (PASS_SCOPED; 2026-11-01)
 
 - Candidate Execution **3660**, **16/16 PASS**. Earlier 3658 (13/16) and 3659 (15/16) excluded.
