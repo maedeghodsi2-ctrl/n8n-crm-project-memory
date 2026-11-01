@@ -1,3 +1,18 @@
+## T-485 — post-diagnostic serialized-size accounting (PASS_SCOPED; 2026-11-01)
+
+- Accepted candidate Execution **3690**, **27/27 PASS**. Earlier 3688 failed closed under the previous static reserve; 3689 was excluded because test pressure did not propagate to Planning/Writer. The accepted rerun uses a request-message token consumed by all three stages.
+- Added a dynamic full-report size preflight in Answer, Planning and Writer. Before reducing a branch or source record, it serializes the prospective output with the complete normalized omission ledger, reason/count-unit fields and omitted_by_unit totals. The final output is measured again and serialized_chars must equal the actual JSON length.
+- Under simultaneous pressure, all 3 stages generated audit entries for 12 text fields (800 chars each), 12 metadata keys, and optional metadata branch removals:
+  - Answer **11,053 / 17,000**, pre-diagnostic 5,674, 31 diagnostic entries.
+  - Planning **10,469 / 12,000**, pre-diagnostic 7,248, 17 diagnostic entries.
+  - Writer **10,485 / 12,000**, pre-diagnostic 7,266, 17 diagnostic entries.
+- All three sizes exactly matched telemetry and remained within caps. All 27 predeclared assertions passed.
+- Cleanup read-back candidate **b198334b-a64e-438e-8f3c-bb651e747e31**, inactive, 10 nodes; clean fixture restored, pressure injections removed, dynamic full-report preflight retained.
+
+Current suite: **35 groups / 343 assertions PASS_SCOPED**. Next T-486 Answer Context integrated regression.
+
+---
+
 ## T-484 — omission-diagnostic integrity and mirrored-record de-duplication (PASS_SCOPED; 2026-11-01)
 
 - Accepted candidate Execution **3687**, **14/14 PASS**. Preliminary 3686 (13/14) excluded because test_only was overwritten when the stress fixture replaced customer metadata; the marker was placed after fixture generation and the complete rerun passed.
