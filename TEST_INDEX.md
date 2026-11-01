@@ -1,6 +1,6 @@
 ## Finite closure plan: T-474 through T-500 — PLANNED, NOT EXECUTED
 
-- Hard endpoint: **T-500**. Do not expand beyond this series. The 27-group test register and exact pass conditions are in [Spec 105](phase-specification/105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
+- Planning horizon: approximately **T-500**, not a mandatory test count. Stop earlier if acceptance is met; if blocked around that point, report remaining blockers before adding scope. The finite test register and pass conditions are in [Spec 105](phase-specification/105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
 - The accepted baseline remains 23 groups / 171 assertions. T-474/T-475 remain open; offline logic simulations are not n8n test evidence and are excluded from counts.
 - T-496 is the only planned narrow main integration (three context nodes after all preceding candidate tests pass); T-497/T-498 verify safety and post-integration regression without executing main; T-499 reconciles the matrix; T-500 is the final freeze/closure gate.
 
