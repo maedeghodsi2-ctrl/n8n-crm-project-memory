@@ -1,3 +1,13 @@
+## Progress checkpoint — T-479 complete (2026-11-01)
+
+- Current accepted suite: **29 groups / 240 assertions PASS_SCOPED**.
+- T-479 Execution 3618, 13/13 PASS. Guard suppressed the comparison claim based on omitted selected ID T479-OMITTED-P12, withdrew coverage, moved quality_comparison to unresolved, removed missing evidence and returned partial / review_required. No evidence was fabricated from the retained distractor.
+- Initial 3614 (12/13) excluded for test-only marker fixture setup; corrected and accepted rerun completed.
+- Candidate cleanup read-back 4c6ee36a-e459-4eca-9380-6bac33fe0f8c, inactive, 10 nodes; test fixture/mocks restored; main unchanged.
+- Next: T-480 retrieval-error preservation under budget pressure. T-500 remains illustrative only.
+
+---
+
 ## Progress checkpoint — T-478 complete (2026-11-01)
 
 - Current accepted suite: **28 groups / 227 assertions PASS_SCOPED**.
