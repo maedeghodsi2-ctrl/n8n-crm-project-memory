@@ -1,3 +1,16 @@
+## T-477 — required-vs-optional domain degradation (PASS_SCOPED; 2026-11-01)
+
+- Candidate Execution **3598**, **12/12 PASS**. Initial Execution 3597 (8/12) is excluded because the first fixture retained the old 12-row Product stress set; corrected fixture used exactly one required Product row and eight bulky optional Service records.
+- The budget reducer preserved Product source/included/omitted as **1/1/0**, success and complete, through Answer, Planning and Writer.
+- Optional Service was reduced **8/1/7**, status partial/truncated, required=false, consistently through all three stages.
+- Overall retrieval status became partial, but required_retrieval_complete remained true. Guard passed; final answer/evidence retained the source-backed Product comparison only and no Service distractor leaked into the claim.
+- Workspace/unrequested schema branch remained excluded; global rules and both requested Product/Service definitions survived. All context caps and exact serialized-size telemetry passed.
+- Cleanup restored the clean baseline fixture and mock node. Candidate final version `402bc7de-a315-412a-a831-feb738c2023a`, inactive/unpublished, 10 nodes; main unchanged.
+
+Accepted suite now: **27 groups / 214 assertions PASS_SCOPED**. Next: T-478 multi-domain ledger integrity.
+
+---
+
 ## T-476 — exact serialized-character cap boundary and telemetry integrity (PASS_SCOPED; 2026-11-01)
 
 The exact boundary was calibrated using a protected synthetic request message, without external I/O.
