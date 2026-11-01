@@ -1,3 +1,10 @@
+## T-490 — Positive Guard control after safe compaction (PASS_SCOPED; 2026-11-01)
+- Candidate Execution **3720**, **17/17 PASS**. Answer and Planning contexts performed optional compaction (8 and 5 omissions); Writer Context correctly performed no unnecessary compaction because its full required source/context fit (0 omissions).
+- Product stayed complete 1/1/0; exact Product ID SYNTH-T464-P1, explicit comparative_recommendation and provenance (Bale_CRM_Test / product / PRD-T490-001) survived Answer, Planning and Writer.
+- Strategy/Writer retained the permitted comparison and coverage; Guard preserved the exact same-row evidence, returned complete/passed, and introduced no unresolved request or diagnostic.
+- Execution 3719 (16/17) excluded: only the initial verifier assertion incorrectly required Writer compaction even though no trimming was needed. Corrected to assert no unnecessary Writer compaction; final run 3720 passed.
+- Cleanup candidate c11f0cbd-2f37-4f3e-9f51-7b5bb1e33060, inactive, 10 nodes; Fixture/Mock/Strategy/Writer restored to clean T-486 baseline; T-490 verifier retained.
+
 ## T-489 — Guard handling of partial/degraded required retrieval (PASS_SCOPED; 2026-11-01)
 - Candidate Execution **3711**, **17/17 PASS**. Required Product remains complete 1/1/0; required Service is partial 1/0/1. Writer deliberately overclaimed Service availability and coverage; Guard removed the unsupported statement, retained Product claim/evidence, removed Service availability from coverage, kept it unresolved, returned partial/review_required and disclosed incomplete Service retrieval.
 - Execution 3710 excluded solely for missing test_only fixture marker (16/17); marker fixed, final run 3711 passed. No behavioral test failed.
@@ -60,7 +67,7 @@ The remaining Response Builder test sequence now has a finite planning horizon a
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **37 test groups / 380 passing assertions** (prior 35/343 plus T-486 Execution 3695, 21/21, and T-487 Execution 3702, 16/16). T-475 and T-476 expected-failure checks remain intentional negative controls; final accepted runs only are counted. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
+The accepted scoped suite currently contains **40 test groups / 434 passing assertions** (39/417 through T-489 plus T-490 Execution 3720, 17/17). T-475, T-476 and T-479 expected-failure checks remain intentional negative controls; final accepted runs only are counted. Execution 3719 (T-490, 16/17) is excluded because its only failed assertion incorrectly required Writer compaction when no removal was necessary. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -101,15 +108,9 @@ The accepted scoped suite currently contains **37 test groups / 380 passing asse
 | T-485 | 3690 | 27/27 | Dynamic final-report preflight; full diagnostic overhead and exact sizes under all 3 context caps |
 | T-486 | 3695 | 21/21 | Answer Context integrated D6 regression: exact source provenance, customer facts/preferences, five latest paired turns and Guard consistency |
 | T-487 | 3702 | 16/16 | Planning gates unrequested domain agent analyses; Strategy/Writer/Guard receive Product-only supported source context |
-| T-476 | 3587 / 3588 / 3590 | 15/15* | Below-cap, exact 17,000-char cap, and first-over-cap fail-closed boundary; exact serialized telemetry across all stages |
-| T-477 | 3598 | 12/12 | Required Product remains complete while optional Service independently degrades 8/1/7 |
-| T-478 | 3600 | 13/13 | Independent Product and Service ledger reconciliation under simultaneous required-domain degradation |
-| T-479 | 3618 | 13/13 | Guard suppresses claim and evidence tied to a selected source row omitted by compaction |
-| T-480 | 3624 | 15/15 | Retrieval error identity/provenance survives compaction and remains distinct from no-match |
-| T-481 | 3634 | 16/16 | Selected-row evidence identity/provenance survives; same-name distractor is rejected |
-| T-482 | 3651 | 15/15 | All requested Product schema/field semantics and global rules survive; unrequested branches removed |
-| T-483 | 3660 | 16/16 | Confirmed customer facts, explicit preferences and latest five paired turns survive across contexts |
-| T-484 | 3687 | 14/14 | Omission path/reason/count/unit integrity; mirrored record counts deduplicated; no diagnostics truncation |
+| T-488 | 3709 | 20/20 | Writer source-row filtering plus Guard uses only Writer-approved ask_now; no booking-question resurrection; Product evidence retained and Service unresolved |
+| T-489 | 3711 | 17/17 | Guard suppresses unsupported required-Service availability overclaim; Product evidence retained; covered/unresolved reconciled; partial/review_required disclosure |
+| T-490 | 3720 | 17/17 | Positive control: exact Product row, comparison field and provenance survive Answer/Planning/Writer compaction; Guard keeps complete/covered evidence |
 
 Exploratory failures are deliberately retained and are **not** included in the 16/120 total: T-448 (Execution 3535, 6/9), T-457 (3547, 3/5), T-458 (3548, 3/5), T-459 (3549, 3/5), and T-460 (3550, 4/5). T-456's initial Execution 3545 was a verifier expectation mismatch and was superseded by the corrected 3546 run. T-463's initial fixture attempt Execution 3553 was corrected and superseded by 3554. T-450's initial fixture setup error Execution 3538 was corrected before 3539. These are historical evidence of the defects found and corrected, not accepted passes.
 
