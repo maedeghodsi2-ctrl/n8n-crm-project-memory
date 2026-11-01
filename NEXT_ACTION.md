@@ -1,3 +1,12 @@
+## T-471 retry characterization and cleanup — 2026-11-01
+
+- Main version `324105a6-55fb-40f4-a1ae-913474dedbbb`, inactive/unpublished; all six response Agent nodes still have retry=true, 3 max tries, 5,000 ms wait, stopWorkflow on exhaustion.
+- Candidate intentional Code-node failure Execution 3565 ended after 10,053 ms under the same retry settings; because n8n retains only one final runData entry, exact retry count cannot be confirmed. Label PARTIAL timing evidence only.
+- Candidate restored to T-464 fixture/verifier source. Current candidate `cff49437-fa1a-426b-b7ec-db1a6a1b1174`, inactive/unpublished, 10 Code-only nodes. Post-cleanup T-464 Execution 3566 succeeded 5/5.
+- No new accepted unique test group; suite remains 21/157. Keep all main/real-provider execution blocked; do not treat retry as live-Groq proven.
+
+---
+
 ## Latest response-system config step — bounded provider retries integrated (2026-11-01)
 
 - Main current version: `324105a6-55fb-40f4-a1ae-913474dedbbb`, inactive/unpublished, 70 nodes. Response Guard remains terminal/no outgoing connection.
