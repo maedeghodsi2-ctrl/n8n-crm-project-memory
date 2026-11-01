@@ -1,3 +1,14 @@
+## Continuation session — T-479 Guard suppresses omitted selected evidence (PASS_SCOPED; 2026-11-01)
+
+- Candidate-only Manual Trigger / Code synthetic run. Execution **3618**, **13/13 PASS**. Preliminary 3614 (12/13) excluded because the test_only marker was overwritten by the later metadata stress map; fixture fixed and rerun.
+- Product source total 12; selected last record T479-OMITTED-P12 was dropped by compaction; only T479-DISTRACTOR-0 remained. Strategy and Writer deliberately attempted a complete quality comparison against the omitted selected ID.
+- Guard removed the unsupported comparison sentence, removed quality_comparison from coverage, moved it to unresolved, removed the source ID from evidence, downgraded to partial / review_required and emitted unsupported_quality_claim_removed + evidence_source_record_missing_after_compaction. No evidence was fabricated from the retained distractor.
+- Clean fixture, mock analyses, Strategy and Writer restored from T-478 snapshot. Candidate final read-back 4c6ee36a-e459-4eca-9380-6bac33fe0f8c, inactive, 10 nodes. T-479 verifier retained. Main untouched.
+- Suite now **29 groups / 240 assertions PASS_SCOPED**. Next T-480 retrieval-error preservation under budget pressure.
+- Backups: backups/bale_crm_2_t479_pre_execution_2026-11-01.json; backups/bale_crm_2_t479_pass_3618_pre_cleanup_2026-11-01.json.
+
+---
+
 ## Continuation session — T-478 multi-domain ledger integrity PASS_SCOPED (2026-11-01)
 
 - Candidate-only synthetic no-I/O run. Execution **3600**, **13/13 PASS**. Initial 3599 excluded because the two-domain oversized fixture failed closed at Answer before the ledger verifier.
