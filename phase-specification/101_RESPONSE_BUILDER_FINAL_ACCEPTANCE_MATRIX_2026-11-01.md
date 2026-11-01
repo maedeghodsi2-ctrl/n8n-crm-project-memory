@@ -1,6 +1,6 @@
 ## Finite closure boundary — T-500
 
-The remaining Response Builder test sequence is now explicitly bounded at **T-500** (T-474…T-500 inclusive, 27 groups). Passing T-500 closes the deterministic synthetic Response Builder scope; it does not erase the independent live-provider/native-caller release blockers listed below. Do not extend the sequence beyond T-500 without a separate owner-approved scope change. Exact register and pass criteria: [Spec 105 — Finite closure plan T-474–T-500](105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
+The remaining Response Builder test sequence now has a finite planning horizon around **T-500** (T-474…T-500 is a provisional register, not a mandatory 27-group workload). Stop earlier when acceptance criteria are satisfied. If blockers remain around T-500, report them and seek scope direction rather than automatically generating an endless tail. Closing deterministic synthetic scope does not erase the independent live-provider/native-caller release blockers listed below. Exact register and pass criteria: [Spec 105 — Finite closure plan T-474–T-500](105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
 
 # Response Builder — Final acceptance matrix and remaining release blockers
 
