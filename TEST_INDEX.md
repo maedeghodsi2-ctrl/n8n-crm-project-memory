@@ -1,3 +1,53 @@
+## T-464 — Final Guard positive control for exact selected-row comparison (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `a9290196-bde4-4726-bdf6-c769f78026e6`; Execution **3555**, success: **5/5 assertions PASS**.
+- The final strict Guard retained a source-backed comparison only when the exact Product row was Strategy-selected, the evidence object contained exactly that one row ID, and the non-empty `comparative_recommendation` field was explicitly cited. Comparison remained covered, answer complete, Guard passed.
+
+## T-463 — Unrequested comparative claim cannot leak or create a false follow-up (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `50a169b0-5dac-4a5b-8d47-5eb71f7f2b9c`; corrected Execution **3554**, success: **6/6 assertions PASS**.
+- A price-only request included a writer-invented comparative sentence and grouped evidence that also cited an unselected distractor. The sentence and unselected evidence were removed; the supported price remained; the unrequested comparison was removed from coverage without adding a quality follow-up.
+- Execution 3553 was an initial fixture mismatch: the distractor duplicated a source name and triggered an unrelated missing-price assertion; fixture was corrected and retested at 3554. Count only the corrected 3554 result.
+
+## T-462 — Final Guard positive comparison with selected row and exact cited field (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `d3870757-72ff-49cd-8ca9-c8aff7752ba9`; Execution **3552**, success: **5/5 assertions PASS**.
+- One selected Product record, one ID in the evidence object, non-empty `comparative_recommendation` cited: comparison remains, request stays covered, no unresolved quality item, answer complete and Guard passed.
+
+## T-461 — Unselected comparative record + evidence/coverage reconciliation (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `2706ed00-5b71-4a54-82b4-81902a55e0aa`; Execution **3551**, success: **5/5 assertions PASS**.
+- Guard removed comparison from an unselected Product row, retained selected Product.Price, removed quality from `covered_requests`, and added it to `unresolved_requests` only because the user had actually requested comparison.
+- Later final hardening added the exact-one-ID row-evidence condition; final positive control T-464 and negative control T-463 were rerun on the later Guard version.
+
+## T-460 — Persian explicit-comparison wording recognized (PARTIAL FAIL; superseded; 2026-10-31)
+- Candidate version `9e0e72ef-369f-49fc-8193-582f18d27548`; Execution **3550**, success but verifier **4/5**.
+- The comparative sentence was removed and selected Product.Price retained, but stale `quality_comparison` coverage remained. Fixed by T-461; do not count as PASS.
+
+## T-459 — Strategy-selected-ID gate did not catch Persian comparative sentence variant (FAIL; superseded; 2026-10-31)
+- Candidate version `f4b89c8d-39bf-468c-b6ac-46eaeeee7b08`; Execution **3549**, verifier **3/5**. Evidence grouped multiple IDs and the Persian sentence used “کیفیت ... بالاتر از مدل X دارد”; claim detector did not match it.
+- Led to an explicit Persian “بالاتر/بهتر از/نسبت به” sentence pattern. Do not count as PASS.
+
+## T-458 — Unselected grouped evidence still passed before sentence-pattern fix (FAIL; superseded; 2026-10-31)
+- Candidate version `d7f3bc92-4a1e-4119-a700-eedd0247844e`; Execution **3548**, verifier **3/5**. Strategy selected-ID gating alone did not remove the phrase because the quality pattern did not match the Persian comparative wording. Fixed in subsequent T-460/T-461.
+
+## T-457 — Unselected row comparative evidence exposed Guard bypass (FAIL; defect found; 2026-10-31)
+- Candidate version `1aa7f521-f335-48c5-b7b8-874e1583c127`; Execution **3547**, verifier **3/5**. A writer cited a selected Price row and an unselected comparison row; Guard removed the unselected record only after allowing the comparative sentence and covered claim to remain. Led to the stricter final row/evidence gate and coverage reconciliation.
+
+## T-456 — Greeting-only / direct reply control (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, corrected version `c3a64557-f320-40a6-a7ec-1f115ce13846`; Execution **3546**, **7/7 assertions PASS**.
+- A greeting-only inbound produced a short safe Persian greeting; the unapproved follow-up question was removed; no retrieval facts, evidence, or CRM clarification were fabricated; answer status remained `casual`. Execution 3545 was a verifier expectation mismatch (it expected a fixed alternate greeting despite correct Guard behavior); count the corrected 3546 result.
+
+## T-455 — Open complaint suppresses sales pressure (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `6baccc23-569b-4215-9dea-5a465363c182`; Execution **3544**, **7/7 assertions PASS**.
+- An open complaint in the final writer context forced `sales_intensity=none` despite a strategy requesting high sales; factual price answer remained, no upsell or sales offer appeared, Guard passed.
+
+## T-454 — Unapproved CRM/deferred question removed (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `0607cd93-b57d-4bf1-b188-6f47d4e3fcc7`; Execution **3543**, **7/7 assertions PASS**.
+- CRM `ask_now=null` and only a deferred vehicle-year question existed; a strategy/writer attempted to ask it anyway. Writer context suppressed it, Guard removed the unapproved request, retained supported price, and downgraded answer to `partial / review_required`.
+
+## T-453 — Ambiguous product reference asks one clarification and suppresses candidate facts (PASS_SCOPED; 2026-10-31)
+- Candidate `JLpDY9SJyhTOibIa`, version `da32859e-0e36-4ae0-94a1-9f73382fb069`; Execution **3542**, **6/6 assertions PASS**.
+- Two plausible 10W40 variants were returned. Guard kept the approved clarification verbatim; it suppressed candidate prices/stock, did not cover the ambiguous request, and retained `clarification_required`.
+
+---
+
 ## T-452 — Same-row comparative field not cited in final evidence (PASS_SCOPED; 2026-10-31)
 - Candidate `JLpDY9SJyhTOibIa`, version `c18cf920-b472-4fdc-b1ed-b262f8461f69`; Execution **3541**, success: **5/5 assertions PASS**.
 - A selected Product row contained an explicit `comparative_recommendation` value, but the final evidence ledger cited only Price and Inventory. Guard removed the comparative sentence; supported Price/Inventory remained; comparison field stayed uncited; result `partial / review_required`.
