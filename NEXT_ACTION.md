@@ -1,3 +1,12 @@
+## Immediate continuation — recover candidate and finish T-474/T-475 (2026-11-01)
+
+- Last live candidate read-back was version `3e939650-972a-4aa6-87a4-f28c9583a9db`, inactive/unpublished, 10 nodes; T-474 fixture and verifier were staged. A later patch request to correct `markDomain` returned a connection error after its GitHub snapshot was created, so current live state is UNKNOWN.
+- Required first action: read candidate version and only the `Build Answer Context`, `Build Response Planning Context`, `Build Response Writer Context`, fixture and verifier fields. Confirm if `markDomain` reads/writes the compacted `out` clone. If not, patch `root` references to `out` and read back exact code.
+- Corrected offline logic now produces consistent 12→3 Answer and 12→1 Planning/Writer record degradation ledgers and fails closed on a 25,000-char protected message. These are NOT accepted n8n tests; suite remains 23/171. See Spec 104.
+- Then execute T-474 and T-475 separately on the inactive Code-only candidate. Inspect only projection nodes and verifier. Afterward restore the T-473 fixture/verifier baseline or a documented T-464 baseline, and read back cleanup. Do not update main until T-474/T-475 and regression tests pass.
+
+---
+
 ## Immediate blocker — reconcile n8n after T-474 timeout before any further mutation (2026-11-01)
 
 - n8n MCP reads and searches are failing with connection errors. The attempted T-474 candidate fixture/verifier update has ambiguous completion. Last fully read-back candidate version: `cc4d81dd-174f-44a5-9e5e-f71320ca959a`; this is last-known, not live-verified.
