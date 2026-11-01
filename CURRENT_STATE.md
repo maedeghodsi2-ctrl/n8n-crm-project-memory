@@ -1,3 +1,16 @@
+## Latest verified checkpoint — T-491 unselected/uncited comparative evidence suppression PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **41 groups / 450 assertions PASS_SCOPED** (40/434 through T-490 + T-491, 16/16).
+- T-491 accepted Execution **3726**, 16/16. Execution 3725 (15/16) is excluded: its only failed assertion incorrectly expected the unselected distractor not to remain in Answer Context; the actual reducer retained 3/12 rows, including the selected Product and one unselected row. The corrected assertion verifies that the row can remain physically present but cannot be selected or used as evidence.
+- T-491 adversarial Writer cited Name on selected Product SYNTH-T464-P1 and comparative_recommendation on unselected D6-DISTRACTOR-1. Strategy selected only SYNTH-T464-P1. Guard removed the comparative claim and unselected evidence, retained harmless Product name text and selected-row Name evidence, removed quality_comparison from covered_requests, moved it to unresolved_requests, set partial/review_required and disclosed incomplete retrieval.
+- Context sizes: Answer **15,635/17,000**, Planning **8,888/12,000**, Writer **7,948/12,000**; exact telemetry matched final JSON. Answer Product ledger 12/3/9; the unselected row was retained in the Answer projection but rejected as evidence. Planning/Writer only carried the selected row.
+- Cleanup read-back: candidate **e7fc3d55-0a0b-4e8c-89ef-13b2c2a83fa8**, inactive/unpublished, 10 nodes. Fixture, Mock, Strategy and Writer restored exactly from clean T-490/T-486 baseline; T-491 verifier retained; T-488 Writer Context and Guard fixes plus exact-size telemetry retained.
+- Main bale_crm 2 remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, Guard disconnected, unchanged. No main execution, live provider, sender, external I/O or publication.
+- Backup: backups/bale_crm_2_t491_pass_3726_pre_cleanup_2026-11-01.json.
+- Next: **T-492 clarification and CRM ask-now authorization regression**. T-500 remains an illustrative horizon; stop earlier when criteria are complete.
+
+---
+
 ## Latest verified checkpoint — T-490 positive Guard control after safe compaction PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **40 groups / 434 assertions PASS_SCOPED** (39/417 through T-489 + T-490, 17/17).
