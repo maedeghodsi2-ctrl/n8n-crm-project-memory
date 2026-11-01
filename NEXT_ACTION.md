@@ -1,3 +1,14 @@
+## Immediate next action — complete T-488 Guard question authorization (2026-11-01)
+
+- Accepted suite remains **37 groups / 380 assertions PASS_SCOPED**; T-488 is not accepted yet.
+- Candidate last confirmed after fixing Writer Context TDZ: 1aaa95ba-c717-439f-94f3-1d998a32d835, inactive/unpublished, 10 nodes. T-488 fixture and 19-assertion verifier remain staged. Main remains inactive/unchanged.
+- Execution 3707 failed due sourceData TDZ in Writer Context; fixed and read back. Execution 3708 n8n success and 19/19 verifier, but excluded: final Guard reintroduced raw Planning crm_questions.ask_now (booking date/time question) after Writer Context had suppressed it.
+- First n8n recovery action after rate limit: read latest candidate version and snapshot. Then change Guard question authorization from raw Planning crm_questions.ask_now to filtered Build Response Writer Context.crm_question_decision.ask_now. Add a final-output assertion that no booking date/time question is present when approved Writer question is null. Run full T-488 again and inspect final Guard output.
+- Only after a true pass, restore T-488 fixture/mock/strategy/writer to clean baseline and record the accepted execution. Do not count 3707 or 3708.
+- No main execution, no production I/O, no publication/activation.
+
+---
+
 ## Immediate next action — T-488 Writer Context integrated regression (2026-11-01)
 
 - Accepted suite: **37 groups / 380 assertions PASS_SCOPED**. T-486 Execution 3695 (21/21) and T-487 Execution 3702 (16/16) are accepted.
