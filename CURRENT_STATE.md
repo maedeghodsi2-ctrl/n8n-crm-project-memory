@@ -1,3 +1,16 @@
+## Latest verified checkpoint — T-476 exact cap boundary PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **26 groups / 202 assertions PASS_SCOPED** (25/187 through T-475 + T-476, 15 unique assertions).
+- T-476 below-cap Execution **3587** passed 14/14 with Answer **16,246/17,000**, Planning **8,101/12,000**, Writer **8,101/12,000** chars.
+- T-476 exact-cap Execution **3588** passed 14/14 with Answer **17,000/17,000**, Planning **8,855/12,000**, Writer **8,855/12,000**. In every stage, context_budget.serialized_chars now exactly equals the final JSON.stringify output size.
+- T-476 first-over-cap Execution **3590** is an expected-failure negative control: 17,001 protected Answer Context chars failed closed with “Context budget metadata exceeded hard limit at answer”; lastNodeExecuted=Build Answer Context; no downstream mock Agent/Planning/Strategy/Writer/Guard ran. One additional inspection assertion passed.
+- Fixed a genuine telemetry defect in all three context nodes: serialized_chars previously under-reported by 4 characters because it was measured before the numeric field's final digit width was reflected. Two-pass measurement now stabilizes exact serialized size and enforces the cap after diagnostics.
+- Cleanup read-back: candidate version **5181217e-3140-4ddc-86a9-5dedda492de1**, inactive/unpublished, 10 nodes, exact clean T-474 fixture restored, T-476 verifier and corrected helpers retained. Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged; no main execution or production I/O.
+- Snapshots: backups/bale_crm_2_t476_pre_cap_boundary_2026-11-01.json and backups/bale_crm_2_t476_final_candidate_pre_cleanup_2026-11-01.json.
+- Next: T-477 required-vs-optional domain trimming. T-500 remains a planning horizon only; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Latest verified recovery — n8n MCP restored; T-474/T-475 accepted (2026-11-01)
 
 - n8n MCP connectivity recovered in this session: list_tags, candidate JLpDY9SJyhTOibIa and main 5JoiNHqrA5YFLnYS were all read successfully. One transient main read failed once and succeeded on immediate retry; earlier n8n generic MCP reads are now responding. This establishes current access, not the exact root cause of the earlier transport outage.
