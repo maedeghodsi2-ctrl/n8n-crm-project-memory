@@ -1,3 +1,15 @@
+## Latest verified checkpoint — T-486/T-487 integrated context regressions PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **37 groups / 380 assertions PASS_SCOPED** (35/343 through T-485 + T-486 21/21 + T-487 16/16).
+- **T-486 Execution 3695, 21/21 PASS.** Answer Context preserves requested Product task/schema/global rules, exact selected Product ID/source provenance and comparison field; confirmed vehicle/needs/usage and four explicit preferences; latest five paired turns (12 source / 5 included / 7 omitted); Planning and Writer carry the same core facts/provenance; Guard passes source-backed answer. Sizes Answer 14,805; Planning 9,014; Writer 8,154 chars.
+- **T-487 Execution 3702, 16/16 PASS.** Deliberately injected an unrequested Service/CRM source row and a malicious Service evidence mock while only Product was requested. Planning now gates product_evidence/service_evidence by the actual requested_domains set before accepting agent analyses. The unrequested Service analysis remained skipped/not_requested; Strategy validated Product-only source data and ledger; Writer and Guard retained only Product evidence. Product source ledger 1/1/0; sizes Answer 15,135; Planning 8,755; Writer 8,124.
+- T-487 excluded attempts: 3699 (TDZ error in test patch), 3700 (initial fixture still had 12 Product stress rows), 3701 (two verifier expectation issues). Only corrected 3702 is accepted.
+- Cleanup read-back: candidate **39bbf138-3a5a-4073-9388-7bebbca4c3e7**, inactive/unpublished, 10 nodes; clean fixture, mock analyses, Strategy and Writer restored from the T-486 clean baseline; T-487 Planning gate and verifier retained. Main **bale_crm 2 / 5JoiNHqrA5YFLnYS** remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, Guard disconnected, unchanged.
+- Backups: backups/bale_crm_2_t486_pre_answer_context_regression_2026-11-01.json; backups/bale_crm_2_t486_pass_3695_pre_cleanup_2026-11-01.json; backups/bale_crm_2_t487_pre_unrequested_agent_domain_filter_2026-11-01.json; backups/bale_crm_2_t487_pass_3702_pre_cleanup_2026-11-01.json.
+- Next: **T-488 Writer Context integrated regression**. T-500 remains an illustrative horizon only; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Latest verified checkpoint — T-485 post-diagnostic serialized-size accounting PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **35 groups / 343 assertions PASS_SCOPED** (34/316 through T-484 + T-485, 27/27).
