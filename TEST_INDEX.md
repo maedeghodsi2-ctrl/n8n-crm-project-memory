@@ -1,3 +1,8 @@
+## T-489 — Guard partial required retrieval (BLOCKED before staging; 2026-11-01)
+- Intended test: Product complete 1/1/0 and Service required partial 1/0/1. Mock Writer deliberately marks Service availability as covered and asserts it is available despite no retained Service source row. Guard must strip unsupported availability claim, retain valid Product comparison, reconcile covered/unresolved requests, report partial/review_required and disclose incomplete Service retrieval; no booking question.
+- No workflow mutation or execution occurred: first candidate read returned UNAVAILABLE before snapshot creation; list_tags and candidate retry also failed. No T-489 backup exists. Candidate last confirmed clean T-488 state e545a2d7-e58f-478e-80de-b1f35533c96f, inactive 10 nodes.
+- Current accepted suite remains **38 groups / 400 assertions PASS_SCOPED**. T-489 adds no test count until a live accepted execution.
+
 ## Current accepted total — 38 groups / 400 assertions PASS_SCOPED
 
 T-488 adds **20 unique assertions** (Execution **3709**, 20/20 PASS). Excluded 3707 (Writer Context sourceData TDZ error) and 3708 (19/19 verifier pass but final Guard audit found it reintroduced raw Planning booking_date/time question after Writer Context had suppressed it). Final corrected Guard gate reads only the normalized Writer Context CRM ask_now.
