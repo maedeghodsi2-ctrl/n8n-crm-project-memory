@@ -1,3 +1,8 @@
+## T-474 / T-475 — offline ledger and protected-overflow preflight (NOT ACCEPTED as n8n tests; 2026-11-01)
+- Candidate last read live at version `3e939650-972a-4aa6-87a4-f28c9583a9db`; T-474 fixture and verifier were staged, but the record ledger helper updated the original input rather than the compacted output. A subsequent patch call had ambiguous n8n connection failure; re-read before mutation.
+- Corrected offline simulation: Answer 12→3 records (12/3/9 result/included/omitted) and Planning/Writer 12→1 (12/1/11), with retrieval status partial and required_retrieval_complete=false. T-475 offline 25,000-char protected message fails closed at 29,756 chars vs 12,000 Planning cap.
+- These are local JavaScript checks only; no accepted n8n execution IDs, no suite-count increase. Next: recover candidate read-only, apply/read back corrected markDomain(out), then execute T-474 and T-475 separately.
+
 ## T-473 — global serialized-context budget and safe degradation (PASS_SCOPED; 2026-11-01)
 - Isolated candidate `JLpDY9SJyhTOibIa`, final accepted Execution **3576**, **11/11 assertions PASS**.
 - Per-stage hard character limits: Answer Context 17,000; Planning Context 12,000; Writer Context 12,000; diagnostics include actual serialized size, reserve, compaction and omission paths. Protected request/retrieval/source/evidence structures fail closed if they cannot fit.
