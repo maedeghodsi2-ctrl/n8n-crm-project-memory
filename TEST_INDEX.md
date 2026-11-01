@@ -1,3 +1,15 @@
+## Current accepted total — 32 groups / 286 assertions PASS_SCOPED
+
+T-482 contributes 15 unique assertions (Execution 3651, 15/15). Final accepted execution only; intermediate failed/partial sizing runs and Execution 3647 (13/15) are excluded.
+
+## T-482 — Global schema, rules and field-semantics preservation (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3651**, **15/15 PASS**.
+- Answer preserved all 23 Product fields in domain_catalog, data_dictionary and field_semantics, all 16 global rules and schema versions; Planning and Writer preserved the same requested Product schema semantics and global rules. Unrequested Service and Workspace branches were removed.
+- Selected row T482-SCHEMA-P1, source row PRD-482 and exact comparative_recommendation provenance survived. Guard passed and retained only the selected source-backed Product comparison.
+- Answer/Planning/Writer final serialized sizes: **14,080 / 11,948 / 9,275** chars against 17,000 / 12,000 / 12,000 caps; serialized_chars exactly matched JSON.stringify output.
+- Resolved real budget issue: retain only the four highest-priority customer preference entries; Planning source_data carries a canonical schema reference rather than duplicating the entire Product definition; source_field_key remains in field_semantics while redundant copies are removed from domain_catalog. All assertions stayed intact.
+- Cleanup restored the exact clean T-474 fixture. Candidate final read-back **7daf91ae-afe1-42d2-8074-f3d2894c14e6**, inactive/unpublished, 10 nodes; T-482 verifier and context-budget fixes retained.
+
 ## Current accepted total — 31 groups / 271 assertions PASS_SCOPED
 
 T-481 contributes 16 unique assertions (Execution 3634, 16/16). Execution 3632 (14/16) is excluded because the first verifier fixture grouped a selected and distractor ID in one evidence object; after separation, the Guard correctly kept selected-row evidence and removed the distractor.
