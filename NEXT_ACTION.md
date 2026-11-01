@@ -1,3 +1,16 @@
+## Immediate next action — recover n8n MCP, then run T-489 (2026-11-01)
+
+- Accepted suite remains **38 groups / 400 assertions PASS_SCOPED**; T-488 Execution 3709, 20/20 accepted. T-488 cleanup candidate last confirmed e545a2d7-e58f-478e-80de-b1f35533c96f, inactive, 10 nodes; main remains inactive/unchanged.
+- T-489 preparation has not modified the workflow. The initial live read, list_tags and repeated candidate read all returned UNAVAILABLE. No T-489 backup exists yet; the call failed before mutation.
+- After MCP reconnects: list_tags, read candidate and verify version; take snapshot; stage T-489:
+  - Product required complete: source/included/omitted 1/1/0.
+  - Service required partial: 1/0/1; no service rows retained.
+  - Writer mock deliberately claims positive Service availability and marks service_availability covered/complete while Product comparison remains valid.
+  - Guard must suppress unsupported Service claim, retain Product claim/evidence, remove service_availability from covered_requests, keep it unresolved, set partial/review_required, disclose required retrieval incomplete and not append a booking question.
+- Execute only candidate; inspect final Guard; then restore fixture/mocks to T-488 clean baseline. Main must not be executed or changed.
+
+---
+
 ## Immediate next action — T-489 Guard handling of partial/degraded required retrieval (2026-11-01)
 
 - Accepted suite: **38 groups / 400 assertions PASS_SCOPED**. T-488 Execution **3709**, 20/20 PASS. Excluded 3707 (Writer Context TDZ error) and 3708 (Guard reintroduced the raw Planning booking question despite Writer approval=null).
