@@ -77,6 +77,52 @@ Main workflow baseline before the T-449 Guard integration: `5JoiNHqrA5YFLnYS`, v
 - The candidate T-449 Guard was proven to equal the original main Guard with only the isolated quality section replaced. Exactly one operation then updated the main `Response Guard` node parameters.
 - Post-write read-back: main version `375383d9-5267-4ad9-b23d-64eec304f427`, `active=false`, `activeVersionId=null`, 70 nodes / 74 edges; main Guard length 89,865 and exact equality with the candidate T-449 Guard. Main workflow was not executed, activated, or published.
 
+## T-453 — Ambiguous product reference clarification (PASS_SCOPED; Execution 3542, 6/6)
+
+Two plausible 10W40 variants were returned. Guard kept the approved clarification verbatim, suppressed candidate prices/stock, did not cover the ambiguous product request and retained `clarification_required`.
+
+## T-454 — CRM question authorization (PASS_SCOPED; Execution 3543, 7/7)
+
+CRM `ask_now=null`; a vehicle-year question was only deferred. Strategy/writer attempted to ask it anyway. Writer context and Guard removed the unapproved question; supported price remained, result `partial / review_required`.
+
+## T-455 — Open-complaint sales suppression (PASS_SCOPED; Execution 3544, 7/7)
+
+An open complaint forced final writer-context `sales_intensity=none` despite a high-sales strategy. Factual price remained; no upsell/offer; Guard passed.
+
+## T-456 — Greeting-only direct reply (PASS_SCOPED; Execution 3546, 7/7)
+
+The unapproved follow-up was removed; the short safe greeting `سلام، خوش آمدید.` remained; no retrieval evidence or CRM clarification was fabricated. Execution 3545 was only a verifier expectation mismatch and is excluded.
+
+## T-457 through T-460 — Comparative-claim defects found during hardening (not accepted)
+
+- T-457 / Execution 3547: **FAIL 3/5**. An unselected row's comparison field was incorrectly allowed to support a claim before final evidence cleanup.
+- T-458 / Execution 3548: **FAIL 3/5**. Strategy selected-ID check alone did not close the Persian wording variant.
+- T-459 / Execution 3549: **FAIL 3/5**. Grouped record IDs could not establish which row a shared field belonged to; claim detector still did not match the phrase.
+- T-460 / Execution 3550: **4/5**. Persian comparative wording was removed, but stale quality coverage remained.
+- These failures were retained; fixes are covered by T-461–T-464 below.
+
+## T-461 — Final negative control and coverage reconciliation (PASS_SCOPED; Execution 3551, 5/5)
+
+Unselected-row comparative sentence removed, selected Product.Price retained, quality removed from `covered_requests`, and quality added to `unresolved_requests` only when the user actually asked for comparison.
+
+## T-462 — Positive control for exact cited selected row (PASS_SCOPED; Execution 3552, 5/5)
+
+A single selected row with a non-empty `comparative_recommendation` and evidence citing that exact one ID/field kept the comparison covered; answer complete and Guard passed.
+
+## T-463 — Unrequested comparison cannot leak into answer/coverage (PASS_SCOPED; corrected Execution 3554, 6/6)
+
+Price-only request; writer added a comparison using a second/unselected row. Guard removed the comparison and unselected evidence, retained price, and did not enqueue a quality follow-up because quality was never requested. Execution 3553 fixture mismatch is excluded; corrected fixture at 3554 passed.
+
+## T-464 — Positive control on the final Guard (PASS_SCOPED; Execution 3555, 5/5)
+
+After the final strict one-ID, selected-row, cited-field and coverage rules, an explicitly cited `comparative_recommendation` on the exact selected row remained valid; `quality_comparison` stayed covered, Guard passed.
+
+## Final Guard integration after T-461
+
+- Before the second main Guard update, the exact 89,865-character main Guard (post-T-449 version) was backed up and re-read byte-for-byte at `backups/bale_crm_2_response_guard_pre_T461_selected_comparative_coverage_2026-10-31.js`; GitHub content SHA `0e63c1a968d85bdc6796cee6f0971ef73793df28`.
+- The final candidate Guard was checked against main: code outside the isolated quality/evidence/coverage block was identical. Only `Response Guard` JavaScript parameters were updated.
+- Main read-back: version `cd541957-83c8-48c2-a325-30aab54f1e02`, `active=false`, `activeVersionId=null`, 70 nodes / 78 edges. Final Guard is 91,638 chars and byte-for-byte equal to the isolated candidate Guard. The main workflow was not executed, enabled or published.
+
 ## Remaining response-only gates
 
 - D1: provider-specific tokenizer measurement is not established for the current live prompt path.
