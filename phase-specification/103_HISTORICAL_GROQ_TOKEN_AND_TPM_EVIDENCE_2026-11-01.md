@@ -68,6 +68,19 @@ The six agent nodes have no explicit node-level `retryOnFail`, `maxTries`, `wait
 - OpenAI's GPT-OSS model documentation identifies `o200k_harmony` as the GPT-OSS tokenizer: https://openai.com/index/introducing-gpt-oss/ and https://github.com/openai/harmony/blob/main/docs/format.md
 - These are provider/model documentation, not confirmation of the user's current Groq organization tier or remaining quota. Historical T-389 error is direct evidence that the tested credential encountered an 8,000-TPM ceiling on 2026-10-20; the account's present exact limits still require account-side readout.
 
+## Current bounded Agent retry configuration (2026-11-01)
+
+After backing up the six original Agent settings at `backups/bale_crm_2_agent_retry_settings_pre_rate_limit_patch_2026-11-01.json` (GitHub commit `5bba19d660f59e484f1768fcc5f8917576bb4ece`), the main workflow was updated:
+
+- New main version: `324105a6-55fb-40f4-a1ae-913474dedbbb`; inactive, unpublished, 70 nodes.
+- All six response Agent nodes now have `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`.
+- This allows one initial attempt plus at most two retries, each after a fixed 5-second interval. If all three attempts fail, the node stops the workflow rather than passing an absent analysis downstream.
+- Read-back verified all six settings. No agent execution, main workflow run, activation or publication was performed.
+
+The historical 429 described a 5.94-second retry delay. The n8n setting's maximum single wait is 5 seconds, so the first retry may be early; if it fails again, the next retry is after another 5 seconds. This is bounded protection, not adaptive Retry-After handling. A live provider run is still blocked by the T-443 host safety restriction, so do not label this retry mechanism operationally proven. D7 remains PARTIAL.
+
+---
+
 ## Remaining boundary
 
 T-443 attempted to run the current main agent prompts through the isolated harness but was blocked by the host safety check before an Execution ID. Do not route around that block. The historical T-389/T-390 executions do not substitute for a fresh current-prompt run, and no main workflow run, activation or publication is authorized.
