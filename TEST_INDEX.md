@@ -1,3 +1,16 @@
+## T-472 — synthetic fail-closed downstream routing check (PASS_SCOPED; 2026-11-01)
+
+- Isolated candidate `JLpDY9SJyhTOibIa`, Execution **3567**. `Verify F1 F4 Assertions` was intentionally configured to throw with `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`; a synthetic downstream sentinel was connected.
+- **3/3 assertions PASS:** execution ended in error on the intentional verifier failure; `lastNodeExecuted` was the verifier; `T472 Downstream Sentinel` was absent from runData and did not execute.
+- Runtime was **10,020 ms**, consistent with retry waits, but the execution payload contains only one final runData record; exact attempt count is not proven. This is generic Code-node fail-closed evidence, **not** Agent/Groq retry evidence. D7 remains PARTIAL.
+- Cleanup restored the exact T-464 verifier JavaScript and original verifier settings (`retryOnFail=false`, default-equivalent maxTries=2 / wait=0), removed the sentinel and edge, and read back 10 Code-only nodes. Candidate final version `3a78ac97-5676-414c-b9c2-d3ec506372d1`, inactive/unpublished.
+- Main `bale_crm 2` remains version `324105a6-55fb-40f4-a1ae-913474dedbbb`, 70 nodes, inactive/unpublished; six Agent retry settings remain read-back verified. Main was not executed or published. No external I/O.
+- Accepted deterministic suite: **22 test groups / 160 assertions PASS_SCOPED**. T-471 remains PARTIAL and excluded; T-465 remains a separate diagnostic.
+
+### Next bounded action
+Continue only synthetic Response Builder work on D6: design and test a global serialized-context size guard / deterministic degrade policy in an isolated no-I/O candidate. Treat character/byte caps only as deterministic guardrails, not provider-token counts; preserve current inbound intent, requested parts, high-value confirmed facts, field provenance, global schema/rules and explicit omission diagnostics. Test nested object key explosion, oversized text/arrays, boundary values and malformed/empty input before considering any main integration. Do not arbitrarily lower all model outputs to 512, run the main graph or live Groq, activate/publish, or start extraction/CRM persistence/Product Indexer/Phase 2.
+
+
 ## T-471 — bounded n8n retry timing characterization (PARTIAL; 2026-11-01)
 - Isolated candidate `JLpDY9SJyhTOibIa`, Execution **3565**, intentionally failing Code node with `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`.
 - Execution ended in error after **10,053 ms**, consistent with two 5-second retry waits. The execution data contains one final runData record, not an explicit attempt counter; do not claim exact three-attempt proof. This is a generic Code-node timing characterization, not an Agent/Groq retry test.
