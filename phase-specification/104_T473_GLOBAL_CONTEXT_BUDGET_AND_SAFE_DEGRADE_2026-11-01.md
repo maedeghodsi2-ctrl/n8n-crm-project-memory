@@ -1,3 +1,17 @@
+## T-478 — independent multi-domain ledger preservation under simultaneous degradation (PASS_SCOPED; 2026-11-01)
+
+- Candidate Execution **3600**, **13/13 PASS**. Product and Service were both requested and required; each had independent bulky source arrays.
+- Answer compaction retained Product source/included/omitted **12/1/11** and Service **8/1/7**. Both domain ledgers independently became partial/truncated; overall retrieval partial and required_retrieval_complete=false.
+- Planning and Writer preserved the two source totals, included counts, omissions and record IDs independently. No domain's omitted count or record ID was assigned to the other domain.
+- The exact selected Product ID and comparative field survived; the Service row's identity survived without being used as Product evidence. Global rules and both requested domain schemas remained; unrequested Workspace was excluded.
+- Guard returned partial/review_required and independently reported Product and Service incomplete retrieval. All stages remained within hard caps and exact-size telemetry passed.
+- Initial Execution 3599 is excluded: the first combined fixture exceeded the hard Answer cap before verifier. Reduced only the filler field length so both domains still degraded while the final context fit; accepted run 3600.
+- Cleanup read-back candidate 37fbf683-a1a2-4f2d-96b4-23c2637df19d, inactive, 10 nodes; clean T-474 fixture restored. Main unchanged.
+
+Current suite: **28 groups / 227 assertions PASS_SCOPED**. Next T-479.
+
+---
+
 ## T-477 — required-vs-optional domain degradation (PASS_SCOPED; 2026-11-01)
 
 - Candidate Execution **3598**, **12/12 PASS**. Initial Execution 3597 (8/12) is excluded because the first fixture retained the old 12-row Product stress set; corrected fixture used exactly one required Product row and eight bulky optional Service records.
