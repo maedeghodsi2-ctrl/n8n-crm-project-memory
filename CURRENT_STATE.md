@@ -1,3 +1,13 @@
+## Latest main retry configuration — six Agent nodes now have bounded retries (2026-11-01)
+
+- Fresh main read-back after the retry patch: version `324105a6-55fb-40f4-a1ae-913474dedbbb`, inactive, `activeVersionId=null`, 70 nodes; Response Guard still has no outgoing connection.
+- All six response Agent nodes now explicitly set `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, and `onError=stopWorkflow`. This is one initial attempt plus up to two retries, each spaced 5 seconds; after exhaustion, processing stops rather than silently continuing with a missing agent result.
+- This is a config-level safeguard based on archived Groq 429/TPM evidence; no live provider retry test was performed. The first retry may still be earlier than the historical 5.94-second Retry-After, but the second retry follows another 5 seconds later. D7 remains PARTIAL.
+- Pre-change node-settings backup: `backups/bale_crm_2_agent_retry_settings_pre_rate_limit_patch_2026-11-01.json`; commit `5bba19d660f59e484f1768fcc5f8917576bb4ece`.
+- Output-token defaults are unchanged: Customer State 768; other five model nodes rely on the Groq node schema default 4,096. No activation, publication or main workflow execution occurred.
+
+---
+
 ## Current-main Groq cap and retry audit (2026-11-01)
 
 - The current main graph uses 4–6 model calls per turn: Customer State and CRM Question Prioritizer always run; Product/Service Evidence Analysts are conditional; Strategy and Writer follow.
