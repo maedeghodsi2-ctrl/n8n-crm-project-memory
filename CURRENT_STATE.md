@@ -1,3 +1,15 @@
+## Latest verified checkpoint — T-489 Guard partial required retrieval PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **39 groups / 417 assertions PASS_SCOPED** (38/400 through T-488 + T-489, 17/17).
+- T-489 accepted Execution **3711**, **17/17 PASS**. Product required retrieval remained complete at 1/1/0; Service required retrieval remained partial at 1/0/1. Writer mock deliberately asserted complete/covered Service availability without a Service source row; Guard removed that claim, retained the Product comparison and same-row evidence, removed Service availability from covered_requests, kept it unresolved, set partial/review_required and disclosed incomplete Service results.
+- T-489 excluded Execution **3710**, 16/17: the only failed assertion was the test_only fixture marker, not a behavioral failure. Added the missing marker and accepted the corrected 3711 run; 3710 is not counted.
+- Cleanup read-back: candidate **1dffdc13-ccd3-41f4-90ba-57cd1f98ee4a**, inactive/unpublished, 10 nodes. T-489 fixture, Mock, Strategy and Writer Agent restored exactly from the clean T-488 baseline. T-489 verifier retained; Writer Context TDZ/source filtering fix, Guard Writer-approved ask_now gate and exact serialized telemetry retained.
+- Main bale_crm 2 remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, Guard disconnected, unchanged. No main execution, provider, sender, external I/O or publication.
+- Backup: backups/bale_crm_2_t489_pass_3711_pre_cleanup_2026-11-01.json.
+- Next: **T-490 Guard positive control after safe compaction** — source-backed Product selected row and exact comparison field should still support the allowed answer. T-500 remains illustrative only; stop earlier when acceptance is complete.
+
+---
+
 ## T-489 staging blocker — MCP unavailable before snapshot (2026-11-01)
 
 - T-488 remains accepted at Execution 3709, 20/20; accepted suite remains **38 groups / 400 assertions PASS_SCOPED**.
