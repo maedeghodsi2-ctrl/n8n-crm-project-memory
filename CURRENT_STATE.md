@@ -1,3 +1,18 @@
+## Latest checkpoint — T-465 through T-470; requested-domain context scope integrated (2026-11-01)
+
+- **Accepted deterministic evidence:** 21 test groups / 157 assertions PASS_SCOPED. This combines the prior 16/120 accepted groups (T-444–T-447, T-449–T-456, T-461–T-464) with five new accepted groups T-466–T-470 (37/37). T-465 is a separate context-size diagnostic; it is not included in the 21/157 count.
+- T-466–T-470 passed one-domain, mixed Product+Service, final Writer-context, all four supported domains, and global-metadata preservation controls. T-464 was rerun after integration (Execution 3564, 5/5) as a non-regression; it is not a new unique group.
+- T-465 stress characterization Execution 3557 passed 6/6 behavioral checks but measured 378,873 characters for a deliberately oversized synthetic context. This exposes no global serialized-size/token budget; D6 remains OPEN. Character count is not token count.
+- **Main `bale_crm 2` current read-back:** version `bee2f300-2cd1-4fb0-9e9f-37d4d3744609`, inactive, `activeVersionId=null`, 70 nodes. Only `Build Answer Context` (9,382 chars) and `Build Response Planning Context` (5,730 chars) were updated; both match the tested candidate exactly. Writer Context (4,973 chars) and Guard (91,638 chars) remain unchanged; Response Guard still has no outgoing edge. Main was not executed, activated or published.
+- Isolated candidate `JLpDY9SJyhTOibIa` was restored to its T-464 fixture/verifier baseline and read back at version `72484bad-7dfe-46e4-9abe-b5c918e8c17e`, inactive/unpublished, 10 Manual Trigger + Code-only nodes; context and Guard match main.
+- Backups: `backups/bale_crm_2_response_context_pre_T466_domain_scope_2026-11-01.json`; `backups/bale_crm_2_t464_candidate_pre_T465_2026-11-01.json`; subsequent candidate snapshots are in [Spec 102](phase-specification/102_T465_T470_REQUESTED_DOMAIN_CONTEXT_SCOPE_2026-11-01.md).
+- **Still not release-ready:** D1/D2/D3/D4/D5/D6/D7/D8 and F6 have material gaps; R-276 PARTIAL; R-278 BLOCKED. Native Groq execution is still blocked from T-443; do not bypass. Live Business Config, tenant/customer identity, native caller/transport, delivery-gated persistence and booking are not proven.
+- Owner priority unchanged: Response Builder only. Do not start Product Indexer, extraction/data collection, CRM persistence or Phase 2.
+
+See [Test Index](TEST_INDEX.md), [NEXT_ACTION](NEXT_ACTION.md), [Spec 101](phase-specification/101_RESPONSE_BUILDER_FINAL_ACCEPTANCE_MATRIX_2026-11-01.md), and [Spec 102](phase-specification/102_T465_T470_REQUESTED_DOMAIN_CONTEXT_SCOPE_2026-11-01.md).
+
+---
+
 ## Latest checkpoint — T-444 through T-464; strict comparative-claim Guard integrated (2026-10-31)
 
 - **Accepted scoped deterministic evidence:** 16 test groups / 120 assertions PASS_SCOPED across T-444–T-447, T-449–T-456, and T-461–T-464. Failures T-448 and T-457–T-460 remain documented; they are not passes.
