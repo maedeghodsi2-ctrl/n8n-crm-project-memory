@@ -1,3 +1,13 @@
+## Immediate next action — T-490 Guard positive control after safe compaction (2026-11-01)
+
+- Accepted suite: **39 groups / 417 assertions PASS_SCOPED**. T-489 Execution **3711**, 17/17 accepted. Execution 3710 (16/17) excluded only because the fixture omitted test_only marker.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **1dffdc13-ccd3-41f4-90ba-57cd1f98ee4a**, inactive/unpublished, 10 nodes; clean T-488 baseline fixture/Mock/Strategy/Writer restored; T-489 verifier and T-488 Writer Context/Guard fixes retained.
+- Main bale_crm 2 remains unchanged at **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, Guard disconnected.
+- T-490: positive control for a requested Product record whose exact ID and explicit comparative field survive safe compaction. Guard should retain the supported Product claim, evidence, covered status and answer completion; no distractor or partial status may spill in from an unrelated/optional branch. Candidate-only synthetic/no-I/O.
+- T-500 remains an illustrative horizon, not a required count; stop earlier when deterministic acceptance criteria are complete.
+
+---
+
 ## Immediate next action — recover n8n MCP, then run T-489 (2026-11-01)
 
 - Accepted suite remains **38 groups / 400 assertions PASS_SCOPED**; T-488 Execution 3709, 20/20 accepted. T-488 cleanup candidate last confirmed e545a2d7-e58f-478e-80de-b1f35533c96f, inactive, 10 nodes; main remains inactive/unchanged.
