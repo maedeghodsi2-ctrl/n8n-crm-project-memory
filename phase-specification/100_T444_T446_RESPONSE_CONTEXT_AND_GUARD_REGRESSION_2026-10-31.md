@@ -1,10 +1,10 @@
-# T-444 through T-452 — Response context, Guard regression and strict claim-evidence checkpoint (2026-10-31)
+# T-444 through T-464 — Response context, Guard regression and strict claim-evidence checkpoint (2026-10-31)
 
 ## Scope and safety
 
-Only the response system was tested. The live main workflow `bale_crm 2` was never executed; after the isolated T-449 verification, its single `Response Guard` Code-node parameter was updated by exact code parity. No other main node or connection was intentionally changed. All new test candidates are Manual Trigger + Code-only, inactive/unpublished, with synthetic fixtures and mocked structured agent outputs. No Groq/provider call, HTTP, child workflow, Google Sheets, CRM, Qdrant, customer write, Indexer or sender path ran.
+Only the response system was tested. The live main workflow `bale_crm 2` was never executed; after the isolated T-449 and T-461 verifications, its existing `Response Guard` Code-node parameter was updated twice by exact source-parity checks. No other main node or connection was changed. No other main node or connection was intentionally changed. All new test candidates are Manual Trigger + Code-only, inactive/unpublished, with synthetic fixtures and mocked structured agent outputs. No Groq/provider call, HTTP, child workflow, Google Sheets, CRM, Qdrant, customer write, Indexer or sender path ran.
 
-Main workflow baseline before the T-449 Guard integration: `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-8514-aaa123cdb14b`, inactive/unpublished, 70 nodes / 74 edges. Post-integration read-back: version `375383d9-5267-4ad9-b23d-64eec304f427`, still inactive/unpublished (`activeVersionId=null`), same 70 nodes / 74 edges. The live Guard is byte-for-byte equal to the verified T-449 candidate Guard. Pre-change source backup: `backups/bale_crm_2_response_guard_pre_T449_row_scoped_comparative_quality_2026-10-31.js` (88,506 characters).
+Main workflow baseline before the T-449 Guard integration: `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-8514-aaa123cdb14b`, inactive/unpublished, 70 nodes / 74 edges. Post-T-449 read-back: version `375383d9-5267-4ad9-b23d-64eec304f427`. Final post-T-461 read-back: version `cd541957-83c8-48c2-a325-30aab54f1e02`, still inactive/unpublished (`activeVersionId=null`), 70 nodes / 78 connection edges. The final 91,638-character Guard is byte-for-byte equal to the final isolated candidate Guard. Pre-change source backup: `backups/bale_crm_2_response_guard_pre_T449_row_scoped_comparative_quality_2026-10-31.js` (88,506 characters).
 
 ## T-444 — Current main Build Answer Context projection (PASS_SCOPED)
 
