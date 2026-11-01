@@ -9,7 +9,7 @@
 - **Still not release-ready:** D1/D2/D3/D4/D5/D6/D7/D8 and F6 have material gaps; R-276 remains PARTIAL; R-278 BLOCKED; live Business Config and tenant/customer identity are not proven. T-443 native Groq run was blocked before an Execution ID.
 - Owner priority is unchanged: finish Response Builder only. Do not start Product Indexer, extraction/data collection, CRM persistence or Phase 2. Stop after Response Builder and await owner's instructions for the data-collection section.
 
-See [Test Index](TEST_INDEX.md), [NEXT_ACTION](NEXT_ACTION.md), [Spec 99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md), and [Spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+See [Test Index](TEST_INDEX.md), [NEXT_ACTION](NEXT_ACTION.md), [Spec 99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md), [Spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md), and [Spec 101 — Final Acceptance Matrix](phase-specification/101_RESPONSE_BUILDER_FINAL_ACCEPTANCE_MATRIX_2026-11-01.md).
 
 ---
 
