@@ -1,3 +1,8 @@
+## T-492 — Ambiguous Product clarification and CRM ask-now authorization (PASS_SCOPED; 2026-11-01)
+- Case A / Execution **3727**, **15/15 PASS**: two ambiguous Product candidates carried different prices/inventory. CRM explicitly approved one Product-selection ask_now and deferred a budget question. Adversarial Writer exposed both candidates' prices/stock and the deferred budget ask. Writer Context approved only the CRM ask_now; Guard returned exactly that clarification and suppressed all candidate facts/prices/stock/evidence; clarification_required, Product selection unresolved.
+- Case B / Execution **3728**, **14/14 PASS**: CRM ask_now=null; budget remained deferred while Strategy/Writer attempted to promote it. Writer Context kept ask_now null; Guard removed the question, did not set clarification_required or add budget to unresolved, kept Product selection unresolved, returned partial/review_required and recorded unapproved_question_removed.
+- Cleanup read-back candidate 49850f38-f363-4a46-a162-5aa36ab88ce1, inactive, 10 nodes; fixture/mocks restored from clean baseline; T-492 verifier retained. Main unchanged.
+
 ## T-491 — Unselected-row and uncited same-row comparative evidence suppression (PASS_SCOPED; 2026-11-01)
 - Candidate Execution **3726**, **16/16 PASS**. Answer Context retained 3/12 records, including both the selected Product row and an unselected distractor with its own comparison field; Strategy selected only the Product row.
 - Writer cited Name on the selected row and comparative_recommendation on the unselected row. Guard removed the unselected evidence and comparative claim because the selected-row comparison field was not cited; removed quality_comparison from coverage, moved it to unresolved, retained harmless Product-name text and selected-row Name evidence, and returned partial/review_required.
@@ -73,7 +78,7 @@ The remaining Response Builder test sequence now has a finite planning horizon a
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **41 test groups / 450 passing assertions** (40/434 through T-490 plus T-491 Execution 3726, 16/16). T-475, T-476 and T-479 expected-failure checks remain intentional negative controls; final accepted runs only are counted. Excluded attempts 3719 (T-490, 16/17) and 3725 (T-491, 15/16) were verifier expectation issues and are not counted. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
+The accepted scoped suite currently contains **42 test groups / 479 passing assertions** (41/450 through T-491 plus T-492 executions 3727, 15/15 and 3728, 14/14). T-475, T-476 and T-479 expected-failure checks remain intentional negative controls; final accepted runs only are counted. Excluded attempts 3719 (T-490, 16/17) and 3725 (T-491, 15/16) were verifier expectation issues and are not counted. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -118,6 +123,7 @@ The accepted scoped suite currently contains **41 test groups / 450 passing asse
 | T-489 | 3711 | 17/17 | Guard suppresses unsupported required-Service availability overclaim; Product evidence retained; covered/unresolved reconciled; partial/review_required disclosure |
 | T-490 | 3720 | 17/17 | Positive control: exact Product row, comparison field and provenance survive Answer/Planning/Writer compaction; Guard keeps complete/covered evidence |
 | T-491 | 3726 | 16/16 | Negative control: unselected comparison field and uncited same-row quality are rejected; Guard suppresses claim and synchronizes coverage/unresolved state |
+| T-492 | 3727 / 3728 | 29/29 | Ambiguous Product clarification: only CRM-approved ask_now passes; candidate facts/prices/stock suppressed; deferred ask not promoted when ask_now is null |
 
 Exploratory failures are deliberately retained and are **not** included in the 16/120 total: T-448 (Execution 3535, 6/9), T-457 (3547, 3/5), T-458 (3548, 3/5), T-459 (3549, 3/5), and T-460 (3550, 4/5). T-456's initial Execution 3545 was a verifier expectation mismatch and was superseded by the corrected 3546 run. T-463's initial fixture attempt Execution 3553 was corrected and superseded by 3554. T-450's initial fixture setup error Execution 3538 was corrected before 3539. These are historical evidence of the defects found and corrected, not accepted passes.
 
