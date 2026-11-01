@@ -1,3 +1,12 @@
+## Immediate blocker — reconcile n8n after T-474 timeout before any further mutation (2026-11-01)
+
+- n8n MCP reads and searches are failing with connection errors. The attempted T-474 candidate fixture/verifier update has ambiguous completion. Last fully read-back candidate version: `cc4d81dd-174f-44a5-9e5e-f71320ca959a`; this is last-known, not live-verified.
+- Offline JavaScript preflight found a real bug: record degradation updated the original input instead of the compacted output clone. The corrected simulation correctly sets included/omitted counts and retrieval status to partial after 12 rows reduce to 3; this is not a counted n8n test.
+- First required action on recovery is a read-only candidate read. Determine whether the timed-out fixture/verifier patch landed, then apply the corrected `markDomain` logic to the compacted output clone. Do not execute or mutate before version/state reconciliation.
+- T-474 (n8n record-degrade/ledger acceptance) and T-475 (protected message/source hard fail before Agent) remain OPEN. No main workflow changes; main remains inactive/unpublished. See [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
+
+---
+
 ## T-473 — global serialized-context budget and safe degradation (PASS_SCOPED; 2026-11-01)
 - Candidate `JLpDY9SJyhTOibIa`, accepted Execution 3576, 11/11. Answer/Planning/Writer hard caps 17,000/12,000/12,000 chars; protected evidence and request survived a 507-omission stress fixture. See [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
 - T-473 moves the deterministic suite to **23 groups / 171 assertions PASS_SCOPED**; D6 becomes PARTIAL, not closed. Character caps are not provider-token counts.
