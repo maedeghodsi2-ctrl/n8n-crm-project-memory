@@ -1,3 +1,13 @@
+## Latest response-system config step — bounded provider retries integrated (2026-11-01)
+
+- Main current version: `324105a6-55fb-40f4-a1ae-913474dedbbb`, inactive/unpublished, 70 nodes. Response Guard remains terminal/no outgoing connection.
+- Six Agent nodes set to `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`. This provides at most two retries with fixed 5-second waits; errors stop after exhaustion. Fresh read-back verified all six.
+- Backup of original settings: `backups/bale_crm_2_agent_retry_settings_pre_rate_limit_patch_2026-11-01.json`. No live Groq run was used to validate retry behavior; D7 stays PARTIAL.
+- Output limits still need a role-specific plan: Customer State 768; other five model nodes rely on default 4,096. Do not arbitrarily lower to 512; T-389 showed 512 truncation.
+- Details in [Spec 103](phase-specification/103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md). Next: synthetic error-contract/config validation where safe; no host-block bypass, no main run, no activation/publication, no extraction/CRM persistence/Product Indexer/Phase 2.
+
+---
+
 ## Immediate model-budget and provider-reliability gate (2026-11-01)
 
 - Read-only audit: main has 4–6 Groq agent calls per inbound turn (two always-on, Product/Service conditional, then Strategy and Writer). Customer State max output is explicitly 768; five other Groq Chat Model nodes rely on the node schema default 4,096. No explicit node-level agent retry/backoff/error settings.
