@@ -1,3 +1,13 @@
+## T-489 staging blocker — MCP unavailable before snapshot (2026-11-01)
+
+- T-488 remains accepted at Execution 3709, 20/20; accepted suite remains **38 groups / 400 assertions PASS_SCOPED**.
+- T-489 fixture/verifier design is prepared but **not staged or executed**. The first call to read candidate e545a2d7-a315-412a-a831-feb738c2023a returned UNAVAILABLE; subsequent list_tags and candidate read also failed. GitHub lookup confirms no T-489 pre-run snapshot was created, so the failed call did not reach a workflow mutation.
+- Last confirmed candidate after T-488 cleanup: e545a2d7-e58f-478e-80de-b1f35533c96f, inactive/unpublished, 10 nodes. Main unchanged/inactive.
+- T-489 plan: Product required and complete (1/1/0); Service required but partial and omitted (1/0/1). Deliberately adversarial Writer output overclaims Service availability and marks it covered/complete. Guard must remove that claim, keep only the Product claim, remove Service from covered_requests, preserve service_availability as unresolved, mark partial/review_required, disclose incomplete Service retrieval and never restore a booking question.
+- Next: recover MCP with read-only list_tags + candidate read; take snapshot; stage T-489 fixture/mock/strategy/writer/verifier on candidate only; run and inspect final Guard; cleanup afterward. No changes to main.
+
+---
+
 ## Latest verified checkpoint — T-488 Writer Context + Guard approval gate PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **38 groups / 400 assertions PASS_SCOPED** (37/380 through T-487 + T-488, 20/20).
