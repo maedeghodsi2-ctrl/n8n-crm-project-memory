@@ -1,3 +1,17 @@
+## T-483 — customer facts, preferences and recent paired-turn continuity (PASS_SCOPED; 2026-11-01)
+
+- Candidate Execution **3660**, **16/16 PASS**. Earlier 3658 (13/16) and 3659 (15/16) excluded.
+- Answer preserves confirmed facts/provenance: Peugeot 206, primary need quality comparison, urban-driving pattern. Four explicit preferences survive: friendly tone, Shell, 5W30 and short/friendly style.
+- Recent-turn window contains exactly the last five paired turns (T483-08…T483-12); explicit ledger source/included/omitted = **12/5/7**, truncated=true. Older seven turns are not present.
+- Planning and Writer now carry the same structured facts/preferences/current state/needs/recent-turn context and do not restore low-priority profile/metadata branches.
+- Guard answer references Peugeot 206 and the prior 5W30 exchange; selected same-row Product comparison evidence remains and Guard passes.
+- Exact final sizes: Answer **13,083**, Planning **7,397**, Writer **7,170**; all within hard limits and exact serialized-size telemetry.
+- Candidate cleanup read-back 5a0d8d31-b6d5-4aed-a2c2-a3371139f1d1, inactive, 10 nodes; clean fixture/mocks restored. Main unchanged.
+
+Current accepted suite: **33 groups / 302 assertions PASS_SCOPED**. Next T-484 omission-diagnostic integrity.
+
+---
+
 ## T-482 — global schema/rules/field-semantics preservation (PASS_SCOPED; 2026-11-01)
 
 - Candidate Execution **3651**, **15/15 PASS**. Answer preserved 23 Product fields in domain_catalog, data_dictionary and field_semantics, 16 global rules and all schema versions. Planning and Writer preserved the same requested-domain schema and metadata; unrequested Service/Workspace branches were removed.
