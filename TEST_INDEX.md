@@ -1,3 +1,9 @@
+## Finite closure plan: T-474 through T-500 — PLANNED, NOT EXECUTED
+
+- Hard endpoint: **T-500**. Do not expand beyond this series. The 27-group test register and exact pass conditions are in [Spec 105](phase-specification/105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
+- The accepted baseline remains 23 groups / 171 assertions. T-474/T-475 remain open; offline logic simulations are not n8n test evidence and are excluded from counts.
+- T-496 is the only planned narrow main integration (three context nodes after all preceding candidate tests pass); T-497/T-498 verify safety and post-integration regression without executing main; T-499 reconciles the matrix; T-500 is the final freeze/closure gate.
+
 ## T-474 / T-475 — offline ledger and protected-overflow preflight (NOT ACCEPTED as n8n tests; 2026-11-01)
 - Candidate last read live at version `3e939650-972a-4aa6-87a4-f28c9583a9db`; T-474 fixture and verifier were staged, but the record ledger helper updated the original input rather than the compacted output. A subsequent patch call had ambiguous n8n connection failure; re-read before mutation.
 - Corrected offline simulation: Answer 12→3 records (12/3/9 result/included/omitted) and Planning/Writer 12→1 (12/1/11), with retrieval status partial and required_retrieval_complete=false. T-475 offline 25,000-char protected message fails closed at 29,756 chars vs 12,000 Planning cap.
