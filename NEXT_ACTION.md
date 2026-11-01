@@ -1,3 +1,13 @@
+## Immediate next action — T-482 global schema/rules preservation (2026-11-01)
+
+- Current accepted suite: **31 groups / 271 assertions PASS_SCOPED**. T-481 Execution 3634, 16/16; Execution 3632 (14/16) excluded due intentionally grouped evidence IDs.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version 942c34b7-3a57-411e-9427-80e07adda666, inactive/unpublished, 10 nodes; clean T-480 baseline fixture and mocks restored; T-481 verifier retained. T-480 error identity projection and T-476 exact-size telemetry remain.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+- Next T-482 only: force Answer/Planning/Writer compaction with high-cardinality global schema/rules/field semantics and domain definitions. Preserve global rules and requested-domain definitions/semantic fields; remove unrelated unrequested domains; ensure no required schema field silently truncates. Guard and evidence output must remain grounded in the retained schema.
+- T-500 is a planning horizon only; stop earlier if deterministic criteria complete.
+
+---
+
 ## Immediate next action — T-481 evidence identity and provenance survival (2026-11-01)
 
 - Current accepted suite: **30 groups / 255 assertions PASS_SCOPED**. T-480 Execution 3624, 15/15.
