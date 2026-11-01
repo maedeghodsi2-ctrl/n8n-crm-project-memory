@@ -1,3 +1,14 @@
+## Latest checkpoint — T-473 global serialized-context budget PASS_SCOPED (2026-11-01)
+
+- Accepted suite: **23 groups / 171 assertions PASS_SCOPED**. T-473 Execution 3576 passed 11/11 after global per-stage character budgets were added to an isolated candidate.
+- Answer/Planning/Writer contexts were capped at 17,000 / 12,000 / 12,000 chars; stress output was 15,184 / 7,839 / 7,828 chars. Essential request, Product source ID/field, global rules, confirmed vehicle fact, tone and latest five paired turns survived; 507 optional keys/branches were omitted with diagnostics. Guard kept the supported comparison.
+- Execution 3571 is the initial stress failure (137,657 chars) retained as defect evidence; corrected 3576 is accepted. No main workflow was modified or run.
+- Candidate recovery is required after an ambiguous n8n timeout during T-474 setup. Last known fully read-back version before timeout was `cc4d81dd-174f-44a5-9e5e-f71320ca959a`; re-read live before any retry.
+- Main `bale_crm 2` remains `324105a6-55fb-40f4-a1ae-913474dedbbb`, inactive/unpublished, 70 nodes. D6 is now PARTIAL pending record-degrade and protected-overflow controls plus main integration; D1/D2 and live provider verification remain partial.
+- Next: T-474 record-array degrade/coverage reconciliation, then T-475 protected-context fail-closed negative control. Details: [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
+
+---
+
 ## Latest checkpoint — T-472 synthetic fail-closed routing PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **22 test groups / 160 assertions PASS_SCOPED**. T-472 adds one unique generic error-routing group (3/3); T-471 remains PARTIAL and excluded.
