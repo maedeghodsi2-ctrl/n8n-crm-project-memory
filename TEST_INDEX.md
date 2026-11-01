@@ -1,3 +1,19 @@
+## Current accepted total — 35 groups / 343 assertions PASS_SCOPED
+
+T-485 contributes **27 unique assertions** (accepted Execution **3690**, 27/27). Execution 3688 is excluded as the first discovery of static-reserve failure under expanded diagnostics; execution 3689 is excluded because test pressure did not propagate into Planning/Writer. Only the final full three-stage run is counted.
+
+## T-485 — Post-diagnostic serialized-size accounting across Answer/Planning/Writer (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3690**, **27/27 assertions PASS**.
+- Dynamic preflight now measures the complete prospective output including normalized diagnostics and unit ledgers before optional branch/record reductions. A static reserve alone had failed at execution 3688; it was replaced by full-report size preflight in all three context projections.
+- Synthetic pressure reached all stages using a request-message marker; each stage compacted 24 low-priority bulky metadata entries:
+  - Answer **11,053 / 17,000**, pre-diagnostic 5,674; 31 omission diagnostics; omitted_by_unit: 416 keys, 9,600 characters, 13 branches, 11 records.
+  - Planning **10,469 / 12,000**, pre-diagnostic 7,248; 17 omission diagnostics; 12 keys, 9,600 characters, 4 branches.
+  - Writer **10,485 / 12,000**, pre-diagnostic 7,266; 17 omission diagnostics; 12 keys, 9,600 characters, 4 branches.
+- For every stage, final JSON size equaled context_budget.serialized_chars exactly, remained within cap, and all 12 text-cap entries (800 chars) + 12 key removals + optional-branch drop were separately and audibly classified. Full diagnostics were retained.
+- Execution 3688 excluded: old static reserve (1K/2K) did not predict expanded diagnostic metadata and correctly failed closed in Answer before Planning/Writer. Execution 3689 excluded: test-specific pressure marker was tied to a request reason that Planning/Writer did not carry. The fixture condition was corrected to use the propagated request message token.
+- Cleanup read-back candidate **b198334b-a64e-438e-8f3c-bb651e747e31**, inactive/unpublished, 10 nodes; exact clean T-474 fixture restored, T-485 pressure injections removed, dynamic preflight retained in all stages, T-485 verifier retained.
+- Backup: backups/bale_crm_2_t485_pass_3690_pre_cleanup_2026-11-01.json.
+
 ## Current accepted total — 34 groups / 316 assertions PASS_SCOPED
 
 T-484 contributes 14 unique assertions (Execution **3687**, 14/14). Execution 3686 (13/14) is excluded: test_only was overwritten by fixture metadata stress assignment; the fixture was corrected to set the marker after metadata generation and the full verifier rerun passed.
