@@ -1,3 +1,14 @@
+## Continuation session — T-480 retrieval error preserved under budget pressure (PASS_SCOPED; 2026-11-01)
+
+- Candidate execution **3624**, 15/15 PASS. Synthetic Product required retrieval error QDRANT_TIMEOUT coexists with optional Service success.
+- Found and fixed metadata projection defect in Answer/Planning: copied domain/search error_code, source/provider, retryable, attempts and detailed issue identity; Writer passes through retrieval and source_data.
+- After 509 optional key/branch omissions, Product still error/has_failures with QDRANT_TIMEOUT, Qdrant source, retryable, attempts=2, zero results; optional Service remained successful with two records. Guard returned partial/review_required, required retrieval error, no no-match claim, no Product evidence.
+- Cleanup restored clean fixture and four mock nodes. Candidate version 1f7e0a4a-1f6f-41f3-b17f-80bc0da15986, inactive, 10 nodes; T-480 verifier and Answer/Planning error-preservation mappings kept. Main unchanged.
+- Accepted suite now **30 groups / 255 assertions PASS_SCOPED**. Next T-481 evidence identity/provenance survival.
+- Backups: backups/bale_crm_2_t480_pre_retrieval_error_preservation_2026-11-01.json; backups/bale_crm_2_t480_pass_3624_pre_cleanup_2026-11-01.json.
+
+---
+
 ## Continuation session — T-479 Guard suppresses omitted selected evidence (PASS_SCOPED; 2026-11-01)
 
 - Candidate-only Manual Trigger / Code synthetic run. Execution **3618**, **13/13 PASS**. Preliminary 3614 (12/13) excluded because the test_only marker was overwritten by the later metadata stress map; fixture fixed and rerun.
