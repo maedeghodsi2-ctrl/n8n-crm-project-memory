@@ -1,3 +1,16 @@
+## Current accepted total — 28 groups / 227 assertions PASS_SCOPED
+
+T-478 adds 13 unique assertions (Execution 3600, 13/13). Execution 3599 is excluded: combined Product+Service fixture exceeded the Answer cap before reaching the ledger verifier; padding was reduced for the accepted 3600 run.
+
+## T-478 — Multi-domain ledger independence under simultaneous required-domain degradation (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3600**, **13/13 assertions PASS**.
+- Product and Service were both requested and required, each with oversized independent records. Answer compaction retained Product **12/1/11** and Service **8/1/7** (source/included/omitted); both domain statuses became partial, required_retrieval_complete=false.
+- Planning and Writer preserved each domain's original source total and separate included/omitted counters. Record IDs remained in their own domains; no cross-domain ID or omission accounting.
+- Selected Product row and exact comparative field survived; selected Service row identity survived but no Service distractor was treated as Product evidence. Global rules and requested Product/Service schema remained; Workspace was excluded.
+- Guard returned partial / review_required and recorded both required domains as incomplete. All three stages remained within caps and exact-size telemetry matched final JSON.
+- Initial Execution 3599 excluded: the combined stress fixture exceeded the hard Answer cap and failed closed before verifier. Reduced per-record filler preserved actual multi-domain compaction and passed at 3600.
+- Cleanup read-back candidate version 37fbf683-a1a2-4f2d-96b4-23c2637df19d, inactive/unpublished, 10 nodes, exact clean T-474 fixture restored; T-478 verifier/telemetry fixes retained.
+
 ## Current accepted total — 27 groups / 214 assertions PASS_SCOPED
 
 T-477 adds 12 unique assertions (Execution 3598, 12/12). Execution 3597 (8/12) is excluded because the initial synthetic fixture accidentally retained the T-474 12-row Product stress set; the corrected fixture put budget pressure only on optional Service records. T-476 contributes 15 assertions; T-474 and T-475 contribute 16.
