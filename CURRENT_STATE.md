@@ -1,3 +1,12 @@
+## T-474/T-475 offline preflight — ledger fix tested, candidate still requires live recovery (2026-11-01)
+
+- Live candidate last read-back: version `3e939650-972a-4aa6-87a4-f28c9583a9db`, inactive/unpublished, 10 nodes. Its T-474 stress fixture and verifier were present; `markDomain` still referenced the original input. Snapshot: `backups/bale_crm_2_t474_current_candidate_pre_ledger_fix_2026-11-01.json`.
+- Backup + candidate patch request then returned n8n connection failure after the backup creation. The post-request live version/state is UNKNOWN; do not repeat writes or executions before a fresh read.
+- Corrected offline simulation (not n8n): Answer 12 rows → 3 with counts 12/3/9 and retrieval partial; Planning and Writer 12 → 1 with counts 12/1/11 and retrieval partial. T-475 oversized 25,000-char protected message fails closed at 29,756 chars versus 12,000 cap. No accepted T-474/T-475 n8n executions; suite remains 23/171.
+- Main workflow remains untouched. Details: [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
+
+---
+
 ## T-474/T-475 preflight note — n8n connection outage and record-ledger defect found offline (2026-11-01)
 
 - n8n MCP reads/searches began returning connection failures during T-474 candidate staging. The last attempted fixture/verifier update may or may not have landed; live candidate state is **UNKNOWN**. Last fully read-back candidate was `cc4d81dd-174f-44a5-9e5e-f71320ca959a`, before the ambiguous update. No writes or executions are to be repeated until fresh read-only recovery.
