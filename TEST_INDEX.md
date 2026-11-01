@@ -1,3 +1,16 @@
+## Current accepted total — 39 groups / 417 assertions PASS_SCOPED
+
+T-489 adds **17 unique assertions** (Execution **3711**, 17/17 PASS). Execution 3710 (16/17) is excluded: one fixture marker assertion failed because test_only was not explicitly re-added after metadata padding; no Guard behavior assertion failed. The missing marker was added and final run 3711 passed all 17.
+
+## T-489 — Guard suppresses overclaim when required retrieval is partial (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3711**, **17/17 PASS**.
+- Product and Service were both requested/required. Product remained complete 1/1/0; Service was partial 1/0/1 with no retained row and required_retrieval_complete=false.
+- The mocked Writer deliberately claimed the Service was available/bookable and marked service_availability covered despite no Service source row. Guard removed that positive claim, preserved the source-backed Product comparison/evidence, removed Service availability from covered_requests, kept service_availability unresolved, downgraded to partial/review_required, disclosed incomplete Service results and did not add a booking question.
+- Exact final serialized telemetry and all stage caps passed; Answer/Planning/Writer sizes 15,646 / 9,885 / 9,621.
+- Excluded Execution 3710 (16/17): only the test_only fixture marker check failed; fixed marker and reran 3711. No behavioral assertion failed in 3710, but only the final complete verifier pass is counted.
+- Cleanup read-back: candidate version 1dffdc13-ccd3-41f4-90ba-57cd1f98ee4a, inactive, 10 nodes. T-489 fixture/Mock/Strategy/Writer restored to clean T-488 baseline; verifier and Writer/Guard fixes retained. Main unchanged.
+- Backup: backups/bale_crm_2_t489_pass_3711_pre_cleanup_2026-11-01.json.
+
 ## T-489 — Guard partial required retrieval (BLOCKED before staging; 2026-11-01)
 - Intended test: Product complete 1/1/0 and Service required partial 1/0/1. Mock Writer deliberately marks Service availability as covered and asserts it is available despite no retained Service source row. Guard must strip unsupported availability claim, retain valid Product comparison, reconcile covered/unresolved requests, report partial/review_required and disclose incomplete Service retrieval; no booking question.
 - No workflow mutation or execution occurred: first candidate read returned UNAVAILABLE before snapshot creation; list_tags and candidate retry also failed. No T-489 backup exists. Candidate last confirmed clean T-488 state e545a2d7-e58f-478e-80de-b1f35533c96f, inactive 10 nodes.
