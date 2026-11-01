@@ -1,14 +1,14 @@
 # Response Builder — finite closure plan T-474 through T-500
 
 **Plan date:** 2026-11-01  
-**Owner decision:** Stop expanding the test sequence after T-500.  
+**Planning horizon:** T-500 is an illustrative upper planning horizon, not a mandatory test count or promise that 27 groups will all be needed.  
 **Scope:** Complete the deterministic Response Builder / پاسخگو work only. No extraction, Customer_State persistence, CRM data writes, Product Indexer, or Phase 2.
 
 ## 1. Fixed endpoint and stop rule
 
-The current accepted synthetic deterministic suite is **23 groups / 171 assertions PASS_SCOPED** through T-473. T-474 and T-475 are the two immediate unfinished D6 controls. This plan allocates the remaining sequence **T-474 through T-500 inclusive (27 numbered groups)**. T-500 is the final acceptance gate and hard stop for this response-builder workstream.
+The current accepted synthetic deterministic suite is **23 groups / 171 assertions PASS_SCOPED** through T-473. T-474 and T-475 are the two immediate unfinished D6 controls. This plan maps a bounded, provisional route from **T-474 through approximately T-500** (27 possible numbered groups). Stop earlier as soon as the predefined acceptance criteria are satisfied. T-500 is a review/closure checkpoint, not a requirement to invent or execute every numbered group.
 
-- Do not create T-501 or append exploratory test groups just because a new idea occurs during execution.
+- Do not append exploratory tests just because a new idea occurs. At the T-500 planning checkpoint, reconcile remaining evidence and blockers; any genuinely necessary additional work must be explicitly justified and agreed with the owner rather than silently extending the series.
 - A failing test is a defect in its existing test group, not permission to extend the series. Fix the defect, rerun that same group, and count only its final accepted result once.
 - If a genuinely new scope requirement is discovered, record it as an external change request and stop; do not silently add tests beyond T-500.
 - Any rerun of a previously accepted group is a non-regression, not a new accepted group or extra count.
