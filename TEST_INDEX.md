@@ -1,3 +1,17 @@
+## Current accepted total — 38 groups / 400 assertions PASS_SCOPED
+
+T-488 adds **20 unique assertions** (Execution **3709**, 20/20 PASS). Excluded 3707 (Writer Context sourceData TDZ error) and 3708 (19/19 verifier pass but final Guard audit found it reintroduced raw Planning booking_date/time question after Writer Context had suppressed it). Final corrected Guard gate reads only the normalized Writer Context CRM ask_now.
+
+## T-488 — Writer Context and final Guard approval gate (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3709**, **20/20 PASS**.
+- Writer Context first exposed a real TDZ defect: sourceRowsFor used sourceData before declaration. Fixed by moving the sourceData initialization before the dependent helper; sourceData is declared once.
+- Writer Context validates source-row presence for product/service evidence candidates and Strategy evidence/selected IDs/sections. The synthetic required Service result had source_result_count=1, included=0, omitted=1; it was removed from candidate evidence, selected IDs and sections. Booking question was suppressed; ask_now=null; deferred questions were not promoted. Exact Product ID, comparison field and provenance remained.
+- Execution 3708 passed its original 19/19 verifier but final Guard output audit found a booking date/time question reappeared. Root cause: Guard read raw Planning analyses.crm_questions.ask_now instead of the filtered Writer Context.crm_question_decision.ask_now. Corrected the Guard approval source and added a 20th assertion that final Guard cannot resurrect a booking question when Writer approval is null.
+- Final result 3709: Product evidence only; Service unresolved; partial/review_required; incomplete retrieval disclosure; no booking date/time question; 20/20 PASS.
+- Excluded attempts: 3707 (TDZ); 3708 (question reintroduction found by final-output audit). Only 3709 counts.
+- Cleanup: candidate version e545a2d7-e58f-478e-80de-b1f35533c96f, inactive, 10 nodes. T-488 fixture/Mock/Strategy/Writer Agent restored from clean T-486 baseline. Retain Writer Context TDZ and source filtering fixes, Guard approved-question gate fix, T-488 verifier.
+- Main unchanged and never executed.
+
 ## T-488 — Writer Context and final Guard question authorization (NOT YET ACCEPTED; 2026-11-01)
 
 - Execution **3707** excluded: Build Response Writer Context failed with ReferenceError because sourceRowsFor used sourceData before initialization. Moved sourceData declaration before dependent helper; read-back verified one declaration and correct order.
