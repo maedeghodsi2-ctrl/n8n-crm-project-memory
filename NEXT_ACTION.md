@@ -1,3 +1,13 @@
+## Immediate next action — T-477 required-vs-optional domain trimming (2026-11-01)
+
+- Current accepted suite: **26 groups / 202 assertions PASS_SCOPED**. T-476 accepted 15 unique assertions: below-cap 3587 (14/14), exact-cap 3588 (14/14), and first-over-cap 3590 (1/1 expected fail-closed inspection).
+- Candidate after cleanup: JLpDY9SJyhTOibIa version 5181217e-3140-4ddc-86a9-5dedda492de1, inactive/unpublished, 10 nodes; exact clean T-474 fixture restored; T-476 verifier plus the corrected exact-size telemetry in all three context stages remain.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+- Next run T-477 only: required-domain evidence may be compacted only with correct partial ledger / required_retrieval_complete=false; optional or unrequested branches can be removed without changing required-domain status or leaking unrelated domains. Read-back, snapshot and candidate-only synthetic execution.
+- T-500 stays illustrative; stop earlier if the deterministic acceptance boundary is satisfied.
+
+---
+
 ## Immediate next action — T-476 exact cap boundary controls (2026-11-01)
 
 - Current accepted suite: **25 groups / 187 assertions PASS_SCOPED**. T-474 passed 10/10 (Execution 3579); T-475 passed its 6/6 expected-failure inspection assertions (Execution 3580).
