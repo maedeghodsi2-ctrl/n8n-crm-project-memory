@@ -1,3 +1,15 @@
+## Continuation session — T-486 and T-487 integrated context regressions PASS_SCOPED (2026-11-01)
+
+- T-486 accepted Execution **3695**, **21/21 PASS**. It preserved Product request/schema/global rules, exact source row + field provenance, customer facts/preferences, latest five paired turns (12/5/7), and Answer/Planning/Writer/Guard consistency. Sizes Answer/Planning/Writer 14,805 / 9,014 / 8,154. Candidate fixture and mocks restored after run.
+- T-487 found and fixed a real Planning Context boundary gap: incoming product_evidence/service_evidence agent outputs were assigned by role without checking whether that domain was requested. Added a requested_domains gate before assigning product/service analyses.
+- T-487 accepted Execution **3702**, **16/16 PASS**. Injected an unrequested Service row, CRM noise and malicious service_evidence mock while only Product was requested. Planning discarded the Service analysis; Strategy verified Product-only source data; Writer and Guard kept exact selected Product evidence. Product ledger 1/1/0. Sizes 15,135 / 8,755 / 8,124.
+- Excluded T-487 attempts: 3699 patch TDZ ReferenceError; 3700 fixture retained 12 Product rows while test expected 1/1/0; 3701 two verifier expectations were wrong. Only 3702 is accepted.
+- Final cleanup candidate **39bbf138-3a5a-4073-9388-7bebbca4c3e7**, inactive, 10 nodes; fixture/mock/Strategy/Writer restored to clean T-486 harness, Planning gate + T-487 verifier retained. Main stays 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive, 70 nodes, untouched.
+- Accepted suite now **37 groups / 380 assertions PASS_SCOPED**. Next T-488 Writer Context integrated regression.
+- Backups include T-486 baseline/pass and T-487 pre-test, failed-attempt and accepted pre-cleanup snapshots.
+
+---
+
 ## Continuation session — T-485 final size accounting after omission diagnostics PASS_SCOPED (2026-11-01)
 
 - Candidate-only synthetic no-I/O run. Accepted Execution **3690**, **27/27 PASS**.
