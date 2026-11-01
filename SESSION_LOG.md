@@ -1,3 +1,13 @@
+## Continuation session — T-477 required vs optional domain trimming PASS_SCOPED (2026-11-01)
+
+- Candidate-only synthetic no-I/O run. Execution **3598**, **12/12 PASS**.
+- Initial execution 3597, 8/12, excluded: fixture mistakenly retained the prior 12-row Product stress array. Fixed fixture to one Product row required and eight bulky Service rows optional.
+- Final result: Product source/included/omitted 1/1/0 and status success in Answer/Planning/Writer. Optional Service 8/1/7, partial/truncated, required=false. required_retrieval_complete stayed true; overall status partial. The final answer and evidence remained Product-only, retained exact comparative_recommendation, no service distractor leakage; Guard passed.
+- Cleanup read-back candidate version 402bc7de-a315-412a-a831-feb738c2023a, inactive, 10 nodes. Clean T-474 fixture and mock agent restored; T-477 verifier and T-476 telemetry fixes retained. Main unchanged, inactive, 70 nodes.
+- Accepted suite now **27 groups / 214 assertions PASS_SCOPED**. Backup: backups/bale_crm_2_t477_pass_3598_pre_cleanup_2026-11-01.json. Next T-478 multi-domain ledger integrity.
+
+---
+
 ## Continuation session — T-476 exact serialized-size boundary PASS_SCOPED (2026-11-01)
 
 - Candidate only, inactive Manual Trigger + Code nodes. Main workflow was not executed or modified.
