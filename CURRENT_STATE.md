@@ -1,9 +1,19 @@
+## Latest checkpoint — T-472 synthetic fail-closed routing PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **22 test groups / 160 assertions PASS_SCOPED**. T-472 adds one unique generic error-routing group (3/3); T-471 remains PARTIAL and excluded.
+- T-472 / Execution 3567 on isolated candidate `JLpDY9SJyhTOibIa`: configured a deliberate Code-node error, 3 max tries / 5-second wait / stopWorkflow, and a connected synthetic downstream sentinel. Execution ended in error after 10,020 ms; lastNodeExecuted was the verifier; sentinel was absent from runData. 3/3 fail-closed assertions passed. Exact attempt count remains unproven because n8n exposes one final runData record only; no Agent/Groq retry proof.
+- Cleanup read-back: exact T-464 verifier JavaScript restored; retry settings restored to retry disabled / maxTries 2 / wait 0; sentinel and edge removed. Candidate final version `3a78ac97-5676-414c-b9c2-d3ec506372d1`, inactive/unpublished, 10 Code-only nodes.
+- Main `bale_crm 2` remains version `324105a6-55fb-40f4-a1ae-913474dedbbb`, 70 nodes, inactive/unpublished. All six response Agent nodes still read back with retry=true, maxTries=3, wait=5000, stopWorkflow. Response Guard remains terminal/disconnected. Main was not executed or published; no provider or external I/O.
+- D7 remains PARTIAL. Next: D6 global serialized-context size guard and deterministic degrade policy in an isolated no-I/O candidate. Character/byte caps are guardrails, not tokenizer measurements. Preserve requested intent/parts, confirmed high-value facts, provenance, global schema/rules and explicit omission diagnostics. No arbitrary 512 output cap, main run, live Groq, extraction, persistence, Product Indexer or Phase 2.
+
+---
+
 ## Latest retry configuration characterization — T-471 (2026-11-01)
 
 - Main workflow `bale_crm 2`: version `324105a6-55fb-40f4-a1ae-913474dedbbb`, inactive/unpublished, 70 nodes. All six response Agent nodes read back with `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`; Response Guard still has no outgoing connection.
 - T-471 was an intentional failure in the isolated Code-only candidate: Execution 3565 ended with error after 10,053 ms with the generic Code node configured for 3 attempts / 5-second waits. n8n's execution payload exposes only one runData record, so exact retry attempt count is not independently visible; classify as PARTIAL timing characterization, not PASS.
 - Candidate cleanup restored the exact T-464 fixture/verifier JavaScript. Current candidate version `cff49437-fa1a-426b-b7ec-db1a6a1b1174`, inactive/unpublished, 10 Code-only nodes; its verifier has retry disabled and default-equivalent settings. Post-cleanup T-464 Execution 3566 passed 5/5.
-- Test count remains **21 groups / 157 accepted assertions**. T-471 and T-464 reruns do not increase unique suite count. Details: [Spec 103](phase-specification/103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md).
+- At the T-471 checkpoint the prior suite stood at **21 groups / 157 accepted assertions**; T-471 and the T-464 rerun did not add a unique group. T-472 subsequently added 1 group / 3 assertions, bringing the current accepted suite to 22/160. Details: [Spec 103](phase-specification/103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md).
 
 ---
 
