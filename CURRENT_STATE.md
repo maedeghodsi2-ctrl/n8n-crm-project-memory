@@ -1,3 +1,18 @@
+## Latest verified checkpoint — T-483 customer facts and recent-turn continuity PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **33 groups / 302 assertions PASS_SCOPED** (32/286 through T-482 + T-483, 16/16).
+- T-483 accepted Execution **3660**, 16/16. Execution 3658 (13/16) and 3659 (15/16) are excluded; 3658 exposed the stale Product ID in Strategy/Writer mocks and a too-small profile fixture; 3659 confirmed context behavior but profile deletion did not yet occur.
+- Answer preserves all confirmed high-value customer facts with provenance: Peugeot 206, primary need (quality comparison), and city-driving usage pattern. Four explicit preferences survive: friendly tone, Shell, 5W30, short/friendly style.
+- Twelve paired turns were reduced to the latest five (T483-08…T483-12) with explicit ledger: source=12, included=5, omitted=7, truncated=true. Older turns are absent.
+- Planning and Writer now carry the same structured customer facts/preferences/current state/needs/recent-turn context; they do not restore low-priority profile/metadata branches. Guard answer references Peugeot 206 and the prior 5W30 conversation, preserves same-row Product comparison evidence, and passes.
+- All exact serialized sizes/telemetry: Answer **13,083/17,000**, Planning **7,397/12,000**, Writer **7,170/12,000**. 
+- Compaction prioritizes deleting optional customer profile before business metadata, while retaining explicit facts/preferences and the latest five paired turns. T483 adds the structured customer-context continuity projection and omission ledger.
+- Cleanup read-back: candidate **5a0d8d31-b6d5-4aed-a2c2-a3371139f1d1**, inactive/unpublished, 10 nodes; clean T-474 fixture and original mocks restored, T-483 verifier retained. Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged and Guard disconnected.
+- Backups: backups/bale_crm_2_t483_customer_context_pre_patch_2026-11-01.json; backups/bale_crm_2_t483_3659_pre_optional_priority_fix_2026-11-01.json; backups/bale_crm_2_t483_pass_3660_pre_cleanup_2026-11-01.json.
+- Next: T-484 omission-diagnostic integrity. T-500 remains illustrative only; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Latest verified checkpoint — T-482 global schema/rules preservation PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **32 groups / 286 assertions PASS_SCOPED** (31/271 through T-481 + T-482, 15/15).
