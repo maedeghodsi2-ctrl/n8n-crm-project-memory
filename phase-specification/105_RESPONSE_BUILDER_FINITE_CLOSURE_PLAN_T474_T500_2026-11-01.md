@@ -1,3 +1,13 @@
+## Progress checkpoint — T-489 complete (2026-11-01)
+
+- Current accepted suite: **39 groups / 417 assertions PASS_SCOPED**.
+- T-489 Execution 3711: 17/17 PASS. Required Service 1/0/1 partial; Product 1/1/0 complete. Guard removed Writer's unsupported positive Service availability claim, preserved Product evidence, reconciled covered/unresolved, returned partial/review_required and disclosed incomplete Service retrieval.
+- Execution 3710 (16/17) excluded only due missing test_only fixture marker, corrected before 3711.
+- Candidate cleanup read-back 1dffdc13-ccd3-41f4-90ba-57cd1f98ee4a, inactive, 10 nodes; main unchanged.
+- Next: T-490 Guard positive control after safe compaction. T-500 remains illustrative only.
+
+---
+
 ## Progress checkpoint — T-488 complete (2026-11-01)
 
 - Current accepted suite: **38 groups / 400 assertions PASS_SCOPED**.
