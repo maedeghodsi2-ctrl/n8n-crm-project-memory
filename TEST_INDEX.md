@@ -1,3 +1,16 @@
+## Current accepted total — 31 groups / 271 assertions PASS_SCOPED
+
+T-481 contributes 16 unique assertions (Execution 3634, 16/16). Execution 3632 (14/16) is excluded because the first verifier fixture grouped a selected and distractor ID in one evidence object; after separation, the Guard correctly kept selected-row evidence and removed the distractor.
+
+## T-481 — Retained evidence identity and provenance under compaction (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3634**, **16/16 PASS**.
+- Product source list: 12 rows; compaction retained only the first selected row, T481-SELECTED-P1, with exact provenance: Source_System Bale_CRM_Test, Source_Tab product, Source_Row_ID PRD-081, Source_Field_Key comparative_recommendation, Source_Updated_At and nested Evidence_Provenance. Same identity/provenance survived Answer, Planning and Writer.
+- A same-name distractor T481-DISTRACTOR-SAME-NAME contained conflicting comparative text. Strategy selected only T481-SELECTED-P1; Writer emitted two separate evidence entries to test Guard rejection of the distractor. Guard retained only selected ID + exact field, removed the distractor with unselected_evidence_record_removed, and did not cross-join the conflicting value.
+- The supported comparison remained in answer and covered_requests. Since other rows were omitted, final status remained partial / review_required with incomplete-retrieval disclosure.
+- Execution 3632 (14/16) excluded: grouped IDs in a single quality evidence object are intentionally rejected by Guard. The corrected separate-evidence rerun 3634 passed.
+- Cleanup restored clean T-480 baseline fixture and mock nodes; final candidate version 942c34b7-3a57-411e-9427-80e07adda666, inactive, 10 nodes. T-481 verifier retained.
+- Backups: backups/bale_crm_2_t481_pre_provenance_identity_2026-11-01.json; backups/bale_crm_2_t481_separate_evidence_pre_rerun_2026-11-01.json; backups/bale_crm_2_t481_pass_3634_pre_cleanup_2026-11-01.json.
+
 ## Current accepted total — 30 groups / 255 assertions PASS_SCOPED
 
 T-480 contributes 15 unique assertions (Execution 3624, 15/15). It validated error-vs-empty semantics while compacting optional metadata.
