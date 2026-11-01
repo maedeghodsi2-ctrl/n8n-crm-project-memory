@@ -1,3 +1,14 @@
+## Immediate next action — T-484 omission-diagnostic integrity (2026-11-01)
+
+- Current accepted suite: **33 groups / 302 assertions PASS_SCOPED**. T-483 Execution **3660**, 16/16 PASS. Executions 3658 and 3659 are excluded.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **5a0d8d31-b6d5-4aed-a2c2-a3371139f1d1**, inactive/unpublished, 10 nodes; clean T-474 fixture and original mocks restored; T-483 customer-context projection and verifier retained.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes, Guard disconnected.
+- T-484 should validate that every compaction omission is auditable by exact path, kind/reason and count; ledger counts reconcile with actual removed keys/rows; intentional optional-branch removals are distinguishable from array/key caps; no diagnostics claim retained information was omitted or omitted information retained; domain source/included/omitted totals are not double-counted across stages.
+- Use only candidate synthetic no-I/O execution. T-479 through T-483 are already accepted; do not rerun or recount them.
+- T-500 is an illustrative horizon only; stop earlier if the deterministic acceptance boundary is met.
+
+---
+
 ## Immediate next action — T-483 high-value customer facts and recent-turn preservation (2026-11-01)
 
 - Current accepted suite: **32 groups / 286 assertions PASS_SCOPED**. T-482 Execution **3651**, 15/15 PASS.
