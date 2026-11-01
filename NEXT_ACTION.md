@@ -1,3 +1,13 @@
+## Immediate next action — T-478 multi-domain ledger integrity (2026-11-01)
+
+- Current accepted suite: **27 groups / 214 assertions PASS_SCOPED**. T-477 Execution 3598, 12/12. Execution 3597 (8/12) excluded due initial fixture retaining the prior 12-row Product stress array.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version 402bc7de-a315-412a-a831-feb738c2023a, inactive/unpublished, 10 nodes; clean T-474 fixture and mock restored; T-477 verifier plus exact-size telemetry fixes remain.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+- Next run T-478 only: independently reconcile per-domain totals/included/omitted/status across multiple requested domains; trimming/failure in one domain must not corrupt another; global schema and provenance must remain consistent.
+- T-500 is a planning horizon only; stop earlier if deterministic acceptance is complete.
+
+---
+
 ## Immediate next action — T-477 required-vs-optional domain trimming (2026-11-01)
 
 - Current accepted suite: **26 groups / 202 assertions PASS_SCOPED**. T-476 accepted 15 unique assertions: below-cap 3587 (14/14), exact-cap 3588 (14/14), and first-over-cap 3590 (1/1 expected fail-closed inspection).
