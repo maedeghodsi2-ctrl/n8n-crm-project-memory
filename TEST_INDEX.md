@@ -1,3 +1,17 @@
+## Current accepted total — 34 groups / 316 assertions PASS_SCOPED
+
+T-484 contributes 14 unique assertions (Execution **3687**, 14/14). Execution 3686 (13/14) is excluded: test_only was overwritten by fixture metadata stress assignment; the fixture was corrected to set the marker after metadata generation and the full verifier rerun passed.
+
+## T-484 — Omission-diagnostic integrity and mirrored-record de-duplication (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3687**, **14/14 PASS**.
+- Each omission item now records exact path, kind, reason, count and count_unit (keys, characters, items, branches, records). omission_count reports normalized unique diagnostic entries; omitted_by_unit provides separate totals. Full diagnostics are retained instead of silently slicing at 24.
+- Found and corrected the mirrored-source ledger defect in all three context helpers: shrinkRecords previously called markDomain separately for knowledge and source_data copies, double-incrementing omitted_count. The revised flow trims both copies, then marks the domain once using source total minus actual included records. Logical record omissions across mirror paths are counted once.
+- The controlled mirror fixture proved both Answer paths (knowledge.product.records and source_data.domains.product.records) each reduced 12→1 with distinct path diagnostics (11 each), while omitted_by_unit.records=11 rather than 22. The Knowledge, source_data and retrieval ledgers all reconciled **12/1/11**.
+- Key-cap counts reconciled against fixture source keys: business metadata 108, customer profile 109, preferences 97, current_state 89, customer metadata 109. Optional-branch drops were separately classified with count_unit=branches; diagnostics did not claim removed branches remained or retained facts were omitted.
+- Answer/Planning/Writer exact sizes were 9,435 / 7,660 / 7,660; exact serialized telemetry and hard caps passed.
+- Execution 3686 (13/14) excluded because fixture test_only marker was overwritten after synthetic metadata generation; corrected fixture order, final accepted Execution 3687.
+- Cleanup read-back candidate **2d0ef436-7f7b-484e-819c-1253a65860cf**, inactive/unpublished, 10 nodes; clean fixture restored and T-484-only mirror injection removed. T-484 verifier and helper changes retained.
+
 ## Current accepted total — 33 groups / 302 assertions PASS_SCOPED
 
 T-483 contributes 16 unique assertions (Execution **3660**, 16/16). Execution 3658 (13/16) and 3659 (15/16) are excluded; final accepted rerun only is counted.
