@@ -1,3 +1,8 @@
+## T-482 — Global schema/rules and requested Product field semantics preservation (PASS_SCOPED; 2026-11-01)
+- Execution **3651**, 15/15 PASS. All 23 requested Product keys and 16 global rules survived Answer/Planning/Writer; unrequested Service/Workspace branches were removed.
+- Selected Product ID T482-SCHEMA-P1, source row PRD-482 and exact comparative_recommendation source semantics survived; Guard passed with source-backed Product-only evidence.
+- Exact serialized sizes: Answer 14,080; Planning 11,948; Writer 9,275. Telemetry exact and all caps respected. Candidate cleanup read-back 7daf91ae-afe1-42d2-8074-f3d2894c14e6, inactive, 10 nodes; main unchanged.
+
 ## T-481 — Retained evidence identity/provenance and same-name distractor rejection (PASS_SCOPED; 2026-11-01)
 - Execution **3634**, 16/16 PASS. Twelve Product rows compacted to 1 selected row; exact Product ID and provenance fields survived Answer/Planning/Writer. A same-name conflicting distractor was separately cited by mock Writer, then removed by Guard as unselected; final evidence retained only selected ID + comparative_recommendation and answer preserved the selected claim.
 - Execution 3632 (14/16) excluded because selected/distractor IDs were grouped in one evidence object; accepted rerun separated entries. Guard correctly retains same-row evidence only.
