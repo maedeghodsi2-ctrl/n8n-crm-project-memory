@@ -1,3 +1,16 @@
+## Latest verified checkpoint — T-484 omission-diagnostic integrity PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **34 groups / 316 assertions PASS_SCOPED** (33/302 through T-483 + T-484, 14/14).
+- T-484 accepted Execution **3687**, 14/14. Execution 3686 (13/14) is excluded: the synthetic marker was overwritten when the test fixture's metadata object was replaced; the marker was moved after metadata construction and rerun.
+- All omission diagnostics now include exact path, kind, reason, count and count_unit. count_unit distinguishes keys, characters, array items, optional branches and source records. omission_count now means unique normalized diagnostic entries; omitted_by_unit carries separate totals. The full diagnostics array is returned, not sliced to 24.
+- Fixed a real mirrored-ledger bug in all three context helpers: record arrays in knowledge and source_data were trimmed independently and markDomain incremented omitted_count twice. The helper now marks once per domain after both mirrored paths are trimmed, derives omissions from source total minus actual included count, and deduplicates logical record counts across mirror paths.
+- T-484 mirror test proved knowledge.product.records and source_data.domains.product.records each reduced 12→1; both paths auditable at 11 removed rows, but in logical units omitted_by_unit.records=11 (not 22). knowledge/source_data/retrieval ledgers each reconcile source/included/omitted **12/1/11**. Key caps (108,109,97,89,109), optional-branch removals and stage diagnostics reconciled; no false omission diagnostics.
+- Cleanup read-back: candidate **2d0ef436-7f7b-484e-819c-1253a65860cf**, inactive/unpublished, 10 nodes; clean T-474 fixture restored, T-484-only mirror injection removed, T-484 verifier retained. All three context helpers retain the new audit schema and deduplicated record ledger. Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, Guard disconnected and unchanged.
+- Backups: backups/bale_crm_2_t484_pre_omission_diagnostic_integrity_2026-11-01.json; backups/bale_crm_2_t484_pass_3687_pre_cleanup_2026-11-01.json.
+- Next: T-485 final serialized-size accounting after the expanded omission ledger/diagnostics. T-500 remains an illustrative planning horizon only; stop earlier when acceptance criteria are met.
+
+---
+
 ## Latest verified checkpoint — T-483 customer facts and recent-turn continuity PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **33 groups / 302 assertions PASS_SCOPED** (32/286 through T-482 + T-483, 16/16).
