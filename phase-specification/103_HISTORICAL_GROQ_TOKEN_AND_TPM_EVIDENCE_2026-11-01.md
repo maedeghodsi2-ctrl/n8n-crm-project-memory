@@ -9,7 +9,7 @@ The previous acceptance summary understated existing historical provider evidenc
 Source record: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json`, blob SHA `57f942871dfad9dc2c2892f85b31c253693f319c`.
 
 - Workflow `vzcLr8GaMShgjSdU`, isolated synthetic context comparison, 4 nodes, inactive/unpublished, model `openai/gpt-oss-120b`.
-- Execution 3011 completed four Groq subcalls, then the fifth failed. Archived provider error: `Groq TPM limit 8000; used 6792, requested 2000`. The Agent node reported `The service is receiving too many requests from you`. Execution 3011 ended in error after about 8.1 seconds.
+- Execution 3011 completed four Groq subcalls, then the fifth failed with HTTP **429**, `type=tokens`, `code=rate_limit_exceeded`. Archived provider error: `service_tier=on_demand`, `TPM limit 8000; used 6792, requested 2000`, `Please try again in 5.94s`. The Agent node surfaced `The service is receiving too many requests from you`. Execution 3011 ended in error after about 8.1 seconds.
 - Execution 3012 ran the remaining `CANDIDATE_FULL_10_STALE` case separately and succeeded in about 2.5 seconds.
 - Accepted actual provider token usage by call:
 
@@ -77,7 +77,7 @@ After backing up the six original Agent settings at `backups/bale_crm_2_agent_re
 - This allows one initial attempt plus at most two retries, each after a fixed 5-second interval. If all three attempts fail, the node stops the workflow rather than passing an absent analysis downstream.
 - Read-back verified all six settings. No agent execution, main workflow run, activation or publication was performed.
 
-The historical 429 described a 5.94-second retry delay. The n8n setting's maximum single wait is 5 seconds, so the first retry may be early; if it fails again, the next retry is after another 5 seconds. This is bounded protection, not adaptive Retry-After handling. A live provider run is still blocked by the T-443 host safety restriction, so do not label this retry mechanism operationally proven. D7 remains PARTIAL.
+The historical 429 described a 5.94-second retry delay. The n8n setting's maximum single wait is 5 seconds, so the first retry may be early; if it fails again, the next retry is after another 5 seconds. This is bounded protection, not adaptive Retry-After handling. Because the first wait is 5 seconds—shorter than the observed 5.94-second delay—the first retry may fail again; the second wait brings the next attempt to 10 seconds after the original failure. A live provider run is still blocked by the T-443 host safety restriction, so do not label this retry mechanism operationally proven. D7 remains PARTIAL.
 
 ---
 
