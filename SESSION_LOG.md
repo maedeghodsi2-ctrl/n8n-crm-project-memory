@@ -1,3 +1,14 @@
+## Continuation session — n8n MCP recovered; T-474/T-475 accepted (2026-11-01)
+
+- Direct n8n probes succeeded: list_tags, candidate JLpDY9SJyhTOibIa and main 5JoiNHqrA5YFLnYS read. One initial main read failed and retried successfully. Earlier MCP transport failures were no longer reproducible during accepted tests; exact outage root cause remains unconfirmed.
+- T-474 final candidate Execution **3579**, **10/10 assertions PASS**. Previous attempt 3578 (7/8) was excluded. Fixed Planning source_record_count to preserve the original retrieval total through compaction and corrected the verifier to expect Guard partial / review_required after required evidence truncation.
+- T-475 Execution **3580** is an intentional fail-closed negative test: n8n run status error expected; 6/6 inspection assertions PASS. Protected payload failed at 35,939 chars vs 17,000 hard cap in Build Answer Context; no downstream Agent/Planning/Strategy/Writer/Guard ran.
+- Candidate fixture was restored and read back at 1d25fac7-9c3e-4487-b698-17fdbdc03b9c, inactive/unpublished, 10 nodes. Main remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes and untouched.
+- Accepted deterministic suite advances to **25 groups / 187 assertions PASS_SCOPED**. Next bounded test: T-476 cap boundary controls. T-500 is an illustrative horizon only; no automatic unbounded extension.
+- Backups: backups/bale_crm_2_t474_execution_3578_postrun_pre_verifier_fix_2026-11-01.json; backups/bale_crm_2_t474_pass_3579_pre_T475_overflow_2026-11-01.json.
+
+---
+
 ## Continuation session — T-430 exact-one active Business Config resolver accepted (2026-10-30)
 
 - Created isolated candidate MVXdM74yBOASvToR (3 nodes, inactive/unpublished, no credentials/I/O); accepted version 14525564-9e38-4108-9d29-b32256577e17.
