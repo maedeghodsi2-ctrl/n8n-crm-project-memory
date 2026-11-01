@@ -1,3 +1,17 @@
+## T-479 — Guard rejects a selected source record removed by context compaction (PASS_SCOPED; 2026-11-01)
+
+- Candidate Execution **3618**, **13/13 PASS**. Initial Execution 3614, 12/13, is excluded because the test-only marker was overwritten by stress metadata construction; the fixture was corrected and rerun.
+- Product result set: 12 source records; Answer compaction retained only `T479-DISTRACTOR-0` and omitted Strategy-selected `T479-OMITTED-P12`. The omitted ID was also absent in Planning and Writer source contexts.
+- Mock Strategy and Writer intentionally selected/cited the omitted ID and attempted to claim a completed quality comparison. Guard removed that sentence, removed quality_comparison from covered_requests, moved it to unresolved_requests, removed the missing evidence ID and did not substitute the retained distractor row as evidence.
+- Final answer_status=partial; guard.status=review_required. Diagnostics include unsupported_quality_claim_removed, evidence_id_not_found, and evidence_source_record_missing_after_compaction; incomplete required retrieval was also disclosed.
+- All Answer/Planning/Writer outputs stayed within 17K/12K/12K caps and exact serialized-size telemetry remained correct.
+- Cleanup restored fixture, mock analyses, Strategy and Writer from the clean T-478 baseline; candidate final version `4c6ee36a-e459-4eca-9380-6bac33fe0f8c`, inactive/unpublished, 10 nodes. T-479 verifier and Guard retained. Main unchanged.
+- Backups: `backups/bale_crm_2_t479_pre_execution_2026-11-01.json`; `backups/bale_crm_2_t479_pass_3618_pre_cleanup_2026-11-01.json`.
+
+Current accepted suite: **29 groups / 240 assertions PASS_SCOPED**. Next T-480.
+
+---
+
 ## T-478 — independent multi-domain ledger preservation under simultaneous degradation (PASS_SCOPED; 2026-11-01)
 
 - Candidate Execution **3600**, **13/13 PASS**. Product and Service were both requested and required; each had independent bulky source arrays.
