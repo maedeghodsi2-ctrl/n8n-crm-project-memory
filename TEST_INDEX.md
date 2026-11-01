@@ -1,3 +1,11 @@
+## T-473 — global serialized-context budget and safe degradation (PASS_SCOPED; 2026-11-01)
+- Isolated candidate `JLpDY9SJyhTOibIa`, final accepted Execution **3576**, **11/11 assertions PASS**.
+- Per-stage hard character limits: Answer Context 17,000; Planning Context 12,000; Writer Context 12,000; diagnostics include actual serialized size, reserve, compaction and omission paths. Protected request/retrieval/source/evidence structures fail closed if they cannot fit.
+- Stress fixture included 121-key profile, 101-key preferences/state, 120-key business/customer metadata, oversized nested values and 12 Product rows. Answer output 15,184 chars; Planning 7,839; Writer 7,828. 507 optional keys/branches were omitted while the current message/task, Product source ID + exact comparison field, global rules, confirmed vehicle, tone and latest five paired turns survived. Unrequested Service/workspace definitions were excluded. Guard kept the supported comparison.
+- Execution 3571 is the initial stress failure (137,657 chars) retained as defect evidence; corrected 3576 is accepted. Execution 3569 was a wrapper parse error and is excluded; 3570 was a T-464 non-regression rerun; 3574 was preliminary T-473 evidence before final telemetry refinement.
+- Suite: **23 groups / 171 assertions PASS_SCOPED**. T-473 proves character-budget compaction, not provider-token measurement. See [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
+- Next: read-only recovery of candidate after ambiguous T-474 setup timeout; then test record-degrade/partial ledger (T-474) and protected-context hard fail (T-475). Main remains untouched/inactive/unpublished.
+
 ## T-472 — synthetic fail-closed downstream routing check (PASS_SCOPED; 2026-11-01)
 
 - Isolated candidate `JLpDY9SJyhTOibIa`, Execution **3567**. `Verify F1 F4 Assertions` was intentionally configured to throw with `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`; a synthetic downstream sentinel was connected.
