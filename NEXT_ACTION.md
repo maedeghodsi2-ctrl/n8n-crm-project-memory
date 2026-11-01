@@ -1,3 +1,14 @@
+## Immediate next action — T-493 greeting and open-complaint safety regression (2026-11-01)
+
+- Current accepted suite: **42 groups / 479 assertions PASS_SCOPED**. T-492-A Execution **3727**, 15/15, and T-492-B Execution **3728**, 14/14; 29 unique assertions accepted in one two-case test group.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **49850f38-f363-4a46-a162-5aa36ab88ce1**, inactive/unpublished, 10 nodes. T-492 fixture/Mock/Strategy/Writer restored exactly to clean baseline; T-492 verifier retained; Writer Context and Guard ask_now authorization fixes retained.
+- Main bale_crm 2 remains unchanged at **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; Guard disconnected.
+- T-493 should combine greeting-only handling with an open customer complaint: no unsupported retrieval facts or fabricated CRM questions, no sales/upsell pressure, and sales_intensity remains none. Check both direct-reply gating and final Guard safety.
+- Candidate-only synthetic/no-I/O execution, pre-run snapshot, final-output inspection and cleanup. Do not execute main.
+- T-500 remains illustrative, not mandatory; stop earlier if deterministic acceptance criteria are complete.
+
+---
+
 ## Immediate next action — T-492 clarification and CRM ask-now authorization regression (2026-11-01)
 
 - Current accepted suite: **41 groups / 450 assertions PASS_SCOPED**. T-491 Execution **3726**, 16/16 accepted; Execution 3725 (15/16) excluded because the verifier incorrectly assumed the unselected row must not remain in Answer Context.
