@@ -1,3 +1,15 @@
+## Continuation session — T-490 positive Guard control after safe compaction PASS_SCOPED (2026-11-01)
+
+- Current accepted suite advances to **40 groups / 434 assertions PASS_SCOPED**.
+- Candidate pre-run snapshot: backups/bale_crm_2_t490_pre_execution_candidate_2026-11-01.json. Execution 3719: 16/17; excluded because only failure over-prescribed compaction in Writer Context despite sufficient room. Replaced with correct no-unnecessary-compaction assertion.
+- Final Execution **3720**, **17/17 PASS**. Answer 15,135 chars / 8 omissions; Planning 8,755 / 5 omissions; Writer 8,338 / 0 omissions and compacted=false; exact telemetry matched actual serialized JSON sizes.
+- Product source ledger complete 1/1/0; exact selected ID, comparative_recommendation and provenance survived all contexts. Strategy/Writer kept comparison complete/covered. Guard retained evidence, returned complete/passed, no unresolved or diagnostics.
+- Cleanup restored Fixture, Mock Structured Agent Analyses, Strategy and Writer Agent exactly from clean T-486 baseline. Candidate final version c11f0cbd-2f37-4f3e-9f51-7b5bb1e33060, inactive, 10 nodes; T-490 verifier retained; T-488 Writer Context/Guard fixes and exact-size telemetry retained. Main unchanged, inactive, 70 nodes.
+- Pre-cleanup backup: backups/bale_crm_2_t490_pass_3720_pre_cleanup_2026-11-01.json.
+- Next T-491 comparative-claim negative control after compaction. T-500 illustrative horizon only.
+
+---
+
 ## Continuation session — T-489 Guard partial required retrieval PASS_SCOPED (2026-11-01)
 
 - Candidate-only synthetic run. T-489 Execution **3711**, **17/17 PASS**.
