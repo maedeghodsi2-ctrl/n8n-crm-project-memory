@@ -1,3 +1,14 @@
+## Continuation session — T-488 Writer Context + final Guard approval gate PASS_SCOPED (2026-11-01)
+
+- T-488 initial Execution **3707** exposed a TDZ in Build Response Writer Context: sourceRowsFor referenced sourceData before initialization. Moved sourceData declaration above dependent helpers.
+- Execution **3708** showed Writer Context suppressing booking ask_now correctly, but Guard re-read raw Planning crm_questions.ask_now and reintroduced the date/time question. It was not accepted despite the initial verifier 19/19.
+- Fixed Guard to read Build Response Writer Context.crm_question_decision.ask_now only, and added a 20th verifier assertion preventing question resurrection.
+- Final Execution **3709**, **20/20 PASS**. Guard answer contains only supported Product comparison and truthful Service limitation; no booking question; status partial/review_required; unresolved Service availability retained; Product same-row field/provenance intact.
+- Cleanup restored T-488 fixture, mocks, Strategy and Writer Agent to T-486 baseline; preserved Writer Context TDZ/source-retention fix, Guard writer-approved question gate and T-488 verifier. Candidate version e545a2d7-e58f-478e-80de-b1f35533c96f, inactive, 10 nodes. Main remains inactive/unchanged, 70 nodes.
+- Accepted suite **38 groups / 400 assertions PASS_SCOPED**. Next T-489 Guard partial/degraded required retrieval. T-500 illustrative horizon only.
+
+---
+
 ## Continuation session — T-486 and T-487 integrated context regressions PASS_SCOPED (2026-11-01)
 
 - T-486 accepted Execution **3695**, **21/21 PASS**. It preserved Product request/schema/global rules, exact source row + field provenance, customer facts/preferences, latest five paired turns (12/5/7), and Answer/Planning/Writer/Guard consistency. Sizes Answer/Planning/Writer 14,805 / 9,014 / 8,154. Candidate fixture and mocks restored after run.
