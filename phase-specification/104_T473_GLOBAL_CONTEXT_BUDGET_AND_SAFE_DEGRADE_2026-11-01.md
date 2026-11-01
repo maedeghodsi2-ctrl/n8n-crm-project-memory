@@ -1,3 +1,15 @@
+## T-481 — selected evidence identity/provenance survives compaction; same-name distractor rejected (PASS_SCOPED; 2026-11-01)
+
+- Candidate Execution **3634**, **16/16 PASS**. Preliminary 3632 (14/16) is excluded because Writer supplied selected and distractor IDs inside one evidence object; Guard intentionally rejects grouped multi-ID quality evidence. The accepted rerun uses two separate evidence entries.
+- Twelve Product rows compacted to the selected first row T481-SELECTED-P1 (source/included/omitted 12/1/11). Exact row provenance survived Answer, Planning and Writer: Bale_CRM_Test / product / PRD-081 / comparative_recommendation, source timestamp and nested Evidence_Provenance.
+- A same-name distractor T481-DISTRACTOR-SAME-NAME carried a conflicting comparison. Strategy selected only T481-SELECTED-P1. Writer supplied separate selected and distractor evidence objects; Guard retained selected ID + exact field, removed the nonselected distractor with unselected_evidence_record_removed, retained quality_comparison coverage and the selected-row claim, and did not cross-join the conflicting value.
+- Since 11 of 12 Product rows were omitted, final answer_status remained partial and Guard review_required with incomplete retrieval disclosure. The selected-row evidence remained independently supported.
+- Cleanup restored the clean T-480 baseline fixture/mocks; candidate final version 942c34b7-3a57-411e-9427-80e07adda666, inactive/unpublished, 10 nodes. T-481 verifier retained.
+
+Current suite: **31 groups / 271 assertions PASS_SCOPED**. Next T-482.
+
+---
+
 ## T-480 — retrieval error identity/provenance survives context budget pressure (PASS_SCOPED; 2026-11-01)
 
 - Candidate Execution **3624**, **15/15 PASS**.
