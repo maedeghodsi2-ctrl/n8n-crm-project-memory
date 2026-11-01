@@ -1,3 +1,9 @@
+## T-488 — Writer Context and final Guard question authorization (PASS_SCOPED; 2026-11-01)
+- Candidate Execution **3709**, **20/20 PASS**. Writer Context removes unretained Service candidate, selected Service ID and Service section; retains exact Product row, comparison field and provenance. Required Service remains partial with 1/0/1 source/included/omitted.
+- Real TDZ defect fixed: sourceData initialized before sourceRowsFor helper in Writer Context. A second defect fixed: Guard must read authorized CRM ask_now only from Build Response Writer Context.crm_question_decision.ask_now, not raw Planning analyses. This prevents reintroducing a booking date/time question after Writer Context has suppressed it.
+- Execution 3707 excluded (TDZ); 3708 excluded despite initial 19/19 because final-output audit caught the Guard question bypass. Corrected 3709 passed 20/20 including final no-resurrected-question assertion.
+- Candidate cleanup read-back e545a2d7-e58f-478e-80de-b1f35533c96f, inactive, 10 nodes; T-488 fixture/Mock/Strategy/Writer Agent restored to T-486 baseline; Writer Context/Guard fixes and verifier retained.
+
 ## T-482 — Global schema/rules and requested Product field semantics preservation (PASS_SCOPED; 2026-11-01)
 - Execution **3651**, 15/15 PASS. All 23 requested Product keys and 16 global rules survived Answer/Planning/Writer; unrequested Service/Workspace branches were removed.
 - Selected Product ID T482-SCHEMA-P1, source row PRD-482 and exact comparative_recommendation source semantics survived; Guard passed with source-backed Product-only evidence.
