@@ -2,7 +2,9 @@
 
 ## Scope and safety
 
-Only the response system was tested. The live main workflow `bale_crm 2` was never executed; after the isolated T-449 and T-461 verifications, its existing `Response Guard` Code-node parameter was updated twice by exact source-parity checks. No other main node or connection was changed. No other main node or connection was intentionally changed. All new test candidates are Manual Trigger + Code-only, inactive/unpublished, with synthetic fixtures and mocked structured agent outputs. No Groq/provider call, HTTP, child workflow, Google Sheets, CRM, Qdrant, customer write, Indexer or sender path ran.
+Accepted scoped deterministic evidence in this specification totals 16 test groups / 120 passing assertions: T-444–T-447, T-449–T-456, and T-461–T-464. Exploratory failures/partial runs T-448 and T-457–T-460 remain visible and are not counted as passes.
+
+Only the response system was tested. The live main workflow `bale_crm 2` was never executed; after the isolated T-449 and T-461 verifications, its existing `Response Guard` Code-node parameter was updated twice by exact source-parity checks. No other main node or connection was changed. All new test candidates are Manual Trigger + Code-only, inactive/unpublished, with synthetic fixtures and mocked structured agent outputs. No Groq/provider call, HTTP, child workflow, Google Sheets, CRM, Qdrant, customer write, Indexer or sender path ran.
 
 Main workflow baseline before the T-449 Guard integration: `5JoiNHqrA5YFLnYS`, version `7de0af93-5317-4be0-8514-aaa123cdb14b`, inactive/unpublished, 70 nodes / 74 edges. Post-T-449 read-back: version `375383d9-5267-4ad9-b23d-64eec304f427`. Final post-T-461 read-back: version `cd541957-83c8-48c2-a325-30aab54f1e02`, still inactive/unpublished (`activeVersionId=null`), 70 nodes / 78 connection edges. The final 91,638-character Guard is byte-for-byte equal to the final isolated candidate Guard. Pre-change source backup: `backups/bale_crm_2_response_guard_pre_T449_row_scoped_comparative_quality_2026-10-31.js` (88,506 characters).
 
