@@ -1,3 +1,12 @@
+## Finite Response Builder closure boundary — T-500 (2026-11-01)
+
+- Owner's requested hard endpoint is now explicit: **T-500 is the final closure gate**. The current accepted suite remains 23 groups / 171 assertions; T-474/T-475 are still open. The bounded plan allocates T-474…T-500 inclusive (27 numbered groups), with pass criteria and no open-ended test expansion.
+- T-500 closes the deterministic synthetic Response Builder scope only; native Groq/current-agent, production caller/transport, identity and persistence remain separately listed release blockers. No Phase 2/extraction work.
+- Plan: [Spec 105 — Finite closure plan T-474–T-500](phase-specification/105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
+- Latest three direct candidate reads returned `UNAVAILABLE / Connection failed`; no n8n writes/executions were repeated. Resume read-only candidate recovery before T-474.
+
+---
+
 ## T-474/T-475 offline preflight — ledger fix tested, candidate still requires live recovery (2026-11-01)
 
 - Live candidate last read-back: version `3e939650-972a-4aa6-87a4-f28c9583a9db`, inactive/unpublished, 10 nodes. Its T-474 stress fixture and verifier were present; `markDomain` still referenced the original input. Snapshot: `backups/bale_crm_2_t474_current_candidate_pre_ledger_fix_2026-11-01.json`.
