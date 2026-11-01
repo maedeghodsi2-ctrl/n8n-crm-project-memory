@@ -1,3 +1,32 @@
+## T-470 — Global metadata survives requested-domain filtering (PASS_SCOPED; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`, Execution **3563**, success: **9/9 assertions PASS**.
+- One-domain Product request retained schema_version, global_rules and global field-semantics metadata while excluding unrequested domain branches, including unsupported `workspace`. Both Planning and Writer contexts were checked; synthetic, no external I/O.
+
+## T-469 — All supported domains survive when all are requested (PASS_SCOPED; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`, Execution **3562**, success: **9/9 assertions PASS**.
+- Product, Service, CRM and Technical Specs definitions remained present through Planning and Writer context; all schema variants and capability list were retained. Synthetic, no external I/O.
+
+## T-468 — Final Writer Context remains request-scoped (PASS_SCOPED; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`, Execution **3561**, success: **6/6 assertions PASS**.
+- Mixed Product+Service request reached Writer with those two domain definitions only; both definitions remained complete; CRM and Technical Specs were absent. Synthetic, no external I/O.
+
+## T-467 — Mixed Product + Service requested-domain scope (PASS_SCOPED; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`, Execution **3560**, success: **7/7 assertions PASS**.
+- Product and Service survived in domain_catalog, data_dictionary, field_semantics and source_data. Unrequested CRM/Technical Specs were excluded. Synthetic, no external I/O.
+
+## T-466 — One-domain request drops unrequested metadata (PASS_SCOPED; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`, corrected Execution **3559**, success: **6/6 assertions PASS**.
+- Product-only request preserved the Product definition and excluded Service, CRM and Technical Specs from all scoped maps/source data. Planning context fell from 7,287 to 4,035 characters. Execution 3558 (pre-fix) reproduced the leak and is retained as defect-discovery evidence, not a pass.
+
+## T-465 — Synthetic context-size stress characterization (DIAGNOSTIC; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`, corrected Execution **3557**, **6/6 behavioral checks PASS**; excluded from accepted group/assertion count.
+- Latest five paired turns, turn-text caps, last-20 recursive arrays, first-20 facts, raw-payload exclusion and confirmed vehicle fact all passed.
+- Oversized synthetic input still produced **378,873 serialized characters**, because nested objects can carry many keys. D6 overall-size budget/output reserve remains OPEN; this is not a provider-token measurement. Execution 3556 used an invalid verifier wiring and is excluded.
+
+## T-464 — Final Guard positive control after context-scope integration (PASS_SCOPED rerun; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`, Execution **3564**, success: **5/5 assertions PASS**.
+- The exact selected-row `comparative_recommendation` remained cited and covered; answer stayed complete and final Guard passed. This is a non-regression rerun, not an additional unique test group.
+
 ## T-464 — Final Guard positive control for exact selected-row comparison (PASS_SCOPED; 2026-10-31)
 - Candidate `JLpDY9SJyhTOibIa`, version `a9290196-bde4-4726-bdf6-c769f78026e6`; Execution **3555**, success: **5/5 assertions PASS**.
 - The final strict Guard retained a source-backed comparison only when the exact Product row was Strategy-selected, the evidence object contained exactly that one row ID, and the non-empty `comparative_recommendation` field was explicitly cited. Comparison remained covered, answer complete, Guard passed.
