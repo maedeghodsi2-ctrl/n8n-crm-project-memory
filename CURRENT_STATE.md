@@ -1,3 +1,16 @@
+## Latest verified checkpoint — T-490 positive Guard control after safe compaction PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **40 groups / 434 assertions PASS_SCOPED** (39/417 through T-489 + T-490, 17/17).
+- T-490 accepted Execution **3720**, 17/17. Execution 3719 (16/17) is excluded: its only failure required Writer Context to compact despite the complete required source and context already fitting within budget. Corrected the assertion to verify no unnecessary Writer compaction, then reran 3720.
+- Answer Context compacted 8 optional paths/branches; Planning compacted 5; Writer had no omissions and correctly remained un-compacted. Product source ledger remained complete 1/1/0 in all stages.
+- Exact selected Product ID, explicit comparative_recommendation field and source provenance (Bale_CRM_Test / product / PRD-T490-001) survived Answer, Planning and Writer. Strategy and Writer retained the allowed comparison as complete/covered. Guard preserved exact same-row evidence and returned complete/passed, no unresolved request or diagnostics.
+- Candidate cleanup read-back: **c11f0cbd-2f37-4f3e-9f51-7b5bb1e33060**, inactive/unpublished, 10 nodes. Fixture, mock analyses, Strategy and Writer restored exactly from clean T-486 baseline; T-490 verifier retained; T-488 Writer Context and Guard fixes plus exact-size telemetry remain.
+- Main bale_crm 2 remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, Guard disconnected, unchanged. No main execution, live provider, sender, external I/O or publication.
+- Backups: backups/bale_crm_2_t490_pre_execution_candidate_2026-11-01.json; backups/bale_crm_2_t490_pass_3720_pre_cleanup_2026-11-01.json.
+- Next: T-491 comparative-claim negative control after compaction. T-500 remains an illustrative horizon; stop earlier when criteria are complete.
+
+---
+
 ## Latest verified checkpoint — T-489 Guard partial required retrieval PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **39 groups / 417 assertions PASS_SCOPED** (38/400 through T-488 + T-489, 17/17).
