@@ -1,3 +1,14 @@
+## Continuation session — T-491 unselected and uncited comparative evidence suppression PASS_SCOPED (2026-11-01)
+
+- Candidate-only synthetic no-I/O. Accepted Execution **3726**, **16/16 PASS**. Execution 3725 (15/16) excluded: only assertion incorrectly expected the unselected distractor row not to remain in Answer Context.
+- Fixture included a selected Product record with comparative_recommendation and an unselected D6-DISTRACTOR-1 with a misleading comparison field. After compaction, Answer retained 3/12 records, including both. Strategy selected only the selected Product.
+- Writer cited Name for selected row and comparative_recommendation for the unselected row. Guard removed unselected evidence and the comparative claim because the selected-row comparison field was not cited; coverage was removed, quality_comparison became unresolved, harmless Product-name text and selected-row Name evidence remained; status partial/review_required and disclosure added.
+- Answer/Planning/Writer sizes 15,635 / 8,888 / 7,948; exact telemetry, caps and source accounting passed. Cleanup restored Fixture/Mock/Strategy/Writer exactly to baseline; verifier T-491 retained.
+- Candidate final version e7fc3d55-0a0b-4e8c-89ef-13b2c2a83fa8, inactive, 10 nodes; main 324105a6-55fb-40f4-a1ae-913474dedbbb unchanged/inactive, 70 nodes.
+- Accepted suite **41 groups / 450 assertions PASS_SCOPED**. Backup: backups/bale_crm_2_t491_pass_3726_pre_cleanup_2026-11-01.json. Next T-492.
+
+---
+
 ## Continuation session — T-490 positive Guard control after safe compaction PASS_SCOPED (2026-11-01)
 
 - Current accepted suite advances to **40 groups / 434 assertions PASS_SCOPED**.
