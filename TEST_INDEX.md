@@ -1,3 +1,18 @@
+## Current accepted total — 33 groups / 302 assertions PASS_SCOPED
+
+T-483 contributes 16 unique assertions (Execution **3660**, 16/16). Execution 3658 (13/16) and 3659 (15/16) are excluded; final accepted rerun only is counted.
+
+## T-483 — High-value customer facts and recent paired-turn continuity (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3660**, **16/16 PASS**.
+- Confirmed customer facts and provenance survived: vehicle Peugeot 206, primary need quality comparison, and urban-driving usage pattern.
+- Four explicit preferences survived under pressure: friendly tone, preferred brand Shell, viscosity 5W30, and short/friendly communication style. Sixty low-priority preference noise keys were compacted.
+- Twelve paired conversation turns were reduced to the exact latest five: T483-08…T483-12. Ledger source/included/omitted = **12/5/7**, truncated=true; earlier seven turns were not reintroduced.
+- Answer, Planning and Writer retained identical high-value facts/preferences/recent-turn window. Planning/Writer did not rehydrate low-priority profile/metadata. Guard's answer referenced the known vehicle and prior 5W30 exchange; selected same-row Product comparison evidence remained and Guard passed.
+- Exact serialized sizes: Answer **13,083**, Planning **7,397**, Writer **7,170**; all below caps with exact telemetry.
+- T483 changes carried forward: customer-context propagation into Planning/Writer, recent-turn omission ledger, explicit preference priority and profile-first optional trimming.
+- Executions 3658 (13/16) and 3659 (15/16) excluded; Execution 3660 is the sole accepted evidence.
+- Cleanup read-back: candidate **5a0d8d31-b6d5-4aed-a2c2-a3371139f1d1**, inactive/unpublished, 10 nodes, clean T-474 fixture and original mocks restored; T-483 verifier retained.
+
 ## Current accepted total — 32 groups / 286 assertions PASS_SCOPED
 
 T-482 contributes 15 unique assertions (Execution 3651, 15/15). Final accepted execution only; intermediate failed/partial sizing runs and Execution 3647 (13/15) are excluded.
