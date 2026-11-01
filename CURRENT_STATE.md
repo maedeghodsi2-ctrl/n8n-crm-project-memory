@@ -1,3 +1,15 @@
+## T-488 execution finding — Writer TDZ fixed; Guard reintroduced suppressed booking question (2026-11-01)
+
+- Candidate remained inactive/unpublished, 10 nodes. T-488 candidate version after the Writer Context TDZ fix: **1aaa95ba-c717-439f-94f3-1d998a32d835**. Main remained untouched/inactive at 324105a6-55fb-40f4-a1ae-913474dedbbb.
+- Execution **3707** failed in Build Response Writer Context with a real temporal-dead-zone defect: sourceRowsFor accessed sourceData before its const initialization. Fixed by moving sourceData construction immediately after Planning Context binding; exact read-back confirmed a single declaration before sourceRowsFor.
+- Execution **3708** completed; its existing verifier reported 19/19, but final-output audit found a real post-Writer Guard regression: Writer Context correctly normalized crm_question_decision.ask_now=null and Writer output clarification_required=false, yet Guard appended the raw Planning CRM question “چه تاریخ و ساعتی برای رزرو ترجیح می‌دهید؟” despite required Service retrieval having no retained source row.
+- Root cause from run 3708 data: Planning analyses.crm_questions.ask_now still held the synthetic booking_time question; Writer Context correctly suppressed it. Guard currently reads the raw Planning CRM question directly, bypassing the Writer-approved question gate. Fix: derive Guard's approved question only from Build Response Writer Context.crm_question_decision.ask_now (the already filtered/authorized object), then assert final answer contains no booking-date/time question when that value is null. Keep all other Guard rules intact.
+- T-488 is **NOT ACCEPTED** despite the 19/19 Verifier result. The run is excluded from test totals until the Guard gate is fixed and the full test reruns cleanly. Accepted suite remains **37 groups / 380 assertions PASS_SCOPED** through T-487.
+- n8n MCP temporarily returned RATE_LIMITED during read-only inspection after the finding. No further n8n writes/executions were issued after the rate-limit response. Resume read-only recovery, snapshot the latest live candidate, apply the narrow Guard + verifier fix, rerun T-488, then clean the fixture.
+- Backup before the T-488 run: backups/bale_crm_2_t488_writer_context_pre_execution_2026-11-01.json.
+
+---
+
 ## Latest verified checkpoint — T-486/T-487 integrated context regressions PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **37 groups / 380 assertions PASS_SCOPED** (35/343 through T-485 + T-486 21/21 + T-487 16/16).
