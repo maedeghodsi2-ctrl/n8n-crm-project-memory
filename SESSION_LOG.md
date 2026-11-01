@@ -1,3 +1,15 @@
+## Continuation session — T-481 retained evidence identity and provenance (PASS_SCOPED; 2026-11-01)
+
+- Candidate execution **3634**, 16/16 PASS. Initial 3632, 14/16, excluded because it grouped selected and distractor IDs in one evidence object; the Guard intentionally rejects grouped multi-ID quality evidence. The corrected test emitted two separate evidence objects.
+- 12 Product source rows compacted to 1 selected row. Selected ID T481-SELECTED-P1 and provenance (Bale_CRM_Test/product/PRD-081/comparative_recommendation, timestamp and nested Evidence_Provenance) survived Answer, Planning and Writer.
+- Same-name distractor T481-DISTRACTOR-SAME-NAME had conflicting comparison. Guard retained selected ID/field, removed distractor ID with unselected_evidence_record_removed, kept selected claim and coverage, and avoided cross-row joins.
+- Answer remained partial / review_required because 11 of 12 rows were omitted; selected-row evidence itself remained valid.
+- Cleanup restored clean T-480 fixture/mocks; candidate final read-back 942c34b7-3a57-411e-9427-80e07adda666, inactive, 10 nodes. T-481 verifier retained; main untouched.
+- Suite now **31 groups / 271 assertions PASS_SCOPED**. Next T-482 global schema/rules preservation.
+- Backups: backups/bale_crm_2_t481_pre_provenance_identity_2026-11-01.json; backups/bale_crm_2_t481_separate_evidence_pre_rerun_2026-11-01.json; backups/bale_crm_2_t481_pass_3634_pre_cleanup_2026-11-01.json.
+
+---
+
 ## Continuation session — T-480 retrieval error preserved under budget pressure (PASS_SCOPED; 2026-11-01)
 
 - Candidate execution **3624**, 15/15 PASS. Synthetic Product required retrieval error QDRANT_TIMEOUT coexists with optional Service success.
