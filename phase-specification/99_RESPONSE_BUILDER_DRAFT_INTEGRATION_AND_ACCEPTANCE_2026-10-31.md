@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-31  
 **Main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`  
-**Latest main draft version:** `7de0af93-5317-4be0-8514-aaa123cdb14b`
+**Latest main draft version after T-461:** `cd541957-83c8-48c2-a325-30aab54f1e02` (inactive/unpublished; 70 nodes / 78 edges)
 
 ## Owner scope boundary
 
@@ -62,6 +62,14 @@ T-441 reuses the current main `Build Answer Context`, `Build Response Planning C
 - Guard length: 88,506; exact match with T-435 accepted candidate; no outgoing connection.
 - Main workflow was **not executed**. No fresh live Google Sheets read, HTTP/Product/Service/CRM child execution, Qdrant operation, real customer message, sender, CRM write, or storage write occurred.
 
+## Latest scoped Guard regression update — T-453–T-464 (2026-10-31)
+
+- T-453 ambiguity clarification 6/6; T-454 unapproved/deferred CRM question 7/7; T-455 open-complaint sales suppression 7/7; T-456 greeting-only 7/7.
+- T-457–T-460 are preserved exploratory failures/partial results. They exposed unselected-row evidence leakage, Persian comparative wording detection, and stale `covered_requests` after claim removal.
+- T-461 negative control and coverage reconciliation 5/5; T-462 explicit selected-row comparison positive control 5/5; T-463 unrequested comparison suppression 6/6; T-464 final Guard selected-row positive control 5/5.
+- Final main Guard is 91,638 chars, byte-for-byte equal to isolated T-464 candidate Guard; main read-back version `cd541957-83c8-48c2-a325-30aab54f1e02`, inactive/unpublished, 70 nodes / 78 edges. Pre-T-461 Guard backup: `backups/bale_crm_2_response_guard_pre_T461_selected_comparative_coverage_2026-10-31.js`.
+- See [Spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md) and [Test Index](TEST_INDEX.md).
+
 ## Remaining response-system blockers / boundaries — do not hide these
 
 1. **Live config verification:** T-438/T-439 use synthetic fixtures and the archived A001 row / previously audited 20-column schema. No fresh Google Sheets read proved the current active row count, duplicate status, or current physical values. The Google Sheets node still fetches the config sheet before the strict adapter filters by trusted Business_ID. Do not describe live sheet state as freshly verified.
@@ -70,7 +78,7 @@ T-441 reuses the current main `Build Answer Context`, `Build Response Planning C
 4. **Caller / provider transport:** the Execute Workflow Trigger boundary now exists, and T-428 passed a synthetic parent/child stub boundary. Actual parent integration to this main workflow and native Product/Service provider network timeouts are still not proved (R-276 PARTIAL). Do not run live child gateway calls to force a pass.
 5. **Additional domains:** R-278 remains BLOCKED for any extra domain requiring a non-Product/Service source adapter. The responder can only claim domains with configured and approved source adapters. No generic extra-domain adapter was created.
 6. **Gate 10:** the specific mixed Product Price + missing currency + Service field intersection has now passed negative (T-436) and integrated positive (T-441) controls; explicit Service Price also passed (T-437). This is scoped evidence, not every Cartesian combination. Booking action/capability remains unsupported and must not be claimed (A4 not authorized).
-7. **Whole-model performance and integrated real-LLM suite:** D2/D4/D5/D6 and the wider D1/D3/D7/D8 measures remain incomplete; T-441 intentionally mocks agent outputs and does not prove a full Groq/provider execution. Rerun only targeted remaining response gates; do not claim production performance or full F1–F6 completion.
+7. **Whole-model performance and integrated real-LLM suite:** D1–D8 are not fully closed. T-444–T-464 add deterministic context, error contract, claim-safety and ambiguity evidence; they still do not prove provider token counts, native Groq rate/quota behavior, semantic relevance quality, live history retention or same-input optimized-vs-baseline latency. T-443 remained blocked before an Execution ID. Do not claim production performance or full F1–F6 completion.
 
 ## Release decision
 
