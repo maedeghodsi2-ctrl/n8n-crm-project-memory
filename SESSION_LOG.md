@@ -1,3 +1,16 @@
+## Continuation session — T-483 customer facts and recent-turn preservation PASS_SCOPED (2026-11-01)
+
+- Candidate-only synthetic test, accepted Execution **3660**, **16/16 PASS**. Execution 3658 (13/16) and 3659 (15/16) excluded.
+- Answer retained confirmed vehicle Peugeot 206, primary quality-comparison need and urban-driving usage pattern with source/certainty. Four explicit preferences survived: friendly tone, Shell, 5W30 and short/friendly responses; low-priority preference noise compacted.
+- Twelve paired turns reduced to latest five T483-08…12 with source/included/omitted 12/5/7 and truncation flag. Older seven turns were absent.
+- Planning and Writer carry the same structured customer facts/preferences/recent-turn context. Optional profile/metadata branches were dropped rather than displacing facts. Guard used the known vehicle and prior 5W30 conversation while preserving selected same-row Product comparison; Guard passed.
+- Exact sizes: Answer 13,083; Planning 7,397; Writer 7,170. Exact serialized-size telemetry confirmed.
+- Fixed optional branch order so profile deletion happens before lower-impact business metadata; the explicit profile omission diagnostic passed.
+- Cleanup read-back candidate version 5a0d8d31-b6d5-4aed-a2c2-a3371139f1d1, inactive/unpublished, 10 nodes; clean T-474 fixture and original mocks restored; T483 verifier and context propagation retained. Main unchanged/inactive.
+- Accepted suite now **33 groups / 302 assertions PASS_SCOPED**. Next T-484 omission-diagnostic integrity.
+
+---
+
 ## Continuation session — T-482 global schema/rules preservation PASS_SCOPED (2026-11-01)
 
 - Candidate-only synthetic run, Execution **3651**, **15/15 PASS**. Intermediate runs 3635/3637/3643/3645/3646 failed at protected hard budget, and 3647 was 13/15; all excluded.
