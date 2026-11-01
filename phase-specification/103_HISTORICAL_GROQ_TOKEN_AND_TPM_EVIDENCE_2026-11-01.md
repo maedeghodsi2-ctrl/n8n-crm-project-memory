@@ -33,13 +33,32 @@ Source record: `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-
 - The accepted calls reported 603, 894, 640 and 869 total tokens, respectively. The five-turn window correctly resolved a reference when the comparison remained inside the window; when the comparison was outside the window, the model asked for clarification rather than guessing.
 - Prior 128/256-token attempts were truncated and excluded. The accepted run used a 512-token output cap.
 
+## Current main model-node configuration audit (2026-11-01)
+
+The n8n node type schema for `@n8n/n8n-nodes-langchain.lmChatGroq` v1 declares `options.maxTokensToSample` with a default of **4,096**. Read-only inspection of the six model subnodes attached to the current main response agents found:
+
+| Agent | Explicit maxTokensToSample |
+|---|---:|
+| Customer State | 768 |
+| CRM Questions | not set; node schema default 4,096 |
+| Product Evidence | not set; node schema default 4,096 |
+| Service Evidence | not set; node schema default 4,096 |
+| Response Strategy | not set; node schema default 4,096 |
+| Response Writer | not set; node schema default 4,096 |
+
+The six agent nodes have no explicit node-level `retryOnFail`, `maxTries`, `waitBetweenTries`, or `onError` settings configured in their current read-back. This is not proof that no platform-level retry exists, but the graph has no explicit bounded rate-limit retry/backoff policy to verify. Four initial analysis agents feed a merge, followed by Strategy and Writer.
+
+**Implication:** D2/D7 cannot be closed by historical token counts alone. Five output caps still rely on a 4,096 default, while only Customer State uses the historically evaluated 768 cap. Do not change caps blindly: T-389 showed a 512 completion cap truncates outputs, and no role-specific completion-length distribution exists for the other five current agents. The next authorized implementation decision must define per-role output caps and TPM/concurrency policy, then validate them on an approved isolated provider path. T-443's host block remains binding; do not bypass it.
+
+---
+
 ## What this changes in the acceptance matrix
 
 - **D1 provider token measurement → PARTIAL, not OPEN.** Historical provider-reported usage exists for real Groq calls. Current main-agent prompt serialization/usage is not measured.
-- **D2 numeric context/output budget → PARTIAL.** Historical input/output sizes and truncation at 512 completion tokens are known. No owner-approved per-agent production budget, total chain budget, or output reserve is established.
+- **D2 numeric context/output budget → PARTIAL.** Historical input/output sizes and truncation at 512 completion tokens are known. Current main has only Customer State explicitly capped at 768; other five model nodes use the node schema's 4,096 default. No owner-approved per-agent/whole-chain budget or output reserve exists.
 - **D3/D4 semantic relevance and old-turn handling → PARTIAL.** T-389/T-390 provide actual behavior evidence for stale summaries, 5-vs-10 windows and safe clarification, but do not validate the current main six-agent prompt chain.
 - **D5 provenance/use → PARTIAL.** T-389 shows selected confirmed facts/preferences can appear in an actual Analyst output; current main prompt behavior and persisted history are not proven.
-- **D7 native Groq rate/quota behavior → PARTIAL, not OPEN.** A real TPM limit event is recorded and a remaining case succeeded in a separate execution. There is no proof of an in-flow graceful response, bounded retry/backoff, or current-main handling.
+- **D7 native Groq rate/quota behavior → PARTIAL, not OPEN.** A real TPM limit event is recorded and a remaining case succeeded in a separate execution. The current six model nodes have no explicit retry/backoff/error settings; graceful current-main failure handling is not proven.
 - **D8 baseline/optimized comparison → PARTIAL.** Historical prompt-token comparisons exist, but this is not a same-input current-main before/after benchmark and has no cost/latency parity analysis.
 
 ## Current Groq documentation cross-check (accessed 2026-11-01)
