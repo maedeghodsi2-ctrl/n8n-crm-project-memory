@@ -1,3 +1,13 @@
+## Immediate next action — T-488 Writer Context integrated regression (2026-11-01)
+
+- Accepted suite: **37 groups / 380 assertions PASS_SCOPED**. T-486 Execution 3695 (21/21) and T-487 Execution 3702 (16/16) are accepted.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **39bbf138-3a5a-4073-9388-7bebbca4c3e7**, inactive/unpublished, 10 nodes; clean T-486 fixture/mocks restored, T-487 requested-domain analysis gate in Build Response Planning Context and T-487 verifier retained.
+- Main bale_crm 2 remains unchanged: version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; Response Guard disconnected.
+- T-488 only: verify the Writer projection/strategy merge receives only approved source evidence and current customer/request context, maintains exact selected row IDs/fields and source provenance, respects required/optional retrieval status and question authorization, and cannot reintroduce omitted/unrequested evidence. Exercise mocked Writer output plus the actual final Guard on the isolated candidate. Predeclare assertions before execution; use only final passing run for counts.
+- No main execution, no live provider, no sender or external I/O. T-500 is illustrative, not mandatory; stop sooner if deterministic acceptance is complete.
+
+---
+
 ## Immediate next action — T-486 Answer Context integrated regression (2026-11-01)
 
 - Current accepted suite: **35 groups / 343 assertions PASS_SCOPED**. T-485 Execution **3690**, 27/27 PASS. Execution 3688 was the pre-fix static-reserve fail-closed discovery; 3689 excluded because synthetic pressure did not reach Planning/Writer. The final accepted run covers all three stages.
