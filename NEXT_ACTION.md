@@ -1,3 +1,13 @@
+## Immediate next action — T-486 Answer Context integrated regression (2026-11-01)
+
+- Current accepted suite: **35 groups / 343 assertions PASS_SCOPED**. T-485 Execution **3690**, 27/27 PASS. Execution 3688 was the pre-fix static-reserve fail-closed discovery; 3689 excluded because synthetic pressure did not reach Planning/Writer. The final accepted run covers all three stages.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **b198334b-a64e-438e-8f3c-bb651e747e31**, inactive/unpublished, 10 nodes; clean T-474 fixture restored, T-485 pressure injections removed, T-485 verifier retained. All three context nodes retain dynamic full-report preflight and exact serialized-size checks.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes, Guard disconnected.
+- T-486 only: rerun fixed critical Answer Context behaviors under current D6 and diagnostic helpers—requested-domain scoping, essential request/facts, exact source/provenance, required/optional domain semantics, bounded recent paired turns, omission diagnostics and Guard downstream consistency. Candidate synthetic no-I/O only; do not rerun/recount earlier accepted IDs.
+- T-500 is an illustrative planning horizon, not a required test count. Stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Immediate next action — T-485 final serialized-size accounting after diagnostics (2026-11-01)
 
 - Current accepted suite: **34 groups / 316 assertions PASS_SCOPED**. T-484 Execution 3687, 14/14. Execution 3686 (13/14) excluded due synthetic test marker ordering and corrected before the accepted run.
