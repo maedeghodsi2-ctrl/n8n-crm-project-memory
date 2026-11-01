@@ -1,3 +1,12 @@
+## Acceptance evidence correction — historical Groq calls and rate-limit event (2026-11-01)
+
+- Found archived actual Groq runs T-389/T-390 (2026-10-20): provider-reported prompt/completion counts for GPT-OSS-120B; an 8,000-TPM limit event on T-389 Execution 3011 after four successful subcalls; the remaining case was completed in separate Execution 3012.
+- Correct gate classification: D1 PARTIAL (old real usage counters; current main prompts unmeasured); D2 PARTIAL (old caps/measurements, no approved production chain budget); D3/D4/D5 PARTIAL; D6 OPEN (oversized T-465 context); D7 PARTIAL (native TPM event observed, but current workflow error handling/backoff unproven); D8 PARTIAL (historical token comparison, no current same-input cost/latency benchmark).
+- Exact evidence and current provider doc references: [Spec 103](phase-specification/103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md). Do not equate a historical 8K TPM plan ceiling with the user's current account limit; Groq directs users to account Limits for exact values.
+- Continue synthetic-only context safeguards and final read-only matrix reconciliation. Do not bypass T-443 host block, run main, activate/publish, or start extraction/persistence/Product Indexer/Phase 2.
+
+---
+
 ## Latest response-only checkpoint — T-466–T-470 and context scoping integrated (2026-11-01)
 
 - Accepted suite: **21 test groups / 157 assertions PASS_SCOPED** (16/120 prior + T-466–T-470 37/37). T-465 is a separate stress diagnostic, excluded from the accepted count; T-464 Execution 3564 is a rerun, not a new group.
