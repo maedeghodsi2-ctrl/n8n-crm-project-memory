@@ -81,6 +81,16 @@ The historical 429 described a 5.94-second retry delay. The n8n setting's maximu
 
 ---
 
+## T-471 — bounded retry timing characterization (2026-11-01)
+
+- Before the probe, the isolated T-464 candidate fixture/verifier were read-back matched to the GitHub backup and the workflow was confirmed inactive/unpublished.
+- `Verify F1 F4 Assertions` was temporarily configured to throw a deterministic error with `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`.
+- Execution 3565 ended with the intentional error after **10,053 ms**. This duration is consistent with two 5-second retry waits, but n8n exposed one final runData record only; an exact three-attempt count cannot be asserted. Result: **PARTIAL generic Code-node retry timing characterization**, not proof of Agent/Groq retries.
+- Cleanup restored exact T-464 fixture/verifier source. Candidate read-back: version `cff49437-fa1a-426b-b7ec-db1a6a1b1174`, inactive/unpublished, 10 Code-only nodes. Its verifier uses retry disabled and default-equivalent settings. T-464 Execution 3566 then passed 5/5.
+- Current main version `324105a6-55fb-40f4-a1ae-913474dedbbb` retains the six Agent retry settings described above. No main workflow or live Groq call was run. D7 remains PARTIAL.
+
+---
+
 ## Remaining boundary
 
 T-443 attempted to run the current main agent prompts through the isolated harness but was blocked by the host safety check before an Execution ID. Do not route around that block. The historical T-389/T-390 executions do not substitute for a fresh current-prompt run, and no main workflow run, activation or publication is authorized.
