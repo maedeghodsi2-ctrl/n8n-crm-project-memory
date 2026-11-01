@@ -1,3 +1,14 @@
+## Progress checkpoint — T-487 complete (2026-11-01)
+
+- Current accepted suite: **37 groups / 380 assertions PASS_SCOPED**.
+- T-486 Execution 3695: 21/21 PASS. Exact selected Product provenance, schema/global rules, high-value customer facts/preferences and latest five paired turns survived Answer/Planning/Writer; Guard passed.
+- T-487 Execution 3702: 16/16 PASS. Unrequested Service/CRM data and adversarial Service agent output were gated from Planning while Product-only source/coverage/global schema reached Strategy; Writer/Guard kept exact Product evidence.
+- T-487 excluded attempts: 3699 (test-patch temporal-dead-zone), 3700 (fixture Product source count mismatch), 3701 (two verifier expectation errors). Only 3702 is accepted.
+- Candidate cleanup read-back 39bbf138-3a5a-4073-9388-7bebbca4c3e7, inactive/unpublished, 10 nodes; clean fixture/mocks restored, Planning gate and T-487 verifier retained. Main unchanged, inactive, 70 nodes.
+- Next: T-488 Writer Context integrated regression. T-500 remains an illustrative horizon only; stop earlier when acceptance completes.
+
+---
+
 ## Progress checkpoint — T-485 complete (2026-11-01)
 
 - Current accepted suite: **35 groups / 343 assertions PASS_SCOPED**.
