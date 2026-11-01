@@ -1,3 +1,5 @@
+**Current accepted total: 25 groups / 187 assertions PASS_SCOPED** (23/171 through T-473, plus T-474 10/10 and T-475 6/6 negative-control assertions). T-475's n8n execution status `error` is the intended fail-closed outcome, not a failed acceptance test. See [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
+
 ## T-474 — Record-array degradation and source-ledger reconciliation (PASS_SCOPED; 2026-11-01)
 - Candidate JLpDY9SJyhTOibIa, final accepted Execution **3579**, **10/10 assertions PASS**.
 - Initial Execution 3578 returned 7/8 and is excluded. It exposed that Planning source_record_count was recalculated from already trimmed rows (1 instead of original 12) and that the verifier incorrectly expected Guard status passed instead of the correct review_required. Fixed source-count propagation and verifier expectation; no Guard weakening.
