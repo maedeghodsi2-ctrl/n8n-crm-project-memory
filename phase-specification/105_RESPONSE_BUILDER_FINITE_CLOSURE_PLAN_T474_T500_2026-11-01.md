@@ -1,3 +1,13 @@
+## Progress checkpoint — T-480 complete (2026-11-01)
+
+- Current accepted suite: **30 groups / 255 assertions PASS_SCOPED**.
+- T-480 Execution 3624, 15/15 PASS. Required Product QDRANT_TIMEOUT identity/provenance/retry metadata survived Answer/Planning/Writer under 509 optional key/branch omissions; optional Service remained separately successful.
+- Fixed real projection omissions in Answer and Planning for domain/search errors and top-level issue metadata. Guard kept the product request unresolved and distinguished error from no-match.
+- Candidate cleanup read-back 1f7e0a4a-1f6f-41f3-b17f-80bc0da15986, inactive, 10 nodes; main unchanged.
+- Next T-481 evidence identity/provenance survival. T-500 remains an illustrative planning horizon only.
+
+---
+
 ## Progress checkpoint — T-479 complete (2026-11-01)
 
 - Current accepted suite: **29 groups / 240 assertions PASS_SCOPED**.
