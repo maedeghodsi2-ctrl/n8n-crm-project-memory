@@ -1,3 +1,13 @@
+## T-474 — Record-array degradation and source-ledger reconciliation (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, final accepted Execution **3579**, **10/10 assertions PASS**.
+- Initial Execution 3578 returned 7/8 and is excluded. It exposed that Planning source_record_count was recalculated from already trimmed rows (1 instead of original 12) and that the verifier incorrectly expected Guard status passed instead of the correct review_required. Fixed source-count propagation and verifier expectation; no Guard weakening.
+- Final run proved Answer, Planning and Writer each preserve Product source ledger result/source=12, included=1, omitted=11, truncated=true, domain/retrieval partial, required retrieval incomplete; sizes 12,731 / 4,586 / 4,586 chars against caps 17K / 12K / 12K. Selected source ID and exact comparative field survived. Guard downgraded to partial / review_required and disclosed incomplete retrieval.
+
+## T-475 — Protected-context overflow fails closed before Agent (PASS_SCOPED negative control; 2026-11-01)
+- Candidate Execution **3580** ended with n8n execution status error by design. 6/6 inspection assertions PASS.
+- Protected current message of 25,000 repeated characters caused Context budget fail-closed at Answer Context with actual serialized size **35,939** vs hard limit **17,000**. lastNodeExecuted=Build Answer Context; only Build Synthetic Retrieval Fixture and Build Answer Context executed. Mock Structured Agent Analyses, Planning, Strategy, Writer, Guard and verifier were not run.
+- Synthetic Code-only candidate only; no provider, external I/O, main workflow execution or publication. Afterward fixture was restored exactly from the T-474 pre-T475 snapshot and read back in candidate version 1d25fac7-9c3e-4487-b698-17fdbdc03b9c, inactive/unpublished, 10 nodes.
+
 ## Finite closure plan: T-474 through T-500 — PLANNED, NOT EXECUTED
 
 - Planning horizon: approximately **T-500**, not a mandatory test count. Stop earlier if acceptance is met; if blocked around that point, report remaining blockers before adding scope. The finite test register and pass conditions are in [Spec 105](phase-specification/105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
