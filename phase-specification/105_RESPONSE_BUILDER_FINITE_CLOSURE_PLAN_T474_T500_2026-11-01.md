@@ -1,12 +1,21 @@
 # Response Builder — finite closure plan T-474 through T-500
 
+## Progress checkpoint — T-474 and T-475 complete (2026-11-01)
+
+- Accepted suite: **25 groups / 187 assertions PASS_SCOPED**.
+- T-474 Execution 3579, 10/10 PASS; T-475 Execution 3580, 6/6 PASS as an intentional expected-failure negative control. Preliminary T-474 Execution 3578 is excluded.
+- n8n access recovered for generic tag listing and live reads of both candidate and main. Candidate cleanup read-back: 1d25fac7-9c3e-4487-b698-17fdbdc03b9c, inactive/unpublished, 10 nodes. Main remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive, 70 nodes, untouched.
+- Next is T-476 exact cap-boundary control. T-500 remains illustrative only; stop earlier when acceptance criteria are met.
+
+---
+
 **Plan date:** 2026-11-01  
 **Planning horizon:** T-500 is an illustrative upper planning horizon, not a mandatory test count or promise that 27 groups will all be needed.  
 **Scope:** Complete the deterministic Response Builder / پاسخگو work only. No extraction, Customer_State persistence, CRM data writes, Product Indexer, or Phase 2.
 
 ## 1. Fixed endpoint and stop rule
 
-The current accepted synthetic deterministic suite is **23 groups / 171 assertions PASS_SCOPED** through T-473. T-474 and T-475 are the two immediate unfinished D6 controls. This plan maps a bounded, provisional route from **T-474 through approximately T-500** (27 possible numbered groups). Stop earlier as soon as the predefined acceptance criteria are satisfied. T-500 is a review/closure checkpoint, not a requirement to invent or execute every numbered group.
+At this plan's creation, the accepted suite was 23/171 through T-473. T-474 and T-475 have since been accepted; the current suite is **25 groups / 187 assertions PASS_SCOPED**. This plan maps a bounded, provisional route from **T-474 through approximately T-500** (27 possible numbered groups). Stop earlier as soon as the predefined acceptance criteria are satisfied. T-500 is a review/closure checkpoint, not a requirement to invent or execute every numbered group.
 
 - Do not append exploratory tests just because a new idea occurs. At the T-500 planning checkpoint, reconcile remaining evidence and blockers; any genuinely necessary additional work must be explicitly justified and agreed with the owner rather than silently extending the series.
 - A failing test is a defect in its existing test group, not permission to extend the series. Fix the defect, rerun that same group, and count only its final accepted result once.
@@ -71,14 +80,12 @@ These known release blockers must be visible in the final T-500 report, not turn
 
 ## 5. Current immediate blocker and next action
 
-On 2026-11-01 the candidate was last successfully read at version `3e939650-972a-4aa6-87a4-f28c9583a9db`, inactive/unpublished, 10 nodes. T-474 fixture and verifier were present, but the ledger helper still referenced the original input rather than the compacted output. A pre-fix snapshot was saved at:
+Historical pre-recovery note: the candidate was once read at version `3e939650-972a-4aa6-87a4-f28c9583a9db` with an incorrect ledger helper. The pre-fix snapshot was saved at:
 
 `backups/bale_crm_2_t474_current_candidate_pre_ledger_fix_2026-11-01.json`
 
-The later patch request had ambiguous completion. The corrected `markDomain(out)` behavior was independently simulated for all three contexts and produced accurate ledgers (Answer 12→3; Planning/Writer 12→1) and protected-overflow fail-closed behavior. Those checks are **offline-only, not accepted n8n executions**.
-
-Most recent access attempts in this continuation returned `UNAVAILABLE / Connection failed` for the candidate and main workflow. The next executable step is read-only candidate recovery, verify current version/helper, then continue T-474. Do not replay the timed-out patch blindly.
+That earlier ambiguous patch was later read back and corrected. Live n8n T-474/T-475 runs are now accepted as recorded in [Spec 104](104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md). The next executable step is T-476, not a replay of earlier T-474/T-475 changes.
 
 ## 6. Counting rule
 
-Current accepted baseline entering this plan: **23 groups / 171 assertions PASS_SCOPED**. Planned additions are at most 27 unique groups (T-474…T-500); the final number of assertions will be the sum of the actual predeclared assertions in groups that pass. No expected total is fabricated in advance. Offline simulations, exploratory failures, setup/cleanup checks and reruns do not inflate the accepted count.
+Accepted baseline when this plan was created: 23/171; current accepted suite after T-474/T-475: **25 groups / 187 assertions PASS_SCOPED**. Planned additions are at most 27 unique groups (T-474…T-500); the final number of assertions will be the sum of the actual predeclared assertions in groups that pass. No expected total is fabricated in advance. Offline simulations, exploratory failures, setup/cleanup checks and reruns do not inflate the accepted count.
