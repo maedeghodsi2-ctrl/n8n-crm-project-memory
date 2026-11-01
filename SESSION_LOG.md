@@ -1,3 +1,15 @@
+## Continuation session — T-484 omission diagnostic integrity PASS_SCOPED (2026-11-01)
+
+- Candidate-only synthetic run. Execution **3687**, **14/14 PASS**. Execution 3686 (13/14) excluded because test_only marker was overwritten by subsequent metadata fixture assignment; corrected order and rerun passed.
+- Added explicit path/reason/count/count_unit to all omission diagnostics. Omission types distinguish keys, characters, array items, optional branches and records. omission_count now reports normalized unique diagnostic entries; omitted_by_unit reports separate totals; full diagnostic entries are returned without the old 24-entry slice.
+- Fixed mirrored record double counting in Answer/Planning/Writer: trim mirrored paths first, then update domain ledger once from source totals and actual retained rows. Logical omitted_by_unit.records deduplicates the two mirror paths.
+- T-484 mirror case: knowledge and source_data copies each 12→1, each path reports 11 rows removed, while logical omitted_by_unit.records is 11 (not 22); Knowledge/source_data/retrieval counts reconcile 12/1/11.
+- Key caps, optional branch removals and no-false-diagnostic checks all passed. Exact output sizes Answer/Planning/Writer 9,435 / 7,660 / 7,660; telemetry exact.
+- Cleanup final read-back candidate 2d0ef436-7f7b-484e-819c-1253a65860cf, inactive, 10 nodes, clean T-474 fixture restored, test-only mirror injection removed. Main remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive, 70 nodes, untouched.
+- Accepted suite **34 groups / 316 assertions PASS_SCOPED**. Backup paths: backups/bale_crm_2_t484_pre_omission_diagnostic_integrity_2026-11-01.json; backups/bale_crm_2_t484_pass_3687_pre_cleanup_2026-11-01.json. Next T-485.
+
+---
+
 ## Continuation session — T-483 customer facts and recent-turn preservation PASS_SCOPED (2026-11-01)
 
 - Candidate-only synthetic test, accepted Execution **3660**, **16/16 PASS**. Execution 3658 (13/16) and 3659 (15/16) excluded.
