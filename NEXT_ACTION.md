@@ -6,7 +6,7 @@
 - T-455 open complaint suppresses sales intensity; 7/7.
 - T-456 greeting-only safe response; 7/7.
 - T-461/T-463 ensure removed comparative claims are removed from coverage (and are not added to unresolved when unrequested); T-462/T-464 prove a properly cited comparison on exactly one Strategy-selected row remains valid.
-- Detailed execution/version record: [Test Index](TEST_INDEX.md); regression spec [100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+- Detailed execution/version record: [Test Index](TEST_INDEX.md); regression specs [100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md) and [101 — Final Acceptance Matrix](phase-specification/101_RESPONSE_BUILDER_FINAL_ACCEPTANCE_MATRIX_2026-11-01.md).
 
 ### Main `bale_crm 2` post-T-461 Guard integration
 - Last confirmed read-back: main ID `5JoiNHqrA5YFLnYS`, version `cd541957-83c8-48c2-a325-30aab54f1e02`, `active=false`, `activeVersionId=null`, 70 nodes / 78 connection edges.
