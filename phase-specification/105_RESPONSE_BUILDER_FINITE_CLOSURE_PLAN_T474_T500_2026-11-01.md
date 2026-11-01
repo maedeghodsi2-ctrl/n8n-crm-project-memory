@@ -1,3 +1,13 @@
+## Progress checkpoint — T-481 complete (2026-11-01)
+
+- Current accepted suite: **31 groups / 271 assertions PASS_SCOPED**.
+- T-481 Execution 3634, 16/16 PASS. Selected Product ID and exact row provenance survived all three contexts after 12→1 record compaction. Same-name conflicting distractor was removed by Guard; final evidence kept only selected row/field and answer kept the supported claim.
+- Initial 3632 (14/16) excluded because it grouped selected/distractor IDs inside one evidence object; separate entries tested Guard's selective removal correctly.
+- Candidate cleanup read-back 942c34b7-3a57-411e-9427-80e07adda666, inactive, 10 nodes; main unchanged.
+- Next T-482: global schema/rules preservation under compaction. T-500 remains illustrative only.
+
+---
+
 ## Progress checkpoint — T-480 complete (2026-11-01)
 
 - Current accepted suite: **30 groups / 255 assertions PASS_SCOPED**.
