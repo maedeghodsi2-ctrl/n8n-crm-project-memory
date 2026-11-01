@@ -1,3 +1,13 @@
+## Immediate next action — T-480 retrieval-error preservation under budget pressure (2026-11-01)
+
+- Current accepted suite: **29 groups / 240 assertions PASS_SCOPED**. T-479 Execution 3618, 13/13.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version 4c6ee36a-e459-4eca-9380-6bac33fe0f8c, inactive/unpublished, 10 nodes; clean fixture, mock analyses, Strategy and Writer restored; T-479 verifier/Guard code retained.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+- Next T-480 only: apply synthetic oversized optional metadata and a real source error/failure status to one requested domain. Verify context compaction never rewrites error/timeout to no-match or successful partial; the error code/provenance survives Answer/Planning/Writer, while another domain's success remains separate. Guard must not invent unavailable facts.
+- T-500 is only an illustrative horizon; stop earlier if deterministic acceptance completes.
+
+---
+
 ## Immediate next action — T-479 Guard handling of partial/degraded required retrieval (2026-11-01)
 
 - Current accepted suite: **28 groups / 227 assertions PASS_SCOPED**. T-478 Execution 3600, 13/13. Execution 3599 excluded: combined input exceeded the Answer cap before the ledger verifier.
