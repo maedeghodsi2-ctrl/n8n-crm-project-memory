@@ -3964,3 +3964,12 @@ Product Indexer review:
 - Historical inventories disagree: older 15-tab snapshot; first 2026-10-23 audit 33 tabs; later correction 35 tabs (6 original + 13 V2 + 9 scenario TEST + 5 Adapter V1 + 2 report tabs). Current inventory needs a fresh one-pass Gemini read-only report.
 - Created `GEMINI_READ_ONLY_SHEET_INVENTORY_AUDIT_2026-10-29.md` containing strict no-create/no-edit/no-delete instructions, protected original tabs, required dimensions/header/duplicate report, and candidate classifications. Use it in the user's existing Gemini session and return the report in chat; do not write audit results into a new Sheet.
 - Until that result and n8n reference cross-check are available, protect `CRM_Final`, `Customer_State`, `product`, `Services`, `Business_Config_Master`, `Business Profile`; keep all V2/TEST/Adapter/report tabs unmodified. Candidate/archive/delete classification is a later owner decision.
+
+
+## Continuation session — T-472 synthetic fail-closed routing PASS_SCOPED (2026-11-01)
+
+- On isolated candidate JLpDY9SJyhTOibIa, staged a deterministic error in Verify F1 F4 Assertions with retryOnFail=true, maxTries=3, waitBetweenTries=5000 and onError=stopWorkflow; connected a synthetic downstream sentinel.
+- Execution 3567 ended in error after 10,020 ms. 3/3 assertions passed: the intentional verifier error surfaced, lastNodeExecuted was the verifier, and the downstream sentinel did not execute. Single final runData means exact retry attempt count remains unproven; this does not prove LangChain Agent/Groq retry behavior.
+- Cleanup restored exact T-464 verifier JavaScript and pre-test settings, removed sentinel and edge, and read back candidate version 3a78ac97-5676-414c-b9c2-d3ec506372d1: inactive/unpublished, 10 Code-only nodes.
+- Main bale_crm 2 remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes; six bounded Agent retry settings verified; Response Guard terminal. No main/live provider/external I/O.
+- Accepted deterministic suite now 22 groups / 160 assertions PASS_SCOPED. T-471 remains PARTIAL and excluded. D7 remains PARTIAL; next bounded work is synthetic D6 context-size guard/degrade testing. No extraction, CRM persistence, Product Indexer or Phase 2.
