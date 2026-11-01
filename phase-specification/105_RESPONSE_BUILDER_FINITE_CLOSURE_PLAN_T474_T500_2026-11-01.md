@@ -1,3 +1,12 @@
+## Progress checkpoint — T-478 complete (2026-11-01)
+
+- Current accepted suite: **28 groups / 227 assertions PASS_SCOPED**.
+- T-478 Execution 3600: 13/13 PASS. Product and Service both required; separate 12/1/11 and 8/1/7 ledgers preserved in Answer/Planning/Writer. Required retrieval partial; Guard review_required.
+- Initial Execution 3599 excluded because the initial combined fixture exceeded the hard cap before verifier. Cleanup read-back candidate 37fbf683-a1a2-4f2d-96b4-23c2637df19d, inactive, 10 nodes; main untouched.
+- Next T-479: Guard coverage reconciliation with deliberately omitted required evidence. T-500 remains an illustrative horizon only; stop earlier if acceptance completes.
+
+---
+
 ## Progress checkpoint — T-477 complete (2026-11-01)
 
 - Current accepted suite: **27 groups / 214 assertions PASS_SCOPED**.
