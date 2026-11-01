@@ -1,3 +1,13 @@
+## Immediate next action — T-479 Guard handling of partial/degraded required retrieval (2026-11-01)
+
+- Current accepted suite: **28 groups / 227 assertions PASS_SCOPED**. T-478 Execution 3600, 13/13. Execution 3599 excluded: combined input exceeded the Answer cap before the ledger verifier.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version 37fbf683-a1a2-4f2d-96b4-23c2637df19d, inactive/unpublished, 10 nodes; clean T-474 fixture restored; T-478 verifier and exact-size telemetry fixes remain.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+- T-479 should test a Strategy/Writer attempt to cover a requested part using omitted or unavailable evidence. Guard must remove the unsupported claim/evidence, synchronize covered_requests/unresolved_requests and keep answer partial/review_required. Keep the positive Product comparison only if its own selected row and exact field survive.
+- T-500 remains a planning horizon only; stop earlier if acceptance criteria are complete.
+
+---
+
 ## Immediate next action — T-478 multi-domain ledger integrity (2026-11-01)
 
 - Current accepted suite: **27 groups / 214 assertions PASS_SCOPED**. T-477 Execution 3598, 12/12. Execution 3597 (8/12) excluded due initial fixture retaining the prior 12-row Product stress array.
