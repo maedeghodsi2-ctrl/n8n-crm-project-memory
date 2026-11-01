@@ -1,3 +1,16 @@
+## Latest verified checkpoint — T-479 Guard suppression of omitted selected evidence PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **29 groups / 240 assertions PASS_SCOPED** (28/227 through T-478 + T-479, 13/13).
+- T-479 accepted Execution **3618**, 13/13. Preliminary Execution 3614 was 12/13 and excluded because the synthetic test_only marker was overwritten by later metadata stress setup; the fixture was corrected and rerun.
+- The fixture selected `T479-OMITTED-P12` as the last Product record; Answer compaction retained only `T479-DISTRACTOR-0` (12 source / 1 included / 11 omitted). Planning and Writer also lacked the selected record.
+- Mock Strategy and Writer deliberately attempted a complete comparison using the omitted ID. Guard removed the comparative sentence, removed quality_comparison from covered_requests, moved it to unresolved_requests, removed the unsupported evidence ID, retained no fabricated evidence, set answer_status=partial and guard=review_required, and reported unsupported_quality_claim_removed plus evidence_source_record_missing_after_compaction.
+- Cleanup restored exact clean baseline fixture, mock analyses, Response Strategy mock and Response Writer mock. Candidate final version **4c6ee36a-e459-4eca-9380-6bac33fe0f8c**, inactive/unpublished, 10 nodes; T-479 verifier and Guard logic retained. All three exact-size budget helpers remain.
+- Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged; no main executions or external I/O.
+- Backups: backups/bale_crm_2_t479_pre_execution_2026-11-01.json; backups/bale_crm_2_t479_pass_3618_pre_cleanup_2026-11-01.json.
+- Next: T-480 retrieval-error preservation under budget pressure. T-500 remains an illustrative planning horizon only; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Latest verified checkpoint — T-478 multi-domain ledger integrity PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **28 groups / 227 assertions PASS_SCOPED** (27/214 through T-477 + T-478, 13/13).
