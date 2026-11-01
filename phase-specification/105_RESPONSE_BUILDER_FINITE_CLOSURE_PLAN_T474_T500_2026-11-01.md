@@ -1,3 +1,14 @@
+## Progress checkpoint — T-490 complete (2026-11-01)
+
+- Current accepted suite: **40 groups / 434 assertions PASS_SCOPED**.
+- T-490 accepted Execution **3720**, 17/17. Answer compacted 8 optional paths; Planning compacted 5; Writer Context did not compact because no removal was needed and the required content fit. Exact telemetry matched final serialized JSON sizes.
+- Product source ledger remained complete 1/1/0. Exact Product ID, comparative_recommendation and source provenance survived all contexts; Strategy/Writer retained the allowed comparison; Guard returned complete/passed with same-row evidence and no unresolved request.
+- Execution 3719 (16/17) excluded because the initial test wrongly expected Writer Context to compact when it fit. Corrected the assertion; no production logic was changed for this expectation.
+- Candidate cleanup read-back c11f0cbd-2f37-4f3e-9f51-7b5bb1e33060, inactive/unpublished, 10 nodes. Fixture/Mock/Strategy/Writer restored to clean T-486 baseline; T-490 verifier retained. Main remains unchanged/inactive.
+- Next: T-491 comparative-claim negative control after compaction. T-500 remains an illustrative horizon; stop earlier once acceptance criteria are complete.
+
+---
+
 ## Progress checkpoint — T-489 complete (2026-11-01)
 
 - Current accepted suite: **39 groups / 417 assertions PASS_SCOPED**.
