@@ -1,3 +1,13 @@
+## Continuation session — T-489 Guard partial required retrieval PASS_SCOPED (2026-11-01)
+
+- Candidate-only synthetic run. T-489 Execution **3711**, **17/17 PASS**.
+- Fixture Product was required/complete 1/1/0; Service required/partial 1/0/1 with zero retained rows. The mocked Writer deliberately overstated Service availability and marked it covered. Guard removed the service availability sentence, retained Product comparison/evidence, reconciled covered_requests to Product only, preserved Service availability as unresolved, returned partial/review_required and disclosed incomplete Service retrieval. No booking question was reintroduced.
+- Execution 3710 (16/17) excluded: one test_only fixture marker assertion failed; added marker and reran. All behavioral checks had passed in 3710; only corrected final run 3711 is counted.
+- Cleanup candidate version 1dffdc13-ccd3-41f4-90ba-57cd1f98ee4a, inactive, 10 nodes; temporary fixture/mocks/Strategy/Writer Agent restored to clean T-488 baseline. T-489 verifier and T-488 Writer Context/Guard fixes retained. Main unchanged, inactive, 70 nodes.
+- Accepted suite **39 groups / 417 assertions PASS_SCOPED**. Backup: backups/bale_crm_2_t489_pass_3711_pre_cleanup_2026-11-01.json. Next T-490 Guard positive control after safe compaction.
+
+---
+
 ## Continuation session — T-488 Writer Context + final Guard approval gate PASS_SCOPED (2026-11-01)
 
 - T-488 initial Execution **3707** exposed a TDZ in Build Response Writer Context: sourceRowsFor referenced sourceData before initialization. Moved sourceData declaration above dependent helpers.
