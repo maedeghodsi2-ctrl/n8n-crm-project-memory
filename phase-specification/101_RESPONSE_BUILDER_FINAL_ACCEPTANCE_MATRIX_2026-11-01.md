@@ -1,3 +1,8 @@
+## T-489 — Guard handling of partial/degraded required retrieval (PASS_SCOPED; 2026-11-01)
+- Candidate Execution **3711**, **17/17 PASS**. Required Product remains complete 1/1/0; required Service is partial 1/0/1. Writer deliberately overclaimed Service availability and coverage; Guard removed the unsupported statement, retained Product claim/evidence, removed Service availability from coverage, kept it unresolved, returned partial/review_required and disclosed incomplete Service retrieval.
+- Execution 3710 excluded solely for missing test_only fixture marker (16/17); marker fixed, final run 3711 passed. No behavioral test failed.
+- Cleanup read-back candidate 1dffdc13-ccd3-41f4-90ba-57cd1f98ee4a, inactive 10 nodes; main untouched.
+
 ## T-488 — Writer Context and final Guard question authorization (PASS_SCOPED; 2026-11-01)
 - Candidate Execution **3709**, **20/20 PASS**. Writer Context removes unretained Service candidate, selected Service ID and Service section; retains exact Product row, comparison field and provenance. Required Service remains partial with 1/0/1 source/included/omitted.
 - Real TDZ defect fixed: sourceData initialized before sourceRowsFor helper in Writer Context. A second defect fixed: Guard must read authorized CRM ask_now only from Build Response Writer Context.crm_question_decision.ask_now, not raw Planning analyses. This prevents reintroducing a booking date/time question after Writer Context has suppressed it.
