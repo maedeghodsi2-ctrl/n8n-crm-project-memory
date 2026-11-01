@@ -1,3 +1,15 @@
+## Current accepted total — 26 groups / 202 assertions PASS_SCOPED
+
+T-476 adds 15 unique assertions: below-cap positive execution 3587 (14/14), exact-cap execution 3588 (14/14), plus one expected-failure over-cap inspection from execution 3590. Calibration runs 3584–3586 are excluded. Exact serialized-size telemetry is now byte-for-byte character-count accurate in all three context stages.
+
+## T-476 — Below-cap, exact-cap and first-over-cap boundary (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, Manual Trigger + Code-only synthetic fixture. Candidate kept inactive/unpublished.
+- Execution **3587**: **14/14 PASS**; Answer 16,246/17,000; Planning 8,101/12,000; Writer 8,101/12,000.
+- Execution **3588**: **14/14 PASS**; Answer exactly **17,000/17,000**; Planning 8,855/12,000; Writer 8,855/12,000.
+- Execution **3590**: expected error / fail-closed, **1/1 inspection assertion PASS**. The first over-cap protected input produced a 17,001-character final Answer Context and threw “Context budget metadata exceeded hard limit at answer”. Only fixture + Answer Context executed; no downstream mock Agent, Planning, Strategy, Writer, Guard or verifier ran.
+- Fixed exact telemetry in all three context nodes. Previously the field under-reported final JSON size by 4 chars because it was measured before the digits in the field stabilized. The helper now performs a second measurement pass and asserts the reported final serialized size equals JSON.stringify(output).length after diagnostics.
+- Calibration executions 3584–3586 are excluded; only 3587, 3588 and 3590 support accepted assertions. Final cleanup restored the clean T-474 fixture exactly. Candidate version 5181217e-3140-4ddc-86a9-5dedda492de1, inactive, 10 nodes.
+
 **Current accepted total: 25 groups / 187 assertions PASS_SCOPED** (23/171 through T-473, plus T-474 10/10 and T-475 6/6 negative-control assertions). T-475's n8n execution status `error` is the intended fail-closed outcome, not a failed acceptance test. See [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
 
 ## T-474 — Record-array degradation and source-ledger reconciliation (PASS_SCOPED; 2026-11-01)
