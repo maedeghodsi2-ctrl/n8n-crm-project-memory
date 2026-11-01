@@ -8,7 +8,7 @@
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **21 test groups / 157 passing assertions** (prior 16/120 plus T-466–T-470, 37/37):
+The accepted scoped suite currently contains **21 test groups / 157 passing assertions** (prior 16/120 plus T-466–T-470, 37/37). Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -42,14 +42,14 @@ All T-444–T-470 accepted test runs were isolated Manual Trigger + Code-only ca
 
 | Gate | Status | Evidence / remaining work |
 |---|---|---|
-| D1 provider-specific token measurement | OPEN | Character/array caps are not token counts. Need the actual selected provider tokenizer on the exact serialized prompts. |
-| D2 small-context input/output budget | PARTIAL | T-444 verifies small-context projection shape, not an approved numeric input/output token budget or model request accounting. |
-| D3 long-history relevance compaction | PARTIAL | Recent five paired turns are bounded; semantic relevance ranking/compaction with retained current request and key facts is not proven. |
-| D4 irrelevant old-message exclusion | PARTIAL | T-444/T-440 prove turns outside the latest-five window are excluded. Relevance ranking inside the window and actual live prompt use are not proven. |
-| D5 preference/history provenance | PARTIAL | Confirmed facts, explicit preference provenance and purchase-source references survive deterministic projection. Live model use and tenant-safe persisted history are not proven. |
+| D1 provider-specific token measurement | PARTIAL | T-389/T-390 include historical provider-reported prompt/completion token counts from real Groq GPT-OSS-120B calls. Current main six-agent prompt serialization/usage is still unmeasured. See [Spec 103](103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md). |
+| D2 small-context input/output budget | PARTIAL | T-389/T-390 show historical per-call input/output usage and T-389 shows truncation at a 512 completion cap; no owner-approved production per-agent/whole-chain budget or output reserve exists. |
+| D3 long-history relevance compaction | PARTIAL | T-389/T-390 show actual-model behavior for stale summaries and 5-vs-10 turn windows; ten turns did not reliably recover a missing referent. Current main chain's semantic selection/compaction is not proven. |
+| D4 irrelevant old-message exclusion | PARTIAL | T-389/T-390 show safe clarification when the relevant comparison is outside the five-turn window and successful recovery when inside. Relevance ranking within the current main prompts remains unproven. |
+| D5 preference/history provenance | PARTIAL | T-389's real Analyst output retained confirmed vehicle/mileage/usage and explicit quality preference; current main prompt use and tenant-safe persisted history remain unproven. |
 | D6 near-budget reserve/degrade | OPEN | T-465 exposed a 378,873-character stress projection from oversized nested objects. No global serialized-size cap, measured token ceiling, output reserve, or near-limit degrade path is proven. |
-| D7 provider rate/quota failure | OPEN | T-447 is a synthetic retrieval gateway-error contract, not a native Groq rate/quota failure. T-443 live Groq chain was blocked before an Execution ID. No alternate route may bypass that block. |
-| D8 optimized-vs-baseline comparison | OPEN | No same-input live-provider token/latency/cost parity comparison is established. |
+| D7 provider rate/quota failure | PARTIAL | T-389 Execution 3011 hit an actual Groq 8,000-TPM limit after four successful calls; Execution 3012 separately completed the remaining case. This does not prove current-main graceful error handling, bounded retry/backoff or user-safe fallback. T-443 current-main chain remains blocked before an Execution ID; do not bypass. |
+| D8 optimized-vs-baseline comparison | PARTIAL | T-389 measured historical 5-vs-10 prompt-token differences (1,083 vs 1,262 in the candidate full-window case), but this was not a same-input current-main before/after test and included no latency/cost parity analysis. |
 
 ## 3. Group F — integrated answer and release gates
 
@@ -79,7 +79,7 @@ Final post-T-461 main read-back was subsequently advanced by the T-466 context-s
 
 ## 5. Release blockers outside the deterministic Guard suite
 
-- **Native LLM/provider:** T-443 Groq Agent-chain probe blocked before an Execution ID. No provider output exists. Do not bypass the host safety block.
+- **Native LLM/provider:** historical real Groq GPT-OSS-120B outputs and token usage exist in T-389/T-390 (2026-10-20); see [Spec 103](103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md). However, T-443's probe of the current main agent prompts was blocked before an Execution ID. Current-main prompt/usage and production behavior remain unverified. Do not bypass the host safety block.
 - **Native transport/caller:** R-276 remains PARTIAL. Real parent integration and Product/Service child network timeout behavior are not proven. Main graph must not be used as a test harness because it can invoke Sheets and live child gateways.
 - **Additional domains:** R-278 remains BLOCKED until a real additional source/schema is approved. Do not claim arbitrary domain support.
 - **Business Config:** exact-one trusted ID adapter passed synthetic tests; no fresh live Google Sheets audit has verified active-row uniqueness/duplicate state. Current pilot uses deployment-scoped A001.
