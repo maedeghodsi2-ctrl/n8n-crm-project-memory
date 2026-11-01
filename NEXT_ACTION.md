@@ -1,3 +1,13 @@
+## Immediate next action — T-483 high-value customer facts and recent-turn preservation (2026-11-01)
+
+- Current accepted suite: **32 groups / 286 assertions PASS_SCOPED**. T-482 Execution **3651**, 15/15 PASS.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **7daf91ae-afe1-42d2-8074-f3d2894c14e6**, inactive/unpublished, 10 nodes; clean T-474 fixture restored; T-482 verifier and exact-size/budget fixes retained.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+- T-483: under budget pressure preserve confirmed high-value customer facts (vehicle/needs/preferences/status), exact recent paired-turn window (latest five), and necessary provenance; trim lower-priority profile/metadata/older turns without losing conversational continuity. Verify Answer/Planning/Writer and Guard all honor the same source facts/window and report omissions accurately.
+- T-479/480/481/482 are already accepted; do not rerun or recount them. T-500 remains a planning horizon only; stop earlier if deterministic acceptance is complete.
+
+---
+
 ## Immediate next action — T-482 global schema/rules preservation (2026-11-01)
 
 - Current accepted suite: **31 groups / 271 assertions PASS_SCOPED**. T-481 Execution 3634, 16/16; Execution 3632 (14/16) excluded due intentionally grouped evidence IDs.
