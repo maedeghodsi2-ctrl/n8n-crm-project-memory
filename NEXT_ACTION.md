@@ -1,3 +1,13 @@
+## Immediate next action — T-489 Guard handling of partial/degraded required retrieval (2026-11-01)
+
+- Accepted suite: **38 groups / 400 assertions PASS_SCOPED**. T-488 Execution **3709**, 20/20 PASS. Excluded 3707 (Writer Context TDZ error) and 3708 (Guard reintroduced the raw Planning booking question despite Writer approval=null).
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **e545a2d7-e58f-478e-80de-b1f35533c96f**, inactive/unpublished, 10 nodes. T-488 fixture, Mock, Strategy and Writer Agent restored to clean T-486 baseline; Writer Context sourceData-order fix, retained-source filtering, Guard Writer-approved ask_now gate and 20-assertion T-488 verifier retained.
+- Main bale_crm 2 remains unchanged: version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, Guard disconnected.
+- T-489: synthetic cases where required retrieval is partial/truncated or omitted; Guard must not mark unsupported portions complete/covered solely from surviving distractors, must retain truthful unresolved/review status, and must not cross-attribute evidence. Predeclare verifier assertions; execute candidate only; inspect final guard.
+- T-500 is only an illustrative horizon. Stop earlier if deterministic acceptance is complete; no endless test expansion.
+
+---
+
 ## Immediate next action — complete T-488 Guard question authorization (2026-11-01)
 
 - Accepted suite remains **37 groups / 380 assertions PASS_SCOPED**; T-488 is not accepted yet.
