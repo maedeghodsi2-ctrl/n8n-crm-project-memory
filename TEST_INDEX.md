@@ -1,3 +1,16 @@
+## Current accepted total — 30 groups / 255 assertions PASS_SCOPED
+
+T-480 contributes 15 unique assertions (Execution 3624, 15/15). It validated error-vs-empty semantics while compacting optional metadata.
+
+## T-480 — Preserve retrieval-error metadata under context budget pressure (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, Execution **3624**, **15/15 PASS**.
+- Found a projection defect: Answer/Planning dropped error code, source/provider, retryable flag, attempts and issue detail. Patched Answer/Planning projections to preserve these fields in domain metadata, search metadata and issue objects; Writer carries them through retrieval/source_data.
+- Required Product remained status=error, has_failures=true, QDRANT_TIMEOUT, source Qdrant, retryable true, attempts 2, source/included/omitted 0/0/0; the error metadata remained in the search and top-level issues through Answer, Planning and Writer.
+- Optional Service remained successful and independent at 2/2 rows. Budget pressure compacted 509 optional keys/branches without rewriting the Product error to empty/no-match or changing Service success.
+- Guard left Product unresolved, no Product coverage/evidence, and returned partial/review_required with required_retrieval_error_requires_review; final answer described a source error and did not claim no matching records.
+- All contexts stayed within character caps with exact telemetry. Cleanup restored the T-479 clean fixture and four mock nodes; final candidate version 1f7e0a4a-1f6f-41f3-b17f-80bc0da15986, inactive, 10 nodes.
+- Backup snapshots: backups/bale_crm_2_t480_pre_retrieval_error_preservation_2026-11-01.json; backups/bale_crm_2_t480_pass_3624_pre_cleanup_2026-11-01.json.
+
 ## Current accepted total — 29 groups / 240 assertions PASS_SCOPED
 
 T-479 adds 13 unique assertions (Execution 3618, 13/13). Execution 3614 (12/13) is excluded because the test-only fixture marker was overwritten by later stress metadata assignment; fixture ordering was corrected before the accepted rerun.
