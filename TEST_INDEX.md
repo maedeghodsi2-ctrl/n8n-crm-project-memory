@@ -1,3 +1,15 @@
+## Current accepted total — 27 groups / 214 assertions PASS_SCOPED
+
+T-477 adds 12 unique assertions (Execution 3598, 12/12). Execution 3597 (8/12) is excluded because the initial synthetic fixture accidentally retained the T-474 12-row Product stress set; the corrected fixture put budget pressure only on optional Service records. T-476 contributes 15 assertions; T-474 and T-475 contribute 16.
+
+## T-477 — Required Product vs optional Service degradation (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3598**, **12/12 assertions PASS**.
+- Initial Execution 3597 (8/12) is excluded: the fixture still had the old 12 Product stress rows, so the required Product domain was also reduced. Corrected fixture set Product to one required selected row and kept Service as an optional requested domain with 8 bulky records.
+- After compaction, Product remained complete: source/included/omitted = **1/1/0**; Service was reduced **8/1/7**, status partial/truncated, required=false. required_retrieval_complete remained true while overall retrieval was partial.
+- Planning and Writer preserved the same independent per-domain ledgers. Workspace/unrequested schema branch stayed excluded; global rules and requested Product/Service definitions survived. The final answer and evidence remained Product-only with the exact same-row comparison field; no service distractor leakage; Guard passed.
+- All three contexts stayed within caps and their serialized-size diagnostics exactly matched final JSON length.
+- Cleanup restored the clean T-474 fixture and original mock agent from the pre-T476 baseline; candidate read-back 402bc7de-a315-412a-a831-feb738c2023a, inactive, 10 nodes. The T-477 verifier and T-476 exact-size telemetry fix remain.
+
 ## Current accepted total — 26 groups / 202 assertions PASS_SCOPED
 
 T-476 adds 15 unique assertions: below-cap positive execution 3587 (14/14), exact-cap execution 3588 (14/14), plus one expected-failure over-cap inspection from execution 3590. Calibration runs 3584–3586 are excluded. Exact serialized-size telemetry is now byte-for-byte character-count accurate in all three context stages.
