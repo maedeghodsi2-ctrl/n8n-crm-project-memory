@@ -1,3 +1,8 @@
+## T-478 — Multi-domain ledger independence under simultaneous degradation (PASS_SCOPED; 2026-11-01)
+- Execution 3600, 13/13 PASS. Product and Service were both required/requested; their independent Answer/Planning/Writer ledgers reconciled to 12/1/11 and 8/1/7 respectively.
+- Both required domains became partial/truncated; required_retrieval_complete=false; Guard partial/review_required with separate domain diagnostics. Product comparative evidence stayed bound to the selected Product row; no cross-domain IDs.
+- Initial Execution 3599 excluded due fixture exceeding the hard cap before verifier. Cleanup read-back candidate 37fbf683-a1a2-4f2d-96b4-23c2637df19d; main untouched.
+
 ## T-477 — Required-vs-optional domain degradation (PASS_SCOPED; 2026-11-01)
 - Candidate Execution **3598**, **12/12 PASS**. Product required stayed 1/1/0 and complete across Answer/Planning/Writer; optional Service was 8/1/7 and partial/truncated. Overall retrieval partial, but required_retrieval_complete remained true.
 - Guard passed; final answer and evidence remained Product-only, no Service distractor leaked; requested-domain schema/global rules and exact budget telemetry survived. Initial 3597 (8/12) excluded as fixture mismatch.
