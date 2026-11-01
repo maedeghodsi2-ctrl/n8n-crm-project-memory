@@ -1,3 +1,14 @@
+## Progress checkpoint — T-485 complete (2026-11-01)
+
+- Current accepted suite: **35 groups / 343 assertions PASS_SCOPED**.
+- T-485 Execution 3690: **27/27 PASS**. Earlier 3688 exposed the old static reserve failing closed before diagnostics fit; 3689 was excluded because the pressure token did not reach Planning/Writer. The accepted rerun injected pressure in all stages.
+- Dynamic full-report size preflight now runs before each branch/record reduction in Answer/Planning/Writer. It estimates the normalized diagnostics plus unit totals; final serialized_chars is checked again against exact JSON size.
+- Exact final sizes: Answer 11,053/17,000; Planning 10,469/12,000; Writer 10,485/12,000; each includes 12 text truncations, metadata key and branch omissions, full reason/count-unit diagnostics.
+- Cleanup candidate b198334b-a64e-438e-8f3c-bb651e747e31, inactive, 10 nodes, clean fixture and no temporary injections; main unchanged.
+- Next T-486 Answer Context integrated regression. T-500 remains illustrative only; stop sooner once deterministic acceptance is complete.
+
+---
+
 ## Progress checkpoint — T-484 complete (2026-11-01)
 
 - Current accepted suite: **34 groups / 316 assertions PASS_SCOPED**.
