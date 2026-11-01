@@ -46,7 +46,7 @@ The n8n node type schema for `@n8n/n8n-nodes-langchain.lmChatGroq` v1 declares `
 | Response Strategy | not set; node schema default 4,096 |
 | Response Writer | not set; node schema default 4,096 |
 
-The six agent nodes have no explicit node-level `retryOnFail`, `maxTries`, `waitBetweenTries`, or `onError` settings configured in their current read-back. This is not proof that no platform-level retry exists, but the graph has no explicit bounded rate-limit retry/backoff policy to verify. Four initial analysis agents feed a merge, followed by Strategy and Writer.
+The six agent nodes have no explicit node-level `retryOnFail`, `maxTries`, `waitBetweenTries`, or `onError` settings configured in their current read-back. This is not proof that no platform-level retry exists, but the graph has no explicit bounded rate-limit retry/backoff policy to verify. Customer State and CRM Question Prioritizer always feed the analysis merge. Product and Service analysts are conditional on the requested domains (their IF branches have skip paths). Strategy and Writer then run after the merge. Thus an inbound turn invokes approximately 4–6 model agents depending on requested domains.
 
 **Implication:** D2/D7 cannot be closed by historical token counts alone. Five output caps still rely on a 4,096 default, while only Customer State uses the historically evaluated 768 cap. Do not change caps blindly: T-389 showed a 512 completion cap truncates outputs, and no role-specific completion-length distribution exists for the other five current agents. The next authorized implementation decision must define per-role output caps and TPM/concurrency policy, then validate them on an approved isolated provider path. T-443's host block remains binding; do not bypass it.
 
