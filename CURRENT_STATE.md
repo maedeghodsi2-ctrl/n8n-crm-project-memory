@@ -1,3 +1,15 @@
+## Latest verified checkpoint — T-492 approved clarification and deferred-question authorization PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **42 groups / 479 assertions PASS_SCOPED** (41/450 through T-491 + T-492, 29/29 across two explicit cases).
+- T-492-A accepted Execution **3727**, **15/15 PASS**. CRM supplied one approved Product-selection ask_now and a separate deferred budget question. Writer mock deliberately leaked both candidates' prices/inventory and promoted the deferred budget question. Writer Context retained exactly the approved ask_now; Guard returned only that exact clarification, suppressed all candidate prices/stock/evidence, left Product selection unresolved, marked clarification_required and passed.
+- T-492-B accepted Execution **3728**, **14/14 PASS**. CRM ask_now was null while budget remained deferred; Strategy and Writer tried to promote the budget question. Writer Context exposed no approved ask_now; Guard removed the question, did not set clarification_required, did not create a budget CRM request, kept Product selection unresolved and returned partial/review_required with unapproved_question_removed.
+- Cleanup read-back: candidate **49850f38-f363-4a46-a162-5aa36ab88ce1**, inactive/unpublished, 10 nodes. Fixture, Mock Analyses, Strategy and Writer restored exactly from T-492 clean baseline; T-492 verifier retained; Writer Context and Guard approval-gate fixes remain. Clean snapshot: backups/bale_crm_2_t492_final_clean_candidate_2026-11-01.json.
+- Main bale_crm 2 remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, Guard disconnected, unchanged. No main execution, live provider, sender, external I/O or publication.
+- Pre-run snapshot: backups/bale_crm_2_t492_pre_clarification_asknow_2026-11-01.json.
+- Next: T-493 greeting and open-complaint safety regression. T-500 remains an illustrative horizon; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Latest verified checkpoint — T-491 unselected/uncited comparative evidence suppression PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **41 groups / 450 assertions PASS_SCOPED** (40/434 through T-490 + T-491, 16/16).
