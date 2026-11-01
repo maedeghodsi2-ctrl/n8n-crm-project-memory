@@ -1,3 +1,16 @@
+## T-480 — retrieval error identity/provenance survives context budget pressure (PASS_SCOPED; 2026-11-01)
+
+- Candidate Execution **3624**, **15/15 PASS**.
+- Required Product domain remained status=error, has_failures=true, error_code=QDRANT_TIMEOUT, source=Qdrant, retryable=true, attempts=2, result/included/omitted=0/0/0, with matching search-level and top-level issue metadata.
+- Optional Service remained independently successful at 2/2 records. A 509-key/branch optional metadata compaction occurred under budget pressure, but did not rewrite Product error to no-match/empty/success or mutate Service status.
+- Fixed projection loss: Answer and Planning now carry domain/search error_code, error text, source/provider, retryable and attempts; top-level issue mappings preserve code/status/domain/error_code/message/source/retryable/attempts. Writer forwards these fields through retrieval and source_data.
+- Guard retained Product as unresolved, added required_retrieval_error_requires_review, did not create Product evidence or claim a no-match, and returned partial/review_required.
+- Cleanup restored clean T-479 baseline fixture and four mock nodes; candidate final version `1f7e0a4a-1f6f-41f3-b17f-80bc0da15986`, inactive/unpublished, 10 nodes. T-480 verifier and Answer/Planning projection fixes retained.
+
+Current suite: **30 groups / 255 assertions PASS_SCOPED**. Next T-481.
+
+---
+
 ## T-479 — Guard rejects a selected source record removed by context compaction (PASS_SCOPED; 2026-11-01)
 
 - Candidate Execution **3618**, **13/13 PASS**. Initial Execution 3614, 12/13, is excluded because the test-only marker was overwritten by stress metadata construction; the fixture was corrected and rerun.
