@@ -1,3 +1,15 @@
+## Latest verified checkpoint — T-477 required-vs-optional domain trimming PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **27 groups / 214 assertions PASS_SCOPED** (26/202 through T-476 + T-477, 12/12).
+- T-477 accepted Execution **3598**, 12/12. Initial Execution 3597 (8/12) exposed a fixture mismatch: Product still held the old 12-row stress array. That attempt is excluded; corrected fixture retained exactly one required Product row and put size pressure only on optional Service records.
+- Result: Product complete 1/1/0 (source/included/omitted) in Answer, Planning and Writer; optional Service 8/1/7 and partial/truncated in all three contexts; required_retrieval_complete=true; overall retrieval partial; Guard passed and final evidence/answer remained Product-only with the exact comparison field.
+- Cleanup read-back: candidate version **402bc7de-a315-412a-a831-feb738c2023a**, inactive/unpublished, 10 nodes; clean T-474 fixture and original mock agent restored; T-477 verifier retained. All three corrected exact-size telemetry helpers retained. Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged.
+- T-476 remains accepted: 15 assertions over below-cap 3587, exact-cap 3588 and expected fail-closed 3590. Current total includes T-474 10, T-475 6, T-476 15 and T-477 12.
+- Backup: backups/bale_crm_2_t477_pass_3598_pre_cleanup_2026-11-01.json.
+- Next: T-478 multi-domain ledger integrity. T-500 remains an illustrative horizon only; stop earlier when acceptance criteria are complete.
+
+---
+
 ## Latest verified checkpoint — T-476 exact cap boundary PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **26 groups / 202 assertions PASS_SCOPED** (25/187 through T-475 + T-476, 15 unique assertions).
