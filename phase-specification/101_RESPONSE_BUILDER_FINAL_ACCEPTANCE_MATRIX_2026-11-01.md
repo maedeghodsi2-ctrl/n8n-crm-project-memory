@@ -1,3 +1,8 @@
+## T-481 — Retained evidence identity/provenance and same-name distractor rejection (PASS_SCOPED; 2026-11-01)
+- Execution **3634**, 16/16 PASS. Twelve Product rows compacted to 1 selected row; exact Product ID and provenance fields survived Answer/Planning/Writer. A same-name conflicting distractor was separately cited by mock Writer, then removed by Guard as unselected; final evidence retained only selected ID + comparative_recommendation and answer preserved the selected claim.
+- Execution 3632 (14/16) excluded because selected/distractor IDs were grouped in one evidence object; accepted rerun separated entries. Guard correctly retains same-row evidence only.
+- Candidate cleanup read-back 942c34b7-3a57-411e-9427-80e07adda666, inactive, 10 nodes; main unchanged.
+
 ## T-480 — Preserve retrieval-error identity through budgeted contexts (PASS_SCOPED; 2026-11-01)
 - Execution **3624**, 15/15 PASS. Required Product error QDRANT_TIMEOUT/source Qdrant/retryable/attempts=2 was preserved through Answer, Planning and Writer while optional Service stayed successful 2/2.
 - Budget pressure compacted 509 optional keys/branches without converting the required retrieval error into a no-match or successful result.
