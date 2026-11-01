@@ -1,3 +1,16 @@
+## Current accepted total — 42 groups / 479 assertions PASS_SCOPED
+
+T-492 adds **29 unique assertions** across two accepted synthetic cases:
+- Execution **3727**, Case A approved CRM ask_now: **15/15 PASS**.
+- Execution **3728**, Case B no approved ask_now: **14/14 PASS**.
+
+## T-492 — Ambiguous Product clarification and CRM ask-now authorization (PASS_SCOPED; 2026-11-01)
+- Case A / Execution **3727**: two plausible Product candidates had different prices/inventory. CRM approved only the Product-selection ask_now and held budget as deferred. Mock Writer deliberately exposed both candidates' price/stock and promoted the deferred budget question. Writer Context approved only the CRM ask_now; Guard returned exactly the authorized clarification, suppressed prices/inventory and candidate evidence, made no product claim, left product_selection unresolved, and returned clarification_required with Guard passed.
+- Case B / Execution **3728**: CRM ask_now=null, budget remained deferred, while Strategy/Writer attempted to promote it. Writer Context kept ask_now null and no deferred candidate available to Guard. Guard removed the unapproved question, left clarification_required false, did not add budget to unresolved CRM questions, preserved product_selection unresolved, returned partial/review_required and recorded unapproved_question_removed.
+- Exact Answer/Planning/Writer serialized telemetry and all caps passed in both executions.
+- Cleanup read-back candidate version 49850f38-f363-4a46-a162-5aa36ab88ce1, inactive/unpublished, 10 nodes; Fixture/Mock/Strategy/Writer restored exactly from clean T-492 baseline, verifier retained. Main untouched.
+- Backups: backups/bale_crm_2_t492_pre_clarification_asknow_2026-11-01.json; backups/bale_crm_2_t492_final_clean_candidate_2026-11-01.json.
+
 ## Current accepted total — 41 groups / 450 assertions PASS_SCOPED
 
 T-491 adds **16 unique assertions** (Execution **3726**, 16/16 PASS). Execution 3725 (15/16) is excluded: one verifier assertion incorrectly expected an unselected distractor row not to remain in Answer Context. The corrected assertion verifies that the row may remain in the compacted projection but is not Strategy-selected and cannot support a comparative claim.
