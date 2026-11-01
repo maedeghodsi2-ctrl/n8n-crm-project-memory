@@ -1,3 +1,9 @@
+## T-471 — bounded n8n retry timing characterization (PARTIAL; 2026-11-01)
+- Isolated candidate `JLpDY9SJyhTOibIa`, Execution **3565**, intentionally failing Code node with `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`.
+- Execution ended in error after **10,053 ms**, consistent with two 5-second retry waits. The execution data contains one final runData record, not an explicit attempt counter; do not claim exact three-attempt proof. This is a generic Code-node timing characterization, not an Agent/Groq retry test.
+- Cleanup restored exact T-464 fixture/verifier source. Candidate read-back: version `cff49437-fa1a-426b-b7ec-db1a6a1b1174`, inactive/unpublished, 10 Manual Trigger + Code nodes; verifier retry disabled/default-equivalent. T-464 post-cleanup Execution **3566** then passed 5/5. Neither run adds a unique accepted test group.
+- Main `bale_crm 2` version `324105a6-55fb-40f4-a1ae-913474dedbbb`: six response Agent nodes now have bounded retry config. No main or live provider run was performed.
+
 ## T-470 — Global metadata survives requested-domain filtering (PASS_SCOPED; 2026-11-01)
 - Candidate `JLpDY9SJyhTOibIa`, Execution **3563**, success: **9/9 assertions PASS**.
 - One-domain Product request retained schema_version, global_rules and global field-semantics metadata while excluding unrequested domain branches, including unsupported `workspace`. Both Planning and Writer contexts were checked; synthetic, no external I/O.
