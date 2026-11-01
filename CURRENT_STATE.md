@@ -1,3 +1,15 @@
+## Latest verified checkpoint — T-478 multi-domain ledger integrity PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **28 groups / 227 assertions PASS_SCOPED** (27/214 through T-477 + T-478, 13/13).
+- T-478 accepted Execution **3600**, 13/13. Initial Execution 3599 is excluded: the combined fixture was oversized and failed closed at Answer before reaching the ledger verifier; it proved the global safety cap but not domain-ledger assertions. Fixture padding was reduced and retested.
+- Corrected T-478 independently degraded two required domains: Product **12/1/11** and Service **8/1/7** (source/included/omitted), consistently in Answer, Planning and Writer; both domains partial/truncated; required_retrieval_complete=false.
+- Selected Product ID and Service record ID both survived. The product comparison remained bound to the exact Product row; Guard returned partial/review_required and separately diagnosed both required domains. No Service record was misclassified as Product evidence.
+- Cleanup read-back: candidate **37fbf683-a1a2-4f2d-96b4-23c2637df19d**, inactive/unpublished, 10 nodes; exact clean T-474 fixture restored; T-478 verifier and exact-size telemetry helpers retained. Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged.
+- Backup: backups/bale_crm_2_t478_pass_3600_pre_cleanup_2026-11-01.json.
+- Next: T-479 Guard handling of partial/degraded required retrieval and coverage reconciliation. T-500 is only an illustrative horizon; stop earlier when deterministic acceptance is satisfied.
+
+---
+
 ## Latest verified checkpoint — T-477 required-vs-optional domain trimming PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **27 groups / 214 assertions PASS_SCOPED** (26/202 through T-476 + T-477, 12/12).
