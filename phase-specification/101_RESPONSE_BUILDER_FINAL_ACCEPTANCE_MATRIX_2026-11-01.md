@@ -49,7 +49,7 @@ The remaining Response Builder test sequence now has a finite planning horizon a
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **35 test groups / 343 passing assertions** (prior 34/316 plus T-485 Execution 3690, 27/27). T-475 and T-476 expected-failure checks remain intentional negative controls; T-485 final accepted run passed all 27 assertions. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
+The accepted scoped suite currently contains **37 test groups / 380 passing assertions** (prior 35/343 plus T-486 Execution 3695, 21/21, and T-487 Execution 3702, 16/16). T-475 and T-476 expected-failure checks remain intentional negative controls; final accepted runs only are counted. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -88,6 +88,8 @@ The accepted scoped suite currently contains **35 test groups / 343 passing asse
 | T-483 | 3660 | 16/16 | Confirmed customer facts, explicit preferences and latest five paired turns survive across contexts |
 | T-484 | 3687 | 14/14 | Omission path/reason/count/unit integrity; mirrored record counts deduplicated; no diagnostics truncation |
 | T-485 | 3690 | 27/27 | Dynamic final-report preflight; full diagnostic overhead and exact sizes under all 3 context caps |
+| T-486 | 3695 | 21/21 | Answer Context integrated D6 regression: exact source provenance, customer facts/preferences, five latest paired turns and Guard consistency |
+| T-487 | 3702 | 16/16 | Planning gates unrequested domain agent analyses; Strategy/Writer/Guard receive Product-only supported source context |
 | T-476 | 3587 / 3588 / 3590 | 15/15* | Below-cap, exact 17,000-char cap, and first-over-cap fail-closed boundary; exact serialized telemetry across all stages |
 | T-477 | 3598 | 12/12 | Required Product remains complete while optional Service independently degrades 8/1/7 |
 | T-478 | 3600 | 13/13 | Independent Product and Service ledger reconciliation under simultaneous required-domain degradation |
