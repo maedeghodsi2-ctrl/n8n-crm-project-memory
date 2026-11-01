@@ -1,3 +1,25 @@
+## T-476 — exact serialized-character cap boundary and telemetry integrity (PASS_SCOPED; 2026-11-01)
+
+The exact boundary was calibrated using a protected synthetic request message, without external I/O.
+
+| Scenario | Execution | Outcome |
+|---|---:|---|
+| Below cap | **3587** | **14/14 PASS**; Answer 16,246 chars, Planning 8,101, Writer 8,101 |
+| Exact cap | **3588** | **14/14 PASS**; Answer exactly **17,000/17,000**; Planning 8,855, Writer 8,855 |
+| First over cap | **3590** | Expected n8n error; **1/1 inspection assertion PASS**. A 17,001-character final Answer Context failed at Build Answer Context; no downstream mock node ran. |
+
+A real defect was found and fixed across all three context projections: context_budget.serialized_chars had been calculated before its own numeric field reached its final digit width, under-reporting final JSON size by four characters. Each helper now assigns the measured size twice, computes finalSerializedChars, verifies the reported field equals JSON.stringify(out).length, and applies the hard limit after diagnostics. Verified both below cap and exactly at cap in Answer/Planning/Writer, and the first over-cap Answer output fails closed.
+
+Calibration executions 3584–3586 are excluded. Accepted suite now: **26 groups / 202 assertions PASS_SCOPED** (prior 25/187 plus 15 T-476 assertions). Final cleanup restored the exact T-474 synthetic fixture; candidate read-back 5181217e-3140-4ddc-86a9-5dedda492de1, inactive/unpublished, 10 nodes. Main remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+
+Backup snapshots:
+- backups/bale_crm_2_t476_pre_cap_boundary_2026-11-01.json
+- backups/bale_crm_2_t476_final_candidate_pre_cleanup_2026-11-01.json
+
+Next: T-477 required-vs-optional domain trimming.
+
+---
+
 ## T-474 and T-475 — accepted n8n executions (2026-11-01)
 
 The earlier offline preflight sections below are historical and are superseded by the live candidate executions documented here.
