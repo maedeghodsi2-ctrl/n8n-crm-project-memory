@@ -91,6 +91,13 @@ The historical 429 described a 5.94-second retry delay. The n8n setting's maximu
 
 ---
 
+## T-472 — synthetic fail-closed downstream routing check (2026-11-01)
+
+- Candidate `JLpDY9SJyhTOibIa` was read inactive/unpublished at the restored T-464 baseline, then temporarily given a downstream Code sentinel and a deterministic error in `Verify F1 F4 Assertions`. The verifier was set to the same bounded policy used on the main Agent nodes: 3 total tries, 5,000 ms waits, stop on exhaustion.
+- Execution **3567** ended `error` after **10,020 ms**. The last executed node was the verifier; the downstream sentinel did not appear in runData. Three scoped assertions passed: failure surfaced, execution stopped at verifier, and downstream sentinel did not execute.
+- The execution payload exposes one final runData entry only. The elapsed time is consistent with retry waits but does not independently prove the exact number of attempts. This validates generic Code-node fail-closed routing only, not LangChain Agent or Groq retry behavior. D7 remains PARTIAL.
+- Cleanup restored the exact T-464 verifier JavaScript and pre-test settings, removed the sentinel and connection, and read back candidate version `3a78ac97-5676-414c-b9c2-d3ec506372d1`, inactive/unpublished, 10 Code-only nodes. No main workflow or provider execution occurred.
+
 ## Remaining boundary
 
 T-443 attempted to run the current main agent prompts through the isolated harness but was blocked by the host safety check before an Execution ID. Do not route around that block. The historical T-389/T-390 executions do not substitute for a fresh current-prompt run, and no main workflow run, activation or publication is authorized.
