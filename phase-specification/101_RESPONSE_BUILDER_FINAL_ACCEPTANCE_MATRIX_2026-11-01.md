@@ -1,3 +1,8 @@
+## T-477 — Required-vs-optional domain degradation (PASS_SCOPED; 2026-11-01)
+- Candidate Execution **3598**, **12/12 PASS**. Product required stayed 1/1/0 and complete across Answer/Planning/Writer; optional Service was 8/1/7 and partial/truncated. Overall retrieval partial, but required_retrieval_complete remained true.
+- Guard passed; final answer and evidence remained Product-only, no Service distractor leaked; requested-domain schema/global rules and exact budget telemetry survived. Initial 3597 (8/12) excluded as fixture mismatch.
+- Cleanup read-back candidate 402bc7de-a315-412a-a831-feb738c2023a, inactive, 10 nodes; main untouched.
+
 ## T-476 — Exact cap boundary and final telemetry accuracy (PASS_SCOPED; 2026-11-01)
 - Candidate `JLpDY9SJyhTOibIa`. Execution 3587 below cap and 3588 exact cap both passed 14/14. Answer outputs were 16,246 and exactly 17,000 chars; Planning/Writer remained below their 12,000 caps.
 - Execution 3590 tested the first over-cap value (17,001 chars): expected fail-closed error at Build Answer Context; one inspection assertion passed and no downstream mock nodes executed.
