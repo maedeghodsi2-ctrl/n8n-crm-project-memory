@@ -1,3 +1,13 @@
+## Immediate next action — T-485 final serialized-size accounting after diagnostics (2026-11-01)
+
+- Current accepted suite: **34 groups / 316 assertions PASS_SCOPED**. T-484 Execution 3687, 14/14. Execution 3686 (13/14) excluded due synthetic test marker ordering and corrected before the accepted run.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **2d0ef436-7f7b-484e-819c-1253a65860cf**, inactive/unpublished, 10 nodes; clean T-474 fixture restored; T-484 verifier retained; all three context nodes now include reason/count_unit omission diagnostics, omitted_by_unit and deduplicated mirrored record ledgers.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes, Guard disconnected.
+- T-485 should force omissions in Answer, Planning and Writer with diagnostics active; verify serialized_chars exactly equals final JSON.stringify length after every diagnostic field is attached, each stage remains under 17,000 / 12,000 / 12,000, and no silent truncation or fail-open overflow occurs. Include exact/near-cap and expected fail-closed over-cap controls as needed; count only predeclared assertions.
+- T-479 through T-484 are already accepted; do not rerun or recount them. T-500 is illustrative only; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Immediate next action — T-484 omission-diagnostic integrity (2026-11-01)
 
 - Current accepted suite: **33 groups / 302 assertions PASS_SCOPED**. T-483 Execution **3660**, 16/16 PASS. Executions 3658 and 3659 are excluded.
