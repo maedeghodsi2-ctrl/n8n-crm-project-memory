@@ -1,0 +1,90 @@
+# Response Builder — Final acceptance matrix and remaining release blockers
+
+**Checkpoint date:** 2026-11-01  
+**Main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`  
+**Last confirmed main read-back:** `cd541957-83c8-48c2-a325-30aab54f1e02` — inactive, `activeVersionId=null`, 70 nodes / 78 connection edges.  
+**Final Guard source:** 91,638 characters; byte-for-byte equal to the isolated synthetic candidate Guard.  
+**Release decision:** NOT READY / NOT APPROVED FOR ACTIVATION OR PUBLICATION.
+
+## 1. Accepted deterministic evidence
+
+The accepted scoped suite currently contains **16 test groups / 120 passing assertions**:
+
+| Test group | Execution | Assertions | Coverage |
+|---|---:|---:|---|
+| T-444 | 3531 | 22/22 | Current Build Answer Context bounded projection; recent five paired turns; provenance; omission reporting; non-requested-domain isolation |
+| T-445 | 3532 | 7/7 | Mixed Product + Service + CRM purchase history; row/domain distractors |
+| T-446 | 3533 | 8/8 | Partial Service retrieval; preserve valid Product/Availability facts; Duration unresolved |
+| T-447 | 3534 | 7/7 | Required retrieval error vs no-match; preserve historical purchase but do not infer current stock/price |
+| T-449 | 3537 | 9/9 | Direct unsupported comparative-quality claim removal |
+| T-450 | 3539 | 9/9 | Generic quality rating on selected row plus comparative evidence on unrelated row must not authorize claim |
+| T-451 | 3540 | 5/5 | Positive control: selected same-row, non-empty, explicitly cited comparative evidence |
+| T-452 | 3541 | 5/5 | Same-row comparative field not cited in final evidence must not authorize claim |
+| T-453 | 3542 | 6/6 | Ambiguous product reference; ask one approved clarification and suppress candidate prices/stock |
+| T-454 | 3543 | 7/7 | CRM ask-now authorization; deferred/unapproved question is removed |
+| T-455 | 3544 | 7/7 | Open complaint forces sales intensity to none; no upsell |
+| T-456 | 3546 | 7/7 | Greeting-only direct reply; no fabricated retrieval facts or question |
+| T-461 | 3551 | 5/5 | Unselected comparison row removed; covered/unresolved state reconciled |
+| T-462 | 3552 | 5/5 | Positive selected-row comparison control after evidence grouping hardening |
+| T-463 | 3554 | 6/6 | Unrequested comparison removed from answer/evidence/coverage without creating a false follow-up |
+| T-464 | 3555 | 5/5 | Positive comparison control on final Guard source |
+
+Exploratory failures are deliberately retained and are **not** included in the 16/120 total: T-448 (Execution 3535, 6/9), T-457 (3547, 3/5), T-458 (3548, 3/5), T-459 (3549, 3/5), and T-460 (3550, 4/5). T-456's initial Execution 3545 was a verifier expectation mismatch and was superseded by the corrected 3546 run. T-463's initial fixture attempt Execution 3553 was corrected and superseded by 3554. T-450's initial fixture setup error Execution 3538 was corrected before 3539. These are historical evidence of the defects found and corrected, not accepted passes.
+
+All T-444–T-464 accepted test runs were isolated Manual Trigger + Code-only candidates with synthetic fixtures and mocked structured agent outputs. They prove deterministic projection/Guard contracts only; they do not prove live LLM/provider selection, production I/O, or native transport.
+
+## 2. Group D — context, token budget and answer quality
+
+| Gate | Status | Evidence / remaining work |
+|---|---|---|
+| D1 provider-specific token measurement | OPEN | Character/array caps are not token counts. Need the actual selected provider tokenizer on the exact serialized prompts. |
+| D2 small-context input/output budget | PARTIAL | T-444 verifies small-context projection shape, not an approved numeric input/output token budget or model request accounting. |
+| D3 long-history relevance compaction | PARTIAL | Recent five paired turns are bounded; semantic relevance ranking/compaction with retained current request and key facts is not proven. |
+| D4 irrelevant old-message exclusion | PARTIAL | T-444/T-440 prove turns outside the latest-five window are excluded. Relevance ranking inside the window and actual live prompt use are not proven. |
+| D5 preference/history provenance | PARTIAL | Confirmed facts, explicit preference provenance and purchase-source references survive deterministic projection. Live model use and tenant-safe persisted history are not proven. |
+| D6 near-budget reserve/degrade | OPEN | Array/string caps and omission counts pass. No measured token ceiling, output reserve, or near-limit degrade path is proven. |
+| D7 provider rate/quota failure | OPEN | T-447 is a synthetic retrieval gateway-error contract, not a native Groq rate/quota failure. T-443 live Groq chain was blocked before an Execution ID. No alternate route may bypass that block. |
+| D8 optimized-vs-baseline comparison | OPEN | No same-input live-provider token/latency/cost parity comparison is established. |
+
+## 3. Group F — integrated answer and release gates
+
+| Gate | Status | Evidence / remaining work |
+|---|---|---|
+| F1 mixed Product + Service + history | PASS_SCOPED | T-441 (10/10) and T-445 (7/7) cover explicit part accounting, row-specific sources and recent purchase context with mocked agents. |
+| F2 partial retrieval + useful history | PASS_SCOPED | T-446 (8/8) preserves supported facts, discloses partial coverage and leaves absent Duration unresolved. |
+| F3 retrieval error + history | PASS_SCOPED | T-447 (7/7) distinguishes required lookup error from empty/no-match and preserves historical purchase without using it as current price/stock proof. |
+| F4 mixed-domain distractor isolation | PASS_SCOPED | T-444 (scoped context isolation), T-445 (mixed Product/Service/CRM distractors), T-450/T-461/T-463 comparative-row controls. |
+| F5 long history + claim controls | PASS_SCOPED | Five-turn bounding/provenance projection plus T-449–T-464 negative/positive comparative-quality controls; these use mocked agents, not live LLMs. |
+| F6 full release matrix | OPEN | Needs read-only reconciliation of supported domain/config matrix, final graph/version, candidate cleanup, parent caller contract and external blockers. No production parent execution. |
+
+## 4. Main workflow Guard integration
+
+Two narrowly scoped edits were applied to the existing `Response Guard` Code node after exact isolated-candidate testing:
+
+1. T-449: comparative-quality claims require a non-empty comparison evidence field on the same Product/Service source row, and that field must be cited.
+2. T-461: harden row binding and coverage synchronization. Comparative evidence must identify exactly one record ID; that ID must be in Strategy's selected Product/Service IDs; the same source row must contain the cited explicit comparison field. When Guard removes a comparative claim, its request part is removed from `covered_requests`; it is added to `unresolved_requests` only when comparison was actually requested. Persian comparative wording such as “بالاتر از” / “نسبت به” is detected.
+
+Before T-461 integration, the exact 89,865-character post-T-449 main Guard was backed up and re-read byte-for-byte at:
+
+`backups/bale_crm_2_response_guard_pre_T461_selected_comparative_coverage_2026-10-31.js`
+
+GitHub content SHA: `0e63c1a968d85bdc6796cee6f0971ef73793df28`.
+
+Final post-T-461 main read-back: version `cd541957-83c8-48c2-a325-30aab54f1e02`, inactive, `activeVersionId=null`, 70 nodes / 78 connection edges. Guard length 91,638 characters and exact byte match with isolated candidate Guard. Main workflow was not executed, activated or published.
+
+## 5. Release blockers outside the deterministic Guard suite
+
+- **Native LLM/provider:** T-443 Groq Agent-chain probe blocked before an Execution ID. No provider output exists. Do not bypass the host safety block.
+- **Native transport/caller:** R-276 remains PARTIAL. Real parent integration and Product/Service child network timeout behavior are not proven. Main graph must not be used as a test harness because it can invoke Sheets and live child gateways.
+- **Additional domains:** R-278 remains BLOCKED until a real additional source/schema is approved. Do not claim arbitrary domain support.
+- **Business Config:** exact-one trusted ID adapter passed synthetic tests; no fresh live Google Sheets audit has verified active-row uniqueness/duplicate state. Current pilot uses deployment-scoped A001.
+- **Customer identity:** current `Load Customer State` lookup uses `User_ID` alone; canonical tenant + customer identity isolation is not proven.
+- **History and delivery:** actual persisted history, delivery acknowledgement and successful-response-only turn persistence are not proven. Do not implement the separate extraction/collection branch without the owner's later instructions.
+- **Booking:** booking/action capability remains unsupported/not authorized (A4).
+- **Release status:** no activation/publication authorization exists. Main stays inactive/unpublished.
+
+## 6. Immediate continuation rule
+
+The n8n CRM connector's latest read-only calls for workflow and execution retrieval returned internal tool errors. No further n8n changes or executions were attempted after that. When access recovers, first re-read main workflow `5JoiNHqrA5YFLnYS`, isolated candidate `JLpDY9SJyhTOibIa`, the final Guard source, and the recent executions. Do not repeat any mutation whose outcome is unknown.
+
+Continue only safe Response Builder work. Do not start Product Indexer correction, extraction/data collection, Customer_State/CRM persistence, or Phase 2. Once the Response Builder acceptance boundary is reached, stop and await the owner's instructions for the separate data-collection section.
