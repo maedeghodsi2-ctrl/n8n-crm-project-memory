@@ -2,13 +2,13 @@
 
 **Checkpoint date:** 2026-11-01  
 **Main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`  
-**Latest confirmed main read-back:** `324105a6-55fb-40f4-a1ae-913474dedbbb` — inactive, `activeVersionId=null`, 70 nodes. Six response Agent nodes have bounded retry settings (3 total tries, 5-second wait, stop on exhaustion); read-back is verified, while live Agent/Groq retry behavior remains unproven. T-471 generic Code-node retry timing was partial only; see Spec 103. Only Build Answer Context and Build Response Planning Context were updated; Writer Context and Guard unchanged; Guard remains terminal.  
+**Latest confirmed main read-back:** `324105a6-55fb-40f4-a1ae-913474dedbbb` — inactive, `activeVersionId=null`, 70 nodes. Six response Agent nodes have bounded retry settings (3 total tries, 5-second wait, stop on exhaustion); read-back is verified, while live Agent/Groq retry behavior remains unproven. T-471 generic Code-node retry timing was partial only; see Spec 103. For the context-scope integration, only Build Answer Context and Build Response Planning Context were updated; Writer Context and Guard remained unchanged. Separately, all six Agent nodes received the bounded retry settings described above; Guard remains terminal.  
 **Final Guard source:** 91,638 characters; byte-for-byte equal to the isolated synthetic candidate Guard.  
 **Release decision:** NOT READY / NOT APPROVED FOR ACTIVATION OR PUBLICATION.
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **21 test groups / 157 passing assertions** (prior 16/120 plus T-466–T-470, 37/37). Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
+The accepted scoped suite currently contains **22 test groups / 160 passing assertions** (prior 16/120 plus T-466–T-470, 37/37). Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -33,10 +33,11 @@ The accepted scoped suite currently contains **21 test groups / 157 passing asse
 | T-468 | 3561 | 6/6 | Final Writer Context preserves requested domains only |
 | T-469 | 3562 | 9/9 | Preserve all four supported domains when all requested |
 | T-470 | 3563 | 9/9 | Preserve schema/global metadata while filtering domain branches |
+| T-472 | 3567 | 3/3 | Generic Code-node fail-closed contract: intentional error stops execution before a downstream sentinel |
 
 Exploratory failures are deliberately retained and are **not** included in the 16/120 total: T-448 (Execution 3535, 6/9), T-457 (3547, 3/5), T-458 (3548, 3/5), T-459 (3549, 3/5), and T-460 (3550, 4/5). T-456's initial Execution 3545 was a verifier expectation mismatch and was superseded by the corrected 3546 run. T-463's initial fixture attempt Execution 3553 was corrected and superseded by 3554. T-450's initial fixture setup error Execution 3538 was corrected before 3539. These are historical evidence of the defects found and corrected, not accepted passes.
 
-All T-444–T-470 accepted test runs were isolated Manual Trigger + Code-only candidates with synthetic fixtures and mocked structured agent outputs. T-465 is a separate stress characterization (6/6 behavioral checks) excluded from the 21/157 accepted total; its 378,873-character stress projection leaves D6 open. T-464 Execution 3564 is a rerun, not a new group. They prove deterministic projection/Guard contracts only; they do not prove live LLM/provider selection, production I/O, or native transport.
+All T-444–T-470 and T-472 accepted test runs were isolated Manual Trigger + Code-only candidates with synthetic fixtures and mocked structured agent outputs. T-472 additionally validated that a generic Code-node failure configured with stopWorkflow does not execute a connected downstream sentinel; it does not prove Agent/Groq retries. T-465 is a separate stress characterization (6/6 behavioral checks) excluded from the 21/157 accepted total; its 378,873-character stress projection leaves D6 open. T-464 Execution 3564 is a rerun, not a new group. They prove deterministic projection/Guard contracts only; they do not prove live LLM/provider selection, production I/O, or native transport.
 
 ## 2. Group D — context, token budget and answer quality
 
@@ -60,7 +61,7 @@ All T-444–T-470 accepted test runs were isolated Manual Trigger + Code-only ca
 | F3 retrieval error + history | PASS_SCOPED | T-447 (7/7) distinguishes required lookup error from empty/no-match and preserves historical purchase without using it as current price/stock proof. |
 | F4 mixed-domain distractor isolation | PASS_SCOPED | T-444 (scoped context isolation), T-445 (mixed Product/Service/CRM distractors), T-450/T-461/T-463 comparative-row controls. |
 | F5 long history + claim controls | PASS_SCOPED | Five-turn bounding/provenance projection plus T-449–T-464 negative/positive comparative-quality controls; these use mocked agents, not live LLMs. |
-| F6 full release matrix | OPEN | Needs read-only reconciliation of supported domain/config matrix, final graph/version, candidate cleanup, parent caller contract and external blockers. No production parent execution. |
+| F6 full release matrix | PARTIAL | Supported-domain/context matrix and current graph/config read-back are reconciled; T-472 confirms the isolated candidate is clean after error-path testing. Production parent caller, live Business Config uniqueness, canonical tenant/customer identity and delivered-turn persistence remain unproven. No production parent execution. |
 
 ## 4. Main workflow Guard integration
 
