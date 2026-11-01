@@ -1,3 +1,18 @@
+## Latest checkpoint — T-444 through T-464; strict comparative-claim Guard integrated (2026-10-31)
+
+- **Accepted scoped deterministic evidence:** 16 test groups / 120 assertions PASS_SCOPED across T-444–T-447, T-449–T-456, and T-461–T-464. Failures T-448 and T-457–T-460 remain documented; they are not passes.
+- T-453–T-456 cover ambiguity suppression, CRM ask-now authorization, open-complaint sales suppression, and greeting-only direct reply.
+- T-461/T-463 remove unselected or unrequested comparative sentences, synchronize coverage, and do not create false follow-up tasks; T-462/T-464 positive controls preserve explicit comparisons backed by one Strategy-selected record and the exact cited field.
+- Main `bale_crm 2`: last confirmed read-back version `cd541957-83c8-48c2-a325-30aab54f1e02`, `active=false`, `activeVersionId=null`, 70 nodes / 78 edges. `Response Guard` is 91,638 chars and byte-for-byte equal to the final isolated candidate Guard.
+- Pre-T-461 main Guard backup: `backups/bale_crm_2_response_guard_pre_T461_selected_comparative_coverage_2026-10-31.js`, 89,865 chars, GitHub content SHA `0e63c1a968d85bdc6796cee6f0971ef73793df28`.
+- Main graph was not executed, activated or published. No real Sheets, CRM, Qdrant, provider, caller or sender I/O. All new regression tests used inactive Manual Trigger + Code-only synthetic candidates and mocked structured agent outputs.
+- **Still not release-ready:** D1/D2/D3/D4/D5/D6/D7/D8 and F6 have material gaps; R-276 remains PARTIAL; R-278 BLOCKED; live Business Config and tenant/customer identity are not proven. T-443 native Groq run was blocked before an Execution ID.
+- Owner priority is unchanged: finish Response Builder only. Do not start Product Indexer, extraction/data collection, CRM persistence or Phase 2. Stop after Response Builder and await owner's instructions for the data-collection section.
+
+See [Test Index](TEST_INDEX.md), [NEXT_ACTION](NEXT_ACTION.md), [Spec 99](phase-specification/99_RESPONSE_BUILDER_DRAFT_INTEGRATION_AND_ACCEPTANCE_2026-10-31.md), and [Spec 100](phase-specification/100_T444_T446_RESPONSE_CONTEXT_AND_GUARD_REGRESSION_2026-10-31.md).
+
+---
+
 ## Response Builder probe update — actual Groq call blocked; synthetic harness restored (2026-10-31)
 
 - T-443 actual Groq Agent-chain execution was attempted only after preparing synthetic-only data in the isolated T-086 harness. The host safety check blocked the request before an Execution ID was returned; **no provider run is counted**.
