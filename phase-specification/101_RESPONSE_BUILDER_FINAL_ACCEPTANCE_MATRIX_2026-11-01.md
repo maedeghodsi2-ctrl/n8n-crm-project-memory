@@ -2,7 +2,7 @@
 
 **Checkpoint date:** 2026-11-01  
 **Main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`  
-**Latest confirmed main read-back:** `bee2f300-2cd1-4fb0-9e9f-37d4d3744609` — inactive, `activeVersionId=null`, 70 nodes. Only Build Answer Context and Build Response Planning Context were updated; Writer Context and Guard unchanged; Guard remains terminal.  
+**Latest confirmed main read-back:** `324105a6-55fb-40f4-a1ae-913474dedbbb` — inactive, `activeVersionId=null`, 70 nodes. Six response Agent nodes have bounded retry settings (3 total tries, 5-second wait, stop on exhaustion); see Spec 103. Only Build Answer Context and Build Response Planning Context were updated; Writer Context and Guard unchanged; Guard remains terminal.  
 **Final Guard source:** 91,638 characters; byte-for-byte equal to the isolated synthetic candidate Guard.  
 **Release decision:** NOT READY / NOT APPROVED FOR ACTIVATION OR PUBLICATION.
 
