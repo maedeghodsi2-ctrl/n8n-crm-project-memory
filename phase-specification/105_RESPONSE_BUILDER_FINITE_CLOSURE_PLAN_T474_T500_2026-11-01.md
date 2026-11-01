@@ -1,3 +1,13 @@
+## Progress checkpoint — T-482 complete (2026-11-01)
+
+- Accepted suite: **32 groups / 286 assertions PASS_SCOPED**.
+- T-482 Execution 3651, 15/15 PASS; all 23 requested Product fields, 16 global rules and semantics survived Answer/Planning/Writer; unrequested Service/Workspace removed; Guard passed on selected Product comparison.
+- Exact sizes: Answer 14,080, Planning 11,948, Writer 9,275; exact telemetry confirmed.
+- Cleanup read-back candidate 7daf91ae-afe1-42d2-8074-f3d2894c14e6, inactive, 10 nodes; main unchanged.
+- Next T-483: high-value customer facts and recent-turn preservation. T-500 is illustrative only; stop earlier when acceptance is complete.
+
+---
+
 ## Progress checkpoint — T-481 complete (2026-11-01)
 
 - Current accepted suite: **31 groups / 271 assertions PASS_SCOPED**.
