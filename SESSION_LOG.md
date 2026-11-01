@@ -1,3 +1,17 @@
+## Continuation session — T-476 exact serialized-size boundary PASS_SCOPED (2026-11-01)
+
+- Candidate only, inactive Manual Trigger + Code nodes. Main workflow was not executed or modified.
+- Fixed a real telemetry defect in Build Answer Context, Build Response Planning Context and Build Response Writer Context: serialized_chars previously under-reported actual final JSON size by 4 characters due to measuring before the field's numeric value stabilized. Added a second size pass, exact telemetry check and hard-limit check after diagnostics.
+- Execution 3587 below cap: verifier **14/14 PASS**, Answer 16,246, Planning 8,101, Writer 8,101; each reported serialized_chars exactly matches actual JSON length.
+- Execution 3588 exact cap: verifier **14/14 PASS**, Answer **17,000 exactly**, Planning 8,855, Writer 8,855; every telemetry field matches final JSON length.
+- Execution 3590 first over cap: expected n8n error; inspection **1/1 PASS**. Protected input yielded a 17,001-character final Answer Context, failed closed at Build Answer Context, and no downstream node ran.
+- Calibrations 3584–3586 excluded. Accepted suite now **26 groups / 202 assertions PASS_SCOPED**.
+- Cleanup restored exact clean T-474 fixture from the pre-T476 snapshot; candidate final read-back 5181217e-3140-4ddc-86a9-5dedda492de1, inactive, 10 nodes. Main remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive, 70 nodes.
+- Backups: backups/bale_crm_2_t476_pre_cap_boundary_2026-11-01.json; backups/bale_crm_2_t476_final_candidate_pre_cleanup_2026-11-01.json.
+- Next bounded work: T-477 required-vs-optional domain trimming. T-500 remains an illustrative planning horizon, not a mandatory count.
+
+---
+
 ## Continuation session — n8n MCP recovered; T-474/T-475 accepted (2026-11-01)
 
 - Direct n8n probes succeeded: list_tags, candidate JLpDY9SJyhTOibIa and main 5JoiNHqrA5YFLnYS read. One initial main read failed and retried successfully. Earlier MCP transport failures were no longer reproducible during accepted tests; exact outage root cause remains unconfirmed.
