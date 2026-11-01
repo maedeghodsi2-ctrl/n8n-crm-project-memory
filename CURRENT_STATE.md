@@ -1,3 +1,16 @@
+## Latest verified checkpoint — T-488 Writer Context + Guard approval gate PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **38 groups / 400 assertions PASS_SCOPED** (37/380 through T-487 + T-488, 20/20).
+- T-488 accepted Execution **3709**, **20/20 PASS**. The Writer Context retained exact Product source row / comparison field / provenance and filtered the missing required Service candidate; Strategy selected no Service IDs/sections; CRM ask_now was null; Writer emitted only the grounded Product comparison and unresolved Service availability.
+- Two real issues were fixed during T-488: (1) Writer Context sourceRowsFor hit a temporal-dead-zone because sourceData was declared later; moved sourceData initialization before helper definitions. (2) Guard bypassed Writer's approved-question gate by rereading raw Planning crm_questions.ask_now, reintroducing a date/time booking question. Guard now reads only Build Response Writer Context.crm_question_decision.ask_now. Final Guard therefore adds no booking question when Writer has ask_now=null, and preserves partial/review_required plus unresolved Service availability.
+- Excluded executions: **3707** Writer Context TDZ error; **3708** existing 19/19 verifier passed but final-output audit exposed Guard question reintroduction. Neither is counted. Only corrected Execution 3709 is accepted.
+- Cleanup read-back: candidate **e545a2d7-e58f-478e-80de-b1f35533c96f**, inactive/unpublished, 10 nodes. T-488 fixture, Mock Structured Agent Analyses, Response Strategy Agent and Response Writer Agent restored exactly from the clean T-486 baseline. Writer Context TDZ fix + retained-source filtering, Guard approved-question source fix, and T-488 20-assertion verifier remain.
+- Main bale_crm 2 remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged; Guard remains disconnected. No main execution, live provider, external I/O or publication.
+- Backups: backups/bale_crm_2_t488_writer_context_pre_execution_2026-11-01.json; backups/bale_crm_2_t488_post_writer_tdz_pre_guard_question_gate_fix_2026-11-01.json; backups/bale_crm_2_t488_pass_3709_pre_cleanup_2026-11-01.json.
+- Next: **T-489 Guard handling of partial/degraded required retrieval**. T-500 remains an illustrative horizon only; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## T-488 execution finding — Writer TDZ fixed; Guard reintroduced suppressed booking question (2026-11-01)
 
 - Candidate remained inactive/unpublished, 10 nodes. T-488 candidate version after the Writer Context TDZ fix: **1aaa95ba-c717-439f-94f3-1d998a32d835**. Main remained untouched/inactive at 324105a6-55fb-40f4-a1ae-913474dedbbb.
