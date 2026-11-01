@@ -1,3 +1,12 @@
+## Fixed finish line — T-500 (2026-11-01)
+
+- Do not extend the test series beyond **T-500**. Follow the 27-group bounded register and pass criteria in [Spec 105](phase-specification/105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
+- Immediate step: reconnect/read candidate `JLpDY9SJyhTOibIa` and reconcile version/helper after ambiguous T-474 patch. Only then run T-474 and T-475. Current suite 23/171; offline simulation does not count.
+- After T-474…T-495, integrate only the three tested D6 context nodes to main with a pre-change snapshot (T-496); static read-back/safety audit (T-497); mirrored isolated regression (T-498); reconcile evidence (T-499); final closure run + freeze (T-500).
+- On passing T-500, mark deterministic Response Builder scope complete and stop. No T-501/new test expansion without a separate owner-approved scope change. This is not automatic production release approval; external blockers stay visible.
+
+---
+
 ## Immediate continuation — recover candidate and finish T-474/T-475 (2026-11-01)
 
 - Last live candidate read-back was version `3e939650-972a-4aa6-87a4-f28c9583a9db`, inactive/unpublished, 10 nodes; T-474 fixture and verifier were staged. A later patch request to correct `markDomain` returned a connection error after its GitHub snapshot was created, so current live state is UNKNOWN.
