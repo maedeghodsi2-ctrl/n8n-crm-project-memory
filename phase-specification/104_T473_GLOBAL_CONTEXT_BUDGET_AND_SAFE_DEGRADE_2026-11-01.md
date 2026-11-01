@@ -1,3 +1,14 @@
+## T-482 — global schema/rules/field-semantics preservation (PASS_SCOPED; 2026-11-01)
+
+- Candidate Execution **3651**, **15/15 PASS**. Answer preserved 23 Product fields in domain_catalog, data_dictionary and field_semantics, 16 global rules and all schema versions. Planning and Writer preserved the same requested-domain schema and metadata; unrequested Service/Workspace branches were removed.
+- Selected Product row T482-SCHEMA-P1, source row PRD-482, exact comparative_recommendation field and source semantics survived; Guard passed with selected Product evidence only.
+- Exact final sizes: Answer **14,080**, Planning **11,948**, Writer **9,275**; all under hard caps and every serialized_chars value exactly equaled the final JSON serialized length.
+- Necessary compaction without assertion weakening: customer.preferences key cap 4 (explicit tone first/highest priority); Planning source_data.definition reduced to a canonical schema path + field count because full schema already appears in business context; remove redundant custom definition source_field_key copies from domain_catalog while retaining complete exact source_field_key in field_semantics; shorten duplicated global rule text but preserve all 16 keys.
+- Cleanup read-back candidate 7daf91ae-afe1-42d2-8074-f3d2894c14e6, inactive/unpublished, 10 nodes, clean T-474 fixture restored; main unchanged.
+- Suite now **32 groups / 286 assertions PASS_SCOPED**. Next T-483: preserve high-value customer facts and recent paired turns.
+
+---
+
 ## T-481 — selected evidence identity/provenance survives compaction; same-name distractor rejected (PASS_SCOPED; 2026-11-01)
 
 - Candidate Execution **3634**, **16/16 PASS**. Preliminary 3632 (14/16) is excluded because Writer supplied selected and distractor IDs inside one evidence object; Guard intentionally rejects grouped multi-ID quality evidence. The accepted rerun uses two separate evidence entries.
