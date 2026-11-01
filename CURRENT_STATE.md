@@ -1,3 +1,13 @@
+## Latest acceptance-gate correction — historical real Groq usage was found (2026-11-01)
+
+- The archived T-389/T-390 tests contain genuine Groq GPT-OSS-120B calls with provider-reported token counts; T-389 also contains a real 8,000-TPM limit event (used 6,792, requested 2,000), followed by a separately successful continuation. Sources: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json` and `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json`.
+- Acceptance status is corrected: D1, D7 and D8 are **PARTIAL**, not OPEN. D2–D5 remain PARTIAL; D6 remains OPEN. Historical calls are not a fresh run of the current main six-agent prompts, and do not establish an approved production budget, current account limits, in-flow retry, or latency/cost parity.
+- T-389 execution 3011: four subcalls succeeded and the fifth failed at the reported 8K TPM ceiling; execution 3012 separately completed the remaining case. Execution 3010's 512-completion-token truncated attempts remain excluded from quality grading.
+- Details and current Groq documentation links: [Spec 103 — Historical Groq token and TPM evidence](phase-specification/103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md).
+- Current main workflow remains `bee2f300-2cd1-4fb0-9e9f-37d4d3744609`, inactive/unpublished. No new main workflow execution or publication was performed.
+
+---
+
 ## Latest checkpoint — T-465 through T-470; requested-domain context scope integrated (2026-11-01)
 
 - **Accepted deterministic evidence:** 21 test groups / 157 assertions PASS_SCOPED. This combines the prior 16/120 accepted groups (T-444–T-447, T-449–T-456, T-461–T-464) with five new accepted groups T-466–T-470 (37/37). T-465 is a separate context-size diagnostic; it is not included in the 21/157 count.
