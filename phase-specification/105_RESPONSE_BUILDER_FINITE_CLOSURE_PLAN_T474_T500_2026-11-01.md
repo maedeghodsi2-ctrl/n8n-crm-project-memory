@@ -1,3 +1,13 @@
+## Progress checkpoint — T-488 complete (2026-11-01)
+
+- Current accepted suite: **38 groups / 400 assertions PASS_SCOPED**.
+- T-488 accepted Execution 3709, 20/20. Writer Context TDZ fixed; Guard now trusts only Writer Context's approved ask_now, preventing a suppressed booking question from being reintroduced. Product provenance retained; missing Service remains partial/unresolved; final Guard partial/review_required.
+- Executions 3707 (TDZ error) and 3708 (final output contained reintroduced booking question) excluded.
+- Candidate cleanup read-back e545a2d7-e58f-478e-80de-b1f35533c96f, inactive, 10 nodes; temporary fixture/Mock/Strategy/Writer Agent restored; Writer Context/Guard fixes retained. Main untouched.
+- Next: T-489 Guard handling of partial/degraded required retrieval. T-500 remains an illustrative horizon only.
+
+---
+
 ## Progress checkpoint — T-487 complete (2026-11-01)
 
 - Current accepted suite: **37 groups / 380 assertions PASS_SCOPED**.
