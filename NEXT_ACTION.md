@@ -47,7 +47,7 @@
 
 ### Remaining gates and next action
 - D1 tokenizer/provider token counts OPEN; D2 numeric input/output budget PARTIAL; D3/D4 semantic relevance within recent history PARTIAL; D5 live provenance use PARTIAL; D6 global size budget and output reserve OPEN; D7 native Groq rate/quota/transport OPEN (T-443 was blocked before Execution ID; do not bypass); D8 live same-input baseline/optimized cost/latency OPEN.
-- F1–F5 PASS_SCOPED; F6 OPEN. R-276 PARTIAL; R-278 BLOCKED pending approved source/schema. Live config uniqueness, canonical tenant/customer isolation, actual parent caller and delivered-turn persistence are unproven.
+- F1–F5 PASS_SCOPED; F6 PARTIAL (supported-domain matrix/current graph reconciled; parent caller/live Business Config still open). R-276 PARTIAL; R-278 BLOCKED pending approved source/schema. Live config uniqueness, canonical tenant/customer isolation, actual parent caller and delivered-turn persistence are unproven.
 - Continue safe synthetic-only response tests and close measurable context-safety gaps; do not run main workflow or real Groq path, and do not start extraction/persistence/Product Indexer/Phase 2. Keep main inactive/unpublished.
 
 ---
