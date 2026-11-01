@@ -1,3 +1,17 @@
+## Current accepted total — 29 groups / 240 assertions PASS_SCOPED
+
+T-479 adds 13 unique assertions (Execution 3618, 13/13). Execution 3614 (12/13) is excluded because the test-only fixture marker was overwritten by later stress metadata assignment; fixture ordering was corrected before the accepted rerun.
+
+## T-479 — Guard suppresses claims based on selected source omitted by compaction (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3618**, **13/13 PASS**.
+- Product source total 12; only T479-DISTRACTOR-0 remained (1 included, 11 omitted); selected T479-OMITTED-P12 was absent from Answer, Planning and Writer contexts.
+- Strategy and Writer deliberately selected/cited the omitted ID and attempted a complete comparative-quality claim. Guard removed the sentence, removed quality_comparison from covered_requests, moved it to unresolved_requests, removed the nonexistent evidence ID, retained no fabricated evidence and set partial / review_required.
+- Diagnostics included unsupported_quality_claim_removed and evidence_source_record_missing_after_compaction; final answer only said the source record was needed for confirmation.
+- Exact budgets and telemetry remained within limits. Test-only marker is on the fixture after stress setup.
+- Execution 3614 (12/13) excluded due fixture marker overwrite; 3618 is the accepted corrected rerun.
+- Cleanup restored the exact clean T-478 pretest fixture, mock analyses, Strategy and Writer; candidate final version 4c6ee36a-e459-4eca-9380-6bac33fe0f8c, inactive, 10 nodes. T-479 verifier and Guard logic retained.
+- Backups: backups/bale_crm_2_t479_pre_execution_2026-11-01.json; backups/bale_crm_2_t479_pass_3618_pre_cleanup_2026-11-01.json.
+
 ## Current accepted total — 28 groups / 227 assertions PASS_SCOPED
 
 T-478 adds 13 unique assertions (Execution 3600, 13/13). Execution 3599 is excluded: combined Product+Service fixture exceeded the Answer cap before reaching the ledger verifier; padding was reduced for the accepted 3600 run.
