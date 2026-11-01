@@ -1,0 +1,39 @@
+{
+  "workflowId": "5JoiNHqrA5YFLnYS",
+  "versionId": "bee2f300-2cd1-4fb0-9e9f-37d4d3744609",
+  "active": false,
+  "activeVersionId": null,
+  "nodeCount": 70,
+  "agents": [
+    {
+      "name": "Customer State & Style Analyst",
+      "settings": {},
+      "type": "@n8n/n8n-nodes-langchain.agent"
+    },
+    {
+      "name": "CRM Question Prioritizer",
+      "settings": {},
+      "type": "@n8n/n8n-nodes-langchain.agent"
+    },
+    {
+      "name": "Product Evidence Analyst",
+      "settings": {},
+      "type": "@n8n/n8n-nodes-langchain.agent"
+    },
+    {
+      "name": "Service Evidence Analyst",
+      "settings": {},
+      "type": "@n8n/n8n-nodes-langchain.agent"
+    },
+    {
+      "name": "Response Strategy Agent",
+      "settings": {},
+      "type": "@n8n/n8n-nodes-langchain.agent"
+    },
+    {
+      "name": "Response Writer Agent",
+      "settings": {},
+      "type": "@n8n/n8n-nodes-langchain.agent"
+    }
+  ]
+}
