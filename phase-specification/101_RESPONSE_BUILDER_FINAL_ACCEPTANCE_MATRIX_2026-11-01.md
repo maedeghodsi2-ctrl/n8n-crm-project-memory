@@ -49,7 +49,7 @@ The remaining Response Builder test sequence now has a finite planning horizon a
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **34 test groups / 316 passing assertions** (prior 23/171 plus T-474…T-484: 10/10, 6/6, 15, 12, 13, 13, 15, 16, 15, 16 and 14 assertions respectively). T-475 and T-476 first-over-cap checks are expected-failure negative controls. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
+The accepted scoped suite currently contains **35 test groups / 343 passing assertions** (prior 34/316 plus T-485 Execution 3690, 27/27). T-475 and T-476 expected-failure checks remain intentional negative controls; T-485 final accepted run passed all 27 assertions. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -78,6 +78,16 @@ The accepted scoped suite currently contains **34 test groups / 316 passing asse
 | T-473 | 3576 | 11/11 | Global character-budget compaction across Answer/Planning/Writer contexts; preserves requested facts/provenance, scope and five recent turns |
 | T-474 | 3579 | 10/10 | Record-array degradation and source-ledger continuity across Answer/Planning/Writer; honest partial/review_required Guard state |
 | T-475 | 3580 | 6/6* | Expected fail-closed negative control: protected oversized message stops at Answer Context before any downstream mock Agent |
+| T-476 | 3587 / 3588 / 3590 | 15/15* | Below-cap, exact 17,000-char cap, and first-over-cap fail-closed boundary; exact serialized telemetry across all stages |
+| T-477 | 3598 | 12/12 | Required Product remains complete while optional Service independently degrades 8/1/7 |
+| T-478 | 3600 | 13/13 | Independent Product and Service ledger reconciliation under simultaneous required-domain degradation |
+| T-479 | 3618 | 13/13 | Guard suppresses claim and evidence tied to a selected source row omitted by compaction |
+| T-480 | 3624 | 15/15 | Retrieval error identity/provenance survives compaction and remains distinct from no-match |
+| T-481 | 3634 | 16/16 | Selected-row evidence identity/provenance survives; same-name distractor is rejected |
+| T-482 | 3651 | 15/15 | All requested Product schema/field semantics and global rules survive; unrequested branches removed |
+| T-483 | 3660 | 16/16 | Confirmed customer facts, explicit preferences and latest five paired turns survive across contexts |
+| T-484 | 3687 | 14/14 | Omission path/reason/count/unit integrity; mirrored record counts deduplicated; no diagnostics truncation |
+| T-485 | 3690 | 27/27 | Dynamic final-report preflight; full diagnostic overhead and exact sizes under all 3 context caps |
 | T-476 | 3587 / 3588 / 3590 | 15/15* | Below-cap, exact 17,000-char cap, and first-over-cap fail-closed boundary; exact serialized telemetry across all stages |
 | T-477 | 3598 | 12/12 | Required Product remains complete while optional Service independently degrades 8/1/7 |
 | T-478 | 3600 | 13/13 | Independent Product and Service ledger reconciliation under simultaneous required-domain degradation |
