@@ -1,3 +1,15 @@
+## Progress checkpoint — T-484 complete (2026-11-01)
+
+- Current accepted suite: **34 groups / 316 assertions PASS_SCOPED**.
+- T-484 Execution 3687: **14/14 PASS**. Preliminary Execution 3686 (13/14) excluded after fixing test_only fixture-marker ordering.
+- All three context nodes now carry path/reason/count/count_unit diagnostics, normalized unique omission_count, per-unit omitted_by_unit, and no 24-entry diagnostics truncation.
+- Fixed mirrored record double counting: knowledge and source_data each logged path-specific 12→1 removals (11 each), but logical record omissions and all domain ledgers equal 11 (not 22).
+- Exact output sizes: Answer 9,435; Planning 7,660; Writer 7,660. Telemetry exact; caps respected.
+- Cleanup read-back candidate 2d0ef436-7f7b-484e-819c-1253a65860cf, inactive, 10 nodes, clean fixture restored, T-484 mirror injection removed; main unchanged.
+- Next: T-485 post-diagnostic serialized-size accounting. T-500 remains illustrative only; stop earlier when criteria are met.
+
+---
+
 ## Progress checkpoint — T-482 complete (2026-11-01)
 
 - Accepted suite: **32 groups / 286 assertions PASS_SCOPED**.
