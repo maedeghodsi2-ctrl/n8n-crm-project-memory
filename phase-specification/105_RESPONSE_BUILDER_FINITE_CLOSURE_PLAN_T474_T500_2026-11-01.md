@@ -1,3 +1,13 @@
+## Progress checkpoint — T-492 complete (2026-11-01)
+
+- Current accepted suite: **42 groups / 479 assertions PASS_SCOPED**.
+- T-492-A Execution **3727**, 15/15 PASS: CRM authorized only the Product-selection ask_now while budget remained deferred. Writer deliberately overclaimed prices/stock for both ambiguous candidates and promoted budget; Guard returned exactly the approved question and suppressed candidate facts/evidence.
+- T-492-B Execution **3728**, 14/14 PASS: CRM ask_now=null while budget remained deferred; Strategy/Writer attempted to ask budget anyway. Writer Context did not approve it; Guard removed it, did not mark clarification_required, did not add budget to unresolved, kept Product selection unresolved and returned partial/review_required.
+- Both outputs stayed within context caps with exact serialized telemetry. Cleanup read-back candidate 49850f38-f363-4a46-a162-5aa36ab88ce1, inactive/unpublished, 10 nodes; Fixture/Mock/Strategy/Writer restored to baseline; verifier retained. Main untouched.
+- Next: T-493 greeting and open-complaint safety regression. T-500 remains an illustrative horizon only; stop sooner if deterministic acceptance completes.
+
+---
+
 ## Progress checkpoint — T-491 complete (2026-11-01)
 
 - Current accepted suite: **41 groups / 450 assertions PASS_SCOPED**.
