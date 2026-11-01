@@ -1,3 +1,14 @@
+## Progress checkpoint — T-491 complete (2026-11-01)
+
+- Current accepted suite: **41 groups / 450 assertions PASS_SCOPED**.
+- T-491 Execution **3726**, 16/16 PASS. Product budget compaction retained 3/12 rows, including a selected row and an unselected row with a misleading comparison field. Strategy selected only the valid Product row; Writer cited Name on it and the comparison field on the unselected row.
+- Guard rejected the unselected evidence and uncited same-row comparative claim, removed the comparative sentence and coverage, moved quality_comparison to unresolved, retained harmless Product-name text and valid Name evidence, and returned partial/review_required.
+- Execution 3725 (15/16) excluded because its verifier incorrectly expected the unselected row to be physically absent from Answer Context. Corrected test validates selection/evidence authorization rather than requiring removal from context.
+- Cleanup read-back candidate e7fc3d55-0a0b-4e8c-89ef-13b2c2a83fa8, inactive, 10 nodes; clean Fixture/Mock/Strategy/Writer restored; T-491 verifier retained; main unchanged.
+- Next: T-492 clarification and CRM ask-now authorization regression. T-500 remains an illustrative horizon; stop earlier once deterministic acceptance is complete.
+
+---
+
 ## Progress checkpoint — T-490 complete (2026-11-01)
 
 - Current accepted suite: **40 groups / 434 assertions PASS_SCOPED**.
