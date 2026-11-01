@@ -1,3 +1,17 @@
+## T-473 — global serialized-context budget and safe degradation (PASS_SCOPED; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`, accepted Execution 3576, 11/11. Answer/Planning/Writer hard caps 17,000/12,000/12,000 chars; protected evidence and request survived a 507-omission stress fixture. See [Spec 104](phase-specification/104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md).
+- T-473 moves the deterministic suite to **23 groups / 171 assertions PASS_SCOPED**; D6 becomes PARTIAL, not closed. Character caps are not provider-token counts.
+- Last candidate read-back before an ambiguous T-474 setup timeout was version `cc4d81dd-174f-44a5-9e5e-f71320ca959a`. Re-read exact live candidate and determine whether the fixture/verifier update applied before any retry.
+
+### Immediate continuation after T-473
+1. Recover the candidate read-only; do not blindly replay the ambiguous write or execution.
+2. Complete T-474: record-array degradation, source result/included/omitted counts, retrieval partial status and Guard behavior.
+3. Run T-475: oversized protected current request/source evidence must fail closed before any Agent node.
+4. Re-run T-464 and selected T-444/T-446/T-447/T-466/T-470 regressions. Only after passing, snapshot and integrate the three budget nodes into main with immediate read-back; keep main inactive/unpublished.
+5. Continue remaining non-provider deterministic acceptance gaps. Do not bypass T-443 host block, run live Groq/main, activate/publish, or start extraction, CRM persistence, Product Indexer or Phase 2.
+
+---
+
 ## T-472 — synthetic fail-closed downstream routing check (PASS_SCOPED; 2026-11-01)
 
 - Isolated candidate `JLpDY9SJyhTOibIa`, Execution **3567**. `Verify F1 F4 Assertions` was intentionally configured to throw with `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`; a synthetic downstream sentinel was connected.
