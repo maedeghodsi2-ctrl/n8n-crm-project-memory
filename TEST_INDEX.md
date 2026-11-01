@@ -1,3 +1,17 @@
+## Current accepted total — 41 groups / 450 assertions PASS_SCOPED
+
+T-491 adds **16 unique assertions** (Execution **3726**, 16/16 PASS). Execution 3725 (15/16) is excluded: one verifier assertion incorrectly expected an unselected distractor row not to remain in Answer Context. The corrected assertion verifies that the row may remain in the compacted projection but is not Strategy-selected and cannot support a comparative claim.
+
+## T-491 — Unselected-row and uncited same-row comparative evidence suppression (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3726**, **16/16 PASS**.
+- Fixture carried selected Product SYNTH-T464-P1 with a valid comparative_recommendation and an unselected D6-DISTRACTOR-1 with its own misleading comparative field. Budget compaction retained 3 of 12 records, including both rows; Strategy selected only SYNTH-T464-P1.
+- Adversarial Writer cited only Name for selected row and cited comparative_recommendation from the unselected distractor. Guard removed D6 evidence, rejected the comparative claim because selected-row comparison field was not cited, removed quality_comparison from covered_requests, moved it to unresolved_requests, retained harmless Product-name text and selected-row Name evidence, and returned partial/review_required with incomplete-retrieval disclosure.
+- Sizes: Answer 15,635; Planning 8,888; Writer 7,948 characters; exact telemetry and all caps passed. Product ledger 12/3/9 in Answer; Planning/Writer retained selected row only.
+- Execution 3725 (15/16) excluded because it incorrectly asserted that the distractor could not remain physically in Answer Context; the correct requirement is that it cannot be treated as selected/cited evidence.
+- Cleanup read-back candidate e7fc3d55-0a0b-4e8c-89ef-13b2c2a83fa8, inactive, 10 nodes; Fixture/Mock/Strategy/Writer restored exactly, T-491 verifier retained.
+- Backup: backups/bale_crm_2_t491_pass_3726_pre_cleanup_2026-11-01.json.
+- Next T-492 clarification and CRM ask-now authorization regression.
+
 ## Current accepted total — 40 groups / 434 assertions PASS_SCOPED
 
 T-490 adds **17 unique assertions** (Execution **3720**, 17/17 PASS). Execution 3719 (16/17) is excluded because the original verifier incorrectly required Writer Context to compact even though its complete required source and context already fit. The final assertion checks no unnecessary Writer compaction instead. Answer/Planning compacted 8/5 optional paths while Writer stayed compacted=false with zero omissions.
