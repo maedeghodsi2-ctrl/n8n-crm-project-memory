@@ -1,3 +1,13 @@
+## Immediate next action — T-481 evidence identity and provenance survival (2026-11-01)
+
+- Current accepted suite: **30 groups / 255 assertions PASS_SCOPED**. T-480 Execution 3624, 15/15.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version 1f7e0a4a-1f6f-41f3-b17f-80bc0da15986, inactive/unpublished, 10 nodes; clean fixture/mocks restored; T-480 verifier retained. Answer/Planning error projection now preserves code, source, retryability, attempts and issue detail. Three exact-size telemetry fixes remain.
+- Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+- Next T-481 only: a selected source row survives context compaction with exact source ID and provenance/field semantics intact; strategy/writer cites that exact row and field; Guard accepts the claim only for that row and blocks same-field or same-name evidence from other rows. No cross-row joins.
+- T-500 is only a planning horizon; stop earlier once deterministic criteria are complete.
+
+---
+
 ## Immediate next action — T-480 retrieval-error preservation under budget pressure (2026-11-01)
 
 - Current accepted suite: **29 groups / 240 assertions PASS_SCOPED**. T-479 Execution 3618, 13/13.
