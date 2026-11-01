@@ -1,3 +1,8 @@
+## T-479 — Guard suppression of omitted selected evidence (PASS_SCOPED; 2026-11-01)
+- Execution **3618**, 13/13 PASS. Strategy/Writer deliberately selected the last Product row (`T479-OMITTED-P12`) that context compaction removed. Guard removed the comparative claim, withdrew coverage, moved quality_comparison to unresolved, removed missing evidence, and downgraded to partial / review_required; no retained distractor was used to fabricate support.
+- Execution 3614 (12/13) excluded due test-marker fixture setup issue; corrected rerun 3618 accepted.
+- Candidate cleanup read-back 4c6ee36a-e459-4eca-9380-6bac33fe0f8c, inactive, 10 nodes; main untouched.
+
 ## T-478 — Multi-domain ledger independence under simultaneous degradation (PASS_SCOPED; 2026-11-01)
 - Execution 3600, 13/13 PASS. Product and Service were both required/requested; their independent Answer/Planning/Writer ledgers reconciled to 12/1/11 and 8/1/7 respectively.
 - Both required domains became partial/truncated; required_retrieval_complete=false; Guard partial/review_required with separate domain diagnostics. Product comparative evidence stayed bound to the selected Product row; no cross-domain IDs.
