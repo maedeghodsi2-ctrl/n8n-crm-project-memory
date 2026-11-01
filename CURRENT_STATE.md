@@ -1,3 +1,12 @@
+## Latest retry configuration characterization — T-471 (2026-11-01)
+
+- Main workflow `bale_crm 2`: version `324105a6-55fb-40f4-a1ae-913474dedbbb`, inactive/unpublished, 70 nodes. All six response Agent nodes read back with `retryOnFail=true`, `maxTries=3`, `waitBetweenTries=5000`, `onError=stopWorkflow`; Response Guard still has no outgoing connection.
+- T-471 was an intentional failure in the isolated Code-only candidate: Execution 3565 ended with error after 10,053 ms with the generic Code node configured for 3 attempts / 5-second waits. n8n's execution payload exposes only one runData record, so exact retry attempt count is not independently visible; classify as PARTIAL timing characterization, not PASS.
+- Candidate cleanup restored the exact T-464 fixture/verifier JavaScript. Current candidate version `cff49437-fa1a-426b-b7ec-db1a6a1b1174`, inactive/unpublished, 10 Code-only nodes; its verifier has retry disabled and default-equivalent settings. Post-cleanup T-464 Execution 3566 passed 5/5.
+- Test count remains **21 groups / 157 accepted assertions**. T-471 and T-464 reruns do not increase unique suite count. Details: [Spec 103](phase-specification/103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md).
+
+---
+
 ## Latest main retry configuration — six Agent nodes now have bounded retries (2026-11-01)
 
 - Fresh main read-back after the retry patch: version `324105a6-55fb-40f4-a1ae-913474dedbbb`, inactive, `activeVersionId=null`, 70 nodes; Response Guard still has no outgoing connection.
