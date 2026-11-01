@@ -1,3 +1,15 @@
+## Continuation session — T-482 global schema/rules preservation PASS_SCOPED (2026-11-01)
+
+- Candidate-only synthetic run, Execution **3651**, **15/15 PASS**. Intermediate runs 3635/3637/3643/3645/3646 failed at protected hard budget, and 3647 was 13/15; all excluded.
+- Preserved 23 Product fields in domain_catalog, data_dictionary and field_semantics, plus 16 global rules/schema versions through Answer, Planning and Writer. Unrequested Service/Workspace branches were excluded.
+- Selected source row T482-SCHEMA-P1, source row PRD-482 retained; exact comparative_recommendation supported the final answer and Guard passed.
+- Exact sizes: Answer 14,080, Planning 11,948, Writer 9,275; all serialized_chars fields exactly matched final JSON length.
+- Fixed T-482 budget fixture/context: limit customer preferences to 4 highest-priority entries (explicit tone kept); replace duplicated Planning source_data full definition with canonical schema reference; keep field-level provenance in field_semantics while avoiding redundant copies in domain_catalog; shorten duplicated rule text but retain all 16 keys.
+- Cleanup restored clean T-474 fixture and read back candidate version 7daf91ae-afe1-42d2-8074-f3d2894c14e6, inactive, 10 nodes; T-482 verifier remains. Main workflow unchanged and inactive.
+- Accepted suite now **32 groups / 286 assertions PASS_SCOPED**. Next T-483 high-value customer facts and recent-turn window.
+
+---
+
 ## Continuation session — T-481 retained evidence identity and provenance (PASS_SCOPED; 2026-11-01)
 
 - Candidate execution **3634**, 16/16 PASS. Initial 3632, 14/16, excluded because it grouped selected and distractor IDs in one evidence object; the Guard intentionally rejects grouped multi-ID quality evidence. The corrected test emitted two separate evidence objects.
