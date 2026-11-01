@@ -1,3 +1,12 @@
+## Current-main Groq cap and retry audit (2026-11-01)
+
+- The current main graph uses 4–6 model calls per turn: Customer State and CRM Question Prioritizer always run; Product/Service Evidence Analysts are conditional; Strategy and Writer follow.
+- n8n Groq Chat Model v1 schema default `maxTokensToSample=4096`. Current six model subnodes: Customer State explicitly 768; the other five have no explicit cap and rely on 4,096. No explicit node-level retry/backoff/error settings are configured on the six agents.
+- Do not lower caps blindly: historical T-389 showed 512 completion tokens truncated its JSON outputs, while no role-specific completion-length distribution exists for the five other agents. A per-role token budget/concurrency/backoff decision remains open.
+- See [Spec 103](phase-specification/103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md). The current main workflow remains inactive/unpublished; no further workflow changes were made for this audit.
+
+---
+
 ## Latest acceptance-gate correction — historical real Groq usage was found (2026-11-01)
 
 - The archived T-389/T-390 tests contain genuine Groq GPT-OSS-120B calls with provider-reported token counts; T-389 also contains a real 8,000-TPM limit event (used 6,792, requested 2,000), followed by a separately successful continuation. Sources: `backups/bale_crm_2_t389_actual_llm_context_window_probe_2026-10-20.json` and `backups/bale_crm_2_t390_recent_reference_stability_5v10_2026-10-20.json`.
