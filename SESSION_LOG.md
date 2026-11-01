@@ -1,3 +1,15 @@
+## Continuation session — T-485 final size accounting after omission diagnostics PASS_SCOPED (2026-11-01)
+
+- Candidate-only synthetic no-I/O run. Accepted Execution **3690**, **27/27 PASS**.
+- Replaced fixed reserve-only thresholds with dynamic full-report size preflight across Answer, Planning and Writer. It constructs the fully normalized diagnostic ledger and exact unit totals before testing optional-branch/record removal; final serialized_chars is independently checked against JSON.stringify(output).length.
+- Execution 3688 excluded: expanded report overhead exceeded static reserve and correctly failed closed at Answer. Execution 3689 excluded because the synthetic trigger marker did not propagate into Planning/Writer. Corrected fixture token to be part of request.message, then all three stages received stress pressure.
+- Accepted outputs: Answer 11,053/17,000 chars; Planning 10,469/12,000; Writer 10,485/12,000. Each final telemetry equaled actual serialized length. Diagnostics: Answer 31, Planning 17, Writer 17; all stages classified 12 text truncations (800 chars each), 12 metadata keys and optional branch removals, with distinct per-unit totals.
+- Final candidate cleanup read-back **b198334b-a64e-438e-8f3c-bb651e747e31**, inactive/unpublished, 10 nodes. Clean T-474 fixture restored; T-485 pressure code removed; dynamic report preflight remains in all three stages. T-485 verifier retained.
+- Main remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes, Guard disconnected and unchanged.
+- Accepted suite **35 groups / 343 assertions PASS_SCOPED**. Snapshot: backups/bale_crm_2_t485_pass_3690_pre_cleanup_2026-11-01.json. Next T-486 Answer Context integrated regression; T-500 is illustrative only.
+
+---
+
 ## Continuation session — T-484 omission diagnostic integrity PASS_SCOPED (2026-11-01)
 
 - Candidate-only synthetic run. Execution **3687**, **14/14 PASS**. Execution 3686 (13/14) excluded because test_only marker was overwritten by subsequent metadata fixture assignment; corrected order and rerun passed.
