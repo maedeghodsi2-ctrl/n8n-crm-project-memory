@@ -1,3 +1,24 @@
+## T-486 — Answer Context integrated D6 regression (PASS_SCOPED; 2026-11-01)
+
+- Accepted candidate Execution **3695**, **21/21 PASS**. It validates requested Product task/schema/global rules, exact selected Product ID and source system/tab/row/field provenance through Answer, Planning and Writer; confirmed vehicle, need and usage facts; four explicit preferences; and the latest five paired turns (12 source / 5 included / 7 omitted).
+- Planning and Writer preserved the same high-value facts and recent conversation window. Guard retained the selected Product row and exact comparative_recommendation field and passed the supported answer.
+- Exact sizes: Answer **14,805**, Planning **9,014**, Writer **8,154** characters; all hard caps and exact serialized telemetry passed.
+- Cleanup restored the clean pre-T486 synthetic fixture and mock agents. The next T487 candidate lineage began from version 12f4cb83-0180-4d17-a58c-82184fac2b7c, inactive/unpublished, 10 nodes.
+
+## T-487 — Planning Context gates unrequested domain agent analyses (PASS_SCOPED; 2026-11-01)
+
+- Accepted candidate Execution **3702**, **16/16 PASS**. Product only was requested/required; fixture also contained unrequested Service/CRM rows and the mocked service_evidence output deliberately claimed an available Service candidate with duration and unsupported fields.
+- Corrected Build Response Planning Context to gate product_evidence/service_evidence assignment by the actual request.requested_domains set. Unrequested Service analysis remains skipped=true / reason=not_requested even when an upstream mock returns a success/candidate payload.
+- A deterministic Strategy mock read the actual Planning output and validated that only Product source data, correct Product 1/1/0 ledger and global/Product schema metadata reached it before emitting Product-only strategy.
+- Planning source_data held only Product; Service/CRM/Workspace were absent. Product source row ID, comparison field and same-row identity survived. Writer received Product only; Guard passed with exact Product evidence.
+- Exact sizes: Answer **15,135**, Planning **8,755**, Writer **8,124** characters. All caps and exact telemetry passed.
+- Excluded attempts: 3699 (test patch temporal-dead-zone error); 3700 (fixture retained 12-row Product stress array, so Strategy correctly saw 12/1/11 rather than intended 1/1/0); 3701 (two verifier assertions used incorrect field/fixture-marker expectations). Final corrected run 3702 passed all assertions.
+- Cleanup read-back candidate **39bbf138-3a5a-4073-9388-7bebbca4c3e7**, inactive/unpublished, 10 nodes; clean fixture, mock analyses, Strategy and Writer restored; Planning gate and T487 verifier retained. Main unchanged.
+
+Current deterministic suite: **37 groups / 380 assertions PASS_SCOPED**. Next: T-488 Writer Context integrated regression.
+
+---
+
 ## T-485 — post-diagnostic serialized-size accounting (PASS_SCOPED; 2026-11-01)
 
 - Accepted candidate Execution **3690**, **27/27 PASS**. Earlier 3688 failed closed under the previous static reserve; 3689 was excluded because test pressure did not propagate to Planning/Writer. The accepted rerun uses a request-message token consumed by all three stages.
