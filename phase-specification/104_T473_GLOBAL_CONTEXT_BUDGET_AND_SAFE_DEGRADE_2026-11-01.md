@@ -1,3 +1,20 @@
+## T-474 and T-475 — accepted n8n executions (2026-11-01)
+
+The earlier offline preflight sections below are historical and are superseded by the live candidate executions documented here.
+
+| Test | Execution | Accepted evidence |
+|---|---:|---|
+| T-474 | **3579** | **10/10 PASS**. Answer/Planning/Writer each reconciled source total/included/omitted as 12/1/11. Final serialized outputs 12,731 / 4,586 / 4,586 chars. Required retrieval stayed partial; Guard downgraded to partial / review_required and disclosed incomplete retrieval. |
+| T-475 | **3580** | **6/6 PASS** as an intentional negative control. n8n execution status error is expected: protected input failed closed at 35,939 chars versus the 17,000 Answer cap at Build Answer Context; no downstream mock Agent/Planning/Writer/Guard executed. |
+
+T-474 Execution 3578 (7/8) is excluded and superseded by 3579. The verifier initially expected guard.status=passed, but the Guard's review_required state was correct; a second real issue was fixed in Planning: source_record_count must preserve the pre-compaction total (12), not be recomputed from the retained row count (1). The final run validates both source-ledger continuity and honest Guard disclosure.
+
+After T-475, the oversized fixture was restored exactly to the T-474 baseline and read back in candidate version 1d25fac7-9c3e-4487-b698-17fdbdc03b9c (inactive, 10 nodes). Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+
+The suite now contains **25 groups / 187 assertions PASS_SCOPED** (23/171 prior + T-474 10/10 + T-475 6/6 expected-failure negative control). Execution 3580's expected error is counted as a passed fail-closed negative control, not as a failed workflow test.
+
+---
+
 # T-473 — deterministic global context budget and safe degradation (2026-11-01)
 
 **Scope:** isolated, inactive Manual Trigger + Code-only candidate `JLpDY9SJyhTOibIa`; no provider, Sheets, CRM, Qdrant, HTTP, parent caller or sender I/O.
