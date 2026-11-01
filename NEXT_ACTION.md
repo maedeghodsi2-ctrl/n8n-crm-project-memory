@@ -1,3 +1,14 @@
+## Immediate next action — T-492 clarification and CRM ask-now authorization regression (2026-11-01)
+
+- Current accepted suite: **41 groups / 450 assertions PASS_SCOPED**. T-491 Execution **3726**, 16/16 accepted; Execution 3725 (15/16) excluded because the verifier incorrectly assumed the unselected row must not remain in Answer Context.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **e7fc3d55-0a0b-4e8c-89ef-13b2c2a83fa8**, inactive/unpublished, 10 nodes; T-491 fixture/Mock/Strategy/Writer restored exactly to clean baseline; T-491 verifier retained; Writer Context and Guard approval/provenance fixes retained.
+- Main bale_crm 2 remains unchanged at **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; Guard disconnected.
+- T-492 should exercise ambiguous Product reference and ask-now authorization together: candidate prices/stock must remain suppressed; only a question explicitly approved and normalized in Writer Context may reach Guard. Deferred/unapproved CRM questions must not be promoted; if Writer approval is null, Guard must not resurrect a date/time or product clarification question.
+- Candidate-only synthetic/no-I/O execution, pre-run snapshot, explicit assertions, final Guard inspection and cleanup. Do not execute main.
+- T-500 remains illustrative, not mandatory; stop earlier when deterministic acceptance criteria are complete.
+
+---
+
 ## Immediate next action — T-491 comparative-claim negative control after compaction (2026-11-01)
 
 - Current accepted suite: **40 groups / 434 assertions PASS_SCOPED**. T-490 Execution **3720**, 17/17 accepted. Execution 3719 (16/17) excluded only because its Writer compaction assertion was over-prescriptive; corrected to require no unnecessary Writer compaction.
