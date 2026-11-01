@@ -8,7 +8,7 @@
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **22 test groups / 160 passing assertions** (prior 16/120 plus T-466–T-470, 37/37, and T-472, 3/3). Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
+The accepted scoped suite currently contains **23 test groups / 171 passing assertions** (prior 16/120 plus T-466–T-470, 37/37, T-472, 3/3 and T-473, 11/11). Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -34,10 +34,11 @@ The accepted scoped suite currently contains **22 test groups / 160 passing asse
 | T-469 | 3562 | 9/9 | Preserve all four supported domains when all requested |
 | T-470 | 3563 | 9/9 | Preserve schema/global metadata while filtering domain branches |
 | T-472 | 3567 | 3/3 | Generic Code-node fail-closed contract: intentional error stops execution before a downstream sentinel |
+| T-473 | 3576 | 11/11 | Global character-budget compaction across Answer/Planning/Writer contexts; preserves requested facts/provenance, scope and five recent turns |
 
 Exploratory failures are deliberately retained and are **not** included in the 16/120 total: T-448 (Execution 3535, 6/9), T-457 (3547, 3/5), T-458 (3548, 3/5), T-459 (3549, 3/5), and T-460 (3550, 4/5). T-456's initial Execution 3545 was a verifier expectation mismatch and was superseded by the corrected 3546 run. T-463's initial fixture attempt Execution 3553 was corrected and superseded by 3554. T-450's initial fixture setup error Execution 3538 was corrected before 3539. These are historical evidence of the defects found and corrected, not accepted passes.
 
-All T-444–T-470 and T-472 accepted test runs were isolated Manual Trigger + Code-only candidates with synthetic fixtures and mocked structured agent outputs. T-472 additionally validated that a generic Code-node failure configured with stopWorkflow does not execute a connected downstream sentinel; it does not prove Agent/Groq retries. T-465 is a separate stress characterization (6/6 behavioral checks) excluded from the 22/160 accepted total; its 378,873-character stress projection leaves D6 open. T-464 Execution 3564 is a rerun, not a new group. They prove deterministic projection/Guard contracts only; they do not prove live LLM/provider selection, production I/O, or native transport.
+All T-444–T-470 and T-472 accepted test runs were isolated Manual Trigger + Code-only candidates with synthetic fixtures and mocked structured agent outputs. T-472 additionally validated that a generic Code-node failure configured with stopWorkflow does not execute a connected downstream sentinel; it does not prove Agent/Groq retries. T-465 is a separate stress characterization (6/6 behavioral checks) excluded from the 23/171 accepted total; its 378,873-character stress projection leaves D6 open. T-464 Execution 3564 is a rerun, not a new group. They prove deterministic projection/Guard contracts only; they do not prove live LLM/provider selection, production I/O, or native transport.
 
 ## 2. Group D — context, token budget and answer quality
 
@@ -48,7 +49,7 @@ All T-444–T-470 and T-472 accepted test runs were isolated Manual Trigger + Co
 | D3 long-history relevance compaction | PARTIAL | T-389/T-390 show actual-model behavior for stale summaries and 5-vs-10 turn windows; ten turns did not reliably recover a missing referent. Current main chain's semantic selection/compaction is not proven. |
 | D4 irrelevant old-message exclusion | PARTIAL | T-389/T-390 show safe clarification when the relevant comparison is outside the five-turn window and successful recovery when inside. Relevance ranking within the current main prompts remains unproven. |
 | D5 preference/history provenance | PARTIAL | T-389's real Analyst output retained confirmed vehicle/mileage/usage and explicit quality preference; current main prompt use and tenant-safe persisted history remain unproven. |
-| D6 near-budget reserve/degrade | OPEN | T-465 exposed a 378,873-character stress projection from oversized nested objects. No global serialized-size cap, measured token ceiling, output reserve, or near-limit degrade path is proven. |
+| D6 near-budget reserve/degrade | PARTIAL | T-473 added and stress-tested deterministic serialized-character caps at Answer/Planning/Writer (17K/12K/12K) with a 1K diagnostic reserve, omission reporting and fail-closed protected structures. T-473 preserved request/source/provenance and the latest five turns while compacting 507 optional keys/branches. T-474 record-ledger degradation, T-475 protected-overflow control and main integration remain; character caps are not tokenizer counts. |
 | D7 provider rate/quota failure | PARTIAL | T-389 Execution 3011 hit an actual Groq 8,000-TPM limit after four successful calls; Execution 3012 separately completed the remaining case. All six current main Agent nodes now have explicit bounded settings (3 total tries, 5-second wait, stopWorkflow), read-back verified. T-472 (Execution 3567, 3/3) proves only generic Code-node fail-closed downstream routing; Agent/Groq retry behavior and adaptive Retry-After handling remain unproven. T-443 current-main chain remains blocked before an Execution ID; do not bypass. |
 | D8 optimized-vs-baseline comparison | PARTIAL | T-389 measured historical 5-vs-10 prompt-token differences (1,083 vs 1,262 in the candidate full-window case), but this was not a same-input current-main before/after test and included no latency/cost parity analysis. |
 
