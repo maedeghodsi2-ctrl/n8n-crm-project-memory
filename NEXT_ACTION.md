@@ -1,3 +1,12 @@
+## Immediate model-budget and provider-reliability gate (2026-11-01)
+
+- Read-only audit: main has 4–6 Groq agent calls per inbound turn (two always-on, Product/Service conditional, then Strategy and Writer). Customer State max output is explicitly 768; five other Groq Chat Model nodes rely on the node schema default 4,096. No explicit node-level agent retry/backoff/error settings.
+- T-389 historical evidence: the tested credential hit 8K TPM after four successful calls; do not presume this exact limit is the user's current organization limit, but treat it as a demonstrated risk. Groq says exact current limits are account-specific.
+- Do not blindly set all caps to 512: prior actual run showed structured outputs truncated. Need role-specific output budgets and a safe, approved provider path before adjusting these six settings. T-443 host block remains binding; no alternate route.
+- Full detail: [Spec 103](phase-specification/103_HISTORICAL_GROQ_TOKEN_AND_TPM_EVIDENCE_2026-11-01.md).
+
+---
+
 ## Acceptance evidence correction — historical Groq calls and rate-limit event (2026-11-01)
 
 - Found archived actual Groq runs T-389/T-390 (2026-10-20): provider-reported prompt/completion counts for GPT-OSS-120B; an 8,000-TPM limit event on T-389 Execution 3011 after four successful subcalls; the remaining case was completed in separate Execution 3012.
