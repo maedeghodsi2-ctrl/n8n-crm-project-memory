@@ -1,3 +1,14 @@
+## Continuation session — T-492 approved vs unapproved clarification gating PASS_SCOPED (2026-11-01)
+
+- T-492 accepted two candidate-only synthetic cases, total **29/29 assertions**.
+- Case A Execution **3727**, **15/15 PASS**: CRM ask_now explicitly approved Product-selection question; deferred budget separate. Mock Writer leaked candidate prices/inventory and deferred question; Writer Context/Guard returned only exact approved clarification, no candidate prices/stock/evidence, clarification_required, product_selection unresolved.
+- Case B Execution **3728**, **14/14 PASS**: CRM ask_now=null; budget remains deferred; Strategy/Writer tried to ask it. Writer Context did not authorize it; Guard removed budget question, kept clarification_required=false, did not add budget to unresolved, retained product_selection unresolved and returned partial/review_required with unapproved_question_removed.
+- Candidate cleanup confirmed at version 49850f38-f363-4a46-a162-5aa36ab88ce1, inactive, 10 nodes. Fixture, Mock, Strategy and Writer restored exactly from clean T-492 snapshot; T-492 verifier retained. Main unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive, 70 nodes.
+- Accepted suite: **42 groups / 479 assertions PASS_SCOPED**. Snapshot before test: backups/bale_crm_2_t492_pre_clarification_asknow_2026-11-01.json; cleaned candidate: backups/bale_crm_2_t492_final_clean_candidate_2026-11-01.json.
+- Next: T-493 greeting and open-complaint safety regression. T-500 illustrative horizon only.
+
+---
+
 ## Continuation session — T-491 unselected and uncited comparative evidence suppression PASS_SCOPED (2026-11-01)
 
 - Candidate-only synthetic no-I/O. Accepted Execution **3726**, **16/16 PASS**. Execution 3725 (15/16) excluded: only assertion incorrectly expected the unselected distractor row not to remain in Answer Context.
