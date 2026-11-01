@@ -1,3 +1,9 @@
+## T-480 — Preserve retrieval-error identity through budgeted contexts (PASS_SCOPED; 2026-11-01)
+- Execution **3624**, 15/15 PASS. Required Product error QDRANT_TIMEOUT/source Qdrant/retryable/attempts=2 was preserved through Answer, Planning and Writer while optional Service stayed successful 2/2.
+- Budget pressure compacted 509 optional keys/branches without converting the required retrieval error into a no-match or successful result.
+- Fixed Answer/Planning mapping omissions for domain/search error metadata and top-level issue details. Guard kept Product unresolved, no Product evidence, partial/review_required, and no no-match claim.
+- Candidate cleanup read-back 1f7e0a4a-1f6f-41f3-b17f-80bc0da15986, inactive, 10 nodes; main untouched.
+
 ## T-479 — Guard suppression of omitted selected evidence (PASS_SCOPED; 2026-11-01)
 - Execution **3618**, 13/13 PASS. Strategy/Writer deliberately selected the last Product row (`T479-OMITTED-P12`) that context compaction removed. Guard removed the comparative claim, withdrew coverage, moved quality_comparison to unresolved, removed missing evidence, and downgraded to partial / review_required; no retained distractor was used to fabricate support.
 - Execution 3614 (12/13) excluded due test-marker fixture setup issue; corrected rerun 3618 accepted.
