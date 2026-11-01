@@ -1,3 +1,18 @@
+## Latest verified checkpoint — T-485 post-diagnostic serialized-size accounting PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **35 groups / 343 assertions PASS_SCOPED** (34/316 through T-484 + T-485, 27/27).
+- T-485 accepted Execution **3690**, **27/27 PASS**. Earlier 3688 failed closed at Answer because the old static 1,000/2,000-character reserve could not account for expanded diagnostic metadata; 3689 reached verifier but was excluded because synthetic pressure token had not propagated into Planning/Writer. Dynamic report preflight and fixture propagation were corrected before the accepted 3690 run.
+- All three stages were under hard caps with exact final JSON telemetry after full diagnostics:
+  - Answer **11,053 / 17,000**, pre-diagnostic 5,674, 31 normalized omission entries.
+  - Planning **10,469 / 12,000**, pre-diagnostic 7,248, 17 omission entries.
+  - Writer **10,485 / 12,000**, pre-diagnostic 7,266, 17 omission entries.
+- Each stage audited 12 truncated optional descriptions (800 chars each), 12 lower-priority metadata keys, and a separately recorded optional metadata branch. Unit totals reconciled. The dynamic full-report preflight builds the complete diagnostic report before every optional-branch/record reduction and fails closed if the final report cannot fit.
+- Cleanup read-back: candidate **b198334b-a64e-438e-8f3c-bb651e747e31**, inactive/unpublished, 10 nodes; clean T-474 fixture restored and all T-485 pressure injections removed. The dynamic report preflight remains in all three context nodes; T-485 verifier retained. Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged and Guard disconnected.
+- Backup: backups/bale_crm_2_t485_pass_3690_pre_cleanup_2026-11-01.json.
+- Next: T-486 Answer Context integrated regression. T-500 remains illustrative only; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Latest verified checkpoint — T-484 omission-diagnostic integrity PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **34 groups / 316 assertions PASS_SCOPED** (33/302 through T-483 + T-484, 14/14).
