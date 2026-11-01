@@ -1,3 +1,20 @@
+## Latest response-only checkpoint — T-466–T-470 and context scoping integrated (2026-11-01)
+
+- Accepted suite: **21 test groups / 157 assertions PASS_SCOPED** (16/120 prior + T-466–T-470 37/37). T-465 is a separate stress diagnostic, excluded from the accepted count; T-464 Execution 3564 is a rerun, not a new group.
+- T-465 / 3557: six projection behavior checks pass, but deliberately oversized nested context serialized to 378,873 characters. D6 global budget/output reserve remains OPEN; this is not a token measurement.
+- T-466 / 3559: 6/6; product-only metadata scope. T-467 / 3560: 7/7; mixed product+service scope. T-468 / 3561: 6/6; final Writer context scope. T-469 / 3562: 9/9; all four supported domains preserved when requested. T-470 / 3563: 9/9; global schema/rule metadata preserved while unrequested branches removed.
+- T-464 / 3564 rerun: 5/5; exact selected-row comparison remains accepted by final Guard.
+- Main current version **`bee2f300-2cd1-4fb0-9e9f-37d4d3744609`**, inactive/unpublished, 70 nodes. Only `Build Answer Context` and `Build Response Planning Context` JavaScript parameters changed; both candidate matches read back exactly. Writer Context and Guard unchanged; Guard remains terminal/disconnected from send path.
+- Candidate `JLpDY9SJyhTOibIa` cleaned/restored to its T-464 fixture/verifier baseline, inactive/unpublished, 10 Manual Trigger + Code nodes. No external I/O or live provider used.
+- Details/backups: [Spec 102](phase-specification/102_T465_T470_REQUESTED_DOMAIN_CONTEXT_SCOPE_2026-11-01.md).
+
+### Remaining gates and next action
+- D1 tokenizer/provider token counts OPEN; D2 numeric input/output budget PARTIAL; D3/D4 semantic relevance within recent history PARTIAL; D5 live provenance use PARTIAL; D6 global size budget and output reserve OPEN; D7 native Groq rate/quota/transport OPEN (T-443 was blocked before Execution ID; do not bypass); D8 live same-input baseline/optimized cost/latency OPEN.
+- F1–F5 PASS_SCOPED; F6 OPEN. R-276 PARTIAL; R-278 BLOCKED pending approved source/schema. Live config uniqueness, canonical tenant/customer isolation, actual parent caller and delivered-turn persistence are unproven.
+- Continue safe synthetic-only response tests and close measurable context-safety gaps; do not run main workflow or real Groq path, and do not start extraction/persistence/Product Indexer/Phase 2. Keep main inactive/unpublished.
+
+---
+
 ## Latest response-only checkpoint — T-444 through T-464; strict Guard fully reconciled (2026-10-31)
 
 - **Accepted deterministic evidence:** 16 test groups / 120 assertions PASS_SCOPED across T-444–T-447, T-449–T-456, and T-461–T-464. Exploratory failures T-448 and T-457–T-460 remain explicitly documented; never count them as passes.
