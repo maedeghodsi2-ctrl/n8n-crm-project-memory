@@ -1,3 +1,17 @@
+## Latest verified checkpoint — T-482 global schema/rules preservation PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **32 groups / 286 assertions PASS_SCOPED** (31/271 through T-481 + T-482, 15/15).
+- T-482 accepted Execution **3651**, 15/15. Earlier attempts 3635, 3637, 3643, 3645, 3646 and preliminary 3647 are excluded; 3647 passed 13/15 and revealed two fixture metadata omissions, which were corrected without lowering assertions.
+- Under context pressure Answer/Planning/Writer preserved all **23 Product fields** in domain_catalog, data_dictionary and field_semantics; all **16 global rules** and schema versions remained; unrequested Service/Workspace schema branches were removed.
+- Selected Product row T482-SCHEMA-P1, source row PRD-482 and exact comparative_recommendation semantics survived. Guard returned complete/passed with only the selected Product evidence.
+- Final serialized sizes and exact diagnostics: Answer **14,080/17,000**, Planning **11,948/12,000**, Writer **9,275/12,000**. Each reported serialized_chars matched final JSON size.
+- Safe compaction refinements: preference map limited to 4 highest-priority entries (explicit tone preserved); Planning source_data.definition now holds a canonical schema reference instead of duplicating the full Product definition; duplicate custom definition source_field_key was removed from domain_catalog while exact source_field_key remains in field_semantics; global rule strings shortened without removing keys/rule count.
+- Cleanup read-back: candidate **7daf91ae-afe1-42d2-8074-f3d2894c14e6**, inactive/unpublished, 10 nodes, clean T-474 fixture restored, T-482 verifier retained; exact-size telemetry and budget fixes remain. Main bale_crm 2 remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged; Guard terminal/disconnected.
+- Backup: backups/bale_crm_2_t482_pass_3651_pre_cleanup_2026-11-01.json.
+- Next: T-483 high-value customer facts and recent-turn window preservation. T-500 remains an illustrative horizon, not a mandatory count. Stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Latest verified checkpoint — T-481 retained evidence identity and provenance PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **31 groups / 271 assertions PASS_SCOPED** (30/255 through T-480 + T-481, 16/16).
