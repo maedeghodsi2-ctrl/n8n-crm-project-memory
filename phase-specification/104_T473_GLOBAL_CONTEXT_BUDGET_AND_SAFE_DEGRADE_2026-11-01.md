@@ -40,6 +40,18 @@ Execution 3576 produced:
 
 Accepted deterministic suite: **23 groups / 171 assertions PASS_SCOPED**. T-473 is one unique group; executions 3570 and 3574 are non-regression/preliminary runs and do not add groups.
 
+
+## T-474/T-475 offline preflight — not accepted n8n executions
+
+A pure-JavaScript preflight using the saved candidate helper exposed a defect in the first record-degrade implementation: `markDomain` updated the original input object instead of the compacted output clone. As a result, the retained rows could be reduced while retrieval metadata still appeared complete. This is a real contract defect; do not mark T-474 passed.
+
+The corrected helper was then exercised in an offline JavaScript simulation (not n8n):
+- A 12-row Product context compacted to 3 rows.
+- `result_count=12`, `included_count=3`, `omitted_count=9`, `truncated=true`, domain status `partial`, overall retrieval status `partial`, and `required_retrieval_complete=false` were consistent.
+- A 25,000-character protected current message failed closed at 25,364 serialized characters against a 17,000-character Answer Context cap.
+
+This is only a local logic/preflight result. No T-474/T-475 n8n execution or candidate read-back was completed. The live candidate was being staged when n8n connection failures/timeout occurred; its current version and whether the attempted fixture/verifier update landed remain **UNKNOWN**. First recover by read-only live workflow inspection, then apply the corrected `markDomain` implementation to the candidate if absent. Do not execute or mutate main until candidate state is reconciled.
+
 ## Remaining limitations / next actions
 
 - T-473 proves deterministic character-budget compaction, not an exact provider-token limit. Character counts are not tokenizer counts.
