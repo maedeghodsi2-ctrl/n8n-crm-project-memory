@@ -1,3 +1,17 @@
+## Current accepted total — 40 groups / 434 assertions PASS_SCOPED
+
+T-490 adds **17 unique assertions** (Execution **3720**, 17/17 PASS). Execution 3719 (16/17) is excluded because the original verifier incorrectly required Writer Context to compact even though its complete required source and context already fit. The final assertion checks no unnecessary Writer compaction instead. Answer/Planning compacted 8/5 optional paths while Writer stayed compacted=false with zero omissions.
+
+## T-490 — Positive Guard control after safe compaction (PASS_SCOPED; 2026-11-01)
+- Candidate JLpDY9SJyhTOibIa, accepted Execution **3720**, **17/17 PASS**.
+- Answer Context: 15,135 chars, 8 optional omissions; Planning: 8,755 chars, 5 omissions; Writer: 8,338 chars, no omissions and correctly no compaction. All three exact serialized telemetry values matched actual JSON size and stayed under caps.
+- Product ledger remained complete 1/1/0. Exact Product ID SYNTH-T464-P1, comparison field comparative_recommendation, and provenance (Bale_CRM_Test / product / PRD-T490-001) survived all three contexts.
+- Strategy and Writer retained the allowed comparison as complete and covered. Guard preserved exact same-row Product evidence and returned answer_status=complete / guard.status=passed, no unresolved requests or diagnostics.
+- Execution 3719 (16/17) excluded because it required unnecessary compaction in Writer Context. The corrected test verifies that a stage does not compact when its protected/source content fits below budget.
+- Cleanup restored fixture, mock analyses, Strategy and Writer nodes exactly from clean T-486 baseline. Candidate final version c11f0cbd-2f37-4f3e-9f51-7b5bb1e33060, inactive, 10 nodes; T-490 verifier retained, T-488 Writer Context/Guard fixes retained.
+- Backups: backups/bale_crm_2_t490_pre_execution_candidate_2026-11-01.json; backups/bale_crm_2_t490_pass_3720_pre_cleanup_2026-11-01.json.
+- Next T-491 comparative-claim negative control after compaction.
+
 ## Current accepted total — 39 groups / 417 assertions PASS_SCOPED
 
 T-489 adds **17 unique assertions** (Execution **3711**, 17/17 PASS). Execution 3710 (16/17) is excluded: one fixture marker assertion failed because test_only was not explicitly re-added after metadata padding; no Guard behavior assertion failed. The missing marker was added and final run 3711 passed all 17.
