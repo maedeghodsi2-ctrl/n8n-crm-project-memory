@@ -1,3 +1,12 @@
+## T-488 — Writer Context and final Guard question authorization (NOT YET ACCEPTED; 2026-11-01)
+
+- Execution **3707** excluded: Build Response Writer Context failed with ReferenceError because sourceRowsFor used sourceData before initialization. Moved sourceData declaration before dependent helper; read-back verified one declaration and correct order.
+- Execution **3708** ran to verifier and existing 19/19 checks passed, but final-output audit found that Guard added the raw Planning CRM booking date/time question even though Writer Context had set crm_question_decision.ask_now=null and Writer output clarification_required=false. This bypasses Writer's approved-question gate and violates T-488 closure requirements.
+- Root cause: Guard reads Planning analyses.crm_questions.ask_now directly, rather than the normalized/filtered Build Response Writer Context.crm_question_decision.ask_now.
+- Required fix: Guard must authorize a question only from Writer Context's approved CRM question field; add a final assertion that final Guard answer does not ask booking date/time when Writer Context approval is null. Rerun and inspect final Guard.
+- **Neither 3707 nor 3708 is accepted.** They add zero assertions. Accepted suite remains **37 groups / 380 assertions PASS_SCOPED** through T-487.
+- Candidate last version after Writer TDZ fix: 1aaa95ba-c717-439f-94f3-1d998a32d835, inactive, 10 nodes. Main unchanged/inactive.
+
 ## Current accepted total — 37 groups / 380 assertions PASS_SCOPED
 
 T-486 adds 21 unique assertions (Execution **3695**, 21/21); T-487 adds 16 unique assertions (Execution **3702**, 16/16). The only accepted runs are the final verifier passes. Excluded T-487 attempts: 3699 (test-patch temporal-dead-zone error), 3700 (fixture Product source count mismatch), 3701 (two verifier expectation mismatches).
