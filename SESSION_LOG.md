@@ -1,3 +1,13 @@
+## Continuation session — T-478 multi-domain ledger integrity PASS_SCOPED (2026-11-01)
+
+- Candidate-only synthetic no-I/O run. Execution **3600**, **13/13 PASS**. Initial 3599 excluded because the two-domain oversized fixture failed closed at Answer before the ledger verifier.
+- Both Product and Service were required/requested. Simultaneous compaction preserved separate ledgers: Product 12/1/11 and Service 8/1/7 in Answer, Planning and Writer. Both domain coverage flags partial/truncated; required_retrieval_complete false.
+- Product ID/comparison field and Service ID survived. Evidence stayed bound to Product; no cross-domain identity leakage. Global rules and requested domain schemas preserved; workspace excluded. Guard partial/review_required and separately reports incomplete Product and Service retrieval.
+- Cleanup read-back candidate 37fbf683-a1a2-4f2d-96b4-23c2637df19d, inactive, 10 nodes; clean T-474 fixture restored. Main unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive, 70 nodes.
+- Accepted suite **28 groups / 227 assertions PASS_SCOPED**. Backup: backups/bale_crm_2_t478_pass_3600_pre_cleanup_2026-11-01.json. Next T-479 Guard handling of partial/degraded required retrieval.
+
+---
+
 ## Continuation session — T-477 required vs optional domain trimming PASS_SCOPED (2026-11-01)
 
 - Candidate-only synthetic no-I/O run. Execution **3598**, **12/12 PASS**.
