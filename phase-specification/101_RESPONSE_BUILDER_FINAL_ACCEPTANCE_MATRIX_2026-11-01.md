@@ -2,13 +2,13 @@
 
 **Checkpoint date:** 2026-11-01  
 **Main workflow:** `bale_crm 2` / `5JoiNHqrA5YFLnYS`  
-**Last confirmed main read-back:** `cd541957-83c8-48c2-a325-30aab54f1e02` — inactive, `activeVersionId=null`, 70 nodes / 78 connection edges.  
+**Latest confirmed main read-back:** `bee2f300-2cd1-4fb0-9e9f-37d4d3744609` — inactive, `activeVersionId=null`, 70 nodes. Only Build Answer Context and Build Response Planning Context were updated; Writer Context and Guard unchanged; Guard remains terminal.  
 **Final Guard source:** 91,638 characters; byte-for-byte equal to the isolated synthetic candidate Guard.  
 **Release decision:** NOT READY / NOT APPROVED FOR ACTIVATION OR PUBLICATION.
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **16 test groups / 120 passing assertions**:
+The accepted scoped suite currently contains **21 test groups / 157 passing assertions** (prior 16/120 plus T-466–T-470, 37/37):
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -28,10 +28,15 @@ The accepted scoped suite currently contains **16 test groups / 120 passing asse
 | T-462 | 3552 | 5/5 | Positive selected-row comparison control after evidence grouping hardening |
 | T-463 | 3554 | 6/6 | Unrequested comparison removed from answer/evidence/coverage without creating a false follow-up |
 | T-464 | 3555 | 5/5 | Positive comparison control on final Guard source |
+| T-466 | 3559 | 6/6 | One-domain requested metadata scope; remove unrequested domain branches |
+| T-467 | 3560 | 7/7 | Mixed Product + Service requested-domain scope |
+| T-468 | 3561 | 6/6 | Final Writer Context preserves requested domains only |
+| T-469 | 3562 | 9/9 | Preserve all four supported domains when all requested |
+| T-470 | 3563 | 9/9 | Preserve schema/global metadata while filtering domain branches |
 
 Exploratory failures are deliberately retained and are **not** included in the 16/120 total: T-448 (Execution 3535, 6/9), T-457 (3547, 3/5), T-458 (3548, 3/5), T-459 (3549, 3/5), and T-460 (3550, 4/5). T-456's initial Execution 3545 was a verifier expectation mismatch and was superseded by the corrected 3546 run. T-463's initial fixture attempt Execution 3553 was corrected and superseded by 3554. T-450's initial fixture setup error Execution 3538 was corrected before 3539. These are historical evidence of the defects found and corrected, not accepted passes.
 
-All T-444–T-464 accepted test runs were isolated Manual Trigger + Code-only candidates with synthetic fixtures and mocked structured agent outputs. They prove deterministic projection/Guard contracts only; they do not prove live LLM/provider selection, production I/O, or native transport.
+All T-444–T-470 accepted test runs were isolated Manual Trigger + Code-only candidates with synthetic fixtures and mocked structured agent outputs. T-465 is a separate stress characterization (6/6 behavioral checks) excluded from the 21/157 accepted total; its 378,873-character stress projection leaves D6 open. T-464 Execution 3564 is a rerun, not a new group. They prove deterministic projection/Guard contracts only; they do not prove live LLM/provider selection, production I/O, or native transport.
 
 ## 2. Group D — context, token budget and answer quality
 
@@ -42,7 +47,7 @@ All T-444–T-464 accepted test runs were isolated Manual Trigger + Code-only ca
 | D3 long-history relevance compaction | PARTIAL | Recent five paired turns are bounded; semantic relevance ranking/compaction with retained current request and key facts is not proven. |
 | D4 irrelevant old-message exclusion | PARTIAL | T-444/T-440 prove turns outside the latest-five window are excluded. Relevance ranking inside the window and actual live prompt use are not proven. |
 | D5 preference/history provenance | PARTIAL | Confirmed facts, explicit preference provenance and purchase-source references survive deterministic projection. Live model use and tenant-safe persisted history are not proven. |
-| D6 near-budget reserve/degrade | OPEN | Array/string caps and omission counts pass. No measured token ceiling, output reserve, or near-limit degrade path is proven. |
+| D6 near-budget reserve/degrade | OPEN | T-465 exposed a 378,873-character stress projection from oversized nested objects. No global serialized-size cap, measured token ceiling, output reserve, or near-limit degrade path is proven. |
 | D7 provider rate/quota failure | OPEN | T-447 is a synthetic retrieval gateway-error contract, not a native Groq rate/quota failure. T-443 live Groq chain was blocked before an Execution ID. No alternate route may bypass that block. |
 | D8 optimized-vs-baseline comparison | OPEN | No same-input live-provider token/latency/cost parity comparison is established. |
 
@@ -70,7 +75,7 @@ Before T-461 integration, the exact 89,865-character post-T-449 main Guard was b
 
 GitHub content SHA: `0e63c1a968d85bdc6796cee6f0971ef73793df28`.
 
-Final post-T-461 main read-back: version `cd541957-83c8-48c2-a325-30aab54f1e02`, inactive, `activeVersionId=null`, 70 nodes / 78 connection edges. Guard length 91,638 characters and exact byte match with isolated candidate Guard. Main workflow was not executed, activated or published.
+Final post-T-461 main read-back was subsequently advanced by the T-466 context-scope integration: version `bee2f300-2cd1-4fb0-9e9f-37d4d3744609`, inactive, `activeVersionId=null`, 70 nodes. Build Answer Context (9,382 chars) and Build Response Planning Context (5,730 chars) were the only two main parameters updated; both matched the tested synthetic candidate. Writer Context (4,973 chars) and Guard (91,638 chars) remained unchanged; Guard remains terminal with no outgoing connection. Main was not executed, activated or published.
 
 ## 5. Release blockers outside the deterministic Guard suite
 
@@ -85,6 +90,6 @@ Final post-T-461 main read-back: version `cd541957-83c8-48c2-a325-30aab54f1e02`,
 
 ## 6. Immediate continuation rule
 
-The n8n CRM connector's latest read-only calls for workflow and execution retrieval returned internal tool errors. No further n8n changes or executions were attempted after that. When access recovers, first re-read main workflow `5JoiNHqrA5YFLnYS`, isolated candidate `JLpDY9SJyhTOibIa`, the final Guard source, and the recent executions. Do not repeat any mutation whose outcome is unknown.
+n8n read-only access recovered during the 2026-11-01 continuation. Main and candidate were freshly re-read; the candidate was restored to its T-464 fixture/verifier baseline (version `72484bad-7dfe-46e4-9abe-b5c918e8c17e`, inactive, 10 Code-only nodes). New context integration and test evidence are documented in [Spec 102](102_T465_T470_REQUESTED_DOMAIN_CONTEXT_SCOPE_2026-11-01.md).
 
 Continue only safe Response Builder work. Do not start Product Indexer correction, extraction/data collection, Customer_State/CRM persistence, or Phase 2. Once the Response Builder acceptance boundary is reached, stop and await the owner's instructions for the separate data-collection section.
