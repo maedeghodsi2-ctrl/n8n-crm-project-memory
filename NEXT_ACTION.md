@@ -1,3 +1,14 @@
+## Immediate next action — T-491 comparative-claim negative control after compaction (2026-11-01)
+
+- Current accepted suite: **40 groups / 434 assertions PASS_SCOPED**. T-490 Execution **3720**, 17/17 accepted. Execution 3719 (16/17) excluded only because its Writer compaction assertion was over-prescriptive; corrected to require no unnecessary Writer compaction.
+- Candidate after cleanup: JLpDY9SJyhTOibIa version **c11f0cbd-2f37-4f3e-9f51-7b5bb1e33060**, inactive/unpublished, 10 nodes. T-490 fixture/Mock/Strategy/Writer restored exactly to clean T-486 baseline; T-490 verifier retained; T-488 Writer Context and Guard fixes plus exact-size telemetry retained.
+- Main bale_crm 2 remains unchanged at **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; Guard disconnected.
+- T-491 should inject an unselected distractor and/or uncited same-row quality field after compaction, then have Strategy/Writer attempt to use it. Guard must suppress comparative claim, remove unsupported evidence, reconcile covered/unresolved requests and remain partial/review_required. Preserve any valid selected-row evidence only when its exact field is cited and survives.
+- Candidate-only synthetic execution, pre-run snapshot, read-back and cleanup. Do not run main.
+- T-500 remains an illustrative planning horizon, not mandatory; stop earlier if acceptance is complete.
+
+---
+
 ## Immediate next action — T-490 Guard positive control after safe compaction (2026-11-01)
 
 - Accepted suite: **39 groups / 417 assertions PASS_SCOPED**. T-489 Execution **3711**, 17/17 accepted. Execution 3710 (16/17) excluded only because the fixture omitted test_only marker.
