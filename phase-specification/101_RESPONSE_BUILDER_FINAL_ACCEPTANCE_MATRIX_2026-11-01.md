@@ -1,3 +1,9 @@
+## T-476 — Exact cap boundary and final telemetry accuracy (PASS_SCOPED; 2026-11-01)
+- Candidate `JLpDY9SJyhTOibIa`. Execution 3587 below cap and 3588 exact cap both passed 14/14. Answer outputs were 16,246 and exactly 17,000 chars; Planning/Writer remained below their 12,000 caps.
+- Execution 3590 tested the first over-cap value (17,001 chars): expected fail-closed error at Build Answer Context; one inspection assertion passed and no downstream mock nodes executed.
+- Fixed `context_budget.serialized_chars` telemetry in all three context projections to account for the final digit width of the field itself; the value now exactly equals final `JSON.stringify(output).length` after diagnostics.
+- T-476 contributes 15 unique assertions; calibration runs 3584–3586 excluded.
+
 ## Finite closure boundary — T-500
 
 The remaining Response Builder test sequence now has a finite planning horizon around **T-500** (T-474…T-500 is a provisional register, not a mandatory 27-group workload). Stop earlier when acceptance criteria are satisfied. If blockers remain around T-500, report them and seek scope direction rather than automatically generating an endless tail. Closing deterministic synthetic scope does not erase the independent live-provider/native-caller release blockers listed below. Exact register and pass criteria: [Spec 105 — Finite closure plan T-474–T-500](105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
