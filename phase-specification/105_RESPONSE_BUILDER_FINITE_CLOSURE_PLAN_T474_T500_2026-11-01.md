@@ -1,3 +1,13 @@
+## Progress checkpoint — T-477 complete (2026-11-01)
+
+- Current accepted suite: **27 groups / 214 assertions PASS_SCOPED**.
+- T-477 Execution 3598: 12/12 PASS. Product required remained complete 1/1/0; optional Service degraded 8/1/7 independently; required_retrieval_complete stayed true; Guard passed with Product-only final evidence.
+- Initial Execution 3597 (8/12) excluded due the prior 12-row Product fixture persisting into the first attempt.
+- Candidate cleanup read-back 402bc7de-a315-412a-a831-feb738c2023a, inactive, 10 nodes; main unchanged.
+- Next: T-478 multi-domain ledger integrity. The T-500 horizon remains illustrative; stop sooner when acceptance is met.
+
+---
+
 ## Progress checkpoint — T-476 complete (2026-11-01)
 
 - Current accepted suite: **26 groups / 202 assertions PASS_SCOPED**.
