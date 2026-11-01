@@ -52,6 +52,15 @@ The corrected helper was then exercised in an offline JavaScript simulation (not
 
 This is only a local logic/preflight result. No T-474/T-475 n8n execution or candidate read-back was completed. The live candidate was being staged when n8n connection failures/timeout occurred; its current version and whether the attempted fixture/verifier update landed remain **UNKNOWN**. First recover by read-only live workflow inspection, then apply the corrected `markDomain` implementation to the candidate if absent. Do not execute or mutate main until candidate state is reconciled.
 
+## T-474/T-475 offline logic preflight (NOT ACCEPTED as n8n tests; 2026-11-01)
+
+- The live candidate was read at version `3e939650-972a-4aa6-87a4-f28c9583a9db`, inactive/unpublished, 10 nodes. Its T-474 fixture (`source_extra_` distractor fields) and T-474 verifier were present. At that read-back, the helper still referenced the original `root` input in `markDomain`. Exact targeted snapshot: `backups/bale_crm_2_t474_current_candidate_pre_ledger_fix_2026-11-01.json`.
+- A subsequent backup + candidate patch attempt returned an n8n connection error after the backup was created. The current live candidate state after that ambiguous request is UNKNOWN; do not assume patch landed. Re-read before any mutation or execution.
+- Corrected offline simulation changed `markDomain` to update the compacted output clone (`out`) consistently. Answer Context degraded 12 Product records to 3: result_count=12, included_count=3, omitted_count=9, truncated=true, domain/overall status=partial and required_retrieval_complete=false.
+- The same offline simulation on Planning and Writer source_data contexts degraded 12 records to 1: source_record_count=12, record_count=1, omitted_count=11, domain status partial, overall retrieval partial, required_retrieval_complete=false.
+- T-475 offline negative control: a 25,000-character protected current message failed closed before output at 29,756 serialized characters against a 12,000-character Planning Context cap. This is local JavaScript logic evidence, not an n8n execution.
+- **No T-474/T-475 accepted n8n execution IDs exist.** Do not add these offline checks to the accepted test count. Main workflow was not touched.
+
 ## Remaining limitations / next actions
 
 - T-473 proves deterministic character-budget compaction, not an exact provider-token limit. Character counts are not tokenizer counts.
