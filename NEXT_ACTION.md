@@ -1,3 +1,12 @@
+## Immediate next action — T-476 exact cap boundary controls (2026-11-01)
+
+- Current accepted suite: **25 groups / 187 assertions PASS_SCOPED**. T-474 passed 10/10 (Execution 3579); T-475 passed its 6/6 expected-failure inspection assertions (Execution 3580).
+- n8n access is responding again. Latest candidate after T-475 cleanup: JLpDY9SJyhTOibIa version 1d25fac7-9c3e-4487-b698-17fdbdc03b9c, inactive/unpublished, 10 nodes; the exact T-474 synthetic fixture was restored. Main bale_crm 2 remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes.
+- Next run T-476 only: below-cap payload passes, exact-boundary payload behavior is deterministic, first over-cap protected payload fails closed; verify diagnostics are included in measured serialized size and no downstream mock runs on overflow.
+- T-474/475 evidence and snapshots are in Spec 104 and the Test Index. T-500 remains a planning horizon only; stop earlier when the existing acceptance boundary is met.
+
+---
+
 ## Fixed finish line — T-500 (2026-11-01)
 
 - Treat **T-500 as an illustrative planning horizon**, not a mandatory test count. Follow the bounded register and pass criteria in [Spec 105](phase-specification/105_RESPONSE_BUILDER_FINITE_CLOSURE_PLAN_T474_T500_2026-11-01.md).
