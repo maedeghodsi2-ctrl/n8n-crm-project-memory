@@ -49,7 +49,7 @@ The remaining Response Builder test sequence now has a finite planning horizon a
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **25 test groups / 187 passing assertions** (prior 23/171 plus T-474 Execution 3579, 10/10, and T-475 Execution 3580, 6/6 expected-failure negative control). Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
+The accepted scoped suite currently contains **34 test groups / 316 passing assertions** (prior 23/171 plus T-474…T-484: 10/10, 6/6, 15, 12, 13, 13, 15, 16, 15, 16 and 14 assertions respectively). T-475 and T-476 first-over-cap checks are expected-failure negative controls. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -78,6 +78,15 @@ The accepted scoped suite currently contains **25 test groups / 187 passing asse
 | T-473 | 3576 | 11/11 | Global character-budget compaction across Answer/Planning/Writer contexts; preserves requested facts/provenance, scope and five recent turns |
 | T-474 | 3579 | 10/10 | Record-array degradation and source-ledger continuity across Answer/Planning/Writer; honest partial/review_required Guard state |
 | T-475 | 3580 | 6/6* | Expected fail-closed negative control: protected oversized message stops at Answer Context before any downstream mock Agent |
+| T-476 | 3587 / 3588 / 3590 | 15/15* | Below-cap, exact 17,000-char cap, and first-over-cap fail-closed boundary; exact serialized telemetry across all stages |
+| T-477 | 3598 | 12/12 | Required Product remains complete while optional Service independently degrades 8/1/7 |
+| T-478 | 3600 | 13/13 | Independent Product and Service ledger reconciliation under simultaneous required-domain degradation |
+| T-479 | 3618 | 13/13 | Guard suppresses claim and evidence tied to a selected source row omitted by compaction |
+| T-480 | 3624 | 15/15 | Retrieval error identity/provenance survives compaction and remains distinct from no-match |
+| T-481 | 3634 | 16/16 | Selected-row evidence identity/provenance survives; same-name distractor is rejected |
+| T-482 | 3651 | 15/15 | All requested Product schema/field semantics and global rules survive; unrequested branches removed |
+| T-483 | 3660 | 16/16 | Confirmed customer facts, explicit preferences and latest five paired turns survive across contexts |
+| T-484 | 3687 | 14/14 | Omission path/reason/count/unit integrity; mirrored record counts deduplicated; no diagnostics truncation |
 
 Exploratory failures are deliberately retained and are **not** included in the 16/120 total: T-448 (Execution 3535, 6/9), T-457 (3547, 3/5), T-458 (3548, 3/5), T-459 (3549, 3/5), and T-460 (3550, 4/5). T-456's initial Execution 3545 was a verifier expectation mismatch and was superseded by the corrected 3546 run. T-463's initial fixture attempt Execution 3553 was corrected and superseded by 3554. T-450's initial fixture setup error Execution 3538 was corrected before 3539. These are historical evidence of the defects found and corrected, not accepted passes.
 
@@ -92,7 +101,7 @@ All T-444–T-470 and T-472 accepted test runs were isolated Manual Trigger + Co
 | D3 long-history relevance compaction | PARTIAL | T-389/T-390 show actual-model behavior for stale summaries and 5-vs-10 turn windows; ten turns did not reliably recover a missing referent. Current main chain's semantic selection/compaction is not proven. |
 | D4 irrelevant old-message exclusion | PARTIAL | T-389/T-390 show safe clarification when the relevant comparison is outside the five-turn window and successful recovery when inside. Relevance ranking within the current main prompts remains unproven. |
 | D5 preference/history provenance | PARTIAL | T-389's real Analyst output retained confirmed vehicle/mileage/usage and explicit quality preference; current main prompt use and tenant-safe persisted history remain unproven. |
-| D6 near-budget reserve/degrade | PARTIAL | T-473 established 17K/12K/12K serialized-character caps and safe compaction. T-474 (3579, 10/10) verifies Answer/Planning/Writer source/included/omitted ledgers; T-475 (3580, 6/6 expected-failure control) proves protected overflow fails closed before Agent execution. Narrow main integration and remaining hard-boundary controls are open; character caps are not tokenizer counts. |
+| D6 near-budget reserve/degrade | PARTIAL | T-473 established 17K/12K/12K caps; T-474/475 verified row ledgers and protected overflow; T-476 exact cap and telemetry; T-477/478 required/optional and multi-domain ledgers; T-479–T-483 Guard/evidence/schema/customer continuity; T-484 diagnostic reason/count-unit and mirrored-row de-duplication. Remaining: T-485 post-diagnostic cap regression and narrow main integration/read-back. Character caps are not tokenizer counts. |
 | D7 provider rate/quota failure | PARTIAL | T-389 Execution 3011 hit an actual Groq 8,000-TPM limit after four successful calls; Execution 3012 separately completed the remaining case. All six current main Agent nodes now have explicit bounded settings (3 total tries, 5-second wait, stopWorkflow), read-back verified. T-472 (Execution 3567, 3/3) proves only generic Code-node fail-closed downstream routing; Agent/Groq retry behavior and adaptive Retry-After handling remain unproven. T-443 current-main chain remains blocked before an Execution ID; do not bypass. |
 | D8 optimized-vs-baseline comparison | PARTIAL | T-389 measured historical 5-vs-10 prompt-token differences (1,083 vs 1,262 in the candidate full-window case), but this was not a same-input current-main before/after test and included no latency/cost parity analysis. |
 
