@@ -1,3 +1,17 @@
+## Latest verified checkpoint — T-480 retrieval-error metadata preservation under budget pressure PASS_SCOPED (2026-11-01)
+
+- Accepted deterministic suite: **30 groups / 255 assertions PASS_SCOPED** (29/240 through T-479 + T-480, 15/15).
+- T-480 accepted Execution **3624**, 15/15.
+- Found and fixed real projection loss: Answer and Planning previously discarded domain/search error_code, source/provider, retryable, attempts and detailed issue identity. These are now preserved through Answer → Planning → Writer retrieval/source_data.
+- Synthetic required Product lookup retained status=error, has_failures=true, error_code=QDRANT_TIMEOUT, source=Qdrant, retryable=true, attempts=2, result/included/omitted 0/0/0, and the same error in searches and top-level issues. Optional Service remained independently successful with 2/2 rows.
+- Budget stress compacted 509 optional keys/branches, but did not rewrite Product error into empty/no-match or change Service success. Guard kept Product unresolved, made no Product claim/evidence, and returned partial/review_required with required_retrieval_error_requires_review; no unsupported no-match language.
+- Cleanup read-back: candidate version **1f7e0a4a-1f6f-41f3-b17f-80bc0da15986**, inactive/unpublished, 10 nodes; clean T-479 baseline fixture and mock nodes restored; T-480 verifier and error-metadata projection fixes retained. Exact-size telemetry remains in all three context nodes.
+- Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged. No production I/O.
+- Backups: backups/bale_crm_2_t480_pre_retrieval_error_preservation_2026-11-01.json; backups/bale_crm_2_t480_pass_3624_pre_cleanup_2026-11-01.json.
+- Next: T-481 evidence identity and provenance survival for retained rows. T-500 remains an illustrative planning horizon only.
+
+---
+
 ## Latest verified checkpoint — T-479 Guard suppression of omitted selected evidence PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **29 groups / 240 assertions PASS_SCOPED** (28/227 through T-478 + T-479, 13/13).
