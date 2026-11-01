@@ -1,3 +1,15 @@
+## Latest verified recovery — n8n MCP restored; T-474/T-475 accepted (2026-11-01)
+
+- n8n MCP connectivity recovered in this session: list_tags, candidate JLpDY9SJyhTOibIa and main 5JoiNHqrA5YFLnYS were all read successfully. One transient main read failed once and succeeded on immediate retry; earlier n8n generic MCP reads are now responding. This establishes current access, not the exact root cause of the earlier transport outage.
+- Accepted suite: **25 groups / 187 assertions PASS_SCOPED**. T-474 final accepted Execution **3579**, **10/10**; initial Execution 3578 (7/8) is excluded and superseded. It exposed and fixed the Planning source_record_count propagation bug and a verifier expectation mismatch; the Guard's review_required downgrade was correct.
+- T-474 retained the source total/included/omitted ledger across Answer, Planning and Writer: **12 / 1 / 11** each; all three contexts stayed under 17,000 / 12,000 / 12,000 chars; Guard reported partial retrieval and review_required.
+- T-475 Execution **3580** is an intentional negative-control execution: n8n status error is the expected result. 6/6 inspection assertions passed: protected oversized request hit Context budget fail-closed at 35,939 chars vs the 17,000 Answer cap; lastNodeExecuted=Build Answer Context; no mock Agent, Planning, Strategy, Writer, Guard or verifier executed.
+- Post-T-475 cleanup was read back: candidate version 1d25fac7-9c3e-4487-b698-17fdbdc03b9c, inactive/unpublished, 10 nodes; T-474 fixture restored exactly. Main remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes, unchanged; Guard terminal/disconnected. No main execution or production I/O.
+- Backups: backups/bale_crm_2_t474_execution_3578_postrun_pre_verifier_fix_2026-11-01.json and backups/bale_crm_2_t474_pass_3579_pre_T475_overflow_2026-11-01.json.
+- Next: T-476 exact hard-cap boundary controls. The T-500 horizon remains illustrative; stop earlier when acceptance is met. No Phase 2/extraction work.
+
+---
+
 ## Finite Response Builder closure boundary — T-500 (2026-11-01)
 
 - The owner requested a finite plan, using T-500 as an example planning horizon rather than a mandatory count. The accepted suite remains 23 groups / 171 assertions; T-474/T-475 are open. Stop earlier if acceptance criteria are met; if unresolved blockers remain around T-500, report them instead of auto-expanding the test series.
