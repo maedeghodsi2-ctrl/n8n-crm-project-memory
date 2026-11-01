@@ -1,3 +1,9 @@
+## T-491 — Unselected-row and uncited same-row comparative evidence suppression (PASS_SCOPED; 2026-11-01)
+- Candidate Execution **3726**, **16/16 PASS**. Answer Context retained 3/12 records, including both the selected Product row and an unselected distractor with its own comparison field; Strategy selected only the Product row.
+- Writer cited Name on the selected row and comparative_recommendation on the unselected row. Guard removed the unselected evidence and comparative claim because the selected-row comparison field was not cited; removed quality_comparison from coverage, moved it to unresolved, retained harmless Product-name text and selected-row Name evidence, and returned partial/review_required.
+- Execution 3725 (15/16) excluded: only a verifier assertion was incorrect in expecting the distractor row not to remain physically present in Answer Context. Corrected assertion validates evidence authorization, not removal from context.
+- Cleanup candidate e7fc3d55-0a0b-4e8c-89ef-13b2c2a83fa8, inactive, 10 nodes; fixture/mock/Strategy/Writer restored to clean baseline; verifier retained.
+
 ## T-490 — Positive Guard control after safe compaction (PASS_SCOPED; 2026-11-01)
 - Candidate Execution **3720**, **17/17 PASS**. Answer and Planning contexts performed optional compaction (8 and 5 omissions); Writer Context correctly performed no unnecessary compaction because its full required source/context fit (0 omissions).
 - Product stayed complete 1/1/0; exact Product ID SYNTH-T464-P1, explicit comparative_recommendation and provenance (Bale_CRM_Test / product / PRD-T490-001) survived Answer, Planning and Writer.
@@ -67,7 +73,7 @@ The remaining Response Builder test sequence now has a finite planning horizon a
 
 ## 1. Accepted deterministic evidence
 
-The accepted scoped suite currently contains **40 test groups / 434 passing assertions** (39/417 through T-489 plus T-490 Execution 3720, 17/17). T-475, T-476 and T-479 expected-failure checks remain intentional negative controls; final accepted runs only are counted. Execution 3719 (T-490, 16/17) is excluded because its only failed assertion incorrectly required Writer compaction when no removal was necessary. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
+The accepted scoped suite currently contains **41 test groups / 450 passing assertions** (40/434 through T-490 plus T-491 Execution 3726, 16/16). T-475, T-476 and T-479 expected-failure checks remain intentional negative controls; final accepted runs only are counted. Excluded attempts 3719 (T-490, 16/17) and 3725 (T-491, 15/16) were verifier expectation issues and are not counted. Historical T-389/T-390 provider runs are separate prior evidence and do not add to this current deterministic regression count:
 
 | Test group | Execution | Assertions | Coverage |
 |---|---:|---:|---|
@@ -111,6 +117,7 @@ The accepted scoped suite currently contains **40 test groups / 434 passing asse
 | T-488 | 3709 | 20/20 | Writer source-row filtering plus Guard uses only Writer-approved ask_now; no booking-question resurrection; Product evidence retained and Service unresolved |
 | T-489 | 3711 | 17/17 | Guard suppresses unsupported required-Service availability overclaim; Product evidence retained; covered/unresolved reconciled; partial/review_required disclosure |
 | T-490 | 3720 | 17/17 | Positive control: exact Product row, comparison field and provenance survive Answer/Planning/Writer compaction; Guard keeps complete/covered evidence |
+| T-491 | 3726 | 16/16 | Negative control: unselected comparison field and uncited same-row quality are rejected; Guard suppresses claim and synchronizes coverage/unresolved state |
 
 Exploratory failures are deliberately retained and are **not** included in the 16/120 total: T-448 (Execution 3535, 6/9), T-457 (3547, 3/5), T-458 (3548, 3/5), T-459 (3549, 3/5), and T-460 (3550, 4/5). T-456's initial Execution 3545 was a verifier expectation mismatch and was superseded by the corrected 3546 run. T-463's initial fixture attempt Execution 3553 was corrected and superseded by 3554. T-450's initial fixture setup error Execution 3538 was corrected before 3539. These are historical evidence of the defects found and corrected, not accepted passes.
 
