@@ -1,3 +1,13 @@
+## Progress checkpoint — T-476 complete (2026-11-01)
+
+- Current accepted suite: **26 groups / 202 assertions PASS_SCOPED**.
+- T-476 below-cap Execution 3587: 14/14; exact-cap Execution 3588: 14/14 with Answer exactly 17,000 characters; first-over-cap Execution 3590: 1/1 expected-failure inspection. Calibration runs 3584–3586 excluded.
+- Fixed exact serialized-size telemetry in all three context nodes; reported count now matches final JSON size including diagnostics. First over-cap protected input fails at Answer before any downstream mock node.
+- Candidate fixture cleanup read back at version 5181217e-3140-4ddc-86a9-5dedda492de1, inactive/unpublished, 10 nodes. Main remains unchanged and inactive.
+- Next: T-477 required-vs-optional domain trimming. T-500 remains an illustrative horizon only; stop earlier when criteria are met.
+
+---
+
 # Response Builder — finite closure plan T-474 through T-500
 
 ## Progress checkpoint — T-474 and T-475 complete (2026-11-01)
