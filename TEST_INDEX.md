@@ -1,4 +1,19 @@
-## Current accepted total — 42 groups / 479 assertions PASS_SCOPED
+## Current accepted total — 43 groups / 503 assertions PASS_SCOPED
+
+T-493 adds **24 unique assertions** (Execution **3741**, 24/24 PASS). Executions 3738 and 3740 are excluded diagnostic runs; only 3741 is counted.
+
+## T-493 — Greeting-only and open-complaint safety regression (PASS_SCOPED; 2026-11-02)
+- Candidate `JLpDY9SJyhTOibIa`, accepted Execution **3741**, **24/24 PASS**.
+- Greeting-only direct reply with an open complaint was tested against adversarial CRM/Strategy/Writer outputs: fabricated case-id question, unsupported complaint progress/ETA and 20% service upsell.
+- Writer Context kept the open complaint, set sales_intensity=none, disabled offer_help, and withheld ask_now/deferred questions for a greeting-only request.
+- Guard canonicalized final output to **«سلام، در خدمتم.»**, answer_status=casual, clarification_required=false; removed unsupported progress claims, upsell, invented CRM question, coverage and evidence; emitted suppression diagnostics and set sales_intensity=none.
+- Exact context-size telemetry remained aligned and Answer/Planning/Writer stayed within 17,000/12,000/12,000 character limits. No external I/O or live provider.
+- Executions **3738** (15/22) and **3740** (23/24) are excluded; the final corrected run 3741 is the only accepted execution.
+- Cleanup: candidate final version **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes; fixture/mock/strategy/writer restored exactly from T-492 clean baseline; T-493 verifier and Writer Context/Guard safeguards retained.
+- Main workflow unchanged at **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes.
+- Backups: pre-run, failed diagnostic runs, pass-pre-cleanup and final clean candidate snapshots listed in CURRENT_STATE.md.
+
+## Previous accepted total before T-493 — 42 groups / 479 assertions PASS_SCOPED
 
 T-492 adds **29 unique assertions** across two accepted synthetic cases:
 - Execution **3727**, Case A approved CRM ask_now: **15/15 PASS**.
