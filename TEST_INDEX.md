@@ -1,3 +1,23 @@
+## T-495 pre-integration regression — IN PROGRESS; no accepted count change (2026-11-02)
+
+Current accepted baseline remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495 is a rerun bundle; these subcases do not increment the accepted count.
+
+| Case | Execution | Result |
+|---|---:|---:|
+| Positive mixed Product + Service + purchase history | 3747 | 21/21 PASS |
+| Required Service partial / omitted selected row | 3758 | 18/18 PASS |
+| Required Product retrieval error vs no-match | 3761 | 17/17 PASS |
+| Selected same-row comparison positive | 3762 | 13/13 PASS |
+| CRM-approved ambiguous Product ask-now | 3772 | 16/16 PASS |
+| Unapproved deferred budget question | 3774 | 16/16 PASS |
+| Unselected-row comparison negative | 3765 | Guard behavior correct; verifier syntax error; corrected rerun not confirmed |
+
+Important T-495 fixes: unsupported Service duration and coverage removed when no selected Service source row is retained; historical purchase quantity is not current Inventory; approved Product-selection clarification suppresses all ambiguous candidate price/stock/evidence; deferred CRM keys are not promoted into current unresolved requests without ask_now.
+
+Last confirmed candidate after 3774: **ef64bba0-8c11-40d2-a242-e3d5cf15ae49**, inactive/unpublished, 10 nodes. A subsequent Case 4B restage was attempted, then n8n read/history tools returned internal errors; live stage is unverified. Main last recorded version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes. Full evidence: `phase-specification/106_T495_PRE_INTEGRATION_REGRESSION_PROGRESS_2026-11-02.md`.
+
+---
+
 ## Current accepted total — 44 groups / 542 assertions PASS_SCOPED
 
 T-494 adds **39 unique assertions** (Execution **3746**, 39/39 PASS). Execution **3745** (37/39) is excluded because Planning and Writer Context had not yet been fixed to pass purchase history through.
