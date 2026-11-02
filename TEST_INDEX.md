@@ -1,3 +1,13 @@
+## Phase 1 physical mapping preflight — pending aggregate report (2026-11-02)
+
+- Candidate schema references: Specs 107/108/109.
+- Physical maps available: Spec 83 (58 Customer_State positions, 49 CRM_Final positions) and owner Business_Config_Master header report (20 unique columns, one data row).
+- Remaining data-shape evidence is aggregate-only: duplicate-column equality/left-right fill counts, JSON parse/type counts, Recent_Turns completeness, CRM_Final ID/status/timestamp distributions, and actual config_status active-row count.
+- Privacy-safe Gemini prompt 110 is ready. No raw customer text or identifiers should be returned and no Sheet change is requested.
+- No extractor implementation test is accepted yet. Existing V2 18-case fixture pack remains design/test material, not implementation PASS.
+
+---
+
 ## Phase 1 schema baseline — V2 reuse (2026-11-02)
 
 - No extractor/CRM update implementation test is claimed yet.
