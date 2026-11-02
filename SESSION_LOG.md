@@ -4284,3 +4284,12 @@ Product Indexer review:
 - Spec 114 created; Spec 112, TEST_INDEX and NEXT_ACTION updated. Accepted Answer Builder suite remains 44 groups / 542 assertions through T-494; candidate assertions are separate.
 - Remaining blocker before real extraction: resolve contradictory Gemini aggregates, freeze schema/lifecycle, design actual Persian prompt, prove delivery acknowledgement semantics, and choose concurrency-safe persistence. No main workflow/Sheet changes, no activation/publication, Phase 2/4 untouched.
 
+
+
+## 2026-11-02 — Latest Gemini audit and provider-accepted Recent_Turns design
+
+- Latest report confirms Recent_Turns has six text-complete legacy items but no inbound_message_id or send/delivery proof. Fixed slots have zero complete pair matches in all tested alignments; items[0:5] forward has five customer-only matches and zero assistant-response matches. Legacy items are not imported into canonical Recent_Turns.
+- BE equals Last_Response_At and is not Opt_Out. BD/X.contact_preference and X.opt_out semantics remain unresolved; no consent policy is inferred. Business_Profile keys overlap 10/10, but value parity remains untested. Strict CSV parser reports zero csv.Error and width mismatches; live Sheet metadata unavailable.
+- Reviewed official Bale Bot API: successful sendMessage returns the sent Message; Chat.id is unique conversation scope; Message.message_id unique within chat. API acceptance is not recipient delivery/read. For conversational memory, recommend Recent_Turns eligibility on send_status=accepted + returned provider_message_id + accepted timestamp/source, while recipient_delivery_status and recipient_read_status remain unknown unless authoritative receipts exist.
+- Canonical accepted/delivered timestamps are separate; legacy Last_Response_At remains read-only. Candidate v0.4 execution 3835 (42 cases / 87 assertions PASS_CANDIDATE) does not test this revised rule; v0.5 is required before any physical write proposal.
+- No Sheet changes, main workflow execution, real sends, activation/publication, Phase 2 or Phase 4.
