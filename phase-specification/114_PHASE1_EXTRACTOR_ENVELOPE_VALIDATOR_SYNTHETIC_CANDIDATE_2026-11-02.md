@@ -1,72 +1,70 @@
-# Phase 1 extractor envelope validator — synthetic candidate run 2026-11-02
+# Phase 1 extractor envelope validator and provider-accepted turn policy — candidate v0.5 (2026-11-02)
 
-**Status:** PASS_CANDIDATE (not accepted production tests)  
+**Status:** PASS_CANDIDATE  
 **Workflow:** Phase 1 — Essential State Extractor / Merge — Synthetic No-I/O Harness  
 **Workflow ID:** bYak3Vn29dUg1oUA  
-**Candidate:** v0.4 / current draft version to be read back  
-**Execution:** 3835 (manual)  
-**Result:** 42/42 cases PASS, 87/87 assertions PASS  
-**External I/O:** false; Sheets read/write false; live provider false; Groq/LLM call false; main workflow untouched; activation/publication false.
+**Execution:** 3837 (manual)  
+**Result:** 46/46 cases PASS, 102/102 assertions PASS  
+**Workflow safety:** inactive, activeVersionId null, two nodes (Manual Trigger + Code), no credentials, no Sheets/API/provider I/O, no main workflow mutation, no activation/publication.
 
-## 1. Added output validation coverage
+## 1. Revised lifecycle contract
 
-The existing v0.3 candidate already covered deterministic merge, event-store separation, scoped idempotency, asynchronous delivery callback/replay, state-version conflicts, provenance, case-resolution rules, no-op semantics, and five-turn clipping.
+The prior v0.4 required authoritative recipient-delivery receipt before a turn could enter Recent_Turns. v0.5 replaces that rule with successful provider send acceptance:
+- send_status=accepted requires successful provider result plus provider_message_id, send_accepted_at and send_acceptance_source_ref.
+- Recipient_Delivery_Status and Recipient_Read_Status remain independent; both default to unknown without authoritative evidence.
+- Recent_Turns contains the five most recent complete pairs with provider-accepted outbound responses. It does not claim recipient delivery/read.
+- Failed and unknown send outcomes are excluded.
+- Request parts progress to response_sent after provider acceptance, not recipient-delivered.
+- Last_Response_Accepted_At and Last_Recipient_Delivered_At are separate; legacy Last_Response_At remains read-only until physical mapping is approved.
+- An ambiguous send outcome is not blindly retried; duplicate scoped turn remains idempotent.
 
-v0.4 adds an in-memory validator for the Phase 1 extraction envelope defined in Spec 107. It receives a synthetic raw model-output string and trusted envelope metadata; it does not call a model.
+## 2. Cases 1–42 retained
 
-Additional cases:
-27. Valid schema-compliant extractor envelope accepted.
-28. NO_CHANGE envelope accepted but merge is disabled.
-29. Malformed JSON rejected.
-30. Array/scalar root rejected.
-31. Markdown-fenced JSON rejected rather than silently stripped.
-32. Business/customer identity mismatch rejected against trusted input.
-33. Stale/mismatched State_Version rejected.
-34. Unknown delta field (e.g. analysis-only Customer_Insights) rejected.
-35. Fact without source reference rejected.
-36. Inferred preference cannot be promoted to active/explicit.
-37. Model cannot mark a request part answered_delivered; Guard/delivery layer owns this.
-38. Complaint closure requires source-verified resolution evidence and resolution reference.
-39. False and zero values remain valid values.
-40. Duplicate fact keys in one delta rejected.
-41. source_verified evidence must have verified claim_status.
-42. FAILED / REVIEW_REQUIRED outputs never authorize merge.
+v0.5 retains the merge/lifecycle and extractor-envelope validation cases:
+- scoped idempotency with Conversation_ID;
+- event store separated from Customer_State;
+- state-version conflict and replay;
+- provenance and evidence classes;
+- source-verified versus customer-reported purchase;
+- complaint resolution evidence;
+- no-op vs valid false/zero;
+- five-item window clipping;
+- malformed JSON/schema/root/identity/version rejection;
+- unknown fields, missing provenance and duplicate entity keys;
+- inferred preference tentative status;
+- request-part lifecycle guard;
+- NO_CHANGE / FAILED / REVIEW_REQUIRED merge restrictions.
 
-## 2. Validator contract
+## 3. Cases 43–46 added
 
-- Required root metadata: contract_version, extraction_status, business_id, customer_id, turn_id, inbound_message_id, expected_state_version, delta and provenance.
-- contract_version must be phase1-fast-state.v1.
-- Extraction status allowed: NO_CHANGE, EXTRACTED, PARTIAL, REVIEW_REQUIRED, FAILED.
-- Identity and expected version must exactly match trusted runtime envelope; the model cannot choose or change them.
-- Delta accepts only: current_request, facts, needs, preferences, active_cases, open_questions, domain_interactions, feedback_event, conversation_summary_update, memory_summary_update.
-- Unknown root/delta/item fields are rejected; they are not silently dropped.
-- Facts, needs, preferences, cases, open questions, domain interactions and feedback are shape-/enum-/provenance-checked.
-- Facts and preference values may be false or zero; null/empty values are no-op/invalid as appropriate.
-- Inferred facts/preferences must remain tentative.
-- Request-part status from the model cannot be answered_delivered or response_prepared; those lifecycle transitions are owned by Guard/delivery processing.
-- Any schema error fails the whole delta closed; no partial unvalidated item is merged.
-- FAILED, REVIEW_REQUIRED and NO_CHANGE do not authorize state merge.
+43. Provider acceptance qualifies a turn for Recent_Turns without recipient receipt; recipient delivery remains unknown and Last_Recipient_Delivered_At remains null.
+44. Explicit send failure is excluded from Recent_Turns.
+45. Ambiguous send outcome remains unknown and a duplicate turn retry cannot create a second send attempt.
+46. A later recipient-delivery confirmation enriches the existing Recent_Turns item without creating a second pair.
 
-## 3. What this PASS does not prove
+## 4. Verified run output
 
-- It does not call Groq or any LLM and does not prove the prompt reliably extracts the correct fields from Persian conversation context.
-- It does not prove physical mapping of original Customer_State/CRM_Final.
-- It does not resolve Opt_Out/Contact_Preference semantics.
-- It does not prove Bale client delivery/read receipts exist.
-- It does not prove Google Sheets or any other backing store provides atomic compare-and-set/concurrency safety.
-- It does not authorize Sheet writes, main execution, real send/receive, activation/publication or production use.
+Execution 3837:
+- status PASS_CANDIDATE
+- 46 cases passed, 0 failed
+- 102 assertions
+- external_io=false
+- live_provider=false
+- sheets_read=false
+- sheets_written=false
+- main_workflow_touched=false
+- activation_or_publication=false
 
-## 4. Count discipline
+## 5. Scope / limitations
 
-- Current candidate execution: **42 cases / 87 assertions PASS_CANDIDATE** (Execution 3835).
-- Previous candidate runs are development history; only 3835 is current.
-- Accepted Response Builder baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**; never add candidate assertions to that number.
-- No accepted Phase 1 production implementation test group is claimed.
+This run is deterministic synthetic contract testing. It does not call Groq or another LLM; it does not test Persian extraction quality, live Bale receipts, physical Google Sheets mapping, atomic compare-and-set or production persistence. No accepted Phase 1 implementation test group is claimed.
 
-## 5. Next
+Accepted Response Builder remains 44 groups / 542 assertions PASS_SCOPED through T-494; do not combine with this candidate.
 
-1. Run the short Gemini contradiction-correction audit (Spec 113) for Recent_Turns/fixed slots, opt-out/contact fields, Business_Profile value parity, strict CSV parser and live metadata availability.
-2. Freeze the logical envelope/schema and lifecycle semantics.
-3. Design the actual compact Groq extraction prompt/agent against the fixed contract; preserve trusted identity/version outside model control.
-4. Test model output parsing/validation with real but synthetic Persian cases and adversarial invalid outputs, still without Sheet/provider I/O.
-5. Decide persistence serialization/transactions before preparing any physical Sheet write.
+## 6. Next
+
+1. Run the only remaining Gemini check: typed value parity for the 10 common Business_Profile / Business_Config_Master fields, with aggregate-only output.
+2. Freeze the logical schema and the revised send/delivery/read lifecycle.
+3. Build a minimal Persian extractor prompt/agent that produces only the delta; trusted identity and State_Version are injected outside the LLM.
+4. Extend validation to the model-owned delta envelope and test Persian synthetic scenarios, including explicit requests, complaints, support, praise, corrections, purchases/services and multi-part requests.
+5. Decide a concurrency-safe persistence strategy before any physical Sheet write.
