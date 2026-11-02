@@ -1,3 +1,11 @@
+## Groq repeat connectivity check — execution 3843 (2026-11-02)
+
+- Inactive synthetic Persian probe was re-run after the owner asked for continued checks. Execution **3843** again returned HTTP **403** at the Groq Agent/model node. No model output, so no quality assertions could be scored.
+- Probe remained inactive; no settings/credentials altered; no Sheets, CRM, Qdrant, provider send/receive, main workflow execution, activation or publication.
+- Retry after possible VPN/network recovery; do not treat this as token-limit evidence.
+
+---
+
 ## Groq reachability retest — execution 3842 (2026-11-02)
 
 - Inactive synthetic Persian probe `z2N88ZLolDp9z5N9`, using the dedicated `Groq - CRM Questions` credential and `openai/gpt-oss-120b`, failed again at the Agent/model node with HTTP **403**: `Access denied. Please check your network settings.`
