@@ -1,3 +1,28 @@
+## CURRENT NEXT ACTION — Build the model-owned Persian delta envelope and test synthetic scenarios (2026-11-02)
+
+Latest audit is reconciled; see Spec 113. The provider-accepted Recent_Turns lifecycle and separation from recipient delivery/read are now recorded in Spec 107/109 and verified in candidate v0.5 / Spec 114.
+
+### Current evidence
+- Isolated candidate workflow bYak3Vn29dUg1oUA, inactive, 2 nodes, no credentials/external I/O.
+- Execution 3837: **46/46 cases / 102/102 assertions PASS_CANDIDATE**.
+- Recent_Turns now uses provider send acceptance + returned provider message ID + accepted timestamp/source. Recipient delivery/read stay independent and unknown unless authoritative evidence arrives.
+- Failed/unknown send is excluded; ambiguous send outcome has no blind retry.
+- Accepted Response Builder baseline is 44 groups / 542 assertions PASS_SCOPED through T-494. Candidate counts remain separate.
+
+### Remaining Gemini check
+Only perform typed value parity across the 10 Business_Profile fields shared with Business_Config_Master. Report per-field type compatibility and aggregate equal/different/blank/type-mismatch counts only. Do not print values. No full workbook re-audit.
+
+### Next engineering sequence
+1. Freeze logical state-delta schema and send/delivery/read lifecycle.
+2. Make the LLM output only the model-owned delta (extraction_status, delta, provenance/warnings/diagnostics). Trusted Business_ID, Customer_ID, Turn_ID, Inbound_Message_ID and expected State_Version must be injected by deterministic runtime code, never authored by the model. Reject model attempts to supply/override those fields.
+3. Validate source references against trusted current-turn and business-evidence references; the model must not invent source refs or elevate customer-reported events to source_verified.
+4. Build a minimal Persian extractor prompt using only current customer message, Guard-approved final response, compact prior state and trusted evidence list. Test on synthetic Persian scenarios for purchase, service, complaint, support, praise, correction, preference, multi-part request and ambiguous follow-up.
+5. Only after the prompt/output contract is stable, design the persistence adapter and concurrency strategy. Do not write to physical sheets until original column mapping, identity resolution and serialization are approved.
+
+No main workflow execution, Sheets writes, provider sends, activation/publication, Phase 2 or Phase 4.
+
+---
+
 ## Phase 1 update — 2026-11-02
 
 The latest Gemini supplemental report is reconciled in the current conversation. Recent_Turns has six legacy text items but no inbound IDs or outbound send evidence; fixed slots have zero complete pair matches. BD/BE/X consent mapping remains unresolved; BE is equal to Last_Response_At. Ten Business_Profile keys match Business_Config_Master headers, but value parity remains untested. Strict CSV parsing reported no csv.Error or width mismatches. Live Sheet metadata remains unavailable.
