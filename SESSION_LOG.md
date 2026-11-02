@@ -4259,3 +4259,17 @@ Product Indexer review:
 - This does not test LLM extraction, original Sheet mapping, delivery-provider capabilities or atomic concurrency; candidate assertions are not added to the accepted Response Builder suite (44 groups / 542 assertions through T-494).
 - Spec 112 created. No main workflow, original Sheet, provider or production configuration was changed.
 
+
+
+## 2026-11-02 — Supplemental audit contradictions, Bale event scope, harness v0.3
+
+- Reconciled the owner's supplemental Gemini report against its printed code/output; Spec 113 records the contradictions and conservative decisions.
+- Recent_Turns visible output lists four item keys (assistant_response, created_at, customer_message, turn_id), inbound_message_id count 0, and no delivery evidence. The final prose claim of six inbound IDs and five exact fixed-slot matches contradicts the printed output (0 full matches for items[0:5], 0 for items[1:6]); keep six legacy pairs unconfirmed.
+- Opt-out code output says X.opt_out Boolean false / X.contact_preference null; the report prose reverses them. BE equals Customer_State AW Last_Response_At, so BE is excluded from Opt_Out. BD/contact semantics remain ambiguous. CRM_Final AW is Boolean false in six snapshots but consent policy is not proven.
+- Business_Profile printed code output reports 10 keys and 10 header matches with no BP-only keys; prose says 7 and lists different keys. Value-level parity remains to be checked. Business_Config_Master remains canonical config candidate.
+- CSV row-width validation passes, but csv.reader strict=True was not used and parse_errors/dropped_rows were hardcoded; strict syntax validation remains open.
+- Reviewed official Bale Bot API docs: Chat.id is conversation scope; Message.message_id is unique within chat; sendMessage success returns sent Message. Reviewed public Bot API surface does not document outbound delivery/read receipts. Treat API success as provider acknowledgement, not recipient delivery/read. Cite source URLs in Spec 113.
+- Updated synthetic candidate event idempotency to Business_ID + Channel + Channel_Account_ID + Conversation_ID + Inbound_Message_ID; Platform_User_ID remains separate identity-map key.
+- Candidate workflow bYak3Vn29dUg1oUA remains inactive/unpublished, two nodes, no credentials or external I/O. Execution 3834: 26/26 cases, 67/67 assertions PASS_CANDIDATE. Recent_Turns requires inbound identity + delivery receipt/time/source. No main, Sheet or provider changes.
+- Specs 107/109/112/113, TEST_INDEX, NEXT_ACTION and this SESSION_LOG were updated. Accepted Response Builder count remains 44 groups / 542 assertions through T-494; candidate count not merged.
+
