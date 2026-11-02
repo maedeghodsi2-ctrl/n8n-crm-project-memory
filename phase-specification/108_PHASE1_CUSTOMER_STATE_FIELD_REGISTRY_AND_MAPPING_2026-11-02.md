@@ -1,3 +1,5 @@
+> **Reconciliation update (2026-11-02):** the existing Library workbook CRM_Test_Data_Pack_V2.xlsx contains a prior synthetic V2 schema with V2_Identity_Map, V2_Customer_State, V2_Conversation_Log, V2_Purchase_History and V2_Field_Crosswalk. Use [Spec 109](109_PHASE1_CANONICAL_FAST_STATE_SCHEMA_V2_RECONCILIATION_2026-11-02.md) as the current canonical Phase 1 candidate. This file remains the detailed sub-schema/physical-gap reference; where its column grouping differs from Spec 109, Spec 109 wins. The V2 workbook is synthetic and is not a production schema or source of real customer data.
+
 # فرهنگ فیلد و نگاشت منطقی وضعیت مشتری — فاز یک
 
 **تاریخ:** 2026-11-02  
