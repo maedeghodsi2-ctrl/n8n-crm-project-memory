@@ -1,3 +1,16 @@
+## Phase 1 schema reconciliation — V2 baseline found (2026-11-02)
+
+The prior synthetic workbook CRM_Test_Data_Pack_V2.xlsx is available in Library. Reuse its logical separation:
+- V2_Identity_Map → canonical scoped channel identity;
+- V2_Conversation_Log → event history with message/response and delivery lifecycle;
+- V2_Customer_State → compact per-customer state and five completed exchanges;
+- V2_Purchase_History → example of event-vs-snapshot separation;
+- V2_Field_Crosswalk and V2_Adapter_Fixture_Pack → mapping and 18 synthetic contract fixtures.
+
+These V2 tabs/data are synthetic only and are not the production source. Current Phase 1 field grouping is Spec 109; extraction behavior Spec 107; field detail and original-column gaps Spec 108. Use existing fixture coverage rather than rebuilding the same cases.
+
+---
+
 ## Owner-directed Phase 1 scope update — 2026-11-02
 
 This update supersedes prior "P4 Gemini reconciliation is the next action" language for the current session.
