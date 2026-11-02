@@ -1,3 +1,13 @@
+## Phase 1 update — candidate v0.6 PASS; Groq live prompt probe blocked (2026-11-02)
+
+- No-I/O contract harness bYak3Vn29dUg1oUA / execution 3838: **53/53 cases / 113/113 assertions PASS_CANDIDATE**. The model-owned delta boundary rejects model-supplied trusted identity/version/source-turn fields and untrusted source refs; source_verified requires an allowlisted authoritative source.
+- Provider-accepted Recent_Turns v0.5 / execution 3837: 46/46 cases, 102/102 assertions PASS_CANDIDATE. Recipient delivery/read remain separate.
+- Created inactive synthetic Persian Groq test workflow z2N88ZLolDp9z5N9 (6 nodes) in personal project Eren work. It uses eight synthetic Persian scenarios, structured JSON output and aggregate evaluation. Groq calls failed before inference with 403 "Access denied. Please check your network settings" under three credential paths (dedicated CRM Questions, general Groq account, and Customer State smoke test). No LLM quality output was produced; workflow restored to dedicated CRM Questions credential and remains inactive.
+- Next gate: diagnose Groq access from a trusted local GET /openai/v1/models call; verify API key/project and org/project model permissions, then check n8n outbound network if local succeeds. Do not share key.
+- Remaining Gemini data check: typed value parity of the 10 shared Business_Profile / Business_Config_Master values. No physical Sheet writes, main workflow changes, Phase 2 or Phase 4.
+
+---
+
 ## Phase 1 extractor output validator v0.4 — PASS_CANDIDATE (2026-11-02)
 
 - Isolated workflow bYak3Vn29dUg1oUA / execution 3835 passed **42/42 cases and 87/87 assertions PASS_CANDIDATE**.
