@@ -1,3 +1,10 @@
+## Final reconciliation after T-500 (2026-11-02)
+
+- T-495 bundle remains COMPLETE: 7/7, 119/119. Final 4B negative execution is 3775, 18/18.
+- T-496/T-497/T-498/T-499 integration and read-back are complete. The T-498 mirror suite recorded in the authoritative checkpoint comprises eight unique scenarios, 149/149; all three Context nodes use fixed-point telemetry convergence. T-499 brought the tested candidate Guard into main.
+- **Post-Guard parity verification:** T-500 final mixed Product/Service/history execution 3802 passed 39/39. Additional final Guard tests 3805 partial Service passed 18/18 and 3806 retrieval error vs no-match passed 17/17. Exact telemetry equaled actual JSON size in all three Contexts; no external I/O/live provider.
+- Candidate cleanup and static parity passed. Main remains inactive/unpublished, 70 nodes; candidate remains inactive/unpublished, 10 nodes. No main execution.
+
 # T-495 through T-500 — deterministic regression, integration and closure report (2026-11-02)
 
 ## Final status
