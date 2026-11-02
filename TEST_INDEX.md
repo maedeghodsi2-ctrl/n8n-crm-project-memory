@@ -1,32 +1,51 @@
-## Authoritative test index checkpoint — 2026-11-02 (T-498)
+## T-498 post-integration mirror regression — PASS_SCOPED (2026-11-02)
 
-- Accepted suite through T-494: **44 groups / 542 assertions PASS_SCOPED**. T-495 and T-498 reruns do not increase this total.
-- T-495 pre-integration regression bundle: **7/7 cases, 119/119 PASS** (executions 3747, 3758, 3761, 3762, 3772, 3774, 3775). Case 4B's final confirmed negative rerun is 3775, 18/18.
-- T-498 post-fixed-point mirror suite: **8/8 executions, 149/149 PASS** (3781 T-488 20/20; 3782 T-486 21/21; 3783 T-487 16/16; 3784 T-493 24/24; 3785 T-495 positive mixed 21/21; 3788 T-495 Case 4B 15/15; 3793 T-495 Case 5A 16/16; 3795 T-495 Case 5B 16/16). All are synthetic/no live provider/no external I/O.
-- Telemetry defect discovered in T-488 and fixed with bounded fixed-point convergence in all three Context Code nodes. Exact serialized size equals reported telemetry in all accepted T-498 runs.
-- Main workflow latest version **089514b7-43e2-47aa-b733-9556ce3d9303**, 70 nodes, inactive/unpublished. Three D6 Context nodes match the corrected candidate exactly; connections and all other nodes unchanged.
-- **Open integration blocker:** main Guard remains older than the candidate Guard. T-493/T-495 complaint, partial-Service, and CRM ask-now/deferred-question hardening is not yet integrated into main. T-499 must resolve Guard parity before integrated closure.
+Accepted project baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**. T-495/T-498 are reruns and do not add unique accepted groups/assertions.
+
+| Mirror case | Execution | Assertions | Result |
+|---|---:|---:|---|
+| Mixed Product + Service + purchase history | 3786 | 21/21 | PASS |
+| Required Service partial / omitted selected row | 3787 | 18/18 | PASS |
+| Required Product retrieval error vs no-match | 3789 | 17/17 | PASS |
+| Unselected-row comparative evidence negative | 3791 | 18/18 | PASS |
+| Unapproved deferred CRM question | 3794 | 16/16 | PASS |
+| CRM-approved Product-selection ask-now | 3796 | 16/16 | PASS |
+| D6 compaction, selected-row provenance and recent five turns | 3798 | 21/21 | PASS |
+| T-488 partial-Service booking-question gate | 3799 | 19/19 | PASS |
+| **Total unique mirror assertions** |  | **146/146** | **PASS** |
+
+Final mixed-case rerun **3801 (21/21)** is a final confirmation after restoring the exact current main Context code and a consistent fixture; it is not added again to the 146. Executions 3779 (pre-convergence telemetry mismatch) and 3800 (diagnostic run with stale T-494 verifier against a different fixture) are excluded and are not counted.
+
+## T-495 full pre-integration regression — PASS_SCOPED (2026-11-02)
+
+| Case | Execution | Assertions | Result |
+|---|---:|---:|---|
+| Positive mixed Product + Service + purchase history | 3747 | 21/21 | PASS |
+| Required Service partial / omitted selected row | 3758 | 18/18 | PASS |
+| Required Product retrieval error vs no-match | 3761 | 17/17 | PASS |
+| Selected same-row comparison positive | 3762 | 13/13 | PASS |
+| CRM-approved ambiguous Product ask-now | 3772 | 16/16 | PASS |
+| Unapproved deferred budget question | 3774 | 16/16 | PASS |
+| Unselected-row comparison negative | 3775 | 18/18 | PASS |
+| **Total** |  | **119/119** | **PASS** |
+
+T-495 verified four Guard corrections: no unsupported Service duration/coverage without a retained selected row; historical purchase quantity is not current Inventory; ambiguous Product candidate prices/stock/evidence remain suppressed until the CRM-approved selection question is answered; and deferred CRM questions are not promoted into current unresolved/covered ledgers without ask_now. All seven cases used synthetic fixtures and mocked Agent output only.
+
+## T-496 / T-497 / T-498 / T-499 / T-500 closure status
+
+- T-496 PASS_SCOPED: only the three tested D6 Context nodes were integrated into the main draft. Main version **089514b7-43e2-47aa-b733-9556ce3d9303**, 70 nodes.
+- T-497 PASS_SCOPED: compared with the pre-integration snapshot, only those three Context nodes changed. Node count/names/connections and all other nodes are unchanged. Main stays inactive/unpublished and is never executed.
+- Contexts now contain iterative serialized-telemetry convergence; current code lengths are 21,019 / 17,079 / 23,119 characters for Answer / Planning / Writer. All three current main nodes match the isolated candidate exactly.
+- T-499 PASS_SCOPED: counts reconciled; accepted suite remains 44 groups / 542 assertions through T-494. Regression/mirror reruns are reported separately.
+- T-500 final synthetic check Execution **3801**, 21/21, plus static main read-back passed. The finite horizon is reached, but full Response Builder integration is **BLOCKED** by the Guard gap below.
+- Guard gap: main Guard has no outgoing edge and does not contain the four T-495 hardening markers; those fixes remain in candidate-only Guard. Main Guard 91,638 chars vs candidate 103,600. Do not silently integrate or wire Guard: T-496 explicitly excluded it.
+- Independent release gates D1/D2/D3/D4/D5/D7/D8 and F6/R-276 remain partial; R-278 blocked; booking/action unauthorized. No activation/publication, live provider, external I/O or CRM writes. Phase 2 is out of scope.
+
+Snapshots: `backups/bale_crm_2_t495_pass_3775_pre_cleanup_2026-11-02.json`; `backups/bale_crm_2_t495_final_clean_candidate_2026-11-02.json`; `backups/bale_crm_2_t496_pre_integration_main_2026-11-02.json`; `backups/bale_crm_2_t496_post_integration_main_T497_readback_2026-11-02.json`; `backups/bale_crm_2_t498_final_clean_candidate_2026-11-02.json`; `backups/bale_crm_2_t498_pass_3799_pre_cleanup_2026-11-02.json`; `backups/bale_crm_2_t498_debug_pre_3779_repro_2026-11-02.json`.
 
 ---
 
-## T-495 pre-integration regression — IN PROGRESS; no accepted count change (2026-11-02)
-
-Current accepted baseline remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495 is a rerun bundle; these subcases do not increment the accepted count.
-
-| Case | Execution | Result |
-|---|---:|---:|
-| Positive mixed Product + Service + purchase history | 3747 | 21/21 PASS |
-| Required Service partial / omitted selected row | 3758 | 18/18 PASS |
-| Required Product retrieval error vs no-match | 3761 | 17/17 PASS |
-| Selected same-row comparison positive | 3762 | 13/13 PASS |
-| CRM-approved ambiguous Product ask-now | 3772 | 16/16 PASS |
-| Unapproved deferred budget question | 3774 | 16/16 PASS |
-| Unselected-row comparison negative | 3765 | Guard behavior correct; verifier syntax error; corrected rerun not confirmed |
-
-Important T-495 fixes: unsupported Service duration and coverage removed when no selected Service source row is retained; historical purchase quantity is not current Inventory; approved Product-selection clarification suppresses all ambiguous candidate price/stock/evidence; deferred CRM keys are not promoted into current unresolved requests without ask_now.
-
-Last confirmed candidate after 3774: **ef64bba0-8c11-40d2-a242-e3d5cf15ae49**, inactive/unpublished, 10 nodes. A subsequent Case 4B restage was attempted, then n8n read/history tools returned internal errors; live stage is unverified. Main last recorded version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes. Full evidence: `phase-specification/106_T495_PRE_INTEGRATION_REGRESSION_PROGRESS_2026-11-02.md`.
-
+## Current accepted total — 44 groups / 542 assertions PASS_SCOPED
 ---
 
 ## Current accepted total — 44 groups / 542 assertions PASS_SCOPED
