@@ -1,3 +1,14 @@
+## Phase 1 extractor output validator v0.4 — PASS_CANDIDATE (2026-11-02)
+
+- Isolated workflow bYak3Vn29dUg1oUA / execution 3835 passed **42/42 cases and 87/87 assertions PASS_CANDIDATE**.
+- Added strict no-I/O validation for the Phase 1 extraction envelope: JSON/root type, contract version, trusted identity, expected State_Version, delta allowlist, field/type/enum/provenance checks, explicit/inferred constraints, request-part lifecycle ownership, complaint resolution proof, duplicate facts, and false/zero semantics.
+- Malformed output, wrong identity/version, unknown fields, missing evidence, invalid statuses and model attempts to mark answered_delivered fail closed. NO_CHANGE does not merge; FAILED/REVIEW_REQUIRED never authorize merge.
+- No Groq/LLM call, Sheets/API/provider I/O, main workflow execution, activation or publication. This does not test Persian extraction quality, physical mapping, Bale delivery receipt capability or persistence concurrency.
+- Current candidate baseline is v0.4 / Execution 3835, 42 cases / 87 assertions; do not merge these with accepted Response Builder 44 groups / 542 assertions through T-494.
+- Specs 113/114 record the contradictory audit reconciliation, Bale conversation-scoped idempotency and validator coverage. Immediate next is the narrow Gemini correction pass from NEXT_ACTION; no Phase 2/4 or physical writes.
+
+---
+
 ## Phase 1 supplemental audit reconciliation + candidate v0.3 (2026-11-02)
 
 - Spec 113 reconciles the second owner/Gemini report and records material output contradictions: Recent_Turns output shows no inbound_message_id/delivery proof and fixed-slot comparisons show 0 complete match in both tested alignments; later prose incorrectly claims otherwise. X.opt_out is Boolean false and X.contact_preference is null in the code output; later prose reverses them. Customer_State.BE equals Customer_State.AW (Last_Response_At) and is not an Opt_Out write target. Business_Profile code output reports 10/10 keys matching Business_Config_Master, while final prose claims seven; value parity still needs a small rerun. The CSV parser row-width check passed, but strict=True was not used and parse error totals were hardcoded.
