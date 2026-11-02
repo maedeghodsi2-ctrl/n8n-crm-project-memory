@@ -1,3 +1,20 @@
+# New owner instruction — Phase 1 fast state extraction after T-500 (2026-11-02)
+
+This is the current owner-directed scope. It supersedes earlier next-action ordering below only for the work now authorized.
+
+- The deterministic Response Builder is complete/frozen at T-500.
+- Finish the current Phase 1 by adding a lightweight Essential State Extractor and fast CRM customer-state update. The extractor uses the current inbound, the final Guard-approved response, the existing scoped customer state and only necessary source evidence.
+- The minimum categories are: current request/parts, explicit needs, sourced facts, explicit/tentative preferences, open complaint/support cases, relevant purchase/service interactions with reported-vs-verified status, open questions and a compact conversation/memory roll-forward.
+- Full-history extraction, deep customer analysis, behavior/marketing signals and enrichment belong to Phase 2, not this fast path.
+- Phase 4 is a separate project track; it is outside this task and should not be read, changed or re-tested here.
+- Follow [Spec 107](phase-specification/107_PHASE1_FAST_CUSTOMER_STATE_EXTRACTION_CONTRACT_2026-11-02.md). Order: logical schema freeze → physical column mapping → identity/config and duplicate semantics → synthetic extraction/merge/idempotency harness → isolated no-I/O implementation candidate → separate write-readiness decision.
+- Owner's Business_Config_Master audit: 20 unique columns A:T, one data row. business_id exists; config_status is present but its valid enum and active semantics are not yet evidenced. greeting_enabled/emoji_enabled/offer_help are behavior toggles, not business-active status.
+- Current main graph has Identify Business hardcoded to A001 and Load Customer State filtering only User_ID with returnFirstMatch. Customer_State duplicate headers and CRM_Final's mixed event/snapshot shape remain physical-write blockers. No Sheet/CRM write or main execution is permitted yet.
+- Keep the five completed inbound/assistant exchanges plus the current inbound separate. Persist only facts with provenance; no inference overwrite, blind null-clears, duplicate turns, cross-channel identity merges or unconfirmed delivery claims.
+- No Phase 2, Phase 4, Product Indexer, general receive/send completion or security-hardening scope is included.
+
+---
+
 # Owner-priority update — 2026-10-30
 
 - T-427/T-428/T-429 remain accepted; T-430 is now accepted: 14/14 cases, 26/26 assertions for the synthetic exact-one active Business Config resolver (Execution 3479; spec 88).
