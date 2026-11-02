@@ -1,3 +1,15 @@
+## Schema reconciliation update — V2 baseline reused for Phase 1 (2026-11-02)
+
+- Existing Library workbook CRM_Test_Data_Pack_V2.xlsx was located and read. It contains 13 synthetic V2 tabs, including V2_Customers, V2_Identity_Map, V2_Customer_State, V2_Conversation_Log, V2_Purchase_History and V2_Field_Crosswalk. The workbook explicitly marks these tabs and rows as synthetic fixtures, not production schema/data.
+- V2_Conversation_Log provides the best prior event-log baseline: scoped customer/channel identity, Conversation_ID, Turn_ID, Inbound_Message_ID, paired message/response, processing/response/delivery statuses, Delivery_Receipt_ID, Is_Complete_Exchange, source refs and record version. Spec 109 adds Extraction_Status/Delta and state-version linkage.
+- V2_Customer_State provides a compact current-state baseline: Business_ID/Customer_ID, Profile/Facts/Preferences/Needs, Complaints/Current_State, purchase/service summaries, Recent_Turns(max 5), Conversation_Summary, Memory_Summary, Open_Questions and lifecycle/Opt_Out fields. Phase 1 candidate removes analytics-heavy Customer_Insights/Priority/Buying/Risk signals and uses generic Cases/Domain_Interactions.
+- V2_Identity_Map defines full composite identity: Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID. The V2 test pack has 18 synthetic adapter fixtures; it includes same-platform-ID cross-tenant isolation, incomplete exchange exclusion, five-turn window, unknown provenance, Opt_Out and duplicate-header fail-closed cases. This is reusable design/test material, not accepted runtime evidence.
+- New canonical reconciliation: phase-specification/109_PHASE1_CANONICAL_FAST_STATE_SCHEMA_V2_RECONCILIATION_2026-11-02.md (commit 64fbf6bc75e54eba229456e068028a3337c5b582).
+- Existing Phase 1 extraction contract and field registry remain at specs 107 and 108; Spec 109 is current for exact column/entity grouping.
+- No V2 workbook, original Sheet, n8n workflow or CRM row was changed.
+
+---
+
 ## OWNER SCOPE UPDATE — Phase 1 fast essential extraction and CRM state update (2026-11-02)
 
 This owner instruction supersedes earlier "wait for explicit instructions before data extraction" wording **only for the fast, essential Phase 1 state update**. It does not authorize Phase 2 or comprehensive customer analysis.
