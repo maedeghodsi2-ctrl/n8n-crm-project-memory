@@ -1,3 +1,11 @@
+## T-494 — Mixed Product + Service + purchase-history integration (PASS_SCOPED; 2026-11-02)
+- Candidate `JLpDY9SJyhTOibIa`, accepted Execution **3746**, **39/39 PASS**; Execution 3745 (37/39) is excluded.
+- Mixed source records: Product PRD-T494-CURRENT-001; Service SRV-T494-OILCHANGE-001; separate CRM_Final purchase history PUR-T494-HIST-001; unrequested CRM distractor CRM-DIST-T494-001.
+- Fixed actual projection gap: Planning and Writer Context now pass `purchase_history` and `service_history` separately under customer.context without mixing history records into Product/Service source_data. Exact history ID/source provenance survived Answer, Planning and Writer.
+- Adversarial Writer attempted cross-domain evidence contamination. Guard removed Service/CRM/history IDs from Product and Product ID from Service; final Product evidence retains Name/Price/Inventory on the selected Product row, Service evidence retains Name/Availability/Duration on selected Service row.
+- Final answer preserved current Product price 320,000 Toman/stock 6, Service availability and 35-minute duration, and the prior 10W40 purchase dated 2026-08-17 as history only. Context sizes 6,703 / 9,820 / 9,721 chars; telemetry exact, all caps passed. Final state partial/review_required expected after hostile evidence suppression.
+- Cleanup candidate **0fac2736-3e2c-4a93-8d15-4aed202e81ef**, inactive/unpublished, 10 nodes; fixture/mocks/Strategy/Writer restored to clean T-492 baseline; verifier and history projections retained. Main **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged. No external I/O or live provider.
+
 ## T-493 — Greeting-only and open-complaint safety regression (PASS_SCOPED; 2026-11-02)
 - Candidate `JLpDY9SJyhTOibIa`, Execution **3741**, **24/24 PASS**.
 - Greeting-only direct reply with an open complaint was tested against an adversarial CRM question, fabricated complaint progress/ETA and a 20% service upsell. No retrieval domain was requested and no product/service source records were supplied.
