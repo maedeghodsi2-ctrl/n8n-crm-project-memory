@@ -1,3 +1,19 @@
+## Latest verified checkpoint — T-494 mixed Product + Service + purchase-history integration PASS_SCOPED (2026-11-02)
+
+- Accepted deterministic suite: **44 groups / 542 assertions PASS_SCOPED** (43/503 through T-493 + T-494, 39/39).
+- T-494 final accepted Execution **3746**, **39/39 PASS**. Execution **3745** (37/39) is excluded diagnostic evidence and is not counted.
+- Scenario: one required current Product (PRD-T494-CURRENT-001), one required current Service (SRV-T494-OILCHANGE-001), one separate customer purchase-history record (PUR-T494-HIST-001), and one unrequested CRM distractor (CRM-DIST-T494-001). Product price/inventory, Service availability/duration and the exact previous purchase (10W40 on 2026-08-17) remained separate.
+- Found and fixed two real projection omissions: Build Response Planning Context did not propagate `customer.context.purchase_history`, and Build Response Writer Context also dropped it. Both now pass purchase_history and service_history in a separate customer-context branch; neither is merged into Product/Service source_data.
+- T-494 adversarial Writer supplied Service, CRM and purchase-history IDs as Product evidence, and Product ID as Service evidence. Final Guard removed all cross-domain/unselected IDs. Final evidence retained only Product PRD-T494-CURRENT-001 with Name/Price/Inventory and Service SRV-T494-OILCHANGE-001 with Name/Availability/Duration. The history record was never accepted as current catalog evidence.
+- Final output retained correct current catalog price **۳۲۰٬۰۰۰ تومان**, Product stock **۶**, Service availability **available**, duration **۳۵ دقیقه**, and the exact prior 10W40 purchase/date as history. Context serialized sizes: Answer **6,703**, Planning **9,820**, Writer **9,721** characters; exact telemetry and all caps passed.
+- Because the Writer deliberately attempted cross-domain evidence contamination, Guard correctly downgraded to **partial / review_required** after rejecting those IDs; no request parts remained unresolved, and Product/Service/history coverage was reconciled.
+- Cleanup read-back: candidate **0fac2736-3e2c-4a93-8d15-4aed202e81ef**, inactive/unpublished, 10 nodes. Fixture, Mock Structured Agent Analyses, Response Strategy Agent and Response Writer Agent restored exactly from the T-492 clean baseline. T-494 verifier (39 assertions), purchase_history/service_history pass-through in Planning and Writer Context, and T-493 final Guard safeguards remain.
+- Main `bale_crm 2` remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; no main execution, activation, publication, sender connection, live provider, external I/O or CRM writes.
+- Backups: `backups/bale_crm_2_t494_pre_mixed_domain_history_regression_2026-11-02.json`; `backups/bale_crm_2_t494_failed_3745_pre_history_projection_fix_2026-11-02.json`; `backups/bale_crm_2_t494_pass_3746_pre_cleanup_2026-11-02.json`; final clean `backups/bale_crm_2_t494_final_clean_candidate_2026-11-02.json`.
+- Next: **T-495 full pre-integration deterministic regression bundle** across the fixed critical T-444–T-494 acceptance cases. T-500 remains illustrative; stop earlier if the deterministic acceptance boundary is complete.
+
+---
+
 ## Latest verified checkpoint — T-493 greeting and open-complaint safety PASS_SCOPED (2026-11-02)
 
 - Accepted deterministic suite: **43 groups / 503 assertions PASS_SCOPED** (42/479 through T-492 + T-493, 24/24).
