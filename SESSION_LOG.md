@@ -4302,3 +4302,13 @@ Product Indexer review:
 - The n8n MCP connection returned UNAVAILABLE during attempts to read/patch the synthetic harness. No update was applied to workflow bYak3Vn29dUg1oUA; its last verified code remains candidate-0.4 / execution 3835 (42 cases / 87 assertions PASS_CANDIDATE) for the old delivered-only rule.
 - Required next n8n step when connection is available: update candidate to provider-accepted Recent_Turns eligibility, preserve independent recipient delivery/read fields, add failed/unknown send and ambiguous-timeout no-blind-retry cases, then execute and inspect output. Do not count old 42/87 assertions as evidence for the revised policy.
 - Remaining Gemini check is limited to typed value parity for the ten Business_Profile fields overlapping Business_Config_Master. No sheet or main workflow changes; Phase 2/4 out of scope.
+
+
+## 2026-11-02 — Candidate v0.5 provider-accepted Recent_Turns PASS
+
+- Updated only isolated synthetic workflow bYak3Vn29dUg1oUA. Recent_Turns now qualifies a pair on successful provider acceptance plus provider_message_id, send_accepted_at and source reference; recipient delivery/read remain independent and unknown by default.
+- Request parts move to response_sent on provider acceptance. Failed/unknown send is excluded; ambiguous outcome is not blindly retried. Later recipient-delivery evidence enriches the existing pair rather than creating a second one.
+- Initial run 3836 found one stale assertion in multi-part request test (expected response_prepared after send acceptance). Updated the test contract and reran as execution **3837**: **46/46 cases / 102/102 assertions PASS_CANDIDATE**, zero failures.
+- Verified no external I/O, no live provider, no Sheets read/write, no main workflow touched, no activation/publication. Workflow remains inactive and two nodes with no credentials.
+- Updated Specs 107/109/114, TEST_INDEX, NEXT_ACTION and CURRENT_STATE. Accepted Response Builder remains 44 groups / 542 assertions through T-494; candidate assertions are not combined.
+- Remaining: typed Business_Profile value parity (Gemini), model-owned delta output envelope with trusted metadata injected outside LLM, source-ref allowlist/provenance enforcement, synthetic Persian extraction quality tests, and persistence concurrency design. No Phase 2/4 or physical Sheet writes.
