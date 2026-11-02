@@ -1,3 +1,16 @@
+## Continuation session — T-494 mixed Product + Service + purchase-history integration PASS (2026-11-02)
+
+- Accepted T-494 Execution **3746**, **39/39 PASS**; accepted suite now **44 groups / 542 assertions PASS_SCOPED**. Execution 3745 (37/39) is excluded diagnostic run.
+- Fixture: required Product PRD-T494-CURRENT-001 and Service SRV-T494-OILCHANGE-001; Customer_State purchase-history PUR-T494-HIST-001; unrequested CRM distractor CRM-DIST-T494-001.
+- Two real bugs found/fixed: Planning Context omitted `customer.context.purchase_history`; Writer Context also omitted it. Both now project purchase_history and service_history under customer.context without mixing them into Product/Service source_data.
+- Adversarial Writer mixed Service/CRM/history IDs into Product evidence and Product ID into Service evidence. Final Guard removed all cross-domain IDs and retained only same-row Product and Service evidence with exact fields.
+- Output: current Product price 320,000 Toman, stock 6; Service available, duration 35 minutes; previous 10W40 purchase date 2026-08-17 remained a historical record only. Answer/Planning/Writer sizes 6,703 / 9,820 / 9,721 chars, exact telemetry. Final state partial/review_required because cross-domain evidence was actively attempted and suppressed.
+- Cleanup candidate version **0fac2736-3e2c-4a93-8d15-4aed202e81ef**, inactive/unpublished, 10 nodes; Fixture/Mock/Strategy/Writer restored exactly from T-492 clean snapshot; T-494 verifier and Planning/Writer history pass-through retained. T-493 Guard and Writer greeting/complaint safeguards retained. Main bale_crm 2 **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged; no main execution or external I/O.
+- Backups: `backups/bale_crm_2_t494_pre_mixed_domain_history_regression_2026-11-02.json`; `backups/bale_crm_2_t494_failed_3745_pre_history_projection_fix_2026-11-02.json`; `backups/bale_crm_2_t494_pass_3746_pre_cleanup_2026-11-02.json`; `backups/bale_crm_2_t494_final_clean_candidate_2026-11-02.json`.
+- Next: T-495 full pre-integration deterministic regression bundle.
+
+---
+
 ## Continuation session — n8n MCP tool-name recovery and T-493 PASS (2026-11-02)
 
 - Resolved the apparent execution-tool outage: current registered n8n MCP operations are `get_workflow_execution`, `search_workflow_executions`, and `prepare_workflow_pin_data`. Previous attempts called stale aliases `get_execution`, `search_executions`, and `prepare_test_pin_data`, yielding misleading `Tool not found` errors. Correct current names now return execution history, node outputs and pin schemas. Workflow reads had already been working.
