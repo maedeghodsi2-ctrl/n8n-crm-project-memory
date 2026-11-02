@@ -1,4 +1,16 @@
-## Immediate next action — T-493 greeting and open-complaint safety regression (2026-11-01)
+## Immediate next action — T-494 mixed Product + Service + purchase-history integration regression (2026-11-02)
+
+- Current accepted suite: **43 groups / 503 assertions PASS_SCOPED**. T-493 Execution **3741**, 24/24 accepted.
+- Candidate after T-493 cleanup: `JLpDY9SJyhTOibIa`, version **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes. T-492 clean fixture/mocks restored exactly; T-493 verifier retained; T-493 Writer Context greeting-only/complaint suppression and final Guard fixes retained.
+- Main `bale_crm 2` remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; Guard disconnected.
+- T-494: test a genuinely mixed request with requested Product and Service evidence plus relevant purchase history. Verify each domain is independently scoped, the correct Product and Service rows/fields preserve exact IDs and provenance, purchase-history context remains distinct from catalog evidence, and distractor/history rows cannot leak into the wrong domain or support unrelated claims.
+- Candidate-only synthetic/no-I/O, mocked agents, explicit assertions, pre-run snapshot, final Guard inspection and cleanup. Do not execute main, live providers, external I/O, senders or CRM writes.
+- Correct current MCP execution tool names are `get_workflow_execution`, `search_workflow_executions`, and `prepare_workflow_pin_data`; do not use the obsolete aliases `get_execution`, `search_executions`, or `prepare_test_pin_data`.
+- T-500 remains illustrative, not mandatory; stop earlier when deterministic acceptance criteria are complete.
+
+---
+
+## Completed action — T-493 greeting and open-complaint safety regression (PASS_SCOPED; 2026-11-02)
 
 - Current accepted suite: **42 groups / 479 assertions PASS_SCOPED**. T-492-A Execution **3727**, 15/15, and T-492-B Execution **3728**, 14/14; 29 unique assertions accepted in one two-case test group.
 - Candidate after cleanup: JLpDY9SJyhTOibIa version **49850f38-f363-4a46-a162-5aa36ab88ce1**, inactive/unpublished, 10 nodes. T-492 fixture/Mock/Strategy/Writer restored exactly to clean baseline; T-492 verifier retained; Writer Context and Guard ask_now authorization fixes retained.
@@ -8,6 +20,7 @@
 - T-500 remains illustrative, not mandatory; stop earlier if deterministic acceptance criteria are complete.
 
 ---
+
 
 ## Immediate next action — T-492 clarification and CRM ask-now authorization regression (2026-11-01)
 
