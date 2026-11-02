@@ -1,3 +1,16 @@
+## T-495 progress checkpoint — IN PROGRESS (2026-11-02; not accepted)
+
+- Previously accepted suite remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495 is a regression bundle and adds no accepted count until the full bundle closes.
+- Confirmed final regression executions: Case 1 mixed Product/Service/history **3747, 21/21**; Case 2 partial required Service **3758, 18/18**; Case 3 retrieval error vs no-match **3761, 17/17**; Case 4A same-row comparison positive **3762, 13/13**; Case 5A approved CRM ask-now **3772, 16/16**; Case 5B unapproved deferred question **3774, 16/16**.
+- Defects fixed by these passing reruns: suppress Service duration and coverage when the required selected Service row is omitted; prevent historical purchase quantity from becoming current inventory; suppress ambiguous Product candidate price/stock/evidence until the CRM-approved selection question is answered; remove unapproved deferred CRM fields from current covered/unresolved ledgers when ask_now=null.
+- Case 4B unselected-row comparison negative: Execution **3765** reached Guard, which correctly removed comparison/unselected evidence; verifier failed with a regex syntax error. Verifier text was corrected, but no accepted rerun is confirmed yet.
+- Last confirmed candidate after Case 5B Execution 3774: version **ef64bba0-8c11-40d2-a242-e3d5cf15ae49**, inactive/unpublished, 10 nodes. A Case 4B restage attempt followed; n8n MCP subsequently returned internal errors, so live candidate version/fixture after that attempt is **not verified**.
+- Main last recorded version remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes. No T-495 operation targeted main and no main execution was initiated.
+- Detailed evidence and backups: `phase-specification/106_T495_PRE_INTEGRATION_REGRESSION_PROGRESS_2026-11-02.md`.
+- Next: recover read-only n8n candidate/history access; verify whether Case 4B restage took effect; inspect and rerun only if needed; then finish the remaining critical bundle and clean fixtures/mocks. Keep main inactive/unpublished.
+
+---
+
 ## Latest verified checkpoint — T-494 mixed Product + Service + purchase-history integration PASS_SCOPED (2026-11-02)
 
 - Accepted deterministic suite: **44 groups / 542 assertions PASS_SCOPED** (43/503 through T-493 + T-494, 39/39).
