@@ -1,3 +1,17 @@
+## Phase 1 Essential State Extractor — synthetic candidate harness v0.3 (2026-11-02)
+
+- Workflow: bYak3Vn29dUg1oUA, inactive, 2 nodes (Manual Trigger + Code), no credentials or external I/O.
+- Execution **3834**: **26/26 cases / 67/67 assertions PASS_CANDIDATE**.
+- Current idempotency scope: Business_ID + Channel + Channel_Account_ID + Conversation_ID + Inbound_Message_ID. For Bale, Message_ID is unique within Chat; Chat_ID is the event conversation scope.
+- Recent_Turns import requires scoped turn identity plus both texts and authoritative delivery receipt, confirmation timestamp and source reference. Legacy rows without proof are excluded.
+- Tests also cover separate event store, event preservation on version conflict, asynchronous delivery callback/idempotency/replay, evidence/provenance, customer_reported vs source_verified, case resolution, no-op/false/zero, and five-turn clipping.
+- This is deterministic merge/lifecycle testing using synthetic deltas. It does NOT test live LLM extraction, physical Sheet mapping, actual Bale delivery receipt availability, atomic concurrency or production readiness.
+- Accepted Response Builder baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**. Do not add candidate assertions to that count; no accepted Phase 1 implementation group is claimed.
+
+See Specs 112 and 113 for the detailed case list and audit reconciliation.
+
+---
+
 ## Phase 1 Essential State Extractor — synthetic candidate harness v0.2 (2026-11-02)
 
 - Workflow: bYak3Vn29dUg1oUA, inactive, 2 nodes (Manual Trigger + Code), no credentials or external I/O.
