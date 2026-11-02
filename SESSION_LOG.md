@@ -4273,3 +4273,14 @@ Product Indexer review:
 - Candidate workflow bYak3Vn29dUg1oUA remains inactive/unpublished, two nodes, no credentials or external I/O. Execution 3834: 26/26 cases, 67/67 assertions PASS_CANDIDATE. Recent_Turns requires inbound identity + delivery receipt/time/source. No main, Sheet or provider changes.
 - Specs 107/109/112/113, TEST_INDEX, NEXT_ACTION and this SESSION_LOG were updated. Accepted Response Builder count remains 44 groups / 542 assertions through T-494; candidate count not merged.
 
+
+
+## 2026-11-02 — Phase 1 extractor envelope validator v0.4
+
+- Extended isolated no-I/O harness bYak3Vn29dUg1oUA with deterministic extractor-envelope validation against Spec 107 logical contract.
+- Validator checks JSON/root type, schema version, trusted Business/Customer/Turn/Inbound IDs, expected state version, allowlisted delta fields, item shapes/enums, provenance, inferred/explicit constraints, case resolution evidence, request-part lifecycle ownership, duplicate entity keys and no-op status.
+- Model cannot supply trusted identity/version or mark request parts answered_delivered. Unknown fields and unvalidated partial items fail closed. NO_CHANGE does not merge; FAILED/REVIEW_REQUIRED never authorize merge.
+- Execution 3835: **42/42 cases / 87/87 assertions PASS_CANDIDATE**. The harness generated synthetic raw JSON strings locally; no model call or provider/Sheet I/O occurred.
+- Spec 114 created; Spec 112, TEST_INDEX and NEXT_ACTION updated. Accepted Answer Builder suite remains 44 groups / 542 assertions through T-494; candidate assertions are separate.
+- Remaining blocker before real extraction: resolve contradictory Gemini aggregates, freeze schema/lifecycle, design actual Persian prompt, prove delivery acknowledgement semantics, and choose concurrency-safe persistence. No main workflow/Sheet changes, no activation/publication, Phase 2/4 untouched.
+
