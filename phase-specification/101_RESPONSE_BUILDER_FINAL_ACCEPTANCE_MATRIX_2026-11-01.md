@@ -1,3 +1,14 @@
+## T-496/T-497/T-498 integration update — 2026-11-02
+
+- T-495 pre-integration regression bundle closed **7/7, 119/119 PASS** (regression-only; the accepted total remains **44 groups / 542 assertions PASS_SCOPED**).
+- T-496 integrated only Build Answer Context, Build Response Planning Context, and Build Response Writer Context from the isolated tested candidate to main. T-497 static audit confirmed node count 70, unchanged graph/credentials/settings, unchanged Guard, inactive/unpublished state.
+- T-498 found and fixed a real serialized-size telemetry convergence defect in all three Context nodes. Post-fixed-point candidate-only mirror tests passed **8/8 executions / 149/149 assertions**: 3781 T-488 20/20; 3782 T-486 21/21; 3783 T-487 16/16; 3784 T-493 24/24; 3785 T-495 positive mixed 21/21; 3788 T-495 Case 4B 15/15; 3793 T-495 Case 5A 16/16; 3795 T-495 Case 5B 16/16. Exact telemetry matched serialized JSON in every run; all tests used mock outputs and synthetic data.
+- Main is 089514b7-43e2-47aa-b733-9556ce3d9303, 70 nodes, inactive/unpublished. The three Context parameter sets exactly match the clean candidate; no main execution occurred.
+- **OPEN BLOCKER — Guard parity:** main Response Guard is 91,638 chars and lacks candidate T-493/T-495 hardening for open complaints, partial required-Service omissions, CRM-approved Product selection clarification, and unapproved deferred-question suppression. Candidate Guard is 103,600 chars and has these safeguards. T-496 expressly excluded Guard changes, so do not claim integrated Response Builder closure or authorize T-500 release sign-off until the Guard parity scope is resolved. Main Guard remains terminal/disconnected.
+- Release decision remains **NOT READY / NOT APPROVED FOR ACTIVATION OR PUBLICATION**. Live-provider/native Agent behavior, transport/caller behavior, CRM persistence and other previously listed gates remain outside these synthetic checks.
+
+---
+
 ## T-494 — Mixed Product + Service + purchase-history integration (PASS_SCOPED; 2026-11-02)
 - Candidate `JLpDY9SJyhTOibIa`, accepted Execution **3746**, **39/39 PASS**; Execution 3745 (37/39) is excluded.
 - Mixed source records: Product PRD-T494-CURRENT-001; Service SRV-T494-OILCHANGE-001; separate CRM_Final purchase history PUR-T494-HIST-001; unrequested CRM distractor CRM-DIST-T494-001.
