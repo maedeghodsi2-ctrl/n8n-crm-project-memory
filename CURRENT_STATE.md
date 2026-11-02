@@ -1,3 +1,12 @@
+## Groq reachability retest — execution 3842 (2026-11-02)
+
+- Re-ran the inactive synthetic Persian probe workflow `z2N88ZLolDp9z5N9` using its existing dedicated `Groq - CRM Questions` credential and `openai/gpt-oss-120b` model. Manual execution **3842** failed in the Agent/Groq model node with HTTP **403**: `Access denied. Please check your network settings.`
+- No model response was produced; this is not a prompt-quality result. No Google Sheets, CRM, Qdrant, provider messaging, main workflow execution, activation or publication occurred. Probe remains inactive.
+- Public status checks on 2026-11-02 report Groq API and `openai/gpt-oss-120b` operational. This argues against a broad provider outage, but does not prove the exact cause of this n8n request's 403.
+- The response is consistent with access/network-policy or project/organization permission restrictions rather than a demonstrated rate-limit/token-quota event. Groq documents 403 as permission restriction; rate limiting is 429. Continue to compare local authenticated `GET /openai/v1/models` against the same call from n8n before changing keys or permissions.
+
+---
+
 ## Phase 1 current checkpoint — ten-key config parity reconciled (2026-11-02)
 
 - Owner-provided typed comparison: 8/10 shared Business_Profile / Business_Config_Master fields are exact/type-compatible.
