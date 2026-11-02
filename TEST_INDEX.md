@@ -1,3 +1,16 @@
+## Phase 1 Essential State Extractor — synthetic candidate v0.6 (2026-11-02)
+
+- Isolated no-I/O workflow bYak3Vn29dUg1oUA / execution **3838**: **53/53 cases / 113/113 assertions PASS_CANDIDATE**.
+- Model-owned delta boundary added: model may return only extraction_status, delta, provenance, warnings, diagnostics. Runtime injects trusted identity/version/source-turn. Untrusted source refs are rejected; source_verified requires allowlisted authoritative evidence.
+- Separate Groq Persian prompt probe workflow z2N88ZLolDp9z5N9 is inactive and uses only synthetic Persian inputs. Executions 3839/3841 hit HTTP 403 "Access denied. Please check your network settings" before model output; therefore no Persian extraction quality result yet.
+- Restored probe workflow to dedicated Groq - CRM Questions credential. No Sheets/API/provider I/O or main workflow changes.
+- v0.5 / execution 3837 still validates provider-accepted Recent_Turns semantics (46/102). The v0.6 candidate remains PASS_CANDIDATE only.
+- Accepted Response Builder baseline is separate. Do not merge candidate counts.
+
+See Spec 114.
+
+---
+
 ## Phase 1 Essential State Extractor — synthetic candidate v0.5 (2026-11-02)
 
 - Workflow bYak3Vn29dUg1oUA, inactive/unpublished, two nodes, no credentials or external I/O.
