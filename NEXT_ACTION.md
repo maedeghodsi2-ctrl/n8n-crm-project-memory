@@ -1,3 +1,25 @@
+## CURRENT NEXT ACTION — Groq 403 diagnostic; config parity closed (2026-11-02)
+
+### Closed data audit
+- The ten shared Business_Profile / Business_Config_Master keys now have **10/10 logical value parity**.
+- Eight are exact/type-compatible. Two are semantically equal lists represented as legacy delimited text in Business_Profile and JSON arrays in Business_Config_Master.
+- Keep Business_Config_Master as the canonical structured-config candidate and Business_Profile read-only. No Sheet mutation/migration.
+- Full field-specific reconciliation: Spec 115.
+
+### Immediate next action
+- Obtain the result of the local authenticated GET `https://api.groq.com/openai/v1/models` using the key already held in the user's secure local environment; never request or accept the key in chat.
+- HTTP 200 plus `openai/gpt-oss-120b` present: investigate n8n host egress/network or configured credential path.
+- HTTP 401: verify whether that local key is valid/revoked.
+- HTTP 403: inspect Groq organization/project access, model permissions and network restrictions.
+- Do not rerun the Persian prompt workflow until this blocker is diagnosed or changed. It currently has no model-quality result because executions 3839/3841 and smoke test 3840 failed before inference.
+
+### After Groq recovery
+1. Run the inactive synthetic Persian extractor prompt probe and score each case against expected delta behavior; JSON parse success alone is not a quality pass.
+2. Resolve any unstable model-authored identifiers by deterministic runtime injection/validation.
+3. Only then continue safe physical mapping and concurrency-safe persistence design. No Sheet writes, main execution, activation/publication, live customer messages, Phase 2 or Phase 4.
+
+---
+
 ## CURRENT NEXT ACTION — Resolve Groq 403, then run Persian prompt quality tests (2026-11-02)
 
 ### Candidate contract status
