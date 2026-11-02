@@ -1,3 +1,15 @@
+## Immediate next action — resume T-495 after MCP read-back outage (2026-11-02)
+
+- T-495 regression is **IN PROGRESS**; accepted baseline remains **44 groups / 542 assertions PASS_SCOPED**. Do not add a new group/count until the entire regression bundle is accepted.
+- Six final subcases confirmed: 3747 21/21; 3758 18/18; 3761 17/17; 3762 13/13; 3772 16/16; 3774 16/16.
+- Case 4B execution 3765 failed only in verifier parsing (`Invalid regular expression flags`) after Guard correctly removed unsupported unselected comparison evidence. Verifier regex was corrected; rerun is not confirmed.
+- Last confirmed candidate was version **ef64bba0-8c11-40d2-a242-e3d5cf15ae49**, inactive/unpublished, 10 nodes, after Case 5B Execution 3774. A Case 4B restage attempt followed, but n8n tool calls then returned internal errors. **Read live candidate and execution history before any mutation or execution.**
+- Continue with synthetic fixtures and mocked Agent outputs only. No live provider, external I/O, sender, CRM write or main execution. Main last recorded version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes.
+- After Case 4B passes: rerun the remaining fixed critical regression coverage, inspect all node outputs/final Guard, restore fixture/Mock/Strategy/Writer to clean baseline, read back final candidate and ensure inactive/unpublished. Then update accepted matrix and checkpoint.
+- Detailed current evidence: `phase-specification/106_T495_PRE_INTEGRATION_REGRESSION_PROGRESS_2026-11-02.md`.
+
+---
+
 ## Immediate next action — T-495 full pre-integration deterministic regression bundle (2026-11-02)
 
 - Current accepted suite: **44 groups / 542 assertions PASS_SCOPED**. T-494 Execution **3746**, 39/39 accepted.
