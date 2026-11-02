@@ -1,4 +1,19 @@
-## Current accepted total — 43 groups / 503 assertions PASS_SCOPED
+## Current accepted total — 44 groups / 542 assertions PASS_SCOPED
+
+T-494 adds **39 unique assertions** (Execution **3746**, 39/39 PASS). Execution **3745** (37/39) is excluded because Planning and Writer Context had not yet been fixed to pass purchase history through.
+
+## T-494 — Mixed Product + Service + purchase-history integration (PASS_SCOPED; 2026-11-02)
+- Candidate `JLpDY9SJyhTOibIa`, accepted Execution **3746**, **39/39 PASS**.
+- One required Product PRD-T494-CURRENT-001, one required Service SRV-T494-OILCHANGE-001, one Customer_State purchase-history record PUR-T494-HIST-001, and an unrequested CRM distractor CRM-DIST-T494-001 were kept separate.
+- Fixed real omissions: Planning Context and Writer Context now preserve `customer.context.purchase_history` and `service_history` as distinct customer-context branches. They do not enter Product/Service `source_data`.
+- Writer deliberately mixed Service/CRM/history IDs into Product evidence and Product ID into Service evidence. Guard rejected all cross-domain IDs and retained only exact same-row Product Name/Price/Inventory and Service Name/Availability/Duration evidence.
+- Final response retained current Product price **۳۲۰٬۰۰۰ تومان**, stock **۶**, Service availability and duration **۳۵ دقیقه**, and historical 10W40 purchase dated **2026-08-17** as a separate past purchase. No claim about current stock/price was inferred from history.
+- Context sizes: Answer **6,703**, Planning **9,820**, Writer **9,721** characters; exact telemetry and all hard caps passed. Final state **partial / review_required** is expected because Guard rejected adversarial cross-domain evidence; all requested parts remained covered with no unresolved parts.
+- Execution **3745** (37/39) excluded; final corrected Execution **3746** is the only accepted run. No external I/O/live provider.
+- Cleanup: candidate final version **0fac2736-3e2c-4a93-8d15-4aed202e81ef**, inactive/unpublished, 10 nodes; fixture/mocks/Strategy/Writer restored exactly from T-492 clean baseline; T-494 verifier and tested history projections retained. Main unchanged at **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes.
+- Backups listed in CURRENT_STATE.md.
+
+## Previous accepted total before T-494 — 43 groups / 503 assertions PASS_SCOPED
 
 T-493 adds **24 unique assertions** (Execution **3741**, 24/24 PASS). Executions 3738 and 3740 are excluded diagnostic runs; only 3741 is counted.
 
