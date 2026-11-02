@@ -1,3 +1,15 @@
+## NEXT ACTION — deterministic Response Builder frozen; await owner scope (2026-11-02)
+
+The deterministic Response Builder integration is **COMPLETE / FROZEN at T-500**. Final execution 3802 passed 39/39; post-Guard parity executions 3805 passed 18/18 and 3806 passed 17/17. Main/candidate read-back confirms exact parity for the three Context nodes and Response Guard.
+
+- Main bale_crm 2: version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, activeVersionId null. No main workflow execution has occurred. Response Guard remains terminal/disconnected.
+- Clean candidate: JLpDY9SJyhTOibIa version a2b7cd37-f0b7-4fc0-8a80-f7da00413ad1, 10 nodes, inactive/unpublished, fixture/mocks/Strategy/Writer/verifier restored to clean T-494 baseline.
+- Accepted baseline remains 44 groups / 542 assertions through T-494. T-495/T-498/T-500 are regression/final confirmations and are not double-counted.
+
+**Stop further synthetic test IDs.** Do not activate or publish main, execute main, connect sender/receiver, add live-provider I/O, CRM writes or booking/actions. Do not begin the separate data-extraction/customer-state persistence component or Phase 2 until the owner gives its specific instructions. Production release remains not approved because the live/provider, transport/persistence and additional-domain gates are separate.
+
+---
+
 ## Immediate next action — finite Response Builder closure boundary reached (2026-11-02)
 
 - T-495 regression bundle is **PASS_SCOPED, 119/119** across seven cases; no accepted-count change.
