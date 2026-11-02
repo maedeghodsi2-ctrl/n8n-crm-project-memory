@@ -1,3 +1,42 @@
+## CURRENT NEXT ACTION — Correct contradictory aggregates, then freeze Phase 1 and build the production-shaped extractor (2026-11-02)
+
+Reconciliation and corrections are recorded in Specs 111 and 113. Option B remains the target logical architecture; Phase 2 and Phase 4 remain out of scope.
+
+### Corrected audit decisions
+- Recent_Turns reports six historical text pairs but the displayed code output lists only turn_id/created_at/customer_message/assistant_response; inbound_message_id count is zero; delivery_status/receipt/source is absent. The prose claim of six items with inbound IDs and five exact fixed-slot matches contradicts the visible output. Treat all six as legacy/unconfirmed until the alignment is rechecked.
+- max_turns=20 is not the Phase 1 target; canonical limit remains five.
+- Customer_State BE is timestamp-equal to Customer_State AW (Last_Response_At), so BE is not accepted as Opt_Out. The code says X.opt_out is Boolean false and X.contact_preference is null; later prose reverses these. BD/X contact semantics remain unresolved. CRM_Final AW is Boolean false in the six supplied legacy snapshots but does not by itself define consent policy.
+- Business_Profile code output says 10/10 keys match Business_Config_Master headers; later prose says seven and lists different keys. Confirm value-level parity before deciding if it is merely a legacy view. Business_Config_Master remains canonical config source candidate.
+- CSV row widths match, but csv.reader was not called with strict=True and parse error counts were hardcoded. Parser syntax audit is still open.
+- CRM_Final IDs and order are unique/chronological across six rows, but the six-row sample is insufficient for multi-customer guarantees.
+- Bale official Bot API states Message.message_id is unique inside a Chat, and successful sendMessage returns a sent Message. Do not treat this as recipient delivery/read proof. Use Conversation_ID (Chat.id) in event idempotency.
+
+### Candidate evidence
+- Spec 112 / isolated workflow bYak3Vn29dUg1oUA / execution 3834: **26/26 cases, 67/67 assertions PASS_CANDIDATE**.
+- Event idempotency uses Business_ID + Channel + Channel_Account_ID + Conversation_ID + Inbound_Message_ID.
+- Recent_Turns requires complete inbound identity and authoritative delivery receipt/time/source; legacy turns without it are excluded.
+- This is merge/lifecycle evidence only; no live LLM, physical mapping, provider receipts or concurrency proof.
+- Accepted Response Builder remains 44 groups / 542 assertions through T-494; do not combine counts.
+
+### Immediate next step
+Ask Gemini to rerun only:
+1. Recent_Turns item key/count profile and exact fixed-slot equality against both items[0:5] and items[1:6], plus reverse alignment, reporting aggregate pair-match counts only.
+2. BD/BE/X and CRM_Final Opt_Out type/equality reconciliation, including BE vs Customer_State AW; no raw values.
+3. Business_Profile key list and value-level equality/mismatch/blank counts against matching Business_Config_Master fields.
+4. CSV parse with csv.reader(..., strict=True), actual csv.Error count and reader.line_num; do not hardcode parse_errors or dropped rows.
+5. Live protection/formula metadata only if direct live Sheets access is available; otherwise mark unavailable.
+
+After this:
+- Freeze physical mapping as legacy-read-only where unresolved; no ambiguous write targets.
+- Freeze logical schemas and lifecycle enums.
+- Build the production-shaped extractor output validator (malformed JSON/schema/type rejection) and merge candidate with synthetic tests.
+- Decide if successful Bale send acknowledgement is sufficient for Recent_Turns inclusion, while preserving recipient-delivery/read as separate unknown states. Do not change Last_Response_At policy without owner decision.
+- Decide persistence serialization/transaction architecture before any physical sheet write.
+
+No main workflow execution, Sheets mutation, sender/receiver changes, activation/publication, Phase 2 or Phase 4.
+
+---
+
 
 ## CURRENT NEXT ACTION — Bounded Gemini audit, then Phase 1 schema freeze and production-shaped extractor (2026-11-02)
 
