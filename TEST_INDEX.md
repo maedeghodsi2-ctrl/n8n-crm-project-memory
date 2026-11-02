@@ -1,3 +1,13 @@
+## Groq reachability retest — execution 3842 (2026-11-02)
+
+- Inactive synthetic Persian probe `z2N88ZLolDp9z5N9`, using the dedicated `Groq - CRM Questions` credential and `openai/gpt-oss-120b`, failed again at the Agent/model node with HTTP **403**: `Access denied. Please check your network settings.`
+- No model output; no extraction-quality pass/fail can be scored. This does not establish token exhaustion.
+- Public status checks on 2026-11-02 report Groq API and GPT-OSS-120B operational; broad provider outage is not indicated.
+- Next: compare local vs n8n authenticated GET `/openai/v1/models` using the same protected credential source; keep keys private and do not rotate/configure permissions until diagnosis.
+- Probe remains inactive; main workflow not executed; no Sheets/CRM/Qdrant/provider messaging or activation/publication.
+
+---
+
 ## Phase 1 configuration parity — Business_Profile / Business_Config_Master (2026-11-02)
 
 - Owner-provided 10-key comparison reconciled: **10/10 logical value parity**.
