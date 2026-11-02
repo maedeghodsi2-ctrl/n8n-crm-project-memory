@@ -1,3 +1,17 @@
+## Authoritative checkpoint — T-498 PASS_SCOPED; T-499 blocked on Guard parity (2026-11-02)
+
+This is the current status and supersedes older IN PROGRESS/outage notes below.
+
+- Accepted deterministic baseline remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495 was a seven-case regression-only bundle: **119/119** assertions passed; no new accepted group or assertion count is added.
+- T-496 integrated only the three tested D6 Context nodes into main. T-498 corrected a real fixed-point telemetry defect in all three Context nodes and re-integrated those exact corrected parameter sets.
+- T-498 post-fix candidate mirror suite: **8 executions / 149 assertions PASS**, all synthetic, external_io=false, live_provider=false: 3781 T-488 20/20; 3782 T-486 21/21; 3783 T-487 16/16; 3784 T-493 24/24; 3785 T-495 positive mixed Product/Service/history 21/21; 3788 T-495 unselected-comparison negative 15/15; 3793 T-495 approved CRM ask-now 16/16; 3795 T-495 unapproved deferred question 16/16. Failed/diagnostic attempts 3778, 3790, 3792 and mismatched staged executions 3797/3798 are excluded.
+- Fixed-point telemetry now converges exactly in Answer/Planning/Writer Context; tests confirmed actual JSON serialized sizes equal reported telemetry and remain under hard caps. Context code lengths in main/candidate: 21,019 / 17,079 / 23,119 chars.
+- Main bale_crm 2 version **089514b7-43e2-47aa-b733-9556ce3d9303**, **70 nodes**, inactive, unpublished, activeVersionId null. Candidate JLpDY9SJyhTOibIa is restored to a clean T-494 fixture/mock/strategy/writer/verifier baseline, 10 nodes, inactive/unpublished. Current final clean candidate backup: backups/bale_crm_2_t498_final_clean_candidate_2026-11-02.json (commit 2594d36d81f073805c8882340e4addee23b38c67); final main backup: backups/bale_crm_2_t498_final_main_2026-11-02.json (commit 4285afd22a0bd6eea47e6aa094530fdf45c358c7).
+- **T-499 blocker:** main Guard is still the pre-T-493/T-495 implementation (91,638 chars) while the isolated candidate Guard contains additional complaint, partial-Service and CRM question/evidence hardening (103,600 chars). Main lacks the explicit candidate tokens approvedProductSelectionClarification, deferred_crm_question_not_promoted_to_current_request, open_complaint_sales_suppressed, and partial_service_claims_without_retained_source. T-496 intentionally excluded Guard changes, and main Guard remains terminal/disconnected. Do not claim integrated Response Builder closure or proceed to T-500 release sign-off until Guard parity scope is explicitly resolved.
+- No main execution, activation, publication, sender/receiver path, live provider call, CRM write, extraction/data-collection work or Phase 2 work was performed.
+
+---
+
 ## T-495 progress checkpoint — IN PROGRESS (2026-11-02; not accepted)
 
 - Previously accepted suite remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495 is a regression bundle and adds no accepted count until the full bundle closes.
