@@ -1,3 +1,31 @@
+
+## CURRENT NEXT ACTION — Bounded Gemini audit, then Phase 1 contract/harness (2026-11-02)
+
+The owner supplied a 35-CSV inventory and a detailed read-only audit. See Spec 111: phase-specification/111_PHASE1_OWNER_AUDIT_RECONCILIATION_AND_LIFECYCLE_DECISIONS_2026-11-02.md for evidence, corrections, static n8n read-back, and refined lifecycle invariants.
+
+### Key decisions
+- Phase 1 only; Phase 2 and Phase 4 remain out of scope.
+- Option B is the target logical architecture: Identity_Map + Conversation_Log + versioned Customer_State + Business_Config_Master.
+- Option A survives only as a legacy read/compatibility adapter; no physical writes to duplicate legacy columns.
+- Customer_State duplicate fields Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, AC/AD/AX, E/BF remain unresolved; AD is not a Memory_Version target; BD/BE/X opt-out/contact semantics remain ambiguous.
+- Current Recent_Turns shape (reported count=6, max_turns=20) is not accepted. Target is max five complete delivered exchanges.
+- CRM_Final is a hybrid event + customer snapshot history. Response_Status=sent is not delivery evidence.
+- Main Load Customer State and subworkflow CRM Lookup both filter only by User_ID; CRM Lookup returns all matching rows. Main remains inactive/unpublished; no execution/write occurred.
+- Keep inbound receipt, response preparation, provider acceptance, delivery confirmation, extraction and state commit as separate lifecycle dimensions. A state delta can be committed without treating the response as delivered.
+- Sheets-only atomic version compare-and-set is not assumed; a single-writer/queue or transactional persistence strategy must be tested before real writes.
+
+### Immediate next step
+Ask Gemini to run the bounded supplemental, read-only checks supplied in the current conversation. It must only inspect Recent_Turns.items, BD/BE/Automation_State semantic/type reconciliation, CRM_Final event-ID/order/snapshot variation, Business_Profile key overlap, strict CSV parsing, and live-sheet metadata only if available. No broad re-inventory or values/IDs/messages in output.
+
+After that report:
+1. Freeze the canonical logical schema and lifecycle enums.
+2. Build an isolated no-I/O extraction + merge candidate and test idempotency, version conflicts, evidence/provenance, no-op semantics, delivery separation, and five-turn clipping using the existing synthetic V2/TEST fixtures.
+3. Only after passing candidate tests, submit a separate physical mapping/write proposal for owner approval.
+
+No main workflow execution, sheet mutation, activation/publication, sender/receiver changes, Phase 2, or Phase 4 work.
+
+---
+
 ## NEXT ACTION — Reconcile Phase 1 schema with V2 baseline and original physical columns (2026-11-02)
 
 The Response Builder is complete/frozen at T-500. The owner has explicitly directed that the remaining current scope is the Phase 1 Essential State Extractor and fast Customer_State update. Phase 2 comprehensive extraction/deep analysis and Phase 4 are outside this task.
