@@ -1,3 +1,20 @@
+## FINAL AUTHORITATIVE CHECKPOINT — T-500 deterministic Response Builder draft COMPLETE (2026-11-02)
+
+This section supersedes earlier T-498/T-499 HOLD notes below. Historical release gates listed later remain open.
+
+- **T-495 complete:** 7/7 regression cases, 119/119 assertions PASS. Regression-only; does not increment the accepted baseline **44 groups / 542 assertions PASS_SCOPED** through T-494.
+- **T-496/T-497:** three D6 Context projections integrated to main and statically read back; 70-node graph, edges/settings and other nodes unchanged.
+- **T-498:** fixed exact serialized-size telemetry convergence in all three Context projections. The eight post-fix synthetic mirror executions passed **149/149**: 3781 T-488 20/20; 3782 T-486 21/21; 3783 T-487 16/16; 3784 T-493 24/24; 3785 mixed Product/Service/history 21/21; 3788 unselected comparison negative 15/15; 3793 approved CRM ask-now 16/16; 3795 unapproved deferred question 16/16. No live provider or external I/O.
+- **T-499:** copied the exact tested candidate Guard parameters to main after a pre-change backup. Main changed only the Response Guard node; all other nodes, connections/settings and activation state were unchanged.
+- **T-500 final integration regression:** isolated candidate execution **3802**, verifier T-494 **39/39 PASS** on the final combination of Context + Guard. Product, Service and historic purchase evidence remained separately sourced; adversarial cross-domain IDs were removed. Answer/Planning/Writer sizes 6,703 / 9,820 / 9,721 chars; exact serialized telemetry matched actual JSON and stayed under 17K/12K/12K caps. external_io=false, live_provider=false.
+- **Final main draft:** workflow ID 5JoiNHqrA5YFLnYS, version **65ad1952-07cc-4bc5-8c46-d093f8be3237**, 70 nodes, inactive, unpublished, activeVersionId null. Guard remains terminal/disconnected. Four critical nodes (Answer Context, Planning Context, Writer Context, Guard) are exact parameter matches to the final clean candidate.
+- **Final isolated candidate:** workflow ID JLpDY9SJyhTOibIa, version **c3029b88-2ac8-4c43-a674-33003eb98d4c**, 10 nodes, inactive/unpublished. Fixture, mock, Strategy, Writer and verifier nodes restored exactly to T-494 clean baseline.
+- Final snapshots: backups/bale_crm_2_t500_final_clean_candidate_2026-11-02.json (commit 8a9a1cff0eb4569decd194ae335d1d5ac96913d2) and backups/bale_crm_2_t500_final_main_2026-11-02.json (commit 3625f79e0b391287a506cf6f80ec78ca1712ccf5). Pre-T499 Guard backup: backups/bale_crm_2_t499_pre_guard_parity_main_2026-11-02.json.
+- **Deterministic Response Builder draft: COMPLETE / PASS_SCOPED. Production release: NOT READY / NOT APPROVED.** Current-main native provider/Agent behavior and tokenizer usage, semantic relevance, real parent caller/transport, tenant/customer identity and delivered-turn persistence remain unproven; D1-D5/D7-D8, F6/R-276 remain partial, and R-278 remains blocked pending an approved real source/schema. Do not activate/publish, connect send/receive or start data extraction/Phase 2 without owner authorization.
+- No main workflow execution, activation/publication, live LLM/provider call, external I/O, sender/receiver operation, CRM write, extraction or Phase 2 work occurred.
+
+---
+
 ## Latest checkpoint — T-500 finite closure review (2026-11-02)
 
 - **Accepted suite remains 44 groups / 542 assertions PASS_SCOPED through T-494.** T-495 and T-498 are regression/mirror reruns and do not add to the accepted count.
