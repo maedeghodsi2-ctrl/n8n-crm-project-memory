@@ -1,3 +1,17 @@
+## Owner-directed Phase 1 scope update — 2026-11-02
+
+This update supersedes prior "P4 Gemini reconciliation is the next action" language for the current session.
+
+- Response Builder deterministic work is complete/frozen at T-500.
+- The owner explicitly directs the remaining current work to the **Phase 1 Essential State Extractor and fast CRM update**: capture the customer's current inbound, the final Guard-approved response, and only the facts/needs/preferences/cases/domain interactions/open questions needed for the next response.
+- Phase 1 fast extraction is not Phase 2 comprehensive extraction. Deep analysis, full-history mining and customer enrichment remain Phase 2. Phase 4 is a separate track and is not to be reviewed or modified for this task.
+- Follow spec 107. First freeze the logical schema, then map existing physical columns, resolve duplicate/identity/status ambiguities, build synthetic extraction/merge tests and only then prepare a no-I/O candidate.
+- Owner-provided Business_Config_Master audit: 20 unique headers A:T, one data row; config_status semantics unresolved. Current Customer_State and CRM_Final mappings are documented in spec 83; duplicate-header precedence and absent canonical identity fields remain open.
+- Fresh main read-back identifies A001 hardcoded in Identify Business and User_ID-only/first-match lookup in Load Customer State. Do not perform physical writes while these conditions remain.
+- No main execution, activation/publication, sender/receiver, real Sheet/CRM/Qdrant write, Phase 2 or Phase 4 work.
+
+---
+
 ## Current owner-priority override (2026-10-29)
 
 The historical base acceptance closeout below records prior evidence; use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) for today's task order. Owner-confirmed immediate queue: P1 request-part contract integration, P2 unique Gate 10/12 cases, P3 customer memory/state rollover, P4 later owner-run Gemini sheet/schema/identity mapping, then remaining dependencies (R-276, real-source R-278, GEN-001/002/003, DATA-004/005, QA-005/QA-003 and release packaging). Do not confuse scoped PASS ratios with production readiness.
