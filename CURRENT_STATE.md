@@ -1,3 +1,12 @@
+## Physical mapping input prepared — Gemini aggregate-only prompt 110 (2026-11-02)
+
+- Specs 107/108/109 define the Phase 1 fast extraction scope and candidate schema.
+- The current Library only contains the synthetic CRM_Test_Data_Pack_V2.xlsx for programmatic inspection; original Customer_State/CRM_Final CSV exports are not mounted in the current Library. The original 58/49 headers and positional map are available from owner-provided reports and Spec 83, but aggregate duplicate-value/JSON parse profiles are not yet known.
+- Prepared one minimal, privacy-safe Gemini read-only audit prompt: phase-specification/110_GEMINI_READONLY_CUSTOMER_STATE_CRM_FINAL_PROFILE_PROMPT_2026-11-02.md. It asks only aggregate counts/types/equality for Customer_State duplicate columns, JSON shapes, Recent_Turns pairs, CRM_Final event IDs/status/timestamps and Business_Config_Master config_status. No raw message or identifier output; no edits.
+- No sheet or workflow mutation occurred. The next physical mapping decision should use the aggregate report; no broad Gemini inventory or new tabs are requested.
+
+---
+
 ## Schema reconciliation update — V2 baseline reused for Phase 1 (2026-11-02)
 
 - Existing Library workbook CRM_Test_Data_Pack_V2.xlsx was located and read. It contains 13 synthetic V2 tabs, including V2_Customers, V2_Identity_Map, V2_Customer_State, V2_Conversation_Log, V2_Purchase_History and V2_Field_Crosswalk. The workbook explicitly marks these tabs and rows as synthetic fixtures, not production schema/data.
