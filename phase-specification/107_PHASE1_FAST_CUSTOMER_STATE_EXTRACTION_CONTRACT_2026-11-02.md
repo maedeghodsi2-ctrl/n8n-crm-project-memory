@@ -269,3 +269,19 @@ CRM_Final برای تاریخچهٔ تعامل و ممیزی باقی می‌م�
 - فاز چهار خارج از دامنه است و نباید برای تکمیل این کار بازبینی یا تغییر داده شود.
 - Response Builder deterministic scope در T-500 بسته و freeze است؛ این قرارداد استخراج سریع را به آن اضافه می‌کند، نه اینکه دوباره تست‌های پاسخ‌ساز را از نو باز کند.
 - هیچ شیت، tab، header، workflow یا مسیر ارسال در زمان تهیهٔ این سند تغییر نکرده است.
+
+
+## Addendum — provider-scoped message identity and transport evidence (2026-11-02)
+
+Bale's official Bot API documentation identifies `Chat.id` as the conversation identifier and `Message.message_id` as unique within that conversation. Therefore the event idempotency contract is:
+
+`Business_ID + Channel + Channel_Account_ID + Conversation_ID + Inbound_Message_ID`
+
+For Bale, Conversation_ID is the provider Chat.id. Platform_User_ID remains a separate part of customer identity resolution:
+`Business_ID + Channel + Channel_Account_ID + Platform_User_ID -> Customer_ID`.
+
+Do not use Platform_User_ID as a replacement for Conversation_ID in event idempotency, especially for group chats where sender identity and conversation identity are different. No message-text hash is accepted as the sole idempotency key.
+
+The reviewed public Bale Bot API documentation says successful `sendMessage` returns the sent Message object. The documented Update object types reviewed are incoming message / edited message / callback / pre-checkout events; a client delivery or recipient-read receipt is not documented in the reviewed Bot API surface. Record a successful method response as provider acceptance / send acknowledgement, not proof that a recipient received or read the message. A separate partner/business capability, if any, must be independently verified before use.
+
+Recent_Turns item requirements are refined to include Turn_ID, Conversation_ID, Inbound_Message_ID, both message texts, delivery status, delivery receipt/reference, delivery-confirmed timestamp and a source reference for the confirmation. Legacy items without those elements remain legacy context, not confirmed-complete exchanges.
