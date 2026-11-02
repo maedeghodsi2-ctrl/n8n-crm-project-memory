@@ -1,3 +1,33 @@
+## CURRENT NEXT ACTION — Correct contradictory audit aggregates, then freeze Phase 1 schema and build Persian extractor (2026-11-02)
+
+See Specs 111 and 113 for schema and supplemental-audit reconciliation; Spec 114 records the no-I/O extractor-envelope validator.
+
+### Current candidate evidence
+- Isolated workflow bYak3Vn29dUg1oUA, inactive/unpublished, 2 nodes, no credentials or external I/O.
+- Execution 3835: **42/42 cases / 87/87 assertions PASS_CANDIDATE**.
+- Covers event/state separation, Conversation_ID-scoped idempotency, async delivery replay, recent-turn proof/clipping, provenance and merge invariants, plus strict extraction-envelope validation against trusted identity and state version.
+- No Groq/LLM call was made, and no Persian extraction quality is claimed. Accepted Response Builder remains 44 groups / 542 assertions through T-494.
+
+### Immediate next step
+Run the narrow Gemini correction audit, not a general re-inventory:
+1. Recent_Turns item keys and exact fixed-slot equality with both items[0:5] and items[1:6], plus reverse alignment; aggregate counts only.
+2. BD/BE/X and CRM_Final Opt_Out reconciliation, including BE vs Customer_State AW; no raw values.
+3. Business_Profile key list plus value-level equality/mismatch/blank counts against matching Business_Config_Master fields.
+4. CSV parse with csv.reader(..., strict=True), actual csv.Error count and line_num.
+5. Live protection/formula metadata only if direct Sheets access is available; otherwise mark unavailable.
+
+After the report:
+- Freeze logical schema and lifecycle semantics; decide if provider send acknowledgement (Bale sendMessage returning a Message) is sufficient for Recent_Turns eligibility without calling it recipient-delivered/read. No change to Last_Response_At policy without owner decision.
+- Build actual lightweight Persian extractor prompt/agent against fixed schema; identity and State_Version remain outside model control.
+- Test model outputs with synthetic Persian cases and adversarial invalid output, without Sheets/provider I/O.
+- Decide concurrency-safe persistence before any physical write proposal.
+
+Bale Bot API idempotency key: Business_ID + Channel + Channel_Account_ID + Conversation_ID + Inbound_Message_ID; Platform_User_ID remains the separate Identity_Map key. Official public Bot API does not document outbound recipient-delivery/read receipts in the reviewed surface.
+
+No main workflow execution, Sheets write, send/receive, activation/publication, Phase 2 or Phase 4.
+
+---
+
 ## CURRENT NEXT ACTION — Correct contradictory aggregates, then freeze Phase 1 and build the production-shaped extractor (2026-11-02)
 
 Reconciliation and corrections are recorded in Specs 111 and 113. Option B remains the target logical architecture; Phase 2 and Phase 4 remain out of scope.
