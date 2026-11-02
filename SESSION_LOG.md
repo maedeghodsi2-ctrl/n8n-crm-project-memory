@@ -4293,3 +4293,12 @@ Product Indexer review:
 - Reviewed official Bale Bot API: successful sendMessage returns the sent Message; Chat.id is unique conversation scope; Message.message_id unique within chat. API acceptance is not recipient delivery/read. For conversational memory, recommend Recent_Turns eligibility on send_status=accepted + returned provider_message_id + accepted timestamp/source, while recipient_delivery_status and recipient_read_status remain unknown unless authoritative receipts exist.
 - Canonical accepted/delivered timestamps are separate; legacy Last_Response_At remains read-only. Candidate v0.4 execution 3835 (42 cases / 87 assertions PASS_CANDIDATE) does not test this revised rule; v0.5 is required before any physical write proposal.
 - No Sheet changes, main workflow execution, real sends, activation/publication, Phase 2 or Phase 4.
+
+
+## 2026-11-02 — Candidate v0.5 handoff blocked by n8n availability
+
+- Latest Gemini supplemental audit has been reconciled in CURRENT_STATE.md, NEXT_ACTION.md and TEST_INDEX.md.
+- Proposed policy change: Successful provider send acceptance (successful API response + returned provider message ID) qualifies the pair for conversational Recent_Turns; recipient-delivery/read remain separate unknown statuses unless explicit receipt exists. Canonical accepted/delivered timestamps must remain distinct; legacy Last_Response_At stays read-only.
+- The n8n MCP connection returned UNAVAILABLE during attempts to read/patch the synthetic harness. No update was applied to workflow bYak3Vn29dUg1oUA; its last verified code remains candidate-0.4 / execution 3835 (42 cases / 87 assertions PASS_CANDIDATE) for the old delivered-only rule.
+- Required next n8n step when connection is available: update candidate to provider-accepted Recent_Turns eligibility, preserve independent recipient delivery/read fields, add failed/unknown send and ambiguous-timeout no-blind-retry cases, then execute and inspect output. Do not count old 42/87 assertions as evidence for the revised policy.
+- Remaining Gemini check is limited to typed value parity for the ten Business_Profile fields overlapping Business_Config_Master. No sheet or main workflow changes; Phase 2/4 out of scope.
