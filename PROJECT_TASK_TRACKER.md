@@ -1,3 +1,12 @@
+## Schema baseline reuse — Phase 1 (2026-11-02)
+
+- Existing V2 synthetic workbook found in Library; it already separates Identity_Map, Conversation_Log, Customer_State and Purchase_History, and includes 18 adapter fixtures plus a Field_Crosswalk.
+- Spec 109 reconciles that prior model for the current owner scope: minimum fast state only, generic Domain_Interactions, five completed exchanges, delivery-confirmed event pairing, provenance and idempotency. Analytics-heavy V2 fields are Phase 2, not fast path.
+- Do not copy V2 fixture tabs over original tabs or treat synthetic rows as operational customer data.
+- Next: original physical mapping and duplicate/identity semantics; then build the fast extractor delta/merge harness.
+
+---
+
 ## Owner-directed Phase 1 task override — 2026-11-02
 
 The owner has clarified the active scope after T-500: finish the current Phase 1 by adding a **lightweight Essential State Extractor and fast customer-state CRM update**. This overrides the old P4-first next-action wording below where it conflicts. It does not authorize Phase 2 full-history analysis or any Phase 4 work.
