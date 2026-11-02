@@ -163,3 +163,12 @@ A:F شامل User_ID، Turn_ID، Inbound_Message_ID، Created_At، Customer_Mess
 - Customer_State یک ردیف جاری per Business_ID + Customer_ID؛ Conversation_Log تاریخچهٔ هر turn؛ Identity_Map اتصال کانال‌ها.
 - قبل از physical write باید shape واقعی JSONهای Original Customer_State، precedence duplicate columns، semantics BD/BE، زمان/status نویسنده و trusted identity source خوانده/تأیید شوند.
 - فعلاً فقط contract و synthetic harness؛ هیچ tab/column در Google Sheets تغییر نمی‌کند و هیچ n8n main workflow اجرا نمی‌شود.
+
+
+## Addendum — conversation scope and Recent_Turns proof requirements (2026-11-02)
+
+- Event Idempotency_Key is scoped by Business_ID + Channel + Channel_Account_ID + Conversation_ID + Inbound_Message_ID. For Bale, Conversation_ID is Chat.id because Message.message_id is unique within that chat.
+- Platform_User_ID remains the customer-identity lookup input; it is not a substitute for Conversation_ID in event deduplication.
+- Canonical Recent_Turns item now explicitly includes conversation_id, turn_id, inbound_message_id, customer_message, assistant_response, created_at, delivery_status, delivery_receipt_ref, delivery_confirmed_at and delivery_confirmation_source_ref.
+- Legacy Recent_Turns items missing scoped inbound identity or authoritative delivery metadata remain read-only legacy context and cannot be promoted into the five confirmed items.
+- Public Bale Bot API sendMessage success returns a sent Message object; this is provider acceptance/send acknowledgement, not recipient-read or client-delivery evidence. The reviewed Bot API docs do not document a separate outgoing delivery/read receipt. Keep delivery unknown unless an authoritative supported source is established.
