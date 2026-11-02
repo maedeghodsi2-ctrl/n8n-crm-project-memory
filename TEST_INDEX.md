@@ -1,3 +1,14 @@
+## Authoritative test index checkpoint — 2026-11-02 (T-498)
+
+- Accepted suite through T-494: **44 groups / 542 assertions PASS_SCOPED**. T-495 and T-498 reruns do not increase this total.
+- T-495 pre-integration regression bundle: **7/7 cases, 119/119 PASS** (executions 3747, 3758, 3761, 3762, 3772, 3774, 3775). Case 4B's final confirmed negative rerun is 3775, 18/18.
+- T-498 post-fixed-point mirror suite: **8/8 executions, 149/149 PASS** (3781 T-488 20/20; 3782 T-486 21/21; 3783 T-487 16/16; 3784 T-493 24/24; 3785 T-495 positive mixed 21/21; 3788 T-495 Case 4B 15/15; 3793 T-495 Case 5A 16/16; 3795 T-495 Case 5B 16/16). All are synthetic/no live provider/no external I/O.
+- Telemetry defect discovered in T-488 and fixed with bounded fixed-point convergence in all three Context Code nodes. Exact serialized size equals reported telemetry in all accepted T-498 runs.
+- Main workflow latest version **089514b7-43e2-47aa-b733-9556ce3d9303**, 70 nodes, inactive/unpublished. Three D6 Context nodes match the corrected candidate exactly; connections and all other nodes unchanged.
+- **Open integration blocker:** main Guard remains older than the candidate Guard. T-493/T-495 complaint, partial-Service, and CRM ask-now/deferred-question hardening is not yet integrated into main. T-499 must resolve Guard parity before integrated closure.
+
+---
+
 ## T-495 pre-integration regression — IN PROGRESS; no accepted count change (2026-11-02)
 
 Current accepted baseline remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495 is a rerun bundle; these subcases do not increment the accepted count.
