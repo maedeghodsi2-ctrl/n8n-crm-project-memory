@@ -1,3 +1,13 @@
+## Repeat Groq connectivity check — execution 3843 (2026-11-02)
+
+- User asked to continue checking from n8n while treating the issue as a potentially temporary VPN/network interruption.
+- Confirmed the Persian synthetic probe workflow `z2N88ZLolDp9z5N9` remained inactive (`active=false`, `activeVersionId=null`), then manually ran the existing synthetic-only test.
+- Execution **3843** failed at the Groq Agent/model node with the same HTTP **403**: `Access denied. Please check your network settings.` No inference output was generated.
+- No credential/settings changes, Sheets/CRM/Qdrant access, provider send/receive, main workflow execution, activation or publication occurred.
+- Keep the issue classified as a temporary network/VPN-path suspicion pending recovery; do not rotate keys or modify Groq permissions based only on this test. Retry the same small synthetic probe when connectivity may have changed.
+
+---
+
 ## Groq reachability retest — execution 3842 (2026-11-02)
 
 - Re-ran the inactive synthetic Persian probe workflow `z2N88ZLolDp9z5N9` using its existing dedicated `Groq - CRM Questions` credential and `openai/gpt-oss-120b` model. Manual execution **3842** failed in the Agent/Groq model node with HTTP **403**: `Access denied. Please check your network settings.`
