@@ -1,4 +1,16 @@
-## Immediate next action — T-494 mixed Product + Service + purchase-history integration regression (2026-11-02)
+## Immediate next action — T-495 full pre-integration deterministic regression bundle (2026-11-02)
+
+- Current accepted suite: **44 groups / 542 assertions PASS_SCOPED**. T-494 Execution **3746**, 39/39 accepted.
+- Candidate after T-494 cleanup: `JLpDY9SJyhTOibIa`, version **0fac2736-3e2c-4a93-8d15-4aed202e81ef**, inactive/unpublished, 10 nodes. T-492 clean fixture/mocks restored; T-494 verifier retained; Planning/Writer now pass purchase_history and service_history separately; T-493 Guard greeting/complaint safety fixes remain.
+- Main `bale_crm 2` remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; Guard terminal/disconnected.
+- T-495 must run the fixed critical pre-integration regression bundle from T-444 through T-494 against the candidate, including domain scoping, exact source/provenance, CRM ask-now authorization, greeting/complaint safety, mixed Product/Service/history, context caps, omission/partial semantics and final Guard. Previously accepted groups are regressions only and are not recounted as new groups.
+- Use candidate-only synthetic data and mocked Agent outputs, with no live provider, sender, external I/O, CRM writes or execution of main. Snapshot before mutations, inspect every relevant node output and final verifier, and clean fixture/mock nodes afterward.
+- Only after T-495 passes may T-496 narrow D6 integration into main be considered. Main remains inactive/unpublished and must not be executed. T-500 remains illustrative, not mandatory; stop earlier once deterministic acceptance is complete.
+- Correct current MCP execution tool names remain `get_workflow_execution`, `search_workflow_executions`, and `prepare_workflow_pin_data`.
+
+---
+
+## Completed action — T-494 mixed Product + Service + purchase-history integration regression (PASS_SCOPED; 2026-11-02)
 
 - Current accepted suite: **43 groups / 503 assertions PASS_SCOPED**. T-493 Execution **3741**, 24/24 accepted.
 - Candidate after T-493 cleanup: `JLpDY9SJyhTOibIa`, version **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes. T-492 clean fixture/mocks restored exactly; T-493 verifier retained; T-493 Writer Context greeting-only/complaint suppression and final Guard fixes retained.
@@ -9,6 +21,7 @@
 - T-500 remains illustrative, not mandatory; stop earlier when deterministic acceptance criteria are complete.
 
 ---
+
 
 ## Completed action — T-493 greeting and open-complaint safety regression (PASS_SCOPED; 2026-11-02)
 
