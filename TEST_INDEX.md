@@ -1,3 +1,16 @@
+## Phase 1 Essential State Extractor — synthetic candidate harness v0.2 (2026-11-02)
+
+- Workflow: bYak3Vn29dUg1oUA, inactive, 2 nodes (Manual Trigger + Code), no credentials or external I/O.
+- Execution 3830: **23/23 cases / 64/64 assertions PASS_CANDIDATE**.
+- Tests cover scoped idempotency, separate event store vs Customer_State projection, version conflict event preservation, explicit-vs-inferred preference, provenance, customer_reported vs source_verified, complaint resolution, no-op/false/zero, async delivery confirmation/replay, and five-turn eligibility/clipping.
+- Execution 3829 (19/50) was preliminary and superseded after architecture review; do not count it.
+- This is deterministic merge/lifecycle testing using synthetic extraction deltas. It does NOT test live LLM extraction, physical Sheet mapping, provider delivery semantics, atomic concurrency or production readiness.
+- Accepted Response Builder baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**. Do not add candidate assertions to that count; no accepted Phase 1 implementation group is claimed.
+
+See Spec 112 for the detailed case list, workflow/version and limitations.
+
+---
+
 ## Phase 1 physical mapping preflight — pending aggregate report (2026-11-02)
 
 - Candidate schema references: Specs 107/108/109.
