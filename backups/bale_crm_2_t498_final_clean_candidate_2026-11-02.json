@@ -1,4 +1,5 @@
 {
+  "snapshot_id": "JLpDY9SJyhTOibIa_9b631af4-df2c-41da-9648-2d4b8bcac4b2",
   "workflow_id": "JLpDY9SJyhTOibIa",
   "name": "CRM T-445 Integrated Product Service History and Distractor Regression — Synthetic No I/O",
   "version_id": "9b631af4-df2c-41da-9648-2d4b8bcac4b2",
@@ -258,9 +259,5 @@
       ]
     }
   },
-  "node_groups": [],
-  "settings": {
-    "executionOrder": "v1",
-    "availableInMCP": true
-  }
+  "node_groups": []
 }
