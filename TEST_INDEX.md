@@ -1,3 +1,13 @@
+## Phase 1 schema baseline — V2 reuse (2026-11-02)
+
+- No extractor/CRM update implementation test is claimed yet.
+- Prior Library workbook CRM_Test_Data_Pack_V2.xlsx includes 18 synthetic adapter fixtures and separate logical V2_Identity_Map / V2_Conversation_Log / V2_Customer_State / V2_Purchase_History / V2_Field_Crosswalk tabs. Reuse as fixture/source material only; all rows are artificial and no V2 tab is approved as a production sheet.
+- Spec 109 is the current logical schema candidate; specs 107/108 define extraction and sub-schema details.
+- Test candidates to reuse or extend: composite identity isolation, five completed exchanges + current inbound, incomplete exchange exclusion, Opt_Out hard suppression, legacy sent-without-receipt, missing provenance, duplicate-header fail-closed and purchase reported-vs-verified. Do not count a fixture as PASS until an implementation/harness execution proves its assertions.
+- Accepted Response Builder suite remains 44 groups / 542 assertions through T-494. No new test count added by schema review.
+
+---
+
 ## Phase 1 next scope — Essential State Extractor (2026-11-02)
 
 The owner has clarified that Phase 1 includes a **minimum, fast customer-state extraction and CRM update** after the Response Builder has produced the final Guard-approved response. This is not Phase 2 full-history extraction or deep analytics. Phase 4 is a separate track and is not part of this work.
