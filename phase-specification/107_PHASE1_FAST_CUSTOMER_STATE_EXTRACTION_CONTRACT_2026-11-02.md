@@ -285,3 +285,21 @@ Do not use Platform_User_ID as a replacement for Conversation_ID in event idempo
 The reviewed public Bale Bot API documentation says successful `sendMessage` returns the sent Message object. The documented Update object types reviewed are incoming message / edited message / callback / pre-checkout events; a client delivery or recipient-read receipt is not documented in the reviewed Bot API surface. Record a successful method response as provider acceptance / send acknowledgement, not proof that a recipient received or read the message. A separate partner/business capability, if any, must be independently verified before use.
 
 Recent_Turns item requirements are refined to include Turn_ID, Conversation_ID, Inbound_Message_ID, both message texts, delivery status, delivery receipt/reference, delivery-confirmed timestamp and a source reference for the confirmation. Legacy items without those elements remain legacy context, not confirmed-complete exchanges.
+
+
+## Superseding lifecycle addendum — provider acceptance versus recipient delivery (2026-11-02)
+
+This addendum supersedes the earlier Section 6 rule that required recipient-delivery confirmation before a turn could enter Recent_Turns.
+
+For conversational continuity, Recent_Turns eligibility is based on successful provider send acceptance, not recipient delivery/read:
+- send_status=accepted only when the provider returns a successful API result and a provider_message_id.
+- send_accepted_at and send_acceptance_source_ref are required.
+- recipient_delivery_status remains unknown unless a separately supported authoritative receipt proves delivered/failed.
+- recipient_read_status remains unknown unless a supported read receipt exists.
+- A failed or ambiguous send does not enter Recent_Turns. An ambiguous timeout must not cause a blind resend.
+- Request parts progress to response_sent after provider acceptance; recipient-delivered/read remain separate optional facts.
+- Canonical times are Last_Response_Accepted_At and optional Last_Recipient_Delivered_At. Legacy Last_Response_At is read-only until physical mapping is approved.
+
+Canonical Recent_Turns item requires Turn_ID, Conversation_ID, Inbound_Message_ID, both message texts, Send_Status=accepted, Provider_Message_ID, Send_Accepted_At and Send_Acceptance_Source_Ref. Recipient delivery/read statuses are stored independently and may remain unknown. Window size remains five.
+
+The prior test rule in candidate v0.4 (delivery-confirmed-only) is superseded by candidate v0.5, execution 3837, which passed 46/46 cases and 102/102 assertions as PASS_CANDIDATE.
