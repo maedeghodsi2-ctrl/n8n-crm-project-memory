@@ -1,3 +1,5 @@
+> **Schema reference:** detailed current logical field grouping is in [Spec 109 — canonical fast-state schema V2 reconciliation](109_PHASE1_CANONICAL_FAST_STATE_SCHEMA_V2_RECONCILIATION_2026-11-02.md). Existing V2 fixture workbook is a design reference only; the original six sheets remain protected until physical mapping is approved.
+
 # قرارداد استخراج ضروریات و به‌روزرسانی سریع وضعیت مشتری — فاز یک
 
 **تاریخ:** 2026-11-02  
