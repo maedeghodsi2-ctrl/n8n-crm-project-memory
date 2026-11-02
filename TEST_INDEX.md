@@ -1,3 +1,17 @@
+## Phase 1 Essential State Extractor — synthetic candidate v0.5 (2026-11-02)
+
+- Workflow bYak3Vn29dUg1oUA, inactive/unpublished, two nodes, no credentials or external I/O.
+- Execution **3837**: **46/46 cases / 102/102 assertions PASS_CANDIDATE**.
+- Recent_Turns eligibility now requires successful provider send acceptance (send_status=accepted + provider_message_id + send_accepted_at + source reference), not recipient-delivery receipt.
+- Recipient delivery and recipient read remain separate metadata and default to unknown; later authoritative delivery callbacks enrich the existing Recent_Turns pair.
+- Failed/unknown send is excluded. Ambiguous outcome is not blindly resent. Request parts progress to response_sent on provider acceptance.
+- Accepted Response Builder remains **44 groups / 542 assertions PASS_SCOPED through T-494**. Do not combine counts.
+- No Groq/LLM call, Sheets I/O, provider I/O, main workflow execution, activation or publication. Persian extraction quality, physical mapping and persistence concurrency remain untested.
+
+See Spec 114 for full coverage and limitations.
+
+---
+
 ## Phase 1 audit update — revised send-acceptance policy (2026-11-02)
 
 - Latest Gemini report confirms 6 old Recent_Turns text items but no inbound IDs or provider send proof; all tested fixed-slot alignments have 0 complete pairs. Legacy items excluded from the new five-turn window.
