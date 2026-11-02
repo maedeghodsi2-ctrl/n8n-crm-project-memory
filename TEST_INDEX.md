@@ -1,3 +1,17 @@
+## Phase 1 next scope — Essential State Extractor (2026-11-02)
+
+The owner has clarified that Phase 1 includes a **minimum, fast customer-state extraction and CRM update** after the Response Builder has produced the final Guard-approved response. This is not Phase 2 full-history extraction or deep analytics. Phase 4 is a separate track and is not part of this work.
+
+- Response Builder deterministic scope: T-500 complete/frozen; accepted baseline remains 44 groups / 542 assertions PASS_SCOPED through T-494. T-495/T-498/T-500 reruns remain regression evidence, not extra accepted groups.
+- No extraction/update implementation tests have been run yet in this scope.
+- Logical contract draft: phase-specification/107_PHASE1_FAST_CUSTOMER_STATE_EXTRACTION_CONTRACT_2026-11-02.md.
+- Next test preparation order: freeze logical schema; map existing Customer_State and CRM_Final physical columns; resolve duplicate header precedence and trusted identity; then create synthetic extraction/merge/idempotency tests.
+- Key current live-graph gaps: Identify Business hardcodes A001; Load Customer State filters User_ID only and returns first match; no state writer or sender branch has been proven. Main remains inactive/unpublished and must not be executed as part of isolated tests.
+- Owner's Business_Config_Master report: 20 unique headers and one data row. business_id exists; config_status enum/active meaning is still undefined. The reported Customer_State duplicate headers and CRM_Final mixed event/snapshot columns remain unresolved for physical writes.
+- No Google Sheet columns have been changed and no live CRM/Sheets write has been attempted.
+
+---
+
 ## FINAL TEST INDEX — T-500 deterministic scope COMPLETE (2026-11-02)
 
 - Accepted deterministic suite through T-494: **44 groups / 542 assertions PASS_SCOPED**.
