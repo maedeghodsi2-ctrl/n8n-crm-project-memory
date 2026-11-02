@@ -1,3 +1,15 @@
+## Authoritative next action — T-499 Guard parity decision (2026-11-02)
+
+T-495 is complete (7/7 regression cases, 119/119; no accepted-count increase). T-496/T-497 are complete for the three D6 Context projections. T-498 is complete for the post-fixed-point synthetic mirror matrix (8/8, 149/149).
+
+**Blocker discovered by final static comparison:** main Response Guard remains older than the tested candidate Guard. Main lacks candidate hardening for CRM-approved Product-selection clarification, suppression of unapproved deferred questions, open-complaint greeting/sales suppression, and partial required-Service claims without retained source. T-496 deliberately did not modify Guard. Main remains inactive/unpublished and Guard terminal/disconnected.
+
+Next action is to resolve/authorize a separate, narrowly scoped Guard parity integration, or explicitly accept that this candidate-only hardening remains outside main. Do not run T-500 as an integrated closure proof until this is resolved. Any future Guard integration must be backed up first and re-tested on the isolated synthetic candidate; do not execute main, activate/publish it, or connect send/receive paths.
+
+Historical accepted deterministic baseline remains **44 groups / 542 assertions PASS_SCOPED**; T-495/T-498 are regression reruns and do not increment this count.
+
+---
+
 ## Immediate next action — resume T-495 after MCP read-back outage (2026-11-02)
 
 - T-495 regression is **IN PROGRESS**; accepted baseline remains **44 groups / 542 assertions PASS_SCOPED**. Do not add a new group/count until the entire regression bundle is accepted.
