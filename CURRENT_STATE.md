@@ -1,3 +1,14 @@
+## Phase 1 candidate v0.5 — PASS_CANDIDATE (2026-11-02)
+
+- Synthetic harness bYak3Vn29dUg1oUA / execution **3837** passed **46/46 cases and 102/102 assertions**.
+- Revised Recent_Turns lifecycle: successful provider acceptance with provider message ID/time/source qualifies the sent response for the five-turn conversation window; recipient delivery/read remain independent and unknown unless authoritative evidence exists.
+- Failed/unknown send excluded; ambiguous send not blindly retried; later delivery confirmation enriches the existing pair; request parts become response_sent on provider acceptance.
+- Candidate remains inactive, two nodes, no credentials/I/O. No Groq/LLM, Sheets, live provider or main workflow actions.
+- Spec 107/109/114 updated. Remaining: ten-field Business_Profile value parity, model-owned delta envelope, trusted source-reference checks, Persian synthetic extraction tests, and safe persistence/concurrency design.
+- Accepted Response Builder remains 44 groups / 542 assertions through T-494; candidate counts are separate. Phase 2/4 out of scope.
+
+---
+
 ## Latest Phase 1 audit update — 2026-11-02
 
 Latest Gemini report: Recent_Turns has 6 legacy text pairs, no inbound IDs or send/delivery proof; all four fixed-slot alignment modes have zero complete-pair matches. Do not import the six legacy pairs into canonical Recent_Turns. BE is a timestamp equal to Last_Response_At and is not an Opt_Out target. BD/X.contact_preference and X.opt_out semantics are unresolved; do not use them as send permission. Business_Profile has 10/10 header-key overlaps with Business_Config_Master, but value parity is still untested. Strict CSV parser reported zero csv.Error and width mismatch; live sheet metadata remains unavailable.
