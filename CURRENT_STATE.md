@@ -1,3 +1,14 @@
+## Phase 1 current checkpoint — ten-key config parity reconciled (2026-11-02)
+
+- Owner-provided typed comparison: 8/10 shared Business_Profile / Business_Config_Master fields are exact/type-compatible.
+- The remaining 2 (`business_areas`, `supported_domains`) are legacy delimited-text vs canonical JSON-array representations; their ordered members match after field-specific parsing. Overall logical value parity is 10/10; no content differences or blanks.
+- Business_Config_Master remains the canonical structured-config candidate; Business_Profile remains read-only. No Sheet edits/migrations are authorized or performed.
+- Full rationale and safe adapter contract: `phase-specification/115_BUSINESS_PROFILE_BCM_TYPED_VALUE_PARITY_2026-11-02.md`.
+- The next active blocker remains Groq HTTP 403 before Persian prompt inference; local GET `/openai/v1/models` diagnostic is still pending.
+- Phase 1 only; no main execution, provider send/receive, activation/publication, or Phase 2/4.
+
+---
+
 ## Phase 1 extractor v0.6 — contract PASS; Groq prompt probe blocked (2026-11-02)
 
 - No-I/O harness bYak3Vn29dUg1oUA / execution 3838 passed **53/53 cases / 113/113 assertions PASS_CANDIDATE**. It now enforces model-owned delta only, runtime-injected identity/version/source-turn, source allowlist and authoritative source requirement.
