@@ -4312,3 +4312,13 @@ Product Indexer review:
 - Verified no external I/O, no live provider, no Sheets read/write, no main workflow touched, no activation/publication. Workflow remains inactive and two nodes with no credentials.
 - Updated Specs 107/109/114, TEST_INDEX, NEXT_ACTION and CURRENT_STATE. Accepted Response Builder remains 44 groups / 542 assertions through T-494; candidate assertions are not combined.
 - Remaining: typed Business_Profile value parity (Gemini), model-owned delta output envelope with trusted metadata injected outside LLM, source-ref allowlist/provenance enforcement, synthetic Persian extraction quality tests, and persistence concurrency design. No Phase 2/4 or physical Sheet writes.
+
+
+## 2026-11-02 — Candidate v0.6 and Groq synthetic prompt probe
+
+- Extended no-I/O harness bYak3Vn29dUg1oUA with model-owned delta boundary and trusted metadata/provenance injection. Execution 3838: **53/53 cases / 113/113 assertions PASS_CANDIDATE**.
+- Created separate inactive manual workflow z2N88ZLolDp9z5N9 for eight synthetic Persian extractor cases; six nodes; Groq GPT-OSS-120B, structured parser, aggregate-only evaluator. No Sheets/CRM/Qdrant/provider connections.
+- Execution 3839 with dedicated Groq - CRM Questions credential failed before model output with HTTP 403 "Access denied. Please check your network settings." Execution 3841 with Groq account credential returned the same 403. Existing temporary credential smoke test execution 3840 using Customer State credential returned the same 403 at its first model call. No prompt-quality result is claimed.
+- Restored the Persian prompt workflow to dedicated Groq - CRM Questions credential. It remains inactive. No actual customer data was sent.
+- Groq official docs indicate 403 is Forbidden/permission restriction; org/project model permissions may block models. The generic error does not distinguish network/egress from org/project restrictions. NEXT_ACTION records local GET /openai/v1/models diagnostic; key must not be shared in chat.
+- Spec 114, TEST_INDEX, NEXT_ACTION and CURRENT_STATE updated. Phase 1 only; no physical writes, main workflow changes, activation, Phase 2 or Phase 4.
