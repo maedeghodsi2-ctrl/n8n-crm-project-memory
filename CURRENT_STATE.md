@@ -1,3 +1,18 @@
+## OWNER SCOPE UPDATE — Phase 1 fast essential extraction and CRM state update (2026-11-02)
+
+This owner instruction supersedes earlier "wait for explicit instructions before data extraction" wording **only for the fast, essential Phase 1 state update**. It does not authorize Phase 2 or comprehensive customer analysis.
+
+- Response Builder deterministic scope is complete/frozen at T-500. The next Phase 1 work is the minimum Essential State Extractor + safe, quick Customer_State update needed for the next response.
+- The extractor works from the current inbound, final Guard-approved response, current scoped Customer_State and validated source/provenance. It records only request/case/fact/need/preference/domain-event/open-question changes needed for future responses.
+- Full-history extraction, deep customer analysis, behavior/marketing insights and enrichment remain Phase 2. Phase 4 is a separate track and is outside this task; no review or edits to Phase 4 are required.
+- The owner-provided Business_Config_Master audit reports 20 unique, non-empty headers A:T and one data row. business_id and config_status exist; config_status enum/active meaning is not yet defined. greeting_enabled, emoji_enabled and offer_help are behavior toggles, not business-active status.
+- The current logical/physical references remain: Customer_State supplied map A:BF (58 columns) with unresolved duplicate header precedence; CRM_Final 49 columns mixing event fields with repeated snapshots. Do not rename/delete/reorder/write physical columns yet.
+- Fresh main static read-back: Identify Business still hardcodes A001; Load Customer State searches by User_ID only and returns first match. Main remains 70 nodes, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, inactive/unpublished; Response Guard has no outgoing connection. There is no live write or send path demonstrated.
+- New Phase 1 contract draft: phase-specification/107_PHASE1_FAST_CUSTOMER_STATE_EXTRACTION_CONTRACT_2026-11-02.md.
+- Next bounded work: freeze logical fields and data types; map them to current physical columns; resolve duplicate/ambiguous mappings and trusted customer/business/channel identity; build synthetic extraction/merge/idempotency tests; only then prepare an isolated no-I/O implementation candidate. No Google Sheets, CRM or main workflow writes/execution are authorized yet.
+
+---
+
 ## FINAL CHECKPOINT — T-500 deterministic Response Builder scope COMPLETE (2026-11-02)
 
 - **T-500 PASS_SCOPED.** Final isolated execution 3802 passed 39/39 against the exact final Context + Guard combination. Post-Guard parity regression executions 3805 (partial required Service) passed 18/18 and 3806 (retrieval error vs no-match) passed 17/17. All are synthetic, mocked-agent tests; no live provider or external I/O.
