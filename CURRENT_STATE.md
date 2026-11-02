@@ -1,3 +1,18 @@
+## Latest verified checkpoint — T-493 greeting and open-complaint safety PASS_SCOPED (2026-11-02)
+
+- Accepted deterministic suite: **43 groups / 503 assertions PASS_SCOPED** (42/479 through T-492 + T-493, 24/24).
+- T-493 final accepted Execution **3741**, **24/24 PASS**. Execution 3738 (15/22) and 3740 (23/24) are excluded diagnostic attempts; only 3741 is accepted.
+- Scenario: greeting-only direct reply ("سلام") with one explicitly open complaint CASE-T493-OPEN-001; CRM/Strategy/Writer mocks deliberately introduced a redundant case-id question, fabricated complaint progress/ETA, and a 20% service upsell. No retrieval domains were requested and no source records were supplied.
+- Writer Context now detects greeting-only input from the projected message plus empty requested-domain set (Planning Context does not carry the internal routing reason), suppresses unrequested ask_now/deferred questions, forces sales_intensity=none and disables offer_help while an open complaint exists.
+- Final Guard now enforces the greeting-only boundary, suppresses unsupported complaint claims and promotional offers, clears false coverage/evidence/CRM resolution candidates, and returns "سلام، در خدمتم." with answer_status=casual, clarification_required=false, sales_intensity=none, and explicit suppression diagnostics. Guard status is review_required because adversarial content was removed.
+- Cleanup read-back: candidate **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes. Fixture, Mock Structured Agent Analyses, Response Strategy Agent and Response Writer Agent match the T-492 clean baseline exactly. T-493 verifier (24 assertions), Writer Context greeting/complaint gating and Guard final enforcement remain.
+- Main bale_crm 2 remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; no main execution, activation, publication, sender connection, live provider or external I/O.
+- Backups: `backups/bale_crm_2_t493_pre_open_complaint_regression_2026-11-02.json`; `backups/bale_crm_2_t493_failed_3738_pre_guard_fix_2026-11-02.json`; `backups/bale_crm_2_t493_failed_3740_pre_writer_context_trigger_fix_2026-11-02.json`; `backups/bale_crm_2_t493_pass_3741_pre_cleanup_2026-11-02.json`; final clean `backups/bale_crm_2_t493_final_clean_candidate_2026-11-02.json`.
+- MCP tooling diagnosis: the current execution tool names are `get_workflow_execution`, `search_workflow_executions`, and `prepare_workflow_pin_data`. Earlier calls used stale names (`get_execution`, `search_executions`, `prepare_test_pin_data`) and returned `Tool not found`. Using current names restored execution history and output inspection; no API-key or plugin-permission changes were required.
+- Next: **T-494 mixed Product + Service + purchase-history integration regression**. T-500 remains illustrative; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Latest verified checkpoint — T-492 approved clarification and deferred-question authorization PASS_SCOPED (2026-11-01)
 
 - Accepted deterministic suite: **42 groups / 479 assertions PASS_SCOPED** (41/450 through T-491 + T-492, 29/29 across two explicit cases).
