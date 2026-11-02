@@ -172,3 +172,27 @@ A:F شامل User_ID، Turn_ID، Inbound_Message_ID، Created_At، Customer_Mess
 - Canonical Recent_Turns item now explicitly includes conversation_id, turn_id, inbound_message_id, customer_message, assistant_response, created_at, delivery_status, delivery_receipt_ref, delivery_confirmed_at and delivery_confirmation_source_ref.
 - Legacy Recent_Turns items missing scoped inbound identity or authoritative delivery metadata remain read-only legacy context and cannot be promoted into the five confirmed items.
 - Public Bale Bot API sendMessage success returns a sent Message object; this is provider acceptance/send acknowledgement, not recipient-read or client-delivery evidence. The reviewed Bot API docs do not document a separate outgoing delivery/read receipt. Keep delivery unknown unless an authoritative supported source is established.
+
+
+## Superseding lifecycle addendum — canonical send / delivery / read separation (2026-11-02)
+
+This addendum supersedes the v1.0 draft fields Recent_Turns.Delivery_Status and Last_Response_At as the sole completion gate.
+
+Canonical conversation lifecycle:
+- Response_Status: not_prepared | prepared | guard_rejected
+- Send_Status: not_attempted | pending | accepted | failed | unknown
+- Recipient_Delivery_Status: unknown | delivered | failed
+- Recipient_Read_Status: unknown | read
+- State_Update_Status remains independent of send lifecycle.
+
+Recent_Turns includes the five most recent complete inbound/response pairs with successful provider acceptance. Required item fields: turn_id, conversation_id, inbound_message_id, customer_message, assistant_response, received_at, send_status=accepted, provider_message_id, send_accepted_at, send_acceptance_source_ref. Recipient delivery/read fields are independent optional metadata and default to unknown.
+
+Customer_State canonical timestamps:
+- Last_Message_At
+- Last_Response_Accepted_At
+- Last_Recipient_Delivered_At (optional)
+- Updated_At
+
+Do not write these to ambiguous legacy duplicate columns until owner-approved physical mapping exists. The old Customer_State BE and duplicated Last_Response_At positions remain excluded from mapping; BE is known to equal the newer Last_Response_At value in the supplied fixture, not an Opt_Out boolean.
+
+Candidate v0.5 / execution 3837 passed 46 cases / 102 assertions PASS_CANDIDATE for provider-accepted Recent_Turns semantics. This is still synthetic contract evidence, not live channel or persistence verification.
