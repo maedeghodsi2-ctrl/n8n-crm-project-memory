@@ -1,3 +1,18 @@
+## Owner-directed Phase 1 task override — 2026-11-02
+
+The owner has clarified the active scope after T-500: finish the current Phase 1 by adding a **lightweight Essential State Extractor and fast customer-state CRM update**. This overrides the old P4-first next-action wording below where it conflicts. It does not authorize Phase 2 full-history analysis or any Phase 4 work.
+
+1. Freeze the logical customer-state fields/subschemas for fast next-turn use (Spec 107).
+2. Map Customer_State and CRM_Final physical columns without deleting/renaming/reordering; resolve duplicate headers and lifecycle semantics.
+3. Resolve trusted Business_ID/Channel/Channel_Account_ID/Platform_User_ID to canonical Customer_ID and Business_Config_Master config_status semantics.
+4. Build synthetic-only extraction-delta, merge, provenance, idempotency, retry, state-version and no-data-loss tests.
+5. Implement only in an isolated no-I/O candidate after schema/acceptance pass.
+6. Assess physical write readiness separately; no live writes until explicitly authorized.
+
+The current main graph is inactive/unpublished. Identify Business hardcodes A001; Load Customer State uses User_ID-only lookup and first-match behavior. No main execution, activation/publication, real send/receive, Sheets/CRM writes, Product Indexer work, Phase 2 or Phase 4 work is permitted by this task.
+
+---
+
 ## Current owner-priority override (2026-10-29)
 
 Current order is defined in [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md). This override supersedes old 'next task' paragraphs below when conflicting: P1 request-part integration; P2 remaining Gate 10/12 tests; P3 customer memory/state rollover; P4 owner-run Gemini physical source/schema/identity reconciliation after P1–P3; P5 remaining task dependencies such as R-276, R-278 after approved source, multi-business scoping, persistence integration, QA/regression and release packaging.
