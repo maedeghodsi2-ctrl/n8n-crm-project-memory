@@ -1,3 +1,12 @@
+## CURRENT NEXT ACTION — isolate n8n/Groq 403 after execution 3842 (2026-11-02)
+
+- Latest n8n retry: Persian probe execution **3842** still returns HTTP 403 `Access denied. Please check your network settings.` on the Groq Agent call; no inference output.
+- Public Groq status currently reports API and `openai/gpt-oss-120b` operational, so no broad Groq outage is indicated.
+- Next diagnostic should compare authenticated GET `https://api.groq.com/openai/v1/models` from the user's local machine and the n8n host using the same secure credential path. Do not expose the key in chat. A 200 model list helps separate chat-completion/model permission from general API reachability; a 403 on the n8n host points to the host's egress/IP/network route or provider-side project restrictions.
+- Do not rotate keys, change model permissions, or rerun the eight-case prompt repeatedly before this comparison. Keep the probe inactive; no Sheets or main workflow changes.
+
+---
+
 ## CURRENT NEXT ACTION — Groq 403 diagnostic; config parity closed (2026-11-02)
 
 ### Closed data audit
