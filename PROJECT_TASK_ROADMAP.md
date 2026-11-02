@@ -1,3 +1,13 @@
+## Phase 1 supplemental audit reconciliation + candidate v0.3 (2026-11-02)
+
+- Spec 113 reconciles the second owner/Gemini report and records material output contradictions: Recent_Turns output shows no inbound_message_id/delivery proof and fixed-slot comparisons show 0 complete match in both tested alignments; later prose incorrectly claims otherwise. X.opt_out is Boolean false and X.contact_preference is null in the code output; later prose reverses them. Customer_State.BE equals Customer_State.AW (Last_Response_At) and is not an Opt_Out write target. Business_Profile code output reports 10/10 keys matching Business_Config_Master, while final prose claims seven; value parity still needs a small rerun. The CSV parser row-width check passed, but strict=True was not used and parse error totals were hardcoded.
+- Reviewed official Bale Bot API documentation: Chat.id identifies the conversation and Message.message_id is unique within the chat; successful sendMessage returns a Message but the reviewed public Bot API docs do not show a separate outbound client-delivery/read receipt. Use idempotency key Business_ID + Channel + Channel_Account_ID + Conversation_ID + Inbound_Message_ID. Keep Platform_User_ID for separate canonical customer identity.
+- Candidate harness bYak3Vn29dUg1oUA updated to v0.3 and passed execution 3834: 26/26 cases / 67/67 assertions PASS_CANDIDATE. Conversation scope is included in event idempotency; Recent_Turns eligibility requires scoped identity + delivery receipt/time/source; legacy unproven turns are excluded.
+- Candidate is inactive, two nodes, no credentials, no Sheets/API/provider I/O. Main bale_crm 2 remains untouched/inactive/unpublished. Accepted Response Builder suite remains 44 groups / 542 assertions through T-494; candidate counts are separate.
+- Immediate next: ask Gemini for only the contradiction-correction pass (Recent_Turns slot alignment; BD/BE/X/CRM Opt_Out semantics; Business_Profile value parity; csv.reader strict=True; actual Sheet metadata only if directly available). Do not repeat whole inventory. Then finalize schema and build the production-shaped extraction-output validator and persistence strategy. No physical writes, main execution, Phase 2 or Phase 4.
+
+---
+
 ## Phase 1 schema reconciliation — V2 baseline found (2026-11-02)
 
 The prior synthetic workbook CRM_Test_Data_Pack_V2.xlsx is available in Library. Reuse its logical separation:
