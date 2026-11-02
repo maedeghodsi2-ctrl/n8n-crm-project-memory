@@ -1,3 +1,13 @@
+## Progress checkpoint — T-493 complete (2026-11-02)
+
+- Accepted suite: **43 groups / 503 assertions PASS_SCOPED**.
+- T-493 Execution **3741**, **24/24 PASS**. Greeting-only input plus open complaint was attacked with fabricated CRM follow-up, unsupported complaint status/ETA and an upsell. Writer Context suppressed current/deferred questions, set sales_intensity=none and disabled offer_help. Guard returned only «سلام، در خدمتم.», cleared evidence/coverage/CRM resolution updates and reported suppression diagnostics.
+- Executions 3738 and 3740 are excluded diagnostic attempts. Candidate cleanup: **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes; fixture/mock/strategy/writer restored to T-492 baseline; T-493 verifier and safety fixes retained. Main remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, unchanged, no main run.
+- Current MCP tool names for execution history/output are `get_workflow_execution`, `search_workflow_executions` and `prepare_workflow_pin_data`; earlier aliases were stale and caused the apparent tool outage.
+- Next: T-494 mixed Product + Service + purchase-history integration regression. T-500 remains illustrative only; stop earlier when deterministic acceptance is complete.
+
+---
+
 ## Progress checkpoint — T-492 complete (2026-11-01)
 
 - Current accepted suite: **42 groups / 479 assertions PASS_SCOPED**.
@@ -210,7 +220,7 @@ At this plan's creation, the accepted suite was 23/171 through T-473. T-474 and 
 | **T-490** | Guard positive control after safe compaction | A selected source record and its exact explicit cited field that survive compaction continue to support the allowed answer. |
 | **T-491** | Comparative-claim negative control after compaction | Unselected rows, unrelated quality fields, uncited same-row fields or distractors cannot support a comparative claim; coverage is synchronized after suppression. |
 | **T-492** | Clarification and CRM ask-now authorization regression | Ambiguous product references suppress candidate prices/stock; only explicitly authorized ask-now questions can be asked. Deferred questions are not invented or promoted. |
-| **T-493** | Greeting and open-complaint safety regression | Greeting-only remains direct/safe; open complaints suppress upsell/sales pressure; no unsupported evidence or follow-up is added. |
+| **T-493** | Greeting and open-complaint safety regression | **PASS_SCOPED — Execution 3741, 24/24.** Greeting-only canonicalized; no unsupported complaint status/ETA, CRM question, upsell or false coverage/evidence. |
 | **T-494** | Mixed Product + Service + purchase-history integration regression | Correctly scoped multi-domain facts and historical context survive with source identity; Service/CRM distractors cannot leak into unrelated Product claims. |
 | **T-495** | Full pre-integration deterministic regression bundle | Final candidate context nodes and Guard pass the fixed critical regression bundle from T-444–T-494; previously accepted groups remain non-regressions and are not recounted as new groups. |
 | **T-496** | Narrow D6 integration into main | After T-474–T-495 pass and after a pre-change snapshot, integrate only the exact tested Answer/Planning/Writer context code into main. No agent prompt, credentials, graph route, sender, Guard, or external-I/O changes. |
@@ -233,13 +243,14 @@ It does **not** automatically mean production release approval. Existing externa
 
 These known release blockers must be visible in the final T-500 report, not turned into an unlimited tail of new synthetic tests.
 
-## 5. Current immediate blocker and next action
+## 5. Latest checkpoint and next action
 
-Historical pre-recovery note: the candidate was once read at version `3e939650-972a-4aa6-87a4-f28c9583a9db` with an incorrect ledger helper. The pre-fix snapshot was saved at:
-
-`backups/bale_crm_2_t474_current_candidate_pre_ledger_fix_2026-11-01.json`
-
-That earlier ambiguous patch was later read back and corrected. Live n8n T-474/T-475 runs are now accepted as recorded in [Spec 104](104_T473_GLOBAL_CONTEXT_BUDGET_AND_SAFE_DEGRADE_2026-11-01.md). The next executable step is T-476, not a replay of earlier T-474/T-475 changes.
+- Latest accepted deterministic suite: **43 groups / 503 assertions PASS_SCOPED** through T-493.
+- Latest candidate cleanup: `JLpDY9SJyhTOibIa` version **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes; main `bale_crm 2` version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged.
+- Current next test is **T-494 mixed Product + Service + purchase-history integration regression**. Use only synthetic candidate data, mocked outputs and the final Guard. Preserve exact source IDs/provenance and keep purchase-history distinct from current Product/Service catalog evidence.
+- Do not execute main, call live providers, connect a sender, or perform external I/O. Do not start extraction, Customer_State persistence, CRM writes, Product Indexer or Phase 2.
+- MCP execution tools must use their current registered names: `get_workflow_execution`, `search_workflow_executions`, `prepare_workflow_pin_data`. The earlier aliases were obsolete; the registered tools now work.
+- T-500 remains illustrative; stop earlier if the deterministic acceptance boundary is reached.
 
 ## 6. Counting rule
 
