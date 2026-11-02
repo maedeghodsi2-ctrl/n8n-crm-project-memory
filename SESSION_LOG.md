@@ -4322,3 +4322,12 @@ Product Indexer review:
 - Restored the Persian prompt workflow to dedicated Groq - CRM Questions credential. It remains inactive. No actual customer data was sent.
 - Groq official docs indicate 403 is Forbidden/permission restriction; org/project model permissions may block models. The generic error does not distinguish network/egress from org/project restrictions. NEXT_ACTION records local GET /openai/v1/models diagnostic; key must not be shared in chat.
 - Spec 114, TEST_INDEX, NEXT_ACTION and CURRENT_STATE updated. Phase 1 only; no physical writes, main workflow changes, activation, Phase 2 or Phase 4.
+
+## Continuation session — Phase 1 config value parity reconciled (2026-11-02)
+
+- Received the owner-provided Python/Gemini typed comparison for the ten shared Business_Profile / Business_Config_Master keys.
+- Raw detector output: 8 exact/type-compatible; 2 raw type mismatches; 0 blanks and 0 other differences.
+- Reconciled both mismatches field-specifically: `business_areas` uses Persian-comma-delimited legacy text versus a JSON array; `supported_domains` uses comma-delimited legacy text versus a JSON array. Ordered list members match in both cases.
+- Logical value parity is therefore 10/10, with two storage-representation/schema differences, not content differences. Business_Config_Master remains the canonical structured-config candidate; Business_Profile remains read-only.
+- Recorded full comparison contract and limitations in Spec 115. No Sheet edits, workflow changes, main execution, provider calls, activation/publication, or live messages occurred.
+- Next: obtain the local `/openai/v1/models` GET result to diagnose Groq 403 before retrying Persian prompt quality tests.
