@@ -1,3 +1,14 @@
+## Authoritative plan reconciliation — 2026-11-02
+
+- **T-495 COMPLETE:** seven pre-integration regression cases, 119/119 PASS; regression reruns do not increment accepted suite totals (44 groups / 542 assertions).
+- **T-496 COMPLETE, scoped:** three D6 Context nodes integrated to main. T-497 static read-back passed (70 nodes, same connections/settings, other nodes including Guard unchanged, inactive/unpublished).
+- **T-498 COMPLETE, scoped:** fixed-point convergence correction applied to Answer, Planning and Writer Context. Eight post-fix synthetic mirror executions passed 149/149 assertions, including D6 provenance/recent turns, requested-domain filtering, partial Service, greeting/open complaint, mixed Product/Service/history, unselected comparison, approved CRM ask-now, and unapproved deferred question. All exact telemetry matched actual serialized JSON size. Main was not executed.
+- **Current blocker for T-499/T-500:** final parity audit shows main Guard remains the earlier 91,638-character code and does not include the candidate's T-493/T-495 fixes (open-complaint greeting/sales suppression; partial required-Service no-source reconciliation; CRM-approved ambiguous Product clarification; unapproved deferred CRM question suppression). Candidate Guard is 103,600 chars. The approved T-496 scope expressly excluded Guard, so do not silently widen the integration. T-499 must resolve the Guard integration boundary. T-500 final closure is **HOLD** until that is resolved and a candidate-only regression matrix proves the exact final integrated Guard/Context combination.
+- Main latest: 089514b7-43e2-47aa-b733-9556ce3d9303, 70 nodes, inactive/unpublished. Candidate clean snapshot: backups/bale_crm_2_t498_final_clean_candidate_2026-11-02.json; final main snapshot: backups/bale_crm_2_t498_final_main_2026-11-02.json.
+- No activation, publication, main execution, send/receive integration, real provider, CRM write, extraction/data-collection or Phase 2 work.
+
+---
+
 ## Progress checkpoint — T-494 complete (2026-11-02)
 
 - Accepted suite: **44 groups / 542 assertions PASS_SCOPED**.
