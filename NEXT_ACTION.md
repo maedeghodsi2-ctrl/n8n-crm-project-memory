@@ -1,3 +1,13 @@
+## Phase 1 update — 2026-11-02
+
+The latest Gemini supplemental report is reconciled in the current conversation. Recent_Turns has six legacy text items but no inbound IDs or outbound send evidence; fixed slots have zero complete pair matches. BD/BE/X consent mapping remains unresolved; BE is equal to Last_Response_At. Ten Business_Profile keys match Business_Config_Master headers, but value parity remains untested. Strict CSV parsing reported no csv.Error or width mismatches. Live Sheet metadata remains unavailable.
+
+Design refinement: distinguish provider send acceptance from recipient delivery/read. A successful Bale sendMessage response returning a Message may populate the five-turn conversational window as send_status=accepted, while recipient_delivery_status and recipient_read_status remain unknown unless authoritative evidence exists. Legacy Last_Response_At stays read-only; use distinct canonical accepted/delivered timestamps. Candidate v0.4 / execution 3835 does not test this revised rule and needs v0.5 coverage before any write proposal.
+
+Next: run a narrow ten-field Business_Profile vs Business_Config_Master typed value-parity check, then update the no-I/O candidate for provider-accepted Recent_Turns semantics. Phase 1 only; no Sheet writes, main execution, Phase 2 or Phase 4.
+
+---
+
 ## CURRENT NEXT ACTION — Correct contradictory audit aggregates, then freeze Phase 1 schema and build Persian extractor (2026-11-02)
 
 See Specs 111 and 113 for schema and supplemental-audit reconciliation; Spec 114 records the no-I/O extractor-envelope validator.
