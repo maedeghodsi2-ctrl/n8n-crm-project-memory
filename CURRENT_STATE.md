@@ -1,3 +1,14 @@
+## Phase 1 extractor v0.6 — contract PASS; Groq prompt probe blocked (2026-11-02)
+
+- No-I/O harness bYak3Vn29dUg1oUA / execution 3838 passed **53/53 cases / 113/113 assertions PASS_CANDIDATE**. It now enforces model-owned delta only, runtime-injected identity/version/source-turn, source allowlist and authoritative source requirement.
+- Provider-accepted Recent_Turns policy passed v0.5 / execution 3837 (46/102).
+- Separate synthetic Persian Groq prompt workflow z2N88ZLolDp9z5N9 was created, six nodes, inactive. Executions 3839 and 3841 each failed before inference with HTTP 403 "Access denied. Please check your network settings" using dedicated and general Groq credentials. Existing credential smoke test 3840 also hit same 403 on its first model call. No Persian LLM quality result exists.
+- Workflow restored to the dedicated Groq - CRM Questions credential. No Google Sheets, CRM, Qdrant or provider I/O occurred.
+- Next: diagnose Groq 403 from a local GET /openai/v1/models without sharing API key; verify organization/project model permission; then rerun synthetic Persian prompts. The only remaining Gemini data check is typed value parity for ten shared Business_Profile keys.
+- Phase 1 only; no physical writes, main workflow execution, activation or Phase 2/4.
+
+---
+
 ## Phase 1 candidate v0.5 — PASS_CANDIDATE (2026-11-02)
 
 - Synthetic harness bYak3Vn29dUg1oUA / execution **3837** passed **46/46 cases and 102/102 assertions**.
