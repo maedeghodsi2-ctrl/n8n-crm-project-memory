@@ -1,11 +1,29 @@
-## T-496/T-497/T-498 integration update — 2026-11-02
+## T-496/T-497/T-498/T-499/T-500 integration update — 2026-11-02
 
-- T-495 pre-integration regression bundle closed **7/7, 119/119 PASS** (regression-only; the accepted total remains **44 groups / 542 assertions PASS_SCOPED**).
-- T-496 integrated only Build Answer Context, Build Response Planning Context, and Build Response Writer Context from the isolated tested candidate to main. T-497 static audit confirmed node count 70, unchanged graph/credentials/settings, unchanged Guard, inactive/unpublished state.
-- T-498 found and fixed a real serialized-size telemetry convergence defect in all three Context nodes. Post-fixed-point candidate-only mirror tests passed **8/8 executions / 149/149 assertions**: 3781 T-488 20/20; 3782 T-486 21/21; 3783 T-487 16/16; 3784 T-493 24/24; 3785 T-495 positive mixed 21/21; 3788 T-495 Case 4B 15/15; 3793 T-495 Case 5A 16/16; 3795 T-495 Case 5B 16/16. Exact telemetry matched serialized JSON in every run; all tests used mock outputs and synthetic data.
-- Main is 089514b7-43e2-47aa-b733-9556ce3d9303, 70 nodes, inactive/unpublished. The three Context parameter sets exactly match the clean candidate; no main execution occurred.
-- **OPEN BLOCKER — Guard parity:** main Response Guard is 91,638 chars and lacks candidate T-493/T-495 hardening for open complaints, partial required-Service omissions, CRM-approved Product selection clarification, and unapproved deferred-question suppression. Candidate Guard is 103,600 chars and has these safeguards. T-496 expressly excluded Guard changes, so do not claim integrated Response Builder closure or authorize T-500 release sign-off until the Guard parity scope is resolved. Main Guard remains terminal/disconnected.
-- Release decision remains **NOT READY / NOT APPROVED FOR ACTIVATION OR PUBLICATION**. Live-provider/native Agent behavior, transport/caller behavior, CRM persistence and other previously listed gates remain outside these synthetic checks.
+- T-495 pre-integration bundle: **7/7, 119/119 PASS** (regression-only; accepted total remains **44 groups / 542 assertions**).
+- T-496 integrated only Build Answer Context, Build Response Planning Context, and Build Response Writer Context into main. T-497 confirmed exactly these three nodes changed; node count 70, names/connections and all other nodes unchanged; main remains inactive/unpublished.
+- T-498 post-fix mirror suite: **10 unique scenarios / 187/187 PASS**.
+
+| Scenario | Execution | Assertions | Result |
+|---|---:|---:|---|
+| T-488 retained-source / booking-question gate | 3781 | 20/20 | PASS |
+| T-486 D6 compaction/provenance/recent-five positive | 3782 | 21/21 | PASS |
+| T-487 requested-domain Planning gate | 3783 | 16/16 | PASS |
+| T-493 greeting/open-complaint safety | 3784 | 24/24 | PASS |
+| T-495 mixed Product/Service/history positive | 3785 | 21/21 | PASS |
+| T-495 partial required Service | 3787 | 18/18 | PASS |
+| T-495 unselected-row comparison negative | 3791 | 18/18 | PASS |
+| T-495 retrieval error vs no-match | 3789 | 17/17 | PASS |
+| T-495 approved CRM ask-now | 3793 | 16/16 | PASS |
+| T-495 unapproved deferred CRM question | 3795 | 16/16 | PASS |
+| **Total unique mirror assertions** |  | **187/187** | **PASS** |
+
+- Duplicate confirmations 3786, 3794, 3796, 3798, 3799 and 3801 are not double-counted. 3779 and 3800 are diagnostics and excluded.
+- T-499 count reconciliation complete; T-500 Execution 3801 passed 21/21 plus static main read-back for the narrow D6 Context scope.
+- **OPEN BLOCKER — Guard parity:** main Guard (91,638 chars) lacks four candidate T-493/T-495 safety fixes, present in candidate Guard (103,600 chars). Main Guard receives input from Response Writer Agent but has no outgoing connection. Guard/routing was expressly excluded from T-496; do not claim full Response Builder closure or release readiness.
+- Main **089514b7-43e2-47aa-b733-9556ce3d9303**, 70 nodes, inactive/unpublished. Candidate **9b631af4-df2c-41da-9648-2d4b8bcac4b2**, 10 nodes, inactive/unpublished. All three Context nodes match exactly.
+- Release remains **NOT READY / NOT APPROVED FOR ACTIVATION OR PUBLICATION**. Live provider/native Agent, semantic relevance, native caller/transport, tenant-safe persistence and R-278 gates remain partial/blocked.
+
 
 ---
 
