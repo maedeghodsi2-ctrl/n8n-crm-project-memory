@@ -2,7 +2,7 @@
 
 ## Status
 
-**IN PROGRESS — not yet accepted as a regression bundle.** The previously accepted suite remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495 reruns previously accepted coverage and does not add a new accepted test group or assertion total. All runs described below are candidate-only synthetic executions with mocked Agent outputs, no live provider and no external I/O.
+**COMPLETE — seven regression cases passed; 119/119 assertions PASS (2026-11-02).** The previously accepted suite remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495 reruns previously accepted coverage and does not add a new accepted test group or assertion total. All runs described below are candidate-only synthetic executions with mocked Agent outputs, no live provider and no external I/O.
 
 ## Confirmed regression cases
 
@@ -11,7 +11,7 @@
 | 1 — positive mixed Product + Service + purchase history | 3747 | **21/21 PASS** | Current Product and Service fields, customer purchase history and provenance stayed distinct; positive Guard passed. |
 | 2 — required Service partial / omitted selected row | 3758 | **18/18 PASS** | Product price survives; unretained Service availability and duration are removed from answer/coverage and remain unresolved. |
 | 3 — required Product retrieval error vs no-match | 3761 | **17/17 PASS** | QDRANT_TIMEOUT metadata survives all contexts; no false no-match/out-of-stock claim; historical purchase quantity is never treated as current stock. |
-| 4A — selected same-row comparison positive control | 3762 | **13/13 PASS** | Exact selected Product row and cited non-empty comparison field authorize the comparative statement. |
+| 4A — selected same-row comparison positive control | 3762 | **13/13 PASS** | Exact selected Product row and cited non-empty comparison field authorize the comparative statement. |\n| 4B — unselected-row comparison negative control | 3775 | **18/18 PASS** | Guard removes comparison and unselected row ID, preserves selected Product facts and leaves quality comparison unresolved. |
 | 5A — approved CRM Product-selection ask-now | 3772 | **16/16 PASS** | Only the exact CRM-approved clarification remains; both candidate prices/stock and evidence are suppressed; deferred budget is not asked. |
 | 5B — unapproved deferred question negative control | 3774 | **16/16 PASS** | CRM ask_now=null; Strategy/Writer try to promote budget; Guard removes the question and budget unresolved item, preserves product_selection unresolved, and keeps review_required. |
 
@@ -25,18 +25,19 @@
 
 4. **Deferred question promotion:** Execution 3773 showed that an unapproved deferred budget item could be removed from the answer but still remain incorrectly in `unresolved_requests`. Guard now removes deferred CRM keys from current covered/unresolved ledgers when CRM has no ask_now, while retaining unrelated unresolved Product selection. Final run 3774 passed 16/16.
 
-5. **Unselected-row comparison negative control:** Execution 3765 reached the Guard, which correctly removed the unsupported comparison, unselected evidence ID and coverage. The run then failed in the verifier with `Invalid regular expression flags` caused by an unescaped slash in the verifier regex. The verifier text was corrected, but the final rerun has **not** been confirmed. Do not count 3765 as a pass. A pre-restage backup exists at `backups/bale_crm_2_t495_case4b_before_restage_2026-11-02.json`.
+5. **Unselected-row comparison negative control:** Execution 3765 reached the Guard, which correctly removed the unsupported comparison, unselected evidence ID and coverage. The run then failed in the verifier with `Invalid regular expression flags` caused by an unescaped slash in the verifier regex. The verifier regex was corrected, and final rerun 3775 passed 18/18. Execution 3765 remains excluded. Pre-restage backup: `backups/bale_crm_2_t495_case4b_before_restage_2026-11-02.json`.
 
 ## CRM ask-now contract clarification
 
 In Case 5A, Strategy may retain `deferred_question_field_keys=["budget"]` as a planning signal. This does not grant Writer permission to ask it. The authorized source remains `Build Response Writer Context.crm_question_decision.ask_now`. The corrected verifier distinguishes Strategy's deferred signal from CRM-approved ask_now. This is intentional and does not add a current unresolved budget request.
 
-## Last confirmed safety state and blocker
+## T-495 closure and cleanup
 
-- Last confirmed candidate immediately after Case 5B Execution 3774: version **ef64bba0-8c11-40d2-a242-e3d5cf15ae49**, inactive, unpublished, 10 Code/Manual Trigger nodes.
-- An attempt to restage Case 4B was initiated afterward with a pre-restage snapshot, but the MCP tool did not return a confirmed update result. Subsequent n8n reads and execution-history calls returned `The tool failed internally`. Therefore the current live candidate fixture/version after that attempt is **not verified**.
-- The main workflow was not targeted by any T-495 mutation or execution. Last recorded main version remains **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, but no fresh main read-back was possible during the tool outage.
-- Do not execute, activate or publish main. Do not count T-495 complete until Case 4B is rerun and the complete critical regression bundle has passed. After n8n access returns: read candidate and execution history first; determine whether Case 4B is already staged/executed; inspect 3765 and any later run; rerun only if needed; then complete remaining critical bundle and cleanup fixture/mock nodes.
+- Final regression result: **7/7 cases, 119/119 PASS**; regression-only reruns do not change the accepted project baseline of 44 groups / 542 assertions.
+- Candidate fixture/mock/strategy/writer/verifier nodes were restored exactly to T-494 clean baseline. The T-495 final clean candidate snapshot is backups/bale_crm_2_t495_final_clean_candidate_2026-11-02.json.
+- T-495 did not execute, activate, publish or modify main bale_crm 2. Later work is tracked separately in T-496/T-498. Main latest as of this progress update is now 089514b7-43e2-47aa-b733-9556ce3d9303, 70 nodes, inactive/unpublished.
+- T-495 case list: 3747 (21/21), 3758 (18/18), 3761 (17/17), 3762 (13/13), 3772 (16/16), 3774 (16/16), and 3775 (18/18). Failed exploratory runs are excluded.
+
 
 ## Relevant T-495 snapshots
 
