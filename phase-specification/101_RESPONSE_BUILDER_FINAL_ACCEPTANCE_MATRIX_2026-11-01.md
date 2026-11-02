@@ -1,3 +1,10 @@
+## T-493 — Greeting-only and open-complaint safety regression (PASS_SCOPED; 2026-11-02)
+- Candidate `JLpDY9SJyhTOibIa`, Execution **3741**, **24/24 PASS**.
+- Greeting-only direct reply with an open complaint was tested against an adversarial CRM question, fabricated complaint progress/ETA and a 20% service upsell. No retrieval domain was requested and no product/service source records were supplied.
+- Writer Context withheld ask_now/deferred CRM questions, set sales_intensity=none and disabled offer_help. Final Guard canonicalized the response to «سلام، در خدمتم.», removed unsupported status/ETA, upsell and redundant question, cleared false coverage/evidence/CRM resolutions, and retained explicit suppression diagnostics.
+- Answer/Planning/Writer exact serialized-size telemetry and hard caps passed. Execution 3738 and 3740 are excluded diagnostic attempts; only 3741 is accepted. No external I/O/live provider; candidate-only.
+- Cleanup: candidate **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes; baseline fixture/mocks restored and T-493 verifier/safety fixes retained. Main unchanged at **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes.
+
 ## T-492 — Ambiguous Product clarification and CRM ask-now authorization (PASS_SCOPED; 2026-11-01)
 - Case A / Execution **3727**, **15/15 PASS**: two ambiguous Product candidates carried different prices/inventory. CRM explicitly approved one Product-selection ask_now and deferred a budget question. Adversarial Writer exposed both candidates' prices/stock and the deferred budget ask. Writer Context approved only the CRM ask_now; Guard returned exactly that clarification and suppressed all candidate facts/prices/stock/evidence; clarification_required, Product selection unresolved.
 - Case B / Execution **3728**, **14/14 PASS**: CRM ask_now=null; budget remained deferred while Strategy/Writer attempted to promote it. Writer Context kept ask_now null; Guard removed the question, did not set clarification_required or add budget to unresolved, kept Product selection unresolved, returned partial/review_required and recorded unapproved_question_removed.
