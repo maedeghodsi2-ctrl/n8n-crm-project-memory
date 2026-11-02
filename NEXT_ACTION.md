@@ -17,10 +17,14 @@ The owner supplied a 35-CSV inventory and a detailed read-only audit. See Spec 1
 ### Immediate next step
 Ask Gemini to run the bounded supplemental, read-only checks supplied in the current conversation. It must only inspect Recent_Turns.items, BD/BE/Automation_State semantic/type reconciliation, CRM_Final event-ID/order/snapshot variation, Business_Profile key overlap, strict CSV parsing, and live-sheet metadata only if available. No broad re-inventory or values/IDs/messages in output.
 
-After that report:
-1. Freeze the canonical logical schema and lifecycle enums.
-2. Build an isolated no-I/O extraction + merge candidate and test idempotency, version conflicts, evidence/provenance, no-op semantics, delivery separation, and five-turn clipping using the existing synthetic V2/TEST fixtures.
-3. Only after passing candidate tests, submit a separate physical mapping/write proposal for owner approval.
+Candidate harness already created and executed (Spec 112): execution 3830 passed 23/23 cases and 64/64 assertions as PASS_CANDIDATE. It is a deterministic merge/lifecycle harness using synthetic deltas, not live LLM extraction or physical Sheet writes.
+
+After the Gemini report:
+1. Reconcile Recent_Turns.items, opt-out/contact semantics, CRM_Final event vs snapshot fields, Business_Profile key overlap and strict CSV parsing.
+2. Freeze the final logical schema and lifecycle enums; extend the candidate harness only for genuinely new edge cases.
+3. Decide and test the serialization/transaction strategy for Customer_State writes; a version check alone is not atomic.
+4. Build the production-shaped isolated extractor candidate (including model-output validation) without Sheets/provider I/O.
+5. Only after that candidate passes, submit a separate physical mapping/write proposal for owner approval.
 
 No main workflow execution, sheet mutation, activation/publication, sender/receiver changes, Phase 2, or Phase 4 work.
 
