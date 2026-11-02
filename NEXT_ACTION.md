@@ -1,5 +1,5 @@
 
-## CURRENT NEXT ACTION — Bounded Gemini audit, then Phase 1 contract/harness (2026-11-02)
+## CURRENT NEXT ACTION — Bounded Gemini audit, then Phase 1 schema freeze and production-shaped extractor (2026-11-02)
 
 The owner supplied a 35-CSV inventory and a detailed read-only audit. See Spec 111: phase-specification/111_PHASE1_OWNER_AUDIT_RECONCILIATION_AND_LIFECYCLE_DECISIONS_2026-11-02.md for evidence, corrections, static n8n read-back, and refined lifecycle invariants.
 
@@ -39,7 +39,7 @@ The Response Builder is complete/frozen at T-500. The owner has explicitly direc
 - Spec 109: canonical schema candidate reconciled with the existing synthetic V2 workbook.
 - Spec 108: detailed field sub-schemas and original physical-column gap map.
 - Existing V2 workbook CRM_Test_Data_Pack_V2.xlsx contains 13 synthetic tabs, including V2_Identity_Map, V2_Customer_State, V2_Conversation_Log, V2_Purchase_History and V2_Field_Crosswalk. Its V2_Adapter_Fixture_Pack contains 18 synthetic fixtures. Reuse the structure and relevant fixtures; do not import/overwrite original tabs and do not claim V2 fixture rows are operational truth.
-- T-430 already passed exact-one-active config resolution in a synthetic no-I/O candidate (14/14 cases, 26/26 assertions, execution 3479). Reuse; do not repeat unchanged. The logical active literal is active; the actual value of the live one-row config was not part of the owner's header-only report.
+- T-430 already passed exact-one-active config resolution in a synthetic no-I/O candidate (14/14 cases, 26/26 assertions, execution 3479). Reuse; do not repeat unchanged. Owner-provided CSV audit now reports the one observed Business_Config_Master row has config_status exactly active; multi-business uniqueness remains unproven.
 
 ### Confirmed blockers in original physical shape
 - Customer_State: 58 supplied columns, duplicate column names and unresolved write precedence; no approved canonical Business_ID/Customer_ID identity bridge in the original reported headers.
