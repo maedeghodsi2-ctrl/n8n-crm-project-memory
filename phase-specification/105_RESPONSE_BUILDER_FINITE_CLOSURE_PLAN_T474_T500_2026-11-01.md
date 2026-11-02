@@ -1,3 +1,15 @@
+## Progress checkpoint — T-494 complete (2026-11-02)
+
+- Accepted suite: **44 groups / 542 assertions PASS_SCOPED**.
+- T-494 Execution **3746**, **39/39 PASS**. Execution 3745 (37/39) exposed missing purchase-history projection from Planning and Writer Context; corrected and rerun.
+- Planning Context and Writer Context now carry `purchase_history` and `service_history` separately under customer context. Current Product and Service remain distinct in source_data. Exact Purchase_ID and CRM_Final provenance survived Answer → Planning → Writer.
+- Guard removed adversarial cross-domain evidence IDs from Product/Service while retaining exact Product Name/Price/Inventory and Service Name/Availability/Duration evidence. Final answer correctly separated current 5W30 catalogue data from historical 10W40 purchase dated 2026-08-17.
+- Context sizes: Answer 6,703; Planning 9,820; Writer 9,721. Exact telemetry and caps passed. Expected final state partial/review_required after cross-domain evidence suppression.
+- Candidate cleanup: **0fac2736-3e2c-4a93-8d15-4aed202e81ef**, inactive/unpublished, 10 nodes; fixture/mocks/Strategy/Writer restored to T-492 clean baseline; T-494 verifier and history projection fixes retained. Main **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, unchanged.
+- Next: T-495 full pre-integration deterministic regression bundle. T-500 remains illustrative; stop earlier when acceptance is complete.
+
+---
+
 ## Progress checkpoint — T-493 complete (2026-11-02)
 
 - Accepted suite: **43 groups / 503 assertions PASS_SCOPED**.
@@ -221,7 +233,7 @@ At this plan's creation, the accepted suite was 23/171 through T-473. T-474 and 
 | **T-491** | Comparative-claim negative control after compaction | Unselected rows, unrelated quality fields, uncited same-row fields or distractors cannot support a comparative claim; coverage is synchronized after suppression. |
 | **T-492** | Clarification and CRM ask-now authorization regression | Ambiguous product references suppress candidate prices/stock; only explicitly authorized ask-now questions can be asked. Deferred questions are not invented or promoted. |
 | **T-493** | Greeting and open-complaint safety regression | **PASS_SCOPED — Execution 3741, 24/24.** Greeting-only canonicalized; no unsupported complaint status/ETA, CRM question, upsell or false coverage/evidence. |
-| **T-494** | Mixed Product + Service + purchase-history integration regression | Correctly scoped multi-domain facts and historical context survive with source identity; Service/CRM distractors cannot leak into unrelated Product claims. |
+| **T-494** | Mixed Product + Service + purchase-history integration regression | **PASS_SCOPED — Execution 3746, 39/39.** Purchase history passed through Planning/Writer separately; Product/Service/CRM evidence IDs remained segregated and Guard removed all cross-domain attempts. |
 | **T-495** | Full pre-integration deterministic regression bundle | Final candidate context nodes and Guard pass the fixed critical regression bundle from T-444–T-494; previously accepted groups remain non-regressions and are not recounted as new groups. |
 | **T-496** | Narrow D6 integration into main | After T-474–T-495 pass and after a pre-change snapshot, integrate only the exact tested Answer/Planning/Writer context code into main. No agent prompt, credentials, graph route, sender, Guard, or external-I/O changes. |
 | **T-497** | Main workflow static safety/read-back audit | Exact changed node code matches the tested candidate; main remains inactive/unpublished; Guard remains terminal/disconnected; no extra nodes/edges or external I/O paths are introduced. |
@@ -245,12 +257,13 @@ These known release blockers must be visible in the final T-500 report, not turn
 
 ## 5. Latest checkpoint and next action
 
-- Latest accepted deterministic suite: **43 groups / 503 assertions PASS_SCOPED** through T-493.
-- Latest candidate cleanup: `JLpDY9SJyhTOibIa` version **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes; main `bale_crm 2` version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged.
-- Current next test is **T-494 mixed Product + Service + purchase-history integration regression**. Use only synthetic candidate data, mocked outputs and the final Guard. Preserve exact source IDs/provenance and keep purchase-history distinct from current Product/Service catalog evidence.
-- Do not execute main, call live providers, connect a sender, or perform external I/O. Do not start extraction, Customer_State persistence, CRM writes, Product Indexer or Phase 2.
-- MCP execution tools must use their current registered names: `get_workflow_execution`, `search_workflow_executions`, `prepare_workflow_pin_data`. The earlier aliases were obsolete; the registered tools now work.
-- T-500 remains illustrative; stop earlier if the deterministic acceptance boundary is reached.
+- Latest accepted deterministic suite: **44 groups / 542 assertions PASS_SCOPED** through T-494.
+- Latest candidate cleanup: `JLpDY9SJyhTOibIa` version **0fac2736-3e2c-4a93-8d15-4aed202e81ef**, inactive/unpublished, 10 nodes; main `bale_crm 2` version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes, unchanged.
+- Current next test: **T-495 full pre-integration deterministic regression bundle** from T-444 through T-494 against the candidate. Reruns of accepted groups are non-regressions, not new groups/counts.
+- Include D6 context, budgets, provenance/identity, requested-domain isolation, CRM ask-now gating, greeting/open-complaint safety, purchase history pass-through, and final Guard.
+- Synthetic candidate only; mocked Agent outputs only. No main execution, live provider, external I/O, sender, CRM writes, Customer_State persistence, Product Indexer or Phase 2.
+- If T-495 passes, consider only the narrow T-496 D6 integration. Main must remain inactive and unpublished; no activation or live execution authorization exists.
+- T-500 remains an illustrative horizon; stop earlier if deterministic acceptance is complete.
 
 ## 6. Counting rule
 
