@@ -1,3 +1,11 @@
+## Phase 1 audit update — revised send-acceptance policy (2026-11-02)
+
+- Latest Gemini report confirms 6 old Recent_Turns text items but no inbound IDs or provider send proof; all tested fixed-slot alignments have 0 complete pairs. Legacy items excluded from the new five-turn window.
+- BE is a timestamp equal to Last_Response_At, not an Opt_Out target. BD/X consent semantics unresolved. Business_Profile key overlap is 10/10; value parity not tested. Strict CSV parser reports zero csv.Error/width mismatches; live metadata unavailable.
+- Design refinement: provider send accepted (successful send API result + returned message ID) qualifies a conversational turn for Recent_Turns; recipient delivery/read remain separate. Candidate v0.4 execution 3835 (42/87) does not test this revised rule; v0.5 must before any physical write proposal.
+
+---
+
 ## Phase 1 Essential State Extractor — synthetic candidate harness v0.4 (2026-11-02)
 
 - Workflow bYak3Vn29dUg1oUA, inactive, 2 nodes (Manual Trigger + Code), no credentials or external I/O.
