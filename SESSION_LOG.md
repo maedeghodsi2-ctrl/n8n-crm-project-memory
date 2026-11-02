@@ -4221,3 +4221,14 @@ Product Indexer review:
 - Candidate cleanup restored Fixture/Mock/Strategy/Writer/verifier exactly from T-494 clean baseline. Final candidate a2b7cd37-f0b7-4fc0-8a80-f7da00413ad1, 10 nodes, inactive/unpublished. Final snapshots: backups/bale_crm_2_t500_final_clean_candidate_2026-11-02.json and backups/bale_crm_2_t500_final_main_2026-11-02.json.
 - Final deterministic Response Builder scope is COMPLETE/FROZEN; accepted suite stays 44 groups / 542 assertions through T-494 because T-495/T-498/T-500 are regression/final reruns. Production release not approved pending live/provider, semantic, caller/transport, tenant/persistence and R-278 gates.
 - No main execution, activation, publication, sender/receiver connection, booking/action, CRM persistence, extraction/data-collection or Phase 2 work. Next action: await the owner's explicit scope for the separate data-extraction/customer-state component.
+
+
+## 2026-11-02 — Owner clarified Phase 1 extraction boundary
+
+- Owner clarified that the next work after the T-500 Response Builder is still within **Phase 1**: build a lightweight Essential State Extractor that uses the current inbound, final Guard-approved response and prior state to capture only the information needed for the next answer, then update the customer's current CRM state quickly.
+- Full-history extraction/deep analysis/enrichment is Phase 2 and explicitly out of scope now. Phase 4 is a separate track; no review or changes were made there.
+- Owner provided Business_Config_Master audit: 20 unique headers A:T, no blank/duplicate headers, one data row. business_id exists; config_status semantics remain undefined in the physical sample because no cell values were included. Synthetic T-430 establishes the logical exact-one resolver's accepted literal status as active; it does not verify the live row value.
+- Fresh main static read-back: Identify Business hardcodes A001; Load Customer State filters by User_ID only and returns first match. Main remains 70 nodes, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, inactive/unpublished; Response Guard is terminal with no outgoing connection. No main execution or Sheet/CRM writes occurred.
+- Added draft logical contract: phase-specification/107_PHASE1_FAST_CUSTOMER_STATE_EXTRACTION_CONTRACT_2026-11-02.md (commit b8fc2705b1436e1c0fd810917ecc83a2a51d15ca).
+- Work is now bounded: freeze logical fields/types → map existing Customer_State/CRM_Final columns → resolve duplicate precedence and trusted identity/config → synthetic extractor/merge/idempotency harness → isolated no-I/O candidate → separate approval for physical writes.
+- No new extraction tests are claimed as passing. Existing T-391/T-426 persistence/rollover harness results are reused as prior scoped contract evidence, not live write evidence.
