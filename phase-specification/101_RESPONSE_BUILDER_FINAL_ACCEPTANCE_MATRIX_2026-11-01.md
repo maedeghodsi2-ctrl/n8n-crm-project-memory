@@ -1,3 +1,16 @@
+## FINAL INTEGRATION/ACCEPTANCE DECISION — T-500 PASS_SCOPED (2026-11-02)
+
+- T-495: 7/7 regression cases, 119/119 PASS; no count increase.
+- T-496/T-497: three D6 Context nodes integrated; static read-back confirmed exact code, 70 nodes, unchanged graph/settings, inactive/unpublished main.
+- T-498: fixed-point telemetry convergence correction retained in all three Context nodes; eight unique mirror scenarios passed 149/149.
+- T-499: exact candidate Response Guard parameters integrated into main after a pre-change backup. Final static comparison verifies all four integration nodes (Answer Context, Planning Context, Writer Context, Response Guard) match the clean candidate; only Guard changed from the pre-T499 main snapshot; every other node, connection and setting is unchanged. Guard remains terminal/disconnected.
+- T-500 final Execution **3802, 39/39 PASS** against the exact final Context + Guard combination. Two additional post-parity Guard checks passed: Execution 3805 partial required Service **18/18**; Execution 3806 retrieval error vs no-match **17/17**. All synthetic and mocked, no live provider or external I/O; exact telemetry in all three Contexts.
+- Final main version **65ad1952-07cc-4bc5-8c46-d093f8be3237**, 70 nodes, inactive/unpublished. Final clean candidate version **a2b7cd37-f0b7-4fc0-8a80-f7da00413ad1**, 10 nodes, inactive/unpublished. Final snapshots: backups/bale_crm_2_t500_final_main_2026-11-02.json and backups/bale_crm_2_t500_final_clean_candidate_2026-11-02.json.
+- Accepted historical deterministic count remains **44 groups / 542 assertions through T-494**; T-495/T-498/T-500 tests are regression/final confirmations and do not inflate it.
+- **Deterministic Response Builder scope: COMPLETE / FROZEN.** Production release remains NOT APPROVED pending live/provider, semantic, caller/transport, tenant/persistence and R-278 gates. Main was not executed, activated or published. No sender/receiver, booking/action, CRM write, extraction or Phase 2 work.
+
+---
+
 ## T-496/T-497/T-498/T-499/T-500 integration update — 2026-11-02
 
 - T-495 pre-integration bundle: **7/7, 119/119 PASS** (regression-only; accepted total remains **44 groups / 542 assertions**).
