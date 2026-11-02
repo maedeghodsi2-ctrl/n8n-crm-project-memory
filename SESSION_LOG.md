@@ -4248,3 +4248,14 @@ Product Indexer review:
 - Confirmed original Customer_State/CRM_Final CSV exports are not in the current Library; the available CRM_Test_Data_Pack_V2.xlsx is a synthetic schema/fixture pack only.
 - Created phase-specification/110_GEMINI_READONLY_CUSTOMER_STATE_CRM_FINAL_PROFILE_PROMPT_2026-11-02.md. It requests one aggregate-only, no-change pass on Customer_State, CRM_Final and Business_Config_Master: duplicate-column equality/fill counts, JSON-shape/parseability counts, Recent_Turns completeness, event ID/status/timestamp distributions and config_status active-row count. It forbids printing customer identifiers or message text.
 - No live Sheet or workflow was modified. Physical column mapping remains pending this aggregate report.
+
+
+## 2026-11-02 — Phase 1 synthetic fast-state harness v0.2
+
+- Created isolated n8n workflow Phase 1 — Essential State Extractor / Merge — Synthetic No-I/O Harness; workflow ID bYak3Vn29dUg1oUA; two nodes, inactive, no credentials, no Sheets/API/provider calls, no connection to main.
+- Initial run 3829 (19 cases / 50 assertions) was superseded after review found the preliminary model embedded Conversation_Log inside Customer_State and did not retain event independently through state conflict.
+- Corrected candidate separates event_store turns/delivery_events from Customer_State, preserves inbound on state conflict, and supports asynchronous delivery confirmation with its own idempotency key and replay.
+- Execution 3830: 23/23 cases and 64/64 assertions PASS_CANDIDATE. Covers provenance, scoped idempotency, state conflicts, no-op semantics, source_verified/customer_reported, case resolution, delivery lifecycle, async receipt retry, and five-turn clipping.
+- This does not test LLM extraction, original Sheet mapping, delivery-provider capabilities or atomic concurrency; candidate assertions are not added to the accepted Response Builder suite (44 groups / 542 assertions through T-494).
+- Spec 112 created. No main workflow, original Sheet, provider or production configuration was changed.
+
