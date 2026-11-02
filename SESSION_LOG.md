@@ -4211,3 +4211,13 @@ Product Indexer review:
 - Cleanup restored exact T-464 verifier JavaScript and pre-test settings, removed sentinel and edge, and read back candidate version 3a78ac97-5676-414c-b9c2-d3ec506372d1: inactive/unpublished, 10 Code-only nodes.
 - Main bale_crm 2 remains 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes; six bounded Agent retry settings verified; Response Guard terminal. No main/live provider/external I/O.
 - Accepted deterministic suite now 22 groups / 160 assertions PASS_SCOPED. T-471 remains PARTIAL and excluded. D7 remains PARTIAL; next bounded work is synthetic D6 context-size guard/degrade testing. No extraction, CRM persistence, Product Indexer or Phase 2.
+
+
+## 2026-11-02 — T-499/T-500 completion and final freeze
+
+- T-499 Guard parity complete: backed up main, integrated exact isolated-candidate Response Guard parameters to main. Only Response Guard changed relative to pre-T499 snapshot. Final main version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished; Guard has no outgoing connection. The three fixed-point Context nodes and Guard now exactly match the clean candidate.
+- T-500 final synthetic execution 3802: 39/39 PASS on mixed Product + Service + purchase-history; Answer/Planning/Writer actual serialized sizes 6,703 / 9,820 / 9,721, exact telemetry. No live provider or external I/O.
+- Post-Guard parity supplementary checks: 3805 partial required Service 18/18 PASS; 3806 retrieval error vs no-match 17/17 PASS. Service unretained-row facts stay unresolved; retrieval error is not reframed as no-match/out-of-stock and historic purchase quantity is not current inventory.
+- Candidate cleanup restored Fixture/Mock/Strategy/Writer/verifier exactly from T-494 clean baseline. Final candidate a2b7cd37-f0b7-4fc0-8a80-f7da00413ad1, 10 nodes, inactive/unpublished. Final snapshots: backups/bale_crm_2_t500_final_clean_candidate_2026-11-02.json and backups/bale_crm_2_t500_final_main_2026-11-02.json.
+- Final deterministic Response Builder scope is COMPLETE/FROZEN; accepted suite stays 44 groups / 542 assertions through T-494 because T-495/T-498/T-500 are regression/final reruns. Production release not approved pending live/provider, semantic, caller/transport, tenant/persistence and R-278 gates.
+- No main execution, activation, publication, sender/receiver connection, booking/action, CRM persistence, extraction/data-collection or Phase 2 work. Next action: await the owner's explicit scope for the separate data-extraction/customer-state component.
