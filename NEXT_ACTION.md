@@ -1,3 +1,30 @@
+## NEXT ACTION — Reconcile Phase 1 schema with V2 baseline and original physical columns (2026-11-02)
+
+The Response Builder is complete/frozen at T-500. The owner has explicitly directed that the remaining current scope is the Phase 1 Essential State Extractor and fast Customer_State update. Phase 2 comprehensive extraction/deep analysis and Phase 4 are outside this task.
+
+### Current design baseline
+- Spec 107: extraction/merge safety contract.
+- Spec 109: canonical schema candidate reconciled with the existing synthetic V2 workbook.
+- Spec 108: detailed field sub-schemas and original physical-column gap map.
+- Existing V2 workbook CRM_Test_Data_Pack_V2.xlsx contains 13 synthetic tabs, including V2_Identity_Map, V2_Customer_State, V2_Conversation_Log, V2_Purchase_History and V2_Field_Crosswalk. Its V2_Adapter_Fixture_Pack contains 18 synthetic fixtures. Reuse the structure and relevant fixtures; do not import/overwrite original tabs and do not claim V2 fixture rows are operational truth.
+- T-430 already passed exact-one-active config resolution in a synthetic no-I/O candidate (14/14 cases, 26/26 assertions, execution 3479). Reuse; do not repeat unchanged. The logical active literal is active; the actual value of the live one-row config was not part of the owner's header-only report.
+
+### Confirmed blockers in original physical shape
+- Customer_State: 58 supplied columns, duplicate column names and unresolved write precedence; no approved canonical Business_ID/Customer_ID identity bridge in the original reported headers.
+- CRM_Final: 49 supplied columns, mixed event rows and repeated customer snapshots; no explicit canonical channel identity, idempotency key or Delivery_Status in the reported headers.
+- Business_Config_Master: 20 unique headers, one data row; business_id present. config_status value in the live row not supplied.
+- Main static graph: Identify Business hardcodes A001; Load Customer State filters User_ID only and returns first match. Main version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished; no state-write or sender branch proven; Guard has no outgoing edge.
+
+### Next bounded steps
+1. Reconcile Spec 109 against original 58/49-column physical maps and determine which current fields can be safely reused, which are legacy-only, and which are genuinely missing.
+2. Resolve physical duplicate precedence (Customer_State Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, AC/AX; AD; BD/BE) without using header-name-only object mapping.
+3. Finalize identity resolution (Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID); no first-row or User_ID-only fallback.
+4. Reuse the V2 synthetic fixtures as a source pool, then build a compact Phase 1 extractor delta/merge/idempotency harness. Count only newly accepted assertions; no unchanged Response Builder/T-430 reruns.
+5. Prepare isolated no-I/O fast-state candidate and test response lifecycle/delivery statuses.
+6. Only after schema and candidate acceptance, decide whether Google Sheets can meet write concurrency/idempotency requirements and request separate approval for physical writes.
+
+**No manual action is required from the owner at this moment.** Later, a narrow read-only report may be needed for the actual config_status value and JSON/duplicate-column semantics if not already available in the owner-provided source exports. Do not modify Sheets, execute main, activate/publish, send/receive real messages, start Phase 2 or inspect/modify Phase 4.
+
 ## NEXT ACTION — Phase 1 Essential State Extractor schema and safe CRM update (2026-11-02)
 
 The Response Builder is complete and frozen at T-500. The owner has now explicitly defined the next work within **Phase 1**: extract only the essential customer-state delta required for the next answer and update the customer’s current CRM state quickly. This supersedes the older instruction to wait before any extraction, but only for this minimum fast-path update.
