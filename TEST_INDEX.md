@@ -1,3 +1,17 @@
+## Phase 1 Essential State Extractor — synthetic candidate harness v0.4 (2026-11-02)
+
+- Workflow bYak3Vn29dUg1oUA, inactive, 2 nodes (Manual Trigger + Code), no credentials or external I/O.
+- Execution **3835**: **42/42 cases / 87/87 assertions PASS_CANDIDATE**.
+- Includes v0.3 merge/lifecycle tests plus strict extractor-envelope JSON/schema/trusted-identity/state-version/provenance validation.
+- Rejections include malformed JSON, non-object root, Markdown fences, identity/version mismatch, unknown delta keys, missing source refs, inferred preference promotion, model-marked answered_delivered, unverified case closure, duplicate facts and evidence/status mismatch.
+- False/zero values are preserved; NO_CHANGE does not merge; FAILED/REVIEW_REQUIRED never authorize merge.
+- No Groq/LLM call, Sheet I/O, provider I/O, main workflow execution, activation or publication. This does not test Persian extraction quality, physical mapping or concurrency.
+- Accepted Response Builder baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**. Do not add candidate assertions to that count; no accepted Phase 1 production test group is claimed.
+
+See Specs 112 and 114.
+
+---
+
 ## Phase 1 Essential State Extractor — synthetic candidate harness v0.3 (2026-11-02)
 
 - Workflow: bYak3Vn29dUg1oUA, inactive, 2 nodes (Manual Trigger + Code), no credentials or external I/O.
