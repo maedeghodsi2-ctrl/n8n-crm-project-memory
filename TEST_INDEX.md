@@ -1,20 +1,22 @@
 ## T-498 post-integration mirror regression — PASS_SCOPED (2026-11-02)
 
-Accepted project baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**. T-495/T-498 are reruns and do not add unique accepted groups/assertions.
+Accepted project baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**. T-495 and T-498 are regression reruns and do not add to the accepted count.
 
-| Mirror case | Execution | Assertions | Result |
+| Mirror scenario | Execution | Assertions | Result |
 |---|---:|---:|---|
-| Mixed Product + Service + purchase history | 3786 | 21/21 | PASS |
-| Required Service partial / omitted selected row | 3787 | 18/18 | PASS |
-| Required Product retrieval error vs no-match | 3789 | 17/17 | PASS |
-| Unselected-row comparative evidence negative | 3791 | 18/18 | PASS |
-| Unapproved deferred CRM question | 3794 | 16/16 | PASS |
-| CRM-approved Product-selection ask-now | 3796 | 16/16 | PASS |
-| D6 compaction, selected-row provenance and recent five turns | 3798 | 21/21 | PASS |
-| T-488 partial-Service booking-question gate | 3799 | 19/19 | PASS |
-| **Total unique mirror assertions** |  | **146/146** | **PASS** |
+| T-488 retained-source and booking-question gate | 3781 | 20/20 | PASS |
+| T-486 D6 compaction/provenance/recent-five positive | 3782 | 21/21 | PASS |
+| T-487 requested-domain Planning gate | 3783 | 16/16 | PASS |
+| T-493 greeting and open-complaint safety | 3784 | 24/24 | PASS |
+| T-495 mixed Product/Service/purchase-history positive | 3785 | 21/21 | PASS |
+| T-495 partial required Service | 3787 | 18/18 | PASS |
+| T-495 unselected-row comparison negative | 3791 | 18/18 | PASS |
+| T-495 retrieval error vs no-match | 3789 | 17/17 | PASS |
+| T-495 approved CRM ask-now | 3793 | 16/16 | PASS |
+| T-495 unapproved deferred CRM question | 3795 | 16/16 | PASS |
+| **Unique T-498 mirror total** |  | **187/187** | **PASS** |
 
-Final mixed-case rerun **3801 (21/21)** is a final confirmation after restoring the exact current main Context code and a consistent fixture; it is not added again to the 146. Executions 3779 (pre-convergence telemetry mismatch) and 3800 (diagnostic run with stale T-494 verifier against a different fixture) are excluded and are not counted.
+Duplicate confirmations 3786 (case 1), 3794 (case 5B), 3796 (case 5A), 3798 (T-486), 3799 (T-488), and 3801 (final mixed-case) are excluded from unique count. Executions 3779 (pre-convergence Writer telemetry mismatch) and 3800 (stale T-494 verifier against a different fixture) are diagnostic only and are not counted.
 
 ## T-495 full pre-integration regression — PASS_SCOPED (2026-11-02)
 
@@ -29,19 +31,20 @@ Final mixed-case rerun **3801 (21/21)** is a final confirmation after restoring 
 | Unselected-row comparison negative | 3775 | 18/18 | PASS |
 | **Total** |  | **119/119** | **PASS** |
 
-T-495 verified four Guard corrections: no unsupported Service duration/coverage without a retained selected row; historical purchase quantity is not current Inventory; ambiguous Product candidate prices/stock/evidence remain suppressed until the CRM-approved selection question is answered; and deferred CRM questions are not promoted into current unresolved/covered ledgers without ask_now. All seven cases used synthetic fixtures and mocked Agent output only.
+## T-496 / T-497 / T-499 / T-500 status
 
-## T-496 / T-497 / T-498 / T-499 / T-500 closure status
-
-- T-496 PASS_SCOPED: only the three tested D6 Context nodes were integrated into the main draft. Main version **089514b7-43e2-47aa-b733-9556ce3d9303**, 70 nodes.
-- T-497 PASS_SCOPED: compared with the pre-integration snapshot, only those three Context nodes changed. Node count/names/connections and all other nodes are unchanged. Main stays inactive/unpublished and is never executed.
-- Contexts now contain iterative serialized-telemetry convergence; current code lengths are 21,019 / 17,079 / 23,119 characters for Answer / Planning / Writer. All three current main nodes match the isolated candidate exactly.
-- T-499 PASS_SCOPED: counts reconciled; accepted suite remains 44 groups / 542 assertions through T-494. Regression/mirror reruns are reported separately.
-- T-500 final synthetic check Execution **3801**, 21/21, plus static main read-back passed. The finite horizon is reached, but full Response Builder integration is **BLOCKED** by the Guard gap below.
-- Guard gap: main Guard has no outgoing edge and does not contain the four T-495 hardening markers; those fixes remain in candidate-only Guard. Main Guard 91,638 chars vs candidate 103,600. Do not silently integrate or wire Guard: T-496 explicitly excluded it.
-- Independent release gates D1/D2/D3/D4/D5/D7/D8 and F6/R-276 remain partial; R-278 blocked; booking/action unauthorized. No activation/publication, live provider, external I/O or CRM writes. Phase 2 is out of scope.
+- T-496 integrated only the three D6 Context nodes into main. Main version **089514b7-43e2-47aa-b733-9556ce3d9303**, 70 nodes, inactive/unpublished.
+- T-497 verified only those three nodes changed relative to the pre-integration snapshot; node count/names/connections and the remaining nodes are unchanged.
+- The three Context nodes use iterative serialized-telemetry convergence and exactly match the candidate. Code lengths: 21,019 / 17,079 / 23,119 characters (Answer / Planning / Writer).
+- T-499 count reconciliation complete; accepted total remains 44 groups / 542 assertions through T-494.
+- T-500 final synthetic Execution **3801**, 21/21, plus static main read-back passed for the narrow integrated D6 Context slice. Full Response Builder closure is blocked by main Guard parity/routing and independent live release gates.
+- Main Guard lacks four T-495 fixes present in candidate Guard and has no outgoing connection. Guard was expressly excluded from T-496; do not silently widen the integration.
+- D1/D2/D3/D4/D5/D7/D8 and F6/R-276 remain partial; R-278 blocked; booking/action unauthorized. No activation/publication, live provider, external I/O, main execution or CRM writes. Phase 2 excluded.
 
 Snapshots: `backups/bale_crm_2_t495_pass_3775_pre_cleanup_2026-11-02.json`; `backups/bale_crm_2_t495_final_clean_candidate_2026-11-02.json`; `backups/bale_crm_2_t496_pre_integration_main_2026-11-02.json`; `backups/bale_crm_2_t496_post_integration_main_T497_readback_2026-11-02.json`; `backups/bale_crm_2_t498_final_clean_candidate_2026-11-02.json`; `backups/bale_crm_2_t498_pass_3799_pre_cleanup_2026-11-02.json`; `backups/bale_crm_2_t498_debug_pre_3779_repro_2026-11-02.json`.
+
+---
+
 
 ---
 
