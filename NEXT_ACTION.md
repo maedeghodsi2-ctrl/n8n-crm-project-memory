@@ -1,3 +1,27 @@
+## NEXT ACTION — Phase 1 Essential State Extractor schema and safe CRM update (2026-11-02)
+
+The Response Builder is complete and frozen at T-500. The owner has now explicitly defined the next work within **Phase 1**: extract only the essential customer-state delta required for the next answer and update the customer’s current CRM state quickly. This supersedes the older instruction to wait before any extraction, but only for this minimum fast-path update.
+
+**Do not start Phase 2 full-history extraction or deep customer analysis. Phase 4 is independent and outside this task.**
+
+### Current evidence and blockers
+- Logical proposal and acceptance contract: [Spec 107 — Phase 1 fast customer-state extraction](phase-specification/107_PHASE1_FAST_CUSTOMER_STATE_EXTRACTION_CONTRACT_2026-11-02.md).
+- Current state/history models: specs 02, 12, 37, 80 and physical mapping spec 83.
+- Business_Config_Master audit supplied by owner: 20 unique headers A:T, one data row; business_id present, config_status semantics unresolved. greeting_enabled / emoji_enabled / offer_help are behavior flags, not active-business status.
+- Customer_State mapping: 58 physical columns, with duplicate headers and unresolved write precedence (Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, AC/AX), mislabeled AD, and ambiguous BD/BE.
+- CRM_Final: 49 supplied columns; event fields and repeated customer snapshots are mixed. Business/channel/canonical identity and Delivery_Status are not explicit in the reported header set.
+- Fresh main static read-back: Identify Business hardcodes A001; Load Customer State filters User_ID only and returns first match. Main remains version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished; no sender or state-write path is proven and Response Guard has no outgoing connection.
+
+### Ordered next steps
+1. **S1 — Logical schema freeze:** classify every proposed field as required / conditional / out-of-scope, define JSON sub-schemas, enums and provenance.
+2. **S2 — Physical map:** map Customer_State and CRM_Final current columns to the logical schema. Resolve duplicate precedence, AD/BD/BE semantics, current-response/delivery meanings and required identity fields. Preserve existing data; no header deletion/rename/reorder.
+3. **S3 — Identity/config gate:** replace the conceptual A001/User_ID-only assumptions with a trusted Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID contract. Define the accepted config_status values before treating any row as active.
+4. **S4 — Synthetic extractor and merge harness:** test complaint/support/request/need/preference/purchase-or-service evidence; explicit vs inferred; customer-reported vs source-verified; no-change; conflicts; retry/idempotency; state version; five completed exchanges; and data preservation on failure.
+5. **S5 — Isolated fast-path candidate:** implement a lightweight extractor + deterministic validator/merger with no Sheets/CRM/channel I/O; test the final Guard-approved answer and route envelope.
+6. **S6 — Physical write readiness:** only after S1–S5 pass, assess Google Sheets concurrency/idempotency limitations and prepare a separately authorized narrow write/read-back change.
+
+**Safety:** no physical Sheet changes, no CRM writes, no main execution, no activation/publication, no real send/receive, no Product Indexer work, no Phase 2 or Phase 4 work until the corresponding scope is separately approved.
+
 ## NEXT ACTION — deterministic Response Builder frozen; await owner scope (2026-11-02)
 
 The deterministic Response Builder integration is **COMPLETE / FROZEN at T-500**. Final execution 3802 passed 39/39; post-Guard parity executions 3805 passed 18/18 and 3806 passed 17/17. Main/candidate read-back confirms exact parity for the three Context nodes and Response Guard.
