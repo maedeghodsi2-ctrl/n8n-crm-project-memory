@@ -1,3 +1,34 @@
+## CURRENT NEXT ACTION — Resolve Groq 403, then run Persian prompt quality tests (2026-11-02)
+
+### Candidate contract status
+- No-I/O harness bYak3Vn29dUg1oUA v0.6 / execution 3838 passed **53/53 cases / 113/113 assertions PASS_CANDIDATE**.
+- Model-owned delta boundary is enforced: trusted identity/version/source-turn are injected by runtime; source refs must be allowlisted; source_verified requires authoritative source.
+- v0.5 / execution 3837 covers provider-accepted Recent_Turns (46/102), with recipient delivery/read independent and unknown unless proven.
+- No physical mapping or persistence write has been performed.
+
+### Groq prompt probe
+- Created inactive, manual-only synthetic workflow z2N88ZLolDp9z5N9 with eight Persian test cases, Groq GPT-OSS-120B, structured JSON output parser and aggregate evaluator.
+- Execution 3839 with dedicated Groq - CRM Questions credential: HTTP 403 Access denied before inference.
+- Execution 3841 with general Groq account credential: same HTTP 403.
+- Existing credential smoke test 3840 with Customer State credential: same 403.
+- No model output or prompt-quality result exists. Workflow restored to the dedicated CRM Questions credential; inactive.
+- Groq docs classify 403 as Forbidden/permission restriction and note org/project model permissions can block a model. The generic message does not determine whether the restriction is network/egress or Groq project/organization settings.
+
+### Immediate owner-side diagnostic
+Run the Groq Models API GET test from a trusted local machine using the key already stored in Groq settings; do not paste the key into chat:
+`curl https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY"`
+- HTTP 200: key can reach Groq from local network; n8n host egress/network or its configured credential path remains the likely blocker.
+- HTTP 401: key invalid/revoked.
+- HTTP 403: inspect Groq organization/project access/permissions and network restrictions.
+Also confirm that `openai/gpt-oss-120b` is allowed by both organization and project model limits. Do not rotate or expose keys without diagnosis.
+
+### Parallel next steps
+1. Only remaining Gemini sheet check: typed value parity across the 10 shared Business_Profile / Business_Config_Master keys; no values printed.
+2. Once Groq access is restored, run synthetic Persian cases and inspect case-level failures before accepting prompt quality.
+3. Design concurrency-safe persistence and final physical mapping only after the prompt passes. No Sheet writes, main execution, activation/publication, Phase 2 or Phase 4.
+
+---
+
 ## CURRENT NEXT ACTION — Build the model-owned Persian delta envelope and test synthetic scenarios (2026-11-02)
 
 Latest audit is reconciled; see Spec 113. The provider-accepted Recent_Turns lifecycle and separation from recipient delivery/read are now recorded in Spec 107/109 and verified in candidate v0.5 / Spec 114.
