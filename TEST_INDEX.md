@@ -1,3 +1,13 @@
+## Phase 1 configuration parity — Business_Profile / Business_Config_Master (2026-11-02)
+
+- Owner-provided 10-key comparison reconciled: **10/10 logical value parity**.
+- Eight keys are exact/type-compatible. `business_areas` and `supported_domains` are storage-representation mismatches only (delimited text vs JSON array); ordered list members match after field-specific parsing.
+- Record two schema/representation mismatches, zero content differences and zero blanks. Do not report 10/10 raw type compatibility.
+- Business_Config_Master remains the canonical structured-config candidate; Business_Profile stays read-only. No Sheet mutation.
+- See `phase-specification/115_BUSINESS_PROFILE_BCM_TYPED_VALUE_PARITY_2026-11-02.md`.
+
+---
+
 ## Phase 1 Essential State Extractor — synthetic candidate v0.6 (2026-11-02)
 
 - Isolated no-I/O workflow bYak3Vn29dUg1oUA / execution **3838**: **53/53 cases / 113/113 assertions PASS_CANDIDATE**.
