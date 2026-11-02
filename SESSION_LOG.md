@@ -4241,3 +4241,10 @@ Product Indexer review:
 - The workbook also includes 18 synthetic V2_Adapter_Fixture_Pack cases, including cross-tenant same-platform-ID, incomplete exchange, five-turn history, Opt_Out, legacy sent without delivery receipt, duplicate-header fail-closed and missing-provenance cases. These are reusable fixture material, not accepted implementation passes.
 - Canonical reconciliation spec 109 created (64fbf6bc75e54eba229456e068028a3337c5b582); specs 107/108 linked/reconciled. No V2 workbook data was modified or copied to the live Google Sheet.
 - Current proposal trims Phase 1 state by moving Customer_Insights/Priority/Buying/Risk analytics to Phase 2 and using generic Domain_Interactions/Cases rather than automotive-specific columns. No physical columns or main workflow were changed.
+
+
+## 2026-11-02 — Physical mapping prompt prepared
+
+- Confirmed original Customer_State/CRM_Final CSV exports are not in the current Library; the available CRM_Test_Data_Pack_V2.xlsx is a synthetic schema/fixture pack only.
+- Created phase-specification/110_GEMINI_READONLY_CUSTOMER_STATE_CRM_FINAL_PROFILE_PROMPT_2026-11-02.md. It requests one aggregate-only, no-change pass on Customer_State, CRM_Final and Business_Config_Master: duplicate-column equality/fill counts, JSON-shape/parseability counts, Recent_Turns completeness, event ID/status/timestamp distributions and config_status active-row count. It forbids printing customer identifiers or message text.
+- No live Sheet or workflow was modified. Physical column mapping remains pending this aggregate report.
