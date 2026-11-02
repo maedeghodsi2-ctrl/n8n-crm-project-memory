@@ -2,14 +2,15 @@
 
 - T-495 regression bundle is **PASS_SCOPED, 119/119** across seven cases; no accepted-count change.
 - T-496 narrow D6 Context integration is **PASS_SCOPED**. Main `bale_crm 2` current draft version **089514b7-43e2-47aa-b733-9556ce3d9303**, inactive/unpublished, 70 nodes. Only Build Answer Context, Build Response Planning Context and Build Response Writer Context were changed.
-- T-497 static audit is **PASS_SCOPED**: three exact Context nodes match the isolated candidate; graph connections, node names and count remain unchanged. Main is not executed.
-- T-498 mirror regression is **PASS_SCOPED, 146/146** across eight cases (3786, 3787, 3789, 3791, 3794, 3796, 3798, 3799). Final confirmation 3801 passed 21/21 and is not double-counted. Candidate current version **9b631af4-df2c-41da-9648-2d4b8bcac4b2**, inactive/unpublished, 10 nodes.
+- T-497 static audit is **PASS_SCOPED**: three exact Context nodes match the isolated candidate; graph connections, node names and count remain unchanged. Main was not executed.
+- T-498 mirror regression is **PASS_SCOPED, 187/187** across ten unique cases (3781, 3782, 3783, 3784, 3785, 3787, 3789, 3791, 3793, 3795). Duplicate confirmations 3786, 3794, 3796, 3798, 3799 and 3801 are not double-counted.
 - T-499 count reconciliation is complete: accepted suite remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495/T-498 reruns do not inflate totals.
-- T-500 final synthetic check 3801 passed 21/21; static main read-back confirms T-497. The finite horizon has been reached.
-- **Do not activate or publish main.** Full Response Builder closure is blocked: four T-495 Guard fixes are still candidate-only; main Guard lacks those markers and has no outgoing connection (Writer Agent is its only incoming source). T-496 explicitly excluded Guard/routing changes. Independent live-provider/native-caller release gates remain partial/blocked.
-- Next change requires explicit scope approval for a separate Guard integration/routing task, with a fresh main snapshot and candidate regression. Until then, stop creating further synthetic test IDs; no Phase 2, CRM persistence, extraction, Product Indexer or live send/receive work.
-- Current snapshots: `backups/bale_crm_2_t496_pre_integration_main_2026-11-02.json`, `backups/bale_crm_2_t496_post_integration_main_T497_readback_2026-11-02.json`, `backups/bale_crm_2_t498_final_clean_candidate_2026-11-02.json`.
+- T-500 final synthetic check 3801 passed 21/21; T-497 static main read-back also passed. The finite horizon has been reached.
+- **Do not activate or publish main.** Full Response Builder closure is blocked: four T-495 Guard fixes are still candidate-only; main Guard lacks those markers and has no outgoing connection (Writer Agent is its only incoming source). T-496 explicitly excluded Guard/routing changes. Independent live/runtime release gates remain partial/blocked.
+- The next change requires explicit scope approval for a separate Guard integration/routing task, with a fresh main snapshot and candidate regression. Until then, stop creating further synthetic test IDs; no Phase 2, CRM persistence, extraction, Product Indexer or live send/receive work.
+- Snapshots: `backups/bale_crm_2_t496_pre_integration_main_2026-11-02.json`, `backups/bale_crm_2_t496_post_integration_main_T497_readback_2026-11-02.json`, `backups/bale_crm_2_t498_final_clean_candidate_2026-11-02.json`.
 
+---
 ---
 
 ## Immediate next action — T-495 full pre-integration deterministic regression bundle (2026-11-02)
