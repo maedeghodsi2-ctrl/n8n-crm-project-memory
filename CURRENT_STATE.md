@@ -1,3 +1,17 @@
+## FINAL CHECKPOINT — T-500 deterministic Response Builder scope COMPLETE (2026-11-02)
+
+- **T-500 PASS_SCOPED.** Final isolated execution 3802 passed 39/39 against the exact final Context + Guard combination. Post-Guard parity regression executions 3805 (partial required Service) passed 18/18 and 3806 (retrieval error vs no-match) passed 17/17. All are synthetic, mocked-agent tests; no live provider or external I/O.
+- **T-495 COMPLETE:** seven cases, 119/119; regression reruns do not increase accepted-suite counts.
+- **T-498 post-fixed-point mirror evidence:** 8 unique scenarios / 149/149 across executions 3781, 3782, 3783, 3784, 3785, 3788, 3793, 3795. Fixed-point telemetry in all three Context nodes equals exact serialized JSON length and stays within 17k/12k/12k hard caps.
+- **T-496/T-499 integration:** main has exact, read-back-verified parameters for Build Answer Context, Build Response Planning Context, Build Response Writer Context and Response Guard. Final main version **65ad1952-07cc-4bc5-8c46-d093f8be3237**, 70 nodes, inactive/unpublished, activeVersionId null. Only Response Guard changed in T-499 relative to the pre-Guard snapshot; node names, all other nodes, connections and settings are unchanged. Guard remains terminal with no outgoing edge. Main was never executed.
+- **Candidate cleanup:** JLpDY9SJyhTOibIa final clean version **a2b7cd37-f0b7-4fc0-8a80-f7da00413ad1**, 10 nodes, inactive/unpublished. Fixture/mock/strategy/writer/verifier restored exactly to the T-494 clean baseline. The four integration nodes (three Contexts + Guard) match main exactly.
+- Final backups: backups/bale_crm_2_t500_final_clean_candidate_2026-11-02.json (commit 9770befa86b6a091f25619d6cc1e597e09aab218); backups/bale_crm_2_t500_final_main_2026-11-02.json (commit 139c2c5d2d481d4d951fa94e2ff4f8112943fc28).
+- Accepted deterministic baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**. T-495/T-498/T-500 are regression/final confirmation evidence; reruns do not inflate the accepted total.
+- **Decision:** deterministic Response Builder scope is complete and frozen. This does **not** authorize production release, activation or publication. Remaining separate gates include live Groq/Agent behavior and latency/quota (D1/D2/D7/D8), semantic current-model relevance (D3–D5), caller/transport and successful-delivery persistence / tenant isolation (F6/R-276), and R-278 additional-domain schema approval. Booking/action capability remains unauthorized.
+- Do not start CRM extraction/data collection or Phase 2 without the owner's next instruction. No sender/receiver flow or persistence path has been added.
+
+---
+
 ## FINAL AUTHORITATIVE CHECKPOINT — T-500 deterministic Response Builder draft COMPLETE (2026-11-02)
 
 This section supersedes earlier T-498/T-499 HOLD notes below. Historical release gates listed later remain open.
