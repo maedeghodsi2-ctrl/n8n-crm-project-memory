@@ -1,3 +1,15 @@
+## FINAL TEST INDEX — T-500 deterministic scope COMPLETE (2026-11-02)
+
+- Accepted deterministic suite through T-494: **44 groups / 542 assertions PASS_SCOPED**.
+- T-495 pre-integration bundle: **7/7 cases, 119/119 PASS**; executions 3747 (21), 3758 (18), 3761 (17), 3762 (13), 3772 (16), 3774 (16), 3775 (18). Regression-only; no count increase.
+- T-498 post-fixed-point candidate mirror: **8 unique scenarios, 149/149 PASS**; 3781 (T-488, 20), 3782 (T-486, 21), 3783 (T-487, 16), 3784 (T-493, 24), 3785 (mixed Product/Service/history, 21), 3788 (unselected comparison negative, 15), 3793 (approved CRM ask-now, 16), 3795 (unapproved deferred question, 16). Regression-only.
+- T-499: Response Guard parity integrated. Static read-back confirmed the four integration nodes exactly match the clean candidate; only Response Guard changed relative to pre-T499 main snapshot; all other nodes, graph, names, connections and settings unchanged.
+- T-500 final synthetic mixed Product + Service + purchase-history run **3802, 39/39 PASS**; exact serialized telemetry. Post-Guard parity supplemental checks: **3805, 18/18 PASS** (partial required Service) and **3806, 17/17 PASS** (retrieval error vs no-match). None executed main, live provider or external I/O; reruns do not increase accepted group totals.
+- Final main: **65ad1952-07cc-4bc5-8c46-d093f8be3237**, 70 nodes, inactive/unpublished, Guard terminal/disconnected. Final clean candidate: **a2b7cd37-f0b7-4fc0-8a80-f7da00413ad1**, 10 nodes, inactive/unpublished.
+- Deterministic Response Builder scope is frozen complete. Production release is **NOT APPROVED** pending independent live/provider, semantic, transport/persistence/tenant and additional-domain gates. No booking/action, sender/receiver, CRM persistence, extraction or Phase 2 work is included.
+
+---
+
 ## T-498 post-integration mirror regression — PASS_SCOPED (2026-11-02)
 
 Accepted project baseline remains **44 groups / 542 assertions PASS_SCOPED through T-494**. T-495 and T-498 are regression reruns and do not add to the accepted count.
