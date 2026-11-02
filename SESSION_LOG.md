@@ -1,3 +1,15 @@
+## Continuation session — T-495 pre-integration regression progress (2026-11-02)
+
+- T-495 remains IN PROGRESS; accepted baseline stays **44 groups / 542 assertions PASS_SCOPED**. Regression bundle does not add new test counts.
+- Confirmed final subcases: 3747 (mixed Product/Service/history 21/21); 3758 (partial required Service 18/18); 3761 (retrieval error vs no-match 17/17); 3762 (selected same-row comparison positive 13/13); 3772 (CRM-approved ambiguous Product ask-now 16/16); 3774 (unapproved deferred budget question 16/16).
+- T-495 found/fixed four concrete Guard defects: removed unsupported Service duration and covered parts when required Service source row was omitted; historical purchase quantity cannot be treated as current Inventory after retrieval error; CRM-approved product_selection ask-now with multiple candidates suppresses all candidate price/stock/evidence until customer chooses; deferred CRM fields without ask_now are removed from current covered/unresolved ledgers.
+- Case 4B (unselected-row comparison negative) Execution 3765 reached Guard and Guard correctly removed the unsupported comparative claim and unselected evidence; verifier then failed with `Invalid regular expression flags`. Verifier text was corrected but rerun remains unconfirmed.
+- Last confirmed candidate after 3774: **ef64bba0-8c11-40d2-a242-e3d5cf15ae49**, inactive/unpublished, 10 nodes. A subsequent Case 4B restage was attempted with a pre-restage snapshot, but read-back and history calls then failed internally; current live candidate stage is unverified.
+- Main was never targeted by T-495 changes or executed. Last recorded main version: **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes.
+- Detailed report: `phase-specification/106_T495_PRE_INTEGRATION_REGRESSION_PROGRESS_2026-11-02.md`. Next step is read-only n8n recovery, verify 4B stage/history, rerun if needed, then finish bundle and clean fixture/mock/strategy/writer.
+
+---
+
 ## Continuation session — T-494 mixed Product + Service + purchase-history integration PASS (2026-11-02)
 
 - Accepted T-494 Execution **3746**, **39/39 PASS**; accepted suite now **44 groups / 542 assertions PASS_SCOPED**. Execution 3745 (37/39) is excluded diagnostic run.
