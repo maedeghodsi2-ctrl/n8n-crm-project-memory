@@ -1,3 +1,12 @@
+## CURRENT NEXT ACTION — retry Groq probe after possible VPN/network recovery (2026-11-02)
+
+- Latest repeat test execution **3843** still failed with HTTP 403 `Access denied. Please check your network settings.` on the Groq Agent call.
+- Treat as a possible temporary VPN/network-path issue per owner guidance; no credential rotation or permission changes.
+- Re-run only the inactive synthetic Persian probe after the network may have recovered; success must reach model output and then pass the 8 case-level assertions. Do not call the main workflow or enable/publish anything.
+- No Sheets/CRM/Qdrant/provider messaging or production I/O.
+
+---
+
 ## CURRENT NEXT ACTION — isolate n8n/Groq 403 after execution 3842 (2026-11-02)
 
 - Latest n8n retry: Persian probe execution **3842** still returns HTTP 403 `Access denied. Please check your network settings.` on the Groq Agent call; no inference output.
