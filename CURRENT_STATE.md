@@ -1,3 +1,9 @@
+## Latest Phase 1 audit update — 2026-11-02
+
+Latest Gemini report: Recent_Turns has 6 legacy text pairs, no inbound IDs or send/delivery proof; all four fixed-slot alignment modes have zero complete-pair matches. Do not import the six legacy pairs into canonical Recent_Turns. BE is a timestamp equal to Last_Response_At and is not an Opt_Out target. BD/X.contact_preference and X.opt_out semantics are unresolved; do not use them as send permission. Business_Profile has 10/10 header-key overlaps with Business_Config_Master, but value parity is still untested. Strict CSV parser reported zero csv.Error and width mismatch; live sheet metadata remains unavailable.
+
+Design update: a successful provider send response with returned Message ID can qualify a turn for Recent_Turns as send_status=accepted. This does not mean recipient-delivered or read; keep those statuses separate and unknown unless authoritative evidence exists. Legacy Last_Response_At remains read-only; use distinct accepted/delivered timestamps. Candidate v0.4 / 3835 does not test this revised rule and needs v0.5 coverage.
+
 ## Phase 1 extractor output validator v0.4 — PASS_CANDIDATE (2026-11-02)
 
 - Isolated workflow bYak3Vn29dUg1oUA / execution 3835 passed **42/42 cases and 87/87 assertions PASS_CANDIDATE**.
