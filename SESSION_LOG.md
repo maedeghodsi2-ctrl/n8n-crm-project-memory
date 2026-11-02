@@ -1,3 +1,16 @@
+## Continuation session — n8n MCP tool-name recovery and T-493 PASS (2026-11-02)
+
+- Resolved the apparent execution-tool outage: current registered n8n MCP operations are `get_workflow_execution`, `search_workflow_executions`, and `prepare_workflow_pin_data`. Previous attempts called stale aliases `get_execution`, `search_executions`, and `prepare_test_pin_data`, yielding misleading `Tool not found` errors. Correct current names now return execution history, node outputs and pin schemas. Workflow reads had already been working.
+- Verified n8n app-specific ChatGPT permission was already **Allow all actions**; user's existing n8n API Key was already set to Full Access, Instance-level MCP enabled, and app connection refreshed. No permission, API key, project role, workflow or MCP server configuration changes were needed to resolve the issue.
+- T-493 final accepted Execution **3741**, **24/24 PASS**; accepted suite **43 groups / 503 assertions**. Initial 3738 (15/22) and 3740 (23/24) are excluded.
+- Real defect: Writer Context forced sales_intensity=none for open complaints but accepted redundant CRM ask_now on greeting-only; Guard did not remove unsupported complaint progress/ETA or upsell. Fixed greeting-only detection using projected message plus empty requested_domains because Planning Context does not carry internal request.reason. Guard now canonicalizes greeting-only output, strips unauthorized status/offer/question and removes false coverage/evidence/CRM resolutions.
+- Final reply: «سلام، در خدمتم.»; final Guard sales_intensity=none; complaint_suppression_applied=true; answer_status=casual; clarification_required=false; guard review_required because adversarial content was suppressed.
+- Candidate cleanup verified at **fadfb1f8-838c-4a75-bc93-0a05c1df173f**, inactive/unpublished, 10 nodes; clean fixture/mocks/strategy/writer match T-492 baseline; T-493 verifier and safety fixes retained. Main `bale_crm 2` unchanged at **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes; no main execution, live provider, sender, external I/O or publication.
+- Backups: `backups/bale_crm_2_t493_pre_open_complaint_regression_2026-11-02.json`; `backups/bale_crm_2_t493_failed_3738_pre_guard_fix_2026-11-02.json`; `backups/bale_crm_2_t493_failed_3740_pre_writer_context_trigger_fix_2026-11-02.json`; `backups/bale_crm_2_t493_pass_3741_pre_cleanup_2026-11-02.json`; `backups/bale_crm_2_t493_final_clean_candidate_2026-11-02.json`.
+- Next: T-494 mixed Product + Service + purchase-history integration regression.
+
+---
+
 ## Continuation session — T-492 approved vs unapproved clarification gating PASS_SCOPED (2026-11-01)
 
 - T-492 accepted two candidate-only synthetic cases, total **29/29 assertions**.
