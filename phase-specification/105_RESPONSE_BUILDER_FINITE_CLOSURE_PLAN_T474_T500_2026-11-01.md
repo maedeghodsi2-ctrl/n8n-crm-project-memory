@@ -1,3 +1,18 @@
+## FINAL PLAN RECONCILIATION — T-500 PASS_SCOPED / deterministic scope frozen (2026-11-02)
+
+- **T-495 complete:** seven regression cases / 119 of 119 assertions passed. No new accepted count.
+- **T-496/T-497 complete:** three D6 Context nodes integrated, static main read-back exact, 70 nodes, unchanged graph/settings, main inactive/unpublished.
+- **T-498 complete:** exact fixed-point serialized-size telemetry correction in Answer/Planning/Writer Context; eight unique mirror scenarios 149/149 pass.
+- **T-499 complete:** exact candidate Guard integrated to main after backup; all four Context/Guard nodes match clean candidate; only Response Guard changed relative to pre-T499 main snapshot; Guard remains terminal/disconnected.
+- **T-500 pass:** final synthetic execution 3802, 39/39, plus static main read-back. Post-parity regressions 3805 partial required Service, 18/18, and 3806 retrieval error vs no-match, 17/17, also passed. No main execution or external I/O.
+- Final main: 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished. Final candidate: a2b7cd37-f0b7-4fc0-8a80-f7da00413ad1, 10 nodes, inactive/unpublished. Final snapshots reside in backups/bale_crm_2_t500_final_main_2026-11-02.json and backups/bale_crm_2_t500_final_clean_candidate_2026-11-02.json.
+- The accepted deterministic baseline remains **44 groups / 542 assertions through T-494**. Rerun and final-conformance executions are deliberately excluded from accepted-count inflation.
+- **Decision:** deterministic Response Builder scope is complete and frozen. This is not production release approval: live provider/native Agent behavior, semantic relevance, caller/transport, tenant isolation/successful delivery persistence and R-278 additional-domain schema remain independent gates. No activation, publication, main execution, send/receive flow, CRM write, booking/action, extraction or Phase 2.
+
+The next step is to wait for the owner's separate instructions for the data-extraction/customer-state component. Do not open another synthetic test sequence or start that component without the owner’s scope.
+
+---
+
 ## Authoritative plan reconciliation — 2026-11-02 (T-499 complete; T-500 HOLD)
 
 - **T-495 COMPLETE:** seven pre-integration regression cases, 119/119 PASS; regression reruns do not increment accepted suite totals (44 groups / 542 assertions).
