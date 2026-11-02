@@ -1,13 +1,18 @@
+## Continuation session — T-495 through T-500 finite closure review (2026-11-02)
+
+- n8n access recovered; main and candidate read-back passed.
+- T-495 completed seven fixed regression cases with **119/119** (3747, 3758, 3761, 3762, 3772, 3774, 3775). These are regression reruns and do not change the accepted baseline of 44 groups / 542 assertions through T-494.
+- T-496 integrated only Build Answer Context, Build Response Planning Context and Build Response Writer Context into main. T-497 proved only these three nodes changed; node count 70, all graph connections/names and remaining nodes unchanged.
+- T-498 mirror matrix passed **187/187 across ten unique scenarios**: 3781 T-488 (20/20); 3782 T-486 D6 (21/21); 3783 T-487 Planning domain gate (16/16); 3784 T-493 greeting/open complaint (24/24); 3785 mixed Product/Service/history (21/21); 3787 partial Service (18/18); 3789 retrieval error vs no-match (17/17); 3791 unselected comparison negative (18/18); 3793 approved CRM ask-now (16/16); 3795 unapproved deferred question (16/16). Duplicate confirmations 3786, 3794, 3796, 3798, 3799 and 3801 are not double-counted.
+- Final T-500 check Execution **3801**, 21/21, and T-497 static read-back passed for the narrow integrated D6 Context slice. Main remains inactive/unpublished, 70 nodes, version **089514b7-43e2-47aa-b733-9556ce3d9303**; candidate remains inactive/unpublished, 10 nodes, version **9b631af4-df2c-41da-9648-2d4b8bcac4b2**.
+- Main/candidate Context nodes match exactly; telemetry convergence uses an iterative fixed-point loop. Main Guard (91,638 chars) lacks four T-493/T-495 protections present in candidate Guard (103,600 chars) and has no outgoing edge. T-496 excluded Guard/routing changes; full Response Builder closure therefore remains blocked and no release approval exists.
+- Excluded diagnostics: 3779 (earlier telemetry mismatch before convergence code), 3800 (stale T-494 verifier against a different fixture). Both excluded; they do not affect PASS totals.
+- Independent live gates D1/D2/D3–D5/D7/D8 and F6/R-276 remain partial; R-278 blocked; booking/action unauthorized. No main execution, live provider, external I/O, sender, CRM write or activation/publication. No Phase 2 or extraction/persistence work.
+- Snapshots: T-495 pass/final clean candidate; T-496 main pre/post integration; T-498 final clean candidate and T-498 pre-cleanup/debug backups.
+
+---
+
 ## Continuation session — T-495 pre-integration regression progress (2026-11-02)
-
-- T-495 remains IN PROGRESS; accepted baseline stays **44 groups / 542 assertions PASS_SCOPED**. Regression bundle does not add new test counts.
-- Confirmed final subcases: 3747 (mixed Product/Service/history 21/21); 3758 (partial required Service 18/18); 3761 (retrieval error vs no-match 17/17); 3762 (selected same-row comparison positive 13/13); 3772 (CRM-approved ambiguous Product ask-now 16/16); 3774 (unapproved deferred budget question 16/16).
-- T-495 found/fixed four concrete Guard defects: removed unsupported Service duration and covered parts when required Service source row was omitted; historical purchase quantity cannot be treated as current Inventory after retrieval error; CRM-approved product_selection ask-now with multiple candidates suppresses all candidate price/stock/evidence until customer chooses; deferred CRM fields without ask_now are removed from current covered/unresolved ledgers.
-- Case 4B (unselected-row comparison negative) Execution 3765 reached Guard and Guard correctly removed the unsupported comparative claim and unselected evidence; verifier then failed with `Invalid regular expression flags`. Verifier text was corrected but rerun remains unconfirmed.
-- Last confirmed candidate after 3774: **ef64bba0-8c11-40d2-a242-e3d5cf15ae49**, inactive/unpublished, 10 nodes. A subsequent Case 4B restage was attempted with a pre-restage snapshot, but read-back and history calls then failed internally; current live candidate stage is unverified.
-- Main was never targeted by T-495 changes or executed. Last recorded main version: **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes.
-- Detailed report: `phase-specification/106_T495_PRE_INTEGRATION_REGRESSION_PROGRESS_2026-11-02.md`. Next step is read-only n8n recovery, verify 4B stage/history, rerun if needed, then finish bundle and clean fixture/mock/strategy/writer.
-
 ---
 
 ## Continuation session — T-494 mixed Product + Service + purchase-history integration PASS (2026-11-02)
