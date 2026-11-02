@@ -4232,3 +4232,12 @@ Product Indexer review:
 - Added draft logical contract: phase-specification/107_PHASE1_FAST_CUSTOMER_STATE_EXTRACTION_CONTRACT_2026-11-02.md (commit b8fc2705b1436e1c0fd810917ecc83a2a51d15ca).
 - Work is now bounded: freeze logical fields/types → map existing Customer_State/CRM_Final columns → resolve duplicate precedence and trusted identity/config → synthetic extractor/merge/idempotency harness → isolated no-I/O candidate → separate approval for physical writes.
 - No new extraction tests are claimed as passing. Existing T-391/T-426 persistence/rollover harness results are reused as prior scoped contract evidence, not live write evidence.
+
+
+## 2026-11-02 — V2 schema and fixture reuse for Phase 1
+
+- Located and read Library workbook CRM_Test_Data_Pack_V2.xlsx (uploaded 2026-10-22). It contains 13 synthetic tabs, including V2_Customers, V2_Identity_Map, V2_Customer_State, V2_Conversation_Log, V2_Purchase_History and V2_Field_Crosswalk.
+- V2 schema reinforces the desired separation: Identity_Map resolves Business_ID + Channel + Channel_Account_ID + Platform_User_ID to Customer_ID; Conversation_Log records each message/response lifecycle; Customer_State is a compact customer snapshot with Recent_Turns(max_turns=5), Conversation_Summary and Memory_Summary.
+- The workbook also includes 18 synthetic V2_Adapter_Fixture_Pack cases, including cross-tenant same-platform-ID, incomplete exchange, five-turn history, Opt_Out, legacy sent without delivery receipt, duplicate-header fail-closed and missing-provenance cases. These are reusable fixture material, not accepted implementation passes.
+- Canonical reconciliation spec 109 created (64fbf6bc75e54eba229456e068028a3337c5b582); specs 107/108 linked/reconciled. No V2 workbook data was modified or copied to the live Google Sheet.
+- Current proposal trims Phase 1 state by moving Customer_Insights/Priority/Buying/Risk analytics to Phase 2 and using generic Domain_Interactions/Cases rather than automotive-specific columns. No physical columns or main workflow were changed.
