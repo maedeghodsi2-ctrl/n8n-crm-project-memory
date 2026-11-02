@@ -1,25 +1,18 @@
-## Authoritative next action — T-499 Guard parity decision (2026-11-02)
+## Immediate next action — finite Response Builder closure boundary reached (2026-11-02)
 
-T-495 is complete (7/7 regression cases, 119/119; no accepted-count increase). T-496/T-497 are complete for the three D6 Context projections. T-498 is complete for the post-fixed-point synthetic mirror matrix (8/8, 149/149).
-
-**Blocker discovered by final static comparison:** main Response Guard remains older than the tested candidate Guard. Main lacks candidate hardening for CRM-approved Product-selection clarification, suppression of unapproved deferred questions, open-complaint greeting/sales suppression, and partial required-Service claims without retained source. T-496 deliberately did not modify Guard. Main remains inactive/unpublished and Guard terminal/disconnected.
-
-Next action is to resolve/authorize a separate, narrowly scoped Guard parity integration, or explicitly accept that this candidate-only hardening remains outside main. Do not run T-500 as an integrated closure proof until this is resolved. Any future Guard integration must be backed up first and re-tested on the isolated synthetic candidate; do not execute main, activate/publish it, or connect send/receive paths.
-
-Historical accepted deterministic baseline remains **44 groups / 542 assertions PASS_SCOPED**; T-495/T-498 are regression reruns and do not increment this count.
+- T-495 regression bundle is **PASS_SCOPED, 119/119** across seven cases; no accepted-count change.
+- T-496 narrow D6 Context integration is **PASS_SCOPED**. Main `bale_crm 2` current draft version **089514b7-43e2-47aa-b733-9556ce3d9303**, inactive/unpublished, 70 nodes. Only Build Answer Context, Build Response Planning Context and Build Response Writer Context were changed.
+- T-497 static audit is **PASS_SCOPED**: three exact Context nodes match the isolated candidate; graph connections, node names and count remain unchanged. Main is not executed.
+- T-498 mirror regression is **PASS_SCOPED, 146/146** across eight cases (3786, 3787, 3789, 3791, 3794, 3796, 3798, 3799). Final confirmation 3801 passed 21/21 and is not double-counted. Candidate current version **9b631af4-df2c-41da-9648-2d4b8bcac4b2**, inactive/unpublished, 10 nodes.
+- T-499 count reconciliation is complete: accepted suite remains **44 groups / 542 assertions PASS_SCOPED** through T-494. T-495/T-498 reruns do not inflate totals.
+- T-500 final synthetic check 3801 passed 21/21; static main read-back confirms T-497. The finite horizon has been reached.
+- **Do not activate or publish main.** Full Response Builder closure is blocked: four T-495 Guard fixes are still candidate-only; main Guard lacks those markers and has no outgoing connection (Writer Agent is its only incoming source). T-496 explicitly excluded Guard/routing changes. Independent live-provider/native-caller release gates remain partial/blocked.
+- Next change requires explicit scope approval for a separate Guard integration/routing task, with a fresh main snapshot and candidate regression. Until then, stop creating further synthetic test IDs; no Phase 2, CRM persistence, extraction, Product Indexer or live send/receive work.
+- Current snapshots: `backups/bale_crm_2_t496_pre_integration_main_2026-11-02.json`, `backups/bale_crm_2_t496_post_integration_main_T497_readback_2026-11-02.json`, `backups/bale_crm_2_t498_final_clean_candidate_2026-11-02.json`.
 
 ---
 
-## Immediate next action — resume T-495 after MCP read-back outage (2026-11-02)
-
-- T-495 regression is **IN PROGRESS**; accepted baseline remains **44 groups / 542 assertions PASS_SCOPED**. Do not add a new group/count until the entire regression bundle is accepted.
-- Six final subcases confirmed: 3747 21/21; 3758 18/18; 3761 17/17; 3762 13/13; 3772 16/16; 3774 16/16.
-- Case 4B execution 3765 failed only in verifier parsing (`Invalid regular expression flags`) after Guard correctly removed unsupported unselected comparison evidence. Verifier regex was corrected; rerun is not confirmed.
-- Last confirmed candidate was version **ef64bba0-8c11-40d2-a242-e3d5cf15ae49**, inactive/unpublished, 10 nodes, after Case 5B Execution 3774. A Case 4B restage attempt followed, but n8n tool calls then returned internal errors. **Read live candidate and execution history before any mutation or execution.**
-- Continue with synthetic fixtures and mocked Agent outputs only. No live provider, external I/O, sender, CRM write or main execution. Main last recorded version **324105a6-55fb-40f4-a1ae-913474dedbbb**, inactive/unpublished, 70 nodes.
-- After Case 4B passes: rerun the remaining fixed critical regression coverage, inspect all node outputs/final Guard, restore fixture/Mock/Strategy/Writer to clean baseline, read back final candidate and ensure inactive/unpublished. Then update accepted matrix and checkpoint.
-- Detailed current evidence: `phase-specification/106_T495_PRE_INTEGRATION_REGRESSION_PROGRESS_2026-11-02.md`.
-
+## Immediate next action — T-495 full pre-integration deterministic regression bundle (2026-11-02)
 ---
 
 ## Immediate next action — T-495 full pre-integration deterministic regression bundle (2026-11-02)
