@@ -1,3 +1,11 @@
+## CURRENT NEXT ACTION — remove downstream five-turn caps in an isolated T-450 candidate (2026-11-03)
+
+1. Create T-450 by copying current Build Response Planning Context and Build Response Writer Context code into a synthetic no-I/O harness; never modify main yet.
+2. Derive the same validated recent window from customer.context.recent_turns.window_limit/window_reason/window_policy_warning; default 5, allow 10 only for reference_unresolved, allow 15 only for multi_hop_reference_chain, invalid/missing -> 5.
+3. Replace both recursive recent_turns.items compactor caps currently hard-coded at 5 with the validated window limit. Preserve original lengths, per-speaker truncation flags, provider IDs/acceptance refs, full-text retrieval refs and metadata. Retain budget telemetry and fail-closed behavior.
+4. Run 5/10/15/default/unauthorized and long-message cases through Planning Context AND Writer Context, then aggregate assertions. Only after pass should a main patch be considered.
+5. T-449 already shows 25/25 durable memory projection assertions across 5/10/15, explicit current-intent correction and optional insight absent. Next later gate: persisted extractor writes/reads and conflict/supersession correctness, but no Sheet changes yet.
+6. Do not modify main, Sheets, activate/publish, or send/receive real messages while tests continue.
 ## CURRENT NEXT ACTION — join T-446 pair qualification to T-447 Context Builder, then wait for Groq egress recovery (2026-11-03)
 
 1. Build a separate synthetic integration harness mapping T-446's strictly accepted/deduplicated/budgeted pairs into the current-source T-447 Builder input schema. Include wrong scope, duplicate conflict, accepted-but-undelivered and long relevant pairs. No external I/O.
