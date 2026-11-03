@@ -1,3 +1,14 @@
+# Latest capacity extension — context packing candidate v1.1 (2026-11-02)
+
+- No-I/O harness candidate v1.1 / execution 3877 passed **69/69 cases / 167 assertions**. See Spec 116.
+- Added deterministic customer-context packer: max 2,000 heuristic dynamic tokens; five most recent complete provider-accepted turns; Persian/Arabic digit normalization and query-relevant fact ranking; excludes raw CRM_Final, purchase and service event histories; fails closed for oversized current message/current request.
+- Live synthetic high-volume profile test execution 3882 succeeded with Groq GPT-OSS-120B: raw 801,525 serialized chars (1,000 facts, 100 prefs, 100 needs, 20 cases/questions/turns, 500 purchase events, 300 service events, 1,000 CRM log rows) → packed 3,460 chars / 1,602 estimated dynamic tokens. Five recent accepted turns and relevant vehicle facts/current request remained. Model returned valid structured JSON and a clarification update. Raw logs/history were not sent.
+- Eight-case Persian prompt regression execution 3883 failed before inference with HTTP 403 network-settings message. The probe has been restored to 8 synthetic cases, 18-second sequential batching, alternate Groq account credential, and remains inactive.
+- Effective organization limit observed: 8,000 TPM. Context window 131,072 and max completion 65,536 are separate. Groq prompt cache on GPT-OSS-120B may reduce exact static prefixes; cache hit is not guaranteed.
+- Main workflow inactive; 14 AI Agents / 15 Groq model nodes. Actual node path and provider usage must be measured before activation.
+
+---
+
 # Phase 1 extractor envelope validator — candidate v0.6 (2026-11-02)
 
 **Status:** PASS_CANDIDATE  
