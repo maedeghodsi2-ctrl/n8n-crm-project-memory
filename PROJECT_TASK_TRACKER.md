@@ -1,3 +1,14 @@
+## Phase 1 update — Persian prompt and deterministic ID closure work (2026-11-03)
+
+- P01–P08 behavior after purchase-vs-delivery rule: 8/8 PASS across 3861/3862.
+- Final prompt spot checks for Persian-language values and ID omission: P08/P02/P07 pass 3863–3865; full eight-case final regression remains open.
+- Candidate no-I/O v0.7 / execution 3866: **56/56 cases / 131/131 assertions PASS_CANDIDATE**, including deterministic runtime IDs and trusted supersedes validation.
+- Groq dedicated CRM Questions + Customer State credentials currently return organization_restricted; separate Groq account got through model node but hit 8K TPM 429 and intermittent 403. No production credential changes.
+- Persian prompt workflow restored to original inactive baseline; main workflow untouched/inactive/unpublished. No business-system or provider I/O.
+- Next action: resolve/approve Groq credential path, run final 8-case prompt regression, then continue isolated adapter/mapping/concurrency work.
+
+---
+
 ## Phase 1 update — candidate v0.6 PASS; Groq live prompt probe blocked (2026-11-02)
 
 - No-I/O contract harness bYak3Vn29dUg1oUA / execution 3838: **53/53 cases / 113/113 assertions PASS_CANDIDATE**. The model-owned delta boundary rejects model-supplied trusted identity/version/source-turn fields and untrusted source refs; source_verified requires an allowlisted authoritative source.
