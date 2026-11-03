@@ -69,3 +69,19 @@ No-I/O harness: `bYak3Vn29dUg1oUA`, execution **3866**.
 2. Reapply the purchase-vs-delivery, language-preservation and runtime-ID prompt rules to the isolated test workflow, then run the full eight-case regression under that final prompt version.
 3. Wire the tested deterministic ID injector into a production-shaped, still-isolated adapter only after confirming trusted current state is supplied to the validator. Keep main workflow untouched until explicit integration authorization.
 4. Finish physical mapping and persistence/concurrency design before any Sheet write. No activation/publication, real send/receive, Phase 2 or Phase 4.
+
+
+## Final strict-prompt regression completed — 2026-11-03
+
+The final prompt revision combines the three corrections: (1) purchase-report event separate from delivery case, (2) preserve the customer's source language for human-readable values, and (3) omit model-generated record IDs, leaving IDs to deterministic runtime code.
+
+- Execution **3867** passed P01–P04 (4/4): vehicle model/year and oil-guidance request; customer-reported purchase separated from open delivery case; complaint remains open; explicit response tone/length preferences.
+- Execution **3868** passed P05–P08 (4/4): all three request parts preserved; praise feedback; vehicle correction includes only trusted `supersedes_fact_id`; ambiguous reference produces a Persian clarification question.
+- All eight passed structured-output parse, root/delta contract, trusted source refs, no forbidden fields and expected behavior. Human-readable strings stayed Persian where generated; model-authored IDs were omitted. The deterministic v0.7 validator adds IDs.
+- These are synthetic Groq prompt-quality results executed with the separate `Groq account` credential. Do not attribute them to the dedicated `Groq - CRM Questions` credential, which earlier returned `organization_restricted`.
+- After testing, the Persian workflow was restored to baseline version **2ef6ceed-4837-44f4-820e-2f129e7c0609**, 6 nodes, 8 cases, dedicated credential `Groq - CRM Questions`, GPT-OSS-120B, maxTokens 1800, inactive/unpublished.
+- Candidate v0.7 remains version **675f5f01-1dd8-4110-b751-43c2eb43db28**, 2 nodes, inactive/unpublished, 56/56 cases / 131/131 assertions PASS_CANDIDATE (execution 3866).
+- Main `bale_crm 2` remains version **65ad1952-07cc-4bc5-8c46-d093f8be3237**, 70 nodes, inactive/unpublished, unchanged.
+
+### Status change
+The final strict prompt regression is now **CLOSED (8/8 synthetic cases)**. The dedicated credential's organization restriction, production-shaped runtime integration, physical mapping, and persistence/concurrency design remain OPEN. No Sheet/provider I/O, main workflow execution, activation/publication, Phase 2 or Phase 4.
