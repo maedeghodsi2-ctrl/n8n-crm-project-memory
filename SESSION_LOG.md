@@ -4352,3 +4352,13 @@ Product Indexer review:
 
 ---
 
+
+
+## Continuation session — Persian extraction prompt + runtime ID hardening (2026-11-03)
+
+- Re-tested isolated Persian prompt workflow z2N88ZLolDp9z5N9 after apparent network recovery. Dedicated Groq - CRM Questions credential returned 400 `organization_restricted` in 3845; Customer State credential did the same in 3846. Separate Groq account reached the Groq model node but Agent hit 429 at 8,000 TPM (6,627 used + 1,603 requested) in 3847. P01 inference later succeeded in 3849; 403s recurred intermittently (3850, 3856, 3859).
+- P01–P08 synthetic behavior passed after clarifying that an explicit customer-reported purchase must be a separate `domain_interactions` event from an open delivery issue. P02 initial behavioral miss 3851; prompt clarified and P02 passed 3860; regression batches 3861 (P01–P04) and 3862 (P05–P08) passed 8/8 total.
+- Added prompt spot-check instructions: preserve customer language in human-readable values, omit model-authored record IDs, and allow `supersedes_fact_id` only when copied from current state. P08 3863, P02 3864 and P07 3865 passed; full eight-case regression under this final prompt revision remains open.
+- Candidate no-I/O harness bYak3Vn29dUg1oUA advanced to v0.7. Deterministic runtime IDs, trusted current-state ID preservation, replay stability, and forged supersedes rejection added. Execution 3866 passed **56/56 cases / 131/131 assertions PASS_CANDIDATE**.
+- Persian probe was restored to its original baseline: original 8 synthetic cases, dedicated credential, GPT-OSS-120B/1,800 output cap, inactive. Verified main bale_crm 2 unchanged at version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished. No Sheets/CRM/Qdrant/provider I/O, no main execution or publish/activate.
+- Full details: Spec 116. Next: resolve dedicated Groq organization restriction or obtain explicit approval for alternate test credential; rerun final prompt under all eight cases; then continue isolated adapter/persistence design.
