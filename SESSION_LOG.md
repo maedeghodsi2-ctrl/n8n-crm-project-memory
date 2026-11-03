@@ -4475,3 +4475,10 @@ Product Indexer review:
 - Candidate fixture runner restored to default index0; candidate remains inactive/unpublished. Main bale_crm 2 unchanged (70 nodes, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, inactive/unpublished). No Sheet/API/Qdrant/provider I/O or real messaging.
 - Next: synthetic join test T-446 strict pair adapter output -> T-447 Context Builder input, before any main workflow integration.
 
+
+## T-449 durable-memory projection complete; T-450 downstream context cap discovered — 2026-11-03
+
+- Ran T-449 durable memory fixtures through T-447 current-source Context Builder: 5, 10 and 15 recent-pair windows retain customer-reported vehicle, repeated-service aggregate, 4 explicit preferences, purchase/service aggregates with provenance, active case and current request. Current explicit vehicle-change message remains distinct from old fact; missing optional Phase 2 insight does not block. Five cases, 25/25 PASS_CANDIDATE (3923, 3925/3987, 3926, 3927, 3928).
+- Read-only inspection of live main established that Build Response Planning Context and Build Response Writer Context both have another hard-coded 5-item recent_turns cap in their context-budget compactor. This means dynamic 10/15 from T-447 currently gets reduced downstream; T-450 is required.
+- Tried n8n MCP reads before T-450; MCP repeatedly returned UNAVAILABLE. No T-450 created, no downstream workflow modified, no main edits/execution, no Sheets/CRM/provider I/O.
+- Main remains inactive/unpublished, unchanged.
