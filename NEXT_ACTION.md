@@ -1725,3 +1725,10 @@ See phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md for the current goal
 4. Compress static prompts and preserve a stable cacheable prefix; keep variable customer data last. Treat prompt caching as a benefit, not guaranteed capacity.
 5. Re-run the eight-case Persian prompt suite sequentially only when network/VPN is stable; 3883 was blocked before inference and is not a quality result.
 6. Keep main workflow inactive/unpublished and do not write Google Sheets or send live messages during these tests.
+
+
+## Capacity coordinator follow-up — v1.3 reservation lifecycle (2026-11-03)
+
+- Candidate v1.3 / execution 3886: **76/76 cases / 181 assertions PASS_CANDIDATE**. In-flight reservations no longer expire at 60 seconds without usage reconciliation; after 120 seconds unresolved reservations are marked stale and block new calls pending recovery.
+- First v1.3 run 3885 failed due to a fixture that did not exceed the 6K target; the test fixture was corrected and final run 3886 passed.
+- Next: implement durable shared atomic ledger and recovery only after identifying a safe persistent coordination primitive. Then instrument all six core agents and test one synthetic call per agent sequentially. Do not execute main workflow.
