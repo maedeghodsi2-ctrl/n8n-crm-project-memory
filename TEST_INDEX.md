@@ -1572,3 +1572,11 @@ Evidence details and official goal/task counts: PROJECT_STATUS_RECONCILIATION_20
 - No-I/O harness bYak3Vn29dUg1oUA, candidate v1.2 / execution **3884: 74/74 cases, 177/177 assertions PASS_CANDIDATE**.
 - Added rolling 60s organization TPM reservation policy: 6K target under observed 8K limit, 1.25 input-estimate safety factor, max completion reservation, concurrent in-flight accounting, queued decision, actual provider usage reconciliation and fail-closed behavior when usage is missing.
 - This is a deterministic helper, not yet a shared/atomic live limiter. Do not treat it as production capacity enforcement. Main workflow remains inactive.
+
+
+## Groq admission candidate v1.3 — reservation lifecycle (2026-11-03)
+
+- Candidate v1.3 / execution **3886 PASS_CANDIDATE: 76/76 cases / 181 assertions**.
+- In-flight reservations remain counted until provider usage reconciliation; after 120 seconds unresolved reservations become stale and block further admissions. Only completed usage events are pruned by rolling 60-second window.
+- Execution 3885 was a fixture threshold failure; corrected fixture, no policy regression.
+- In-memory helper only; persistent/atomic multi-worker coordination is not yet implemented.
