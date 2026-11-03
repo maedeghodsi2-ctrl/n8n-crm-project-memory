@@ -4524,3 +4524,12 @@ Product Indexer review:
 - Main read-back remains bale_crm 2 version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, triggerCount=0. No main changes.
 - Next: reproduce the opt-out mapping and hard suppression in an isolated copy of the actual main path including final Guard/sender routing; integrate provider acceptance gate; resolve duplicate source columns and verify live read shape before any main patch.
 
+
+
+## 2026-11-03 — T-454 deterministic IF branch test
+
+- Read-only main graph inspection confirmed the actual response path: Build Response Writer Context → Response Writer Agent → Response Guard. The current main writer-context projection omits automation_state, and Response Guard source has no Opt_Out/opt_out/contact-preference enforcement. Main Build Customer Context still does not map explicit Opt_Out/Contact_Preference.
+- Extended inactive synthetic candidate grZVbshtRVbwmz89 with T-453 deterministic response gate and T-454 IF. True output routes to a no-I/O Writer Invocation Probe; false output bypasses the probe and routes to verifier. This is not the actual Writer Agent/Guard/sender.
+- Execution 4080 was expected RED (R05 4/5, missing branch gate result). After gate insertion, 4081 verified strategy gate 5/5. Explicit IF branch runs: 4085 R01 allowed branch 12/12, probe executed; 4086 R05 opt-out branch 6/6, probe node absent from runData; 4087 R04 accepted-pair branch 8/8, probe executed; 4088 final default R01 12/12. All synthetic no-I/O, no live provider.
+- Candidate final observed version 56325228-7944-4592-8d63-16cbfb5f4f83, 11 nodes, inactive; default selector restored to R01 (text-only unverified Recent_Turns). Main remained version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, 0 triggers.
+- No main edit/execution, no Sheet/CRM/Qdrant writes, no live send/receive. Next step is an isolated exact-main Writer Context + Response Guard harness with deterministic mock Writer and no sender I/O, then merge T-446 acceptance/dedup logic and test negative/positive cases.
