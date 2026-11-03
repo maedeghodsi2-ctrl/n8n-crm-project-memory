@@ -1,3 +1,14 @@
+## Phase 1 — Persian prompt regression and deterministic runtime IDs (2026-11-03)
+
+- P01–P08 behavior: 8/8 PASS after explicit purchase-vs-delivery rule (executions 3861, 3862).
+- Final prompt spot checks: P08 Persian question/no model ID (3863); P02 Persian case subject + customer-reported purchase/no IDs (3864); P07 correction + trusted supersedes ID/no generated fact ID (3865). Full 8-case pass under this final prompt revision remains pending.
+- No-I/O harness candidate v0.7 / execution **3866**: **56/56 cases / 131/131 assertions PASS_CANDIDATE**; deterministic IDs, replay stability, trusted-ID preservation and forged supersedes rejection.
+- Groq credential diagnosis: dedicated CRM Questions + Customer State return `400 organization_restricted`; separate Groq account reached Groq but hit 429 at 8,000 TPM (6,627 used + 1,603 requested), with intermittent 403. Distinguish separate causes; no broad claim of a single outage or token-only issue.
+- Persian probe restored to inactive baseline (8 cases, dedicated credential, 1,800 max output); no main workflow or business-system I/O.
+- See Spec 116. Do not combine candidate assertion counts with Response Builder accepted baseline 44 groups / 542 assertions through T-494.
+
+---
+
 ## Groq repeat connectivity check — execution 3843 (2026-11-02)
 
 - Inactive synthetic Persian probe was re-run after the owner asked for continued checks. Execution **3843** again returned HTTP **403** at the Groq Agent/model node. No model output, so no quality assertions could be scored.
