@@ -4446,3 +4446,10 @@ Product Indexer review:
 - Main remains 70 nodes, inactive/unpublished and unchanged. Test harnesses remain inactive; no Sheets/CRM/Qdrant/provider I/O, no real messaging, no activation/publication.
 - Remaining: strict provider-accepted recent-pair adapter, dynamic 5/10/15 window policy, selective older CRM retrieval, current-path model telemetry/benchmark, and physical persistence/concurrency gates. Full architecture: `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`.
 
+
+
+## Long-message context budget design refinement — 2026-11-03
+
+- Read-only review of exact current main Context Builder found historical pair excerpts bounded to 160 customer / 120 assistant characters, without visible per-side truncation flags/original length.
+- Added a design gate to Spec 117: token-weighted pair budgeting, provenance references, explicit clipping indicators, selective full-message retrieval, and no silent clipping of the current inbound message. No main changes.
+
