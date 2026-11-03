@@ -1,3 +1,28 @@
+## T-460 final Writer history-visibility contract suite — 2026-11-03
+
+- Candidate grZVbshtRVbwmz89, CRM T-452–T-460 Response Gate + Patched Main Context/Guard — Synthetic No I/O; 15 nodes; version ed061f90-5ec5-4734-95e9-362f903a7d7e; inactive; default R01.
+- Final R01–R11 suite: 87/87 assertions PASS_CANDIDATE.
+  - 4147 R01 normal source-shaped customer memory: 14/14.
+  - 4123 R02 open complaint/no-sales: 5/5.
+  - 4124 R03 current correction vs old fact provenance: 3/3.
+  - 4144 R04 accepted pair with unknown delivery + writer visibility contract: 11/11.
+  - 4139 R05 valid physical Opt_Out timestamp hard suppression: 9/9.
+  - 4145 R06 raw source preservation, scope/dedup, failed send, accepted-undelivered, writer visibility policy: 12/12.
+  - 4118 R07 cross-key provider/inbound/turn ID reuse: 8/8.
+  - 4117 R08 Opt_Out survives Planning context compaction: 6/6.
+  - 4146 R09 status normalization, delivered receipt visibility, missing acceptance evidence rejection, Writer policy: 9/9.
+  - 4133 R10 malformed nonempty Opt_Out fail-closed: 5/5.
+  - 4135 R11 explicit physical FALSE does not clear stale hard Opt_Out: 5/5.
+- T-460 Writer Context now includes root response_history_policy and marks it as a hard/protected budget path. Rule: only assistant_response_customer_visible=true is customer-visible; when visibility is unconfirmed/not_delivered, Writer must never state or imply that the customer received/saw/read/was previously told that assistant response; provider acceptance is not delivery proof.
+- R04 4144: accepted pair with delivery/read unknown is unconfirmed/customer_visible=false; explicit Writer policy appears in Writer Context.
+- R06 4145: exact dedup, conflicts, scope, missing IDs, failed send all correct; undelivered pair retained as not_delivered/customer_visible=false; unknown delivery pair is unconfirmed/false; Writer policy reached Writer Context.
+- R09 4146: send_status value with surrounding spaces/case variation normalized to accepted; missing accepted_at and acceptance source ref rejected; failed send rejected; delivered receipt sets confirmed_delivered/customer_visible=true; Writer policy reached Writer Context.
+- R10/R11 protect Opt_Out from malformed nonempty values and stale false clearing existing opt-out. Context budget R08 also keeps hard control.
+- Main Response Writer Agent systemMessage has not been changed. Only candidate Writer Context provides explicit response history visibility contract. Actual main workflow remains unchanged, inactive/unpublished.
+- Exact copied main Response Guard code equality remains verified. Candidate has no Send/HTTP/provider node; Writer Probe and Guard outcome probe are synthetic only. No external I/O, no live provider, no real LLM, no message sending, no Sheets/CRM/Qdrant writes.
+- Raw CSV/live Sheet duplicates still not verified; Gemini header list remains reconstructed.
+
+---
 ## T-458 complete isolated response-path hard-control suite — 2026-11-03
 
 - Candidate: grZVbshtRVbwmz89, CRM T-452–T-458 Response Gate + Patched Main Context/Guard — Synthetic No I/O; 15 nodes, inactive; latest version 5ea8daaa-8b51-4b7f-b2e7-c3d2e97291f2; default selector R01.
