@@ -39,7 +39,7 @@ Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`.
 
 The main context path already reads structured customer state including profile, facts, preferences, needs, pain points, complaints, current state, purchase history, service history, active cases, recent turns, conversation summary, memory summary, customer insights, open questions, priority/buying signals, risk flags and automation state.
 
-The current `Build Answer Context` implementation has deterministic character-based hard limits (17,000 chars for answer context, 12,000 for planning context and 12,000 for writer context), bounded fields and omission telemetry. It selects up to five latest turns. Several Agent templates further reduce recent history by role (two turns for Customer State, three for CRM Question Prioritizer). Role-specific projections are a good architectural direction; do not pass all customer fields to every Agent.
+The current main `Build Answer Context` has deterministic character-based hard limits (17,000 chars for answer context, 12,000 for planning context and 12,000 for writer context), bounded fields and omission telemetry. The source still caps five turns at two points; the isolated T-447 candidate proves a validated 5/10/15 policy and metadata-preserving pair projection but is not yet integrated into main. Several Agent templates further reduce recent history by role (two turns for Customer State, three for CRM Question Prioritizer). Role-specific projections are a good architectural direction; do not pass all customer fields to every Agent.
 
 **Important distinction:** these character caps are not provider token counts. They must be calibrated against actual prompt/completion usage, not treated as a reliable tokenizer.
 
@@ -84,6 +84,24 @@ The long-term state should preserve, where relevant:
 Do not store an inferred attribute as a confirmed fact. A newer explicit preference can supersede an older one without deleting its provenance. Current explicit intent must override stale conversation summaries. A live request should use memory only when relevant; absence of an optional insight is not a reason to block an answer.
 
 Phase 2 should later populate an optional analytics section under a versioned contract. Phase 1 may ignore missing analytics and should consume only insight fields relevant to the current request. Do not perform Phase 2 extraction or design the sheet schema around speculative future fields in this phase.
+
+## 6. Current-source Context Builder candidate — T-447 (2026-11-03)
+
+Synthetic workflow: `b9texs6ol4FFbeMb`, 4 nodes, manual-only, inactive, no credentials/external I/O. It contains the exact current main `Build Answer Context` source (21,019 chars) with a candidate patch at both previous five-turn caps:
+- The input projection selects 5 by default, 10 only when `window_policy.reason=reference_unresolved`, and 15 only when `window_policy.reason=multi_hop_reference_chain`; all other expansion requests fall back to five with an explicit warning.
+- The recursive `applyContextBudget` stage uses that same validated `windowLimit`, so it does not silently trim 10/15 back to five.
+- Prior-turn excerpts and source references are retained without reapplying the main 160/120 character clipping. Original lengths, customer/assistant truncation flags, full-text retrieval indicator, trusted source refs and provider-acceptance metadata are passed into the context output.
+- Missing `window_policy` is normalized to an empty object; the initial W04 execution 3906 exposed this runtime edge and W04 passed after fix in execution 3907.
+
+Results:
+- W01 window 10: execution 3903, 3/3 PASS_CANDIDATE.
+- W02 window 15: execution 3904, 3/3 PASS_CANDIDATE.
+- W03 unauthorized request falls back to 5: execution 3905, 2/2 PASS_CANDIDATE.
+- W04 default remains 5 when policy absent: execution 3907, 2/2 PASS_CANDIDATE.
+- W05 long prior messages preserve original lengths (950/720 chars), both truncation flags, trusted message/provider refs, full-text lookup flag, and no second silent clip: execution 3908, 6/6 PASS_CANDIDATE.
+- Aggregate: **5 scenarios / 16/16 assertions PASS_CANDIDATE**.
+
+This remains an isolated candidate. Main `bale_crm 2` was not changed or executed. T-447 does not replace T-446's pair-qualification responsibility; pair scope/acceptance must be validated before context mapping.
 
 ## 6. Context Builder and model routing policy
 
