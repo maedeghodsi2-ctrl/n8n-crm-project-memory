@@ -1,3 +1,11 @@
+## Follow-up — project and organization quota layers plus n8n Cloudflare 403 (2026-11-03)
+
+Groq's current docs describe both project-level configurable model rate caps and an organization-wide ceiling. Project custom limits can only be lower than organization limits. ITPM/OTPM, when enabled, are enforced at organization level only. A future admission ledger must identify both Groq organization_id and project_id behind each n8n credential, enforce project/model caps plus the shared organization cap, and never assume one API key equals one independent quota. Official docs: https://console.groq.com/docs/rate-limits and https://console.groq.com/docs/projects.
+
+**Credential verification is blocked at the network edge (2026-11-03):** unused credentials n2/n3/n4 and a previously working Groq account all returned HTTP 403 before inference. A no-auth GET from the n8n host to /openai/v1/models also returned Cloudflare 403, LAX, CF-Ray a54d0af388443050-LAX. Stop further credential probes until n8n's no-auth endpoint returns 401/2xx. This is not TPM usage evidence and does not prove those credentials are invalid. Full Phase 1 design and T-446 evidence are in phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md.
+
+---
+
 ## Superseding correction — organization-aware quota and response architecture (2026-11-03)
 
 This document's earlier **single 8,000 TPM organization-wide project assumption and global 6,000 TPM planning target are not universal defaults**. They describe one observed Groq organization/credential path only. Groq's current documentation says rate limits apply at the organization level; separate Groq organizations can therefore maintain separate buckets, while multiple API keys inside one organization share that organization's rate limit. Use organization-aware budgets after mapping each credential to its real Groq account/organization. See https://console.groq.com/docs/rate-limits and https://console.groq.com/docs/projects.
