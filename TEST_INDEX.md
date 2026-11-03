@@ -1780,3 +1780,8 @@ Evidence details and official goal/task counts: PROJECT_STATUS_RECONCILIATION_20
 - In-flight reservations remain counted until provider usage reconciliation; after 120 seconds unresolved reservations become stale and block further admissions. Only completed usage events are pruned by rolling 60-second window.
 - Execution 3885 was a fixture threshold failure; corrected fixture, no policy regression.
 - In-memory helper only; persistent/atomic multi-worker coordination is not yet implemented.
+
+
+## T-462 source configuration audit note
+
+Main Load Customer State is Google Sheets v4.7, filters by User_ID using the incoming item, and has returnFirstMatch=true. This is configuration-only evidence; no row data was read and duplicate-header return semantics remain unverified.
