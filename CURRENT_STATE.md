@@ -1,3 +1,13 @@
+## T-449 durable-memory projection and downstream context gate — 2026-11-03
+
+- T-449 workflow tHoQtL67MeOy5YMK (inactive, 4 nodes, no credentials/I/O) exercises vehicle, repeated-service pattern, explicit style/purchase preferences, order/service history and source references, active case, current-intent conflict, and missing optional Phase 2 insight.
+- Results: 5 cases / 25/25 PASS_CANDIDATE: M01 3923 (5-pair default) 6/6; M02 3987 (10 pairs) 6/6 (also earlier 3925 6/6); M03 3926 (15 pairs) 6/6; M04 3927 (current car-change request vs old customer-reported fact with provenance) 4/4; M05 3928 (optional insight absent) 3/3.
+- These are input projection tests only, not Sheet write/read, extractor correctness or persisted multi-turn update tests.
+- Additional read-only main review found two further hard-coded five-turn caps: Build Response Planning Context and Build Response Writer Context both recursively limit recent_turns.items to 5. T-447 therefore does not yet prove 10/15 pairs survive into Strategy and Writer.
+- Main remains version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, unmodified. n8n MCP then became unavailable; T-450 downstream test was not created or run.
+- Full details: phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md.
+
+---
 ## T-447 Context Builder dynamic window and long-message candidate — 2026-11-03
 
 - Created inactive synthetic candidate b9texs6ol4FFbeMb, 4 nodes, based on the exact current 21,019-char main Build Answer Context source.
