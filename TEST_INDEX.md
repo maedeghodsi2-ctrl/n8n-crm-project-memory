@@ -1,3 +1,11 @@
+## T-449 durable customer memory and T-450 downstream cap discovery — 2026-11-03
+
+- T-449 / tHoQtL67MeOy5YMK: 5 cases / **25/25 PASS_CANDIDATE**. M01 5 pairs 6/6 (3923); M02 10 pairs 6/6 (3987 and prior 3925); M03 15 pairs 6/6 (3926); M04 current explicit vehicle-change message stays distinct from old customer-reported fact and source provenance 4/4 (3927); M05 optional Phase 2 insight absent does not block core memory 3/3 (3928).
+- Test scope is context projection only; no persistence/extractor/Sheets integration proof.
+- New main-source read-only finding: Planning Context and Writer Context each re-limit recent_turns.items to 5 in their recursive context-budget function. T-447's window expansion therefore does not yet pass end-to-end to Strategy/Writer.
+- T-450 required: synthetic no-I/O copy of both downstream builders, validated dynamic cap and preservation of long-message metadata through both. n8n MCP was unavailable at start of T-450; not created/run. No main changes.
+
+---
 ## T-447 current-source Context Builder candidate — 2026-11-03
 
 - Workflow b9texs6ol4FFbeMb, exact main source copy (21,019 chars), inactive 4-node candidate.
