@@ -4464,3 +4464,14 @@ Product Indexer review:
 - Restored the temporary smoke workflow to its original 14 nodes, original six credentials, all six branches enabled, inactive; removed the temporary HTTP node; n2/n3/n4 no longer assigned.
 - Main bale_crm 2 remains unchanged, 70 nodes, inactive/unpublished. No Sheets/CRM/Qdrant I/O, real messaging, activation or publication.
 
+
+
+## T-447 current-source Context Builder candidate complete — 2026-11-03
+
+- Created inactive 4-node synthetic workflow b9texs6ol4FFbeMb, copied exact current main Build Answer Context source. Candidate policy: 5 default, 10 for unresolved reference, 15 for multi-hop chain, other requests fallback5 and warn. Both initial slice and recursive context-budget array limit use the same value.
+- Candidate carries provider-accepted turn identity, original customer/assistant lengths, per-speaker truncation flags, trusted source refs and requires_full_text_retrieval; does not re-clip the received excerpt to 160/120.
+- A missing window_policy initially raised TypeError in execution 3906; fixed with safe empty-object normalization, then default case passed 3907.
+- W01/W02/W03/W04/W05 results: executions 3903/3904/3905/3907/3908; 5 scenarios / 16 assertions PASS_CANDIDATE.
+- Candidate fixture runner restored to default index0; candidate remains inactive/unpublished. Main bale_crm 2 unchanged (70 nodes, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, inactive/unpublished). No Sheet/API/Qdrant/provider I/O or real messaging.
+- Next: synthetic join test T-446 strict pair adapter output -> T-447 Context Builder input, before any main workflow integration.
+
