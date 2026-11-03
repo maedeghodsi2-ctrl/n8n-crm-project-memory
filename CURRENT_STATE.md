@@ -1,3 +1,15 @@
+## Phase 1 architecture reconciliation — 2026-11-03
+
+- New read-only architecture checkpoint: `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`. It defines recent context (5 default / 10 dynamic / 15 exceptional), durable customer memory, selective old-history retrieval, future Phase 2 insight interface, role-specific projections, quota buckets by actual Groq organization, and acceptance gates before any Sheet or main-workflow integration.
+- Main `bale_crm 2` remains 70 nodes, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, inactive/unpublished and untouched.
+- T-444 = 22/22 and T-440 = 3/3 are useful synthetic evidence but use older copied Context Builder code; T-426 = 49/49 also uses stale recipient-delivery gating instead of newer provider-acceptance semantics. Rebase these before integration.
+- Main now has bounded character budgets but these are not token budgets. Instrument actual prompt/completion usage per invoked Agent before final limits and model selection.
+- Credential scan covered 87/93 workflows: `grok n1` is used in Phase 2; `grok n2`–`grok n14` were not seen in accessible workflows but are not fully cleared because six workflows are unavailable to MCP. Do not assign them until verified.
+- Groq TPM is organization-level, not per key. Separate Groq organizations/accounts have independent buckets; same-org keys share quota. Replace the earlier global 6K/8K helper assumption with org-aware reservations only after account mapping.
+- No Agents/models/credentials changed; no main executions, Sheet/CRM/Qdrant I/O, messaging, activation or publication.
+
+---
+
 ## Correction — eight-case prompt regression execution 3883 (2026-11-02)
 
 - The throttled eight-case Persian prompt test execution **3883** has now completed with **ERROR before inference**. The first Groq Agent/model request returned HTTP 403 `Access denied. Please check your network settings.`; no case output or prompt-quality assertions were generated. This is an access/network failure, not an LLM behavior failure and not a 429 token-limit event.
