@@ -4927,3 +4927,11 @@ T-224 generalized Planner request ownership and role classification across a new
 - Isolated no-I/O harness bYak3Vn29dUg1oUA advanced to candidate v1.2; execution **3884 PASS_CANDIDATE: 74/74 cases / 177 assertions**. It includes 60-second org TPM reservations, 6K planning target under observed 8K cap, 1.25 estimate safety margin, max-completion reservation, in-flight reservation accounting, queueing and provider-usage reconciliation.
 - The coordinator is currently a deterministic helper/test inside the synthetic harness, not an atomic shared live limiter. Cross-worker persistence/locking and provider usage instrumentation across all main agents remain open.
 - Main bale_crm 2 remains inactive/unmodified; probe workflows remain inactive. No Sheet writes, live provider messaging, activation or publication.
+
+
+## Reservation lifecycle hardening — candidate v1.3 / execution 3886
+
+- Candidate v1.3 fixes reservation expiry: in-flight reservations remain counted until actual usage reconciliation; older than 120 seconds becomes stale-unreconciled and blocks new calls fail-closed.
+- Execution 3885 found a test-fixture boundary error; fixture corrected. Final execution **3886: 76/76 cases / 181 assertions PASS_CANDIDATE**.
+- Completed usage events still use a rolling 60-second window. This is an in-memory deterministic helper only, not a persistent atomic shared limiter.
+- Main workflow remains inactive/unmodified; no Sheets writes or live messaging.
