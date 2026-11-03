@@ -4437,3 +4437,12 @@ Product Indexer review:
 - Corrected capacity assumption against current Groq docs: TPM is organization-level; separate accounts/organizations have separate buckets, same-org keys share. Do not impose one global 8K budget. Capture per-org limits and response headers.
 - Created architecture specification `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`; no workflow/model/credential changes, no Google Sheets changes, no live I/O, no main workflow execution, no activation/publication.
 
+
+
+## Current-source Context Builder and provider-acceptance regression — 2026-11-03
+
+- T-444 test workflow updated to use the exact current `Build Answer Context` source from inactive main `bale_crm 2`. The node expects one inbound item per execution, so five synthetic cases were run individually. Final aggregate: executions 3888–3893, 5 cases / 22/22 assertions PASS. F4 assertion was corrected to treat an absent non-requested domain as correctly excluded; main code was not defective.
+- T-426 memory rollover contract updated: successful provider acceptance (provider message ID, accepted timestamp, trusted source reference) qualifies a Recent_Turns pair; recipient delivery/read remain separate metadata. Failed acceptance does not commit. Execution 3895: 9 cases / 51/51 assertions PASS.
+- Main remains 70 nodes, inactive/unpublished and unchanged. Test harnesses remain inactive; no Sheets/CRM/Qdrant/provider I/O, no real messaging, no activation/publication.
+- Remaining: strict provider-accepted recent-pair adapter, dynamic 5/10/15 window policy, selective older CRM retrieval, current-path model telemetry/benchmark, and physical persistence/concurrency gates. Full architecture: `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`.
+
