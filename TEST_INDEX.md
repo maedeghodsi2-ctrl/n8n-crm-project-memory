@@ -1,3 +1,10 @@
+## Long-message context risk identified — 2026-11-03
+
+- Current main source limits historical turn text to 160 customer / 120 assistant characters, without explicit per-side original-length/truncation metadata.
+- Add synthetic tests before main integration for token-weighted pair sizing, truncation flags, source references and retrieval of full text when relevant. This is an open gate, not an accepted defect fix.
+
+---
+
 ## Current-source context and provider-acceptance update — 2026-11-03
 
 - T-444 / `q1wzF45Iqcs76wOU`: current main `Build Answer Context` source copied exactly; five one-case executions 3888–3893 yield **5 cases / 22/22 PASS**. F4 assertions now accept absent unrequested domain branches or empty arrays. No external I/O.
