@@ -1,3 +1,12 @@
+## T-453 Opt_Out timestamp hard-control regression — 2026-11-03
+
+- Same inactive candidate: grZVbshtRVbwmz89, renamed CRM T-452/T-453 Customer_State to Strategy and Writer — Synthetic No I/O; 8 nodes; current version 6cf3bbfd-23e0-46cd-a5cd-6f3edf486458.
+- R05 RED Execution 4075 = **0/4 PASS** (expected test failure): explicit Opt_Out timestamp was ignored, did not override Automation_State.opt_out=false, was not present in Writer, and Strategy allowed response.
+- R05 GREEN Execution 4076 = **4/4 PASS_CANDIDATE**: BE timestamp overrides stale JSON false; opt_out=true, opt_out_at, source are preserved into Writer; Strategy emits suppressed / response_allowed=false / suppress_response=true / no offer / no sales.
+- T-453 regression: Execution 4077 source-shaped R01 = 10/10; 4078 scoped provider accepted R04 = 6/6; 4079 final default R01 = 10/10. The R04 pair retains acceptance proof; delivery/read remain unknown.
+- The harness does not include actual main Writer Agent, Response Guard or send node. The strategy suppression is therefore only candidate evidence, not proof that main will block an outbound message. Main has no current Opt_Out mapping/enforcement and stays untouched/inactive.
+- Previous T-452 RED/green evidence and Customer_State header reconciliation remain below.
+
 ## T-452 canonical source-shape to Strategy/Writer integration candidate — 2026-11-03
 
 - Candidate: grZVbshtRVbwmz89 — CRM T-452 Canonical Customer_State to Strategy and Writer — Synthetic No I/O (8 nodes, inactive).
