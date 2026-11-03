@@ -4586,3 +4586,15 @@ Product Indexer review:
 - Main bale_crm 2 unchanged at version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive, 0 triggers. No main edit/execute/publish/activate; no live Sheet/CRM/Qdrant writes, actual LLM or sender.
 - Remaining main integration gate: add the explicit visibility rule to the actual main Response Writer Agent systemMessage during a reviewed main patch and test the no-send path; verify raw CSV/Sheet duplicate-header behavior first. Accepted-but-undelivered assistant text currently retained but visibility=false; the live Writer must obey the policy or production should omit that text.
 
+
+
+## 2026-11-03 — T-461 Writer-stage context budget and visibility contract regression
+
+- Added R12_WRITER_POLICY_SURVIVES_WRITER_COMPACTION. Initial attempt with writer max 6,000 failed closed at 7,032>6,000; this was the intended fail-closed budget protection and not treated as pass. Restored normal max to 12,000 and changed R12 fixture to a 6,000-char optional customer profile.
+- Final R12 Execution 4153: Planning serialized_chars 11,334/12,000 without compaction; Writer-stage compaction triggered and removed customer.context.metadata, customer.metadata and customer.context.profile; Writer output 6,929/12,000, root response_history_policy and visibility path remained; normal Gate allowed and copied Guard passed; **6/6 PASS_CANDIDATE**.
+- Restored R01 default and 12,000 writer budget. Final R01 Execution 4154: **14/14 PASS_CANDIDATE**, writer output 6,920/12,000, policy present, gate allowed, copied main Guard passed.
+- Final T-461 R01–R12 matrix: **93/93 PASS_CANDIDATE**. R01 4154 14/14; R02 4123 5/5; R03 4124 3/3; R04 4144 11/11; R05 4139 9/9; R06 4145 12/12; R07 4118 8/8; R08 4117 6/6; R09 4146 9/9; R10 4133 5/5; R11 4135 5/5; R12 4153 6/6.
+- Final candidate read-back version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9, 15 nodes, inactive, R01 default, writer budget 12,000, no send/HTTP/provider nodes. Exact copied current Response Guard still matches main.
+- Main bale_crm 2 remains unchanged version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, zero triggers. No main edit/execution, no live Sheet/CRM/Qdrant I/O, no LLM or sender calls, no test messages.
+- Remaining next gate: raw live Sheet read-shape/duplicate-column proof, then reviewed main patch of Builder/Adapter/Planning/Writer/Strategy/gate and the actual main Writer Agent systemMessage visibility rule. Keep main inactive; no Phase 2.
+
