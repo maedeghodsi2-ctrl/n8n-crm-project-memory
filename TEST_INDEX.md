@@ -1,3 +1,13 @@
+## Phase 1 capacity/input-envelope checkpoint (2026-11-02)
+
+- Candidate v1.1 / execution 3877: **69/69 cases / 167 assertions PASS_CANDIDATE**, including context packing.
+- Live synthetic high-volume profile test / execution 3882: 1,000 facts + 500 purchases + 300 services + 1,000 CRM log rows, etc.; raw 801,525 chars → packed 3,460 chars / 1,602 estimated dynamic tokens; five recent accepted turns; model returned a valid request clarification update.
+- Eight-case prompt regression execution 3883 failed before inference with HTTP 403; no quality result. Probe remains inactive; restored to eight cases, 18-second sequential batching, alternate Groq account credential.
+- Observed org limit: 8,000 TPM; a prior 429 showed 6,627 used + 1,603 requested. GPT-OSS context 131,072 does not override TPM. Prompt caching can reduce exact shared prefixes, but is not guaranteed.
+- Do not merge synthetic candidate assertions with accepted Response Builder baseline. See Spec 116.
+
+---
+
 ## Phase 1 capacity/context packing — candidate v1.1 and large-state Groq test (2026-11-02)
 
 - No-I/O context packer: candidate v1.1 / execution 3877 passed 69/69 cases / 167 assertions. It enforces max 2,000 estimated dynamic tokens, five latest provider-accepted pairs, filters stale facts/closed cases, prioritizes query-relevant facts (Persian/Arabic digit normalization), excludes raw CRM/purchase/service histories, and fails closed for oversized current messages/requests.
