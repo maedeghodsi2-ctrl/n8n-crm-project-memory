@@ -1,3 +1,16 @@
+## T-447 current-source Context Builder candidate — 2026-11-03
+
+- Workflow b9texs6ol4FFbeMb, exact main source copy (21,019 chars), inactive 4-node candidate.
+- W01 10 turns: execution 3903, 3/3 PASS_CANDIDATE.
+- W02 15 turns: execution 3904, 3/3 PASS_CANDIDATE.
+- W03 unauthorized expansion fallback5 + diagnostic: execution 3905, 2/2 PASS_CANDIDATE.
+- W04 default5 with absent policy: execution 3907, 2/2 PASS_CANDIDATE. Execution 3906 initially exposed undefined policy access; fixed with safe normalization.
+- W05 long text metadata: execution 3908, 6/6 PASS_CANDIDATE. Original lengths 950/720, both truncation flags, source refs, lookup flag retained, no secondary silent clipping.
+- Aggregate T-447: 5/5 scenarios, 16/16 assertions PASS_CANDIDATE.
+- No main workflow edits/execution, Sheets or external I/O. Next: join T-446 adapter output to T-447 Builder in another synthetic no-I/O harness before proposing main integration.
+
+---
+
 ## T-446 provider-accepted context adapter and Groq egress diagnostic — 2026-11-03
 
 - T-446 / PYtUi2PulK0rvb0P, execution 3896: **18/18 cases, 65/65 assertions PASS_CANDIDATE**. Validates scope, provider acceptance metadata, delivery/read independence, rejection of failed/unknown/ambiguous/legacy/incomplete/cross-scope pairs, exact retry deduplication, duplicate conflict rejection, policy-gated 5/10/15 windows, long-turn token-weighted budget with original lengths/truncation flags/source refs and retrieval indicator, and oversized current inbound fail-closed.
