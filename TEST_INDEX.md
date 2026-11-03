@@ -1,3 +1,13 @@
+## Current-source context and provider-acceptance update — 2026-11-03
+
+- T-444 / `q1wzF45Iqcs76wOU`: current main `Build Answer Context` source copied exactly; five one-case executions 3888–3893 yield **5 cases / 22/22 PASS**. F4 assertions now accept absent unrequested domain branches or empty arrays. No external I/O.
+- T-426 / `cMPJFL6dRGWSrtmq`: provider acceptance (provider_message_id + accepted_at + trusted source_ref) gates turn rollover; recipient delivery/read remain separate; failed acceptance does not roll state. Execution 3895: **9 cases / 51/51 PASS**.
+- T-440 remains an older copied-source test; use T-444 for current-source recent-five evidence.
+- These results do not prove physical Sheet mapping, persistence concurrency or main integration. See Spec 117.
+- Do not merge these tests into the Response Builder accepted baseline of 44 groups / 542 assertions through T-494.
+
+---
+
 ## Phase 1 context/memory architecture reconciliation — 2026-11-03
 
 - T-444 execution 3531: **22/22 PASS** (5 cases), but its Context Builder copy predates the current main node; regression source must be refreshed.
