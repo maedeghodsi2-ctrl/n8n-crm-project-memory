@@ -1,3 +1,13 @@
+## Phase 1 capacity/context packing — candidate v1.1 and large-state Groq test (2026-11-02)
+
+- No-I/O context packer: candidate v1.1 / execution 3877 passed 69/69 cases / 167 assertions. It enforces max 2,000 estimated dynamic tokens, five latest provider-accepted pairs, filters stale facts/closed cases, prioritizes query-relevant facts (Persian/Arabic digit normalization), excludes raw CRM/purchase/service histories, and fails closed for oversized current messages/requests.
+- Real Groq synthetic high-volume test: 1,000 facts, 100 preferences, 100 needs, 20 cases, 20 questions, 20 Recent_Turns, 500 purchase events, 300 service events, 1,000 CRM log events → packed to 3,460 chars / 1,602 estimated dynamic tokens; retained five recent pairs. Model returned valid structured JSON and clarification. See Spec 116.
+- Observed org TPM: 8,000; run 3847 reported 6,627 used + 1,603 requested = 8,230. GPT-OSS-120B context=131,072 and max completion=65,536, separate from TPM.
+- Main workflow inactive: 14 AI Agents / 15 model nodes. Six core system prompts ~37,490 chars; actual executed path must be traced before activation. Prompt caching is supported; exact cached prefixes can reduce rate-limit usage.
+- Eight-case throttled Persian run execution 3883 is pending final inspection; batch size 1, 18-sec spacing. Do not claim full eight-case PASS until inspected.
+
+---
+
 ## Phase 1 — final Persian prompt regression (2026-11-03)
 
 - Final strict-prompt regression **8/8 PASS**: execution 3867 P01–P04 (4/4), execution 3868 P05–P08 (4/4).
