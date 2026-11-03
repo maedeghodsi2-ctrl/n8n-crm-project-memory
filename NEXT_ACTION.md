@@ -1709,3 +1709,19 @@ Continue only with read-only audits or already isolated synthetic Guard work; do
 
 ## Traceability reference (2026-10-21)
 See phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md for the current goal-to-evidence map, scoped test outcomes and dependency-ordered remaining work.
+
+
+## NEXT ACTION — wire measured usage and shared Groq budget safely (2026-11-03)
+
+### Latest evidence
+- Large-state Groq execution 3882: exact provider usage **2,248 prompt / 780 completion / 3,028 total**; cached-token detail absent. Preflight estimate 1,810 undercounted actual prompt by 438.
+- Candidate v1.2 / execution 3884: **74/74 cases / 177 assertions PASS_CANDIDATE**. Rolling 60s reservation helper uses a 6K planning target under observed 8K TPM, 1.25 input estimate safety margin and max-output reservation; counts in-flight requests; reconciles actual usage and fails closed if usage is missing.
+- This helper is not yet a live shared/atomic limiter. No cross-worker coordination or provider-header integration exists yet.
+
+### Next steps (in order)
+1. Inspect whether the Groq LangChain node exposes full usage and rate-limit headers on every Agent run; preserve prompt_tokens, completion_tokens, total_tokens, cached-token details, retry-after, and x-ratelimit-* fields per model call. Execution 3882 proves usage can be read from n8n execution data, but does not yet prove all agent paths expose it consistently.
+2. Measure actual invocation paths and token usage for each of the six core Response Builder agents using isolated synthetic tests, one call at a time. Do not run a multi-agent fanout against the 8K TPM organization limit.
+3. Build a shared/atomic organization budget ledger only after selecting an appropriate persistent coordination primitive available in the project. Include leases/recovery for interrupted executions, idempotent reservation IDs, 429 retry-after, and a rolling 60-second window.
+4. Compress static prompts and preserve a stable cacheable prefix; keep variable customer data last. Treat prompt caching as a benefit, not guaranteed capacity.
+5. Re-run the eight-case Persian prompt suite sequentially only when network/VPN is stable; 3883 was blocked before inference and is not a quality result.
+6. Keep main workflow inactive/unpublished and do not write Google Sheets or send live messages during these tests.
