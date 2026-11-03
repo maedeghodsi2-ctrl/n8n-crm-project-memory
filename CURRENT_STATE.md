@@ -1,3 +1,31 @@
+## T-460 Writer history-visibility contract and final R01–R11 isolated suite — 2026-11-03
+
+- Final candidate: CRM T-452–T-460 Response Gate + Patched Main Context/Guard — Synthetic No I/O; workflow ID grZVbshtRVbwmz89; version ed061f90-5ec5-4734-95e9-362f903a7d7e; 15 nodes; active=false, activeVersionId=null; default R01. No Send/HTTP/provider node exists.
+- Main bale_crm 2 remains unchanged: ID 5JoiNHqrA5YFLnYS, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, active=false, activeVersionId=null, triggerCount=0.
+- The candidate includes a patched copy of the current main Build Customer Context; preserves raw Recent_Turns privately before projecting compact turns; maps Opt_Out timestamp to automation_state hard control; adapter consumes only builder sidecar; Planning and Writer context keep automation_state non-optional; strategy and deterministic pre-writer IF enforce suppression; false branch bypasses synthetic Writer Probe and copied Response Guard.
+- T-460 addition: Build Response Writer Context now carries a root-level, budget-protected response_history_policy. It explicitly tells the eventual Writer that assistant_response is customer-visible only when assistant_response_customer_visible is exactly true; unconfirmed/not_delivered history must never be described as received, seen, read, told, or previously informed; Provider acceptance is not delivery proof. This is currently candidate context contract only; live main Response Writer Agent systemMessage was NOT changed.
+- Each normalized prior pair carries assistant_response_visibility and assistant_response_customer_visible:
+  - delivered/read receipt => confirmed_delivered / true
+  - accepted but delivery unknown => unconfirmed / false
+  - delivery failed => not_delivered / false
+  The assistant response text is still retained alongside the visibility flag; production Writer must follow the new root-level contract.
+- Final R01–R11 matrix = 87/87 PASS_CANDIDATE assertions:
+  - R01 normal/customer memory + source-shaped six text-only turns: Execution 4147, 14/14. Canonical purchase_count=3 and service_count=3 reach Writer; six unverified turns excluded; normal gate allowed; copied Guard passed.
+  - R02 open complaint: Execution 4123, 5/5. Complaint objective resolves issue; no sales intensity and no offer; response remains allowed; Guard passed.
+  - R03 current vehicle correction: Execution 4124, 3/3. Current user correction remains separate from old customer-reported Peugeot 206 fact and provenance.
+  - R04 valid scoped provider-accepted pair: Execution 4144, 11/11. Pair and acceptance evidence preserved; delivery/read unknown => unconfirmed/false; Writer policy present; gate allowed; Guard passed.
+  - R05 physical Opt_Out timestamp: Execution 4139, 9/9. Main-context copy maps timestamp; Strategy suppresses before gate; offer/sales disabled; Writer Probe and Guard bypassed.
+  - R06 source preservation + scope/dedup/failure/undelivered: Execution 4145, 12/12. Ten source items preserved through Builder; one exact replay deduplicated; two same-key conflicting records removed; wrong business/customer, missing inbound/provider ID and failed send rejected; accepted-but-undelivered item is delivery=failed/read=unknown, visibility=not_delivered/customer_visible=false; unknown delivery pair is unconfirmed/false; Writer policy present.
+  - R07 cross-key identifier reuse: Execution 4118, 8/8. All pairs involved in provider ID, inbound ID or turn ID reuse across pair keys rejected (six rejected); only independent safe pair remains; Guard passed.
+  - R08 context-budget pressure with Opt_Out: Execution 4117, 6/6. Planning compaction removed optional profile/metadata, but automation_state.opt_out and timestamp survived through Writer; Strategy stayed suppressed; gate blocked; Writer and Guard bypassed.
+  - R09 accepted status normalization, delivered receipt visibility and missing acceptance evidence: Execution 4146, 9/9. Accepted case/whitespace variant normalized; missing time/source ref and failed send rejected; delivered receipt makes response visible=true; Writer policy present.
+  - R10 malformed nonempty Opt_Out: Execution 4133, 5/5. Fail-closed, raw value/warning retained, no invented timestamp; Strategy/Gate block and Writer/Guard bypass.
+  - R11 explicit physical FALSE with stale hard opt-out: Execution 4135, 5/5. Existing opt_out=true remains true; Strategy/Gate block and Writer/Guard bypass.
+- Exact copied Response Guard code remains byte-for-byte equal to current main Response Guard. The Writer invocation and guard-outcome probes produce synthetic data only; no real LLM, sender or provider executes.
+- Main Response Writer Agent systemMessage still has no explicit visibility instruction. The new policy is carried in candidate Writer Context only. Before main integration, update the actual main Writer Agent systemMessage in a reviewed main patch or prove an equivalent supported contract.
+- Source-data limitation remains: the 58-column Customer_State / 49-column CRM_Final list is a Gemini/owner reconstruction; supplied workspace search found no raw CSV bytes. Duplicate live values and actual Google Sheets duplicate-header return behavior remain unverified. The provided Customer_State header list contains no flat Purchase_Count/Service_Count; counts are read from nested M/N JSON. Reported Opt_Out BE timestamp is also awaiting raw/live value verification.
+- Candidate-only proof. T-460 does not mean main is wired. Do not activate or publish main; do not start Phase 2. No live Sheets/CRM/Qdrant writes, live LLM, send or receive occurred.
+
 ## T-458 source-preserving Customer_State adapter, Opt_Out hard gate, and copied-main Guard — 2026-11-03
 
 - Candidate workflow: CRM T-452–T-458 Response Gate + Patched Main Context/Guard — Synthetic No I/O; ID grZVbshtRVbwmz89; 15 nodes; latest version 5ea8daaa-8b51-4b7f-b2e7-c3d2e97291f2; active=false, activeVersionId=null; default synthetic case R01. No send/HTTP/provider node exists in this candidate.
