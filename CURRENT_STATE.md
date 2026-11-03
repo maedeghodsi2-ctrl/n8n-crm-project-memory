@@ -1,3 +1,15 @@
+## Phase 1 current checkpoint — Persian prompt and ID contract (2026-11-03)
+
+- Synthetic Persian behavior: P01–P08 all passed after adding explicit purchase-vs-delivery handling (runs 3861/3862; 8/8). Final prompt hardening for Persian-language values and runtime-owned IDs was spot-checked on P02/P07/P08 (3863–3865); full 8-case regression under that final prompt remains open.
+- Initial P02 miss fixed: purchase reported by customer is recorded separately from open delivery case; it is not source-verified or completed without authoritative evidence.
+- No-I/O extractor/merge candidate v0.7 / execution 3866 passed **56/56 cases / 131/131 assertions PASS_CANDIDATE**. Runtime deterministic IDs replace model IDs; existing IDs are preserved only in trusted state matches; forged supersedes_fact_id is rejected.
+- Groq diagnostics are mixed: dedicated CRM Questions and Customer State credentials return `400 organization_restricted`; separate Groq account's model node reached Groq, but Agent hit 429 at 8,000 TPM (6,627 used + 1,603 requested). Isolated P01 passed via that separate key, while other runs intermittently received 403. Do not classify this as a single token-limit or single network cause.
+- Persian probe was restored to baseline: 8 synthetic cases, dedicated credential, GPT-OSS-120B, maxTokens 1800, inactive. Main `bale_crm 2` remains unchanged, inactive/unpublished. No Sheet or provider I/O.
+- Full details and exact execution IDs: `phase-specification/116_PHASE1_PERSIAN_PROMPT_AND_RUNTIME_ID_HARDENING_2026-11-03.md`.
+- Phase 1 only; no production integration, physical writes, activation/publication, Phase 2 or Phase 4.
+
+---
+
 ## Repeat Groq connectivity check — execution 3843 (2026-11-02)
 
 - User asked to continue checking from n8n while treating the issue as a potentially temporary VPN/network interruption.
