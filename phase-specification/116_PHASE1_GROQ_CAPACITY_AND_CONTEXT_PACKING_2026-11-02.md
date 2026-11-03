@@ -160,3 +160,12 @@ No Sheets writes, main workflow execution, activation/publication, live customer
 - Execution **3884 PASS_CANDIDATE: 74/74 cases / 177/177 assertions**. Includes reservation headroom, concurrent in-flight reservation, actual usage reconciliation/cached-token handling, missing-usage fail-closed, and oversized single-call rejection.
 - This is a tested deterministic policy helper only. It is **not yet a shared/atomic live rate limiter**: persistence, cross-worker locking, reservation expiry/recovery, real rate-limit headers, provider 429 retry-after handling, and exact usage capture across all Response Builder agents remain open.
 - Main workflow bale_crm 2 remains inactive/unmodified. Persian prompt workflow remains inactive. No Sheets writes, live messaging, publication or activation.
+
+
+## Reservation lifecycle hardening — candidate v1.3 / execution 3886
+
+- Review of the v1.2 budget helper found an unsafe edge case: pending reservations were being pruned after 60 seconds even if provider usage had not been reconciled. A slow or interrupted request could therefore be undercounted.
+- Candidate v1.3 keeps in-flight reservations until explicit provider-usage reconciliation. If a reservation remains unresolved for more than 120 seconds, it is marked stale and new reservations fail closed for manual recovery. Rolling 60-second pruning applies only to completed usage events.
+- First test run 3885 exposed an incorrect fixture threshold (the fixture did not actually exceed the 6K target); the fixture was corrected, not the policy.
+- Final execution **3886 PASS_CANDIDATE: 76/76 cases / 181/181 assertions**.
+- This remains a deterministic in-memory helper. Durable shared ledger, atomic locking, crash-safe lease recovery, and live integration remain unimplemented.
