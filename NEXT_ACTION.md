@@ -1,3 +1,13 @@
+## CURRENT NEXT ACTION — resolve Groq egress 403, then validate spare accounts and integrate T-446 (2026-11-03)
+
+1. Resolve n8n outbound access to https://api.groq.com/openai/v1/models. Current no-auth GET returns Cloudflare 403 from LAX (cf-ray: a54d0af388443050-LAX). Do not spend more model calls or rotate keys until this no-auth endpoint returns 401/2xx.
+2. Compare the same no-auth endpoint from user's local network and n8n. If local is 401/2xx but n8n remains 403, investigate n8n egress IP/routing/proxy or ask Groq/Cloudflare support to trace the CF-Ray. Never paste API keys into chat.
+3. After reachability recovers, probe grok n2–grok n14 sequentially with one tiny synthetic request per credential; record model, status, prompt/completion usage, rate-limit headers, Groq Organization_ID and Project_ID. Only then allocate separate keys to relevant Agent model nodes.
+4. Test GPT-OSS-20B vs 120B role-by-role on matched Persian cases. No new Agents until a model-quality/latency test shows a genuine benefit.
+5. Rebase T-446 adapter contract into a production-shaped isolated adapter only after validating physical source IDs and persistence/idempotency/concurrency. Keep T-446 PASS_CANDIDATE; do not change main Context Builder yet.
+6. Keep recent window 5 default / 10 when reference unresolved / 15 only for explicit multi-hop reference chain; token-weight turns and retain truncation metadata/full-text source refs. Never truncate current inbound text.
+7. Do not change Sheets or main workflow, activate/publish, or send/receive live messages during the remaining tests.
+
 ## Additional gate — long-message-aware context packing (2026-11-03)
 
 - The current main context projection clips prior customer/assistant text to 160/120 characters without explicit per-side truncation metadata.
