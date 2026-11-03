@@ -97,6 +97,21 @@ Use a dynamic recent window: 5 by default, 10 when tests show improved reference
 
 Retrieve older records from CRM selectively by current request/fact key/time/entity. Do not pass full purchase/service histories or raw CRM logs into all six Agent prompts.
 
+### Long-message and pair-budget policy
+
+The current main projection clips older recent-turn text to 160 characters for the customer message and 120 for the assistant response. T-444 D6 verifies those limits, but the emitted pair does not currently carry an explicit per-side truncation flag or original length. This is a context-loss risk when an older long message contains a detail not captured in durable memory.
+
+Before main integration, replace silent clipping with a token-aware policy:
+- Preserve the untouched source transcript in CRM and carry a stable turn/message reference into the context projection.
+- For every bounded excerpt, include original length/token estimate and an explicit `customer_message_truncated` / `assistant_response_truncated` indicator.
+- Long/high-relevance turns consume more of the context budget; count them by estimated tokens rather than treating every turn as one equal-sized slot.
+- When a clipped turn is relevant to the current request, retrieve the full source message by its trusted turn/message ID or create a bounded summary that retains provenance. Do not create a second Agent call per message.
+- Drop older low-relevance turns before clipping the current relevant turn; never silently truncate the current inbound request.
+- Keep the usual five-pair window as default; expand to 10 or exceptionally 15 only where references cannot be resolved from the five-pair context/summary and the token budget permits.
+
+This is a design/test requirement, not an implemented change to `bale_crm 2`.
+
+
 ## 7. Groq credentials and quota policy
 
 The n8n credential inventory contained 28 Groq credentials. A read-only scan covered 87 of 93 listed workflows (the remaining six were not available through MCP).
@@ -138,6 +153,7 @@ First compress redundant static prompt text and set realistic per-Agent completi
 2. Reconcile T-426 turn commit semantics to provider acceptance; keep delivery/read as independent metadata.
 3. Add tests for recent-window 5/10/15, exact ordering, incomplete pairs, missing IDs, cross-customer/business contamination, failed/unknown send, ambiguous timeout, provider-accepted-but-not-delivered and later delivery enrichment.
 4. Test durable memory across many turns: older facts survive recent-window clipping; preference updates supersede with provenance; customer-reported purchase is distinct from delivery status; active cases remain open absent authoritative completion; stale summaries yield to current explicit requests.
+5. Add long-message tests: bounded excerpts must carry original-length/truncation metadata and trusted source references; long relevant messages consume more of the token budget; retrieve full text only when relevant; never silently truncate the current inbound request.
 5. Add relevance-retrieval tests for old CRM interactions and purchase/service events. Confirm retrieval error vs valid empty vs missing source remains distinct.
 6. Instrument every invoked model node with prompt_tokens, completion_tokens, total_tokens, cached_tokens if exposed, model ID, credential/account identity (non-secret), elapsed time, retry-after and rate-limit headers.
 7. Trace real per-scenario Agent call paths using isolated synthetic tests, one provider call at a time initially. Do not infer all 14 Agents execute per message.
