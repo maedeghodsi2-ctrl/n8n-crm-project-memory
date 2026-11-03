@@ -4571,3 +4571,18 @@ Product Indexer review:
 - Re-ran normal and prior behavior under final context changes: R01 Execution 4121 and final-default Execution 4125 = 14/14; R02 open complaint 4123 = 5/5; R03 current vehicle correction 4124 = 3/3; R04 scoped accepted pair 4120 = 9/9; R05 Opt_Out 4115 = 9/9; R06 4122 = 11/11; R07 4118 = 8/8; R08 4117 = 6/6. Final total = 65/65 PASS_CANDIDATE.
 - Candidate now has 15 nodes, latest read-back version 5ea8daaa-8b51-4b7f-b2e7-c3d2e97291f2, inactive; default fixture set back to R01. Copied Main Response Guard code was compared byte-for-byte to current main and matched. No sender/HTTP/provider node exists; Writer Probe is synthetic no-I/O only.
 - Unresolved: raw CSV/actual live Sheets duplicate-header read shape still not verified; actual main remains unchanged. Accepted-but-undelivered content is retained with delivery=failed/read=unknown, but production Writer visibility rule for assistant_response needs explicit treatment so it cannot be described as customer-seen.
+
+
+## 2026-11-03 — T-460 Writer history-visibility contract and final regressions
+
+- Added root response_history_policy to candidate Build Response Writer Context. It specifies the assistant_response_visibility_field, requires visibility exactly true before claiming prior assistant text was customer-visible, prohibits claims that unconfirmed/not_delivered responses were received/saw/read/told, and states Provider acceptance is not delivery proof. Added response_history_policy to the context-budget hardPath to protect it from compaction. Main Writer Agent systemMessage was not modified.
+- R04 Execution 4144 = 11/11 PASS_CANDIDATE: accepted pair with delivery/read unknown is unconfirmed/customer_visible=false; explicit Writer policy appears in Writer Context.
+- R06 Execution 4145 = 12/12 PASS_CANDIDATE: raw Recent_Turns source survives Builder; exact duplicate deduped; conflicting and cross-scope/missing-ID/failed-send rows rejected; accepted-but-delivery-failed record is not_delivered/customer_visible=false; unknown delivery record is unconfirmed/false; Writer policy is present.
+- R09 Execution 4146 = 9/9 PASS_CANDIDATE: accepted status with surrounding whitespace/case variation normalized; missing acceptance source ref/time and failed send rejected; delivered receipt produces confirmed_delivered/customer_visible=true; policy present.
+- R05 Execution 4139 = 9/9 valid ISO Opt_Out; R10 Execution 4133 = 5/5 malformed non-empty Opt_Out fails closed; R11 Execution 4135 = 5/5 physical FALSE does not clear pre-existing hard opt-out.
+- Final R01 Execution 4147 = 14/14 PASS_CANDIDATE with Writer visibility policy present and exact copied main Guard passing.
+- Existing R02=5/5 (4123), R03=3/3 (4124), R07=8/8 (4118), R08=6/6 (4117). Final combined T-460 suite = 87/87 PASS_CANDIDATE assertions.
+- Candidate final version ed061f90-5ec5-4734-95e9-362f903a7d7e, 15 nodes, inactive; selector reset to R01. No send/HTTP/provider node. Copied Guard remains exact-match with current main Guard.
+- Main bale_crm 2 unchanged at version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive, 0 triggers. No main edit/execute/publish/activate; no live Sheet/CRM/Qdrant writes, actual LLM or sender.
+- Remaining main integration gate: add the explicit visibility rule to the actual main Response Writer Agent systemMessage during a reviewed main patch and test the no-send path; verify raw CSV/Sheet duplicate-header behavior first. Accepted-but-undelivered assistant text currently retained but visibility=false; the live Writer must obey the policy or production should omit that text.
+
