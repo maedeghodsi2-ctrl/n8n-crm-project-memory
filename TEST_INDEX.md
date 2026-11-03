@@ -1,3 +1,16 @@
+## T-454 deterministic pre-writer IF gate and branch proof — 2026-11-03
+
+- Candidate grZVbshtRVbwmz89, CRM T-452/T-453/T-454 Customer_State Response Gate — Synthetic No I/O, 11 nodes, inactive.
+- Added T-453 deterministic response gate and T-454 IF Response Allowed. True branch runs T-454 Writer Invocation Probe (No I/O); false branch bypasses it and goes to verifier. No real Writer Agent, Guard or sender in this candidate.
+- RED execution 4080 R05: 4/5; the missing pre-writer gate assertion failed as expected.
+- R01 true-branch regression Execution 4085: **12/12 PASS_CANDIDATE**; normal response allowed and synthetic Writer Probe executed.
+- R05 false-branch regression Execution 4086: **6/6 PASS_CANDIDATE**; Opt_Out timestamp creates hard suppression; IF bypassed Writer Probe entirely.
+- R04 true-branch regression Execution 4087: **8/8 PASS_CANDIDATE**; valid scoped accepted pair preserved; Writer Probe ran; delivery/read remain unknown.
+- Final default source-shape regression Execution 4088: **12/12 PASS_CANDIDATE**; six unverified text-only turns excluded, canonical purchase_count/service_count pass through, normal response gate allows and probe executes.
+- Prior T-453 R05 Execution 4076 = 4/4; T-452 R01 Execution 4070 = 10/10; R04 Execution 4068 = 6/6.
+- Main read-only path is Build Response Writer Context → Response Writer Agent → Response Guard. Main Writer Context does not carry automation_state; main Guard has no Opt_Out logic. Thus candidate-only gate is not yet main-flow proof.
+- Main remains version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished. No main changes or executions, no live LLM/provider/sender, no Sheets/CRM/Qdrant writes.
+
 ## T-453 Opt_Out timestamp hard-control regression — 2026-11-03
 
 - Same inactive candidate: grZVbshtRVbwmz89, renamed CRM T-452/T-453 Customer_State to Strategy and Writer — Synthetic No I/O; 8 nodes; current version 6cf3bbfd-23e0-46cd-a5cd-6f3edf486458.
