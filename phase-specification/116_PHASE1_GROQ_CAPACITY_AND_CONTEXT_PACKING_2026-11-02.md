@@ -150,3 +150,13 @@ No Sheets writes, main workflow execution, activation/publication, live customer
 - Execution 3883 was completed and failed at the first Groq Agent call with HTTP 403 `Access denied. Please check your network settings.` No inference/output and no case-quality scoring occurred.
 - This is separate from large-state single-request execution 3882, which succeeded with the synthetic packed profile. Do not claim the eight-case prompt suite passed.
 - Probe remains inactive and restored to the eight-case suite with 18-second spacing and the alternate existing Groq account credential.
+
+
+## Follow-up — measured usage and rolling TPM admission candidate v1.2 (2026-11-03)
+
+- Read successful large-state Groq execution 3882 at node level. Exact provider usage: **2,248 prompt tokens + 780 completion tokens = 3,028 total tokens**. Agent tracing confirms the same values; cached_tokens were not exposed.
+- Preflight estimate was **1,810 tokens**, 438 below actual prompt usage. The synthetic context pack itself estimated 1,602 dynamic tokens; the difference includes static prompt/schema and tokenization variance. One sample is insufficient to calibrate a production estimator.
+- Upgraded isolated no-I/O harness to **candidate v1.2**. Added deterministic organization-wide rolling 60-second TPM admission logic with a 6,000 TPM planning target under the observed 8,000 TPM ceiling, 1.25 input-estimate safety factor, reservation of configured max completion, accounting for in-flight reservations, queue decisions, and reconciliation from actual provider usage. Cached tokens are subtracted only when reported by provider; missing usage leaves reservation held and fails closed.
+- Execution **3884 PASS_CANDIDATE: 74/74 cases / 177/177 assertions**. Includes reservation headroom, concurrent in-flight reservation, actual usage reconciliation/cached-token handling, missing-usage fail-closed, and oversized single-call rejection.
+- This is a tested deterministic policy helper only. It is **not yet a shared/atomic live rate limiter**: persistence, cross-worker locking, reservation expiry/recovery, real rate-limit headers, provider 429 retry-after handling, and exact usage capture across all Response Builder agents remain open.
+- Main workflow bale_crm 2 remains inactive/unmodified. Persian prompt workflow remains inactive. No Sheets writes, live messaging, publication or activation.
