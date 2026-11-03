@@ -1,3 +1,12 @@
+## Session continuation — T-450/T-451 reconciliation (2026-11-03)
+
+- Read GitHub current-state/next-action/test-index/architecture notes and n8n live main. Main `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, 70 nodes, inactive/unpublished, triggerCount 0. No main execution, edit, activation or publication.
+- Reconciled stale GitHub checkpoint with existing T-450 candidates. `ImMRf68cKAZj5ovb`: final 5 cases/61 assertions PASS_CANDIDATE (4012 final long-message case 16/16; 4013 unauthorized fallback 12/12; earlier 4010/4011 failures retained). `Vy7PZTxoWXGk7xaX`: final 7 cases/26 assertions PASS_CANDIDATE (4035-4043 final per-case IDs 4035,4036,4037,4039,4041,4042,4043; initial failures 4038/4040 retained). Both inactive synthetic no-I/O candidates; complementary paths, not a single integrated production flow.
+- T-451: `gV02mimtEzcuZQiV` canonical adapter 5 cases/31 assertions PASS_CANDIDATE (3990-3994; 3988 initial recognition failure excluded); `grZVbshtRVbwmz89` Strategy/Writer 3 cases/16 assertions PASS_CANDIDATE (4051,4053,4054; 4049/4050/4052 initial fails retained). Important gap: role-projection and strict join K07 fixtures still used `total_count`; canonical `purchase_count`/`service_count` has not been verified through Strategy/Writer. Older mapping gate `3FhbmXGciGYApg9T` latest verifier 3983 FAIL 11/13.
+- File audit: Library contains synthetic `CRM_Customer_Context_Test_Fixture.xlsx` and pasted audit text `Pasted text(3).txt`, but not the original Nov 2 raw CSV bytes. The synthetic fixture supports nested `purchase_count`/`service_count` and says flattened columns require nesting. The pasted audit code outputs zero inbound IDs within Recent_Turns and no exact matches against items[1:6], contradicting its prose statement that fixed slots fully match. Treat the prose and commented physical column labels (Contact_Preference/Opt_Out/Memory_Version) as unverified.
+- Next gate is raw ordered header/value validation, duplicate-column analysis and correct Recent_Turns/provider-acceptance mapping, then a joined canonical count-key → Strategy/Writer synthetic test. No Google Sheets writes or main workflow changes.
+
+---
 ## Continuation session — T-495 through T-500 finite closure review (2026-11-02)
 
 - n8n access recovered; main and candidate read-back passed.
