@@ -1,3 +1,21 @@
+## CURRENT NEXT ACTION — reconcile memory, context and model capacity before integration (2026-11-03)
+
+Read the full architecture and evidence gate in `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`.
+
+1. Rebase T-444/T-440 against the current main `Build Answer Context` source (21,019 chars); do not rely on stale copied code.
+2. Update T-426 recent-turn eligibility from recipient delivery acknowledgment to successful provider acceptance; keep delivery/read as separate status.
+3. Add strict recent-pair eligibility (scoped IDs, inbound message ID, both texts, provider message ID, accepted timestamp/source, replay stability). Exclude legacy text-only Recent_Turns items until an explicit adapter validates them.
+4. Extend synthetic tests for 5/10/15 recent pairs, durable facts/preferences surviving rollover, source/provenance, stale-vs-current intent and selective retrieval of older CRM history.
+5. Resolve credential visibility for the six MCP-inaccessible workflows before declaring any spare Groq key unused.
+6. Instrument model-node prompt/completion/cached usage, elapsed time and rate-limit headers; trace actual per-scenario call paths.
+7. Benchmark GPT-OSS-20B vs 120B for each relevant role; optimize prompts/output caps before adding Agents.
+8. Replace the global 6K TPM helper with per-Groq-organization admission buckets after mapping credentials to actual organizations. No single global cap across distinct accounts.
+9. Only after test/benchmark gates pass, propose an isolated production-shaped adapter. Keep physical Sheet mapping, concurrency and idempotent persistence as explicit gates.
+
+No main workflow execution/edits, Sheet writes, live send/receive, activation/publication, Phase 2 execution or schema migration.
+
+---
+
 ## Latest execution correction — prompt suite 3883 blocked before inference (2026-11-02)
 
 The eight-case throttled synthetic prompt run 3883 ended with HTTP 403 at the first Groq Agent call. It generated no model output; do not score as prompt quality failure or pass. Large-state single-case Groq probe 3882 remains a separate successful test. Probe restored to 8 cases / 18-second spacing / alternate Groq account credential and inactive. Retry after network/VPN stability; do not change batch spacing or rotate credentials on this evidence alone.
