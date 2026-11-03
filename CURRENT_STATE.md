@@ -1,3 +1,11 @@
+## Context budget refinement — long recent messages (2026-11-03)
+
+- Current main `Build Answer Context` limits prior customer messages to 160 chars and assistant responses to 120 chars. These bounded snippets currently do not visibly carry original length or per-side truncation flags.
+- Treat this as a context-loss risk for long historical turns. Before integration, use token-aware pair sizing; preserve source turn/message references, mark excerpts as truncated, and selectively retrieve full CRM text only when relevant. Never silently truncate the current inbound request.
+- Added to Spec 117 and next actions. Main workflow not changed.
+
+---
+
 ## Latest context/memory regression — 2026-11-03
 
 - T-444 workflow `q1wzF45Iqcs76wOU` now uses the exact current main `Build Answer Context` source (21,019 chars). Five one-case synthetic executions 3888–3893: **5 cases / 22/22 assertions PASS**. The first F4 check exposed an overly strict test assertion (it required explicit empty arrays); current main correctly omits unrequested branches entirely. Assertion corrected; rerun 3893 passed. No main workflow changes.
