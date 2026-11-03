@@ -1,0 +1,152 @@
+# Phase 1 — Response Context, Durable Customer Memory and Model Capacity Architecture
+
+**Date:** 2026-11-03  
+**Scope:** Phase 1 response system only. Architecture and read-only verification; no production workflow edits, no Google Sheets changes, no live customer data, no provider messages, and no activation/publication.
+
+## 1. Design decision
+
+The response system must preserve long-term customer continuity without replaying the entire conversation history on every inbound message.
+
+Use three distinct information layers:
+
+1. **Recent conversation window:** normally 5 complete customer/assistant pairs; expand to 10 when the current request needs more continuity and the context budget permits; 15 is an exceptional tested upper bound, not the default.
+2. **Durable customer memory:** compact, typed, sourced, versioned facts/preferences/needs, customer state, active cases, relevant purchase/service aggregates, unresolved questions, and conversation/memory summaries. This information survives the short recent-turn window.
+3. **On-demand historical retrieval:** full history remains in CRM. Retrieve older interactions/events only when the current request makes them relevant; do not send raw full purchase, service, message, or CRM logs to every Agent.
+
+Phase 2 analytical outputs are not executed in this task. Reserve an optional, provenance-bearing interface for future insights so Phase 2 can enrich the same customer context without requiring a redesign of Phase 1.
+
+The current message and authoritative business/product/service evidence remain primary. Customer memory may personalize the answer but must never override source facts or promote inferences into confirmed facts.
+
+## 2. Read-only main workflow snapshot
+
+Workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`.
+
+- Read-back on 2026-11-03: 70 nodes, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, inactive, `activeVersionId=null`.
+- No main workflow execution or mutation was performed in this review.
+- Six core response roles already exist:
+  - Customer State & Style Analyst
+  - CRM Question Prioritizer
+  - Product Evidence Analyst
+  - Service Evidence Analyst
+  - Response Strategy Agent
+  - Response Writer Agent
+- Product and service evidence Agents are conditional. Customer-state and CRM-question analyses run in parallel; strategy and writer follow merged results.
+- The main workflow contains 14 Agent nodes and 15 Groq Chat Model subnodes. It is not accurate to assume all 14 Agents run on every inbound message; the actual path depends on request classification, retrieval and conditional branches.
+- Each of the six core Agents currently has a separate credential/model node in the main workflow, but those credentials are also assigned in the older synthetic T-086 integration workflow and the temporary credential smoke-test workflow. They are therefore not eligible as “unused elsewhere” credentials for new Agents.
+- There are also duplicate assignments among older upstream nodes (for example, the old CRM query credential is attached to two model nodes, and the old Groq account credential is reused). New nodes should not perpetuate that pattern.
+
+## 3. Existing durable-memory and context work
+
+The main context path already reads structured customer state including profile, facts, preferences, needs, pain points, complaints, current state, purchase history, service history, active cases, recent turns, conversation summary, memory summary, customer insights, open questions, priority/buying signals, risk flags and automation state.
+
+The current `Build Answer Context` implementation has deterministic character-based hard limits (17,000 chars for answer context, 12,000 for planning context and 12,000 for writer context), bounded fields and omission telemetry. It selects up to five latest turns. Several Agent templates further reduce recent history by role (two turns for Customer State, three for CRM Question Prioritizer). Role-specific projections are a good architectural direction; do not pass all customer fields to every Agent.
+
+**Important distinction:** these character caps are not provider token counts. They must be calibrated against actual prompt/completion usage, not treated as a reliable tokenizer.
+
+The existing tests provide useful but incomplete evidence:
+
+- T-444 / workflow `q1wzF45Iqcs76wOU`, execution 3531: 5 cases, 22/22 assertions passed (latest-five selection, pair preservation, provenance retention, bounded context, non-requested domain isolation). Its copied Context Builder source is older than the current 21,019-character main implementation, so it is not yet a regression against the exact current main code.
+- T-440 / workflow `9YtBr6w3u1TcNTCP`, execution 3520: 3/3 assertions passed for selecting five latest pairs and preserving both speakers/order. Its copied Context Builder source is also older than the current main node.
+- T-426 / workflow `cMPJFL6dRGWSrtmq`, execution 3444: 9 cases, 49/49 assertions passed for missing-vs-empty-vs-error history, current-intent precedence, opt-out separation, rollover, durable fact provenance and supersession. However, its recent-turn commit fixture is delivery-acknowledgment based; the newer extractor contract uses provider send acceptance, with recipient delivery/read kept separate. Update that test contract before integration.
+
+These harnesses are synthetic in-memory tests. They do not prove live Sheet mapping, physical persistence or main-workflow integration.
+
+## 4. Recent-turn eligibility is a hard gate
+
+Do not treat every legacy row in `Recent_Turns` as a valid assistant/customer pair.
+
+The current main Context Builder slices and formats recent items, but read-only inspection did not establish a strict check for all of:
+- scoped Business_ID / Customer_ID / Turn_ID;
+- inbound message identity;
+- both customer and assistant texts linked to the same turn;
+- successful provider send acceptance;
+- provider message ID, accepted timestamp and trusted acceptance source reference;
+- retry/replay idempotency.
+
+The Google Sheets audit already found legacy Recent_Turns entries without inbound-message IDs or provider-acceptance proof, and no trustworthy fixed-slot pair alignment. Exclude these from the canonical recent window until validated/migrated through an explicit adapter; do not silently treat historical text-only items as accepted pairs.
+
+The newer Essential State Extractor v0.5/v0.7 contract defines a turn as eligible after successful provider acceptance (provider result + provider_message_id + send_accepted_at + trusted source reference). Recipient delivery and read are separate enrichment states and must not gate whether a provider-accepted conversation pair can enter context. Failed/unknown sends are excluded; ambiguous send timeouts are not blindly retried.
+
+## 5. Durable memory and future analytical interface
+
+The long-term state should preserve, where relevant:
+- confirmed and customer-reported facts with explicit certainty/source distinction;
+- preferences with status, timestamp, source turn and supersession history;
+- recurring needs and current constraints;
+- customer vehicle/product/service ownership or history only when supported by a trusted source or clearly labeled as customer-reported;
+- purchase/service aggregates and last relevant events, with record references;
+- active support/complaint/order cases, state and event lineage;
+- open questions and their answered/deferred/suppressed lifecycle;
+- conversation summary (current thread) separate from durable memory summary;
+- optional customer insights/analysis with provenance, confidence, generated_at and model/version metadata.
+
+Do not store an inferred attribute as a confirmed fact. A newer explicit preference can supersede an older one without deleting its provenance. Current explicit intent must override stale conversation summaries. A live request should use memory only when relevant; absence of an optional insight is not a reason to block an answer.
+
+Phase 2 should later populate an optional analytics section under a versioned contract. Phase 1 may ignore missing analytics and should consume only insight fields relevant to the current request. Do not perform Phase 2 extraction or design the sheet schema around speculative future fields in this phase.
+
+## 6. Context Builder and model routing policy
+
+Build one canonical customer context once, then produce small role-specific projections:
+- Customer State: only state/style signals needed to classify customer and conversation stage, with minimal recent context.
+- CRM Questions: current request, unresolved questions, relevant known facts, and recent pairs only where they clarify answers.
+- Product/Service Evidence: current request + relevant source records; no unrelated customer history unless compatibility/preferences materially affect selection.
+- Strategy: concise analyses, evidence coverage/status, key customer constraints and response preferences.
+- Writer: approved strategy, selected evidence, approved question, response style and only the minimum customer facts needed to formulate the reply.
+
+Use a dynamic recent window: 5 by default, 10 when tests show improved reference resolution, and 15 only as a bounded exceptional maximum. Keep current inbound message intact; never silently truncate the current request. If it cannot fit, chunk or mark for review.
+
+Retrieve older records from CRM selectively by current request/fact key/time/entity. Do not pass full purchase/service histories or raw CRM logs into all six Agent prompts.
+
+## 7. Groq credentials and quota policy
+
+The n8n credential inventory contained 28 Groq credentials. A read-only scan covered 87 of 93 listed workflows (the remaining six were not available through MCP).
+
+- `grok n1` is assigned in Phase 2 workflow `z1ucdEDelWvLXR70`; it is not free.
+- `grok n2` through `grok n14` were not found in the 87 accessible workflow definitions. They are **candidate free credentials, not fully confirmed free**, because six workflows could not be inspected.
+- Six dedicated core credentials are already used in main, T-086 and the smoke-test workflow. `Groq account` is reused in several workflows including Phase 3/4 tests and is not free.
+- Six workflows were MCP-unavailable: legacy `bale_crm` (out of scope for changes) plus `aliagha`, `My workflow 2`, `My workflow`, `crm atoumation`, and `sheet update`. Do not claim global credential exclusivity until those are inspected or their credential assignments are explicitly confirmed irrelevant.
+
+**Quota correction:** Groq documents rate limits as organization-level, not API-key-level; multiple keys in the same organization share that organization's limit. Separate Groq accounts/organizations can have separate organization buckets. Model admission control by the actual Groq organization/account behind each n8n credential—not by one global application-wide 8K TPM limit and not by one bucket per key if keys share an organization. Capture response headers and use each account's actual Limits page and provider headers as authority.
+
+The user's reported 8,000 TPM is consistent with a Free-plan GPT-OSS base row in Groq's published rate-limit table, but it is only an observed/verified limit for the credential/account that returned the 429. Prior run evidence: 6,627 tokens already used + 1,603 requested = 8,230, rejected with 429. Do not apply that value to all accounts without evidence.
+
+A previous in-memory candidate v1.2/v1.3 admission helper used one global 6K target under an 8K ceiling. It is test logic only and must not be integrated as-is. Refactor to separate organization buckets, optionally a project sub-limit under the org ceiling; reserve input + max output, account for in-flight calls, reconcile actual prompt/completion/cached usage, persist atomic reservations across workers, and honor `retry-after` / `x-ratelimit-*` headers.
+
+Official references:
+- Groq rate limits and headers: https://console.groq.com/docs/rate-limits
+- Groq projects and project limits (project caps cannot exceed organization ceilings): https://console.groq.com/docs/projects
+- GPT-OSS-20B model capabilities/limits: https://console.groq.com/docs/model/openai/gpt-oss-20b
+- GPT-OSS-120B model capabilities/limits: https://console.groq.com/docs/model/openai/gpt-oss-120b
+- Groq strict structured outputs support for both GPT-OSS variants: https://console.groq.com/docs/structured-outputs
+
+## 8. Model selection and scaling — test before committing
+
+All 15 main model nodes currently use `openai/gpt-oss-120b`. Do not automatically assume every role needs 120B.
+
+Benchmark 20B vs 120B using matched synthetic inputs and the same schemas:
+- Candidate lower-cost/faster roles to test first: simple customer-state classification, CRM question prioritization, product/service evidence extraction.
+- Candidate roles to keep on 120B unless proven otherwise: complex strategy, ambiguous reference resolution and Persian response writing.
+- This is a hypothesis only. Promote 20B only if it meets the exact role's factuality, completeness, Persian language, source-provenance and JSON-schema assertions at materially better latency/capacity.
+- Both GPT-OSS variants document 131,072 context and 65,536 max output. Groq's model pages advertise about 1,000 tokens/sec for 20B and 500 tokens/sec for 120B. Actual end-to-end latency in this workflow must be measured; model token speed is not the whole path.
+- Prefer GPT-OSS if it meets requirements. Avoid adding Qwen absent a demonstrated capability gap and owner approval.
+
+First compress redundant static prompt text and set realistic per-Agent completion caps. Keep reusable static instructions/schema at the front and variable customer data last for prompt-cache eligibility; treat cache hits as a benefit, not a guarantee.
+
+## 9. Required tests before any production-shaped integration
+
+1. Rebase T-444/T-440 tests on the exact current main Context Builder source, or make a single shared module/tested source artifact to avoid stale copies.
+2. Reconcile T-426 turn commit semantics to provider acceptance; keep delivery/read as independent metadata.
+3. Add tests for recent-window 5/10/15, exact ordering, incomplete pairs, missing IDs, cross-customer/business contamination, failed/unknown send, ambiguous timeout, provider-accepted-but-not-delivered and later delivery enrichment.
+4. Test durable memory across many turns: older facts survive recent-window clipping; preference updates supersede with provenance; customer-reported purchase is distinct from delivery status; active cases remain open absent authoritative completion; stale summaries yield to current explicit requests.
+5. Add relevance-retrieval tests for old CRM interactions and purchase/service events. Confirm retrieval error vs valid empty vs missing source remains distinct.
+6. Instrument every invoked model node with prompt_tokens, completion_tokens, total_tokens, cached_tokens if exposed, model ID, credential/account identity (non-secret), elapsed time, retry-after and rate-limit headers.
+7. Trace real per-scenario Agent call paths using isolated synthetic tests, one provider call at a time initially. Do not infer all 14 Agents execute per message.
+8. Benchmark GPT-OSS-20B vs 120B per role; compare case-level quality, schema validity, provenance, latency, tokens and errors.
+9. Establish org-aware atomic quota reservations only after credential-to-Groq-account mapping is confirmed.
+10. Only after these pass, propose production-shaped adapter integration. Physical Sheet mapping and concurrency/idempotent persistence remain separate approval gates.
+
+## 10. Current stopping point and safety
+
+No new Agents or model nodes were created in this review. No credentials were reassigned. No model nodes or prompts in main were changed. No execution of `bale_crm 2`, Sheet, CRM, Qdrant or provider I/O occurred. No activation/publication occurred.
+
+The next engineering work is to make the current source-context and memory tests exact/current, resolve the six inaccessible workflow credential-usage checks, and measure role-level model usage/latency. Only then determine how many genuinely new model nodes and Groq credentials are required.
