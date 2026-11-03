@@ -1,3 +1,17 @@
+## CURRENT NEXT ACTION — validate hard controls in an isolated copy of the actual main writer/Guard path (2026-11-03)
+
+1. Current synthetic T-452/T-453/T-454 candidate grZVbshtRVbwmz89 is inactive, 11 nodes. Evidence: 4085 R01 12/12; 4086 R05 Opt_Out false branch 6/6 and Writer Probe bypassed; 4087 R04 accepted-pair true branch 8/8; 4088 final default R01 12/12. Do not confuse the synthetic Writer Probe with the real Writer Agent.
+2. Current main topology read-only verified: Build Response Writer Context → Response Writer Agent → Response Guard. Main Build Response Writer Context currently omits automation_state; main Response Guard has no Opt_Out gate. Main Build Customer Context does not map physical Opt_Out/Contact_Preference from separate columns.
+3. Next create a separate inactive test workflow that copies the exact current main Response Writer Context and Response Guard logic, but uses deterministic synthetic Writer output instead of Groq/LLM. Add Opt_Out timestamp mapping and an IF hard gate immediately before the Writer Agent position; false branch must bypass Writer/Guard and reach a sink verifier, true branch may invoke the synthetic Writer probe and copied Guard. No sender/provider node or external I/O.
+4. Prove in that isolated exact-main-path harness: Opt_Out timestamp wins over stale JSON false; blocked case cannot reach Writer Probe, Guard or any send probe; normal allowed case reaches the Writer Probe and Guard; Guard still correctly handles valid/invalid evidence without regression.
+5. Integrate T-446 scoped provider acceptance/dedup at the prior-turn input boundary. Cover wrong business/customer scope, missing provider IDs, failed sends, exact duplicate replay, conflicting replay, accepted-but-undelivered and unknown delivery/read. Preserve delivery/read as unknown absent receipt.
+6. Physical source remains provisional: Gemini's reconstruction says 58 Customer_State columns A:BF / 49 CRM_Final columns A:AW but CSV search returned no raw files. Resolve duplicate actual values (Memory_Version AC/AD/AX, timestamps, statuses, summaries, Updated_At) and confirm Google Sheets duplicate-header return shape before any main mapping.
+7. Count fields: the reconstructed Customer_State headers contain no flat Purchase_Count/Service_Count; use nested M/N Purchase_History.purchase_count and Service_History.service_count. CRM_Final has flat counts AA/AF but no join until exact customer/turn scope verified.
+8. Verify Opt_Out BE's timestamp against a raw value/read-only source; do not assume the reconstructed value proves the live sheet. Treat non-empty timestamp as hard opt-out if confirmed.
+9. Keep main bale_crm 2 inactive/unpublished and unchanged; no main execution, real send/receive, Sheets/CRM/Qdrant writes, Phase 2 or migration. Groq unauthenticated egress 403 remains open; no key probes until no-auth models endpoint returns 401/2xx.
+
+Main read-back: 5JoiNHqrA5YFLnYS, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive, 0 triggers. Candidate: grZVbshtRVbwmz89, 11 nodes, inactive, latest observed version 56325228-7944-4592-8d63-16cbfb5f4f83.
+
 ## CURRENT NEXT ACTION — promote tested hard controls only after main-flow acceptance gate (2026-11-03)
 
 1. Keep T-452/T-453 synthetic evidence separate from production proof. Current candidate grZVbshtRVbwmz89 is inactive; main bale_crm 2 remains version 65ad1952-07cc-4bc5-8c46-d093f8be3237, inactive/unpublished.
