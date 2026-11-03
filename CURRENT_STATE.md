@@ -1,3 +1,12 @@
+## Latest context/memory regression — 2026-11-03
+
+- T-444 workflow `q1wzF45Iqcs76wOU` now uses the exact current main `Build Answer Context` source (21,019 chars). Five one-case synthetic executions 3888–3893: **5 cases / 22/22 assertions PASS**. The first F4 check exposed an overly strict test assertion (it required explicit empty arrays); current main correctly omits unrequested branches entirely. Assertion corrected; rerun 3893 passed. No main workflow changes.
+- T-426 workflow `cMPJFL6dRGWSrtmq` now gates Recent_Turns rollover on a complete trusted provider-acceptance record (provider message ID, accepted timestamp, source ref), not recipient delivery. Delivery/read statuses remain independent; failed acceptance does not commit. Final execution 3895: **9 cases / 51/51 assertions PASS**.
+- Both are synthetic no-I/O contract results. Physical mapping, concurrency and persistence are still open.
+- Architecture details and next gates: `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`.
+
+---
+
 ## Phase 1 architecture reconciliation — 2026-11-03
 
 - New read-only architecture checkpoint: `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`. It defines recent context (5 default / 10 dynamic / 15 exceptional), durable customer memory, selective old-history retrieval, future Phase 2 insight interface, role-specific projections, quota buckets by actual Groq organization, and acceptance gates before any Sheet or main-workflow integration.
