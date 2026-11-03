@@ -1,3 +1,16 @@
+## Next actions — after current-source context and provider-acceptance regression (2026-11-03)
+
+Read `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`.
+
+1. Build/test a strict adapter that only passes fully scoped, provider-accepted Recent_Turns pairs into the current main context path; reject legacy text-only records, missing inbound IDs, cross-customer/business records, failed/unknown/ambiguous provider outcomes, and incomplete pairs.
+2. Add dynamic 5/10/15 recent-window tests (5 default, 10 when useful, 15 exceptional) while keeping durable memory separate; retrieve older CRM history selectively rather than increasing every Agent's prompt.
+3. Re-run context projections against the exact current source whenever the main node changes; preserve T-444 as current-source baseline (22/22).
+4. Maintain T-426 provider-acceptance semantics (9/51) and add replay/idempotency + delayed delivery enrichment cases before a physical adapter.
+5. Resolve six MCP-inaccessible Workflow definitions before declaring any spare Groq key globally unused.
+6. Instrument each actual Agent call and benchmark GPT-OSS-20B vs 120B by role; select only from measured quality, JSON validity, Persian correctness, provenance, latency and token usage.
+7. Build per-Groq-organization quota reservations only after mapping credentials to actual Groq organizations; do not use one global 8K ceiling.
+8. Only after these gates, propose an isolated production-shaped adapter. No Sheet schema changes or main integration yet.
+
 ## CURRENT NEXT ACTION — reconcile memory, context and model capacity before integration (2026-11-03)
 
 Read the full architecture and evidence gate in `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`.
