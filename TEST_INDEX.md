@@ -1,3 +1,22 @@
+## T-458 complete isolated response-path hard-control suite — 2026-11-03
+
+- Candidate: grZVbshtRVbwmz89, CRM T-452–T-458 Response Gate + Patched Main Context/Guard — Synthetic No I/O; 15 nodes, inactive; latest version 5ea8daaa-8b51-4b7f-b2e7-c3d2e97291f2; default selector R01.
+- Final accepted cases = 8 / 8; assertions = 65 / 65 PASS_CANDIDATE.
+  - 4125 R01 normal customer memory/source-shape: 14/14.
+  - 4123 R02 complaint no-sales: 5/5.
+  - 4124 R03 current correction vs old fact provenance: 3/3.
+  - 4120 R04 scoped provider accepted pair: 9/9.
+  - 4115 R05 physical Opt_Out timestamp Strategy + Gate hard block: 9/9.
+  - 4122 R06 raw source preservation, scope checks, exact replay dedup, conflicting replay rejection, missing IDs, failed send and accepted-undelivered status: 11/11.
+  - 4118 R07 cross-key reused provider/inbound/turn identifiers: 8/8.
+  - 4117 R08 Opt_Out survives Planning context compaction: 6/6.
+- T-458 candidate code path: patched copy of main Build Customer Context preserves private recent_turns_source and maps Opt_Out timestamp; Adapter consumes sidecar only (no test-only physical-row read); Planning/Writer project automation_state and don't mark it optional; Strategy suppresses opt-out; IF false bypasses synthetic Writer Probe and copied current main Guard; true path executes synthetic Writer Probe then copied main Guard.
+- Exact copied Response Guard code equality was read-back checked. Candidate has no Send/HTTP/provider node. No actual Writer LLM or sender was invoked.
+- R06 delivery edge: provider send accepted but recipient delivery failed is preserved with delivery=failed/read=unknown; do not claim it was seen. A production visibility rule for the assistant_response remains open.
+- Header/export limitations: the owner/Gemini 58/49 ordered header reconstruction was not byte-verified from raw CSV. Duplicate column values and live Google Sheets return behavior remain open; Customer_State reconstructed list has no flat purchase/service counts, so canonical counts originate from nested JSON M/N.
+- Main bale_crm 2 unchanged/inactive version 65ad1952-07cc-4bc5-8c46-d093f8be3237. Candidate PASS_CANDIDATE is not permission to activate or publish.
+
+---
 ## T-456/T-457 exact-main context and raw provider-pair qualification — 2026-11-03
 
 - Candidate grZVbshtRVbwmz89, latest version 16ffe64e-71dd-4528-8e28-404b0a27624e, 15 nodes, inactive. It now contains byte-for-byte copies of live main Build Customer Context (5,104 chars), Build Response Planning Context (17,079), Build Response Writer Context (23,119) and Response Guard (103,600).
