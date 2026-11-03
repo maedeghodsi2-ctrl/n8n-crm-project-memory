@@ -1,3 +1,26 @@
+## CURRENT NEXT ACTION — isolated production-shaped Phase 1 adapter and Groq credential resolution (2026-11-03)
+
+### Closed
+- Final strict Persian extractor prompt P01–P08 passed 8/8 (3867, 3868), including purchase-vs-delivery semantics, Persian-language value preservation and runtime-owned IDs.
+- No-I/O validator/merge candidate v0.7 passed 56/56 cases / 131/131 assertions (3866). Deterministic IDs, same-turn retry stability, trusted existing-ID preservation and forged supersedes rejection are covered.
+- Config parity audit also closed at 10/10 logical match (Spec 115).
+
+### Open / next engineering sequence
+1. Dedicated `Groq - CRM Questions` and `Customer State` credentials returned `400 organization_restricted`. Resolve through the authorized Groq organization owner/support, or approve the separate working `Groq account` credential for the relevant runtime. Do not change production credential assignments without owner approval. Separate credential had an 8K TPM limit and intermittent 403.
+2. Create/extend only an isolated production-shaped adapter that combines the tested final Persian prompt with candidate v0.7 validator. Runtime must pass trusted scoped identity, expected State_Version, allowlisted sources and trusted current_state to ID injector. No main-workflow integration yet.
+3. Test the final model output through v0.7 validator end-to-end, including generated IDs stripped/replaced, exact existing IDs reused, P02 purchase interaction/case separation, and correction supersedes validation.
+4. Complete physical field mapping and concurrency/idempotency design; then propose a write adapter separately. No Google Sheets write until explicitly authorized.
+
+### Baselines and scope
+- Persian prompt workflow restored to inactive baseline version `2ef6ceed-4837-44f4-820e-2f129e7c0609`, dedicated credential, original eight synthetic cases.
+- No-I/O harness v0.7 inactive; 56/131 PASS_CANDIDATE.
+- Main `bale_crm 2` remains unchanged at version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, 70 nodes, inactive/unpublished.
+- No Sheets/CRM/Qdrant/provider I/O, no live messaging, no Phase 2/4.
+
+See Spec 116.
+
+---
+
 ## CURRENT NEXT ACTION — finalize Persian prompt revision and Groq credential path (2026-11-03)
 
 ### Evidence closed
