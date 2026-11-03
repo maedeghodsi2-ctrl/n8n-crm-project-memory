@@ -1,3 +1,17 @@
+## Phase 1 Groq capacity and context packing — candidate v1.1 / large-state Groq test (2026-11-02)
+
+- Observed organization limit: 8,000 TPM. Previous 429: 6,627 used + 1,603 requested = 8,230.
+- GPT-OSS-120B context window 131,072 and max completion 65,536 are model limits, separate from organization rate limits.
+- Candidate v1.1 / execution 3877 passed 69/69 cases / 167 assertions PASS_CANDIDATE. The deterministic context packer has a 2,000 estimated-token dynamic cap, preserves up to five latest provider-accepted pairs, filters stale facts/closed cases, uses query relevance with Persian/Arabic digit normalization, excludes raw CRM/purchase/service logs, and fails closed for oversized current message/request.
+- Real Groq synthetic high-volume test: raw profile 801,525 chars (1,000 facts, 100 preferences, 100 needs, 20 cases/questions/turns, 500 purchases, 300 services, 1,000 CRM logs) packed to 3,460 chars / 1,602 estimated dynamic tokens; it kept 5 recent pairs and relevant vehicle facts/current request. GPT-OSS returned valid structured JSON and an engine-type clarification. Raw histories were not sent.
+- Main workflow remains inactive. Read-only inspection found 14 AI Agent nodes / 15 Groq model nodes; six core static system prompts total 37,490 characters (~18.7K heuristic tokens if all called uncached). This is a risk estimate, not a measured per-turn path; trace actual execution paths and provider usage before activation.
+- Prompt caching supports GPT-OSS-120B, with exact prefix reuse; cached tokens do not count toward rate limits, but hits are not guaranteed.
+- Probe uses alternate existing `Groq account` credential for successful model calls; dedicated `Groq - CRM Questions` still returned `organization_restricted` in the latest stress tests.
+- Eight-case behavior regression execution 3883 is still running with batch size 1 and 18-second spacing; do not claim all eight pass until final output is inspected.
+- No Sheets writes, main workflow execution, activation/publication, live customer messages, Phase 2 or Phase 4.
+
+---
+
 ## Phase 1 current checkpoint — strict Persian prompt regression complete (2026-11-03)
 
 - Final strict prompt regression **P01–P08: 8/8 PASS**. Execution 3867 passed P01–P04; execution 3868 passed P05–P08. Tested rules: separate customer-reported purchase from delivery issue, preserve human-readable Persian language, omit model-generated record IDs, and retain only trusted supersedes_fact_id.
