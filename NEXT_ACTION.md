@@ -1,3 +1,16 @@
+## CURRENT NEXT ACTION — close live header/output ambiguities, then wire strict prior-turn qualification (2026-11-03)
+
+1. The supplied ordered-header list is a useful reconstruction, but its own code found no CSV bytes. Keep physical mapping provisional until a raw export or read-only header/value audit confirms the live column positions and actual duplicate-column values.
+2. Resolve Customer_State duplicates by value, not label alone: especially Memory_Version AC vs AX (AD is reported to contain “تعویض روغن”), timestamps Y/Z vs AV/AW, statuses AA/AB vs AY/AZ, summary columns Q/R/S vs AG/AH/AI, and Updated_At E vs BF.
+3. Do not expect flat purchase/service count columns in Customer_State: the provided 58-header list has none. Use nested JSON M/N canonical purchase_count / service_count; CRM_Final has flat Purchase_Count AA and Service_Count AF, but do not merge those rows absent an exact User_ID + Turn_ID/customer scope proof.
+4. Verify exact Google Sheets node return behavior for duplicate headers without reading/writing customer data unnecessarily. Current Load Customer State has returnFirstMatch=true; check whether duplicate names are overwritten, disambiguated, or otherwise lost before relying on object-key mapping.
+5. Resolve Opt_Out BE as a timestamp and decide/verify the canonical hard-suppression mapping. Current main Build Customer Context does not read the explicit Opt_Out or Contact_Preference columns; a populated opt-out timestamp must not be silently discarded.
+6. Integrate the T-446 strict scoped provider-acceptance/dedup gate before the main Build Answer Context. Current main has no provider-acceptance filter. The submitted Recent_Turns has six text-only items, so none can qualify as a trusted prior assistant/customer pair; Response_Status=sent is not enough. Preserve delivery/read as unknown absent receipt evidence.
+7. T-452 provides synthetic joined evidence only: 4070 = 10/10 negative/source-shape; 4068 = 6/6 positive accepted pair. Extend this candidate with duplicate/conflicting ID, wrong tenant/customer scope, accepted-but-undelivered, opt-out timestamp, and current-message-versus-old-memory cases before any main patch.
+8. Keep all test candidates inactive. Do not activate/publish or run the main workflow, write Sheets/CRM/Qdrant, or send/receive real messages. Groq unauthenticated egress 403 remains open; do not probe/rotate keys until the unauthenticated models endpoint returns 401/2xx.
+
+Current main read-back: 5JoiNHqrA5YFLnYS, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished. T-452 candidate: grZVbshtRVbwmz89, inactive, 8 nodes.
+
 ## CURRENT NEXT ACTION — reconcile physical Customer_State headers, then join canonical keys through Strategy/Writer (2026-11-03)
 
 1. **Physical source mapping is the blocker.** Obtain the actual current `Bale_CRM_Test_Customer_State.csv` and `Bale_CRM_Test_CRM_Final.csv` raw exports (not pasted audit text), or a Gemini read-only audit that prints the complete ordered physical headers, zero-based index, one-based index and Excel column letter. Do not infer labels from prior comments or 58-column count.
