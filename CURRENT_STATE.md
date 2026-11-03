@@ -1,3 +1,23 @@
+## T-455/T-456 exact main Guard copy and source-independent Opt_Out gate (2026-11-03)
+
+- Current synthetic candidate: CRM T-452–T-456 Response Gate and Main Guard — Synthetic No I/O; ID grZVbshtRVbwmz89; latest observed version a2975634-912a-4399-b8b1-bb3d15b8b5d6; 13 nodes; active=false, activeVersionId=null; default selection R01.
+- T-455 copied the current main Response Guard code byte-for-byte into candidate node T-455 Copied Main Response Guard. Exact code equality was read back: true; both are 103,600 chars. Candidate has exact dependency node names used by Guard: Build Answer Context, Build Response Planning Context, Response Strategy Agent, Build Response Writer Context. Synthetic writer stub produces only a neutral acknowledgement JSON; no LLM, Writer Agent or sender is invoked.
+- After the first test surfaced an outcome-probe regex syntax error and then a lost-context verifier issue, both probe defects were corrected. Successful end-to-end candidate results:
+  - Execution 4092 R01: 13/13 PASS_CANDIDATE; copied Guard status passed.
+  - Execution 4093 R05: 7/7 PASS_CANDIDATE; Opt_Out branch bypassed both Writer Probe and copied Guard.
+  - Execution 4094 R04: 9/9 PASS_CANDIDATE; valid scoped accepted pair passed copied Guard; delivery/read remain unknown.
+- T-456 identified and fixed a crucial dependency mismatch. Main Build Answer Context carries customer.context.automation_state, but main Build Response Planning Context and Build Response Writer Context omit it. Gate now reads Opt_Out directly from Build Answer Context via a node reference; it does not depend on Strategy/Writer propagation.
+  - RED Execution 4096 R05: 5/7; two assertions failed because the candidate still passed Opt_Out downstream and Strategy itself saw it. This was the deliberate pre-alignment baseline.
+  - GREEN Execution 4097 R05: 7/7 PASS_CANDIDATE after removing automation_state from Planning and Writer context and making Gate read Build Answer Context. Strategy did not receive opt-out (it still had offer_help=true / sales_intensity=high and response_allowed=true), but Gate independently returned allowed=false, reason=customer_opt_out; neither Writer Probe nor copied Guard executed.
+  - Execution 4098 R01 after the main-shaped context propagation change: 13/13 PASS_CANDIDATE, normal path reaches synthetic Writer and copied Guard.
+  - Execution 4099 R04: 9/9 PASS_CANDIDATE, valid provider-accepted pair reaches copied Guard.
+  - Execution 4100 final default R01: 13/13 PASS_CANDIDATE, Gate allowed and copied Guard passed.
+- T-454 branch baseline/results also remain: 4085 R01 12/12; 4086 R05 false branch 6/6 with no Writer Probe; 4087 R04 8/8; 4088 R01 12/12 before Guard copy.
+- Candidate is no-I/O only. synthetic_send_eligible=true is only a Boolean decision probe; it does not send anything. No actual Writer Agent or sender ran.
+- Main read-back remains unchanged: bale_crm 2 ID 5JoiNHqrA5YFLnYS, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, active=false, activeVersionId=null, triggerCount=0.
+- Source limitations remain: owner/Gemini ordered header list is reconstructed, not raw CSV/live sheet read. Opt_Out BE reportedly contains a timestamp, but not independently verified. Duplicate Memory_Version AC/AD/AX and other duplicate values unresolved; Customer_State list has no flat Purchase_Count/Service_Count columns.
+- Main gap remains: Build Customer Context does not read explicit input.Opt_Out, so the source timestamp is not yet placed into Build Answer Context. No main mutation yet.
+
 ## T-454 deterministic IF gate and branch verification — 2026-11-03
 
 - Candidate workflow: CRM T-452/T-453/T-454 Customer_State Response Gate — Synthetic No I/O; ID grZVbshtRVbwmz89; 11 nodes; inactive/unpublished; default fixture restored to R01 source-shaped history. Latest observed version ID 56325228-7944-4592-8d63-16cbfb5f4f83.
