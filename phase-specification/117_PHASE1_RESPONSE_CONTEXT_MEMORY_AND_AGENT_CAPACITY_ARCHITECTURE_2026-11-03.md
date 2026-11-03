@@ -191,6 +191,18 @@ Benchmark 20B vs 120B using matched synthetic inputs and the same schemas:
 
 First compress redundant static prompt text and set realistic per-Agent completion caps. Keep reusable static instructions/schema at the front and variable customer data last for prompt-cache eligibility; treat cache hits as a benefit, not a guarantee.
 
+## 9. Canonical customer-state field shape and T-451 correction gate — 2026-11-03
+
+Read-only comparison against the user's Library fixture `CRM_Customer_Context_Test_Fixture.xlsx` found the reference input contract:
+- `Purchase_History` is a nested JSON object using `purchase_count`, `last_purchase_date`, `last_purchase`, `favorite_products`, and `favorite_categories`.
+- `Service_History` is a nested JSON object using `service_count`, `last_service_date`, `last_service`, and `frequent_services`.
+- The current main Customer State / CRM Question Agent projections explicitly read `purchase_count` and `service_count`, plus `last_purchase`, `favorite_products/favorite_categories`, and `last_service/frequent_services`.
+- The T-449 synthetic fixture used `total_count` for the two aggregates. Its 25/25 result proves those supplied objects survived Context Builder, but does not prove the canonical count keys reach Agent projections. Do not count T-449 as a pass for canonical purchase/service count wiring.
+- The fixture's Field_Mapping sheet also states that the first flattened Customer_State column design needs nesting adapters for purchase/service history and other grouped fields; current Build Customer Context directly parses nested JSON fields and does not merge flat purchase/service columns automatically.
+- The current Bale_CRM_Test export has 58 Customer_State columns and one row, but the exact full physical header/value mapping was not surfaced in the November 2 text audit. Treat the physical mapping as unverified, not as an empty source and not as a schema-change request.
+
+**T-451 required before any memory integration:** use canonical `purchase_count` and `service_count` in the synthetic fixture; pass through Build Customer Context, Build Answer Context, Planning Context, and Writer Context; assert exact canonical keys and source refs reach the relevant Agent projections. Add a mapping matrix from actual Customer_State headers to nested input fields; distinguish direct JSON columns, flat fields requiring a deterministic adapter, duplicate/legacy columns to ignore, and missing fields. Do not change the sheet until the mapping is complete and approved.
+
 ## 9. Required tests before any production-shaped integration
 
 1. Rebase T-444/T-440 tests on the exact current main Context Builder source, or make a single shared module/tested source artifact to avoid stale copies.
