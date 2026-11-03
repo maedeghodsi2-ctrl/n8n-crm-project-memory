@@ -4371,3 +4371,18 @@ Product Indexer review:
 - Restored the test workflow to original baseline: version **2ef6ceed-4837-44f4-820e-2f129e7c0609**, 6 nodes, 8 original synthetic test cases, dedicated `Groq - CRM Questions` credential, GPT-OSS-120B, maxTokens 1800, inactive/activeVersionId null.
 - No-I/O candidate v0.7 / Execution **3866** remains 56/56 cases / 131/131 assertions PASS_CANDIDATE. Main `bale_crm 2` remains unchanged version **65ad1952-07cc-4bc5-8c46-d093f8be3237**, 70 nodes, inactive/unpublished.
 - No Sheet, CRM, Qdrant, provider send/receive or main workflow execution; no activation/publication. Spec 116 extended with final result. Next: resolve/approve credential path and build only an isolated production-shaped adapter with v0.7 ID injection.
+
+## Phase 1 Groq capacity and context packing — candidate v1.1 / large-state Groq test (2026-11-02)
+
+- Observed organization limit: 8,000 TPM. Previous 429: 6,627 used + 1,603 requested = 8,230.
+- GPT-OSS-120B context window 131,072 and max completion 65,536 are model limits, separate from organization rate limits.
+- Candidate v1.1 / execution 3877 passed 69/69 cases / 167 assertions PASS_CANDIDATE. The deterministic context packer has a 2,000 estimated-token dynamic cap, preserves up to five latest provider-accepted pairs, filters stale facts/closed cases, uses query relevance with Persian/Arabic digit normalization, excludes raw CRM/purchase/service logs, and fails closed for oversized current message/request.
+- Real Groq synthetic high-volume test: raw profile 801,525 chars (1,000 facts, 100 preferences, 100 needs, 20 cases/questions/turns, 500 purchases, 300 services, 1,000 CRM logs) packed to 3,460 chars / 1,602 estimated dynamic tokens; it kept 5 recent pairs and relevant vehicle facts/current request. GPT-OSS returned valid structured JSON and an engine-type clarification. Raw histories were not sent.
+- Main workflow remains inactive. Read-only inspection found 14 AI Agent nodes / 15 Groq model nodes; six core static system prompts total 37,490 characters (~18.7K heuristic tokens if all called uncached). This is a risk estimate, not a measured per-turn path; trace actual execution paths and provider usage before activation.
+- Prompt caching supports GPT-OSS-120B, with exact prefix reuse; cached tokens do not count toward rate limits, but hits are not guaranteed.
+- Probe uses alternate existing `Groq account` credential for successful model calls; dedicated `Groq - CRM Questions` still returned `organization_restricted` in the latest stress tests.
+- Eight-case behavior regression execution 3883 is still running with batch size 1 and 18-second spacing; do not claim all eight pass until final output is inspected.
+- No Sheets writes, main workflow execution, activation/publication, live customer messages, Phase 2 or Phase 4.
+
+---
+
