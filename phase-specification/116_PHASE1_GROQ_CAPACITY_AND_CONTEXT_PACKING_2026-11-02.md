@@ -1,3 +1,11 @@
+## Superseding correction — organization-aware quota and response architecture (2026-11-03)
+
+This document's earlier **single 8,000 TPM organization-wide project assumption and global 6,000 TPM planning target are not universal defaults**. They describe one observed Groq organization/credential path only. Groq's current documentation says rate limits apply at the organization level; separate Groq organizations can therefore maintain separate buckets, while multiple API keys inside one organization share that organization's rate limit. Use organization-aware budgets after mapping each credential to its real Groq account/organization. See https://console.groq.com/docs/rate-limits and https://console.groq.com/docs/projects.
+
+The prior v1.2/v1.3 global limiter remains in-memory candidate test logic only and must not be integrated unchanged. For the latest Phase 1 response-context, durable memory, credential-scan and model-benchmark architecture, see `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`. The six MCP-inaccessible workflows leave global unused-key verification incomplete.
+
+---
+
 # Phase 1 — Groq capacity limits, CRM context packing and admission policy
 
 **Date:** 2026-11-02  
