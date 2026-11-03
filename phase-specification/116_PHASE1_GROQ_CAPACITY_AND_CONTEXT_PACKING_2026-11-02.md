@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-02  
 **Scope:** Phase 1 response path and Essential State Extractor only.  
-**Status:** Synthetic packer PASS_CANDIDATE; large-state live Groq probe PASS_SYNTHETIC; eight-case throttled prompt suite running at checkpoint time.  
+**Status:** Synthetic packer PASS_CANDIDATE; large-state live Groq probe PASS_SYNTHETIC; eight-case throttled prompt suite execution 3883 blocked before inference (HTTP 403).  
 **No physical writes:** Google Sheets untouched; main `bale_crm 2` untouched and inactive; no customer data or live messaging.
 
 ## 1. Model context limit versus organization rate limit
@@ -143,3 +143,10 @@ The current LangChain Agent output does not yet expose confirmed provider usage 
 - Eight-scenario prompt regression execution 3883 was launched with batch size 1 and 18-second spacing to stay within observed TPM. Its final result must be recorded after completion.
 
 No Sheets writes, main workflow execution, activation/publication, live customer data, send/receive, Phase 2 or Phase 4.
+
+
+## Final test status update — execution 3883
+
+- Execution 3883 was completed and failed at the first Groq Agent call with HTTP 403 `Access denied. Please check your network settings.` No inference/output and no case-quality scoring occurred.
+- This is separate from large-state single-request execution 3882, which succeeded with the synthetic packed profile. Do not claim the eight-case prompt suite passed.
+- Probe remains inactive and restored to the eight-case suite with 18-second spacing and the alternate existing Groq account credential.
