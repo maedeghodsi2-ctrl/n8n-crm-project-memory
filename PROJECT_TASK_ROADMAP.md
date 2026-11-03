@@ -1,3 +1,13 @@
+## Phase 1 update — final strict Persian prompt PASS; candidate v0.7 PASS (2026-11-03)
+
+- Final Persian prompt regression P01–P08 is **8/8 PASS** across executions 3867 and 3868. This includes purchase-event/delivery-case separation, source-language preservation, model ID omission and trusted correction reference.
+- No-I/O harness v0.7 / execution 3866: **56/56 cases / 131/131 assertions PASS_CANDIDATE**. Deterministic ID injection and trusted existing-ID/supersedes checks passed.
+- LLM tests used separate Groq account credential. Dedicated CRM Questions and Customer State credentials remain blocked by `organization_restricted`; alternate account had 8K TPM limit and intermittent 403.
+- Persian prompt workflow restored to inactive baseline version 2ef6ceed-4837-44f4-820e-2f129e7c0609. Main remains 70-node, inactive/unpublished, unchanged.
+- Remaining: credential resolution/approval; isolated production-shaped adapter; verify trusted state input; physical mapping; concurrency-safe persistence. No Sheet writes or live sends.
+
+---
+
 ## Phase 1 update — Persian prompt P01–P08 and candidate v0.7 (2026-11-03)
 
 - Persian P01–P08 passed behavior checks after a narrow purchase-vs-delivery prompt refinement (executions 3861/3862, 8/8). Final language-preservation/runtime-ID guidance is spot-checked only on P02/P07/P08 (3863–3865); full final prompt regression remains open.
