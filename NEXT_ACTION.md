@@ -1,3 +1,9 @@
+## Additional gate — long-message-aware context packing (2026-11-03)
+
+- The current main context projection clips prior customer/assistant text to 160/120 characters without explicit per-side truncation metadata.
+- Design and test token-weighted pair budgets, source references, truncation flags and selective full-message retrieval; keep current inbound message intact.
+- Long turns may consume multiple budget units and cause fewer recent pairs to be sent; do not force 15 pairs regardless of text length.
+
 ## Next actions — after current-source context and provider-acceptance regression (2026-11-03)
 
 Read `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`.
