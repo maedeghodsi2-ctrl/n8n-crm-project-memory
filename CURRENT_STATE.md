@@ -1,3 +1,15 @@
+## T-447 Context Builder dynamic window and long-message candidate — 2026-11-03
+
+- Created inactive synthetic candidate b9texs6ol4FFbeMb, 4 nodes, based on the exact current 21,019-char main Build Answer Context source.
+- Replaced both hard-coded five-turn caps with one validated policy: 5 default, 10 only for reference_unresolved, 15 only for multi_hop_reference_chain; all other requests fallback to five with warning.
+- Preserved old-pair original lengths, per-speaker truncation flags, source refs, provider-acceptance metadata, and full-text lookup indicator; no 160/120 re-clipping in this candidate.
+- T-447 final evidence: 5 scenarios / 16/16 PASS_CANDIDATE (3903 10 turns, 3904 15 turns, 3905 unauthorized fallback, 3907 default5, 3908 long text/provenance). The absent-window-policy runtime edge failed first at 3906, was fixed by safe normalization, and default case passed at 3907.
+- Main bale_crm 2 remains at original version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished; no edits/execution.
+- T-447 remains candidate only; next validate the join from T-446 provider-accepted pair adapter into T-447's current Context Builder before any main integration.
+- Groq egress 403 remains unresolved; 13 globally unused credentials are present but must not be probed until no-auth API endpoint returns 401/2xx.
+
+---
+
 ## Groq credential access scan, T-446 and Cloudflare 403 — 2026-11-03
 
 - All 93 original n8n workflows are now readable through MCP after access was enabled for the six previously unavailable workflows. grok n1 is used in Phase 2; grok n2–grok n14 were not referenced by any of the 93 workflow definitions. T-446 was added later as the 94th workflow and has no credentials. Thirteen globally unused credential candidates remain available; their Groq account/project mapping and validity are unverified.
