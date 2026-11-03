@@ -4419,3 +4419,10 @@ Product Indexer review:
 - Updated only the isolated no-I/O harness to candidate v1.2. Added deterministic rolling 60-second org TPM budget reservation/reconciliation helper. Manual execution **3884** passed **74/74 cases / 177/177 assertions PASS_CANDIDATE**.
 - Reservation policy: 6,000 TPM target under observed 8,000 TPM ceiling; 1.25 safety multiplier for estimated prompt input; reserve configured maximum completion; count in-flight reservations; reconcile using provider usage; keep reservation when usage is missing.
 - Remaining: integrate usage capture on all six core agents, build persistent atomic shared limiter with lease recovery and provider retry-after/header handling, measure real per-turn call path, rerun Persian 8-case suite after network stabilizes. No Google Sheets changes, live send/receive, activation/publication, Phase 2/4.
+
+
+## Reservation lifecycle hardening — candidate v1.3 (2026-11-03)
+
+- Reviewed v1.2 reservation semantics and identified a potential undercount if a long-running/incomplete provider call remained in flight beyond 60 seconds. Updated the no-I/O helper so pending reservations do not expire automatically; after 120 seconds unresolved, they become stale and hold the budget until explicit recovery.
+- First execution 3885 failed because the test fixture's reservation plus new request did not exceed the 6K target. Corrected the fixture only; final execution **3886 passed 76/76 cases / 181 assertions**.
+- No provider request, Sheets access/write, main workflow execution, activation/publication or live messaging.
