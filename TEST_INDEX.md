@@ -1564,3 +1564,11 @@ Evidence details and official goal/task counts: PROJECT_STATUS_RECONCILIATION_20
 - Evidence files: `backups/answer_system_t321_guard_canonicalization_execution2675_2026-10-16.json`, `backups/answer_system_t323_pinned_complementary_guard_execution2678_2026-10-16.json`, `backups/answer_system_t324_canonical_duration_idempotence_execution2679_2026-10-16.json`, `backups/answer_system_t325_unrequested_duration_negative_control_execution2680_2026-10-16.json`, `backups/answer_system_t326_provider_regression_execution2681_2026-10-16.json`, `backups/answer_system_t327_provider_duration_missing_execution2682_2026-10-16.json`, `backups/answer_system_t328_covered_duration_cleanup_execution2683_2026-10-16.json`, `backups/answer_system_t329_final_guard_provider_e2e_execution2684_2026-10-16.json`.
 
 **Safety boundary:** main `bale_crm 2` remains inactive/unpublished; Product Indexer active version untouched; current Product Indexer draft not published; no main workflow run, caller, sender or business-data write. R-276 remains PARTIAL and R-278 BLOCKED.
+
+
+## Groq capacity admission candidate v1.2 (2026-11-03)
+
+- Large-state synthetic Groq execution 3882 exposes exact usage: **2,248 prompt / 780 completion / 3,028 total**; cached-token detail not available. Preflight estimate 1,810 undercounted prompt by 438.
+- No-I/O harness bYak3Vn29dUg1oUA, candidate v1.2 / execution **3884: 74/74 cases, 177/177 assertions PASS_CANDIDATE**.
+- Added rolling 60s organization TPM reservation policy: 6K target under observed 8K limit, 1.25 input-estimate safety factor, max completion reservation, concurrent in-flight accounting, queued decision, actual provider usage reconciliation and fail-closed behavior when usage is missing.
+- This is a deterministic helper, not yet a shared/atomic live limiter. Do not treat it as production capacity enforcement. Main workflow remains inactive.
