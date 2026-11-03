@@ -1,3 +1,25 @@
+## CURRENT NEXT ACTION — finalize Persian prompt revision and Groq credential path (2026-11-03)
+
+### Evidence closed
+- Initial eight Persian behavior scenarios P01–P08 passed after the purchase-vs-delivery prompt clarification (executions 3861/3862).
+- No-I/O candidate v0.7 passed **56/56 cases / 131/131 assertions** in execution 3866. Deterministic runtime IDs, same-turn replay stability, trusted existing-ID reuse and forged supersedes rejection are covered.
+- Final language-preservation/runtime-ID prompt instructions passed spot checks P02/P07/P08 (3863–3865), but not yet all eight cases.
+
+### Active blockers / next steps
+1. Dedicated `Groq - CRM Questions` and `Customer State` credentials returned `400 organization_restricted`. Resolve with Groq organization owner/support; do not rotate credentials blindly.
+2. Separate `Groq account` can reach the API, but the GPT-OSS-120B request encountered 429 at 8,000 TPM (6,627 used + 1,603 requested), plus intermittent 403. Use it only as an explicitly approved temporary test credential; respect its limits.
+3. Reapply the revised Persian prompt (purchase vs delivery, same-language human-readable values, no model-created IDs) to the isolated prompt test and execute full P01–P08 regression with case-level language and ID assertions.
+4. Integrate v0.7 deterministic ID injection only into an isolated production-shaped adapter after trusted current_state is available. Then continue physical mapping and persistence/concurrency design.
+
+### Scope guard
+- Persian prompt workflow restored to its baseline dedicated credential and eight synthetic cases; inactive.
+- Main `bale_crm 2` remains untouched, inactive/unpublished.
+- No Sheets/CRM/Qdrant writes, provider sends/receives, activation/publication, Phase 2 or Phase 4.
+
+See Spec 116.
+
+---
+
 ## CURRENT NEXT ACTION — retry Groq probe after possible VPN/network recovery (2026-11-02)
 
 - Latest repeat test execution **3843** still failed with HTTP 403 `Access denied. Please check your network settings.` on the Groq Agent call.
