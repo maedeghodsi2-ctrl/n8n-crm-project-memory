@@ -4426,3 +4426,14 @@ Product Indexer review:
 - Reviewed v1.2 reservation semantics and identified a potential undercount if a long-running/incomplete provider call remained in flight beyond 60 seconds. Updated the no-I/O helper so pending reservations do not expire automatically; after 120 seconds unresolved, they become stale and hold the budget until explicit recovery.
 - First execution 3885 failed because the test fixture's reservation plus new request did not exceed the 6K target. Corrected the fixture only; final execution **3886 passed 76/76 cases / 181 assertions**.
 - No provider request, Sheets access/write, main workflow execution, activation/publication or live messaging.
+
+
+## Continuation — Phase 1 context, durable memory and model-capacity architecture (2026-11-03)
+
+- Read-only inspection of main `bale_crm 2`: 70 nodes, inactive/unpublished, unchanged. Confirmed six core response Agents with conditional Product/Service Evidence branches.
+- Inspected current Context Builder and Agent templates. Main already carries structured durable-memory fields and role-specific projections; recent context is capped at five in downstream context, further reduced to 2 turns for Customer State and 3 for CRM prioritization. Character budgets (17K/12K/12K) are not token budgets.
+- Executions: T-444 3531 (22/22), T-440 3520 (3/3), T-426 3444 (49/49). T-444/T-440 use stale copies of main Context Builder. T-426 uses old delivery-ack turn qualification and must be reconciled to provider-acceptance semantics.
+- Scanned 87/93 workflow definitions; six were inaccessible to MCP. `grok n1` is used in Phase 2; `grok n2`–`grok n14` were not seen in accessible workflows, but cannot yet be declared unused across all workflows.
+- Corrected capacity assumption against current Groq docs: TPM is organization-level; separate accounts/organizations have separate buckets, same-org keys share. Do not impose one global 8K budget. Capture per-org limits and response headers.
+- Created architecture specification `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`; no workflow/model/credential changes, no Google Sheets changes, no live I/O, no main workflow execution, no activation/publication.
+
