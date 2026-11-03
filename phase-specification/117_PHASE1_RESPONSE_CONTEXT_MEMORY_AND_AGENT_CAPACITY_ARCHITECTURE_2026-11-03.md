@@ -103,6 +103,31 @@ Results:
 
 This remains an isolated candidate. Main `bale_crm 2` was not changed or executed. T-447 does not replace T-446's pair-qualification responsibility; pair scope/acceptance must be validated before context mapping.
 
+## 7. Durable customer memory projection — T-449 (2026-11-03)
+
+Synthetic workflow `tHoQtL67MeOy5YMK`, 4 nodes, manual-only, inactive, no credentials/external I/O. It runs the T-447 current-source `Build Answer Context` candidate with multi-year-like customer memory fixture data:
+- Customer-reported vehicle fact with original source turn/ref and certainty preserved.
+- Three-service repeat pattern with service aggregate provenance.
+- Four explicit customer preferences (direct tone, short length, price-first criterion, practical comparison style).
+- Purchase aggregate and last order record reference; service aggregate and last service reference.
+- One active support/order case.
+- 15 accepted synthetic conversation pairs, with window sizes 5/10/15.
+- Current explicit vehicle-change statement remains distinct from old customer-reported vehicle fact.
+- Optional Phase 2 customer insight can be absent without blocking Phase 1 context construction.
+
+Results: M01 execution 3923 (5-pair default) 6/6; M02 3987 (10 pairs) 6/6; M03 3926 (15 pairs) 6/6; M04 3927 (current statement versus old fact/provenance) 4/4; M05 3928 (missing optional Phase 2 insight) 3/3. Aggregate **5 scenarios / 25/25 assertions PASS_CANDIDATE**. An earlier execution 3925 also passed M02 6/6.
+
+**Scope limitation:** these tests prove that supplied durable memory survives the current-source Context Builder projection and window clipping. They do not prove Sheets persistence, extractor correctness, conflict resolution across persisted updates, or that the downstream Strategy/Writer preserve expanded windows.
+
+## 8. Downstream five-item cap found — T-450 gate (2026-11-03)
+
+Read-only inspection of current main version `65ad1952-07cc-4bc5-8c46-d093f8be3237` found a further truncation after T-447:
+- `Build Response Planning Context` recursively compacts `recent_turns.items` to a maximum of 5.
+- `Build Response Writer Context` independently applies another maximum of 5.
+Thus T-447's 10/15 pair window does not yet pass through the entire response path. The planning context otherwise carries customer facts, preferences, profile/current state, needs, purchase/service history, recent turns, metadata, open questions, active cases, summaries, business response preferences and Agent analyses. The writer context forwards selected customer facts/preferences/profile/current_state/needs, purchase/service history, recent turns, customer summary, active cases, customer analysis, evidence and strategy.
+
+Do not patch main until an isolated T-450 harness proves both downstream context builders use the same validated policy (5 default; 10 for reference_unresolved; 15 for multi_hop_reference_chain; otherwise fallback 5) and preserve long-turn original lengths, truncation flags, full-text refs and provider acceptance metadata. Context budget omission telemetry must still reflect any dropped turn/field accurately. T-450 has not yet been created because n8n MCP access became unavailable during this review; no downstream code was modified.
+
 ## 6. Context Builder and model routing policy
 
 Build one canonical customer context once, then produce small role-specific projections:
