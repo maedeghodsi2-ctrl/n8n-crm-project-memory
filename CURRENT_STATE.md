@@ -1,3 +1,13 @@
+## Canonical Customer_State nested schema comparison — T-451 gate (2026-11-03)
+
+- Read the Library fixture CRM_Customer_Context_Test_Fixture.xlsx. Its canonical nested Purchase_History uses purchase_count/last_purchase_date/last_purchase/favorite_products/favorite_categories; Service_History uses service_count/last_service_date/last_service/frequent_services.
+- Current main Customer State and CRM Question prompts explicitly read purchase_count/service_count, not total_count.
+- T-449 used total_count in synthetic purchase/service objects. Its 25/25 result remains valid for generic pass-through/retention but does NOT validate canonical count-key wiring into Agent projections. A T-451 correction is required.
+- Fixture Field_Mapping says flat purchase/service columns require nesting; Build Customer Context directly parses input.Purchase_History and input.Service_History and does not merge flat columns automatically.
+- November 2 Bale_CRM_Test export confirms 58 Customer_State columns / 1 data row and no CSV structural errors, but the full physical header-to-nested-field mapping was not available in that audit output. Do not infer missing or mapped fields from the column count.
+- No sheet or main workflow changes. n8n MCP remains intermittently unavailable; T-450 and T-451 execution are pending.
+
+---
 ## T-449 durable-memory projection and downstream context gate — 2026-11-03
 
 - T-449 workflow tHoQtL67MeOy5YMK (inactive, 4 nodes, no credentials/I/O) exercises vehicle, repeated-service pattern, explicit style/purchase preferences, order/service history and source references, active case, current-intent conflict, and missing optional Phase 2 insight.
