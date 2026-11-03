@@ -4409,3 +4409,13 @@ Product Indexer review:
 
 ---
 
+
+
+## Capacity continuation — measured Groq usage and admission candidate v1.2 (2026-11-03)
+
+- Read execution 3882 in detail: Groq node usage was exact at **2,248 prompt tokens, 780 completion tokens, 3,028 total**; cached-token details were not exposed. The preflight estimate was 1,810, undercounting prompt by 438.
+- Read n8n state: context/merge harness bYak3Vn29dUg1oUA was inactive; Persian prompt probe z2N88ZLolDp9z5N9 was inactive; main bale_crm 2 was inactive and had 70 nodes. No main execution was run.
+- Read-only verified execution 3883 was blocked before model inference by 403; do not count it as quality pass/fail.
+- Updated only the isolated no-I/O harness to candidate v1.2. Added deterministic rolling 60-second org TPM budget reservation/reconciliation helper. Manual execution **3884** passed **74/74 cases / 177/177 assertions PASS_CANDIDATE**.
+- Reservation policy: 6,000 TPM target under observed 8,000 TPM ceiling; 1.25 safety multiplier for estimated prompt input; reserve configured maximum completion; count in-flight reservations; reconcile using provider usage; keep reservation when usage is missing.
+- Remaining: integrate usage capture on all six core agents, build persistent atomic shared limiter with lease recovery and provider retry-after/header handling, measure real per-turn call path, rerun Persian 8-case suite after network stabilizes. No Google Sheets changes, live send/receive, activation/publication, Phase 2/4.
