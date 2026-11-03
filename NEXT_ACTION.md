@@ -1,3 +1,12 @@
+## CURRENT NEXT ACTION — downstream context caps, then canonical Customer_State mapping (2026-11-03)
+
+1. T-450: copy current Build Response Planning Context and Build Response Writer Context into a synthetic no-I/O harness; patch both 5-item compaction caps to consume only a validated 5/10/15 window; assert preservation through both nodes.
+2. T-451: correct T-449 fixtures to canonical purchase_count/service_count and test the full role-specific projection path. Do not use total_count as a substitute.
+3. Build a field mapping matrix against the actual current Customer_State physical headers: direct nested JSON fields, flat fields requiring adapters, duplicates/legacy columns to ignore, and genuinely missing data. Verify the live Load Customer State return shape before implementation.
+4. Keep User_ID/business_id isolation, current inbound separate from previous turns, and provider-accepted pair eligibility as hard gates. Current workbook fixture's sent status/text-only turns alone do not satisfy the newer provider acceptance contract.
+5. Only after T-450/T-451 and physical mapping pass, propose a deterministic in-workflow adapter. No sheet migration or main workflow change yet.
+6. Groq egress 403 remains open; no key probes until no-auth models endpoint returns 401/2xx.
+
 ## CURRENT NEXT ACTION — remove downstream five-turn caps in an isolated T-450 candidate (2026-11-03)
 
 1. Create T-450 by copying current Build Response Planning Context and Build Response Writer Context code into a synthetic no-I/O harness; never modify main yet.
