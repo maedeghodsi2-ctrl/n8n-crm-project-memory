@@ -1,3 +1,11 @@
+## T-451 canonical purchase/service count-key correction — 2026-11-03
+
+- Reference fixture CRM_Customer_Context_Test_Fixture.xlsx defines nested Purchase_History.purchase_count and Service_History.service_count. Main Agent prompt projections also read these exact keys.
+- T-449 synthetic fixture instead used total_count. Its 25/25 pass is limited to object retention; it does not validate canonical count keys reaching Agent projections.
+- Add T-451 through the downstream role-specific contexts with canonical keys and source metadata. Also map actual physical Customer_State fields before any sheet changes.
+- T-450 remains required because Planning Context and Writer Context each compact recent_turns.items back to five.
+
+---
 ## T-449 durable customer memory and T-450 downstream cap discovery — 2026-11-03
 
 - T-449 / tHoQtL67MeOy5YMK: 5 cases / **25/25 PASS_CANDIDATE**. M01 5 pairs 6/6 (3923); M02 10 pairs 6/6 (3987 and prior 3925); M03 15 pairs 6/6 (3926); M04 current explicit vehicle-change message stays distinct from old customer-reported fact and source provenance 4/4 (3927); M05 optional Phase 2 insight absent does not block core memory 3/3 (3928).
