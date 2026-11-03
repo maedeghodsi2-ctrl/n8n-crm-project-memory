@@ -4399,3 +4399,13 @@ Product Indexer review:
 
 ---
 
+
+## Correction — eight-case prompt regression execution 3883 (2026-11-02)
+
+- The throttled eight-case Persian prompt test execution **3883** has now completed with **ERROR before inference**. The first Groq Agent/model request returned HTTP 403 `Access denied. Please check your network settings.`; no case output or prompt-quality assertions were generated. This is an access/network failure, not an LLM behavior failure and not a 429 token-limit event.
+- The probe workflow `z2N88ZLolDp9z5N9` remains restored to eight synthetic cases, batch size 1, 18-second spacing, existing alternate `Groq account` credential, and remains inactive.
+- Keep the single-request large-state Groq success (execution 3882) separate: that test passed and validated the packer/model on one synthetic high-volume customer profile. Do not mark the full eight-case prompt suite PASS.
+- Main workflow remains inactive and unmodified. No Sheets writes, provider messaging, activation/publication or live customer data.
+
+---
+
