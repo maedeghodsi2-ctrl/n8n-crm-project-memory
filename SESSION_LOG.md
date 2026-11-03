@@ -4545,3 +4545,15 @@ Product Indexer review:
 - Main read-back remains 5JoiNHqrA5YFLnYS version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, 0 triggers.
 - Next: test explicit input.Opt_Out mapping with exact main Build Customer Context code in isolation; then the small hard gate/IF branch splice before the real Writer Agent in main can be prepared only after isolated confirmation.
 
+
+
+## 2026-11-03 — T-456/T-457 exact-main path and raw-pair gate
+
+- Restored T-457 Exact Main Build Customer Context byte-for-byte from live main; confirmed exact code match. Also confirmed exact byte matches for Build Response Planning Context, Build Response Writer Context and Response Guard (copied sizes: 5,104 / 17,079 / 23,119 / 103,600 chars respectively).
+- Main Build Customer Context maps Recent_Turns to only turn_id, customer_message, assistant_response, created_at and does not read physical Opt_Out. Candidate Build Answer Context now reads the raw physical-row Recent_Turns and Opt_Out, validates exact scoped provider acceptance, counts rejections, deduplicates identical replay, rejects both sides of conflicting replay IDs, and keeps delivery/read separate.
+- T-456 R06 Execution 4108 after exact-main Builder restore: **11/11 PASS_CANDIDATE**. 10 source rows → 5 valid before dedup, 1 exact duplicate collapsed, 2 conflicting records removed together, 5 invalid rows rejected (business/customer scope mismatch, missing inbound/provider IDs, failed provider send), final 2 pairs. One remaining pair has send_status=accepted and recipient_delivery_status=failed, read=unknown; it remains history as acceptance is distinct from delivery.
+- T-457 R05 Opt_Out Execution 4107: **9/9 PASS_CANDIDATE**. Main Builder sees automation opt_out=false and no opt_out_at; physical-row Adapter maps timestamp 2026-10-30T09:15:00-05:00 as opt_out=true. Pre-writer Gate blocks; IF false route bypasses Writer Probe and copied Guard.
+- R01 normal source-shape Execution 4109: **14/14 PASS_CANDIDATE**. Six text-only turns excluded; count keys/memory/preferences survive; normal route enters synthetic Writer Probe and copied Guard passes.
+- Candidate current version observed 16ffe64e-71dd-4528-8e28-404b0a27624e, 15 nodes, inactive; default R01. Main still 5JoiNHqrA5YFLnYS version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, no triggers. No main edit/execution, no live LLM/provider/sender, no Sheets/CRM/Qdrant writes, no real messages.
+- Next: prove actual duplicate physical header values and Google Sheets return semantics, confirm real Opt_Out/Contact_Preference values, then consider isolated release candidate for integrating the adapter/gate; Groq egress 403 remains live-LLM blocker.
+
