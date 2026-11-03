@@ -1,3 +1,25 @@
+## CURRENT NEXT ACTION — Finish eight-case throttled Persian regression, then instrument actual Groq usage (2026-11-02)
+
+### Capacity evidence
+- Observed account cap: 8,000 TPM. Previous 429: 6,627 used + 1,603 requested = 8,230.
+- GPT-OSS-120B model context: 131,072; max completion: 65,536. These do not override org TPM.
+- Candidate v1.1 / execution 3877: 69/69 tests, 167 assertions PASS_CANDIDATE.
+- Real synthetic high-volume profile test: 1,000 facts + 500 purchase + 300 service + 1,000 CRM-log records etc. Raw 801,525 chars → packed 3,460 chars / estimated 1,602 dynamic tokens; five Recent_Turns preserved; Groq returned valid JSON and a clarification request. See Spec 116.
+- Main workflow has 14 AI Agents and 15 model nodes; it is inactive. Six core system prompts are about 37,490 chars (~18.7K heuristic tokens if all called uncached). Exact per-turn path is not measured.
+- Prompt caching is automatic for supported GPT-OSS-120B exact prefixes; cached tokens don't count after a cache hit, but hits are not guaranteed.
+- Developer plan lists 250K TPM / 1K RPM for GPT-OSS-120B; current exact Limits page must be checked before relying on it.
+
+### Immediate next actions
+1. Inspect the in-progress eight-case synthetic prompt regression execution **3883** (batch size 1, 18-second delay). Confirm all case-level outputs, JSON/provenance, and any 429/retry.
+2. Restore the synthetic probe from the temporary large-state stress case to the eight-case suite, keeping it inactive. The probe currently uses the alternate existing `Groq account` credential because dedicated `Groq - CRM Questions` still reports `organization_restricted`.
+3. Capture provider usage (prompt_tokens, cached_tokens, completion_tokens, total_tokens and rate-limit headers) per actual Agent/model call. The current LangChain output did not expose these in inspected executions; add instrumentation before production budget signoff.
+4. Compress oversized static prompts and establish an org-wide 6K tokens-per-rolling-minute target across all actually invoked Groq nodes, reserving 2K headroom. Add queue/throttle and honor retry-after on 429.
+5. Keep full history in CRM; pass only query-relevant facts, five accepted turns, active request/cases and compact summaries. Oversized current message/request must be chunked or reviewed, never silently truncated.
+
+No Sheet writes, main workflow execution, activation/publication, real send/receive, Phase 2 or Phase 4.
+
+---
+
 ## CURRENT NEXT ACTION — isolated production-shaped Phase 1 adapter and Groq credential resolution (2026-11-03)
 
 ### Closed
