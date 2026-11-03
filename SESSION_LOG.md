@@ -4482,3 +4482,10 @@ Product Indexer review:
 - Read-only inspection of live main established that Build Response Planning Context and Build Response Writer Context both have another hard-coded 5-item recent_turns cap in their context-budget compactor. This means dynamic 10/15 from T-447 currently gets reduced downstream; T-450 is required.
 - Tried n8n MCP reads before T-450; MCP repeatedly returned UNAVAILABLE. No T-450 created, no downstream workflow modified, no main edits/execution, no Sheets/CRM/provider I/O.
 - Main remains inactive/unpublished, unchanged.
+
+## Canonical customer memory schema cross-check — T-451 follow-up (2026-11-03)
+
+- Read user Library workbook CRM_Customer_Context_Test_Fixture.xlsx (six-tab synthetic fixture). Canonical nested JSON keys: Purchase_History.purchase_count and Service_History.service_count; plus last_purchase_date/last_purchase/favorite_products/favorite_categories and last_service_date/last_service/frequent_services.
+- Main Customer State & Style Analyst and CRM Question Prioritizer explicitly project purchase_count/service_count, so T-449's total_count fixture did not prove those exact fields reach Agents. The T-449 25/25 evidence is only a Context Builder pass-through test.
+- Fixture Field_Mapping says the earlier flat field schema requires nested mapping for purchase/service fields; Build Customer Context consumes nested Purchase_History/Service_History JSON, with no evidence of flat-field auto-merge. The Nov 2 CSV audit confirms 58 Customer_State columns / 1 row but does not print the full header map.
+- T-451 added as a required gate: canonical count-key test plus actual physical Customer_State header mapping; no Sheet changes or main edits until proven.
