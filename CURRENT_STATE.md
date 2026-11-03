@@ -1,3 +1,15 @@
+## Phase 1 current checkpoint — strict Persian prompt regression complete (2026-11-03)
+
+- Final strict prompt regression **P01–P08: 8/8 PASS**. Execution 3867 passed P01–P04; execution 3868 passed P05–P08. Tested rules: separate customer-reported purchase from delivery issue, preserve human-readable Persian language, omit model-generated record IDs, and retain only trusted supersedes_fact_id.
+- No-I/O candidate v0.7 / execution 3866: **56/56 cases / 131/131 assertions PASS_CANDIDATE**, including deterministic IDs, replay stability, trusted existing-ID preservation and forged supersedes rejection.
+- LLM-quality tests used the separate `Groq account` credential; dedicated `Groq - CRM Questions` and `Customer State` credentials earlier returned `400 organization_restricted`. Separate credential also hit 8K TPM 429 and intermittent 403 in diagnostics. Do not conflate credential status with prompt quality.
+- Persian prompt workflow restored to baseline version `2ef6ceed-4837-44f4-820e-2f129e7c0609`, 6 nodes/8 cases, dedicated credential, GPT-OSS-120B/1800 tokens, inactive. No test prompt/credential override remains.
+- Main `bale_crm 2` version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, 70 nodes, inactive/unpublished, unchanged.
+- Full evidence: `phase-specification/116_PHASE1_PERSIAN_PROMPT_AND_RUNTIME_ID_HARDENING_2026-11-03.md`.
+- Remaining Phase 1 work: remediate/approve the dedicated credential, apply tested prompt to the isolated production-shaped adapter, verify trusted current-state ID mapping, then complete physical mapping and concurrency-safe persistence. No Sheet writes, main execution, publication, Phase 2 or Phase 4.
+
+---
+
 ## Phase 1 current checkpoint — Persian prompt and ID contract (2026-11-03)
 
 - Synthetic Persian behavior: P01–P08 all passed after adding explicit purchase-vs-delivery handling (runs 3861/3862; 8/8). Final prompt hardening for Persian-language values and runtime-owned IDs was spot-checked on P02/P07/P08 (3863–3865); full 8-case regression under that final prompt remains open.
