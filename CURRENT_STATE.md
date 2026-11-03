@@ -1,3 +1,15 @@
+## Groq credential access scan, T-446 and Cloudflare 403 — 2026-11-03
+
+- All 93 original n8n workflows are now readable through MCP after access was enabled for the six previously unavailable workflows. grok n1 is used in Phase 2; grok n2–grok n14 were not referenced by any of the 93 workflow definitions. T-446 was added later as the 94th workflow and has no credentials. Thirteen globally unused credential candidates remain available; their Groq account/project mapping and validity are unverified.
+- Live synthetic smoke probes: grok n2 (3897), grok n3 (3898), grok n4 (3899) and previously working Groq account (3900) all returned the same 403 before inference.
+- Unauthenticated n8n GET to Groq /openai/v1/models also returned Cloudflare HTTP 403 (execution 3902; server: cloudflare, LAX, CF-Ray a54d0af388443050-LAX). This establishes an egress/edge denial before authentication; it is not TPM exhaustion or proof the spare keys are invalid. Stop testing spare keys until the no-auth endpoint gives 401/2xx.
+- TEMP smoke workflow lTrzpy8mTuNLvcxP restored to original 14 nodes, six original credentials, six branches enabled, inactive. Temporary reachability node removed; n2/n3/n4 no longer assigned.
+- T-446 workflow PYtUi2PulK0rvb0P, execution 3896: 18 cases / 65 assertions PASS_CANDIDATE; strict provider-accepted pair eligibility, scope, replay conflict/idempotency, 5/10/15 windows, long-message truncation metadata/retrieval references and oversized current-input fail-closed. Inactive, three nodes, no credentials or external I/O.
+- Main bale_crm 2 remains inactive/unpublished, unchanged. No live customer messages, Sheets writes, Qdrant writes, activation/publication or main execution.
+- Details: phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md.
+
+---
+
 ## Context budget refinement — long recent messages (2026-11-03)
 
 - Current main `Build Answer Context` limits prior customer messages to 160 chars and assistant responses to 120 chars. These bounded snippets currently do not visibly carry original length or per-side truncation flags.
