@@ -48,6 +48,7 @@ The existing tests provide useful but incomplete evidence:
 - T-444 / workflow `q1wzF45Iqcs76wOU`: rebased the context node to the exact current main `Build Answer Context` source (21,019 chars). Because the main node processes one inbound item per execution, the five fixture cases were run separately: executions **3888–3892**, with D2/D4/D5/D6 passing (**18/18 assertions**), and F4 rerun as **3893** after correcting the test assertion to accept either absent unrequested branches or empty arrays (**4/4 assertions**). Aggregate current-source regression: **5 cases / 22/22 assertions PASS**. Synthetic/no-I/O only; the fixture runner is left on index 0 and cases 0–4 are run one per execution.
 - T-440 / workflow `9YtBr6w3u1TcNTCP`, execution 3520: 3/3 assertions passed for selecting five latest pairs and preserving both speakers/order. Its copied source remains stale; T-444 now supplies the current-source regression evidence for latest-five selection.
 - T-426 / workflow `cMPJFL6dRGWSrtmq`: updated success gating from recipient delivery acknowledgment to a complete trusted provider-acceptance record (provider message ID, accepted timestamp and source reference). Recipient delivery/read stay independent and default unknown. Failed provider acceptance does not commit/roll forward. Final execution **3895: 9 cases / 51/51 assertions PASS**. Still a synthetic in-memory contract, not live persistence.
+- T-446 / workflow `PYtUi2PulK0rvb0P`, execution **3896**: **18 cases / 65 assertions PASS_CANDIDATE**. It validates provider-accepted pair requirements (business/customer scope, Turn_ID, inbound ID, both message texts, provider_message_id, accepted timestamp and trusted acceptance source ref); failed/unknown/ambiguous sends and legacy unscoped text-only items are excluded; delivery/read remain independent; exact retries deduplicate; conflicting duplicates are rejected; 5/10/15 windows are policy-gated; long pairs consume more budget and retain original lengths, truncation flags and CRM/provider source references; relevant clipped pairs request full-text retrieval; oversized current inbound fails closed without shortening. Manual-only, 3 nodes, no credentials/external I/O, inactive.
 
 These harnesses are synthetic in-memory tests. T-444 now tests the exact current main context code, but neither T-444 nor T-426 proves live Sheet mapping, physical persistence or main-workflow integration.
 
@@ -114,14 +115,14 @@ This is a design/test requirement, not an implemented change to `bale_crm 2`.
 
 ## 7. Groq credentials and quota policy
 
-The n8n credential inventory contained 28 Groq credentials. A read-only scan covered 87 of 93 listed workflows (the remaining six were not available through MCP).
+The n8n credential inventory contained 28 Groq credentials. The complete 93-workflow inventory scan is now readable after the user enabled MCP access to the six previously unavailable workflows. T-446 was subsequently added as a 94th workflow and contains no credentials.
 
 - `grok n1` is assigned in Phase 2 workflow `z1ucdEDelWvLXR70`; it is not free.
-- `grok n2` through `grok n14` were not found in the 87 accessible workflow definitions. They are **candidate free credentials, not fully confirmed free**, because six workflows could not be inspected.
-- Six dedicated core credentials are already used in main, T-086 and the smoke-test workflow. `Groq account` is reused in several workflows including Phase 3/4 tests and is not free.
-- Six workflows were MCP-unavailable: legacy `bale_crm` (out of scope for changes) plus `aliagha`, `My workflow 2`, `My workflow`, `crm atoumation`, and `sheet update`. Do not claim global credential exclusivity until those are inspected or their credential assignments are explicitly confirmed irrelevant.
+- `grok n2` through `grok n14` were not found in any of the 93 original workflow definitions. They are globally unused within n8n workflow definitions and remain unassigned after diagnostics; API validity and Groq org/project mapping are still unknown.
+- Six dedicated core credentials are already used in main, T-086 and the smoke-test workflow. `Groq account` is reused in several workflows including active `aliagha` and Phase 3/4/test workflows; it is not free.
+- The six newly available definitions were legacy `bale_crm` (out of scope for changes), `aliagha`, `My workflow 2`, `My workflow`, `crm atoumation`, and `sheet update`.
 
-**Quota correction:** Groq documents rate limits as organization-level, not API-key-level; multiple keys in the same organization share that organization's limit. Separate Groq accounts/organizations can have separate organization buckets. Model admission control by the actual Groq organization/account behind each n8n credential—not by one global application-wide 8K TPM limit and not by one bucket per key if keys share an organization. Capture response headers and use each account's actual Limits page and provider headers as authority.
+**Quota correction:** Do not model rate limits per API key. Groq's rate-limit docs describe organization-level limits; the Projects docs also describe configurable per-project model caps, but those project caps cannot exceed the organization ceiling. ITPM/OTPM, when configured, are organization-level only. The correct admission model is (1) project/model-specific TPM/RPM caps where configured, (2) a shared organization-level ceiling across all projects/keys in that organization, and (3) organization-level ITPM/OTPM if enabled. Multiple API keys in one project do not create extra project quota, and multiple projects do not bypass the organization ceiling. Map each n8n credential to the real Groq Organization_ID and Project_ID before assigning capacity.
 
 The user's reported 8,000 TPM is consistent with a Free-plan GPT-OSS base row in Groq's published rate-limit table, but it is only an observed/verified limit for the credential/account that returned the 429. Prior run evidence: 6,627 tokens already used + 1,603 requested = 8,230, rejected with 429. Do not apply that value to all accounts without evidence.
 
@@ -153,16 +154,35 @@ First compress redundant static prompt text and set realistic per-Agent completi
 2. Reconcile T-426 turn commit semantics to provider acceptance; keep delivery/read as independent metadata.
 3. Add tests for recent-window 5/10/15, exact ordering, incomplete pairs, missing IDs, cross-customer/business contamination, failed/unknown send, ambiguous timeout, provider-accepted-but-not-delivered and later delivery enrichment.
 4. Test durable memory across many turns: older facts survive recent-window clipping; preference updates supersede with provenance; customer-reported purchase is distinct from delivery status; active cases remain open absent authoritative completion; stale summaries yield to current explicit requests.
-5. Add long-message tests: bounded excerpts must carry original-length/truncation metadata and trusted source references; long relevant messages consume more of the token budget; retrieve full text only when relevant; never silently truncate the current inbound request.
-5. Add relevance-retrieval tests for old CRM interactions and purchase/service events. Confirm retrieval error vs valid empty vs missing source remains distinct.
-6. Instrument every invoked model node with prompt_tokens, completion_tokens, total_tokens, cached_tokens if exposed, model ID, credential/account identity (non-secret), elapsed time, retry-after and rate-limit headers.
-7. Trace real per-scenario Agent call paths using isolated synthetic tests, one provider call at a time initially. Do not infer all 14 Agents execute per message.
-8. Benchmark GPT-OSS-20B vs 120B per role; compare case-level quality, schema validity, provenance, latency, tokens and errors.
-9. Establish org-aware atomic quota reservations only after credential-to-Groq-account mapping is confirmed.
-10. Only after these pass, propose production-shaped adapter integration. Physical Sheet mapping and concurrency/idempotent persistence remain separate approval gates.
+6. Add long-message tests: bounded excerpts must carry original-length/truncation metadata and trusted source references; long relevant messages consume more of the token budget; retrieve full text only when relevant; never silently truncate the current inbound request.
+7. Add relevance-retrieval tests for old CRM interactions and purchase/service events. Confirm retrieval error vs valid empty vs missing source remains distinct.
+8. Instrument every invoked model node with prompt_tokens, completion_tokens, total_tokens, cached_tokens if exposed, model ID, credential/account identity (non-secret), elapsed time, retry-after and rate-limit headers.
+9. Trace real per-scenario Agent call paths using isolated synthetic tests, one provider call at a time initially. Do not infer all 14 Agents execute per message.
+10. Benchmark GPT-OSS-20B vs 120B per role; compare case-level quality, schema validity, provenance, latency, tokens and errors.
+11. Establish org-aware atomic quota reservations only after credential-to-Groq-account mapping is confirmed.
+12. Only after these pass, propose production-shaped adapter integration. Physical Sheet mapping and concurrency/idempotent persistence remain separate approval gates.
 
-## 10. Current stopping point and safety
+## 10. Groq provider reachability blocker — 2026-11-03
+
+An isolated single-branch probe of three currently unused credentials and one previously working credential reached the same HTTP 403 before model inference:
+- execution 3897, grok n2, GPT-OSS-20B, 23 estimated input tokens: 403;
+- execution 3898, grok n3, same request/model: 403;
+- execution 3899, grok n4, same request/model: 403;
+- execution 3900, previously working Groq account, same request/model: 403.
+
+Then a public, unauthenticated GET from the n8n host to https://api.groq.com/openai/v1/models (no API key or authorization header) returned:
+- HTTP **403 Forbidden**;
+- body: Access denied. Please check your network settings.
+- response header server: cloudflare, edge LAX;
+- Cloudflare trace cf-ray: a54d0af388443050-LAX;
+- execution **3902**.
+
+This confirms the denial occurs at the network/edge path before API-key authentication. It is not evidence of TPM exhaustion, model-quality failure, or proof that the unused keys are invalid. Public status aggregators reported Groq API and GPT-OSS-20B/120B operational on 2026-11-03, so this does not resemble a broad model outage; it remains an n8n-egress/IP/Cloudflare policy or routing issue until independently diagnosed. Do not spend more calls testing n2–n14 until the unauthenticated endpoint returns 401/2xx from n8n. Use the CF-Ray ID and timestamp with Groq support/network administrator; compare the same endpoint from the user's local network without posting any API key in chat.
+
+The temporary smoke-test workflow lTrzpy8mTuNLvcxP has been restored to its original 14-node, six-branch, inactive baseline. Its first model node again uses Customer State; all six original credential branches are enabled. The temporary reachability node was removed. No n2/n3/n4 credential remains assigned in any workflow.
+
+## 11. Current stopping point and safety
 
 No new Agents or model nodes were created in this review. No credentials were reassigned. No model nodes or prompts in main were changed. No execution of `bale_crm 2`, Sheet, CRM, Qdrant or provider I/O occurred. No activation/publication occurred.
 
-The next engineering work is to make the current source-context and memory tests exact/current, resolve the six inaccessible workflow credential-usage checks, and measure role-level model usage/latency. Only then determine how many genuinely new model nodes and Groq credentials are required.
+The next engineering work is (1) resolve the n8n-to-Groq Cloudflare 403 egress block; (2) once the unauthenticated endpoint returns 401/2xx, test n2–n14 one at a time and capture model/project/org limits; (3) instrument and benchmark 20B vs 120B per core role; and (4) integrate the T-446 pair adapter only after physical source mapping and persistence/concurrency gates. No new Groq keys are required for now; 13 unused credential candidates already exist.
