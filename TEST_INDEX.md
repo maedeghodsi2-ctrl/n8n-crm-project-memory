@@ -1,3 +1,13 @@
+## T-446 provider-accepted context adapter and Groq egress diagnostic — 2026-11-03
+
+- T-446 / PYtUi2PulK0rvb0P, execution 3896: **18/18 cases, 65/65 assertions PASS_CANDIDATE**. Validates scope, provider acceptance metadata, delivery/read independence, rejection of failed/unknown/ambiguous/legacy/incomplete/cross-scope pairs, exact retry deduplication, duplicate conflict rejection, policy-gated 5/10/15 windows, long-turn token-weighted budget with original lengths/truncation flags/source refs and retrieval indicator, and oversized current inbound fail-closed.
+- T-446 is manual-only, inactive, 3 nodes, no credentials/external I/O. It is a contract harness, not production integration.
+- Credential scan: all 93 original workflows read successfully; n2–n14 were not used in any workflow. n1 is used in Phase 2. T-446 contains no credential.
+- Groq probes 3897 (n2), 3898 (n3), 3899 (n4), and 3900 (previously working Groq account) all got 403 before inference. Execution 3902 unauthenticated GET to /openai/v1/models from n8n also returned Cloudflare 403 (LAX, CF-Ray a54d0af388443050-LAX). This is an egress/edge blocker, not TPM or prompt quality. Do not test the remaining unused keys until no-auth GET reaches 401/2xx.
+- Smoke harness restored to 14-node six-key baseline, inactive; no temporary key assignments remain.
+
+---
+
 ## Long-message context risk identified — 2026-11-03
 
 - Current main source limits historical turn text to 160 customer / 120 assistant characters, without explicit per-side original-length/truncation metadata.
