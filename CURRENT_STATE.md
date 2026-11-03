@@ -1,3 +1,11 @@
+## T-462 live Load Customer State configuration audit — 2026-11-03
+
+- Read-only inspection of main node Load Customer State: Google Sheets node type n8n-nodes-base.googleSheets, version 4.7, sheet Customer_State.
+- Row filter is filtersUI.values[0]: lookupColumn=User_ID, lookupValue={{$json.User_ID}}.
+- options.returnFirstMatch=true. This means the node is configured to return only the first matching row; it does not tell us how duplicate column header names are represented/overwritten in the returned JSON object.
+- No main execution was performed and no row data was read. Main bale_crm 2 remains version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished.
+- Next proof must come from raw ordered/value export or Gemini's authorized direct Sheet inspection, focused on the synthetic test key CUS-R451, with exact physical column letters for duplicate headers. Do not infer return object duplicate semantics from returnFirstMatch.
+
 ## T-461 Writer-stage context compaction and final R01–R12 suite — 2026-11-03
 
 - Final candidate: CRM T-452–T-461 Response Gate + Patched Main Context/Guard — Synthetic No I/O; ID grZVbshtRVbwmz89; final version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9; 15 nodes; inactive=false, activeVersionId=null; default R01. Writer context budget restored to the normal 12,000 characters. No Send/HTTP/provider node exists.
