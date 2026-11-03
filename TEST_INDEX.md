@@ -1,3 +1,22 @@
+## T-450/T-451 live evidence reconciliation — 2026-11-03
+
+### T-450 — final isolated synthetic candidate results
+- `ImMRf68cKAZj5ovb` downstream Planning + Writer full-chain candidate: executions 4007=11/11, 4008=11/11, 4009=11/11, 4012=16/16 (4010=13/16 and 4011=14/16 were earlier failed attempts), 4013=12/12. **5 cases / 61/61 final assertions PASS_CANDIDATE**.
+- `Vy7PZTxoWXGk7xaX` strict T-446 accepted-pair adapter → Customer Context → T-447 Builder candidate: 4035=5/5, 4036=2/2, 4037=2/2, 4039=6/6 (4038=5/6 earlier fail), 4041=2/2 (4040=1/2 earlier fail), 4042=3/3, 4043=6/6. **7 cases / 26/26 final assertions PASS_CANDIDATE**.
+- These two harnesses exercise complementary but separate links. Do not call them a single production integrated workflow. K07 in the strict-pair join still used `total_count`, so it did not close canonical count keys through Strategy/Writer.
+
+### T-451 — canonical fields and role projections
+- `gV02mimtEzcuZQiV` canonical Customer State adapter candidate: executions 3990=6/6, 3991=6/6, 3992=6/6, 3993=7/7, 3994=6/6; **5 cases / 31/31 assertions PASS_CANDIDATE**. 3988 was an initial case-recognition failure and is excluded.
+- `grZVbshtRVbwmz89` role-specific Strategy/Writer projection: 4051=8/8, 4053=5/5, 4054=3/3; **3 cases / 16/16 assertions PASS_CANDIDATE**. Earlier 4049/4050/4052 failed before correction. Role projection fixture still used `total_count`, not canonical `purchase_count`/`service_count`.
+- `3FhbmXGciGYApg9T` older mapping/provider-gate candidate: last observed verifier execution 3983 = **FAIL 11/13**; do not mark physical mapping accepted.
+
+### Evidence limitations / next gate
+- All above workflows are inactive synthetic no-I/O candidates. No physical Google Sheets read/write, persistent-state test, main workflow execution/edit or real LLM/provider response was performed.
+- The available `CRM_Customer_Context_Test_Fixture.xlsx` is explicitly synthetic. It establishes nested Purchase_History.purchase_count and Service_History.service_count, but does not prove the current 58-column sheet headers or exact node return payload.
+- The only Nov 2 export artifact found in Library is `Pasted text(3).txt` with pasted code/results, not the original CSV bytes. Its code prints zero inbound IDs in Recent_Turns and no exact fixed-slot matches, while the report prose later claims complete matches. Treat the prose claim as unverified.
+- Next: obtain raw current Customer_State and CRM_Final exports or exact Gemini-produced ordered headers with 0/1-based positions + Excel letters; enumerate duplicate and blank headers; compare physical values against nested JSON; verify Recent_Turns required identifiers/provider-acceptance metadata and fixed slots by exact Turn_ID/text. Only after mapping is grounded, build a joined canonical count-key → Strategy/Writer test.
+
+---
 ## T-451 canonical purchase/service count-key correction — 2026-11-03
 
 - Reference fixture CRM_Customer_Context_Test_Fixture.xlsx defines nested Purchase_History.purchase_count and Service_History.service_count. Main Agent prompt projections also read these exact keys.
