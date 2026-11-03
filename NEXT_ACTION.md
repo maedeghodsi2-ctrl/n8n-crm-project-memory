@@ -1,3 +1,17 @@
+## CURRENT NEXT ACTION — reconcile physical Customer_State headers, then join canonical keys through Strategy/Writer (2026-11-03)
+
+1. **Physical source mapping is the blocker.** Obtain the actual current `Bale_CRM_Test_Customer_State.csv` and `Bale_CRM_Test_CRM_Final.csv` raw exports (not pasted audit text), or a Gemini read-only audit that prints the complete ordered physical headers, zero-based index, one-based index and Excel column letter. Do not infer labels from prior comments or 58-column count.
+2. Audit exact raw/normalized headers: BOM, whitespace, Unicode NFKC, case-fold collisions, duplicate/blank names. For duplicate labels, enumerate all occurrences and map by physical position only after comparing values. Do not guess which duplicate is authoritative.
+3. Validate exact Customer_State row values and JSON shapes by physical column: Profile, Facts, Preferences, Complaints, Current_State, Purchase_History, Service_History, Recent_Turns, Automation_State, Memory_Version, Processing_Status, Response_Status, Opt_Out, Contact_Preference, Last_Message_At, Last_Response_At. Build a table with raw header, normalized header, Excel column, type, JSON keys and target canonical field.
+4. Verify `Purchase_History.purchase_count` and `Service_History.service_count` end-to-end. When source has flat columns, map only from verified exact columns into canonical nested objects; do not silently treat `total_count` as equivalent.
+5. Recent turns: report per-item presence of Turn_ID, inbound_message_id, both texts, provider_message_id, accepted timestamp, trusted acceptance source ref; count only complete scoped provider-accepted pairs. `response_status=sent` alone is not acceptance proof. Compare each fixed message slot against actual item Turn_ID and exact text; resolve the contradictory claims in the pasted Nov 2 audit.
+6. Verify the live `Load Customer State` node's returned shape with a read-only, safe sample if the existing authorized source can be inspected without touching or writing customer data. No live Sheet writes. If source access isn't available, explicitly mark mapping incomplete.
+7. After the mapping is proven, create one new isolated no-I/O regression joining the exact canonical adapter output to current Planning Context and Writer Context; assert `purchase_count`/`service_count`, preferences, memory summary, case/complaint controls and current-fact corrections survive to Writer. Do not reuse the `total_count` fixture from earlier T-449/T-450/T-451 role-projection tests.
+8. Keep all candidates inactive. Do not patch/execute/publish main `bale_crm 2`, change Sheets, activate messaging, or start Phase 2. Groq no-auth 403 remains a separate external blocker; no spare-key probes until no-auth `/openai/v1/models` returns 401/2xx.
+
+Current main read-back: `5JoiNHqrA5YFLnYS`, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, 70 nodes, inactive/unpublished.
+
+---
 ## CURRENT NEXT ACTION — downstream context caps, then canonical Customer_State mapping (2026-11-03)
 
 1. T-450: copy current Build Response Planning Context and Build Response Writer Context into a synthetic no-I/O harness; patch both 5-item compaction caps to consume only a validated 5/10/15 window; assert preservation through both nodes.
