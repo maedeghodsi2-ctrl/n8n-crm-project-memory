@@ -1,3 +1,13 @@
+## Phase 1 update — final Persian prompt regression PASS (2026-11-03)
+
+- Final P01–P08 strict prompt tests passed 8/8 (3867, 3868); purchase/delivery separation, Persian language preservation and runtime-owned ID policy are tested.
+- Candidate no-I/O v0.7 / 3866 passed 56/56 cases / 131/131 assertions PASS_CANDIDATE.
+- Dedicated Groq credentials return organization_restricted; alternate Groq account has worked but is limited to 8K TPM and intermittent 403. No production credential changes.
+- Persian probe restored to inactive baseline; main workflow remains unchanged/inactive/unpublished.
+- Next: resolve or approve credential path, combine final prompt and v0.7 validator in isolated adapter, then physical mapping and concurrency work.
+
+---
+
 ## Phase 1 update — Persian prompt and deterministic ID closure work (2026-11-03)
 
 - P01–P08 behavior after purchase-vs-delivery rule: 8/8 PASS across 3861/3862.
