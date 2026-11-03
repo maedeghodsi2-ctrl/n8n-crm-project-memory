@@ -4453,3 +4453,14 @@ Product Indexer review:
 - Read-only review of exact current main Context Builder found historical pair excerpts bounded to 160 customer / 120 assistant characters, without visible per-side truncation flags/original length.
 - Added a design gate to Spec 117: token-weighted pair budgeting, provenance references, explicit clipping indicators, selective full-message retrieval, and no silent clipping of the current inbound message. No main changes.
 
+
+
+## Continued Phase 1 — all-workflow credential scan, T-446 adapter and Groq Cloudflare diagnosis (2026-11-03)
+
+- Re-read the six previously MCP-inaccessible workflows after the user enabled access. All 93 original workflow definitions are now readable. n2–n14 were absent from all 93; n1 is used in Phase 2. The T-446 test harness contains no credentials, so 13 unused credential candidates remain unassigned. This is workflow-level availability only; API validity and Groq org/project mapping are not proven.
+- Created T-446 workflow PYtUi2PulK0rvb0P in the user's personal Eren work project, manual-only, inactive, three code/manual nodes, no credentials. Execution 3896 passed 18 cases / 65 assertions PASS_CANDIDATE for provider-accepted Recent_Turns qualification, scope isolation, replay dedup/conflict, dynamic 5/10/15 policy, long-message budget/truncation metadata/full-text refs, and current inbound fail-closed.
+- Tested n2/n3/n4 and previously working Groq account one at a time in the synthetic smoke workflow; executions 3897–3900 all failed with the same 403 before model inference.
+- Added a temporary unauthenticated GET to https://api.groq.com/openai/v1/models; execution 3902 returned Cloudflare HTTP 403, server: cloudflare, LAX, CF-Ray a54d0af388443050-LAX. No API key was sent. This proves an edge/egress deny before authentication, not TPM. Public status aggregators reported Groq operational on 2026-11-03; this appears narrower than a provider-wide outage.
+- Restored the temporary smoke workflow to its original 14 nodes, original six credentials, all six branches enabled, inactive; removed the temporary HTTP node; n2/n3/n4 no longer assigned.
+- Main bale_crm 2 remains unchanged, 70 nodes, inactive/unpublished. No Sheets/CRM/Qdrant I/O, real messaging, activation or publication.
+
