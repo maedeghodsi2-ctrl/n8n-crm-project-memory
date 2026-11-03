@@ -1,3 +1,14 @@
+## Phase 1 context/memory architecture reconciliation — 2026-11-03
+
+- T-444 execution 3531: **22/22 PASS** (5 cases), but its Context Builder copy predates the current main node; regression source must be refreshed.
+- T-440 execution 3520: **3/3 PASS** for five ordered complete pairs, but its Context Builder copy is also stale.
+- T-426 execution 3444: **49/49 PASS** (9 cases), but its recent-turn commit condition is recipient delivery acknowledgment, superseded by the current provider-acceptance contract. Update before integration.
+- Current main `Build Answer Context` has a 17,000-char answer cap and 12,000-char planning/writer caps; these are character limits, not measured token budgets.
+- Credential usage scan: 87/93 workflows readable. `grok n1` is assigned in Phase 2; `grok n2`–`grok n14` not observed in accessible definitions but not confirmed free because six workflows are MCP-inaccessible.
+- Org-level quota correction and model benchmarking gates are in `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_ARCHITECTURE_2026-11-03.md`. Do not merge these context test counts into the accepted Response Builder baseline.
+
+---
+
 ## Correction — eight-case prompt regression execution 3883 (2026-11-02)
 
 - The throttled eight-case Persian prompt test execution **3883** has now completed with **ERROR before inference**. The first Groq Agent/model request returned HTTP 403 `Access denied. Please check your network settings.`; no case output or prompt-quality assertions were generated. This is an access/network failure, not an LLM behavior failure and not a 429 token-limit event.
