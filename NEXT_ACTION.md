@@ -1,3 +1,11 @@
+## T-462 next evidence — obtain read-only source row and duplicate-header output
+
+1. Main Load Customer State config is now read-only verified: Google Sheets v4.7, filter User_ID = {{$json.User_ID}}, options.returnFirstMatch=true. No row was executed/read. returnFirstMatch affects rows, not duplicate column headers.
+2. Use Gemini's direct Sheet access for a read-only lookup of User_ID CUS-R451 in Customer_State; return raw values for columns AC, AD, AX, BD, BE and other duplicate header pairs, preserving physical column letters. Also report the exact ordered headers and actual cell value per duplicate, not a deduplicated object keyed by header name.
+3. Ask Gemini to compare the exact same CUS-R451 identity in CRM_Final and list candidate matching rows by User_ID and Turn_ID, without joining unless keys prove exact scope. Keep all personal/customer data out of the report except the synthetic test row values needed for mapping.
+4. Compare Gemini's direct Sheet row to T-457 physical-style fixture and the actual main Load Customer State node configuration. Confirm how duplicate names arrive in n8n output; if the node's object serialization loses duplicates, use explicit column letters/range mapping rather than trusting duplicate object keys.
+5. Do not activate or execute main; no Sheet writes. T-461 candidate remains inactive and final suite R01–R12 = 93/93 PASS_CANDIDATE.
+
 ## CURRENT NEXT ACTION — live source/read-shape proof, then reviewed main Writer/Guard integration (2026-11-03)
 
 1. Final T-461 candidate grZVbshtRVbwmz89 is inactive, 15 nodes, version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9, default R01, Writer context budget restored to 12,000. R01–R12 suite = 93/93 assertions PASS_CANDIDATE. Main bale_crm 2 unchanged/inactive, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes.
