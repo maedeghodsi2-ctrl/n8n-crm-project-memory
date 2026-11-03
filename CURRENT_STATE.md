@@ -4919,3 +4919,11 @@ T-224 generalized Planner request ownership and role classification across a new
 - Final live safety read-back: workflow versionId `629926f7-2822-44bf-8270-9d2f4c8b0730`, 71 nodes, inactive/unpublished, no production triggers. TEMP caller trigger/input disabled; input restored to `تعویض روغن موتور برای پژو 206`; temporary source probe nodes removed/archived; Response Guard disconnected. No Sheets/Qdrant/CRM writes, no outbound messages, no activation.
 - Backup immediately before cleanup: `backups/bale_crm_2_t091_final_pre_cleanup_2026-10-11.json`; last Guard-code backup: `backups/bale_crm_2_t091_pre_guard_greeting_2026-10-11.json`.
 - Next: T-095 audit role-specific input projections and rendered input character counts from Execution 2321. Character count is a proxy, not exact token usage.
+
+
+## Capacity follow-up — actual usage + budget coordinator v1.2 (2026-11-03)
+
+- Inspected successful large-state Groq execution 3882: exact provider usage **2,248 prompt + 780 completion = 3,028 total tokens**; no cached-token detail exposed. Earlier preflight estimate 1,810 undercounted prompt usage by 438; do not treat character heuristic as provider truth.
+- Isolated no-I/O harness bYak3Vn29dUg1oUA advanced to candidate v1.2; execution **3884 PASS_CANDIDATE: 74/74 cases / 177 assertions**. It includes 60-second org TPM reservations, 6K planning target under observed 8K cap, 1.25 estimate safety margin, max-completion reservation, in-flight reservation accounting, queueing and provider-usage reconciliation.
+- The coordinator is currently a deterministic helper/test inside the synthetic harness, not an atomic shared live limiter. Cross-worker persistence/locking and provider usage instrumentation across all main agents remain open.
+- Main bale_crm 2 remains inactive/unmodified; probe workflows remain inactive. No Sheet writes, live provider messaging, activation or publication.
