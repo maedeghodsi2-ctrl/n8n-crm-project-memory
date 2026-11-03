@@ -45,11 +45,11 @@ The current `Build Answer Context` implementation has deterministic character-ba
 
 The existing tests provide useful but incomplete evidence:
 
-- T-444 / workflow `q1wzF45Iqcs76wOU`, execution 3531: 5 cases, 22/22 assertions passed (latest-five selection, pair preservation, provenance retention, bounded context, non-requested domain isolation). Its copied Context Builder source is older than the current 21,019-character main implementation, so it is not yet a regression against the exact current main code.
-- T-440 / workflow `9YtBr6w3u1TcNTCP`, execution 3520: 3/3 assertions passed for selecting five latest pairs and preserving both speakers/order. Its copied Context Builder source is also older than the current main node.
-- T-426 / workflow `cMPJFL6dRGWSrtmq`, execution 3444: 9 cases, 49/49 assertions passed for missing-vs-empty-vs-error history, current-intent precedence, opt-out separation, rollover, durable fact provenance and supersession. However, its recent-turn commit fixture is delivery-acknowledgment based; the newer extractor contract uses provider send acceptance, with recipient delivery/read kept separate. Update that test contract before integration.
+- T-444 / workflow `q1wzF45Iqcs76wOU`: rebased the context node to the exact current main `Build Answer Context` source (21,019 chars). Because the main node processes one inbound item per execution, the five fixture cases were run separately: executions **3888–3892**, with D2/D4/D5/D6 passing (**18/18 assertions**), and F4 rerun as **3893** after correcting the test assertion to accept either absent unrequested branches or empty arrays (**4/4 assertions**). Aggregate current-source regression: **5 cases / 22/22 assertions PASS**. Synthetic/no-I/O only; the fixture runner is left on index 0 and cases 0–4 are run one per execution.
+- T-440 / workflow `9YtBr6w3u1TcNTCP`, execution 3520: 3/3 assertions passed for selecting five latest pairs and preserving both speakers/order. Its copied source remains stale; T-444 now supplies the current-source regression evidence for latest-five selection.
+- T-426 / workflow `cMPJFL6dRGWSrtmq`: updated success gating from recipient delivery acknowledgment to a complete trusted provider-acceptance record (provider message ID, accepted timestamp and source reference). Recipient delivery/read stay independent and default unknown. Failed provider acceptance does not commit/roll forward. Final execution **3895: 9 cases / 51/51 assertions PASS**. Still a synthetic in-memory contract, not live persistence.
 
-These harnesses are synthetic in-memory tests. They do not prove live Sheet mapping, physical persistence or main-workflow integration.
+These harnesses are synthetic in-memory tests. T-444 now tests the exact current main context code, but neither T-444 nor T-426 proves live Sheet mapping, physical persistence or main-workflow integration.
 
 ## 4. Recent-turn eligibility is a hard gate
 
