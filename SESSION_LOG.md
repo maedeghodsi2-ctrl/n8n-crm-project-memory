@@ -4362,3 +4362,12 @@ Product Indexer review:
 - Candidate no-I/O harness bYak3Vn29dUg1oUA advanced to v0.7. Deterministic runtime IDs, trusted current-state ID preservation, replay stability, and forged supersedes rejection added. Execution 3866 passed **56/56 cases / 131/131 assertions PASS_CANDIDATE**.
 - Persian probe was restored to its original baseline: original 8 synthetic cases, dedicated credential, GPT-OSS-120B/1,800 output cap, inactive. Verified main bale_crm 2 unchanged at version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished. No Sheets/CRM/Qdrant/provider I/O, no main execution or publish/activate.
 - Full details: Spec 116. Next: resolve dedicated Groq organization restriction or obtain explicit approval for alternate test credential; rerun final prompt under all eight cases; then continue isolated adapter/persistence design.
+
+
+## Continuation session — final Persian prompt regression 8/8 (2026-11-03)
+
+- Reapplied the final strict Persian prompt to inactive synthetic workflow z2N88ZLolDp9z5N9 using temporary separate `Groq account` credential: explicit customer-reported purchase event is separate from open delivery case; same-language human-readable values; no model-authored record IDs; only exact trusted supersedes_fact_id on correction.
+- Execution **3867** passed P01–P04 (4/4); Execution **3868** passed P05–P08 (4/4). All eight met contract and expected behavior; Persian questions/summaries remained Persian; generated IDs were omitted.
+- Restored the test workflow to original baseline: version **2ef6ceed-4837-44f4-820e-2f129e7c0609**, 6 nodes, 8 original synthetic test cases, dedicated `Groq - CRM Questions` credential, GPT-OSS-120B, maxTokens 1800, inactive/activeVersionId null.
+- No-I/O candidate v0.7 / Execution **3866** remains 56/56 cases / 131/131 assertions PASS_CANDIDATE. Main `bale_crm 2` remains unchanged version **65ad1952-07cc-4bc5-8c46-d093f8be3237**, 70 nodes, inactive/unpublished.
+- No Sheet, CRM, Qdrant, provider send/receive or main workflow execution; no activation/publication. Spec 116 extended with final result. Next: resolve/approve credential path and build only an isolated production-shaped adapter with v0.7 ID injection.
