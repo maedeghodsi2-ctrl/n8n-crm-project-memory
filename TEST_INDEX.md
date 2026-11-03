@@ -1,3 +1,16 @@
+## T-461 final Writer-stage visibility policy compaction regression — 2026-11-03
+
+- Candidate grZVbshtRVbwmz89, CRM T-452–T-461 Response Gate + Patched Main Context/Guard — Synthetic No I/O; 15 nodes; version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9; inactive; default R01; Writer budget restored to 12,000.
+- R12 first RED/diagnostic: Writer budget temporarily set to 6,000; context fail-closed at 7,032>6,000. This is expected protection against exceeding the budget, not a valid compaction acceptance. No message path ran.
+- R12 final: Execution 4153 = 6/6 PASS_CANDIDATE. With 6,000-char optional customer profile, Planning 11,334/12,000 (not compacted); Writer itself compacted 3 optional branches, emitted 6,929/12,000, removed profile/metadata and retained full response_history_policy; gate allowed and copied main Guard passed.
+- After restoring the normal 12,000 Writer budget and R01 selector, final Execution 4154 = 14/14 PASS_CANDIDATE; Writer 6,920/12,000, policy present, gate allowed, copied Guard passed.
+- T-460 visibility policy: only assistant_response_customer_visible=true allows claims that prior assistant text was customer-visible; unconfirmed/not_delivered cannot be described as received/seen/read/told; provider acceptance is not delivery proof. The policy is hard-protected in Writer context.
+- Final T-461 suite R01–R12 = 93/93 PASS_CANDIDATE:
+  - R01 4154=14/14; R02 4123=5/5; R03 4124=3/3; R04 4144=11/11; R05 4139=9/9; R06 4145=12/12; R07 4118=8/8; R08 4117=6/6; R09 4146=9/9; R10 4133=5/5; R11 4135=5/5; R12 4153=6/6.
+- Main Response Writer Agent systemMessage remains unchanged and still needs this policy in a reviewed main patch after raw source verification. Candidate exact copied Guard matches main; no send/HTTP/provider node, synthetic Writer Probe only.
+- Main bale_crm 2 unchanged/inactive version 65ad1952-07cc-4bc5-8c46-d093f8be3237. No main execution/edit/publish/activation, no live LLM/provider/sender, no Sheets/CRM/Qdrant write.
+
+---
 ## T-460 final Writer history-visibility contract suite — 2026-11-03
 
 - Candidate grZVbshtRVbwmz89, CRM T-452–T-460 Response Gate + Patched Main Context/Guard — Synthetic No I/O; 15 nodes; version ed061f90-5ec5-4734-95e9-362f903a7d7e; inactive; default R01.
