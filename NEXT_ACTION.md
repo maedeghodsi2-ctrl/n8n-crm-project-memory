@@ -1,3 +1,17 @@
+## CURRENT NEXT ACTION — live source/read-shape proof, then reviewed main Writer/Guard integration (2026-11-03)
+
+1. Final T-461 candidate grZVbshtRVbwmz89 is inactive, 15 nodes, version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9, default R01, Writer context budget restored to 12,000. R01–R12 suite = 93/93 assertions PASS_CANDIDATE. Main bale_crm 2 unchanged/inactive, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes.
+2. Physical source is still provisional. Obtain raw current Customer_State/CRM_Final exports or an authorized read-only audit of the exact Load Customer State return object. Verify duplicate header behavior, returnFirstMatch and actual row values. Resolve duplicate Memory_Version AC/AD/AX and duplicate timestamps/status/summaries; verify Contact_Preference BD and Opt_Out BE.
+3. Validate actual Recent_Turns. Supplied reconstruction says six items only have turn_id, customer_message, assistant_response, created_at and no Provider acceptance IDs. If there is no authoritative acceptance event elsewhere, trusted prior-pair count remains zero. Response_Status=sent is not proof of acceptance or delivery.
+4. Candidate tested the required source-side builder patch: preserve raw Recent_Turns privately before compact display projection; map Opt_Out at the source boundary; adapter enforces scope, exact IDs, provider acceptance timestamp/source, dedup and cross-key uniqueness. Only patch main after raw/live row shape is proven.
+5. T-460/461 adds a root Writer response_history_policy and proves it survives Writer-stage compaction. The actual main Response Writer Agent systemMessage still lacks that rule. A main patch must explicitly enforce: assistant_response_customer_visible=true is required to call prior assistant text customer-visible; unconfirmed/not_delivered must never be described as received/saw/read/told; Provider acceptance is not delivery. Before changing main, test the real copied Writer prompt or a deterministic conformance harness for delivered, unknown and failed delivery.
+6. Current candidate retains assistant_response text when delivery is unconfirmed/failed but marks it customer_visible=false and supplies the prohibition contract. Decide whether to keep flagged text or omit it from conversational Writer history while retaining audit metadata. Do not let the live LLM treat it as customer-known.
+7. Opt_Out valid ISO timestamp, malformed nonempty value and explicit false vs stale true all have candidate PASS_CANDIDATE. Verify actual BE value type. The fail-closed rule is synthetic only until live values are proven.
+8. Candidate tests use a synthetic Writer Probe and exact copied Guard only. Before actual sending is enabled, test the real send boundary with a deterministic no-send/allow branch. Main remains inactive/unpublished.
+9. No live Sheet/CRM/Qdrant writes, real LLM/provider calls, actual sender executions or messages. No Phase 2. Groq unauthenticated egress 403 remains separate.
+
+Main read-back: 5JoiNHqrA5YFLnYS, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive, 0 triggers. Candidate: grZVbshtRVbwmz89, version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9, 15 nodes, inactive, R01 default.
+
 ## CURRENT NEXT ACTION — verify live source/read shape, then plan the controlled main patch (2026-11-03)
 
 1. T-460 candidate grZVbshtRVbwmz89 is inactive, 15 nodes, version ed061f90-5ec5-4734-95e9-362f903a7d7e, default R01. Final isolated suite R01–R11 = 87/87 assertions PASS_CANDIDATE. Main bale_crm 2 stays unchanged/inactive, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes.
