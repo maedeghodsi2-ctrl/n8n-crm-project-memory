@@ -1,3 +1,12 @@
+## T-453 explicit Opt_Out timestamp hard control through Strategy/Writer (2026-11-03)
+
+- Combined candidate: CRM T-452/T-453 Customer_State to Strategy and Writer — Synthetic No I/O, workflow ID grZVbshtRVbwmz89, current version 6cf3bbfd-23e0-46cd-a5cd-6f3edf486458, 8 nodes, active=false, activeVersionId=null. Default fixture restored to the six text-only Recent_Turns case.
+- RED baseline Execution 4075: **FAIL 0/4** on R05. A populated Opt_Out timestamp was ignored; Writer automation state was null; Strategy still allowed a response, offer_help=true and sales_intensity=high.
+- GREEN Execution 4076: **R05 Opt_Out timestamp 4/4 PASS_CANDIDATE**. A non-empty physical Opt_Out timestamp overrode stale Automation_State.opt_out=false, set opt_out=true, preserved opt_out_at and source through Planning and Writer, and caused deterministic Strategy to output answer_status=suppressed, suppress_response=true, response_allowed=false, suppression_reason=customer_opt_out, offer_help=false and sales_intensity=none.
+- Regression under the T-453 changes: Execution 4077 R01 = 10/10 PASS_CANDIDATE; Execution 4078 R04 valid provider-accepted pair = 6/6 PASS_CANDIDATE; final default-fixture read/run Execution 4079 R01 = **10/10 PASS_CANDIDATE**. The positive accepted pair retains provider acceptance metadata while delivery/read remain unknown.
+- Candidate-only limitation: the T-452/T-453 harness stops at Strategy/Writer Context. It does not contain the actual main Response Writer Agent, Response Guard or sender branch. The main workflow still does not read explicit Opt_Out or enforce suppression; the candidate result is not a main-flow hard-stop proof.
+- Main bale_crm 2 remains unchanged: version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, triggerCount=0. No main execution, Sheets/CRM/Qdrant writes, live provider or messages.
+
 ## T-452 canonical Customer_State to Strategy/Writer join and physical-header audit (2026-11-03)
 
 - Main bale_crm 2 read-back remains ID 5JoiNHqrA5YFLnYS, version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, active=false, activeVersionId=null, triggerCount=0; no main edit or execution.
