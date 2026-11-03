@@ -1,3 +1,9 @@
+## Latest execution correction — prompt suite 3883 blocked before inference (2026-11-02)
+
+The eight-case throttled synthetic prompt run 3883 ended with HTTP 403 at the first Groq Agent call. It generated no model output; do not score as prompt quality failure or pass. Large-state single-case Groq probe 3882 remains a separate successful test. Probe restored to 8 cases / 18-second spacing / alternate Groq account credential and inactive. Retry after network/VPN stability; do not change batch spacing or rotate credentials on this evidence alone.
+
+---
+
 ## CURRENT NEXT ACTION — stabilize Groq path, measure per-agent usage, finalize capacity envelope (2026-11-02)
 
 ### Verified capacity facts
