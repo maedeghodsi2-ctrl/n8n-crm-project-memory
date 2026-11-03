@@ -1,3 +1,12 @@
+## CURRENT NEXT ACTION — join T-446 pair qualification to T-447 Context Builder, then wait for Groq egress recovery (2026-11-03)
+
+1. Build a separate synthetic integration harness mapping T-446's strictly accepted/deduplicated/budgeted pairs into the current-source T-447 Builder input schema. Include wrong scope, duplicate conflict, accepted-but-undelivered and long relevant pairs. No external I/O.
+2. Confirm the builder output preserves provider identifiers and truncation/full-text metadata through the 17K answer budget stage, including optional-branch compaction.
+3. Keep both T-446 and T-447 isolated and inactive; only after end-to-end test PASS should a main-workflow patch be proposed. Do not edit main automatically.
+4. Groq remains blocked by unauthenticated Cloudflare 403 from n8n (LAX CF-Ray a54d0af388443050-LAX). Stop key/model tests until no-auth API endpoint returns 401/2xx.
+5. Once egress recovers, test unused n2–n14 sequentially; map Organization_ID / Project_ID and per-model/project/org limits before Agent assignment.
+6. No new Agents/models, no Google Sheets changes, no main execution, no activation/publication, no live send/receive.
+
 ## CURRENT NEXT ACTION — resolve Groq egress 403, then validate spare accounts and integrate T-446 (2026-11-03)
 
 1. Resolve n8n outbound access to https://api.groq.com/openai/v1/models. Current no-auth GET returns Cloudflare 403 from LAX (cf-ray: a54d0af388443050-LAX). Do not spend more model calls or rotate keys until this no-auth endpoint returns 401/2xx.
