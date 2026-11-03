@@ -4598,3 +4598,11 @@ Product Indexer review:
 - Main bale_crm 2 remains unchanged version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, zero triggers. No main edit/execution, no live Sheet/CRM/Qdrant I/O, no LLM or sender calls, no test messages.
 - Remaining next gate: raw live Sheet read-shape/duplicate-column proof, then reviewed main patch of Builder/Adapter/Planning/Writer/Strategy/gate and the actual main Writer Agent systemMessage visibility rule. Keep main inactive; no Phase 2.
 
+
+
+## 2026-11-03 — T-462 read-only Load Customer State config audit
+
+- Read main node Load Customer State configuration only (no workflow execution or row retrieval). It is n8n-nodes-base.googleSheets v4.7, sheet Customer_State, filtersUI.values[0].lookupColumn=User_ID, lookupValue={{$json.User_ID}}, options.returnFirstMatch=true.
+- This confirms first matching row semantics, not duplicate header behavior. No physical row data was read. Duplicate-column object return semantics remain unverified; next proof is Gemini direct read-only lookup of synthetic User_ID CUS-R451 with exact physical column letters/cell values.
+- Main bale_crm 2 remains unchanged version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, 0 triggers. T-461 candidate remains inactive, version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9, 15 nodes, default R01, Writer limit 12,000; final suite R01-R12 = 93/93 PASS_CANDIDATE.
+
