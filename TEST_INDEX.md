@@ -1,3 +1,15 @@
+## T-452 canonical source-shape to Strategy/Writer integration candidate — 2026-11-03
+
+- Candidate: grZVbshtRVbwmz89 — CRM T-452 Canonical Customer_State to Strategy and Writer — Synthetic No I/O (8 nodes, inactive).
+- RED baseline: Execution 4064 = verifier FAIL, 7/10 assertions; canonical purchase count, canonical service count, and rejection of unverified Recent_Turns failed before fixture/adapter correction.
+- R01 negative/source-shape final: Execution 4070 = 10/10 PASS_CANDIDATE. Six Recent_Turns entries with only turn_id + customer/assistant text + created_at are excluded from trusted writer history (eligible=0, unverified=6); nested Purchase_History.purchase_count=3 and Service_History.service_count=3 survive through Customer Context → Planning Context → Writer Context. Memory summary, vehicle provenance, style preferences, no-unapproved-question and 5-turn default policy pass.
+- R04 positive acceptance final: Execution 4068 = 6/6 PASS_CANDIDATE. One pair with matching business/customer scope, turn/inbound/provider IDs, send_status=accepted, acceptance timestamp and source ref survives to Writer. Recipient delivery/read remain unknown; acceptance is not misreported as delivery.
+- No external I/O, no live provider, no Sheets writes, no main execution. The workflow is a synthetic integration candidate; it does not prove Google Sheets duplicate-header output behavior or main workflow wiring.
+- Source audit reconciliation: 58 Customer_State headers A:BF and 49 CRM_Final headers A:AW. Duplicate Customer_State positions: Updated_At E/BF; Conversation_Summary Q/AG; Memory_Summary R/AH; Customer_Insights S/AI; Last_Message_At Y/AV; Last_Response_At Z/AW; Processing_Status AA/AY; Response_Status AB/AZ; Memory_Version AC/AD/AX. AC vs AX unresolved; AD reportedly contains a service title.
+- Count schema correction: the provided Customer_State header list does not contain Purchase_Count or Service_Count; CRM_Final has Purchase_Count AA / Service_Count AF. For Customer_State use nested M/N JSON keys only until a scoped CRM_Final join is independently established.
+- Recent_Turns contains six text-only items, no provider/inbound IDs or acceptance provenance; Response_Status=sent is not acceptance or delivery proof. Opt_Out BE is reportedly a timestamp, not a Boolean; explicit Opt_Out is not currently mapped in main Build Customer Context.
+- Main path still lacks a provider-acceptance gate; T-446 qualification candidate is not wired. This is an open pre-release integration gate, not closed by T-452.
+
 ## T-450/T-451 live evidence reconciliation — 2026-11-03
 
 ### T-450 — final isolated synthetic candidate results
