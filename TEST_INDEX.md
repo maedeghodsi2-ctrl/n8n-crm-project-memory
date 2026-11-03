@@ -1,3 +1,14 @@
+## Phase 1 — final Persian prompt regression (2026-11-03)
+
+- Final strict-prompt regression **8/8 PASS**: execution 3867 P01–P04 (4/4), execution 3868 P05–P08 (4/4).
+- Final prompt rules tested: separate purchase-report event from open delivery case; human-readable values preserve the customer language; model does not generate record IDs; correction may reference only existing trusted supersedes_fact_id.
+- All eight passed structured parse, contract, forbidden-field/source checks and expected behavior. Synthetic Groq calls used separate `Groq account`, not the dedicated CRM Questions credential.
+- Persian test workflow restored to inactive baseline version 2ef6ceed-4837-44f4-820e-2f129e7c0609.
+- No-I/O candidate v0.7 / execution 3866 remains **56/56 cases / 131/131 assertions PASS_CANDIDATE**. Do not combine candidate counts with Response Builder's accepted baseline 44 groups / 542 assertions through T-494.
+- Remaining: dedicated credential `organization_restricted`, isolated production-shaped adapter integration, physical mapping, concurrency-safe persistence. See Spec 116.
+
+---
+
 ## Phase 1 — Persian prompt regression and deterministic runtime IDs (2026-11-03)
 
 - P01–P08 behavior: 8/8 PASS after explicit purchase-vs-delivery rule (executions 3861, 3862).
