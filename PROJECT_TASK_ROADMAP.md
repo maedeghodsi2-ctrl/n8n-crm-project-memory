@@ -1,3 +1,13 @@
+## Phase 1 update — Persian prompt P01–P08 and candidate v0.7 (2026-11-03)
+
+- Persian P01–P08 passed behavior checks after a narrow purchase-vs-delivery prompt refinement (executions 3861/3862, 8/8). Final language-preservation/runtime-ID guidance is spot-checked only on P02/P07/P08 (3863–3865); full final prompt regression remains open.
+- No-I/O candidate bYak3Vn29dUg1oUA v0.7 / execution 3866 passed **56/56 cases / 131/131 assertions PASS_CANDIDATE**. Runtime IDs are deterministic and model IDs overwritten; exact existing IDs are retained only through trusted state match; forged supersedes IDs fail closed.
+- Groq: dedicated CRM Questions and Customer State credentials return 400 organization_restricted; separate Groq account reaches API but encountered 429 at 8K TPM (6,627 used + 1,603 requested), plus intermittent 403. No production credential changes.
+- Persian probe restored to inactive baseline; main remains 70-node, inactive/unpublished, unchanged. No Sheet writes or live send/receive.
+- Remaining: repair/authorize a working Groq credential, complete full final-prompt regression, validate actual runtime ID injection with trusted current state, then physical mapping and concurrency-safe persistence. Phase 1 only.
+
+---
+
 ## Phase 1 update — candidate v0.6 PASS; Groq live prompt probe blocked (2026-11-02)
 
 - No-I/O contract harness bYak3Vn29dUg1oUA / execution 3838: **53/53 cases / 113/113 assertions PASS_CANDIDATE**. The model-owned delta boundary rejects model-supplied trusted identity/version/source-turn fields and untrusted source refs; source_verified requires an allowlisted authoritative source.
