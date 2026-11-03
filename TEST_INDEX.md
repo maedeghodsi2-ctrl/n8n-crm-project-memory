@@ -1,3 +1,15 @@
+## T-455/T-456 exact main Guard and source-independent Opt_Out gate — 2026-11-03
+
+- Candidate: grZVbshtRVbwmz89, CRM T-452–T-456 Response Gate and Main Guard — Synthetic No I/O; 13 nodes; inactive.
+- T-455 copies current main Response Guard code exactly (read-back equality true, 103,600 chars) and runs it after a synthetic Writer output. No real LLM/Writer Agent/sender.
+- Successful T-455 integration cases: Execution 4092 R01 = 13/13 PASS_CANDIDATE, exact main Guard passed; Execution 4093 R05 = 7/7, false branch bypassed Writer and copied Guard; Execution 4094 R04 = 9/9, valid accepted pair passed copied Guard. Earlier 4089 was RED 12/13 (Guard assertion absent). 4090 initial outcome probe syntax error; 4091 Guard produced output but test context was lost; 4092 is corrected green.
+- T-456 main-shaped propagation test: main Build Answer Context includes automation_state, but main Planning and Writer Context omit it. The candidate was changed to the same shape; gate reads directly from Build Answer Context.
+- T-456 RED Execution 4096 R05 = 5/7 while Strategy incorrectly received the field downstream; expected two assertions failed.
+- T-456 GREEN Execution 4097 R05 = 7/7. Strategy did not know opt-out (response_allowed=true, offer_help=true, sales_intensity=high), yet upstream-source Gate independently blocked with reason customer_opt_out. Neither Writer Probe nor copied Guard was executed.
+- T-456 normal case Execution 4098 R01 = 13/13 with copied Guard passed. Execution 4099 R04 = 9/9 with accepted pair passed copied Guard and delivery/read unknown. Execution 4100 final default R01 = 13/13.
+- Exact copied Guard and no-I/O probes do not prove actual main Writer Agent invocation or sender behavior. Main still lacks physical Opt_Out mapping and gate; no main mutation/execution.
+- Earlier T-454 branch evidence retained: 4085 R01 12/12; 4086 R05 6/6 with probe bypass; 4087 R04 8/8; 4088 R01 12/12.
+
 ## T-454 deterministic pre-writer IF gate and branch proof — 2026-11-03
 
 - Candidate grZVbshtRVbwmz89, CRM T-452/T-453/T-454 Customer_State Response Gate — Synthetic No I/O, 11 nodes, inactive.
