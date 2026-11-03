@@ -1,3 +1,14 @@
+## Phase 1 capacity checkpoint — context packer v1.1 and live large-state synthetic test (2026-11-02)
+
+- Isolated no-I/O harness candidate **v1.1 / execution 3877** passed **69/69 cases / 167 assertions PASS_CANDIDATE**. It now includes a conservative context-token heuristic, 2,000-token dynamic budget, five latest provider-accepted turns, query-relevance ranking with Persian/Arabic digit normalization, exclusion of raw CRM/purchase/service histories, and fail-closed oversized inbound/current-request checks.
+- Live Groq single-request synthetic profile test **execution 3882 PASS**: raw 801,525-char state with 1,000 facts, 100 preferences, 100 needs, 20 active cases, 20 open questions, 20 turns, 500 purchase records, 300 service records and 1,000 CRM logs was packed to 3,460 chars / 1,602 heuristic dynamic tokens. It preserved 5 recent accepted turns and query-relevant facts/current request. Groq returned valid JSON and a clarification update; no raw histories were sent.
+- Account evidence: organization TPM cap is 8,000. Previous 429 was 6,627 used + 1,603 requested = 8,230. Context window (131,072) and max completion (65,536) are separate. Prompt caching is supported for GPT-OSS-120B with exact prefix; cached tokens do not count on a hit, but cache hits are not guaranteed.
+- Main `bale_crm 2` remains inactive. Read-only inspection found 14 AI Agents and 15 Groq models; six core prompts total 37,490 chars (~18.7K using the conservative 2-char/token heuristic if all six were invoked uncached). Actual per-turn agent path/usage is not measured and must be instrumented before activation.
+- The eight-case synthetic prompt suite execution **3883** failed before inference with intermittent HTTP 403 `Access denied. Please check your network settings.` The probe is now restored to eight cases, batch size 1, 18-second spacing, alternate existing `Groq account` credential, and remains inactive.
+- Full design/limits/input rules: Spec 116. No Sheets writes, main execution, activation/publication or live messages.
+
+---
+
 ## Phase 1 update — final strict Persian prompt PASS; candidate v0.7 PASS (2026-11-03)
 
 - Final Persian prompt regression P01–P08 is **8/8 PASS** across executions 3867 and 3868. This includes purchase-event/delivery-case separation, source-language preservation, model ID omission and trusted correction reference.
