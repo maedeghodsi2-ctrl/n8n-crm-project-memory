@@ -1,3 +1,24 @@
+## CURRENT NEXT ACTION — stabilize Groq path, measure per-agent usage, finalize capacity envelope (2026-11-02)
+
+### Verified capacity facts
+- GPT-OSS-120B context 131,072, max completion 65,536; observed organization TPM cap 8,000.
+- A 429 was explicit: 6,627 used + 1,603 requested > 8,000. The cap is shared at organization scope.
+- Candidate v1.1 / execution 3877: 69/69 cases, 167 assertions PASS_CANDIDATE.
+- Large synthetic customer-state Groq test / execution 3882 succeeded after packing 801,525 raw chars to 3,460 chars / 1,602 estimated dynamic tokens. It retained 5 recent turns and query-relevant facts and returned valid JSON.
+- Current 8-case synthetic run 3883 failed at first model call with HTTP 403 network-settings message; this is an access/network interruption, not prompt-quality evidence. Probe remains inactive and now uses eight cases with 18-second sequential batching.
+
+### Next steps
+1. Retry the eight-case suite only when VPN/network is steady; inspect all 8 case-level outputs, not just JSON parser success.
+2. Add provider usage instrumentation per model node (prompt_tokens, cached_tokens, completion_tokens, total_tokens, rate-limit headers/retry-after). Current LangChain Agent result hides provider usage; do not finalize production budgets without it.
+3. Trace actual route through the 14 AI Agent / 15 Groq model nodes; not every model node is necessarily invoked on every turn. Measure aggregate tokens per inbound turn.
+4. Compress large static prompts and share an identical static prefix where safe; use static-first/dynamic-last ordering for GPT-OSS prompt cache.
+5. Enforce one organization-wide 6K TPM target per rolling minute across the actually invoked chain, leaving 2K headroom under observed 8K; throttle/queue and honor retry-after on 429.
+6. Keep complete history in CRM, pass only relevant facts, five accepted turns, current request/open cases and small summaries. Oversized current input/request requires chunk/review; never silently truncate.
+
+No Sheet writes, main workflow execution, activation/publication, live sending/receiving, Phase 2 or Phase 4.
+
+---
+
 ## CURRENT NEXT ACTION — Finish eight-case throttled Persian regression, then instrument actual Groq usage (2026-11-02)
 
 ### Capacity evidence
