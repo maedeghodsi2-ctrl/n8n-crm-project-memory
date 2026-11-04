@@ -1,3 +1,12 @@
+## T-463 next evidence — use connected Google Sheets, not local file glob (2026-11-03)
+
+1. Gemini's previous code searched local CSV files only. It found no Bale_CRM_Test_*.csv and listed only Phase4_Universal_Data_Contract_Draft_v0.1.xlsx and v0.3.xlsx. It did not query live Google Sheets, so it does not establish that CUS-R451 is absent from the live Sheet.
+2. CUS-R451 is only a synthetic candidate-fixture ID. First use Gemini's connected Google Sheets access to open the actual Bale_CRM_Test spreadsheet, verify the exact workbook identity and list tab names.
+3. From live tabs Customer_State and CRM_Final, read the ordered header row and raw value rows as 2D arrays, preserving physical column indices and duplicate header strings. First enumerate actual synthetic test User_ID values (do not assume CUS-R451 exists); find exact User_IDs shared across the two tabs. Do not read/write any production customer or unrelated row.
+4. After selecting a real common synthetic test User_ID, report raw values and types for duplicate columns and JSON fields: Customer_State AC/AD/AX, E/BF, Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, BD/BE; and JSON M/N/P. Use physical column letters and header occurrence index; never convert the data to an object keyed only by header name.
+5. If direct Sheets access fails, report that specifically. Do not substitute local .xlsx schema drafts for live row data. The two workbook filenames from Gemini local workspace are not accessible in the current ChatGPT conversation/Library; upload them only if workbook-content comparison is needed.
+6. After read-only source evidence is returned, reconcile main Load Customer State config (Google Sheets v4.7, User_ID filter from incoming item, returnFirstMatch=true) and plan the reviewed main Builder/Adapter/Writer patch. Main stays inactive/unpublished.
+
 ## T-462 next evidence — obtain read-only source row and duplicate-header output
 
 1. Main Load Customer State config is now read-only verified: Google Sheets v4.7, filter User_ID = {{$json.User_ID}}, options.returnFirstMatch=true. No row was executed/read. returnFirstMatch affects rows, not duplicate column headers.
