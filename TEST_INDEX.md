@@ -1785,3 +1785,9 @@ Evidence details and official goal/task counts: PROJECT_STATUS_RECONCILIATION_20
 ## T-462 source configuration audit note
 
 Main Load Customer State is Google Sheets v4.7, filters by User_ID using the incoming item, and has returnFirstMatch=true. This is configuration-only evidence; no row data was read and duplicate-header return semantics remain unverified.
+
+
+## T-463 source evidence note
+
+Gemini local-workspace scan found no CSV files and only two local Phase4 data-contract XLSX drafts. This is not evidence that CUS-R451 is absent from the live Google Sheet because the script did not query Sheets. CUS-R451 is only a synthetic candidate fixture ID; next source proof must use actual common test User_IDs from direct read-only tab reads.
+
