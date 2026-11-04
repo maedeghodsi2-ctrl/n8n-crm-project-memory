@@ -1,3 +1,11 @@
+## T-463 Gemini local-workspace scan clarification — 2026-11-03
+
+- User-provided Gemini workspace scan found no local files matching Bale_CRM_Test_*.csv and listed only Phase4_Universal_Data_Contract_Draft_v0.1.xlsx and Phase4_Universal_Data_Contract_Draft_v0.3.xlsx.
+- That code did not query Google Sheets: it globbed local CSV filenames, loaded them only if found, and listed local workspace files. Therefore it does NOT prove that CUS-R451 is absent from the live Google Sheet. CUS-R451 is a synthetic fixture ID generated in the candidate test harness, not a verified production or Sheet row ID.
+- These two XLSX files are not attached to the current ChatGPT conversation or present in its Library/workspace, so their contents were not inspected here. Do not infer they contain customer data; filenames suggest versioned Phase 4 data-contract drafts only.
+- Google Drive connector search returned an app disabled by administrator; no direct Google Sheets connector is available in this ChatGPT environment. Gemini remains the path for owner-authorized direct Sheet reads.
+- Next evidence: use Gemini's connected Google Sheets access to locate exact spreadsheet Bale_CRM_Test and query the actual Customer_State/CRM_Final tabs, first listing User_IDs and then selecting a real shared synthetic test ID. Preserve physical column indices/header duplicates as arrays; do not rely on local CSV glob or object-key de-duplication.
+
 ## T-462 live Load Customer State configuration audit — 2026-11-03
 
 - Read-only inspection of main node Load Customer State: Google Sheets node type n8n-nodes-base.googleSheets, version 4.7, sheet Customer_State.
