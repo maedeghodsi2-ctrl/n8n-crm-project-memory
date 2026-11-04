@@ -4606,3 +4606,12 @@ Product Indexer review:
 - This confirms first matching row semantics, not duplicate header behavior. No physical row data was read. Duplicate-column object return semantics remain unverified; next proof is Gemini direct read-only lookup of synthetic User_ID CUS-R451 with exact physical column letters/cell values.
 - Main bale_crm 2 remains unchanged version 65ad1952-07cc-4bc5-8c46-d093f8be3237, 70 nodes, inactive/unpublished, 0 triggers. T-461 candidate remains inactive, version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9, 15 nodes, default R01, Writer limit 12,000; final suite R01-R12 = 93/93 PASS_CANDIDATE.
 
+
+
+## 2026-11-03 — T-463 correct the local-file vs live-Sheet evidence boundary
+
+- User shared Gemini local scan: no Bale_CRM_Test_*.csv; local workspace lists only Phase4_Universal_Data_Contract_Draft_v0.1.xlsx and v0.3.xlsx. Script uses local glob/pandas only and did not call the connected Google Sheets API, so its conclusion cannot establish whether CUS-R451 exists in live Customer_State/CRM_Final.
+- CUS-R451 was generated as a synthetic candidate fixture ID, not a proven Sheet row. Do not use it as the only query key.
+- These XLSX workbooks are not attached to this ChatGPT conversation or Library, so their contents were not analyzed here. Google Drive connector search reports DISABLED_BY_ADMIN; no direct Google Sheets access available to this assistant environment.
+- Next: Gemini must query connected Bale_CRM_Test Google Sheets directly, list actual tab names and common synthetic User_IDs in Customer_State/CRM_Final, then read rows as ordered 2D arrays to preserve physical duplicate headers and column letters. Main remains inactive.
+
