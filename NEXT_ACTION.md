@@ -1,12 +1,14 @@
-## CURRENT NEXT ACTION — T-464 restore n8n access and inventory the live response system
+## CURRENT NEXT ACTION — T-464 restore n8n access and inventory full workflow capacity estate
 
-Read and follow TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md (T-464 through T-477).
+Read and follow TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md (T-464 through T-477, revised 2026-11-05).
 
-- T-464 is the immediate next task: re-read n8n preferences, then inventory every main/subworkflow LLM node, model, assigned credential label/ID and project metadata without exposing any secret. Confirm the number of unused Groq credentials and which are genuinely separate organizations; do not infer organization independence from key count or credential names.
-- Current n8n MCP call returned UNAVAILABLE/connection failed, so T-464 is BLOCKED until connectivity is restored. No n8n workflow change was made in this session.
-- T-465 must resolve provider-compliant capacity before any scale-out. Groq's current AUP prohibits aggregating multiple organizations or registering multiple accounts to exceed rate limits; request an official higher limit or written exception if the workload needs more capacity.
-- Six logical roles should not be increased to ten by default. First measure per-stage input/output tokens and latency (T-466/T-467), then use conditional 8-role architecture and only consider 10 when measured benefit exists.
-- Main bale_crm 2 remains inactive/unpublished. Phase 2 remains out of scope.
+- User clarified that ten is not a fixed number or ceiling. The response system may have fewer or more than ten specialists; choose the smallest effective topology from measured quality, token use, latency and reliability.
+- T-464 must map every model call in the main workflow, called subworkflows and adjacent project workflows that consume shared Groq capacity. Include Knowledge Builder, Product Indexer and ingestion/indexing only if they actually call a model.
+- Inventory all currently idle Groq credentials and any later-created keys by safe ID/name, verified organization/project, plan/model, limits and assigned workflows/nodes. Never expose secrets or infer organization identity from labels.
+- T-464 is still blocked because the n8n MCP last returned UNAVAILABLE/connection failed. No n8n workflow change has been made.
+- Before asking for more keys, measure actual demand. Extra API keys in one organization do not multiply organization-level limits; project separation is for isolation/accounting, not quota expansion. Do not aggregate this CRM workload across organizations to bypass limits; request approved higher capacity or a written exception if necessary.
+- T-467 measures full-workflow overlap and cross-workflow concurrency. T-471 selects a tested topology below/equal/above ten. T-472 schedules all workflows against the approved shared provider capacity.
+- Main bale_crm 2 remains inactive/unpublished. Phase 1 response completion is the priority; Phase 2 remains out of scope.
 
 ## T-463 next evidence — use connected Google Sheets, not local file glob (2026-11-03)
 
