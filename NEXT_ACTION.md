@@ -1,3 +1,13 @@
+## CURRENT NEXT ACTION — T-464 restore n8n access and inventory the live response system
+
+Read and follow TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md (T-464 through T-477).
+
+- T-464 is the immediate next task: re-read n8n preferences, then inventory every main/subworkflow LLM node, model, assigned credential label/ID and project metadata without exposing any secret. Confirm the number of unused Groq credentials and which are genuinely separate organizations; do not infer organization independence from key count or credential names.
+- Current n8n MCP call returned UNAVAILABLE/connection failed, so T-464 is BLOCKED until connectivity is restored. No n8n workflow change was made in this session.
+- T-465 must resolve provider-compliant capacity before any scale-out. Groq's current AUP prohibits aggregating multiple organizations or registering multiple accounts to exceed rate limits; request an official higher limit or written exception if the workload needs more capacity.
+- Six logical roles should not be increased to ten by default. First measure per-stage input/output tokens and latency (T-466/T-467), then use conditional 8-role architecture and only consider 10 when measured benefit exists.
+- Main bale_crm 2 remains inactive/unpublished. Phase 2 remains out of scope.
+
 ## T-463 next evidence — use connected Google Sheets, not local file glob (2026-11-03)
 
 1. Gemini's previous code searched local CSV files only. It found no Bale_CRM_Test_*.csv and listed only Phase4_Universal_Data_Contract_Draft_v0.1.xlsx and v0.3.xlsx. It did not query live Google Sheets, so it does not establish that CUS-R451 is absent from the live Sheet.
