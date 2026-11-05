@@ -1791,3 +1791,9 @@ Main Load Customer State is Google Sheets v4.7, filters by User_ID using the inc
 
 Gemini local-workspace scan found no CSV files and only two local Phase4 data-contract XLSX drafts. This is not evidence that CUS-R451 is absent from the live Google Sheet because the script did not query Sheets. CUS-R451 is only a synthetic candidate fixture ID; next source proof must use actual common test User_IDs from direct read-only tab reads.
 
+
+
+## T-464–T-477 roadmap record
+
+Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md (commit 5d8c8a92cd4f97fbcfc0168f11e8d467a2338d62) with all remaining numbered tasks, dependencies, and acceptance criteria for Phase 1 completion. T-464 is currently blocked by an n8n MCP connection error. No live workflow was modified. Groq AUP forbids cross-organization usage orchestration to exceed published limits absent written exception.
+
