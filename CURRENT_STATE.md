@@ -1,11 +1,16 @@
-## T-464–T-477 scope clarification — dynamic agent count and whole-workflow capacity — 2026-11-05
+## T-464–T-477 scope clarification and live inventory — 2026-11-05
 
-- User clarified that “10” is not a fixed count or ceiling. The response architecture may use fewer or more than ten logical specialists; final topology is selected from measured quality, p95/p99 latency, token use, reliability and provider-approved capacity.
-- Capacity inventory must cover all relevant workflows and called subworkflows that consume model capacity, not only the Response Writer. Include Knowledge Builder, Product Indexer, and ingestion/indexing paths only where live inspection confirms model calls. Phase 1 response completion remains priority; Phase 2 stays out of scope.
-- Inventory all idle credentials already held by the owner and any new credentials later provisioned; verify organization/project ownership and map every model node. Never expose key values or infer org identity from key names.
-- More API keys in one organization do not raise its organization-wide quota. Projects can isolate/attribute workload but remain under the organization ceiling. Do not aggregate one CRM workload across separate organizations to bypass limits; obtain a written Groq exception/higher approved capacity if required.
-- Do not request creation of more keys until measured workload and the compliant capacity plan establish whether they are useful and what purpose they serve. Key count is not a proxy for agent count or throughput.
-- Updated authoritative roadmap: TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. T-464 now inventories the entire relevant workflow estate and all credentials; T-467 profiles cross-workflow concurrency; T-471 chooses fewer/equal/more than ten specialist roles by evidence; T-472 schedules capacity across workflows.
+- User clarified that “10” is not a fixed count or ceiling. The response architecture may use fewer or more specialists; final topology is selected from measured quality, p95/p99 latency, token use, reliability and effective capacity.
+- Capacity inventory covers the response workflow, called subworkflows, adjacent active workflows, and Phase 2–4 workflows only for shared-capacity visibility. Phase 1 response completion remains priority; Phase 2 extraction/persistence work remains out of scope.
+- User confirmed the current Groq credentials each belong to separate organizations and that the existing multi-account arrangement has been tested. Continue with this credential-pool architecture; map account-specific model access, limits and observed usage.
+- n8n connection restored on 2026-11-05. `get_user_preferences` returned no saved preferences.
+- Initial n8n inventory: 39 accessible credentials, including 28 Groq credentials. 105 workflows are visible in n8n. A first-pass detail read covered 22 key workflows; 35 Groq model nodes were found across ten of them, using 14 distinct Groq credential IDs. The remaining workflow definitions still need classification before declaring any credential globally unused.
+- Main `bale_crm 2`: 70 nodes, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, inactive, no activeVersionId, 15 Groq model nodes using 13 distinct credentials. The 15 model nodes all use `openai/gpt-oss-120b`.
+- Main's six answer roles each have an assigned model credential. The same `Groq account` credential ID is also reused by multiple other workflows, including active `aliagha`; this shared credential is a profiling target.
+- Active `aliagha` has three Groq model nodes using `Groq account` plus two Gemini model nodes. Active `Product Indexer` has 13 nodes and no Groq model call. CRM/Product/Service Lookup and Service Indexer reviewed so far have no Groq model nodes.
+- Phase 2 uses `grok n1`; Phase 3 and Phase 4 each reuse `Groq account`. These workflows are inactive and are observed for shared-capacity planning only; no Phase 2 work has started.
+- Candidate T-461 remains 15 nodes, inactive, with no LLM node or Groq credential. No n8n workflow was modified or executed during this inventory.
+- Updated roadmap: TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. T-464 remains IN PROGRESS until the remaining workflow definitions and credential assignments are classified. T-467 measures cross-workflow concurrency; T-471 selects the tested role count; T-472 schedules requests across the credential pool.
 
 ## T-464–T-477 response capacity and Phase 1 completion roadmap created — 2026-11-04
 
