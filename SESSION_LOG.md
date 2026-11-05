@@ -4668,3 +4668,19 @@ Product Indexer review:
 - 14 of the 28 stored Groq credentials are not attached to any model node in the 105 scanned workflow definitions: `grok n2`–`grok n14` and `filter builder`. They are unassigned in the scanned n8n workflow estate; no credential secret was read or exposed.
 - Active model-bearing workflows: `aliagha` only among those 11; Product Indexer is also active but has no Groq model node. Phase 2/3/4 and all candidate/test workflows with model nodes are inactive.
 - This completes the workflow-definition/model-node portion of T-464 (PARTIAL PASS). Per-account organization/project identity, exact Limits-page values, live usage and overlapping execution loads remain under T-465–T-467.
+
+
+## 2026-11-05 — T-465 post-network-fix Groq credential tests
+
+- User confirmed the local network/VPN issue had been corrected. Re-read n8n preferences (none saved), TEMP smoke workflow and main `bale_crm 2`.
+- Main remains unchanged: 70 nodes, 15 Groq model nodes using 13 credential IDs, all configured for GPT-OSS-120B, inactive/unpublished.
+- Execution 4203: Customer State initial smoke reached Groq and returned HTTP 400 `organization_restricted`, replacing the previous network 403.
+- Execution 4204: all six dedicated response-role credentials tested independently; Customer State and Service Evidence used the original TEMP 20B branch and four other roles used 120B; 6/6 returned `organization_restricted`.
+- Execution 4205: seven other distinct credentials used by model nodes in `bale_crm 2` tested on GPT-OSS-120B; all seven returned `OK`: Groq account, task generator, qrok product api, qrok crm api, qrok service api, Groq CRM Dependency Check, Groq Resolution Agent.
+- Execution 4206: all 15 credentials not assigned to model nodes in `bale_crm 2` tested on GPT-OSS-120B. `filter builder` returned `OK`; `grok n1`–`grok n14` each returned `organization_restricted`.
+- Execution 4208: repeated Customer State and Service Evidence with the exact GPT-OSS-120B model configured in main; both returned `organization_restricted`. Execution 4207 is excluded because the first original branch stopped before the exact-model branches ran.
+- Total: all 28 distinct Groq credentials smoke-tested; 8 successful and 20 organization-restricted. No post-correction network 403 or HTTP 429. Error is provider-level organization status/access, not a rate-limit observation.
+- Created `GROQ_CREDENTIAL_SMOKE_TEST_2026-11-05.md`, commit `8f699ed828b16005fe968340fb8e30e71857674b`.
+- Restored TEMP smoke workflow from the 14-node baseline; final draft version `ffa3d0b8-d6d5-4d4e-acbe-3a5ae93f70e2`, 14 nodes, inactive. Main and T-461 candidate were not changed. No Sheet/CRM/Qdrant writes, no live messages, and no Phase 2 work.
+- T-464 inventory is PASS for the 105-workflow/model-node mapping. T-465 remains IN PROGRESS: verify exact account/organization identities and per-account Limits-page details, resolve the 20 restricted credentials, then proceed to T-466 instrumentation and T-467 full-estate load profiling.
+
