@@ -7,18 +7,21 @@ Current isolated candidate: grZVbshtRVbwmz89 (T-452–T-461 response/context can
 
 ## Mission
 
-Complete Phase 1 response generation with predictable context sizing, evidence-safe domain retrieval, provider-compliant capacity management, bounded parallelism, and measurable end-to-end reliability.
+Complete Phase 1 response generation with predictable context sizing, evidence-safe domain retrieval, multi-account credential capacity management, bounded parallelism, and measurable end-to-end reliability.
 
 This is the single task register for the remaining work. Phase 2 customer-data extraction and post-response Sheet updates remain out of scope until Phase 1 is accepted.
 
-## Non-negotiable provider constraint
+## Credential distribution and capacity model
 
-Groq's current Acceptable Use & Responsible AI Policy prohibits exceeding published rate limits or usage limitations by registering multiple accounts or orchestrating usage across multiple organizations. Therefore this project must NOT distribute one CRM workload across separate Groq organizations/accounts to aggregate their quotas unless Groq grants an explicit written exception for this workload.
+The owner confirmed that the Groq credentials available to this project map to separate Groq organizations and that this multi-account setup has already been tested. The architecture will use the existing credential pool as independently measured account-capacity units.
 
-Multiple API keys within one Groq organization do not create independent organization-level rate-limit buckets. Projects can have lower custom limits but cannot exceed their parent organization's limits. The production design will use one approved organization/contract capacity, an internal scheduler, request minimization, and a formal Groq quota/exception request if required.
+- Map every n8n Groq credential ID to its underlying Groq account/organization, project, model access, and account-specific limits.
+- When the same n8n credential ID is attached to multiple model nodes or workflows, aggregate those calls against that credential's account capacity.
+- Route each model call by role, supported model, current remaining capacity, latency, reliability, and workload priority. Do not assume one credential per agent; the scheduler can route several roles through a tested credential pool.
+- Capture limits and usage per account from account settings and response headers, and track RPM/RPD/TPM/TPD plus ITPM/OTPM where available.
+- Use existing credentials first. Decide whether any additional account or key is needed only after measuring demand and the current pool's effective capacity.
 
-Official references:
-- https://console.groq.com/docs/legal/ai-policy
+Official technical references:
 - https://console.groq.com/docs/rate-limits
 - https://console.groq.com/docs/projects
 - https://console.groq.com/docs/model/openai/gpt-oss-120b
@@ -30,7 +33,7 @@ Official references:
 - Main workflow was last confirmed as 70 nodes, inactive/unpublished. No activation, publication, live message send, or real LLM test is authorized during this roadmap.
 - Known context pipeline limits from the latest candidate: Build Answer Context 17,000 characters; Planning 12,000; Writer 12,000. These are character budgets, not token budgets. The full path still has a five-pair prior-turn cap at the downstream stages.
 - The source-side history, opt-out hard control, scoped Provider-acceptance rules, visibility policy, copied main Guard, and Writer-stage compaction have isolated regression evidence. Main integration and live Sheets duplicate-header semantics still need verification.
-- Current actual n8n credential inventory and per-node model/credential mapping have NOT been re-read in this session because the n8n MCP server returned UNAVAILABLE/connection failed. Do not guess how many Groq credentials exist, whether they are unused, or which account/organization owns them.
+- Initial n8n inventory completed on 2026-11-05: 39 accessible credentials, including 28 Groq credentials. The 70-node main workflow has 15 Groq model nodes assigned to 13 distinct Groq credentials. A broader first-pass review of 22 relevant workflows found 35 Groq model nodes across ten workflows and 14 distinct credential IDs; the remaining workflow definitions still need classification before any credential is labelled globally unused.
 
 ## Architecture target: dynamically sized, conditionally routed specialist system
 
@@ -56,13 +59,13 @@ The inventory covers the main workflow, all called subworkflows, and adjacent pr
 ## Numbered tasks
 
 ### T-464 — Restore n8n access and inventory every relevant workflow/model call
-Status: BLOCKED — n8n MCP connection unavailable at roadmap creation.
+Status: IN PROGRESS — n8n access restored on 2026-11-05; preferences checked (none saved); first credential/workflow inventory captured.
 Scope:
 - Re-read n8n user preferences before any workflow edit.
 - Inspect the main workflow, every called subworkflow, and adjacent project workflows that consume Groq/model capacity; include Product Indexer, Knowledge Builder and ingestion paths only where they actually contain model calls.
 - Inventory every Agent/LLM node, model ID, model-node connection, API credential safe label/ID, assigned node(s), and cross-workflow concurrency. Never retrieve or print secret values.
 - Inventory all currently idle credentials the owner already has, and any subsequently provisioned credentials. Verify organization and project identity from authoritative metadata; do not infer independent organizations from credential names or different API keys.
-- Build a safe credential ledger: credential ID/name, type, organization/project identity, plan/model access, limits, assigned workflow/nodes, and approved workload. Record unknowns as unknown.
+- Build a safe credential ledger: credential ID/name, type, account/organization/project, model access, limits, assigned workflow/nodes, workload role, and measured utilization. Record unknowns as unknown.
 Acceptance:
 - 100% of model calls in the relevant workflow estate mapped to a model and safe credential label.
 - Number of existing/unused keys and their verified organization/project ownership recorded.
@@ -70,19 +73,17 @@ Acceptance:
 - Main version/state and candidate version recorded.
 - No workflow modification in this task.
 
-### T-465 — Confirm provider-compliant capacity and account for idle/new credentials
+### T-465 — Confirm per-account capacity and account for idle/new credentials
 Status: NOT STARTED; depends on T-464.
 Scope:
-- Reconcile each idle or assigned key with its verified Groq organization and project; distinguish key count, project count, and organization count.
-- Use same-organization project separation only for legitimate isolation, permission, cost attribution or workload controls; do not count it as extra organization capacity.
-- Do not create a cross-organization quota pool or fallback route to evade rate limits.
-- Choose the approved organization/project path for the CRM workload, or obtain Groq's written exception/higher-capacity agreement before any multi-organization arrangement.
-- Read exact organization Limits pages for every actual model; capture RPM, RPD, TPM, TPD, and ITPM/OTPM where configured.
-- Do not ask the owner to create more keys until measured demand and the provider-approved capacity path show what is needed. If additional keys are for separation, document that purpose; if more throughput is needed, seek official capacity increase.
+- Reconcile each credential with its designated Groq account/organization and project; distinguish separate credentials from repeated node assignments of the same credential.
+- Read each account's available Limits page for every required model; capture RPM, RPD, TPM, TPD, and ITPM/OTPM where configured.
+- Compare the available accounts by model support, capacity, latency, reliability, and utilization; assign roles to the best-fitting account pool.
+- Do not ask the owner to create more keys until measured demand and the existing pool's effective capacity show what is needed.
 Acceptance:
 - Every existing and newly provisioned credential is classified by organization/project and intended workload without exposing its secret.
-- Written provider-compliant capacity plan for the entire relevant workflow estate.
-- Exact per-model limits and model access recorded for the chosen organization.
+- Written account-by-account capacity and routing plan for the entire relevant workflow estate.
+- Exact per-model limits and model access recorded for every account used by the system.
 - No reliance on generic public limits where the account Limits page differs.
 
 ### T-466 — Instrument every model call across the workflow estate
@@ -162,21 +163,20 @@ Acceptance:
 - Every model call has an explicit reason, input/output cap, timeout and failure state.
 - Adding a role must improve measured quality, resilience or latency enough to justify its token and scheduling cost.
 
-### T-472 — Add a compliant cross-workflow rate scheduler and bounded concurrency
+### T-472 — Add a multi-account cross-workflow scheduler and bounded concurrency
 Status: NOT STARTED; depends on T-465 and T-466.
 Scope:
-- Build one provider-aware scheduler for the approved CRM organization/project(s), accounting for every workflow and subworkflow that shares that organization's capacity.
-- Route calls by model capability and workload priority; do not assume one API key per agent.
-- Reserve estimated input/output tokens and request slots before dispatch, then reconcile with measured usage.
-- Enforce RPM/RPD/TPM/TPD and ITPM/OTPM when configured; enforce project sub-limits as well as the organization ceiling.
-- Bound parallel fan-out and cross-workflow concurrency to prevent simultaneous workflow bursts.
-- Projects/API keys may be used for legitimate isolation, access, and observability. They do not create additional organization-level capacity.
-- If measured need exceeds the approved ceiling, pause/queue/reduce work or obtain formal higher capacity; never silently fail over to another organization to pool quotas.
+- Build a credential-aware scheduler across the separate Groq accounts configured for the CRM system, accounting for every workflow and subworkflow.
+- Route calls by model capability, account availability, workload priority, latency, and reliability; do not assume one API key per agent.
+- Reserve estimated input/output tokens and request slots for the selected credential before dispatch, then reconcile with measured usage and headers.
+- Enforce RPM/RPD/TPM/TPD and ITPM/OTPM where configured for each account and project.
+- Bound parallel fan-out and cross-workflow concurrency to prevent simultaneous bursts against the same credential/account.
+- If an account is temporarily limited or unavailable, queue work or select another configured account that supports the same model and role.
 Acceptance:
 - Controlled load tests respect all applicable project and organization limits.
 - Scheduler reconciles remaining/reset headers and prevents concurrent over-reservation.
 - All workflow types use the same policy and priority rules.
-- No cross-organization routing to aggregate quotas.
+- Requests are distributed across the configured credential pool according to measured capacity and task compatibility.
 
 ### T-473 — Make retries, timeouts and partial failures predictable
 Status: NOT STARTED; depends on T-472.
@@ -234,17 +234,17 @@ Scope:
 Acceptance:
 - Main and candidate parity tests pass.
 - Product, service, CRM, history, Opt_Out, Writer visibility and Guard paths pass.
-- No unresolved critical blocker, hidden budget overflow, quota-policy workaround or unsupported claim.
+- No unresolved critical blocker, hidden budget overflow, unbounded model dispatch or unsupported claim.
 - Final report includes tested capacity, supported concurrency, tokens per turn, failure behaviour, and rollback procedure.
 
 ## Completion definition
 
 Phase 1 is complete only when:
 - T-464 through T-477 are all PASS or formally closed with an approved non-applicable rationale.
-- Groq capacity use is compliant and exact organization/project limits are known across the relevant workflow estate.
+- The effective capacity and exact model limits of every configured Groq account/project are known across the relevant workflow estate.
 - Every model call is inventoried and its model/credential/project assignment is verified.
 - The agent count is measurement-driven rather than fixed at ten; it may be lower or higher if tests and approved capacity justify it.
-- Idle/new keys are accounted for by verified organization/project identity; key count is not mistaken for additional organization quota.
+- Idle/new credentials are mapped to their separate accounts and tested before assignment; repeated use of one credential ID is counted against that same account.
 - The dynamic history 5/10/15 policy works end-to-end under the same token/character budget.
 - Domain specialists are conditionally routed and do not receive irrelevant full context.
 - Over-limit requests compact predictably or fail closed.
