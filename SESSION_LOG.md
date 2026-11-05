@@ -4638,3 +4638,13 @@ Product Indexer review:
 - Active `aliagha` has three Groq model nodes and two Gemini model nodes; all three Groq nodes use the same `Groq account` credential ID also assigned to two nodes in `bale_crm 2`. Active `Product Indexer` has 13 nodes and no Groq model node. CRM/Product/Service Lookup and Service Indexer checked so far have no Groq model nodes.
 - `n8n crm phase 2` uses `grok n1`; Phase 3 and Phase 4 use the shared `Groq account` credential. These workflows are inactive and are included for capacity visibility only; no Phase 2 extraction has started.
 - Temporary Groq credential smoke and model benchmark workflows plus two synthetic LLM comparison probes also reference existing credentials. No real LLM execution was started in this inventory.
+
+
+## 2026-11-05 — T-464 credential smoke tests and access failure
+
+- Inspected inactive `TEMP - Groq Credential Smoke Test` (`lTrzpy8mTuNLvcxP`): Manual Trigger, Code node with the tiny prompt “Reply exactly OK and nothing else,” and six independent Chain LLM branches. No Sheet, CRM, Qdrant, message provider, HTTP Request, or sender node is present.
+- Execution 4165 stopped at first role (Customer State) on HTTP 403 `Access denied. Please check your network settings.`
+- Temporarily enabled continue-on-error on the six chain nodes, then execution 4166 showed all six dedicated response-role credentials failed with the same 403.
+- Temporarily reassigned the six test branches to six additional CRM-family credentials (Groq account, task generator, product, CRM, service, and resolution), fixed model to GPT-OSS-120B, and ran execution 4167. All six failed with the same 403. Total: 12 distinct credentials tested across GPT-OSS-20B/120B; 12/12 returned 403.
+- The response is not a 429 limit response. The cause is not yet established; compare authenticated `GET /openai/v1/models` from local and n8n, then inspect account/project model permissions and network access.
+- Restored TEMP workflow first to baseline version `03f320ae-a6b5-44ff-ab13-e567be3a2ca6`, then restored baseline settings/credentials with final version `2cb36cf3-5c3c-4de8-9b8e-9cd841a453a9`. Final read-back: inactive, 14 nodes, original six credentials and original model settings. Main `bale_crm 2` and T-461 candidate remained unchanged and inactive. No production LLM flow, Sheets/CRM/Qdrant write, real message send/receive, or Phase 2 work occurred.
