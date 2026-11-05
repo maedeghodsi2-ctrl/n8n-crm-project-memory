@@ -32,7 +32,9 @@ Official technical references:
 - T-461 candidate had 15 nodes, was inactive, had a 12,000-character Writer context budget, and defaulted to R01. It is a synthetic/no-I/O candidate, not proof that main is wired.
 - Live read on 2026-11-05: main is 70 nodes, inactive/unpublished; 15 Groq model nodes use 13 credential IDs, all GPT-OSS-120B.
 - Credential inventory on 2026-11-05: 39 accessible n8n credentials, including 28 Groq credentials; 105 workflows are visible. First-pass detail reads covered 22 relevant workflows and found 35 Groq model nodes in ten workflows, using 14 distinct credential IDs. The other 83 workflow definitions still need classification before any credential is called globally unused.
-- Isolated smoke executions 4165–4167 tested 12 distinct Groq credential IDs on GPT-OSS-20B/120B with a tiny “reply OK” prompt. All 12 returned HTTP 403, “Access denied. Please check your network settings.” The cause remains undetermined; this is not a 429 rate-limit response. The temporary smoke-test workflow was restored and verified inactive. Main and T-461 candidate versions are unchanged.
+- Isolated smoke executions 4165–4167 tested 12 distinct Groq credential IDs on GPT-OSS-20B/120B with a tiny “reply OK” prompt. All 12 returned HTTP 403, “Access denied. Please check your network settings.”
+- Execution 4169 performed a fresh unauthenticated GET to https://api.groq.com/openai/v1/models from n8n. It returned HTTP 403 from Cloudflare with the same body and cf-ray: a5598a889f5d6051-ARN. Since the endpoint rejects even a request without a key, the current blocker is the n8n-to-Groq network/edge access path, not a key-specific authentication failure. This is not a 429 rate-limit response.
+- The temporary smoke-test workflow was restored to version 621c425d-4a92-46ae-a505-b1dd3ee73e88, verified inactive, 14 nodes, without the temporary HTTP node, and with its original six role credentials/models. Main and T-461 candidate versions are unchanged.
 - Known context pipeline limits from the latest candidate: Build Answer Context 17,000 characters; Planning 12,000; Writer 12,000. These are character budgets, not token budgets. The full path still has a five-pair prior-turn cap at the downstream stages.
 - The source-side history, opt-out hard control, scoped Provider-acceptance rules, visibility policy, copied main Guard, and Writer-stage compaction have isolated regression evidence. Main integration and live Sheets duplicate-header semantics still need verification.
 - Initial n8n inventory completed on 2026-11-05: 39 accessible credentials, including 28 Groq credentials. The 70-node main workflow has 15 Groq model nodes assigned to 13 distinct Groq credentials. A broader first-pass review of 22 relevant workflows found 35 Groq model nodes across ten workflows and 14 distinct credential IDs; the remaining workflow definitions still need classification before any credential is labelled globally unused.
@@ -79,8 +81,8 @@ Acceptance:
 Status: NOT STARTED; depends on T-464.
 Scope:
 - Reconcile each credential with its designated Groq account/organization and project; distinguish separate credentials from repeated node assignments of the same credential.
-- First resolve the common HTTP 403 access failure: compare authenticated GET /openai/v1/models from a local network and from n8n using the same safe credential path; never expose a key in chat.
-- For each account, check Organization/Project model permissions and the account's network/access settings. The 403 response is not a rate-limit signal; do not confuse it with 429.
+- The unauthenticated n8n GET has already proved that the endpoint is blocked from the n8n host/egress path (Cloudflare 403, cf-ray a5598a889f5d6051-ARN). Compare the same unauthenticated URL from a local browser/network. If local access returns the expected 401 while n8n remains 403, preserve the CF-Ray and investigate n8n egress/IP/proxy allow-listing with the network/provider owner. Only after egress is reachable should authenticated model-list checks be repeated.
+- For each account, check Organization/Project model permissions and the account's network/access settings once the shared egress block is cleared. Groq documents 403 as permission restrictions and 429 as rate limiting; this n8n response came from Cloudflare before authentication.
 - Read each account's available Limits page for every required model; capture RPM, RPD, TPM, TPD, and ITPM/OTPM where configured.
 - Compare the available accounts by model support, capacity, latency, reliability, and utilization; assign roles to the best-fitting account pool.
 - Do not ask the owner to create more keys until measured demand and the existing pool's effective capacity show what is needed.
@@ -246,7 +248,7 @@ Acceptance:
 Phase 1 is complete only when:
 - T-464 through T-477 are all PASS or formally closed with an approved non-applicable rationale.
 - The effective capacity and exact model limits of every configured Groq account/project are known across the relevant workflow estate.
-- The n8n-to-Groq access path is confirmed; every required credential has a successful minimal model-list or inference verification, or a documented account-specific permission/network diagnosis.
+- The n8n-to-Groq egress path is reachable; every required credential has a successful minimal model-list or inference verification, or a documented account-specific permission diagnosis.
 - Every model call is inventoried and its model/credential/project assignment is verified.
 - The agent count is measurement-driven rather than fixed at ten; it may be lower or higher if tests and approved capacity justify it.
 - Idle/new credentials are mapped to their separate accounts and tested before assignment; repeated use of one credential ID is counted against that same account.
