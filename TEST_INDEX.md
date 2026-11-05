@@ -1795,7 +1795,7 @@ Gemini local-workspace scan found no CSV files and only two local Phase4 data-co
 
 ## T-464–T-477 roadmap record
 
-Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access was restored and T-464 began. First-pass inventory: 105 workflows visible; 39 credentials including 28 Groq; 22 key workflows inspected; 35 Groq model nodes across ten inspected workflows and 14 distinct Groq credential IDs. Main `bale_crm 2` contains 15 Groq model nodes using 13 credential IDs and remains inactive. Active `aliagha` contains three Groq model nodes using the same `Groq account` credential used by two main nodes. Active Product Indexer has no Groq model node. Remaining workflow definitions still need classification before global idle-key claims. No production workflow was modified; the isolated TEMP smoke workflow was subsequently used for diagnostic executions and restored.
+Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access was restored. Full inspection of all 105 workflow definitions found 41 Groq model nodes in 11 workflows and 14 distinct credential IDs. Of 28 stored Groq credentials, 14 are not attached to any model node in the 105 definitions (grok n2–n14 plus filter builder). Main `bale_crm 2` contains 15 Groq model nodes using 13 credential IDs and remains inactive. Active `aliagha` contains three Groq model nodes using the same `Groq account` credential used by two main nodes. Active Product Indexer has no Groq model node. No production workflow was modified; the isolated TEMP smoke workflow was subsequently used for diagnostic executions and restored.
 
 
 
@@ -1809,3 +1809,12 @@ Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access
 - Execution 4169 disabled all six LLM chain nodes and sent only an unauthenticated GET to `https://api.groq.com/openai/v1/models` from n8n. Result: HTTP 403, `server=cloudflare`, `cf-ray=a5598a889f5d6051-ARN`, body `Access denied. Please check your network settings.`. The endpoint was rejected before any API key could be involved.
 - The temporary HTTP diagnostic node and disabled model nodes were removed/restored by restoring baseline version `2cb36cf3-5c3c-4de8-9b8e-9cd841a453a9`; final version `621c425d-4a92-46ae-a505-b1dd3ee73e88`, inactive, 14 nodes, original six credential/model branches, no HTTP node, no disabled chains.
 - Current best-supported diagnosis: shared n8n outbound/Cloudflare access block. Compare the same no-auth URL from local network; if it returns 401 there but 403 from n8n, investigate egress IP/proxy/network allow-listing.
+
+
+## T-464 — Full workflow-definition and credential mapping complete (2026-11-05)
+
+- Completed 105/105 workflow detail reads, including all 83 workflow definitions beyond the first 22 key workflows. All detail reads returned workflow definitions successfully.
+- Found 41 Groq model nodes across 11 workflows, using 14 distinct Groq credential IDs.
+- 14 of 28 n8n Groq credentials are unassigned in the scanned workflow estate: grok n2–n14 plus filter builder.
+- Main `bale_crm 2`: 15 Groq model nodes / 13 credential IDs. Active `aliagha`: 3 Groq model nodes on the `Groq account` credential. `TEMP T-086 Answer System Integration` (inactive) contains six Groq nodes on the six dedicated answer-role credentials. Active Product Indexer has no Groq model node.
+- T-464 workflow-definition/model-node inventory: PARTIAL PASS. Account/organization metadata, exact per-account limits and cross-workflow execution overlap remain for T-465–T-467.
