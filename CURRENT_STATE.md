@@ -16,7 +16,7 @@
 
 - Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md, GitHub commit 5d8c8a92cd4f97fbcfc0168f11e8d467a2338d62.
 - Numbered the remaining completion tasks T-464 through T-477 with dependencies, scope, and measurable acceptance criteria.
-- Critical provider-policy correction: Groq's current AUP explicitly prohibits exceeding published rate limits by registering multiple accounts or orchestrating usage between multiple organizations. We will not build a cross-organization quota aggregation router absent explicit written Groq exception. Keys in one organization do not multiply organization limits; projects cannot exceed organization ceiling.
+- User confirmed the current Groq credential pool uses separate organizations and that the existing multi-account arrangement has already been tested; the current design uses account-specific capacity mapping.
 - Architecture is now explicitly count-neutral: current six roles are a measured baseline, not a fixed topology. T-471 may consolidate below six or extend beyond ten only when evidence supports it; all specialists are conditional and deterministic gates/guards remain non-LLM.
 - n8n MCP is currently UNAVAILABLE/connection failed. Live credential inventory, exact API credential-to-model assignment, and unused Groq credential count have not been verified. T-464 is blocked until n8n MCP reconnects. No n8n workflow changed.
 - Latest known main baseline remains bale_crm 2 ID 5JoiNHqrA5YFLnYS, 70 nodes, inactive/unpublished. Candidate T-461 ID grZVbshtRVbwmz89 remains a synthetic/no-I/O candidate. Do not activate main.
