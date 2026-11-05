@@ -1,14 +1,14 @@
-## CURRENT NEXT ACTION — T-464 restore n8n access and inventory full workflow capacity estate
+## CURRENT NEXT ACTION — T-464 complete whole-estate credential and model mapping
 
 Read and follow TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md (T-464 through T-477, revised 2026-11-05).
 
-- User clarified that ten is not a fixed number or ceiling. The response system may have fewer or more than ten specialists; choose the smallest effective topology from measured quality, token use, latency and reliability.
-- T-464 must map every model call in the main workflow, called subworkflows and adjacent project workflows that consume shared Groq capacity. Include Knowledge Builder, Product Indexer and ingestion/indexing only if they actually call a model.
-- Inventory all currently idle Groq credentials and any later-created keys by safe ID/name, verified organization/project, plan/model, limits and assigned workflows/nodes. Never expose secrets or infer organization identity from labels.
-- T-464 is still blocked because the n8n MCP last returned UNAVAILABLE/connection failed. No n8n workflow change has been made.
-- Before asking for more keys, measure actual demand. Extra API keys in one organization do not multiply organization-level limits; project separation is for isolation/accounting, not quota expansion. Do not aggregate this CRM workload across organizations to bypass limits; request approved higher capacity or a written exception if necessary.
-- T-467 measures full-workflow overlap and cross-workflow concurrency. T-471 selects a tested topology below/equal/above ten. T-472 schedules all workflows against the approved shared provider capacity.
-- Main bale_crm 2 remains inactive/unpublished. Phase 1 response completion is the priority; Phase 2 remains out of scope.
+- Ten is not a fixed number or ceiling. Select the smallest effective role topology from measured quality, token use, latency and reliability; expand or consolidate only when tests justify it.
+- n8n access is restored. User preferences were checked and none are saved.
+- Initial inventory: 105 workflows visible; 39 credentials total, 28 Groq. Main `bale_crm 2` has 15 Groq model nodes using 13 credential IDs. 22 key workflows have been read; 35 Groq model nodes across ten workflows and 14 distinct Groq credential IDs were identified in that reviewed set.
+- The remaining 83 workflow definitions are not yet classified, so no credential is yet marked globally unused. The 15 Groq credentials not attached to main must be checked against the remaining workflows before idle status is final.
+- Profile the shared `Groq account` credential carefully: it feeds two main-workflow model nodes and three Groq model nodes in active `aliagha`, in addition to inactive Phase 3/4 and test workflows.
+- T-467 measures cross-workflow overlap, per-credential concurrency, and prompt/completion token usage. T-471 selects a tested topology below/equal/above ten. T-472 schedules calls across configured Groq accounts by model capability and observed capacity.
+- Main `bale_crm 2` remains inactive/unpublished. Phase 1 response completion is the priority; Phase 2 remains out of scope.
 
 ## T-463 next evidence — use connected Google Sheets, not local file glob (2026-11-03)
 
@@ -197,9 +197,9 @@ Read `phase-specification/117_PHASE1_RESPONSE_CONTEXT_MEMORY_AND_AGENT_CAPACITY_
 2. Add dynamic 5/10/15 recent-window tests (5 default, 10 when useful, 15 exceptional) while keeping durable memory separate; retrieve older CRM history selectively rather than increasing every Agent's prompt.
 3. Re-run context projections against the exact current source whenever the main node changes; preserve T-444 as current-source baseline (22/22).
 4. Maintain T-426 provider-acceptance semantics (9/51) and add replay/idempotency + delayed delivery enrichment cases before a physical adapter.
-5. Resolve six MCP-inaccessible Workflow definitions before declaring any spare Groq key globally unused.
+5. Finish classifying the remaining workflow definitions from the 105-workflow catalog before declaring any spare Groq credential globally unused.
 6. Instrument each actual Agent call and benchmark GPT-OSS-20B vs 120B by role; select only from measured quality, JSON validity, Persian correctness, provenance, latency and token usage.
-7. Build per-Groq-organization quota reservations only after mapping credentials to actual Groq organizations; do not use one global 8K ceiling.
+7. Build per-credential/account reservations after mapping every credential to its underlying Groq account; avoid a single global 8K ceiling.
 8. Only after these gates, propose an isolated production-shaped adapter. No Sheet schema changes or main integration yet.
 
 ## CURRENT NEXT ACTION — reconcile memory, context and model capacity before integration (2026-11-03)
