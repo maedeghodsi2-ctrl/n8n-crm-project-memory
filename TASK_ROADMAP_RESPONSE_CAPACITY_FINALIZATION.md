@@ -78,7 +78,7 @@ Acceptance:
 - No production workflow was modified. The isolated TEMP smoke workflow was temporarily adjusted for independent branch testing, then restored and verified inactive with its original six credentials/models.
 
 ### T-465 — Confirm per-account capacity and account for idle/new credentials
-Status: NOT STARTED; depends on T-464.
+Status: IN PROGRESS — the shared n8n-to-Groq egress path returned a no-auth Cloudflare 403 in execution 4169; local-vs-n8n comparison and account-level limits remain open.
 Scope:
 - Reconcile each credential with its designated Groq account/organization and project; distinguish separate credentials from repeated node assignments of the same credential.
 - The unauthenticated n8n GET has already proved that the endpoint is blocked from the n8n host/egress path (Cloudflare 403, cf-ray a5598a889f5d6051-ARN). Compare the same unauthenticated URL from a local browser/network. If local access returns the expected 401 while n8n remains 403, preserve the CF-Ray and investigate n8n egress/IP/proxy allow-listing with the network/provider owner. Only after egress is reachable should authenticated model-list checks be repeated.
