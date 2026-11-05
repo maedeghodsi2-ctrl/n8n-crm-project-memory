@@ -1,9 +1,18 @@
+## T-464–T-477 scope clarification — dynamic agent count and whole-workflow capacity — 2026-11-05
+
+- User clarified that “10” is not a fixed count or ceiling. The response architecture may use fewer or more than ten logical specialists; final topology is selected from measured quality, p95/p99 latency, token use, reliability and provider-approved capacity.
+- Capacity inventory must cover all relevant workflows and called subworkflows that consume model capacity, not only the Response Writer. Include Knowledge Builder, Product Indexer, and ingestion/indexing paths only where live inspection confirms model calls. Phase 1 response completion remains priority; Phase 2 stays out of scope.
+- Inventory all idle credentials already held by the owner and any new credentials later provisioned; verify organization/project ownership and map every model node. Never expose key values or infer org identity from key names.
+- More API keys in one organization do not raise its organization-wide quota. Projects can isolate/attribute workload but remain under the organization ceiling. Do not aggregate one CRM workload across separate organizations to bypass limits; obtain a written Groq exception/higher approved capacity if required.
+- Do not request creation of more keys until measured workload and the compliant capacity plan establish whether they are useful and what purpose they serve. Key count is not a proxy for agent count or throughput.
+- Updated authoritative roadmap: TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. T-464 now inventories the entire relevant workflow estate and all credentials; T-467 profiles cross-workflow concurrency; T-471 chooses fewer/equal/more than ten specialist roles by evidence; T-472 schedules capacity across workflows.
+
 ## T-464–T-477 response capacity and Phase 1 completion roadmap created — 2026-11-04
 
 - Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md, GitHub commit 5d8c8a92cd4f97fbcfc0168f11e8d467a2338d62.
 - Numbered the remaining completion tasks T-464 through T-477 with dependencies, scope, and measurable acceptance criteria.
 - Critical provider-policy correction: Groq's current AUP explicitly prohibits exceeding published rate limits by registering multiple accounts or orchestrating usage between multiple organizations. We will not build a cross-organization quota aggregation router absent explicit written Groq exception. Keys in one organization do not multiply organization limits; projects cannot exceed organization ceiling.
-- Recommended architecture: preserve six current logical roles; add conditional History Resolver and Cross-domain Evidence Composer first; consider up to ten logical specialists only when measured quality/latency/token benefit justifies them. Four specialist roles are conditional, and deterministic gates/guards remain non-LLM.
+- Architecture is now explicitly count-neutral: current six roles are a measured baseline, not a fixed topology. T-471 may consolidate below six or extend beyond ten only when evidence supports it; all specialists are conditional and deterministic gates/guards remain non-LLM.
 - n8n MCP is currently UNAVAILABLE/connection failed. Live credential inventory, exact API credential-to-model assignment, and unused Groq credential count have not been verified. T-464 is blocked until n8n MCP reconnects. No n8n workflow changed.
 - Latest known main baseline remains bale_crm 2 ID 5JoiNHqrA5YFLnYS, 70 nodes, inactive/unpublished. Candidate T-461 ID grZVbshtRVbwmz89 remains a synthetic/no-I/O candidate. Do not activate main.
 
