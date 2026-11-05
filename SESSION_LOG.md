@@ -4658,3 +4658,13 @@ Product Indexer review:
 - Restored the TEMP workflow by restoring its 14-node baseline version `2cb36cf3-5c3c-4de8-9b8e-9cd841a453a9`; final version `621c425d-4a92-46ae-a505-b1dd3ee73e88`, inactive, 14 nodes, no HTTP probe, original six model credentials and models, chains enabled.
 - Main `bale_crm 2` remained version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, inactive 70 nodes. T-461 candidate remained version `a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9`, inactive 15 nodes. No production workflow, Sheets/CRM/Qdrant, sender or real customer message was touched.
 - Next diagnostic: compare the no-auth models URL from the user's local browser/network. If local returns 401 while n8n returns Cloudflare 403, investigate n8n's outbound/egress route.
+
+
+## 2026-11-05 — T-464 completed 105-workflow model-node scan
+
+- Re-read all 105 accessible workflow definitions in bounded batches. All 83 definitions outside the initial 22 key workflows were successfully read; no remaining workflow detail read failed.
+- Full estate total: 41 Groq model nodes across 11 workflows, using 14 distinct Groq credential IDs.
+- The 11 workflows with Groq model nodes are: `bale_crm 2` (15 nodes / 13 credential IDs), `n8n crm phase 2` (1), `n8n crm phase 3` (1), `n8n crm phase 4` (3), `aliagha` (3 Groq nodes plus 2 Google Gemini nodes), `Phase 1 Persian Essential Extractor` (1), `TEMP - Groq Credential Smoke Test` (6), `TEMP - Groq Model Benchmark` (3), `CRM — Customer Context LLM Comparison` (1), `CRM — Recent Reference Stability 5 vs 10` (1), and `TEMP T-086 Answer System Integration` (6).
+- 14 of the 28 stored Groq credentials are not attached to any model node in the 105 scanned workflow definitions: `grok n2`–`grok n14` and `filter builder`. They are unassigned in the scanned n8n workflow estate; no credential secret was read or exposed.
+- Active model-bearing workflows: `aliagha` only among those 11; Product Indexer is also active but has no Groq model node. Phase 2/3/4 and all candidate/test workflows with model nodes are inactive.
+- This completes the workflow-definition/model-node portion of T-464 (PARTIAL PASS). Per-account organization/project identity, exact Limits-page values, live usage and overlapping execution loads remain under T-465–T-467.
