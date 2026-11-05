@@ -32,69 +32,82 @@ Official references:
 - The source-side history, opt-out hard control, scoped Provider-acceptance rules, visibility policy, copied main Guard, and Writer-stage compaction have isolated regression evidence. Main integration and live Sheets duplicate-header semantics still need verification.
 - Current actual n8n credential inventory and per-node model/credential mapping have NOT been re-read in this session because the n8n MCP server returned UNAVAILABLE/connection failed. Do not guess how many Groq credentials exist, whether they are unused, or which account/organization owns them.
 
-## Architecture target: conditional, not ten calls on every request
+## Architecture target: dynamically sized, conditionally routed specialist system
 
-Keep deterministic pre-processing and guards outside the LLM quota. Retain six existing logical roles and add specialist roles only when the request requires them. Maximum target is ten logical specialist roles, but the normal request should invoke only the smallest relevant subset.
+There is no fixed count of ten. Start by measuring the six known logical roles and the actual physical LLM nodes. The final architecture may consolidate to fewer roles or expand beyond ten if evidence shows a real need and the approved capacity supports it. The target is the smallest architecture that meets quality, latency, and reliability requirements—not a target number of agents.
 
-1. Customer State / CRM Context specialist.
-2. CRM Questions, intent, priority and unresolved-fact specialist.
-3. Conversation History Resolver (conditional: ambiguous references such as “the previous one”).
-4. Product Fit / Compatibility Evidence specialist (only for product intent).
-5. Product Price / Stock Evidence Verifier (conditional when prices/stock need fresh validation or sources conflict).
-6. Service Fit / Service Evidence specialist (only for service intent).
-7. Service Time / Availability Evidence Verifier (conditional when requested fields need validation or sources conflict).
-8. Cross-domain Evidence Composer (conditional for product + service bundles/comparisons).
-9. Response Strategy specialist.
-10. Response Writer specialist.
+Potential responsibilities to keep separate only when useful:
+1. Customer State / CRM Context.
+2. CRM Questions, intent, priority and unresolved-fact detection.
+3. Conversation History Resolver (only for ambiguous or multi-hop references).
+4. Product Fit / Compatibility Evidence (product intent only).
+5. Product Price / Stock Verifier (only when fresh validation or a source conflict requires it).
+6. Service Fit / Service Evidence (service intent only).
+7. Service Time / Availability Verifier (only when required fields need validation or sources conflict).
+8. Cross-domain Evidence Composer (only for product + service bundles/comparisons).
+9. Response Strategy.
+10. Response Writer.
+11+. Additional roles only where full-workflow profiling proves a distinct independent responsibility cannot be handled more safely/cheaply by deterministic code or an existing specialist.
 
-The Response Guard, opt-out control, schema validation, evidence filtering, budget manager and rate scheduler stay deterministic. Do not add LLM agents merely to spend unused keys. A specialist is justified only when it reduces end-to-end error, latency or total tokens in measured tests.
+These are candidate responsibilities, not a mandatory roster. Multiple responsibilities can be combined; a responsibility can be split when independent execution measurably helps. Each request invokes only the smallest relevant subset. Greetings bypass domain specialists. Product-only requests skip service specialists; service-only requests skip product specialists. Do not send the same large context to every role: pass a compact domain-specific slice and source references.
+
+The inventory covers the main workflow, all called subworkflows, and adjacent project workflows that consume the same AI capacity (including Knowledge Builder / indexing / ingestion only where an LLM is actually called). Analyze cross-workflow concurrency and shared quota. Phase 1 response completion remains first priority; no Phase 2 extractor/persistence work. The Response Guard, opt-out, schema validation, evidence filtering, token accounting and rate scheduler remain deterministic wherever possible.
 
 ## Numbered tasks
 
-### T-464 — Restore n8n access and inventory the live response system
+### T-464 — Restore n8n access and inventory every relevant workflow/model call
 Status: BLOCKED — n8n MCP connection unavailable at roadmap creation.
 Scope:
 - Re-read n8n user preferences before any workflow edit.
-- Inspect main and every relevant response subworkflow.
-- Inventory actual Agent nodes, model IDs, model node connections, API credential names/IDs, and which credentials are assigned to which nodes. Never retrieve or print secret values.
-- Build a credential ledger with safe labels: credential ID/name, credential type, owner/project metadata if available, verified Groq organization identity supplied by owner, plan/model, and approved workload. Do not infer different organizations from different credential names.
+- Inspect the main workflow, every called subworkflow, and adjacent project workflows that consume Groq/model capacity; include Product Indexer, Knowledge Builder and ingestion paths only where they actually contain model calls.
+- Inventory every Agent/LLM node, model ID, model-node connection, API credential safe label/ID, assigned node(s), and cross-workflow concurrency. Never retrieve or print secret values.
+- Inventory all currently idle credentials the owner already has, and any subsequently provisioned credentials. Verify organization and project identity from authoritative metadata; do not infer independent organizations from credential names or different API keys.
+- Build a safe credential ledger: credential ID/name, type, organization/project identity, plan/model access, limits, assigned workflow/nodes, and approved workload. Record unknowns as unknown.
 Acceptance:
-- 100% of LLM nodes mapped to one approved credential label and model.
-- Count of unused credentials and current six-agent/physical-node topology is verified from live n8n.
-- Main version, active state, and candidate version recorded.
+- 100% of model calls in the relevant workflow estate mapped to a model and safe credential label.
+- Number of existing/unused keys and their verified organization/project ownership recorded.
+- Per-workflow and shared-provider dependency map recorded, including any overlapping execution schedules.
+- Main version/state and candidate version recorded.
 - No workflow modification in this task.
 
-### T-465 — Confirm compliant Groq capacity and obtain the approved capacity path
+### T-465 — Confirm provider-compliant capacity and account for idle/new credentials
 Status: NOT STARTED; depends on T-464.
 Scope:
-- Reconcile each intended credential with its actual organization and project.
+- Reconcile each idle or assigned key with its verified Groq organization and project; distinguish key count, project count, and organization count.
+- Use same-organization project separation only for legitimate isolation, permission, cost attribution or workload controls; do not count it as extra organization capacity.
 - Do not create a cross-organization quota pool or fallback route to evade rate limits.
-- Select one approved production organization/project for the CRM workload, or obtain a written Groq exception/higher-capacity agreement before any multi-organization arrangement.
-- Read exact organization Limits pages for the actual model(s); capture RPM, RPD, TPM, TPD, and ITPM/OTPM if configured.
+- Choose the approved organization/project path for the CRM workload, or obtain Groq's written exception/higher-capacity agreement before any multi-organization arrangement.
+- Read exact organization Limits pages for every actual model; capture RPM, RPD, TPM, TPD, and ITPM/OTPM where configured.
+- Do not ask the owner to create more keys until measured demand and the provider-approved capacity path show what is needed. If additional keys are for separation, document that purpose; if more throughput is needed, seek official capacity increase.
 Acceptance:
-- A documented provider-approved capacity plan.
-- Exact per-model limits and model access recorded for the chosen production organization.
-- No reliance on public generic limits when the organization Limits page differs.
+- Every existing and newly provisioned credential is classified by organization/project and intended workload without exposing its secret.
+- Written provider-compliant capacity plan for the entire relevant workflow estate.
+- Exact per-model limits and model access recorded for the chosen organization.
+- No reliance on generic public limits where the account Limits page differs.
 
-### T-466 — Instrument every model call and measure the real workload
+### T-466 — Instrument every model call across the workflow estate
 Status: NOT STARTED; depends on T-464 and T-465.
 Scope:
-- Record model ID, stage/node, request ID, prompt tokens, completion tokens, total tokens, latency, status code, retry count, and safe credential label.
-- Capture rate-limit response headers: limit/remaining/reset for requests and tokens, plus Retry-After on 429.
-- Separate planning, writing, history resolution, product, service, CRM and review usage.
+- Record workflow/subworkflow, stage/node, model ID, request/correlation ID, prompt tokens, completion tokens, total tokens, latency, status code, retry count, and safe credential/project label.
+- Capture rate-limit response headers: request/token limit, remaining/reset, and Retry-After on 429.
+- Separate response generation, CRM reasoning, history, product, service, Knowledge Builder, indexing/ingestion and any other model-backed stages.
+- Track simultaneous workflow executions and shared credential/project/organization use.
 Acceptance:
-- Every LLM invocation in a synthetic test produces a structured usage record.
-- Per-node p50/p95/p99 token and latency measurements are available.
-- No API secrets or customer message contents are written into the metrics ledger.
+- Every LLM invocation in synthetic tests produces a structured usage record.
+- Per-node and per-workflow p50/p95/p99 token and latency measurements are available.
+- No API secrets or unnecessary customer message contents are written into the metrics ledger.
 
-### T-467 — Establish a true bottleneck baseline
+### T-467 — Establish the full-workflow bottleneck baseline
 Status: NOT STARTED; depends on T-466.
 Scope:
-- Run representative synthetic workloads: greeting, CRM question, product-only, service-only, product+service, complaint, ambiguous history reference, and long-history case.
-- Identify the top bottlenecks by p95 latency, prompt tokens, completion tokens, 429 frequency, retries, and duplicate context transfer.
+- Profile representative end-to-end workflow combinations, not only one response turn: greeting, CRM question, product-only, service-only, product+service, complaint, ambiguous history, long-history, scheduled/batch ingestion, Knowledge Builder and indexer runs when model-backed.
+- Measure each workflow alone and under realistic overlap with other workflow executions.
+- Rank bottlenecks by p95/p99 latency, prompt/completion tokens, total tokens per business operation, 429 frequency, retries, repeated context transfer and failure propagation.
+- Identify whether the real bottleneck is tokens, request rate, daily limits, output rate, concurrency, model latency, payload size, n8n execution overhead, or serial dependencies.
 Acceptance:
-- Ranked bottleneck list with measured evidence, not node-count guesses.
-- Establish per-turn token budget and concurrency target from actual measurements.
+- Ranked full-workflow bottleneck list backed by measurements.
+- Per-operation token budget and safe concurrency target derived from actual usage and account limits.
+- No agent count or key count chosen by intuition alone.
 
 ### T-468 — Create one canonical response-context contract and dynamic budget allocator
 Status: NOT STARTED; depends on T-467.
@@ -133,31 +146,36 @@ Acceptance:
 - No unsupported duration, price, availability or service-status statement.
 - Payload includes only relevant services and evidence provenance.
 
-### T-471 — Implement the conditional 8–10 specialist architecture
+### T-471 — Select and implement the evidence-based specialist topology
 Status: NOT STARTED; depends on T-467 through T-470.
 Scope:
-- Preserve the six existing logical roles.
-- Add History Resolver and Cross-domain Evidence Composer first as conditional specialists.
-- Add Product Price/Stock Verifier and Service Time/Availability Verifier only if baseline tests show the work is not reliably handled by deterministic source checks or existing domain specialists.
-- Route by intent and missing evidence; skip irrelevant agents.
-- Do not send the same full 12K context to every agent. Each specialist gets only its own domain slice and references.
+- Decide which responsibilities should be consolidated, retained separately, or newly split based on T-467 measurements and failure analysis.
+- Start with the current six logical roles as a baseline, not as an immutable count. Test fewer-role consolidation as well as additional conditional specialists.
+- Consider History Resolver, Cross-domain Evidence Composer, Product Price/Stock Verifier and Service Time/Availability Verifier only where they reduce measurable errors or bottlenecks.
+- There is no hard cap of ten. Any role beyond ten requires the same measured justification, approved capacity and reliability tests as any other role.
+- Route by intent, missing evidence and cross-workflow demand; skip irrelevant model calls.
+- Each specialist gets only a compact domain slice, schema, max output and source references.
 Acceptance:
-- 8-role design is tested first; 10-role maximum is enabled only if it improves quality or latency without exceeding the approved token budget.
+- The selected topology is the smallest tested arrangement that meets defined quality/latency/reliability targets; it may be fewer than, equal to, or greater than ten roles.
 - Normal greeting bypasses product/service/history agents.
 - Product-only requests do not invoke service agents; service-only requests do not invoke product agents.
-- Every specialist has a strict output schema, max output, timeout and error state.
+- Every model call has an explicit reason, input/output cap, timeout and failure state.
+- Adding a role must improve measured quality, resilience or latency enough to justify its token and scheduling cost.
 
-### T-472 — Add a compliant rate scheduler and bounded concurrency
+### T-472 — Add a compliant cross-workflow rate scheduler and bounded concurrency
 Status: NOT STARTED; depends on T-465 and T-466.
 Scope:
-- One organization-aware token/request scheduler for the approved CRM organization.
-- Reserve estimated input/output tokens before dispatch, then reconcile with measured usage.
-- Enforce RPM/RPD/TPM/TPD and ITPM/OTPM when configured.
-- Bound parallel fan-out; prevent simultaneous agents from bursting above the organization budget.
-- Projects may be used for legitimate workload isolation/observability, but cannot increase the organization's ceiling.
+- Build one provider-aware scheduler for the approved CRM organization/project(s), accounting for every workflow and subworkflow that shares that organization's capacity.
+- Route calls by model capability and workload priority; do not assume one API key per agent.
+- Reserve estimated input/output tokens and request slots before dispatch, then reconcile with measured usage.
+- Enforce RPM/RPD/TPM/TPD and ITPM/OTPM when configured; enforce project sub-limits as well as the organization ceiling.
+- Bound parallel fan-out and cross-workflow concurrency to prevent simultaneous workflow bursts.
+- Projects/API keys may be used for legitimate isolation, access, and observability. They do not create additional organization-level capacity.
+- If measured need exceeds the approved ceiling, pause/queue/reduce work or obtain formal higher capacity; never silently fail over to another organization to pool quotas.
 Acceptance:
-- Controlled load test does not intentionally exceed published limits.
-- Scheduler uses remaining/reset headers and prevents concurrent over-reservation.
+- Controlled load tests respect all applicable project and organization limits.
+- Scheduler reconciles remaining/reset headers and prevents concurrent over-reservation.
+- All workflow types use the same policy and priority rules.
 - No cross-organization routing to aggregate quotas.
 
 ### T-473 — Make retries, timeouts and partial failures predictable
@@ -223,8 +241,10 @@ Acceptance:
 
 Phase 1 is complete only when:
 - T-464 through T-477 are all PASS or formally closed with an approved non-applicable rationale.
-- Groq capacity use is compliant and exact organization limits are known.
-- Every LLM node is inventoried and its credential assignment is verified.
+- Groq capacity use is compliant and exact organization/project limits are known across the relevant workflow estate.
+- Every model call is inventoried and its model/credential/project assignment is verified.
+- The agent count is measurement-driven rather than fixed at ten; it may be lower or higher if tests and approved capacity justify it.
+- Idle/new keys are accounted for by verified organization/project identity; key count is not mistaken for additional organization quota.
 - The dynamic history 5/10/15 policy works end-to-end under the same token/character budget.
 - Domain specialists are conditionally routed and do not receive irrelevant full context.
 - Over-limit requests compact predictably or fail closed.
