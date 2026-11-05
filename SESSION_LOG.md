@@ -4637,7 +4637,7 @@ Product Indexer review:
 - First-pass details reviewed 22 key workflows. 35 Groq model nodes appeared in ten reviewed workflows, using 14 distinct Groq credential IDs. The remaining workflow definitions still need review; no global unused-credential claim is made yet.
 - Active `aliagha` has three Groq model nodes and two Gemini model nodes; all three Groq nodes use the same `Groq account` credential ID also assigned to two nodes in `bale_crm 2`. Active `Product Indexer` has 13 nodes and no Groq model node. CRM/Product/Service Lookup and Service Indexer checked so far have no Groq model nodes.
 - `n8n crm phase 2` uses `grok n1`; Phase 3 and Phase 4 use the shared `Groq account` credential. These workflows are inactive and are included for capacity visibility only; no Phase 2 extraction has started.
-- Temporary Groq credential smoke and model benchmark workflows plus two synthetic LLM comparison probes also reference existing credentials. No real LLM execution was started in this inventory.
+- Temporary Groq credential smoke and model benchmark workflows plus two synthetic LLM comparison probes also reference existing credentials. The subsequent smoke executions 4165–4167 performed minimal real LLM connectivity calls; all failed before inference with HTTP 403.
 
 
 ## 2026-11-05 — T-464 credential smoke tests and access failure
@@ -4648,3 +4648,13 @@ Product Indexer review:
 - Temporarily reassigned the six test branches to six additional CRM-family credentials (Groq account, task generator, product, CRM, service, and resolution), fixed model to GPT-OSS-120B, and ran execution 4167. All six failed with the same 403. Total: 12 distinct credentials tested across GPT-OSS-20B/120B; 12/12 returned 403.
 - The response is not a 429 limit response. The cause is not yet established; compare authenticated `GET /openai/v1/models` from local and n8n, then inspect account/project model permissions and network access.
 - Restored TEMP workflow first to baseline version `03f320ae-a6b5-44ff-ab13-e567be3a2ca6`, then restored baseline settings/credentials with final version `2cb36cf3-5c3c-4de8-9b8e-9cd841a453a9`. Final read-back: inactive, 14 nodes, original six credentials and original model settings. Main `bale_crm 2` and T-461 candidate remained unchanged and inactive. No production LLM flow, Sheets/CRM/Qdrant write, real message send/receive, or Phase 2 work occurred.
+
+
+## 2026-11-05 — T-464 unauthenticated egress probe
+
+- To distinguish shared egress failure from key-specific authentication, added one temporary HTTP Request node to the isolated inactive TEMP smoke workflow, using HTTP GET `https://api.groq.com/openai/v1/models`, authentication=None, neverError=true, full response enabled, timeout 15 seconds.
+- First run 4168 did not reach the HTTP branch because the existing model branch failed first. Then all six Chain LLM nodes were temporarily disabled and execution 4169 ran the HTTP probe without any model call.
+- Execution 4169 returned HTTP 403 from Cloudflare; response body: `{"error":{"message":"Access denied. Please check your network settings."}}`; `server=cloudflare`; `cf-ray=a5598a889f5d6051-ARN`. This request had no API key, so the shared n8n egress/Cloudflare path is the primary blocker to investigate.
+- Restored the TEMP workflow by restoring its 14-node baseline version `2cb36cf3-5c3c-4de8-9b8e-9cd841a453a9`; final version `621c425d-4a92-46ae-a505-b1dd3ee73e88`, inactive, 14 nodes, no HTTP probe, original six model credentials and models, chains enabled.
+- Main `bale_crm 2` remained version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, inactive 70 nodes. T-461 candidate remained version `a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9`, inactive 15 nodes. No production workflow, Sheets/CRM/Qdrant, sender or real customer message was touched.
+- Next diagnostic: compare the no-auth models URL from the user's local browser/network. If local returns 401 while n8n returns Cloudflare 403, investigate n8n's outbound/egress route.
