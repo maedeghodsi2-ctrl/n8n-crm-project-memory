@@ -1,3 +1,12 @@
+## T-464–T-477 response capacity and Phase 1 completion roadmap created — 2026-11-04
+
+- Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md, GitHub commit 5d8c8a92cd4f97fbcfc0168f11e8d467a2338d62.
+- Numbered the remaining completion tasks T-464 through T-477 with dependencies, scope, and measurable acceptance criteria.
+- Critical provider-policy correction: Groq's current AUP explicitly prohibits exceeding published rate limits by registering multiple accounts or orchestrating usage between multiple organizations. We will not build a cross-organization quota aggregation router absent explicit written Groq exception. Keys in one organization do not multiply organization limits; projects cannot exceed organization ceiling.
+- Recommended architecture: preserve six current logical roles; add conditional History Resolver and Cross-domain Evidence Composer first; consider up to ten logical specialists only when measured quality/latency/token benefit justifies them. Four specialist roles are conditional, and deterministic gates/guards remain non-LLM.
+- n8n MCP is currently UNAVAILABLE/connection failed. Live credential inventory, exact API credential-to-model assignment, and unused Groq credential count have not been verified. T-464 is blocked until n8n MCP reconnects. No n8n workflow changed.
+- Latest known main baseline remains bale_crm 2 ID 5JoiNHqrA5YFLnYS, 70 nodes, inactive/unpublished. Candidate T-461 ID grZVbshtRVbwmz89 remains a synthetic/no-I/O candidate. Do not activate main.
+
 ## T-463 Gemini local-workspace scan clarification — 2026-11-03
 
 - User-provided Gemini workspace scan found no local files matching Bale_CRM_Test_*.csv and listed only Phase4_Universal_Data_Contract_Draft_v0.1.xlsx and Phase4_Universal_Data_Contract_Draft_v0.3.xlsx.
