@@ -1795,5 +1795,5 @@ Gemini local-workspace scan found no CSV files and only two local Phase4 data-co
 
 ## T-464–T-477 roadmap record
 
-Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md (commit 5d8c8a92cd4f97fbcfc0168f11e8d467a2338d62) with all remaining numbered tasks, dependencies, and acceptance criteria for Phase 1 completion. T-464 is currently blocked by an n8n MCP connection error. No live workflow was modified. Groq AUP forbids cross-organization usage orchestration to exceed published limits absent written exception.
+Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access was restored and T-464 began. First-pass inventory: 105 workflows visible; 39 credentials including 28 Groq; 22 key workflows inspected; 35 Groq model nodes across ten inspected workflows and 14 distinct Groq credential IDs. Main `bale_crm 2` contains 15 Groq model nodes using 13 credential IDs and remains inactive. Active `aliagha` contains three Groq model nodes using the same `Groq account` credential used by two main nodes. Active Product Indexer has no Groq model node. Remaining workflow definitions still need classification before global idle-key claims. No n8n workflow was modified or executed.
 
