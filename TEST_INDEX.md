@@ -1797,3 +1797,13 @@ Gemini local-workspace scan found no CSV files and only two local Phase4 data-co
 
 Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access was restored and T-464 began. First-pass inventory: 105 workflows visible; 39 credentials including 28 Groq; 22 key workflows inspected; 35 Groq model nodes across ten inspected workflows and 14 distinct Groq credential IDs. Main `bale_crm 2` contains 15 Groq model nodes using 13 credential IDs and remains inactive. Active `aliagha` contains three Groq model nodes using the same `Groq account` credential used by two main nodes. Active Product Indexer has no Groq model node. Remaining workflow definitions still need classification before global idle-key claims. No n8n workflow was modified or executed.
 
+
+
+## T-464 — Live credential inventory and Groq access smoke tests (2026-11-05)
+
+- n8n inventory: 105 workflows visible; 39 accessible credentials, including 28 Groq credentials. Main `bale_crm 2` has 15 Groq model nodes across 13 distinct credential IDs. First-pass inspection of 22 relevant workflows found 35 Groq model nodes in ten workflows and 14 distinct credential IDs. Remaining workflows are not yet classified; no global idle-key count is claimed.
+- TEMP test workflow: `lTrzpy8mTuNLvcxP`, inactive, 14 nodes. Minimal prompt: “Reply exactly OK and nothing else.” No Sheet, CRM, Qdrant, messaging, or sender path.
+- Execution 4165 stopped at Customer State with HTTP 403. Execution 4166: all six dedicated response-role credentials returned the same 403. Execution 4167: six other credentials already used in the CRM workflow family also returned the same 403. **12 distinct Groq credential IDs tested; 12/12 returned HTTP 403** with “Access denied. Please check your network settings.” GPT-OSS-20B and GPT-OSS-120B were both tested.
+- These are access failures before inference, not response-quality results and not 429 rate-limit tests. Cause remains unknown (shared network/egress path vs account/project access restrictions).
+- TEMP workflow restored to version `2cb36cf3-5c3c-4de8-9b8e-9cd841a453a9`; read-back verified inactive, 14 nodes, original six role credentials and original 20B/120B models. Main remains version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, 70 nodes, inactive. T-461 candidate remains `a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9`, 15 nodes, inactive.
+- Next: compare authenticated GET `/openai/v1/models` from local and n8n using one credential without exposing its secret; inspect each account's model permissions/network settings. No production workflow was modified; no CRM/customer I/O or messages were performed.
