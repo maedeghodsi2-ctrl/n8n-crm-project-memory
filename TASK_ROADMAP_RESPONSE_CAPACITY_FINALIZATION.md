@@ -63,7 +63,7 @@ The inventory covers the main workflow, all called subworkflows, and adjacent pr
 ## Numbered tasks
 
 ### T-464 — Restore n8n access and inventory every relevant workflow/model call
-Status: PARTIAL PASS — all 105 accessible workflow definitions, 39 credentials, and all Groq model-node assignments inventoried. Account metadata, actual account limits, and shared execution-load measurement continue under T-465–T-467.
+Status: PASS for workflow-definition/model-node/credential inventory — all 105 accessible workflow definitions, 41 Groq model nodes across 11 workflows, 28 Groq credentials, 14 whole-estate referenced credential IDs, and 14 unassigned-in-estate credentials are mapped. Exact account metadata, limits, usage and overlapping execution load continue under T-465–T-467.
 Scope:
 - Re-read n8n user preferences before any workflow edit.
 - Inspect the main workflow, every called subworkflow, and adjacent project workflows that consume Groq/model capacity; include Product Indexer, Knowledge Builder and ingestion paths only where they actually contain model calls. Full scan of all 105 currently accessible workflow definitions is complete; re-scan only when workflows are created/changed.
@@ -78,11 +78,11 @@ Acceptance:
 - No production workflow was modified. The isolated TEMP smoke workflow was temporarily adjusted for independent branch testing, then restored and verified inactive with its original six credentials/models.
 
 ### T-465 — Confirm per-account capacity and account for idle/new credentials
-Status: IN PROGRESS — the shared n8n-to-Groq egress path returned a no-auth Cloudflare 403 in execution 4169; local-vs-n8n comparison and account-level limits remain open.
+Status: IN PROGRESS — after the user corrected the local network, real authenticated smoke calls reached Groq. Of 28 distinct credentials, 8 returned OK and 20 returned HTTP 400 organization_restricted. Exact Groq account identities, Limits-page values, and resolution/replacement of the 20 restricted credentials remain open.
 Scope:
 - Reconcile each credential with its designated Groq account/organization and project; distinguish separate credentials from repeated node assignments of the same credential.
-- The unauthenticated n8n GET has already proved that the endpoint is blocked from the n8n host/egress path (Cloudflare 403, cf-ray a5598a889f5d6051-ARN). Compare the same unauthenticated URL from a local browser/network. If local access returns the expected 401 while n8n remains 403, preserve the CF-Ray and investigate n8n egress/IP/proxy allow-listing with the network/provider owner. Only after egress is reachable should authenticated model-list checks be repeated.
-- For each account, check Organization/Project model permissions and the account's network/access settings once the shared egress block is cleared. Groq documents 403 as permission restrictions and 429 as rate limiting; this n8n response came from Cloudflare before authentication.
+- Historical diagnostic: execution 4169 returned Cloudflare 403 from n8n before the user's network correction. After the correction, authenticated inference executions 4204–4206 returned provider-level responses: successful OK for 8 credentials and organization_restricted for 20. Current evidence confirms the n8n request path reaches Groq; do not treat the old shared-egress diagnosis as the current blocker unless a new network error appears.
+- For each credential, reconcile the Groq organization/account and project with authoritative account metadata; inspect organization status, model access and account Limits page. The 20 restricted credentials returned HTTP 400 code organization_restricted, not HTTP 429 rate limiting. Record unknown account mappings as unknown rather than inferring them from credential names.
 - Read each account's available Limits page for every required model; capture RPM, RPD, TPM, TPD, and ITPM/OTPM where configured.
 - Compare the available accounts by model support, capacity, latency, reliability, and utilization; assign roles to the best-fitting account pool.
 - Do not ask the owner to create more keys until measured demand and the existing pool's effective capacity show what is needed.
@@ -242,6 +242,16 @@ Acceptance:
 - Product, service, CRM, history, Opt_Out, Writer visibility and Guard paths pass.
 - No unresolved critical blocker, hidden budget overflow, unbounded model dispatch or unsupported claim.
 - Final report includes tested capacity, supported concurrency, tokens per turn, failure behaviour, and rollback procedure.
+
+## 2026-11-05 — post-network-fix Groq credential smoke results
+
+- Dedicated report: `GROQ_CREDENTIAL_SMOKE_TEST_2026-11-05.md`.
+- Executions 4204–4206 tested all 28 distinct accessible Groq credentials with a tiny synthetic “Reply exactly OK and nothing else” request on GPT-OSS-120B. Result: **8/28 PASS** with exact `OK`; **20/28** returned HTTP 400 `organization_restricted`; no network 403 and no 429 appeared in these runs.
+- Seven successful credentials already appear in main workflow nodes: `Groq account`, `task generator`, `qrok product api`, `qrok crm api`, `qrok service api`, `Groq CRM Dependency Check`, and `Groq Resolution Agent`. The eighth, `filter builder`, is not assigned to a model node in `bale_crm 2`.
+- The six dedicated answer-role credentials (`Customer State`, `Groq - CRM Questions`, `Groq - Product Evidence`, `Groq - Service Evidence`, `Groq - Response Strategy`, `Groq - Response Writer`) all returned `organization_restricted`. Customer State and Service Evidence were additionally retested with the exact GPT-OSS-120B model configured in main (execution 4208); both remained restricted.
+- The other 14 non-main credentials `grok n1`–`grok n14` also returned `organization_restricted`; `filter builder` returned `OK`.
+- Temporary smoke workflow restored to original 14-node baseline and verified inactive; final restored version `ffa3d0b8-d6d5-4d4e-acbe-3a5ae93f70e2`. Main `bale_crm 2` remains unchanged at 70 nodes, inactive, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`. No customer data, production workflow, sender, Sheet, CRM or Qdrant was touched.
+- T-465 next: reconcile account identity and Limits-page evidence for all credentials; resolve the 20 organization-restricted credentials before assigning them. T-466/T-467 remain instrumentation and full-estate load profiling.
 
 ## Completion definition
 
