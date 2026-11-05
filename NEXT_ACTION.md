@@ -1,17 +1,17 @@
-## CURRENT NEXT ACTION — T-465 resolve Groq egress and capture per-account capacity
+## CURRENT NEXT ACTION — T-465 reconcile Groq organization status and account limits
 
-Read and follow TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md (T-464 through T-477, revised 2026-11-05).
+Read and follow `TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md` (T-464 through T-477) and the verified test ledger `GROQ_CREDENTIAL_SMOKE_TEST_2026-11-05.md`.
 
-- Ten is not a fixed number or ceiling. Select the smallest effective role topology from measured quality, token use, latency and reliability; expand or consolidate only when tests justify it.
-- T-464 structure scan: all 105 workflow definitions inspected; 41 Groq model nodes across 11 workflows; 14 distinct Groq credentials used. Fourteen additional Groq credentials are unassigned in those workflow definitions. The detailed credential ledger is `GROQ_CREDENTIAL_INVENTORY_2026-11-05.md`.
-- n8n access is restored. User preferences were checked and none are saved.
-- Complete scan: 105/105 workflow definitions inspected; 39 credentials total, 28 Groq. Estate-wide there are 41 Groq model nodes across 11 workflows using 14 distinct credentials. Fourteen Groq credentials—grok n2 through grok n14 plus filter builder—are not attached to any model node in these 105 definitions; keep them in the unassigned pool until workload/model fit is decided.
-- Main `bale_crm 2` has 15 Groq model nodes using 13 credential IDs. `TEMP T-086 Answer System Integration` adds six nodes using the same six dedicated response-role credentials. No new keys are needed before load and model-fit tests.
-- Profile the shared `Groq account` credential carefully: it feeds two main-workflow model nodes and three Groq model nodes in active `aliagha`, in addition to inactive Phase 3/4 and test workflows.
-- Latest smoke tests: executions 4165–4167 tested 12 different Groq credential IDs across GPT-OSS-20B/120B; all returned HTTP 403 “Access denied. Please check your network settings.” This is not a 429 rate-limit result; root cause is not determined.
-- A no-auth GET from n8n to `https://api.groq.com/openai/v1/models` returned HTTP 403 from Cloudflare (`cf-ray: a5598a889f5d6051-ARN`). Immediate next action: open the same URL from the user's local browser/network. A 401 authentication response indicates that local access reaches the API; compare it with n8n's Cloudflare 403. If local access differs, investigate n8n outbound IP/proxy/firewall route with the instance/network owner. Do not paste API keys into chat or rotate keys based only on this shared egress response.
-- T-467 measures cross-workflow overlap, per-credential concurrency, and prompt/completion token usage. T-471 selects a tested topology below/equal/above ten. T-472 schedules calls across configured Groq accounts by model capability and observed capacity.
-- Main `bale_crm 2` remains inactive/unpublished. Phase 1 response completion is the priority; Phase 2 remains out of scope.
+- The number ten is not fixed. Final specialist count is chosen from measured quality, token use, latency, reliability and actual capacity.
+- T-464 workflow inventory is complete: 105/105 workflow definitions; 41 Groq model nodes across 11 workflows; 28 distinct Groq credentials reviewed; 14 credential IDs referenced in the scanned estate and 14 unassigned in the estate.
+- After the user's network correction, all 28 credentials were smoke-tested using a tiny GPT-OSS-120B prompt: **8 PASS / 20 organization_restricted**. No network 403 or 429 appeared in the post-correction executions.
+- Working credentials: `Groq account`, `task generator`, `qrok product api`, `qrok crm api`, `qrok service api`, `Groq CRM Dependency Check`, `Groq Resolution Agent`, and `filter builder`.
+- Restricted credentials: all six dedicated response-role credentials and `grok n1`–`grok n14`. Customer State and Service Evidence were additionally checked at the exact GPT-OSS-120B model set in main; both remained restricted.
+- Main `bale_crm 2`: 70 nodes, 15 Groq model nodes, 13 distinct credential IDs, unchanged and inactive. Its six dedicated role credentials currently cannot produce model responses.
+- The isolated TEMP smoke workflow has been restored to its original 14 nodes and remains inactive. No main workflow, customer data or sender was changed.
+- Immediate next: T-465 reconcile each credential to authoritative Groq organization/account and project metadata, check model permissions and actual Limits page values, and resolve or replace the 20 restricted credentials. Do not guess organization identity from credential labels.
+- Then T-466 instrument every model call for token usage, latency, response status, retry and rate-limit/usage headers; T-467 profile cross-workflow concurrency and the true end-to-end bottlenecks.
+- Keep main inactive/unpublished. Phase 1 response completion remains first priority; Phase 2 stays out of scope.
 
 ## T-463 next evidence — use connected Google Sheets, not local file glob (2026-11-03)
 
