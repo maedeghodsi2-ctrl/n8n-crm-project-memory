@@ -1,3 +1,13 @@
+## Latest live status — Groq credentials after network correction (2026-11-05)
+
+- After the user corrected the local network, n8n authenticated model requests reached Groq. Smoke tests for all 28 distinct Groq credentials: **8 returned exact OK; 20 returned HTTP 400 `organization_restricted`**. No network 403 or 429 appeared in the post-correction runs.
+- Working credentials: `Groq account`, `task generator`, `qrok product api`, `qrok crm api`, `qrok service api`, `Groq CRM Dependency Check`, `Groq Resolution Agent`, and `filter builder`.
+- Restricted credentials: the six dedicated response-role credentials (`Customer State`, CRM Questions, Product Evidence, Service Evidence, Response Strategy, Response Writer) plus `grok n1`–`grok n14`.
+- Customer State and Service Evidence were additionally tested on GPT-OSS-120B exactly as configured in main; both remained `organization_restricted`.
+- Detailed evidence: `GROQ_CREDENTIAL_SMOKE_TEST_2026-11-05.md`. Executions 4204, 4205, 4206, 4208.
+- Temporary Groq smoke workflow restored to 14 nodes, inactive, version `ffa3d0b8-d6d5-4d4e-acbe-3a5ae93f70e2`. Main `bale_crm 2` unchanged: 70 nodes, inactive, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`.
+- Next: T-465 account-level identity/limits and resolution of restricted credentials; then T-466 instrumentation and T-467 full-estate profiling. Do not alter or activate main before reviewed integration tests.
+
 ## T-464–T-477 scope clarification and live inventory — 2026-11-05
 
 - User clarified that “10” is not a fixed count or ceiling. The response architecture may use fewer or more specialists; final topology is selected from measured quality, p95/p99 latency, token use, reliability and effective capacity.
