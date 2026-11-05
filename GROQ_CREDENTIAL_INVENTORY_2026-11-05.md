@@ -28,6 +28,38 @@ This is a safe inventory only. It contains n8n credential IDs and labels, never 
 
 **Reconciliation:** 15 + 1 + 1 + 1 + 2 + 1 + 1 + 1 + (6 × 3) = **41 model nodes**. The 14 rows above represent the 14 distinct credential IDs referenced by Groq model nodes in the scanned workflow catalog.
 
+## 2. Main response workflow: exact 15-node model mapping
+
+All 15 model nodes in `bale_crm 2` are configured as `openai/gpt-oss-120b`. The model-to-agent links are:
+
+| Main-workflow model node | Connected agent | Credential | Model |
+|---|---|---|---|
+| Groq Chat Model | Request Validator | Groq account | GPT-OSS-120B |
+| Groq Chat Model1 | Planner Agent | Groq account | GPT-OSS-120B |
+| Groq Chat Model2 | Task Generator Agent | task generator | GPT-OSS-120B |
+| Groq Chat product | Agent 1: Product Query Builder | qrok product api | GPT-OSS-120B |
+| Groq Chat crm | Agent 3: CRM Query Builder | qrok crm api | GPT-OSS-120B |
+| Groq Chat service | Agent 2: Service Query Builder | qrok service api | GPT-OSS-120B |
+| Groq Chat Model3 | CRM Dependency Check Agent | Groq CRM Dependency Check | GPT-OSS-120B |
+| Groq Chat CRM Assist | CRM Assist Query Builder | qrok crm api | GPT-OSS-120B |
+| Groq Chat CRM 2 | Resolution Agent | Groq Resolution Agent | GPT-OSS-120B |
+| Groq - Customer State [GPT-OSS-120B] | Customer State & Style Analyst | Customer State | GPT-OSS-120B |
+| Groq - CRM Questions [GPT-OSS-120B] | CRM Question Prioritizer | Groq - CRM Questions | GPT-OSS-120B |
+| Groq - Product Evidence [GPT-OSS-120B] | Product Evidence Analyst | Groq - Product Evidence | GPT-OSS-120B |
+| Groq - Service Evidence [GPT-OSS-120B] | Service Evidence Analyst | Groq - Service Evidence | GPT-OSS-120B |
+| Groq - Response Strategy [GPT-OSS-120B] | Response Strategy Agent | Groq - Response Strategy | GPT-OSS-120B |
+| Groq - Response Writer [GPT-OSS-120B] | Response Writer Agent | Groq - Response Writer | GPT-OSS-120B |
+
+This is the important initial model-tiering candidate: 9 request/planning/query agents plus the six response roles all point at the same 120B model. Do not assume every one runs for every request; inspect branch conditions and execution traces before counting calls per customer turn.
+
+## 3. Current hot spots and actual active footprint
+
+- `Groq account` is the most reused single credential: 15 model nodes across eight workflows. It is assigned to two main-workflow nodes and is also present in active `aliagha` (three nodes). Its other reviewed assignments are in inactive Phase 3/Phase 4, Phase 1 Persian extractor, benchmark, and two context test workflows.
+- The main response workflow has 15 model-node attachments, all GPT-OSS-120B. The first optimization comparison should be a measured 20B/Qwen-vs-120B tier test per role, not an automatic model downgrade.
+- Six dedicated response-role credentials are each referenced in the main workflow, the six-node TEMP smoke test, and the six-node inactive T-086 integration candidate.
+- Among the 11 workflows with Groq model nodes, only `aliagha` is active at this snapshot. Main `bale_crm 2` remains inactive. Active `Product Indexer` contains no Groq model node.
+- Workflow activation does not prove recent model traffic: `aliagha` currently has no execution records returned by the inspected n8n execution query. Runtime token and latency data still need instrumentation.
+
 ## 2. Groq credentials not assigned to a model node in the 105 workflows
 
 These 14 credentials exist in the n8n credential inventory but are not referenced by any Groq model node in the 105 workflow definitions inspected:
