@@ -7,6 +7,8 @@ Read and follow TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md (T-464 through T-
 - Initial inventory: 105 workflows visible; 39 credentials total, 28 Groq. Main `bale_crm 2` has 15 Groq model nodes using 13 credential IDs. 22 key workflows have been read; 35 Groq model nodes across ten workflows and 14 distinct Groq credential IDs were identified in that reviewed set.
 - The remaining 83 workflow definitions are not yet classified, so no credential is yet marked globally unused. The 15 Groq credentials not attached to main must be checked against the remaining workflows before idle status is final.
 - Profile the shared `Groq account` credential carefully: it feeds two main-workflow model nodes and three Groq model nodes in active `aliagha`, in addition to inactive Phase 3/4 and test workflows.
+- Latest smoke tests: executions 4165–4167 tested 12 different Groq credential IDs across GPT-OSS-20B/120B; all returned HTTP 403 “Access denied. Please check your network settings.” This is not a 429 rate-limit result; root cause is not determined.
+- Immediate next action: compare authenticated GET /openai/v1/models from the user's local environment and n8n via the same safe credential path, then inspect account/project model permissions and network access. Do not paste API keys into chat and do not rotate keys based only on this generic 403.
 - T-467 measures cross-workflow overlap, per-credential concurrency, and prompt/completion token usage. T-471 selects a tested topology below/equal/above ten. T-472 schedules calls across configured Groq accounts by model capability and observed capacity.
 - Main `bale_crm 2` remains inactive/unpublished. Phase 1 response completion is the priority; Phase 2 remains out of scope.
 
