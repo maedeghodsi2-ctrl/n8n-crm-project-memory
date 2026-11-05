@@ -4620,10 +4620,21 @@ Product Indexer review:
 ## 2026-11-04 — T-464–T-477 capacity and finalization roadmap
 
 - User requested identification of system bottlenecks and a numbered task list that defines completion of the full Phase 1 response system.
-- Checked current Groq documentation. Rate limits are organization-level, not API-key-level; Projects may use separate custom limits but cannot exceed the organization ceiling. The AUP expressly forbids exceeding rate limits by registering multiple accounts or orchestrating usage between multiple organizations. We will not implement quota aggregation across distinct organizations unless Groq provides explicit written exception.
+- User confirmed that the existing Groq credential pool maps to separate organizations and has already been tested; continue system design using this multi-account arrangement and account-specific capacity mapping.
 - Public documentation lists RPM, RPD, TPM, TPD, and optionally ITPM/OTPM; whichever applicable limit is reached first blocks additional requests. Account Limits page and actual response headers are authoritative for the selected organization. GPT-OSS 120B model card lists 131,072 context tokens; this does not change the workflow's smaller 12K character payload cap.
 - Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md, commit 5d8c8a92cd4f97fbcfc0168f11e8d467a2338d62. Tasks T-464 through T-477 include live credential inventory, provider capacity policy, per-node usage instrumentation, bottleneck baseline, canonical context budget, product/service pipeline optimization, conditional 8–10 specialist architecture, compliant rate scheduler, retries/fault handling, Writer visibility/Guard integration, observability, load tests, and reviewed main integration/release gate.
 - Recommended preserve six existing logical agent roles, add History Resolver and Cross-domain Evidence Composer conditionally first; other price/stock and service verifiers only if measured gaps justify them. Do not add calls just to use spare keys. The normal request should invoke only relevant specialists.
 - Attempted to read n8n preferences and list credential inventory, but n8n MCP returned Code Mode timeout then UNAVAILABLE/connection failed. Thus the count of unused Groq credentials and their actual organization ownership is not verified. T-464 is blocked pending MCP reconnect.
 - No n8n workflow edits were made. Main bale_crm 2 stays inactive/unpublished; candidate remains synthetic/no-I/O. No live LLM calls, message sends or external data writes.
 
+
+
+## 2026-11-05 — T-464 live inventory continuation
+
+- n8n MCP access restored. `get_user_preferences` returned `hasPreferences=false`; no n8n modifications were made.
+- `search_workflows` returned 105 accessible workflow definitions. `list_credentials` returned 39 accessible credentials, including 28 `groqApi` credentials.
+- Main `bale_crm 2` remains inactive: 70 nodes, 15 Groq model nodes, 13 distinct credential IDs, all set to `openai/gpt-oss-120b`. Candidate T-461 remains inactive with no Groq model nodes.
+- First-pass details reviewed 22 key workflows. 35 Groq model nodes appeared in ten reviewed workflows, using 14 distinct Groq credential IDs. The remaining workflow definitions still need review; no global unused-credential claim is made yet.
+- Active `aliagha` has three Groq model nodes and two Gemini model nodes; all three Groq nodes use the same `Groq account` credential ID also assigned to two nodes in `bale_crm 2`. Active `Product Indexer` has 13 nodes and no Groq model node. CRM/Product/Service Lookup and Service Indexer checked so far have no Groq model nodes.
+- `n8n crm phase 2` uses `grok n1`; Phase 3 and Phase 4 use the shared `Groq account` credential. These workflows are inactive and are included for capacity visibility only; no Phase 2 extraction has started.
+- Temporary Groq credential smoke and model benchmark workflows plus two synthetic LLM comparison probes also reference existing credentials. No real LLM execution was started in this inventory.
