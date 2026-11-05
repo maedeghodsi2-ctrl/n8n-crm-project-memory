@@ -52,7 +52,33 @@ All 15 model nodes in `bale_crm 2` are configured as `openai/gpt-oss-120b`. The 
 
 This is the important initial model-tiering candidate: 9 request/planning/query agents plus the six response roles all point at the same 120B model. Do not assume every one runs for every request; inspect branch conditions and execution traces before counting calls per customer turn.
 
-## 3. Current hot spots and actual active footprint
+## 3. Prompt-size and routing hot spots in the main workflow
+
+A read-only inspection of the 15 model consumers found these largest configured system-message lengths:
+
+| Stage | Configured system-message characters | Configured prompt-field characters |
+|---|---:|---:|
+| CRM Question Prioritizer | 11,554 | 3,129 |
+| Response Writer Agent | 9,463 | 150 |
+| Response Strategy Agent | 7,102 | 130 |
+| Task Generator Agent | 6,820 | 5,650 |
+| Product Evidence Analyst | 5,226 | 945 |
+| Planner Agent | 5,090 | 3,030 |
+| Resolution Agent (Chain LLM) | 1,489 | 4,248 |
+
+The static system-message configuration across all 15 model consumers is approximately 58,271 characters; configured prompt fields add approximately 30,489 characters. These are character-length proxies, not tokenizer output or actual runtime payload sizes. Many fields are expressions and resolve dynamically, and branch conditions mean not every consumer runs on every request.
+
+Observed routing:
+- Request Validator receives the merged request; Planner is downstream of an IF branch; Task Generator follows the Planner merge.
+- Product, Service, CRM, and CRM Assist query-builder stages are selected through the main Switch outputs.
+- Customer State and CRM Questions receive the same Build Answer Context output as parallel analyses.
+- Product Evidence and Service Evidence are gated separately by IF Product Requested and IF Service Requested.
+- Response Strategy and Response Writer are downstream of the analysis/response-context build.
+- Resolution Agent is a Chain LLM node downstream of the CRM Assist lookup result.
+
+**Initial optimization priorities:** benchmark prompt reduction and 20B/Qwen-vs-120B tier assignment first for CRM Questions, Writer, Strategy, Task Generator, Product Evidence and Planner. Do not change model assignments until a comparative quality/latency/token test can run after the current 403 access problem is resolved. Preserve branch-level conditional invocation and keep parsing, opt-out, source validation, evidence filtering, and guards deterministic.
+
+## 4. Current hot spots and actual active footprint
 
 - `Groq account` is the most reused single credential: 15 model nodes across eight workflows. It is assigned to two main-workflow nodes and is also present in active `aliagha` (three nodes). Its other reviewed assignments are in inactive Phase 3/Phase 4, Phase 1 Persian extractor, benchmark, and two context test workflows.
 - The main response workflow has 15 model-node attachments, all GPT-OSS-120B. The first optimization comparison should be a measured 20B/Qwen-vs-120B tier test per role, not an automatic model downgrade.
@@ -101,7 +127,7 @@ These are unassigned in the scanned n8n workflow catalog. This does not imply th
 
 Other notable checks: active `Product Indexer` has no Groq model node. `CRM Lookup`, `Product Lookup`, `Service Lookup`, and `Service Indexer` have no Groq model nodes. The old `bale_crm` workflow is out of the response-system scope and has no Groq model nodes in its four-node definition.
 
-## 4. Live connectivity diagnostic
+## 6. Live connectivity diagnostic
 
 - Executions 4165–4167 tested 12 distinct Groq credential IDs with minimal prompts across GPT-OSS-20B and GPT-OSS-120B. All returned HTTP 403 with `Access denied. Please check your network settings.`
 - Execution 4169 sent an unauthenticated GET to `https://api.groq.com/openai/v1/models` from the n8n host. It also returned HTTP 403 from Cloudflare, with `cf-ray=a5598a889f5d6051-ARN`. No API key was sent in this test.
@@ -110,7 +136,7 @@ Other notable checks: active `Product Indexer` has no Groq model node. `CRM Look
 - Main `bale_crm 2` remains version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, inactive, 70 nodes. T-461 candidate remains version `a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9`, inactive, 15 nodes.
 - No production workflow, customer data, Sheets, CRM, Qdrant, message sender, or real customer message was changed or used.
 
-## 5. Next tasks
+## 7. Next tasks
 
 1. Complete T-465: compare local and n8n access to the no-auth Groq models endpoint, then record account/model permission and rate-limit settings after egress access is restored.
 2. Complete T-466–T-467: add measured token, latency, error, retry and execution-overlap records per model node and credential.
