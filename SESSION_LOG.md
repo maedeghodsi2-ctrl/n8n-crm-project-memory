@@ -4615,3 +4615,15 @@ Product Indexer review:
 - These XLSX workbooks are not attached to this ChatGPT conversation or Library, so their contents were not analyzed here. Google Drive connector search reports DISABLED_BY_ADMIN; no direct Google Sheets access available to this assistant environment.
 - Next: Gemini must query connected Bale_CRM_Test Google Sheets directly, list actual tab names and common synthetic User_IDs in Customer_State/CRM_Final, then read rows as ordered 2D arrays to preserve physical duplicate headers and column letters. Main remains inactive.
 
+
+
+## 2026-11-04 — T-464–T-477 capacity and finalization roadmap
+
+- User requested identification of system bottlenecks and a numbered task list that defines completion of the full Phase 1 response system.
+- Checked current Groq documentation. Rate limits are organization-level, not API-key-level; Projects may use separate custom limits but cannot exceed the organization ceiling. The AUP expressly forbids exceeding rate limits by registering multiple accounts or orchestrating usage between multiple organizations. We will not implement quota aggregation across distinct organizations unless Groq provides explicit written exception.
+- Public documentation lists RPM, RPD, TPM, TPD, and optionally ITPM/OTPM; whichever applicable limit is reached first blocks additional requests. Account Limits page and actual response headers are authoritative for the selected organization. GPT-OSS 120B model card lists 131,072 context tokens; this does not change the workflow's smaller 12K character payload cap.
+- Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md, commit 5d8c8a92cd4f97fbcfc0168f11e8d467a2338d62. Tasks T-464 through T-477 include live credential inventory, provider capacity policy, per-node usage instrumentation, bottleneck baseline, canonical context budget, product/service pipeline optimization, conditional 8–10 specialist architecture, compliant rate scheduler, retries/fault handling, Writer visibility/Guard integration, observability, load tests, and reviewed main integration/release gate.
+- Recommended preserve six existing logical agent roles, add History Resolver and Cross-domain Evidence Composer conditionally first; other price/stock and service verifiers only if measured gaps justify them. Do not add calls just to use spare keys. The normal request should invoke only relevant specialists.
+- Attempted to read n8n preferences and list credential inventory, but n8n MCP returned Code Mode timeout then UNAVAILABLE/connection failed. Thus the count of unused Groq credentials and their actual organization ownership is not verified. T-464 is blocked pending MCP reconnect.
+- No n8n workflow edits were made. Main bale_crm 2 stays inactive/unpublished; candidate remains synthetic/no-I/O. No live LLM calls, message sends or external data writes.
+
