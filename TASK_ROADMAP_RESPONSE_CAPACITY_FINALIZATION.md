@@ -31,13 +31,13 @@ Official technical references:
 - Latest project checkpoint before this roadmap: T-461, isolated R01–R12 suite = 93/93 PASS_CANDIDATE.
 - T-461 candidate had 15 nodes, was inactive, had a 12,000-character Writer context budget, and defaulted to R01. It is a synthetic/no-I/O candidate, not proof that main is wired.
 - Live read on 2026-11-05: main is 70 nodes, inactive/unpublished; 15 Groq model nodes use 13 credential IDs, all GPT-OSS-120B.
-- Credential inventory on 2026-11-05: 39 accessible n8n credentials, including 28 Groq credentials; 105 workflows are visible. First-pass detail reads covered 22 relevant workflows and found 35 Groq model nodes in ten workflows, using 14 distinct credential IDs. The other 83 workflow definitions still need classification before any credential is called globally unused.
+- Completed full workflow-definition scan on 2026-11-05: all 105/105 accessible workflows were inspected. Across the full estate, 41 Groq model nodes appear in 11 workflows and use 14 distinct Groq credential IDs. The other 14 of the 28 stored Groq credentials are not attached to a model node in any of the 105 workflow definitions: grok n2–grok n14 plus filter builder. Treat these as unassigned workflow credentials available for planned use; they could still be referenced outside those workflow definitions.
 - Isolated smoke executions 4165–4167 tested 12 distinct Groq credential IDs on GPT-OSS-20B/120B with a tiny “reply OK” prompt. All 12 returned HTTP 403, “Access denied. Please check your network settings.”
 - Execution 4169 performed a fresh unauthenticated GET to https://api.groq.com/openai/v1/models from n8n. It returned HTTP 403 from Cloudflare with the same body and cf-ray: a5598a889f5d6051-ARN. Since the endpoint rejects even a request without a key, the current blocker is the n8n-to-Groq network/edge access path, not a key-specific authentication failure. This is not a 429 rate-limit response.
 - The temporary smoke-test workflow was restored to version 621c425d-4a92-46ae-a505-b1dd3ee73e88, verified inactive, 14 nodes, without the temporary HTTP node, and with its original six role credentials/models. Main and T-461 candidate versions are unchanged.
 - Known context pipeline limits from the latest candidate: Build Answer Context 17,000 characters; Planning 12,000; Writer 12,000. These are character budgets, not token budgets. The full path still has a five-pair prior-turn cap at the downstream stages.
 - The source-side history, opt-out hard control, scoped Provider-acceptance rules, visibility policy, copied main Guard, and Writer-stage compaction have isolated regression evidence. Main integration and live Sheets duplicate-header semantics still need verification.
-- Initial n8n inventory completed on 2026-11-05: 39 accessible credentials, including 28 Groq credentials. The 70-node main workflow has 15 Groq model nodes assigned to 13 distinct Groq credentials. A broader first-pass review of 22 relevant workflows found 35 Groq model nodes across ten workflows and 14 distinct credential IDs; the remaining workflow definitions still need classification before any credential is labelled globally unused.
+- Full n8n inventory completed on 2026-11-05: 105/105 workflow definitions and 39 accessible credentials (28 Groq) were reviewed. There are 41 Groq model nodes in 11 workflows using 14 distinct credentials. Fourteen stored Groq credentials are not referenced by any model node in these workflow definitions (grok n2–n13 plus grok n14 and filter builder).
 
 ## Architecture target: dynamically sized, conditionally routed specialist system
 
@@ -63,16 +63,16 @@ The inventory covers the main workflow, all called subworkflows, and adjacent pr
 ## Numbered tasks
 
 ### T-464 — Restore n8n access and inventory every relevant workflow/model call
-Status: IN PROGRESS — n8n access restored on 2026-11-05; preferences checked (none saved); first credential/workflow inventory captured.
+Status: PARTIAL PASS — all 105 accessible workflow definitions, 39 credentials, and all Groq model-node assignments inventoried. Account metadata, actual account limits, and shared execution-load measurement continue under T-465–T-467.
 Scope:
 - Re-read n8n user preferences before any workflow edit.
-- Inspect the main workflow, every called subworkflow, and adjacent project workflows that consume Groq/model capacity; include Product Indexer, Knowledge Builder and ingestion paths only where they actually contain model calls.
+- Inspect the main workflow, every called subworkflow, and adjacent project workflows that consume Groq/model capacity; include Product Indexer, Knowledge Builder and ingestion paths only where they actually contain model calls. Full scan of all 105 currently accessible workflow definitions is complete; re-scan only when workflows are created/changed.
 - Inventory every Agent/LLM node, model ID, model-node connection, API credential safe label/ID, assigned node(s), and cross-workflow concurrency. Never retrieve or print secret values.
 - Inventory all currently idle credentials the owner already has, and any subsequently provisioned credentials. Verify organization and project identity from authoritative metadata; do not infer independent organizations from credential names or different API keys.
 - Build a safe credential ledger: credential ID/name, type, account/organization/project, model access, limits, assigned workflow/nodes, workload role, and measured utilization. Record unknowns as unknown.
 Acceptance:
-- 100% of model calls in the relevant workflow estate mapped to a model and safe credential label.
-- Number of existing/unused keys and their verified organization/project ownership recorded.
+- 100% of model calls in all 105 currently accessible workflow definitions mapped to a model and safe credential label (41 Groq model nodes across 11 workflows; 14 unique Groq credential IDs).
+- All 28 stored Groq credentials classified as referenced by a model node (14) or unassigned in the workflow definitions (14); account/organization metadata and exact limits remain open under T-465.
 - Per-workflow and shared-provider dependency map recorded, including any overlapping execution schedules.
 - Main version/state and candidate version recorded.
 - No production workflow was modified. The isolated TEMP smoke workflow was temporarily adjusted for independent branch testing, then restored and verified inactive with its original six credentials/models.
