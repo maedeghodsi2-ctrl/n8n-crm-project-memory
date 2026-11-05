@@ -18,7 +18,7 @@
 - Numbered the remaining completion tasks T-464 through T-477 with dependencies, scope, and measurable acceptance criteria.
 - User confirmed the current Groq credential pool uses separate organizations and that the existing multi-account arrangement has already been tested; the current design uses account-specific capacity mapping.
 - Architecture is now explicitly count-neutral: current six roles are a measured baseline, not a fixed topology. T-471 may consolidate below six or extend beyond ten only when evidence supports it; all specialists are conditional and deterministic gates/guards remain non-LLM.
-- n8n MCP is currently UNAVAILABLE/connection failed. Live credential inventory, exact API credential-to-model assignment, and unused Groq credential count have not been verified. T-464 is blocked until n8n MCP reconnects. No n8n workflow changed.
+- n8n MCP access was restored on 2026-11-05. Initial inventory found 39 accessible credentials (28 Groq) and 105 workflows. First-pass detail reads covered 22 workflows: 35 Groq model nodes across ten workflows, 14 distinct Groq credential IDs. Smoke executions 4165–4167 tested 12 unique credential IDs with GPT-OSS-20B/120B; all returned HTTP 403 “Access denied. Please check your network settings.” T-464 remains IN PROGRESS pending classification of the remaining workflows and diagnosis of the common Groq access failure.
 - Latest known main baseline remains bale_crm 2 ID 5JoiNHqrA5YFLnYS, 70 nodes, inactive/unpublished. Candidate T-461 ID grZVbshtRVbwmz89 remains a synthetic/no-I/O candidate. Do not activate main.
 
 ## T-463 Gemini local-workspace scan clarification — 2026-11-03
