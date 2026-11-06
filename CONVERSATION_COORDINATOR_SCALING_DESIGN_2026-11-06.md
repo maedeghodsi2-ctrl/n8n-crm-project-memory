@@ -254,3 +254,57 @@ Detailed ledger: `CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md`.
 - Current classification: cross-execution overlap is proven at small manual-test levels; Google Sheets CRM read reliability/latency needs work before raising concurrency. The actual production-trigger cap, queue mode and worker topology remain unknown.
 - Within each parent, Product → Service → CRM still executes sequentially because of the workflow's execution order. This adds per-request serial latency even though different parent executions can overlap.
 
+
+
+
+## Docker deployment decision (2026-11-06)
+
+Owner confirmed the n8n instance is self-hosted with Docker. Exact image version, Compose layout, database type and Redis/worker state have not yet been inspected through MCP.
+
+### Recommended rollout topology
+
+**Stage 0 — inspect existing Docker deployment; make no changes.**
+- Capture service names, n8n image/tag/version, current command, volume mounts, environment variable names and non-secret values, database type/version, Redis presence, CPU/RAM limits and restart policy.
+- Never expose `N8N_ENCRYPTION_KEY`, DB passwords, Redis password, API keys or OAuth client secrets. Only verify whether the encryption key is consistently configured across roles.
+- Determine whether current n8n uses PostgreSQL or SQLite and whether any workflow persists binary data.
+
+**Stage 1 — n8n Queue Mode (only after Stage 0 review).**
+- One main n8n service for editor/API/scheduler and initial webhook ingress.
+- One Redis service for n8n execution queue.
+- One PostgreSQL service/database for n8n's own execution/workflow database.
+- One n8n worker container using exactly the same n8n image/version, same environment and same `N8N_ENCRYPTION_KEY`.
+- Set `EXECUTIONS_MODE=queue` consistently on main and workers, configure `QUEUE_BULL_REDIS_HOST/PORT`, and set a measured worker `--concurrency`.
+- Start with one worker. Add worker replicas only when load testing shows sustained queue wait and the host/database/Groq/Google/Qdrant capacity can support them.
+- Do not add webhook processors or multi-main initially. They are later optional layers if ingress/main becomes a measured bottleneck.
+- Queue Mode requires Redis and a shared database. SQLite is not recommended for queue mode and distributed execution over SQLite is not supported.
+- If a workflow persists binary data using filesystem storage, do not switch to Queue Mode until that workflow is migrated to a supported shared storage arrangement such as S3-compatible external storage.
+
+**Stage 2 — application-level Conversation Coordinator (separate from n8n's own execution queue).**
+- Use a durable application PostgreSQL database/schema (preferably a separate database, even if on the same PostgreSQL server as n8n; never write to n8n's internal tables).
+- `inbound_events`: unique constraint over `(business_id, channel, provider_message_id)`, payload hash, provider timestamp, received timestamp, sequence, status, attempt count, created/updated timestamps.
+- `conversation_state`: primary key over `(business_id, channel, canonical_customer_id)`; `next_sequence`, debounce deadline, max-wait deadline, active batch ID, lease owner, lease expiry, monotonically increasing fencing token, last completed sequence.
+- `conversation_batches`: batch ID, conversation key, first/last event sequence, immutable event ID list or range, status, attempt count, lease token, error code, created/started/completed timestamps.
+- Inbox insert and dedupe occur transactionally before acknowledging inbound webhook.
+- Dispatcher claims a due conversation using a PostgreSQL transaction and `SELECT ... FOR UPDATE SKIP LOCKED` (or an equivalent single atomic claim), increments fencing token, and grants one lease.
+- Worker reads an immutable batch snapshot. Completion and lease release happen in one transaction. If new events arrived after the batch watermark, the dispatcher immediately schedules the next batch.
+- Every worker result/state transition includes the fencing token; a stale worker cannot commit after its lease expires or another worker takes over.
+- Use an outbox for future message sending if/when send integration is reintroduced. Sending stays out of scope during Phase 1.
+
+### Important distinction
+
+n8n Queue Mode controls **workflow execution scheduling across the instance**. It does not guarantee one active AI response per customer conversation, deduplicate provider webhooks, or combine rapid messages. The application-level inbox/lease coordinator is still required. The two queues solve different problems and should be measured independently.
+
+### Capacity behavior
+
+- Different conversations: run in parallel up to min(worker capacity, DB capacity, provider limits, Google Sheets safe read rate, Qdrant capacity).
+- One conversation: one active lease, ordered batches; new messages while processing remain pending for the next batch.
+- Product/Service Qdrant reads may share one read-only service. Indexing/upserts remain a distinct write path with tenant-aware IDs and ordering.
+- Google Sheets remains a source of CRM/business data, not a queue or lock store. Cache business config; fetch one customer snapshot per batch; bound CRM read concurrency and add retries for transient network/DNS/429/5xx.
+- Do not clone Product Indexer or lookup workflows for throughput. T-496 compares shared workers to fixed-credential worker copies only after queue/coordination correctness is proven.
+
+### Facts still needed from Docker
+
+- Compose file or sanitized `docker compose config` output showing service names, image tags, commands, volumes and environment variable names/non-secret values.
+- n8n version, database type/version, Redis version/presence, worker count, `EXECUTIONS_MODE`, `N8N_CONCURRENCY_PRODUCTION_LIMIT`, worker `--concurrency`, and host CPU/RAM.
+- Whether any workflow uses binary-data filesystem storage.
+- No values of passwords, API keys, encryption keys or OAuth secrets should be shared.
