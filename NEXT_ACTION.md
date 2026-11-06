@@ -1,27 +1,36 @@
-## CURRENT NEXT ACTION — T-466 instrument the verified 15-node / 8-credential model map
+## CURRENT NEXT ACTION — T-478 discover the n8n runtime before implementing the conversation coordinator
 
-Read the current architecture and evidence:
-- `RESPONSE_CAPACITY_DESIGN_AND_CREDENTIAL_MAP_2026-11-06.md`
-- `T086_FULL_CHAIN_GROQ_FALLBACK_TEST_2026-11-06.md`
-- `GROQ_CREDENTIAL_SMOKE_TEST_2026-11-05.md`
+Authoritative current design:
+- `CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md`
+- Fixed final test register: `CONVERSATION_COORDINATOR_TEST_PLAN_T478_T499_2026-11-06.md`
+- Master roadmap: `TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md`
 
-### Implemented and verified
-- Main `bale_crm 2` remains inactive/unpublished, 70 nodes, draft version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
-- All 15 Groq model nodes in main now use eight credential IDs that returned successful inference responses in n8n.
-- Six answer roles use six distinct tested keys; `filter builder` is assigned to `Groq Chat CRM Assist`.
-- Full synthetic six-agent answer chain T-086 execution 4211 succeeded through Response Guard; Guard passed; 11,744 provider tokens.
-- Manual model benchmark execution 4214: GPT-OSS-20B, GPT-OSS-120B and Qwen 3.8 27B all completed three Persian CRM/product/answer test cases. Qwen was token-efficient but is not approved for Writer; GPT-OSS-20B asked unnecessary CRM questions in the sample. Keep GPT-OSS-120B as current baseline.
-- Qwen Product Evidence full-chain experiment 4216 was not accepted: product evidence did not survive to Strategy/Writer; GPT-OSS-120B remains in main and known-good T-086 baseline was restored by version history.
-- Temporary Groq smoke workflow is inactive, 14 nodes, restored baseline version `56a8f752-8620-4d10-b12b-91656c2a1574`.
-- Full main subworkflow test is still gated: it cannot be called from the manual parent while the main subworkflow remains inactive. Do not publish/activate main before the approved test/release window.
+### Current evidence
+- Main `bale_crm 2` remains 70 nodes, inactive/unpublished, latest verified draft `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`. Its 15 Groq model nodes use eight distinct tested credentials.
+- T-086 full six-role synthetic response chain 4211 passed through Response Guard.
+- Model benchmark 4214 completed three test cases across GPT-OSS-20B, GPT-OSS-120B and Qwen 3.8 27B. Keep GPT-OSS-120B as main baseline; smaller models are not yet role-approved.
+- Execution 4252 verified read-only Product, Service and CRM lookup calls, but timestamps show they ran sequentially within one parent execution.
+- Executions 4258, 4264 and 4270 were three separate manual parent executions with unique synthetic IDs; execution intervals overlapped and all three succeeded. Their Product/Service/CRM child calls also overlapped across parent executions and all succeeded.
+- This is a preliminary manual concurrency pass only. Production webhook concurrency has not been tested.
+- Exact product match issue: synthetic Castrol 5W30 / Peugeot 206 search returned 5W40 and 10W40 products. T-492 is FAIL and must be corrected before scaling acceptance.
+- CRM Lookup for a deliberately synthetic non-existent ID returned 0 rows, as expected. One execution showed 7.885s CRM lookup time; later runs were ~2.7–3.0s, insufficient for p95/p99.
 
-### Next actions
-1. **T-466:** inspect how every model subnode exposes `prompt_tokens`, `completion_tokens`, `total_tokens`, latency, error status and credential label in execution data. Use execution telemetry first; do not write customer content to a metrics store.
-2. **T-467:** run controlled synthetic cases for the upstream nine model nodes and the six answer roles; capture p50/p95/p99 by role and count which agents are conditionally skipped.
-3. Extend role-specific comparisons for CRM Question Prioritizer, Service Evidence, Response Strategy and Writer before changing any main model ID to 20B/Qwen.
-4. Reconcile account/organization identity and limits for the other stored Groq credentials; use only keys that return successful model inference in n8n when assigning production nodes. Ask for replacement credentials only for specific roles where n8n model execution fails.
-5. Do not add agents merely to reach ten or use spare keys without a measured role/capacity need. The target remains the smallest topology that meets quality, token, latency and reliability requirements.
-6. Keep main inactive/unpublished and Phase 2 out of scope.
+### Immediate work
+1. **T-478:** inspect the actual n8n hosting/runtime in the n8n UI/host. Record n8n version, Cloud vs self-hosted, regular vs queue mode, production concurrency cap, worker count/concurrency, DB type, Redis availability, host CPU/RAM and DB connection pool. Current MCP reads cannot expose these runtime details.
+2. **T-479:** convert the already specified event/conversation/idempotency keys into a canonical input contract:
+   - conversation key = Business_ID + Channel + canonical Customer_ID
+   - message idempotency key = Business_ID + Channel + Provider_Message_ID
+3. **T-480/T-481:** choose the actual durable store (PostgreSQL transaction/unique constraints or Redis atomic primitives if available) and implement an inbox + per-conversation lease/fencing token. Do not use Sheets or a non-atomic Data Table read-then-insert as a distributed lock.
+4. Only after T-478 identifies the runtime and T-480/T-481 are implemented, continue debounce/batching (T-482), same-conversation order and late-arrival tests (T-483–T-485), and crash/recovery (T-486).
+5. T-488–T-499 remain exactly as in the test plan. The final test is **T-499**; do not add more test numbers unless a failed test needs a specific regression.
+
+### Architecture decision
+- One inbound gateway + one coordinator + durable inbox/idempotency + one active lease per conversation + many independent workers.
+- Different conversations can overlap; messages within the same conversation must be ordered and serialized into bounded batches.
+- Same-business workers share Product Lookup, Service Lookup, CRM Lookup, Product Indexer and Qdrant read services; do not clone the shared indexer/lookup stack just to create more workers.
+- Full parent-workflow duplication is only considered in T-496 if controlled measurements show it beats shared worker executions.
+- Multi-business shared Qdrant is not ready until Business_ID is added to payload/search filters or separate tenant collections/IDs are used.
+- Main remains inactive/unpublished. No live sends/writes or Phase 2 work.
 
 ## T-463 next evidence — use connected Google Sheets, not local file glob (2026-11-03)
 
