@@ -1,3 +1,18 @@
+## Current next action — real adapter and Docker inspection, then database integration
+
+- PostgreSQL inbox/lease design specification is ready: CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md.
+- T-486 has a 6/6 in-memory crash/reclaim contract simulation; real PostgreSQL and n8n worker recovery still require tests.
+- T-480/T-481 are design-ready but not implemented. Do not create tables or change Docker until T-478 confirms actual DB version/availability and backup approach.
+- Actual Bale inbound adapter fields are still missing: provider account, chat/conversation/thread ID, message/event idempotency field and provider ordering key. MCP read calls for the candidate active inbound workflow timed out; do not assume aliagha is the Bale gateway.
+- Main bale_crm 2 remains inactive and unchanged.
+
+Sequence:
+1. Restore n8n read access and identify the true inbound workflow/trigger and exact Bale payload fields (T-478/T-479).
+2. Inspect sanitized Docker Compose, database, Redis, binary mode and CPU/RAM.
+3. Apply PostgreSQL application schema in an isolated database/schema with backup and rollback.
+4. Run concurrent SQL tests for duplicate insert, sequence assignment, claim collision, lease heartbeat/reclaim and fenced completion (T-480/T-481).
+5. Only then build the n8n gateway/dispatcher and live synthetic debounce tests (T-482–T-487).
+6. Continue T-488–T-499. No real messages or sender path before release approval.
 ## Current next action — provider adapter mapping and Docker runtime facts (2026-11-06)
 
 The structural target is fixed at architecture v1.1. The PostgreSQL implementation contract is documented in CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md (commit 7839c01b7d355c60fa7c67830e0c7c86b5ca093e). No live changes have been made.
