@@ -39,6 +39,18 @@ Official technical references:
 - The source-side history, opt-out hard control, scoped Provider-acceptance rules, visibility policy, copied main Guard, and Writer-stage compaction have isolated regression evidence. Main integration and live Sheets duplicate-header semantics still need verification.
 - Full n8n inventory completed on 2026-11-05: 105/105 workflow definitions and 39 accessible credentials (28 Groq) were reviewed. There are 41 Groq model nodes in 11 workflows using 14 distinct credentials. Fourteen stored Groq credentials are not referenced by any model node in these workflow definitions (grok n2–n13 plus grok n14 and filter builder).
 
+## 2026-11-06 — Full six-agent fallback execution
+
+- Full detail and token evidence: `T086_FULL_CHAIN_GROQ_FALLBACK_TEST_2026-11-06.md`.
+- Main manual execution 4209 ended successfully at Request Validator, but `Current_User_Message` was empty; it selected direct_reply/casual_message and invoked only the first classifier. This is not a complete business-request/answer-path test.
+- Original T-086 run 4210 used the dedicated response-role credentials and stopped at Customer State with `organization_restricted`. Prior independent matrix execution 4204 had already shown all six dedicated role credentials returning the same provider error.
+- Updated only the isolated, inactive 23-node `TEMP T-086 Answer System Integration (synthetic)` candidate to use six distinct credentials already returning OK in smoke checks. Execution 4211 completed all six roles: Customer State, CRM Questions, Product Evidence, Service Evidence, Response Strategy, Response Writer. Every model node succeeded; final Response Guard passed.
+- The synthetic answer correctly covered both product inventory records (4 and 7) and only the selected service row's availability and duration (30 minutes), ignoring the unrelated 7-minute service distractor.
+- Execution 4211 provider usage: 7,859 prompt + 3,885 completion = **11,744 total tokens** across the six roles; single synthetic run only, not a throughput baseline.
+- Verified fallback mapping: Customer State → `Groq account`; CRM Questions → `task generator`; Product Evidence → `qrok product api`; Service Evidence → `qrok service api`; Response Strategy → `Groq CRM Dependency Check`; Response Writer → `Groq Resolution Agent`.
+- Attempted to transfer these six assignments into the main `bale_crm 2` nodes, but the update was blocked before application. Main remains unchanged at 70 nodes, inactive, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`; the six main role nodes still hold the original dedicated credential assignments. The successful mapping currently exists only on the inactive synthetic T-086 candidate.
+- T-086 remains inactive, 23 nodes, candidate version `5a6e0da8-588e-4ad5-a4a1-bc39c9312817`. No live Sheets/CRM/Qdrant writes, sender calls, or real customer messages occurred.
+
 ## Architecture target: dynamically sized, conditionally routed specialist system
 
 There is no fixed count of ten. Start by measuring the six known logical roles and the actual physical LLM nodes. The final architecture may consolidate to fewer roles or expand beyond ten if evidence shows a real need and the approved capacity supports it. The target is the smallest architecture that meets quality, latency, and reliability requirements—not a target number of agents.
@@ -78,7 +90,7 @@ Acceptance:
 - No production workflow was modified. The isolated TEMP smoke workflow was temporarily adjusted for independent branch testing, then restored and verified inactive with its original six credentials/models.
 
 ### T-465 — Confirm per-account capacity and account for idle/new credentials
-Status: IN PROGRESS — after the user corrected the local network, real authenticated smoke calls reached Groq. Of 28 distinct credentials, 8 returned OK and 20 returned HTTP 400 organization_restricted. Exact Groq account identities, Limits-page values, and resolution/replacement of the 20 restricted credentials remain open.
+Status: IN PROGRESS — authenticated n8n inference now reaches Groq. A 28-credential smoke matrix returned 8 OK and 20 HTTP 400 organization_restricted. More importantly, the six-role T-086 synthetic answer chain completed with six distinct already-working credentials (Execution 4211; all six model nodes succeeded; Guard passed). Exact account identities, Limits-page values, and applying the proven fallback mapping to main remain open.
 Scope:
 - Reconcile each credential with its designated Groq account/organization and project; distinguish separate credentials from repeated node assignments of the same credential.
 - Historical diagnostic: execution 4169 returned Cloudflare 403 from n8n before the user's network correction. After the correction, authenticated inference executions 4204–4206 returned provider-level responses: successful OK for 8 credentials and organization_restricted for 20. Current evidence confirms the n8n request path reaches Groq; do not treat the old shared-egress diagnosis as the current blocker unless a new network error appears.
