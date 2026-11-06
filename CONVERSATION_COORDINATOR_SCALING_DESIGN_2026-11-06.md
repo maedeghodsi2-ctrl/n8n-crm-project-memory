@@ -464,3 +464,17 @@ Deterministic simulation: 11/11 PASS across:
 - response outbox idempotency allows one response intent per batch.
 
 This does not prove provider behavior, PostgreSQL transaction locking, n8n webhook execution, or container resource capacity. Those are live acceptance gates later in T-478–T-499.
+
+
+---
+
+## PostgreSQL contract v1 completed (design artifact only) — 2026-11-06
+
+- Added CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md (commit 7839c01b7d355c60fa7c67830e0c7c86b5ca093e).
+- Defines logical tables: conversation_state, inbound_messages, response_batches, response_results and optional coordinator_events.
+- Defines separate crm_runtime application schema/database boundary; never use the n8n internal schema for customer-message inbox state.
+- Defines normalized identity keys including business_id + channel + provider_account_id + provider_conversation_id, and provider-event idempotency namespace including provider_event_key.
+- Defines database-atomic receive, claim/freeze watermark, lease heartbeat, fenced completion and recovery contracts. Atomic transitions must be implemented as database functions or single SQL statements, not BEGIN/COMMIT split across separate n8n nodes.
+- Defines conditional Queue Mode: regular Docker mode first if proven sufficient; Queue Mode + Redis + persistent DB + workers only for measured horizontal scale-out.
+- No live database, Docker or n8n workflow was changed. T-480/T-481 are SPEC_READY / OPEN_IMPLEMENTATION.
+- Critical remaining integration requirement: inspect the actual inbound provider workflow to map Bale's provider account, conversation/thread, message/event and ordering fields. MCP full/execution workflow detail calls timed out in this continuation; no upstream workflow identity is asserted.
