@@ -241,3 +241,16 @@ These were manual executions. They prove that independent executions can overlap
 - Google Sheets troubleshooting / per-spreadsheet concurrency: https://developers.google.com/workspace/sheets/api/troubleshoot-api-errors
 - Qdrant consistency guarantees and write ordering: https://qdrant.tech/documentation/scaling/consistency-guarantees/
 - Qdrant point upsert/update modes: https://qdrant.tech/documentation/manage-data/points/
+
+
+## Supplemental live probe — 2026-11-06 (executions 4276–4311)
+
+Detailed ledger: `CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md`.
+
+- Three independent manual parent runs 4276/4281/4287 overlapped. Product and Service lookup children all succeeded; two of three concurrent CRM_Final reads failed at the Google Sheets node with a DNS resolution error, while one succeeded. The CRM child calls overlapped.
+- A sequential control execution 4294 immediately afterward succeeded on all three shared services; CRM lookup took 3.376 seconds and returned zero rows for the synthetic non-existent ID.
+- A later two-parent overlap test 4300/4305 completed both parents successfully. Two CRM child executions overlapped and both succeeded, but took approximately 10.1 and 17.7 seconds. Product/Service reads also succeeded but their latency was highly variable.
+- No 429 or 503 response appeared in these runs. Do not label the DNS failures a Google Sheets quota issue without separate evidence.
+- Current classification: cross-execution overlap is proven at small manual-test levels; Google Sheets CRM read reliability/latency needs work before raising concurrency. The actual production-trigger cap, queue mode and worker topology remain unknown.
+- Within each parent, Product → Service → CRM still executes sequentially because of the workflow's execution order. This adds per-request serial latency even though different parent executions can overlap.
+
