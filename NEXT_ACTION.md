@@ -1,3 +1,27 @@
+## Current next action — structural freeze v1.1, then Docker/runtime gate (2026-11-06)
+
+Architecture v1.1 is the chosen baseline; the user requested that architecture be settled before any Docker or Main workflow changes.
+
+- One Inbound Gateway resolves Business_ID from trusted channel routing, normalizes Provider_Account_ID, Provider_Conversation_ID, Provider_Message_ID and raw event time.
+- Persist every accepted event first in PostgreSQL application inbox; unique idempotency key, monotonic Received_Sequence and provider-native order evidence.
+- One dispatcher claims due conversations using transactional row locks/SKIP LOCKED, applies quiet-window + max-wait policy, freezes a sequence watermark and emits one batch.
+- One active lease/fencing token per conversation; independent conversations can execute in parallel; stale workers cannot commit.
+- Shared Response Core and shared Product/Service/CRM Lookup, Product Indexer, Sheets and Qdrant; tenant-aware Business_ID scope is a prerequisite for multiple businesses.
+- Store one response intent/result per immutable batch_id. No sender or real send path in this Phase 1 coordinator task.
+- First run in regular Docker mode if it meets the measured target with a deliberate production concurrency cap. Queue Mode + Redis + persistent database + Worker Pool is conditional horizontal scale-out, not a mandatory first step.
+- Full workflow clones are rejected as the default. T-496 may compare fixed-credential worker copies only after the shared coordinator exists.
+
+### Latest contract simulation
+11/11 deterministic assertions passed: duplicate idempotency, 4-message ordered batch, watermark late-arrival, single same-chat lease, different-chat parallel claim, stale-worker fencing, tenant/channel isolation, max-wait, provider-native ordering and idempotent response intent. This is NOT a live database/adapter test.
+
+### Next steps
+1. T-478: inspect sanitized Docker Compose, image/version, DB type, Redis, binary storage, CPU/RAM and current execution mode; no config change before review.
+2. T-479: complete adapter-specific channel key/order mapping and PostgreSQL constraint design.
+3. T-480/T-481: implement application inbox and atomic lease/fencing in an isolated schema/database.
+4. T-482/T-483: live webhook debounce/batch tests including greeting + three follow-ups and post-watermark arrival.
+5. Continue T-484–T-499 exactly per test register; final test remains T-499.
+
+Main remains inactive. No real messages, Sheets/CRM writes, Qdrant upserts or Docker changes.
 ## Current continuation — architecture first, then implementation gates (2026-11-06)
 
 The user explicitly wants the structural design settled before adding nodes or changing Docker. Architecture v1.0 is now the selected baseline in CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md:
