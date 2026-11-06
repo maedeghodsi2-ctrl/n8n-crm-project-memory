@@ -4736,3 +4736,11 @@ Product Indexer review:
 - Queue Mode handles global n8n execution scheduling; a separate application inbox/idempotency/lease remains necessary for one active worker per conversation and correct message order.
 - Recommended discovery is read-only: inspect service names, image tags, commands, mounts, database/Redis presence, execution mode, worker count/concurrency, production concurrency limit, binary storage and CPU/RAM. Do not disclose credentials, passwords, tokens or encryption-key values.
 - Updated T-478 in CONVERSATION_COORDINATOR_TEST_PLAN_T478_T499_2026-11-06.md, the Docker architecture section in CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md, and NEXT_ACTION/TEST_INDEX. No Docker or n8n production configuration was changed.
+
+
+## 2026-11-06 continuation — PostgreSQL contract and crash/reclaim design
+
+- Added design-only PostgreSQL app schema and atomic transition contract file: CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md (commit 7839c01b7d355c60fa7c67830e0c7c86b5ca093e).
+- Simulated worker crash/reclaim contract: 6/6 assertions passed. Recovery reclaims same immutable batch/watermark with a new fencing generation; stale worker cannot commit; one response result only; late event stays for next batch. Not a DB/runtime test.
+- n8n detail reads for actual inbound workflow timed out; no assumption made about aliagha being the Bale gateway.
+- No PostgreSQL objects, Docker services or n8n workflow changes were made.
