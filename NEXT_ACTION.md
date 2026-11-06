@@ -1,21 +1,27 @@
-## CURRENT NEXT ACTION — apply and verify the six proven response-role credentials in main
+## CURRENT NEXT ACTION — T-466 instrument the verified 15-node / 8-credential model map
 
-Read `TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md` and the latest evidence `T086_FULL_CHAIN_GROQ_FALLBACK_TEST_2026-11-06.md`.
+Read the current architecture and evidence:
+- `RESPONSE_CAPACITY_DESIGN_AND_CREDENTIAL_MAP_2026-11-06.md`
+- `T086_FULL_CHAIN_GROQ_FALLBACK_TEST_2026-11-06.md`
+- `GROQ_CREDENTIAL_SMOKE_TEST_2026-11-05.md`
 
-- Main `bale_crm 2` is still 70 nodes, inactive/unpublished, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`.
-- A real main execution 4209 contained an empty Current_User_Message and ran only the first classifier. Do not count it as a full answer-system test.
-- The full synthetic T-086 answer chain now passes with six distinct working credentials. Execution 4211: all six model roles succeeded; final Response Guard passed; 11,744 total provider tokens across the six roles.
-- Proven mapping in the inactive T-086 candidate:
-  - Customer State → `Groq account`
-  - CRM Questions → `task generator`
-  - Product Evidence → `qrok product api`
-  - Service Evidence → `qrok service api`
-  - Response Strategy → `Groq CRM Dependency Check`
-  - Response Writer → `Groq Resolution Agent`
-- T-086 candidate is inactive, 23 nodes, version `5a6e0da8-588e-4ad5-a4a1-bc39c9312817`. Keep this known-good candidate intact.
-- A credential reassignment update to main was attempted but blocked before application. Main's six dedicated model nodes still hold the old credentials. Next action is to apply the verified six-role mapping in the n8n editor/approved update path, then read back and re-run the full synthetic chain. If any account/key still fails in the main run, replace only that role's credential and repeat.
-- Do not activate or publish main. Keep tests synthetic and avoid live customer messages or persistence writes.
-- After main credential mapping is verified, continue T-466 usage instrumentation and T-467 full-workflow bottleneck/concurrency profiling. Phase 2 remains out of scope.
+### Implemented and verified
+- Main `bale_crm 2` remains inactive/unpublished, 70 nodes, draft version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- All 15 Groq model nodes in main now use eight credential IDs that returned successful inference responses in n8n.
+- Six answer roles use six distinct tested keys; `filter builder` is assigned to `Groq Chat CRM Assist`.
+- Full synthetic six-agent answer chain T-086 execution 4211 succeeded through Response Guard; Guard passed; 11,744 provider tokens.
+- Manual model benchmark execution 4214: GPT-OSS-20B, GPT-OSS-120B and Qwen 3.8 27B all completed three Persian CRM/product/answer test cases. Qwen was token-efficient but is not approved for Writer; GPT-OSS-20B asked unnecessary CRM questions in the sample. Keep GPT-OSS-120B as current baseline.
+- Qwen Product Evidence full-chain experiment 4216 was not accepted: product evidence did not survive to Strategy/Writer; GPT-OSS-120B remains in main and known-good T-086 baseline was restored by version history.
+- Temporary Groq smoke workflow is inactive, 14 nodes, restored baseline version `56a8f752-8620-4d10-b12b-91656c2a1574`.
+- Full main subworkflow test is still gated: it cannot be called from the manual parent while the main subworkflow remains inactive. Do not publish/activate main before the approved test/release window.
+
+### Next actions
+1. **T-466:** inspect how every model subnode exposes `prompt_tokens`, `completion_tokens`, `total_tokens`, latency, error status and credential label in execution data. Use execution telemetry first; do not write customer content to a metrics store.
+2. **T-467:** run controlled synthetic cases for the upstream nine model nodes and the six answer roles; capture p50/p95/p99 by role and count which agents are conditionally skipped.
+3. Extend role-specific comparisons for CRM Question Prioritizer, Service Evidence, Response Strategy and Writer before changing any main model ID to 20B/Qwen.
+4. Reconcile account/organization identity and limits for the other stored Groq credentials; use only keys that return successful model inference in n8n when assigning production nodes. Ask for replacement credentials only for specific roles where n8n model execution fails.
+5. Do not add agents merely to reach ten or use spare keys without a measured role/capacity need. The target remains the smallest topology that meets quality, token, latency and reliability requirements.
+6. Keep main inactive/unpublished and Phase 2 out of scope.
 
 ## T-463 next evidence — use connected Google Sheets, not local file glob (2026-11-03)
 
