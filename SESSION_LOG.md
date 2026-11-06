@@ -4711,3 +4711,19 @@ Product Indexer review:
 - Status summary: T-478 BLOCKED/UNKNOWN; T-479 PASS for design only; T-480–T-487 OPEN; T-488 PARTIAL (3 overlapping manual executions); T-489 PARTIAL (shared lookup concurrency across separate parent runs; sequential within one parent); T-490 PARTIAL; T-491 OPEN; T-492 FAIL (spec match); T-493 PARTIAL; T-494–T-499 OPEN.
 - Main workflow remains inactive/unpublished. No real message, sender, Sheet write, CRM write, Qdrant upsert or Phase 2 work occurred.
 
+
+
+## 2026-11-06 — repeated three-parent and two-parent shared lookup concurrency probes
+
+- Re-read n8n preferences (none saved), main workflow and the inactive 7-node read-only harness `OusnOnsv7jSUN4Oq`.
+- Main `bale_crm 2` readback: 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, inactive/unpublished. No main workflow edits or activation in this session.
+- Executions 4276, 4281 and 4287 were separate manual runs with unique synthetic customer IDs. Product lookup succeeded 3/3; Service lookup succeeded 3/3. CRM lookup succeeded 1/3 and failed 2/3 with `The DNS server returned an error, perhaps the server is offline` in the Google Sheets Load CRM Records node. The three CRM child executions overlapped.
+- Execution 4294 was run sequentially after the burst; Product/Service/CRM all succeeded; CRM completed in 3.376 seconds and returned zero rows for the synthetic ID.
+- Executions 4300 and 4305 were launched as two overlapping manual parent runs; both completed successfully. Product/Service/CRM child executions overlapped across parents. CRM reads took ~10.1 seconds and ~17.7 seconds; one Service child took ~19.6 seconds while the other completed in ~1.9 seconds.
+- No Google Sheets 429 or 503 was observed in this sample; the failed response was DNS-level. Do not claim this proves a Google API quota issue. Needs isolation of DNS/network and separate quota telemetry.
+- Confirmed the parent workflow's `executionOrder: v1` means Product → Service → CRM branches are sequential within a single parent execution; separate parent executions can overlap.
+- Qdrant Product/Service search requests were read-only; no upsert or source mutation. Exact product specification issue persisted: 5W30 search returned 5W40 and 10W40 products. T-492 remains FAIL.
+- No live customer data, writes, messages or sender operations. Harness remains inactive at 7 nodes, version `55b89cc7-d101-4356-97d8-50438060163d`.
+- Created `CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md`; updated architecture design, T-478–T-499 test plan, master roadmap, NEXT_ACTION and TEST_INDEX.
+- Next: T-478 still requires actual n8n hosting/runtime discovery. T-490 must isolate CRM DNS failures and measure Business_Config_Master/Customer_State/CRM_Final read behavior. T-492 must fix exact product-spec retrieval before burst acceptance. Keep full cloning and production activation deferred.
+
