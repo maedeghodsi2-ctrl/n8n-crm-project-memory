@@ -519,3 +519,17 @@ New design artifact: CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md
   6. one response result per batch via UNIQUE(batch_id).
 - T-482/T-483 remain contract-simulation PASS only; live debounce/Batch webhook timing is still open.
 - Queue Mode is conditional scale-out, not mandatory for first deployment. Regular Docker mode remains eligible if Production-trigger concurrency/resource tests meet target.
+
+
+---
+
+## Additional T-486 crash/reclaim simulation — 2026-11-06
+
+- T-486: PASS_CONTRACT_SIMULATION (6/6) / OPEN_RUNTIME.
+- Simulated worker crash after freezing batch B1 at watermark sequence 1.
+- Event sequence 2 arrived during processing and stayed pending.
+- After lease expiry, recovery reclaimed B1 with the same batch ID and watermark, incrementing lease generation from 1 to 2.
+- Former worker generation 1 was unable to commit.
+- Recovery worker generation 2 created exactly one result for B1.
+- Duplicate completion was rejected; sequence 2 moved to a new batch B2.
+- This is not proof of database-level atomicity or real n8n process recovery; T-480/T-481 SQL implementation and T-498 Docker restart test remain open.
