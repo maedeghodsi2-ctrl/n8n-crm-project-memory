@@ -418,3 +418,31 @@ Acceptance:
 - Google Sheets per-spreadsheet concurrency guidance: https://developers.google.com/workspace/sheets/api/troubleshoot-api-errors
 - Qdrant consistency and write ordering: https://qdrant.tech/documentation/scaling/consistency-guarantees/
 - Qdrant point upsert/update modes: https://qdrant.tech/documentation/manage-data/points/
+
+
+---
+
+## Follow-up test results — 2026-11-06 (executions 4349–4390)
+
+### New 3-way overlapping manual batch
+- Parents 4349, 4353, 4360 all completed successfully.
+- Each ran Product Lookup, Service Lookup and CRM Lookup successfully.
+- Time intervals overlapped three-at-once; this is a stronger manual cross-execution result.
+- Product node times: 4.852s, 3.775s, 4.226s.
+- Service node times: 5.771s, 3.192s, 4.959s.
+- CRM node times: 11.394s, 9.707s, 5.062s.
+
+### Five submitted executions
+- Parents 4367, 4373, 4378, 4384, 4390 all completed successfully.
+- Their intervals were staggered; the maximum observed overlap was two. This is not a 5-concurrent PASS.
+- Product: 5/5; Service: 5/5; CRM: 5/5.
+- New-run CRM latency range across both batches: 4.27–11.394s. Previous DNS errors are not explained; no quota/429 conclusion is justified.
+
+### Updated gate interpretation
+- T-488: remains PARTIAL PASS — three-way overlapping manual executions passed; production-trigger concurrency and larger real overlap remain untested.
+- T-489: PARTIAL PASS strengthened — shared lookup paths completed successfully in the new 3-way batch and five staggered runs; same-execution branches are still sequential.
+- T-490: remains PARTIAL — latest eight CRM reads succeeded, but earlier DNS failures and variable latency require diagnosis; no 429 was observed in this new batch.
+- T-491: FAIL for multi-business shared data isolation based on live source inspection. Qdrant point IDs/payload and search filters lack Business_ID; CRM Lookup filters User_ID only.
+- T-492: FAIL confirmed in all eight new runs. The 5W30 request returned 5W40 and 10W40 candidates in every run. The service lookup's 5W30 result, 30-minute duration and available status were correct.
+- T-478: PARTIAL — Docker self-hosting confirmed; exact runtime/Compose details still missing.
+- T-480–T-487 remain OPEN/BLOCKED because no durable inbox/coordinator/atomic lease is implemented yet.
