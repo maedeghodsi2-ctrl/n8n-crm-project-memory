@@ -65,20 +65,36 @@ Performance thresholds:
 ## Numbered test register
 
 ### T-478 — Discover actual n8n hosting and runtime limits
-Status: BLOCKED / UNKNOWN — current MCP tools expose workflows and executions but not the host environment variables, hosting plan, Redis state or worker count.
+Status: PARTIAL — owner confirmed self-hosted n8n on Docker. Exact n8n image/version, compose services, execution mode, DB type, Redis state, worker count/concurrency, webhook processor topology, binary storage and production concurrency setting are not exposed through current MCP tools and still require sanitized Docker runtime inspection.
 
 Checks:
-- Establish whether this instance is n8n Cloud or self-hosted.
-- Record n8n version/build.
-- Record execution mode: regular or queue.
-- Record database type and whether Redis is connected.
-- Record worker count, worker concurrency, production concurrency cap, webhook processor topology and relevant plan/license constraints.
+- Hosting classification is confirmed: self-hosted Docker.
+- Record Docker Compose vs plain Docker Run, service names, n8n image/tag and exact n8n version/build.
+- Record `EXECUTIONS_MODE` on main and workers: regular or queue.
+- Record database type (PostgreSQL vs SQLite), PostgreSQL service/version and persistent volume.
+- Record whether Redis exists, Redis version/persistence/password and the configured `QUEUE_BULL_REDIS_*` values (never reveal secrets).
+- Record worker count, exact worker command and `--concurrency`, `N8N_CONCURRENCY_PRODUCTION_LIMIT`, webhook processor topology/load balancer and relevant plan/license constraints.
+- Record whether filesystem binary storage is used; queue mode doesn't support filesystem binary storage for workflows that need binary persistence.
 - Record host CPU/RAM and database connection pool if self-hosted.
-- If Cloud, inspect the actual plan concurrency limit in the Executions UI.
+- Record `N8N_ENCRYPTION_KEY` presence consistently across main/workers/webhook processors without disclosing its value; verify all instances use the same value.
+- Record CPU/RAM limits per Docker service and PostgreSQL connection pool.
 Acceptance:
-- The runtime is classified and the configured production concurrency limit is evidenced.
-- The team knows whether queue mode/workers can be configured or whether Cloud plan concurrency is fixed.
+- Docker self-hosting is confirmed and the exact image/version/services/DB/Redis/execution mode/worker topology/limits are evidenced.
+- The team knows whether queue mode can be enabled without a database migration and whether binary storage needs a change.
 - No environment setting is changed during this discovery test.
+- No environment setting is changed during this discovery test.
+
+
+### Docker-specific decision notes (added 2026-11-06)
+
+- Preferred n8n scaling target, once verified: Queue Mode with one main instance, shared Redis, shared PostgreSQL, and initially one worker. Add worker containers only after T-494/T-497 establish the safe operating concurrency.
+- n8n Queue Mode requires `EXECUTIONS_MODE=queue` on main and workers, Redis, and one shared n8n database. SQLite is not recommended for queue mode and distributed queue operation over SQLite is not supported.
+- Main, workers and optional webhook processors must share the same `N8N_ENCRYPTION_KEY` and exact n8n version; never copy credential secrets into project notes.
+- n8n worker concurrency defaults to 10; set explicitly after measuring DB connections, host CPU/RAM and provider capacity. n8n docs recommend worker concurrency 5 or higher and warn that too many workers/low concurrency can exhaust database connection pools.
+- Webhook processors are a later optional scaling layer. Start with main + Redis + Postgres + one worker; only add webhook processors/load balancer if ingress is actually the bottleneck.
+- Queue Mode does not replace the application Conversation Coordinator. We still need a durable app inbox, provider-message idempotency, FIFO sequence and atomic per-conversation lease/fencing token.
+- If n8n uses filesystem binary data, confirm whether any workflow persists binary data before Queue Mode; filesystem binary mode is not supported for Queue Mode. S3-compatible external storage may be required if binary persistence is used.
+- Do not create/modify Docker services until the current compose/run configuration and DB migration plan are reviewed.
 
 ### T-479 — Finalize canonical inbound-event and conversation-key contract
 Status: PASS for design definition; implementation not started.
@@ -376,7 +392,7 @@ Acceptance:
 
 ## Known infrastructure facts still required for implementation
 
-- The current n8n hosting plan/runtime mode and production concurrency cap (T-478).
+- Docker self-hosting is now confirmed by the owner. Exact Docker Compose services/image tag, n8n version, runtime mode and production concurrency cap still need sanitized host inspection (T-478).
 - Whether a durable PostgreSQL or Redis instance is available for an atomic inbox/lease store. The visible n8n credential inventory did not list PostgreSQL/Redis credentials, but this does not prove those services are absent from the host infrastructure.
 - Actual Google Sheets API quota project/user identity and measured current request rates.
 - Actual Qdrant deployment mode (single node vs cluster) and collection configuration; do not assume replicated-cluster semantics without checking.
