@@ -1,3 +1,38 @@
+## Latest retest — Google Sheets restored, Groq still returning 403 — 2026-11-06
+
+- Execution 4402: dedicated `Customer State` credential / GPT-OSS-20B still returns 403 Forbidden with `Access denied. Please check your network settings.`.
+- Execution 4404 reached main Groq: `Customer_State` Sheet read PASS (3.919s), `Business_Config_Master` Sheet read PASS (3.198s), but main `Groq account` / GPT-OSS-120B failed twice with the same 403/network-settings response. Main `Request Validator` then failed.
+- Two distinct Groq credentials and two model sizes have now returned the same network-access error. Network/VPN egress is the leading hypothesis; credential authorization is not ruled out.
+- Next: user changes VPN/network route. Retest the same previously failing `Groq account` / GPT-OSS-120B first, then the dedicated Customer State credential. If 403 persists, inspect key authorization/revocation. Do not test/rotate all spare keys until this control succeeds.
+- The other five dedicated smoke credentials and 14 numbered keys remain UNTESTED. Main stays inactive; no workflow edits, outbound sends, Sheets writes or Qdrant upserts.
+
+## Retest after Google Sheets reconnect — 2026-11-06 (executions 4402–4404)
+
+### Execution 4402 — dedicated Groq smoke retest
+- Manual run of `TEMP - Groq Credential Smoke Test (inactive)`.
+- First branch: credential label `Customer State`, model `openai/gpt-oss-20b`.
+- Still failed: HTTP 403 / `Forbidden - perhaps check your credentials?`; description: `Access denied. Please check your network settings.`
+- Model node time: 4.999s; chain node time: 5.653s.
+- The harness is fail-fast; CRM Questions, Product Evidence, Service Evidence, Response Strategy and Response Writer branches did not run. They remain untested in this run.
+
+### Execution 4403 — synthetic caller; Execution 4404 — actual main workflow
+- Manual-only synthetic caller 4403 invoked inactive `bale_crm 2` as integrated child 4404.
+- `Load Customer State`: SUCCESS, 3.919s. This confirms the previously expired/invalid `Google Sheets account` OAuth access was restored for the `Customer_State` read.
+- `Load Business Profile`: SUCCESS, 3.198s. The `Business_Config_Master` read also succeeded.
+- Main path then reached `Groq Chat Model`, credential label `Groq account`, model `openai/gpt-oss-120b`.
+- Groq Model node returned two failed attempts: 0.746s and 6.095s. Both returned HTTP 403 / `Forbidden - perhaps check your credentials?`, description `Access denied. Please check your network settings.`
+- `Request Validator` failed after 12.261s with the same Forbidden/network-settings error. Main execution 4404 and synthetic caller 4403 ended in error.
+- The run did not progress to the rest of response agents or the Product/Service/CRM retrieval branches.
+
+### Interpretation
+- Google Sheets reconnect is VERIFIED WORKING for both `Customer_State` and `Business_Config_Master` in execution 4404.
+- Groq access remains failing. The same 403/network-settings response occurred on two different credential records: the dedicated `Customer State` GPT-OSS-20B credential in 4402 and main `Groq account` GPT-OSS-120B credential in 4404. This strengthens the egress/network-path hypothesis, but does not prove VPN is the sole cause; credential-specific revocation/authorization remains a secondary possibility.
+- Do not mark all Groq keys failed: the five other dedicated smoke branches and fourteen numbered keys were not executed.
+- Do not rotate credentials or edit main routing yet. First change VPN/network route and retest one known failing credential; if the 403 persists on a different route, then inspect credential authorization/key status.
+- Main `bale_crm 2` remains inactive/unpublished, 70 nodes; no workflow configuration, message send, Sheets/CRM write or Qdrant upsert occurred.
+- Test finish line remains T-499; these are recorded executions, not new test numbers.
+
+
 ## Groq credential inventory snapshot — 2026-11-06
 
 - Read-only inventory shows 28 accessible `groqApi` credentials: eight distinct credential labels are referenced by the 15 current main model nodes, six newer role-specific credentials exist in the separate smoke harness, and 14 numbered labels `grok n1`–`grok n14` are not referenced by the current main graph.
