@@ -1,0 +1,77 @@
+# Groq credential pool inventory — 2026-11-06
+
+## Inventory snapshot
+
+A read-only `list_credentials(type="groqApi")` returned **28 Groq API credential entries** visible in the current n8n personal project. This is an inventory snapshot only; visibility does not establish that a key is valid, has quota, is allowed from the current network route, or can invoke every listed model.
+
+### Numbered account pool (14)
+
+- `grok n1`
+- `grok n2`
+- `grok n3`
+- `grok n4`
+- `grok n5`
+- `grok n6`
+- `grok n7`
+- `grok n8`
+- `grok n9`
+- `grok n10`
+- `grok n11`
+- `grok n12`
+- `grok n13`
+- `grok n14`
+
+None of these 14 numbered credential labels is referenced by the current 70-node `bale_crm 2` graph. Each remains UNTESTED in a real inference call in this probe sequence.
+
+### Role/function credentials (14)
+
+- `Groq account`
+- `task generator`
+- `qrok product api`
+- `qrok crm api`
+- `qrok service api`
+- `Groq CRM Dependency Check`
+- `filter builder`
+- `Groq Resolution Agent`
+- `Customer State`
+- `Groq - CRM Questions`
+- `Groq - Product Evidence`
+- `Groq - Service Evidence`
+- `Groq - Response Strategy`
+- `Groq - Response Writer`
+
+The first eight are the eight distinct credentials currently referenced by the 15 Groq model nodes in `bale_crm 2`. The latter six are dedicated role credentials referenced by the independent inactive smoke-test workflow.
+
+## Current model assignment evidence
+
+### Main workflow
+
+All 15 model nodes in `bale_crm 2` are configured for `openai/gpt-oss-120b`. The eight credential labels actually used by the main graph are the first eight in the functional list above. Earlier synthetic response tests provide successful inference evidence for the mapped main credential set; this session did not repeat each of those eight individually.
+
+### Dedicated six-role smoke workflow
+
+- Customer State → `openai/gpt-oss-20b`
+- CRM Questions → `openai/gpt-oss-120b`
+- Product Evidence → `openai/gpt-oss-120b`
+- Service Evidence → `openai/gpt-oss-20b`
+- Response Strategy → `openai/gpt-oss-120b`
+- Response Writer → `openai/gpt-oss-120b`
+
+Execution 4399 ran only the first role:
+- Customer State / `openai/gpt-oss-20b` returned 403 Forbidden, with `Access denied. Please check your network settings.`
+- Remaining five role branches did not execute because the workflow failed fast. Their status is UNTESTED.
+
+The model-catalog tool returned `verified=false`; its list of model IDs is not evidence that the credential passed an inference call.
+
+## Capacity-planning implications
+
+- Do not assume 28 healthy accounts from the credential count.
+- Do not automatically allocate one key per workflow copy or one key per business.
+- First isolate network/egress by retesting the failed Customer State credential after the owner's VPN/network change.
+- Test the remaining dedicated role credentials individually (or in an error-tolerant isolated harness), then test the 14 numbered `grok n1`–`grok n14` keys one at a time with a small synthetic prompt.
+- Only keys with successful real inference should enter the available pool. Then measure rate limits, RPM/TPM, latency, error rates and model compatibility before assigning role capacity.
+- Keep the main workflow's 15 node assignments unchanged until the pool is measured and an explicit routing change is designed and regression-tested.
+
+## No changes
+
+No API secrets were read or stored in this inventory. No credential was edited, deleted, tested by rotation, or substituted. No n8n workflow was changed. Main `bale_crm 2` remains inactive.
