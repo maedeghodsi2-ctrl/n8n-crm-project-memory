@@ -1949,3 +1949,10 @@ Runtime decision refinement:
 6. Repeated completion -> unique(batch_id) prevents duplicate response result.
 7. Crash after batch freeze -> same batch/watermark can be reclaimed.
 8. Event after watermark -> pending for next batch only.
+
+
+## Worker crash/reclaim contract simulation — 2026-11-06
+
+- T-486: PASS_CONTRACT_SIMULATION 6/6, OPEN_RUNTIME.
+- Expired lease recovery retained the same frozen batch ID and watermark, incremented the fencing generation, rejected the stale worker, produced one response result, rejected duplicate completion, and left post-watermark events for a new batch.
+- In-memory deterministic test only; PostgreSQL atomicity and real n8n/Docker restart remain untested.
