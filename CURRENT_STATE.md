@@ -1,3 +1,15 @@
+## Latest live status — six-agent Groq fallback path passes (2026-11-06)
+
+- The user corrected the network issue. Current n8n authenticated model calls reach Groq.
+- Main `bale_crm 2` recent execution 4209 finished at Request Validator with an empty Current_User_Message and only ran the first classifier; it does not prove the six answer roles execute.
+- T-086 synthetic answer integration first ran with the dedicated answer-role credentials (4210) and stopped at Customer State on `organization_restricted`. Independent credential checks previously showed the six dedicated-role IDs restricted.
+- Reassigned only the inactive synthetic T-086 workflow's six role model nodes to six distinct credentials that had passed smoke checks. Execution 4211 reached Response Guard successfully: all six model nodes succeeded, answer generated, and Guard status=passed.
+- Verified mapping: Customer State → `Groq account`; CRM Questions → `task generator`; Product Evidence → `qrok product api`; Service Evidence → `qrok service api`; Response Strategy → `Groq CRM Dependency Check`; Response Writer → `Groq Resolution Agent`.
+- Execution 4211 usage: 7,859 prompt + 3,885 completion = 11,744 total tokens across six nodes. One mixed product/service synthetic run only.
+- Detailed evidence: `T086_FULL_CHAIN_GROQ_FALLBACK_TEST_2026-11-06.md`.
+- Attempted to apply the six proven assignments to main `bale_crm 2`, but the main update was blocked before application. Main remains unchanged: 70 nodes, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, inactive/unpublished. The successful credential mapping exists in T-086 only.
+- T-086 candidate remains inactive, 23 nodes, version `5a6e0da8-588e-4ad5-a4a1-bc39c9312817`. No live Sheets/CRM/Qdrant writes or external messages.
+
 ## Latest live status — Groq credentials after network correction (2026-11-05)
 
 - After the user corrected the local network, n8n authenticated model requests reached Groq. Smoke tests for all 28 distinct Groq credentials: **8 returned exact OK; 20 returned HTTP 400 `organization_restricted`**. No network 403 or 429 appeared in the post-correction runs.
