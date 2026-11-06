@@ -1,3 +1,14 @@
+## Latest continuation — PostgreSQL contract v1 and adapter inspection blocker (2026-11-06)
+
+- Added design-only PostgreSQL contract: CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md, commit 7839c01b7d355c60fa7c67830e0c7c86b5ca093e.
+- Contract defines separate application schema/database, durable inbox, conversation state, immutable response batches, response result per batch, unique provider idempotency, monotonic per-conversation sequence, atomic lease generation/fencing, heartbeat, reclaim and batch completion.
+- Atomic state transitions must be database functions or single atomic SQL statements; do not split BEGIN/COMMIT across multiple n8n Postgres nodes.
+- T-480/T-481 are now SPEC_READY / OPEN_IMPLEMENTATION; no database schema or Docker service has been deployed.
+- T-479 remains PARTIAL because exact Bale adapter fields (provider account, conversation/thread ID, message/event ID, ordering key) have not yet been read.
+- n8n MCP detail calls for inbound-workflow discovery timed out twice. Do not infer that the active workflow named aliagha is related to Bale CRM.
+- Main bale_crm 2 remains 70 nodes, inactive/unpublished, version 1d12204a-7cb0-4a86-8ef3-930f0eda24bc. No n8n workflow or Docker changes.
+- Architecture v1.1 remains: one inbound gateway, durable PostgreSQL inbox, dispatcher, watermark batch, fenced per-conversation lease, shared response core and lookup services; regular Docker mode first if measured capacity is sufficient; Queue Mode is optional scale-out.
+- Latest read-only concurrency results remain: 3-way true manual overlap passed in 4349/4353/4360; five other runs succeeded but maximum overlap two. Product/Service/CRM 8/8 in new suite; T-490 partial; T-491 fail for Business_ID isolation; T-492 fail for exact 5W30.
 ## Latest verified status — architecture v1.1 and coordinator contract simulation (2026-11-06)
 
 - Architecture refined to v1.1: one inbound gateway, durable PostgreSQL inbox, database-driven dispatcher, immutable sequence-watermarked batches, one fenced lease per conversation, shared response core, shared lookup/index services, and one idempotent response-result/outbox record per batch.
