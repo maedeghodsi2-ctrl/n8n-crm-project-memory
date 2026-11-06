@@ -1,3 +1,12 @@
+## Latest retest — Google Sheets restored, Groq still returning 403 — 2026-11-06
+
+- Execution 4402: dedicated `Customer State` GPT-OSS-20B credential still returned 403 / network-settings denial.
+- Execution 4404: actual inactive main was reached via synthetic caller. Google Sheets `Customer_State` read PASS (3.919s), `Business_Config_Master` read PASS (3.198s). Then main `Groq account` GPT-OSS-120B returned 403 twice; Request Validator failed.
+- Same network-settings 403 on two distinct Groq credential records and two model sizes. Network/VPN egress is the leading hypothesis, not proven as sole cause.
+- Five other dedicated smoke credentials and 14 numbered Groq keys remain untested. Do not call all keys down.
+- Main remains inactive, 70 nodes, unchanged; no sends or business-data writes occurred. Full details in `LIVE_CONNECTOR_GROQ_INGRESS_PROBE_2026-11-06.md`.
+- Next: change VPN/network route and retest the same main Groq credential; if it still fails, verify key authorization/revocation before broader pool tests.
+
 ## Groq credential inventory snapshot — 2026-11-06
 
 - Read-only inventory shows 28 accessible `groqApi` credentials: eight distinct credential labels are referenced by the 15 current main model nodes, six newer role-specific credentials exist in the separate smoke harness, and 14 numbered labels `grok n1`–`grok n14` are not referenced by the current main graph.
