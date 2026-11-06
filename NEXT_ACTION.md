@@ -1,3 +1,21 @@
+## Groq credential inventory snapshot — 2026-11-06
+
+- Read-only inventory shows 28 accessible `groqApi` credentials: eight distinct credential labels are referenced by the 15 current main model nodes, six newer role-specific credentials exist in the separate smoke harness, and 14 numbered labels `grok n1`–`grok n14` are not referenced by the current main graph.
+- Credential presence is not health verification. Only the first dedicated smoke branch (`Customer State`, GPT-OSS-20B) ran in execution 4399 and returned 403 / network-settings denial; the other five dedicated branches and all 14 numbered keys remain UNTESTED in this probe sequence.
+- Main's 15 model nodes remain GPT-OSS-120B. Do not rotate/replace or allocate numbered keys until real per-key inference, rate/latency and role-compatibility checks pass.
+- Inventory detail: `GROQ_CREDENTIAL_POOL_INVENTORY_2026-11-06.md`.
+
+## Immediate blockers before live model-path retest — 2026-11-06
+
+1. Owner changes VPN/network route after the actual 403 from the dedicated Customer State GPT-OSS-20B smoke call. On the next test pass, test Customer State again, then isolate each of the five other dedicated role credentials and later the 14 numbered keys. Do not treat the catalog's verified=false model listing as inference success.
+2. Owner reconnects the existing Google Sheets OAuth credential `Google Sheets account` in n8n. The full-path main run failed at the `Customer_State` read with `credential-invalid`; do not silently substitute `Google Sheets account 2`.
+3. After both are addressed, rerun the manual synthetic caller through inactive `bale_crm 2`; this is the first run that can verify actual main-path agent reachability.
+4. No active Production caller for `bale_crm 2` was identified in the 116-workflow inventory. Keep the intended Bale CRM inbound adapter as a separate inactive design/build gate; do not reuse `aliagha` (unrelated image/AI flow).
+5. Continue the fixed coordinator test register; final gate remains T-499.
+
+Detailed execution report: `LIVE_CONNECTOR_GROQ_INGRESS_PROBE_2026-11-06.md`.
+Groq pool inventory: `GROQ_CREDENTIAL_POOL_INVENTORY_2026-11-06.md`.
+
 ## Latest live connector and ingress check — 2026-11-06
 
 Detailed evidence: `LIVE_CONNECTOR_GROQ_INGRESS_PROBE_2026-11-06.md`.
