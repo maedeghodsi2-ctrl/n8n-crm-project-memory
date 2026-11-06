@@ -1,3 +1,11 @@
+## Latest continuation — crash/reclaim simulation added (2026-11-06)
+
+- Added PostgreSQL application contract specification (design only): CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md, commit 7839c01b7d355c60fa7c67830e0c7c86b5ca093e.
+- Additional T-486 contract simulation passed 6/6: expired lease recovers the same batch ID and watermark; generation increments; old worker is fenced; current worker commits one result; repeated completion cannot duplicate; post-watermark message remains for next batch. This was in-memory simulation, not a PostgreSQL or Docker crash test.
+- T-480/T-481 remain SPEC_READY / OPEN_IMPLEMENTATION. No application DB objects, Docker services or n8n workflow nodes have been created.
+- n8n MCP detail calls for the active inbound workflow timed out; actual Bale provider account, conversation/thread, message/event and ordering fields remain unknown. Do not infer active workflow aliagha is the Bale gateway.
+- Main bale_crm 2 remains 70 nodes, inactive/unpublished, version 1d12204a-7cb0-4a86-8ef3-930f0eda24bc. No workflow or Docker configuration changed.
+- T-486 is PASS_CONTRACT_SIMULATION / OPEN_RUNTIME; T-478 partial; T-479 partial; T-490 partial; T-491 fail for tenant isolation; T-492 fail for exact 5W30 search precision.
 ## Latest continuation — PostgreSQL contract v1 and adapter inspection blocker (2026-11-06)
 
 - Added design-only PostgreSQL contract: CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md, commit 7839c01b7d355c60fa7c67830e0c7c86b5ca093e.
