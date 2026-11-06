@@ -110,3 +110,43 @@ The selected service result did correctly match 5W30 / Peugeot 206 with availabi
 - Google Sheets quotas: https://developers.google.com/workspace/sheets/api/limits
 - Google Sheets concurrency troubleshooting: https://developers.google.com/workspace/sheets/api/troubleshoot-api-errors
 - Qdrant consistency guarantees: https://qdrant.tech/documentation/scaling/consistency-guarantees/
+
+
+---
+
+## Follow-up evidence — three-way and five-submission batch (2026-11-06)
+
+### Three simultaneous manual executions
+| Execution | Start UTC | End UTC | Result |
+|---|---|---|---|
+| 4349 | 11:42:15.479 | 11:42:37.993 | SUCCESS |
+| 4353 | 11:42:21.051 | 11:42:37.911 | SUCCESS |
+| 4360 | 11:42:26.993 | 11:42:41.314 | SUCCESS |
+
+The intervals overlap with a maximum concurrency of three. All Product Lookup, Service Lookup and CRM Lookup child executions succeeded.
+
+Per-run child times:
+| Execution | Product | Service | CRM |
+|---|---:|---:|---:|
+| 4349 | 4.852s | 5.771s | 11.394s |
+| 4353 | 3.775s | 3.192s | 9.707s |
+| 4360 | 4.226s | 4.959s | 5.062s |
+
+### Five submitted manual executions
+| Execution | Start UTC | End UTC | Result |
+|---|---|---|---|
+| 4367 | 11:44:42.757 | 11:44:58.144 | SUCCESS |
+| 4373 | 11:44:55.449 | 11:45:08.476 | SUCCESS |
+| 4378 | 11:45:02.963 | 11:45:18.144 | SUCCESS |
+| 4384 | 11:45:11.995 | 11:45:23.246 | SUCCESS |
+| 4390 | 11:45:17.803 | 11:45:30.243 | SUCCESS |
+
+All five completed, but timestamps show that the maximum overlap was two, not five. These are five successful submissions, not proof of five-way concurrency.
+
+### Read result and quality
+- Product Lookup returned the same two records in all eight runs: Product_ID 1005, Castrol 5W40 for Peugeot 206; Product_ID 1004, Castrol 10W40 for Peugeot 206. The requested exact grade was 5W30. T-492 remains FAIL.
+- Service Lookup returned Service_ID 2001: oil-change service for 5W30, availability موجود, duration 30 دقیقه.
+- CRM Lookup returned zero records for the deliberately nonexistent synthetic IDs, as expected.
+- All eight parent executions and all 24 lookup child calls succeeded in this new test set. CRM latency ranged 4.27–11.394s. Previous isolated DNS failures remain an unresolved reliability signal.
+
+No message sending, CRM/Sheets write, Qdrant upsert or production activation occurred. Harness remains inactive.
