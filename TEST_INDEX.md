@@ -1864,3 +1864,13 @@ Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access
 - The final test endpoint is **T-499**. No main activation, no message send, no Sheets/CRM/Qdrant write, and no Phase 2 work occurred in these probes.
 - Temp manual read harness: `OusnOnsv7jSUN4Oq`, 7 nodes, inactive. Retain until its evidence is indexed and cleanup is explicitly approved.
 
+
+
+## T-488/T-489/T-490 — repeated shared-lookup overlap probe (2026-11-06)
+
+- Detailed report: `CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md`.
+- 4276/4281/4287: three overlapping manual parent runs. Product 3/3 and Service 3/3 succeeded; CRM 1/3 succeeded and two CRM reads failed with a DNS resolution error. CRM child calls overlapped.
+- 4294: sequential control succeeded; CRM read 3.376s.
+- 4300/4305: two overlapping manual parent runs both succeeded; CRM reads overlapped and completed in ~10.1s and ~17.7s; Product/Service succeeded with variable latency.
+- Status: T-488 PARTIAL PASS (manual cross-execution overlap, production trigger untested); T-489 PARTIAL PASS (shared services reusable, branches inside a parent are sequential); T-490 PARTIAL/INVESTIGATE (CRM DNS errors and high latency; no 429/503 seen); T-492 FAIL (5W30 spec mismatch persists).
+
