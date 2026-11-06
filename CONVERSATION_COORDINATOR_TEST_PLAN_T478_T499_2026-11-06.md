@@ -446,3 +446,55 @@ Acceptance:
 - T-492: FAIL confirmed in all eight new runs. The 5W30 request returned 5W40 and 10W40 candidates in every run. The service lookup's 5W30 result, 30-minute duration and available status were correct.
 - T-478: PARTIAL — Docker self-hosting confirmed; exact runtime/Compose details still missing.
 - T-480–T-487 remain OPEN/BLOCKED because no durable inbox/coordinator/atomic lease is implemented yet.
+
+
+---
+
+## Contract simulation results and revised architecture gates — 2026-11-06
+
+### T-479 — Canonical event/conversation identity and ordering contract
+Status: PASS_CONTRACT_SIMULATION (11-case suite; adapter and PostgreSQL verification still open).
+Passed:
+- same provider message ID is unique only within tenant+channel+provider-account namespace;
+- same customer on two channels is isolated;
+- two conversations in one business are independent;
+- provider-native order key is used when available; DB receipt sequence is fallback;
+- duplicate event does not create a second pending record.
+
+The canonical key set and contract are in the design v1.1 section. A real adapter must verify which channel field provides Provider_Conversation_ID and Provider_Message_ID.
+
+### T-482 — Debounce/batch policy
+Status: PASS_CONTRACT_SIMULATION / OPEN_IMPLEMENTATION.
+- Contract-tested quiet window: 1.5s.
+- Contract-tested maximum wait: 4.0s from first pending event.
+- A batch freezes on watermark; messages arriving afterward remain pending.
+- These are candidate parameters only; live webhook timing and user-response feel must set final values.
+
+### T-483 — Four-message burst contract
+Status: PASS_CONTRACT_SIMULATION / OPEN_LIVE_ADAPTER.
+- Greeting + product/service price request + warranty follow-up + opening-hours question formed one ordered batch when all events arrived inside quiet/max-wait bounds.
+- If the first greeting batch freezes first, later business messages form a second batch; the greeting is not repeated.
+- Real provider delivery ordering and context lineage need live adapter tests.
+
+### Contract-only assertions
+11/11 deterministic assertions passed:
+1. duplicate message is not inserted a second time;
+2. four inbound messages become one ordered batch;
+3. post-watermark arrival remains in next batch;
+4. same-conversation second worker cannot claim;
+5. another conversation can be claimed simultaneously;
+6. stale worker completion is rejected after fencing token advances;
+7. same provider message ID is isolated by Business_ID;
+8. same participant ID on a different channel maps to a different conversation;
+9. max-wait forces a batch despite continuous incoming messages;
+10. provider sequence can restore ordering when events arrive out of order;
+11. unique batch id allows only one response intent.
+
+### Runtime design revision
+- Queue Mode is not mandatory for the first coordinator implementation.
+- Keep regular Docker mode if measured production concurrency/resource tests pass; configure a deliberate production concurrency cap.
+- Use Queue Mode + Redis + persistent DB + worker pool as horizontal scale-out only when required.
+- Durable PostgreSQL inbox/lease remains mandatory in either n8n mode; Redis queue is not the app's source of truth.
+- In Queue Mode, confirm non-SQLite DB and binary storage compatibility. Filesystem binary mode is not supported there.
+
+No n8n workflow or Docker configuration was changed for the contract simulation. T-480/T-481 remain OPEN because no durable inbox or atomic PostgreSQL lease has been implemented.
