@@ -1,3 +1,33 @@
+## Current continuation — architecture first, then implementation gates (2026-11-06)
+
+The user explicitly wants the structural design settled before adding nodes or changing Docker. Architecture v1.0 is now the selected baseline in CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md:
+
+- One inbound gateway/normalizer per channel integration, resolving Business_ID from trusted channel configuration.
+- Durable PostgreSQL application inbox, unique provider-event idempotency, monotonic per-conversation sequence, debounce/batch state, atomic lease + fencing token, response batch and outbox.
+- Conversation key is Business_ID + Channel + Provider_Conversation_ID (canonical customer ID only as fallback); CRM customer key is Business_ID + Customer_ID. Do not lock by bare Customer_ID.
+- One shared Response Core and many worker executions. n8n Queue Mode (Main + Redis + PostgreSQL + initially one Worker) is the target only after Docker runtime compatibility is verified.
+- Workers share Product/Service/CRM Lookup, Product Indexer, Sheets and Qdrant. Never clone lookup/indexer services just for throughput. Workflow copies are a later exception for per-business credential/customization isolation, not the default scaling method.
+- Before multi-business shared Qdrant/sheets, fix Business_ID point namespace/payload/search filters and CRM user+business filters. T-491 confirmed FAIL from source inspection.
+- 6 current logical answer roles remain the initial baseline; 10 is not a target count. Instrument all calls, then reduce/expand roles only with measured quality/latency/token benefit.
+
+### New test evidence
+- 4349/4353/4360: 3/3 genuinely overlapping manual executions passed, including Product/Service/CRM child reads.
+- 4367/4373/4378/4384/4390: all five submissions passed, but intervals show only two-way maximum overlap; not a 5-way concurrency pass.
+- Product/Service/CRM each 8/8 successful over the eight new runs. CRM still has previous DNS failures in earlier burst tests and latency 4.27–11.394s in the new batch; T-490 remains PARTIAL.
+- Product 5W30 exact-grade regression failed again 8/8: retrieved 5W40 and 10W40. T-492 remains FAIL.
+- Main readback: 70 nodes, inactive/unpublished, version 1d12204a-7cb0-4a86-8ef3-930f0eda24bc, 15 model nodes using eight credential IDs. No main changes in this continuation.
+- The 7-node synthetic harness remains inactive. No live sends or writes.
+
+### Immediate next sequence
+1. Finish the structural review of tenant scoping, conversation key, batch boundary/late arrivals, and outbox; no Docker or n8n edits yet.
+2. T-478: once structure is frozen, inspect sanitized Docker Compose and host resources to confirm current DB (Postgres vs SQLite), Redis, n8n version, worker config, binary storage and CPU/RAM. The n8n MCP credential list has no Postgres/Redis credentials, but this does not prove those host services are absent.
+3. T-479: freeze canonical event/conversation/customer keys and ordering contract.
+4. T-480/T-481: implement durable inbox and atomic lease/fencing in an isolated candidate/runtime DB; never use Google Sheets or a read-then-insert Data Table pattern as distributed lock.
+5. T-482–T-488: implement and test debounce, multi-message batches, late arrivals, duplicate events, crash recovery and safe worker concurrency.
+6. T-489–T-495: shared services, Sheets/Qdrant tenancy, product precision, model routing/telemetry and bounded failure handling.
+7. T-496–T-499: compare worker pool vs copies; load ramp 1/2/5/10/25/50; soak/restart; final Phase 1 regression.
+8. Main remains inactive until explicit release approval.
+
 ## Docker runtime confirmed — next action T-478 (2026-11-06)
 
 The owner confirmed self-hosted n8n on Docker. The exact Compose/Run layout and runtime settings are not readable through the current n8n connector.
