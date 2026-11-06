@@ -320,3 +320,15 @@ Phase 1 is complete only when:
 - 429/timeouts/partial failures are handled without duplicate or unsupported replies.
 - Actual main Writer and Guard enforce response-visibility and Opt_Out policies.
 - T-499 is the final test gate. Main remains inactive until explicit production approval.
+
+
+## 2026-11-06 — repeated conversation concurrency / CRM read probe
+
+- Detailed ledger: `CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md`; authoritative numbered tests remain T-478 through T-499, final test T-499.
+- Additional three-parent overlap run 4276/4281/4287: Product 3/3 and Service 3/3 succeeded; CRM 1/3 succeeded and 2/3 failed with DNS errors in Google Sheets Load CRM Records. CRM child executions overlapped.
+- Sequential control 4294 succeeded across Product/Service/CRM; CRM 3.376s.
+- Additional two-parent overlap 4300/4305: both parents succeeded; CRM child executions overlapped and succeeded but took ~10.1s and ~17.7s. Product/Service also succeeded with variable latency.
+- No HTTP 429/503 observed. The DNS errors are not proof of a Sheets quota limit; isolate DNS/network and API quota separately.
+- T-488 remains PARTIAL PASS (manual only; production-trigger mode unknown). T-489 remains PARTIAL PASS (shared services work; serial branch order within one execution). T-490 remains PARTIAL / INVESTIGATE (CRM read intermittent DNS failures and highly variable latency; Business_Config_Master and Customer_State concurrency not tested). T-492 remains FAIL (exact 5W30 match not retrieved).
+- Do not duplicate shared Product Lookup, Service Lookup or Product Indexer based on these tests. Resolve CRM read stability and the runtime/queue topology before scaling further.
+
