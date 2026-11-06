@@ -4727,3 +4727,12 @@ Product Indexer review:
 - Created `CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md`; updated architecture design, T-478–T-499 test plan, master roadmap, NEXT_ACTION and TEST_INDEX.
 - Next: T-478 still requires actual n8n hosting/runtime discovery. T-490 must isolate CRM DNS failures and measure Business_Config_Master/Customer_State/CRM_Final read behavior. T-492 must fix exact product-spec retrieval before burst acceptance. Keep full cloning and production activation deferred.
 
+
+## 2026-11-06 — Docker hosting confirmed
+
+- User confirmed n8n runs self-hosted on Docker. T-478 is now PARTIAL: hosting mode is known; exact Compose/Run layout and runtime settings still need inspection.
+- Current n8n connector can inspect workflows/executions and credential metadata, but cannot inspect the user's Docker host or environment variables.
+- Reviewed current official n8n Queue Mode requirements: one main instance, Redis execution broker, shared database, worker processes; distributed queue setup should use PostgreSQL rather than SQLite. Main/workers must use same n8n version and shared encryption key. Worker concurrency defaults to 10 and must be tuned after checking DB connection pool, host resources and provider capacity.
+- Queue Mode handles global n8n execution scheduling; a separate application inbox/idempotency/lease remains necessary for one active worker per conversation and correct message order.
+- Recommended discovery is read-only: inspect service names, image tags, commands, mounts, database/Redis presence, execution mode, worker count/concurrency, production concurrency limit, binary storage and CPU/RAM. Do not disclose credentials, passwords, tokens or encryption-key values.
+- Updated T-478 in CONVERSATION_COORDINATOR_TEST_PLAN_T478_T499_2026-11-06.md, the Docker architecture section in CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md, and NEXT_ACTION/TEST_INDEX. No Docker or n8n production configuration was changed.
