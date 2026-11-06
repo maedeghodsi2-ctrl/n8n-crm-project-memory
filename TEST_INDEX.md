@@ -1843,3 +1843,24 @@ Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access
 - Main execution 4209 had empty Current_User_Message and only ran the first classifier; exclude it as a full-path test.
 - No live business-system writes or outbound messages.
 
+
+
+## T-478–T-499 — Conversation coordinator and scaling probes (2026-11-06)
+
+- Architecture and shared-service/worker decision: `CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md`.
+- Fixed, numbered test program with exact end at T-499: `CONVERSATION_COORDINATOR_TEST_PLAN_T478_T499_2026-11-06.md`.
+- Execution 4252: a single manual parent execution called Product Lookup, Service Lookup and CRM Lookup. All three succeeded. Child timestamps prove the branches ran sequentially inside that parent (not parallel). Product result returned Castrol 5W40 and 10W40 for a 5W30 query; Service returned 5W30 service 2001; CRM returned 0 rows for the synthetic nonexistent ID. T-489 partial; T-492 fail.
+- Executions 4258, 4264, 4270: three separate manual parent executions with distinct synthetic conversation IDs; all three succeeded with overlapping execution intervals:
+  - 4258: 05:12:47.966Z–05:12:54.856Z
+  - 4264: 05:12:53.739Z–05:13:00.192Z
+  - 4270: 05:12:57.994Z–05:13:04.694Z
+- Child execution IDs across the three parent runs: Product 4259/4265/4271, Service 4261/4267/4273, CRM 4263/4269/4275; all success. Product Indexer webhook executions 4260/4262/4266/4268/4272/4274 all success. Child execution timestamps overlap across different parents, proving shared read services accepted overlapping manual-run requests at this small scale.
+- T-488 partial pass only. These were manual executions, not production webhook/trigger executions; actual n8n runtime/hosting plan, production concurrency and queue/worker topology remain unknown until T-478.
+- T-490 partial: Sheets CRM read returned expected zero rows for synthetic ID; no quota load test or Business_Config_Master cache test.
+- T-491 open: Qdrant concurrent write ordering and multi-business tenant isolation not verified. Current Product Indexer lacks Business_ID in payload/search filters and uses raw Product_ID/Service_ID point IDs.
+- T-492 fail: 5W30 search returned records 5W40 and 10W40, so exact spec matching/relevance must be fixed before scale acceptance.
+- T-493 partial: 15 model nodes use eight tested credential IDs; no dynamic account scheduler. T-494 instrumentation open.
+- Status rollup: T-478 BLOCKED/UNKNOWN; T-479 PASS for design only; T-480–T-487 OPEN; T-488 PARTIAL; T-489 PARTIAL; T-490 PARTIAL; T-491 OPEN; T-492 FAIL; T-493 PARTIAL; T-494–T-499 OPEN.
+- The final test endpoint is **T-499**. No main activation, no message send, no Sheets/CRM/Qdrant write, and no Phase 2 work occurred in these probes.
+- Temp manual read harness: `OusnOnsv7jSUN4Oq`, 7 nodes, inactive. Retain until its evidence is indexed and cleanup is explicitly approved.
+
