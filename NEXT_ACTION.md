@@ -6,6 +6,18 @@ Authoritative current design:
 - Master roadmap: `TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md`
 
 ### Current evidence
+
+- Main `bale_crm 2` remains 70 nodes, inactive/unpublished, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; its 15 Groq model nodes use eight tested credentials.
+- T-086 full six-role synthetic response chain 4211 passed through Response Guard.
+- Shared retrieval harness `OusnOnsv7jSUN4Oq` is 7 nodes, inactive, version `55b89cc7-d101-4356-97d8-50438060163d`; all tests use synthetic IDs and read-only Qdrant/Google Sheets operations.
+- Execution 4252 showed Product → Service → CRM branches are sequential inside one parent execution.
+- Manual cross-execution tests 4258/4264/4270 and 4300/4305 overlapped; all those parents completed successfully.
+- New 3-parent burst 4276/4281/4287: Product 3/3 and Service 3/3 success, but CRM 1/3 success and 2/3 failed at Google Sheets Load CRM Records with a DNS resolution error. The CRM child calls overlapped in time.
+- Sequential control 4294 succeeded (CRM 3.376s). Two-parent overlap 4300/4305 also succeeded but CRM reads took approximately 10.1s and 17.7s. No 429/503 was observed; don't assume a Sheets quota cause from a DNS error.
+- Product query issue remains: Castrol 5W30 / Peugeot 206 request returned 5W40 and 10W40 records. T-492 remains FAIL.
+- Shared sub-workflows stay shared; no duplicate Product Indexer or separate Qdrant copy is justified. Same-parent branches execute sequentially; different parent executions overlap.
+- Detailed new evidence: `CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md`.
+
 - Main `bale_crm 2` remains 70 nodes, inactive/unpublished, latest verified draft `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`. Its 15 Groq model nodes use eight distinct tested credentials.
 - T-086 full six-role synthetic response chain 4211 passed through Response Guard.
 - Model benchmark 4214 completed three test cases across GPT-OSS-20B, GPT-OSS-120B and Qwen 3.8 27B. Keep GPT-OSS-120B as main baseline; smaller models are not yet role-approved.
