@@ -98,6 +98,14 @@ Do not add History Resolver, Cross-Domain Evidence Composer, or separate price/s
 - Retested spare `grok n1` using Qwen 3.8 27B (execution 4215); it still returned `organization_restricted`. The TEMP smoke test workflow was restored to its 14-node inactive baseline, final version `56a8f752-8620-4d10-b12b-91656c2a1574`.
 - The previous 14-key batch attempt was blocked before request dispatch. Do not count that as a new result; only existing individual execution outcomes are evidence.
 
+
+## 2026-11-06 — Qwen Product Evidence full-chain experiment (not accepted)
+
+- T-086 was temporarily changed so only Product Evidence used `qwen/qwen3.8-27b`; the other five answer roles remained GPT-OSS-120B.
+- Execution 4216 reached Response Guard and completed with Guard status passed, but the final planning/writer context did not retain the requested product evidence; the answer marked both product inventory items as unverified and answered only the selected service. Therefore this run is **not** accepted as a Product Evidence role pass, despite the model request returning a response.
+- Keep GPT-OSS-120B on Product Evidence and Service Evidence in main until a corrected test proves both requested product records flow through the Qwen branch and remain source-backed at Guard.
+- n8n version history records a restore event `d6d7ba1b-8519-4c8f-8c99-c5a8afb98400` restoring the T-086 six-agent fallback credential assignment from baseline `5a6e0da8-588e-4ad5-a4a1-bc39c9312817`. Main `bale_crm 2` was not changed by this experiment.
+
 ## Remaining execution boundary
 
 - The actual main subworkflow cannot be executed by MCP while inactive; manual caller execution 4212 returned `Workflow is not active and cannot be executed.`
