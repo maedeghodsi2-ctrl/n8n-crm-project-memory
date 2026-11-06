@@ -1915,3 +1915,17 @@ Evidence refs:
 - Concurrency report: CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md (executions 4349, 4353, 4360, 4367, 4373, 4378, 4384, 4390).
 - Design decision v1.0: CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md.
 - Test finish line remains T-499; no new test numbers added.
+
+
+## Conversation coordinator contract simulation — 2026-11-06
+
+- T-479: PASS_CONTRACT_SIMULATION — 11/11 assertions for identity, idempotency, tenant/channel key separation, provider order key, and duplicate receipt. PostgreSQL and live provider adapter gates remain open.
+- T-482: PASS_CONTRACT_SIMULATION / OPEN_IMPLEMENTATION — candidate quiet window 1.5s, max wait 4s; final parameters require real provider timing tests.
+- T-483: PASS_CONTRACT_SIMULATION / OPEN_LIVE_ADAPTER — four-message burst groups into one immutable ordered batch when it falls within the debounce window; a message after batch freeze moves to the next batch.
+- Simulation cases also cover one lease per conversation, independent conversation parallelism, fencing against stale workers and unique response-intent per batch.
+- Important distinction: this is deterministic logic simulation only; it does not prove PostgreSQL transaction behavior, n8n Production-trigger concurrency, the channel adapter's sequence semantics or Docker capacity.
+
+Runtime decision refinement:
+- Regular Docker mode is acceptable for the initial coordinator if measured production concurrency meets target and a deliberate production concurrency cap is configured.
+- Queue Mode + Redis + persistent DB + workers is the horizontal scale-out path, not a mandatory prerequisite.
+- Durable inbox/lease database is required in either mode. T-480/T-481 remain OPEN.
