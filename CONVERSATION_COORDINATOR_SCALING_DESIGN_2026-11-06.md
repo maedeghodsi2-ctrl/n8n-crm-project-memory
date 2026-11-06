@@ -308,3 +308,84 @@ n8n Queue Mode controls **workflow execution scheduling across the instance**. I
 - n8n version, database type/version, Redis version/presence, worker count, `EXECUTIONS_MODE`, `N8N_CONCURRENCY_PRODUCTION_LIMIT`, worker `--concurrency`, and host CPU/RAM.
 - Whether any workflow uses binary-data filesystem storage.
 - No values of passwords, API keys, encryption keys or OAuth secrets should be shared.
+
+
+---
+
+## Architecture decision v1.0 — structural freeze before implementation (2026-11-06)
+
+The user confirmed self-hosted n8n on Docker and explicitly requested that the architecture be finalized before implementation. The following is the selected target structure; Docker-specific implementation is gated on sanitized Compose/runtime inspection.
+
+### A. Final topology
+
+1. **Inbound Gateway / Normalizer** — one logical entry path per channel integration; resolve the tenant from trusted channel configuration, normalize the event and persist it before acknowledging the provider.
+2. **Durable Conversation Inbox** — PostgreSQL-backed application tables, not Google Sheets or an in-memory n8n execution. A unique key prevents duplicate provider events.
+3. **Conversation Coordinator / Dispatcher** — debounce, sequence, batch, claim and recover events. It serializes one conversation while permitting independent conversations to run concurrently.
+4. **Worker Pool** — initially one worker after runtime verification, then scale replicas/concurrency from measured CPU/RAM/DB/provider limits. All workers run the same reusable Response Core; they do not need copied workflow graphs to scale.
+5. **Shared Response Core** — the current response logic, invoked once per frozen message batch. Keep six current logical roles as the baseline; number of model calls/agents is not fixed and should be reduced or expanded only after T-494 role-level token/latency and quality evidence.
+6. **Shared read services** — shared Product Lookup, Service Lookup, CRM Lookup, Product Indexer, Google Sheets and Qdrant services. All calls must carry a trusted tenant context.
+7. **Outbox / delivery boundary** — response result is persisted by batch id before any future sender dispatch; sender remains outside current no-live-send test scope.
+
+### B. Identity and ordering contract (corrected)
+
+Keep customer identity separate from conversation identity:
+- tenant_key = Business_ID
+- conversation_key = Business_ID + Channel + Provider_Conversation_ID (use a canonical participant/customer ID only as a fallback when the provider has no conversation identifier)
+- customer_key = Business_ID + canonical Customer_ID
+- message_idempotency_key = Business_ID + Channel + Provider_Message_ID
+- batch_key = conversation_key + first_received_sequence + last_received_sequence
+
+The gateway, not user-authored message text, resolves Business_ID. The database assigns a monotonic per-conversation Received_Sequence atomically. Provider timestamps are stored for evidence but do not replace the database sequence when ordering is ambiguous.
+
+### C. Required application tables
+
+Use a dedicated application database/schema on PostgreSQL (separate from n8n's internal tables; it may share the same PostgreSQL server if already present):
+- inbound_messages: one row per provider message, unique idempotency key, raw/reference payload, receipt time, sequence, status, attempt count, batch id.
+- conversation_state: last sequence, last processed sequence, debounce timestamps, active batch, lease token/fencing version and lease expiry.
+- response_batches: immutable sequence range and processing status for each frozen batch.
+- outbox: one response intent per batch with unique batch id, provider attempt state and delivery receipt/reconciliation fields.
+
+Use PostgreSQL transactions/unique constraints and conditional updates (or FOR UPDATE SKIP LOCKED) for atomic claims. A lease includes a monotonically increasing fencing token; stale workers cannot commit a result after losing their lease. A new event received during processing remains pending for the next batch, unless a pre-send check safely extends the current batch before its outbox record is committed.
+
+### D. n8n runtime scaling
+
+Target Queue Mode for production scale only after T-478 confirms the runtime is compatible:
+- one n8n main/webhook instance;
+- Redis as n8n's execution queue broker;
+- PostgreSQL as n8n's persistent execution database;
+- initially one worker, then add worker replicas/concurrency gradually;
+- same n8n version and same N8N_ENCRYPTION_KEY across main, webhook processors and workers;
+- if binary data is used, select a Queue Mode-compatible shared storage mode; filesystem binary mode is not supported for Queue Mode.
+
+Queue Mode distributes n8n executions; it does NOT provide customer-message deduplication, per-conversation FIFO, debounce or conversation locks. Those belong to the application inbox/coordinator above. Manual and sub-workflow tests do not prove Production-trigger concurrency, so T-497/T-498 remain mandatory.
+
+### E. Workflow-copy policy
+
+- Do not clone the full workflow to increase same-business throughput. Scale shared worker executions first.
+- Do not clone Product Indexer, Product Lookup, Service Lookup or CRM Lookup merely to add workers.
+- A per-business wrapper/configuration or fixed-credential variant may be justified only for a true tenant isolation/credential/customization requirement, not as the default concurrency strategy.
+- Any worker copy, if T-496 later justifies it, must share the same inbox, lease, batches, outbox, customer identity, Business_ID-scoped retrieval services and version/rollback policy.
+
+### F. Shared data isolation gate
+
+Current source inspection found:
+- Product Indexer builds point IDs from raw Product_ID / Service_ID and its Qdrant payload metadata has no Business_ID.
+- Product and Service search filter builders do not add a Business_ID condition.
+- Product Lookup / Service Lookup pass query, filters, user_id and lookup_type, but drop tenant identity if it is supplied separately.
+- CRM Lookup's Google Sheets read filter is User_ID only and does not combine Business_ID.
+
+Therefore T-491 is a confirmed FAIL for multi-business shared-collection isolation, until Business_ID is included in index payload, point ID namespace and every search filter, or separate per-tenant collections/sources are used. CRM Lookup must likewise scope by Business_ID when multiple tenants share a sheet. Same-business worker scaling does not require separate copies of the lookup services.
+
+### G. Current evidence and unresolved gates
+
+- Main bale_crm 2: live readback is 70 nodes, inactive/unpublished, version 1d12204a-7cb0-4a86-8ef3-930f0eda24bc, executionOrder=v1; 15 Groq model nodes use eight credential IDs (all currently configured as GPT-OSS-120B).
+- The current read-only harness completed another 3-way overlapping manual batch: 4349, 4353, 4360 — 3/3 parent executions and all Product/Service/CRM child calls succeeded.
+- Five additional harness executions 4367, 4373, 4378, 4384, 4390 all succeeded, but their start/end intervals show a maximum overlap of two, not five. Do not mark five-way concurrency as passed.
+- Across the eight new harness runs, Product/Service/CRM lookups were 8/8 successful. CRM latency ranged 4.27–11.394 seconds. A previous 3-parent burst still had two CRM DNS failures; T-490 remains PARTIAL.
+- All eight product results repeated the precision failure: requested Castrol 5W30 / Peugeot 206, returned 5W40 Product_ID 1005 and 10W40 Product_ID 1004. T-492 remains FAIL. Service result 2001 correctly returned 5W30, available, duration 30 minutes.
+- The 7-node harness OusnOnsv7jSUN4Oq remains inactive and unchanged. Main and all production flows remain inactive or unchanged in this phase.
+- Docker confirmed, but exact Compose, n8n version, Postgres/SQLite, Redis, worker count, host CPU/RAM and binary storage mode are not visible through the current MCP connector. No Docker or n8n configuration has been changed.
+
+### H. Design freeze criteria
+
+This v1.0 topology is the chosen structural baseline. Do not start implementation or workflow duplication until T-478 captures the actual Docker runtime and T-479 locks the canonical identity contract. T-480/T-481 then implement durable inbox + atomic conversation leases. Only after those pass should T-482–T-488 implement and test batching, ordering, recovery and safe worker concurrency.
