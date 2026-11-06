@@ -1929,3 +1929,23 @@ Runtime decision refinement:
 - Regular Docker mode is acceptable for the initial coordinator if measured production concurrency meets target and a deliberate production concurrency cap is configured.
 - Queue Mode + Redis + persistent DB + workers is the horizontal scale-out path, not a mandatory prerequisite.
 - Durable inbox/lease database is required in either mode. T-480/T-481 remain OPEN.
+
+
+## PostgreSQL contract and implementation readiness — 2026-11-06
+
+- T-478: PARTIAL/BLOCKED — Docker confirmed; Compose, n8n version, DB engine/version, Redis, binary mode and host resources missing. Active inbound provider workflow/payload inspection timed out through MCP.
+- T-479: PARTIAL — generic identity/idempotency/order contract and 11/11 deterministic simulation passed; Bale adapter field mapping not verified.
+- T-480: SPEC_READY / OPEN_IMPLEMENTATION — durable PostgreSQL Inbox contract documented in CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md; no DB objects created.
+- T-481: SPEC_READY / OPEN_IMPLEMENTATION — atomic lease/fencing transaction contract documented; no DB objects created or concurrent SQL test executed.
+- T-482/T-483: contract simulation PASS; live channel debounce tests open.
+- No Docker, n8n, Google Sheets, CRM or Qdrant changes were performed.
+
+## PostgreSQL atomicity acceptance checklist
+1. Two concurrent identical provider events -> one inbox event.
+2. Two different provider events in the same conversation -> unique strictly increasing sequence.
+3. Two dispatchers -> at most one active lease per conversation.
+4. Distinct conversations -> independently claimable.
+5. Reclaimed lease -> generation increments and stale worker completion rejected.
+6. Repeated completion -> unique(batch_id) prevents duplicate response result.
+7. Crash after batch freeze -> same batch/watermark can be reclaimed.
+8. Event after watermark -> pending for next batch only.
