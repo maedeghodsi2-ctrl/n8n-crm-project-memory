@@ -1,3 +1,23 @@
+## Docker runtime confirmed — next action T-478 (2026-11-06)
+
+The owner confirmed self-hosted n8n on Docker. The exact Compose/Run layout and runtime settings are not readable through the current n8n connector.
+
+Before any Docker changes, inspect:
+- service names, n8n image/tag/version and commands
+- PostgreSQL vs SQLite, database version and persistent volumes
+- Redis presence/version and queue configuration
+- main/worker execution mode, worker count and concurrency
+- production concurrency setting
+- binary storage mode
+- host CPU/RAM and database connection pool
+
+Expected target, only if compatible with the current installation: one n8n main, Redis, PostgreSQL and initially one worker. Main and workers must use the same n8n version and encryption key. Queue Mode schedules n8n executions; it does not replace the separate application inbox, message deduplication, FIFO batching and per-conversation lease.
+
+Required next evidence: sanitized Docker Compose/Run configuration and service list. Remove credential values, passwords, tokens and encryption-key values; retain service names, image tags, commands, volume names and environment variable names.
+
+No Docker configuration has been changed.
+---
+
 ## CURRENT NEXT ACTION — T-478 discover the n8n runtime before implementing the conversation coordinator
 
 Authoritative current design:
