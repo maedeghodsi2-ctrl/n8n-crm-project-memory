@@ -1956,3 +1956,20 @@ Runtime decision refinement:
 - T-486: PASS_CONTRACT_SIMULATION 6/6, OPEN_RUNTIME.
 - Expired lease recovery retained the same frozen batch ID and watermark, incremented the fencing generation, rejected the stale worker, produced one response result, rejected duplicate completion, and left post-watermark events for a new batch.
 - In-memory deterministic test only; PostgreSQL atomicity and real n8n/Docker restart remain untested.
+
+
+## Latest live connector and ingress check — 2026-11-06
+
+Detailed evidence: `LIVE_CONNECTOR_GROQ_INGRESS_PROBE_2026-11-06.md`.
+
+- Execution 4397 (inactive synthetic caller) successfully invoked the actual inactive `bale_crm 2` as child Execution 4398. Main passed trigger, business identification and customer-input preparation, then failed at `Load Customer State`: the bound Google Sheets OAuth credential `Google Sheets account` needs reconnection. n8n identifies this as credential-invalid / refresh-token or account-access failure, not a Google Sheets quota/DNS failure. No Groq or lookup node was reached.
+- Execution 4399 (inactive independent Groq smoke test) failed on its first branch only: `Customer State`, `openai/gpt-oss-20b`, returned HTTP 403 / Forbidden with `Access denied. Please check your network settings.` Only this first credential was tested; the other five branches did not run because the harness stops on first failure. Model-catalog discovery has `verified=false` and is not counted as inference proof.
+- Full inventory: 116 workflows, two active. `aliagha` has a Bale webhook but does not call `bale_crm 2`; it is a separate image/AI workflow. `Product Indexer` is a separate search/index workflow and does not call the main response workflow. No active Production caller for `bale_crm 2` was identified.
+- T-478 remains PARTIAL/BLOCKED (Docker confirmed; Compose/runtime facts and actual CRM inbound adapter missing).
+- T-479 remains PARTIAL (generic identity contract exists; live provider field mapping remains open).
+- T-489 remains PARTIAL PASS based only on the separate read harness; full-path 4398 did not reach lookups.
+- T-490 is additionally BLOCKED_AUTH in the full-path test until the existing `Google Sheets account` OAuth credential is reconnected; do not silently substitute `Google Sheets account 2`.
+- T-493 remains PARTIAL with one observed 403/network-access failure for the dedicated Customer State credential; five smoke branches were not executed. The result is not sufficient to label all Groq keys down.
+- The user was notified to change the VPN/network route before further Groq tests. After that, rerun Customer State and the five remaining role keys independently.
+- Main `bale_crm 2` remains inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; no workflow configuration or business data was changed. Finish line remains T-499.
+
