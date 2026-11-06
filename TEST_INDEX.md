@@ -1874,3 +1874,13 @@ Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access
 - 4300/4305: two overlapping manual parent runs both succeeded; CRM reads overlapped and completed in ~10.1s and ~17.7s; Product/Service succeeded with variable latency.
 - Status: T-488 PARTIAL PASS (manual cross-execution overlap, production trigger untested); T-489 PARTIAL PASS (shared services reusable, branches inside a parent are sequential); T-490 PARTIAL/INVESTIGATE (CRM DNS errors and high latency; no 429/503 seen); T-492 FAIL (5W30 spec mismatch persists).
 
+
+
+## T-478 — Docker hosting confirmed; host runtime details pending (2026-11-06)
+
+- Owner confirmed self-hosted n8n on Docker.
+- T-478 status: PARTIAL. Hosting classification is known; Compose/Run layout, image/version, database type, Redis, execution mode, worker count/concurrency, production concurrency cap, binary storage, CPU/RAM and DB connection pool remain unverified.
+- Target after inspection, if compatible: one main + Redis + PostgreSQL + initially one worker, same n8n version and encryption key.
+- n8n's Queue Mode is separate from the app-level conversation inbox/idempotency/lease.
+- Required next evidence: sanitized Compose/Run definition and Docker service list with all credential values, passwords, tokens and encryption-key values redacted.
+
