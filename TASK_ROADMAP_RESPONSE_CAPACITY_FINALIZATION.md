@@ -265,10 +265,50 @@ Acceptance:
 - Temporary smoke workflow restored to original 14-node baseline and verified inactive; final restored version `ffa3d0b8-d6d5-4d4e-acbe-3a5ae93f70e2`. Main `bale_crm 2` remains unchanged at 70 nodes, inactive, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`. No customer data, production workflow, sender, Sheet, CRM or Qdrant was touched.
 - T-465 next: reconcile account identity and Limits-page evidence for all credentials; resolve the 20 organization-restricted credentials before assigning them. T-466/T-467 remain instrumentation and full-estate load profiling.
 
+## 2026-11-06 — Conversation coordinator and scale test program (T-478–T-499)
+
+Design and fixed endpoint:
+- Architecture: `CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md`.
+- Full test register with acceptance criteria and explicit finish line at T-499: `CONVERSATION_COORDINATOR_TEST_PLAN_T478_T499_2026-11-06.md`.
+- T-499 is the planned final test. Do not add more test numbers unless a failed test requires a narrowly scoped regression.
+
+Current architecture decision:
+- Do not duplicate the full parent workflow as the initial scaling strategy.
+- Use one inbound gateway + durable per-message inbox/idempotency + conversation coordinator + per-conversation atomic lease/fencing token + multiple independent worker executions.
+- Different conversations may run concurrently; messages belonging to one conversation must be ordered and serialized into bounded batches.
+- Reuse shared Product Lookup, Service Lookup, CRM Lookup, Product Indexer and Qdrant read services for same-business worker copies. Do not copy the Indexer/lookup services to scale same-business worker capacity.
+- A separate clone per worker is only a fallback after T-496 proves it beats shared worker executions and every clone shares the same inbox/lease store.
+- Multi-business use of shared Qdrant collections is not yet safe: current Product Indexer payload/search path has no Business_ID filter and point IDs are raw Product_ID/Service_ID. Tenant isolation must be implemented and tested before another business shares those collections.
+- Google Sheets is a shared read source, not an inbox/lock service. Business_Config_Master is read without a row filter at the Google Sheets node and later filtered in Code; Customer_State is read per customer; CRM_Final is read only through CRM Lookup. Cache business config by Business_ID/version and avoid repeated reads per message batch.
+- Main remains inactive/unpublished. No main activation, live messages, sender call, Sheet write, CRM write or Qdrant upsert occurred in the new probes. Phase 2 remains out of scope.
+
+Verified tests and observations:
+- Execution 4252 (one manual parent run): Product Lookup, Service Lookup and CRM Lookup all succeeded; timestamps show these child calls ran sequentially within the one parent execution, not in parallel.
+- Product query for Castrol 5W30 / Peugeot 206 returned two Castrol rows with grades 5W40 and 10W40. This is a precision failure; do not claim an exact 5W30 match. Track under T-492 and fix before scale acceptance.
+- Service query returned Service_ID 2001, 5W30 oil change, availability موجود, duration 30 minutes and price 250,000.
+- CRM query against a deliberately synthetic non-existent ID returned zero rows, as expected.
+- Executions 4258, 4264 and 4270 were separate manual executions with unique synthetic IDs. Their intervals overlap and all three succeeded. Child Product/Service/CRM executions also overlap across the three parents and all succeeded.
+- This proves preliminary overlap of independent manual executions at three conversations only. It does not prove production-trigger concurrency capacity; n8n production concurrency differs from manual and sub-workflow execution behavior.
+- Initial read latency was variable; CRM lookup took 7.885s in execution 4252 and ~2.7–3.0s in later overlapping runs. These samples are not a statistically valid latency baseline.
+- The temporary 7-node harness `OusnOnsv7jSUN4Oq` is a manual-only, inactive synthetic read test; it is not a production coordinator.
+
+Test statuses:
+- T-478 BLOCKED/UNKNOWN — actual n8n hosting plan/runtime mode, version, DB/Redis, worker count and production concurrency cap are not exposed by current MCP reads. Must discover before choosing queue/worker topology.
+- T-479 PASS for design contract — canonical conversation key and event idempotency key are specified. Implementation pending.
+- T-480–T-487 OPEN — durable inbox, atomic lease/fencing, debounce, same-conversation sequencing, idempotency/replay, late-message handling, recovery and same-conversation contention.
+- T-488 PARTIAL PASS — three overlapping manual executions; Production webhook/trigger concurrency still not tested.
+- T-489 PARTIAL PASS — shared Product/Service/CRM lookup calls succeed and overlap across different parent executions; same-parent branches are sequential.
+- T-490 PARTIAL — Sheet reads work for the synthetic test; quota, sustained concurrency and config cache not measured.
+- T-491 OPEN — Qdrant concurrent search/upsert ordering and tenant isolation remain to test.
+- T-492 FAIL — exact 5W30 query returned 5W40 and 10W40; correct Product specification filtering/ranking before load testing.
+- T-493 PARTIAL — 15 main model nodes use eight verified Groq credentials; dynamic pool routing not implemented.
+- T-494–T-499 OPEN — model telemetry, backpressure/retries, worker-vs-clone comparison, load ramp, soak/restart/recovery and final end-to-end release gate.
+- The fixed T-478–T-499 test plan contains detailed checks and exact acceptance criteria; it is the authoritative checklist. Do not mark a test PASS based on a manual probe when its acceptance calls for Production mode or load evidence.
+
 ## Completion definition
 
 Phase 1 is complete only when:
-- T-464 through T-477 are all PASS or formally closed with an approved non-applicable rationale.
+- T-464 through T-499 are all PASS or formally closed with an approved non-applicable rationale.
 - The effective capacity and exact model limits of every configured Groq account/project are known across the relevant workflow estate.
 - The n8n-to-Groq egress path is reachable; every required credential has a successful minimal model-list or inference verification, or a documented account-specific permission diagnosis.
 - Every model call is inventoried and its model/credential/project assignment is verified.
@@ -279,4 +319,4 @@ Phase 1 is complete only when:
 - Over-limit requests compact predictably or fail closed.
 - 429/timeouts/partial failures are handled without duplicate or unsupported replies.
 - Actual main Writer and Guard enforce response-visibility and Opt_Out policies.
-- Main remains inactive until explicit production approval.
+- T-499 is the final test gate. Main remains inactive until explicit production approval.
