@@ -1973,3 +1973,12 @@ Detailed evidence: `LIVE_CONNECTOR_GROQ_INGRESS_PROBE_2026-11-06.md`.
 - The user was notified to change the VPN/network route before further Groq tests. After that, rerun Customer State and the five remaining role keys independently.
 - Main `bale_crm 2` remains inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; no workflow configuration or business data was changed. Finish line remains T-499.
 
+
+
+## Groq credential inventory snapshot — 2026-11-06
+
+- Read-only inventory shows 28 accessible `groqApi` credentials: eight distinct credential labels are referenced by the 15 current main model nodes, six newer role-specific credentials exist in the separate smoke harness, and 14 numbered labels `grok n1`–`grok n14` are not referenced by the current main graph.
+- Credential presence is not health verification. Only the first dedicated smoke branch (`Customer State`, GPT-OSS-20B) ran in execution 4399 and returned 403 / network-settings denial; the other five dedicated branches and all 14 numbered keys remain UNTESTED in this probe sequence.
+- Main's 15 model nodes remain GPT-OSS-120B. Do not rotate/replace or allocate numbered keys until real per-key inference, rate/latency and role-compatibility checks pass.
+- Inventory detail: `GROQ_CREDENTIAL_POOL_INVENTORY_2026-11-06.md`.
+
