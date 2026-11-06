@@ -4684,3 +4684,30 @@ Product Indexer review:
 - Restored TEMP smoke workflow from the 14-node baseline; final draft version `ffa3d0b8-d6d5-4d4e-acbe-3a5ae93f70e2`, 14 nodes, inactive. Main and T-461 candidate were not changed. No Sheet/CRM/Qdrant writes, no live messages, and no Phase 2 work.
 - T-464 inventory is PASS for the 105-workflow/model-node mapping. T-465 remains IN PROGRESS: verify exact account/organization identities and per-account Limits-page details, resolve the 20 restricted credentials, then proceed to T-466 instrumentation and T-467 full-estate load profiling.
 
+
+
+## 2026-11-06 — Conversation coordinator architecture and concurrency probes (T-478–T-499)
+
+- User asked for a clear numbered list of all tests to the explicit finish line, and raised a possible same-business multi-copy architecture, shared Sheets/Qdrant risks, and the need to serialize bursts of messages from one conversation.
+- Re-read n8n preferences (none saved), main `bale_crm 2`, Product Lookup, Service Lookup, CRM Lookup, Product Indexer, active model-bearing `aliagha`, Groq credentials and project Data Tables.
+- Main `bale_crm 2`: 70 nodes, 15 Groq model nodes, eight verified Groq credentials after last allocation, inactive/unpublished. Product/Service/CRM child workflows remain shared. Product Indexer is active and exposes product search, service search and index routes through one dispatcher. No inbound phase-1 queue/inbox table was found; visible Data Tables are Phase4-oriented or Phase2 analysis.
+- Current graph: main reads Business_Config_Master and Customer_State. CRM Lookup reads CRM_Final. Product Lookup and Service Lookup reach the same active Product Indexer, which calls Gemini embeddings and Qdrant. Product/Service search is read-only; Index route upserts Qdrant.
+- Test harness `TEMP - Parallel Product Service CRM Read Test (Synthetic No Write)` created: ID `OusnOnsv7jSUN4Oq`, 7 nodes, manual only, inactive. Three branches use unique synthetic/nonexistent Customer_IDs per execution; no sends, Sheets/CRM writes or Qdrant upserts.
+- Execution 4252: one manual parent execution called Product Lookup, Service Lookup and CRM Lookup successfully. Child timestamps: Product Lookup 4253 (05:10:08.816–05:10:14.156), Service Lookup 4255 (05:10:14.206–05:10:16.367), CRM Lookup 4257 (05:10:16.412–05:10:24.259). This proves all three read services work in sequence, not in parallel within one parent execution.
+- Execution 4252 product result returned Product_ID 1005 Castrol 5W40 and Product_ID 1004 Castrol 10W40 for a synthetic Castrol 5W30 query. This is an exact-spec precision failure (T-492). Do not treat the results as a 5W30 match.
+- Execution 4252 service result: Service_ID 2001 oil change, 5W30, availability موجود, duration 30 minutes, price 250,000. CRM synthetic nonexistent ID returned 0 rows.
+- Updated the temp harness to create a unique synthetic User_ID per execution, then started three independent manual executions:
+  - 4258: 05:12:47.966Z–05:12:54.856Z — success
+  - 4264: 05:12:53.739Z–05:13:00.192Z — success
+  - 4270: 05:12:57.994Z–05:13:04.694Z — success
+- Their child Product executions 4259/4265/4271, Service 4261/4267/4273 and CRM 4263/4269/4275 all succeeded. Child timestamps prove that lookup calls overlap across separate parent executions. Product Indexer webhook requests 4260/4262/4266/4268/4272/4274 also succeeded.
+- This is preliminary overlapping manual-run evidence at three conversations only. It does not establish n8n Production webhook concurrency or maximum safe capacity. Actual n8n hosting mode, plan, DB/Redis, worker count, production concurrency setting, host resources and connection pool remain unknown in MCP. T-478 must inspect the actual n8n runtime/UI before implementing a queue/workers topology.
+- Key architectural conclusion: use one inbound gateway + durable event inbox/idempotency + a Conversation Coordinator + atomic per-conversation lease/fencing token + multiple independent worker executions. Different conversations run concurrently; messages in the same conversation stay ordered and serialized into bounded batches. Do not duplicate the full workflow first. Shared Product/Service/CRM lookup services and Product Indexer should remain shared for same-business worker copies. Full workflow clones only if T-496 proves a measured advantage.
+- Qdrant multi-business risk identified: current Product Indexer uses raw Product_ID/Service_ID as point IDs and does not write/filter Business_ID in metadata. Same-business shared reads can continue; different businesses must not share those collections until Business_ID scope or tenant namespace is implemented and regression-tested.
+- Google Sheets risk: business-config and customer reads are repeated on each main execution; Business_Config_Master is read without a Sheets-node row filter then filtered in Code. Use a versioned business config cache; Customer_State should be read once per conversation batch; CRM Lookup only when required. Sheets is not the durable queue/lock.
+- Created `CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md`, commit `5d8d40055f2afc26b783950f7d845b8be4b691ac`.
+- Created fixed endpoint test plan `CONVERSATION_COORDINATOR_TEST_PLAN_T478_T499_2026-11-06.md`, commit `235b991c4530991f1c6b43f50c562e4d63be2f12`. Test numbers T-478 through T-499 (22 tests); final test is T-499; no new numbers except a narrowly scoped regression for a newly observed defect.
+- Updated `TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md` with test evidence, statuses and T-499 completion gate; updated `NEXT_ACTION.md` to T-478 runtime discovery and `TEST_INDEX.md` with 4252/4258/4264/4270 evidence.
+- Status summary: T-478 BLOCKED/UNKNOWN; T-479 PASS for design only; T-480–T-487 OPEN; T-488 PARTIAL (3 overlapping manual executions); T-489 PARTIAL (shared lookup concurrency across separate parent runs; sequential within one parent); T-490 PARTIAL; T-491 OPEN; T-492 FAIL (spec match); T-493 PARTIAL; T-494–T-499 OPEN.
+- Main workflow remains inactive/unpublished. No real message, sender, Sheet write, CRM write, Qdrant upsert or Phase 2 work occurred.
+
