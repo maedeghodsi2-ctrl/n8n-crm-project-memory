@@ -54,6 +54,9 @@ Performance thresholds:
 | Benchmark 4214 | GPT-OSS-20B, GPT-OSS-120B, Qwen 3.8 27B all answered 3 synthetic cases | Useful preliminary comparison; Qwen is not approved for Writer; GPT-OSS-120B remains baseline |
 | One shared-read run 4252 | Product, Service, CRM all succeeded, but sequential inside the execution | Shared services work; same-execution branch parallelism is not proven |
 | Three parent runs 4258/4264/4270 | All success; execution intervals overlap | Preliminary PASS for overlapping independent manual executions only |
+| Three-parent stress run 4276/4281/4287 | Product 3/3 and Service 3/3 succeeded; CRM 1/3 succeeded and 2/3 failed with DNS errors during overlapping CRM child calls | Cross-execution overlap still works, but CRM reliability is unstable at this burst level |
+| Sequential control 4294 | Product, Service and CRM all succeeded; CRM 3.376s | Sequential CRM recovered after DNS failures; not enough to diagnose root cause |
+| Two-parent stress run 4300/4305 | Both parents succeeded; Product/Service/CRM child calls overlapped across parents; CRM took ~10.1s and ~17.7s | Preliminary 2-conversation PASS with high variable latency |
 | Shared child runs 4259–4275 | All Product/Service/CRM calls succeeded; child calls overlapped across different parent executions | Preliminary PASS for shared lookup service under three overlapping manual parent runs |
 | Product search query for 5W30 | Returned 5W40 and 10W40 products | FAIL for exact-specification relevance; do not claim 5W30 compatibility from those records |
 | CRM Lookup synthetic ID | Returned 0 rows, read-only | Correct no-match behavior; CRM read latency varied substantially across runs |
@@ -197,7 +200,7 @@ Acceptance:
 - Lock recovery works after lease expiry.
 
 ### T-488 — Different-conversation production concurrency
-Status: PARTIAL PASS — three separate manual executions (4258, 4264, 4270) overlapped successfully; production-trigger behavior is not yet tested.
+Status: PARTIAL PASS — 4258/4264/4270 and 4300/4305 overlapped successfully; the additional 4276/4281/4287 burst showed two CRM DNS failures. This is still manual execution evidence; production-trigger behavior is not yet tested.
 
 Checks:
 - Run 1, 2, 5, 10, 25 and 50 distinct conversation keys.
@@ -210,7 +213,7 @@ Acceptance:
 - Same-conversation lock remains enforced independently of n8n's global concurrency cap.
 
 ### T-489 — Shared Product, Service and CRM lookup concurrency
-Status: PARTIAL PASS — shared lookups succeeded in 3 overlapping manual parent executions; branches within one execution ran sequentially.
+Status: PARTIAL PASS — shared Product/Service/CRM children succeeded in the 4258–4270 and 4300/4305 overlapping parent batches; the 4276/4281/4287 batch had Product 3/3, Service 3/3, CRM 1/3 with two DNS errors. Branches within one parent still run sequentially.
 
 Checks:
 - Reuse the same Product Lookup, Service Lookup, CRM Lookup and Product Indexer services.
@@ -224,7 +227,7 @@ Acceptance:
 - Shared services remain a single source of truth; no duplicate indexer is created.
 
 ### T-490 — Google Sheets read quota, latency and cache test
-Status: PARTIAL — one synthetic CRM lookup returned zero rows correctly; observed child lookup latency ranged roughly 2.7–7.8 seconds across the initial probes. Full quota test not started.
+Status: PARTIAL / INVESTIGATE — CRM_Final synthetic lookup returned the expected 0 rows in successful runs. In the 3-parent overlap batch, 2/3 CRM child runs failed with `The DNS server returned an error, perhaps the server is offline`; a later sequential read passed in 3.376s. In a separate 2-parent overlap batch, both CRM reads passed but took ~10.1s and ~17.7s. No HTTP 429 or 503 was observed. This does not prove a Google Sheets quota cause; DNS, network, Google endpoint connectivity and load-related latency must be isolated. Business_Config_Master and Customer_State concurrency are still untested.
 
 Checks:
 - Test concurrent reads for `Business_Config_Master`, `Customer_State` and `CRM_Final` at 1, 2, 5, 10 and 25 conversations.
@@ -381,6 +384,10 @@ Acceptance:
 ## What has already been tested
 
 - 4252: one manual run invoked Product Lookup, Service Lookup and CRM Lookup successfully; branch order was sequential inside the execution.
+- 4276/4281/4287: three overlapping manual parent executions; Product 3/3 and Service 3/3 success; CRM 1/3 success and 2/3 DNS failures. CRM child calls overlapped in time.
+- 4294: sequential control after the failed burst; all three lookup children succeeded, CRM read completed in 3.376s.
+- 4300/4305: two overlapping manual parent executions; both succeeded. CRM children overlapped and took ~10.1s/~17.7s; Product/Service children also succeeded with highly variable latency.
+- Detailed evidence: `CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md`.
 - 4258/4264/4270: three manual runs with different synthetic conversation IDs overlapped and all succeeded.
 - 4259/4261/4263, 4265/4267/4269, 4271/4273/4275: nine child lookups succeeded across those three manual executions; timestamps show cross-execution overlap.
 - 5W30 exact specification retrieval currently fails its precision expectation (T-492).
