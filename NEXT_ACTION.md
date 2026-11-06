@@ -1,3 +1,26 @@
+## Current next action — provider adapter mapping and Docker runtime facts (2026-11-06)
+
+The structural target is fixed at architecture v1.1. The PostgreSQL implementation contract is documented in CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md (commit 7839c01b7d355c60fa7c67830e0c7c86b5ca093e). No live changes have been made.
+
+### Immediate T-478/T-479 evidence still missing
+- Exact inbound Bale workflow ID and trigger node.
+- Provider account/bot identity field.
+- Provider conversation/chat/thread identifier.
+- Stable provider message ID or event/update ID.
+- Provider-native order key, if available.
+- Sanitized Docker Compose: n8n image/version, database type/version, Redis, worker count, binary storage, volumes, CPU/RAM and connection-pool limits.
+
+n8n MCP reads for the likely active workflow details timed out; do not infer that the active workflow named aliagha is the Bale gateway. Retry read-only discovery after MCP recovers.
+
+### Next technical gates
+1. T-478 — inspect Docker runtime; decide if regular mode can meet required capacity or Queue Mode is warranted.
+2. T-479 — map real Bale payload fields to the generic identity contract; freeze group/thread semantics.
+3. T-480 — implement the inbox schema in an isolated PostgreSQL database/schema; no n8n internal-table writes.
+4. T-481 — implement atomic claim/heartbeat/reclaim/fenced completion functions; run concurrent SQL acceptance tests.
+5. T-482/T-483 — build live webhook debounce + batch tests using synthetic test identities.
+6. Continue T-484–T-499; finish line remains T-499.
+
+Do not build the production coordinator into bale_crm 2 yet. First prove the durable database primitives in an isolated candidate. Main remains inactive; no real sends or customer data writes.
 ## Current next action — structural freeze v1.1, then Docker/runtime gate (2026-11-06)
 
 Architecture v1.1 is the chosen baseline; the user requested that architecture be settled before any Docker or Main workflow changes.
