@@ -498,3 +498,24 @@ Status: PASS_CONTRACT_SIMULATION / OPEN_LIVE_ADAPTER.
 - In Queue Mode, confirm non-SQLite DB and binary storage compatibility. Filesystem binary mode is not supported there.
 
 No n8n workflow or Docker configuration was changed for the contract simulation. T-480/T-481 remain OPEN because no durable inbox or atomic PostgreSQL lease has been implemented.
+
+
+---
+
+## PostgreSQL schema/atomic transaction design — 2026-11-06
+
+New design artifact: CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md (commit 7839c01b7d355c60fa7c67830e0c7c86b5ca093e).
+
+- T-478 PARTIAL/BLOCKED: Docker confirmed, but Compose/runtime and actual database/Redis details are unknown. n8n detail reads for active inbound candidate timed out; exact Bale trigger and payload contract remain unknown.
+- T-479 PARTIAL: logical tenant/conversation/customer/idempotency/order contract documented and simulation passed, but provider-specific Bale field mapping is unverified.
+- T-480 SPEC_READY / OPEN_IMPLEMENTATION: application schema, durable inbound event, dedupe and sequencing contract defined; no PostgreSQL deployment/migration applied.
+- T-481 SPEC_READY / OPEN_IMPLEMENTATION: atomic lease generation, heartbeat, reclaim and stale-worker fencing contract defined; no live transaction test or implementation.
+- Database atomicity test requirements:
+  1. duplicate concurrent receives produce one inbound row;
+  2. distinct concurrent receives to one conversation receive unique monotonic sequences;
+  3. two dispatchers cannot claim the same conversation;
+  4. different conversations can be claimed in parallel;
+  5. lease expiry/reclaim advances generation and fences old worker;
+  6. one response result per batch via UNIQUE(batch_id).
+- T-482/T-483 remain contract-simulation PASS only; live debounce/Batch webhook timing is still open.
+- Queue Mode is conditional scale-out, not mandatory for first deployment. Regular Docker mode remains eligible if Production-trigger concurrency/resource tests meet target.
