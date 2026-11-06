@@ -32,8 +32,8 @@ Parents: `4276`, `4281`, `4287`.
 | Parent | Start | End | Result |
 |---|---|---|---|
 | 4276 | 06:16:46.632 | 06:17:18.888 | ERROR |
-| 4281 | 06:16:51.416 | 06:17:23.??? | ERROR |
-| 4287 | 06:16:54.935 | 06:17:27.??? | SUCCESS |
+| 4281 | 06:16:51.416 | 06:17:23.597 | ERROR |
+| 4287 | 06:16:54.935 | 06:17:27.884 | SUCCESS |
 
 The first two parent executions failed at CRM Lookup; the third succeeded. All Product Lookup and Service Lookup calls succeeded.
 
