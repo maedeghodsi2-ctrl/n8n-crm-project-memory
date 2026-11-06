@@ -1,3 +1,16 @@
+## Latest verified status — architecture v1.0 and fresh concurrency probes (2026-11-06)
+
+- User confirmed n8n is self-hosted on Docker. Exact Compose/runtime details are still unknown; no Docker configuration has been changed.
+- Fresh live readback of main bale_crm 2: 70 nodes, inactive, no activeVersionId, draft version 1d12204a-7cb0-4a86-8ef3-930f0eda24bc, executionOrder=v1. It contains 15 GPT-OSS-120B model nodes using eight distinct Groq credential IDs. This live readback supersedes older historical statements below that said main still had version 65ad... or had not received credential remapping.
+- Current preferences check returned no saved n8n preferences.
+- New read-only harness runs: three genuinely overlapping executions 4349/4353/4360 all passed. Five further submissions 4367/4373/4378/4384/4390 all passed, but intervals show maximum overlap two; five-way concurrency is not passed.
+- Across the eight new harness runs: Product 8/8, Service 8/8, CRM 8/8; CRM latency 4.27–11.394 seconds. Earlier DNS failures in a prior burst remain unresolved; T-490 remains PARTIAL.
+- Product precision regression confirmed 8/8: request for Castrol 5W30 / Peugeot 206 returns 5W40 (Product_ID 1005) and 10W40 (Product_ID 1004). T-492 remains FAIL. Service 5W30 result 2001 is correct (available, 30 minutes).
+- Live source inspection confirmed multi-business data isolation is not yet safe for shared collections/sheets: Product/Service Qdrant IDs and payloads omit Business_ID, search filters omit Business_ID, and CRM Lookup filters User_ID only. T-491 is FAIL until scoped by Business_ID or isolated by tenant-specific data stores.
+- Structural decision v1.0: one inbound gateway, durable PostgreSQL application inbox, per-conversation atomic lease/fencing, dispatcher/debounce, multiple shared worker executions, shared response and lookup services, shared tenant-aware data layer, optional outbox. Full workflow copies are not the default scaling mechanism; only consider per-tenant wrapper/credential variants when justified.
+- Queue Mode is the selected target for higher production scale only after T-478 verifies compatible Postgres, Redis, n8n version, binary storage, CPU/RAM and current Compose setup. Redis handles n8n execution queue; PostgreSQL handles n8n persistence and a separate app runtime schema/database for inbox/lease/outbox. Queue Mode does not replace conversation dedupe/order/locks.
+- Test plan T-478–T-499 remains the finish line. T-478 PARTIAL; T-488 PARTIAL; T-489 PARTIAL; T-490 PARTIAL; T-491 FAIL (multi-business isolation); T-492 FAIL (exact product grade); implementation gates T-480/T-481 remain OPEN. Main stays inactive; no live messages, data writes or Phase 2 work.
+
 ## Latest live status — six-agent Groq fallback path passes (2026-11-06)
 
 - The user corrected the network issue. Current n8n authenticated model calls reach Groq.
