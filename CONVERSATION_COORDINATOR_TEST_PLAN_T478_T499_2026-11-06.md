@@ -1,0 +1,397 @@
+# Conversation Coordinator, Scaling and Finalization Test Plan — T-478 to T-499
+
+Created: 2026-11-06
+Scope: Phase 1 response system only. Phase 2 extraction/persistence remains out of scope.
+Main workflow: `bale_crm 2` — `5JoiNHqrA5YFLnYS`
+Current main draft: `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, 70 nodes, inactive/unpublished.
+Architecture design: `CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md`
+
+## Finish line
+
+**The test program ends at T-499.** No new test numbers will be added after T-499 unless a failed test discovers a specific defect that needs a narrowly scoped regression.
+
+Phase 1 scaling/coordination is accepted only when:
+1. Every accepted inbound event is durable and uniquely identified; duplicate provider deliveries do not create duplicate work.
+2. Messages from the same `Business_ID + Channel + Customer_ID` are ordered and assigned to one active batch/lease at a time.
+3. Different conversations can run in parallel up to the measured safe limit.
+4. A message arriving during a running batch is not lost, appended to an already frozen context, or processed by two workers.
+5. Worker crash/restart/timeout does not leave a conversation permanently locked or silently drop events.
+6. Product, Service, CRM, Google Sheets and Qdrant calls remain correct under concurrency; rate-limit/backoff behavior is bounded.
+7. The multi-message burst scenario below produces one coherent answer or clearly separated batches, with no repeated/contradictory answers.
+8. All response regressions (evidence, price, inventory, service duration/availability, memory/history, opt-out, visibility and Guard) pass.
+9. The actual n8n production concurrency/hosting mode is known, and the chosen scaling method fits that mode.
+10. Main remains inactive until the final release review and the owner's explicit production approval.
+
+Hard integrity thresholds:
+- Lost accepted messages: **0**.
+- Duplicate event processing: **0**.
+- Two valid worker leases for one conversation: **0**.
+- Cross-conversation/customer/business context contamination: **0**.
+- Unsupported price, stock, compatibility, service availability or duration claims: **0**.
+- An event may end in `processed`, `retry_pending`, or `dead_letter` with a reason; it must never silently disappear.
+
+Performance thresholds:
+- Start with 1, 2, 5 and 10 concurrent conversations; then ramp to 25 and 50 only if prior steps remain stable.
+- Capture p50/p95/p99 end-to-end latency, per-node time/tokens, queue wait and retries.
+- Set the final target latency and sustained throughput from T-478 runtime facts, T-494 telemetry and the owner's response-time requirement; do not invent a production SLA before the baseline exists.
+- A test level passes when integrity thresholds remain zero, no unhandled 429/5xx/timeouts remain after the retry policy, and p95 latency meets the agreed target.
+
+## Status legend
+
+- PASS: evidence satisfies the full acceptance criteria.
+- PARTIAL: some evidence exists, but the exact production/stress requirement is not yet proven.
+- OPEN: not yet executed or missing a prerequisite.
+- FAIL: an observed output violates the acceptance criteria and needs correction before later gate tests can pass.
+- BLOCKED: the test cannot be performed until a specific infrastructure fact/permission is available.
+
+## Existing evidence before T-478
+
+| Evidence | Result | Interpretation |
+|---|---|---|
+| T-461 R01–R12 isolated suite | 93/93 PASS_CANDIDATE | Current memory, visibility and response-gate contracts have synthetic evidence; main wiring still has its own gate |
+| T-086 execution 4211 | 6/6 answer roles ran; Response Guard passed; 11,744 tokens | Verified six-role candidate on six distinct tested Groq credentials |
+| Main credential allocation | 15 model nodes / 8 verified credentials | Main draft now uses tested credential IDs; all 15 remain GPT-OSS-120B |
+| Benchmark 4214 | GPT-OSS-20B, GPT-OSS-120B, Qwen 3.8 27B all answered 3 synthetic cases | Useful preliminary comparison; Qwen is not approved for Writer; GPT-OSS-120B remains baseline |
+| One shared-read run 4252 | Product, Service, CRM all succeeded, but sequential inside the execution | Shared services work; same-execution branch parallelism is not proven |
+| Three parent runs 4258/4264/4270 | All success; execution intervals overlap | Preliminary PASS for overlapping independent manual executions only |
+| Shared child runs 4259–4275 | All Product/Service/CRM calls succeeded; child calls overlapped across different parent executions | Preliminary PASS for shared lookup service under three overlapping manual parent runs |
+| Product search query for 5W30 | Returned 5W40 and 10W40 products | FAIL for exact-specification relevance; do not claim 5W30 compatibility from those records |
+| CRM Lookup synthetic ID | Returned 0 rows, read-only | Correct no-match behavior; CRM read latency varied substantially across runs |
+| Runtime mode / production concurrency | Unknown via MCP | Must be inspected in the actual n8n hosting UI/runtime before choosing queue configuration |
+
+## Numbered test register
+
+### T-478 — Discover actual n8n hosting and runtime limits
+Status: BLOCKED / UNKNOWN — current MCP tools expose workflows and executions but not the host environment variables, hosting plan, Redis state or worker count.
+
+Checks:
+- Establish whether this instance is n8n Cloud or self-hosted.
+- Record n8n version/build.
+- Record execution mode: regular or queue.
+- Record database type and whether Redis is connected.
+- Record worker count, worker concurrency, production concurrency cap, webhook processor topology and relevant plan/license constraints.
+- Record host CPU/RAM and database connection pool if self-hosted.
+- If Cloud, inspect the actual plan concurrency limit in the Executions UI.
+Acceptance:
+- The runtime is classified and the configured production concurrency limit is evidenced.
+- The team knows whether queue mode/workers can be configured or whether Cloud plan concurrency is fixed.
+- No environment setting is changed during this discovery test.
+
+### T-479 — Finalize canonical inbound-event and conversation-key contract
+Status: PASS for design definition; implementation not started.
+
+Checks:
+- Conversation key is `Business_ID + Channel + canonical Customer_ID`.
+- Event idempotency key is `Business_ID + Channel + Provider_Message_ID`.
+- Preserve provider timestamp, received timestamp, provider message ID, sequence, raw text/payload reference and test/live marker.
+- Business_ID comes from trusted workflow configuration/routing, not customer text.
+Acceptance:
+- The same provider message replay always resolves to the same idempotency key.
+- Two businesses or channels cannot share a conversation lock accidentally.
+- Missing provider IDs have a defined fallback key and a review/retry policy rather than silent acceptance.
+
+### T-480 — Select and implement a durable Phase 1 inbound inbox
+Status: OPEN; depends on T-478 and T-479.
+
+Checks:
+- Select a durable store with a true unique key for inbound idempotency.
+- Prefer PostgreSQL transactions/unique constraints or Redis atomic stream/lock primitives, depending on the runtime.
+- Do not reuse Phase4 follow-up/receipt/attempt tables as an inbound message queue.
+- Do not treat a read-then-insert Google Sheets or Data Table sequence as a guaranteed unique insert under concurrency.
+Acceptance:
+- Event insert is durable before upstream acknowledgement.
+- Concurrent duplicate inserts for one idempotency key produce one canonical event.
+- Queue survives n8n restart.
+- No customer event is stored only in workflow memory.
+
+### T-481 — Implement atomic per-conversation lease and fencing token
+Status: OPEN; depends on T-480.
+
+Checks:
+- Atomic claim of a conversation by exactly one worker.
+- Lease expiration and heartbeat/renewal.
+- Fencing token required on every completion/update.
+- A stale worker with an expired token cannot overwrite the newer worker's state.
+Acceptance:
+- 100 competing claim attempts for one conversation produce only one valid lease.
+- A second worker sees the active lease and defers the conversation.
+- Expired lease is reclaimable; a stale worker cannot commit after reclaim.
+
+### T-482 — Implement debounce and multi-message batch builder
+Status: OPEN; depends on T-480 and T-481.
+
+Test quiet windows: 0.5, 1.0, 1.5 and 2.0 seconds; test maximum batch waits of 3 and 5 seconds.
+
+Acceptance:
+- Messages within the configured quiet window can be grouped into one ordered batch.
+- Continuous new messages cannot postpone processing forever because the maximum batch wait is enforced.
+- A greeting-only batch still follows the direct-reply bypass.
+- A greeting plus a business request inside one window does not create unnecessary separate LLM runs.
+- Original message IDs and sequence numbers remain attached to the batch.
+
+### T-483 — Same-conversation ordering and follow-up resolution
+Status: OPEN; depends on T-482.
+
+Scenario:
+1. `سلام`
+2. `قیمت روغن کاسپین پراید با تعویض چقدره؟`
+3. `گارانتی هم داره؟`
+4. `ساعت کاری‌تون چطوریه؟`
+
+Acceptance:
+- The worker receives messages in provider/received order.
+- `گارانتی هم داره؟` is resolved against the preceding product/service request, not unrelated history.
+- Hours are answered only from configured business data; otherwise they remain unknown.
+- The answer covers all request parts once, with correct evidence references.
+- No separate or duplicate answer is created for a message already included in the batch.
+
+### T-484 — Duplicate webhook delivery and replay idempotency
+Status: OPEN; depends on T-480.
+
+Checks:
+- Replay the same provider message ID 2, 3 and 10 times.
+- Replay after worker crash and after queue restart.
+- Replay with the same idempotency key but conflicting payload and timestamp.
+Acceptance:
+- Same event creates one stored item and one batch membership.
+- Same ID with conflicting payload is rejected/quarantined for review.
+- No duplicate LLM job is generated for the same accepted event.
+
+### T-485 — New message arriving while a conversation is already processing
+Status: OPEN; depends on T-481 and T-482.
+
+Checks:
+- Freeze a batch watermark and start its worker.
+- Send another message before the worker completes.
+- Send another message between worker completion and lease release.
+Acceptance:
+- Messages after the watermark stay pending for the next batch.
+- Completion/release performs an atomic pending-event check so no event can fall into a race window.
+- No message is silently appended to a prompt that has already been generated.
+- No second worker starts before the first lease is released or expired.
+
+### T-486 — Worker crash, timeout and lease recovery
+Status: OPEN; depends on T-481 and T-485.
+
+Inject failures:
+- Worker crashes immediately after claim.
+- Worker crashes after context build.
+- Worker times out during a model call.
+- Worker finishes model output but fails before marking batch complete.
+Acceptance:
+- Lease expires or is explicitly released.
+- Pending messages are reclaimed exactly once by a new valid lease.
+- Attempt count and failure reason are recorded.
+- A stale worker cannot commit over a later attempt.
+- No automatic outbound send is performed during these tests.
+
+### T-487 — Same-conversation serialization under high contention
+Status: OPEN; depends on T-481.
+
+Run 2, 5, 10 and 25 workers against the same conversation key.
+
+Acceptance:
+- Maximum valid active leases for that key is exactly 1.
+- All events are assigned to a stable ordered sequence of batches.
+- No duplicated or skipped message IDs.
+- Lock recovery works after lease expiry.
+
+### T-488 — Different-conversation production concurrency
+Status: PARTIAL PASS — three separate manual executions (4258, 4264, 4270) overlapped successfully; production-trigger behavior is not yet tested.
+
+Checks:
+- Run 1, 2, 5, 10, 25 and 50 distinct conversation keys.
+- Use production Webhook/Trigger execution mode for the actual concurrency-cap test after T-478.
+- Capture queue wait, execution duration, failures and provider request overlap.
+Acceptance:
+- Different conversations run concurrently up to the selected capacity.
+- The configured n8n production concurrency or worker pool is not exceeded.
+- Queueing is FIFO/fair enough to avoid one tenant monopolizing all workers.
+- Same-conversation lock remains enforced independently of n8n's global concurrency cap.
+
+### T-489 — Shared Product, Service and CRM lookup concurrency
+Status: PARTIAL PASS — shared lookups succeeded in 3 overlapping manual parent executions; branches within one execution ran sequentially.
+
+Checks:
+- Reuse the same Product Lookup, Service Lookup, CRM Lookup and Product Indexer services.
+- Run many different conversations concurrently through the shared children.
+- Confirm child execution IDs, timestamps, HTTP status and results.
+- Determine whether product and service lookups should remain sequential per batch or be made asynchronous with a safe merge.
+Acceptance:
+- No child workflow is double-invoked for one task.
+- All child requests return complete results or explicit errors.
+- No cross-conversation data leakage.
+- Shared services remain a single source of truth; no duplicate indexer is created.
+
+### T-490 — Google Sheets read quota, latency and cache test
+Status: PARTIAL — one synthetic CRM lookup returned zero rows correctly; observed child lookup latency ranged roughly 2.7–7.8 seconds across the initial probes. Full quota test not started.
+
+Checks:
+- Test concurrent reads for `Business_Config_Master`, `Customer_State` and `CRM_Final` at 1, 2, 5, 10 and 25 conversations.
+- Capture request latency and 429 responses.
+- Add/validate business-config cache with an explicit TTL/version invalidation.
+- Ensure Customer_State is read once per conversation batch, not once per individual incoming burst message.
+- Use exponential backoff for time-based quota errors.
+Acceptance:
+- No stale Business_ID/config is used after cache version change.
+- Each batch reads one consistent customer snapshot.
+- 429s are retried with bounded backoff; no unbounded retry storm.
+- No concurrent write test targets production rows; future writes use a separate tested persistence path.
+
+### T-491 — Qdrant search, indexing and tenant-isolation gate
+Status: OPEN; critical before multi-business duplication.
+
+Checks:
+- Run concurrent read-only product/service searches against the shared `products` and `services` collections.
+- In an isolated test collection, test simultaneous upserts to the same point ID and two updates with different versions.
+- Verify `wait` and write-ordering behavior.
+- Verify point ID namespacing and Business_ID payload/filter rules.
+Current observed risk:
+- Product Indexer uses raw Product_ID or Service_ID as the Qdrant point ID.
+- Current indexed metadata/search filter lacks Business_ID.
+Acceptance:
+- Same-business shared reads do not cause data mutations.
+- Simultaneous writes to one point have deterministic ordering/version behavior.
+- If more than one business shares the collections, Business_ID is present and enforced on every search and upsert, or separate collections are used.
+- No cross-business result can enter evidence.
+
+### T-492 — Product specification/compatibility retrieval regression
+Status: FAIL — initial query for Castrol 5W30 / Peugeot 206 returned 5W40 and 10W40 products.
+
+Checks:
+- Query exact grade (5W30), nearby grades (5W40/10W40), brand, vehicle and request wording.
+- Confirm Product Evidence distinguishes exact spec from similar products.
+- Confirm product source schema includes the requested specification field if the business expects grade matching.
+Acceptance:
+- No 5W40 or 10W40 record is presented as an exact 5W30 match.
+- Similar alternatives are labelled as alternatives and never silently treated as compatible.
+- If no exact match exists, answer says no exact matching record was found or asks a relevant clarification.
+
+### T-493 — Groq model/account pool and role-routing test
+Status: PARTIAL — main uses 15 model nodes and eight credential IDs that returned successful inference; no dynamic scheduler is implemented.
+
+Checks:
+- Test all credentials in actual target roles with the assigned model and representative prompt.
+- Measure per-credential request rate, token rate, latency, error and retry.
+- Route each model call based on role compatibility, live remaining capacity, latency and reliability.
+- Avoid duplicate calls and credential hotspots caused by repeated use of the same ID.
+Acceptance:
+- Every assigned model node has a verified working credential for its exact model.
+- Credential pool usage is aggregated by credential/account identity.
+- Failed accounts are isolated and replaced only after an actual n8n inference test.
+- Role-level fallback does not change prompts or model semantics without a regression test.
+
+### T-494 — Token and latency instrumentation for all model calls
+Status: OPEN; aligns with existing T-466.
+
+Checks:
+- Capture workflow/node, model, credential safe label, execution/correlation ID, prompt/completion/total tokens, latency, status, retry count and available rate-limit headers.
+- Compute p50/p95/p99 by role and end-to-end operation.
+- Store only operational metadata, not raw customer messages or API secrets.
+Acceptance:
+- Every model call in representative synthetic paths produces a telemetry record.
+- Costs/usage can be attributed to role and safe credential label.
+- Metrics reveal skipped conditional agents separately from failed model calls.
+
+### T-495 — Backpressure, retry, timeout and partial-failure handling
+Status: OPEN.
+
+Inject:
+- Groq 429, provider timeout and 5xx.
+- Gemini embedding timeout/429.
+- Qdrant timeout/5xx.
+- Google Sheets 429/timeout.
+- One optional domain fails while another succeeds.
+Acceptance:
+- Bounded exponential backoff with jitter and provider Retry-After where available.
+- No duplicate batch claim or duplicate event processing during retry.
+- Required retrieval failures are clearly separated from “no match”.
+- Partial response contains only supported fields; no guessed answer.
+- Queue pressure causes bounded waiting/backpressure, not uncontrolled fan-out.
+
+### T-496 — Worker pool vs cloned-workflow comparison
+Status: OPEN; depends on T-478, T-488 and T-493.
+
+Compare:
+1. One main workflow with concurrent independent executions.
+2. Shared coordinator + multiple worker executions.
+3. A small number of fixed-credential worker workflow copies (only if dynamic credential assignment in one workflow is not adequate).
+Acceptance:
+- Choose the simplest topology that produces a measured throughput/latency improvement.
+- Clones must share the same inbox, conversation lease, customer state, product/service lookup and Qdrant search service.
+- Do not clone Product Indexer or CRM Lookup for same-business capacity.
+- Every worker clone has explicit workflow IDs, credential map, version and rollback plan.
+- If clones do not improve measured throughput or create extra failure surfaces, reject them.
+
+### T-497 — Burst load ramp across distinct conversations
+Status: OPEN; depends on T-488 to T-495.
+
+Ramp: 1 → 2 → 5 → 10 → 25 → 50 simultaneous conversations, each with a 3–4 message burst.
+
+Acceptance:
+- Zero lost events, zero duplicate event processing, zero cross-conversation leakage.
+- One active lease per conversation.
+- No unhandled 429/5xx/timeouts after bounded retry.
+- p95 latency meets the agreed target at the chosen supported concurrency.
+- Record the highest stable concurrency and the first failure/saturation boundary.
+
+### T-498 — Soak, restart and recovery
+Status: OPEN; depends on T-497.
+
+Checks:
+- 30-minute and 60-minute sustained run at the chosen operating concurrency.
+- Restart n8n/worker while events are queued and while a lease is active.
+- Kill a worker with a partial batch and verify lease expiry/reclaim.
+- Confirm queue and conversation state survive restart.
+Acceptance:
+- Zero lost messages.
+- No permanently orphaned leases.
+- Dead-letter records have actionable failure codes.
+- No growing queue backlog without an alert/scale decision.
+
+### T-499 — Full multi-message Phase 1 regression and release gate
+Status: OPEN; final test. No release before this passes.
+
+Run:
+- Greeting-only.
+- Product-only.
+- Service-only.
+- Product + service.
+- CRM history reference / follow-up.
+- The four-message burst scenario in T-483.
+- Complaint / no-sales.
+- Opt-Out.
+- Unconfirmed assistant delivery visibility.
+- Long context with 5/10/15 history policy.
+- Retrieval partial/error/no-match cases.
+Acceptance:
+- All existing response Guard/evidence/history/Opt-Out/visibility regressions pass.
+- Correct one-response-per-batch behavior and no duplicate/reordered message.
+- All tests T-478 through T-498 are PASS or closed with a documented non-applicable reason.
+- A final main workflow readback, backup and version diff is reviewed.
+- Main remains inactive until the owner explicitly approves production activation and live-message testing.
+
+## Known infrastructure facts still required for implementation
+
+- The current n8n hosting plan/runtime mode and production concurrency cap (T-478).
+- Whether a durable PostgreSQL or Redis instance is available for an atomic inbox/lease store. The visible n8n credential inventory did not list PostgreSQL/Redis credentials, but this does not prove those services are absent from the host infrastructure.
+- Actual Google Sheets API quota project/user identity and measured current request rates.
+- Actual Qdrant deployment mode (single node vs cluster) and collection configuration; do not assume replicated-cluster semantics without checking.
+
+## What has already been tested
+
+- 4252: one manual run invoked Product Lookup, Service Lookup and CRM Lookup successfully; branch order was sequential inside the execution.
+- 4258/4264/4270: three manual runs with different synthetic conversation IDs overlapped and all succeeded.
+- 4259/4261/4263, 4265/4267/4269, 4271/4273/4275: nine child lookups succeeded across those three manual executions; timestamps show cross-execution overlap.
+- 5W30 exact specification retrieval currently fails its precision expectation (T-492).
+- These are preliminary synthetic probes, not a production load test. n8n's own concurrency docs explicitly distinguish manual/sub-workflow executions from Production-trigger concurrency control.
+
+## Official references
+
+- n8n Queue Mode: https://docs.n8n.io/hosting/scaling/queue-mode/
+- n8n self-hosted concurrency control: https://docs.n8n.io/hosting/scaling/concurrency-control/
+- n8n Cloud concurrency: https://docs.n8n.io/manage-cloud/concurrency/
+- Google Sheets quotas: https://developers.google.com/workspace/sheets/api/limits
+- Google Sheets per-spreadsheet concurrency guidance: https://developers.google.com/workspace/sheets/api/troubleshoot-api-errors
+- Qdrant consistency and write ordering: https://qdrant.tech/documentation/scaling/consistency-guarantees/
+- Qdrant point upsert/update modes: https://qdrant.tech/documentation/manage-data/points/
