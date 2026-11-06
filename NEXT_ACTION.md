@@ -1,17 +1,21 @@
-## CURRENT NEXT ACTION — T-465 reconcile Groq organization status and account limits
+## CURRENT NEXT ACTION — apply and verify the six proven response-role credentials in main
 
-Read and follow `TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md` (T-464 through T-477) and the verified test ledger `GROQ_CREDENTIAL_SMOKE_TEST_2026-11-05.md`.
+Read `TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md` and the latest evidence `T086_FULL_CHAIN_GROQ_FALLBACK_TEST_2026-11-06.md`.
 
-- The number ten is not fixed. Final specialist count is chosen from measured quality, token use, latency, reliability and actual capacity.
-- T-464 workflow inventory is complete: 105/105 workflow definitions; 41 Groq model nodes across 11 workflows; 28 distinct Groq credentials reviewed; 14 credential IDs referenced in the scanned estate and 14 unassigned in the estate.
-- After the user's network correction, all 28 credentials were smoke-tested using a tiny GPT-OSS-120B prompt: **8 PASS / 20 organization_restricted**. No network 403 or 429 appeared in the post-correction executions.
-- Working credentials: `Groq account`, `task generator`, `qrok product api`, `qrok crm api`, `qrok service api`, `Groq CRM Dependency Check`, `Groq Resolution Agent`, and `filter builder`.
-- Restricted credentials: all six dedicated response-role credentials and `grok n1`–`grok n14`. Customer State and Service Evidence were additionally checked at the exact GPT-OSS-120B model set in main; both remained restricted.
-- Main `bale_crm 2`: 70 nodes, 15 Groq model nodes, 13 distinct credential IDs, unchanged and inactive. Its six dedicated role credentials currently cannot produce model responses.
-- The isolated TEMP smoke workflow has been restored to its original 14 nodes and remains inactive. No main workflow, customer data or sender was changed.
-- Immediate next: T-465 reconcile each credential to authoritative Groq organization/account and project metadata, check model permissions and actual Limits page values, and resolve or replace the 20 restricted credentials. Do not guess organization identity from credential labels.
-- Then T-466 instrument every model call for token usage, latency, response status, retry and rate-limit/usage headers; T-467 profile cross-workflow concurrency and the true end-to-end bottlenecks.
-- Keep main inactive/unpublished. Phase 1 response completion remains first priority; Phase 2 stays out of scope.
+- Main `bale_crm 2` is still 70 nodes, inactive/unpublished, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`.
+- A real main execution 4209 contained an empty Current_User_Message and ran only the first classifier. Do not count it as a full answer-system test.
+- The full synthetic T-086 answer chain now passes with six distinct working credentials. Execution 4211: all six model roles succeeded; final Response Guard passed; 11,744 total provider tokens across the six roles.
+- Proven mapping in the inactive T-086 candidate:
+  - Customer State → `Groq account`
+  - CRM Questions → `task generator`
+  - Product Evidence → `qrok product api`
+  - Service Evidence → `qrok service api`
+  - Response Strategy → `Groq CRM Dependency Check`
+  - Response Writer → `Groq Resolution Agent`
+- T-086 candidate is inactive, 23 nodes, version `5a6e0da8-588e-4ad5-a4a1-bc39c9312817`. Keep this known-good candidate intact.
+- A credential reassignment update to main was attempted but blocked before application. Main's six dedicated model nodes still hold the old credentials. Next action is to apply the verified six-role mapping in the n8n editor/approved update path, then read back and re-run the full synthetic chain. If any account/key still fails in the main run, replace only that role's credential and repeat.
+- Do not activate or publish main. Keep tests synthetic and avoid live customer messages or persistence writes.
+- After main credential mapping is verified, continue T-466 usage instrumentation and T-467 full-workflow bottleneck/concurrency profiling. Phase 2 remains out of scope.
 
 ## T-463 next evidence — use connected Google Sheets, not local file glob (2026-11-03)
 
