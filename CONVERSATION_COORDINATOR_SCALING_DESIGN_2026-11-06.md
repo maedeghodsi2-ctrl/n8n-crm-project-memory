@@ -389,3 +389,78 @@ Therefore T-491 is a confirmed FAIL for multi-business shared-collection isolati
 ### H. Design freeze criteria
 
 This v1.0 topology is the chosen structural baseline. Do not start implementation or workflow duplication until T-478 captures the actual Docker runtime and T-479 locks the canonical identity contract. T-480/T-481 then implement durable inbox + atomic conversation leases. Only after those pass should T-482–T-488 implement and test batching, ordering, recovery and safe worker concurrency.
+
+
+---
+
+## Architecture refinement v1.1 — scheduler, ordering and conditional Queue Mode (2026-11-06)
+
+This refinement supersedes any earlier wording that made n8n Queue Mode mandatory for the first coordinator release.
+
+### 1. Runtime modes
+
+- The durable application inbox, conversation state, batch watermark and fencing lease are required regardless of n8n execution mode.
+- **First deployment:** keep the existing Docker n8n process in regular mode if it passes the measured production-trigger concurrency and resource tests. Set a deliberate global production concurrency limit after CPU/RAM and provider capacity are measured; do not leave unlimited concurrency merely because it is the default.
+- **Scale-out deployment:** move to Queue Mode only when the single-main deployment is insufficient or multiple worker processes are justified. Queue Mode uses Redis as n8n's execution broker and a shared persistent database; SQLite is not supported in a distributed Queue Mode deployment. Worker concurrency must be tuned against database connection pool and workload. Filesystem binary storage is not supported in Queue Mode; use a compatible shared storage strategy if binary persistence is needed.
+- The application coordinator remains PostgreSQL-backed in both modes. Redis is an n8n execution broker in Queue Mode, not the source of truth for customer messages or conversation leases.
+- Do not run multiple main instances as a default; multi-main is a separate high-availability feature and may be license-gated.
+
+### 2. Dispatcher pattern
+
+Use a durable database-driven dispatcher rather than starting an independent long Wait execution for every individual inbound message:
+1. Inbound webhook authenticates/normalizes event, resolves tenant and conversation, inserts event with unique idempotency key, assigns sequence and updates next_run_at atomically.
+2. Respond to upstream only after the durable insert transaction commits.
+3. A small dispatcher process/workflow polls due conversation rows in bounded batches. It uses transaction row locks with SKIP LOCKED to claim due conversations without competing dispatchers waiting on each other.
+4. Dispatcher freezes a batch watermark and creates a stable batch_id before starting one worker execution.
+5. Worker reads only that immutable batch, validates its batch_id + fencing token before it commits a response result.
+6. A message received after the watermark remains queued for the next batch. Worker completion releases its lease transactionally, then signals/observes pending work.
+7. A recovery scan reclaims only expired leases after checking worker heartbeat and batch state; a stale worker is fenced out.
+
+PostgreSQL's SKIP LOCKED is specifically documented as suitable for queue-like tables with multiple consumers. The app's transaction and unique constraints remain the correctness boundary; the n8n execution queue alone is not enough.
+
+### 3. Canonical event, tenant, conversation and order keys
+
+- tenant_key = Business_ID resolved from trusted channel/account routing, never from message text.
+- customer_key = Business_ID + Channel + canonical Customer_ID.
+- conversation_key = Business_ID + Channel + Provider_Conversation_ID; use canonical Customer_ID only if the provider does not expose a stable conversation/chat ID.
+- message_idempotency_key = Business_ID + Channel + Provider_Account_ID + Provider_Message_ID (include provider account/bot identity to avoid collisions across bot instances).
+- batch_key = conversation_key + first_received_sequence + last_received_sequence.
+- Store Provider_Event_At and provider-native ordering evidence separately from Received_Sequence.
+- The database assigns Received_Sequence atomically. If the channel exposes a documented monotonic message sequence/order key, the adapter uses it to restore provider order; otherwise receipt sequence is the fallback and any detected order ambiguity is flagged rather than silently guessed.
+- The channel adapter must define whether group conversations are keyed by chat ID, thread ID/topic ID, or chat+thread. A group chat is not the same conversation as every individual participant's private chat.
+
+### 4. Batch policy to implement and measure
+
+Candidate starting parameters, not final production values:
+- quiet window: 1.5 seconds;
+- maximum wait from first pending message: 4 seconds;
+- freeze batch on quiet-window expiry, max-wait expiry, or configured safety cap (max events / bytes);
+- new messages after watermark always go to the next batch;
+- one active batch lease per conversation;
+- a greeting arriving alone may use the current direct-reply bypass after the quiet window; if business follow-ups arrive before the batch freezes, the combined batch is one request;
+- do not indefinitely extend the wait under continuous inbound traffic.
+
+The contract simulation passed with 1.5s quiet / 4s max-wait, but the final values must be measured against actual channel delivery timings and user experience in T-482/T-483.
+
+### 5. Response-result outbox boundary
+
+Even while live sending is out of scope:
+- persist one response result/intent per immutable batch_id;
+- enforce unique(batch_id) so replayed worker completions cannot create a second response intent;
+- store status and evidence references; do not write to Sheets/CRM during this phase;
+- future provider dispatch must use provider idempotency when available. If a network timeout makes acceptance ambiguous and the provider has no idempotency capability, reconcile the attempt rather than blindly retrying a potentially duplicated send.
+
+### 6. Contract simulation evidence (not a database integration test)
+
+Deterministic simulation: 11/11 PASS across:
+- duplicate webhook idempotency;
+- four-message ordered burst in one batch;
+- late message after batch watermark stays pending;
+- same-conversation second worker denied while a different conversation proceeds;
+- expired lease increments fencing token and rejects stale completion;
+- business-key and channel-key tenant/conversation isolation;
+- maximum batch wait prevents starvation under continuous traffic;
+- provider-native order key reorders an out-of-order delivery when present;
+- response outbox idempotency allows one response intent per batch.
+
+This does not prove provider behavior, PostgreSQL transaction locking, n8n webhook execution, or container resource capacity. Those are live acceptance gates later in T-478–T-499.
