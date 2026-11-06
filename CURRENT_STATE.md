@@ -1,3 +1,13 @@
+## Latest verified status — architecture v1.1 and coordinator contract simulation (2026-11-06)
+
+- Architecture refined to v1.1: one inbound gateway, durable PostgreSQL inbox, database-driven dispatcher, immutable sequence-watermarked batches, one fenced lease per conversation, shared response core, shared lookup/index services, and one idempotent response-result/outbox record per batch.
+- Queue Mode is conditional scale-out, not a prerequisite for the first implementation. Keep regular Docker mode if production-trigger concurrency and resource tests meet target; configure a deliberate concurrency limit. Queue Mode adds Redis broker + persistent DB + workers; it does not replace the application inbox/lease.
+- Contract simulation passed 11/11: duplicate webhook, four-message batching, late-arrival watermark, same-chat lease exclusion, different-chat parallel claim, stale-worker fencing, tenant/channel identity isolation, max-wait starvation prevention, provider sequence ordering and one response intent per batch. This is design logic simulation only, not a PostgreSQL/n8n/provider integration pass.
+- Candidate debounce parameters: 1.5s quiet window, 4s max wait. They are not final until T-482/T-483 live adapter tests.
+- Main bale_crm 2 stays 70 nodes, inactive/unpublished, version 1d12204a-7cb0-4a86-8ef3-930f0eda24bc. No workflow or Docker change in this continuation.
+- Fresh actual retrieval results: three-way overlapping harness 4349/4353/4360 all passed; five staggered submissions 4367/4373/4378/4384/4390 all passed, but maximum overlap in that set was two. Product, Service and CRM each 8/8 successful across those eight runs.
+- T-490 remains PARTIAL due earlier CRM DNS failures and variable CRM latency. T-491 remains FAIL for multi-business isolation (Qdrant payload/ID/filter lacks Business_ID; CRM filter User_ID only). T-492 remains FAIL because the exact 5W30 query returns 5W40 and 10W40.
+- T-478 PARTIAL: Docker is confirmed; exact Compose/runtime/database/Redis/binary storage/worker and CPU/RAM information remains unknown. T-480/T-481 OPEN because durable inbox/atomic lease are not implemented.
 ## Latest verified status — architecture v1.0 and fresh concurrency probes (2026-11-06)
 
 - User confirmed n8n is self-hosted on Docker. Exact Compose/runtime details are still unknown; no Docker configuration has been changed.
