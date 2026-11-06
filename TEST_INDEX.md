@@ -1829,3 +1829,17 @@ Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access
 - Execution 4208: Customer State and Service Evidence repeated with exact GPT-OSS-120B model configured in main; 2/2 returned `organization_restricted`.
 - Total inventory: **28 distinct credentials, 8 PASS, 20 organization_restricted**. The previous HTTP 403 network failure did not recur after the user corrected the network; requests returned provider-level results. This is a connectivity/credential-access smoke test, not a rate-limit, throughput or quality benchmark.
 - TEMP smoke workflow restored to 14-node baseline, inactive, final version `ffa3d0b8-d6d5-4d4e-acbe-3a5ae93f70e2`. Main `bale_crm 2` remained unchanged/inactive. No real customer data or outbound messages.
+
+
+## T-086 — Full six-agent answer-chain credential fallback (PASS; 2026-11-06)
+
+- Candidate: `pQKaLWyvJKUYJ0QJ`, inactive, 23 nodes, version `5a6e0da8-588e-4ad5-a4a1-bc39c9312817`.
+- Execution 4210 with the original dedicated role credentials stopped at Customer State with `organization_restricted`.
+- Reassigned the six T-086 model nodes to six distinct credentials already returning OK in smoke checks. Execution **4211: success**, last node Response Guard; all six model subnodes and all six Agent nodes succeeded; Guard status=`passed`.
+- Mapping: Customer State→Groq account; CRM Questions→task generator; Product Evidence→qrok product api; Service Evidence→qrok service api; Response Strategy→Groq CRM Dependency Check; Response Writer→Groq Resolution Agent.
+- Mixed synthetic test correctly returned inventory 4 and 7 for the two requested products and service availability/30-minute duration for the selected service; it did not use the unrelated 7-minute distractor.
+- Provider usage: 7,859 prompt + 3,885 completion = 11,744 total tokens.
+- This proves the six-role candidate can execute on the alternate credentials. It does not prove the actual main workflow has already been reassigned. Main `bale_crm 2` remains unchanged/inactive; attempted main credential reassignment was blocked before application.
+- Main execution 4209 had empty Current_User_Message and only ran the first classifier; exclude it as a full-path test.
+- No live business-system writes or outbound messages.
+
