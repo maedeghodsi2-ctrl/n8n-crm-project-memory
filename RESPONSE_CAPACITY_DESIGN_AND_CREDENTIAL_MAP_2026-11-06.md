@@ -3,11 +3,11 @@
 ## Current implemented state
 
 Main workflow: `bale_crm 2` (`5JoiNHqrA5YFLnYS`)
-- Current draft version after credential reallocation: `7e25cdf2-a5f4-4823-9dae-c3337fc1a241`
+- Current draft version after credential reallocation: `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`
 - 70 nodes, 15 Groq model nodes, all model IDs currently `openai/gpt-oss-120b`.
 - Inactive and unpublished; no main activation.
-- Every one of its 15 model nodes now uses one of seven credentials that returned a real successful inference response in n8n.
-- Six response-role model nodes each use a distinct working credential, matching the full synthetic T-086 run.
+- Every one of its 15 model nodes now uses one of eight credentials that returned a real successful inference response in n8n.
+- Six response-role model nodes each use a distinct working credential, matching the full synthetic T-086 run. The dedicated `filter builder` credential is also assigned to CRM Assist Query Builder.
 - Main was not directly executed because its trigger is `When Executed by Another Workflow` and it is inactive. A 3-node manual caller was created, but execution 4212 confirmed n8n refuses to invoke the inactive subworkflow. The caller remains inactive and is only a manual synthetic harness.
 
 ## Credential map for all 15 main model nodes
@@ -21,7 +21,7 @@ Main workflow: `bale_crm 2` (`5JoiNHqrA5YFLnYS`)
 | Groq Chat crm | CRM Query Builder | qrok crm api |
 | Groq Chat service | Service Query Builder | qrok service api |
 | Groq Chat Model3 | CRM Dependency Check Agent | Groq CRM Dependency Check |
-| Groq Chat CRM Assist | CRM Assist Query Builder | qrok crm api |
+| Groq Chat CRM Assist | CRM Assist Query Builder | filter builder |
 | Groq Chat CRM 2 | Resolution Agent | Groq Resolution Agent |
 | Groq - Customer State [GPT-OSS-120B] | Customer State & Style Analyst | Groq account |
 | Groq - CRM Questions [GPT-OSS-120B] | CRM Question Prioritizer | task generator |
@@ -30,7 +30,7 @@ Main workflow: `bale_crm 2` (`5JoiNHqrA5YFLnYS`)
 | Groq - Response Strategy [GPT-OSS-120B] | Response Strategy Agent | Groq CRM Dependency Check |
 | Groq - Response Writer [GPT-OSS-120B] | Response Writer Agent | Groq Resolution Agent |
 
-The seven credential identities above had successful minimal n8n inference checks. The sixth dedicated answer-role credentials from the old mapping had returned `organization_restricted`; they were replaced only in main's six answer-role model nodes. The upstream nine nodes retained their previously successful credentials.
+The eight credential identities above had successful minimal n8n inference checks. The sixth dedicated answer-role credentials from the old mapping had returned `organization_restricted`; they were replaced only in main's six answer-role model nodes. The upstream nine nodes retained their previously successful credentials.
 
 ## Full six-role response path evidence
 
@@ -88,6 +88,15 @@ Do not add History Resolver, Cross-Domain Evidence Composer, or separate price/s
 - Candidate T-461's 5/10/15 history window and compaction tests passed 93/93 synthetic assertions. Main integration of that context/adapter policy remains a separate gate.
 - Keep role prompts domain-limited. Product-only skips Service Evidence; Service-only skips Product Evidence; casual messages bypass the six answer agents.
 - Current workflow should avoid sending the same full context to every role; each role receives only its own projected prompt.
+
+
+## 2026-11-06 credential-map refinement
+
+- After the six successful response-role assignments, the known-good `filter builder` credential was assigned to `Groq Chat CRM Assist` because its role is CRM filter/query construction.
+- Final readback: 15 model nodes, 8 distinct verified credential IDs, all GPT-OSS-120B; main version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, 70 nodes, inactive/unpublished.
+- The six answer-role credentials remain six distinct working identities; upstream CRM Assist now uses the eighth verified credential and no longer shares `qrok crm api`.
+- Retested spare `grok n1` using Qwen 3.8 27B (execution 4215); it still returned `organization_restricted`. The TEMP smoke test workflow was restored to its 14-node inactive baseline, final version `56a8f752-8620-4d10-b12b-91656c2a1574`.
+- The previous 14-key batch attempt was blocked before request dispatch. Do not count that as a new result; only existing individual execution outcomes are evidence.
 
 ## Remaining execution boundary
 
