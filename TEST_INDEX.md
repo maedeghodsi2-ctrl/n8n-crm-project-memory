@@ -1884,3 +1884,34 @@ Created TASK_ROADMAP_RESPONSE_CAPACITY_FINALIZATION.md. On 2026-11-05 n8n access
 - n8n's Queue Mode is separate from the app-level conversation inbox/idempotency/lease.
 - Required next evidence: sanitized Compose/Run definition and Docker service list with all credential values, passwords, tokens and encryption-key values redacted.
 
+
+
+## Conversation Coordinator / Scaling follow-up — 2026-11-06
+
+- T-478 PARTIAL: user confirms Docker self-hosted n8n; Compose, exact n8n version, DB engine, Redis, worker count/concurrency, binary mode and host resources remain unverified.
+- T-479 PARTIAL (design contract): separate tenant, conversation and customer keys. conversation_key = Business_ID + Channel + Provider_Conversation_ID (fallback to canonical customer ID only when provider lacks conversation ID); message idempotency key = Business_ID + Channel + Provider_Message_ID; monotonic received sequence assigned atomically.
+- T-480 OPEN: durable inbox not implemented.
+- T-481 OPEN: PostgreSQL atomic per-conversation lease/fencing not implemented.
+- T-482 OPEN: debounce/batch boundary not implemented; quiet window/max wait must be determined in test.
+- T-483 OPEN: four-message burst has not yet been tested through a durable coordinator.
+- T-484 OPEN: provider webhook duplicate/idempotency test awaits inbox.
+- T-485 OPEN: late arrival during model processing awaits coordinator and batch watermark.
+- T-486 OPEN: crash/timeout/recovery test awaits durable lease.
+- T-487 OPEN: competing worker/lease test awaits atomic fencing.
+- T-488 PARTIAL PASS: new manual harness run set 4349/4353/4360 had three genuinely overlapping executions, all successful. Five submissions 4367/4373/4378/4384/4390 also succeeded, but their timestamps showed a maximum overlap of two. Production-trigger concurrency remains untested.
+- T-489 PARTIAL PASS: shared Product/Service/CRM lookup child paths succeeded in the latest eight harness executions. One execution still runs Product → Service → CRM sequentially under executionOrder=v1; no same-run parallel fan-out.
+- T-490 PARTIAL: latest eight CRM reads succeeded with 4.27–11.394s latency, but earlier burst had DNS errors; no 429 was observed. Root cause and p95/p99 remain unknown.
+- T-491 FAIL for multi-business shared-data isolation: source code inspection found raw Product_ID/Service_ID Qdrant point IDs, missing Business_ID in payload/search filters, and CRM Google Sheets filter only by User_ID. Shared multi-tenant collections/sheets are not safe until fixed or tenant data is physically separated.
+- T-492 FAIL: new exact 5W30 / Peugeot 206 test repeated the wrong 5W40 and 10W40 candidates in 8/8 executions. Never describe them as exact 5W30 matches.
+- T-493 PARTIAL: main has 15 GPT-OSS-120B nodes using eight credential IDs; six-role candidate previously passed 4211, but per-role telemetry and dynamic routing are absent.
+- T-494 OPEN: token/latency instrumentation not implemented.
+- T-495 OPEN: bounded retries/backpressure/partial-failure regression not complete.
+- T-496 OPEN: worker pool vs fixed-credential workflow-copy comparison not complete. Default design is shared workers; copies are not the default scaling strategy.
+- T-497 OPEN: production-trigger load ramp 1/2/5/10/25/50 not run.
+- T-498 OPEN: 30/60-minute soak, restart and lease recovery not run.
+- T-499 OPEN: final Phase 1 regression/release gate. Main remains inactive until explicit approval.
+
+Evidence refs:
+- Concurrency report: CONVERSATION_CONCURRENCY_PROBE_2026-11-06.md (executions 4349, 4353, 4360, 4367, 4373, 4378, 4384, 4390).
+- Design decision v1.0: CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md.
+- Test finish line remains T-499; no new test numbers added.
