@@ -1,0 +1,2631 @@
+{
+  "backupDate": "2026-11-07",
+  "backupType": "live-current-full-workflow-export",
+  "phase": "Phase 4",
+  "bundle": "Support workflows part 2",
+  "sourceN8nProject": {
+    "id": "tMufGxwGrR88hvA4",
+    "name": "Eren work <eren7work@gmail.com>"
+  },
+  "workflowCount": 9,
+  "nodeCount": 50,
+  "sanitized": true,
+  "credentialPolicy": "Credential reference IDs/names retained; secret values omitted/redacted.",
+  "workflows": [
+    {
+      "sourceLabel": "Phase 4 — SMS.ir Synthetic Contract Suite Caller",
+      "workflow": {
+        "id": "xjdQd19kbsKwo7Lx",
+        "name": "Phase 4 — SMS.ir Synthetic Contract Suite Caller",
+        "active": false,
+        "isArchived": false,
+        "versionId": "529548a4-52e7-49fd-83ec-f06291c51f74",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 2,
+        "createdAt": "2026-11-01T14:46:30.314Z",
+        "updatedAt": "2026-11-01T14:46:30.314Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only caller to execute the SMS.ir local synthetic contract matrix; no provider calls or messages.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Manual Trigger — Run SMS.ir Synthetic Contract Matrix": {
+            "main": [
+              [
+                {
+                  "node": "Execute SMS.ir Synthetic Contract Matrix",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "673f7983-91e4-4e31-b143-c2a3059f9f33",
+            "name": "Manual Trigger — Run SMS.ir Synthetic Contract Matrix",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "f7068d38-65c9-489b-b136-3aa78fb72ae6",
+            "name": "Execute SMS.ir Synthetic Contract Matrix",
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.3,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "once",
+              "source": "database",
+              "workflowId": {
+                "__rl": true,
+                "mode": "id",
+                "value": "yLBZptgs2CT8spK6",
+                "cachedResultName": "SMS.ir — Provider Contract Synthetic Tests"
+              },
+              "workflowInputs": {
+                "mappingMode": "defineBelow",
+                "value": {},
+                "schema": [],
+                "attemptToConvertTypes": false,
+                "convertFieldsToString": false
+              },
+              "options": {
+                "waitForSubWorkflow": true
+              }
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "Phase 4 — T13 Large Data Stress Test",
+      "workflow": {
+        "id": "Fv6JOXvx76lpmS2A",
+        "name": "Phase 4 — T13 Large Data Stress Test — Synthetic Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "35e3351c-f93d-4f03-9789-ed4fa077119f",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 9,
+        "createdAt": "2026-11-05T10:01:44.958Z",
+        "updatedAt": "2026-11-05T10:02:39.176Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "One-shot manual T13 suite. Reads the private native 12-tab synthetic spreadsheet in paged Google Sheets API ranges, validates schemas/keys/joins/large text/Unicode, maps completed purchases into bounded synthetic Phase 4 event envelopes with timezone conv",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Start T13 — Large Data Stress Test": {
+            "main": [
+              [
+                {
+                  "node": "Build T13 Paged Read Request",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build T13 Paged Read Request": {
+            "main": [
+              [
+                {
+                  "node": "Read 7 Source Tabs — Paginated",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read 7 Source Tabs — Paginated": {
+            "main": [
+              [
+                {
+                  "node": "Validate T13 Data Integrity and Source Mapping",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Validate T13 Data Integrity and Source Mapping": {
+            "main": [
+              [
+                {
+                  "node": "Build T13 Tracker Update",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build T13 Tracker Update": {
+            "main": [
+              [
+                {
+                  "node": "Update T13 Release Tracker",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Update T13 Release Tracker": {
+            "main": [
+              [
+                {
+                  "node": "Build T13 Tracker Readback Request",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build T13 Tracker Readback Request": {
+            "main": [
+              [
+                {
+                  "node": "Read Back T13 Release Gate",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Back T13 Release Gate": {
+            "main": [
+              [
+                {
+                  "node": "Final T13 Result",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "14dc2f99-54c8-448e-acb1-bbd4895113f6",
+            "name": "Start T13 — Large Data Stress Test",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "b0810a87-41ef-4544-84b4-f0ebc647dba6",
+            "name": "Build T13 Paged Read Request",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "\nconst spreadsheetId=\"1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY\";\nconst specs=[{\"name\":\"Customers\",\"startCol\":\"A\",\"endCol\":\"Z\",\"lastRow\":36,\"expected\":32,\"headers\":[\"Customer_ID\",\"Business_ID\",\"External_Customer_Ref\",\"Full_Name\",\"First_Name\",\"Last_Name\",\"Mobile_E164\",\"Email\",\"Preferred_Language\",\"Timezone\",\"Customer_Status\",\"Customer_Since\",\"Last_Purchase_At\",\"Lifetime_Purchase_Count\",\"Lifetime_Value\",\"Currency\",\"Customer_Summary\",\"Preferences_And_Interests\",\"Purchase_Behavior_Summary\",\"Service_History_Summary\",\"Open_Concerns\",\"Important_Notes_Long\",\"Tags_JSON\",\"Is_Synthetic\",\"Stress_Profile_Level\",\"Destination_Safety_Note\"]},{\"name\":\"Purchases\",\"startCol\":\"A\",\"endCol\":\"V\",\"lastRow\":75,\"expected\":71,\"headers\":[\"Purchase_ID\",\"Business_ID\",\"Customer_ID\",\"Purchase_DateTime\",\"Purchase_Status\",\"Payment_Status\",\"Fulfillment_Status\",\"Purchase_Channel\",\"Store_ID\",\"Invoice_Ref\",\"Currency\",\"Subtotal\",\"Discount_Amount\",\"Tax_Amount\",\"Total_Amount\",\"Item_Count\",\"Return_Window_Ends_At\",\"Warranty_Start_At\",\"Warranty_End_At\",\"Service_Due_At\",\"Purchase_Notes_Long\",\"Is_Synthetic\"]},{\"name\":\"Purchase_Items\",\"startCol\":\"A\",\"endCol\":\"P\",\"lastRow\":146,\"expected\":142,\"headers\":[\"Purchase_Item_ID\",\"Purchase_ID\",\"Customer_ID\",\"Item_Sequence\",\"SKU\",\"Product_Name\",\"Category\",\"Brand\",\"Model\",\"Quantity\",\"Unit_Price\",\"Line_Discount\",\"Currency\",\"Warranty_Months\",\"Recommended_Service_After_Days\",\"Item_Notes\"]},{\"name\":\"Customer_Events\",\"startCol\":\"A\",\"endCol\":\"N\",\"lastRow\":52,\"expected\":48,\"headers\":[\"Event_ID\",\"Business_ID\",\"Customer_ID\",\"Purchase_ID\",\"Event_Type\",\"Event_DateTime\",\"Event_Status\",\"Source_Channel\",\"Summary\",\"Details_Long\",\"Outcome\",\"Next_Action\",\"Next_Action_Due_At\",\"Is_Synthetic\"]},{\"name\":\"Contact_Permissions\",\"startCol\":\"A\",\"endCol\":\"N\",\"lastRow\":46,\"expected\":42,\"headers\":[\"Permission_ID\",\"Business_ID\",\"Customer_ID\",\"Channel\",\"Consent_Status\",\"Consent_Source\",\"Captured_At\",\"Expires_At\",\"Revoked_At\",\"Consent_Scope\",\"Evidence_Reference\",\"Last_Updated_At\",\"Is_Synthetic\",\"Permission_Notes\"]},{\"name\":\"Business_Config\",\"startCol\":\"A\",\"endCol\":\"X\",\"lastRow\":6,\"expected\":2,\"headers\":[\"Business_Config_ID\",\"Business_ID\",\"Business_Name\",\"Config_Version\",\"Is_Active\",\"Execution_Mode\",\"Outbound_Enabled\",\"Provider_Name\",\"Provider_Environment\",\"Default_Channel\",\"Timezone\",\"Allowed_Start_Local\",\"Allowed_End_Local\",\"Cooldown_Days\",\"Max_Contact_Per_Cycle\",\"Retry_Timeout_Minutes\",\"Retry_429_Minutes\",\"Max_Attempts\",\"Require_Explicit_Consent\",\"Block_If_Contact_Details_Invalid\",\"Allow_Production_Send\",\"Website_URL\",\"Website_Requirement_Status\",\"Is_Synthetic\"]},{\"name\":\"Scenario_Catalog\",\"startCol\":\"A\",\"endCol\":\"I\",\"lastRow\":26,\"expected\":22,\"headers\":[\"Scenario_ID\",\"Scenario_Name\",\"Customer_ID\",\"Purchase_ID\",\"Business_ID\",\"Precondition_And_Expected_Check\",\"Expected_Outcome\",\"Execution_Status\",\"Priority\"]}];\nconst pageSize=20;\nconst ranges=[];\nfor(const s of specs){\n  ranges.push({sheet:s.name,kind:\"header\",startRow:4,endRow:4,a1:\"'\"+s.name+\"'!\"+s.startCol+\"4:\"+s.endCol+\"4\"});\n  for(let start=5;start<=s.lastRow;start+=pageSize){\n    const end=Math.min(s.lastRow,start+pageSize-1);\n    ranges.push({sheet:s.name,kind:\"data\",startRow:start,endRow:end,a1:\"'\"+s.name+\"'!\"+s.startCol+start+\":\"+s.endCol+end});\n  }\n}\nconst query=ranges.map(r=>\"ranges=\"+encodeURIComponent(r.a1)).join(\"&\");\nreturn [{json:{\n  url:\"https://sheets.googleapis.com/v4/spreadsheets/\"+spreadsheetId+\"/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING&\"+query,\n  rangeMeta:ranges,\n  range_count:ranges.length,\n  data_page_count:ranges.filter(r=>r.kind===\"data\").length,\n  spreadsheet_id:spreadsheetId\n}}];\n"
+            }
+          },
+          {
+            "id": "1c38a803-68fb-412d-a216-3380804cdd42",
+            "name": "Read 7 Source Tabs — Paginated",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "={{$json.url}}",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googleSheetsOAuth2Api",
+              "options": {
+                "response": {
+                  "response": {
+                    "responseFormat": "json"
+                  }
+                },
+                "timeout": 120000
+              }
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "a8431192-ec7b-4b05-91f6-d6e2c129347f",
+            "name": "Validate T13 Data Integrity and Source Mapping",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "\nconst specs=[{\"name\":\"Customers\",\"startCol\":\"A\",\"endCol\":\"Z\",\"lastRow\":36,\"expected\":32,\"headers\":[\"Customer_ID\",\"Business_ID\",\"External_Customer_Ref\",\"Full_Name\",\"First_Name\",\"Last_Name\",\"Mobile_E164\",\"Email\",\"Preferred_Language\",\"Timezone\",\"Customer_Status\",\"Customer_Since\",\"Last_Purchase_At\",\"Lifetime_Purchase_Count\",\"Lifetime_Value\",\"Currency\",\"Customer_Summary\",\"Preferences_And_Interests\",\"Purchase_Behavior_Summary\",\"Service_History_Summary\",\"Open_Concerns\",\"Important_Notes_Long\",\"Tags_JSON\",\"Is_Synthetic\",\"Stress_Profile_Level\",\"Destination_Safety_Note\"]},{\"name\":\"Purchases\",\"startCol\":\"A\",\"endCol\":\"V\",\"lastRow\":75,\"expected\":71,\"headers\":[\"Purchase_ID\",\"Business_ID\",\"Customer_ID\",\"Purchase_DateTime\",\"Purchase_Status\",\"Payment_Status\",\"Fulfillment_Status\",\"Purchase_Channel\",\"Store_ID\",\"Invoice_Ref\",\"Currency\",\"Subtotal\",\"Discount_Amount\",\"Tax_Amount\",\"Total_Amount\",\"Item_Count\",\"Return_Window_Ends_At\",\"Warranty_Start_At\",\"Warranty_End_At\",\"Service_Due_At\",\"Purchase_Notes_Long\",\"Is_Synthetic\"]},{\"name\":\"Purchase_Items\",\"startCol\":\"A\",\"endCol\":\"P\",\"lastRow\":146,\"expected\":142,\"headers\":[\"Purchase_Item_ID\",\"Purchase_ID\",\"Customer_ID\",\"Item_Sequence\",\"SKU\",\"Product_Name\",\"Category\",\"Brand\",\"Model\",\"Quantity\",\"Unit_Price\",\"Line_Discount\",\"Currency\",\"Warranty_Months\",\"Recommended_Service_After_Days\",\"Item_Notes\"]},{\"name\":\"Customer_Events\",\"startCol\":\"A\",\"endCol\":\"N\",\"lastRow\":52,\"expected\":48,\"headers\":[\"Event_ID\",\"Business_ID\",\"Customer_ID\",\"Purchase_ID\",\"Event_Type\",\"Event_DateTime\",\"Event_Status\",\"Source_Channel\",\"Summary\",\"Details_Long\",\"Outcome\",\"Next_Action\",\"Next_Action_Due_At\",\"Is_Synthetic\"]},{\"name\":\"Contact_Permissions\",\"startCol\":\"A\",\"endCol\":\"N\",\"lastRow\":46,\"expected\":42,\"headers\":[\"Permission_ID\",\"Business_ID\",\"Customer_ID\",\"Channel\",\"Consent_Status\",\"Consent_Source\",\"Captured_At\",\"Expires_At\",\"Revoked_At\",\"Consent_Scope\",\"Evidence_Reference\",\"Last_Updated_At\",\"Is_Synthetic\",\"Permission_Notes\"]},{\"name\":\"Business_Config\",\"startCol\":\"A\",\"endCol\":\"X\",\"lastRow\":6,\"expected\":2,\"headers\":[\"Business_Config_ID\",\"Business_ID\",\"Business_Name\",\"Config_Version\",\"Is_Active\",\"Execution_Mode\",\"Outbound_Enabled\",\"Provider_Name\",\"Provider_Environment\",\"Default_Channel\",\"Timezone\",\"Allowed_Start_Local\",\"Allowed_End_Local\",\"Cooldown_Days\",\"Max_Contact_Per_Cycle\",\"Retry_Timeout_Minutes\",\"Retry_429_Minutes\",\"Max_Attempts\",\"Require_Explicit_Consent\",\"Block_If_Contact_Details_Invalid\",\"Allow_Production_Send\",\"Website_URL\",\"Website_Requirement_Status\",\"Is_Synthetic\"]},{\"name\":\"Scenario_Catalog\",\"startCol\":\"A\",\"endCol\":\"I\",\"lastRow\":26,\"expected\":22,\"headers\":[\"Scenario_ID\",\"Scenario_Name\",\"Customer_ID\",\"Purchase_ID\",\"Business_ID\",\"Precondition_And_Expected_Check\",\"Expected_Outcome\",\"Execution_Status\",\"Priority\"]}];\nconst meta=$(\"Build T13 Paged Read Request\").first().json.rangeMeta;\nconst response=$input.first().json||{};\nconst valueRanges=response.valueRanges||[];\nif(valueRanges.length!==meta.length)throw new Error(\"T13 incomplete batchGet: expected \"+meta.length+\" ranges, got \"+valueRanges.length);\nconst rawBySheet=Object.fromEntries(specs.map(s=>[s.name,[]]));\nconst headerChecks={};\nlet pagesRead=0;\nfor(let i=0;i<meta.length;i++){\n  const m=meta[i], vals=valueRanges[i]?.values||[];\n  if(m.kind===\"header\"){\n    const expected=specs.find(s=>s.name===m.sheet).headers;\n    headerChecks[m.sheet]=JSON.stringify(vals[0]||[])===JSON.stringify(expected);\n    if(!headerChecks[m.sheet])throw new Error(\"Header mismatch: \"+m.sheet);\n  }else{\n    const expectedRows=m.endRow-m.startRow+1;\n    if(vals.length!==expectedRows)throw new Error(\"Page row count mismatch: \"+m.sheet+\" \"+m.a1+\" expected \"+expectedRows+\" got \"+vals.length);\n    rawBySheet[m.sheet].push(...vals);\n    pagesRead++;\n  }\n}\nconst rowsBySheet={};\nfor(const s of specs){\n  const rows=rawBySheet[s.name];\n  if(rows.length!==s.expected)throw new Error(\"Total row count mismatch: \"+s.name+\" expected \"+s.expected+\" got \"+rows.length);\n  rowsBySheet[s.name]=rows.map(row=>Object.fromEntries(s.headers.map((h,i)=>[h,row[i]??\"\"])));\n}\nconst allRows=Object.values(rowsBySheet).flat();\nconst truth=v=>v===true||v===1||[\"true\",\"1\",\"yes\",\"on\"].includes(String(v??\"\").trim().toLowerCase());\nconst uniqueCount=(rows,k)=>new Set(rows.map(r=>String(r[k]??\"\").trim()).filter(Boolean)).size;\nfor(const s of specs){\n  const rows=rowsBySheet[s.name];\n  const idKey=s.name===\"Customers\"?\"Customer_ID\":s.name===\"Purchases\"?\"Purchase_ID\":s.name===\"Purchase_Items\"?\"Purchase_Item_ID\":s.name===\"Customer_Events\"?\"Event_ID\":s.name===\"Contact_Permissions\"?\"Permission_ID\":s.name===\"Business_Config\"?\"Business_Config_ID\":\"Scenario_ID\";\n  if(uniqueCount(rows,idKey)!==s.expected)throw new Error(\"Duplicate/blank primary key in \"+s.name);\n}\nfor(const name of [\"Customers\",\"Purchases\",\"Customer_Events\",\"Contact_Permissions\",\"Business_Config\"]){\n  if(rowsBySheet[name].some(r=>!truth(r.Is_Synthetic)))throw new Error(\"Non-synthetic row found in \"+name);\n}\nconst customers=rowsBySheet.Customers,purchases=rowsBySheet.Purchases,items=rowsBySheet.Purchase_Items,events=rowsBySheet.Customer_Events,permissions=rowsBySheet.Contact_Permissions,configs=rowsBySheet.Business_Config,scenarios=rowsBySheet.Scenario_Catalog;\nconst cMap=new Map(customers.map(r=>[String(r.Customer_ID),r]));\nconst pMap=new Map(purchases.map(r=>[String(r.Purchase_ID),r]));\nconst configMap=new Map(configs.map(r=>[String(r.Business_ID),r]));\nconst itemsByPurchase=new Map();\nfor(const r of items){\n  const p=pMap.get(String(r.Purchase_ID));\n  if(!p||String(p.Customer_ID)!==String(r.Customer_ID))throw new Error(\"Purchase item join mismatch: \"+r.Purchase_Item_ID);\n  if(!itemsByPurchase.has(String(r.Purchase_ID)))itemsByPurchase.set(String(r.Purchase_ID),[]);\n  itemsByPurchase.get(String(r.Purchase_ID)).push(r);\n}\nconst eventsByCustomer=new Map();\nfor(const r of events){\n  if(!cMap.has(String(r.Customer_ID)))throw new Error(\"Event orphan customer: \"+r.Event_ID);\n  if(r.Purchase_ID){\n    const p=pMap.get(String(r.Purchase_ID));\n    if(!p||String(p.Customer_ID)!==String(r.Customer_ID)||String(p.Business_ID)!==String(r.Business_ID))throw new Error(\"Event purchase/customer/business join mismatch: \"+r.Event_ID);\n  }\n  const key=String(r.Customer_ID);\n  eventsByCustomer.set(key,(eventsByCustomer.get(key)||[]).concat([r]));\n}\nconst permissionsByCustomer=new Map();\nfor(const r of permissions){\n  const c=cMap.get(String(r.Customer_ID));\n  if(!c||String(c.Business_ID)!==String(r.Business_ID))throw new Error(\"Permission customer/business join mismatch: \"+r.Permission_ID);\n  const key=String(r.Business_ID)+\"::\"+String(r.Customer_ID);\n  permissionsByCustomer.set(key,(permissionsByCustomer.get(key)||[]).concat([r]));\n}\nfor(const p of purchases)if(!cMap.has(String(p.Customer_ID)))throw new Error(\"Purchase orphan customer: \"+p.Purchase_ID);\nfor(const s of scenarios){\n  if(s.Customer_ID&&!cMap.has(String(s.Customer_ID)))throw new Error(\"Scenario orphan customer: \"+s.Scenario_ID);\n  if(s.Purchase_ID){\n    const p=pMap.get(String(s.Purchase_ID));\n    if(!p||String(p.Customer_ID)!==String(s.Customer_ID))throw new Error(\"Scenario purchase/customer mismatch: \"+s.Scenario_ID);\n  }\n}\nconst orphans={purchase_customer:0,item_purchase:0,item_customer:0,event_customer:0,event_purchase:0,permission_customer:0,scenario_customer:0,scenario_purchase:0};\nconst lengthTargets={\"CUST-012\":12000,\"CUST-013\":18000,\"CUST-014\":28000,\"CUST-015\":8000,\"CUST-016\":5000};\nconst noteLengths={};\nfor(const [id,expected] of Object.entries(lengthTargets)){\n  const c=cMap.get(id); if(!c)throw new Error(\"Missing large-profile fixture \"+id);\n  noteLengths[id]=String(c.Important_Notes_Long||\"\").length;\n  if(noteLengths[id]!==expected)throw new Error(\"Large profile text changed for \"+id+\": \"+noteLengths[id]);\n}\nconst unicodeText=String(cMap.get(\"CUST-015\").Important_Notes_Long||\"\");\nconst unicodeOk=unicodeText.includes(\"مشتری\")&&unicodeText.includes(\"\\u200c\")&&unicodeText.includes(\"\\n\");\nif(!unicodeOk)throw new Error(\"Unicode/multiline preservation failed\");\nconst c014Text=String(cMap.get(\"CUST-014\").Important_Notes_Long||\"\");\nconst configsById=configMap;\nif(configs.length!==2||!configsById.has(\"BIZ-TEST-01\")||!configsById.has(\"BIZ-TEST-02\")||configsById.has(\"BIZ-TEST-03\"))throw new Error(\"Business config fixture set invalid\");\nconst off=v=>v===false||v===0||String(v).trim().toLowerCase()===\"false\"||String(v).trim()===\"0\";\nif(configs.some(r=>!off(r.Outbound_Enabled)||!off(r.Allow_Production_Send)))throw new Error(\"Outbound/production safety flags not disabled\");\nif(customers.some(r=>String(r.Mobile_E164)!==\"TEST_ONLY_NO_PHONE\"||!String(r.Email).endsWith(\"@example.invalid\")))throw new Error(\"Non-test customer contact data found\");\nconst statusCount=(rows,key)=>rows.reduce((a,r)=>{const v=String(r[key]||\"\").toLowerCase();a[v]=(a[v]||0)+1;return a;},{});\nconst purchaseStatuses=statusCount(purchases,\"Purchase_Status\");\nconst permissionStatuses=statusCount(permissions,\"Consent_Status\");\nconst assertCounts=(actual,expected,label)=>{for(const [k,v] of Object.entries(expected))if(Number(actual[k]||0)!==v)throw new Error(label+\" count mismatch for \"+k+\": \"+JSON.stringify(actual));for(const k of Object.keys(actual))if(!(k in expected))throw new Error(label+\" unexpected status \"+k);};\nassertCounts(purchaseStatuses,{completed:67,returned:1,cancelled:1,pending:1,partially_refunded:1},\"Purchase status\");\nassertCounts(permissionStatuses,{granted:30,revoked:7,unknown:2,expired:2,pending:1},\"Permission status\");\nfunction partsAt(ms,tz){\n  const f=new Intl.DateTimeFormat(\"en-CA\",{timeZone:tz,year:\"numeric\",month:\"2-digit\",day:\"2-digit\",hour:\"2-digit\",minute:\"2-digit\",second:\"2-digit\",hourCycle:\"h23\"});\n  const o={};for(const p of f.formatToParts(new Date(ms)))if(p.type!==\"literal\")o[p.type]=p.value;\n  return o;\n}\nfunction offsetAt(ms,tz){\n  const p=partsAt(ms,tz);\n  const wall=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute),Number(p.second));\n  return Math.round((wall-ms)/60000);\n}\nfunction toRfc3339(local,tz){\n  const m=/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(\\.\\d{1,3})?$/.exec(String(local||\"\"));\n  if(!m||!tz)throw new Error(\"Cannot map local purchase timestamp without timezone: \"+local);\n  const [y,mo,d,h,mi,se]=m.slice(1,7).map(Number);\n  const wallMs=Date.UTC(y,mo-1,d,h,mi,se);\n  const off1=offsetAt(wallMs,tz);\n  const utcMs=wallMs-offsetAt(wallMs-off1*60000,tz)*60000;\n  const off=offsetAt(utcMs,tz);\n  const q=partsAt(utcMs,tz);\n  if(Number(q.year)!==y||Number(q.month)!==mo||Number(q.day)!==d||Number(q.hour)!==h||Number(q.minute)!==mi||Number(q.second)!==se)throw new Error(\"Nonexistent/ambiguous local timestamp needs manual resolution: \"+local+\" \"+tz);\n  const sign=off>=0?\"+\":\"-\";const abs=Math.abs(off);\n  return String(local)+sign+String(Math.floor(abs/60)).padStart(2,\"0\")+\":\"+String(abs%60).padStart(2,\"0\");\n}\nconst completed=purchases.filter(p=>String(p.Purchase_Status).toLowerCase()===\"completed\");\nconst mappedEvents=[],blocked={inactive_business_config:0,missing_business_config:0};\nfor(const p of completed){\n  const cfg=configMap.get(String(p.Business_ID));\n  if(!cfg){blocked.missing_business_config++;continue;}\n  if(!truth(cfg.Is_Active)){blocked.inactive_business_config++;continue;}\n  const customer=cMap.get(String(p.Customer_ID));\n  const occurredAt=toRfc3339(p.Purchase_DateTime,cfg.Timezone);\n  const customerEvents=eventsByCustomer.get(String(p.Customer_ID))||[];\n  const permissionRows=permissionsByCustomer.get(String(p.Business_ID)+\"::\"+String(p.Customer_ID))||[];\n  const itemRows=itemsByPurchase.get(String(p.Purchase_ID))||[];\n  const longNotes=String(customer.Important_Notes_Long||\"\");\n  const mapped={\n    schema_version:\"1.0\",\n    event_id:\"TEST-GSHEET-\"+String(p.Purchase_ID),\n    event_type:\"purchase.completed\",\n    business_id:String(p.Business_ID),\n    customer_id:String(p.Customer_ID),\n    occurred_at:occurredAt,\n    source:{verified:true,verification_status:\"verified\",source_system:\"phase4-synthetic-google-sheet\",source_record_id:String(p.Purchase_ID)},\n    contact_route:{channel:String(cfg.Default_Channel||\"\").toLowerCase()},\n    event_context:{\n      purchase_details:{transaction_id:String(p.Purchase_ID),purchased_at:occurredAt,total_amount:p.Total_Amount,currency:String(p.Currency),payment_status:String(p.Payment_Status),fulfillment_status:String(p.Fulfillment_Status)},\n      items:itemRows.map(x=>({purchase_item_id:String(x.Purchase_Item_ID),product_name:String(x.Product_Name),category:String(x.Category),quantity:x.Quantity,unit_price:x.Unit_Price})),\n      customer_context:{summary:String(customer.Customer_Summary||\"\"),important_notes_char_count:longNotes.length,important_notes_excerpt:longNotes.slice(0,320),important_notes_full_text_loaded:false},\n      related_history_counts:{customer_events:customerEvents.length,contact_permission_records:permissionRows.length}\n    },\n    test_metadata:{is_synthetic_test:true,scenario:\"t13_google_sheet_source_mapping\"}\n  };\n  if(!/^TEST-/.test(mapped.event_id)||!/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d[+-]\\d\\d:\\d\\d$/.test(mapped.occurred_at)||!Number.isFinite(Date.parse(mapped.occurred_at)))throw new Error(\"Canonical event contract mapping failed: \"+p.Purchase_ID);\n  if(JSON.stringify(mapped).length>1000000)throw new Error(\"Mapped event exceeded Phase 4 max event size\");\n  if(JSON.stringify(mapped).includes(longNotes))throw new Error(\"Full long notes leaked into canonical event\");\n  if(mapped.contact_route.destination||mapped.Recipient_Destination||mapped.recipient_destination)throw new Error(\"Recipient destination leaked into mapped event\");\n  mappedEvents.push(mapped);\n}\nif(completed.length!==67||mappedEvents.length!==59||blocked.inactive_business_config!==4||blocked.missing_business_config!==4)throw new Error(\"Completed purchase classification mismatch: \"+JSON.stringify({completed:completed.length,mapped:mappedEvents.length,blocked}));\nconst heavyEvent=mappedEvents.find(e=>e.customer_id===\"CUST-014\");\nif(!heavyEvent||heavyEvent.event_context.customer_context.important_notes_char_count!==28000||heavyEvent.event_context.customer_context.important_notes_excerpt.length>320)throw new Error(\"CUST-014 event context bounding failed\");\nconst rangeSummary=Object.fromEntries(specs.map(s=>[s.name,{rows:rowsBySheet[s.name].length,columns:s.headers.length}]));\nconst result={\n  t13_pass:true,\n  spreadsheet_id:\"1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY\",\n  source_tabs:specs.map(s=>s.name),\n  source_ranges_read:meta.length,\n  data_pages_read:pagesRead,\n  row_counts:rangeSummary,\n  total_source_records:Object.values(rowsBySheet).reduce((n,r)=>n+r.length,0),\n  unique_customers:uniqueCount(customers,\"Customer_ID\"),\n  unique_purchases:uniqueCount(purchases,\"Purchase_ID\"),\n  unique_purchase_items:uniqueCount(items,\"Purchase_Item_ID\"),\n  customer_note_lengths:noteLengths,\n  unicode_multiline_preserved:unicodeOk,\n  orphan_counts:orphans,\n  purchase_status_counts:purchaseStatuses,\n  permission_status_counts:permissionStatuses,\n  completed_purchase_rows:completed.length,\n  canonical_events_mapped:mappedEvents.length,\n  blocked_completed_purchase_rows:blocked,\n  mapped_event_timestamp_format:\"RFC3339 with Business_Config timezone\",\n  largest_profile_notes_chars_forwarded_to_event:320,\n  full_long_notes_forwarded:false,\n  recipient_destination_forwarded:false,\n  outbound_enabled:false,\n  production_send_allowed:false,\n  provider_calls:0,\n  operational_datatable_writes:0,\n  real_send_performed:false,\n  mapped_event_sample:heavyEvent?{event_id:heavyEvent.event_id,customer_id:heavyEvent.customer_id,occurred_at:heavyEvent.occurred_at,item_count:heavyEvent.event_context.items.length,notes_chars_in_source:heavyEvent.event_context.customer_context.important_notes_char_count,notes_excerpt_chars:heavyEvent.event_context.customer_context.important_notes_excerpt.length}:null\n};\nreturn [{json:result}];\n"
+            }
+          },
+          {
+            "id": "6b94f6bb-4149-478d-a7ed-fa78f7a78ce0",
+            "name": "Build T13 Tracker Update",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "\nconst r=$(\"Validate T13 Data Integrity and Source Mapping\").first().json;\nif(r.t13_pass!==true)throw new Error(\"T13 did not pass; tracker will not be changed\");\nconst ev=\"T13 PASS: \"+r.source_ranges_read+\" ranges / \"+r.data_pages_read+\" data pages; \"+r.total_source_records+\" rows in 7 source tabs; 32 customers, 71 purchases, 142 items; 59 mapped completed-purchase events; \"+r.blocked_completed_purchase_rows.inactive_business_config+\" inactive-config and \"+r.blocked_completed_purchase_rows.missing_business_config+\" missing-config cases fail-closed; 28k text intact; Unicode/joins verified; no provider calls, operational table writes, or real sends.\";\nconst url=\"https://sheets.googleapis.com/v4/spreadsheets/\"+r.spreadsheet_id+\"/values:batchUpdate\";\nconst body={valueInputOption:\"RAW\",data:[\n {range:\"Release_Test_Tracker!A17:H17\",majorDimension:\"ROWS\",values:[[\"T13\",\"Large-data stress\",\"Large customer rows + multi-table joins + pagination + Unicode\",\"PASS\",ev,\"Rerun only if source schema, mapping, or range-paging logic changes\",\"Internal Test-Ready\",true]]},\n {range:\"Dashboard!B5:B7\",majorDimension:\"ROWS\",values:[[13],[3],[\"81.25%\"]]}\n]};\nreturn [{json:{url,body}}];\n"
+            }
+          },
+          {
+            "id": "2f30d390-c7c0-479b-b4b3-6c721f46ac8e",
+            "name": "Update T13 Release Tracker",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+              1120,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "={{$json.url}}",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googleSheetsOAuth2Api",
+              "sendBody": true,
+              "contentType": "json",
+              "specifyBody": "json",
+              "jsonBody": "={{$json.body}}",
+              "options": {
+                "response": {
+                  "response": {
+                    "responseFormat": "json"
+                  }
+                },
+                "timeout": 60000
+              }
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "0ea0c198-3457-4d92-aa02-6151bbc17c46",
+            "name": "Build T13 Tracker Readback Request",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1344,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "\nconst id=\"1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY\";\nconst ranges=[\"'Release_Test_Tracker'!A17:H17\",\"'Dashboard'!B4:B8\"];\nconst qs=ranges.map(r=>\"ranges=\"+encodeURIComponent(r)).join(\"&\");\nreturn [{json:{url:\"https://sheets.googleapis.com/v4/spreadsheets/\"+id+\"/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&\"+qs}}];\n"
+            }
+          },
+          {
+            "id": "cf3b7fe1-73c0-4fa7-80c7-aa55df6004ac",
+            "name": "Read Back T13 Release Gate",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+              1568,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "={{$json.url}}",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googleSheetsOAuth2Api",
+              "options": {
+                "response": {
+                  "response": {
+                    "responseFormat": "json"
+                  }
+                },
+                "timeout": 60000
+              }
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "bdb2a813-bb21-4cae-8307-ef95382e3ea2",
+            "name": "Final T13 Result",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1792,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "\nconst values=$input.first().json.valueRanges||[];\nconst t=values[0]?.values?.[0]||[];\nconst d=values[1]?.values||[];\nconst trackerPass=String(t[0]||\"\")===\"T13\"&&String(t[3]||\"\")===\"PASS\"&&String(t[6]||\"\")===\"Internal Test-Ready\";\nconst dashboardPass=Number(d[1]?.[0])===13&&Number(d[2]?.[0])===3&&String(d[3]?.[0])===\"81.25%\";\nif(!trackerPass||!dashboardPass)throw new Error(\"T13 tracker/dashboard read-back failed\");\nconst r=$(\"Validate T13 Data Integrity and Source Mapping\").first().json;\nreturn [{json:{status:\"T13_PASS\",spreadsheet_url:\"https://docs.google.com/spreadsheets/d/\"+r.spreadsheet_id+\"/edit\",test_id:\"T13\",tests_passed:13,mandatory_tests:16,mandatory_tests_remaining:3,progress:\"81.25%\",data_pages_read:r.data_pages_read,ranges_read:r.source_ranges_read,total_source_records:r.total_source_records,unique_customers:r.unique_customers,unique_purchases:r.unique_purchases,unique_items:r.unique_purchase_items,customer_note_lengths:r.customer_note_lengths,unicode_multiline_preserved:r.unicode_multiline_preserved,orphan_counts:r.orphan_counts,canonical_events_mapped:r.canonical_events_mapped,blocked_completed_purchase_rows:r.blocked_completed_purchase_rows,full_long_notes_forwarded:false,recipient_destination_forwarded:false,provider_calls:0,operational_datatable_writes:0,real_send_performed:false,tracker_readback:\"PASS\",dashboard_readback:\"PASS\"}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [
+          {
+            "id": "a471b52c-22db-49a4-a61c-635decc487c4",
+            "name": "T13 Source Read, Validation & Release Tracking",
+            "nodeNames": [
+              "Build T13 Paged Read Request",
+              "Read 7 Source Tabs — Paginated",
+              "Validate T13 Data Integrity and Source Mapping",
+              "Build T13 Tracker Update",
+              "Update T13 Release Tracker",
+              "Build T13 Tracker Readback Request",
+              "Read Back T13 Release Gate",
+              "Final T13 Result"
+            ],
+            "description": "One consolidated synthetic-only T13 pipeline. Reads the Google Sheet, validates the data/mapping, and updates the release tracker only on pass."
+          }
+        ],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "Phase 4 — T14 Release Tracker Update",
+      "workflow": {
+        "id": "bwDvb1SmW6nIfIXI",
+        "name": "Phase 4 — T14 Release Tracker Update — Synthetic Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "1ae97a7a-9154-4eef-a4c0-eb814178f78d",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 9,
+        "createdAt": "2026-11-05T12:54:30.981Z",
+        "updatedAt": "2026-11-05T13:01:47.488Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "One-shot manual update of the private Phase 4 synthetic Google Sheet after T14 passed. Updates T14 evidence and 14/16 dashboard counts, then reads them back. No operational table or provider actions.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Start T14 Release Tracker Update": {
+            "main": [
+              [
+                {
+                  "node": "Build T14 Tracker Update",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build T14 Tracker Update": {
+            "main": [
+              [
+                {
+                  "node": "Update T14 Release Tracker Row",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Update T14 Release Tracker Row": {
+            "main": [
+              [
+                {
+                  "node": "Build T14 Dashboard Status Rows",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build T14 Dashboard Status Rows": {
+            "main": [
+              [
+                {
+                  "node": "Update Dashboard Status Rows",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Update Dashboard Status Rows": {
+            "main": [
+              [
+                {
+                  "node": "Build T14 Tracker Readback",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build T14 Tracker Readback": {
+            "main": [
+              [
+                {
+                  "node": "Read T14 Release Tracker Row",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read T14 Release Tracker Row": {
+            "main": [
+              [
+                {
+                  "node": "Read Dashboard Status Rows",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Dashboard Status Rows": {
+            "main": [
+              [
+                {
+                  "node": "Verify T14 Release Tracker Update",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "31792819-c2c3-44e3-bc9f-8bbd0304d062",
+            "name": "Start T14 Release Tracker Update",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "cf7f6d36-376e-4291-ab40-c623df050784",
+            "name": "Build T14 Tracker Update",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "return [{json:{\"Test_ID\":\"T14\",\"Area\":\"Synthetic E2E safety\",\"Test_Name\":\"Due scan → claim → live consent/config recheck → attempt → no-send finalization\",\"Status\":\"PASS\",\"Evidence\":\"Execution 4194: main Phase 4 due-scan path acquired and read back the claim, re-resolved current contact permission through the PII-isolated resolver, verified current business-config registry, rechecked consent immediately before dispatch, persisted/read back one synthetic attempt, then finalized queue=blocked_dispatch_dependencies_missing and attempt=blocked_before_send; Delivery_Status=not_sent; no Provider_Message_ID, request timestamps, provider/credential reference, provider calls, or real send. Synthetic fixture cleanup Execution 4197 verified zero queue/contact/config/attempt leftovers. Receipt reconciliation remains independently covered by T09 / Execution 4152; no receipt was fabricated for this no-send action.\",\"Rerun_Policy\":\"Rerun only if the due scan, claim, resolver, pre-send checks, attempt persistence or no-sender finalization changes.\",\"Milestone\":\"Internal Test-Ready\",\"Blocks_Milestone\":true}}];"
+            }
+          },
+          {
+            "id": "21f494d9-52ea-4ea8-ac5c-98682c9ca66d",
+            "name": "Build T14 Tracker Readback",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "return [{json:{readback_started:true}}];"
+            }
+          },
+          {
+            "id": "4f199e26-26a4-49c7-8532-6bcb4e561b93",
+            "name": "Verify T14 Release Tracker Update",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1120,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "const t=$(\"Read T14 Release Tracker Row\").first()?.json||{};const d=$input.all().map(i=>i.json||{});const errors=[];if(String(t.Test_ID||\"\")!==\"T14\"||String(t.Status||\"\")!==\"PASS\"||String(t.Milestone||\"\")!==\"Internal Test-Ready\")errors.push(\"T14 tracker row mismatch\");if(!String(t.Evidence||\"\").includes(\"Execution 4194\")||!String(t.Evidence||\"\").includes(\"not_sent\"))errors.push(\"T14 evidence mismatch\");const get=label=>d.find(r=>String(r[\"Internal Test-Ready Gate\"]||\"\")===label);const mandatory=get(\"Mandatory test suites\"),passed=get(\"Passed (evidence already recorded)\"),remaining=get(\"Not run / remaining\"),progress=get(\"Progress\");if(!mandatory||String(mandatory.Current)!==\"16\"||!String(mandatory[\"How to use this workbook\"]||\"\").includes(\"Only T15\")||!String(mandatory[\"How to use this workbook\"]||\"\").includes(\"T16\"))errors.push(\"Dashboard next-test instructions mismatch\");if(!passed||String(passed.Current)!==\"14\")errors.push(\"Dashboard passed count mismatch\");if(!remaining||String(remaining.Current)!==\"2\")errors.push(\"Dashboard remaining count mismatch\");if(!progress||String(progress.Current)!==\"87.5%\")errors.push(\"Dashboard progress mismatch\");if(errors.length)throw new Error(\"T14 tracker read-back verification failed: \"+JSON.stringify(errors));return [{json:{status:\"T14_TRACKER_AND_DASHBOARD_UPDATED_AND_VERIFIED\",tests_passed:14,mandatory_tests:16,remaining_tests:[\"T15\",\"T16\"],progress:\"87.5%\",tracker_status:t.Status,dashboard_readback:\"PASS\",dashboard_instructions:\"PASS\",spreadsheet_url:\"https://docs.google.com/spreadsheets/d/1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY/edit\"}}];"
+            }
+          },
+          {
+            "id": "bce05620-3a65-41ce-b5e7-c70eda316a10",
+            "name": "Update T14 Release Tracker Row",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+              760,
+              0
+            ],
+            "parameters": {
+              "resource": "sheet",
+              "operation": "update",
+              "authentication": "oAuth2",
+              "documentId": {
+                "__rl": true,
+                "mode": "id",
+                "value": "1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY"
+              },
+              "sheetName": {
+                "__rl": true,
+                "mode": "name",
+                "value": "Release_Test_Tracker"
+              },
+              "columns": {
+                "mappingMode": "defineBelow",
+                "value": {
+                  "Test_ID": "={{ $json.Test_ID }}",
+                  "Area": "={{ $json.Area }}",
+                  "Test_Name": "={{ $json.Test_Name }}",
+                  "Status": "={{ $json.Status }}",
+                  "Evidence": "={{ $json.Evidence }}",
+                  "Rerun_Policy": "={{ $json.Rerun_Policy }}",
+                  "Milestone": "={{ $json.Milestone }}",
+                  "Blocks_Milestone": "={{ $json.Blocks_Milestone }}"
+                },
+                "schema": [
+                  {
+                    "id": "Test_ID",
+                    "displayName": "Test_ID",
+                    "required": true,
+                    "defaultMatch": true,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": true
+                  },
+                  {
+                    "id": "Area",
+                    "displayName": "Area",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": false
+                  },
+                  {
+                    "id": "Test_Name",
+                    "displayName": "Test_Name",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": false
+                  },
+                  {
+                    "id": "Status",
+                    "displayName": "Status",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": false
+                  },
+                  {
+                    "id": "Evidence",
+                    "displayName": "Evidence",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": false
+                  },
+                  {
+                    "id": "Rerun_Policy",
+                    "displayName": "Rerun_Policy",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": false
+                  },
+                  {
+                    "id": "Milestone",
+                    "displayName": "Milestone",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": false
+                  },
+                  {
+                    "id": "Blocks_Milestone",
+                    "displayName": "Blocks_Milestone",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "boolean",
+                    "canBeUsedToMatch": false
+                  }
+                ],
+                "matchingColumns": [
+                  "Test_ID"
+                ]
+              },
+              "options": {
+                "cellFormat": "RAW",
+                "locationDefine": {
+                  "values": {
+                    "headerRow": 4,
+                    "firstDataRow": 5
+                  }
+                }
+              }
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "1b8e06ae-d107-4301-9617-7eb590a0188b",
+            "name": "Build T14 Dashboard Status Rows",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1000,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "return [\n {json:{\"Internal Test-Ready Gate\":\"Mandatory test suites\",\"Current\":\"16\",\"How to use this workbook\":\"14 of 16 mandatory internal suites have passed. Only T15 (receipt concurrency / atomic idempotency) and T16 (worker interruption and safe recovery) remain. Run each once after final logic changes. All SMS/provider sends remain disabled. T09 independently covers synthetic receipt reconciliation; T14 stops safely before provider send.\"}},\n {json:{\"Internal Test-Ready Gate\":\"Passed (evidence already recorded)\",\"Current\":\"14\",\"How to use this workbook\":\"\"}},\n {json:{\"Internal Test-Ready Gate\":\"Not run / remaining\",\"Current\":\"2\",\"How to use this workbook\":\"\"}},\n {json:{\"Internal Test-Ready Gate\":\"Progress\",\"Current\":\"87.5%\",\"How to use this workbook\":\"\"}}\n];"
+            }
+          },
+          {
+            "id": "c6d88394-bac1-4762-a37a-7b5f2e28eb45",
+            "name": "Update Dashboard Status Rows",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+              1240,
+              0
+            ],
+            "parameters": {
+              "resource": "sheet",
+              "operation": "update",
+              "authentication": "oAuth2",
+              "documentId": {
+                "__rl": true,
+                "mode": "id",
+                "value": "1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY"
+              },
+              "sheetName": {
+                "__rl": true,
+                "mode": "name",
+                "value": "Dashboard"
+              },
+              "columns": {
+                "mappingMode": "defineBelow",
+                "value": {
+                  "Internal Test-Ready Gate": "={{ $json['Internal Test-Ready Gate'] }}",
+                  "Current": "={{ $json.Current }}",
+                  "How to use this workbook": "={{ $json['How to use this workbook'] }}"
+                },
+                "schema": [
+                  {
+                    "id": "Internal Test-Ready Gate",
+                    "displayName": "Internal Test-Ready Gate",
+                    "required": true,
+                    "defaultMatch": true,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": true
+                  },
+                  {
+                    "id": "Current",
+                    "displayName": "Current",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": false
+                  },
+                  {
+                    "id": "How to use this workbook",
+                    "displayName": "How to use this workbook",
+                    "required": false,
+                    "defaultMatch": false,
+                    "display": true,
+                    "type": "string",
+                    "canBeUsedToMatch": false
+                  }
+                ],
+                "matchingColumns": [
+                  "Internal Test-Ready Gate"
+                ]
+              },
+              "options": {
+                "cellFormat": "RAW",
+                "locationDefine": {
+                  "values": {
+                    "headerRow": 3,
+                    "firstDataRow": 4
+                  }
+                }
+              }
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "5b88893e-a6de-45ae-b4d8-d0043c891fab",
+            "name": "Read T14 Release Tracker Row",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+              1720,
+              0
+            ],
+            "parameters": {
+              "resource": "sheet",
+              "operation": "read",
+              "authentication": "oAuth2",
+              "documentId": {
+                "__rl": true,
+                "mode": "id",
+                "value": "1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY"
+              },
+              "sheetName": {
+                "__rl": true,
+                "mode": "name",
+                "value": "Release_Test_Tracker"
+              },
+              "filtersUI": {
+                "values": [
+                  {
+                    "lookupColumn": "Test_ID",
+                    "lookupValue": "T14"
+                  }
+                ]
+              },
+              "combineFilters": "AND",
+              "options": {
+                "dataLocationOnSheet": {
+                  "values": {
+                    "rangeDefinition": "specifyRange",
+                    "headerRow": 4,
+                    "firstDataRow": 5
+                  }
+                },
+                "outputFormatting": {
+                  "values": {
+                    "general": "UNFORMATTED_VALUE",
+                    "date": "FORMATTED_STRING"
+                  }
+                },
+                "returnFirstMatch": true
+              }
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "125b26d2-3970-45a2-a5cd-bf9494f07cdf",
+            "name": "Read Dashboard Status Rows",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+              1960,
+              0
+            ],
+            "parameters": {
+              "resource": "sheet",
+              "operation": "read",
+              "authentication": "oAuth2",
+              "documentId": {
+                "__rl": true,
+                "mode": "id",
+                "value": "1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY"
+              },
+              "sheetName": {
+                "__rl": true,
+                "mode": "name",
+                "value": "Dashboard"
+              },
+              "options": {
+                "dataLocationOnSheet": {
+                  "values": {
+                    "rangeDefinition": "specifyRange",
+                    "headerRow": 3,
+                    "firstDataRow": 4
+                  }
+                },
+                "outputFormatting": {
+                  "values": {
+                    "general": "UNFORMATTED_VALUE",
+                    "date": "FORMATTED_STRING"
+                  }
+                }
+              }
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          }
+        ],
+        "nodeGroups": [
+          {
+            "id": "be3d1113-a9a7-4697-9fb7-8fd9cf37dbee",
+            "name": "T14 Tracker & Dashboard Update Chain",
+            "nodeNames": [
+              "Build T14 Tracker Update",
+              "Update T14 Release Tracker Row",
+              "Build T14 Dashboard Status Rows",
+              "Update Dashboard Status Rows",
+              "Build T14 Tracker Readback",
+              "Read T14 Release Tracker Row",
+              "Read Dashboard Status Rows",
+              "Verify T14 Release Tracker Update"
+            ],
+            "description": "Native Google Sheets updates and read-back for T14 status and remaining release tests."
+          }
+        ],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "Phase 4 — XLSX Extraction Probe",
+      "workflow": {
+        "id": "XGvevtHeqSn91Q5I",
+        "name": "Phase 4 — XLSX Extraction Probe — Synthetic Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "1d402588-4623-477b-bbde-a479bbed2442",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 3,
+        "createdAt": "2026-11-05T06:10:16.122Z",
+        "updatedAt": "2026-11-05T06:10:21.268Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Temporary synthetic-only probe: download the existing private XLSX from Drive using existing OAuth, extract the Customers tab, and inspect output. No data is written to Google Sheets or operational tables.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Start XLSX Download and Extract Probe": {
+            "main": [
+              [
+                {
+                  "node": "Download Synthetic XLSX from Drive",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Download Synthetic XLSX from Drive": {
+            "main": [
+              [
+                {
+                  "node": "Extract Customers Rows from XLSX",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "c4c24d95-f1f8-4e77-b76a-f802c589f823",
+            "name": "Start XLSX Download and Extract Probe",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "2556d16f-9532-4582-861f-7d9d2dae7325",
+            "name": "Download Synthetic XLSX from Drive",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "https://www.googleapis.com/drive/v3/files/1JIPrxxIHBlAbYuDoSpnQLaAg1Fl8_c8B?alt=media",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googleSheetsOAuth2Api",
+              "options": {
+                "response": {
+                  "response": {
+                    "responseFormat": "file",
+                    "outputPropertyName": "data"
+                  }
+                },
+                "timeout": 60000
+              }
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "0c5b5af9-9f8e-4408-828d-e652b58d6092",
+            "name": "Extract Customers Rows from XLSX",
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.2,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "operation": "xlsx",
+              "binaryPropertyName": "data",
+              "options": {
+                "headerRow": true,
+                "range": "A4:Z36",
+                "readAsString": true,
+                "keepSource": "json",
+                "sheetName": "Customers"
+              }
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "Phase 4 — zlib Runtime Probe",
+      "workflow": {
+        "id": "qLCEM05lUDCxBN2w",
+        "name": "Phase 4 — zlib Runtime Probe",
+        "active": false,
+        "isArchived": false,
+        "versionId": "a3eec1d2-7462-418c-8c88-c165e809e92e",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 2,
+        "createdAt": "2026-11-05T07:53:28.578Z",
+        "updatedAt": "2026-11-05T07:53:28.578Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Temporary no-side-effect check that n8n Code node can decode the compressed synthetic fixture.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Start zlib Probe": {
+            "main": [
+              [
+                {
+                  "node": "Check Builtin Compression",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "03396c15-e012-472e-85cd-9834dec823fc",
+            "name": "Start zlib Probe",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "93c9910b-ad5c-4105-919d-74c8905e9662",
+            "name": "Check Builtin Compression",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "const zlib=require('zlib'); const b=zlib.brotliCompressSync(Buffer.from('phase4-zlib-probe')); return [{json:{loaded:!!zlib,roundtrip:zlib.brotliDecompressSync(b).toString()}}];"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "SMS.ir — Provider Contract Synthetic Tests",
+      "workflow": {
+        "id": "yLBZptgs2CT8spK6",
+        "name": "SMS.ir — Provider Contract Synthetic Tests",
+        "active": false,
+        "isArchived": false,
+        "versionId": "3a2205ad-2092-468a-96c3-ff1096b28de5",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 2,
+        "createdAt": "2026-11-01T07:03:22.753Z",
+        "updatedAt": "2026-11-04T03:48:53.706Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Isolated synthetic-only validation of Phase 4 SMS.ir template variables, STOP/consent, delivery receipts, callback trust, and provider error handling. No API calls or real sends.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Input — Synthetic Test Trigger": {
+            "main": [
+              [
+                {
+                  "node": "Run SMS.ir Synthetic Contract Matrix",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "05607b45-2f3b-4fc1-8050-4e2115201222",
+            "name": "Input — Synthetic Test Trigger",
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.2,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {
+              "inputSource": "passthrough"
+            }
+          },
+          {
+            "id": "413968ec-55d0-4f7d-af29-888abc74f7f5",
+            "name": "Run SMS.ir Synthetic Contract Matrix",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "language": "javaScript",
+              "jsCode": "const cases = [];\nconst add = (name, actual, expected, detail = '') => cases.push({ name, passed: actual === expected, actual, expected, detail });\n\nconst template = {\n  templateId: 90000001,\n  approved: true,\n  parameters: [\n    { name: 'ORDER_ID', type: 'order_id' },\n    { name: 'CUSTOMER_NAME', type: 'customer_name' },\n    { name: 'SERVICE_DATE', type: 'iso_date' }\n  ]\n};\n\nfunction validateTemplatePayload(payload, config) {\n  const errors = [];\n  if (!payload || payload.templateId !== config.templateId) errors.push('unknown_template_id');\n  if (config.approved !== true) errors.push('template_not_approved');\n  const supplied = Array.isArray(payload?.parameters) ? payload.parameters : [];\n  const expected = config.parameters.map(p => p.name);\n  const names = supplied.map(p => String(p?.name ?? ''));\n  if (new Set(names).size !== names.length) errors.push('duplicate_parameter_name');\n  for (const name of expected) if (!names.includes(name)) errors.push('missing_parameter:' + name);\n  for (const name of names) if (!expected.includes(name)) errors.push('unexpected_parameter:' + name);\n  for (const p of supplied) {\n    const spec = config.parameters.find(x => x.name === p?.name);\n    if (!spec) continue;\n    if (typeof p.value !== 'string') { errors.push('non_string_parameter:' + spec.name); continue; }\n    const value = p.value.normalize('NFC');\n    if (Array.from(value).length > 25) errors.push('parameter_value_too_long:' + spec.name);\n    if (/[\\u0000-\\u001F\\u007F]/.test(value)) errors.push('control_character:' + spec.name);\n    if (/(https?:\\/\\/|www\\.|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,})/i.test(value)) errors.push('link_or_email_in_parameter:' + spec.name);\n    if (spec.type === 'order_id' && !/^[A-Za-z0-9-]{1,25}$/.test(value)) errors.push('order_id_not_structured');\n    if (spec.type === 'customer_name' && !/^[A-Za-z\\u0621-\\u064A\\u066E-\\u06D3\\u06FA-\\u06FC\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFC .'-]{1,25}$/.test(value)) errors.push('customer_name_not_structured');\n    if (spec.type === 'iso_date' && !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) errors.push('date_not_iso');\n  }\n  return { valid: errors.length === 0, errors };\n}\n\nconst validPayload = { templateId: 90000001, parameters: [\n  { name: 'ORDER_ID', value: 'ORD-2048' },\n  { name: 'CUSTOMER_NAME', value: 'آرمان' },\n  { name: 'SERVICE_DATE', value: '2026-11-05' }\n] };\nadd('valid structured template payload accepted', validateTemplatePayload(validPayload, template).valid, true);\nconst name25 = 'آ'.repeat(25);\nconst payload25 = { ...validPayload, parameters: validPayload.parameters.map(p => p.name === 'CUSTOMER_NAME' ? { ...p, value: name25 } : p) };\nadd('25-character Persian name accepted by local conservative guard', validateTemplatePayload(payload25, template).valid, true);\nconst name26 = 'آ'.repeat(26);\nconst payload26 = { ...payload25, parameters: payload25.parameters.map(p => p.name === 'CUSTOMER_NAME' ? { ...p, value: name26 } : p) };\nadd('26-character value rejected', validateTemplatePayload(payload26, template).errors.some(x => x.startsWith('parameter_value_too_long')), true);\nconst freeText = { ...validPayload, parameters: validPayload.parameters.map(p => p.name === 'CUSTOMER_NAME' ? { ...p, value: 'آرمان عزیز، همین حالا ۵۰ درصد تخفیف بگیرید' } : p) };\nadd('free-text promotional injection rejected', validateTemplatePayload(freeText, template).valid, false);\nconst urlInjection = { ...validPayload, parameters: validPayload.parameters.map(p => p.name === 'CUSTOMER_NAME' ? { ...p, value: 'https://example.invalid' } : p) };\nadd('URL injection in parameter rejected', validateTemplatePayload(urlInjection, template).valid, false);\nconst missingParam = { ...validPayload, parameters: validPayload.parameters.filter(p => p.name !== 'SERVICE_DATE') };\nadd('missing template parameter rejected', validateTemplatePayload(missingParam, template).valid, false);\nconst extraParam = { ...validPayload, parameters: [...validPayload.parameters, { name: 'EXTRA', value: 'x' }] };\nadd('unexpected template parameter rejected', validateTemplatePayload(extraParam, template).valid, false);\nadd('unapproved template rejected', validateTemplatePayload(validPayload, { ...template, approved: false }).valid, false);\nadd('unknown template ID rejected', validateTemplatePayload({ ...validPayload, templateId: 90000002 }, template).valid, false);\n\nconst canSend = c => c?.verified === true && c?.consentStatus === 'granted' && c?.optOut !== true;\nadd('verified granted contact can pass local consent gate', canSend({ verified: true, consentStatus: 'granted', optOut: false }), true);\nadd('active opt-out overrides granted consent', canSend({ verified: true, consentStatus: 'granted', optOut: true }), false);\n\nconst normalizeDigits = value => String(value ?? '').replace(/[\\u0660-\\u0669\\u06F0-\\u06F9]/g, ch => String(ch.charCodeAt(0) >= 0x06F0 ? ch.charCodeAt(0) - 0x06F0 : ch.charCodeAt(0) - 0x0660));\nconst isStop = value => normalizeDigits(value).trim() === '11';\nconst isReconsent = (value, explicitReconsentEvent) => normalizeDigits(value).trim() === '12' && explicitReconsentEvent === true;\nadd('local exact-message Persian-digit ۱۱ STOP guard', isStop(' ۱۱ '), true);\nadd('local exact-message Arabic-digit ١١ STOP guard', isStop(' ١١ '), true);\nadd('local exact-message STOP guard ignores incidental 11 in longer text', isStop('Order 11 is ready'), false);\nadd('12 without explicit re-consent event does not restore consent', isReconsent('۱۲', false), false);\nadd('12 with explicit re-consent event can restore consent', isReconsent('12', true), true);\n\nconst delivery = (apiStatus, deliveryState) => {\n  if (apiStatus !== 1) return 'provider_rejected';\n  if (deliveryState === 1) return 'delivered';\n  if (deliveryState === 3 || deliveryState === 5) return 'pending';\n  if (deliveryState === 2 || deliveryState === 4 || deliveryState === 6 || deliveryState === 7) return 'failed';\n  return 'unknown';\n};\nadd('API status 1 alone is not treated as delivered', delivery(1, null), 'unknown');\nadd('deliveryState 1 is delivered', delivery(1, 1), 'delivered');\nadd('deliveryState 3 remains pending', delivery(1, 3), 'pending');\nadd('deliveryState 5 remains pending', delivery(1, 5), 'pending');\nadd('deliveryState 2 is not delivered to handset', delivery(1, 2), 'failed');\nadd('deliveryState 4 is not reached telecom', delivery(1, 4), 'failed');\nadd('deliveryState 6 is provider error', delivery(1, 6), 'failed');\nadd('deliveryState 7 is blacklist, not delivered', delivery(1, 7), 'failed');\nadd('unsupported deliveryState 8 remains unknown', delivery(1, 8), 'unknown');\n\nfunction validateSmsIrMessageReport(expectedMessageId, response) {\n  const errors = [];\n  const data = response?.data && typeof response.data === 'object' && !Array.isArray(response.data)\n    ? response.data : null;\n  if (response?.status !== 1) errors.push('report_api_status_not_success');\n  if (!data) errors.push('report_data_missing');\n  if (data && String(data.messageId ?? '') !== String(expectedMessageId ?? '')) {\n    errors.push('report_message_id_mismatch');\n  }\n  const state = data?.deliveryState;\n  if (state !== null && state !== undefined && (!Number.isInteger(state) || state < 1 || state > 7)) {\n    errors.push('delivery_state_out_of_documented_range');\n  }\n  return {\n    valid: errors.length === 0,\n    normalized_status: errors.length ? 'rejected_invalid_report' : delivery(response.status, state),\n    delivery_state: state ?? null,\n    message_id: data?.messageId ?? null,\n    errors\n  };\n}\nconst validPoll = validateSmsIrMessageReport(89545112, {\n  status: 1,\n  data: { messageId: 89545112, deliveryState: 1, deliveryDateTime: 1793760000 }\n});\nadd('messageId polling accepts exact correlated report', validPoll.valid, true);\nadd('messageId polling maps correlated DeliveryState 1 to delivered', validPoll.normalized_status, 'delivered');\nconst mismatchedPoll = validateSmsIrMessageReport(89545112, {\n  status: 1,\n  data: { messageId: 89545113, deliveryState: 1 }\n});\nadd('messageId polling rejects unrelated historical/sample message', mismatchedPoll.valid, false);\nadd('messageId mismatch never normalizes to delivered', mismatchedPoll.normalized_status, 'rejected_invalid_report');\nconst failedPoll = validateSmsIrMessageReport(89545112, {\n  status: 0,\n  data: { messageId: 89545112, deliveryState: 1 }\n});\nadd('non-success report API envelope is rejected', failedPoll.valid, false);\nconst noReportYet = validateSmsIrMessageReport(89545112, {\n  status: 1,\n  data: { messageId: 89545112, deliveryState: null, deliveryDateTime: null }\n});\nadd('nullable deliveryState remains unknown, never delivered', noReportYet.normalized_status, 'unknown');\nconst invalidPoll = validateSmsIrMessageReport(89545112, {\n  status: 1,\n  data: { messageId: 89545112, deliveryState: 8 }\n});\nadd('out-of-range deliveryState is rejected', invalidPoll.valid, false);\n\nconst receiptIds = new Set();\nconst acceptReceipt = id => { if (receiptIds.has(id)) return 'duplicate_ignored'; receiptIds.add(id); return 'new_receipt'; };\nadd('first provider event accepted', acceptReceipt('smsir-event-001'), 'new_receipt');\nadd('duplicate provider event ignored', acceptReceipt('smsir-event-001'), 'duplicate_ignored');\n\nconst callbackGate = signatureVerified => signatureVerified === true ? 'accepted' : 'rejected_unverified';\nadd('unsigned/unverified callback rejected', callbackGate(false), 'rejected_unverified');\nadd('verified callback may enter reconciliation', callbackGate(true), 'accepted');\n\nconst classify = ({ httpStatus, providerStatus, timeout }) => {\n  if (timeout || httpStatus >= 500) return 'unknown_outcome_manual_reconciliation';\n  if (httpStatus === 429 || providerStatus === 20) return 'rate_limit_backoff_only';\n  if ([10,11,12,13,14,15,16,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,123].includes(providerStatus)) return 'permanent_or_configuration_block';\n  if (providerStatus === 1) return 'accepted_not_delivered';\n  return 'unknown_manual_review';\n};\nadd('provider status 20 is rate-limit backoff, not immediate retry', classify({ providerStatus: 20, httpStatus: 400 }), 'rate_limit_backoff_only');\nadd('HTTP 429 uses bounded backoff', classify({ httpStatus: 429, providerStatus: null }), 'rate_limit_backoff_only');\nadd('HTTP 500 is ambiguous and not auto-retried', classify({ httpStatus: 500, providerStatus: null }), 'unknown_outcome_manual_reconciliation');\nadd('timeout is ambiguous and not auto-retried', classify({ timeout: true, httpStatus: 0 }), 'unknown_outcome_manual_reconciliation');\nadd('Verify error 117 blocks as content/pattern issue', classify({ httpStatus: 400, providerStatus: 117 }), 'permanent_or_configuration_block');\nadd('Verify error 119 blocks pending plan entitlement', classify({ httpStatus: 400, providerStatus: 119 }), 'permanent_or_configuration_block');\nadd('line activation error 123 blocks sending', classify({ httpStatus: 400, providerStatus: 123 }), 'permanent_or_configuration_block');\nadd('undocumented provider status 124 is held for manual review', classify({ httpStatus: 400, providerStatus: 124 }), 'unknown_manual_review');\n\nconst unresolvedGates = [\n  { id: 'pattern_site_link_requirement', status: 'provider_confirmation_required', reason: 'The panel guide appears to require a site link in the approved pattern; applicability to service reminders and link destination rules are unanswered.' },\n  { id: 'cancel11_automatic_suffix_and_scope', status: 'provider_confirmation_required', reason: 'It is not confirmed whether Verify appends لغو11 automatically, whether Bulk/LikeToLike differ, or whether STOP suppression is account-, line-, or sender-scoped.' },\n  { id: 'receive_live_unique_identifier', status: 'provider_confirmation_required', reason: 'The documented receive/live sample omits ReceiveReturnId; receive/latest and receive/archive show an ID but have different read/retention semantics.' },\n  { id: 'smsir_message_id_polling_report', status: 'documented_contract_requires_production_validation', reason: 'Official SMS.ir REST documentation documents GET /v1/send/{messageId} and returns messageId plus nullable deliveryState and deliveryDateTime. Phase 4 must poll only using the stored Provider_Message_ID, require exact returned messageId equality, and normalize documented DeliveryState codes. The Sandbox stores no send reports, so a correlated production report test is still required before enabling this poller.' },\n  { id: 'verify_delivery_callback_authentication', status: 'not_documented_provider_confirmation_required', reason: 'The official REST API documentation inspected on 2026-11-04 documents pull-based message reports but does not document a webhook/callback endpoint or signature-verification contract. Keep caller-supplied callback verification rejected; use authenticated messageId polling unless SMS.ir separately confirms a signed callback contract.' },\n  { id: 'sender_line_and_service_classification', status: 'provider_confirmation_required', reason: 'Observed Sandbox Bulk and LikeToLike responses returned status 101. A third-party SMS.ir Go SDK maps 101 to invalid line and 123 to sender-line activation required, but the sender-line, account, and endpoint-specific eligibility still need direct SMS.ir confirmation.' },\n  { id: 'production_template_plan_entitlement', status: 'provider_confirmation_required', reason: 'A third-party SMS.ir Go SDK maps 119 to custom-template plan upgrade required and describes a single active Verify template in Sandbox. Direct confirmation of production plan, template quota, approval and documentation requirements is still needed.' },\n  { id: 'provider_status_124_semantics', status: 'secondary_source_only_pending_provider_confirmation', reason: 'A third-party SMS.ir Go SDK published on 2026-08-31 lists 124 as only OTP templates allowed when the template is not identified as OTP. This is not an official SMS.ir source; keep the runtime classifier fail-closed as unknown_manual_review until SMS.ir confirms the meaning.' }\n];\n\n\n// Generic post-purchase Pattern catalogue: validates local structure only, not SMS.ir approval or sending eligibility.\nconst patternCatalogue = [\n  { id: 'purchase_confirmation', purpose: 'purchase_confirmation', body: '#CUSTOMER_NAME# عزیز، خرید شما با شماره #ORDER_ID# ثبت شد. سپاس از انتخاب شما.', parameters: [{ name: 'CUSTOMER_NAME', type: 'customer_name' }, { name: 'ORDER_ID', type: 'order_id' }] },\n  { id: 'order_status_update', purpose: 'order_status_update', body: 'وضعیت سفارش #ORDER_ID# به‌روزرسانی شد. برای پیگیری با ما تماس بگیرید.', parameters: [{ name: 'ORDER_ID', type: 'order_id' }] },\n  { id: 'service_due_reminder', purpose: 'service_due_reminder', body: '#CUSTOMER_NAME# عزیز، زمان سرویس #ITEM_NAME# در تاریخ #DUE_DATE# فرا رسیده است. برای هماهنگی با ما تماس بگیرید.', parameters: [{ name: 'CUSTOMER_NAME', type: 'customer_name' }, { name: 'ITEM_NAME', type: 'short_label' }, { name: 'DUE_DATE', type: 'iso_date' }] },\n  { id: 'appointment_reminder', purpose: 'appointment_reminder', body: 'یادآوری: نوبت #SERVICE_NAME# شما در تاریخ #APPT_DATE# ساعت #APPT_TIME# ثبت شده است.', parameters: [{ name: 'SERVICE_NAME', type: 'short_label' }, { name: 'APPT_DATE', type: 'iso_date' }, { name: 'APPT_TIME', type: 'time_hhmm' }] },\n  { id: 'warranty_expiry_reminder', purpose: 'warranty_expiry_reminder', body: '#CUSTOMER_NAME# عزیز، اعتبار ضمانت #ITEM_NAME# تا تاریخ #EXPIRY_DATE# است.', parameters: [{ name: 'CUSTOMER_NAME', type: 'customer_name' }, { name: 'ITEM_NAME', type: 'short_label' }, { name: 'EXPIRY_DATE', type: 'iso_date' }] }\n];\nconst sampleValues = { CUSTOMER_NAME: 'آرمان', ORDER_ID: 'ORD-2048', ITEM_NAME: 'گوشی مدل X', DUE_DATE: '2026-11-10', SERVICE_NAME: 'سرویس دوره‌ای', APPT_DATE: '2026-11-12', APPT_TIME: '14:30', EXPIRY_DATE: '2027-01-15' };\nfunction validatePatternDefinition(p) {\n  const errors = [];\n  const tokens = [...String(p?.body || '').matchAll(/#([A-Z][A-Z0-9_]*)#/g)].map(m => m[1]);\n  const declared = (p?.parameters || []).map(x => x.name);\n  if (!p?.id || !p?.purpose || !String(p?.body || '').trim()) errors.push('pattern_metadata_or_body_missing');\n  if (new Set(tokens).size !== tokens.length) errors.push('duplicate_placeholder');\n  if (new Set(declared).size !== declared.length) errors.push('duplicate_parameter_definition');\n  for (const token of tokens) if (!declared.includes(token)) errors.push('undeclared_placeholder:' + token);\n  for (const name of declared) if (!tokens.includes(name)) errors.push('unused_parameter:' + name);\n  if (tokens.length !== declared.length) errors.push('placeholder_parameter_count_mismatch');\n  if (String(p?.body || '').replace(/#[A-Z][A-Z0-9_]*#/g, '').includes('#')) errors.push('malformed_placeholder');\n  return { valid: errors.length === 0, errors };\n}\nfunction validatePatternValues(p, values) {\n  const errors = [];\n  for (const spec of p.parameters || []) {\n    const value = values?.[spec.name];\n    if (typeof value !== 'string' || !value.trim()) { errors.push('missing_value:' + spec.name); continue; }\n    const v = value.normalize('NFC');\n    if (Array.from(v).length > 25) errors.push('value_over_25:' + spec.name);\n    if (/[\\u0000-\\u001F\\u007F]/.test(v)) errors.push('control_character:' + spec.name);\n    if (/(https?:\\/\\/|www\\.)/i.test(v)) errors.push('url_not_allowed_in_variable:' + spec.name);\n    if (spec.type === 'iso_date' && !/^\\d{4}-\\d{2}-\\d{2}$/.test(v)) errors.push('invalid_date:' + spec.name);\n    if (spec.type === 'time_hhmm' && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(v)) errors.push('invalid_time:' + spec.name);\n    if (spec.type === 'order_id' && !/^[A-Za-z0-9-]{1,25}$/.test(v)) errors.push('invalid_order_id:' + spec.name);\n  }\n  return { valid: errors.length === 0, errors };\n}\nfor (const p of patternCatalogue) {\n  add('catalogue pattern structure valid: ' + p.id, validatePatternDefinition(p).valid, true);\n  add('catalogue pattern sample values valid: ' + p.id, validatePatternValues(p, sampleValues).valid, true);\n}\nconst brokenPattern = { ...patternCatalogue[0], body: patternCatalogue[0].body + ' #UNKNOWN_FIELD#' };\nadd('undeclared placeholder rejected', validatePatternDefinition(brokenPattern).valid, false);\nconst duplicatePattern = { ...patternCatalogue[0], body: patternCatalogue[0].body + ' #ORDER_ID#' };\nadd('duplicate placeholder rejected', validatePatternDefinition(duplicatePattern).errors.includes('duplicate_placeholder'), true);\nconst tooLongPatternValues = { ...sampleValues, ITEM_NAME: 'نام‌گذاری بسیار طولانی برای محصول نمونه' };\nadd('overlength product/service label rejected', validatePatternValues(patternCatalogue[2], tooLongPatternValues).errors.some(x => x.startsWith('value_over_25:')), true);\nconst urlPatternValues = { ...sampleValues, ITEM_NAME: 'https://example.invalid' };\nadd('URL inside dynamic product/service field rejected', validatePatternValues(patternCatalogue[2], urlPatternValues).errors.some(x => x.startsWith('url_not_allowed_in_variable:')), true);\nconst invalidDateValues = { ...sampleValues, DUE_DATE: '10/11/2026' };\nadd('non-ISO service date rejected', validatePatternValues(patternCatalogue[2], invalidDateValues).errors.includes('invalid_date:DUE_DATE'), true);\nconst invalidTimeValues = { ...sampleValues, APPT_TIME: '25:75' };\nadd('invalid appointment time rejected', validatePatternValues(patternCatalogue[3], invalidTimeValues).errors.includes('invalid_time:APPT_TIME'), true);\n\nconst failed = cases.filter(c => !c.passed);\nreturn [{\n  json: {\n    suite: 'smsir_provider_contract_synthetic_v1',\n    mode: 'synthetic_only_no_provider_calls',\n    provider_calls: 0,\n    real_send_performed: false,\n    real_customer_data_used: false,\n    summary: { total: cases.length, passed: cases.length - failed.length, failed: failed.length, release_gates_unresolved: unresolvedGates.length, status: failed.length ? 'failed' : 'passed_with_provider_gates_blocked' },\n    cases,\n    unresolved_provider_gates: unresolvedGates,\n    important_limit: 'Passing these local tests validates only the conservative Phase 4 guard contract. It does not prove SMS.ir provider acceptance, regulatory approval, delivery, or Production readiness.'\n  }\n}];"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow's trigger(s) are not supported for direct execution through MCP: Input — Synthetic Test Trigger. Only Schedule, Webhook, Form, and Chat triggers can be executed directly through MCP, so this workflow cannot be executed through MCP. Its trigger(s) still run normally when the workflow is active."
+    },
+    {
+      "sourceLabel": "SMS.ir — Sandbox API Diagnostics",
+      "workflow": {
+        "id": "XHP7v96Yap1klDGw",
+        "name": "SMS.ir — Sandbox API Diagnostics",
+        "active": false,
+        "isArchived": false,
+        "versionId": "ac149440-53ff-4fda-9223-a9e9a1f4bc17",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 13,
+        "createdAt": "2026-10-30T07:40:22.767Z",
+        "updatedAt": "2026-11-03T21:55:07.265Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true,
+          "binaryMode": "separate"
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only Sandbox diagnostics: GET credit/lines and simulated Verify (123456/Code). Sandbox sends no real SMS and stores no reports; no delivery proof. No Production sender; inactive.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "GET SMS.ir Credit — Read Only": {
+            "main": [
+              [
+                {
+                  "node": "IF Credit API status is successful",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET SMS.ir Available Lines — Read Only": {
+            "main": [
+              [
+                {
+                  "node": "IF Line API status is successful",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "IF Credit API status is successful": {
+            "main": [
+              [
+                {
+                  "node": "Merge — Both API Checks Passed",
+                  "type": "main",
+                  "index": 0
+                }
+              ],
+              [
+                {
+                  "node": "Merge — Both API Checks Passed",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "IF Line API status is successful": {
+            "main": [
+              [
+                {
+                  "node": "Merge — Both API Checks Passed",
+                  "type": "main",
+                  "index": 1
+                }
+              ],
+              [
+                {
+                  "node": "Merge — Both API Checks Passed",
+                  "type": "main",
+                  "index": 1
+                }
+              ]
+            ]
+          },
+          "Manual Trigger — SMS.ir Sandbox Diagnostics": {
+            "main": [
+              [
+                {
+                  "node": "GET SMS.ir Credit — Read Only",
+                  "type": "main",
+                  "index": 0
+                },
+                {
+                  "node": "GET SMS.ir Available Lines — Read Only",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Merge — Both API Checks Passed": {
+            "main": [
+              [
+                {
+                  "node": "IF Both account checks passed",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "IF Both account checks passed": {
+            "main": [
+              [
+                {
+                  "node": "POST SMS.ir Verify — Sandbox Simulation Only",
+                  "type": "main",
+                  "index": 0
+                }
+              ],
+              [
+                {
+                  "node": "Set Account Preflight Result — Blocked",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "POST SMS.ir Verify — Sandbox Simulation Only": {
+            "main": [
+              [
+                {
+                  "node": "IF Sandbox Verify API status is successful",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "IF Sandbox Verify API status is successful": {
+            "main": [
+              [
+                {
+                  "node": "Set Sandbox Verify Result — Accepted",
+                  "type": "main",
+                  "index": 0
+                }
+              ],
+              [
+                {
+                  "node": "Set Sandbox Verify Result — Rejected",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Set Sandbox Verify Result — Accepted": {
+            "main": [
+              [
+                {
+                  "node": "Set Sandbox Verify Report Summary",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "parameters": {},
+            "id": "7b4a69c5-d376-4189-bdd3-f57b22a69340",
+            "name": "Manual Trigger — SMS.ir Sandbox Diagnostics",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              96
+            ]
+          },
+          {
+            "parameters": {
+              "url": "https://api.sms.ir/v1/credit",
+              "authentication": "genericCredentialType",
+              "genericAuthType": "httpHeaderAuth",
+              "options": {
+                "response": {
+                  "response": {
+                    "fullResponse": true,
+                    "neverError": true,
+                    "responseFormat": "json"
+                  }
+                },
+                "timeout": 30000
+              }
+            },
+            "id": "34171ff8-1c81-410b-9a40-22f05f3eae1a",
+            "name": "GET SMS.ir Credit — Read Only",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "retryOnFail": false,
+            "onError": "continueRegularOutput",
+            "credentials": {
+              "httpHeaderAuth": {
+                "id": "SHHkhEYpRxV1NA6W",
+                "name": "sms.ir api sandbox"
+              }
+            }
+          },
+          {
+            "parameters": {},
+            "id": "163a53a8-b35f-497e-93f0-f0e4539425ae",
+            "name": "Merge — Both API Checks Passed",
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.2,
+            "position": [
+              672,
+              96
+            ]
+          },
+          {
+            "parameters": {
+              "url": "https://api.sms.ir/v1/line",
+              "authentication": "genericCredentialType",
+              "genericAuthType": "httpHeaderAuth",
+              "options": {
+                "response": {
+                  "response": {
+                    "fullResponse": true,
+                    "neverError": true,
+                    "responseFormat": "json"
+                  }
+                },
+                "timeout": 30000
+              }
+            },
+            "id": "5e45065b-8099-4362-9de2-d3c55d5503be",
+            "name": "GET SMS.ir Available Lines — Read Only",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              192
+            ],
+            "retryOnFail": false,
+            "onError": "continueRegularOutput",
+            "credentials": {
+              "httpHeaderAuth": {
+                "id": "SHHkhEYpRxV1NA6W",
+                "name": "sms.ir api sandbox"
+              }
+            }
+          },
+          {
+            "parameters": {
+              "method": "POST",
+              "url": "https://api.sms.ir/v1/send/verify",
+              "authentication": "genericCredentialType",
+              "genericAuthType": "httpHeaderAuth",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Accept",
+                    "value": "text/plain"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "{\"mobile\":\"09120000000\",\"templateId\":123456,\"parameters\":[{\"name\":\"Code\",\"value\":\"ORD-2048\"}]}",
+              "options": {
+                "response": {
+                  "response": {
+                    "fullResponse": true,
+                    "neverError": true,
+                    "responseFormat": "json"
+                  }
+                },
+                "timeout": 30000
+              }
+            },
+            "id": "95125499-5c6e-4867-b2df-900e9d093342",
+            "name": "POST SMS.ir Verify — Sandbox Simulation Only",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1024,
+              96
+            ],
+            "retryOnFail": false,
+            "executeOnce": true,
+            "disabled": false,
+            "notes": "SANDBOX ONLY. Uses the provider's documented default Sandbox Verify template (123456 / Code). The Sandbox simulates the request and must not deliver a real SMS or debit credit. Never replace this credential with Production here. Keep this workflow manual-only and inactive.",
+            "credentials": {
+              "httpHeaderAuth": {
+                "id": "SHHkhEYpRxV1NA6W",
+                "name": "sms.ir api sandbox"
+              }
+            }
+          },
+          {
+            "parameters": {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "options": {}
+            },
+            "id": "021d33a1-fd38-499e-b45d-fa58e9774b6b",
+            "name": "IF Credit API status is successful",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.3,
+            "position": [
+              448,
+              -64
+            ]
+          },
+          {
+            "parameters": {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "options": {}
+            },
+            "id": "5830fa46-3bf6-4c5d-a0fa-8337609435d2",
+            "name": "IF Line API status is successful",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.3,
+            "position": [
+              448,
+              224
+            ]
+          },
+          {
+            "parameters": {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $input.all().length === 2 && $input.all().every(item => item.json.body?.status === 1) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "options": {}
+            },
+            "id": "f80d8d29-77ec-49fe-9743-56171d2e003d",
+            "name": "IF Both account checks passed",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.3,
+            "position": [
+              800,
+              96
+            ]
+          },
+          {
+            "parameters": {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "options": {}
+            },
+            "id": "75570cae-f7db-441b-be93-8a0ebc178f09",
+            "name": "IF Sandbox Verify API status is successful",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.3,
+            "position": [
+              1664,
+              368
+            ]
+          },
+          {
+            "parameters": {
+              "assignments": {
+                "assignments": [
+                  {
+                    "id": "verify_result",
+                    "name": "sandbox_verify_result",
+                    "value": "accepted_by_sandbox",
+                    "type": "string"
+                  },
+                  {
+                    "id": "verify_success",
+                    "name": "sandbox_verify_success",
+                    "value": true,
+                    "type": "boolean"
+                  },
+                  {
+                    "id": "verify_message_id",
+                    "name": "sandbox_message_id",
+                    "value": "={{ $json.body.data.messageId ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "verify_cost",
+                    "name": "sandbox_simulated_cost",
+                    "value": "={{ $json.body.data.cost ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "verify_http_status",
+                    "name": "http_status_code",
+                    "value": "={{ $json.statusCode ?? null }}",
+                    "type": "number"
+                  }
+                ]
+              },
+              "includeOtherFields": true,
+              "options": {
+                "dotNotation": true
+              }
+            },
+            "id": "ce260f0f-ed76-4512-ab30-68d326e406bf",
+            "name": "Set Sandbox Verify Result — Accepted",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+              1904,
+              272
+            ]
+          },
+          {
+            "parameters": {
+              "assignments": {
+                "assignments": [
+                  {
+                    "id": "verify_result",
+                    "name": "sandbox_verify_result",
+                    "value": "rejected_or_failed_by_sandbox",
+                    "type": "string"
+                  },
+                  {
+                    "id": "verify_success",
+                    "name": "sandbox_verify_success",
+                    "value": false,
+                    "type": "boolean"
+                  },
+                  {
+                    "id": "verify_provider_status",
+                    "name": "provider_status",
+                    "value": "={{ $json.body.status ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "verify_provider_message",
+                    "name": "provider_message",
+                    "value": "={{ $json.body.message ?? 'No provider message returned' }}",
+                    "type": "string"
+                  },
+                  {
+                    "id": "verify_http_status",
+                    "name": "http_status_code",
+                    "value": "={{ $json.statusCode ?? null }}",
+                    "type": "number"
+                  }
+                ]
+              },
+              "includeOtherFields": true,
+              "options": {
+                "dotNotation": true
+              }
+            },
+            "id": "1376d28e-6cfd-489d-a09e-dc99bf122358",
+            "name": "Set Sandbox Verify Result — Rejected",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+              1904,
+              464
+            ]
+          },
+          {
+            "parameters": {
+              "assignments": {
+                "assignments": [
+                  {
+                    "id": "preflight_status",
+                    "name": "sandbox_account_preflight_status",
+                    "value": "blocked",
+                    "type": "string"
+                  },
+                  {
+                    "id": "verify_attempted",
+                    "name": "sandbox_verify_attempted",
+                    "value": false,
+                    "type": "boolean"
+                  },
+                  {
+                    "id": "failure_reason",
+                    "name": "preflight_failure_reason",
+                    "value": "={{ $input.all().map(item => item.json.body?.message ?? item.json.message ?? item.json.error?.message ?? 'Account check failed or returned an invalid response').join('; ') }}",
+                    "type": "string"
+                  }
+                ]
+              },
+              "includeOtherFields": true,
+              "options": {
+                "dotNotation": true
+              }
+            },
+            "id": "28e20a6d-4fe8-413b-b7c7-a2c768fc3ccf",
+            "name": "Set Account Preflight Result — Blocked",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+              1456,
+              608
+            ]
+          },
+          {
+            "id": "eb025cbf-3a8b-4132-9079-38cf30c11374",
+            "name": "Set Sandbox Verify Report Summary",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+              2384,
+              272
+            ],
+            "parameters": {
+              "mode": "manual",
+              "includeOtherFields": false,
+              "assignments": {
+                "assignments": [
+                  {
+                    "id": "report_lookup_status",
+                    "name": "sandbox_delivery_report_lookup_status",
+                    "value": "not_applicable_sandbox_does_not_store_send_reports",
+                    "type": "string"
+                  },
+                  {
+                    "id": "verify_message_id",
+                    "name": "sandbox_verify_message_id",
+                    "value": "={{ $('Set Sandbox Verify Result — Accepted').first().json.sandbox_message_id ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "report_http_status",
+                    "name": "report_http_status_code",
+                    "value": "",
+                    "type": "string"
+                  },
+                  {
+                    "id": "report_api_status",
+                    "name": "report_api_status",
+                    "value": "",
+                    "type": "string"
+                  },
+                  {
+                    "id": "report_api_message",
+                    "name": "report_api_message",
+                    "value": "SMS.ir Sandbox does not store send reports. No correlated delivery receipt is available.",
+                    "type": "string"
+                  },
+                  {
+                    "id": "report_data_present",
+                    "name": "report_data_present",
+                    "value": false,
+                    "type": "boolean"
+                  },
+                  {
+                    "id": "delivery_state_present",
+                    "name": "provider_delivery_state_present",
+                    "value": false,
+                    "type": "boolean"
+                  },
+                  {
+                    "id": "delivery_state",
+                    "name": "provider_delivery_state_raw",
+                    "value": "",
+                    "type": "string"
+                  },
+                  {
+                    "id": "delivery_time",
+                    "name": "provider_delivery_datetime_raw",
+                    "value": "",
+                    "type": "string"
+                  },
+                  {
+                    "id": "sandbox_delivery_confirmed",
+                    "name": "real_delivery_confirmed",
+                    "value": false,
+                    "type": "boolean"
+                  },
+                  {
+                    "id": "real_send",
+                    "name": "real_send_performed",
+                    "value": false,
+                    "type": "boolean"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "SMS.ir — Sandbox Bulk Validation Probe",
+      "workflow": {
+        "id": "NH4aazE5EnQTYhTO",
+        "name": "SMS.ir — Sandbox Bulk Validation Probe (Manual Only)",
+        "active": false,
+        "isArchived": false,
+        "versionId": "caa08cda-483f-45d2-8047-b5034a9c1f53",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 5,
+        "createdAt": "2026-10-30T19:23:04.727Z",
+        "updatedAt": "2026-10-30T19:29:43.652Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only Sandbox test for post-purchase free-text bulk payload. Three provider simulations returned status 101 (invalid sending line) for both line IDs returned by Sandbox /line. Inactive; real SMS cannot be delivered.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Manual Trigger — SMS.ir Sandbox Bulk Simulation": {
+            "main": [
+              [
+                {
+                  "node": "POST SMS.ir Bulk — Sandbox Simulation Only",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "POST SMS.ir Bulk — Sandbox Simulation Only": {
+            "main": [
+              [
+                {
+                  "node": "IF SMS.ir Sandbox Bulk Accepted?",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "IF SMS.ir Sandbox Bulk Accepted?": {
+            "main": [
+              [
+                {
+                  "node": "Set Sandbox Bulk Result — Accepted",
+                  "type": "main",
+                  "index": 0
+                }
+              ],
+              [
+                {
+                  "node": "Set Sandbox Bulk Result — Rejected",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "f9bcf6f7-bdf5-4f5e-8a06-6dbd25b743ee",
+            "name": "Manual Trigger — SMS.ir Sandbox Bulk Simulation",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              240,
+              300
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "6376ae0a-de06-4510-be63-f5e1d6996ed7",
+            "name": "POST SMS.ir Bulk — Sandbox Simulation Only",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              540,
+              300
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "https://api.sms.ir/v1/send/bulk",
+              "authentication": "genericCredentialType",
+              "genericAuthType": "httpHeaderAuth",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "name": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "contentType": "json",
+              "specifyBody": "json",
+              "jsonBody": "{\"lineNumber\":10002155613464,\"messageText\":\"این یک پیام آزمایشی Sandbox است و به هیچ مشتری واقعی ارسال نمی‌شود.\",\"mobiles\":[\"09120000000\"]}",
+              "options": {
+                "response": {
+                  "response": {
+                    "fullResponse": true,
+                    "neverError": true,
+                    "responseFormat": "json"
+                  }
+                },
+                "timeout": 30000
+              }
+            },
+            "onError": "continueRegularOutput",
+            "retryOnFail": false,
+            "executeOnce": true,
+            "credentials": {
+              "httpHeaderAuth": {
+                "id": "SHHkhEYpRxV1NA6W",
+                "name": "sms.ir api sandbox"
+              }
+            }
+          },
+          {
+            "id": "15e891c8-c541-494d-9ced-d857c74ca459",
+            "name": "IF SMS.ir Sandbox Bulk Accepted?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.3,
+            "position": [
+              840,
+              300
+            ],
+            "parameters": {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body?.status === 1 }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          },
+          {
+            "id": "521049e2-86ab-42fe-890a-fb24e66671dc",
+            "name": "Set Sandbox Bulk Result — Accepted",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+              1140,
+              200
+            ],
+            "parameters": {
+              "mode": "manual",
+              "includeOtherFields": true,
+              "assignments": {
+                "assignments": [
+                  {
+                    "id": "sandbox-result",
+                    "name": "sandbox_bulk_result",
+                    "value": "accepted_by_sandbox",
+                    "type": "string"
+                  },
+                  {
+                    "id": "sandbox-flag",
+                    "name": "sandbox_simulation",
+                    "value": true,
+                    "type": "boolean"
+                  },
+                  {
+                    "id": "provider-status",
+                    "name": "provider_status",
+                    "value": "={{ $json.body?.status ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "provider-message",
+                    "name": "provider_message",
+                    "value": "={{ String($json.body?.message ?? \"\") }}",
+                    "type": "string"
+                  },
+                  {
+                    "id": "http-status",
+                    "name": "http_status_code",
+                    "value": "={{ $json.statusCode ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "pack-id",
+                    "name": "sandbox_pack_id",
+                    "value": "={{ String($json.body?.data?.packId ?? \"\") }}",
+                    "type": "string"
+                  },
+                  {
+                    "id": "message-ids",
+                    "name": "sandbox_message_ids",
+                    "value": "={{ $json.body?.data?.messageIds ?? [] }}",
+                    "type": "array"
+                  },
+                  {
+                    "id": "simulated-cost",
+                    "name": "sandbox_simulated_cost",
+                    "value": "={{ $json.body?.data?.cost ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "real_delivery_performed",
+                    "name": "real_delivery_performed",
+                    "value": false,
+                    "type": "boolean"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "ebb9821c-a847-4506-aad6-09a189a49a72",
+            "name": "Set Sandbox Bulk Result — Rejected",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+              1140,
+              400
+            ],
+            "parameters": {
+              "mode": "manual",
+              "includeOtherFields": true,
+              "assignments": {
+                "assignments": [
+                  {
+                    "id": "sandbox-result",
+                    "name": "sandbox_bulk_result",
+                    "value": "rejected_or_failed_by_sandbox",
+                    "type": "string"
+                  },
+                  {
+                    "id": "sandbox-flag",
+                    "name": "sandbox_simulation",
+                    "value": true,
+                    "type": "boolean"
+                  },
+                  {
+                    "id": "provider-status",
+                    "name": "provider_status",
+                    "value": "={{ $json.body?.status ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "provider-message",
+                    "name": "provider_message",
+                    "value": "={{ String($json.body?.message ?? $json.message ?? \"\") }}",
+                    "type": "string"
+                  },
+                  {
+                    "id": "provider-code",
+                    "name": "provider_code",
+                    "value": "={{ $json.body?.data?.code ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "http-status",
+                    "name": "http_status_code",
+                    "value": "={{ $json.statusCode ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "real_delivery_performed",
+                    "name": "real_delivery_performed",
+                    "value": false,
+                    "type": "boolean"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "SMS.ir — Sandbox LikeToLike Validation Probe",
+      "workflow": {
+        "id": "vGe3f013ygBdu4Eu",
+        "name": "SMS.ir — Sandbox LikeToLike Validation Probe (Manual Only)",
+        "active": false,
+        "isArchived": false,
+        "versionId": "5c6989f0-bfff-43dd-ae4b-0de2d275d37f",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 5,
+        "createdAt": "2026-10-31T04:58:56.622Z",
+        "updatedAt": "2026-10-31T04:59:04.177Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only isolated Sandbox probe for SMS.ir LikeToLike free-text request. Uses the confirmed Sandbox credential and synthetic reserved number. No real customer delivery. Keep inactive.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Manual Trigger — SMS.ir Sandbox LikeToLike Probe": {
+            "main": [
+              [
+                {
+                  "node": "POST SMS.ir LikeToLike — Sandbox Only",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "POST SMS.ir LikeToLike — Sandbox Only": {
+            "main": [
+              [
+                {
+                  "node": "IF SMS.ir LikeToLike Sandbox Accepted?",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "IF SMS.ir LikeToLike Sandbox Accepted?": {
+            "main": [
+              [
+                {
+                  "node": "Set LikeToLike Sandbox Accepted",
+                  "type": "main",
+                  "index": 0
+                }
+              ],
+              [
+                {
+                  "node": "Set LikeToLike Sandbox Rejected",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "4f07da02-3c4f-443e-b928-c03e4c1306a3",
+            "name": "Manual Trigger — SMS.ir Sandbox LikeToLike Probe",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              240,
+              300
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "dddfd532-75ab-447d-96fc-b670c8670a19",
+            "name": "POST SMS.ir LikeToLike — Sandbox Only",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              540,
+              300
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "https://api.sms.ir/v1/send/likeToLike",
+              "authentication": "genericCredentialType",
+              "genericAuthType": "httpHeaderAuth",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "name": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "contentType": "json",
+              "specifyBody": "json",
+              "jsonBody": "{\"lineNumber\":10002155613464,\"messageTexts\":[\"این فقط یک تست Sandbox است و به هیچ شماره واقعی پیامک نمی‌شود.\"],\"mobiles\":[\"09120000000\"]}",
+              "options": {
+                "response": {
+                  "response": {
+                    "fullResponse": true,
+                    "neverError": true,
+                    "responseFormat": "json"
+                  }
+                },
+                "timeout": 30000
+              }
+            },
+            "notes": "SANDBOX ONLY — synthetic reserved destination and test text. Never replace this credential with Production. Manual-only workflow; no real customer delivery.",
+            "executeOnce": true,
+            "onError": "continueRegularOutput",
+            "credentials": {
+              "httpHeaderAuth": {
+                "id": "SHHkhEYpRxV1NA6W",
+                "name": "sms.ir api sandbox"
+              }
+            }
+          },
+          {
+            "id": "9c83d119-c79c-48a5-8ec3-091c07cd32cc",
+            "name": "IF SMS.ir LikeToLike Sandbox Accepted?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.3,
+            "position": [
+              840,
+              300
+            ],
+            "parameters": {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body?.status === 1 }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          },
+          {
+            "id": "7947f511-0673-46eb-a506-a45a54c95677",
+            "name": "Set LikeToLike Sandbox Accepted",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+              1140,
+              180
+            ],
+            "parameters": {
+              "mode": "manual",
+              "includeOtherFields": true,
+              "assignments": {
+                "assignments": [
+                  {
+                    "id": "result",
+                    "name": "sandbox_liketoLike_result",
+                    "value": "accepted_by_sandbox",
+                    "type": "string"
+                  },
+                  {
+                    "id": "status",
+                    "name": "provider_status",
+                    "value": "={{ $json.body?.status ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "message",
+                    "name": "provider_message",
+                    "value": "={{ String($json.body?.message ?? \"\") }}",
+                    "type": "string"
+                  },
+                  {
+                    "id": "http",
+                    "name": "http_status_code",
+                    "value": "={{ $json.statusCode ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "delivery",
+                    "name": "real_delivery_performed",
+                    "value": false,
+                    "type": "boolean"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "6ea7d51a-f975-4e65-8a64-17365794c4a7",
+            "name": "Set LikeToLike Sandbox Rejected",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+              1140,
+              420
+            ],
+            "parameters": {
+              "mode": "manual",
+              "includeOtherFields": true,
+              "assignments": {
+                "assignments": [
+                  {
+                    "id": "result",
+                    "name": "sandbox_liketoLike_result",
+                    "value": "rejected_or_failed_by_sandbox",
+                    "type": "string"
+                  },
+                  {
+                    "id": "status",
+                    "name": "provider_status",
+                    "value": "={{ $json.body?.status ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "message",
+                    "name": "provider_message",
+                    "value": "={{ String($json.body?.message ?? $json.message ?? \"\") }}",
+                    "type": "string"
+                  },
+                  {
+                    "id": "http",
+                    "name": "http_status_code",
+                    "value": "={{ $json.statusCode ?? null }}",
+                    "type": "number"
+                  },
+                  {
+                    "id": "delivery",
+                    "name": "real_delivery_performed",
+                    "value": false,
+                    "type": "boolean"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    }
+  ],
+  "failures": []
+}
