@@ -1,3 +1,12 @@
+## Latest T-492 actual Qdrant Product candidate — PASS_CANDIDATE (2026-11-07)
+
+- Candidate `IrzZTVpsncdMiv2t` remains inactive/unpublished; 5 nodes, manual-only, read-only.
+- Execution 4423 successfully called Gemini embedding (3072 dimensions), searched real Qdrant `products` collection (4 raw points), and applied exact spec post-filter. It retained 1006 and 1001 (5W30); excluded 1005 (5W40) and 1004 (10W40).
+- Execution 4422 had one transient Gemini DNS error; retry 4423 passed.
+- No Qdrant upsert, Sheets/CRM write, message send, active Indexer update or Main change.
+- T-492 status: PASS_CANDIDATE on actual Product Qdrant read path, but overall remains open until a deterministic query normalizer is integrated between the live Query Builders and Product/Service Lookup candidate. Active Indexer still drops product specification filter.
+- Main and three shared lookup children remain inactive. Root cause/candidate report: T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md.
+
 ## Latest T-492 exact-spec contract candidate — 16/16 PASS_CANDIDATE (2026-11-07)
 
 - Candidate workflow `EfGsj16PbKy3dTPX` remains inactive/unpublished, 2 nodes, manual-only, no external I/O.
