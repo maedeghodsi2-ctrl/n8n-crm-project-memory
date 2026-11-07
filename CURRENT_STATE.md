@@ -1,3 +1,11 @@
+## Latest T-492 exact-spec contract candidate — 16/16 PASS_CANDIDATE (2026-11-07)
+
+- Candidate workflow `EfGsj16PbKy3dTPX` remains inactive/unpublished, 2 nodes, manual-only, no external I/O.
+- Execution 4421 passed 16/16 after extending prior 12/12 run 4420. The expanded suite includes deterministic query normalization for omitted specification filters, Service exact Qdrant filter, Product post-filter requirement, query/filter conflict fail-closed, and explicit multi-grade comparison.
+- This is not yet integration into active Product Indexer or Main. T-492 remains FAIL pending isolated copy of real Product/Service paths and direct Qdrant regression.
+- Main 4412 full synthetic success and inactive child-state cleanup remain verified. Main itself remains inactive.
+- Next: build and run isolated real-path integration candidate; no production Indexer/Main edits before candidate acceptance. Detailed report: T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md.
+
 ## Latest T-492 isolated contract candidate — 12/12 PASS_CANDIDATE (2026-11-07)
 
 - Created inactive manual-only workflow `EfGsj16PbKy3dTPX`, 2 nodes, no external I/O.
