@@ -855,3 +855,48 @@ All seven relevant workflows were read individually; each is `active=false` and 
 - No Google Sheets write, CRM write, Qdrant upsert, indexing operation, outbound send, or customer event processing occurred.
 - Main and all three lookup children remain inactive. Final test remains T-499; no test number was added.
 
+
+
+---
+
+## Product collection census and exact-grade live Qdrant matrix — executions 4431–4432 (2026-11-07)
+
+### Execution 4431 — full scroll census for Peugeot 206 motor oil
+- Workflow: `CRM T-492 Product Grade Census — Qdrant Read Only` (`BorpF12MRt52iUi6`), 4 nodes, manual-only, inactive.
+- Qdrant `points/scroll` with exact payload filter `metadata.Car=پژو 206` + `metadata.Category=روغن موتور`, limit 200, `with_payload=true`, `with_vector=false`.
+- Execution SUCCESS; returned all 4 records and `next_page_offset=null`, so the filtered census is complete.
+- Records:
+  - Product_ID 1001 — 5W30, توتال.
+  - Product_ID 1006 — 5W30, الف.
+  - Product_ID 1005 — 5W40, کاسترول.
+  - Product_ID 1004 — 10W40, کاسترول.
+- Grade distribution: 5W30 = 2; 5W40 = 1; 10W40 = 1; no missing/ambiguous grade in this four-record slice.
+- This confirms that the Product candidate's limit 50 broad retrieval covered the entire current Peugeot 206 motor-oil subset (4/4). It does not prove the same for every car/business or larger collections.
+
+### Execution 4432 — live Qdrant census grade regression
+- Same inactive 4-node census workflow, expanded with five deterministic assertions over the actual scroll result.
+- Execution SUCCESS, **5/5 PASS_CANDIDATE**:
+  1. exact 5W30 → IDs 1001 and 1006;
+  2. exact 5W40 → ID 1005;
+  3. exact 10W40 → ID 1004;
+  4. explicit 5W30 + 5W40 comparison → IDs 1001, 1005 and 1006;
+  5. exact 0W20 → empty result, with no semantic fallback.
+- This is a live-Qdrant read-only candidate regression, not a Sheet/Indexer update.
+
+### All relevant workflow states rechecked
+At the end of 4432, all eight relevant workflows were read individually; every one was `active=false` and `activeVersionId=null`:
+- `bale_crm 2` — 70 nodes, unchanged version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- Product Lookup, Service Lookup, CRM Lookup — all inactive.
+- Contract candidate (`EfGsj16PbKy3dTPX`), Product search candidate (`IrzZTVpsncdMiv2t`), Service search candidate (`13jmQ3UgtImmlCK0`), and Product census candidate (`BorpF12MRt52iUi6`) — all inactive.
+
+### Current T-492 assessment
+- Deterministic exact-spec contract: 16/16 PASS_CANDIDATE (4421).
+- Product real Qdrant search + exact post-filter: 4426 and 4429 PASS_CANDIDATE (two exact results, two wrong-grade exclusions).
+- Service real Qdrant exact Specification filter: 4430 PASS_CANDIDATE (only Service_ID 2001).
+- Complete Product subset census and actual-data grade matrix: 4431 complete; 4432 5/5 PASS_CANDIDATE.
+- The transient Google Gemini 400 location response in 4428 was followed by successful Product embedding in 4429 and Service embedding in 4430; it is not currently classified as a persistent VPN/location outage.
+- **T-492 remains FAIL as a release gate** because active Product Indexer/Main were not modified and no integrated candidate with the real Query Builder nodes has been regression-tested end-to-end. Current Product exact filtering infers the grade from Name/Description after top-50 semantic retrieval; the current filtered subset is completely covered, but scale/general-business recall is still open.
+- Before reindex/production integration, inspect the actual Product Sheet column contract and choose a stable normalized technical-spec field or a configurable domain-specific extractor. Keep unknown/multiple contradictory specifications fail-closed.
+- All work was read-only with respect to business data: no Sheets writes, Qdrant upserts, indexing runs, CRM writes, customer message sends, or real inbound events.
+- Finish line remains T-499; no additional test numbers were introduced.
+
