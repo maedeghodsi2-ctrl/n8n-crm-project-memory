@@ -1,3 +1,26 @@
+## T-492 contract candidate expanded to 16/16 PASS_CANDIDATE — integration is next (2026-11-07)
+
+- Inactive code-only candidate `EfGsj16PbKy3dTPX`, Execution 4421, passed 16/16 assertions.
+- New assertions prove deterministic repair of omitted product/service specification filters; Product requires post-filter, Service can use current Qdrant exact metadata filter; query/filter conflicts fail closed; explicit multiple-grade comparison is preserved.
+- Earlier Execution 4420 (12/12) is superseded by the expanded 4421 matrix; do not sum them.
+- Next step: build an isolated integration candidate that contains the relevant Product/Service query projection and result parsing logic from the actual Main/Indexer path, without modifying the active Product Indexer or Main. Then prove the direct Product result set contains only exact grade 1001/1006 and Service only 2001. Product metadata/indexing design and possible reindex need review before any production change.
+- T-492 remains FAIL until real-path candidate and full Main regression pass. T-491 remains a separate tenant-isolation blocker. Main stays inactive; finish line remains T-499.
+
+## Expanded query-normalization and filter-plan candidate — Execution 4421 (2026-11-07)
+
+- Candidate workflow `EfGsj16PbKy3dTPX` was expanded from 12 to 16 assertions, then run manually as Execution 4421.
+- Execution 4421: SUCCESS, **16/16 PASS_CANDIDATE**, zero failures; approximately 160 ms.
+- Four new checks directly model the observed Query Builder defect:
+  1. Product Query Builder text includes 5W30 but filters omit it → deterministic normalizer adds `filters.specification=5W30`; Product backend plan requires exact post-filter.
+  2. Service Query Builder text includes 5W30 but filters omit it → normalizer adds `filters.specification=5W30` and builds Qdrant `metadata.Specification=5W30`.
+  3. Query says 5W30 while model filter says 5W40 → fail closed with `request_filter_conflict`.
+  4. Explicit 5W30 vs 5W40 comparison remains a two-spec comparison and is not collapsed to one grade.
+- The preceding 12 assertions continue to pass: grade extraction/normalization, exact Product/Service matches, mismatch/unknown/ambiguous exclusion, no-match no-fallback, no-spec semantic behavior, and explicit comparison filtering.
+- Workflow remains inactive/unpublished (2 nodes), manual-only. No HTTP, Sheets, Gemini, Qdrant, database or sender I/O.
+- Execution 4421 supersedes the earlier 12-assertion revision 4420; do not add 12+16 as a cumulative total. Latest accepted candidate matrix is 16/16.
+- This remains a contract candidate only. T-492 remains FAIL until the exact-attribute normalizer and Product/Service retrieval logic are integrated into an isolated copy of the real paths and direct Qdrant regressions pass.
+
+
 ## T-492 candidate contract PASS_CANDIDATE; integration remains next — 2026-11-07
 
 - Isolated code-only workflow `EfGsj16PbKy3dTPX` executed as 4420: 12/12 assertions PASS_CANDIDATE. It remains inactive and has only Manual Trigger + Code node; no external I/O.
