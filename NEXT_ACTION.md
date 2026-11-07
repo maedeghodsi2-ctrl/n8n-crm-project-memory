@@ -1,3 +1,29 @@
+## Current next action — implement isolated T-492 exact-attribute candidate (2026-11-07)
+
+- Root cause is now demonstrated by direct read-only executions 4418/4419. Service Search exact specification filter works when supplied; Product Search drops the same filter and returns wrong grades.
+- Fix Service query construction/validation to always pass explicit requested Specification.
+- Design Product exact-attribute contract: structured source field where available, otherwise controlled business/domain-configured extraction from Name/Description; store normalized metadata and enforce exact Qdrant filter plus post-filter. Reindex only after candidate tests and backup.
+- Build and run isolated synthetic candidate tests for normalization, exact positive matches, mismatched grades, missing/ambiguous specs, no-spec requests, and alternatives. Do not modify active Product Indexer or Main until candidate acceptance.
+- T-492 remains FAIL until the strict retrieval tests pass. T-491 tenant isolation remains separate and unresolved.
+- Full Main run 4412 passed; its three child workflows were verified inactive again. Main remains inactive. Final test remains T-499.
+
+Detailed analysis: `T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md`.
+
+## T-492 direct search-path root-cause proof — 2026-11-07
+
+Detailed report: `T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md`.
+
+- Execution 4412 main Query Builder output omitted strict specification filters in both domains:
+  - Product: query text contains 5W30, filters only category + car.
+  - Service: query text contains 5W30, filters category + car + related_product; no specification.
+- Execution 4418 direct read-only Product Indexer Service Search with `filters.specification=5W30` PASS: Default Data Loader produced exact `metadata.Specification=5W30` Qdrant match; only Service_ID 2001 was returned, and 10W40 Service_ID 2002 was excluded.
+- Execution 4419 direct read-only Product Search with `filters.specification=5W30` FAIL: Product Data Loader silently discarded the specification filter, emitted only Car+Category to Qdrant, and returned 1006 (5W30), 1001 (5W30), 1005 (5W40), and 1004 (10W40). Parser returned all four without post-filtering.
+- Root cause confirmed:
+  - Service backend already supports specification; query builder fails to send it.
+  - Product backend lacks a structured product Specification field/filter in both ingestion metadata and search path; query builder also omits it.
+- Candidate fix direction only (not deployed): deterministic exact-attribute extraction; require Service filters.specification; add configurable canonical exact-attribute metadata for Product (source field or controlled extraction from Name/Description); enforce Qdrant exact match + deterministic post-filter; reindex affected product points; retain semantic behavior for requests without strict specification.
+- No workflow configuration, sheet, Qdrant point or customer data was changed. T-492 remains FAIL pending candidate implementation/regression. No new test number added.
+
 ## Latest verified checkpoint — complete synthetic Main path and cleanup confirmed (2026-11-07)
 
 - Caller 4411 and actual inactive Main child execution 4412 both completed SUCCESS.
