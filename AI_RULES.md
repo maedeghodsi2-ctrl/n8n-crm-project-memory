@@ -118,3 +118,11 @@
 - ابتدای هر نشست README و CURRENT_STATE مخزن canonical را بخوان و پس از کار، فقط همان مخزن را به‌روز کن.
 - هیچ credential secret، API key، token، رمز، شماره تماس یا دادهٔ واقعی مشتری را وارد Git نکن.
 <!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->
+
+
+## بکاپ‌های 2026-11-07
+- تعریف workflowهای فاز ۱ در `workflow-backups/2026-11-07/phase-1-workflows.json` ثبت شده است (۷ workflow، ۹۴ نود).
+- تعریف workflowهای فاز ۴ و SMS.ir در دو فایل `phase-4-workflows-part-1.json` و `phase-4-workflows-part-2.json` ثبت شده است (۲۲ workflow، ۶۵۳ نود).
+- این‌ها snapshot تعریف نودها/اتصال‌ها هستند؛ منبع وضعیت جاری همچنان runtime واقعی n8n است. قبل از restore یا هر تغییر، نسخهٔ زنده را بخوان و تفاوت را بررسی کن.
+- credential secretها و execution history در بکاپ نیستند. فایل بکاپ را به‌عنوان نسخهٔ آمادهٔ production یا مجوز فعال‌سازی تلقی نکن.
+- برای بکاپ یا خواندن فایل‌های بزرگ، در صورت خالی بودن نتیجهٔ endpoint فایل، blob همان فایل را با SHA بازیابی و JSON را parse/verify کن.
