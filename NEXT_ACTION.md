@@ -1,3 +1,42 @@
+## Latest T-492 progress — actual Product Qdrant read-only candidate PASS; full integration next — 2026-11-07
+
+- Actual Qdrant search candidate `IrzZTVpsncdMiv2t`, execution 4423, completed SUCCESS. Gemini embedding (3072 dimensions) + Qdrant read-only search returned 4 existing product points; deterministic post-filter retained exact 5W30 IDs 1006 and 1001 and excluded 5W40 ID 1005 and 10W40 ID 1004.
+- 4422 had a single transient DNS error to Gemini; retry 4423 passed. Do not label a credential failure based on that transient.
+- Service path exact filter works in direct execution 4418 when specification is supplied.
+- Query Builder omission remains: both Product and Service builders omit specification from filters even though query text contains 5W30. Contract candidate 4421 passed 16/16 on deterministic normalization and fail-closed conflict handling.
+- Next: build isolated Query Builder → Product/Service Lookup integration candidate with deterministic exact-attribute normalization. Do not patch active Product Indexer or Main until this candidate passes.
+- T-492 remains open for active-path integration; T-491 Business_ID isolation remains a separate blocker. Main stays inactive; final test is T-499.
+
+## Actual Qdrant read-only Product candidate — Execution 4423 (2026-11-07)
+
+- Candidate workflow: `CRM T-492 Product Search + Exact Spec Filter — Read Only Candidate` (`IrzZTVpsncdMiv2t`), 5 nodes, manual-only, inactive/unpublished.
+- Execution 4422 first attempt failed only at Gemini embedding with a DNS resolution error. No Qdrant request was made in that attempt.
+- Execution 4423 retry completed SUCCESS across all five nodes:
+  - Prepare Exact Product Query: SUCCESS.
+  - Gemini embedding: SUCCESS, 3.629s, 3072-dimensional vector.
+  - Qdrant Search against the existing `products` collection: SUCCESS, 398ms; returned four points.
+  - Exact-spec post-filter: SUCCESS, 38ms.
+- Raw Qdrant rows:
+  - 1006 — 5W30, score 0.89480996;
+  - 1001 — 5W30, score 0.8931551;
+  - 1005 — 5W40, score 0.85168666;
+  - 1004 — 10W40, score 0.81815124.
+- Candidate output:
+  - exact_matches_found;
+  - exact IDs retained: 1006 and 1001;
+  - excluded 1005 as specification_mismatch (5W40);
+  - excluded 1004 as specification_mismatch (10W40).
+- The candidate used Gemini embedding + Qdrant `POST /collections/products/points/search` only. No index/upsert, Sheet read/write, CRM lookup/write, customer send, or Main workflow invocation occurred.
+- Candidate remains inactive/unpublished. The active Product Indexer and Main workflow were not changed.
+- T-492 interpretation:
+  - exact Product retrieval with post-filter: PASS_CANDIDATE on actual Qdrant data;
+  - Service exact Qdrant filter: PASS on 4418 when `Specification=5W30` is passed;
+  - Query Builder omission of Specification still requires deterministic normalization in an isolated Main/Lookup integration candidate;
+  - active Product Indexer still drops Product `filters.specification`, so T-492 is **not finally closed**.
+- A transient Gemini DNS error in 4422 recovered immediately in 4423; do not mark Groq/Gemini credentials invalid from that single error.
+- No test number added; final finish line remains T-499.
+
+
 ## T-492 contract candidate expanded to 16/16 PASS_CANDIDATE — integration is next (2026-11-07)
 
 - Inactive code-only candidate `EfGsj16PbKy3dTPX`, Execution 4421, passed 16/16 assertions.
