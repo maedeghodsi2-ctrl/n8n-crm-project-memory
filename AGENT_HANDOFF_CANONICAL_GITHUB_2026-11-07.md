@@ -1,0 +1,36 @@
+# Agent handoff — canonical GitHub source (2026-11-07)
+
+The project owner has explicitly consolidated the n8n CRM project's GitHub source of truth.
+
+## Mandatory destination
+Use only:
+- GitHub user: `maedeghodsi2-ctrl`
+- Repository: [maedeghodsi2-ctrl/n8n-crm-project-memory](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory)
+- Connected account selection: the GitHub `Primary` connection for `maedeghodsi2-ctrl`.
+
+## Do not use the old account for new work
+- `emh7snew-boop/8n-parallel-workflow-project` is historical source material.
+- Its tracked files are archived under `archive/emh7snew/8n-parallel-workflow-project/` in the canonical repository.
+- Do not add commits, files, issues, PRs, notes or backups to the old repository.
+- The old repository remains intact as a private archival source. No archive/permission/branch-protection setting was changed.
+- If the canonical GitHub connection is unavailable, stop writes and ask the owner to reconnect the `maedeghodsi2-ctrl` account. Never fall back to `emh7snew-boop`.
+
+## Required reading order for every agent
+1. `README.md` — canonical account rule and start instructions.
+2. `AI_RULES.md` — mandatory collaboration and tool-use rules.
+3. `CURRENT_STATE.md`, `TEST_INDEX.md`, and `NEXT_ACTION.md` — live project checkpoint, test position and next action.
+4. `GITHUB_ACCOUNT_MIGRATION.md` and `ACCOUNT_BACKUP_MANIFEST_2026-11-07.md` — account migration and backup coverage.
+
+## Backup pointers
+- Phase 1 current live bundle: `workflow-backups/2026-11-07/phase-1-workflows-live-complete.json` (9 workflows / 116 nodes).
+- Phase 4 current live bundles: `workflow-backups/2026-11-07/phase-4-core-workflows-live.json`, `phase-4-support-workflows-live-part-1.json`, and `phase-4-support-workflows-live-part-2.json` (22 workflows / 653 nodes).
+- All 8 n8n Data Table schemas and row counts: `account-backups/2026-11-07/data-tables/data-table-schema-and-row-manifest.json`.
+- Complete exported Data Table rows: `account-backups/2026-11-07/data-tables/workflow-backups-rows-01.json` through `workflow-backups-rows-08.json` (704/704 rows).
+- Credential metadata only: `account-backups/2026-11-07/credentials/credential-metadata-inventory.json`. Secret values are intentionally absent.
+
+## Preserve runtime safety
+- These are snapshots, not instructions to import, replace, publish or activate workflows.
+- At backup time, `bale_crm 2` and Phase 4 Main/Recovery Worker/Inspector were inactive.
+- `Product Indexer` was active at export time; preserve that live state unless the owner directs otherwise.
+- No workflow/data-table runtime changes were made to create this backup.
+- Never put API keys, passwords, refresh tokens, encryption keys or real customer destinations in GitHub.
