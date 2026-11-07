@@ -1,5 +1,16 @@
 # قوانین اجباری همکاری و دیباگ پروژه n8n CRM
 
+## مرجع یگانه GitHub — الزام مالک پروژه (2026-11-07)
+- تنها حساب مجاز برای خواندن/نوشتن ادامهٔ پروژه: GitHub `maedeghodsi2-ctrl`.
+- تنها مخزن canonical: `maedeghodsi2-ctrl/n8n-crm-project-memory`.
+- مخزن قدیمی `emh7snew-boop/8n-parallel-workflow-project` صرفاً آرشیو خواندنی است؛ فایل‌های آن در `archive/emh7snew/8n-parallel-workflow-project/` کپی شده‌اند.
+- هیچ ایجنتی نباید در مخزن یا حساب قبلی commit، فایل، issue، PR یا backup جدید ثبت کند.
+- اگر اتصال حساب canonical در دسترس نیست، تمام writeها را متوقف کن و از مالک بخواه اتصال `maedeghodsi2-ctrl` را برقرار کند؛ به حساب قدیمی fallback نکن.
+- در شروع نشست، `README.md`، `GITHUB_ACCOUNT_MIGRATION.md`، `ACCOUNT_BACKUP_MANIFEST_2026-11-07.md` و سپس فایل‌های جاری پروژه را بخوان.
+- snapshotهای بکاپ مجوز import، restore، publish یا activation نیستند. تغییر live فقط در محدودهٔ درخواست مالک مجاز است.
+- secretها، API keyها، credential values، encryption keys و شماره/مقصد واقعی مشتری را در GitHub قرار نده.
+
+
 ## تداوم چندچت و مصرف context
 - ابتدا `CURRENT_STATE.md` و `NEXT_ACTION.md` را بخوان؛ از آخرین checkpoint ادامه بده و PASSهای ثابت را تکرار نکن.
 - `SESSION_COORDINATION.md` روش اجباری برای operationهای در جریان، checkpoint و جلوگیری از تداخل دو چت است.
