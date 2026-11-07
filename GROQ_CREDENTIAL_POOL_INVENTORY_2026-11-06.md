@@ -87,3 +87,13 @@ No API secrets were read or stored in this inventory. No credential was edited, 
 - The fourteen numbered credentials `grok n1`–`grok n14` remain UNTESTED by live inference.
 - The other two legacy credentials in the main eight-key inventory (`qrok crm api` and `filter builder`) were not separately isolated in the T-086 six-role execution. Their exact node-level status in 4412 could not be retrieved because n8n MCP timed out; keep them as NOT_SEPARATELY_VERIFIED until the execution log can be read.
 - Model catalog metadata with `verified=false` remains non-evidence of successful inference.
+
+
+## Full actual Main path — execution 4412 (2026-11-07)
+
+- The current main workflow's six logical answer roles passed 21/21 in synthetic T-086 execution 4410.
+- In actual main execution 4412, all seven reached Groq Chat model nodes succeeded: base Groq Chat Model (1.804s), Model1 (3.047s), Model2 (3.607s), Model3 (1.500s), Groq Chat product (1.414s), Groq Chat crm (1.445s), Groq Chat service (9.773s). The Response Writer then passed at 3.118s and Guard at 1.080s.
+- This is real n8n inference evidence after the VPN route change. It is not merely model-catalog discovery.
+- The dedicated `Customer State` credential (GPT-OSS-20B) returned `Organization has been restricted` in execution 4407, but it is not the main Customer State role credential. Main's `Groq account` credential succeeded.
+- The five other dedicated smoke credentials and fourteen numbered `grok n1`–`grok n14` credentials are still UNTESTED by the fail-fast separate harness.
+- `qrok crm api` and `filter builder` are not independently certified from the isolated T-086 six-role pass; retain their exact execution-level status as NOT_SEPARATELY_VERIFIED until needed by the extended CRM path.
