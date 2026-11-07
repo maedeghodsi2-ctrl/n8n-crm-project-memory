@@ -1,3 +1,11 @@
+## Latest T-492 state — Product census 4431 complete; grade matrix 4432 passes 5/5 (2026-11-07)
+
+- Product Qdrant full scroll for Peugeot 206 + motor-oil category returned 4/4 points; next_page_offset=null. Grade mix: 1001/1006=5W30, 1005=5W40, 1004=10W40.
+- Live-Qdrant grade regression 4432 passed 5/5: 5W30 only 1001/1006, 5W40 only 1005, 10W40 only 1004, explicit dual-grade comparison 1001/1005/1006, no exact 0W20 returns nothing.
+- Product Qdrant candidate 4426/4429 and Service exact Qdrant candidate 4430 passed using real Gemini embeddings and read-only Qdrant queries. Service returns only 2001 for 5W30. Transient Gemini location error 4428 was not repeated in subsequent Product/Service calls.
+- Eight workflows rechecked inactive/unpublished: Main, three lookup children, four candidates. Main remains 70 nodes, same version. No business data writes, upserts or sends.
+- T-492 still FAIL release gate because active Indexer/Main not integrated; Product spec currently inferred from Name/Description and broader recall/scale plus stable attribute source remain to be addressed. T-491 tenant isolation separate. Detailed report: T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md.
+
 ## Latest T-492 real-Qdrant candidate results — Product and Service PASS_CANDIDATE (2026-11-07)
 
 - Product candidate `IrzZTVpsncdMiv2t`: execution 4426 passed with Gemini embedding and actual Qdrant Product search; normalization added omitted Specification=5W30; post-filter kept 1001/1006 and excluded 1005/1004. Independent Product run 4429 also passed (embedding 1.475s).
