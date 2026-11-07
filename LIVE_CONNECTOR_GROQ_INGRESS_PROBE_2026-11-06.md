@@ -156,3 +156,53 @@ Read-only discovery plus two manual synthetic executions. No workflow configurat
 - MCP final child-active-state read-back was unavailable after the successful unpublish calls; verify it at the next connector recovery before any further full-path test.
 - Test end remains T-499. No new test number added.
 
+
+
+---
+
+## Verified full Main execution and cleanup read-back — 2026-11-07
+
+### Execution 4411 / 4412
+- Synthetic caller 4411: SUCCESS, manual-only; no sender node and no persistent write.
+- Actual `bale_crm 2` child 4412: SUCCESS, integrated run, 03:12:55.512Z–03:14:03.291Z.
+- Main and caller did not remain active: Main is still inactive/unpublished. Final status read-back confirms:
+  - Product Lookup (`Sos2bwKzNFh1Bnoq`): `active=false`, `activeVersionId=null`.
+  - Service Lookup (`gONgzHHGqdCHDDge`): `active=false`, `activeVersionId=null`.
+  - CRM Lookup (`gYngKOS3UiiGj9l2`): `active=false`, `activeVersionId=null`.
+  - Main `bale_crm 2` (`5JoiNHqrA5YFLnYS`): `active=false`, `activeVersionId=null`, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- All three child workflows were temporarily published only for 4412, and the three unpublish calls succeeded. Independent read-back now confirms all three are inactive again.
+
+### Exact 4412 read-only retrieval and answer evidence
+- `Load Customer State`: SUCCESS, 3.921s; synthetic ID returned no row (expected).
+- `Load Business Profile`: SUCCESS, 3.211s.
+- Product Lookup: SUCCESS, 14.264s; returned 4 rows: 1001 (5W30), 1006 (5W30), 1005 (5W40), 1004 (10W40).
+- Service Lookup: SUCCESS, 2.095s; returned 2001 (5W30, 30 minutes, available) and 2002 (10W40).
+- CRM Lookup: SUCCESS, 2.155s; no customer record for the synthetic ID.
+- All 7 Groq model nodes reached in this particular main execution succeeded:
+  - Groq Chat Model 1.804s
+  - Groq Chat Model1 3.047s
+  - Groq Chat Model2 3.607s
+  - Groq Chat Model3 1.500s
+  - Groq Chat product 1.414s
+  - Groq Chat crm 1.445s
+  - Groq Chat service 9.773s
+- Response Writer Agent: SUCCESS, 3.118s.
+- Response Guard: SUCCESS, 1.080s. It confirmed nonempty answer, currency applied to source prices, retrieval status checked, and evidence IDs checked.
+- Final answer status was honestly `partial`: the customer purchase-history request stayed unresolved because the synthetic customer had no CRM row.
+- Product Evidence included only exact 5W30 product IDs 1001 and 1006, and Service Evidence selected exact 5W30 service ID 2001. The Writer did not present the 5W40/10W40 distractors as exact 5W30 items.
+
+### Remaining quality defect (do not mark resolved)
+- T-492 remains FAIL at the retrieval precision layer. Product Lookup still returns 5W40 and 10W40 distractors in a 5W30 query. Evidence filtering prevented them appearing in the customer answer, but source retrieval is still imprecise.
+- Product evidence also recorded incomplete candidate coverage (2 included of 4 matching/search rows) and conflicting price/inventory across the two exact-grade candidates; the final answer disclosed two distinct options and their source values, without inventing a preferred winner.
+- Service source also returned an unrelated 10W40 service row, but Service Evidence selected the 5W30 row only.
+- Therefore full-path execution PASS does **not** mean product search precision or overall Phase 1 release is complete.
+
+### Gate interpretation
+- T-489: strengthened to PASS for one synthetic full Main read path (Product, Service, CRM all reached successfully); prior scale/concurrency status remains partial.
+- T-490: Google Sheets auth/read path recovered and passed for Customer_State, Business_Config_Master and CRM_Final synthetic lookup; latency and concurrent quota/soak tests remain open.
+- T-493: six role credentials used by the actual answer-core map passed in T-086 execution 4410 (21/21 nodes), and seven Groq nodes reached in actual Main execution 4412 also passed.
+- Separate credential `Customer State` in the fail-fast smoke harness remains provider-restricted; it is not the `Groq account` credential used for the Main Customer State role.
+- T-478/T-479 remain open for the intended real Bale CRM inbound adapter and Docker runtime/Compose evidence.
+- Final finish line remains T-499. No new test number was created.
+- No message was sent; no Sheets/CRM write or Qdrant upsert occurred.
+
