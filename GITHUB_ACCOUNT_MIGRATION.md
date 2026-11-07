@@ -8,11 +8,11 @@
 - Source branch: `main`
 - Source commit: `73ff44fd3243e86900c63e5a74d708dad6517379`
 - Source tracked files: 4 (all copied byte-for-byte under `archive/emh7snew/8n-parallel-workflow-project/`)
-- Source repository and original account were not changed or deleted. Source repo remains private; its read-only status is an agent policy only. No archive flag, branch protection, permission or access setting was changed.
+- Source repository remains private and intact. A single final README redirect notice was committed to point agents to the canonical destination; no archive flag, branch protection, permission or access setting was changed. After that redirect commit, the source is treated as read-only.
 
-All future agents must use the canonical destination repository only. The source copy is an archival snapshot; do not continue writing to the source account. This file snapshot does not include Git commit history, repository settings, issues, pull requests, Actions secrets, or external services.
+All future agents must use the canonical destination repository only. The source copy is an archival snapshot; do not continue writing to the source account. The tracked-file snapshot is complemented by a metadata archive of 113 commits, the one main branch, and both open Issues (including comments). This is not a Git object-database mirror; repository settings, Actions secrets, and external services are not cloned.
 
-n8n workflow exports are being handled separately and are not included in this commit.
+Current n8n workflow graphs and accessible Data Table rows are stored separately under `workflow-backups/2026-11-07/` and `account-backups/2026-11-07/`.
 
 
 ## Phase 1 workflow bundle
@@ -29,7 +29,7 @@ n8n workflow exports are being handled separately and are not included in this c
 - Workflow definitions include nodes and connections; credential secret values were not exported (IDs/names remain as references). No credential secrets were found requiring redaction.
 
 ## What was not migrated
-n8n credential secret values, execution histories and payloads, n8n Data Tables, Google Sheets runtime data, Qdrant collections, provider account secrets, repository commit history, GitHub issues/PRs, repository settings, and Actions secrets are separate resources and are not included in these snapshots. The source GitHub repository remains intact as a backup.
+n8n credential secret values, execution histories and payloads, Google Sheets workbook contents, Qdrant collections/vectors, provider account secrets, Docker/host volumes, Redis/PostgreSQL state, binary storage, repository settings, GitHub Actions secrets, and the Git commit object database are not included. Commit metadata and issue text/comments were exported separately; this does not recreate the original Git history objects.
 
 
 ## تکمیل بکاپ live ورک‌فلوها و Data Tables — 2026-11-07
