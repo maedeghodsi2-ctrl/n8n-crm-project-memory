@@ -1,0 +1,69 @@
+{
+  "table": "Workflow_Backups_2026_10_09",
+  "tableId": "7dtuUwwHq6Q6dU9Q",
+  "projectId": "tMufGxwGrR88hvA4",
+  "skip": 700,
+  "limit": 100,
+  "rowCount": 4,
+  "totalMatching": 704,
+  "sortBy": "id:asc",
+  "sanitized": true,
+  "rows": [
+    {
+      "Backup_ID": "Sos2bwKzNFh1Bnoq_POST_RETRIES_c762aec1-ebad-48b6-b0c0-aa64c64f918f",
+      "Workflow_ID": "Sos2bwKzNFh1Bnoq",
+      "Workflow_Name": "Product Lookup",
+      "Version_ID": "c762aec1-ebad-48b6-b0c0-aa64c64f918f",
+      "Updated_At": "2026-10-10T05:05:10.131Z",
+      "Chunk_Index": 1,
+      "Chunk_Count": 2,
+      "Snapshot_Chunk": "{\"snapshotType\":\"POST_RETRIES_CURRENT_2026_10_10\",\"capturedAt\":\"2026-10-10T05:08:10.268Z\",\"workflow\":{\"id\":\"Sos2bwKzNFh1Bnoq\",\"name\":\"Product Lookup\",\"active\":false,\"isArchived\":false,\"versionId\":\"c762aec1-ebad-48b6-b0c0-aa64c64f918f\",\"activeVersionId\":null,\"triggerCount\":0,\"createdAt\":\"2026-06-27T06:57:08.225Z\",\"updatedAt\":\"2026-10-10T05:05:10.131Z\",\"settings\":{\"executionOrder\":\"v1\",\"binaryMode\":\"separate\",\"availableInMCP\":true},\"connections\":{\"When Executed by Another Workflow\":{\"main\":[[{\"node\":\"Prepare Product Search\",\"type\":\"main\",\"index\":0}]]},\"Prepare Product Search\":{\"main\":[[{\"node\":\"HTTP Product Search Gateway\",\"type\":\"main\",\"index\":0}]]},\"HTTP Product Search Gateway\":{\"main\":[[{\"node\":\"Parse Product Results\",\"type\":\"main\",\"index\":0}]]}},\"nodes\":[{\"parameters\":{\"inputSource\":\"passthrough\"},\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.1,\"position\":[512,-48],\"id\":\"7e777e8a-4d0b-45e1-95c7-cbc570c3208a\",\"name\":\"When Executed by Another Workflow\"},{\"parameters\":{\"jsCode\":\"const response = $input.first()?.json || {};\\nconst source = $(\\\"Prepare Product Search\\\").first()?.json || {};\\n\\nif (!Array.isArray(response.products)) {\\n  throw new Error(\\\"Product Search Gateway returned an invalid response: products[] is missing.\\\");\\n}\\n\\nconst products = response.products;\\nreturn [{\\n  json: {\\n    query: String(response.query || source.query || \\\"\\\"),\\n    count: products.length,\\n    products\\n  }\\n}];\"},\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2,\"position\":[1120,-48],\"id\":\"148c7943-da55-4c88-9c4c-1704a1ce7947\",\"name\":\"Parse Product Results\"},{\"id\":\"7f5abf52-e7f0-421f-86e1-d139cdd7a4a1\",\"name\":\"Prepare Product Search\",\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2,\"position\":[704,-48],\"parameters\":{\"jsCode\":\"const input = $input.first()?.json || {};\\nlet request = input;\\n\\nif (typeof input.output === \\\"string\\\") {\\n  try {\\n    request = JSON.parse(input.output);\\n  } catch (error) {\\n    throw new Error(\\\"Invalid JSON in Product Lookup input.output\\\");\\n  }\\n}\\n\\nconst query = String(request.query ?? \\\"\\\").trim();\\nif (!query) {\\n  throw new Error(\\\"Product Lookup requires a non-empty query.\\\");\\n}\\n\\nconst filters = request.filters && typeof request.filters === \\\"object\\\"\\n  ? request.filters\\n  : {};\\n\\nreturn [{\\n  json: {\\n    query,\\n    filters,\\n    user_id: request.user_id ?? null,\\n    lookup_type: request.lookup_type ?? \\\"product_search\\\"\\n  }\\n}];\"}},{\"id\":\"ea15d0f6-af10-446c-b3dd-4a061fb5c998\",\"name\":\"HTTP Product Search Gateway\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.4,\"position\":[960,-48],\"parameters\":{\"method\":\"POST\",\"url\":\"https://desktop-60tp8ff.tail10f800.ts.net/webhook/product-search\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ {\\n  mode: \\\"search\\\",\\n  query: $json.query,\\n  filters: $json.filters,\\n  user_id: $json.user_id,\\n  lookup_type: $json.lookup_type\\n} }}\",\"options\":{\"response\":{\"responseFormat\":\"json\"}}},\"onError\":\"stopWorkflow\",\"retryOnFail\":true,\"maxTries\":3,\"waitBetweenTri",
+      "Snapshot_Type": "POST_RETRIES_CURRENT_2026_10_10",
+      "id": 701,
+      "createdAt": "2026-10-10T05:08:13.357Z",
+      "updatedAt": "2026-10-10T05:08:13.357Z"
+    },
+    {
+      "Backup_ID": "Sos2bwKzNFh1Bnoq_POST_RETRIES_c762aec1-ebad-48b6-b0c0-aa64c64f918f",
+      "Workflow_ID": "Sos2bwKzNFh1Bnoq",
+      "Workflow_Name": "Product Lookup",
+      "Version_ID": "c762aec1-ebad-48b6-b0c0-aa64c64f918f",
+      "Updated_At": "2026-10-10T05:05:10.131Z",
+      "Chunk_Index": 2,
+      "Chunk_Count": 2,
+      "Snapshot_Chunk": "es\":1000}],\"nodeGroups\":[],\"activeVersion\":null,\"tags\":[],\"meta\":{\"templateCredsSetupCompleted\":true,\"aiBuilderAssisted\":true,\"builderVariant\":\"mcp\"},\"parentFolderId\":null,\"scopes\":[\"execution:reveal\",\"workflow:create\",\"workflow:delete\",\"workflow:disableRedaction\",\"workflow:enableRedaction\",\"workflow:execute\",\"workflow:execute-chat\",\"workflow:export\",\"workflow:import\",\"workflow:list\",\"workflow:move\",\"workflow:publish\",\"workflow:read\",\"workflow:share\",\"workflow:unpublish\",\"workflow:unshare\",\"workflow:update\"],\"canExecute\":true},\"triggerInfo\":\"This workflow has no production triggers (Schedule, Webhook, Form, or Chat). It can only be executed in manual mode.\",\"secretPolicy\":\"No inline secrets expected in this gateway wrapper.\"}",
+      "Snapshot_Type": "POST_RETRIES_CURRENT_2026_10_10",
+      "id": 702,
+      "createdAt": "2026-10-10T05:08:13.357Z",
+      "updatedAt": "2026-10-10T05:08:13.357Z"
+    },
+    {
+      "Backup_ID": "gONgzHHGqdCHDDge_POST_RETRIES_c5b4a1bb-b5e2-4f91-802e-ccadf2afb40d",
+      "Workflow_ID": "gONgzHHGqdCHDDge",
+      "Workflow_Name": "Service Lookup",
+      "Version_ID": "c5b4a1bb-b5e2-4f91-802e-ccadf2afb40d",
+      "Updated_At": "2026-10-10T05:05:12.652Z",
+      "Chunk_Index": 1,
+      "Chunk_Count": 2,
+      "Snapshot_Chunk": "{\"snapshotType\":\"POST_RETRIES_CURRENT_2026_10_10\",\"capturedAt\":\"2026-10-10T05:08:18.251Z\",\"workflow\":{\"id\":\"gONgzHHGqdCHDDge\",\"name\":\"Service Lookup\",\"active\":false,\"isArchived\":false,\"versionId\":\"c5b4a1bb-b5e2-4f91-802e-ccadf2afb40d\",\"activeVersionId\":null,\"triggerCount\":0,\"createdAt\":\"2026-06-27T06:59:45.391Z\",\"updatedAt\":\"2026-10-10T05:05:12.652Z\",\"settings\":{\"executionOrder\":\"v1\",\"binaryMode\":\"separate\",\"availableInMCP\":true},\"connections\":{\"When Executed by Another Workflow\":{\"main\":[[{\"node\":\"Prepare Service Search\",\"type\":\"main\",\"index\":0}]]},\"Prepare Service Search\":{\"main\":[[{\"node\":\"HTTP Service Search Gateway\",\"type\":\"main\",\"index\":0}]]},\"HTTP Service Search Gateway\":{\"main\":[[{\"node\":\"Parse Service Results\",\"type\":\"main\",\"index\":0}]]}},\"nodes\":[{\"parameters\":{\"inputSource\":\"passthrough\"},\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.1,\"position\":[-48,176],\"id\":\"0629921d-a904-4761-bd8e-53db0cb34dca\",\"name\":\"When Executed by Another Workflow\"},{\"parameters\":{\"jsCode\":\"const response = $input.first()?.json || {};\\nconst source = $(\\\"Prepare Service Search\\\").first()?.json || {};\\n\\nif (!Array.isArray(response.services)) {\\n  throw new Error(\\\"Service Search Gateway returned an invalid response: services[] is missing.\\\");\\n}\\n\\nconst services = response.services;\\nreturn [{\\n  json: {\\n    query: String(response.query || source.query || \\\"\\\"),\\n    count: services.length,\\n    services\\n  }\\n}];\"},\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2,\"position\":[560,176],\"id\":\"49bf471d-9acc-4327-82dd-c077a2f86916\",\"name\":\"Parse Service Results\"},{\"id\":\"e37eb8d1-22b7-44e8-a5f2-f8b6cf4a7bf7\",\"name\":\"Prepare Service Search\",\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2,\"position\":[704,-48],\"parameters\":{\"jsCode\":\"const input = $input.first()?.json || {};\\nlet request = input;\\n\\nif (typeof input.output === \\\"string\\\") {\\n  try {\\n    request = JSON.parse(input.output);\\n  } catch (error) {\\n    throw new Error(\\\"Invalid JSON in Service Lookup input.output\\\");\\n  }\\n}\\n\\nconst query = String(request.query ?? \\\"\\\").trim();\\nif (!query) {\\n  throw new Error(\\\"Service Lookup requires a non-empty query.\\\");\\n}\\n\\nconst filters = request.filters && typeof request.filters === \\\"object\\\"\\n  ? request.filters\\n  : {};\\n\\nreturn [{\\n  json: {\\n    query,\\n    filters,\\n    user_id: request.user_id ?? null,\\n    lookup_type: request.lookup_type ?? \\\"service_search\\\"\\n  }\\n}];\"}},{\"id\":\"d739eaba-9312-40d8-8d38-6d359b35fbe3\",\"name\":\"HTTP Service Search Gateway\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.4,\"position\":[960,-48],\"parameters\":{\"method\":\"POST\",\"url\":\"https://desktop-60tp8ff.tail10f800.ts.net/webhook/service-search\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ {\\n  mode: \\\"search\\\",\\n  domain: \\\"service\\\",\\n  query: $json.query,\\n  filters: $json.filters,\\n  user_id: $json.user_id,\\n  lookup_type: \\\"service_search\\\"\\n} }}\",\"options\":{\"response\":{\"responseFormat\":\"json\"}}},\"onError\":\"stopWorkflow\",\"retryOnFail\":true,\"max",
+      "Snapshot_Type": "POST_RETRIES_CURRENT_2026_10_10",
+      "id": 703,
+      "createdAt": "2026-10-10T05:08:20.769Z",
+      "updatedAt": "2026-10-10T05:08:20.769Z"
+    },
+    {
+      "Backup_ID": "gONgzHHGqdCHDDge_POST_RETRIES_c5b4a1bb-b5e2-4f91-802e-ccadf2afb40d",
+      "Workflow_ID": "gONgzHHGqdCHDDge",
+      "Workflow_Name": "Service Lookup",
+      "Version_ID": "c5b4a1bb-b5e2-4f91-802e-ccadf2afb40d",
+      "Updated_At": "2026-10-10T05:05:12.652Z",
+      "Chunk_Index": 2,
+      "Chunk_Count": 2,
+      "Snapshot_Chunk": "Tries\":3,\"waitBetweenTries\":1000}],\"nodeGroups\":[],\"activeVersion\":null,\"tags\":[],\"meta\":{\"templateCredsSetupCompleted\":true,\"aiBuilderAssisted\":true,\"builderVariant\":\"mcp\"},\"parentFolderId\":null,\"scopes\":[\"execution:reveal\",\"workflow:create\",\"workflow:delete\",\"workflow:disableRedaction\",\"workflow:enableRedaction\",\"workflow:execute\",\"workflow:execute-chat\",\"workflow:export\",\"workflow:import\",\"workflow:list\",\"workflow:move\",\"workflow:publish\",\"workflow:read\",\"workflow:share\",\"workflow:unpublish\",\"workflow:unshare\",\"workflow:update\"],\"canExecute\":true},\"triggerInfo\":\"This workflow has no production triggers (Schedule, Webhook, Form, or Chat). It can only be executed in manual mode.\",\"secretPolicy\":\"No inline secrets expected in this gateway wrapper.\"}",
+      "Snapshot_Type": "POST_RETRIES_CURRENT_2026_10_10",
+      "id": 704,
+      "createdAt": "2026-10-10T05:08:20.769Z",
+      "updatedAt": "2026-10-10T05:08:20.769Z"
+    }
+  ]
+}
