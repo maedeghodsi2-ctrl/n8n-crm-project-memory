@@ -4744,3 +4744,37 @@ Product Indexer review:
 - Simulated worker crash/reclaim contract: 6/6 assertions passed. Recovery reclaims same immutable batch/watermark with a new fencing generation; stale worker cannot commit; one response result only; late event stays for next batch. Not a DB/runtime test.
 - n8n detail reads for actual inbound workflow timed out; no assumption made about aliagha being the Bale gateway.
 - No PostgreSQL objects, Docker services or n8n workflow changes were made.
+
+
+## Continuation session — T-491/T-492 tenant-safe Product projection candidate PASS_CANDIDATE — 2026-11-07
+
+### Live Qdrant audit and design confirmation
+- Created and ran inactive manual-only GET audit workflow `mO18aOaWZ8pNAcji`, execution 4435.
+- Qdrant version 1.18.2, commit `44ad62f8cd69642be5afa6441612525e24a0d063`.
+- Existing `products` collection: 20 points, 3072/Cosine, green; existing `services`: 50 points, same vector configuration, green. Both have empty payload schemas and no Business_ID index.
+- Main execution 4412: Identify Business resolved A001, and Build Business Profile loaded the active A001 Business_Config_Master row. Its current technical_specs config is semantic-only; no exact attribute extractor is configured. Product Indexer active loader still omits Business_ID and uses raw Product_ID/Service_ID as Qdrant point IDs.
+
+### Combined isolated tenant + exact attribute test
+- Candidate `fRahUBqNxik3zh46`, 15 nodes, inactive; execution 4437 SUCCESS / 12 of 12 PASS_CANDIDATE.
+- Created two temporary Qdrant collections and four indexes; synthetic two-tenant Product/Service reads confirmed tenant + exact-grade filtering.
+- Independent read-back workflow `AiVYApH1f6cWoURE`, execution 4438: 4/4 PASS; Business_ID indexes persisted as keyword with is_tenant=true, exact viscosity indexes as keyword.
+- Cleanup workflow `0KDpLfgRJd7WCV4u`, execution 4439: both temporary collections deleted; list returned only products/services.
+
+### Actual source-shaped Product projection
+- Source sheet audit executions 4433–4434 provided the full 20-row Product census and the actual column schema. Product has no Specification/Grade column; the nine oil rows each have one grade derivable from Name/Description.
+- Candidate `8aztzX0f0u0RLUNm`, 14 nodes, inactive; execution 4440 SUCCESS / **20 of 20 PASS_CANDIDATE**.
+- Candidate projects all 20 real read-only Product row values (excluding Price/Inventory) with a proposed configurable technical-attribute definition, trusted A001 tenant, tenant-scoped UUIDv5 point IDs and provenance. Five synthetic same-domain edge cases plus a BIZ_B_TEST duplicate Product_ID=1001 cover explicit source precedence, Persian digits, hyphenated specification, unknown, ambiguous and cross-tenant identity.
+- Live temporary Qdrant search results: A001 5W30 IDs 1001/1006/1100/1101/1102; A001 5W40 ID 1005; A001 10W40 ID 1004; BIZ_B_TEST 10W40 ID 1001; A001 0W20 empty; A001 scroll 25/25 A001 records, no B tenant point.
+- Unknown 1099 and ambiguous 1098 had no exact attribute. Missing trusted tenant and query/filter conflict failed closed. An untrusted request-body tenant and attribute did not override the trusted/source values.
+- Cleanup workflow `QzsC4ZO1q5RxX9ag`, execution 4441: deleted only the exact temporary Product projection collection; read-back returned only products/services.
+- Read-only environment audit rerun, execution 4442: Qdrant remained 1.18.2; existing points remained products=20 and services=50; original payload schemas remained empty.
+- Workflow snapshots saved to:
+  - `workflow-backups/2026-11-07/t491-t492-qdrant-candidates-and-cleanup.json`
+  - `workflow-backups/2026-11-07/t491-t492-product-projection-candidate-and-cleanup.json`
+- Detailed result: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
+
+### Final status and next action
+- T-491 remains PARTIAL / RELEASE OPEN: no trusted tenant/auth path has been proven at the real standalone ingestion webhook; real Indexer integration, scoped mutation and concurrent write behavior are still open.
+- T-492 remains PARTIAL CANDIDATE / RELEASE FAIL: current Product Indexer/Main remain unmodified; the 20/20 result is only an isolated projection candidate.
+- Product Indexer remains active on unchanged version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; Main `bale_crm 2` remains inactive on unchanged version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`. All six diagnostic/candidate/cleanup workflows are inactive.
+- Next: map trusted Business_ID origin for Product Ingestion Webhook, then build an isolated copy of the real Product Indexer graph with tenant/exact-attribute projection. Do not alter the live collections, active Indexer or Main until candidate acceptance. T-499 remains the final release test.
