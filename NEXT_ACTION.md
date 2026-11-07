@@ -1,3 +1,28 @@
+## T-492 Product exact-spec query candidate passed against live Qdrant — Service counterpart next (2026-11-07)
+
+- Candidate `IrzZTVpsncdMiv2t`, execution 4425, SUCCESS across all 5 nodes.
+- It replayed the actual Product Query Builder output shape from Main 4412 (the query requested 5W30, but model filters omitted Specification), added `filters.specification=5W30` deterministically, called Gemini embedding, read 4 actual Qdrant product points, and post-filtered to only exact IDs 1001 and 1006. It excluded 1005 (5W40) and 1004 (10W40).
+- Gemini embedding succeeded at 64.7s on retry; prior 4424 failed only due to transient DNS. Candidate remains inactive and performed no writes.
+- Next: build/test the analogous Service candidate against actual `services` Qdrant collection using actual Service Query Builder output shape. Then review a combined isolated Query Builder → Product/Service Lookup candidate. Do not modify active Product Indexer or Main yet.
+- T-492 remains open pending the Service counterpart and controlled promotion/real Main regression; T-491 is still separate. Final test remains T-499.
+
+## Product Query Builder omission repair + actual Qdrant read — Execution 4425 (2026-11-07)
+
+- Updated read-only candidate `IrzZTVpsncdMiv2t` so the preparation node now starts with the exact Product Query Builder output shape captured in actual Main execution 4412:
+  - query: `price and inventory of 5W30 motor oil for Peugeot 206`
+  - model filters: category + car only; no specification.
+- Deterministic normalizer extracted `5W30` from the query and added `filters.specification=5W30`, preserving the original model filters separately and selecting `qdrant_broad_search_then_exact_post_filter`.
+- Execution 4424 proved the normalizer successfully produced the correct specification filter, but Gemini embedding hit a transient DNS failure.
+- Execution 4425 retry: full 5-node candidate SUCCESS:
+  - Normalizer: PASS; `filters.specification=5W30`.
+  - Gemini embedding: PASS, 3072 dimensions, 64.713s.
+  - Qdrant Product search: PASS, 1.047s, four live Product points returned (1001, 1006, 1005, 1004).
+  - Exact post-filter: PASS, 96ms.
+- Final exact set: 1001 and 1006 (both 5W30).
+- Excluded: 1005 as 5W40 specification_mismatch; 1004 as 10W40 specification_mismatch.
+- No external writes, index/upsert, Sheets, CRM, sender or Main invocation. Candidate stays inactive.
+- This is strong actual-data candidate proof for Product query normalization + Qdrant search + deterministic post-filter. It does not change active Product Indexer or Main; T-492 remains open pending isolated Service integration and promotion/regression review.
+
 ## Latest T-492 progress — actual Product Qdrant read-only candidate PASS; full integration next — 2026-11-07
 
 - Actual Qdrant search candidate `IrzZTVpsncdMiv2t`, execution 4423, completed SUCCESS. Gemini embedding (3072 dimensions) + Qdrant read-only search returned 4 existing product points; deterministic post-filter retained exact 5W30 IDs 1006 and 1001 and excluded 5W40 ID 1005 and 10W40 ID 1004.
