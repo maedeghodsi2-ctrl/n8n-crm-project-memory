@@ -1,3 +1,11 @@
+## Latest T-492 real-Qdrant candidate results — Product and Service PASS_CANDIDATE (2026-11-07)
+
+- Product candidate `IrzZTVpsncdMiv2t`: execution 4426 passed with Gemini embedding and actual Qdrant Product search; normalization added omitted Specification=5W30; post-filter kept 1001/1006 and excluded 1005/1004. Independent Product run 4429 also passed (embedding 1.475s).
+- Service candidate `13jmQ3UgtImmlCK0`: execution 4430 passed with Gemini embedding and Qdrant exact filter metadata.Specification=5W30; only Service_ID 2001 returned. One prior 4428 attempt had Google 400 location error, but subsequent Product and Service calls both succeeded.
+- Synthetic contract candidate 4421 passed 16/16.
+- All candidates remain inactive/unpublished. Main bale_crm 2 and Product/Service/CRM Lookup are verified inactive. No active workflow changes, no writes/upserts/sends.
+- T-492 remains FAIL pending integration into isolated production-like query/retrieval candidate and large-collection recall tests. Product records have no current structured Specification metadata; candidate extracts it from Name/Description after top-50 Qdrant search, which needs scale/recall validation. Detailed evidence: T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md.
+
 ## T-492 Product Query Builder omission repaired in isolated candidate — actual Qdrant PASS (2026-11-07)
 
 - Candidate workflow `IrzZTVpsncdMiv2t` remains inactive/manual/read-only.
