@@ -10,7 +10,7 @@
 - Source tracked files: 4 (all copied byte-for-byte under `archive/emh7snew/8n-parallel-workflow-project/`)
 - Source repository remains private and intact. A single final README redirect notice was committed to point agents to the canonical destination; no archive flag, branch protection, permission or access setting was changed. After that redirect commit, the source is treated as read-only.
 
-All future agents must use the canonical destination repository only. The source copy is an archival snapshot; do not continue writing to the source account. The tracked-file snapshot is complemented by a metadata archive of 113 commits, the one main branch, and both open Issues (including comments). This is not a Git object-database mirror; repository settings, Actions secrets, and external services are not cloned.
+All future agents must use the canonical destination repository only. The source copy is an archival snapshot; do not continue writing to the source account. The tracked-file snapshot is complemented by a metadata archive of 114 commits, the one main branch, and both open Issues (including comments). This is not a Git object-database mirror; repository settings, Actions secrets, and external services are not cloned.
 
 Current n8n workflow graphs and accessible Data Table rows are stored separately under `workflow-backups/2026-11-07/` and `account-backups/2026-11-07/`.
 
