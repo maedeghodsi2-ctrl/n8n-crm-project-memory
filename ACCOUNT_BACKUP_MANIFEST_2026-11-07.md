@@ -97,3 +97,14 @@ This is a workflow-definition and n8n Data Table backup, not a byte-for-byte ima
 - Full Git commit object database (commit metadata is archived, but not Git objects/trees/pack files), repository settings, GitHub Actions secrets, and any external account resources.
 
 Do not claim these excluded systems are backed up. A full host/database backup requires a separate controlled export of the relevant Docker volumes and external services. Do not restore/import or activate any workflow from these JSON snapshots without the owner's explicit instruction.
+
+
+## Additional T-491/T-492 diagnostic and candidate workflow snapshots — 2026-11-07
+
+These are separate from the base Phase 1/Phase 4 backup counts above:
+- `workflow-backups/2026-11-07/t491-t492-qdrant-candidates-and-cleanup.json`: 4 manual-only inactive workflows / 30 nodes.
+- `workflow-backups/2026-11-07/t491-t492-product-projection-candidate-and-cleanup.json`: 2 manual-only inactive workflows / 18 nodes.
+- Total additional snapshots: 6 workflows / 48 nodes.
+- The Product projection candidate wrote only to a temporary collection that was deleted; post-cleanup GET read-back confirms the original `products` (20 points) and `services` (50 points) collections remain unchanged.
+- These are diagnostic/test snapshots, not instructions to import, publish or activate them.
+- Results and limitations: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
