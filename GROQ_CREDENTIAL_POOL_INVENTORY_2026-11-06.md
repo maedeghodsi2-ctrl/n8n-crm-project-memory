@@ -75,3 +75,15 @@ The model-catalog tool returned `verified=false`; its list of model IDs is not e
 ## No changes
 
 No API secrets were read or stored in this inventory. No credential was edited, deleted, tested by rotation, or substituted. No n8n workflow was changed. Main `bale_crm 2` remains inactive.
+
+
+## Retest after VPN route change — 2026-11-07
+
+- Main credential `Groq account` / GPT-OSS-120B successfully returned inference in the actual main path (execution 4409) and was part of the successful full six-role answer-core run 4410.
+- The six main answer roles using these main credential assignments all passed in execution 4410, 21/21 nodes overall: `Groq account`, `task generator`, `qrok product api`, `qrok service api`, `Groq CRM Dependency Check`, `Groq Resolution Agent`.
+- Actual main workflow synthetic end-to-end execution 4412 finished `success` and reached Response Guard. It required temporary publish of three internal read-only subworkflows; unpublish calls for all three returned success afterward. Final active-flag read-back is pending n8n MCP recovery.
+- Dedicated credential label `Customer State` is a different credential from the main Customer State role. In execution 4407 it received the provider response `Organization has been restricted. Please reach out to support if you believe this was in error.` Do not count it as a failed main credential, and do not use it as a substitute for `Groq account`.
+- The five other dedicated smoke-test credentials (`Groq - CRM Questions`, `Groq - Product Evidence`, `Groq - Service Evidence`, `Groq - Response Strategy`, `Groq - Response Writer`) remain UNTESTED in that separate harness because it fails fast on the restricted Customer State key.
+- The fourteen numbered credentials `grok n1`–`grok n14` remain UNTESTED by live inference.
+- The other two legacy credentials in the main eight-key inventory (`qrok crm api` and `filter builder`) were not separately isolated in the T-086 six-role execution. Their exact node-level status in 4412 could not be retrieved because n8n MCP timed out; keep them as NOT_SEPARATELY_VERIFIED until the execution log can be read.
+- Model catalog metadata with `verified=false` remains non-evidence of successful inference.
