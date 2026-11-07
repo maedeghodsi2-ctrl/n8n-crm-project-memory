@@ -1,3 +1,7 @@
+> **ARCHIVED — 2026-11-07.** This repository is no longer the active project source. All agents must continue only in [maedeghodsi2-ctrl/n8n-crm-project-memory](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory). Read its `README.md` and `AGENT_HANDOFF_CANONICAL_GITHUB_2026-11-07.md` before doing any work. Do not create commits, issues, PRs, workflow backups, or project updates here. This repository remains private and is retained as a historical archive.
+
+---
+
 # n8n Parallel Workflow Project
 
 این مخزن برای توسعهٔ مستقل یک فاز/ورک‌فلو در کنار پروژهٔ اصلی n8n ساخته شده است. هدف، نگهداری مستندات و تصمیم‌ها در یک محل مشترک است تا ایجنت‌هایی که در حساب‌های مختلف و به‌صورت نوبتی کار می‌کنند بتوانند کار را ادامه دهند.
