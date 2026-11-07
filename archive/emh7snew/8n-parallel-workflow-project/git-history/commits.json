@@ -1,9 +1,93 @@
 {
   "backupDate": "2026-11-07",
   "sourceRepository": "emh7snew-boop/8n-parallel-workflow-project",
-  "sourceBranch": "main",
-  "commitCount": 113,
+  "branch": "main",
+  "branchHeadSha": "8abca9d35f46657156edaf85e19500ba23881a4e",
+  "totalCommitRecords": 114,
+  "notes": "Commit metadata archive. Does not duplicate Git commit/tree/blob objects or constitute a Git clone.",
   "commits": [
+    {
+      "sha": "8abca9d35f46657156edaf85e19500ba23881a4e",
+      "node_id": "C_kwDOVHaugdoAKDhhYmNhOWQzNWY0NjY1NzE1NmVkYWY4NWUxOTUwMGJhMjM4ODFhNGU",
+      "commit": {
+        "author": {
+          "name": "emh7snew-boop",
+          "email": "emh7snew@gmail.com",
+          "date": "2026-11-07T21:59:00Z"
+        },
+        "committer": {
+          "name": "emh7snew-boop",
+          "email": "emh7snew@gmail.com",
+          "date": "2026-11-07T21:59:00Z"
+        },
+        "message": "Mark repository archived and redirect all agents to canonical project repository",
+        "tree": {
+          "sha": "55770e73670dac14246c5aa3b1cfa3b0f1c3c3b6",
+          "url": "https://api.github.com/repos/emh7snew-boop/8n-parallel-workflow-project/git/trees/55770e73670dac14246c5aa3b1cfa3b0f1c3c3b6"
+        },
+        "url": "https://api.github.com/repos/emh7snew-boop/8n-parallel-workflow-project/git/commits/8abca9d35f46657156edaf85e19500ba23881a4e",
+        "comment_count": 0,
+        "verification": {
+          "verified": false,
+          "reason": "unsigned",
+          "signature": null,
+          "payload": null,
+          "verified_at": null
+        }
+      },
+      "url": "https://api.github.com/repos/emh7snew-boop/8n-parallel-workflow-project/commits/8abca9d35f46657156edaf85e19500ba23881a4e",
+      "html_url": "https://github.com/emh7snew-boop/8n-parallel-workflow-project/commit/8abca9d35f46657156edaf85e19500ba23881a4e",
+      "comments_url": "https://api.github.com/repos/emh7snew-boop/8n-parallel-workflow-project/commits/8abca9d35f46657156edaf85e19500ba23881a4e/comments",
+      "author": {
+        "login": "emh7snew-boop",
+        "id": 318293482,
+        "node_id": "U_kgDOEvjF6g",
+        "avatar_url": "https://avatars.githubusercontent.com/u/318293482?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/emh7snew-boop",
+        "html_url": "https://github.com/emh7snew-boop",
+        "followers_url": "https://api.github.com/users/emh7snew-boop/followers",
+        "following_url": "https://api.github.com/users/emh7snew-boop/following{/other_user}",
+        "gists_url": "https://api.github.com/users/emh7snew-boop/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/emh7snew-boop/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/emh7snew-boop/subscriptions",
+        "organizations_url": "https://api.github.com/users/emh7snew-boop/orgs",
+        "repos_url": "https://api.github.com/users/emh7snew-boop/repos",
+        "events_url": "https://api.github.com/users/emh7snew-boop/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/emh7snew-boop/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "emh7snew-boop",
+        "id": 318293482,
+        "node_id": "U_kgDOEvjF6g",
+        "avatar_url": "https://avatars.githubusercontent.com/u/318293482?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/emh7snew-boop",
+        "html_url": "https://github.com/emh7snew-boop",
+        "followers_url": "https://api.github.com/users/emh7snew-boop/followers",
+        "following_url": "https://api.github.com/users/emh7snew-boop/following{/other_user}",
+        "gists_url": "https://api.github.com/users/emh7snew-boop/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/emh7snew-boop/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/emh7snew-boop/subscriptions",
+        "organizations_url": "https://api.github.com/users/emh7snew-boop/orgs",
+        "repos_url": "https://api.github.com/users/emh7snew-boop/repos",
+        "events_url": "https://api.github.com/users/emh7snew-boop/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/emh7snew-boop/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "parents": [
+        {
+          "sha": "73ff44fd3243e86900c63e5a74d708dad6517379",
+          "url": "https://api.github.com/repos/emh7snew-boop/8n-parallel-workflow-project/commits/73ff44fd3243e86900c63e5a74d708dad6517379",
+          "html_url": "https://github.com/emh7snew-boop/8n-parallel-workflow-project/commit/73ff44fd3243e86900c63e5a74d708dad6517379"
+        }
+      ]
+    },
     {
       "sha": "73ff44fd3243e86900c63e5a74d708dad6517379",
       "node_id": "C_kwDOVHaugdoAKDczZmY0NGZkMzI0M2U4NjkwMGM2M2U1YTc0ZDcwOGRhZDY1MTczNzk",
