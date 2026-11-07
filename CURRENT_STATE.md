@@ -1,3 +1,11 @@
+## Latest T-492 Product source schema verified — no Specification column (2026-11-07)
+
+- Read-only executions 4433/4434 inspected all 20 rows in workbook `Bale_CRM_Test`, tab `product`. Columns: Product_ID, Name, Category, Price, Inventory, Brand, Car, Description. No Specification/Grade/Viscosity column.
+- All 9 oil-motor products have a single grade derivable from Name/Description: 3×5W30, 5×10W40, 1×5W40. Other 11 products (filters, batteries, brake pads) correctly have no oil viscosity grade.
+- Candidate data model: configured, generic `technical_attributes` projection derived at index time with provenance, unknown/ambiguous fail-closed. Explicit source values override derived values when present. Combine with T-491 Business_ID tenant-safe payload and point identity before reindex.
+- Do not add source-sheet column, reindex Qdrant, or edit active Product Indexer/Main yet.
+- Product schema audit workflow `4IuVHs0qIaiL3C0U` is inactive; all other T-492 candidate workflows remain inactive. Details in T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md.
+
 ## Latest T-492 state — Product census 4431 complete; grade matrix 4432 passes 5/5 (2026-11-07)
 
 - Product Qdrant full scroll for Peugeot 206 + motor-oil category returned 4/4 points; next_page_offset=null. Grade mix: 1001/1006=5W30, 1005=5W40, 1004=10W40.
