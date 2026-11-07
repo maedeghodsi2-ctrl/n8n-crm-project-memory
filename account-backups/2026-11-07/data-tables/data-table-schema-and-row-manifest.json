@@ -1,0 +1,1172 @@
+{
+  "backupDate": "2026-11-07",
+  "sourceN8nProject": {
+    "id": "tMufGxwGrR88hvA4",
+    "name": "Eren work <eren7work@gmail.com>"
+  },
+  "tableCount": 8,
+  "totalRows": 704,
+  "tables": [
+    {
+      "id": "GGkGEg92l0bmNjRI",
+      "name": "Phase4_Message_Attempts",
+      "projectId": "tMufGxwGrR88hvA4",
+      "columns": [
+        {
+          "id": "45gMOD0SGERJiALL",
+          "name": "Action_Candidate_ID",
+          "type": "string",
+          "index": 1
+        },
+        {
+          "id": "HiIuqt7pSFqVRPpa",
+          "name": "Attempt_ID",
+          "type": "string",
+          "index": 0
+        },
+        {
+          "id": "qE2wJIRktl02YBcD",
+          "name": "Attempt_Number",
+          "type": "number",
+          "index": 5
+        },
+        {
+          "id": "vcbbzCQ1TnQZCKmX",
+          "name": "Attempt_Status",
+          "type": "string",
+          "index": 7
+        },
+        {
+          "id": "y0GgKr7B4WoRx03j",
+          "name": "Business_ID",
+          "type": "string",
+          "index": 2
+        },
+        {
+          "id": "vStjunoQnG0MP9wN",
+          "name": "Channel",
+          "type": "string",
+          "index": 4
+        },
+        {
+          "id": "eCzpp5oaNgWY7jKV",
+          "name": "Claim_Token",
+          "type": "string",
+          "index": 10
+        },
+        {
+          "id": "8MNYVWmM2a7lcRZk",
+          "name": "Claimed_At",
+          "type": "string",
+          "index": 11
+        },
+        {
+          "id": "btdvEdJpOzf4hNn1",
+          "name": "Consent_Checked_At",
+          "type": "string",
+          "index": 13
+        },
+        {
+          "id": "Kpj1GsGszOf0FOEd",
+          "name": "Consent_Record_ID",
+          "type": "string",
+          "index": 12
+        },
+        {
+          "id": "6FZeQm5tVTLBg44y",
+          "name": "Created_At",
+          "type": "string",
+          "index": 20
+        },
+        {
+          "id": "eX774XRIJ6BVrzHz",
+          "name": "Customer_ID",
+          "type": "string",
+          "index": 3
+        },
+        {
+          "id": "CtEzopl9tKvo0pmq",
+          "name": "Failure_Code",
+          "type": "string",
+          "index": 17
+        },
+        {
+          "id": "9d3xVZPRUnnKpcMD",
+          "name": "Failure_Detail",
+          "type": "string",
+          "index": 18
+        },
+        {
+          "id": "HXCRlvSTIKrS3lTQ",
+          "name": "Idempotency_Key",
+          "type": "string",
+          "index": 6
+        },
+        {
+          "id": "IeNqO122oNIpf8bk",
+          "name": "Is_Synthetic_Test",
+          "type": "boolean",
+          "index": 19
+        },
+        {
+          "id": "EJYyuUyhGMpjsvhT",
+          "name": "Provider_Account_Reference",
+          "type": "string",
+          "index": 22
+        },
+        {
+          "id": "MDalyZdbF5IJvaBl",
+          "name": "Provider_Message_ID",
+          "type": "string",
+          "index": 9
+        },
+        {
+          "id": "8PkEBlmkY4UaX4HR",
+          "name": "Provider_Name",
+          "type": "string",
+          "index": 8
+        },
+        {
+          "id": "6VRKkzoAIz2Bc90w",
+          "name": "Receipt_Claim_Execution_ID",
+          "type": "string",
+          "index": 28
+        },
+        {
+          "id": "mXMrFmMPAAIz6KAa",
+          "name": "Receipt_Claim_Expires_At",
+          "type": "string",
+          "index": 25
+        },
+        {
+          "id": "Q2j2BHJLQsS0zweQ",
+          "name": "Receipt_Claim_Status",
+          "type": "string",
+          "index": 23
+        },
+        {
+          "id": "5E5xDc1Ma5ZGa1mp",
+          "name": "Receipt_Claim_Token",
+          "type": "string",
+          "index": 24
+        },
+        {
+          "id": "mhApZUyNkdO6cSrY",
+          "name": "Receipt_Reconciled_At",
+          "type": "string",
+          "index": 27
+        },
+        {
+          "id": "zlIbfnafWgGilfSh",
+          "name": "Receipt_Reconciliation_Stage",
+          "type": "string",
+          "index": 26
+        },
+        {
+          "id": "QlBLqAHVqGVbb4Gz",
+          "name": "Receipt_Recovery_Authorized_At",
+          "type": "string",
+          "index": 29
+        },
+        {
+          "id": "iP1DY9FHdP2Yblo7",
+          "name": "Receipt_Recovery_Authorized_By",
+          "type": "string",
+          "index": 30
+        },
+        {
+          "id": "d3kxr1UhpStBvfOa",
+          "name": "Receipt_Recovery_Decision",
+          "type": "string",
+          "index": 33
+        },
+        {
+          "id": "uXx1zCFClUwlBApj",
+          "name": "Receipt_Recovery_Execution_Status",
+          "type": "string",
+          "index": 31
+        },
+        {
+          "id": "BpezUQJtYx3O9jxZ",
+          "name": "Receipt_Recovery_Notes",
+          "type": "string",
+          "index": 32
+        },
+        {
+          "id": "JvQtXHGIEqzC9btP",
+          "name": "Recipient_Reference",
+          "type": "string",
+          "index": 14
+        },
+        {
+          "id": "XdeP9PPZbQtoWSDj",
+          "name": "Request_Finished_At",
+          "type": "string",
+          "index": 16
+        },
+        {
+          "id": "R9WA5VlyvbarFMBr",
+          "name": "Request_Started_At",
+          "type": "string",
+          "index": 15
+        },
+        {
+          "id": "FxQ831OqP7pd2f9K",
+          "name": "Updated_At",
+          "type": "string",
+          "index": 21
+        }
+      ],
+      "rowCount": 0,
+      "backupPath": null,
+      "completeness": "Schema exported; table was empty on read"
+    },
+    {
+      "id": "gvZTdoX1RYePxxZt",
+      "name": "Phase4_Followup_Action_Queue",
+      "projectId": "tMufGxwGrR88hvA4",
+      "columns": [
+        {
+          "id": "x3BFi7xTV7IRvZY8",
+          "name": "Action_Candidate_ID",
+          "type": "string",
+          "index": 0
+        },
+        {
+          "id": "tYf5mhurR8T5FzvV",
+          "name": "Action_Status",
+          "type": "string",
+          "index": 15
+        },
+        {
+          "id": "fzkEHS01JTNtuNmf",
+          "name": "Attempt_Count",
+          "type": "number",
+          "index": 19
+        },
+        {
+          "id": "4fKym61uK6zefQEL",
+          "name": "Business_ID",
+          "type": "string",
+          "index": 2
+        },
+        {
+          "id": "wvh7IohL8hwM72G3",
+          "name": "Channel",
+          "type": "string",
+          "index": 7
+        },
+        {
+          "id": "JUYnUht5nAUVlIq3",
+          "name": "Consent_Record_ID",
+          "type": "string",
+          "index": 14
+        },
+        {
+          "id": "OJ5gQW2cih7FDaOc",
+          "name": "Created_At",
+          "type": "string",
+          "index": 22
+        },
+        {
+          "id": "jGz64kA2aqzz2J1v",
+          "name": "Current_Consent_Checked_At",
+          "type": "string",
+          "index": 44
+        },
+        {
+          "id": "MVofdZRAP8YZSzcT",
+          "name": "Current_Consent_Record_ID",
+          "type": "string",
+          "index": 45
+        },
+        {
+          "id": "7dlxdabetlahjbK4",
+          "name": "Current_Recipient_Reference",
+          "type": "string",
+          "index": 46
+        },
+        {
+          "id": "Je3jgM0YcLtWAQXB",
+          "name": "Customer_ID",
+          "type": "string",
+          "index": 3
+        },
+        {
+          "id": "hOSIwIewmBiIjux9",
+          "name": "Dead_Letter_Reason",
+          "type": "string",
+          "index": 43
+        },
+        {
+          "id": "1IrQrIIgeE18YllU",
+          "name": "Delivered_At",
+          "type": "string",
+          "index": 24
+        },
+        {
+          "id": "Zp1Hbvrs6MKpj0nd",
+          "name": "Delivery_Status",
+          "type": "string",
+          "index": 16
+        },
+        {
+          "id": "1vBkFvUyb8Obk1qv",
+          "name": "Dispatch_Claim_Expires_At",
+          "type": "string",
+          "index": 38
+        },
+        {
+          "id": "0uFzS0Z1ls7hrcW7",
+          "name": "Dispatch_Claim_Token",
+          "type": "string",
+          "index": 36
+        },
+        {
+          "id": "WSkdBtGu2KrR3IcW",
+          "name": "Dispatch_Claimed_At",
+          "type": "string",
+          "index": 37
+        },
+        {
+          "id": "SDEglpkkVZ5CtYcJ",
+          "name": "Dispatch_Lease_Status",
+          "type": "string",
+          "index": 39
+        },
+        {
+          "id": "rJljdEAnL5hBV2eE",
+          "name": "Draft_Text",
+          "type": "string",
+          "index": 17
+        },
+        {
+          "id": "RwmuoUBEi8knruwQ",
+          "name": "Event_ID",
+          "type": "string",
+          "index": 4
+        },
+        {
+          "id": "M8MmHdrLJvMBdSAl",
+          "name": "Event_Schema_Version",
+          "type": "string",
+          "index": 31
+        },
+        {
+          "id": "06PwoSUl6t2GUTGs",
+          "name": "Event_Type",
+          "type": "string",
+          "index": 5
+        },
+        {
+          "id": "RvVYtRwaLhQlhBmR",
+          "name": "Idempotency_Key",
+          "type": "string",
+          "index": 1
+        },
+        {
+          "id": "i3FZUF43Oz0SLA8Q",
+          "name": "Last_Attempt_ID",
+          "type": "string",
+          "index": 40
+        },
+        {
+          "id": "YoqYwKXD0FBD4TLI",
+          "name": "Last_Error",
+          "type": "string",
+          "index": 21
+        },
+        {
+          "id": "Fdsdwk5M2UVFJm4M",
+          "name": "Message_Purpose",
+          "type": "string",
+          "index": 9
+        },
+        {
+          "id": "eneOpwOSLKRibh3S",
+          "name": "Next_Attempt_At",
+          "type": "string",
+          "index": 20
+        },
+        {
+          "id": "KzHmpdexEdS7iUXC",
+          "name": "Provider_Message_ID",
+          "type": "string",
+          "index": 42
+        },
+        {
+          "id": "ACeep6e7hqurjvui",
+          "name": "Provider_Name",
+          "type": "string",
+          "index": 41
+        },
+        {
+          "id": "AIRnFtxe9yfZDwAw",
+          "name": "Requested_Scheduled_UTC",
+          "type": "string",
+          "index": 11
+        },
+        {
+          "id": "OmcRszHHyQRRkk2R",
+          "name": "Requires_Review",
+          "type": "boolean",
+          "index": 18
+        },
+        {
+          "id": "Udae2ytWHKxsTH7n",
+          "name": "Review_Notes",
+          "type": "string",
+          "index": 28
+        },
+        {
+          "id": "J7B3sZ0FmDPWec9v",
+          "name": "Review_Status",
+          "type": "string",
+          "index": 25
+        },
+        {
+          "id": "EMigsoYN11gjzJlg",
+          "name": "Reviewed_At",
+          "type": "string",
+          "index": 27
+        },
+        {
+          "id": "ZPFYafy1BxKzcvm0",
+          "name": "Reviewed_By",
+          "type": "string",
+          "index": 26
+        },
+        {
+          "id": "4Ho8696sNykOSjhA",
+          "name": "Rule_ID",
+          "type": "string",
+          "index": 6
+        },
+        {
+          "id": "9MEAniGKLdMLfsOd",
+          "name": "Scheduled_For_UTC",
+          "type": "string",
+          "index": 12
+        },
+        {
+          "id": "e5bHQivB8GjZ1QYE",
+          "name": "Source_Record_ID",
+          "type": "string",
+          "index": 33
+        },
+        {
+          "id": "ZOqOfw9zT2v5G1Td",
+          "name": "Source_System",
+          "type": "string",
+          "index": 32
+        },
+        {
+          "id": "vxCbhtqA4jQHReAE",
+          "name": "Source_Verification_Status",
+          "type": "string",
+          "index": 35
+        },
+        {
+          "id": "nk1uTAO4avH7px5V",
+          "name": "Source_Verified",
+          "type": "boolean",
+          "index": 34
+        },
+        {
+          "id": "2So5aaLozxy6RA9z",
+          "name": "Subject_Record_ID",
+          "type": "string",
+          "index": 29
+        },
+        {
+          "id": "3o4fKXEpTMAcKifl",
+          "name": "Subject_Type",
+          "type": "string",
+          "index": 30
+        },
+        {
+          "id": "ZZgTjeqFrQdoiPRl",
+          "name": "Template_ID",
+          "type": "string",
+          "index": 8
+        },
+        {
+          "id": "QEXViJ723BXdS6y0",
+          "name": "Timezone",
+          "type": "string",
+          "index": 13
+        },
+        {
+          "id": "zcBmcnRKDAWvlXwB",
+          "name": "Triggered_At",
+          "type": "string",
+          "index": 10
+        },
+        {
+          "id": "ZeUWzyPTzpq6PKg4",
+          "name": "Updated_At",
+          "type": "string",
+          "index": 23
+        }
+      ],
+      "rowCount": 0,
+      "backupPath": null,
+      "completeness": "Schema exported; table was empty on read"
+    },
+    {
+      "id": "1AggytNwfqFAW3vf",
+      "name": "Phase4_Delivery_Receipts",
+      "projectId": "tMufGxwGrR88hvA4",
+      "columns": [
+        {
+          "id": "3vPSITnDsDIM9Q9i",
+          "name": "Action_Candidate_ID",
+          "type": "string",
+          "index": 1
+        },
+        {
+          "id": "YBaRMzFcGOIvRFrE",
+          "name": "Attempt_ID",
+          "type": "string",
+          "index": 13
+        },
+        {
+          "id": "odogrcfpJ0YjHIca",
+          "name": "Business_ID",
+          "type": "string",
+          "index": 2
+        },
+        {
+          "id": "6YAF36YelvYJveJv",
+          "name": "Callback_Source",
+          "type": "string",
+          "index": 19
+        },
+        {
+          "id": "Q82Gld7HkAahutke",
+          "name": "Channel",
+          "type": "string",
+          "index": 3
+        },
+        {
+          "id": "wT4LfxucdJj4UiCO",
+          "name": "Created_At",
+          "type": "string",
+          "index": 15
+        },
+        {
+          "id": "vDS7u1lJ4pEKGwFQ",
+          "name": "Deduplication_Key",
+          "type": "string",
+          "index": 12
+        },
+        {
+          "id": "YKGWecWKIixJeLDK",
+          "name": "Is_Synthetic_Test",
+          "type": "boolean",
+          "index": 14
+        },
+        {
+          "id": "JW4vGxmYrryPGAQE",
+          "name": "Normalized_Status",
+          "type": "string",
+          "index": 8
+        },
+        {
+          "id": "X1n7msPlruGyT8uD",
+          "name": "Provider_Event_At",
+          "type": "string",
+          "index": 9
+        },
+        {
+          "id": "kt5JzjrBHcybHpiO",
+          "name": "Provider_Event_ID",
+          "type": "string",
+          "index": 6
+        },
+        {
+          "id": "5XAfXP5jo8D1sLhe",
+          "name": "Provider_Message_ID",
+          "type": "string",
+          "index": 5
+        },
+        {
+          "id": "Me1PBSb8wJ7rnWw7",
+          "name": "Provider_Name",
+          "type": "string",
+          "index": 4
+        },
+        {
+          "id": "W1rPpv6SHiF0P4OP",
+          "name": "Provider_Status",
+          "type": "string",
+          "index": 7
+        },
+        {
+          "id": "DLHiMGyWQxxKyXXl",
+          "name": "Receipt_ID",
+          "type": "string",
+          "index": 0
+        },
+        {
+          "id": "AogactztX5lFSk46",
+          "name": "Receipt_Received_At",
+          "type": "string",
+          "index": 10
+        },
+        {
+          "id": "BxHWJCPgmDiaYF03",
+          "name": "Signature_Validated_At",
+          "type": "string",
+          "index": 18
+        },
+        {
+          "id": "TH5Ljd9OBD29UWLz",
+          "name": "Signature_Verification_Method",
+          "type": "string",
+          "index": 17
+        },
+        {
+          "id": "TjCLoSd6WNPI55f6",
+          "name": "Signature_Verified",
+          "type": "boolean",
+          "index": 16
+        },
+        {
+          "id": "iX4Lt3pXahE4EjUP",
+          "name": "Verification_Status",
+          "type": "string",
+          "index": 11
+        }
+      ],
+      "rowCount": 0,
+      "backupPath": null,
+      "completeness": "Schema exported; table was empty on read"
+    },
+    {
+      "id": "hpU9aAof9zYIU6Yb",
+      "name": "Phase4_Manual_Recovery_Queue",
+      "projectId": "tMufGxwGrR88hvA4",
+      "columns": [
+        {
+          "id": "su0PpUv4CXHFFjnv",
+          "name": "Action_Candidate_ID",
+          "type": "string",
+          "index": 1
+        },
+        {
+          "id": "9I929k3nhuYvw7qv",
+          "name": "Attempt_ID",
+          "type": "string",
+          "index": 4
+        },
+        {
+          "id": "TSto2Au3Vw6AnztY",
+          "name": "Business_ID",
+          "type": "string",
+          "index": 2
+        },
+        {
+          "id": "VNeIhszEb3EuTboN",
+          "name": "Channel",
+          "type": "string",
+          "index": 5
+        },
+        {
+          "id": "oOWoFvksRvozRcA7",
+          "name": "Created_At",
+          "type": "string",
+          "index": 23
+        },
+        {
+          "id": "k0qbdnw7d3NjNvtX",
+          "name": "Customer_ID",
+          "type": "string",
+          "index": 3
+        },
+        {
+          "id": "aZyfwFCdVRGFTlZg",
+          "name": "Decision",
+          "type": "string",
+          "index": 14
+        },
+        {
+          "id": "mHFi32FeMUqkTVik",
+          "name": "Decision_Notes",
+          "type": "string",
+          "index": 15
+        },
+        {
+          "id": "7kAfqjqlwQTEyMwq",
+          "name": "Evidence_JSON",
+          "type": "string",
+          "index": 19
+        },
+        {
+          "id": "2acdC3kP29W3ivTL",
+          "name": "Failure_Code",
+          "type": "string",
+          "index": 9
+        },
+        {
+          "id": "36k7xyWu9coaUsq9",
+          "name": "Failure_Detail",
+          "type": "string",
+          "index": 10
+        },
+        {
+          "id": "QMOYwJKDgTHQZ6ii",
+          "name": "Is_Synthetic_Test",
+          "type": "boolean",
+          "index": 20
+        },
+        {
+          "id": "4Y6vzkL16lVL1jQi",
+          "name": "Next_Action",
+          "type": "string",
+          "index": 18
+        },
+        {
+          "id": "mJfTMJWuV1mRvRXt",
+          "name": "Provider_Message_ID",
+          "type": "string",
+          "index": 7
+        },
+        {
+          "id": "8gA7RFC4AjgfEASN",
+          "name": "Provider_Name",
+          "type": "string",
+          "index": 6
+        },
+        {
+          "id": "qCSMjTlDR38Kw5lA",
+          "name": "Recovery_ID",
+          "type": "string",
+          "index": 0
+        },
+        {
+          "id": "lby3Kl1EVQMwjRil",
+          "name": "Recovery_Status",
+          "type": "string",
+          "index": 11
+        },
+        {
+          "id": "NcUjV5m9kKoWZD9I",
+          "name": "Requested_At",
+          "type": "string",
+          "index": 12
+        },
+        {
+          "id": "R9H2xTxAlLwki1da",
+          "name": "Requested_By",
+          "type": "string",
+          "index": 13
+        },
+        {
+          "id": "F7wv3eaUssJ3M21x",
+          "name": "Reviewed_At",
+          "type": "string",
+          "index": 17
+        },
+        {
+          "id": "lAeHvVfZPC68MJ7I",
+          "name": "Reviewed_By",
+          "type": "string",
+          "index": 16
+        },
+        {
+          "id": "JHb4FU39WWWxTGUl",
+          "name": "Source_Record_ID",
+          "type": "string",
+          "index": 22
+        },
+        {
+          "id": "btQRakJZc4L2jofP",
+          "name": "Source_System",
+          "type": "string",
+          "index": 21
+        },
+        {
+          "id": "tpVz1IE4if7vpv70",
+          "name": "Trigger_Reason",
+          "type": "string",
+          "index": 8
+        },
+        {
+          "id": "Ivin5AAupkFu0KCE",
+          "name": "Updated_At",
+          "type": "string",
+          "index": 24
+        }
+      ],
+      "rowCount": 0,
+      "backupPath": null,
+      "completeness": "Schema exported; table was empty on read"
+    },
+    {
+      "id": "0nH231oWMq0blXVe",
+      "name": "Phase4_Business_Config_Registry",
+      "projectId": "tMufGxwGrR88hvA4",
+      "columns": [
+        {
+          "id": "oT4sl07cFIaPvSQn",
+          "name": "Business_ID",
+          "type": "string",
+          "index": 0
+        },
+        {
+          "id": "3aF7J2Gi7rfhfvgl",
+          "name": "Config_JSON",
+          "type": "string",
+          "index": 2
+        },
+        {
+          "id": "kl6wm3Vz6SzL9AEw",
+          "name": "Config_Version",
+          "type": "string",
+          "index": 1
+        },
+        {
+          "id": "rDnPMGyzGIVYlKD3",
+          "name": "Effective_At",
+          "type": "string",
+          "index": 7
+        },
+        {
+          "id": "bbyQB7vUZrzcZ5Xi",
+          "name": "Enabled",
+          "type": "boolean",
+          "index": 3
+        },
+        {
+          "id": "CnJ7qGQAmcalAoGE",
+          "name": "Expires_At",
+          "type": "string",
+          "index": 8
+        },
+        {
+          "id": "hdkH5dhu2l3gnbek",
+          "name": "Source_Record_ID",
+          "type": "string",
+          "index": 6
+        },
+        {
+          "id": "28lJKI6f0j3vIn7w",
+          "name": "Source_System",
+          "type": "string",
+          "index": 5
+        },
+        {
+          "id": "TCIZV9OI4c1cuJHE",
+          "name": "Updated_At",
+          "type": "string",
+          "index": 9
+        },
+        {
+          "id": "moaZFGdX5oNpCXRz",
+          "name": "Verification_Status",
+          "type": "string",
+          "index": 10
+        },
+        {
+          "id": "g3RzBtTOp1W8sWn2",
+          "name": "Verified",
+          "type": "boolean",
+          "index": 4
+        }
+      ],
+      "rowCount": 0,
+      "backupPath": null,
+      "completeness": "Schema exported; table was empty on read"
+    },
+    {
+      "id": "FHK8FPp4rUbrSENU",
+      "name": "Phase4_Contact_Permissions",
+      "projectId": "tMufGxwGrR88hvA4",
+      "columns": [
+        {
+          "id": "MxvrWCMMeEzHprFG",
+          "name": "Business_ID",
+          "type": "string",
+          "index": 0
+        },
+        {
+          "id": "jaThhBNRba66XU4q",
+          "name": "Channel",
+          "type": "string",
+          "index": 2
+        },
+        {
+          "id": "P75IEqxd9OHlGozg",
+          "name": "Checked_At",
+          "type": "string",
+          "index": 14
+        },
+        {
+          "id": "BTFYnyzun2LU36Kv",
+          "name": "Consent_Record_ID",
+          "type": "string",
+          "index": 6
+        },
+        {
+          "id": "9a39z1SU7yyEl7hp",
+          "name": "Consent_Status",
+          "type": "string",
+          "index": 5
+        },
+        {
+          "id": "BpM0qljf5CAzRkQB",
+          "name": "Customer_ID",
+          "type": "string",
+          "index": 1
+        },
+        {
+          "id": "4NQBP4GJMtoQyAQ5",
+          "name": "Effective_At",
+          "type": "string",
+          "index": 13
+        },
+        {
+          "id": "nRw6cuF2A5yG4x1T",
+          "name": "Opt_Out",
+          "type": "boolean",
+          "index": 7
+        },
+        {
+          "id": "PSijFE1LTuH1vHB9",
+          "name": "Recipient_Destination",
+          "type": "string",
+          "index": 4
+        },
+        {
+          "id": "7buoUxwZtSWx5hW5",
+          "name": "Recipient_Reference",
+          "type": "string",
+          "index": 3
+        },
+        {
+          "id": "Ral7aef4aK4ZTRXp",
+          "name": "Source_Record_ID",
+          "type": "string",
+          "index": 12
+        },
+        {
+          "id": "mK7IEXESzbQ7Woqa",
+          "name": "Source_System",
+          "type": "string",
+          "index": 11
+        },
+        {
+          "id": "UtOwOiFJ108A6ca8",
+          "name": "Suppressed",
+          "type": "boolean",
+          "index": 8
+        },
+        {
+          "id": "htLpkqmTD5PRboiK",
+          "name": "Updated_At",
+          "type": "string",
+          "index": 15
+        },
+        {
+          "id": "b3YCXQLG2lY8vF7K",
+          "name": "Valid_Until",
+          "type": "string",
+          "index": 16
+        },
+        {
+          "id": "DyVMuiV8rCUGCkXL",
+          "name": "Verification_Status",
+          "type": "string",
+          "index": 10
+        },
+        {
+          "id": "HM50bDsMbTUpBYhX",
+          "name": "Verified",
+          "type": "boolean",
+          "index": 9
+        }
+      ],
+      "rowCount": 0,
+      "backupPath": null,
+      "completeness": "Schema exported; table was empty on read"
+    },
+    {
+      "id": "XRk3TlmDBad2BNBn",
+      "name": "Phase2_Analysis_History",
+      "projectId": "tMufGxwGrR88hvA4",
+      "columns": [
+        {
+          "id": "HmfIPsgOvx6lce9v",
+          "name": "Analysis_Status",
+          "type": "string",
+          "index": 8
+        },
+        {
+          "id": "zbmdyazFi4XYjjRk",
+          "name": "Analyzer_Version",
+          "type": "string",
+          "index": 7
+        },
+        {
+          "id": "d6piSNiHGMS5tw6p",
+          "name": "Business_ID",
+          "type": "string",
+          "index": 1
+        },
+        {
+          "id": "Jti24gdyDtcB9Z46",
+          "name": "Config_Version",
+          "type": "string",
+          "index": 15
+        },
+        {
+          "id": "4nWk7VmFy3wBpvAx",
+          "name": "Customer_ID",
+          "type": "string",
+          "index": 2
+        },
+        {
+          "id": "tUdzzpg1to7VT2aD",
+          "name": "Event_Candidate_Count",
+          "type": "number",
+          "index": 11
+        },
+        {
+          "id": "IXe9Hv6s4D9WP6bx",
+          "name": "Event_Candidates_JSON",
+          "type": "string",
+          "index": 13
+        },
+        {
+          "id": "ky4XXZjK3YypWRLe",
+          "name": "Event_ID",
+          "type": "string",
+          "index": 4
+        },
+        {
+          "id": "IQhzXipGE6UdYNBe",
+          "name": "Idempotency_Key",
+          "type": "string",
+          "index": 0
+        },
+        {
+          "id": "GYaPBLrGOn6PDYce",
+          "name": "Input_Contract_Version",
+          "type": "string",
+          "index": 6
+        },
+        {
+          "id": "SltvDkuahstBryC9",
+          "name": "Interaction_ID",
+          "type": "string",
+          "index": 3
+        },
+        {
+          "id": "QKJwwmz82PRUmhN5",
+          "name": "Observation_Count",
+          "type": "number",
+          "index": 10
+        },
+        {
+          "id": "ugWgZZoOuyjMDwj0",
+          "name": "Phase2_Run_ID",
+          "type": "string",
+          "index": 5
+        },
+        {
+          "id": "L4ZHqGrO2yTiXMxv",
+          "name": "Processed_At",
+          "type": "string",
+          "index": 16
+        },
+        {
+          "id": "16y33fqtaUIfFX84",
+          "name": "Proposed_Changes_JSON",
+          "type": "string",
+          "index": 12
+        },
+        {
+          "id": "WH1FGdtDXdeiRUVz",
+          "name": "Result_Status",
+          "type": "string",
+          "index": 9
+        },
+        {
+          "id": "S9SoEhITzaVkqOZp",
+          "name": "Warnings_JSON",
+          "type": "string",
+          "index": 14
+        }
+      ],
+      "rowCount": 0,
+      "backupPath": null,
+      "completeness": "Schema exported; table was empty on read"
+    },
+    {
+      "id": "7dtuUwwHq6Q6dU9Q",
+      "name": "Workflow_Backups_2026_10_09",
+      "projectId": "tMufGxwGrR88hvA4",
+      "columns": [
+        {
+          "id": "nk7r4dH88OlMoAf4",
+          "name": "Backup_ID",
+          "type": "string",
+          "index": 0
+        },
+        {
+          "id": "CRLs1n46gndhqDWF",
+          "name": "Chunk_Count",
+          "type": "number",
+          "index": 6
+        },
+        {
+          "id": "PIGgRa1MYEMmhtPs",
+          "name": "Chunk_Index",
+          "type": "number",
+          "index": 5
+        },
+        {
+          "id": "H3L9z9WDtG15e8Am",
+          "name": "Snapshot_Chunk",
+          "type": "string",
+          "index": 7
+        },
+        {
+          "id": "NQB950tzbMoPx3s6",
+          "name": "Snapshot_Type",
+          "type": "string",
+          "index": 8
+        },
+        {
+          "id": "TpigVE7dXPqQdTgR",
+          "name": "Updated_At",
+          "type": "string",
+          "index": 4
+        },
+        {
+          "id": "12JM00nVGsMNdnU6",
+          "name": "Version_ID",
+          "type": "string",
+          "index": 3
+        },
+        {
+          "id": "u8ILwEtKk0FbFW59",
+          "name": "Workflow_ID",
+          "type": "string",
+          "index": 1
+        },
+        {
+          "id": "WLHRUXgxxtjVrbXv",
+          "name": "Workflow_Name",
+          "type": "string",
+          "index": 2
+        }
+      ],
+      "rowCount": 704,
+      "backupPath": "account-backups/2026-11-07/data-tables/workflow-backups-rows-01.json … workflow-backups-rows-08.json",
+      "completeness": "All 704 rows exported in 8 ordered pages"
+    }
+  ],
+  "limitations": "Data Tables only. External Google Sheets, Qdrant collections, execution histories, binary storage, Docker volumes and n8n credential secret material are not included in this export."
+}
