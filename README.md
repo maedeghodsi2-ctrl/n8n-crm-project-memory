@@ -20,6 +20,16 @@
 - [گزارش مهاجرت و محدودیت‌ها](GITHUB_ACCOUNT_MIGRATION.md)
 <!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->
 
+## جدیدترین بکاپ کامل فازهای ۱ و ۴ و داده‌های n8n (2026-11-07)
+- [مانیفست و پوشش بکاپ](ACCOUNT_BACKUP_MANIFEST_2026-11-07.md)
+- [فاز ۱ — snapshot زنده، ۹ workflow / ۱۱۶ نود](workflow-backups/2026-11-07/phase-1-workflows-live-complete.json)
+- [فاز ۴ — Main و Recovery، ۳ workflow / ۵۰۲ نود](workflow-backups/2026-11-07/phase-4-core-workflows-live.json)
+- [فاز ۴ — support part 1، ۱۰ workflow / ۱۰۱ نود](workflow-backups/2026-11-07/phase-4-support-workflows-live-part-1.json)
+- [فاز ۴ — support part 2، ۹ workflow / ۵۰ نود](workflow-backups/2026-11-07/phase-4-support-workflows-live-part-2.json)
+- [Manifest جدول‌ها و تعداد ردیف‌ها](account-backups/2026-11-07/data-tables/data-table-schema-and-row-manifest.json)
+- [Credential inventory — فقط metadata، بدون secret](account-backups/2026-11-07/credentials/credential-metadata-inventory.json)
+- [دستور انتقال به ایجنت بعدی](AGENT_HANDOFF_CANONICAL_GITHUB_2026-11-07.md)
+
 Use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) as the authoritative, owner-confirmed order of current tasks. It supersedes historical roadmap action ordering when conflicting. Current focus: request-part integration → unique Gate 10/12 tests → customer memory/state rollover → owner-run Gemini physical source/schema mapping → remaining dependent Phase 1 tasks. Security hardening, overall CRM graph completion and actual message receive/send work are deferred by the owner.
 
 
