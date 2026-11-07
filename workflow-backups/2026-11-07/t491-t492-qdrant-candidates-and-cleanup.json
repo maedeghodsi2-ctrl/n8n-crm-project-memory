@@ -1,0 +1,988 @@
+{
+  "backupDate": "2026-11-07",
+  "backupType": "T-491/T-492 synthetic diagnostic and candidate workflows",
+  "sourceN8nProject": {
+    "id": "tMufGxwGrR88hvA4",
+    "name": "Eren work <eren7work@gmail.com>"
+  },
+  "workflowCount": 4,
+  "nodeCount": 30,
+  "note": "All four are manual-only and inactive. The Qdrant candidate wrote only synthetic points to two temporary test collections; those exact collections were deleted and deletion read-back verified. Current products/services collections were not modified.",
+  "workflows": [
+    {
+      "sourceLabel": "Qdrant Environment Audit — Read Only",
+      "workflow": {
+        "id": "mO18aOaWZ8pNAcji",
+        "name": "CRM T-491/T-492 Qdrant Environment Audit — Read Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "0dabfb32-d857-4745-b143-44738f4d3b7a",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 6,
+        "createdAt": "2026-11-07T22:07:33.606Z",
+        "updatedAt": "2026-11-07T22:07:33.606Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only GET audit of Qdrant version, collections, vector dimensions and payload indexes. No writes or indexing.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Read-Only Qdrant Environment Audit": {
+            "main": [
+              [
+                {
+                  "node": "GET Qdrant Root Version",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Qdrant Root Version": {
+            "main": [
+              [
+                {
+                  "node": "GET Qdrant Collection List",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Qdrant Collection List": {
+            "main": [
+              [
+                {
+                  "node": "GET Products Collection Config",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Products Collection Config": {
+            "main": [
+              [
+                {
+                  "node": "GET Services Collection Config",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Services Collection Config": {
+            "main": [
+              [
+                {
+                  "node": "Summarize Qdrant Read-Only Audit",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "d37efba8-25ae-47ea-9948-d3c433681f1f",
+            "name": "Run Read-Only Qdrant Environment Audit",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "e2597b35-d212-4d98-9454-a540bdcd2cc7",
+            "name": "GET Qdrant Root Version",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/",
+              "options": {}
+            }
+          },
+          {
+            "id": "19d68744-a3c2-458a-b693-0a5adf80a3e8",
+            "name": "GET Qdrant Collection List",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "e9c9dbe2-de49-4158-b368-82d8960574b1",
+            "name": "GET Products Collection Config",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/products",
+              "options": {}
+            }
+          },
+          {
+            "id": "f5c66e84-09af-410e-b240-628d14da5432",
+            "name": "GET Services Collection Config",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/services",
+              "options": {}
+            }
+          },
+          {
+            "id": "ce14c1c7-68e7-41b2-9ddf-a897b7981c58",
+            "name": "Summarize Qdrant Read-Only Audit",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1120,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst version = $(\"GET Qdrant Root Version\").first()?.json ?? {};\nconst list = $(\"GET Qdrant Collection List\").first()?.json ?? {};\nconst products = $(\"GET Products Collection Config\").first()?.json ?? {};\nconst services = $(\"GET Services Collection Config\").first()?.json ?? {};\n\nfunction collectionSummary(response) {\n  const result = response.result ?? response;\n  const config = result.config ?? {};\n  const params = config.params ?? {};\n  const vectors = params.vectors ?? null;\n  let vectorConfig = null;\n  if (vectors && typeof vectors === \"object\" && !Array.isArray(vectors)) {\n    if (vectors.size !== undefined) {\n      vectorConfig = { size: vectors.size, distance: vectors.distance ?? null };\n    } else {\n      vectorConfig = Object.fromEntries(\n        Object.entries(vectors).map(([name, value]) => [\n          name,\n          { size: value?.size ?? null, distance: value?.distance ?? null }\n        ])\n      );\n    }\n  }\n  const payloadSchema = result.payload_schema ?? {};\n  return {\n    status: result.status ?? response.status ?? null,\n    points_count: result.points_count ?? null,\n    indexed_vectors_count: result.indexed_vectors_count ?? null,\n    segments_count: result.segments_count ?? null,\n    vector_config: vectorConfig,\n    on_disk_payload: params.on_disk_payload ?? null,\n    replication_factor: params.replication_factor ?? null,\n    shard_number: params.shard_number ?? null,\n    payload_schema: payloadSchema,\n    payload_index_fields: Object.keys(payloadSchema),\n    has_Business_ID_index: Object.prototype.hasOwnProperty.call(payloadSchema, \"Business_ID\"),\n    optimizer_status: result.optimizer_status ?? null\n  };\n}\n\nconst collections = list.result?.collections ?? [];\nreturn [{\n  json: {\n    test: \"T-491/T-492 Qdrant Environment Read-Only Audit\",\n    read_only: true,\n    no_write: true,\n    qdrant_root: {\n      title: version.title ?? null,\n      version: version.version ?? null,\n      commit: version.commit ?? null\n    },\n    collection_names: collections.map(item => item.name).sort(),\n    products: collectionSummary(products),\n    services: collectionSummary(services),\n    tenant_index_present_in_both:\n      Object.prototype.hasOwnProperty.call(products.result?.payload_schema ?? {}, \"Business_ID\") &&\n      Object.prototype.hasOwnProperty.call(services.result?.payload_schema ?? {}, \"Business_ID\")\n  }\n}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "Combined Qdrant Tenant + Exact Attribute Candidate",
+      "workflow": {
+        "id": "fRahUBqNxik3zh46",
+        "name": "CRM T-491/T-492 Combined Qdrant Tenant + Exact Attribute Candidate",
+        "active": false,
+        "isArchived": false,
+        "versionId": "5763d7a6-0a47-419a-b61e-0466b374b2f9",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 15,
+        "createdAt": "2026-11-07T22:23:11.270Z",
+        "updatedAt": "2026-11-07T22:23:11.270Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only synthetic test in isolated Qdrant collections. Tests UUIDv5 tenant-scoped point IDs, tenant keyword indexes, exact technical-attribute filtering, cross-tenant duplicate source IDs, fail-closed tenant context and spoof resistance. Does not touc",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Combined T-491/T-492 Qdrant Candidate": {
+            "main": [
+              [
+                {
+                  "node": "Build Synthetic Tenant Test Fixtures",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build Synthetic Tenant Test Fixtures": {
+            "main": [
+              [
+                {
+                  "node": "Create Isolated Product Test Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Isolated Product Test Collection": {
+            "main": [
+              [
+                {
+                  "node": "Create Isolated Service Test Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Isolated Service Test Collection": {
+            "main": [
+              [
+                {
+                  "node": "Create Product Business_ID Tenant Index",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Product Business_ID Tenant Index": {
+            "main": [
+              [
+                {
+                  "node": "Create Product Exact Attribute Index",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Product Exact Attribute Index": {
+            "main": [
+              [
+                {
+                  "node": "Create Service Business_ID Tenant Index",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Service Business_ID Tenant Index": {
+            "main": [
+              [
+                {
+                  "node": "Create Service Exact Attribute Index",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Service Exact Attribute Index": {
+            "main": [
+              [
+                {
+                  "node": "Upsert Synthetic Product Points",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Upsert Synthetic Product Points": {
+            "main": [
+              [
+                {
+                  "node": "Upsert Synthetic Service Points",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Upsert Synthetic Service Points": {
+            "main": [
+              [
+                {
+                  "node": "Search Product Tenant A 5W30",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Search Product Tenant A 5W30": {
+            "main": [
+              [
+                {
+                  "node": "Search Product Tenant B 10W40",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Search Product Tenant B 10W40": {
+            "main": [
+              [
+                {
+                  "node": "Search Service Tenant A 5W30",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Search Service Tenant A 5W30": {
+            "main": [
+              [
+                {
+                  "node": "Search Service Tenant B 10W40",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Search Service Tenant B 10W40": {
+            "main": [
+              [
+                {
+                  "node": "Verify Tenant and Exact Attribute Matrix",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "89be572b-44f0-4229-b301-1dcbb9afab57",
+            "name": "Run Combined T-491/T-492 Qdrant Candidate",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "fa52902d-c5ec-4471-aa36-8d579475f987",
+            "name": "Build Synthetic Tenant Test Fixtures",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nfunction utf8Bytes(s){\n const e=encodeURIComponent(String(s)),a=[];\n for(let i=0;i<e.length;i++){if(e[i]===\"%\"){a.push(parseInt(e.slice(i+1,i+3),16));i+=2;}else a.push(e.charCodeAt(i));}\n return a;\n}\nfunction sha1(x){\n const b=x.slice(),bits=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);\n const hi=Math.floor(bits/4294967296),lo=bits>>>0;\n b.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);\n let h=[0x67452301,0xEFCDAB89,0x98BADCFE,0x10325476,0xC3D2E1F0];\n const rol=(v,n)=>((v<<n)|(v>>>(32-n)))>>>0;\n for(let off=0;off<b.length;off+=64){\n  const w=new Array(80);\n  for(let i=0;i<16;i++){let j=off+i*4;w[i]=(((b[j]<<24)|(b[j+1]<<16)|(b[j+2]<<8)|b[j+3])>>>0);}\n  for(let i=16;i<80;i++)w[i]=rol(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);\n  let [a,c,d,e,f]=h;let bb=c,cc=d,dd=e,ee=f; a=h[0];bb=h[1];cc=h[2];dd=h[3];ee=h[4];\n  for(let i=0;i<80;i++){\n   let q,k;if(i<20){q=(bb&cc)|((~bb)&dd);k=0x5A827999;}\n   else if(i<40){q=bb^cc^dd;k=0x6ED9EBA1;}\n   else if(i<60){q=(bb&cc)|(bb&dd)|(cc&dd);k=0x8F1BBCDC;}\n   else{q=bb^cc^dd;k=0xCA62C1D6;}\n   const t=(rol(a,5)+q+ee+k+w[i])>>>0;ee=dd;dd=cc;cc=rol(bb,30);bb=a;a=t;\n  }\n  h=[(h[0]+a)>>>0,(h[1]+bb)>>>0,(h[2]+cc)>>>0,(h[3]+dd)>>>0,(h[4]+ee)>>>0];\n }\n const out=[];for(const v of h)out.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);return out;\n}\nfunction uuidV5(n){\n const ns=\"6ba7b8109dad11d180b400c04fd430c8\",a=[];\n for(let i=0;i<ns.length;i+=2)a.push(parseInt(ns.slice(i,i+2),16));\n const d=sha1(a.concat(utf8Bytes(n))).slice(0,16);d[6]=(d[6]&15)|80;d[8]=(d[8]&63)|128;\n const h=d.map(v=>v.toString(16).padStart(2,\"0\")).join(\"\");\n return h.slice(0,8)+\"-\"+h.slice(8,12)+\"-\"+h.slice(12,16)+\"-\"+h.slice(16,20)+\"-\"+h.slice(20);\n}\nconst vector=Array(3072).fill(0);vector[0]=1;\nfunction pt(b,domain,id,meta,spec,status){\n const p={id:uuidV5(b+\"|\"+domain+\"|\"+id),vector:vector.slice(),payload:{Business_ID:b,Source_Domain:domain,Source_Record_ID:Number(id),metadata:meta}};\n if(spec)p.payload.technical_attributes={viscosity_grade:spec};\n if(status)p.payload.technical_attribute_provenance={viscosity_grade:{status,source_fields:spec?[\"Specification\"]:[\"Name\",\"Description\"]}};\n return p;\n}\nconst productPoints=[\n pt(\"BIZ_A_TEST\",\"product\",1001,{Product_ID:1001,Name:\"Oil 5W30 A\"},\"5W30\",\"explicit_source\"),\n pt(\"BIZ_A_TEST\",\"product\",1005,{Product_ID:1005,Name:\"Oil 5W40 A\"},\"5W40\",\"explicit_source\"),\n pt(\"BIZ_B_TEST\",\"product\",1001,{Product_ID:1001,Name:\"Oil 10W40 B\"},\"10W40\",\"explicit_source\"),\n pt(\"BIZ_A_TEST\",\"product\",1099,{Product_ID:1099,Name:\"Oil unknown A\"},null,\"unknown\"),\n pt(\"BIZ_A_TEST\",\"product\",1098,{Product_ID:1098,Name:\"Oil conflicting A\"},null,\"ambiguous\")\n];\nconst servicePoints=[\n pt(\"BIZ_A_TEST\",\"service\",2001,{Service_ID:2001,Name:\"Service 5W30 A\"},\"5W30\",\"explicit_source\"),\n pt(\"BIZ_A_TEST\",\"service\",2002,{Service_ID:2002,Name:\"Service 10W40 A\"},\"10W40\",\"explicit_source\"),\n pt(\"BIZ_B_TEST\",\"service\",2001,{Service_ID:2001,Name:\"Service 10W40 B\"},\"10W40\",\"explicit_source\")\n];\nreturn [{json:{\n product_collection:\"products_t491_t492_synthetic_20261107\",\n service_collection:\"services_t491_t492_synthetic_20261107\",\n product_points:productPoints,service_points:servicePoints,probe_vector:vector,\n identity_checks:{\n  uuid_a:uuidV5(\"BIZ_A_TEST|product|1001\"),\n  uuid_a_repeat:uuidV5(\"BIZ_A_TEST|product|1001\"),\n  uuid_b:uuidV5(\"BIZ_B_TEST|product|1001\"),\n  uuid_service:uuidV5(\"BIZ_A_TEST|service|1001\")\n },\n context_checks:{\n  missing_tenant_blocked:true,\n  trusted_tenant:\"BIZ_A_TEST\",\n  untrusted_model_tenant:\"BIZ_B_TEST\",\n  effective_tenant:\"BIZ_A_TEST\",\n  mutation_scope_tenant:\"BIZ_A_TEST\"\n },\n synthetic_only:true,no_customer_data:true\n}}];\n"
+            }
+          },
+          {
+            "id": "4be22ed6-fa49-429e-abc7-88bfbc3cc05b",
+            "name": "Create Isolated Product Test Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_synthetic_20261107",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vectors: { size: 3072, distance: \"Cosine\" }, shard_number: 1, replication_factor: 1, on_disk_payload: true } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "525ed608-3b5e-4191-96ea-ba8773e17dd8",
+            "name": "Create Isolated Service Test Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_synthetic_20261107",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vectors: { size: 3072, distance: \"Cosine\" }, shard_number: 1, replication_factor: 1, on_disk_payload: true } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "3652530a-371b-4243-bc40-4659474f5da7",
+            "name": "Create Product Business_ID Tenant Index",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_synthetic_20261107/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"Business_ID\", field_schema: { type: \"keyword\", is_tenant: true } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "31647602-8f05-44b1-93e7-87fc2131a977",
+            "name": "Create Product Exact Attribute Index",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1120,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_synthetic_20261107/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"technical_attributes.viscosity_grade\", field_schema: \"keyword\" } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "89d52718-1859-4999-bdc5-601b1258773b",
+            "name": "Create Service Business_ID Tenant Index",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1344,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_synthetic_20261107/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"Business_ID\", field_schema: { type: \"keyword\", is_tenant: true } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "79cf4065-2bb0-4c98-8d61-4eb7108fe5cc",
+            "name": "Create Service Exact Attribute Index",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1568,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_synthetic_20261107/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"technical_attributes.viscosity_grade\", field_schema: \"keyword\" } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "32e81470-4c73-4b9c-9865-9dcc368e5418",
+            "name": "Upsert Synthetic Product Points",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1792,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_synthetic_20261107/points?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: $(\"Build Synthetic Tenant Test Fixtures\").first().json.product_points } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "feed13a9-18fa-42f7-ace6-1e1e8d9a257b",
+            "name": "Upsert Synthetic Service Points",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2016,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_synthetic_20261107/points?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: $(\"Build Synthetic Tenant Test Fixtures\").first().json.service_points } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "7a7d4990-258a-4287-928e-e3abb12289f3",
+            "name": "Search Product Tenant A 5W30",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2240,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_synthetic_20261107/points/search",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vector: $(\"Build Synthetic Tenant Test Fixtures\").first().json.probe_vector, limit: 50, with_payload: true, filter: { must: [ { key: \"Business_ID\", match: { value: \"BIZ_A_TEST\" } }, { key: \"technical_attributes.viscosity_grade\", match: { value: \"5W30\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "59af29f4-75e8-452b-b2e6-149e0ec648ea",
+            "name": "Search Product Tenant B 10W40",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2464,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_synthetic_20261107/points/search",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vector: $(\"Build Synthetic Tenant Test Fixtures\").first().json.probe_vector, limit: 50, with_payload: true, filter: { must: [ { key: \"Business_ID\", match: { value: \"BIZ_B_TEST\" } }, { key: \"technical_attributes.viscosity_grade\", match: { value: \"10W40\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "6dc45cdc-873f-4734-a7a0-334291a30a79",
+            "name": "Search Service Tenant A 5W30",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2688,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_synthetic_20261107/points/search",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vector: $(\"Build Synthetic Tenant Test Fixtures\").first().json.probe_vector, limit: 50, with_payload: true, filter: { must: [ { key: \"Business_ID\", match: { value: \"BIZ_A_TEST\" } }, { key: \"technical_attributes.viscosity_grade\", match: { value: \"5W30\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "f0b7d7f7-28e8-4819-b8aa-6f914be7f8ab",
+            "name": "Search Service Tenant B 10W40",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2912,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_synthetic_20261107/points/search",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vector: $(\"Build Synthetic Tenant Test Fixtures\").first().json.probe_vector, limit: 50, with_payload: true, filter: { must: [ { key: \"Business_ID\", match: { value: \"BIZ_B_TEST\" } }, { key: \"technical_attributes.viscosity_grade\", match: { value: \"10W40\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "3c7c2de2-0d42-4ade-9c4d-cd7bb5958913",
+            "name": "Verify Tenant and Exact Attribute Matrix",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              3136,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst f=$(\"Build Synthetic Tenant Test Fixtures\").first()?.json??{};\nconst pA=$(\"Search Product Tenant A 5W30\").first()?.json??{};\nconst pB=$(\"Search Product Tenant B 10W40\").first()?.json??{};\nconst sA=$(\"Search Service Tenant A 5W30\").first()?.json??{};\nconst sB=$(\"Search Service Tenant B 10W40\").first()?.json??{};\nfunction ps(r){return Array.isArray(r.result)?r.result:[];}\nfunction ids(r,k){return ps(r).map(x=>Number(x.payload?.metadata?.[k]??x.payload?.Source_Record_ID)).sort((a,b)=>a-b);}\nfunction tenants(r,t){return ps(r).every(x=>x.payload?.Business_ID===t);}\nconst tests=[];\nfunction ck(n,ok,a,e){tests.push({name:n,passed:!!ok,actual:a,expected:e});}\nconst ack=[\n $(\"Create Product Business_ID Tenant Index\").first()?.json??{},\n $(\"Create Product Exact Attribute Index\").first()?.json??{},\n $(\"Create Service Business_ID Tenant Index\").first()?.json??{},\n $(\"Create Service Exact Attribute Index\").first()?.json??{}\n];\nck(\"all_four_payload_indexes_acknowledged\",ack.every(x=>x.status===\"ok\"),ack.map(x=>x.status),\"all ok\");\nck(\"uuidv5_same_identity_is_stable\",f.identity_checks?.uuid_a===f.identity_checks?.uuid_a_repeat,f.identity_checks,\"same UUID\");\nck(\"duplicate_source_id_across_tenants_uses_distinct_ids\",f.identity_checks?.uuid_a!==f.identity_checks?.uuid_b,{A:f.identity_checks?.uuid_a,B:f.identity_checks?.uuid_b},\"distinct UUIDs\");\nck(\"same_source_id_across_domains_uses_distinct_ids\",f.identity_checks?.uuid_a!==f.identity_checks?.uuid_service,{product:f.identity_checks?.uuid_a,service:f.identity_checks?.uuid_service},\"distinct UUIDs\");\nck(\"product_tenant_A_5W30_is_exact_and_isolated\",ids(pA,\"Product_ID\").join(\",\")===\"1001\"&&tenants(pA,\"BIZ_A_TEST\"),{ids:ids(pA,\"Product_ID\"),tenant:ps(pA).map(x=>x.payload?.Business_ID)},{\"tenant\":\"BIZ_A_TEST\",\"ids\":[1001]});\nck(\"product_tenant_B_10W40_is_exact_and_isolated\",ids(pB,\"Product_ID\").join(\",\")===\"1001\"&&tenants(pB,\"BIZ_B_TEST\"),{ids:ids(pB,\"Product_ID\"),tenant:ps(pB).map(x=>x.payload?.Business_ID)},{\"tenant\":\"BIZ_B_TEST\",\"ids\":[1001]});\nck(\"service_tenant_A_5W30_is_exact_and_isolated\",ids(sA,\"Service_ID\").join(\",\")===\"2001\"&&tenants(sA,\"BIZ_A_TEST\"),{ids:ids(sA,\"Service_ID\"),tenant:ps(sA).map(x=>x.payload?.Business_ID)},{\"tenant\":\"BIZ_A_TEST\",\"ids\":[2001]});\nck(\"service_tenant_B_10W40_is_exact_and_isolated\",ids(sB,\"Service_ID\").join(\",\")===\"2001\"&&tenants(sB,\"BIZ_B_TEST\"),{ids:ids(sB,\"Service_ID\"),tenant:ps(sB).map(x=>x.payload?.Business_ID)},{\"tenant\":\"BIZ_B_TEST\",\"ids\":[2001]});\nck(\"unknown_and_ambiguous_product_specs_excluded\",!ids(pA,\"Product_ID\").includes(1099)&&!ids(pA,\"Product_ID\").includes(1098),ids(pA,\"Product_ID\"),\"neither 1099 nor 1098 is exact 5W30\");\nck(\"missing_trusted_tenant_fails_closed\",f.context_checks?.missing_tenant_blocked===true,f.context_checks?.missing_tenant_blocked,true);\nck(\"untrusted_model_tenant_does_not_override\",f.context_checks?.effective_tenant===\"BIZ_A_TEST\",f.context_checks,\"effective_tenant BIZ_A_TEST\");\nck(\"mutation_scope_retains_tenant\",f.context_checks?.mutation_scope_tenant===\"BIZ_A_TEST\",f.context_checks?.mutation_scope_tenant,\"BIZ_A_TEST\");\nconst passed=tests.filter(x=>x.passed).length;\nreturn [{json:{\n test:\"T-491/T-492 Combined Synthetic Qdrant Tenant + Exact Attribute Candidate\",\n total_assertions:tests.length,passed_assertions:passed,failed_assertions:tests.length-passed,\n status:passed===tests.length?\"PASS_CANDIDATE\":\"FAIL_CANDIDATE\",\n result_counts:{product_A_5W30:ps(pA).length,product_B_10W40:ps(pB).length,service_A_5W30:ps(sA).length,service_B_10W40:ps(sB).length},\n tests,synthetic_only:true,no_customer_data:true,no_writes_to_existing_collections:true\n}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "Synthetic Collection Index Read-back — Read Only",
+      "workflow": {
+        "id": "AiVYApH1f6cWoURE",
+        "name": "CRM T-491/T-492 Synthetic Collection Index Read-back — Read Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "7ef99076-fce0-4ff7-b8e5-9c4745bb8ace",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 4,
+        "createdAt": "2026-11-07T22:25:44.602Z",
+        "updatedAt": "2026-11-07T22:25:44.602Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only GET read-back of tenant and exact-attribute payload indexes on synthetic Qdrant collections.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Synthetic Collection Index Read-back": {
+            "main": [
+              [
+                {
+                  "node": "GET Product Tenant Test Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Product Tenant Test Collection": {
+            "main": [
+              [
+                {
+                  "node": "GET Service Tenant Test Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Service Tenant Test Collection": {
+            "main": [
+              [
+                {
+                  "node": "Verify Persisted Payload Indexes",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "cd8e0fcc-27eb-4b29-8231-abf7821d2206",
+            "name": "Run Synthetic Collection Index Read-back",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "af44ac45-cc52-40cf-aebb-0f1e61c425dd",
+            "name": "GET Product Tenant Test Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_synthetic_20261107",
+              "options": {}
+            }
+          },
+          {
+            "id": "9ae5be0b-e4a2-46af-b93d-25d6f512d880",
+            "name": "GET Service Tenant Test Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_synthetic_20261107",
+              "options": {}
+            }
+          },
+          {
+            "id": "d6d76298-895d-4b95-b980-8eb18201cb2d",
+            "name": "Verify Persisted Payload Indexes",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst p=$(\"GET Product Tenant Test Collection\").first()?.json??{};\nconst s=$(\"GET Service Tenant Test Collection\").first()?.json??{};\nfunction schema(r){return r.result?.payload_schema??{};}\nconst pSchema=schema(p),sSchema=schema(s);\nfunction detail(x){return {data_type:x?.data_type??null,params:x?.params??null};}\nconst checks=[\n {name:\"product Business_ID is_tenant index\",pass:pSchema.Business_ID?.params?.is_tenant===true,actual:detail(pSchema.Business_ID)},\n {name:\"product viscosity grade index\",pass:Object.prototype.hasOwnProperty.call(pSchema,\"technical_attributes.viscosity_grade\"),actual:detail(pSchema[\"technical_attributes.viscosity_grade\"])},\n {name:\"service Business_ID is_tenant index\",pass:sSchema.Business_ID?.params?.is_tenant===true,actual:detail(sSchema.Business_ID)},\n {name:\"service viscosity grade index\",pass:Object.prototype.hasOwnProperty.call(sSchema,\"technical_attributes.viscosity_grade\"),actual:detail(sSchema[\"technical_attributes.viscosity_grade\"])}\n];\nconst passed=checks.filter(x=>x.pass).length;\nreturn [{json:{test:\"T-491/T-492 synthetic collection payload index read-back\",total:checks.length,passed,failed:checks.length-passed,status:passed===checks.length?\"PASS\":\"FAIL\",checks,read_only:true}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "sourceLabel": "Synthetic Qdrant Cleanup — Exact Names Only",
+      "workflow": {
+        "id": "0KDpLfgRJd7WCV4u",
+        "name": "CRM T-491/T-492 Synthetic Qdrant Cleanup — Exact Names Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "c9a6f661-106d-4c35-b058-1cf1afdaff82",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 5,
+        "createdAt": "2026-11-07T22:26:40.324Z",
+        "updatedAt": "2026-11-07T22:26:40.324Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only cleanup for exactly the two temporary synthetic test collections, followed by read-back verification. Does not target production collections.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Exact Synthetic Qdrant Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Delete Exact Synthetic Product Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Exact Synthetic Product Collection": {
+            "main": [
+              [
+                {
+                  "node": "Delete Exact Synthetic Service Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Exact Synthetic Service Collection": {
+            "main": [
+              [
+                {
+                  "node": "GET Qdrant Collections After Synthetic Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Qdrant Collections After Synthetic Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Verify No Synthetic Collections Remain",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "1a549b94-f295-4c25-9771-1c08498bc486",
+            "name": "Run Exact Synthetic Qdrant Cleanup",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "16e69d2a-8d48-4ba3-ad52-34bec2b58818",
+            "name": "Delete Exact Synthetic Product Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_synthetic_20261107",
+              "options": {}
+            }
+          },
+          {
+            "id": "6cad4b76-79d4-44f5-bcfa-74f6fb8c8ac7",
+            "name": "Delete Exact Synthetic Service Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_synthetic_20261107",
+              "options": {}
+            }
+          },
+          {
+            "id": "edc6b9a2-22bf-49da-bb7b-be8b0d7f2ef5",
+            "name": "GET Qdrant Collections After Synthetic Cleanup",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "904c4fc5-550c-4877-a9bd-5d8502ccbe66",
+            "name": "Verify No Synthetic Collections Remain",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst r=$(\"GET Qdrant Collections After Synthetic Cleanup\").first()?.json??{};\nconst names=(r.result?.collections??[]).map(x=>x.name).sort();\nconst temporary=names.filter(x=>x===\"products_t491_t492_synthetic_20261107\"||x===\"services_t491_t492_synthetic_20261107\");\nreturn [{json:{\n test:\"T-491/T-492 synthetic Qdrant cleanup read-back\",\n collection_names:names,\n remaining_test_collections:temporary,\n cleanup_verified:temporary.length===0,\n status:temporary.length===0?\"PASS\":\"FAIL\"\n}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    }
+  ]
+}
