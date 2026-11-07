@@ -168,3 +168,23 @@ T-492 remains FAIL pending isolated candidate implementation and regression. Dir
 - A transient Gemini DNS error in 4422 recovered immediately in 4423; do not mark Groq/Gemini credentials invalid from that single error.
 - No test number added; final finish line remains T-499.
 
+
+
+---
+
+## Product Query Builder omission repair + actual Qdrant read — Execution 4425 (2026-11-07)
+
+- Updated read-only candidate `IrzZTVpsncdMiv2t` so the preparation node now starts with the exact Product Query Builder output shape captured in actual Main execution 4412:
+  - query: `price and inventory of 5W30 motor oil for Peugeot 206`
+  - model filters: category + car only; no specification.
+- Deterministic normalizer extracted `5W30` from the query and added `filters.specification=5W30`, preserving the original model filters separately and selecting `qdrant_broad_search_then_exact_post_filter`.
+- Execution 4424 proved the normalizer successfully produced the correct specification filter, but Gemini embedding hit a transient DNS failure.
+- Execution 4425 retry: full 5-node candidate SUCCESS:
+  - Normalizer: PASS; `filters.specification=5W30`.
+  - Gemini embedding: PASS, 3072 dimensions, 64.713s.
+  - Qdrant Product search: PASS, 1.047s, four live Product points returned (1001, 1006, 1005, 1004).
+  - Exact post-filter: PASS, 96ms.
+- Final exact set: 1001 and 1006 (both 5W30).
+- Excluded: 1005 as 5W40 specification_mismatch; 1004 as 10W40 specification_mismatch.
+- No external writes, index/upsert, Sheets, CRM, sender or Main invocation. Candidate stays inactive.
+- This is strong actual-data candidate proof for Product query normalization + Qdrant search + deterministic post-filter. It does not change active Product Indexer or Main; T-492 remains open pending isolated Service integration and promotion/regression review.
