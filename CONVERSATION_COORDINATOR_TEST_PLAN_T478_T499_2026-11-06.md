@@ -258,7 +258,7 @@ Acceptance:
 - No concurrent write test targets production rows; future writes use a separate tested persistence path.
 
 ### T-491 — Qdrant search, indexing and tenant-isolation gate
-Status: OPEN; critical before multi-business duplication.
+Status: PARTIAL — Qdrant capability and isolated tenant/exact-attribute candidate tests pass, but the active Product Indexer is not integrated; release remains OPEN.
 
 Checks:
 - Run concurrent read-only product/service searches against the shared `products` and `services` collections.
@@ -275,7 +275,7 @@ Acceptance:
 - No cross-business result can enter evidence.
 
 ### T-492 — Product specification/compatibility retrieval regression
-Status: FAIL — initial query for Castrol 5W30 / Peugeot 206 returned 5W40 and 10W40 products.
+Status: PARTIAL CANDIDATE / RELEASE FAIL — the active-path defect remains, but an isolated Product projection using all 20 current Product source rows and live Qdrant passed 20/20 candidate assertions (Execution 4440).
 
 Checks:
 - Query exact grade (5W30), nearby grades (5W40/10W40), brand, vehicle and request wording.
@@ -938,3 +938,44 @@ At the end of 4432, all eight relevant workflows were read individually; every o
 - Avoid adding a new Product sheet column or performing a reindex until the combined T-491 tenant-safe identity/payload contract is agreed and tested in an isolated candidate.
 - Product source schema audit candidate remains inactive; no source cells or Qdrant points changed.
 
+
+
+---
+
+## Qdrant tenant and Product exact-attribute projection candidate — 2026-11-07 (executions 4435, 4437–4442)
+
+### Live Qdrant environment (4435 and post-cleanup 4442)
+- Qdrant is version 1.18.2, commit `44ad62f8cd69642be5afa6441612525e24a0d063`.
+- Existing `products` collection is green with 20 points; existing `services` is green with 50 points. Both use 3072-dimensional Cosine vectors, and both have empty payload schemas (no Business_ID or exact-attribute payload indexes).
+- Execution 4442 repeated the GET-only audit after test cleanup and returned identical point counts/configuration. No existing collection was modified.
+
+### T-491 isolated Qdrant candidate (4437–4439)
+- Workflow `fRahUBqNxik3zh46`, 15 nodes, inactive/manual-only.
+- Created temporary Product and Service collections, tenant keyword payload indexes (`Business_ID`, `is_tenant=true`) and exact-attribute keyword indexes.
+- Execution 4437 passed 12/12 candidate assertions on synthetic two-tenant Product and Service data, including same raw IDs across tenants, UUIDv5 separation, four exact tenant-scoped reads, unknown/ambiguous exclusion and candidate-code fail-closed/spoof controls.
+- Execution 4438 independently read back persisted payload schema: 4/4 PASS.
+- Execution 4439 deleted both exact temporary collections; collection list returned only `products` and `services`.
+- The candidate tenant/spoof controls do not constitute a live gateway/authentication or mutation-boundary test.
+
+### T-492 + T-491 Product projection candidate on actual source-shaped rows (4440–4442)
+- Candidate workflow `8aztzX0f0u0RLUNm`, 14 nodes, inactive/manual-only.
+- Uses 20 Product row values from read-only Sheet audit 4433 (no Price/Inventory), plus synthetic controls for unknown, ambiguous, explicit-vs-text conflict, Persian digits, hyphenated grade and same Product_ID in another tenant.
+- Execution 4440 passed **20/20 PASS_CANDIDATE** against a temporary Qdrant collection:
+  - exact A001 / Peugeot 206 / motor_oil 5W30: 1001, 1006, 1100, 1101, 1102;
+  - 5W40: 1005 only;
+  - 10W40 in A001: 1004 only;
+  - 10W40 in BIZ_B_TEST: Product_ID 1001 only;
+  - 0W20: no results, no fallback;
+  - tenant A scroll: 25/25 A001 points, no B tenant point;
+  - IDs 1099/1098 (unknown/ambiguous) had no exact technical attribute;
+  - trusted A001 survived an untrusted request-body Business_ID=BIZ_B_TEST and untrusted attribute=10W40.
+- Candidate configuration extension is `domain_configs.technical_specs.attributes.product[]` (attribute key, applicability categories, explicit/derived source fields, extractor/normalizer ID and strict-search flag). This is candidate-only; the live Business_Config_Master Sheet was not changed.
+- Execution 4441 deleted only `products_t491_t492_projection_20261107`; read-back showed only the two original collections.
+- Execution 4442 confirmed original counts remain products=20 and services=50 with empty payload schemas.
+
+### Current gate interpretation
+- T-491 remains PARTIAL / RELEASE OPEN: tenant-index capability, UUIDv5 identity and search isolation have candidate proof. Actual ingestion webhook's trusted Business_ID source, live Indexer integration, tenant-scoped update/delete, concurrent write ordering and idempotent re-upsert are still open.
+- T-492 remains PARTIAL CANDIDATE / RELEASE FAIL: exact projection passed 20/20 in isolated Qdrant, but the active Product Indexer and Main Query Builder were not changed. Execution 4412 still shows Product Query Builder omits the requested specification; active Product Indexer still lacks Product exact-attribute filtering.
+- `Product Indexer` remains active on version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; no edits were made. `bale_crm 2` remains inactive on version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- Detailed result/evidence: [T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md](T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md).
+- Test finish line remains T-499; no additional test numbers were introduced.
