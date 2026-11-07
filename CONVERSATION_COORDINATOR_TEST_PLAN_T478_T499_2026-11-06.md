@@ -806,3 +806,52 @@ Detailed report: `T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md`.
 - Excluded: 1005 as 5W40 specification_mismatch; 1004 as 10W40 specification_mismatch.
 - No external writes, index/upsert, Sheets, CRM, sender or Main invocation. Candidate stays inactive.
 - This is strong actual-data candidate proof for Product query normalization + Qdrant search + deterministic post-filter. It does not change active Product Indexer or Main; T-492 remains open pending isolated Service integration and promotion/regression review.
+
+
+---
+
+## T-492 real Product/Service read-only candidate integration — executions 4426–4430 (2026-11-07)
+
+### Product candidate — workflow `IrzZTVpsncdMiv2t`
+- Five-node manual-only candidate; inactive/unpublished; existing Google Gemini API credential attached to the embedding node.
+- Its input fixture mirrors the actual Product Query Builder output observed in Main 4412: query text includes 5W30, while model-produced filters contain only Category + Car and omit specification.
+- Deterministic normalizer extracted `5W30` from the query and added `filters.specification=5W30`; candidate backend plan is broad semantic Qdrant retrieval followed by exact deterministic post-filter.
+- Execution 4426 SUCCESS:
+  - Gemini embedding created (3072 dimensions; this particular call was unusually slow at 56.783s).
+  - Qdrant Product collection returned 4 raw candidates: 1001/1006 (5W30), 1005 (5W40), 1004 (10W40).
+  - Post-filter kept only 1001 and 1006; excluded 1005 as specification_mismatch (5W40) and 1004 as specification_mismatch (10W40).
+- Product execution 4429 was a second independent control after a transient Google location error in Service execution 4428: Gemini embedding succeeded in 1.475s, Qdrant returned 4 candidates, post-filter again returned only IDs 1001/1006 and excluded 1005/1004.
+- Candidate used live Gemini embedding and read-only Qdrant Product search against the existing collection. It did not write/reindex any point.
+
+### Service candidate — workflow `13jmQ3UgtImmlCK0`
+- Five-node manual-only candidate; inactive/unpublished; existing Google Gemini API credential attached to its embedding node.
+- Its input fixture mirrors actual Service Query Builder output observed in Main 4412: query text includes 5W30, while model-produced filters contain Category + Car + Related_Product and omit Specification.
+- Deterministic normalizer extracted `5W30` and added `filters.specification=5W30`; Qdrant filter uses exact `metadata.Specification = 5W30`.
+- Execution 4428 initially failed before Qdrant with HTTP 400 / `FAILED_PRECONDITION` / `User location is not supported for the API use.` from Gemini embedding.
+- A nearby Product control (4429) succeeded with the same Gemini credential/endpoint, and Service rerun 4430 also succeeded. Therefore 4428 is logged as a transient/non-deterministic Google API location response, not proof that the new VPN route is persistently unsupported.
+- Execution 4430 SUCCESS:
+  - Gemini embedding dimension 3072, 1.030s.
+  - Qdrant Service collection exact filter returned only Service_ID 2001, Specification 5W30; Service_ID 2002 (10W40) was excluded.
+  - Post-verifier confirmed one exact result, 30-minute duration and available status.
+- Candidate used live Gemini embedding and read-only Qdrant Service search. It did not write/reindex any point.
+
+### Exact workflow state read-back after tests
+All seven relevant workflows were read individually; each is `active=false` and `activeVersionId=null`:
+- Main `bale_crm 2` (`5JoiNHqrA5YFLnYS`), 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- Product Lookup (`Sos2bwKzNFh1Bnoq`), 4 nodes.
+- Service Lookup (`gONgzHHGqdCHDDge`), 4 nodes.
+- CRM Lookup (`gYngKOS3UiiGj9l2`), 4 nodes.
+- Synthetic contract candidate (`EfGsj16PbKy3dTPX`), 2 nodes.
+- Product Qdrant read candidate (`IrzZTVpsncdMiv2t`), 5 nodes.
+- Service Qdrant read candidate (`13jmQ3UgtImmlCK0`), 5 nodes.
+
+### T-492 status and limitations
+- Synthetic exact-spec contract remains 16/16 PASS_CANDIDATE (Execution 4421).
+- Product real-Qdrant read + deterministic post-filter: PASS_CANDIDATE (4426 and 4429).
+- Service real-Qdrant exact Specification filter and verifier: PASS_CANDIDATE (4430; 4418 prior direct positive test).
+- This is not yet an operational code fix. Active Product Indexer and Main were not modified. T-492 remains FAIL pending controlled integration into an isolated copy of the real query and retrieval paths plus regression.
+- Product's current collection has no structured Specification metadata; the candidate infers grade from Name/Description after a broad top-50 Qdrant search. This worked on current data but large-collection recall and records ranked below top-50 remain open. Before release, consider a configured structured product attribute + reindex strategy, preserving source provenance and safe no-spec semantic retrieval.
+- The candidate query-builder outputs are deterministic fixtures shaped from the real Main 4412 model outputs, not new LLM inference calls. Real Gemini embedding and Qdrant search were executed.
+- No Google Sheets write, CRM write, Qdrant upsert, indexing operation, outbound send, or customer event processing occurred.
+- Main and all three lookup children remain inactive. Final test remains T-499; no test number was added.
+
