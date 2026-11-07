@@ -1,3 +1,12 @@
+## Latest T-492 root cause verified by direct Qdrant search tests — 2026-11-07
+
+- Direct Service Search test 4418 with exact Specification=5W30 returned only 2001 (5W30); 2002 (10W40) was filtered.
+- Direct Product Search test 4419 with the same exact Specification filter had it silently dropped by Product Indexer Default Data Loader. Qdrant received only car+category and returned both exact 5W30 rows plus 5W40 and 10W40 distractors.
+- Main Query Builders in execution 4412 omitted Specification from both Product and Service filter objects even though query text contained 5W30.
+- Root cause: service route supports exact Specification but caller omitted it; product route has no structured Specification field/filter and no deterministic post-filter. T-492 remains FAIL.
+- Candidate repair: deterministic exact-attribute extraction; Service filter enforcement; Product configurable structured metadata extraction/indexing/search and exact post-filter; reindex after tests.
+- No n8n workflow, Sheet, Qdrant point or customer data was modified. Main and all three lookup child workflows are confirmed inactive. Detailed report: T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md.
+
 ## Latest verified checkpoint — complete synthetic Main path and cleanup confirmed (2026-11-07)
 
 - Caller 4411 and actual inactive Main child execution 4412 both completed SUCCESS.
