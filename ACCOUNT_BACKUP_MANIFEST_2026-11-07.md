@@ -1,0 +1,94 @@
+# Account and workflow backup manifest — 2026-11-07
+
+## Canonical destination
+- GitHub account: `maedeghodsi2-ctrl`
+- Private repository: [n8n-crm-project-memory](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory)
+- All future project documentation, test evidence and backups must be written here.
+- Historical GitHub source account: `emh7snew-boop`; its source repository is retained as an archival copy under `archive/emh7snew/8n-parallel-workflow-project/`.
+
+## n8n source snapshot
+- Connected n8n project ID: `tMufGxwGrR88hvA4`.
+- Export method: read-only full workflow-detail reads and read-only Data Table reads.
+- Backup date: 2026-11-07.
+- No n8n workflow, credential, table, project, activation or runtime setting was modified during this export.
+
+## Current workflow definitions
+
+### Phase 1 — 9 workflows / 116 nodes
+File: [phase-1-workflows-live-complete.json](workflow-backups/2026-11-07/phase-1-workflows-live-complete.json)
+
+Contains:
+- `bale_crm 2` — 70 nodes, inactive, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- Legacy `bale_crm` — 4 nodes, inactive.
+- Product Lookup — 4 nodes, inactive.
+- Service Lookup — 4 nodes, inactive.
+- CRM Lookup — 4 nodes, inactive.
+- Product Indexer — 13 nodes, **active**, version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`.
+- Service Indexer — 9 nodes, inactive.
+- Two explicitly named Phase 1 synthetic extractor harnesses — 8 nodes total, inactive.
+
+### Phase 4 — 22 workflows / 653 nodes
+Core bundle: [phase-4-core-workflows-live.json](workflow-backups/2026-11-07/phase-4-core-workflows-live.json)
+- Main `n8n crm phase 4` — 468 nodes, inactive, version `1970cfd0-6f8b-4045-8122-28b0209ff090`.
+- Recovery Worker — 28 nodes, inactive.
+- Recovery Inspector — 6 nodes, inactive.
+- Core total: 502 nodes.
+
+Support bundles:
+- [Support part 1 — 10 workflows / 101 nodes](workflow-backups/2026-11-07/phase-4-support-workflows-live-part-1.json)
+- [Support part 2 — 9 workflows / 50 nodes](workflow-backups/2026-11-07/phase-4-support-workflows-live-part-2.json)
+
+The Phase 4 support export includes the Contact Permission Resolver, synthetic/diagnostic workflows and the four SMS.ir support/test workflows. All 22 Phase 4 workflows were read successfully. None was active at export time.
+
+### Backup total
+- Phase 1: 9 workflows / 116 nodes.
+- Phase 4: 22 workflows / 653 nodes.
+- Total: **31 workflows / 769 nodes**.
+- The older 7-workflow Phase 1 and 22-workflow Phase 4 bundles remain in place as historical snapshots; the new files are the newer live read-back.
+
+## n8n Data Tables — complete read snapshot
+File: [Data Table schemas and row-count manifest](account-backups/2026-11-07/data-tables/data-table-schema-and-row-manifest.json)
+
+Eight tables were found:
+- `Phase4_Message_Attempts`: 0 rows.
+- `Phase4_Followup_Action_Queue`: 0 rows.
+- `Phase4_Delivery_Receipts`: 0 rows.
+- `Phase4_Manual_Recovery_Queue`: 0 rows.
+- `Phase4_Business_Config_Registry`: 0 rows.
+- `Phase4_Contact_Permissions`: 0 rows.
+- `Phase2_Analysis_History`: 0 rows.
+- `Workflow_Backups_2026_10_09`: **704 rows**.
+
+All 704 rows in the non-empty backup table were exported as eight ordered page files:
+- [Page 01 — IDs 1–100](account-backups/2026-11-07/data-tables/workflow-backups-rows-01.json)
+- [Page 02 — IDs 101–200](account-backups/2026-11-07/data-tables/workflow-backups-rows-02.json)
+- [Page 03 — IDs 201–300](account-backups/2026-11-07/data-tables/workflow-backups-rows-03.json)
+- [Page 04 — IDs 301–400](account-backups/2026-11-07/data-tables/workflow-backups-rows-04.json)
+- [Page 05 — IDs 401–500](account-backups/2026-11-07/data-tables/workflow-backups-rows-05.json)
+- [Page 06 — IDs 501–600](account-backups/2026-11-07/data-tables/workflow-backups-rows-06.json)
+- [Page 07 — IDs 601–700](account-backups/2026-11-07/data-tables/workflow-backups-rows-07.json)
+- [Page 08 — IDs 701–704](account-backups/2026-11-07/data-tables/workflow-backups-rows-08.json)
+
+Read-back verification: 704/704 rows, 704 unique row IDs, contiguous range 1–704, no duplicate or missing ID.
+
+## Credential inventory
+- [Credential metadata inventory](account-backups/2026-11-07/credentials/credential-metadata-inventory.json)
+- 39 credential metadata records (ID, display name, type and project reference).
+- Secret values, API keys, refresh tokens, passwords and private keys were not exported. Credential references are not equivalent to portable credentials; they must be recreated/reconnected securely in any new n8n instance.
+
+## GitHub source repository archive
+- Source: `emh7snew-boop/8n-parallel-workflow-project`, private.
+- Destination archive: `archive/emh7snew/8n-parallel-workflow-project/`.
+- The 4 source tracked files and nested research documents are already present in the destination with matching Git blob SHAs.
+- Source repository was not deleted, made public, archived or permission-modified. Its read-only status is an instruction for agents, not a GitHub permission change.
+
+## What this backup does not contain
+This is a workflow-definition and n8n Data Table backup, not a byte-for-byte image of the Docker/n8n host. It does **not** include:
+- n8n execution history and full execution input/output payloads;
+- actual secret material for credentials, environment variables or encryption keys;
+- Google Sheets workbook contents or Google Drive files;
+- Qdrant collection contents, vectors or snapshots;
+- PostgreSQL/Docker volumes, filesystem binary data, Redis state or container configuration;
+- Git commit history, issues, pull requests or GitHub Actions secrets from the source repository.
+
+Do not claim these excluded systems are backed up. A full host/database backup requires a separate controlled export of the relevant Docker volumes and external services. Do not restore/import or activate any workflow from these JSON snapshots without the owner's explicit instruction.
