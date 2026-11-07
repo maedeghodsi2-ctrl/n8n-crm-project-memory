@@ -1,3 +1,33 @@
+## Latest T-491/T-492 checkpoint — Product projection candidate 20/20 (2026-11-07)
+
+- Qdrant 1.18.2 verified. Live `products` remains 20 points and `services` 50 points; both original payload schemas are still empty (GET audit 4435 and post-cleanup 4442).
+- Combined synthetic tenant/exact Qdrant candidate 4437: 12/12 PASS_CANDIDATE; independent persisted-index readback 4438: 4/4 PASS; temporary collections deleted 4439.
+- Product source-shaped index projection candidate 4440: **20/20 PASS_CANDIDATE**. Used all 20 read-only audited Product source rows plus controlled synthetic cases. Verified A001 trusted tenant, UUIDv5 point IDs, explicit-vs-derived attribute priority, Persian/hyphen normalization, exact 5W30/5W40/10W40, no-match 0W20, unknown/ambiguous exclusion, same Product_ID across tenants, and full A001 scroll isolation.
+- Projection collection deleted 4441. Post-cleanup read-back 4442 confirms only original collections remain and counts are unchanged.
+- Candidate workflow backup files:
+  - `workflow-backups/2026-11-07/t491-t492-qdrant-candidates-and-cleanup.json` (4 workflows / 30 nodes).
+  - `workflow-backups/2026-11-07/t491-t492-product-projection-candidate-and-cleanup.json` (2 workflows / 18 nodes).
+- Detailed report: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
+- Test plan: `CONVERSATION_COORDINATOR_TEST_PLAN_T478_T499_2026-11-06.md`; combined schema contract: `T491_T492_QDRANT_TENANT_EXACT_ATTRIBUTE_CONTRACT_2026-11-07.md`.
+
+### Gate status — do not overstate
+- T-491: **PARTIAL / RELEASE OPEN**. Qdrant tenant index + UUID + exact-filter behavior passed in temporary collections. Still open: live trusted Business_ID source at Product Indexer webhook, real graph integration, tenant-scoped update/delete, duplicate upsert idempotency and concurrent write ordering.
+- T-492: **PARTIAL CANDIDATE / RELEASE FAIL**. Projection/search candidate 20/20 passed. Active Product Indexer and Main Query Builder were not modified; Main execution 4412 still omits specification from Product filters, and active Product Indexer still lacks the Product exact-attribute projection/filter.
+- `Product Indexer` remains active on unchanged version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; `bale_crm 2` remains inactive on unchanged version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- All six T-491/T-492 diagnostic/candidate/cleanup workflows are inactive/unpublished.
+- No source Sheet cells, existing Qdrant points/collections, CRM rows, Customer_State, or real customer message paths were modified.
+
+## Next action — actual Product Indexer integration candidate
+
+1. Resolve and prove the trusted tenant source for the active Product Ingestion Webhook. Never accept Business_ID from a request body, customer text or LLM output. The existing Main execution shows trusted A001 in Identify Business, but the active standalone Product Indexer webhook's caller/auth boundary is still unmapped.
+2. Build an isolated copy of the real Product Indexer ingestion/search graph. Replace its Qdrant target with a new temporary collection, wire the configurable technical-attribute projection into the real loader → embedding → upsert path, and retain exact tenant filters in search.
+3. Extend the same tenant + normalized attribute projection to the Service route while preserving Service's explicit Specification field.
+4. Add actual boundary tests for missing/spoofed tenant, tenant-scoped update/delete, duplicate upsert idempotency, replay/reindex and concurrent write ordering.
+5. Integrate deterministic exact-attribute normalization with the real Main Product/Service Query Builder outputs and run isolated end-to-end Main regression.
+6. Do not modify current `products`/`services`, the active Product Indexer, or `bale_crm 2` until the integrated candidate is accepted and rollback is defined. Final project test remains T-499; do not create new logical test numbers.
+
+---
+
 ## Latest T-492 Product source schema verified — no Specification column (2026-11-07)
 
 - Read-only executions 4433/4434 inspected all 20 rows in workbook `Bale_CRM_Test`, tab `product`. Columns: Product_ID, Name, Category, Price, Inventory, Brand, Car, Description. No Specification/Grade/Viscosity column.
