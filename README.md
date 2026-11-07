@@ -1,3 +1,12 @@
+## Latest T-491/T-492 candidate checkpoint (2026-11-07)
+- Product projection candidate: Execution 4440, 20/20 PASS_CANDIDATE using 20 read-only Product source rows plus synthetic edge cases.
+- Combined tenant + exact attribute candidate: Execution 4437, 12/12 PASS_CANDIDATE; index read-back 4438, 4/4 PASS.
+- Temporary collections were deleted; post-cleanup audit 4442 confirms products=20, services=50 and unchanged empty payload schemas.
+- Active Product Indexer remains unchanged/active; bale_crm 2 remains unchanged/inactive. T-491 partial and T-492 release gate still open.
+- [Full report](T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md)
+
+---
+
 ## Current owner-prioritized work queue (2026-10-29)
 
 <!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->
@@ -14,9 +23,7 @@
 
 
 ### بکاپ تعریف workflowهای n8n
-- [بکاپ فاز ۱ — ۷ workflow / ۹۴ نود](workflow-backups/2026-11-07/phase-1-workflows.json)
-- [بکاپ فاز ۴ — بخش ۱ / ۱۱ workflow / ۵۳۹ نود](workflow-backups/2026-11-07/phase-4-workflows-part-1.json)
-- [بکاپ فاز ۴ — بخش ۲ / ۱۱ workflow / ۱۱۴ نود](workflow-backups/2026-11-07/phase-4-workflows-part-2.json)
+- snapshotهای قدیمی‌تر فاز ۱ و ۴ در مسیرهای تاریخی قبلی نگهداری می‌شوند؛ برای وضعیت فعلی فقط از bundleهای live در بخش بعد استفاده کنید.
 - [گزارش مهاجرت و محدودیت‌ها](GITHUB_ACCOUNT_MIGRATION.md)
 <!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->
 
@@ -28,7 +35,11 @@
 - [فاز ۴ — support part 2، ۹ workflow / ۵۰ نود](workflow-backups/2026-11-07/phase-4-support-workflows-live-part-2.json)
 - [Manifest جدول‌ها و تعداد ردیف‌ها](account-backups/2026-11-07/data-tables/data-table-schema-and-row-manifest.json)
 - [Credential inventory — فقط metadata، بدون secret](account-backups/2026-11-07/credentials/credential-metadata-inventory.json)
+- [T-491/T-492 Qdrant + Product projection candidate results](T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md)
+- [T-491/T-492 combined Qdrant contract](T491_T492_QDRANT_TENANT_EXACT_ATTRIBUTE_CONTRACT_2026-11-07.md)
 - [دستور انتقال به ایجنت بعدی](AGENT_HANDOFF_CANONICAL_GITHUB_2026-11-07.md)
+- [T-491/T-492 diagnostic workflows — 4 workflows / 30 nodes](workflow-backups/2026-11-07/t491-t492-qdrant-candidates-and-cleanup.json)
+- [T-491/T-492 Product projection and cleanup — 2 workflows / 18 nodes](workflow-backups/2026-11-07/t491-t492-product-projection-candidate-and-cleanup.json)
 
 Use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) as the authoritative, owner-confirmed order of current tasks. It supersedes historical roadmap action ordering when conflicting. Current focus: request-part integration → unique Gate 10/12 tests → customer memory/state rollover → owner-run Gemini physical source/schema mapping → remaining dependent Phase 1 tasks. Security hardening, overall CRM graph completion and actual message receive/send work are deferred by the owner.
 
