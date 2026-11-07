@@ -34,6 +34,14 @@ Use only:
 - Credential metadata only: `account-backups/2026-11-07/credentials/credential-metadata-inventory.json`. Secret values are intentionally absent.
 - GitHub source history metadata and Issue text/comments: `archive/emh7snew/8n-parallel-workflow-project/git-history/`.
 
+## Latest T-491/T-492 continuation checkpoint (2026-11-07)
+- Full result: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
+- Contract: `T491_T492_QDRANT_TENANT_EXACT_ATTRIBUTE_CONTRACT_2026-11-07.md`.
+- Candidate workflow snapshots: `workflow-backups/2026-11-07/t491-t492-qdrant-candidates-and-cleanup.json` (4 workflows / 30 nodes) and `workflow-backups/2026-11-07/t491-t492-product-projection-candidate-and-cleanup.json` (2 workflows / 18 nodes).
+- Execution 4440 is 20/20 PASS_CANDIDATE on a temporary Product projection collection, and execution 4442 confirms the original products/services counts remain 20/50 after cleanup.
+- T-491 remains PARTIAL / RELEASE OPEN; T-492 remains PARTIAL CANDIDATE / RELEASE FAIL because the live Indexer/Main were not integrated.
+- Next action: qualify trusted Business_ID origin at the real Product ingestion webhook, then build an isolated copy of the actual Indexer graph. Do not change the active Product Indexer or production Qdrant collections yet.
+
 ## Preserve runtime safety
 - These are snapshots, not instructions to import, replace, publish or activate workflows.
 - At backup time, `bale_crm 2` and Phase 4 Main/Recovery Worker/Inspector were inactive.
