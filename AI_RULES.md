@@ -113,7 +113,7 @@
 <!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->
 - مخزن canonical و تنها مرجع پروژه: `maedeghodsi2-ctrl/n8n-crm-project-memory`.
 - از این پس برای تمام خواندن‌ها و commitها حساب `maedeghodsi2-ctrl` را انتخاب کن.
-- حساب `emh7snew-boop` و مخزن `8n-parallel-workflow-project` فقط منبع قدیمی/آرشیو هستند؛ هیچ commit یا update جدیدی در آن‌ها نزن.
+- حساب `emh7snew-boop` و مخزن `8n-parallel-workflow-project` فقط منبع قدیمی/آرشیو هستند؛ هیچ commit یا update جدیدی در آن‌ها نزن. خواندنی بودن آن‌ها سیاست کاری است، نه قفل فنی GitHub؛ permission و تنظیمات مخزن مبدأ تغییر نکرده‌اند.
 - اگر حساب یا مخزن canonical در دسترس نبود، نوشتن را متوقف کن؛ به حساب قبلی fallback نکن.
 - ابتدای هر نشست README و CURRENT_STATE مخزن canonical را بخوان و پس از کار، فقط همان مخزن را به‌روز کن.
 - هیچ credential secret، API key، token، رمز، شماره تماس یا دادهٔ واقعی مشتری را وارد Git نکن.

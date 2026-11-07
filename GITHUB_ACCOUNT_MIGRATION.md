@@ -8,7 +8,7 @@
 - Source branch: `main`
 - Source commit: `73ff44fd3243e86900c63e5a74d708dad6517379`
 - Source tracked files: 4 (all copied byte-for-byte under `archive/emh7snew/8n-parallel-workflow-project/`)
-- Source repository and original account were not changed or deleted.
+- Source repository and original account were not changed or deleted. Source repo remains private; its read-only status is an agent policy only. No archive flag, branch protection, permission or access setting was changed.
 
 All future agents must use the canonical destination repository only. The source copy is an archival snapshot; do not continue writing to the source account. This file snapshot does not include Git commit history, repository settings, issues, pull requests, Actions secrets, or external services.
 
