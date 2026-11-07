@@ -106,3 +106,15 @@
 - `empty` نتیجهٔ معتبر بدون رکورد است؛ آن را با `error` یا `missing_result` یکی نکن.
 - هر تغییر این قرارداد باید حداقل تست چنددامنه‌ای، خروجی خالی و خطای lookup داشته باشد و شاهد اجرای واقعی در TEST_INDEX و SESSION_LOG ثبت شود.
 - فاز طراحی Answer System با درخواست صریح کاربر آغاز شده است؛ پیش از هر پیاده‌سازی به `ANSWER_SYSTEM_DESIGN.md` رجوع کن و فقط در draft و پس از backup مرحله‌ای پیش برو. قرارداد aggregation به‌تنهایی اجازهٔ publish یا ارسال Bale نمی‌دهد.
+
+
+## سیاست اجباری حساب GitHub واحد
+
+<!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->
+- مخزن canonical و تنها مرجع پروژه: `maedeghodsi2-ctrl/n8n-crm-project-memory`.
+- از این پس برای تمام خواندن‌ها و commitها حساب `maedeghodsi2-ctrl` را انتخاب کن.
+- حساب `emh7snew-boop` و مخزن `8n-parallel-workflow-project` فقط منبع قدیمی/آرشیو هستند؛ هیچ commit یا update جدیدی در آن‌ها نزن.
+- اگر حساب یا مخزن canonical در دسترس نبود، نوشتن را متوقف کن؛ به حساب قبلی fallback نکن.
+- ابتدای هر نشست README و CURRENT_STATE مخزن canonical را بخوان و پس از کار، فقط همان مخزن را به‌روز کن.
+- هیچ credential secret، API key، token، رمز، شماره تماس یا دادهٔ واقعی مشتری را وارد Git نکن.
+<!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->

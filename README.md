@@ -1,5 +1,18 @@
 ## Current owner-prioritized work queue (2026-10-29)
 
+<!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->
+## مرجع یگانهٔ GitHub و حساب اصلی پروژه
+
+از تاریخ 2026-11-07، مخزن مرجع و منبع واحد اطلاعات پروژه فقط این است:
+
+- حساب GitHub: `maedeghodsi2-ctrl` (پروفایل متصل‌شده با ایمیل maedeghodsi2@gmail.com)
+- مخزن اصلی: [n8n-crm-project-memory](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory)
+
+تمام ایجنت‌ها و نشست‌ها باید از همین مخزن بخوانند و فقط همین مخزن را به‌روزرسانی کنند. از حساب `emh7snew-boop` یا مخزن قبلی برای ادامهٔ کار استفاده نکنید. در صورت در دسترس نبودن حساب اصلی، عملیات نوشتن را متوقف کنید و به حساب قبلی برنگردید. نسخهٔ فایل‌های مخزن قبلی در مسیر `archive/emh7snew/8n-parallel-workflow-project/` نگهداری می‌شود و فقط آرشیو خواندنی است.
+
+هیچ API key، رمز عبور، token، credential secret، شماره تماس یا دادهٔ واقعی مشتری را در Git ثبت نکنید.
+<!-- CANONICAL_GITHUB_ACCOUNT_POLICY -->
+
 Use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md) as the authoritative, owner-confirmed order of current tasks. It supersedes historical roadmap action ordering when conflicting. Current focus: request-part integration → unique Gate 10/12 tests → customer memory/state rollover → owner-run Gemini physical source/schema mapping → remaining dependent Phase 1 tasks. Security hardening, overall CRM graph completion and actual message receive/send work are deferred by the owner.
 
 
