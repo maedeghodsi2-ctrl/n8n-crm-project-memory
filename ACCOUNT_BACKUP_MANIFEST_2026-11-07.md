@@ -77,10 +77,15 @@ Read-back verification: 704/704 rows, 704 unique row IDs, contiguous range 1–7
 - Secret values, API keys, refresh tokens, passwords and private keys were not exported. Credential references are not equivalent to portable credentials; they must be recreated/reconnected securely in any new n8n instance.
 
 ## GitHub source repository archive
-- Source: `emh7snew-boop/8n-parallel-workflow-project`, private.
+- Source: `emh7snew-boop/8n-parallel-workflow-project`, private; this was the only repository returned for the linked source account.
 - Destination archive: `archive/emh7snew/8n-parallel-workflow-project/`.
-- The 4 source tracked files and nested research documents are already present in the destination with matching Git blob SHAs.
-- Source repository was not deleted, made public, archived or permission-modified. Its read-only status is an instruction for agents, not a GitHub permission change.
+- The 4 source tracked files and nested research documents were copied with matching Git blob SHAs; the final README redirect was then synchronized to the archived README.
+- Source GitHub metadata archive: `archive/emh7snew/8n-parallel-workflow-project/git-history/`.
+  - 113 commit metadata records across the only branch, `main`.
+  - 2 open Issues, including both comments on Issue #2.
+  - 0 pull requests and 0 releases.
+  - Repository metadata and branch listing captured.
+- Source remains private and intact. One final README redirect commit was added so agents entering the old repository are sent to the canonical destination. No archive flag, branch protection, permission or access setting was changed.
 
 ## What this backup does not contain
 This is a workflow-definition and n8n Data Table backup, not a byte-for-byte image of the Docker/n8n host. It does **not** include:
@@ -89,6 +94,6 @@ This is a workflow-definition and n8n Data Table backup, not a byte-for-byte ima
 - Google Sheets workbook contents or Google Drive files;
 - Qdrant collection contents, vectors or snapshots;
 - PostgreSQL/Docker volumes, filesystem binary data, Redis state or container configuration;
-- Git commit history, issues, pull requests or GitHub Actions secrets from the source repository.
+- Full Git commit object database (commit metadata is archived, but not Git objects/trees/pack files), repository settings, GitHub Actions secrets, and any external account resources.
 
 Do not claim these excluded systems are backed up. A full host/database backup requires a separate controlled export of the relevant Docker volumes and external services. Do not restore/import or activate any workflow from these JSON snapshots without the owner's explicit instruction.
