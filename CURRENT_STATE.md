@@ -1,3 +1,11 @@
+## Latest T-492 isolated contract candidate — 12/12 PASS_CANDIDATE (2026-11-07)
+
+- Created inactive manual-only workflow `EfGsj16PbKy3dTPX`, 2 nodes, no external I/O.
+- Execution 4420 passed 12/12 deterministic assertions covering grade extraction/normalization, exact 5W30 product and service filtering, wrong-grade exclusion, unknown/conflicting specs, no exact-match fallback, no-spec semantic behavior and explicit multi-grade comparison.
+- This is an in-memory contract test, not an active Product Indexer fix. T-492 remains FAIL pending isolated integration of query builder + Product/Service retrieval paths and direct Qdrant tests.
+- Root cause report: T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md.
+- Main and shared lookup child workflows remain inactive; no live workflow/data change.
+
 ## Latest T-492 root cause verified by direct Qdrant search tests — 2026-11-07
 
 - Direct Service Search test 4418 with exact Specification=5W30 returned only 2001 (5W30); 2002 (10W40) was filtered.
