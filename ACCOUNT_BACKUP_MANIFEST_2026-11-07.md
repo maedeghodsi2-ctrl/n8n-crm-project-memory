@@ -81,7 +81,7 @@ Read-back verification: 704/704 rows, 704 unique row IDs, contiguous range 1–7
 - Destination archive: `archive/emh7snew/8n-parallel-workflow-project/`.
 - The 4 source tracked files and nested research documents were copied with matching Git blob SHAs; the final README redirect was then synchronized to the archived README.
 - Source GitHub metadata archive: `archive/emh7snew/8n-parallel-workflow-project/git-history/`.
-  - 113 commit metadata records across the only branch, `main`.
+  - 114 commit metadata records across the only branch, `main`.
   - 2 open Issues, including both comments on Issue #2.
   - 0 pull requests and 0 releases.
   - Repository metadata and branch listing captured.
