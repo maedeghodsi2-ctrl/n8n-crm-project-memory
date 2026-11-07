@@ -1,0 +1,40 @@
+{
+  "backupDate": "2026-11-07",
+  "sourceRepository": "emh7snew-boop/8n-parallel-workflow-project",
+  "metadata": {
+    "id": 1417064065,
+    "full_name": "emh7snew-boop/8n-parallel-workflow-project",
+    "private": true,
+    "visibility": "private",
+    "description": null,
+    "default_branch": "main",
+    "size": 966,
+    "created_at": "2026-10-13T13:00:29Z",
+    "updated_at": "2026-11-02T10:43:32Z",
+    "archived": false,
+    "has_issues": true,
+    "has_projects": true,
+    "has_wiki": false,
+    "allow_forking": true
+  },
+  "branches": [
+    {
+      "name": "main",
+      "commit": {
+        "sha": "73ff44fd3243e86900c63e5a74d708dad6517379",
+        "url": "https://api.github.com/repos/emh7snew-boop/8n-parallel-workflow-project/commits/73ff44fd3243e86900c63e5a74d708dad6517379"
+      },
+      "protected": false
+    }
+  ],
+  "pullRequests": [],
+  "releases": [],
+  "counts": {
+    "branches": 1,
+    "pullRequests": 0,
+    "releases": 0,
+    "commits": 113,
+    "issues": 2
+  },
+  "note": "This is a metadata/history archive, not a restorable Git object database or a settings/permissions clone."
+}
