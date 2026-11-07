@@ -169,7 +169,7 @@ T-491 remains FAIL/OPEN:
 - No tenant-aware payload/point-ID implementation is deployed.
 - Current shared points lack Business_ID; current raw Product_ID/Service_ID IDs can collide across tenants.
 - No cross-tenant Qdrant test collection or dual-tenant live read/write test has been run.
-- Installed Qdrant version and collection config have not yet been confirmed.
+- Live Qdrant was confirmed as 1.18.2; both existing collections are 3072/Cosine, green, but have empty payload schemas and no Business_ID index (read-only executions 4435 and 4442).
 
 No active workflow, Qdrant collection/point, Google Sheet cell, CRM record, or customer message was changed during this design work. Main `bale_crm 2` remains inactive. Final release gate remains T-499.
 
@@ -179,3 +179,44 @@ No active workflow, Qdrant collection/point, Google Sheet cell, CRM record, or c
 - Choose a multitenancy design: https://qdrant.tech/documentation/deploy-and-scale/multitenant-search/
 - Points and supported point IDs: https://qdrant.tech/documentation/manage-data/points/
 - Payload and payload indexes: https://qdrant.tech/documentation/manage-data/payload/
+
+
+## 8. Live environment and isolated projection candidate evidence — 2026-11-07
+
+Live Qdrant:
+- Version 1.18.2; existing products=20 points, services=50 points.
+- Both existing collections are green, 3072-dimensional Cosine, but both payload schemas remain empty.
+- No existing production payload indexes or points were changed.
+
+Candidate evidence:
+- Execution 4437: 12/12 PASS_CANDIDATE on two isolated synthetic tenant collections.
+- Execution 4438: 4/4 independent read-back checks; both Business_ID indexes are keyword with is_tenant=true, and both nested viscosity indexes are keyword.
+- Execution 4439: both temporary collections removed.
+- Execution 4440: 20/20 PASS_CANDIDATE for a source-shaped Product projection using all 20 read-only Product Sheet row values plus synthetic edge cases; actual Qdrant writes/searches occurred only in the temporary projection collection.
+- Execution 4441: temporary Product projection collection removed.
+- Execution 4442: post-cleanup GET-only read-back; original products/services point counts remained 20/50 and payload schemas remained empty.
+
+Candidate Product projection contract:
+- Trusted Business_ID is resolved separately from source/request data. The candidate used trusted A001 and ignored a request-body BIZ_B_TEST spoof.
+- Field rules are configured under the candidate-only `domain_configs.technical_specs.attributes.product[]`: `key`, `applicable_categories`, `explicit_source_fields`, `derived_source_fields`, `extractor_id`, `normalizer_id`, `strict_search`.
+- Explicit configured source values take priority over derived values in Name/Description.
+- If derived values disagree, classify `ambiguous`; if none exists in an applicable category, classify `unknown`; neither gets a queryable exact attribute.
+- Non-applicable categories receive `not_applicable`, not a fabricated grade.
+- Every projected point receives tenant-scoped UUIDv5 identity over `Business_ID + Domain + Source_Record_ID`.
+- Every exact query plan requires trusted Business_ID plus requested exact attribute and other structured filters; missing tenant and query/filter conflicts fail closed.
+
+Candidate proof does not mean production integration:
+- Current live `Business_Config_Master` does not yet define the candidate attribute extractor.
+- Active Product Indexer still uses raw Product_ID/Service_ID point IDs and does not insert Business_ID or product exact technical attributes.
+- Its Product ingestion webhook still lacks the tested trusted-tenant boundary.
+- Main execution 4412's Product Query Builder output omitted the requested Specification filter.
+- The actual Service exact search was previously candidate-tested (4430) and Service payload already has a Specification field, but tenant-safe production integration is still absent.
+
+## 9. Remaining work before T-491/T-492 can close
+
+1. Identify the trusted authenticated/business-scoped source for Product Indexer ingestion; do not accept Business_ID from a request body or model output.
+2. Build an isolated copy of the actual Product Indexer workflow graph and wire this projection into its real ingestion/search nodes, targeting a versioned temporary collection only.
+3. Add the same tenant context and normalized exact-attribute contract to Service ingestion/search while preserving explicit Service Specification.
+4. Test update/delete scope, duplicate upsert idempotency, simultaneous writes/version order and replay/reindex behavior.
+5. Integrate the actual Main Product/Service Query Builder outputs with deterministic exact-attribute normalization and run full isolated Main regression.
+6. Do not edit current `products`/`services`, the active Product Indexer or Main before the integrated candidate passes and rollback is planned.
