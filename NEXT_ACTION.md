@@ -1,3 +1,69 @@
+## Latest: Groq access restored for main role pool; full main path passed — 2026-11-07
+
+- The new VPN route allowed the actual main Groq credentials to answer. The synthetic six-role answer-core run 4410 passed 21/21. Main GPT-OSS-120B calls in 4409 also succeeded; 4409 stopped only because Product Lookup was inactive.
+- Separate dedicated `Customer State` credential used by the old fail-fast smoke harness returned provider message `Organization has been restricted` (4407). Do not confuse it with the main Customer State role, which uses `Groq account` and passed.
+- Main execution 4412 succeeded end-to-end on synthetic input after temporarily publishing three internal, read-only child workflows; unpublish calls succeeded afterward. Final active-flag readback was blocked by MCP UNAVAILABLE and remains pending.
+- T-492 remains FAIL: Product Search returns 5W40/10W40 distractors for 5W30; answer-stage filters them and Guard passes, but retrieval precision must still be fixed.
+- T-490 Sheets reads work, but latency varies; measure later.
+- Next: recover n8n MCP and verify Product Lookup, Service Lookup and CRM Lookup are inactive again; confirm main remains inactive. Then continue T-478/T-479 by identifying/designing the intended CRM inbound adapter and obtaining Docker runtime details. Keep the fixed finish line T-499.
+
+## VPN reroute recovery, Groq role verification and full-path synthetic run — 2026-11-07
+
+### Execution 4407 — dedicated Customer State key
+- Manual run of `TEMP - Groq Credential Smoke Test (inactive)`.
+- Dedicated credential label `Customer State`, model `openai/gpt-oss-20b`.
+- Network-style 403 changed to a different response: `Bad request - please check your parameters`; provider description: `Organization has been restricted. Please reach out to support if you believe this was in error.`
+- This establishes that this specific separate credential/org is restricted according to the provider response. It is not the `Groq account` credential used for the main Customer State role.
+- Harness stops after the first failed branch, so its other five dedicated credentials remain UNTESTED.
+
+### Execution 4409 — actual main workflow with child workflows inactive
+- Synthetic caller 4408 invoked main child execution 4409.
+- Customer_State and Business_Config_Master reads succeeded.
+- Main model credentials returned successful GPT-OSS-120B inference for:
+  - `Groq account` (validator and planner model nodes);
+  - `task generator`;
+  - `Groq CRM Dependency Check`;
+  - `qrok product api`.
+- Execution then stopped at `Call 'Product Lookup'` because the Product Lookup subworkflow was inactive and n8n returned `Workflow is not active and cannot be executed.`
+- This was a subworkflow lifecycle problem, not a Groq failure.
+
+### Execution 4410 — complete six-role answer-core check
+- Manual run of inactive `TEMP T-086 Answer System Integration (synthetic)`.
+- Entire isolated answer core completed successfully: 21/21 nodes passed, including six GPT-OSS-120B role nodes, Strategy, Writer and Response Guard.
+- The six actual main credential labels used in the candidate were:
+  - Customer State → `Groq account`;
+  - CRM Questions → `task generator`;
+  - Product Evidence → `qrok product api`;
+  - Service Evidence → `qrok service api`;
+  - Response Strategy → `Groq CRM Dependency Check`;
+  - Response Writer → `Groq Resolution Agent`.
+- This is the strongest current Groq role verification and supersedes the implication that Groq as a whole was still unavailable. The separate dedicated `Customer State` credential (execution 4407) is restricted, but it is not required by the current main model map.
+
+### Execution 4412 — complete actual main workflow with synthetic input
+- Manual-only caller execution 4411 invoked the actual inactive main workflow as integrated child 4412.
+- For this test only, three read-only child workflows were temporarily published so Execute Workflow nodes could call them:
+  - Product Lookup (`Sos2bwKzNFh1Bnoq`);
+  - Service Lookup (`gONgzHHGqdCHDDge`);
+  - CRM Lookup (`gYngKOS3UiiGj9l2`).
+- All three publish calls succeeded. After execution 4412 reported `success`, unpublish calls for all three workflows also returned `success`.
+- A final read-back of active flags was attempted but MCP again returned `UNAVAILABLE`; the unpublish tool calls succeeded, but final active-state read-back remains pending. Main was never published or activated.
+- Main path read Customer_State successfully (3.921s) and Business_Config_Master successfully (3.211s in this run's preceding comparison; exact 4412 node detail was not fully retrievable because the execution response was truncated, but the completed workflow result confirms both profile/context construction paths reached the answer stage).
+- Product lookup returned four source records: exact 5W30 products 1001 and 1006, plus 5W40 and 10W40 distractors 1005 and 1004. Product Evidence included 1001/1006 only, but flagged incomplete coverage (2/4 included) and conflicting price/inventory values.
+- Service lookup returned Service_ID 2001 (5W30, 30 minutes, available) and 2002 (10W40). Service Evidence selected the matching 5W30 record for the answer.
+- Synthetic CRM history returned no record for the artificial User_ID; the Response Strategy correctly left recent_purchase unresolved.
+- Response Writer created a partial answer (not a false complete answer); Response Guard passed with checks for nonempty answer, configured price currency, retrieval status and evidence IDs.
+- The full main synthetic execution completed with status `success`. No real message send or Sheets/CRM write or Qdrant upsert occurred.
+
+### Gate updates
+- T-493: PASS for the six actual main role credentials in the isolated answer core (21/21); main live path also confirmed multiple main GPT-OSS-120B calls. The separate dedicated `Customer State` credential is restricted and should not be used as a substitute for main `Groq account`.
+- T-490: Sheets connectivity/auth recovery confirmed; two key profile reads succeed, though latency can vary materially (3.2–3.9s in prior full-path test, 17.8s/8.8s in run 4406). Continue latency/quota telemetry later.
+- T-492: still FAIL at retrieval precision. The search returns 5W40/10W40 distractors for exact 5W30; answer-stage filtering suppresses them, but retrieval must be fixed before acceptance.
+- T-478/T-479: provider-specific live Bale CRM inbound gateway remains undiscovered; no active Production caller for `bale_crm 2` was found.
+- Main `bale_crm 2` remains inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- MCP final child-active-state read-back was unavailable after the successful unpublish calls; verify it at the next connector recovery before any further full-path test.
+- Test end remains T-499. No new test number added.
+
+
 ## Latest retest — Google Sheets restored, Groq still returning 403 — 2026-11-06
 
 - Execution 4402: dedicated `Customer State` credential / GPT-OSS-20B still returns 403 Forbidden with `Access denied. Please check your network settings.`.
