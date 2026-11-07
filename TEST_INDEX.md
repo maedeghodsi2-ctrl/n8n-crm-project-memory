@@ -2173,3 +2173,34 @@ Detailed report: `T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md`.
 - Execution 4421 supersedes the earlier 12-assertion revision 4420; do not add 12+16 as a cumulative total. Latest accepted candidate matrix is 16/16.
 - This remains a contract candidate only. T-492 remains FAIL until the exact-attribute normalizer and Product/Service retrieval logic are integrated into an isolated copy of the real paths and direct Qdrant regressions pass.
 
+
+
+## Actual Qdrant read-only Product candidate — Execution 4423 (2026-11-07)
+
+- Candidate workflow: `CRM T-492 Product Search + Exact Spec Filter — Read Only Candidate` (`IrzZTVpsncdMiv2t`), 5 nodes, manual-only, inactive/unpublished.
+- Execution 4422 first attempt failed only at Gemini embedding with a DNS resolution error. No Qdrant request was made in that attempt.
+- Execution 4423 retry completed SUCCESS across all five nodes:
+  - Prepare Exact Product Query: SUCCESS.
+  - Gemini embedding: SUCCESS, 3.629s, 3072-dimensional vector.
+  - Qdrant Search against the existing `products` collection: SUCCESS, 398ms; returned four points.
+  - Exact-spec post-filter: SUCCESS, 38ms.
+- Raw Qdrant rows:
+  - 1006 — 5W30, score 0.89480996;
+  - 1001 — 5W30, score 0.8931551;
+  - 1005 — 5W40, score 0.85168666;
+  - 1004 — 10W40, score 0.81815124.
+- Candidate output:
+  - exact_matches_found;
+  - exact IDs retained: 1006 and 1001;
+  - excluded 1005 as specification_mismatch (5W40);
+  - excluded 1004 as specification_mismatch (10W40).
+- The candidate used Gemini embedding + Qdrant `POST /collections/products/points/search` only. No index/upsert, Sheet read/write, CRM lookup/write, customer send, or Main workflow invocation occurred.
+- Candidate remains inactive/unpublished. The active Product Indexer and Main workflow were not changed.
+- T-492 interpretation:
+  - exact Product retrieval with post-filter: PASS_CANDIDATE on actual Qdrant data;
+  - Service exact Qdrant filter: PASS on 4418 when `Specification=5W30` is passed;
+  - Query Builder omission of Specification still requires deterministic normalization in an isolated Main/Lookup integration candidate;
+  - active Product Indexer still drops Product `filters.specification`, so T-492 is **not finally closed**.
+- A transient Gemini DNS error in 4422 recovered immediately in 4423; do not mark Groq/Gemini credentials invalid from that single error.
+- No test number added; final finish line remains T-499.
+
