@@ -1,3 +1,19 @@
+## Latest T-491/T-492 checkpoint — Product projection candidate 20/20 (2026-11-07)
+
+- Qdrant 1.18.2 verified. Live `products` remains 20 points and `services` 50 points; both original payload schemas are still empty (GET audit 4435 and post-cleanup 4442).
+- Combined synthetic tenant/exact Qdrant candidate 4437: 12/12 PASS_CANDIDATE; independent persisted-index readback 4438: 4/4 PASS; temporary collections deleted 4439.
+- Product source-shaped index projection candidate 4440: **20/20 PASS_CANDIDATE**. Used all 20 read-only audited Product source rows plus controlled synthetic cases. Verified A001 trusted tenant, UUIDv5 point IDs, explicit-vs-derived attribute priority, Persian/hyphen normalization, exact 5W30/5W40/10W40, no-match 0W20, unknown/ambiguous exclusion, same Product_ID across tenants, and full A001 scroll isolation.
+- Projection collection deleted 4441. Post-cleanup read-back 4442 confirms only original collections remain and counts are unchanged.
+- Candidate workflow backup files:
+  - `workflow-backups/2026-11-07/t491-t492-qdrant-candidates-and-cleanup.json` (4 workflows / 30 nodes).
+  - `workflow-backups/2026-11-07/t491-t492-product-projection-candidate-and-cleanup.json` (2 workflows / 18 nodes).
+- Detailed report: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
+- Test plan: `CONVERSATION_COORDINATOR_TEST_PLAN_T478_T499_2026-11-06.md`; combined schema contract: `T491_T492_QDRANT_TENANT_EXACT_ATTRIBUTE_CONTRACT_2026-11-07.md`.
+
+
+
+---
+
 ## T-461 final Writer-stage visibility policy compaction regression — 2026-11-03
 
 - Candidate grZVbshtRVbwmz89, CRM T-452–T-461 Response Gate + Patched Main Context/Guard — Synthetic No I/O; 15 nodes; version a058a1ce-b14f-4a5b-9ff7-5cfb0e813df9; inactive; default R01; Writer budget restored to 12,000.
