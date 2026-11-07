@@ -900,3 +900,41 @@ At the end of 4432, all eight relevant workflows were read individually; every o
 - All work was read-only with respect to business data: no Sheets writes, Qdrant upserts, indexing runs, CRM writes, customer message sends, or real inbound events.
 - Finish line remains T-499; no additional test numbers were introduced.
 
+
+
+---
+
+## Actual Product source-tab audit — executions 4433–4434 (2026-11-07)
+
+### Execution 4433 — Product schema audit
+- Inactive 3-node workflow: `CRM T-492 Product Sheet Schema Audit — Read Only` (`4IuVHs0qIaiL3C0U`).
+- Reused the existing `Google Sheets account` OAuth credential, workbook `Bale_CRM_Test`, tab `product`.
+- Read succeeded in 2.281s; no write operation.
+- Tab has 20 rows (n8n includes `row_number`) and exactly these business-data columns:
+  `Product_ID, Name, Category, Price, Inventory, Brand, Car, Description`.
+- No explicit `Specification`, `Grade`, `Viscosity`, or technical-spec field exists in the current source sheet.
+
+### Execution 4434 — full 20-row technical-grade classification
+- Read succeeded in 1.849s, 20 rows, then deterministic extraction ran over every product Name and Description.
+- Grade distribution:
+  - 5W30: 3 products.
+  - 10W40: 5 products.
+  - 5W40: 1 product.
+  - No viscosity grade found: 11 products.
+- The 9 viscosity-grade records are the oil-motor products; the other 11 records are filters, batteries and brake pads where viscosity grade is not applicable.
+- Each of the 9 oil products has exactly one normalized grade found in Name and/or Description; no conflicting-grade oil row was seen in this dataset.
+- No price/inventory/customer PII was included in the audit output. Read-only only.
+
+### Data-model conclusion for T-492
+- Adding `filters.specification` alone cannot work for Product because the source sheet has no structured Specification column and the active Product Indexer ingestion payload does not currently create a structured exact-spec field.
+- For this current dataset, a deterministic index-time derived attribute can be safely populated from Name/Description:
+  `technical_attributes.viscosity_grade = 5W30 | 5W40 | 10W40`.
+- This should be generic/configurable, not a hard-coded oil-only field for every business: Business_Config_Master should define the attribute key, applicable product categories, source fields, extraction/normalization rule, and fail-closed behavior. For domains with a real source column, explicit source value should take precedence over derived text.
+- Recommended Qdrant payload projection for candidate work:
+  - preserve source fields and values unchanged;
+  - add normalized exact attributes and provenance (which source fields supported extraction);
+  - represent `unknown` and `ambiguous` separately; neither qualifies as an exact match;
+  - add Business_ID tenant boundary as required by separate T-491 fix.
+- Avoid adding a new Product sheet column or performing a reindex until the combined T-491 tenant-safe identity/payload contract is agreed and tested in an isolated candidate.
+- Product source schema audit candidate remains inactive; no source cells or Qdrant points changed.
+
