@@ -93,3 +93,27 @@ Observed:
 ## Status
 
 T-492 remains FAIL pending isolated candidate implementation and regression. Direct service exact filter: PASS (4418). Product exact filter: FAIL (4419). No production code was modified.
+
+
+---
+
+## Isolated exact-specification contract candidate — Execution 4420 (2026-11-07)
+
+- Candidate workflow: `CRM T-492 Exact Specification Contract — Synthetic No I/O` (`EfGsj16PbKy3dTPX`), 2 nodes, manual-only, inactive/unpublished.
+- Execution 4420 completed SUCCESS in 147 ms with **12/12 assertions PASS_CANDIDATE**.
+- Covered:
+  1. plain 5W30 normalization;
+  2. hyphenated 5W-30 normalization;
+  3. Persian-digit ۵W۳۰ normalization;
+  4. extraction of one requested exact grade;
+  5. detection of explicit multi-grade comparison;
+  6. exact Product results 1001 and 1006 only;
+  7. exclusion of wrong grades 1005 (5W40) and 1004 (10W40);
+  8. fail-closed behavior for missing specification (1099) and conflicting specification (1098);
+  9. exact Service result 2001 only;
+  10. no silent fallback when exact 0W20 has no matching result;
+  11. semantic retrieval unchanged when the request has no exact specification;
+  12. explicit comparison retains only the two requested grades.
+- No Google Sheets, HTTP, Gemini, Qdrant, database, sender or customer data operations occur in this candidate.
+- This is a deterministic in-memory contract pass only. It does **not** yet fix or prove the active Product Indexer/main workflow. T-492 remains FAIL until the exact-attribute logic is integrated into isolated Product/Service query and retrieval candidate paths, reindexed where needed, and the direct Qdrant regressions pass.
+- Candidate remains inactive; Main and all three shared lookup child workflows remain inactive.
