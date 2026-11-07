@@ -1,3 +1,12 @@
+## Latest verified — Groq main pool restored; main synthetic response full path passed (2026-11-07)
+
+- After VPN route change, Groq errors evolved from network/403 to a provider organization restriction only on a separate dedicated credential named `Customer State` (execution 4407). This credential is not used by current main; main uses `Groq account` for Customer State role.
+- Main actual credential path and full six-role answer core were successful: 4409 confirms multiple main GPT-OSS-120B calls; T-086 synthetic execution 4410 passed 21/21 with all six main credentials, Strategy, Writer and Guard.
+- Actual main synthetic caller run 4412 completed successfully with status success after temporary activation of read-only Product Lookup, Service Lookup and CRM Lookup subworkflows. Each unpublish call subsequently returned success; final read-back is pending due MCP UNAVAILABLE.
+- Main remained inactive/unpublished, 70 nodes, version 1d12204a-7cb0-4a86-8ef3-930f0eda24bc. No sends, business-data writes or Qdrant upserts.
+- T-492 remains FAIL: exact 5W30 query retrieves 5W40/10W40 distractors, although answer stage selects only exact 5W30 items and Guard passes. T-490 read authentication works with variable latency. T-478/T-479 live CRM inbound adapter and Docker runtime details remain incomplete.
+- Detailed run log: LIVE_CONNECTOR_GROQ_INGRESS_PROBE_2026-11-06.md. Test finish line remains T-499.
+
 ## Latest retest — Google Sheets restored, Groq still returning 403 — 2026-11-06
 
 - Execution 4402: dedicated `Customer State` GPT-OSS-20B credential still returned 403 / network-settings denial.
