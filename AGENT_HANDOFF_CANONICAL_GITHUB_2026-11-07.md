@@ -21,12 +21,18 @@ Use only:
 3. `CURRENT_STATE.md`, `TEST_INDEX.md`, and `NEXT_ACTION.md` — live project checkpoint, test position and next action.
 4. `GITHUB_ACCOUNT_MIGRATION.md` and `ACCOUNT_BACKUP_MANIFEST_2026-11-07.md` — account migration and backup coverage.
 
+## Archived source-account metadata
+- Source GitHub repo: private `emh7snew-boop/8n-parallel-workflow-project`; one branch (`main`), 113 commit metadata records, two open Issues (Issue #2 has two comments), zero PRs, zero releases.
+- Exported records live under `archive/emh7snew/8n-parallel-workflow-project/git-history/`.
+- The old repository README now contains a final redirect banner to this canonical repository; do not write to the old account again.
+
 ## Backup pointers
 - Phase 1 current live bundle: `workflow-backups/2026-11-07/phase-1-workflows-live-complete.json` (9 workflows / 116 nodes).
 - Phase 4 current live bundles: `workflow-backups/2026-11-07/phase-4-core-workflows-live.json`, `phase-4-support-workflows-live-part-1.json`, and `phase-4-support-workflows-live-part-2.json` (22 workflows / 653 nodes).
 - All 8 n8n Data Table schemas and row counts: `account-backups/2026-11-07/data-tables/data-table-schema-and-row-manifest.json`.
 - Complete exported Data Table rows: `account-backups/2026-11-07/data-tables/workflow-backups-rows-01.json` through `workflow-backups-rows-08.json` (704/704 rows).
 - Credential metadata only: `account-backups/2026-11-07/credentials/credential-metadata-inventory.json`. Secret values are intentionally absent.
+- GitHub source history metadata and Issue text/comments: `archive/emh7snew/8n-parallel-workflow-project/git-history/`.
 
 ## Preserve runtime safety
 - These are snapshots, not instructions to import, replace, publish or activate workflows.
