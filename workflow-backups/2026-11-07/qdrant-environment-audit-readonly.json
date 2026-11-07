@@ -1,0 +1,197 @@
+{
+  "backupDate": "2026-11-07",
+  "backupType": "manual-only-read-only-diagnostic-workflow",
+  "workflow": {
+    "id": "mO18aOaWZ8pNAcji",
+    "name": "CRM T-491/T-492 Qdrant Environment Audit — Read Only",
+    "active": false,
+    "isArchived": false,
+    "versionId": "0dabfb32-d857-4745-b143-44738f4d3b7a",
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 6,
+    "createdAt": "2026-11-07T22:07:33.606Z",
+    "updatedAt": "2026-11-07T22:07:33.606Z",
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "parentFolderId": null,
+    "description": "Manual-only GET audit of Qdrant version, collections, vector dimensions and payload indexes. No writes or indexing.",
+    "scopes": [
+      "execution:delete",
+      "execution:list",
+      "execution:read",
+      "execution:reveal",
+      "workflow:create",
+      "workflow:delete",
+      "workflow:disableRedaction",
+      "workflow:enableRedaction",
+      "workflow:execute",
+      "workflow:execute-chat",
+      "workflow:export",
+      "workflow:import",
+      "workflow:list",
+      "workflow:move",
+      "workflow:publish",
+      "workflow:read",
+      "workflow:share",
+      "workflow:unpublish",
+      "workflow:unshare",
+      "workflow:update"
+    ],
+    "canExecute": true,
+    "connections": {
+      "Run Read-Only Qdrant Environment Audit": {
+        "main": [
+          [
+            {
+              "node": "GET Qdrant Root Version",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "GET Qdrant Root Version": {
+        "main": [
+          [
+            {
+              "node": "GET Qdrant Collection List",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "GET Qdrant Collection List": {
+        "main": [
+          [
+            {
+              "node": "GET Products Collection Config",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "GET Products Collection Config": {
+        "main": [
+          [
+            {
+              "node": "GET Services Collection Config",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "GET Services Collection Config": {
+        "main": [
+          [
+            {
+              "node": "Summarize Qdrant Read-Only Audit",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "id": "d37efba8-25ae-47ea-9948-d3c433681f1f",
+        "name": "Run Read-Only Qdrant Environment Audit",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "e2597b35-d212-4d98-9454-a540bdcd2cc7",
+        "name": "GET Qdrant Root Version",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          224,
+          0
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "http://host.docker.internal:6333/",
+          "options": {}
+        }
+      },
+      {
+        "id": "19d68744-a3c2-458a-b693-0a5adf80a3e8",
+        "name": "GET Qdrant Collection List",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          448,
+          0
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "http://host.docker.internal:6333/collections",
+          "options": {}
+        }
+      },
+      {
+        "id": "e9c9dbe2-de49-4158-b368-82d8960574b1",
+        "name": "GET Products Collection Config",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          672,
+          0
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "http://host.docker.internal:6333/collections/products",
+          "options": {}
+        }
+      },
+      {
+        "id": "f5c66e84-09af-410e-b240-628d14da5432",
+        "name": "GET Services Collection Config",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          896,
+          0
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "http://host.docker.internal:6333/collections/services",
+          "options": {}
+        }
+      },
+      {
+        "id": "ce14c1c7-68e7-41b2-9ddf-a897b7981c58",
+        "name": "Summarize Qdrant Read-Only Audit",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1120,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "\nconst version = $(\"GET Qdrant Root Version\").first()?.json ?? {};\nconst list = $(\"GET Qdrant Collection List\").first()?.json ?? {};\nconst products = $(\"GET Products Collection Config\").first()?.json ?? {};\nconst services = $(\"GET Services Collection Config\").first()?.json ?? {};\n\nfunction collectionSummary(response) {\n  const result = response.result ?? response;\n  const config = result.config ?? {};\n  const params = config.params ?? {};\n  const vectors = params.vectors ?? null;\n  let vectorConfig = null;\n  if (vectors && typeof vectors === \"object\" && !Array.isArray(vectors)) {\n    if (vectors.size !== undefined) {\n      vectorConfig = { size: vectors.size, distance: vectors.distance ?? null };\n    } else {\n      vectorConfig = Object.fromEntries(\n        Object.entries(vectors).map(([name, value]) => [\n          name,\n          { size: value?.size ?? null, distance: value?.distance ?? null }\n        ])\n      );\n    }\n  }\n  const payloadSchema = result.payload_schema ?? {};\n  return {\n    status: result.status ?? response.status ?? null,\n    points_count: result.points_count ?? null,\n    indexed_vectors_count: result.indexed_vectors_count ?? null,\n    segments_count: result.segments_count ?? null,\n    vector_config: vectorConfig,\n    on_disk_payload: params.on_disk_payload ?? null,\n    replication_factor: params.replication_factor ?? null,\n    shard_number: params.shard_number ?? null,\n    payload_schema: payloadSchema,\n    payload_index_fields: Object.keys(payloadSchema),\n    has_Business_ID_index: Object.prototype.hasOwnProperty.call(payloadSchema, \"Business_ID\"),\n    optimizer_status: result.optimizer_status ?? null\n  };\n}\n\nconst collections = list.result?.collections ?? [];\nreturn [{\n  json: {\n    test: \"T-491/T-492 Qdrant Environment Read-Only Audit\",\n    read_only: true,\n    no_write: true,\n    qdrant_root: {\n      title: version.title ?? null,\n      version: version.version ?? null,\n      commit: version.commit ?? null\n    },\n    collection_names: collections.map(item => item.name).sort(),\n    products: collectionSummary(products),\n    services: collectionSummary(services),\n    tenant_index_present_in_both:\n      Object.prototype.hasOwnProperty.call(products.result?.payload_schema ?? {}, \"Business_ID\") &&\n      Object.prototype.hasOwnProperty.call(services.result?.payload_schema ?? {}, \"Business_ID\")\n  }\n}];\n"
+        }
+      }
+    ],
+    "nodeGroups": [],
+    "activeVersion": null,
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    }
+  },
+  "triggerInfo": "This workflow has the following trigger(s):\n"
+}
