@@ -1,3 +1,32 @@
+## T-492 candidate contract PASS_CANDIDATE; integration remains next — 2026-11-07
+
+- Isolated code-only workflow `EfGsj16PbKy3dTPX` executed as 4420: 12/12 assertions PASS_CANDIDATE. It remains inactive and has only Manual Trigger + Code node; no external I/O.
+- The contract covers normalized grades, Persian digits, hyphen variants, exact product/service filtering, mismatch/unknown/conflict fail-closed, no exact fallback, no-spec semantic behavior and explicit multi-grade comparison.
+- Next step is to integrate this tested contract into an isolated Product/Service query+retrieval candidate. Service backend already supports exact Specification filters; make the query builder/normalizer supply them. Product backend requires structured configurable metadata (source field or controlled Name/Description extraction) plus Qdrant exact filter and deterministic post-filter; plan reindex before accepting.
+- Do not patch active Product Indexer or Main yet. T-492 remains FAIL until direct search integration and end-to-end regression pass. T-491 tenant isolation remains separate.
+- Full Main synthetic path 4412 passed and shared read-only subworkflows are confirmed inactive; Main remains inactive. Final test remains T-499.
+
+## Isolated exact-specification contract candidate — Execution 4420 (2026-11-07)
+
+- Candidate workflow: `CRM T-492 Exact Specification Contract — Synthetic No I/O` (`EfGsj16PbKy3dTPX`), 2 nodes, manual-only, inactive/unpublished.
+- Execution 4420 completed SUCCESS in 147 ms with **12/12 assertions PASS_CANDIDATE**.
+- Covered:
+  1. plain 5W30 normalization;
+  2. hyphenated 5W-30 normalization;
+  3. Persian-digit ۵W۳۰ normalization;
+  4. extraction of one requested exact grade;
+  5. detection of explicit multi-grade comparison;
+  6. exact Product results 1001 and 1006 only;
+  7. exclusion of wrong grades 1005 (5W40) and 1004 (10W40);
+  8. fail-closed behavior for missing specification (1099) and conflicting specification (1098);
+  9. exact Service result 2001 only;
+  10. no silent fallback when exact 0W20 has no matching result;
+  11. semantic retrieval unchanged when the request has no exact specification;
+  12. explicit comparison retains only the two requested grades.
+- No Google Sheets, HTTP, Gemini, Qdrant, database, sender or customer data operations occur in this candidate.
+- This is a deterministic in-memory contract pass only. It does **not** yet fix or prove the active Product Indexer/main workflow. T-492 remains FAIL until the exact-attribute logic is integrated into isolated Product/Service query and retrieval candidate paths, reindexed where needed, and the direct Qdrant regressions pass.
+- Candidate remains inactive; Main and all three shared lookup child workflows remain inactive.
+
 ## Current next action — implement isolated T-492 exact-attribute candidate (2026-11-07)
 
 - Root cause is now demonstrated by direct read-only executions 4418/4419. Service Search exact specification filter works when supplied; Product Search drops the same filter and returns wrong grades.
