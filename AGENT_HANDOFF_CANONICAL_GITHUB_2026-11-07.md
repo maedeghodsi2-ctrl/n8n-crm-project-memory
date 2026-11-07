@@ -22,7 +22,7 @@ Use only:
 4. `GITHUB_ACCOUNT_MIGRATION.md` and `ACCOUNT_BACKUP_MANIFEST_2026-11-07.md` — account migration and backup coverage.
 
 ## Archived source-account metadata
-- Source GitHub repo: private `emh7snew-boop/8n-parallel-workflow-project`; one branch (`main`), 113 commit metadata records, two open Issues (Issue #2 has two comments), zero PRs, zero releases.
+- Source GitHub repo: private `emh7snew-boop/8n-parallel-workflow-project`; one branch (`main`), 114 commit metadata records, two open Issues (Issue #2 has two comments), zero PRs, zero releases.
 - Exported records live under `archive/emh7snew/8n-parallel-workflow-project/git-history/`.
 - The old repository README now contains a final redirect banner to this canonical repository; do not write to the old account again.
 
