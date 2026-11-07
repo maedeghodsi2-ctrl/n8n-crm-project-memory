@@ -1,3 +1,12 @@
+## T-492 Product Query Builder omission repaired in isolated candidate — actual Qdrant PASS (2026-11-07)
+
+- Candidate workflow `IrzZTVpsncdMiv2t` remains inactive/manual/read-only.
+- It emulated the actual Product Query Builder output from Main execution 4412, deterministically recovered missing `Specification=5W30` from the query, called Gemini embedding successfully, searched actual Qdrant and post-filtered.
+- Execution 4425: all 5 nodes SUCCESS; Qdrant returned 1001/1006 exact 5W30 plus 1005/1004 wrong-grade candidates; post-filter retained only 1001 and 1006, explicitly excluding 5W40 and 10W40.
+- Execution 4424 was a transient Gemini DNS failure; retry 4425 passed. No writes or active workflow changes.
+- Next is the equivalent Service Query Builder → exact Qdrant Specification path against actual service collection. T-492 remains open until both domain paths and the main integrated candidate pass.
+- Main and all three child lookup workflows remain inactive. Detailed report: T492_PRODUCT_SERVICE_SPEC_FILTER_ROOT_CAUSE_2026-11-07.md.
+
 ## Latest T-492 actual Qdrant Product candidate — PASS_CANDIDATE (2026-11-07)
 
 - Candidate `IrzZTVpsncdMiv2t` remains inactive/unpublished; 5 nodes, manual-only, read-only.
