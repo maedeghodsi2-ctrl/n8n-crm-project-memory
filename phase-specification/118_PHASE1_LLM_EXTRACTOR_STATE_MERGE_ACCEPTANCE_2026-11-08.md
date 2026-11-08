@@ -1,5 +1,9 @@
 # Phase 1 — Persian Essential Extractor, State Merge and Recovery Candidate — 2026-11-08
 
+ 
+> **Current acceptance authority:** the owner requires all necessary Phase 1 tests to be registered before further test runs. The finite scope is frozen at **45 scenarios across seven suites (A–G)** in [Spec 119 — Finite Test Closure Register](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md). Execute only those tests; use the pass/fail/block/anti-retest rules in Spec 119. The older E-01…E-07 list below is historical grouping only and must not expand the register.
+
+
 ## Owner-directed scope
 
 This checkpoint supersedes older next-action wording for this continuation: **finish Phase 1 only**. Keep Phase 2 and Phase 4 out of scope. The Response Builder T-500 deterministic scope remains frozen; do not reopen its test matrix.
