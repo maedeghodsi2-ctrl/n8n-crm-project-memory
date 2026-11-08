@@ -1,0 +1,160 @@
+# Phase 1 — Finite Test Closure Register — 2026-11-08
+
+## Owner objective and scope lock
+
+The owner's current instruction is explicit: **register every test that is genuinely required to finish Phase 1 first; then make only those registered tests green.** Do not create an open-ended test backlog.
+
+- Scope: Phase 1 essential customer-state extraction, validation, merge, durable event/state persistence, trusted identity, and post-Guard CRM lifecycle update.
+- Excluded: Phase 2, Phase 4, new Knowledge Builder/indexing work, re-opening Response Builder T-500, broad performance/load benchmarking, and unrelated credential investigations.
+- Main workflow `bale_crm 2` stays unchanged, inactive and unpublished until the final owner-approved release gate.
+- Synthetic test workflows stay inactive/unpublished. No real Bale send/receive, no customer data, and no operational Sheet/CRM/Qdrant mutation during synthetic acceptance.
+- Test IDs and total are frozen here: **45 finite acceptance scenarios in seven suites**. The listed matrix subrows are fixed inputs, not permission to expand into exhaustive permutations.
+
+This register is the authoritative test scope. It supersedes generic phrases such as “test thoroughly” and the older E-01…E-07 outline in Spec 118. Spec 118 remains the evidence and technical-design checkpoint.
+
+## Counting, status and closure rules
+
+A scenario is green only when its named assertions pass and the result is read back from the execution or target store. A model response that merely looks plausible is not a pass.
+
+Allowed statuses:
+- `PASS`: all registered assertions passed with evidence.
+- `FAIL`: the scenario ran and an assertion failed.
+- `BLOCKED`: a named prerequisite is unavailable or an owner decision is missing.
+- `NOT RUN`: not yet executed.
+
+A blocked scenario is not counted as green and cannot be silently waived. Phase 1 closes only when all mandatory scenarios A01–G03 are PASS and the final safety state is verified. If an external dependency cannot be provided, stop at the exact blocker and report Phase 1 as incomplete; do not invent substitute tests.
+
+### Anti-infinite-test policy
+
+1. Run each registered scenario once for its baseline.
+2. For a failure, fix the specific defect; run the failing scenario, then one regression run of its affected suite. Do not rerun unrelated suites.
+3. Once a suite is green, freeze it. Reopen only if a later code/schema change touches one of its declared dependencies.
+4. Do not rerun the 82-case deterministic harness just because the separate Persian integration node is rebased. Run the 16 focused integration checks in Suite A. Rerun all 82 only if the deterministic harness helper itself changes.
+5. Do not add edge cases discovered during exploratory testing unless they reveal a distinct contract violation not covered by these 45 scenarios. If that happens, record the reason and obtain owner agreement before expanding the frozen count.
+6. Do not run repeated credential smoke tests, random prompt variations, unbounded load tests, or broad regression sweeps as part of Phase 1 closure.
+
+## Frozen acceptance register — 45 scenarios
+
+### Suite A — Essential extractor / validator / merge / recovery (16 scenarios)
+
+| ID | Scenario | Required green result |
+|---|---|---|
+| A01 | P01 vehicle fact | Correct fact delta; no unsupported inference; one state commit and one inbound event. |
+| A02 | P02 customer-reported purchase with delivery issue | Purchase remains customer-reported; delivery issue is represented separately as open case/need; no verified-purchase claim. |
+| A03 | P03 complaint | Complaint/case captured with correct lifecycle status; unrelated state preserved. |
+| A04 | P04 communication preferences | Explicit tone/length preferences stored in their intended fields only. |
+| A05 | P05 multi-part request + missing shipping information | Each request part retained; only the required shipping-address question remains open. |
+| A06 | P06 praise | Feedback event captured; no invented issue or purchase. |
+| A07 | P07 correction/supersession | Corrected fact supersedes the older value with provenance; unrelated facts remain. |
+| A08 | P08 ambiguous product choice | Selection remains unresolved under the canonical `product_selection` question; no product guessed. |
+| A09 | P09 NO_CHANGE | Empty/null optional delta is a no-op for durable facts/preferences/needs; event handling remains valid. |
+| A10 | P10 authoritative order evidence | Only an allowlisted authoritative order source can produce `source_verified`; verified purchase fields match the source record. |
+| A11 | Invalid envelope / unknown root or field | Strict validator rejects unknown or malformed content; no Customer_State merge. |
+| A12 | REVIEW_REQUIRED | Event and diagnostic evidence are retained; Customer_State projection is not merged. |
+| A13 | State-version conflict capture | Original event, extraction delta, provenance and diagnostics are persisted before conflict resolution; current projection is not overwritten. |
+| A14 | Fresh-version replay | Pending delta replays against a freshly read expected State_Version, preserves a concurrent unrelated update and advances the state exactly once. |
+| A15 | Second replay | Replaying the same committed inbound/event returns `duplicate_noop`; no second event or state increment. |
+| A16 | Source-authority negative/positive pair | Customer-message or non-authoritative source is rejected for `source_verified`; matching allowlisted authoritative order source is accepted. |
+
+**Run rule:** first read execution 4600 (P01–P10) before starting another model run. If it is complete, inspect all ten cases. Then rebase the Persian integration validator/merge helper to the deterministic harness version that contains `applyPendingDelta`, and execute the 16 registered checks once. Do not duplicate execution 4600 while its result is unknown/running.
+
+### Suite B — Trusted identity and tenant/conversation scope (5 scenarios)
+
+| ID | Scenario | Required green result |
+|---|---|---|
+| B01 | Complete trusted ingress envelope | Runtime supplies Business_ID, Channel, Channel_Account_ID, Platform_User_ID, Conversation_ID, Inbound_Message_ID and expected State_Version; all are validated before lookup or model use. |
+| B02 | Missing, malformed or caller-forged identity fields | Missing required values fail closed; caller text/body cannot override server-trusted Business_ID or Customer_ID. |
+| B03 | Same platform user across two tenant/channel accounts | Resolutions are isolated; no state/event from one tenant or account is returned or modified by the other. |
+| B04 | Same platform user in separate conversations | Customer identity remains stable where appropriate, while Conversation_ID scopes conversation/event state correctly. |
+| B05 | Inbound idempotency scope | Same inbound ID in the same canonical scope is a duplicate; identical platform IDs in different tenant/account scopes do not collide. |
+
+**Dependency:** a documented trusted ingress source and approved canonical Customer_ID/Identity_Map binding. An LLM-generated identity or a user-supplied Business_ID is never acceptable.
+
+### Suite C — Physical schema and write-map contract (4 scenarios)
+
+| ID | Scenario | Required green result |
+|---|---|---|
+| C01 | Duplicate-column precedence matrix | Explicitly resolve and test all nine duplicate pairs: Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, AC/AX, E/BF. Conflicting values, blank values and precedence are deterministic; no silent last-column wins. |
+| C02 | Consent/opt-out semantics | Owner-approved meaning for BD and BE is documented and the fixed four-state combination matrix has deterministic, privacy-safe results. Unknown combinations fail closed. |
+| C03 | Positional round-trip map | Synthetic copies round-trip the exact 58 Customer_State and 49 CRM_Final positions without shifting, dropping, rewriting unrelated fields or changing protected/live ranges. |
+| C04 | Event append compatibility | A canonical event append contract is defined and tested independently; the legacy 49-column CRM_Final hybrid is not treated as a canonical Conversation_Log or silently repurposed. |
+
+**Dependency:** approved canonical field-to-column map and explicit consent semantics. Existing Spec 83 positional inventory and T-427 synthetic adapter evidence are inputs, not substitutes for resolving the duplicate semantics.
+
+### Suite D — Durable persistence, atomicity and concurrency (7 scenarios)
+
+| ID | Scenario | Required green result |
+|---|---|---|
+| D01 | Two simultaneous messages for one customer | No lost update; one conditional version commit wins and the other is safely conflicted/replayed; both distinct events and deltas are preserved exactly once. |
+| D02 | Concurrent cross-customer / cross-tenant messages | Strict isolation, even when user or inbound identifiers overlap. |
+| D03 | Exact duplicate inbound delivery | Unique idempotency key yields one event and one state effect. |
+| D04 | Same idempotency key, different payload | Hard conflict/review; never silently treat changed content as the original event. |
+| D05 | Failure between event and state writes | Transaction rollback or durable recovery leaves no half-committed state/event; replay completes exactly once. |
+| D06 | Commit succeeds but acknowledgement times out | Retry/read-back recognizes the committed result and creates no duplicate event or version increment. |
+| D07 | Persisted read-back and integrity | State_Version, event ID, idempotency key, source/provenance and delta match the committed state; unrelated fields remain intact. |
+
+**Architecture gate:** use one transaction-capable application store with unique idempotency constraint and conditional State_Version update. A queue is an alternative only if its single-writer, claim, retry and crash-recovery semantics are explicitly designed and proven; do not test both architectures. A version column or Google Sheets/Data Tables upsert alone is not accepted as an atomic lock.
+
+### Suite E — Guard and provider-acceptance lifecycle (6 scenarios)
+
+Use a deterministic provider stub in all tests; no real message is sent.
+
+| ID | Scenario | Required green result |
+|---|---|---|
+| E01 | Guard rejects response | Sender is not called; no Last_Response_At or Recent_Turns accepted-response update. |
+| E02 | Guard approves, provider rejects | Rejection is recorded; response is not marked accepted and accepted-response timestamps do not advance. |
+| E03 | Provider accepts | Provider message ID, trusted accepted timestamp and source reference are persisted once; accepted-response lifecycle advances exactly once. |
+| E04 | Provider result is timeout/unknown | No blind resend; outcome is resolved through provider idempotency/status lookup or explicit review. |
+| E05 | Delivery/read receipt arrives | Delivery and read states are stored separately from provider acceptance; neither is inferred from the other. |
+| E06 | CRM persistence retry after provider acceptance | Retry commits missing CRM state without invoking the sender again. |
+
+### Suite F — Narrow integration candidate and static safety (4 scenarios)
+
+| ID | Scenario | Required green result |
+|---|---|---|
+| F01 | Inactive integration candidate | Trusted identity → extraction → validation → merge/event → final Guard path is connected in a separate candidate; the main workflow remains untouched. |
+| F02 | Success and failure branch wiring | Every fail/review/conflict/timeout branch is explicit; no fail-open route can reach a sender or falsely mark a response accepted. |
+| F03 | Main workflow baseline diff | Exact pre-change version, node count, node definitions, connections and credentials of main `bale_crm 2` remain unchanged. |
+| F04 | Candidate isolation audit | Test candidates remain inactive/unpublished; no accidental production webhook, live sender or unrelated external I/O is reachable from synthetic fixtures. |
+
+### Suite G — Owner-approved controlled persistence check and final release gate (3 scenarios)
+
+These are run only against an isolated test target and synthetic identity after the store, identity and mapping gates are green. They do not authorize real Bale sending.
+
+| ID | Scenario | Required green result |
+|---|---|---|
+| G01 | Synthetic write | One approved synthetic identity writes one state/event through the candidate persistence adapter; no real customer row is touched. |
+| G02 | Read-back and retry | Exact stored values are read back; duplicate retry is a no-op; State_Version and event count are correct. |
+| G03 | Rollback and final safety | Synthetic records are rolled back/removed and verified absent; main remains inactive/unpublished and real sending remains disabled. |
+
+## Existing evidence versus work still required
+
+Already evidenced (do not repeat without a dependency change):
+- Deterministic no-I/O harness, workflow `bYak3Vn29dUg1oUA`, execution 4602: 82/82 cases and 206/206 assertions PASS_CANDIDATE. It covers the current envelope/merge/provenance/review/replay implementation in memory.
+- Persian LLM→strict validator→merge, workflow `z2N88ZLolDp9z5N9`, execution 4595: 8/8 cases PASS on P01–P08.
+- Source-authority positive/negative controls in deterministic candidate execution 4594.
+- Existing positional adapter T-427: 10/10 synthetic cases, 31/31 assertions; it does not resolve duplicate columns or consent meanings.
+- Existing main graph inspection: Response Guard is disconnected; identity lookup is not canonical tenant-scoped; no tested sender/post-Guard persistence path exists.
+
+Still pending:
+- Read-back of execution 4600; last observed RUNNING before n8n MCP connection failure.
+- Suite A final 16 focused checks after helper rebase.
+- All B–G suites, subject to their named dependencies and owner approvals.
+- A transaction-capable persistence credential/store is not currently confirmed in the n8n credential inventory.
+- Canonical identity mapping, duplicate-column precedence, consent semantics and event append contract are not approved.
+- No controlled live persistence write or provider send has been authorized or run.
+
+## Execution order — no scope expansion
+
+1. **A:** read 4600; rebase current integration helper; complete the fixed 16 checks.
+2. **B + C:** settle trusted identity and physical schema contract, then run exactly five identity and four schema scenarios.
+3. **D:** select/configure one transaction-capable persistence architecture, then run exactly seven tests.
+4. **E:** build only the provider-stub lifecycle and run exactly six tests.
+5. **F:** connect the narrow inactive candidate, then run exactly four integration/safety tests.
+6. **G:** after owner approval, run exactly three isolated synthetic persistence/release checks.
+
+Do not start a later suite while its prerequisite contract is unresolved. Do not implement a live Sheets adapter merely to bypass the missing transaction guarantee.
+
+## Completion definition
+
+Phase 1 is complete only when all 45 scenarios are PASS, the final integration candidate is inactive/unpublished, the main `bale_crm 2` baseline is unchanged, and no real message/send/operational customer-data write has occurred during this test program. If the owner later authorizes a separate production send/release, that is a distinct release decision and not part of these 45 tests.
