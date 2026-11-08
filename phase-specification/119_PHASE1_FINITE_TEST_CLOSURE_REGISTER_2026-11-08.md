@@ -3,7 +3,7 @@
 
 ### PostgreSQL infrastructure update — 2026-11-08
 
-The earlier missing-transaction-store infrastructure blocker has advanced: Docker PostgreSQL 17.11 is healthy, n8n can reach it over the shared Docker network, and the saved `CRM PostgreSQL - Local` credential completed a read-only SELECT (isolated workflow `aZzUXoe9lBZk77sQ`, execution 4664 SUCCESS). No application schema/tables/functions or rows exist yet. D01/D06/D07 remain BLOCKED pending application DDL/functions, a least-privilege runtime role, and explicit synthetic persistence authorization. The 45-scenario count and statuses do not change.
+The earlier missing-transaction-store infrastructure blocker has advanced: Docker PostgreSQL 17.11 is healthy, n8n can reach it over the shared Docker network, and the saved `CRM PostgreSQL - Local` credential completed a read-only SELECT (isolated workflow `aZzUXoe9lBZk77sQ`, execution 4664 SUCCESS). No application schema/tables/functions or rows exist yet. The coordinator contract must be complemented by a separate customer-state projection and event/delta journal; conversation `row_version` is not CRM `State_Version`. D01/D06/D07 remain BLOCKED pending approved identity/physical contracts, application DDL/functions, a least-privilege runtime role, and explicit synthetic persistence authorization. See [persistence boundary alignment](../PHASE1_POSTGRES_PERSISTENCE_BOUNDARY_ALIGNMENT_2026-11-08.md). The 45-scenario count and statuses do not change.
 
 
 ## Owner objective and scope lock
