@@ -122,3 +122,26 @@ After provider success:
 5. Run a final read-only audit; keep workflow inactive until explicit release approval.
 
 No new global T-number has been allocated here because the repository's existing T-491/T-492/T-499 sequence is a separate ongoing acceptance track; the Phase 4 executions above are recorded by their exact n8n execution IDs.
+
+
+## Follow-up — Gemini VPN / embedding connectivity retest (2026-11-08)
+
+### Outcome
+- Execution **4507** (temporary workflow jpSFP1hu831qOocv, inactive) used Gemini Account 1, the credential that previously reported a location restriction.
+- The live gemini-embedding-001:embedContent call succeeded. Read-back confirmed embedding.values exists, contains **3072** elements, and every value is finite. This matches the dedicated Qdrant collection's vector size.
+- The probe used only synthetic diagnostic text. It did not write Google Sheets, Qdrant, CRM, or send messages.
+- This confirms that the current n8n network route and Account 1 work. It does **not** prove the VPN caused the previous location error, so no VPN change is indicated while this path remains successful.
+- Execution **4508** retested Gemini Account 2 (credential CJxqK8Kdslncck9A); the API returned HTTP 403 and stated that EmbedContent requests are blocked. This is separate from the successful Account 1 request.
+
+### Main indexer credential update
+- Main workflow pZ2ToSqNSi4F1yNW remains inactive/unpublished.
+- Its node Gemini Embedding — Business Knowledge was changed from Account 2 to the tested Account 1 credential (N6TCXEMwftLEQiU2).
+- Read-back confirmed the node now references Account 1. New draft version: 43162bdd-5dd5-438f-ace7-4feb52c78d41.
+- The main graph has not yet been rerun end-to-end after the credential switch. The dedicated collection phase4_business_knowledge remains empty.
+
+### Remaining release gates
+1. Add genuine owner-approved rows to Business_Profile; it previously contained 0 data rows.
+2. Replace Webhook authentication:none with authenticated header/HMAC validation and prove the Google Sheets change-trigger source sends authenticated requests.
+3. Run one synthetic end-to-end upsert through the main inactive workflow, verify the exact Qdrant point, then delete that synthetic point and verify cleanup.
+4. Run the initial load only after approved Business_Profile rows exist.
+5. Keep the workflow inactive until all data, auth, and read-back checks pass.
