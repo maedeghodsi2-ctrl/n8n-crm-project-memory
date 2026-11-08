@@ -258,7 +258,7 @@ Acceptance:
 - No concurrent write test targets production rows; future writes use a separate tested persistence path.
 
 ### T-491 — Qdrant search, indexing and tenant-isolation gate
-Status: PARTIAL — synthetic and source-shaped tenant tests pass; actual Gemini→Qdrant candidate execution 4491 also passed 10/10 in an isolated collection, including tenant-scoped UUID, exact filters, idempotent upsert replay and tenant-scoped delete. Actual authenticated webhook ingress and active Indexer integration remain OPEN.
+Status: PARTIAL — isolated Product candidate 4491 (10/10) and Service candidate 4504 (10/10) now verify actual Gemini→Qdrant embedding/upsert, tenant-scoped UUIDs, exact filters, idempotent replay and tenant-scoped delete. Actual authenticated webhook ingress and active Indexer integration remain OPEN.
 
 Checks:
 - Run concurrent read-only product/service searches against the shared `products` and `services` collections.
@@ -275,7 +275,7 @@ Acceptance:
 - No cross-business result can enter evidence.
 
 ### T-492 — Product specification/compatibility retrieval regression
-Status: PARTIAL CANDIDATE / RELEASE FAIL — isolated Product projection execution 4440 passed 20/20, and actual Gemini→Qdrant candidate execution 4491 passed 10/10. The active Product Indexer and Main Query Builder have not been integrated; the release gate remains FAIL.
+Status: PARTIAL CANDIDATE / RELEASE FAIL — Product projection execution 4440 (20/20) and actual Gemini→Qdrant candidates 4491 Product (10/10) + 4504 Service (10/10) pass independently. Main Query Builder and active Indexer integration have not been performed; the release gate remains FAIL.
 
 Checks:
 - Query exact grade (5W30), nearby grades (5W40/10W40), brand, vehicle and request wording.
@@ -1007,3 +1007,16 @@ At the end of 4432, all eight relevant workflows were read individually; every o
 ### New test workflow backups
 
 - `workflow-backups/2026-11-08/t491-t492-gemini-qdrant-and-groq-smoke-candidates.json`: 6 manual-only inactive workflows / 62 nodes. Credential metadata only, no secrets.
+
+
+## T-491/T-492 Service actual Gemini → Qdrant candidate — Execution 4504 (2026-11-08)
+
+- Read-only Services source audit 4503: 50 rows; explicit Specification field exists, with heterogeneous values: 5W30 (2), 10W40 (3), blanks (6), battery ratings (55Ah/50Ah/66Ah), brake positions (جلو/عقب) and استاندارد. Preserve Specification as a generic explicit exact value; do not hard-code all services to viscosity_grade.
+- Candidate workflow `UL4lYU1r5HlSncFR`, 24 nodes, inactive/manual-only; actual Service source read + 51 real Gemini 3072-dim embeddings + isolated Qdrant.
+- Execution 4504: **10/10 PASS_CANDIDATE**. Business_ID keyword/is_tenant=true and metadata.Specification keyword indexes; 51 UUIDv5 points; upsert replay count remained 51.
+- Exact search matrix 5/5: A001 Peugeot 206 5W30 → Service_ID 2001; A001 Peugeot 207 5W30 → 2003; A001 Peugeot 206 10W40 → 2002; 0W20 → empty; BIZ_B_TEST duplicate Service_ID 2001 → B only.
+- Tenant A scroll 50 points and tenant B 1 point. A-scoped deletion of Service_ID 2001 preserved B's same-ID point. Temporary collection removed.
+- Post-run GET-only Qdrant audit 4505 confirms original products=20/services=50 unchanged, both empty payload schema/no Business_ID index; Phase 4 collections untouched.
+- Full report: [T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md](T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md).
+- T-491 remains PARTIAL / RELEASE OPEN; T-492 remains PARTIAL CANDIDATE / RELEASE FAIL because no authenticated ingress nor active Product/Service Indexer/Main integration has been deployed.
+
