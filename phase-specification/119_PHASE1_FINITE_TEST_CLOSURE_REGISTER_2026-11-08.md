@@ -14,7 +14,7 @@ This register is the authoritative test scope. It supersedes generic phrases suc
 
 ## Current Phase 1 closure snapshot — 2026-11-08
 
-<text>Registered scope is frozen at **45 scenarios**. Current evidence status: **33 PASS_CANDIDATE**, **9 BLOCKED**, **3 NOT RUN**. “PASS_CANDIDATE” means the named synthetic contract checks passed; it does not claim production persistence or live CRM acceptance.
+Registered scope is frozen at **45 scenarios**. Current evidence status: **33 PASS_CANDIDATE**, **9 BLOCKED**, **3 NOT RUN**. “PASS_CANDIDATE” means the named synthetic contract checks passed; it does not claim production persistence or live CRM acceptance.
 
 - Green candidate evidence: Suite A (16), Suite B synthetic identity (5), C03 (1), D02–D05 deterministic semantics (4), E01–E05 lifecycle semantics (5), F03–F04 static safety (2).
 - Blocked: C01/C02/C04 (physical writer/consent/event contract), D01/D06/D07 (transactional application store), G01–G03 (isolated store target and explicit write approval).
@@ -66,7 +66,7 @@ A blocked scenario is not counted as green and cannot be silently waived. Phase 
 | A15 | Second replay | Replaying the same committed inbound/event returns `duplicate_noop`; no second event or state increment. |
 | A16 | Source-authority negative/positive pair | Customer-message or non-authoritative source is rejected for `source_verified`; matching allowlisted authoritative order source is accepted. |
 
-**Run rule:** first read execution 4600 (P01–P10) before starting another model run. If it is complete, inspect all ten cases. Then rebase the Persian integration validator/merge helper to the deterministic harness version that contains `applyPendingDelta`, and execute the 16 registered checks once. Do not duplicate execution 4600 while its result is unknown/running.
+**Run rule:** this suite is already PASS_CANDIDATE. Execution 4600 was read back (Groq connection error at P09), 4605 completed P01–P10, and 4614 reconfirmed P09/P10 after the corrected helper rebase. The deterministic helper regression later passed in execution 4645 (83/83, 211/211). The full P01–P10 fixture set is restored. Do not rerun Suite A unless one of its dependencies changes.
 
 ### Suite B — Trusted identity and tenant/conversation scope (5 scenarios)
 
