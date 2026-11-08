@@ -650,3 +650,131 @@ No SMS, Sandbox Verify, POST request, or message send was performed. No customer
 5. No Production send should be attempted until its exact template, intended recipient, content, cost and line are known and the user gives explicit approval.
 
 The diagnostic workflow's success execution stores account preflight response data (credit and sender-line inventory); the line ID is shown masked in this report. No recipient mobile number or message text was requested or returned by these two endpoints.
+
+
+## 15. Due-worker safety acceptance — expanded synthetic matrix (2026-11-08)
+
+### 15.1 Due action fail-closed matrix
+
+Execution **4667**, triggered through `Manual Test Trigger — Due Worker Safety Matrix`, completed successfully.
+
+Assertions:
+- 19 synthetic rows were presented to the classifier; 17 were due and the expected 17 were observed.
+- The matrix covered due action baseline, mandatory human review, missing draft, missing consent reference, invalid scheduled timestamp, invalid source provenance, revoked consent, stale permission/contact context, recipient channel mismatch, valid SMS context, valid email context and malformed email destination.
+- Every due candidate was required to remain ineligible for sending, with `real_send_performed=false` and `Delivery_Status=not_sent`.
+- The future-only row was retained and the already-delivered/non-queued row was ignored.
+- No queue mutation, contact lookup, provider request or message send occurred in this isolated fixture branch.
+
+Final verifier: `worker_gate_test.status=passed`, observed_due_count=17, expected_due_count=17, errors=[].
+
+### 15.2 Future-only / no-due scan
+
+Execution **4668**, triggered through `Manual Test Trigger — Due Worker Future-Only Scan`, completed successfully.
+
+Assertions:
+- Two synthetic rows scanned.
+- Zero due actions.
+- One future queued action retained.
+- One already-delivered/non-queued action ignored.
+- No queue mutation and no send.
+
+Final verifier: `synthetic_no_due_test.status=passed`, errors=[].
+
+These are separate unit-level synthetic proofs; neither activated the scheduler or touched persistent queue records.
+
+## 16. Main-parent end-to-end dispatch dry-run — synthetic only (2026-11-08)
+
+### 16.1 Exact test fixture
+
+Before setup, the Phase 4 operational tables were read and confirmed empty: Follow-up Action Queue, Message Attempts, Delivery Receipts, Contact Permissions and Business Config Registry all had zero rows.
+
+One synthetic due action was inserted for `Business_ID=TEST-LIVE-DUE-DISPATCH`, with exactly one matching:
+- Follow-up queue action and provenance row;
+- granted, verified, unexpired synthetic SMS contact permission and fake test destination;
+- enabled/verified synthetic Business Config containing SMS.ir provider metadata but explicitly retaining `dispatch_enabled=false`, `live_send_enabled=false`, `non_otp_service_template_approved=false`, and `line_method_eligibility_verified=false`.
+
+No real recipient, customer record, purchase record, business profile, API key, live line identifier or real message content was used.
+
+### 16.2 Actual parent-path run
+
+Execution **4669** invoked the actual parent `4WbjLyw6AWo229Ym` Schedule Trigger in manual mode. The parent itself remained inactive.
+
+All of these stages succeeded on the same real parent path:
+1. Read the synthetic pending queue row.
+2. Read the matching Business Config Registry row.
+3. Resolve current contact permission through the dedicated PII-isolated Contact Permission Resolver.
+4. Attach the current contact and config snapshot.
+5. Classify the due action.
+6. Acquire the conditional dispatch claim and verify exact claim-token readback.
+7. Re-resolve contact permission immediately before dispatch.
+8. Pass the pre-send consent/recipient validation for the synthetic granted permission.
+9. Persist the operational Message Attempt before any provider request and verify it by exact read-back.
+10. Finalize using the explicit `no_sender_finalization_only` mode.
+11. Mark the Attempt blocked before send, release the queue claim, and verify both records by read-back.
+
+The final checks were exact:
+- `eligible_to_send=false`
+- `eligible_for_no_send_finalization=true`
+- `pre_send_gate.eligible=true`, terminal mode `no_sender_finalization_only`
+- Attempt: `verified_no_send`, `Attempt_Status=blocked_before_send`
+- Queue: `verified_fail_closed`, `Action_Status=blocked_dispatch_dependencies_missing`
+- `Delivery_Status=not_sent`
+- Empty `Request_Started_At`, `Request_Finished_At`, and `Provider_Message_ID`
+- `real_send_performed=false`
+
+The no-send reasons remained explicit: sender identity missing, no n8n sender credential binding on the parent path, credential binding not verified, and no outbound provider sender node configured. The successful dry-run must not be described as a provider-send test or production delivery pass.
+
+### 16.3 Exact cleanup and operational table audit
+
+Execution **4672**, using the pre-existing exact synthetic fixture cleanup path, deleted the queue, contact-permission, Business Config and Attempt rows and verified each deletion.
+
+Final cleanup verifier:
+- `status=verified_clean`
+- queue_leftovers=0
+- contact_leftovers=0
+- config_leftovers=0
+- attempt_leftovers=0
+- errors=[]
+
+A separate post-cleanup table read confirmed all five operational tables were empty again:
+- Phase4_Followup_Action_Queue: 0
+- Phase4_Message_Attempts: 0
+- Phase4_Delivery_Receipts: 0
+- Phase4_Contact_Permissions: 0
+- Phase4_Business_Config_Registry: 0
+
+No synthetic fixture remains. No real data was touched and no SMS API request was made during executions 4667–4672.
+
+## 17. Production boundary metadata and diagnostic retention (2026-11-08)
+
+### 17.1 Parent boundary evidence refreshed
+
+The disconnected informational Set node in the main parent was renamed:
+`SMS.ir — Phase 4 Outbound Boundary (Production Read-only / Send Locked)`.
+
+Its metadata now reflects:
+- Production credential read-only preflight passed in execution 4666: GET credit and GET line returned HTTP 200 / API status 1.
+- Observed account credit data=10 (the response field did not specify a unit).
+- One Production sender line was returned, displayed only as `50003••••531` in this report.
+- Method/line eligibility remains not verified.
+- Non-OTP service template entitlement and `لغو 11` behavior remain pending SMS.ir confirmation.
+- Dispatch and live-send remain explicitly false.
+- Connection remains read-only verified, sender disconnected, Production locked pending provider eligibility and explicit approval.
+
+The node has **no incoming or outgoing connections**. It is metadata only and does not participate in execution. The parent remains 473 nodes and inactive; the metadata edit did not add or connect any provider sender node. Final parent draft version after this metadata update: `f865b37f-7f0a-462c-a3e1-7310eaaa3388`.
+
+### 17.2 Production diagnostic retention tightened
+
+The separate `SMS.ir — Production Read-only Diagnostics` workflow remains five nodes and inactive. Its success and error execution payload retention are now both `none`, with progress saving disabled; manual execution metadata remains available. This avoids persisting raw account response payloads, including full sender-line identifiers, in future diagnostic runs. The existing historical execution 4666 was not deleted by this setting.
+
+### 17.3 Acceptance tally and remaining production gate
+
+Additional Phase 4 work in this cycle:
+- 2/2 Production account GET checks succeeded (credit and line).
+- 2/2 synthetic due-worker behavior tests passed (4667, 4668).
+- 1/1 actual main-parent no-send dry-run passed (4669).
+- 1/1 exact synthetic cleanup and read-back passed (4672).
+- All operational tables returned to zero rows.
+- No workflow was published or activated, no real SMS or HTTP POST was sent, and the Phase 4 parent has no outbound sender node.
+
+The current critical production blocker remains the provider-specific authorization/contract, not the internal queue/consent/no-send pipeline. The seven SMS.ir account/provider gates already listed in section 11.8 remain open or partial. The next useful engineering step is a full negative-path main-parent acceptance using a revoked/expired contact permission, followed by provider confirmation before implementing any live sender adapter. Do not repeat the successful positive no-send scenario unless its implementation changes.
