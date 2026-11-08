@@ -239,6 +239,8 @@ function phase4SendBusinessProfileEvent(event, secret) {
   let lastFailure = "";
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let nonRetryableHttpResponse = false;
+
     try {
       const response = UrlFetchApp.fetch(PHASE4_SYNC.webhookUrl, {
         method: "post",
@@ -259,6 +261,7 @@ function phase4SendBusinessProfileEvent(event, secret) {
       lastFailure = "HTTP " + code;
       const retryable = code === 408 || code === 429 || code >= 500;
       if (!retryable || attempt === maxAttempts) {
+        nonRetryableHttpResponse = !retryable;
         throw new Error(
           "Phase 4 webhook returned " + lastFailure +
           ". Check the n8n execution and Webhook credential binding."
@@ -269,7 +272,7 @@ function phase4SendBusinessProfileEvent(event, secret) {
 
       // Authentication, validation and other ordinary 4xx responses are not
       // transient. They must fail immediately rather than retrying bad data.
-      if (/HTTP 4(?!08|29)\\d{2}/.test(lastFailure) || attempt === maxAttempts) {
+      if (nonRetryableHttpResponse || attempt === maxAttempts) {
         throw new Error(
           "Phase 4 webhook delivery failed after " + attempt +
           " attempt(s): " + lastFailure
