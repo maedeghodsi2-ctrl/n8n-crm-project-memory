@@ -4981,3 +4981,18 @@ Next: owner-approved Business_Profile row(s), authenticated source-to-webhook te
 - Data Dictionary privacy classifications confirmed: Public_Business_Name and Business_Category PUBLIC; Brand_Tone and Approved_Facts_JSON INTERNAL; Index_Allowed field is absent.
 - No source data, Sheet cell, Qdrant point or workflow was modified by execution 4530.
 - Detailed evidence: PHASE4_SCHEMA_CROSSWALK_READ_PERMISSION_AUDIT_2026-11-08.md.
+
+
+## Bale adapters connected to main workflow draft — 2026-11-08
+
+### Scope and live changes
+- Read current n8n preferences first: `hasPreferences=false`.
+- Read-only checked main `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`), legacy `bale_crm` (ID `AmF6qbmcUcx46BqE`), and active `aliagha` (ID `M9OTPQfN80rooJ3j`). The legacy flow held the existing bot token in a `getUpdates` URL; this same bot token was reused in the main workflow's Bale `sendMessage` node. The active `aliagha` credentials were not the same and that workflow was not touched.
+- **N8N draft update:** main workflow now has 79 nodes, current versionId `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished. Added `Bale Inbound Webhook`, `Normalize Bale Ingress`, `Hash Bale Payload`, `Finalize Bale Ingress`, `Prepare Bale Outbound`, `Bale Outbound Eligible`, `Bale Send Message`, `Bale Send Skipped`, and `Finalize Bale Send Result`.
+- Connected ingress to existing `Identify Business` and the Phase 1 core. Private text only; bot-originated, group, and non-text updates are ignored. The adapter normalizes provider/update/message/conversation/user identifiers, timestamps, idempotency key and payload hash; raw serialized update is removed before continuing.
+- Connected `Response Guard` to a channel-aware outbound gate. Only a non-empty, non-blocked answer from a Bale inbound event reaches `sendMessage`; other invocations preserve the core Guard response. Sender result labels `accepted` only when Bale returns `ok=true`; no delivery/read receipt is inferred.
+- Second small draft update omitted `reply_to_message_id` entirely when the inbound message was not itself a reply.
+- Structural live read-back verified 79 nodes, expected connections, same bot token reuse (boolean check only; secret not logged), and `active=false` / `activeVersionId=null`.
+- n8n emitted only the top-level canvas grouping recommendation. No workflow runtime test was run and no test IDs/statuses were changed.
+- **Not done:** provider `setWebhook` was not called, workflow was not published/activated, and no real messages were received/sent. No Sheets, PostgreSQL, CRM, or Qdrant writes/DDL occurred.
+- **Readiness blocker:** production webhook URL host currently appears to be Tailscale-based and has not been proven reachable from Bale. Also, immediate webhook acknowledgement is configured but durable PostgreSQL inbox/idempotency is not yet implemented. Before live activation, confirm public HTTPS reachability, implement durable inbox/duplicate-conflict logic, inspect `getWebhookInfo`, and run owner-only inbound/outbound acceptance.
