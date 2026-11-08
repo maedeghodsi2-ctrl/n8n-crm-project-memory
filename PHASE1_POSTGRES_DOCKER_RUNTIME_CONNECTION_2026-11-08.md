@@ -52,6 +52,15 @@ This proves that the saved credential can authenticate and execute a SELECT quer
 ## Important privilege boundary
 The initial Compose configuration uses `POSTGRES_USER=crm_app`. With the official PostgreSQL image initialization behavior, this is the initial bootstrap/superuser role, not yet a least-privilege workflow runtime role. Do not attach this bootstrap credential to the main customer workflow or use it for regular application operations. After identity and canonical event/state schemas are approved, create a narrowly privileged runtime role (and, if useful, a separate schema owner/migration role), then create a separate n8n credential and verify its grants.
 
+## Read-only ingress/identity boundary inspection — 2026-11-08
+
+- Main `bale_crm 2` was read again: unchanged version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, 70 nodes, inactive/unpublished.
+- Its only trigger is `When Executed by Another Workflow` with `inputSource=passthrough`; it does not establish or authenticate the upstream envelope itself.
+- `Identify Business` still assigns hard-coded deployment constant `A001`.
+- `Load Customer State` still searches Google Sheets `Customer_State` by `User_ID` and returns the first match. This is not a canonical tenant/channel-account/customer identity mapping.
+- The only other active workflow matching a possible Bale ingress clue is `aliagha` (`M9OTPQfN80rooJ3j`, 32 nodes). It contains Bale Webhook triggers and direct AI/HTTP paths but no Execute Workflow node linking it to `bale_crm 2`. It was inspected read-only only; it was not executed or changed. Do not assume it is the CRM's caller without owner confirmation.
+- Therefore the live caller / trusted ingress source and exact Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID mapping remain unresolved. No provider identity fields were inferred from the separate workflow.
+
 ## What was not done
 - No application schema or CRM tables created.
 - No synthetic or real application rows written.
