@@ -75,3 +75,22 @@ Next: qualify live Apps Script → Product Ingestion Webhook authentication/tena
 - Full report: `T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md`.
 
 Next: qualify Apps Script auth/tenant mapping, build authenticated isolated Indexer integrations, fix Main exact-spec query path, review Groq restriction, continue through T-499.
+
+
+## Phase 4 continuation — real Gemini + exact Main normalizer + Qdrant V1/V2/delete (2026-11-08)
+
+Live Main pZ2ToSqNSi4F1yNW remains inactive on version 43162bdd-5dd5-438f-ace7-4feb52c78d41 and currently uses Gemini Account 1 N6TCXEMwftLEQiU2. Execution 4506 returned a real finite 3072-dimensional embedding.
+
+Credential 2 CJxqK8Kdslncck9A returned SERVICE_DISABLED for Google Cloud project 118658555246 in execution 4510; this is optional backup credential repair, not a VPN fault for the currently configured Main.
+
+Execution 4511: 16/16 PASS_CANDIDATE for exact Business_Profile normalizer and ingress trust contract. The live webhook authentication:none/body Business_ID gap was reproduced; a target server-bound tenant guard blocks missing auth and spoof mismatch, but is not installed.
+
+Execution 4514: 12/12 PASS_CANDIDATE for exact Main normalizer + two live Gemini embeddings + Qdrant V1/V2 replacement + exact delete. The V1/V2 point ID stayed constant while Content_Hash changed; exact delete returned zero on read-back. Only synthetic Business_ID PH4-VPN-4513 was used.
+
+Executions 4515/4516 audited and removed the prior empty failed-attempt collection. Execution 4517 confirmed Qdrant 1.18.2, products=20, services=50 and only original collections remain.
+
+Backup: workflow-backups/2026-11-08/phase4-gemini-qdrant-normalizer-candidates.json (6 workflows / 40 nodes). Report: PHASE4_REAL_GEMINI_QDRANT_CANDIDATE_2026-11-08.md.
+
+Current real blockers: Business_Profile contains 0 approved rows; the live webhook has authentication:none; the source-side Google Sheets on-edit sender is unverified. Main remains inactive; do not invent business facts or activate the webhook.
+
+Next: owner-approved Business_Profile row(s), authenticated source-to-webhook tenant binding, verified source-side sender, then a real initial load and update/delete read-back.
