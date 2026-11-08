@@ -541,3 +541,10 @@ No production data was indexed, no customer/purchase rows were read, no outbound
 - Source permissions, genuine Business_Profile rows, production source identity/auth, and SMS.ir provider gates remain open. Owner defers Header Auth key to productization.
 - Detailed report: PHASE4_LIFECYCLE_KNOWLEDGE_PRIVACY_INTEGRATION_2026-11-08.md.
 
+
+
+### Precise candidate child-execution link correction
+
+- The final preserved-event candidate run is parent execution **4641**.
+- Its internal PUBLIC retrieval subworkflow execution is child **4642**.
+- Parent 4641 output verified the original event was preserved, the PUBLIC knowledge result was appended separately, and customer_context_forwarded_to_gemini=false.
