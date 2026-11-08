@@ -88,3 +88,13 @@ No unbounded test loop: stop once E-01 to E-07 pass. If a required identity, DB 
 ## Safety and completion status
 
 **Phase 1 extraction/merge candidate: substantial PASS_CANDIDATE evidence. Phase 1 production integration: NOT COMPLETE / NOT APPROVED.** The response builder remains T-500-frozen. Phase 2 and Phase 4 were not inspected or changed. No customer data or live messages were read, written or sent.
+
+## Session continuation addendum — n8n read-back interruption
+
+After this checkpoint was created, one more read-back attempt for Persian probe execution **4600** failed with n8n MCP `UNAVAILABLE: Connection failed`. A second reattempt was not made. Therefore:
+- Execution 4600 remains **PENDING READ-BACK / OUTCOME UNKNOWN**. Its last observed status before the MCP outage was `running`.
+- Do not start another ten-case run or infer PASS/FAIL until 4600 is read from n8n execution history.
+- The latest read-back of the Persian probe before that outage showed 10 fixtures, 7 nodes, `Groq Resolution Agent`, and `active=false / activeVersionId=null`. The latest n8n version ID at that point was `2f7dcef9-f015-4829-990f-0aceca24ee82`.
+- Deterministic harness execution 4602 remains verified: **82/82 cases, 206/206 assertions PASS_CANDIDATE**, with `applyPendingDelta` conflict replay and second replay idempotency.
+- Main `bale_crm 2` was not executed or modified. No Sheet/CRM writes, no live sends, and no activation/publication occurred.
+- Resume with one bounded `get_workflow_execution` for workflow `z2N88ZLolDp9z5N9`, execution `4600`. If completed, inspect all ten outputs and integration merge rows. If still running, continue polling that exact execution only.
