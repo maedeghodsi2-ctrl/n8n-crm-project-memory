@@ -5621,3 +5621,15 @@ T-224 generalized Planner request ownership and role classification across a new
 - Execution 3885 found a test-fixture boundary error; fixture corrected. Final execution **3886: 76/76 cases / 181 assertions PASS_CANDIDATE**.
 - Completed usage events still use a rolling 60-second window. This is an in-memory deterministic helper only, not a persistent atomic shared limiter.
 - Main workflow remains inactive/unmodified; no Sheets writes or live messaging.
+
+
+## Live state — Bale inbound/outbound wiring in main workflow (2026-11-08)
+
+- **N8N_CHANGE_VERIFIED:** Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) now has 79 nodes; current draft versionId `29891f5a-6702-43e5-a485-e6567da7a465`. It remains **inactive and unpublished** (`active=false`, `activeVersionId=null`).
+- Added Bale inbound path: `Bale Inbound Webhook` → `Normalize Bale Ingress` → `Hash Bale Payload` (SHA-256) → `Finalize Bale Ingress` → existing `Identify Business` / Phase 1 core.
+- Added Bale outbound path: existing `Response Guard` → `Prepare Bale Outbound` → `Bale Outbound Eligible`; only the true branch reaches `Bale Send Message` (`sendMessage` API using the same existing bot token as the legacy Bale flow). The false branch preserves the core response without sending. Final sender result distinguishes Bale API acceptance from delivery/read.
+- Initial inbound scope is **private text messages only**. Non-text, groups, bot-originated messages are skipped. Normalized envelope retains channel/account/update/message/conversation/platform-user IDs, stable update-scoped idempotency key, timestamps, and a SHA-256 payload digest; raw input is stripped before the CRM core.
+- This is **workflow-draft wiring only**. No workflow activation/publication, provider `setWebhook` registration, inbound production event, outbound send, Google Sheets write, PostgreSQL write/DDL, or Qdrant mutation occurred.
+- **Live activation remains blocked:** the webhook has not been registered with Bale; verify a publicly reachable HTTPS production webhook URL first. The webhook currently acknowledges immediately, while durable PostgreSQL inbox/idempotency processing is not yet implemented. Implement durable inbox + duplicate/conflict handling and verify external reachability before turning the bot live.
+- Legacy `bale_crm` (ID `AmF6qbmcUcx46BqE`) remains read-only/inactive. Active `aliagha` (ID `M9OTPQfN80rooJ3j`) was not changed; its Bale token was verified different from the legacy bot token.
+- n8n layout warning `TOP_LEVEL_ITEMS_OVER_CEILING` is a canvas grouping recommendation, not a workflow validation error. Do not treat it as a runtime pass/failure.
