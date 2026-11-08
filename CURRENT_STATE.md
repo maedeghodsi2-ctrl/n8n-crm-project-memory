@@ -1,3 +1,25 @@
+## Latest T-491/T-492/T-493 checkpoint — actual Gemini/Qdrant candidate and Groq restriction results (2026-11-08)
+
+- Actual Product Indexer-compatible candidate: workflow `CuCAeG5EzjEAeI50`, execution **4491**, 23 nodes, inactive/manual-only.
+- Execution 4491: **10/10 PASS_CANDIDATE**. Twenty actual Product source rows plus one synthetic second-tenant duplicate, 21 real Gemini embeddings (3072 dimensions), tenant keyword index (`is_tenant=true`), exact-grade keyword index, 21 tenant UUIDv5 point IDs, upsert replay with point count unchanged at 21, exact 5W30/5W40/10W40 and no-match 0W20 matrix 5/5, same ID isolated across tenants, tenant scroll and scoped delete validated.
+- The exact candidate collection was deleted by the same execution. Two empty leftovers from failed pre-fix collection-setup attempts were separately audited (4492) and removed (4493).
+- Post-run read-only Qdrant audit 4502 confirms original `products` remains 20 points and `services` remains 50 points. Both remain green but have empty payload schema and no Business_ID index. Four Phase 4 collections are present and were not touched.
+- This proves real Gemini embedding + isolated Qdrant projection/upsert/filter behavior; it does NOT prove live Product Ingestion Webhook auth or modify the active Indexer/Main. T-491 remains PARTIAL / RELEASE OPEN; T-492 remains PARTIAL CANDIDATE / RELEASE FAIL.
+- Groq smoke test (workflow `lTrzpy8mTuNLvcxP`): execution 4497 tested six role credentials; execution 4498 tested spare keys grok n1/n2. **All 8/8 tested credentials** returned `Organization has been restricted` across GPT-OSS-20B and GPT-OSS-120B. This is a provider organization restriction response, not a DNS/timeout/429 signal; changing VPN is not the supported remedy. Remaining grok n3–n14 are untested. T-493 remains OPEN/FAIL for the tested credentials.
+- Full reports: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md` and `GROQ_CREDENTIAL_ORGANIZATION_RESTRICTION_SMOKE_TEST_2026-11-08.md`.
+- Additional workflow backup: `workflow-backups/2026-11-08/t491-t492-gemini-qdrant-and-groq-smoke-candidates.json` (6 workflows / 62 nodes).
+- Live state unchanged: Product Indexer active on version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; `bale_crm 2` inactive on version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`. All new candidates and smoke-test workflows are inactive.
+
+### Next actions
+
+1. Resolve the trusted source/auth boundary for the real Product Ingestion Webhook; archived Apps Script text showed no Business_ID or custom auth header, but live Apps Script was not inspected.
+2. Build the authenticated Product Indexer integration candidate and then the matching Service path; do not patch active workflows/collections before acceptance.
+3. Fix and regress the Main Product/Service exact-specification filter in an isolated Main copy.
+4. Have the Groq organization restriction reviewed through Groq Console/Support; afterwards test the remaining credential pool and rerun T-493.
+5. Continue the finite coordinator program to T-499. Do not add new logical test numbers.
+
+---
+
 ## Latest T-491/T-492 checkpoint — Product projection candidate 20/20 (2026-11-07)
 
 - Qdrant 1.18.2 verified. Live `products` remains 20 points and `services` 50 points; both original payload schemas are still empty (GET audit 4435 and post-cleanup 4442).
