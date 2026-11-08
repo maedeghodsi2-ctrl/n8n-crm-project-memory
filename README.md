@@ -1,3 +1,16 @@
+## Phase 4 technical update — PUBLIC knowledge and lifecycle integration candidate (2026-11-08)
+
+This section records a specific, user-requested Phase 4 continuation. It does not change any newer global active-scope override recorded in NEXT_ACTION.md / CURRENT_STATE.md.
+
+- Main Business Knowledge Indexer pZ2ToSqNSi4F1yNW (11 nodes, inactive) now embeds only the PUBLIC fields Public_Business_Name and Business_Category; INTERNAL Brand_Tone and Approved_Facts_JSON are excluded before Gemini. Internal-only input fails closed (4608, 4618).
+- Retrieval subworkflow 83sE08vRyxU28A8n (5 nodes, inactive) requires exact Business_ID + Embedding_Profile + Privacy_Class=PUBLIC. The collection has four keyword indexes and final verifier 4644 PASS, points_count=0.
+- Lifecycle integration candidate 1FjYFBA7k0IZAZ0Y (6 nodes, inactive) uses event_type-only query construction, requires verified source and Business Config identity match, preserves original event for internal downstream processing, and attaches only PUBLIC retrieved knowledge. Final candidate positive test 4641; negative event gate 4629; Business Config tenant mismatch 4634.
+- 468-node lifecycle parent 4WbjLyw6AWo229Ym remains unchanged/inactive. No real SMS or customer data was used. The owner has deferred Webhook authentication key creation until productization.
+- Business_Profile still has zero real records and Crosswalk Read_Allowed flags remain false; no real initial load is approved.
+- Detailed report: [PHASE4_LIFECYCLE_KNOWLEDGE_PRIVACY_INTEGRATION_2026-11-08.md](PHASE4_LIFECYCLE_KNOWLEDGE_PRIVACY_INTEGRATION_2026-11-08.md).
+
+---
+
 ## Latest Phase 4 state — retrieval profile compatibility hardened (2026-11-08)
 
 - Main indexer pZ2ToSqNSi4F1yNW: 11-node inactive draft 86fce92a-8601-4d41-a770-99d6b72568cd, document embeddings use gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1, sequential content-hash dedupe remains.
