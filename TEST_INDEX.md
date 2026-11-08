@@ -1,44 +1,13 @@
-## Current owner override — Phase 1 only (2026-11-08)
-
-The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded. Response Builder T-500 remains frozen. The fixed acceptance scope is [Spec 119 — Finite Test Closure Register](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md); do not add tests or rerun a green suite without a dependency change.
-
-### Infrastructure and ingress checkpoint — 2026-11-08
-
-- PostgreSQL 17.11 service `crm-postgres` is healthy on the shared n8n Docker network, persisted in named volume `automation_project_crm_postgres_data`. n8n credential `CRM PostgreSQL - Local` passed a read-only SELECT in isolated workflow `aZzUXoe9lZBk77sQ` (execution 4664 SUCCESS).
-- No application schema/table/function/row has been created; D01/D06/D07 transactional acceptance has not run. The initial `crm_app` is a bootstrap role; least-privilege runtime role remains pending. Owner chose not to relocate the Docker volume.
-- Main `bale_crm 2` remains unchanged/inactive; trigger is passthrough, Business_ID is hardcoded to `A001`, Customer_State is loaded by first-match `User_ID`. Active `aliagha` has Bale Webhooks but no call to this workflow was found; do not infer it is the CRM caller.
-- Detailed evidence: [PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md](PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md).
-
-**Current acceptance snapshot remains 33 PASS_CANDIDATE / 9 BLOCKED / 3 NOT RUN (45 total).** Provisioning and connection verification do not change any test result. Remaining blockers include trusted identity, physical writer/consent semantics, canonical event-store contract, application schema/privileges, and authorization for isolated synthetic writes.
-### Frozen Phase 1 acceptance register — 45 scenarios
-
-**Current snapshot: 33 PASS_CANDIDATE / 9 BLOCKED / 3 NOT RUN (45 total).** The 33 synthetic/static candidates are frozen. No further run is justified until identity, physical write semantics, canonical event-store, or transaction-store prerequisites change.
-
-- **45 scenarios / seven suites (A–G)** is the complete required closure scope. Source of truth: [Spec 119](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md).
-- No exploratory expansion and no rerun of a green suite unless a dependency changes.
-- Suite A: A01–A10 PASS_CANDIDATE (4605 10/10; P09/P10 reconfirmed 2/2 on corrected helper in 4614); A11–A16 PASS_CANDIDATE in deterministic harness 4645 (83/83, 211/211).
-- B01–B05 synthetic contract candidate evidence exists (4602/4645 and T-411); approved live identity source remains unresolved.
-- C03 positional mapping PASS_CANDIDATE from T-427 execution 3446 (10/10, 31/31); C01/C02/C04 remain blocked. No duplicate-header or consent test reruns are useful until the owner/writer semantics are decided.
-- D04 payload-conflict/idempotency candidate PASS in execution 4645 (5 assertions); D02/D03/D05 also have in-memory candidate evidence. Persistent D01/D06/D07 require application schema/functions, a least-privilege runtime role, and approved isolated synthetic transaction writes; Docker PostgreSQL runtime and credential connectivity are verified by executions 4664/4665.
-- F03/F04 static safety PASS_CANDIDATE. E/F/G remaining items depend on the identity, canonical event schema and persistence gates.
-
-### Current candidate evidence — separate from T-500 accepted response totals
-
-| Workflow / execution | Result | Scope |
-|---|---:|---|
-| `bYak3Vn29dUg1oUA` / 4602 | 82/82 cases; 206/206 assertions PASS_CANDIDATE | Prior deterministic baseline; superseded by 4645. |
-| `bYak3Vn29dUg1oUA` / 4645 | 83/83 cases; 211/211 assertions PASS_CANDIDATE | Includes payload-hash idempotency conflict fail-closed and replay-safe diagnostics. Synthetic no-I/O. |
-| `z2N88ZLolDp9z5N9` / 4595 | 8/8 cases PASS | Persian LLM→strict validator→merge for P01–P08. |
-| `z2N88ZLolDp9z5N9` / 4605 | 10/10 PASS_CANDIDATE | P01–P10 full model→validator→merge. |
-| `z2N88ZLolDp9z5N9` / 4614 | 2/2 PASS_CANDIDATE | P09/P10 reconfirmed after the corrected replay-capable helper rebase. |
-| `RL7VQ8TB6ewSoQAs` / 3446 | 10/10 cases; 31/31 assertions PASS | T-427 58/49 positional adapter, duplicate preservation, row-width rejection, raw BD/BE preservation. Synthetic no-I/O. |
-| `T-411` local candidate | 21/21 cases; 42/42 assertions PASS | Synthetic identity contract; not an approved operational identity source. |
-
-- Current deterministic harness version: `108bb9f3-57ee-41e7-82b7-982072cd0fac`, inactive/unpublished.
-- Current Persian probe version: `d554908f-a1a5-4eec-ac06-2075b8f77365`, inactive/unpublished, helper prefix matches deterministic harness.
-- Main `bale_crm 2` remains unchanged: version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, 70 nodes, inactive/unpublished.
-- No real send/receive or operational Sheet/CRM/Qdrant write has occurred.
-- Next action after prerequisites: only run the dependent registered scenarios in Spec 119; there is no reason to repeat current green cases.
+> **CURRENT SESSION AUTHORITY — 2026-11-08:** Owner instructed to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded; Response Builder T-500 remains frozen. Spec 119 is authoritative: **45 total, 33 PASS_CANDIDATE, 9 BLOCKED, 3 NOT RUN**. Green synthetic/static candidates are frozen; no repeat runs without a dependency change.
+>
+> - Harness execution 4645: 83/83 cases and 211/211 assertions PASS_CANDIDATE, including D04 payload-hash conflict fail-closed behavior.
+> - Persian extractor: 4605 P01–P10 10/10; 4614 current-helper P09/P10 2/2. T-427 execution 3446: C03 10/10 cases / 31/31 assertions; T-411 identity evidence remains synthetic.
+> - PostgreSQL infra ready: `crm-postgres` PostgreSQL 17.11 healthy, named volume `automation_project_crm_postgres_data`, shared Docker network. Credential `CRM PostgreSQL - Local` passed read-only workflow `aZzUXoe9lZBk77sQ`, execution 4664 SUCCESS. Execution 4665 confirmed `max_connections=100`, `shared_buffers=128MB`, and `crm_app` is superuser/bootstrap-level. No schema/tables/rows or transaction tests. Keep the volume in place; least-privilege runtime role/credential is pending.
+> - Persistence boundary: coordinator inbox/lease `row_version` is distinct from customer CRM `state_version`; a separate customer-state projection and event/delta journal are required. Design only, no DDL. See [persistence boundary alignment](PHASE1_POSTGRES_PERSISTENCE_BOUNDARY_ALIGNMENT_2026-11-08.md).
+> - Main `bale_crm 2` remains unchanged/inactive/unpublished at version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; trigger passthrough, Business_ID hardcoded to `A001`, Customer_State lookup first-match `User_ID`. Active `aliagha` has Bale Webhook nodes but no reference to main; relationship not established.
+> - No live send/receive, operational persistence writes, Sheets writes or Qdrant writes.
+>
+> Next dependencies: live caller/trusted identity source; duplicate-column/consent semantics; canonical event-store schema; app DDL/functions and least-privilege DB role; then registered D01/D06/D07 and G01–G03 with required approval. Full evidence: [PostgreSQL runtime report](PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md) and [persistence boundary alignment](PHASE1_POSTGRES_PERSISTENCE_BOUNDARY_ALIGNMENT_2026-11-08.md).
 ---
 
 ## Phase 4 source permission audit — Execution 4530 (2026-11-08)
