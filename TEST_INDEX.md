@@ -1,3 +1,13 @@
+## Phase 4 source permission audit — Execution 4530 (2026-11-08)
+
+- Data Dictionary: 276 rows; Schema_Crosswalk: 148 rows.
+- Permission distribution: 110 OPEN and 38 MAPPED; every row has Read_Allowed=False and Write_Allowed=False.
+- Nine Crosswalk mappings target canonical Business_Profile fields; all nine still have both permissions False, including high-confidence MAPPED mappings from Business_Config_Master.
+- MAPPED is not authorization. Do not use Business_Config_Master or the legacy Business Profile tab as index source until Read_Allowed is explicitly approved.
+- Data Dictionary privacy: Public_Business_Name and Business_Category PUBLIC; Brand_Tone and Approved_Facts_JSON INTERNAL; no explicit Index_Allowed field.
+- Phase 4 release remains blocked on owner source permission and Gemini external-processing authorization for INTERNAL fields.
+- Detailed report: PHASE4_SCHEMA_CROSSWALK_READ_PERMISSION_AUDIT_2026-11-08.md.
+
 ## Phase 4 execution evidence — 2026-11-08 (no new global T-number)
 
 | Execution | Result | Scope |
