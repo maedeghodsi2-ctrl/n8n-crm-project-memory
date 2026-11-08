@@ -1,3 +1,13 @@
+## Architecture baseline established — Phase 4 Business Knowledge Indexer (2026-11-08)
+
+- Target architecture baseline is documented in `PHASE4_TARGET_ARCHITECTURE_BASELINE_V1_2026-11-08.md` (commit `e3bd5e17e54f5d2e75bf6e2393ee1388e5399b95`).
+- Decision: one shared indexing processor; source authentication and server-controlled tenant binding are separate gates; source-read and external-index permissions are separate from privacy classification; initial load and live events use one normalization contract.
+- Fresh live check: Main `pZ2ToSqNSi4F1yNW` remains draft `43162bdd-5dd5-438f-ace7-4feb52c78d41`, 8 nodes, inactive/unpublished. Webhook authentication is still none and normalizer still accepts body Business_ID. `bale_crm 2` remains inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- No n8n workflow, credential, Apps Script project, Sheet, Qdrant collection, or live data was changed. No new logical test number was assigned.
+- Continue only after the owner gates below. Remaining bounded acceptance is A1–A8 in the architecture baseline; pilot stop point is after authenticated source-to-Qdrant upsert/V2/replay/delete, reconciliation, and webhook-only cutover readiness, followed by explicit owner release approval.
+
+---
+
 ## Latest owner gate — Phase 4 source permissions and authenticated sender (2026-11-08)
 
 The technical path is verified with synthetic data, but do not proceed to real indexing until both data permission and source authentication are resolved.
