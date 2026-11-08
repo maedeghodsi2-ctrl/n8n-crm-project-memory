@@ -2,10 +2,11 @@
 >
 > - Harness execution 4645: 83/83 cases and 211/211 assertions PASS_CANDIDATE, including D04 payload-hash conflict fail-closed behavior.
 > - Persian extractor: 4605 P01–P10 10/10; 4614 current-helper P09/P10 2/2. T-427 execution 3446: C03 10/10 cases / 31/31 assertions; T-411 identity evidence remains synthetic.
-> - **PostgreSQL infra now available:** `crm-postgres` PostgreSQL 17.11 healthy, named volume `automation_project_crm_postgres_data`, shared Docker network. n8n credential `CRM PostgreSQL - Local` verified through inactive/unpublished read-only test workflow `aZzUXoe9lZBk77sQ`, execution 4664 SUCCESS. No application schema/tables/rows or transaction tests yet. The owner chose to keep the volume where it is; do not relocate it. The `crm_app` bootstrap role must be replaced or supplemented with a least-privilege runtime role before normal workflow use.
-> - Main `bale_crm 2` remains unchanged/inactive/unpublished at version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`. No live send/receive, operational persistence writes, Sheets writes or Qdrant writes.
+> - PostgreSQL infra ready: `crm-postgres` PostgreSQL 17.11 healthy, named volume `automation_project_crm_postgres_data`, shared Docker network. Credential `CRM PostgreSQL - Local` passed read-only workflow `aZzUXoe9lZBk77sQ`, execution 4664 SUCCESS. No schema/tables/rows or transaction tests. Keep the volume in place; do not relocate it. The initial `crm_app` role is bootstrap-level; least-privilege runtime access is still pending.
+> - Main `bale_crm 2` remains unchanged/inactive/unpublished at version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; its trigger is passthrough, Business_ID is hardcoded to `A001`, and Customer_State lookup is first-match `User_ID`. Active `aliagha` has Bale Webhook nodes but no reference to the main workflow; no relationship is established. Neither workflow was changed or executed in this inspection.
+> - No live send/receive, operational persistence writes, Sheets writes or Qdrant writes.
 >
-> Do not run additional test IDs yet. Next dependencies: trusted identity source; duplicate-column/consent semantics; canonical event-store schema; least-privilege DB role/schema; then the existing registered D01/D06/D07 transactional cases. G01–G03 still require an approved isolated synthetic-write target and explicit write approval. Details: [PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md](PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md).
+> Next dependencies: live caller/trusted identity source; duplicate-column/consent semantics; canonical event-store schema; app DDL/functions and least-privilege DB role; then the registered D01/D06/D07 transactional cases. G01–G03 require approved isolated synthetic writes. Full infra/ingress evidence: [PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md](PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md).
 ---
 
 ## Current owner-confirmed priorities — 2026-10-29
