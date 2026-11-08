@@ -297,3 +297,17 @@ Separate candidate workflow `AuCFqCf9s7C8HQ3e`, execution 4514, already passed 1
 4. **OPEN:** Business_Profile still has 0 data rows; obtain genuine owner-approved profile content before any initial load.
 5. **OPEN:** after initial-load acceptance, remove Manual Trigger + Google Sheets read path and retain the authenticated Webhook-only runtime.
 6. Main indexer and all outbound messaging workflows remain inactive; no production SMS has been sent.
+
+
+## Owner decision — authentication deferred during development (2026-11-08)
+
+The owner explicitly instructed that the separate Phase 4 Header Auth key is not to be created now and that no current development time should be spent on it. Revisit authentication hardening only during final productization / commercial release.
+
+Current implications:
+- The existing Apps Script setup guide and secure sender source remain as a later-release reference; do not request the key or treat its absence as the immediate next task.
+- No Gemini credential/API key is required: Gemini Account 1 is already the verified embedding provider.
+- Main workflow remains inactive/unpublished. Do not activate an unauthenticated endpoint for live business/customer data. Controlled development work may continue without making this key a prerequisite.
+- At productization, implement Header Auth (or an equivalent signed request), server-side tenant identity binding, and negative/positive authentication acceptance tests before public release.
+- This is a deliberate deferral, not a claim that unauthenticated Webhooks are secure.
+- Independent gates remain unchanged: Business_Profile has zero real data rows; all Schema_Crosswalk Read_Allowed flags are false; Brand_Tone and Approved_Facts_JSON are INTERNAL and have no owner approval for external Gemini processing.
+
