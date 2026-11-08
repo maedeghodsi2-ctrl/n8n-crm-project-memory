@@ -3,6 +3,7 @@
 The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded. Response Builder T-500 remains frozen. The fixed acceptance scope is [Spec 119 — Finite Test Closure Register](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md); do not add tests or rerun a green suite without a dependency change.
 
 ### Frozen Phase 1 acceptance register — 45 scenarios
+- C03 positional mapping is PASS_CANDIDATE from prior T-427 execution 3446 (10/10 cases; 31/31 assertions): 58/58 Customer_State positions, 49/49 CRM_Final positions, duplicate preservation, 57-cell rejection and raw BD/BE preservation. Do not rerun; C01/C02/C04 remain blocked.
 
 - **45 scenarios / seven suites (A–G)** is the complete required closure scope.
 - Execute only the registered scenarios. Fix failures, rerun the failed scenario and its affected suite once, then freeze that suite.
