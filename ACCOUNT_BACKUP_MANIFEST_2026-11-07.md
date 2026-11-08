@@ -135,3 +135,11 @@ These are separate from the base Phase 1/Phase 4 backup counts above:
 - Candidate Execution 4504 wrote only to a temporary collection, then deleted it. Post-run audit 4505 confirms original products/services remain 20/50 points and unchanged; Phase 4 collections untouched.
 - Do not import, publish or activate these workflow snapshots without owner approval.
 - Full candidate report: `T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md`.
+
+
+Additional Phase 4 candidate bundle — 2026-11-08
+
+workflow-backups/2026-11-08/phase4-gemini-qdrant-normalizer-candidates.json contains 6 inactive/manual-only workflows / 40 nodes: Gemini credential tests, normalizer/trust contract, real Qdrant V1/V2/delete candidate and exact audit/cleanup workflows.
+Credential secrets are not stored; only workflow credential references remain.
+Executions 4511 and 4514 passed 16/16 and 12/12 candidate checks. Temporary collection data was deleted. The Main Phase 4 workflow and production collection remain unchanged.
+Full evidence: PHASE4_REAL_GEMINI_QDRANT_CANDIDATE_2026-11-08.md.
