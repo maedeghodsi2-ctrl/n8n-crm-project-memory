@@ -1,0 +1,23 @@
+{
+  "backupDate": "2026-11-08",
+  "purpose": "Phase 4 current Main plus source readiness and authenticated ingress candidate state",
+  "project": {
+    "id": "tMufGxwGrR88hvA4",
+    "name": "Eren work <eren7work@gmail.com>"
+  },
+  "workflowCount": 5,
+  "nodeCount": 42,
+  "evidence": {
+    "mainSyntheticUpsert": 4518,
+    "readbackAfterUpsert": 4521,
+    "mainSyntheticDelete": 4522,
+    "readbackAfterDelete": 4523,
+    "finalCollectionVerifier": 4524,
+    "sourceReadinessAudit": 4529,
+    "phase4NormalizerContract": 4511,
+    "isolatedV1V2DeleteCandidate": 4514,
+    "qdrantCollectionAudit": 4526
+  },
+  "safety": "All workflows are inactive. Main is unchanged and webhook authentication remains none. This is a diagnostic snapshot only; do not publish or activate any included workflow.",
+  "sourceScript": "PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs (GitHub source; not installed in live Apps Script)."
+}
