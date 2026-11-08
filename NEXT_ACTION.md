@@ -1,3 +1,22 @@
+## Latest Phase 4 implementation result — content-hash deduplication (2026-11-08)
+
+**Completed:** sequential unchanged Business_Profile upserts now skip Gemini when the exact stable point already stores the same Content_Hash. Changed content still embeds and overwrites the same point ID. Delete branch is unchanged.
+
+- Main draft `pZ2ToSqNSi4F1yNW`, version `f77c808b-604c-4b41-afa4-f4873508e172`, 11 nodes, inactive/unpublished.
+- Candidate 4/4 scenarios passed (V1 insert, V1 replay skip, V2 update, V2 replay skip); candidate collection cleaned: executions 4547, 4549, 4550, 4551, 4552.
+- Main regression passed: V1 upsert 4554, replay skip 4555, V2 update 4556, exact delete 4557, final empty collection verifier 4558.
+- Main Qdrant collection `phase4_business_knowledge` is healthy/empty, 3072/Cosine, both keyword indexes present.
+- Dedupe check is GET→IF→Gemini→PUT; sequential replay is covered, but it is not an atomic distributed lock under concurrent independent requests.
+- Owner has deferred Header Auth key creation until productization. Do not request the key or make it a current dev task. Main remains inactive; unauthenticated webhook is not approved for live data/public release.
+- No real Business_Profile content exists yet; all Schema_Crosswalk Read_Allowed flags remain false; INTERNAL fields remain subject to owner authorization before real Gemini processing.
+
+Detailed evidence: [PHASE4_CONTENT_HASH_DEDUPE_CANDIDATE_2026-11-08.md](PHASE4_CONTENT_HASH_DEDUPE_CANDIDATE_2026-11-08.md).
+
+### Next engineering action
+Inspect the existing Phase 4 workflow consumers and define a read-only Business Knowledge lookup contract that always filters by Business_ID. Do not run the initial load until genuine approved Business_Profile rows and the field-permission decision exist.
+
+---
+
 ## Latest owner decision — defer Webhook authentication until productization (2026-11-08)
 
 The owner explicitly decided not to create the separate Phase 4 Header Auth credential or Script Property during the current development phase. Do not ask for, schedule, or spend additional development time on this key now. This supersedes earlier owner-action reminders for Header Auth in this file.
