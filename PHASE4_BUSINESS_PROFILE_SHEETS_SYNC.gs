@@ -64,7 +64,31 @@ function phase4InstallEditTrigger() {
  * Installable edit-trigger handler. Do not rename this function without
  * recreating the trigger with phase4InstallEditTrigger().
  */
+/**
+ * Installable edit-trigger entry point.
+ *
+ * A script-wide lock serializes concurrent trigger executions. Each execution
+ * reads the latest row state only after acquiring the lock, so a delayed older
+ * trigger cannot overwrite a newer row state after it has already been read.
+ */
 function phase4BusinessProfileOnEdit(e) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    throw new Error("Could not acquire the Phase 4 sync lock within 30 seconds.");
+  }
+
+  try {
+    phase4HandleBusinessProfileOnEdit_(e);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * The serialized edit handler. Keep all sheet reads and webhook sends inside
+ * the lock; do not call this function directly from other entry points.
+ */
+function phase4HandleBusinessProfileOnEdit_(e) {
   if (!e || !e.range || !e.source) {
     throw new Error("Missing Google Sheets edit event.");
   }
@@ -211,24 +235,51 @@ function phase4BusinessProfileOnEdit(e) {
  * Sends one filtered event to n8n. Other spreadsheet columns are never sent.
  */
 function phase4SendBusinessProfileEvent(event, secret) {
-  const response = UrlFetchApp.fetch(PHASE4_SYNC.webhookUrl, {
-    method: "post",
-    contentType: "application/json",
-    headers: (function () {
-      const headers = {};
-      headers[PHASE4_SYNC.authHeaderName] = secret;
-      return headers;
-    })(),
-    payload: JSON.stringify(event),
-    muteHttpExceptions: true,
-    followRedirects: false
-  });
+  const maxAttempts = 3;
+  let lastFailure = "";
 
-  const code = response.getResponseCode();
-  if (code < 200 || code >= 300) {
-    throw new Error(
-      "Phase 4 webhook returned HTTP " + code +
-      ". Check the n8n execution and Webhook credential binding."
-    );
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = UrlFetchApp.fetch(PHASE4_SYNC.webhookUrl, {
+        method: "post",
+        contentType: "application/json",
+        headers: (function () {
+          const headers = {};
+          headers[PHASE4_SYNC.authHeaderName] = secret;
+          return headers;
+        })(),
+        payload: JSON.stringify(event),
+        muteHttpExceptions: true,
+        followRedirects: false
+      });
+
+      const code = response.getResponseCode();
+      if (code >= 200 && code < 300) return;
+
+      lastFailure = "HTTP " + code;
+      const retryable = code === 408 || code === 429 || code >= 500;
+      if (!retryable || attempt === maxAttempts) {
+        throw new Error(
+          "Phase 4 webhook returned " + lastFailure +
+          ". Check the n8n execution and Webhook credential binding."
+        );
+      }
+    } catch (error) {
+      lastFailure = String(error && error.message ? error.message : error);
+
+      // Authentication, validation and other ordinary 4xx responses are not
+      // transient. They must fail immediately rather than retrying bad data.
+      if (/HTTP 4(?!08|29)\\d{2}/.test(lastFailure) || attempt === maxAttempts) {
+        throw new Error(
+          "Phase 4 webhook delivery failed after " + attempt +
+          " attempt(s): " + lastFailure
+        );
+      }
+    }
+
+    // Bounded exponential backoff: 500 ms, then 1,000 ms.
+    Utilities.sleep(500 * Math.pow(2, attempt - 1));
   }
+
+  throw new Error("Phase 4 webhook delivery failed: " + lastFailure);
 }
