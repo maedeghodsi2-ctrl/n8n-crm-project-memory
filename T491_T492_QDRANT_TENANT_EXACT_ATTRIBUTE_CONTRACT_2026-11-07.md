@@ -231,3 +231,15 @@ Candidate proof does not mean production integration:
 - This does not prove live webhook auth or active Product Indexer/Main integration. Live production collections remain without tenant index.
 - Full execution detail: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
 
+
+
+## 11. Actual Service source + Gemini/Qdrant candidate (Execution 4504, 2026-11-08)
+
+- Read-only Service source audit 4503 confirms 50 rows and an explicit `Specification` column. Values include 5W30, 10W40, Ah ratings, brake positions, استاندارد and blanks. The generic service contract preserves this literal exact source field; it must not rename every value to viscosity grade.
+- Inactive/manual candidate `UL4lYU1r5HlSncFR` used the real Services Sheet read, existing Gemini credential, 51 Gemini 3072-dimensional embeddings and a temporary Qdrant collection.
+- Qdrant payload indexes: Business_ID keyword/is_tenant=true and metadata.Specification keyword.
+- Execution 4504 passed 10/10: same Service_ID in A/B gets different UUIDv5; replay upsert remains 51 points; exact matrix 5/5 (A 206 5W30=2001; A 207 5W30=2003; A 206 10W40=2002; 0W20 empty; B duplicate 2001 returns B only); A/B scroll 50/1; A-scoped delete preserves B.
+- Temporary collection deleted; post-cleanup GET audit 4505 confirms original products=20/services=50 remain unchanged.
+- This remains a manual-only candidate, not a live authenticated webhook or Service Indexer/Main patch. Tenant auth and active integration remain release blockers.
+- Full report: `T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md`.
+
