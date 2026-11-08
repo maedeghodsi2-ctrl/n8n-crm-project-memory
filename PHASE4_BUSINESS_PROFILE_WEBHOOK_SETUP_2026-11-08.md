@@ -49,7 +49,7 @@ Open the canonical spreadsheet:
 
 https://docs.google.com/spreadsheets/d/1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY/edit
 
-Choose **Extensions → Apps Script**. Add the contents of [PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs](PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs) to the project and save.
+Choose **Extensions → Apps Script**. Add the current contents of [PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs](PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs) to the project and save. The current repository revision serializes concurrent edit-handler executions with `LockService` and retries only transient delivery failures (maximum three attempts).
 
 In **Project Settings → Script Properties**, add:
 
@@ -63,6 +63,9 @@ Do not put the secret in the source code.
 After the agent confirms the n8n side is ready, run `phase4InstallEditTrigger()` once in Apps Script and authorize the requested Spreadsheet / external request permissions. It creates one installable edit trigger for this spreadsheet.
 
 ## Sync behavior
+
+- Every installable edit execution acquires a script-wide `LockService` lock before reading the edited rows and holds it through ordered webhook delivery. This serializes concurrent edits from the same Apps Script project and ensures each trigger reads the latest row state after acquiring the lock.
+- Each event is delivered sequentially. Transient transport errors and HTTP 408/429/5xx receive at most three attempts with 500 ms then 1,000 ms backoff. Ordinary 4xx responses (including 401/403) fail immediately. Upsert/delete use the deterministic Business_ID point identity, so retrying the same event is idempotent at the Qdrant point level.
 
 The script sends only:
 - `Business_ID`
@@ -89,3 +92,16 @@ The trigger is an installable edit trigger. Google Apps Script installable trigg
 4. Owner-approved real Business_Profile rows exist. Only then run the one-time initial load.
 5. After the initial load is accepted, remove the Manual Trigger and Google Sheets initial-read path; retain the authenticated Webhook-only live path.
 6. Keep all production messaging workflows inactive; this indexer does not send SMS.
+
+
+## Delivery hardening update — 2026-11-08
+
+The canonical Apps Script source now wraps its installable edit handler in a script-wide lock:
+- It acquires `LockService.getScriptLock()` (30-second acquisition limit) before reading changed rows.
+- It holds the lock through filtering and sequential webhook delivery, then releases it in `finally`.
+- This serializes overlapping Apps Script trigger executions from this script project. Every execution reads the current spreadsheet row after obtaining the lock.
+- Delivery retries at most three times for transport exceptions and HTTP 408, 429 or 5xx responses, with 500 ms and 1,000 ms backoff.
+- Ordinary 4xx responses, including 401/403, fail immediately; the script does not retry invalid authentication or validation errors.
+- Repeated upsert/delete delivery remains safe at the Qdrant point layer because the point ID is deterministic per Business_ID and PUT/DELETE target that exact ID.
+
+This is a repository source update only. It has **not** been pasted into the live Apps Script editor or installed in the spreadsheet project. The installable trigger is still not verified/installed. The n8n Header Auth credential is still missing; do not run `phase4InstallEditTrigger()` yet.
