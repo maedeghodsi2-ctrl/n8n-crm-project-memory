@@ -167,3 +167,39 @@ Keep Phase 4 Main inactive. Next steps: obtain genuine owner-approved Business_P
 
 Reports: PHASE4_REAL_GEMINI_QDRANT_CANDIDATE_2026-11-08.md and PHASE4_GEMINI_CREDENTIAL_2_SMOKE_TEST_2026-11-08.md.
 Workflow bundle: workflow-backups/2026-11-08/phase4-gemini-qdrant-normalizer-candidates.json (6 workflows / 40 nodes).
+
+
+## Latest continuation — main webhook end-to-end proof and cleanup (2026-11-08)
+
+### Exact main-workflow test
+Main workflow `pZ2ToSqNSi4F1yNW` is still inactive/unpublished, current draft version `43162bdd-5dd5-438f-ace7-4feb52c78d41`. Its embedding node references the tested Gemini Account 1 credential.
+
+A unique synthetic-only Business_Profile event was executed through the actual main Webhook path:
+
+| Execution | Result | Evidence |
+|---|---|---|
+| 4518 | PASS | Main Webhook → normalizer → If route → Gemini → Qdrant PUT. Gemini returned 3072-dim embedding; Qdrant upsert response was `completed`. Synthetic Business_ID `BIZ_PHASE4_E2E_SYNTH_20261108_A`, Document_ID `BUSINESS_PROFILE:BIZ_PHASE4_E2E_SYNTH_20261108_A`, point ID `a4683c53-7d01-5901-b30b-26abee012ff9`. |
+| 4521 | PASS | Temporary read-only scroll against the exact point in `phase4_business_knowledge`: exactly one point; stable ID, Business_ID, Document_ID, Source_Tab, 3072 finite vector, both keyword indexes and all four allowlisted fields verified; no private-field leak. |
+| 4522 | PASS | Main Webhook delete route → exact Qdrant point DELETE; operation completed. |
+| 4523 | PASS | Exact point read-back returned zero matches and collection points_count returned to 0. |
+| 4524 | PASS | Original read-only collection verifier restored and re-run: green, vector size 3072, Cosine, both metadata keyword indexes, points_count=0. |
+
+The temporary scroll node/code was removed from verifier workflow `vlrh33QdJFwAWatZ`; read-back confirms it is restored to its original 3-node, read-only graph. The main production collection is empty. No Customer, Purchase, SMS, Product or Service data/collections were used or modified.
+
+Separate candidate workflow `AuCFqCf9s7C8HQ3e`, execution 4514, already passed 12/12 V1/V2/delete assertions with two real Gemini embeddings in a temporary collection; its test collection was deleted.
+
+### Prepared but not yet connected — source-side webhook sender
+- Added `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs`: allowlisted installable Google Sheets edit-trigger sender. It sends Business_ID plus only the four approved fields; blanking all four content fields issues the exact delete event; duplicate Business_ID is rejected. It does not transmit other columns.
+- Added `PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md`: one-time setup instructions and owner task.
+- Google Apps Script must use an installable edit trigger for authorized URL Fetch. Script/API edits do not fire edit triggers; physical row deletion cannot provide the old row values reliably, so clear the four approved content fields first to trigger the explicit Qdrant delete.
+- The n8n connector can list and assign existing credentials but does not expose credential creation. The only existing `httpHeaderAuth` credential is the SMS.ir sandbox credential and must not be reused. The main Webhook is still `authentication:none`; do not activate it.
+- Owner must create a separate n8n Header Auth credential named `Phase4 Business Profile Webhook Auth` with header name `X-Phase4-Webhook-Key` and a locally generated random secret, then store the same secret as Apps Script Script Property `PHASE4_WEBHOOK_KEY`. Do not share the secret in chat or commit it.
+- Do not install/enable the Apps Script trigger until the agent binds the new credential to the n8n Webhook and completes the isolated auth check.
+
+### Current gates
+1. **PASS:** main-path synthetic embedding + Qdrant upsert, read-back, exact delete and empty-state verification.
+2. **OWNER ACTION REQUIRED:** create the separate Header Auth credential and add the prepared Apps Script source/property (instructions in `PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md`).
+3. **OPEN:** bind credential, verify invalid/missing key rejected and valid key accepted, then create installable edit trigger and test one synthetic sheet edit/update/delete.
+4. **OPEN:** Business_Profile still has 0 data rows; obtain genuine owner-approved profile content before any initial load.
+5. **OPEN:** after initial-load acceptance, remove Manual Trigger + Google Sheets read path and retain the authenticated Webhook-only runtime.
+6. Main indexer and all outbound messaging workflows remain inactive; no production SMS has been sent.
