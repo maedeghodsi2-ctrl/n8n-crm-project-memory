@@ -4859,3 +4859,35 @@ Backup: workflow-backups/2026-11-08/phase4-gemini-qdrant-normalizer-candidates.j
 Current real blockers: Business_Profile contains 0 approved rows; the live webhook has authentication:none; the source-side Google Sheets on-edit sender is unverified. Main remains inactive; do not invent business facts or activate the webhook.
 
 Next: owner-approved Business_Profile row(s), authenticated source-to-webhook tenant binding, verified source-side sender, then a real initial load and update/delete read-back.
+
+## Phase 4 continuation — Main webhook proof, true empty-source audit and Apps Script hardening — 2026-11-08
+
+### Main-path synthetic webhook proof
+- Verified Main `pZ2ToSqNSi4F1yNW`, version `43162bdd-5dd5-438f-ace7-4feb52c78d41`, inactive.
+- Execution 4518: manually injected a synthetic Business_Profile upsert at the Main Webhook trigger. Exact normalizer, Gemini credential N6TC, 3072-dimensional embedding and Qdrant PUT all succeeded.
+- Execution 4521: read-only scroll found exactly one matching synthetic point, validated ID/Business_ID/Document_ID, both metadata keyword indexes, four field allowlist, finite 3072-dimensional vector and no private-field leakage.
+- Execution 4522: manually injected synthetic delete through the Main Webhook trigger; Qdrant exact point delete succeeded.
+- Execution 4523: matching point absent and points_count returned to zero.
+- Execution 4524: original read-only collection verifier PASS; green, 3072/Cosine, indexes present, empty.
+- These executions inject data into the n8n Webhook trigger node using manual execution. They do not constitute a real HTTP request or prove Header Auth.
+
+### Corrected source-readiness audit
+- Updated read-only workflow `QH3UpAIMnbA5EB6m`: Google Sheets nodes use `alwaysOutputData` so empty tabs do not halt the chain; summarizer filters fully empty placeholder objects before counting.
+- Execution 4529 confirms Business_Profile=0 actual rows and Pilot_Business_Config=0 actual rows. Customer/Purchase tabs were not read.
+- Data Dictionary: Public_Business_Name and Business_Category are PUBLIC/ACTIVE; Brand_Tone and Approved_Facts_JSON INTERNAL/ACTIVE. No explicit Index_Allowed property exists. Real INTERNAL data must not be sent to Gemini until owner approves that export or the Main allowlist is narrowed.
+
+### Apps Script source hardening
+- Updated `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs` in the canonical GitHub repo.
+- It retains the four-field allowlist, Business_ID uniqueness validation and Script Property secret source.
+- Added script-wide `LockService.getScriptLock()` to serialize overlapping onEdit trigger executions; reads and sequential webhook sends stay inside the lock.
+- Added bounded retry: maximum 3 attempts for transport exceptions and HTTP 408/429/5xx, 500 ms then 1,000 ms backoff; ordinary 4xx including 401/403 fail immediately.
+- Static source review confirms no secret value is hardcoded. This is a GitHub source update only; it has not been installed in the live Apps Script project.
+
+### Security and current blockers
+- Main Webhook still has `authentication=none`.
+- Current available Header Auth credential is only `sms.ir api sandbox`; do not reuse it.
+- n8n connector has no credential-create action. Owner must create a separate Header Auth credential `Phase4 Business Profile Webhook Auth`, header `X-Phase4-Webhook-Key`, with a fresh locally generated secret, and store the same value as Script Property `PHASE4_WEBHOOK_KEY`.
+- Do not run `phase4InstallEditTrigger()` until the agent binds this credential and verifies external missing/wrong/correct key behavior.
+- No real Business_Profile rows exist; initial load remains blocked. Main stays inactive.
+- Backup: `workflow-backups/2026-11-08/phase4-main-source-auth-and-readiness-backup.json` (5 workflows/42 nodes).
+
