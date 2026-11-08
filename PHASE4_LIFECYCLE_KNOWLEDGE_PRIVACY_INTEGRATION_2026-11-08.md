@@ -542,3 +542,50 @@ Execution **4663** contains the unredacted provider report response in n8n execu
 **Owner task:** delete execution **4663** from the n8n execution history for `SMS.ir — Sandbox API Diagnostics`. Do not share or export its raw response. All future report-lookups should use the metadata-only workflow retention setting unless a separate approved secure storage path is established.
 
 The Main Phase 4 parent `4WbjLyw6AWo229Ym` remains at 473 nodes, inactive, version `1a8c1370-2f16-4172-bf2b-ebc15936b4dd`. No lifecycle workflow was modified in this pass.
+
+
+## 13. SMS.ir support escalation and execution-record cleanup (2026-11-08)
+
+### 13.1 Mailbox audit
+
+Reviewed the existing Gmail conversation addressed to `info@sms.ir`:
+- Original technical/regulatory request sent 2026-11-01.
+- Two supplemental follow-ups sent later the same day.
+- All three messages belong to the same thread.
+- The thread contained only the three outbound messages; no inbound SMS.ir support response was present.
+- Additional Gmail searches for messages from `sms.ir` and `info@sms.ir` returned no matching inbound threads. The latest mailbox search also did not surface an SMS.ir reply for the period after 2026-10-25.
+
+Conclusion: as of this check on 2026-11-08, there was no recorded email response to the earlier questions. This is evidence about the connected Gmail mailbox only; it does not establish whether SMS.ir has a separate ticket or in-panel conversation.
+
+### 13.2 Escalation sent
+
+A reply was successfully sent in the existing thread to `info@sms.ir` on 2026-11-08 (Gmail message ID `1a1bc7d78b274382`; thread `1a195a4cb75892a4`). The follow-up:
+- explicitly notes that the 2026-11-01 requests remain unanswered;
+- asks SMS.ir to confirm receipt and escalation to the Web Service/API and, where needed, line/regulatory teams;
+- requests a ticket/reference number and current status;
+- prioritizes seven operational questions, asking first for answers to the four release-blocking topics: service-reminder/non-OTP eligibility, plan/template entitlement and error 119, sender-line / Sandbox 101 behavior, and the `لغو 11` suffix/opt-out behavior;
+- also requests the inbound-receive contract, official DeliveryState semantics and status-code meanings;
+- asks for a technical specialist or direct contact path;
+- states that no Production SMS path will be enabled until these matters are clarified.
+
+The email send operation returned a message ID and the existing thread ID, confirming the reply was submitted. This does not mean SMS.ir has read or answered it.
+
+### 13.3 Public escalation route
+
+The official SMS.ir Telegram channel search result lists the contact number `0212853` and the support bot `@XMA_SMSir_bot`. This is recorded as an alternative escalation route only; no phone call or Telegram message was placed in this pass.
+
+Source: https://t.me/SMSir_official
+
+### 13.4 Execution 4663 cleanup — completed by owner
+
+The owner confirmed that execution `4663` was deleted from the n8n execution history. The reason for deletion was data minimization: the raw historical report response contained a recipient mobile number and message text. Deletion was **not** required for workflow correctness, did not change any workflow, test acceptance, credential, delivery state, or Phase 4 business logic. It removed the sensitive raw response from the execution history. The diagnostic workflow's metadata-only execution retention setting remains in place for future runs.
+
+### 13.5 Current status and next gate
+
+- Email follow-up submitted successfully; awaiting a provider response.
+- No reply has yet been received or verified.
+- Do not send another duplicate email until a reasonable response window passes or a new reply arrives.
+- If no response is received, use the official SMS.ir support bot / phone channel above to request a ticket number and ask for the API/line specialist; record the outcome before any Production integration decision.
+- The seven unresolved/partial provider gates remain open. No additional send tests are justified while the main blocker is provider clarification.
+
+No SMS API send operation, Sandbox Verify request, Production send, phone call, or Telegram message was performed during this follow-up. No Phase 4 parent workflow, sender path, credentials, data, or customer record was changed.
