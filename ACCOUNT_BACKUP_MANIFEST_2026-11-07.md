@@ -108,3 +108,20 @@ These are separate from the base Phase 1/Phase 4 backup counts above:
 - The Product projection candidate wrote only to a temporary collection that was deleted; post-cleanup GET read-back confirms the original `products` (20 points) and `services` (50 points) collections remain unchanged.
 - These are diagnostic/test snapshots, not instructions to import, publish or activate them.
 - Results and limitations: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
+
+
+## Additional Phase 1 T-491/T-492/T-493 test workflows — 2026-11-08
+
+- Bundle: [Gemini/Qdrant and Groq smoke-test candidates](workflow-backups/2026-11-08/t491-t492-gemini-qdrant-and-groq-smoke-candidates.json).
+- 6 inactive/manual-only workflows / 62 nodes:
+  - Actual Product Indexer-compatible Gemini → isolated Qdrant candidate (23 nodes).
+  - Exact candidate cleanup (4 nodes).
+  - Leftover collection read-only audit (7 nodes).
+  - Exact leftover collection cleanup (5 nodes).
+  - Earlier target collection read-only audit (5 nodes).
+  - Groq credential smoke test (18 nodes).
+- Credential secret values are not included; only credential ID/name references remain in the workflow definitions.
+- The actual Product candidate's temporary Qdrant collection was deleted. Post-run GET-only audit 4502 confirms the original Product and Service collections remain 20 and 50 points and unchanged.
+- All six diagnostic workflows are inactive. Do not import, publish or activate from this snapshot without owner approval.
+- Execution evidence: Product candidate 4491 (10/10 PASS_CANDIDATE), Qdrant audit 4502, Groq smoke tests 4497/4498 (8 credentials returned Organization has been restricted).
+- Full reports: T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md and GROQ_CREDENTIAL_ORGANIZATION_RESTRICTION_SMOKE_TEST_2026-11-08.md.
