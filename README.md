@@ -1,3 +1,15 @@
+## Latest Phase 4 source/permission gate — 2026-11-08
+
+- Execution 4530: 276 Data Dictionary rows, 148 Schema_Crosswalk rows; all 148 have Read_Allowed=False and Write_Allowed=False (110 OPEN, 38 MAPPED). MAPPED is not permission.
+- Nine mappings target Business_Profile; none is authorized for reading. Do not use Business_Config_Master or legacy Business Profile source as a substitute.
+- Data Dictionary: name/category PUBLIC; Brand_Tone/Approved_Facts_JSON INTERNAL. Explicit Index_Allowed is absent; owner approval needed before real INTERNAL fields reach Gemini.
+- Main synthetic Webhook/Gemini/Qdrant upsert/delete tests 4518/4521/4522/4523/4524 passed, but were manual trigger injections, not external authenticated HTTP.
+- Business_Profile and Pilot_Business_Config remain empty. Main Webhook still authentication=none; dedicated Header Auth credential/Apps Script install remain owner gates.
+- [Crosswalk permission audit](PHASE4_SCHEMA_CROSSWALK_READ_PERMISSION_AUDIT_2026-11-08.md)
+- [Latest Phase 4 checkpoint](PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md)
+
+---
+
 ## Latest Phase 4 continuation — 2026-11-08
 
 - Main-path synthetic upsert/embedding/Qdrant/read-back/delete/empty-state passed: executions 4518, 4521, 4522, 4523, 4524. This is manual n8n trigger-input evidence, not external HTTP Header Auth proof.
