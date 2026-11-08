@@ -36,7 +36,7 @@ Do not store or print the credential password in GitHub, workflow code, or repor
 ## Read-only n8n connection test
 - Workflow: `CRM PostgreSQL Credential Smoke Test`
 - Workflow ID: `aZzUXoe9lZBk77sQ`
-- Version ID: `09fc1788-0b6c-4bff-83c7-684ac6a2796e`
+- Latest workflow version ID after the read-only diagnostic-query extension: `591eeaf3-9c64-4271-b1da-e218605ab1b8`
 - Nodes: Manual Trigger → Postgres Execute Query
 - Workflow state: inactive/unpublished.
 - Execution: **4664 — success**.
