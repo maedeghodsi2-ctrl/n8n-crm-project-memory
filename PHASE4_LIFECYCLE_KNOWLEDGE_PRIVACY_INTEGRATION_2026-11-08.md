@@ -778,3 +778,67 @@ Additional Phase 4 work in this cycle:
 - No workflow was published or activated, no real SMS or HTTP POST was sent, and the Phase 4 parent has no outbound sender node.
 
 The current critical production blocker remains the provider-specific authorization/contract, not the internal queue/consent/no-send pipeline. The seven SMS.ir account/provider gates already listed in section 11.8 remain open or partial. The next useful engineering step is a full negative-path main-parent acceptance using a revoked/expired contact permission, followed by provider confirmation before implementing any live sender adapter. Do not repeat the successful positive no-send scenario unless its implementation changes.
+
+
+## 18. Main-parent opt-out / revoked-consent negative-path acceptance (2026-11-08)
+
+### 18.1 Synthetic revoked-consent fixture
+
+The same exact isolated synthetic test identities were recreated after the prior dry-run cleanup:
+- one due queue action under `TEST-LIVE-DUE-DISPATCH`;
+- one verified synthetic contact-permission row with `Opt_Out=true`;
+- one matching valid synthetic Business Config row.
+- The row still had a granted consent-status field to ensure that the explicit `Opt_Out=true` flag itself is sufficient to block the action.
+
+The synthetic fixture used only the fake recipient and synthetic source identities. The Production SMS.ir credential and sender line were not referenced.
+
+### 18.2 Actual parent negative-path execution
+
+Execution **4673** invoked the actual parent Schedule Trigger in manual mode and completed successfully. The PII-isolated Contact Permission Resolver returned a blocked current permission context. The parent classifier produced:
+- `target_action_status=blocked_current_contact_context_invalid`;
+- `eligible_to_claim=false`;
+- `current_contact_context_status=invalid`;
+- explicit reason `current_opt_out_or_suppression_active`, along with current-contact lookup/recipient verification failures.
+
+The false branch of `IF Live Dispatch Preflight Verified?` updated the queue row to `blocked_current_contact_context_invalid`; its exact read-back passed. The final worker result was:
+- `worker_status=due_actions_safely_blocked`;
+- due_action_count=1;
+- readback_count=1;
+- blocked_action_candidate_ids contained the exact synthetic action;
+- verification_errors=[] and `real_send_performed=false`.
+
+Before cleanup, a separate table read confirmed:
+- queue row count=1 and status `blocked_current_contact_context_invalid`;
+- Message Attempts count=0;
+- Delivery Receipts count=0.
+The path never reached claim acquisition, Attempt creation, or any provider sender node.
+
+### 18.3 Cleanup and final table state
+
+Execution **4675** used the exact synthetic cleanup workflow and completed successfully:
+- queue, contact-permission, Business Config and Attempt exact deletes each succeeded;
+- `Verify Interrupted Synthetic Due Fixture Cleanup` returned `verified_clean`;
+- queue_leftovers=0, contact_leftovers=0, config_leftovers=0, attempt_leftovers=0, errors=[].
+
+A final independent read of all five Phase 4 operational tables confirmed:
+- Follow-up Action Queue: 0 rows
+- Message Attempts: 0 rows
+- Delivery Receipts: 0 rows
+- Contact Permissions: 0 rows
+- Business Config Registry: 0 rows
+
+No synthetic fixture remains.
+
+### 18.4 Updated safety acceptance tally
+
+The main-parent dry-run acceptance now has:
+- **Positive no-send path:** execution 4669 — passed through claim, fresh permission recheck, pre-send gate, persisted Attempt, no-sender finalization and queue/attempt read-backs; no provider request.
+- **Revoked/opt-out negative path:** execution 4673 — blocked before claim; exact queue read-back passed; zero Attempts and zero Receipts.
+- **Future-only/no-due path:** execution 4668 — passed; no queue mutation.
+- **Due-worker safety matrix:** execution 4667 — passed, 17 expected/observed due candidates, all non-send.
+- **Cleanup after positive path:** execution 4672 — exact cleanup verified.
+- **Cleanup after opt-out path:** execution 4675 — exact cleanup verified.
+
+Current parent draft is still inactive, 473 nodes, version `f865b37f-7f0a-462c-a3e1-7310eaaa3388`. The Production metadata boundary remains disconnected with both dispatch flags false. The Production read-only diagnostic workflow is inactive and retains no success/error payloads for future executions.
+
+These are internal/synthetic acceptance passes, **not** real customer or SMS field tests. Real-world pilot remains blocked by the outstanding SMS.ir service-message/template/line/opt-out/provider-report gates and by the absence of a configured, approved outbound sender. No real SMS or HTTP POST was performed.
