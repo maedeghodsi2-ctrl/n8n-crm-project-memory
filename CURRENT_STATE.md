@@ -1,3 +1,20 @@
+## Latest authoritative Phase 4 state — 2026-11-08
+
+- Main `pZ2ToSqNSi4F1yNW` remains inactive/unpublished on draft version `43162bdd-5dd5-438f-ace7-4feb52c78d41`, 8 nodes.
+- Current Gemini credential is verified working for 3072-dimensional embeddings; credential 2 still returns SERVICE_DISABLED, but Main uses the working credential.
+- Main-path manual synthetic upsert, read-back, delete, and empty-state verifier passed: 4518, 4521, 4522, 4523, 4524.
+- No-I/O normalizer/ingress contract 4511: 16/16 PASS_CANDIDATE; live webhook authentication gap is reproduced.
+- Isolated exact Main normalizer + real Gemini + Qdrant V1/V2/delete candidate 4514: 12/12 PASS_CANDIDATE; temporary test collection deleted.
+- Read-only source audit 4529: Business_Profile 0 actual data rows; Pilot_Business_Config 0 actual data rows.
+- Data Dictionary marks Public_Business_Name/Business_Category PUBLIC; Brand_Tone/Approved_Facts_JSON INTERNAL. No explicit Index_Allowed permission field exists. Owner approval is required before sending real INTERNAL fields to Google Gemini, or the index allowlist must be narrowed.
+- Current Main Webhook authentication remains none. Do not activate it. Only Header Auth credential available is SMS.ir and is not valid for Phase 4.
+- Apps Script source in GitHub now has script-wide LockService serialization and bounded retry (3 attempts); it is not yet installed in the live Apps Script project. Installable edit trigger is not confirmed.
+- Qdrant primary `phase4_business_knowledge` remains empty/healthy; original `products`=20 and `services`=50 unchanged.
+- Latest backups: `workflow-backups/2026-11-08/phase4-main-source-auth-and-readiness-backup.json` (5 workflows/42 nodes), and `workflow-backups/2026-11-08/phase4-gemini-qdrant-normalizer-candidates.json` (6/40).
+- Next owner gate: dedicated Header Auth credential + Apps Script Script Property + INTERNAL-field permission decision. Then the agent verifies authenticated external HTTP requests before installing the onEdit trigger.
+
+---
+
 ## Latest authoritative Phase 4 checkpoint — 2026-11-08
 
 Main workflow pZ2ToSqNSi4F1yNW remains inactive/unpublished, 8 nodes, version 43162bdd-5dd5-438f-ace7-4feb52c78d41. Its current Gemini credential is Google Gemini(PaLM) Api account, ID N6TCXEMwftLEQiU2.
