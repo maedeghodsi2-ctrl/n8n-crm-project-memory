@@ -1,3 +1,15 @@
+## Latest Phase 4 delta — PUBLIC-only indexing and lifecycle knowledge candidate (2026-11-08)
+
+- Main indexer pZ2ToSqNSi4F1yNW v063f3ccc-36a0-4306-b666-ba14375d4b65 is inactive, 11 nodes. It indexes only Public_Business_Name and Business_Category; Brand_Tone and Approved_Facts_JSON are excluded. Internal-only source row is rejected before Gemini/Qdrant (4608/4618).
+- Retrieval module 83sE08vRyxU28A8n v2264121f-b1ab-4a8c-9b01-da16015ee67c is inactive. Qdrant search filters by Business_ID + exact document profile + Privacy_Class=PUBLIC, with post-result checks.
+- Primary collection has four keyword indexes, green/3072/Cosine, drained queue, zero points (final read-only verifier 4644).
+- Lifecycle integration candidate 1FjYFBA7k0IZAZ0Y v914cb384-7f1d-4711-927c-549e83557885 is inactive, 6 nodes. It requires valid event gate, verified source, and a Business Config resolution matching event Business_ID; query text uses event_type only; original event is preserved for internal continuation; only PUBLIC business knowledge is appended separately.
+- Candidate positive 4641; invalid event gate 4629; Business Config tenant mismatch 4634. Separate inactive wrapper call to candidate failed “Workflow is not active” in 4609; manual candidate path passed. Parent 468-node workflow remains unchanged.
+- Detailed evidence: PHASE4_LIFECYCLE_KNOWLEDGE_PRIVACY_INTEGRATION_2026-11-08.md.
+- Owner has deferred Header Auth setup until productization; source rows and Crosswalk permissions remain unresolved.
+
+---
+
 ## Latest retrieval hardening delta — embedding-profile compatibility (2026-11-08)
 
 - Retrieval module 83sE08vRyxU28A8n now filters Qdrant by exact Business_ID and exact document embedding profile gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1.
