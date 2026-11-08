@@ -1,3 +1,19 @@
+## Session continuation — PostgreSQL credential verification and live CRM ingress discovery (2026-11-08)
+
+- Re-read canonical Phase 1 checkpoint and finite register. Owner's volume decision remains: keep Docker named volume `automation_project_crm_postgres_data`; do not relocate to `D:\\database`.
+- Independently verified n8n credential inventory: `CRM PostgreSQL - Local`, type `postgres`, credential ID `38xkogcNOEmMgzxQ`. Read back isolated inactive workflow `CRM PostgreSQL Credential Smoke Test` (`aZzUXoe9lBZk77sQ`), execution 4664 SUCCESS: SELECT returned database `crm_state`, user `crm_app`, PostgreSQL 17.11. Execution 4665 SUCCESS: `max_connections=100`, `shared_buffers=128MB`, database size ~7.5 MB, and bootstrap privileges `rolsuper=true`, `rolcreatedb=true`, `rolcreaterole=true`.
+- No additional DB test was run. This confirms connection only, not application DDL, transactions or row-lock/idempotency semantics. `crm_app` is a bootstrap/superuser role and must not be attached to normal customer workflow nodes.
+- Read-only instance inventory returned 175 workflows, exactly two active: `aliagha` and `Product Indexer`. `aliagha` has three Bale webhook nodes and image-processing/send-photo branches but no Execute Workflow reference to `bale_crm 2`; Product Indexer webhook paths are for ingestion/product/service search and also do not reference the CRM main.
+- Main `bale_crm 2` remains inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`. Its only trigger is a passthrough Execute Workflow Trigger. `Identify Business` hardcodes `A001`; `Load Customer State` filters by `User_ID` with first-match behavior. The only direct caller found is inactive synthetic manual fixture `lCfTwAxzAyiEV6eX`; it is not a live ingress.
+- Finding: no active, verified Bale-to-CRM ingress/caller or trusted `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID` map is established. Do not infer or bind identity based on `aliagha`, bare chat/user ID, or the synthetic caller.
+- No n8n workflow/credential changed, no database object/row created, no Sheets/Qdrant write, no live message/send, no test IDs added. Phase 1 register remains 45 scenarios / 33 PASS_CANDIDATE / 9 BLOCKED / 3 NOT RUN.
+- Added `PHASE1_LIVE_INGRESS_DISCOVERY_AUDIT_2026-11-08.md`; refreshed `NEXT_ACTION.md`, `TEST_INDEX.md`, `SESSION_COORDINATION.md`, and removed the stale "no PostgreSQL credential" statement from Spec 119.
+
+### Next action
+Owner must identify the actual Bale CRM ingress or authorize a separate inactive ingress candidate based on a redacted provider update payload/approved schema. Then resolve the duplicate-column/consent and canonical event contracts before DDL and least-privilege runtime access. Do not run D01/D06/D07 or G01–G03 until their prerequisites and synthetic write approval are satisfied.
+
+---
+
 ## Session continuation — PostgreSQL runtime provisioned and Phase 1 persistence boundaries aligned (2026-11-08)
 
 - Owner confirmed **do not relocate** PostgreSQL to `D:\\database`; keep the Docker named volume `automation_project_crm_postgres_data` in place.
