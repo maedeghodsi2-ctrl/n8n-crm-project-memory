@@ -102,3 +102,8 @@ After this checkpoint was created, one more read-back attempt for Persian probe 
 - Deterministic harness execution 4602 remains verified: **82/82 cases, 206/206 assertions PASS_CANDIDATE**, with `applyPendingDelta` conflict replay and second replay idempotency.
 - Main `bale_crm 2` was not executed or modified. No Sheet/CRM writes, no live sends, and no activation/publication occurred.
 - Resume with one bounded `get_workflow_execution` for workflow `z2N88ZLolDp9z5N9`, execution `4600`. If completed, inspect all ten outputs and integration merge rows. If still running, continue polling that exact execution only.
+
+
+## Session continuation addendum — targeted P09/P10 rerun (2026-11-08)
+
+Execution 4600 was read back successfully and ended in `error`, not running: the Groq model subRun for P09 returned `Connection error.` after P01–P08 produced parser results. P10 did not execute and no validator/merge outputs from this run were produced. P01–P08 remain PASS from execution 4595, so they will not be repeated. The integration helper was rebased to deterministic harness version `083481ad-6e49-4347-a8ef-32b5ffad0583`, including `applyPendingDelta`, and the builder was narrowed to P09/P10 only. Targeted execution 4605 is now the sole pending model execution. See Spec 119 run ledger.
