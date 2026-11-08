@@ -25,6 +25,7 @@ The previous “inspect current Docker / determine PostgreSQL availability” pr
 - Persistent named volume: `automation_project_crm_postgres_data`; the owner chose not to relocate it to a Windows folder.
 - n8n credential `CRM PostgreSQL - Local` passed a read-only SELECT via isolated workflow `aZzUXoe9lZBk77sQ`, execution 4664 SUCCESS.
 - No application schema, table, function or row has been created. The test proves network/auth/query connectivity only, not D01/D06/D07 transaction semantics.
+- Read-only capacity/role inspection execution 4665: `max_connections=100`, `shared_buffers=128MB`, current DB size 7518 kB. Connected `crm_app` reports `rolsuper=true`, `rolcreatedb=true`, `rolcreaterole=true`; it is a bootstrap superuser, not the normal workflow role.
 
 **Privilege warning:** `crm_app` is the initial image bootstrap role created from `POSTGRES_USER`, not the intended least-privilege runtime role. Create a separate schema-owner/migration role and a narrowly privileged workflow runtime role after the schema is finalized. Do not use the bootstrap credential in the main customer workflow.
 
