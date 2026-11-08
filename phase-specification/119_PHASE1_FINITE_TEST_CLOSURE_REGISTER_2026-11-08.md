@@ -12,6 +12,16 @@ The owner's current instruction is explicit: **register every test that is genui
 
 This register is the authoritative test scope. It supersedes generic phrases such as “test thoroughly” and the older E-01…E-07 outline in Spec 118. Spec 118 remains the evidence and technical-design checkpoint.
 
+## Current Phase 1 closure snapshot — 2026-11-08
+
+<text>Registered scope is frozen at **45 scenarios**. Current evidence status: **33 PASS_CANDIDATE**, **9 BLOCKED**, **3 NOT RUN**. “PASS_CANDIDATE” means the named synthetic contract checks passed; it does not claim production persistence or live CRM acceptance.
+
+- Green candidate evidence: Suite A (16), Suite B synthetic identity (5), C03 (1), D02–D05 deterministic semantics (4), E01–E05 lifecycle semantics (5), F03–F04 static safety (2).
+- Blocked: C01/C02/C04 (physical writer/consent/event contract), D01/D06/D07 (transactional application store), G01–G03 (isolated store target and explicit write approval).
+- Not run: E06 (provider-accepted CRM retry without a second send), F01–F02 (narrow connected candidate and its branch wiring). These depend on the same identity/schema/store decisions above.
+- Do not run anything else until one of those prerequisites changes. Do not repeat the 33 green candidates.
+
+
 ## Counting, status and closure rules
 
 A scenario is green only when its named assertions pass and the result is read back from the execution or target store. A model response that merely looks plausible is not a pass.
@@ -137,7 +147,7 @@ Already evidenced (do not repeat without a dependency change):
 - Existing main graph inspection: Response Guard is disconnected; identity lookup is not canonical tenant-scoped; no tested sender/post-Guard persistence path exists.
 
 Still pending:
-- Execution 4600 read-back: ended ERROR on a Groq `Connection error` at P09; this execution was not duplicated.
+- Execution 4600 is a closed historical error (Groq `Connection error` at P09); it has been read back and is not an outstanding action.
 - No further Suite A run is required: the only helper change after execution 4614 adds inbound payload-fingerprint conflict handling in `applyInbound`; the Persian extractor's `phase1State`/validator path is unchanged, and the helper prefix was rebased and verified.
 - B and C: only operational identity-source decisions and C01/C02/C04 remain; C03 is already PASS_CANDIDATE. D: D04 now PASS_CANDIDATE in the deterministic harness; D01/D06/D07 require a selected transaction-capable store, while D02/D03/D05 are in-memory candidates. E/F/G remain at the statuses in the ledger below.
 - A transaction-capable persistence credential/store is not currently confirmed in the n8n credential inventory.
@@ -148,9 +158,9 @@ Still pending:
 
 1. **A:** closed at candidate level; no further A run unless a dependency changes.
 2. **B + C:** close only the unresolved operational identity source and C01/C02/C04 decisions. Do not repeat synthetic B contract cases or C03.
-3. **D:** select/configure one transaction-capable persistence architecture, then run exactly seven tests.
-4. **E:** build only the provider-stub lifecycle and run exactly six tests.
-5. **F:** connect the narrow inactive candidate, then run exactly four integration/safety tests.
+3. **D:** after a transaction-capable persistence store is supplied and selected, run only D01/D06/D07 against it; do not repeat the four green in-memory candidates.
+4. **E:** after identity/schema/store gates, build the deterministic provider-stub lifecycle and run only E06 plus any dependent wiring checks; E01–E05 stay frozen as green candidates.
+5. **F:** after identity/schema/store gates, connect the narrow inactive candidate and run F01/F02; do not repeat static F03/F04.
 6. **G:** after owner approval, run exactly three isolated synthetic persistence/release checks.
 
 Do not start a later suite while its prerequisite contract is unresolved. Do not implement a live Sheets adapter merely to bypass the missing transaction guarantee.
