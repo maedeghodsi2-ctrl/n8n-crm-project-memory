@@ -1,3 +1,21 @@
+## Current owner override — Phase 1 only (2026-11-08)
+
+The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded. Response Builder T-500 remains frozen. This section supersedes historical phase-order notes below for current next-action selection. See [Spec 118](phase-specification/118_PHASE1_LLM_EXTRACTOR_STATE_MERGE_ACCEPTANCE_2026-11-08.md).
+
+### Phase 1 candidate evidence — keep separate from T-500 accepted response totals
+
+| Workflow / execution | Result | Scope |
+|---|---:|---|
+| `bYak3Vn29dUg1oUA` / 4602 | 82/82 cases; 206/206 assertions PASS_CANDIDATE | Deterministic envelope, merge, provenance, review gate, persisted event delta, version-conflict replay and replay idempotency. Synthetic no-I/O only. |
+| `z2N88ZLolDp9z5N9` / 4595 | 8/8 cases PASS | Real Groq model call on synthetic Persian fixtures, strict JSON contract validator, state merge, version advancement, no premature Recent_Turns, exact inbound retry deduplication. |
+| `z2N88ZLolDp9z5N9` / 4600 | PENDING READ-BACK | Ten-case extension covering P01–P08 plus NO_CHANGE and authoritative order purchase. Last observed RUNNING; n8n MCP connection failed before result inspection. Do not duplicate until read. |
+
+- The accepted Response Builder total remains separate: 44 groups / 542 assertions PASS_SCOPED through T-494; T-500 is the frozen deterministic response scope. Do not add Phase 1 candidate counts to that total.
+- The isolated Persian probe and deterministic harness remain inactive/unpublished. Main `bale_crm 2` remains unchanged and inactive. No real send/receive, Sheet writes, CRM writes or main execution occurred.
+- Current hard release blockers: read back execution 4600, rebase the probe integration helper to the latest replay-capable harness, prove concurrency-safe persistence, approve trusted identity mapping and physical column precedence, then perform a narrow inactive main integration candidate. No activation/publication before all gates pass.
+
+---
+
 ## Phase 4 source permission audit — Execution 4530 (2026-11-08)
 
 - Data Dictionary: 276 rows; Schema_Crosswalk: 148 rows.
