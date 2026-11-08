@@ -16,8 +16,9 @@ The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 
 | Workflow / execution | Result | Scope |
 |---|---:|---|
 | `bYak3Vn29dUg1oUA` / 4602 | 82/82 cases; 206/206 assertions PASS_CANDIDATE | Deterministic envelope, merge, provenance, review gate, persisted event delta, version-conflict replay and replay idempotency. Synthetic no-I/O only. |
-| `z2N88ZLolDp9z5N9` / 4595 | 8/8 cases PASS | Real Groq model call on synthetic Persian fixtures, strict JSON contract validator, state merge, version advancement, no premature Recent_Turns, exact inbound retry deduplication. |
-| `z2N88ZLolDp9z5N9` / 4600 | ERROR — READ BACK | Groq connection failure at P09 after eight model/parser items; P10 not executed. P01–P08 already PASS in 4595; no duplicate full run. Targeted P09/P10 execution 4605 is RUNNING. |
+| `z2N88ZLolDp9z5N9` / 4595 | 8/8 cases PASS
+| `z2N88ZLolDp9z5N9` / 4614 | 2/2 PASS_CANDIDATE | Targeted P09 NO_CHANGE and P10 authoritative order purchase through the corrected replay-capable helper. | | Real Groq model call on synthetic Persian fixtures, strict JSON contract validator, state merge, version advancement, no premature Recent_Turns, exact inbound retry deduplication. |
+| `z2N88ZLolDp9z5N9` / 4605 | 10/10 PASS_CANDIDATE | All P01–P10 reached final validator/merge and passed. Execution 4614 then reconfirmed P09/P10 2/2 on the corrected replay-capable helper. Full builder restored; helper prefix matches harness exactly. |
 
 - The accepted Response Builder total remains separate: 44 groups / 542 assertions PASS_SCOPED through T-494; T-500 is the frozen deterministic response scope. Do not add Phase 1 candidate counts to that total.
 - The isolated Persian probe and deterministic harness remain inactive/unpublished. Main `bale_crm 2` remains unchanged and inactive. No real send/receive, Sheet writes, CRM writes or main execution occurred.
