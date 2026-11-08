@@ -125,3 +125,13 @@ These are separate from the base Phase 1/Phase 4 backup counts above:
 - All six diagnostic workflows are inactive. Do not import, publish or activate from this snapshot without owner approval.
 - Execution evidence: Product candidate 4491 (10/10 PASS_CANDIDATE), Qdrant audit 4502, Groq smoke tests 4497/4498 (8 credentials returned Organization has been restricted).
 - Full reports: T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md and GROQ_CREDENTIAL_ORGANIZATION_RESTRICTION_SMOKE_TEST_2026-11-08.md.
+
+
+## Additional Service candidate workflow snapshot — 2026-11-08
+
+- Bundle: `workflow-backups/2026-11-08/t491-t492-service-gemini-qdrant-candidate.json`.
+- 2 inactive/manual-only workflows / 27 nodes: read-only Services source audit (3 nodes) and actual Service Indexer-compatible Gemini/Qdrant candidate (24 nodes).
+- Credential metadata only; no API secret values included.
+- Candidate Execution 4504 wrote only to a temporary collection, then deleted it. Post-run audit 4505 confirms original products/services remain 20/50 points and unchanged; Phase 4 collections untouched.
+- Do not import, publish or activate these workflow snapshots without owner approval.
+- Full candidate report: `T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md`.
