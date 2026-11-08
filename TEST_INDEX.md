@@ -1,28 +1,27 @@
 ## Current owner override — Phase 1 only (2026-11-08)
 
- 
+The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded. Response Builder T-500 remains frozen. The fixed acceptance scope is [Spec 119 — Finite Test Closure Register](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md); do not add tests or rerun a green suite without a dependency change.
+
 ### Frozen Phase 1 acceptance register — 45 scenarios
 
-- The complete required test scope is fixed at **45 scenarios / seven suites (A–G)**. Source of truth: [Spec 119](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md).
-- Do not expand the suite through exploratory permutations. Once a suite is green, freeze it; reopen only tests affected by a later dependency/code change.
-- Immediate next action: read execution 4600 (do not duplicate while status is unknown), rebase the Persian integration helper, then run Suite A's 16 focused checks.
-- Existing execution 4602 (82/82 cases, 206/206 assertions PASS_CANDIDATE) and execution 4595 (8/8 end-to-end cases PASS) remain evidence; do not add their counts into the 45 acceptance scenarios or T-500 totals.
+- **45 scenarios / seven suites (A–G)** is the complete required closure scope.
+- Execute only the registered scenarios. Fix failures, rerun the failed scenario and its affected suite once, then freeze that suite.
+- Suite A is currently PASS_CANDIDATE: P01–P10 execution 4605 = 10/10; P09/P10 reconfirmed after helper rebase in 4614 = 2/2; A11–A16 have deterministic harness evidence 4602/4594.
+- Immediate next work is not more model testing: resolve the trusted identity source and physical write map; then select one transaction-capable persistence store.
 
-
-The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded. Response Builder T-500 remains frozen. This section supersedes historical phase-order notes below for current next-action selection. See [Spec 118](phase-specification/118_PHASE1_LLM_EXTRACTOR_STATE_MERGE_ACCEPTANCE_2026-11-08.md).
-
-### Phase 1 candidate evidence — keep separate from T-500 accepted response totals
+### Phase 1 candidate evidence — separate from T-500 accepted response totals
 
 | Workflow / execution | Result | Scope |
 |---|---:|---|
-| `bYak3Vn29dUg1oUA` / 4602 | 82/82 cases; 206/206 assertions PASS_CANDIDATE | Deterministic envelope, merge, provenance, review gate, persisted event delta, version-conflict replay and replay idempotency. Synthetic no-I/O only. |
-| `z2N88ZLolDp9z5N9` / 4595 | 8/8 cases PASS
-| `z2N88ZLolDp9z5N9` / 4614 | 2/2 PASS_CANDIDATE | Targeted P09 NO_CHANGE and P10 authoritative order purchase through the corrected replay-capable helper. | | Real Groq model call on synthetic Persian fixtures, strict JSON contract validator, state merge, version advancement, no premature Recent_Turns, exact inbound retry deduplication. |
-| `z2N88ZLolDp9z5N9` / 4605 | 10/10 PASS_CANDIDATE | All P01–P10 reached final validator/merge and passed. Execution 4614 then reconfirmed P09/P10 2/2 on the corrected replay-capable helper. Full builder restored; helper prefix matches harness exactly. |
+| `bYak3Vn29dUg1oUA` / 4602 | 82/82 cases; 206/206 assertions PASS_CANDIDATE | Deterministic envelope, merge, provenance, review gate, event-delta preservation, version-conflict replay and replay idempotency; synthetic no-I/O. |
+| `z2N88ZLolDp9z5N9` / 4595 | 8/8 cases PASS | Earlier full Persian model→strict validator→merge chain for P01–P08. |
+| `z2N88ZLolDp9z5N9` / 4605 | 10/10 PASS_CANDIDATE | P01–P10 all reached final validator/merge; every case PASS. This run used the prior helper prefix. |
+| `z2N88ZLolDp9z5N9` / 4614 | 2/2 PASS_CANDIDATE | P09 NO_CHANGE and P10 authoritative purchase reconfirmed after correcting the helper rebase. |
 
-- The accepted Response Builder total remains separate: 44 groups / 542 assertions PASS_SCOPED through T-494; T-500 is the frozen deterministic response scope. Do not add Phase 1 candidate counts to that total.
-- The isolated Persian probe and deterministic harness remain inactive/unpublished. Main `bale_crm 2` remains unchanged and inactive. No real send/receive, Sheet writes, CRM writes or main execution occurred.
-- Current hard release blockers: read back execution 4600, rebase the probe integration helper to the latest replay-capable harness, prove concurrency-safe persistence, approve trusted identity mapping and physical column precedence, then perform a narrow inactive main integration candidate. No activation/publication before all gates pass.
+- The current Persian integration helper prefix is byte-for-byte equal to the deterministic harness prefix through the helper boundary and includes `applyPendingDelta`. The P01–P10 fixture builder is restored.
+- Current Persian probe version: `ea6afaee-9fe8-4617-9fff-a6cfe5dd177f`; inactive/unpublished. Deterministic harness inactive/unpublished. Main `bale_crm 2` remains unchanged at version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, 70 nodes, inactive/unpublished.
+- No real send/receive, Google Sheets/CRM/Qdrant write, or production execution occurred.
+- Remaining release blockers: trusted ingress/Customer_ID mapping, duplicate physical-column precedence and consent semantics, an approved canonical event schema, a transaction-capable persistence adapter with concurrency tests, and the narrow inactive main-workflow integration.
 
 ---
 
