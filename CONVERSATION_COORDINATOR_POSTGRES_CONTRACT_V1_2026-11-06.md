@@ -1,7 +1,7 @@
 
 # Conversation Coordinator PostgreSQL Contract v1 — 2026-11-06
 
-Status: DESIGN SPECIFICATION ONLY — not deployed, not connected to a live database, and not tested against the current Docker instance.
+Status: LOGICAL SCHEMA/TRANSACTION CONTRACT REMAINS DESIGN-ONLY. Docker PostgreSQL runtime is now deployed and its n8n credential passed a read-only connection test on 2026-11-08; no application DDL, least-privilege runtime role, or transactional acceptance has been deployed/tested.
 
 Project scope: Phase 1 response coordination for bale_crm 2.
 Architecture parent: CONVERSATION_COORDINATOR_SCALING_DESIGN_2026-11-06.md
@@ -14,6 +14,19 @@ Use a dedicated application database or a separately owned schema such as crm_ru
 A dedicated least-privilege database role should own only crm_runtime objects. n8n's internal database user should not automatically receive broad access to customer-message content. The DB connection credential belongs in n8n credentials and must not be placed in workflow JSON, Code nodes, or this repository.
 
 The PostgreSQL application store is mandatory for durable inbox + atomic conversation coordination whether n8n runs in regular Docker mode or Queue Mode. Redis is not the source of truth for messages, batch state or conversation leases.
+
+## 1A. Verified runtime update — 2026-11-08
+
+The previous “inspect current Docker / determine PostgreSQL availability” prerequisite is resolved:
+- Self-hosted n8n image: `docker.n8n.io/n8nio/n8n:2.45.7`; existing n8n storage remains on its original named volume.
+- Dedicated app database service/container: `crm-postgres`, image `postgres:17-alpine`, observed PostgreSQL server `17.11`.
+- Database `crm_state`; bootstrap role `crm_app`; internal port 5432 only (not published on the host).
+- Shared Docker network: `automation_project_local_automation_net`.
+- Persistent named volume: `automation_project_crm_postgres_data`; the owner chose not to relocate it to a Windows folder.
+- n8n credential `CRM PostgreSQL - Local` passed a read-only SELECT via isolated workflow `aZzUXoe9lZBk77sQ`, execution 4664 SUCCESS.
+- No application schema, table, function or row has been created. The test proves network/auth/query connectivity only, not D01/D06/D07 transaction semantics.
+
+**Privilege warning:** `crm_app` is the initial image bootstrap role created from `POSTGRES_USER`, not the intended least-privilege runtime role. Create a separate schema-owner/migration role and a narrowly privileged workflow runtime role after the schema is finalized. Do not use the bootstrap credential in the main customer workflow.
 
 ## 2. Canonical identities
 
@@ -260,6 +273,19 @@ Do not enable multi-main as part of the first rollout.
 - Confirmation whether the active aliagha workflow is related to Bale CRM. Do not infer this from its name.
 
 The n8n MCP read calls for active workflow details timed out during the 2026-11-06 continuation. This is a tooling read failure, not evidence that the workflow is absent.
+
+## 9A. Updated prerequisite status — 2026-11-08
+
+Resolved: Docker Compose file/runtime inspection, n8n image tag, PostgreSQL runtime availability/version, named-volume persistence, Docker network reachability, and saved n8n PostgreSQL credential connectivity.
+
+Still unresolved:
+- Actual live Bale caller/source for `bale_crm 2` and exact provider payload fields.
+- Trusted provider account identity, conversation/thread/topic key, event/message idempotency key, ordering key, and canonical Customer_ID/Identity_Map binding.
+- n8n/PostgreSQL capacity settings and resource budgets (connection pool, max_connections, CPU/RAM/disk) have not yet been measured.
+- Application DDL/functions, least-privilege runtime role, migration/rollback, and D01/D06/D07 tests have not yet been implemented.
+- No synthetic persistence write has been performed. G01–G03 still require an approved isolated target and explicit write authorization.
+
+Read-only graph check: main `bale_crm 2` (70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`) accepts a passthrough Execute Workflow envelope, still hardcodes Business_ID `A001`, and loads Customer_State by `User_ID` with first-match behavior. Active `aliagha` has Bale Webhook nodes but no Execute Workflow reference to `bale_crm 2`; no link between the two is established. Do not infer that `aliagha` is the production caller.
 
 ## 10. Acceptance gates
 
