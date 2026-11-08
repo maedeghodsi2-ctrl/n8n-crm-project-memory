@@ -29,7 +29,7 @@ A blocked scenario is not counted as green and cannot be silently waived. Phase 
 1. Run each registered scenario once for its baseline.
 2. For a failure, fix the specific defect; run the failing scenario, then one regression run of its affected suite. Do not rerun unrelated suites.
 3. Once a suite is green, freeze it. Reopen only if a later code/schema change touches one of its declared dependencies.
-4. Do not rerun the 82-case deterministic harness just because the separate Persian integration node is rebased. Run the 16 focused integration checks in Suite A. Rerun all 82 only if the deterministic harness helper itself changes.
+4. Do not rerun the deterministic harness just because the separate Persian integration node is rebased. Run only affected integration checks. If the shared deterministic helper changes, run the registered helper regression suite once; after this session that baseline is 83 cases / 211 assertions.
 5. Do not add edge cases discovered during exploratory testing unless they reveal a distinct contract violation not covered by these 45 scenarios. If that happens, record the reason and obtain owner agreement before expanding the frozen count.
 6. Do not run repeated credential smoke tests, random prompt variations, unbounded load tests, or broad regression sweeps as part of Phase 1 closure.
 
@@ -131,14 +131,14 @@ These are run only against an isolated test target and synthetic identity after 
 
 Already evidenced (do not repeat without a dependency change):
 - Deterministic no-I/O harness, workflow `bYak3Vn29dUg1oUA`, latest execution 4645: 83/83 cases and 211/211 assertions PASS_CANDIDATE. It includes scoped idempotency payload conflict detection and deduplicated conflict evidence; the harness remains in-memory and synthetic.
-- Persian LLM→strict validator→merge, workflow `z2N88ZLolDp9z5N9`, execution 4595: 8/8 cases PASS on P01–P08.
+- Persian LLM→strict validator→merge, workflow `z2N88ZLolDp9z5N9`: execution 4595 8/8 P01–P08; execution 4605 10/10 P01–P10; execution 4614 2/2 P09/P10 on the corrected helper. Current shared helper rebase is confirmed by exact prefix comparison.
 - Source-authority positive/negative controls in deterministic candidate execution 4594.
 - Existing positional adapter T-427: 10/10 synthetic cases, 31/31 assertions; it does not resolve duplicate columns or consent meanings.
 - Existing main graph inspection: Response Guard is disconnected; identity lookup is not canonical tenant-scoped; no tested sender/post-Guard persistence path exists.
 
 Still pending:
-- Execution 4600 read-back: ended ERROR on a Groq `Connection error` at P09; no rerun of the full matrix was done.
-- No Suite A rerun is required: the only helper change after execution 4614 adds inbound payload-fingerprint conflict handling in `applyInbound`; the Persian extractor's `phase1State`/validator path is unchanged, and the helper prefix was rebased and verified.
+- Execution 4600 read-back: ended ERROR on a Groq `Connection error` at P09; this execution was not duplicated.
+- No further Suite A run is required: the only helper change after execution 4614 adds inbound payload-fingerprint conflict handling in `applyInbound`; the Persian extractor's `phase1State`/validator path is unchanged, and the helper prefix was rebased and verified.
 - B and C: only operational identity-source decisions and C01/C02/C04 remain; C03 is already PASS_CANDIDATE. D: D04 now PASS_CANDIDATE in the deterministic harness; D01/D06/D07 require a selected transaction-capable store, while D02/D03/D05 are in-memory candidates. E/F/G remain at the statuses in the ledger below.
 - A transaction-capable persistence credential/store is not currently confirmed in the n8n credential inventory.
 - Canonical identity mapping, duplicate-column precedence, consent semantics and event append contract are not approved.
@@ -146,8 +146,8 @@ Still pending:
 
 ## Execution order — no scope expansion
 
-1. **A:** read 4600; rebase current integration helper; complete the fixed 16 checks.
-2. **B + C:** settle trusted identity and physical schema contract, then run exactly five identity and four schema scenarios.
+1. **A:** closed at candidate level; no further A run unless a dependency changes.
+2. **B + C:** close only the unresolved operational identity source and C01/C02/C04 decisions. Do not repeat synthetic B contract cases or C03.
 3. **D:** select/configure one transaction-capable persistence architecture, then run exactly seven tests.
 4. **E:** build only the provider-stub lifecycle and run exactly six tests.
 5. **F:** connect the narrow inactive candidate, then run exactly four integration/safety tests.
@@ -167,7 +167,7 @@ Phase 1 is complete only when all 45 scenarios are PASS, the final integration c
 - Execution 4600 ended `error` at 2026-11-08 14:56:52 UTC; the exact failed node was `Phase 1 Essential State Extractor — Persian`.
 - The model subworkflow succeeded for P01–P08 (8 parser results). Groq subRun index 8 then returned `Connection error.`; the agent node stopped and P09/P10 did not reach the merge/evaluator. No ten-case PASS or FAIL is inferred from this execution.
 - P01–P08 remain end-to-end PASS from execution 4595. Do not spend another run on them.
-- Workflow helper was rebased from deterministic harness version `083481ad-6e49-4347-a8ef-32b5ffad0583`, including `applyPendingDelta`; no credentials were auto-assigned and no validation warnings were returned.
+- The initial helper rebase was later corrected and read back. Current Persian probe version `d554908f-a1a5-4eec-ac06-2075b8f77365` has a byte-identical helper prefix to deterministic harness version `108bb9f3-57ee-41e7-82b7-982072cd0fac`, including `applyPendingDelta` and `normalizeProviderPayloadHash`; no credentials were auto-assigned and no validation warnings were returned.
 - Only P09 and P10 were left enabled in the synthetic fixture builder. Execution 4605 ended SUCCESS with 10/10 PASS; a later targeted execution 4614 reconfirmed P09/P10 on the corrected replay-capable helper (2/2 PASS). The builder has been restored to P01–P10.
 
 ### Evidence ledger (candidate results are not production acceptance)
@@ -176,17 +176,17 @@ Phase 1 is complete only when all 45 scenarios are PASS, the final integration c
 |---|---|---|
 | A01–A10 | PASS_CANDIDATE, execution 4605, 10/10 full model→validator→merge cases; P01–P08 also had prior full-chain PASS in 4595. P09/P10 were reconfirmed 2/2 against the current helper in execution 4614. | None unless a dependency changes. |
 | A11–A16 | PASS_CANDIDATE in deterministic harness 4645 (83/83, 211/211) and source-authority controls 4594 | Freeze; reopen only on dependency change. |
-| B01–B05 | PASS_CANDIDATE for synthetic identity contract cases in 4602 | Live trusted ingress and canonical identity source remain unresolved; bind/test only after approved source exists. |
+| B01–B05 | PASS_CANDIDATE for synthetic identity contract cases in 4645, plus T-411 21/21 and 42/42 | Live trusted ingress and canonical identity source remain unresolved; do not rerun synthetic tests. |
 | C01–C02, C04 | BLOCKED | Resolve the nine duplicate-column writer/consumer rules, BD/BE semantics and canonical event append contract. C03 is already covered by accepted T-427 execution 3446. |
 | D01 | BLOCKED | Requires one selected transaction-capable application store. |
 | D02–D03 | PASS_CANDIDATE | Cross-scope isolation and scoped duplicate inbound are covered by deterministic harness; persistence adapter still needs proof. |
 | D04 | PASS_CANDIDATE — execution 4645 | Same scoped key + changed trusted payload hash returns review_required; preserves original event and Customer_State version; records one deduplicated conflict; retry of the changed payload does not create another conflict. Persistent-store uniqueness still awaits D-suite store integration. |
 | D05 | PASS_CANDIDATE, in-memory conflict/replay path | Revalidate against the selected persistent store, not by rerunning the in-memory harness. |
 | D06–D07 | BLOCKED | Require a durable store and read-back/ack-timeout behavior. |
-| E01–E05 | PASS_CANDIDATE for lifecycle semantics in deterministic harness 4602 | Must be exercised through the narrow provider-stub integration, not a live provider. |
+| E01–E05 | PASS_CANDIDATE for lifecycle semantics in deterministic harness 4645 | Provider-stub wiring remains untested; no real provider is used. |
 | E06 | NOT RUN | Verify accepted-send persistence retry cannot invoke sender again. |
 | F01–F02 | NOT RUN | Build only the narrow inactive integration candidate after identity/schema/persistence gates. |
-| F03–F04 | Pending final read-back | Recheck frozen main baseline and both candidate inactive/unpublished states after the integration candidate is prepared. |
+| F03–F04 | PASS_CANDIDATE after current static read-back | Recheck only if a later integration update touches the main workflow or candidate wiring. |
 | G01–G03 | BLOCKED | Require selected store, isolated test target, and explicit owner approval for synthetic persistence/rollback. |
 
 The count remains **45 scenarios**. No new test IDs are created by this ledger.
@@ -195,11 +195,11 @@ The count remains **45 scenarios**. No new test IDs are created by this ledger.
 ## Post-rebase static safety read-back — 2026-11-08
 
 - Main `bale_crm 2`: still inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; no main-workflow modification detected.
-- Deterministic no-I/O harness: inactive/unpublished, 2 nodes, version `083481ad-6e49-4347-a8ef-32b5ffad0583`.
-- Persian model probe: inactive/unpublished, 7 nodes, version `ea6afaee-9fe8-4617-9fff-a6cfe5dd177f`; only the isolated Groq model node has a credential. The final rebase/restore update auto-assigned no credentials and returned no validation warnings.
+- Deterministic no-I/O harness: inactive/unpublished, 2 nodes, current version `108bb9f3-57ee-41e7-82b7-982072cd0fac`; execution 4645 83/83 cases, 211/211 assertions.
+- Persian model probe: inactive/unpublished, 7 nodes, current version `d554908f-a1a5-4eec-ac06-2075b8f77365`; only the isolated Groq model node has a credential. Shared helper prefix matches the current deterministic harness; the rebase auto-assigned no credentials and returned no validation warnings.
 - Probe contains Manual Trigger, Code, LangChain Agent, isolated Groq model, structured parser and Code evaluators only. No Google Sheets, HTTP Request, sender or production webhook node was introduced.
 - Therefore F03 and F04 are **PASS_CANDIDATE** on this static read-back. Recheck only if a later integration update touches the main workflow or candidate wiring.
-- Targeted execution 4605 is still `running` at its latest status check; it has not yet exposed node run-data. Do not start another execution.
+- Execution 4605 is SUCCESS (10/10); execution 4614 is SUCCESS (2/2). Both have been read back. The full P01–P10 fixture builder is restored.
 
 
 ## Suite A result — 2026-11-08
@@ -210,8 +210,8 @@ The count remains **45 scenarios**. No new test IDs are created by this ledger.
 - The earlier helper-update operation used the wrong JSON Pointer root and did not change the executable JavaScript. This is why 4605 is recorded as the ten-case result on the prior helper. No main workflow was touched.
 - The update was corrected using full node-parameter replacement. The integration helper prefix now compares exactly equal to the deterministic harness helper prefix through `const results = [];`, including `applyPendingDelta`.
 - Execution 4614: P09 and P10 alone were rerun after that correction; both passed parse, strict contract, behavior, merge, State_Version, one-event, no-premature-Recent_Turns and duplicate-retry assertions.
-- The unchanged deterministic harness already passed 82/82 cases and 206/206 assertions in execution 4602, including conflict/replay and second-replay idempotency. No full harness rerun was needed.
-- Full P01–P10 fixture builder restored. Latest Persian probe version `ea6afaee-9fe8-4617-9fff-a6cfe5dd177f`, inactive/unpublished. The helper prefix is confirmed identical to harness version `083481ad-6e49-4347-a8ef-32b5ffad0583`.
+- The deterministic helper was later changed for D04 payload-hash conflict handling, so the affected full helper suite was run once: execution 4645 passed 83/83 cases and 211/211 assertions.
+- Full P01–P10 fixture builder restored. Latest Persian probe version `d554908f-a1a5-4eec-ac06-2075b8f77365`, inactive/unpublished. The helper prefix is confirmed identical to current harness version `108bb9f3-57ee-41e7-82b7-982072cd0fac`.
 
 These remain synthetic candidate results; they do not prove a live transaction store or operational CRM writes.
 
