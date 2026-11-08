@@ -1,3 +1,19 @@
+## Owner priority update — Phase 4 Business Knowledge Indexer (2026-11-08)
+
+The owner has explicitly re-prioritized current work to **Phase 4 only**. The older T-491/T-492 Product Indexer integration task remains recorded below but is deferred; do not edit Product Indexer, Product/Service collections, Phase 1 or Main while this Phase 4 priority is active.
+
+### Single next action — unblock real Embedding (owner prerequisite)
+
+- Current main Phase 4 workflow: `pZ2ToSqNSi4F1yNW` — `Phase 4 — Business Knowledge Indexer (Initial Load + Live Webhook)`; inactive/unpublished.
+- Google Gemini credential `Google Gemini(PaLM) Api account 2` is already attached. Its embedding probe returned `SERVICE_DISABLED` for Google Cloud project `118658555246`.
+- **Owner action:** enable `generativelanguage.googleapis.com` for project `118658555246`: https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=118658555246
+- **Agent action after that:** run only the minimal synthetic Gemini embedding probe (no Sheets write, no Qdrant write). Acceptance: a valid finite `embedding.values` array of length 3072. If it fails, preserve the exact provider error and do not switch to synthetic vectors for real indexing.
+- Do not run the initial load yet: `Business_Profile` currently has 0 data rows, and `Pilot_Business_Config` also has 0 data rows. Genuine approved business content must exist before an initial Qdrant load can pass.
+- Before any eventual Webhook activation, replace `authentication:none` with authenticated header/HMAC validation and prove the source-side sheet-change trigger is connected. Keep the main workflow inactive until those gates pass.
+- Detailed live evidence and execution IDs: [PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md](PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md).
+
+---
+
 ## Latest T-491/T-492 checkpoint — Product projection candidate 20/20 (2026-11-07)
 
 - Qdrant 1.18.2 verified. Live `products` remains 20 points and `services` 50 points; both original payload schemas are still empty (GET audit 4435 and post-cleanup 4442).
