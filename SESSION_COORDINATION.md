@@ -2,7 +2,7 @@
 >
 > - Harness execution 4645: 83/83 cases and 211/211 assertions PASS_CANDIDATE, including D04 payload-hash conflict fail-closed behavior.
 > - Persian extractor: 4605 P01–P10 10/10; 4614 current-helper P09/P10 2/2. T-427 execution 3446: C03 10/10 cases / 31/31 assertions; T-411 identity evidence remains synthetic.
-> - PostgreSQL infra ready: `crm-postgres` PostgreSQL 17.11 healthy, named volume `automation_project_crm_postgres_data`, shared Docker network. Credential `CRM PostgreSQL - Local` passed read-only workflow `aZzUXoe9lZBk77sQ`, execution 4664 SUCCESS. No schema/tables/rows or transaction tests. Keep the volume in place; do not relocate it. The initial `crm_app` role is bootstrap-level; least-privilege runtime access is still pending.
+> - PostgreSQL infra ready: `crm-postgres` PostgreSQL 17.11 healthy, named volume `automation_project_crm_postgres_data`, shared Docker network. Credential `CRM PostgreSQL - Local` passed read-only workflow `aZzUXoe9lZBk77sQ`, execution 4664 SUCCESS. Execution 4665 confirmed `max_connections=100`, `shared_buffers=128MB`, and `crm_app` is superuser/bootstrap-level. No schema/tables/rows or transaction tests. Keep the volume in place; least-privilege runtime role/credential is pending.
 > - Main `bale_crm 2` remains unchanged/inactive/unpublished at version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; its trigger is passthrough, Business_ID is hardcoded to `A001`, and Customer_State lookup is first-match `User_ID`. Active `aliagha` has Bale Webhook nodes but no reference to the main workflow; no relationship is established. Neither workflow was changed or executed in this inspection.
 > - No live send/receive, operational persistence writes, Sheets writes or Qdrant writes.
 >
