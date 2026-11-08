@@ -196,3 +196,22 @@ Create an isolated parent-integration candidate that exercises the **direct pare
 2. blocked/unresolved Business Config → structured skip and continued parent fail-closed handling.
 
 Only after those two branches pass should the matching nodes/connections be applied to the main 468-node parent. Keep all workflows unpublished during the development tests. The top-level global `NEXT_ACTION.md` and `CURRENT_STATE.md` Phase-1-only owner override remain untouched.
+
+
+## 8.5 Acceptance harness extension — two config branches (work in progress, 2026-11-08)
+
+The inactive Candidate was extended to model the two behaviors required by the direct-parent integration design:
+
+1. A positive eligibility branch: matching verified Business Config resolution (or explicitly synthetic fallback) sets `retrieval_eligible=true`, builds an event_type-only query and calls the read-only Retrieval child. Its result guard independently checks tenant ID and PUBLIC scope before attaching sanitized results.
+2. A fail-closed branch: blocked, unresolved or mismatched Business Config sets `retrieval_eligible=false`; the IF node bypasses Retrieval and emits `phase4_business_knowledge.status="skipped"`, reason, empty results, and audit `retrieval_performed=false`. The original event remains available to downstream lifecycle handling.
+
+To conform to n8n's one-Manual-Trigger validation rule, the temporary second manual trigger and its dedicated fixture node were removed. The harness now has **8 nodes** and a single Manual Trigger; the existing synthetic fixture Code node is intended to be switched between positive and blocked configurations for separate runs.
+
+The node update that reduced the harness to one Manual Trigger succeeded (4 operations, resulting 8 nodes). The remaining Canvas top-level grouping warning was non-functional; a subsequent attempt to group the five integration stages failed twice due to MCP connection errors after the prescribed refresh/retry. No claim is made that grouping completed.
+
+**Acceptance status:** these newly added positive/blocked branches have not yet been executed. The prior evidence remains:
+- direct Candidate manual execution 4641 and Retrieval child 4642 passed before adding the eligibility IF/skip branch;
+- wrapper nested retrieval attempt 4648 failed before Gemini/Qdrant because the unpublished Retrieval child could not be invoked from a second sub-workflow level;
+- the newly added branch code is saved, but waits for n8n connectivity to return for positive and blocked acceptance runs.
+
+No Workflow was published or activated, no parent nodes were changed, no Qdrant points were written, and no SMS was sent. The main 468-node parent remains unchanged.
