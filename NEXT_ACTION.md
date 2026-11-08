@@ -1,3 +1,24 @@
+## Latest Phase 4 result — tenant-scoped Business Knowledge retrieval (2026-11-08)
+
+**Completed:** created internal read-only retrieval module `83sE08vRyxU28A8n` (5 nodes, inactive) using Gemini `RETRIEVAL_QUERY` at 3072 dimensions and mandatory exact Qdrant `metadata.Business_ID` filter. Output rechecks every hit's Business_ID.
+
+- Tenant A query: one A-only hit, executions 4565/4566.
+- Tenant B query: one B-only hit, executions 4567/4568.
+- Unknown synthetic tenant: empty result, 4569/4570.
+- Missing Business_ID: rejected before Gemini/Qdrant, 4571/4572.
+- Both temporary main-collection points deleted (4573/4574); final verifier 4575 PASS, main collection healthy/empty.
+- Manual harness `N127GsCNriyXDYkJ` (3 nodes) remains inactive and is restored to an unmapped synthetic query. Both new workflows are in Eren work.
+- Main indexer `pZ2ToSqNSi4F1yNW` remains 11-node draft `86fce92a-8601-4d41-a770-99d6b72568cd`, inactive/unpublished; doc embedding profile is `gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1`.
+- The new retrieval module is **not yet connected** to the 468-node lifecycle parent `4WbjLyw6AWo229Ym`; no parent or live messaging workflow was changed.
+- Business_Profile still has 0 real rows, all 148 Crosswalk Read_Allowed flags false, INTERNAL fields not approved for Gemini. Auth key remains deferred until productization.
+
+Detailed evidence: [PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md](PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md).
+
+### Next bounded engineering action
+Define a privacy-approved query construction contract from a Phase 4 event (do not blindly forward customer PII), then build an isolated lifecycle integration candidate calling the read-only retrieval module with a trusted Business_ID. Keep the 468-node parent unchanged until that candidate passes. No real initial load until source permissions and genuine owner-approved Business_Profile rows exist.
+
+---
+
 ## Latest Phase 4 implementation result — content-hash deduplication (2026-11-08)
 
 **Completed:** sequential unchanged Business_Profile upserts now skip Gemini when the exact stable point already stores the same Content_Hash. Changed content still embeds and overwrites the same point ID. Delete branch is unchanged.
