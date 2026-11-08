@@ -1,3 +1,16 @@
+## Latest retrieval hardening delta — embedding-profile compatibility (2026-11-08)
+
+- Retrieval module 83sE08vRyxU28A8n now filters Qdrant by exact Business_ID and exact document embedding profile gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1.
+- Post-result guard verifies Business_ID, model, task type, dimension and profile; query vector uses RETRIEVAL_QUERY at 3072.
+- Regression after this change: Tenant A only 4578/4579, Tenant B only 4580/4581. Test records inserted 4576/4577 and deleted 4582/4583. Final verifier 4584 PASS, primary Qdrant collection empty.
+- Retrieval workflow current version 89ba48b8-d9a6-4219-ab60-7431801b6639, 5 nodes, inactive. Harness N127GsCNriyXDYkJ version deeba405-e9f3-4ba3-8e82-710eabaef225, inactive, restored to unknown synthetic tenant.
+- The retrieval module remains a standalone internal subworkflow, not yet integrated with the 468-node Phase 4 lifecycle parent. Next step is a privacy-approved query-construction contract and isolated lifecycle integration candidate.
+- Main remains inactive; source permissions and profile data remain unresolved; Header Auth is deferred until productization.
+
+Full test evidence: PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md.
+
+---
+
 ## Latest implementation delta — tenant-scoped Business Knowledge retrieval (2026-11-08)
 
 - Added internal read-only subworkflow `83sE08vRyxU28A8n`, inactive, 5 nodes: requires Business_ID/query, Gemini `RETRIEVAL_QUERY` 3072, fixed Qdrant collection and mandatory exact `metadata.Business_ID` filter, post-hit Business_ID equality guard.
