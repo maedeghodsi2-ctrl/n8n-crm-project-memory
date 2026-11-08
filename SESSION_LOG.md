@@ -1,3 +1,20 @@
+## Session continuation — PostgreSQL runtime provisioned and Phase 1 persistence boundaries aligned (2026-11-08)
+
+- Owner confirmed **do not relocate** PostgreSQL to `D:\\database`; keep the Docker named volume `automation_project_crm_postgres_data` in place.
+- User-run Compose update added PostgreSQL 17 service/container `crm-postgres`, image `postgres:17-alpine`, observed server version **17.11**, database `crm_state`, bootstrap role `crm_app`, internal port 5432 (not published), shared network `automation_project_local_automation_net`; health check is healthy. n8n and Qdrant existing volumes were not moved or deleted.
+- n8n credential `CRM PostgreSQL - Local`, ID `38xkogcNOEmMgzxQ`, was listed and bound to a new isolated, inactive/unpublished two-node read-only test workflow `aZzUXoe9lBZk77sQ` in the personal project. Execution **4664 SUCCESS** returned database `crm_state`, user `crm_app`, PostgreSQL `17.11`; execution **4665 SUCCESS** read `max_connections=100`, `shared_buffers=128MB`, database size ~7.5 MB, and `rolsuper=true`, `rolcreatedb=true`, `rolcreaterole=true` for `crm_app`.
+- Privilege finding: `crm_app` is the bootstrap/superuser role from Compose `POSTGRES_USER`; use only for isolated local bootstrap/diagnostics. A separate least-privilege runtime role and n8n credential are required before any normal customer workflow use. Password value was not copied into GitHub or workflow code.
+- No application schema/tables/functions/rows were created; no transactional D01/D06/D07 or synthetic persistence G01–G03 tests were run. These connection checks do not alter the frozen test register: **45 total / 33 PASS_CANDIDATE / 9 BLOCKED / 3 NOT RUN**.
+- Read-only main graph inspection: `bale_crm 2` remains version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, 70 nodes, inactive/unpublished. Its trigger is passthrough; `Identify Business` hardcodes `A001`; `Load Customer State` reads by first-match `User_ID`. Active workflow `aliagha` contains Bale Webhook nodes but no Execute Workflow edge to `bale_crm 2`; its relation to the CRM is not established. Neither workflow was executed or modified.
+- Added `PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md` and `PHASE1_POSTGRES_PERSISTENCE_BOUNDARY_ALIGNMENT_2026-11-08.md`. Updated the PostgreSQL coordinator contract, Spec 118/119, CURRENT_STATE, NEXT_ACTION, TEST_INDEX and SESSION_COORDINATION.
+- Key architecture distinction: conversation coordinator `row_version` / `lease_generation` are not customer CRM `State_Version`. Phase 1 needs a distinct canonical customer-state projection plus event/delta journal and one atomic version-checked commit/replay contract. No DDL until trusted identity, duplicate-column/consent semantics and event append contract are approved.
+- Main `bale_crm 2` remains unchanged, inactive/unpublished; no live send/receive, operational Sheets/CRM/Qdrant writes, or real customer data processing.
+
+### Next bounded action
+Identify the actual Bale ingress/caller and exact trusted provider fields needed to bind `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID`. Then resolve the nine duplicate columns, BD/BE consent meanings and canonical event append shape; only then freeze DDL, create least-privilege DB access, and run the already-registered transactional cases after isolated synthetic-write approval. Do not add test IDs or repeat green candidates.
+
+---
+
 ## Session continuation — Phase 1 finite test closure and D04 payload idempotency (2026-11-08)
 
 - Owner instruction: Phase 1 only; do not work on Phase 2 or Phase 4. Response Builder T-500 remains frozen.
