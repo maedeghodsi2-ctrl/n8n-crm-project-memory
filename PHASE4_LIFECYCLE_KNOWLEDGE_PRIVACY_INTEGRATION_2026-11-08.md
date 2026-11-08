@@ -386,3 +386,111 @@ The earlier execution 4657 remains a historical diagnostic run with the old posi
 - No workflows were activated or published. No SMS was sent. No new Qdrant point was written.
 - The eight SMS.ir production/provider evidence gates remain outstanding; integration acceptance is not production-release approval.
 
+
+
+## 11. SMS.ir provider-gate research update (2026-11-08)
+
+### 11.1 Evidence quality and access limitations
+
+The official SMS.ir API documentation host (apidocs.sms.ir) timed out when opened through the research browser. The official status-code help page linked from the SMS.ir .NET SDK (app.sms.ir/developer/help/statusCode) was also inaccessible. The public GitHub repository IPeCompany/SmsPanelV2.DotNet links directly to the SMS.ir REST API document and exposes the supported SDK operations in its README. A separate community-maintained reference (marsxx2/sms-ir-api) explicitly states that it is unofficial and not affiliated with SMS.ir; it is used below only as secondary evidence for request/response details and numeric status-code meanings.
+
+No account-specific API calls were completed in this research pass because the n8n MCP connection returned internal failures on repeated read-only workflow-detail requests. No n8n workflow was modified in this pass. No SMS send or sandbox send was run.
+
+### 11.2 Current API methods visible in the SMS.ir .NET SDK
+
+The SMS.ir-linked .NET SDK README demonstrates these API capabilities:
+- Get one sent-message report by MessageId.
+- Get today's sent-message report and archived sent-message reports.
+- Get incoming-message reports for live, archive and latest.
+- Get account credit and the available sender lines.
+
+The same README shows that sent-message reports expose MessageId, LineNumber, Mobile, MessageText, SendDateTime, nullable DeliveryState and nullable DeliveryDateTime. It shows the receive live/archive/latest model with Mobile, receiving line, MessageText and ReceivedDateTime, but does not display ReceiveReturnId in those examples. This is a meaningful discrepancy against the community reference, which lists ReceiveReturnId for latest and archive but omits it in the live schema.
+
+Evidence source:
+- SMS.ir-linked official SDK repository/README: https://github.com/IPeCompany/SmsPanelV2.DotNet
+- Community API reference (explicitly unofficial): https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- Community status-code table: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md#6-status-tables
+
+### 11.3 Pattern / template service-reminder gate
+
+The secondary API reference describes POST /v1/send/verify as a template-based request requiring:
+- mobile;
+- numeric templateId;
+- parameters array with named placeholder values;
+- each parameter value capped at 25 characters;
+- placeholders matched by their parameter names, excluding surrounding # delimiters.
+
+It describes the Verify method as a pre-defined template with dynamic values, not arbitrary free text. The same reference documents the Sandbox default template as ID 123456 with only a #CODE# placeholder; Sandbox responses are simulated and are not stored in provider reports.
+
+The secondary code table gives:
+- 113: template not found;
+- 114: parameter value exceeds 25 characters;
+- 116: required template parameter missing;
+- 117: submitted text not approved;
+- 119: upgrade plan to use customized templates;
+- 124: only OTP SMS currently permitted and submitted template not recognized as OTP.
+
+These numeric meanings are **not yet independently confirmed against an accessible official status-code page**. However, they are consistent with the previously observed sandbox/production-contract diagnostics: 119 was associated by a secondary SDK with an upgrade requirement; 124 was treated as a separate OTP-template restriction.
+
+Decision: do not assume the current account's Verify endpoint can send arbitrary after-sales/service reminders. It can only be considered after SMS.ir confirms that the account's production plan permits a non-OTP service-notification template, that the exact template has been approved, and that the intended sending line/type is eligible. The Sandbox default CODE template is not evidence of service-reminder eligibility.
+
+### 11.4 لغو 11 — user opt-out semantics
+
+A Tasnim report dated 29 Mehr 1402 (21 October 2023), quoting the CRA's communications deputy, states that informational messages sent from service short numbers must include the “لغو 11” suffix. It states that subscribers can send 11 to the same originating short number to stop future service-information messages and send 12 to that same number to re-subscribe.
+
+Source: https://www.tasnimnews.ir/fa/news/1402/07/29/2975399/
+
+Implementation consequence for Phase 4:
+- opt-out must be scoped to the recipient and originating sender/line, not treated only as a global SMS.ir blacklist;
+- inbound 11 must set a durable service-notification opt-out for the matching sender identity and block future queued/due service messages for that sender;
+- inbound 12 may restore only the corresponding service-notification subscription and must be recorded as an explicit re-subscription event;
+- a prior consent record must not override a later 11 opt-out;
+- do not automatically append “لغو 11” to Verify template text until SMS.ir confirms whether the operator/provider appends it, whether the template itself must contain it, and whether this varies by line/method. Duplicate suffixing is also undesirable.
+
+This report is secondary regulatory-news evidence rather than a direct current CRA circular or SMS.ir implementation specification. The exact current line/method treatment still requires SMS.ir account/support confirmation.
+
+### 11.5 Receive polling and ReceiveReturnId
+
+The secondary reference describes the receive endpoints as follows:
+- /v1/receive/latest: each inbound message is retrievable only once and is marked read by retrieval; its example contains ReceiveReturnId.
+- /v1/receive/live: today's received messages, including read and unread; the documented response shape does not list ReceiveReturnId.
+- /v1/receive/archive: historical received messages, with ReceiveReturnId in the documented schema.
+
+The SMS.ir-linked .NET SDK confirms GetLiveReceivesAsync, GetArchivedReceivesAsync and GetLatestReceivesAsync, but its README examples do not expose ReceiveReturnId on the shared received-message model. The exact current response shape therefore remains unresolved.
+
+Decision: do not build a retrying ingestion process around /v1/receive/latest. Prefer /v1/receive/live for routine polling and /v1/receive/archive for reconciliation, using ReceiveReturnId when returned; until that field is confirmed in live responses, use a deterministic fingerprint over normalized sender mobile, receiving line, received timestamp and raw message content, and retain the original payload securely. Persist the inbound event before advancing any local cursor/watermark. The implementation must tolerate repeated pages and overlapping polling windows without applying the same 11/12 command twice.
+
+### 11.6 Delivery evidence and webhook signature
+
+The SMS.ir-linked SDK supports report polling by MessageId and today's/archive report queries. DeliveryState and DeliveryDateTime are part of the message-report model. The secondary reference maps DeliveryState values 1–8 to delivered, not delivered to handset, delivered to telecom, not delivered to telecom, delivered to operator, failed, blacklist and unknown. This mapping remains secondary evidence and must be confirmed with an actual SMS.ir report or accessible official documentation before it can drive business state.
+
+Decision: prefer authenticated GET report polling keyed by stored provider MessageId as the initial SMS.ir delivery adapter. An API acceptance response or MessageId must never be treated as handset delivery. Only a verified delivery report should transition a message attempt to delivered. The accessible SMS.ir-linked SDK documentation describes polling; it does not provide a provider-signed callback contract. Therefore a provider webhook/callback is not a release dependency for the first integration and must not be trusted without a verified signature/authentication contract. The general Phase 4 delivery-receipt workflow can remain provider-neutral, but SMS.ir's initial adapter should not assume signed push notifications exist.
+
+### 11.7 Sender-line eligibility
+
+The SMS.ir-linked SDK exposes GetLinesAsync, and the API reference documents GET /v1/line as the list of lines available for sending. The secondary error table maps status 101 to an invalid sending line. Prior account diagnostics returned line numbers 10002155613464 and 30004505000017, but earlier Bulk/LikeToLike test attempts using configured values returned status 101.
+
+Decision: sender selection must be based on a fresh, authenticated GET /v1/line result and then separately verified for the selected send method and message type. A line's presence in the account list is not by itself evidence that it is approved for Verify, Bulk or service-notification traffic. Never retry a 101 with arbitrary line substitutions.
+
+### 11.8 Revised SMS.ir gate ledger
+
+| Gate | Current finding | Status |
+|---|---|---|
+| 1. Service-reminder template eligibility | Verify requires pre-approved template + named parameters; account plan and non-OTP service-message entitlement not proven | OPEN |
+| 2. لغو 11 suffix and opt-out behavior | Regulatory service-notification opt-out semantics identified; SMS.ir automatic suffix handling and per-line implementation unverified | PARTIAL / OPEN |
+| 3. Inbound ReceiveReturnId | Latest/archive documented with ID in secondary reference; live payload/official SDK field discrepancy remains | PARTIAL / OPEN |
+| 4. MessageId delivery reporting | Official SDK documents report-by-MessageId and live/archive polling methods; actual account report behavior not tested | PARTIAL |
+| 5. Delivery callback signature/auth | No signed push contract found in the accessible SMS.ir-linked SDK/API references; choose polling for initial adapter | CLOSED BY DESIGN for initial polling adapter; do not build unverified callback trust |
+| 6. Sender-line eligibility | GET /v1/line method exists; previous line attempts returned 101; per-method line eligibility not confirmed | PARTIAL / OPEN |
+| 7. Production plan/template entitlement | Secondary codes 119 and 124 point to plan/pattern category restrictions; current account entitlement not proven | OPEN |
+| 8. Status 124 exact handling | Secondary reference says OTP-only / non-OTP template not recognized; not yet validated against current account | PARTIAL / OPEN |
+
+### 11.9 Next bounded work
+
+1. Restore n8n MCP read access and inspect the existing SMS.ir Verify diagnostic workflow before any changes.
+2. Run only authenticated read-only GET checks using the existing credential: /v1/credit, /v1/line, and — only if the returned synthetic/historical MessageId exists — GET /v1/send/{messageId}. Mask recipient/message data in evidence.
+3. Inspect the existing sandbox Verify response and workflow input contract without invoking another send. Sandbox remains limited to simulation and the default OTP pattern unless the panel shows otherwise.
+4. Prepare an exact support request for SMS.ir asking them to confirm production eligibility of a service-reminder pattern, plan entitlement, whether suffix لغو 11 is automatically appended on the selected line/method, the exact 11/12 inbound behavior, ReceiveReturnId schema for /receive/live, and official report/delivery-state semantics.
+5. Keep the Phase 4 provider sender disconnected and all workflows inactive until the provider-specific contract is proven.
+
+No SMS was sent in this research update. No n8n workflow, credential, line, template or contact permission was changed.
