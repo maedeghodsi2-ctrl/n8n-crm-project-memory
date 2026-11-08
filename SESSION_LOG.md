@@ -1,3 +1,18 @@
+## Session continuation — legacy Bale CRM workflow forensic read-only review (2026-11-08)
+
+- Owner correctly noted that the old `bale_crm` workflow may contain legacy ingress details. Inspected the saved workflow `AmF6qbmcUcx46BqE` read-only; it is inactive/unpublished, 4 nodes, version `c9525f67-1a07-4c0e-9a7a-ab700a7c1aea`. Its only saved version is dated 2026-06-01; execution search returned zero records.
+- Polling branch is `HTTP Request` GET Bale `getUpdates` → `Edit Fields` → Google Sheets append to `Bale_CRM_Test/Sheet1`. Field mapping: `result[0].message.chat.id` → `User_ID`; `result[0].message.text` → `User_Message`; `result[0].message.from.username` → `User_Profile`.
+- A separate POST Webhook with path `bale-crm` and no authentication exists but has no outgoing connection. It is not the source of the polling branch and is not connected to `bale_crm 2`.
+- Old flow contains no provider update/message ID, bot/channel-account ID, conversation ID, tenant ID or canonical Customer_ID mapping. Its HTTP URL contains a literal bot token; exact value intentionally omitted from reports. Do not reuse/reactivate old flow as-is; rotate token before any reuse.
+- This is historical schema evidence only. No active/verified ingress is established. New main remains inactive, 70 nodes, unchanged; active `aliagha` remains an image-processing workflow, not a CRM caller. The only direct new-main caller found is inactive synthetic fixture.
+- No workflow was executed or changed, no credential changed, no SQL DDL/data writes, Sheets/Qdrant write or provider message occurred.
+- Updated `PHASE1_LIVE_INGRESS_DISCOVERY_AUDIT_2026-11-08.md`, `CURRENT_STATE.md`, `NEXT_ACTION.md`, `TEST_INDEX.md`, and `SESSION_COORDINATION.md` with this legacy finding.
+
+### Next owner decision
+Confirm whether the old Bale bot/account is still the intended CRM account and provide one redacted actual update payload (or approve an authoritative provider payload schema). Then construct a separate inactive ingress candidate that preserves provider event identity, account identity and conversation identity and resolves Business_ID/Customer_ID from trusted server-side mapping. Do not reconnect or change the old or new main workflows.
+
+---
+
 ## Session continuation — PostgreSQL credential verification and live CRM ingress discovery (2026-11-08)
 
 - Re-read canonical Phase 1 checkpoint and finite register. Owner's volume decision remains: keep Docker named volume `automation_project_crm_postgres_data`; do not relocate to `D:\\database`.
