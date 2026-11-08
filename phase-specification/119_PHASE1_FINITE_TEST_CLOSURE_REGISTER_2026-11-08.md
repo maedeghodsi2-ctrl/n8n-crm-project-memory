@@ -156,7 +156,7 @@ Still pending:
 - Execution 4600 is a closed historical error (Groq `Connection error` at P09); it has been read back and is not an outstanding action.
 - No further Suite A run is required: the only helper change after execution 4614 adds inbound payload-fingerprint conflict handling in `applyInbound`; the Persian extractor's `phase1State`/validator path is unchanged, and the helper prefix was rebased and verified.
 - B and C: only operational identity-source decisions and C01/C02/C04 remain; C03 is already PASS_CANDIDATE. D: D04 now PASS_CANDIDATE in the deterministic harness; PostgreSQL 17.11 runtime and n8n credential are now connection-verified, but D01/D06/D07 remain blocked until the canonical application schema/functions and least-privilege role are ready and synthetic writes are explicitly approved; D02/D03/D05 are in-memory candidates. E/F/G remain at the statuses in the ledger below.
-- A transaction-capable persistence credential/store is not currently confirmed in the n8n credential inventory.
+- PostgreSQL 17.11 runtime and the saved n8n credential `CRM PostgreSQL - Local` are confirmed by read-only SELECT. The remaining store gate is application schema/functions, least-privilege runtime role, and persistent transactional acceptance.
 - Canonical identity mapping, duplicate-column precedence, consent semantics and event append contract are not approved.
 - No controlled live persistence write or provider send has been authorized or run.
 
@@ -269,7 +269,7 @@ No additional tests should be executed until a prerequisite below is supplied or
 1. **Trusted identity source (B):** approve the actual configuration/canonical mapping source for Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID. The current main path hardcodes A001 and loads Customer_State by User_ID first match. T-411/T-427/harness tests are synthetic only.
 2. **Physical state write contract (C):** select consumers/writers and precedence for the nine duplicate pairs; define AD; explicitly define BD/BE consent/opt-out semantics. T-427 proves lossless reads only; it does not approve writes.
 3. **Canonical event store (C04/D):** CRM_Final remains legacy mixed event/snapshot. It is not a canonical event ledger and must not be repurposed by assumption.
-4. **Transaction-capable application store (D/G):** no ready Postgres/MySQL/Redis application credential is visible in n8n; the PostgreSQL contract is design-only and not connected to the Docker runtime. The user has confirmed Docker use, but the exact Compose/database services have not been inspected through current tools.
+4. **Transaction-capable application store (D/G):** PostgreSQL 17.11 is running and the n8n credential is read-only connection-verified, but no canonical app schema/tables/functions or least-privilege runtime role exist yet. Transaction semantics and persistent D01/D06/D07 acceptance remain unproven.
 5. **Post-Guard integration (E/F):** the main Response Guard is disconnected and there is no validated sender/persistence branch. The narrow integration candidate cannot be built safely before identity, schema and store decisions.
 6. **Controlled write approval (G):** no write to any operational Sheet/CRM/store or any real provider send has been authorized.
 
