@@ -217,3 +217,15 @@ Live state remains:
 4. Extend the same contract to Service ingestion/search and run isolated full Main Query Builder → Product/Service Lookup regressions.
 5. Resolve the Groq organization restriction with Groq support/account administration, then rerun the affected role credentials and the remaining spare pool. Do not change VPN for the current explicit organization-restriction response.
 6. Keep the T-499 final release gate. No new logical test numbers were added.
+
+
+## Actual Service Indexer-compatible candidate — Execution 4504 (2026-11-08)
+
+- Read-only Services audit 4503: 50 rows, explicit Specification column; specification values are heterogeneous (5W30, 10W40, battery Ah, brake position, استاندارد, blanks). Keep as a generic exact source attribute.
+- Candidate `UL4lYU1r5HlSncFR`, 24 nodes, inactive/manual-only. Read 50 actual Services source rows plus one synthetic second-tenant duplicate of Service_ID=2001; 51 actual Gemini 3072-dim embeddings.
+- Execution 4504: **10/10 PASS_CANDIDATE**; Business_ID keyword/is_tenant=true index and metadata.Specification keyword index; 51 UUIDv5 points; same-payload upsert replay left point count at 51.
+- Exact Service search matrix 5/5: A001 Peugeot 206 5W30 → 2001; Peugeot 207 5W30 → 2003; Peugeot 206 10W40 → 2002; 0W20 → empty; BIZ_B_TEST duplicate ID=2001 → B only.
+- Tenant A scroll 50; tenant B scroll 1. Tenant-A scoped deletion of Service_ID 2001 preserved B's same-ID point. Temporary collection deleted.
+- Post-run audit 4505: original products=20/services=50 unchanged; payload schemas still empty/no Business_ID index. Phase 4 collections untouched.
+- Full Service report: [T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md](T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md).
+
