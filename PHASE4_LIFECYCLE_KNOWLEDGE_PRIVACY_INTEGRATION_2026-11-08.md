@@ -589,3 +589,64 @@ The owner confirmed that execution `4663` was deleted from the n8n execution his
 - The seven unresolved/partial provider gates remain open. No additional send tests are justified while the main blocker is provider clarification.
 
 No SMS API send operation, Sandbox Verify request, Production send, phone call, or Telegram message was performed during this follow-up. No Phase 4 parent workflow, sender path, credentials, data, or customer record was changed.
+
+
+## 14. SMS.ir Production credential live read-only verification (2026-11-08)
+
+### 14.1 Credential discovery and isolation
+
+The existing n8n credential was found by exact name:
+- Name: `SMS.ir API Production`
+- Type: `httpHeaderAuth`
+- Credential ID: `DrCLVAK24iMwUJjM`
+- Permission includes `credential:use`.
+- The secret value was not retrieved or exposed.
+
+A separate workflow was created in the personal project `Eren work <eren7work@gmail.com>`:
+- Name: `SMS.ir — Production Read-only Diagnostics`
+- Workflow ID: `krrvAmVY8jPOThVa`
+- URL: https://desktop-60tp8ff.tail10f800.ts.net/workflow/krrvAmVY8jPOThVa
+- Five nodes: one manual trigger, two HTTP GET nodes, and two sanitizing Set nodes.
+- Two HTTP nodes explicitly reference the existing `SMS.ir API Production` credential.
+- Two separate node groups identify the credit and sender-line checks.
+- No POST, Verify, Bulk, LikeToLike, receive, message content, or send/report mutation endpoint is present.
+- Workflow remains inactive/unpublished.
+
+An initial create-time auto-assignment omission was detected before any execution. Both credential references were then explicitly assigned with n8n's `setNodeCredential` operation, and the full workflow was read back to confirm the exact credential ID/name on both HTTP nodes.
+
+### 14.2 Live Production test evidence
+
+Manual execution **4666** completed with status **success** on 2026-11-08:
+- GET `/v1/credit`: HTTP 200, provider status 1, message "موفق", returned `data=10`.
+- GET `/v1/line`: HTTP 200, provider status 1, message "موفق", returned exactly one sender line. The full line ID is kept out of this project report; its masked display is `50003••••531`.
+- The sanitized result nodes independently evaluated `authenticated=true` for both checks.
+- Response headers showed `x-rate-limit-remaining=19999` and a reset timestamp of `2026-11-08T23:00:00Z` on both requests. This is recorded as observed header data only, not as an interpretation of the provider's contractual rate-limit policy.
+
+This is direct live evidence that the stored Production key is accepted by the credit and line endpoints and that these two read-only API operations work.
+
+### 14.3 What this proves — and what it does not
+
+**Proven:**
+- Production credential can authenticate to SMS.ir.
+- The Production account credit endpoint is accessible and returned value 10 (the response did not specify a unit in the field).
+- The Production line endpoint is accessible and returns one line for the account.
+- Production line inventory differs from previous Sandbox output, which returned two line entries.
+
+**Not proven:**
+- The returned line is eligible for Verify, Bulk, LikeToLike, or service-notification traffic.
+- The account is entitled to non-OTP service reminders or customized Production patterns.
+- The `لغو 11` suffix is automatically appended or that 11/12 behavior is enabled for this line/method.
+- A real message is accepted, billed, routed or delivered to a handset.
+- DeliveryState semantics or inbound receive semantics.
+
+No SMS, Sandbox Verify, POST request, or message send was performed. No customer, contact, purchase, lifecycle parent, or sender workflow was modified. The Phase 4 parent remains outside the Production diagnostic workflow.
+
+### 14.4 Current next work
+
+1. Keep the Production diagnostic workflow manual-only and inactive; reuse it only for additional approved read-only checks.
+2. Compare the actual Production line ID/type from the user's SMS.ir panel with the API result if needed, without assuming capability from inventory alone.
+3. Continue designing the provider-neutral message lifecycle and consent/opt-out safety boundaries.
+4. Await provider confirmation for non-OTP service template eligibility, required plan, and per-line/method behavior before any send test.
+5. No Production send should be attempted until its exact template, intended recipient, content, cost and line are known and the user gives explicit approval.
+
+The diagnostic workflow's success execution stores account preflight response data (credit and sender-line inventory); the line ID is shown masked in this report. No recipient mobile number or message text was requested or returned by these two endpoints.
