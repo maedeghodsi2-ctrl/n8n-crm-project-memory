@@ -459,3 +459,12 @@ Do not apply any candidate to main Knowledge Builder until expected behavior is 
 
 - The offline structural evaluation supports the intended projection (2 source tasks -> 1 product task, serialized request JSON 798 -> 386 characters) but is not a live Product Evidence invocation.
 - Before another workflow execution, the operator must verify the existing Google Sheets and Groq connections in n8n; this interface cannot map the sanitized node to exact credential IDs and cannot test authentication. Do not edit credentials blindly.
+
+
+## Current handoff — Bale adapter is wired but not live (2026-11-08)
+
+- Main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) has a verified 79-node draft, versionId `29891f5a-6702-43e5-a485-e6567da7a465`; keep it inactive/unpublished.
+- New Bale inbound and outbound nodes are connected to the main Phase 1 path. Existing bot token is reused in the draft; never copy it into GitHub, reports, or chat.
+- Before any live configuration: confirm a provider-reachable public HTTPS webhook base URL; implement durable PostgreSQL inbox/idempotency handling; verify Bale webhook registration state; then run only owner-controlled test messages.
+- Never call `setWebhook`, publish, or activate merely to test the draft. Bale's polling and webhook modes are alternative receivers for the same bot; do not have both running.
+- No test register statuses changed: this task was structural workflow wiring, not a test execution. No inbound production message, outbound send, Sheets/CRM write, PostgreSQL DDL/data change, or Qdrant write occurred.
