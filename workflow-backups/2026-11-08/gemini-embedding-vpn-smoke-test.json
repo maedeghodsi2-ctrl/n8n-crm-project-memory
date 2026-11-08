@@ -1,0 +1,150 @@
+{
+  "backupDate": "2026-11-08",
+  "purpose": "single-request Gemini embedding VPN smoke test",
+  "workflow": {
+    "id": "jpSFP1hu831qOocv",
+    "name": "TEMP — Gemini Embedding VPN Smoke Test (one request)",
+    "active": false,
+    "isArchived": false,
+    "versionId": "7005e7b2-3b25-4a30-9536-0f26f2ccc6f0",
+    "activeVersionId": null,
+    "triggerCount": 0,
+    "nodeCount": 3,
+    "createdAt": "2026-11-08T11:04:50.209Z",
+    "updatedAt": "2026-11-08T11:05:04.875Z",
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "parentFolderId": null,
+    "description": "Single live Gemini embedding API probe using existing credential; no Qdrant, Sheets, CRM or customer data.",
+    "scopes": [
+      "execution:delete",
+      "execution:list",
+      "execution:read",
+      "execution:reveal",
+      "workflow:create",
+      "workflow:delete",
+      "workflow:disableRedaction",
+      "workflow:enableRedaction",
+      "workflow:execute",
+      "workflow:execute-chat",
+      "workflow:export",
+      "workflow:import",
+      "workflow:list",
+      "workflow:move",
+      "workflow:publish",
+      "workflow:read",
+      "workflow:share",
+      "workflow:unpublish",
+      "workflow:unshare",
+      "workflow:update"
+    ],
+    "canExecute": true,
+    "connections": {
+      "Run Gemini Embedding VPN Smoke Test": {
+        "main": [
+          [
+            {
+              "node": "Prepare Single Embedding Probe",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Single Embedding Probe": {
+        "main": [
+          [
+            {
+              "node": "Call Gemini Embedding API",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "id": "d6b63aa9-5a7d-474a-a31f-5ec1087748d0",
+        "name": "Run Gemini Embedding VPN Smoke Test",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "43fb39ad-f763-4eb2-bf72-b3db5504d454",
+        "name": "Prepare Single Embedding Probe",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          224,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "return [{ json: { text: \"Network access check: return a 3072-dimensional embedding for this short diagnostic sentence.\" } }];"
+        }
+      },
+      {
+        "id": "22714f1f-a2d5-4d43-a5a5-1d8f841d2719",
+        "name": "Call Gemini Embedding API",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          448,
+          0
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "googlePalmApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ { content: { parts: [ { text: $json.text } ] } } }}",
+          "options": {}
+        },
+        "credentials": {
+          "googlePalmApi": {
+            "id": "N6TCXEMwftLEQiU2",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      }
+    ],
+    "nodeGroups": [],
+    "activeVersion": null,
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    }
+  },
+  "triggerInfo": "This workflow has the following trigger(s):\n",
+  "evidence": {
+    "executionId": "4506",
+    "status": "success",
+    "startedAt": "2026-11-08T11:05:14.324Z",
+    "stoppedAt": "2026-11-08T11:05:15.379Z",
+    "api": "gemini-embedding-001:embedContent",
+    "credential": "Google Gemini(PaLM) Api account",
+    "embeddingDimensions": 3072,
+    "elapsedMilliseconds": 1030,
+    "qdrantOrSheetsWrites": false
+  }
+}
