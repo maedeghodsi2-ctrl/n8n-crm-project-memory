@@ -1,3 +1,16 @@
+## Latest project checkpoint — 2026-11-08 (Product + Service)
+
+- Product actual Gemini→Qdrant candidate 4491: 10/10 PASS_CANDIDATE; 21 embeddings; exact filter matrix 5/5; upsert replay idempotent; tenant-scoped delete passed.
+- Service actual Gemini→Qdrant candidate 4504: 10/10 PASS_CANDIDATE; 51 embeddings; explicit Specification exact matrix 5/5; replay idempotent; tenant-scoped delete passed.
+- Post-test GET audit 4505 confirms existing products=20/services=50 unchanged; both original payload schemas still lack Business_ID. Phase 4 collections were untouched.
+- T-491 PARTIAL / RELEASE OPEN; T-492 PARTIAL CANDIDATE / RELEASE FAIL.
+- Groq smoke 4497/4498: 8/8 tested credentials return Organization has been restricted; remaining 12 spare keys untested. See [Groq restriction report](GROQ_CREDENTIAL_ORGANIZATION_RESTRICTION_SMOKE_TEST_2026-11-08.md).
+- [Product candidate report](T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md)
+- [Service candidate report](T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md)
+- [Additional Service workflow backup — 2 workflows / 27 nodes](workflow-backups/2026-11-08/t491-t492-service-gemini-qdrant-candidate.json)
+
+---
+
 ## Latest project checkpoint — 2026-11-08
 - Actual Gemini→Qdrant Product candidate Execution 4491: 10/10 PASS_CANDIDATE; 21 actual 3072-dim embeddings; exact filter 5/5; upsert replay idempotent; tenant-scoped delete passed; temporary collection cleaned.
 - Post-run Qdrant audit 4502 confirms original products=20/services=50 and no production payload indexes were changed. Phase 4 collections were untouched.
