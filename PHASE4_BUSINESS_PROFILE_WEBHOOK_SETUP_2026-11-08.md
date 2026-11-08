@@ -1,3 +1,13 @@
+
+
+## Additional source/permission gate — Schema_Crosswalk execution 4530 (2026-11-08)
+
+- Read-only metadata summary 4530 found 276 Data_Dictionary rows and 148 Schema_Crosswalk rows.
+- All 148 Crosswalk rows have Read_Allowed=False and Write_Allowed=False: 110 OPEN + 38 MAPPED. MAPPED is not read permission.
+- Nine mappings target canonical Business_Profile fields; all nine still have Read_Allowed=False/Write_Allowed=False. High-confidence MAPPED examples include Business_Config_Master.business_name → Public_Business_Name, business_category → Business_Category, business_summary → Business_Description, business_areas → Service_Area and response_tone → Brand_Tone. None is currently authorized for reading.
+- Do not use Business_Config_Master or the legacy Business Profile Key/Value tab as an alternate index source before permission flags are approved.
+- Data Dictionary privacy also remains: Public_Business_Name and Business_Category are PUBLIC; Brand_Tone and Approved_Facts_JSON are INTERNAL. No explicit Index_Allowed column exists. Owner authorization or a narrower public-only allowlist is required before sending real INTERNAL data to Gemini.
+- Detailed row-level audit: [PHASE4_SCHEMA_CROSSWALK_READ_PERMISSION_AUDIT_2026-11-08.md](PHASE4_SCHEMA_CROSSWALK_READ_PERMISSION_AUDIT_2026-11-08.md).
 # Phase 4 — Business_Profile live sync setup
 
 Status: implementation prepared; do not activate the main indexer yet.
