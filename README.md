@@ -1,3 +1,16 @@
+## Current Phase 4 status — 2026-11-08
+
+- Main Business Knowledge Indexer `pZ2ToSqNSi4F1yNW` remains **inactive** and uses the Gemini Account 1 credential verified by live 3072-dim embeddings.
+- Main-path synthetic Upsert → exact Qdrant read-back → main-path exact Delete → zero-point audit passed (executions 4518, 4521, 4522, 4523, 4524).
+- The dedicated `phase4_business_knowledge` collection is healthy and empty; no customer, purchase, SMS, Product or Service data was indexed.
+- Remaining release blocker: install a separate Header Auth credential and authenticated Google Sheets edit-trigger sender. Do not reuse the SMS.ir credential and do not activate the main workflow yet.
+- Owner setup instructions: [PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md](PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md).
+- Prepared source: [PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs](PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs).
+- Detailed execution evidence: [PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md](PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md).
+- Next steps: [NEXT_ACTION.md](NEXT_ACTION.md).
+
+---
+
 ## Latest authoritative Phase 4 checkpoint — 2026-11-08
 
 Main workflow pZ2ToSqNSi4F1yNW remains inactive/unpublished, 8 nodes, version 43162bdd-5dd5-438f-ace7-4feb52c78d41. Its current Gemini credential is Google Gemini(PaLM) Api account, ID N6TCXEMwftLEQiU2.
