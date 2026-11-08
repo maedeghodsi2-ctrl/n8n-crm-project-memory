@@ -1,3 +1,18 @@
+## Latest Phase 4 state — retrieval profile compatibility hardened (2026-11-08)
+
+- Main indexer pZ2ToSqNSi4F1yNW: 11-node inactive draft 86fce92a-8601-4d41-a770-99d6b72568cd, document embeddings use gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1, sequential content-hash dedupe remains.
+- Internal retrieval subworkflow 83sE08vRyxU28A8n: version 89ba48b8-d9a6-4219-ab60-7431801b6639, inactive, 5 nodes. Query embeddings use RETRIEVAL_QUERY; Qdrant filters on exact Business_ID and exact document Embedding_Profile; post-result guard checks model/task/dimensions/profile again.
+- A/B retest after the compatibility filter passed: 4578/4579 A-only, 4580/4581 B-only. Synthetic test records 4576/4577 were deleted 4582/4583; final verifier 4584 PASS, primary collection healthy/empty.
+- Retrieval module is not yet connected to lifecycle parent 4WbjLyw6AWo229Ym; do not patch parent until privacy-approved query-construction contract and isolated integration candidate pass.
+- Test harness N127GsCNriyXDYkJ, inactive, version deeba405-e9f3-4ba3-8e82-710eabaef225, restored to unknown synthetic tenant.
+- Business_Profile and Pilot_Business_Config have 0 real rows; all 148 Crosswalk Read_Allowed/Write_Allowed flags false; INTERNAL fields lack external Gemini authorization.
+- Owner defers Header Auth key until productization; don't request now. Main remains inactive; unauthenticated webhook is not a release security pass.
+- No customers, purchases, SMS, Phase 1, Product Indexer, Products or Services collections modified.
+
+Full report: [PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md](PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md).
+
+---
+
 ## Latest Phase 4 state — tenant-scoped Business Knowledge retrieval tested (2026-11-08)
 
 - Main indexer `pZ2ToSqNSi4F1yNW`: 11-node draft `86fce92a-8601-4d41-a770-99d6b72568cd`, inactive/unpublished; uses `RETRIEVAL_DOCUMENT` 3072 profile and content-hash dedupe.
