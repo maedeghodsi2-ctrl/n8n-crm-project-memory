@@ -1,3 +1,19 @@
+## Latest Phase 4 state — content-hash dedupe integrated and regression-tested (2026-11-08)
+
+- Main indexer `pZ2ToSqNSi4F1yNW`: 11-node draft `f77c808b-604c-4b41-afa4-f4873508e172`, inactive/unpublished.
+- New upsert path checks the exact existing Qdrant point Content_Hash before Gemini. Same hash skips embedding; changed/new hash calls Gemini then upserts the same deterministic point ID. Delete branch remains separate.
+- Candidate 4/4 accepted: 4547, 4549, 4550, 4551; temporary collection cleanup 4552.
+- Main-path regression accepted: V1 upsert 4554, replay skip 4555, V2 update 4556, exact delete 4557; final verifier 4558 PASS with main collection points_count=0.
+- Qdrant `phase4_business_knowledge`: healthy, 3072/Cosine, Business_ID and Document_ID keyword indexes, zero points. Candidate temporary collection absent.
+- This dedupe mechanism is sequential GET→IF→Gemini→PUT, not an atomic distributed lock. Do not claim concurrent independent deliveries can never both embed.
+- Owner decision: Header Auth key is deferred until productization; do not request or schedule now. Main stays inactive; unauthenticated webhook is a known temporary limitation, not release security.
+- Business_Profile 0 actual rows; Pilot_Business_Config 0 rows; all 148 Schema_Crosswalk Read_Allowed/Write_Allowed flags false. No real initial load until data-source permissions and INTERNAL-field approval/public-only scope are resolved.
+- No customer/purchase data, SMS, Phase 1, Product Indexer, Products or Services collections modified.
+
+Full evidence: [PHASE4_CONTENT_HASH_DEDUPE_CANDIDATE_2026-11-08.md](PHASE4_CONTENT_HASH_DEDUPE_CANDIDATE_2026-11-08.md).
+
+---
+
 
 
 ## Additional source/permission gate — Schema_Crosswalk execution 4530 (2026-11-08)
