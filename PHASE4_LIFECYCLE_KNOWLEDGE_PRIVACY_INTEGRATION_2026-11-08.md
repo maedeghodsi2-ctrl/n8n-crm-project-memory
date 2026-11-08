@@ -330,3 +330,59 @@ No extra Qdrant points were inserted during these latest parent runs. The positi
 - Qdrant collection remains read-only during these latest tests; no new point writes.
 - The existing global Phase 1-only owner override in NEXT_ACTION.md and CURRENT_STATE.md remains untouched. This report records the separately user-directed Phase 4 work only.
 - The eight unresolved SMS.ir provider gates listed in section 6 remain outstanding. Nothing in this integration work constitutes production SMS readiness.
+
+
+## 10. Negative parent acceptance completed — scenario-aware verifier (2026-11-08)
+
+This section supersedes the remaining-work statement in section 9.6. The blocked-config main-parent regression now has a green end-to-end acceptance run.
+
+### 10.1 Verifier correction
+
+The old Verify Config Registry Test Cleanup node was hard-coded to require registry_config_resolved, so it could only validate the enabled fixture. It was revised to derive the expected resolver outcome from the synthetic fixture's Enabled flag:
+
+- Enabled=true → expect registry_config_resolved; reject pending_business_config.
+- Enabled=false → expect blocked_invalid_registry_config; require pending_business_config.
+- Both cases require exact synthetic registry-row cleanup (zero leftovers) and delivery_status=not_sent.
+
+The node configuration passed validate_node_config before saving. This is a test-harness correction only; no production business logic, routing or dispatch node was changed.
+
+### 10.2 End-to-end blocked-config parent acceptance
+
+Execution 4659: **PASS**, status success, 35 nodes executed, final node Verify Config Registry Test Cleanup.
+
+Evidence:
+- Temporary synthetic registry fixture had Enabled=false.
+- Resolver returned blocked_invalid_registry_config with business_config_registry_disabled.
+- Query Builder set retrieval_eligible=false and skip_reason=blocked_invalid_registry_config.
+- IF false branch executed Attach PUBLIC Knowledge Skipped Metadata; Retrieval node did not execute.
+- Output phase4_business_knowledge.status=skipped, reason=blocked_invalid_registry_config, result_count=0; audit retrieval_performed=false and customer_context_forwarded_to_gemini=false.
+- The flow continued into the PII-isolated Contact Permission Resolver successfully.
+- Final lifecycle output was pending_business_config / blocked_or_no_action, queue persistence not_applicable, and delivery_status=not_sent.
+- The synthetic Business Config Registry row was deleted; read-back returned no matching row.
+- The updated verifier returned business_config_registry_test.status=passed, scenario=blocked_disabled_registry_config, leftover_count=0, real_send_performed=false.
+
+After execution 4659, the synthetic fixture builder was restored to Enabled=true and validation plus workflow update succeeded.
+
+### 10.3 Final Phase 4 integration acceptance ledger
+
+| Acceptance case | Execution | Result |
+|---|---:|---|
+| Candidate eligible path, read-only Retrieval and output guard | 4651 | PASS (empty result set for this cleaned tenant) |
+| Candidate blocked config bypasses Retrieval | 4653 | PASS |
+| Candidate positive path returns one tenant-matched PUBLIC document | 4641 → 4642 | PASS |
+| Main parent enabled registry config; direct Retrieval; lifecycle continuation and exact queue cleanup | 4654 | PASS |
+| Main parent blocked registry config; Retrieval bypass; Contact Permission continuation; exact cleanup | 4659 | PASS |
+
+The earlier execution 4657 remains a historical diagnostic run with the old positive-only verifier and is not counted as a pass. It was superseded by the branch-aware verifier and the successful 4659 run.
+
+**Acceptance result: 4/4 current integration branch tests passed (two Candidate branch tests and two main-parent branch tests), plus the earlier positive one-PUBLIC-document retrieval proof.** The initial regex discovery (4650) and obsolete-verifier diagnostic (4657) are not counted as acceptance passes.
+
+### 10.4 Restored final state
+
+- Main parent 4WbjLyw6AWo229Ym: 473 nodes, inactive, draft version at final read-back 1a8c1370-2f16-4172-bf2b-ebc15936b4dd.
+- Candidate 1FjYFBA7k0IZAZ0Y: 8 nodes, inactive, draft version at final read-back 1a7a1161-1998-4590-8c8e-2dbe544975e4.
+- Parent synthetic Business Config Registry fixture restored to Enabled=true.
+- PUBLIC Business Knowledge Retrieval Gate group exists and contains the five new stages plus the common Contact Permission exit.
+- No workflows were activated or published. No SMS was sent. No new Qdrant point was written.
+- The eight SMS.ir production/provider evidence gates remain outstanding; integration acceptance is not production-release approval.
+
