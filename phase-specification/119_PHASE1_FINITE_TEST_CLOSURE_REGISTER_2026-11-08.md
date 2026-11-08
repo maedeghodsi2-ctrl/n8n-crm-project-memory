@@ -168,14 +168,13 @@ Phase 1 is complete only when all 45 scenarios are PASS, the final integration c
 - The model subworkflow succeeded for P01–P08 (8 parser results). Groq subRun index 8 then returned `Connection error.`; the agent node stopped and P09/P10 did not reach the merge/evaluator. No ten-case PASS or FAIL is inferred from this execution.
 - P01–P08 remain end-to-end PASS from execution 4595. Do not spend another run on them.
 - Workflow helper was rebased from deterministic harness version `083481ad-6e49-4347-a8ef-32b5ffad0583`, including `applyPendingDelta`; no credentials were auto-assigned and no validation warnings were returned.
-- Only P09 and P10 were left enabled in the synthetic fixture builder. Targeted execution **4605** was started manually. Read back that exact execution; do not start a second copy while its outcome is unknown.
+- Only P09 and P10 were left enabled in the synthetic fixture builder. Execution 4605 ended SUCCESS with 10/10 PASS; a later targeted execution 4614 reconfirmed P09/P10 on the corrected replay-capable helper (2/2 PASS). The builder has been restored to P01–P10.
 
 ### Evidence ledger (candidate results are not production acceptance)
 
 | Suite/scenarios | Current evidence | Remaining action |
 |---|---|---|
-| A01–A08 | PASS_CANDIDATE, execution 4595, 8/8 full model→validator→merge cases | None unless a dependency changes. |
-| A09–A10 | P09/P10 were not completed in 4600; targeted execution 4605 is pending read-back | Inspect 4605; fix only a failed case. |
+| A01–A10 | PASS_CANDIDATE, execution 4605, 10/10 full model→validator→merge cases; P01–P08 also had prior full-chain PASS in 4595. P09/P10 were reconfirmed 2/2 against the current helper in execution 4614. | None unless a dependency changes. |
 | A11–A16 | PASS_CANDIDATE in deterministic harness 4602 (82/82, 206/206) and source-authority controls 4594 | Do not rerun the full 82-case harness unless its helper code changes. |
 | B01–B05 | PASS_CANDIDATE for synthetic identity contract cases in 4602 | Live trusted ingress and canonical identity source remain unresolved; bind/test only after approved source exists. |
 | C01–C04 | BLOCKED | Resolve the nine duplicate-column pairs, BD/BE consent semantics and event append contract; then run the four fixed schema scenarios. |
@@ -201,3 +200,17 @@ The count remains **45 scenarios**. No new test IDs are created by this ledger.
 - Probe contains Manual Trigger, Code, LangChain Agent, isolated Groq model, structured parser and Code evaluators only. No Google Sheets, HTTP Request, sender or production webhook node was introduced.
 - Therefore F03 and F04 are **PASS_CANDIDATE** on this static read-back. Recheck only if a later integration update touches the main workflow or candidate wiring.
 - Targeted execution 4605 is still `running` at its latest status check; it has not yet exposed node run-data. Do not start another execution.
+
+
+## Suite A result — 2026-11-08
+
+**Suite A is PASS_CANDIDATE across all 16 registered scenarios.**
+
+- Execution 4605: all P01–P10 produced parser results and final integration outputs; all ten had `status=PASS`, `validation_status=PASS`, `merge_status=committed`, State_Version 1→2, exactly one event, no premature Recent_Turns item, and duplicate retry `duplicate_noop`.
+- The earlier helper-update operation used the wrong JSON Pointer root and did not change the executable JavaScript. This is why 4605 is recorded as the ten-case result on the prior helper. No main workflow was touched.
+- The update was corrected using full node-parameter replacement. The integration helper prefix now compares exactly equal to the deterministic harness helper prefix through `const results = [];`, including `applyPendingDelta`.
+- Execution 4614: P09 and P10 alone were rerun after that correction; both passed parse, strict contract, behavior, merge, State_Version, one-event, no-premature-Recent_Turns and duplicate-retry assertions.
+- The unchanged deterministic harness already passed 82/82 cases and 206/206 assertions in execution 4602, including conflict/replay and second-replay idempotency. No full harness rerun was needed.
+- Full P01–P10 fixture builder restored. Latest Persian probe version `ea6afaee-9fe8-4617-9fff-a6cfe5dd177f`, inactive/unpublished. The helper prefix is confirmed identical to harness version `083481ad-6e49-4347-a8ef-32b5ffad0583`.
+
+These remain synthetic candidate results; they do not prove a live transaction store or operational CRM writes.
