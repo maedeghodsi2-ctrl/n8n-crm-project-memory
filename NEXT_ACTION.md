@@ -2902,3 +2902,20 @@ See phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md for the current goal
 - Candidate v1.3 / execution 3886: **76/76 cases / 181 assertions PASS_CANDIDATE**. In-flight reservations no longer expire at 60 seconds without usage reconciliation; after 120 seconds unresolved reservations are marked stale and block new calls pending recovery.
 - First v1.3 run 3885 failed due to a fixture that did not exceed the 6K target; the test fixture was corrected and final run 3886 passed.
 - Next: implement durable shared atomic ledger and recovery only after identifying a safe persistent coordination primitive. Then instrument all six core agents and test one synthetic call per agent sequentially. Do not execute main workflow.
+
+
+## NEXT ACTION — finalize the Bale ingress live-readiness gate (2026-11-08)
+
+### Completed
+- Main `bale_crm 2` draft (ID `5JoiNHqrA5YFLnYS`) now contains a Bale private-text webhook ingress and guarded `sendMessage` egress using the existing legacy bot token. Current draft: 79 nodes, versionId `29891f5a-6702-43e5-a485-e6567da7a465`.
+- Ingress normalization, update-scoped idempotency key, payload SHA-256 digest, and link into existing `Identify Business`/Phase 1 core are connected.
+- Outbound sends only on Bale-originated input with a non-empty, non-blocked Guard answer. Non-Bale callers and blocked answers do not use the Bale sender.
+- The main workflow is still inactive/unpublished. No real event/send, Sheets write, PostgreSQL write/DDL, or Qdrant mutation occurred.
+
+### Next steps (strict order)
+1. Establish the exact public HTTPS base URL reachable by Bale; the current n8n editor/trigger host appears to be a Tailscale host and must not be assumed publicly reachable by Bale.
+2. Implement the durable PostgreSQL inbox and idempotency/conflict handling before live webhook activation. The current webhook responds immediately; acknowledging before durable persistence risks losing an event after a downstream failure.
+3. Validate the exact Bale `setWebhook` payload/registration and inspect `getWebhookInfo`; only register after the public production URL and durable receiver are ready. Do not run polling and webhook simultaneously for the same bot.
+4. Perform one controlled owner-only inbound smoke test and a separate explicitly authorized outbound test against a controlled chat. Do not use real customer traffic.
+5. Keep `bale_crm 2` inactive/unpublished until steps 1–4 are explicitly ready; do not activate or publish automatically.
+6. Expand to attachments/groups only after private-text acceptance and the canonical event/identity contract are stable.
