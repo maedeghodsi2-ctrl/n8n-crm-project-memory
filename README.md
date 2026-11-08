@@ -1,3 +1,14 @@
+## Latest Phase 4 Business Knowledge Indexer checkpoint (2026-11-08)
+
+- Phase 4-only work created the inactive, unpublished two-path indexer: one-time `Business_Profile` bootstrap plus Webhook-driven upsert/delete using a deterministic per-business Qdrant point ID.
+- Dedicated `phase4_business_knowledge` collection is healthy (3072-dimensional Cosine) with `metadata.Business_ID` and `metadata.Document_ID` keyword indexes; verified empty (0 points).
+- Qdrant V1→V2 update and tenant isolation tests passed with synthetic vectors; this is **not** real Embedding evidence.
+- Real source blocker: `Business_Profile` and `Pilot_Business_Config` currently contain headers only (0 data rows). Embedding blocker: Gemini API is disabled in Google Cloud project `118658555246`; existing provider alternatives were also blocked/exhausted.
+- Main indexer remains inactive. Do not activate until a real Embedding provider passes, approved Business_Profile data exists, and the Webhook source is authenticated/connected.
+- [Detailed checkpoint, executions, workflows and next action](PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md).
+
+---
+
 ## Latest T-491/T-492 candidate checkpoint (2026-11-07)
 - Product projection candidate: Execution 4440, 20/20 PASS_CANDIDATE using 20 read-only Product source rows plus synthetic edge cases.
 - Combined tenant + exact attribute candidate: Execution 4437, 12/12 PASS_CANDIDATE; index read-back 4438, 4/4 PASS.
