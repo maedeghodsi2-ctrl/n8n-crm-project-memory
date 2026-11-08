@@ -107,3 +107,8 @@ After this checkpoint was created, one more read-back attempt for Persian probe 
 ## Session continuation addendum — targeted P09/P10 rerun (2026-11-08)
 
 Execution 4600 was read back successfully and ended in `error`, not running: the Groq model subRun for P09 returned `Connection error.` after P01–P08 produced parser results. P10 did not execute and no validator/merge outputs from this run were produced. P01–P08 remain PASS from execution 4595, so they will not be repeated. The integration helper was rebased to deterministic harness version `083481ad-6e49-4347-a8ef-32b5ffad0583`, including `applyPendingDelta`, and the builder was narrowed to P09/P10 only. Targeted execution 4605 is now the sole pending model execution. See Spec 119 run ledger.
+
+
+## Session continuation addendum — Suite A candidate green (2026-11-08)
+
+Execution 4605 completed all ten P01–P10 cases: each reached the validator/merge node and returned PASS. The earlier attempt to update node JavaScript through `setNodeParameter /parameters/jsCode` only created a nested parameter and did not update the executable code; this has been corrected with `updateNodeParameters` replacement. Execution 4614 then ran only P09/P10 after the helper rebase and both passed. The integration helper prefix now matches the deterministic harness prefix exactly, including `applyPendingDelta`; the full ten-case builder was restored. Suite A is PASS_CANDIDATE; see Spec 119.
