@@ -1,3 +1,87 @@
+# Latest authoritative Phase 4 status — 2026-11-08 (verified after Main Webhook tests)
+
+## Main workflow and current provider
+
+- Main workflow: `Phase 4 — Business Knowledge Indexer (Initial Load + Live Webhook)`
+- ID: `pZ2ToSqNSi4F1yNW`; current draft version: `43162bdd-5dd5-438f-ace7-4feb52c78d41`; 8 nodes.
+- Main is still **inactive/unpublished**, `activeVersionId=null`.
+- The live Gemini node currently uses `Google Gemini(PaLM) Api account` (`N6TCXEMwftLEQiU2`), which was verified in execution 4506 (real `gemini-embedding-001` vector, 3072 dimensions, about 1.03 seconds).
+- Separate credential 2 (`Google Gemini(PaLM) Api account 2`, `CJxqK8Kdslncck9A`) returned `SERVICE_DISABLED` for Google Cloud project `118658555246` in execution 4510. This is not the current Main credential and is not a VPN problem.
+
+## Main-path synthetic Webhook → Gemini → Qdrant proof
+
+These are manual n8n test executions injecting synthetic data into the Main Webhook trigger node. They **do not** prove an external authenticated HTTP request or Apps Script integration.
+
+| Execution | Status | Result |
+|---|---|---|
+| 4518 | PASS | Main Webhook input → exact Main normalizer → Upsert branch → real Gemini embedding (3072) → Qdrant PUT completed. Synthetic Business_ID `BIZ_PHASE4_E2E_SYNTH_20261108_A`; point ID `a4683c53-7d01-5901-b30b-26abee012ff9`. |
+| 4521 | PASS | Exact Qdrant read-back found one point and verified stable point ID, Business_ID, Document_ID, Business_Profile source, vector length, both indexes, four allowlisted fields and no synthetic private-field leakage. |
+| 4522 | PASS | Main Webhook delete branch normalized and deleted the exact same stable point ID. |
+| 4523 | PASS | Exact point read-back returned zero matches; collection point count returned to zero. |
+| 4524 | PASS | Original read-only verifier: collection green, 3072/Cosine, Business_ID and Document_ID keyword indexes, 0 points. |
+
+## Isolated candidate and normalizer tests
+
+- Execution 4511: no-I/O normalizer and ingress trust contract, **16/16 PASS_CANDIDATE**. It also reproduced the current security gap: the Main Webhook uses `authentication=none`, and the live normalizer accepts a body-supplied Business_ID. The separate target guard rejects missing authentication and Business_ID spoofing, but is not installed in Main.
+- Execution 4514: isolated temporary-collection candidate using the exact Main normalizer, current working Gemini credential and Main Qdrant payload shape; **12/12 PASS_CANDIDATE** (V1/V2 update, stable point ID, changed content hash, read-back, exact delete). The temporary collection and old empty failed-attempt collection were deleted and verified absent (4515/4516).
+- Execution 4517: GET-only Qdrant audit. Qdrant 1.18.2; original `products`=20 and `services`=50. No production Product/Service collection was changed.
+- Execution 4526: the primary `phase4_business_knowledge` collection is green, 3072/Cosine, with `metadata.Business_ID` and `metadata.Document_ID` keyword indexes and 0 points.
+
+## Latest true source-readiness result — Execution 4529
+
+The original read-only source audit was updated so empty Google Sheets outputs do not stop the chain and do not get counted as fake rows. The final result is:
+- `Business_Profile`: **0 actual data rows**.
+- `Pilot_Business_Config`: **0 actual data rows**.
+- The audit reads only Business_Profile, Pilot_Business_Config and Data_Dictionary; it does not read Customer/Purchase sheets and performs no writes.
+- The raw Google Sheets node emits an empty placeholder item when the tab has no data. The audit now removes fully empty placeholder objects before counting.
+
+Data Dictionary privacy gate:
+- `Public_Business_Name`: PUBLIC / ACTIVE.
+- `Business_Category`: PUBLIC / ACTIVE.
+- `Brand_Tone`: INTERNAL / ACTIVE.
+- `Approved_Facts_JSON`: INTERNAL / ACTIVE.
+- The current Data_Dictionary rows do not expose an `Index_Allowed` permission field. The Main normalizer allowlists all four fields, but the last two are INTERNAL and would be transmitted to Gemini if real values were present. **Do not put real INTERNAL values through external Gemini until the owner explicitly approves this data flow or the normalizer is narrowed to PUBLIC-only fields.** The Main-path synthetic tests contained only fabricated content.
+
+## Apps Script source readiness and delivery hardening
+
+Canonical source file: `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs` (GitHub content SHA `2fa0d8f97d666183e734b4f85071af1bed26cf04`).
+
+The repository source now:
+- Sends only Business_ID plus the four approved Business_Profile fields.
+- Uses Script Property `PHASE4_WEBHOOK_KEY` and header `X-Phase4-Webhook-Key`; the secret is not in source code or GitHub.
+- Serializes concurrent installable edit-trigger executions with `LockService.getScriptLock()` (30-second lock acquisition limit), reading latest sheet state only after lock acquisition.
+- Sends events sequentially and retries transient transport exceptions and HTTP 408/429/5xx up to three attempts, with 500 ms and 1,000 ms backoff. Ordinary 4xx, including 401/403, fail immediately.
+- Keeps deterministic Business_ID identity for idempotent Qdrant PUT/DELETE retries.
+
+This is still a **GitHub-prepared source**, not proof that it has been pasted into the live Apps Script editor or installed. No installable edit trigger has been verified.
+
+## Actual security gate remains OPEN
+
+- Main Webhook is still `authentication=none`.
+- The only existing n8n `httpHeaderAuth` credential remains `sms.ir api sandbox`; it must never be reused for Phase 4.
+- The n8n connector cannot create a new credential.
+- Owner must create the separate Header Auth credential described in `PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md`, store the same locally generated secret as Apps Script Script Property, and confirm only that setup is complete (never share the secret).
+- Do not run `phase4InstallEditTrigger()` yet. First the agent must bind the new credential to the Main Webhook, then verify missing/wrong secret rejection and valid secret acceptance.
+- A 200 response in executions 4518/4522 is not proof of authenticated ingress: these were manual n8n trigger-input tests.
+
+## Next release gates
+
+1. Owner creates the dedicated Header Auth credential and installs the hardened source code + Script Property. Keep the actual edit trigger uninstalled for now.
+2. Agent binds the credential to the Main Webhook and validates wrong/missing/correct key behavior in an isolated boundary check; keep Main inactive.
+3. Obtain explicit owner decision on whether INTERNAL fields (`Brand_Tone`, `Approved_Facts_JSON`) may be sent to Google Gemini, or change the approved indexing allowlist to PUBLIC-only.
+4. Add genuine owner-approved Business_Profile row(s). Current Business_Profile and Pilot_Business_Config are empty.
+5. Only after the above, install the Apps Script edit trigger and execute one synthetic sheet update/delete through the authenticated HTTP path.
+6. Run initial load only when genuine content and field permissions exist; then remove Manual Trigger + Google Sheets read nodes and retain authenticated Webhook-only sync.
+7. Keep Main inactive until owner explicitly approves release.
+
+Backups:
+- `workflow-backups/2026-11-08/phase4-gemini-qdrant-normalizer-candidates.json` (6 workflows / 40 nodes).
+- `workflow-backups/2026-11-08/phase4-main-source-auth-and-readiness-backup.json` (5 workflows / 42 nodes).
+- Source file: `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs`.
+- Setup: `PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md`.
+
+---
+
 # Phase 4 Business Knowledge Indexer — Checkpoint 2026-11-08
 
 ## Executive status
