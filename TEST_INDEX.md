@@ -4,6 +4,8 @@ The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 
 
 ### Frozen Phase 1 acceptance register — 45 scenarios
 
+**Current snapshot: 33 PASS_CANDIDATE / 9 BLOCKED / 3 NOT RUN (45 total).** The 33 synthetic/static candidates are frozen. No further run is justified until identity, physical write semantics, canonical event-store, or transaction-store prerequisites change.
+
 - **45 scenarios / seven suites (A–G)** is the complete required closure scope. Source of truth: [Spec 119](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md).
 - No exploratory expansion and no rerun of a green suite unless a dependency changes.
 - Suite A: A01–A10 PASS_CANDIDATE (4605 10/10; P09/P10 reconfirmed 2/2 on corrected helper in 4614); A11–A16 PASS_CANDIDATE in deterministic harness 4645 (83/83, 211/211).
