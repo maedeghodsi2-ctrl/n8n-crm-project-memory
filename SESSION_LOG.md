@@ -4816,3 +4816,27 @@ Product Indexer review:
 3. Integrate deterministic exact spec extraction into isolated Main Product/Service Query Builder path.
 4. Have Groq organization restriction reviewed, then retest the spare credential pool.
 5. Final test remains T-499; no new logical numbers.
+
+
+## Continuation session — T-492 actual Service Gemini/Qdrant candidate PASS_CANDIDATE; both Product and Service paths isolated — 2026-11-08
+
+### Service source schema and actual path
+- Read-only Service audit workflow `y2BkerPNokEFv51s`, Execution 4503: 50 rows from Bale_CRM_Test → Services. Headers include Service_ID, Name, Category, Car, Related_Product, Brand, Specification, Price, Duration, Availability and Description.
+- Specification distribution: 5W30=2; 10W40=3; blank=6; 55Ah=2; 50Ah=1; 66Ah=1; جلو=3; عقب=2; استاندارد=30. Therefore Specification is generic heterogeneous exact service data, not a field that can globally be interpreted as viscosity.
+- Candidate `UL4lYU1r5HlSncFR`, final version `264b19cc-f012-4501-893f-8a282564a740`, 24 nodes, inactive/manual-only.
+- Execution 4504: 50 actual sheet rows + one BIZ_B_TEST duplicate Service_ID=2001; 51 real Gemini embedding calls, every vector 3072 dimensions.
+- Temporary Qdrant collection had Business_ID keyword/is_tenant=true and metadata.Specification keyword indexes; 51 UUIDv5 points. Upsert replay left point count 51.
+- Exact matrix 5/5: A001 Peugeot 206 5W30 → 2001; A001 Peugeot 207 5W30 → 2003; A001 Peugeot 206 10W40 → 2002; 0W20 → empty; B tenant duplicate ID 2001 → B only.
+- Tenant A scroll 50, B scroll 1. Scoped delete A001/Service_ID 2001 left BIZ_B_TEST/2001 intact. Candidate 10/10 PASS_CANDIDATE.
+- Candidate collection deleted and read-back verified. Qdrant audit 4505: original products=20 and services=50 unchanged; both payload schemas still empty/no Business_ID index; Phase 4 collections untouched.
+- Full Service report: `T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md`.
+
+### Combined phase status
+- Product actual Gemini→Qdrant candidate 4491: 10/10 PASS_CANDIDATE.
+- Service actual Gemini→Qdrant candidate 4504: 10/10 PASS_CANDIDATE.
+- T-491 stays PARTIAL / RELEASE OPEN; actual authenticated ingress and active Indexer integration not done.
+- T-492 stays PARTIAL CANDIDATE / RELEASE FAIL; Main Query Builder and active Indexer integration not done.
+- T-493: eight Groq credentials tested 4497/4498, all Organization has been restricted; other 12 spares not tested.
+- Product Indexer remains active/unchanged; Service Indexer and Main bale_crm 2 remain inactive/unchanged. All candidates are inactive.
+- Backup: `workflow-backups/2026-11-08/t491-t492-service-gemini-qdrant-candidate.json` (2 workflows / 27 nodes).
+- Next: authenticated ingress design, isolated Main exact-spec query integration, Groq support review, continue to T-499.
