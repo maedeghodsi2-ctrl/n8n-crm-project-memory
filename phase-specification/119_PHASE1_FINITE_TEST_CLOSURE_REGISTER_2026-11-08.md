@@ -76,10 +76,10 @@ A blocked scenario is not counted as green and cannot be silently waived. Phase 
 |---|---|---|
 | C01 | Duplicate-column precedence matrix | Explicitly resolve and test all nine duplicate pairs: Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, AC/AX, E/BF. Conflicting values, blank values and precedence are deterministic; no silent last-column wins. |
 | C02 | Consent/opt-out semantics | Owner-approved meaning for BD and BE is documented and the fixed four-state combination matrix has deterministic, privacy-safe results. Unknown combinations fail closed. |
-| C03 | Positional round-trip map | Synthetic copies round-trip the exact 58 Customer_State and 49 CRM_Final positions without shifting, dropping, rewriting unrelated fields or changing protected/live ranges. |
+| C03 | Positional adapter map and row-width guard | Read-only synthetic adapter maps all 58 Customer_State and 49 CRM_Final positions to distinct logical keys; preserves every duplicate-column value; rejects a 57-cell row without shifting. No Sheet write/round-trip is implied. |
 | C04 | Event append compatibility | A canonical event append contract is defined and tested independently; the legacy 49-column CRM_Final hybrid is not treated as a canonical Conversation_Log or silently repurposed. |
 
-**Dependency:** approved canonical field-to-column map and explicit consent semantics. Existing Spec 83 positional inventory and T-427 synthetic adapter evidence are inputs, not substitutes for resolving the duplicate semantics.
+**Dependencies:** C01/C02/C04 require the duplicate-field consumer/writer decision, explicit BD/BE semantics, and the canonical event-store decision. C03 is independently PASS_CANDIDATE from T-427 execution 3446; no new positional test is needed.
 
 ### Suite D — Durable persistence, atomicity and concurrency (7 scenarios)
 
@@ -177,7 +177,7 @@ Phase 1 is complete only when all 45 scenarios are PASS, the final integration c
 | A01–A10 | PASS_CANDIDATE, execution 4605, 10/10 full model→validator→merge cases; P01–P08 also had prior full-chain PASS in 4595. P09/P10 were reconfirmed 2/2 against the current helper in execution 4614. | None unless a dependency changes. |
 | A11–A16 | PASS_CANDIDATE in deterministic harness 4602 (82/82, 206/206) and source-authority controls 4594 | Do not rerun the full 82-case harness unless its helper code changes. |
 | B01–B05 | PASS_CANDIDATE for synthetic identity contract cases in 4602 | Live trusted ingress and canonical identity source remain unresolved; bind/test only after approved source exists. |
-| C01–C04 | BLOCKED | Resolve the nine duplicate-column pairs, BD/BE consent semantics and event append contract; then run the four fixed schema scenarios. |
+| C01–C02, C04 | BLOCKED | Resolve the nine duplicate-column writer/consumer rules, BD/BE semantics and canonical event append contract. C03 is already covered by accepted T-427 execution 3446. |
 | D01 | BLOCKED | Requires one selected transaction-capable application store. |
 | D02–D03 | PASS_CANDIDATE | Cross-scope isolation and scoped duplicate inbound are covered by deterministic harness; persistence adapter still needs proof. |
 | D04 | NOT RUN | One fixed same-id/different-payload conflict case remains. |
@@ -214,3 +214,20 @@ The count remains **45 scenarios**. No new test IDs are created by this ledger.
 - Full P01–P10 fixture builder restored. Latest Persian probe version `ea6afaee-9fe8-4617-9fff-a6cfe5dd177f`, inactive/unpublished. The helper prefix is confirmed identical to harness version `083481ad-6e49-4347-a8ef-32b5ffad0583`.
 
 These remain synthetic candidate results; they do not prove a live transaction store or operational CRM writes.
+
+
+## C03 evidence — reused T-427 execution 3446
+
+**C03 = PASS_CANDIDATE; no rerun required.**
+
+Read-only execution evidence was retrieved directly from workflow `RL7VQ8TB6ewSoQAs`, execution `3446` (2026-10-30, SUCCESS), workflow version `07d2ae58-61e5-4c54-9b72-5c5bda13051f`:
+
+- 10/10 cases PASS; 31/31 assertions PASS.
+- All 58 Customer_State positions were mapped into 58 unique logical keys.
+- All 49 CRM_Final positions were mapped; six event fields were kept separate from 43 snapshot fields.
+- Q/AG, R/AH, S/AI, Y/AV, Z/AW, AA/AY, AB/AZ, AC/AX and E/BF copies stayed distinct; AD was not used as Memory_Version.
+- A 57-cell row was rejected rather than position-shifted.
+- BD boolean-like and BE timestamp-like raw values were preserved without casting.
+- The run used synthetic arrays only, with no Google Sheets API read or write.
+
+This closes only the **read/mapping/shape** test. It does not choose write precedence, assign consent semantics, round-trip live rows, authorize writes or establish a live identity source. C01, C02 and C04 remain separate blockers.
