@@ -1,3 +1,31 @@
+## Latest owner gate — Phase 4 source permissions and authenticated sender (2026-11-08)
+
+The technical path is verified with synthetic data, but do not proceed to real indexing until both data permission and source authentication are resolved.
+
+### New audit finding — execution 4530
+- Data Dictionary 276 rows; Schema_Crosswalk 148 rows.
+- All 148 Crosswalk rows have Read_Allowed=False and Write_Allowed=False (110 OPEN, 38 MAPPED). MAPPED is not read permission.
+- Nine Crosswalk records target Business_Profile fields; every one has Read_Allowed=False/Write_Allowed=False, including high-confidence MAPPED Business_Config_Master fields.
+- Do not use Business_Config_Master or legacy Business Profile Key/Value as an alternate source until their specific Read_Allowed flags and contract are approved.
+- Data Dictionary marks Public_Business_Name and Business_Category PUBLIC; Brand_Tone and Approved_Facts_JSON INTERNAL. It has no explicit Index_Allowed field. Owner must explicitly approve external Gemini processing of INTERNAL fields or narrow the index allowlist.
+
+### Confirmed technical path
+- Main synthetic webhook upsert 4518, read-back 4521, delete 4522, absence 4523 and final verifier 4524 all PASS. These were manual trigger-input tests, not authenticated external HTTP requests.
+- Source audit 4529: Business_Profile=0 actual rows; Pilot_Business_Config=0 actual rows.
+- Main remains inactive, Webhook authentication none.
+- Apps Script in GitHub now has LockService serialization and bounded retries, but is not pasted/installed in live Apps Script. Dedicated n8n Header Auth credential is absent; do not reuse SMS.ir credential.
+
+### Owner actions
+1. Create the dedicated Header Auth credential described in PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md; store the same locally generated key in Apps Script Script Properties; do not share it in chat.
+2. Confirm whether INTERNAL profile fields may be sent to Google Gemini, or restrict the approved index projection to PUBLIC fields.
+3. Add genuine owner-approved Business_Profile rows only after source permissions are confirmed.
+
+After those owner steps: bind credential, test wrong/missing/correct key, then install onEdit trigger and run one synthetic update/delete. Main must stay inactive until all gates pass.
+
+Detailed crosswalk evidence: PHASE4_SCHEMA_CROSSWALK_READ_PERMISSION_AUDIT_2026-11-08.md.
+
+---
+
 ## Immediate owner prerequisite — Phase 4 release gates (2026-11-08)
 
 Main: `pZ2ToSqNSi4F1yNW`, draft `43162bdd-5dd5-438f-ace7-4feb52c78d41`, 8 nodes, inactive/unpublished. Current Gemini credential is working.
