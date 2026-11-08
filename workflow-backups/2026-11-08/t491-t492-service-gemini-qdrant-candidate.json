@@ -1,0 +1,883 @@
+{
+  "backupDate": "2026-11-08",
+  "purpose": "T-491/T-492 actual Service source read and Gemini→Qdrant tenant/exact Specification candidate",
+  "sourceN8nProject": {
+    "id": "tMufGxwGrR88hvA4",
+    "name": "Eren work <eren7work@gmail.com>"
+  },
+  "workflowCount": 2,
+  "nodeCount": 27,
+  "credentialNote": "Only credential IDs/names are retained; no secrets.",
+  "evidence": {
+    "sourceAuditExecution": "4503",
+    "serviceCandidateExecution": "4504",
+    "postRunQdrantAudit": "4505",
+    "result": "10/10 PASS_CANDIDATE; 51 actual Gemini 3072-dim embeddings; exact search matrix 5/5; idempotent replay; tenant-scoped delete; temporary collection cleaned."
+  },
+  "workflows": [
+    {
+      "label": "service_source_audit",
+      "workflow": {
+        "id": "y2BkerPNokEFv51s",
+        "name": "CRM T-492 Services Source Schema Audit — Read Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "6111e279-ad95-4185-ab91-193c9815d5aa",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 3,
+        "createdAt": "2026-11-08T10:58:14.264Z",
+        "updatedAt": "2026-11-08T10:58:14.264Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Reads only the Bale_CRM_Test Services tab and reports headers, exact Specification distribution and a few candidate 5W30 service records. No Sheet/Qdrant writes.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Read-Only Services Source Audit": {
+            "main": [
+              [
+                {
+                  "node": "Read Services Tab",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Services Tab": {
+            "main": [
+              [
+                {
+                  "node": "Summarize Services Source Audit",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "2b3985ed-b01a-47e9-8075-326ed9c0db29",
+            "name": "Run Read-Only Services Source Audit",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "a18b0319-9b69-4a37-bda5-1822bd2d2139",
+            "name": "Read Services Tab",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "documentId": {
+                "__rl": true,
+                "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+                "mode": "list",
+                "cachedResultName": "Bale_CRM_Test",
+                "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit?usp=drivesdk"
+              },
+              "sheetName": {
+                "__rl": true,
+                "value": 1849796062,
+                "mode": "list",
+                "cachedResultName": "Services",
+                "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit#gid=1849796062"
+              },
+              "options": {}
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "438afda4-1fda-42a8-b3fc-bcdda7e85ce7",
+            "name": "Summarize Services Source Audit",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst rows=$input.all().map(i=>i.json??{});\nconst headers=[...new Set(rows.flatMap(r=>Object.keys(r)))];\nconst services=rows.map(r=>({\n Service_ID:r.Service_ID??null,\n Name:String(r.Name??\"\"),\n Category:String(r.Category??\"\"),\n Car:String(r.Car??\"\"),\n Related_Product:String(r.Related_Product??\"\"),\n Specification:String(r.Specification??\"\").trim(),\n Brand:String(r.Brand??\"\"),\n Availability:String(r.Availability??\"\"),\n Duration:r.Duration??null\n}));\nconst distribution={};\nfor(const r of services){\n const k=r.Specification||\"(blank)\";\n distribution[k]=(distribution[k]??0)+1;\n}\nreturn [{json:{\n audit:\"Read-only Services source schema and Specification census\",\n workbook:\"Bale_CRM_Test\",tab:\"Services\",\n row_count:rows.length,headers,specification_column_present:headers.includes(\"Specification\"),\n specification_distribution:distribution,\n matching_5W30:services.filter(x=>/5\\s*W\\s*[-‐‑–—]?\\s*30/i.test(x.Specification)).map(x=>({Service_ID:x.Service_ID,Name:x.Name,Category:x.Category,Car:x.Car,Related_Product:x.Related_Product,Specification:x.Specification,Duration:x.Duration,Availability:x.Availability})),\n sample:services.slice(0,5),\n read_only:true,no_write:true\n}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      }
+    },
+    {
+      "label": "service_gemini_qdrant_candidate",
+      "workflow": {
+        "id": "UL4lYU1r5HlSncFR",
+        "name": "CRM T-491/T-492 Actual Service Indexer-Compatible Gemini + Qdrant Candidate",
+        "active": false,
+        "isArchived": false,
+        "versionId": "264b19cc-f012-4501-893f-8a282564a740",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 24,
+        "createdAt": "2026-11-08T11:00:53.234Z",
+        "updatedAt": "2026-11-08T11:01:12.122Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Inactive manual-only Service candidate reads the real Services tab, uses the existing Gemini embedContent credential and a temporary Qdrant collection to test tenant index, explicit Specification exact filters, upsert replay and tenant-scoped delete.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Actual Service Indexer-Compatible Candidate": {
+            "main": [
+              [
+                {
+                  "node": "Read Services Rows for Candidate",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Services Rows for Candidate": {
+            "main": [
+              [
+                {
+                  "node": "Project Service Indexer Input",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Project Service Indexer Input": {
+            "main": [
+              [
+                {
+                  "node": "Create Isolated Service Indexer Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Isolated Service Indexer Collection": {
+            "main": [
+              [
+                {
+                  "node": "Create Service Business_ID Tenant Index",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Service Business_ID Tenant Index": {
+            "main": [
+              [
+                {
+                  "node": "Create Explicit Service Specification Index",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Explicit Service Specification Index": {
+            "main": [
+              [
+                {
+                  "node": "Prepare Actual Service Rows for Gemini",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Prepare Actual Service Rows for Gemini": {
+            "main": [
+              [
+                {
+                  "node": "Gemini Embed Actual Service Rows",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Gemini Embed Actual Service Rows": {
+            "main": [
+              [
+                {
+                  "node": "Build Tenant-Scoped Qdrant Service Points",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build Tenant-Scoped Qdrant Service Points": {
+            "main": [
+              [
+                {
+                  "node": "Upsert Actual Service Projection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Upsert Actual Service Projection": {
+            "main": [
+              [
+                {
+                  "node": "Replay Same Tenant-Scoped Service Points",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Replay Same Tenant-Scoped Service Points": {
+            "main": [
+              [
+                {
+                  "node": "GET Actual Service Projection Collection Info",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Actual Service Projection Collection Info": {
+            "main": [
+              [
+                {
+                  "node": "Build Service Exact Search Fixtures",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build Service Exact Search Fixtures": {
+            "main": [
+              [
+                {
+                  "node": "Run Actual Service Exact Filter Searches",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Run Actual Service Exact Filter Searches": {
+            "main": [
+              [
+                {
+                  "node": "Verify Service Exact Search Matrix",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify Service Exact Search Matrix": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Tenant A Services Before Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Tenant A Services Before Delete": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Tenant B Services Before Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Tenant B Services Before Delete": {
+            "main": [
+              [
+                {
+                  "node": "Delete Only Tenant A Service 2001",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Only Tenant A Service 2001": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Tenant A Services After Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Tenant A Services After Delete": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Tenant B Services After A Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Tenant B Services After A Delete": {
+            "main": [
+              [
+                {
+                  "node": "Summarize Service Indexer-Compatible Candidate",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Summarize Service Indexer-Compatible Candidate": {
+            "main": [
+              [
+                {
+                  "node": "Delete Exact Actual Service Indexer Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Exact Actual Service Indexer Collection": {
+            "main": [
+              [
+                {
+                  "node": "GET Qdrant Collections After Service Pipeline Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Qdrant Collections After Service Pipeline Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Verify Service Indexer Candidate and Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "ecc27822-49fc-47be-887f-fb9ad49c6903",
+            "name": "Run Actual Service Indexer-Compatible Candidate",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "d8fb3e03-682e-4495-ad47-f50296206bd3",
+            "name": "Read Services Rows for Candidate",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "documentId": {
+                "__rl": true,
+                "value": "13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4",
+                "mode": "list",
+                "cachedResultName": "Bale_CRM_Test",
+                "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit?usp=drivesdk"
+              },
+              "sheetName": {
+                "__rl": true,
+                "value": 1849796062,
+                "mode": "list",
+                "cachedResultName": "Services",
+                "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13lzf5dHPRnVM2TNbVsdQLMPtvDxtw9zTsNV-TWHYlh4/edit#gid=1849796062"
+              },
+              "options": {}
+            },
+            "credentials": {
+              "googleSheetsOAuth2Api": {
+                "id": "oPyLUTsUiJxIxZKG",
+                "name": "Google Sheets account"
+              }
+            }
+          },
+          {
+            "id": "d1cf491f-dbc3-415f-aa9b-d7f93668a60b",
+            "name": "Project Service Indexer Input",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst source=$input.all().map(i=>i.json??{});\nconst tenant=\"A001\"; // fixed test-only server-side tenant; not from row/body\nconst rows=source.map(p=>{\n const id=p.Service_ID??\"\";\n const name=String(p.Name??\"\").trim();\n const category=String(p.Category??\"\").trim();\n const car=String(p.Car??\"\").trim();\n const related=String(p.Related_Product??\"\").trim();\n const brand=String(p.Brand??\"\").trim();\n const specification=String(p.Specification??\"\").trim();\n const price=p.Price??0,duration=p.Duration??\"\",availability=String(p.Availability??\"\").trim();\n const description=String(p.Description??\"\").trim();\n const text=[\n \"نام خدمت:\",name,\n \"دسته:\",category,\n \"خودرو:\",car,\n \"محصول مرتبط:\",related,\n \"برند:\",brand,\n \"مشخصات:\",specification,\n \"هزینه:\",String(price),\n \"مدت زمان:\",String(duration),\n \"وضعیت ارائه:\",availability,\n \"توضیحات:\",description\n ].join(\"\\n\\n\");\n return {Service_ID:id,Name:name,Category:category,Car:car,Related_Product:related,Brand:brand,Specification:specification,Price:price,Duration:duration,Availability:availability,Description:description,__trusted_business_id:tenant,text};\n});\nconst duplicate={\n Service_ID:2001,Name:\"سرویس آزمایشی تعویض روغن tenant B\",Category:\"تعویض و سرویس\",\n Car:\"پژو 206\",Related_Product:\"روغن موتور\",Brand:\"Synthetic B\",\n Specification:\"10W40\",Price:1,Duration:\"30 دقیقه\",Availability:\"موجود\",\n Description:\"Synthetic duplicate service record for tenant B\",\n __trusted_business_id:\"BIZ_B_TEST\",__synthetic:true\n};\nconst bText=[\n \"نام خدمت:\",duplicate.Name,\"دسته:\",duplicate.Category,\"خودرو:\",duplicate.Car,\n \"محصول مرتبط:\",duplicate.Related_Product,\"برند:\",duplicate.Brand,\n \"مشخصات:\",duplicate.Specification,\"هزینه:\",String(duplicate.Price),\n \"مدت زمان:\",duplicate.Duration,\"وضعیت ارائه:\",duplicate.Availability,\n \"توضیحات:\",duplicate.Description\n].join(\"\\n\\n\");\nduplicate.text=bText;\nrows.push(duplicate);\nreturn rows.map(json=>({json}));\n"
+            }
+          },
+          {
+            "id": "2e945017-35fc-4110-9922-4858cd46809e",
+            "name": "Create Isolated Service Indexer Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vectors: { size: 3072, distance: \"Cosine\" }, shard_number: 1, replication_factor: 1, on_disk_payload: true } }}",
+              "options": {}
+            },
+            "executeOnce": true
+          },
+          {
+            "id": "2a0e5b82-1e98-4dc3-9db1-b2d2d4b2cc2a",
+            "name": "Create Service Business_ID Tenant Index",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"Business_ID\", field_schema: { type: \"keyword\", is_tenant: true } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "d9f877eb-9a81-446f-b777-8997c900d47e",
+            "name": "Create Explicit Service Specification Index",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1120,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"metadata.Specification\", field_schema: \"keyword\" } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "1e77678b-5c93-46c8-8a56-7e03cc812d1c",
+            "name": "Prepare Actual Service Rows for Gemini",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1344,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "return $(\"Project Service Indexer Input\").all().map(i => ({ json: i.json }));"
+            }
+          },
+          {
+            "id": "431cd90a-f0f8-4e3a-afc5-70dd5c756ecb",
+            "name": "Gemini Embed Actual Service Rows",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1568,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googlePalmApi",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { content: { parts: [ { text: $json.text } ] } } }}",
+              "options": {}
+            },
+            "credentials": {
+              "googlePalmApi": {
+                "id": "N6TCXEMwftLEQiU2",
+                "name": "Google Gemini(PaLM) Api account"
+              }
+            }
+          },
+          {
+            "id": "6481aa10-1a3e-41a0-9e47-ac4807079524",
+            "name": "Build Tenant-Scoped Qdrant Service Points",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1792,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nfunction uuidV5(name){\n function utf8(t){const e=encodeURIComponent(String(t)),b=[];for(let i=0;i<e.length;i++){if(e[i]===\"%\"){b.push(parseInt(e.slice(i+1,i+3),16));i+=2;}else b.push(e.charCodeAt(i));}return b;}\n function sha1(input){const b=input.slice(),bits=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);const hi=Math.floor(bits/4294967296),lo=bits>>>0;b.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);let h0=0x67452301,h1=0xEFCDAB89,h2=0x98BADCFE,h3=0x10325476,h4=0xC3D2E1F0;const rol=(x,n)=>((x<<n)|(x>>>(32-n)))>>>0;for(let off=0;off<b.length;off+=64){const w=new Array(80);for(let i=0;i<16;i++){const j=off+i*4;w[i]=(((b[j]<<24)|(b[j+1]<<16)|(b[j+2]<<8)|b[j+3])>>>0);}for(let i=16;i<80;i++)w[i]=rol(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);let a=h0,bb=h1,c=h2,d=h3,e=h4;for(let i=0;i<80;i++){let f,k;if(i<20){f=(bb&c)|((~bb)&d);k=0x5A827999;}else if(i<40){f=bb^c^d;k=0x6ED9EBA1;}else if(i<60){f=(bb&c)|(bb&d)|(c&d);k=0x8F1BBCDC;}else{f=bb^c^d;k=0xCA62C1D6;}const z=(rol(a,5)+f+e+k+w[i])>>>0;e=d;d=c;c=rol(bb,30);bb=a;a=z;}h0=(h0+a)>>>0;h1=(h1+bb)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;}const out=[];for(const x of [h0,h1,h2,h3,h4])out.push((x>>>24)&255,(x>>>16)&255,(x>>>8)&255,x&255);return out;}\n const nsHex=\"6ba7b8109dad11d180b400c04fd430c8\",ns=[];for(let i=0;i<nsHex.length;i+=2)ns.push(parseInt(nsHex.slice(i,i+2),16));const d=sha1(ns.concat(utf8(name))).slice(0,16);d[6]=(d[6]&15)|80;d[8]=(d[8]&63)|128;const h=d.map(x=>x.toString(16).padStart(2,\"0\")).join(\"\");return h.slice(0,8)+\"-\"+h.slice(8,12)+\"-\"+h.slice(12,16)+\"-\"+h.slice(16,20)+\"-\"+h.slice(20);\n}\nconst source=$(\"Prepare Actual Service Rows for Gemini\").all().map(i=>i.json);\nconst vectors=$input.all().map(i=>i.json?.embedding?.values);\nif(source.length!==51||vectors.length!==51)throw new Error(\"Expected 50 Service rows + 1 synthetic duplicate, and 51 Gemini embeddings.\");\nconst points=source.map((d,i)=>{\n const vector=vectors[i];if(!Array.isArray(vector)||vector.length!==3072)throw new Error(\"Invalid Gemini vector for Service_ID=\"+d.Service_ID);\n const tenant=String(d.__trusted_business_id??\"\").trim();if(!tenant)throw new Error(\"TRUSTED_BUSINESS_ID_MISSING\");\n const id=Number(d.Service_ID);if(!Number.isSafeInteger(id)||id<0)throw new Error(\"Invalid Service_ID\");\n const spec=String(d.Specification??\"\").trim();\n const payload={\n  Business_ID:tenant,Source_Domain:\"service\",Source_Record_ID:id,pageContent:d.text,\n  metadata:{\n   Service_ID:id,Name:d.Name,Category:d.Category,Car:d.Car,Related_Product:d.Related_Product,\n   Brand:d.Brand,Specification:spec,Price:d.Price,Duration:d.Duration,\n   Availability:d.Availability,Description:d.Description\n  },\n  technical_attribute_provenance:{\n   specification:{status:spec?\"explicit_exact\":\"unknown\",source_fields:spec?[\"Specification\"]:[]}\n  }\n };\n if(spec)payload.technical_attributes={specification:spec};\n return{id:uuidV5(tenant+\"|service|\"+id),vector,payload};\n});\nreturn [{json:{\n collection:\"services_t491_t492_gemini_20261108_1100\",\n source_row_count:50,point_count:points.length,points,\n identity_probe:{\n  tenant_A_service_2001:points.find(p=>p.payload.Business_ID===\"A001\"&&p.payload.Source_Record_ID===2001)?.id,\n  tenant_B_service_2001:points.find(p=>p.payload.Business_ID===\"BIZ_B_TEST\"&&p.payload.Source_Record_ID===2001)?.id\n }\n}}];\n"
+            }
+          },
+          {
+            "id": "939820e2-e8ae-4686-a2a9-fa0eda12653f",
+            "name": "Upsert Actual Service Projection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2016,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/points?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: $(\"Build Tenant-Scoped Qdrant Service Points\").first().json.points } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "08c49bda-8d14-411b-afeb-e254e72491ef",
+            "name": "Replay Same Tenant-Scoped Service Points",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2240,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/points?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: $(\"Build Tenant-Scoped Qdrant Service Points\").first().json.points } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "9f98ab35-2540-4ebc-a6dd-843d6b8c65f4",
+            "name": "GET Actual Service Projection Collection Info",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2464,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100",
+              "options": {}
+            }
+          },
+          {
+            "id": "8ff4501d-80d7-4f2e-90cd-89adc074abed",
+            "name": "Build Service Exact Search Fixtures",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              2688,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nreturn [\n{case_id:\"A001_206_service_5W30\",filter:{must:[\n{key:\"Business_ID\",match:{value:\"A001\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},\n{key:\"metadata.Category\",match:{value:\"تعویض و سرویس\"}},{key:\"metadata.Related_Product\",match:{value:\"روغن موتور\"}},\n{key:\"metadata.Specification\",match:{value:\"5W30\"}}]},expected_ids:[2001],expected_tenant:\"A001\"},\n{case_id:\"A001_207_service_5W30\",filter:{must:[\n{key:\"Business_ID\",match:{value:\"A001\"}},{key:\"metadata.Car\",match:{value:\"پژو 207\"}},\n{key:\"metadata.Category\",match:{value:\"تعویض و سرویس\"}},{key:\"metadata.Related_Product\",match:{value:\"روغن موتور\"}},\n{key:\"metadata.Specification\",match:{value:\"5W30\"}}]},expected_ids:[2003],expected_tenant:\"A001\"},\n{case_id:\"A001_206_service_10W40\",filter:{must:[\n{key:\"Business_ID\",match:{value:\"A001\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},\n{key:\"metadata.Category\",match:{value:\"تعویض و سرویس\"}},{key:\"metadata.Related_Product\",match:{value:\"روغن موتور\"}},\n{key:\"metadata.Specification\",match:{value:\"10W40\"}}]},expected_ids:[2002],expected_tenant:\"A001\"},\n{case_id:\"A001_206_service_0W20_no_match\",filter:{must:[\n{key:\"Business_ID\",match:{value:\"A001\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},\n{key:\"metadata.Category\",match:{value:\"تعویض و سرویس\"}},{key:\"metadata.Related_Product\",match:{value:\"روغن موتور\"}},\n{key:\"metadata.Specification\",match:{value:\"0W20\"}}]},expected_ids:[],expected_tenant:\"A001\"},\n{case_id:\"BIZ_B_duplicate_service_id_2001\",filter:{must:[\n{key:\"Business_ID\",match:{value:\"BIZ_B_TEST\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},\n{key:\"metadata.Category\",match:{value:\"تعویض و سرویس\"}},{key:\"metadata.Related_Product\",match:{value:\"روغن موتور\"}},\n{key:\"metadata.Specification\",match:{value:\"10W40\"}}]},expected_ids:[2001],expected_tenant:\"BIZ_B_TEST\"}\n];\n"
+            }
+          },
+          {
+            "id": "6e6bc48b-bd7e-4565-87b8-8c1e6a4899fa",
+            "name": "Run Actual Service Exact Filter Searches",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2912,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/points/search",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vector: $(\"Build Tenant-Scoped Qdrant Service Points\").first().json.points[0].vector, limit: 100, with_payload: true, filter: $json.filter } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "2fa12894-44c2-40bd-96bb-262ff4414224",
+            "name": "Verify Service Exact Search Matrix",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              3136,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst fs=$(\"Build Service Exact Search Fixtures\").all().map(i=>i.json),rs=$input.all().map(i=>i.json),checks=[];\nfor(let i=0;i<fs.length;i++){const f=fs[i],r=rs[i]??{},pts=Array.isArray(r.result)?r.result:[],ids=pts.map(p=>Number(p.payload?.Source_Record_ID??p.payload?.metadata?.Service_ID)).sort((a,b)=>a-b),tenants=[...new Set(pts.map(p=>p.payload?.Business_ID))],expected=f.expected_ids.slice().sort((a,b)=>a-b);checks.push({case_id:f.case_id,passed:JSON.stringify(ids)===JSON.stringify(expected)&&tenants.every(t=>t===f.expected_tenant)&&(expected.length===0||tenants.length===1),ids,expected_ids:expected,tenants,expected_tenant:f.expected_tenant});}\nconst passed=checks.filter(c=>c.passed).length;return[{json:{total:checks.length,passed,failed:checks.length-passed,status:passed===checks.length?\"PASS\":\"FAIL\",checks}}];\n"
+            }
+          },
+          {
+            "id": "78b19cf5-06e0-46e5-abc6-371e109eeec0",
+            "name": "Scroll Tenant A Services Before Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3360,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 100, with_payload: true, with_vector: false, filter: { must: [ { key: \"Business_ID\", match: { value: \"A001\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "659cb3e9-c9c2-40d5-8060-868ce18ded62",
+            "name": "Scroll Tenant B Services Before Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3584,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 100, with_payload: true, with_vector: false, filter: { must: [ { key: \"Business_ID\", match: { value: \"BIZ_B_TEST\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "0b8d8557-bc0b-4cf5-8940-00e33e70edb9",
+            "name": "Delete Only Tenant A Service 2001",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3808,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/points/delete?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { filter: { must: [ { key: \"Business_ID\", match: { value: \"A001\" } }, { key: \"Source_Record_ID\", match: { value: 2001 } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "796de8c0-e6e1-4f87-9d0a-07906fdc574d",
+            "name": "Scroll Tenant A Services After Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4032,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 100, with_payload: true, with_vector: false, filter: { must: [ { key: \"Business_ID\", match: { value: \"A001\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "52471db9-1bca-405e-8d87-f2046b2a3249",
+            "name": "Scroll Tenant B Services After A Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4256,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 100, with_payload: true, with_vector: false, filter: { must: [ { key: \"Business_ID\", match: { value: \"BIZ_B_TEST\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "e2c4b887-3924-4032-a177-4431718031aa",
+            "name": "Summarize Service Indexer-Compatible Candidate",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              4480,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst info=$(\"GET Actual Service Projection Collection Info\").first()?.json??{},schema=info.result?.payload_schema??{},built=$(\"Build Tenant-Scoped Qdrant Service Points\").first()?.json??{},replay=$(\"Replay Same Tenant-Scoped Service Points\").first()?.json??{},searches=$(\"Verify Service Exact Search Matrix\").first()?.json??{},a0=$(\"Scroll Tenant A Services Before Delete\").first()?.json?.result?.points??[],b0=$(\"Scroll Tenant B Services Before Delete\").first()?.json?.result?.points??[],a1=$(\"Scroll Tenant A Services After Delete\").first()?.json?.result?.points??[],b1=$(\"Scroll Tenant B Services After A Delete\").first()?.json?.result?.points??[],tests=[];\nfunction ck(name,pass,actual,expected){tests.push({name,passed:!!pass,actual,expected});}\nck(\"51 Gemini service embeddings are 3072-dim\",built.point_count===51&&(built.points??[]).every(p=>p.vector?.length===3072),{count:built.point_count,dimensions:[...new Set((built.points??[]).map(p=>p.vector?.length))]},{count:51,dimensions:[3072]});\nck(\"Business_ID tenant index persisted\",schema.Business_ID?.data_type===\"keyword\"&&schema.Business_ID?.params?.is_tenant===true,schema.Business_ID,\"keyword/is_tenant=true\");\nck(\"explicit Specification keyword index persisted\",schema[\"metadata.Specification\"]?.data_type===\"keyword\",schema[\"metadata.Specification\"],\"keyword\");\nck(\"upsert replay is idempotent\",info.result?.points_count===51&&replay.result?.status===\"completed\",{points_count:info.result?.points_count,replay:replay.result?.status},{points_count:51,replay:\"completed\"});\nck(\"same Service_ID receives tenant-distinct UUIDs\",built.identity_probe?.tenant_A_service_2001!==built.identity_probe?.tenant_B_service_2001,built.identity_probe,\"different point IDs\");\nck(\"exact Service search matrix passes 5/5\",searches.total===5&&searches.passed===5&&searches.failed===0,searches,{total:5,passed:5,failed:0});\nck(\"tenant A scroll returns 50 A-only service points\",a0.length===50&&a0.every(p=>p.payload?.Business_ID===\"A001\"),{count:a0.length,tenants:[...new Set(a0.map(p=>p.payload?.Business_ID))]},{count:50,tenant:\"A001\"});\nck(\"tenant B scroll returns one B-only service point\",b0.length===1&&b0[0]?.payload?.Business_ID===\"BIZ_B_TEST\",{count:b0.length,tenants:[...new Set(b0.map(p=>p.payload?.Business_ID))]},{count:1,tenant:\"BIZ_B_TEST\"});\nck(\"A scoped delete removes A Service_ID 2001\",!a1.some(p=>Number(p.payload?.Source_Record_ID)===2001),{count:a1.length,has2001:a1.some(p=>Number(p.payload?.Source_Record_ID)===2001)},\"A 2001 absent\");\nck(\"A scoped delete preserves B Service_ID 2001\",b1.length===1&&Number(b1[0]?.payload?.Source_Record_ID)===2001&&b1[0]?.payload?.Business_ID===\"BIZ_B_TEST\",{count:b1.length,point:b1[0]?.payload??null},\"B 2001 remains\");\nconst passed=tests.filter(t=>t.passed).length;return[{json:{test:\"T-491/T-492 actual Service Indexer-compatible Gemini→Qdrant candidate\",total_assertions:tests.length,passed_assertions:passed,failed_assertions:tests.length-passed,status:passed===tests.length?\"PASS_CANDIDATE\":\"FAIL_CANDIDATE\",source_rows:50,projected_points:51,embedding_calls:51,searches,tests,temporary_collection_only:true,no_existing_collection_write:true,no_live_webhook:true}}];\n"
+            }
+          },
+          {
+            "id": "f2b2231c-7fc2-41fa-b24b-ff079aeb5d9d",
+            "name": "Delete Exact Actual Service Indexer Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4704,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/services_t491_t492_gemini_20261108_1100",
+              "options": {}
+            }
+          },
+          {
+            "id": "e5377959-f83e-450e-bf59-c8affa740b8c",
+            "name": "GET Qdrant Collections After Service Pipeline Cleanup",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4928,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "7f20a520-d4b4-4f83-ab50-71860081d95a",
+            "name": "Verify Service Indexer Candidate and Cleanup",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              5152,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst report=$(\"Summarize Service Indexer-Compatible Candidate\").first()?.json??{},list=$(\"GET Qdrant Collections After Service Pipeline Cleanup\").first()?.json??{},names=(list.result?.collections??[]).map(x=>x.name).sort(),target=\"services_t491_t492_gemini_20261108_1100\",remaining=names.includes(target);\nreturn[{json:{...report,cleanup:{collection_names:names,candidate_collection_remaining:remaining,verified:!remaining,status:remaining?\"FAIL\":\"PASS\"},final_status:report.status===\"PASS_CANDIDATE\"&&!remaining?\"PASS_CANDIDATE\":\"FAIL_OR_CLEANUP_REQUIRED\"}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      }
+    }
+  ]
+}
