@@ -1,3 +1,40 @@
+## Current authoritative next action — Phase 4 Business_Profile source authentication (2026-11-08)
+
+Main Phase 4 indexer:
+- Workflow: `pZ2ToSqNSi4F1yNW`
+- Draft version: `43162bdd-5dd5-438f-ace7-4feb52c78d41`
+- Inactive/unpublished; Gemini node uses the verified credential `Google Gemini(PaLM) Api account` (`N6TCXEMwftLEQiU2`).
+
+### Completed in latest continuation
+- Execution 4518: actual main Webhook path completed synthetic Upsert, including a real 3072-dimensional Gemini embedding and successful Qdrant PUT.
+- Execution 4521: exact point read-back passed; vector, identity, metadata indexes, allowlisted fields and privacy exclusion verified.
+- Execution 4522: exact delete through main Webhook completed.
+- Execution 4523: read-back confirmed point absent and collection points_count=0.
+- Execution 4524: original read-only collection verifier passed; collection green, Cosine/3072, both keyword indexes present, zero points.
+- Diagnostic verifier `vlrh33QdJFwAWatZ` restored to original 3-node read-only graph.
+- Separate isolated Gemini/Qdrant V1/V2/delete candidate 4514 passed 12/12 assertions and cleaned its test collection.
+
+### Owner action now required
+The agent connection can list and bind credentials, but cannot create a new credential. The only current Header Auth credential is for SMS.ir and must not be reused.
+
+1. Generate a fresh 32-byte random secret locally using the PowerShell command in `PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md`.
+2. In n8n Credentials, create a new **Header Auth** credential named `Phase4 Business Profile Webhook Auth`, header `X-Phase4-Webhook-Key`, value equal to the locally generated secret.
+3. Add the source file `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs` to the canonical spreadsheet's Apps Script project and set Script Property `PHASE4_WEBHOOK_KEY` to the same secret. Do not paste the secret into chat or GitHub.
+4. Tell the agent only that the credential and Script Property are ready. Do **not** run `phase4InstallEditTrigger()` yet; first the agent must bind the credential and test the n8n authentication gate.
+
+### After owner setup
+- Bind the newly created credential to the main Webhook with built-in Header Auth.
+- Verify missing/wrong key is rejected and correct key is accepted without touching Qdrant.
+- Only then install the Apps Script edit trigger and test one synthetic Business_Profile row edit and clear-fields delete. Do not physically delete a row before its Qdrant point is removed.
+- Business_Profile still has 0 data rows; do not run initial load until genuine owner-approved content exists.
+- After initial-load acceptance, remove Manual Trigger + Google Sheets read nodes, retaining only authenticated Webhook updates.
+- Keep main indexer inactive until the authentication and source-trigger tests pass. No SMS or outbound messaging is part of this work.
+
+Detailed evidence: `PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md`.
+Setup/script: `PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md` and `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs`.
+
+---
+
 ## Latest authoritative Phase 4 checkpoint — 2026-11-08
 
 Main workflow pZ2ToSqNSi4F1yNW remains inactive/unpublished, 8 nodes, version 43162bdd-5dd5-438f-ace7-4feb52c78d41. Its current Gemini credential is Google Gemini(PaLM) Api account, ID N6TCXEMwftLEQiU2.
