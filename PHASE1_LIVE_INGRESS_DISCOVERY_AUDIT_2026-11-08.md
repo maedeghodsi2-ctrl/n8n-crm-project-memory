@@ -1,3 +1,30 @@
+
+## Follow-up — legacy `bale_crm` workflow inspection
+
+The owner's pointer to the older `bale_crm` workflow was correct: the current saved version contains a small amount of historical Bale ingress logic. This refines, but does not reverse, the finding that no live CRM ingress is established.
+
+### Read-only graph details
+- Workflow: `bale_crm`, ID `AmF6qbmcUcx46BqE`, version `c9525f67-1a07-4c0e-9a7a-ab700a7c1aea`, 4 nodes, inactive/unpublished.
+- Only saved version in history is dated 2026-06-01. Execution search returned **0 executions**.
+- Polling branch: `HTTP Request` (GET Bale `getUpdates`) → `Edit Fields` → `Append row in sheet`.
+- The Set node maps:
+  - `result[0].message.chat.id` → `User_ID`
+  - `result[0].message.text` → `User_Message`
+  - `result[0].message.from.username` → `User_Profile`
+- Append target is the same `Bale_CRM_Test` spreadsheet, tab `Sheet1`, operation `append`.
+- A separate POST Webhook node exists at path `bale-crm`, with no authentication configured, but it has **no outgoing connection**. It is not connected to the polling branch or to `bale_crm 2`.
+- No provider update ID, provider message ID, bot/channel account ID, explicit conversation ID, tenant ID or canonical Customer_ID resolution is mapped by this four-node workflow.
+- The HTTP Request URL contains a bot token inline as a literal URL component. The exact token is deliberately excluded from this report. Do not reuse/reactivate this workflow as-is; rotate that bot token through the provider's bot management channel before any future reuse.
+
+### Interpretation
+- This is useful historical evidence for the legacy input field names and a likely provider payload shape; it explains why the current CRM contract uses `User_ID`, `User_Message`, and `User_Profile`.
+- It does **not** establish that the webhook was ever used (there are zero execution records), that the polling request is currently viable, that this bot/account is the intended active CRM bot, or that it safely identifies a tenant/customer.
+- Do not reconnect the old nodes or copy the old bot token into a new workflow. Keep the old workflow inactive and unchanged.
+- The active `aliagha` image-processing workflow still has no caller edge to `bale_crm 2`. The only direct Execute Workflow caller found remains the inactive synthetic manual fixture `lCfTwAxzAyiEV6eX`.
+
+### Updated next decision
+Use this old graph as a **legacy schema clue only**. To proceed with a new isolated ingress candidate, the owner must identify whether this old Bale bot/account is still the intended CRM account and provide one redacted real update payload (or approve a documented provider schema). The candidate must preserve event/update IDs, account identity and conversation identity in addition to the three legacy fields, then resolve trusted Business_ID/Customer_ID from a server-controlled map.
+
 # Phase 1 — Live n8n Ingress Discovery Audit
 Date: 2026-11-08
 Status: **Read-only discovery complete; no active CRM ingress/caller established.**
