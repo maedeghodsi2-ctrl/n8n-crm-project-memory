@@ -1,3 +1,13 @@
+## Latest project checkpoint — 2026-11-08
+- Actual Gemini→Qdrant Product candidate Execution 4491: 10/10 PASS_CANDIDATE; 21 actual 3072-dim embeddings; exact filter 5/5; upsert replay idempotent; tenant-scoped delete passed; temporary collection cleaned.
+- Post-run Qdrant audit 4502 confirms original products=20/services=50 and no production payload indexes were changed. Phase 4 collections were untouched.
+- Groq smoke tests 4497/4498: 8/8 tested credentials (six role + grok n1/n2) returned Organization has been restricted; remaining n3–n14 untested. See [Groq report](GROQ_CREDENTIAL_ORGANIZATION_RESTRICTION_SMOKE_TEST_2026-11-08.md).
+- T-491 PARTIAL / RELEASE OPEN; T-492 PARTIAL CANDIDATE / RELEASE FAIL; T-493 FAIL for tested credentials / partial pool coverage.
+- [Full Product projection evidence](T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md)
+- [Additional workflow backups — 6 workflows / 62 nodes](workflow-backups/2026-11-08/t491-t492-gemini-qdrant-and-groq-smoke-candidates.json)
+
+---
+
 ## Latest Phase 4 Business Knowledge Indexer checkpoint (2026-11-08)
 
 - Phase 4-only work created the inactive, unpublished two-path indexer: one-time `Business_Profile` bootstrap plus Webhook-driven upsert/delete using a deterministic per-business Qdrant point ID.
