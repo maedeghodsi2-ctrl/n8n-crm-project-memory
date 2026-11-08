@@ -158,3 +158,36 @@ Do not start a later suite while its prerequisite contract is unresolved. Do not
 ## Completion definition
 
 Phase 1 is complete only when all 45 scenarios are PASS, the final integration candidate is inactive/unpublished, the main `bale_crm 2` baseline is unchanged, and no real message/send/operational customer-data write has occurred during this test program. If the owner later authorizes a separate production send/release, that is a distinct release decision and not part of these 45 tests.
+
+
+## Run ledger and current suite status — 2026-11-08
+
+### Execution 4600 forensic read-back
+
+- Execution 4600 ended `error` at 2026-11-08 14:56:52 UTC; the exact failed node was `Phase 1 Essential State Extractor — Persian`.
+- The model subworkflow succeeded for P01–P08 (8 parser results). Groq subRun index 8 then returned `Connection error.`; the agent node stopped and P09/P10 did not reach the merge/evaluator. No ten-case PASS or FAIL is inferred from this execution.
+- P01–P08 remain end-to-end PASS from execution 4595. Do not spend another run on them.
+- Workflow helper was rebased from deterministic harness version `083481ad-6e49-4347-a8ef-32b5ffad0583`, including `applyPendingDelta`; no credentials were auto-assigned and no validation warnings were returned.
+- Only P09 and P10 were left enabled in the synthetic fixture builder. Targeted execution **4605** was started manually. Read back that exact execution; do not start a second copy while its outcome is unknown.
+
+### Evidence ledger (candidate results are not production acceptance)
+
+| Suite/scenarios | Current evidence | Remaining action |
+|---|---|---|
+| A01–A08 | PASS_CANDIDATE, execution 4595, 8/8 full model→validator→merge cases | None unless a dependency changes. |
+| A09–A10 | P09/P10 were not completed in 4600; targeted execution 4605 is pending read-back | Inspect 4605; fix only a failed case. |
+| A11–A16 | PASS_CANDIDATE in deterministic harness 4602 (82/82, 206/206) and source-authority controls 4594 | Do not rerun the full 82-case harness unless its helper code changes. |
+| B01–B05 | PASS_CANDIDATE for synthetic identity contract cases in 4602 | Live trusted ingress and canonical identity source remain unresolved; bind/test only after approved source exists. |
+| C01–C04 | BLOCKED | Resolve the nine duplicate-column pairs, BD/BE consent semantics and event append contract; then run the four fixed schema scenarios. |
+| D01 | BLOCKED | Requires one selected transaction-capable application store. |
+| D02–D03 | PASS_CANDIDATE | Cross-scope isolation and scoped duplicate inbound are covered by deterministic harness; persistence adapter still needs proof. |
+| D04 | NOT RUN | One fixed same-id/different-payload conflict case remains. |
+| D05 | PASS_CANDIDATE, in-memory conflict/replay path | Revalidate against the selected persistent store, not by rerunning the in-memory harness. |
+| D06–D07 | BLOCKED | Require a durable store and read-back/ack-timeout behavior. |
+| E01–E05 | PASS_CANDIDATE for lifecycle semantics in deterministic harness 4602 | Must be exercised through the narrow provider-stub integration, not a live provider. |
+| E06 | NOT RUN | Verify accepted-send persistence retry cannot invoke sender again. |
+| F01–F02 | NOT RUN | Build only the narrow inactive integration candidate after identity/schema/persistence gates. |
+| F03–F04 | Pending final read-back | Recheck frozen main baseline and both candidate inactive/unpublished states after the integration candidate is prepared. |
+| G01–G03 | BLOCKED | Require selected store, isolated test target, and explicit owner approval for synthetic persistence/rollback. |
+
+The count remains **45 scenarios**. No new test IDs are created by this ledger.
