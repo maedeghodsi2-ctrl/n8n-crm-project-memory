@@ -1,0 +1,1430 @@
+{
+  "backupDate": "2026-11-08",
+  "purpose": "Phase 4 embedding provider re-tests, Business_Profile normalizer/trust contract, and actual Gemini→Qdrant V1/V2/delete candidate",
+  "sourceN8nProject": {
+    "id": "tMufGxwGrR88hvA4",
+    "name": "Eren work <eren7work@gmail.com>"
+  },
+  "workflowCount": 6,
+  "nodeCount": 40,
+  "evidence": {
+    "geminiWorkingCredentialExecution": "4506",
+    "phase4Credential2DisabledExecution": "4510",
+    "normalizerContractExecution": "4511",
+    "phase4EndToEndExecution": "4514",
+    "previousCollectionAuditExecution": "4515",
+    "previousCollectionCleanupExecution": "4516",
+    "finalQdrantAuditExecution": "4517",
+    "result": "16/16 normalizer/security contract assertions PASS_CANDIDATE; 12/12 real Gemini + exact Main normalizer + Qdrant V1/V2/delete assertions PASS_CANDIDATE; the old empty failed-attempt collection was independently audited and deleted.",
+    "safety": "All workflows are manual-only and inactive. All Qdrant writes occurred only in temporary synthetic collections which were deleted. No production Phase 4 collection, Sheet, customer data or Main workflow was modified."
+  },
+  "currentMainState": {
+    "workflowId": "pZ2ToSqNSi4F1yNW",
+    "versionId": "43162bdd-5dd5-438f-ace7-4feb52c78d41",
+    "active": false,
+    "nodeCount": 8,
+    "currentGeminiCredential": {
+      "id": "N6TCXEMwftLEQiU2",
+      "name": "Google Gemini(PaLM) Api account"
+    }
+  },
+  "credential2Blocker": {
+    "credential": {
+      "id": "CJxqK8Kdslncck9A",
+      "name": "Google Gemini(PaLM) Api account 2"
+    },
+    "execution": "4510",
+    "error": "SERVICE_DISABLED — generativelanguage.googleapis.com is not enabled for Google Cloud project 118658555246.",
+    "note": "The live Phase 4 Main currently uses the other credential that succeeded; credential 2 can be repaired separately if retained as a backup."
+  },
+  "workflows": [
+    {
+      "label": "Gemini embedding VPN smoke — working credential",
+      "workflow": {
+        "id": "jpSFP1hu831qOocv",
+        "name": "TEMP — Gemini Embedding VPN Smoke Test (one request)",
+        "active": false,
+        "isArchived": false,
+        "versionId": "7005e7b2-3b25-4a30-9536-0f26f2ccc6f0",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 3,
+        "createdAt": "2026-11-08T11:04:50.209Z",
+        "updatedAt": "2026-11-08T11:05:04.875Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Single live Gemini embedding API probe using existing credential; no Qdrant, Sheets, CRM or customer data.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Gemini Embedding VPN Smoke Test": {
+            "main": [
+              [
+                {
+                  "node": "Prepare Single Embedding Probe",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Prepare Single Embedding Probe": {
+            "main": [
+              [
+                {
+                  "node": "Call Gemini Embedding API",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "d6b63aa9-5a7d-474a-a31f-5ec1087748d0",
+            "name": "Run Gemini Embedding VPN Smoke Test",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "43fb39ad-f763-4eb2-bf72-b3db5504d454",
+            "name": "Prepare Single Embedding Probe",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "return [{ json: { text: \"Network access check: return a 3072-dimensional embedding for this short diagnostic sentence.\" } }];"
+            }
+          },
+          {
+            "id": "22714f1f-a2d5-4d43-a5a5-1d8f841d2719",
+            "name": "Call Gemini Embedding API",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googlePalmApi",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { content: { parts: [ { text: $json.text } ] } } }}",
+              "options": {}
+            },
+            "credentials": {
+              "googlePalmApi": {
+                "id": "N6TCXEMwftLEQiU2",
+                "name": "Google Gemini(PaLM) Api account"
+              }
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "label": "Phase 4 Gemini credential 2 smoke — API disabled",
+      "workflow": {
+        "id": "rpC10dFg6ZWXz0bi",
+        "name": "TEMP — Phase 4 Gemini Credential 2 Smoke Test",
+        "active": false,
+        "isArchived": false,
+        "versionId": "2ad78e75-928b-47e0-8255-aef3cb08c3f1",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 3,
+        "createdAt": "2026-11-08T11:13:03.589Z",
+        "updatedAt": "2026-11-08T11:15:50.529Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Single synthetic embedding request with exact Gemini credential attached to the Phase 4 Business Knowledge Indexer. No Google Sheets or Qdrant writes.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Phase 4 Gemini Credential 2 Smoke Test": {
+            "main": [
+              [
+                {
+                  "node": "Prepare Phase 4 Synthetic Probe",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Prepare Phase 4 Synthetic Probe": {
+            "main": [
+              [
+                {
+                  "node": "Call Gemini with Phase 4 Credential",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "bc0675b7-7176-4802-b669-a0b48da3f08e",
+            "name": "Run Phase 4 Gemini Credential 2 Smoke Test",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "408e5a4a-e7f1-4c45-8ce4-e5643c6cb518",
+            "name": "Prepare Phase 4 Synthetic Probe",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "return [{ json: { text: \"Phase 4 synthetic business knowledge embedding connectivity check. No real business data.\" } }];"
+            }
+          },
+          {
+            "id": "446a7cf9-b124-4069-b5f6-5cdea3c570c5",
+            "name": "Call Gemini with Phase 4 Credential",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googlePalmApi",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { content: { parts: [ { text: $json.text } ] } } }}",
+              "options": {
+                "timeout": 60000
+              }
+            },
+            "credentials": {
+              "googlePalmApi": {
+                "id": "CJxqK8Kdslncck9A",
+                "name": "Google Gemini(PaLM) Api account 2"
+              }
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "label": "Phase 4 normalizer + ingress trust contract",
+      "workflow": {
+        "id": "zY1oXoCAP2VKDQBW",
+        "name": "Phase 4 — Business_Profile Normalizer + Ingress Trust Contract (No I/O)",
+        "active": false,
+        "isArchived": false,
+        "versionId": "7af19da3-c11d-44e7-b6f9-dbccef364c84",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 2,
+        "createdAt": "2026-11-08T11:20:50.604Z",
+        "updatedAt": "2026-11-08T11:20:50.604Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only code contract test for exact Phase 4 profile allowlist, identity, content version, delete routing and the missing webhook auth boundary. No Sheets, Gemini, Qdrant or sender I/O.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Phase 4 Profile Normalizer Contract Tests": {
+            "main": [
+              [
+                {
+                  "node": "Run Allowlist Identity Delete and Trust Tests",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "9f33c2b6-e5b8-491e-b467-485c6b796acd",
+            "name": "Run Phase 4 Profile Normalizer Contract Tests",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "82c09e6d-cd50-4cea-8658-2998fb56e30b",
+            "name": "Run Allowlist Identity Delete and Trust Tests",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nfunction hash32(input, seed) {\n  let h = seed >>> 0;\n  for (let i = 0; i < input.length; i++) {\n    h ^= input.charCodeAt(i);\n    h = Math.imul(h, 16777619) >>> 0;\n  }\n  return h >>> 0;\n}\nfunction stableUuid(namespace, value) {\n  const input = namespace + \":\" + String(value);\n  const seeds = [2166136261, 2246822519, 3266489917, 668265263];\n  let hex = seeds.map(seed => hash32(input, seed).toString(16).padStart(8, \"0\")).join(\"\");\n  hex = hex.slice(0, 12) + \"5\" + hex.slice(13, 16) +\n    ((parseInt(hex[16], 16) & 3) | 8).toString(16) + hex.slice(17);\n  return hex.slice(0, 8) + \"-\" + hex.slice(8, 12) + \"-\" +\n    hex.slice(12, 16) + \"-\" + hex.slice(16, 20) + \"-\" + hex.slice(20);\n}\nfunction asText(value) {\n  if (value === undefined || value === null) return \"\";\n  if (typeof value === \"string\") return value.trim();\n  if (typeof value === \"object\") return JSON.stringify(value);\n  return String(value).trim();\n}\nconst allowed = [\n  [\"Public_Business_Name\", \"نام عمومی کسب‌وکار\"],\n  [\"Business_Category\", \"حوزه فعالیت\"],\n  [\"Brand_Tone\", \"لحن ارتباطی برند\"],\n  [\"Approved_Facts_JSON\", \"حقایق و اطلاعات تأییدشده\"]\n];\nfunction normalizeCurrent(root, origin) {\n  const isWebhook = origin === \"webhook\" && root.body && typeof root.body === \"object\" && !Array.isArray(root.body);\n  const envelope = isWebhook ? root.body : root;\n  if (isWebhook && envelope.source_tab !== \"Business_Profile\") {\n    throw new Error(\"Only Business_Profile events may enter this indexer.\");\n  }\n  const record = envelope.record && typeof envelope.record === \"object\" && !Array.isArray(envelope.record)\n    ? envelope.record : envelope;\n  const businessId = asText(record.Business_ID ?? envelope.Business_ID);\n  if (!businessId) throw new Error(\"Business_ID is required.\");\n  const pointId = stableUuid(\"phase4-business-profile-v1\", businessId);\n  const docId = \"BUSINESS_PROFILE:\" + businessId;\n  const op = String(envelope.operation ?? envelope.mode ?? \"upsert\").trim().toLowerCase();\n  if (op === \"delete\") {\n    if (!isWebhook) throw new Error(\"Delete operations are allowed only through the Business_Profile webhook.\");\n    return {operation:\"delete\",collection:\"phase4_business_knowledge\",Business_ID:businessId,Document_ID:docId,qdrant_point_id:pointId,Source_Tab:\"Business_Profile\"};\n  }\n  if (![\"upsert\",\"index\"].includes(op)) throw new Error(\"Unsupported operation. Use upsert or delete.\");\n  const included=[],textParts=[];\n  for (const [field,label] of allowed) {\n    const value=asText(record[field]);\n    if(!value)continue;\n    included.push(field);\n    textParts.push(label+\":\\n\"+value);\n  }\n  const text=textParts.join(\"\\n\\n\").trim();\n  if(!text)throw new Error(\"No non-empty, approved Business_Profile knowledge fields were supplied.\");\n  const contentHash=stableUuid(\"phase4-content-v1\",text);\n  return {\n    operation:\"upsert\",collection:\"phase4_business_knowledge\",Business_ID:businessId,\n    Document_ID:docId,qdrant_point_id:pointId,Source_Tab:\"Business_Profile\",\n    Source_Version:contentHash,Indexed_Fields:included,Content_Hash:contentHash,\n    Privacy_Class:included.some(f=>[\"Brand_Tone\",\"Approved_Facts_JSON\"].includes(f))?\"INTERNAL\":\"PUBLIC\",text\n  };\n}\n// Candidate ingress policy: source authentication must bind a server-trusted Business_ID.\n// It is intentionally separate from normalizeCurrent because the current live Webhook has authentication:none.\nfunction authorizeTrustedIngress(root, auth) {\n  if (!auth || auth.authenticated !== true || !String(auth.businessId ?? \"\").trim()) {\n    throw new Error(\"UNAUTHENTICATED_OR_UNBOUND_BUSINESS\");\n  }\n  const body = root?.body && typeof root.body === \"object\" ? root.body : {};\n  const claimed = String(body.Business_ID ?? body.record?.Business_ID ?? \"\").trim();\n  if (claimed && claimed !== String(auth.businessId).trim()) {\n    throw new Error(\"BUSINESS_ID_SPOOF_MISMATCH\");\n  }\n  const safeBody = {...body, Business_ID:String(auth.businessId).trim()};\n  if (safeBody.record && typeof safeBody.record === \"object\") {\n    safeBody.record = {...safeBody.record, Business_ID:String(auth.businessId).trim()};\n  }\n  return {...root, body:safeBody, __trusted_ingress:true};\n}\nconst baseRecord = {\n  Business_ID:\"A001\",\n  Public_Business_Name:\"فروشگاه نمونه\",\n  Business_Category:\"قطعات و خدمات خودرو\",\n  Brand_Tone:\"رسمی و دوستانه\",\n  Approved_Facts_JSON:'{\"delivery\":\"ارسال با پیک\"}',\n  Phone:\"PRIVATE_PHONE_SHOULD_NOT_INDEX\",\n  Customer_History:\"MUST_NOT_INDEX\",\n  Purchase_Records:\"MUST_NOT_INDEX\"\n};\nconst tests=[];\nfunction add(name,fn) {\n  try {\n    const value=fn();\n    tests.push({name,passed:true,actual:value});\n  } catch(e) {\n    tests.push({name,passed:false,error:String(e.message??e)});\n  }\n}\nfunction mustThrow(fn,contains) {\n  try { fn(); throw new Error(\"Expected rejection did not occur\"); }\n  catch(e) {\n    if (e.message===\"Expected rejection did not occur\") throw e;\n    if (contains && !String(e.message).includes(contains)) throw new Error(\"Wrong rejection: \"+e.message);\n    return e.message;\n  }\n}\nadd(\"initial_load_upsert_accepts_business_profile\",()=>{\n  const x=normalizeCurrent(baseRecord,\"sheet\");\n  if(x.operation!==\"upsert\"||x.Business_ID!==\"A001\")throw new Error(\"unexpected envelope\");\n  return {operation:x.operation,Business_ID:x.Business_ID};\n});\nadd(\"only_four_allowlisted_fields_are_indexed\",()=>{\n  const x=normalizeCurrent(baseRecord,\"sheet\");\n  const expected=[\"Public_Business_Name\",\"Business_Category\",\"Brand_Tone\",\"Approved_Facts_JSON\"];\n  if(JSON.stringify(x.Indexed_Fields)!==JSON.stringify(expected))throw new Error(\"allowlist mismatch\");\n  if(x.text.includes(\"PRIVATE_PHONE_SHOULD_NOT_INDEX\")||x.text.includes(\"MUST_NOT_INDEX\"))throw new Error(\"private fields leaked\");\n  return {Indexed_Fields:x.Indexed_Fields,privateFieldsExcluded:true};\n});\nadd(\"stable_point_id_for_same_business\",()=>{\n  const a=normalizeCurrent(baseRecord,\"sheet\"),b=normalizeCurrent({...baseRecord},\"sheet\");\n  if(a.qdrant_point_id!==b.qdrant_point_id)throw new Error(\"point id changed\");\n  return a.qdrant_point_id;\n});\nadd(\"content_change_keeps_point_id_but_changes_hash\",()=>{\n  const a=normalizeCurrent(baseRecord,\"sheet\");\n  const b=normalizeCurrent({...baseRecord,Approved_Facts_JSON:'{\"delivery\":\"ارسال رایگان\"}'},\"sheet\");\n  if(a.qdrant_point_id!==b.qdrant_point_id||a.Content_Hash===b.Content_Hash)throw new Error(\"version identity mismatch\");\n  return {samePointId:true,contentHashChanged:true};\n});\nadd(\"privacy_class_is_internal_for_brand_or_approved_facts\",()=>{\n  const a=normalizeCurrent(baseRecord,\"sheet\");\n  if(a.Privacy_Class!==\"INTERNAL\")throw new Error(\"privacy class incorrect\");\n  return a.Privacy_Class;\n});\nadd(\"webhook_accepts_only_business_profile_source_tab\",()=>{\n  const x=normalizeCurrent({body:{source_tab:\"Business_Profile\",Business_ID:\"A001\",record:{Public_Business_Name:\"نمونه\"},operation:\"upsert\"}},\"webhook\");\n  return {source_tab:x.Source_Tab,operation:x.operation};\n});\nadd(\"other_sheet_tabs_are_rejected\",()=>mustThrow(\n  ()=>normalizeCurrent({body:{source_tab:\"Customers\",Business_ID:\"A001\",record:{Public_Business_Name:\"x\"}}},\"webhook\"),\n  \"Only Business_Profile\"\n));\nadd(\"missing_business_id_is_rejected\",()=>mustThrow(\n  ()=>normalizeCurrent({body:{source_tab:\"Business_Profile\",record:{Public_Business_Name:\"x\"}}},\"webhook\"),\n  \"Business_ID is required\"\n));\nadd(\"empty_approved_profile_is_rejected\",()=>mustThrow(\n  ()=>normalizeCurrent({Business_ID:\"A001\",Public_Business_Name:\"\",Business_Category:\"\",Brand_Tone:\"\",Approved_Facts_JSON:\"\"},\"sheet\"),\n  \"No non-empty\"\n));\nadd(\"unsupported_operation_is_rejected\",()=>mustThrow(\n  ()=>normalizeCurrent({body:{source_tab:\"Business_Profile\",Business_ID:\"A001\",operation:\"purge\",record:{Public_Business_Name:\"x\"}}},\"webhook\"),\n  \"Unsupported operation\"\n));\nadd(\"delete_from_initial_load_is_rejected\",()=>mustThrow(\n  ()=>normalizeCurrent({Business_ID:\"A001\",operation:\"delete\"},\"sheet\"),\n  \"Delete operations\"\n));\nadd(\"business_profile_webhook_delete_uses_same_point_id\",()=>{\n  const up=normalizeCurrent(baseRecord,\"sheet\");\n  const del=normalizeCurrent({body:{source_tab:\"Business_Profile\",Business_ID:\"A001\",operation:\"delete\"}},\"webhook\");\n  if(del.qdrant_point_id!==up.qdrant_point_id||del.Document_ID!==up.Document_ID)throw new Error(\"delete identity mismatch\");\n  return {pointId:del.qdrant_point_id,Document_ID:del.Document_ID};\n});\nadd(\"current_live_normalizer_has_no_auth_gate\",()=>{\n  const attack=normalizeCurrent({body:{source_tab:\"Business_Profile\",Business_ID:\"ATTACKER_TENANT\",record:{Public_Business_Name:\"forged\"}}},\"webhook\");\n  if(attack.Business_ID!==\"ATTACKER_TENANT\")throw new Error(\"expected current live gap not reproduced\");\n  return {acceptedUntrustedBusiness_ID:attack.Business_ID,securityGap:true};\n});\nadd(\"target_ingress_policy_blocks_missing_auth\",()=>mustThrow(\n  ()=>authorizeTrustedIngress({body:{source_tab:\"Business_Profile\",Business_ID:\"A001\"}},null),\n  \"UNAUTHENTICATED_OR_UNBOUND_BUSINESS\"\n));\nadd(\"target_ingress_policy_blocks_business_id_spoof\",()=>mustThrow(\n  ()=>authorizeTrustedIngress({body:{Business_ID:\"BIZ_B\",source_tab:\"Business_Profile\"}},{authenticated:true,businessId:\"A001\"}),\n  \"BUSINESS_ID_SPOOF_MISMATCH\"\n));\nadd(\"target_ingress_policy_binds_server_tenant\",()=>{\n  const safe=authorizeTrustedIngress({body:{source_tab:\"Business_Profile\",record:{Public_Business_Name:\"trusted\"}}},{authenticated:true,businessId:\"A001\"});\n  const n=normalizeCurrent(safe,\"webhook\");\n  if(!safe.__trusted_ingress||n.Business_ID!==\"A001\")throw new Error(\"trusted tenant was not bound\");\n  return {trustedBusiness_ID:n.Business_ID,trustedIngress:safe.__trusted_ingress};\n});\nconst passed=tests.filter(t=>t.passed).length;\nconst failed=tests.length-passed;\nreturn [{json:{\n  test:\"Phase 4 Business_Profile normalizer + ingress-trust contract\",\n  total_assertions:tests.length,passed_assertions:passed,failed_assertions:failed,\n  status:failed===0?\"PASS_CANDIDATE\":\"FAIL_CANDIDATE\",\n  note:\"One passing assertion explicitly reproduces the current webhook trust gap; target policy is separately tested and is not installed in live workflow.\",\n  current_webhook_authentication:\"none\",\n  tests\n}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "label": "Phase 4 real Gemini + Main normalizer + Qdrant V1/V2/delete candidate",
+      "workflow": {
+        "id": "AuCFqCf9s7C8HQ3e",
+        "name": "Phase 4 — Real Gemini + Main Normalizer + Qdrant V1/V2/Delete Candidate",
+        "active": false,
+        "isArchived": false,
+        "versionId": "11bc377e-016f-47ef-acfd-038871c6bd34",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 24,
+        "createdAt": "2026-11-08T11:25:29.985Z",
+        "updatedAt": "2026-11-08T11:27:37.092Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Inactive manual-only synthetic end-to-end candidate using the exact Phase 4 normalizer, currently successful Gemini credential, exact Qdrant payload shape, same-point V1→V2 upsert, exact delete and temporary collection cleanup. Does not touch the producti",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Phase 4 Actual Gemini + Qdrant Smoke Candidate": {
+            "main": [
+              [
+                {
+                  "node": "Prepare Synthetic Business Profile V1",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Prepare Synthetic Business Profile V1": {
+            "main": [
+              [
+                {
+                  "node": "Normalize Business Profile V1",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Normalize Business Profile V1": {
+            "main": [
+              [
+                {
+                  "node": "Create Isolated Phase 4 Smoke Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Isolated Phase 4 Smoke Collection": {
+            "main": [
+              [
+                {
+                  "node": "Index Phase 4 Smoke Business_ID",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Index Phase 4 Smoke Business_ID": {
+            "main": [
+              [
+                {
+                  "node": "Index Phase 4 Smoke Document_ID",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Index Phase 4 Smoke Document_ID": {
+            "main": [
+              [
+                {
+                  "node": "Gemini Embed Phase 4 V1",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Gemini Embed Phase 4 V1": {
+            "main": [
+              [
+                {
+                  "node": "Build Qdrant Point V1",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build Qdrant Point V1": {
+            "main": [
+              [
+                {
+                  "node": "Qdrant PUT V1 Stable Business Point",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Qdrant PUT V1 Stable Business Point": {
+            "main": [
+              [
+                {
+                  "node": "Read Back Phase 4 V1 Point",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Back Phase 4 V1 Point": {
+            "main": [
+              [
+                {
+                  "node": "Prepare Synthetic Business Profile V2",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Prepare Synthetic Business Profile V2": {
+            "main": [
+              [
+                {
+                  "node": "Normalize Business Profile V2",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Normalize Business Profile V2": {
+            "main": [
+              [
+                {
+                  "node": "Gemini Embed Phase 4 V2",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Gemini Embed Phase 4 V2": {
+            "main": [
+              [
+                {
+                  "node": "Build Qdrant Point V2",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build Qdrant Point V2": {
+            "main": [
+              [
+                {
+                  "node": "Qdrant PUT V2 Same Stable Point",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Qdrant PUT V2 Same Stable Point": {
+            "main": [
+              [
+                {
+                  "node": "Read Back Phase 4 V2 Point",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Back Phase 4 V2 Point": {
+            "main": [
+              [
+                {
+                  "node": "Prepare Business Profile Delete Event",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Prepare Business Profile Delete Event": {
+            "main": [
+              [
+                {
+                  "node": "Normalize Business Profile Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Normalize Business Profile Delete": {
+            "main": [
+              [
+                {
+                  "node": "Qdrant DELETE Exact Phase 4 Business Point",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Qdrant DELETE Exact Phase 4 Business Point": {
+            "main": [
+              [
+                {
+                  "node": "Read Back After Exact Business Profile Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Back After Exact Business Profile Delete": {
+            "main": [
+              [
+                {
+                  "node": "Read Phase 4 Smoke Collection Config",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Phase 4 Smoke Collection Config": {
+            "main": [
+              [
+                {
+                  "node": "Delete Exact Phase 4 Smoke Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Exact Phase 4 Smoke Collection": {
+            "main": [
+              [
+                {
+                  "node": "List Collections After Phase 4 Smoke Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "List Collections After Phase 4 Smoke Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Summarize Phase 4 Real Gemini Qdrant Candidate",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "7f4df035-e2d3-4b0c-96de-2f4179d89124",
+            "name": "Run Phase 4 Actual Gemini + Qdrant Smoke Candidate",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "9024554e-2715-4848-b893-37d339bbbd35",
+            "name": "Prepare Synthetic Business Profile V1",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nreturn [{json:{\n Business_ID:\"PH4-VPN-4513\",\n Public_Business_Name:\"کسب‌وکار آزمایشی Phase 4\",\n Business_Category:\"آزمایش یکپارچگی دانش کسب‌وکار\",\n Brand_Tone:\"رسمی و شفاف\",\n Approved_Facts_JSON:'{\"version\":\"V1\",\"purpose\":\"synthetic embedding and Qdrant flow test\",\"not_real_business_data\":true}',\n Phone:\"MUST_NOT_ENTER_INDEX\",\n Customer_History:\"MUST_NOT_ENTER_INDEX\",\n operation:\"upsert\"\n}}];\n"
+            }
+          },
+          {
+            "id": "5cf5e6c5-2616-456e-9459-f22dbd719e5e",
+            "name": "Normalize Business Profile V1",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "function hash32(input, seed) {\n  let h = seed >>> 0;\n  for (let i = 0; i < input.length; i++) {\n    h ^= input.charCodeAt(i);\n    h = Math.imul(h, 16777619) >>> 0;\n  }\n  return h >>> 0;\n}\nfunction stableUuid(namespace, value) {\n  const input = namespace + \":\" + String(value);\n  const seeds = [2166136261, 2246822519, 3266489917, 668265263];\n  let hex = seeds.map(seed => hash32(input, seed).toString(16).padStart(8, \"0\")).join(\"\");\n  hex = hex.slice(0, 12) + \"5\" + hex.slice(13, 16) +\n    ((parseInt(hex[16], 16) & 3) | 8).toString(16) + hex.slice(17);\n  return hex.slice(0, 8) + \"-\" + hex.slice(8, 12) + \"-\" +\n    hex.slice(12, 16) + \"-\" + hex.slice(16, 20) + \"-\" + hex.slice(20);\n}\nfunction asText(value) {\n  if (value === undefined || value === null) return \"\";\n  if (typeof value === \"string\") return value.trim();\n  if (typeof value === \"object\") return JSON.stringify(value);\n  return String(value).trim();\n}\nconst allowed = [\n  [\"Public_Business_Name\", \"نام عمومی کسب‌وکار\"],\n  [\"Business_Category\", \"حوزه فعالیت\"],\n  [\"Brand_Tone\", \"لحن ارتباطی برند\"],\n  [\"Approved_Facts_JSON\", \"حقایق و اطلاعات تأییدشده\"]\n];\nconst output = [];\nfor (const item of $input.all()) {\n  const root = item.json || {};\n  const isWebhook = root.body && typeof root.body === \"object\" && !Array.isArray(root.body);\n  const envelope = isWebhook ? root.body : root;\n  if (isWebhook && envelope.source_tab !== \"Business_Profile\") {\n    throw new Error(\"Only Business_Profile events may enter this indexer.\");\n  }\n  const record = envelope.record && typeof envelope.record === \"object\" && !Array.isArray(envelope.record)\n    ? envelope.record\n    : envelope;\n  const businessId = asText(record.Business_ID ?? envelope.Business_ID);\n  if (!businessId) throw new Error(\"Business_ID is required.\");\n  const pointId = stableUuid(\"phase4-business-profile-v1\", businessId);\n  const docId = \"BUSINESS_PROFILE:\" + businessId;\n  const op = String(envelope.operation ?? envelope.mode ?? \"upsert\").trim().toLowerCase();\n  if (op === \"delete\") {\n    if (!isWebhook) throw new Error(\"Delete operations are allowed only through the Business_Profile webhook.\");\n    output.push({\n      json: {\n        operation: \"delete\",\n        collection: \"phase4_business_knowledge\",\n        Business_ID: businessId,\n        Document_ID: docId,\n        qdrant_point_id: pointId,\n        Source_Tab: \"Business_Profile\"\n      }\n    });\n    continue;\n  }\n  if (![\"upsert\", \"index\"].includes(op)) {\n    throw new Error(\"Unsupported operation. Use upsert or delete.\");\n  }\n  const included = [];\n  const textParts = [];\n  for (const [field, label] of allowed) {\n    const value = asText(record[field]);\n    if (!value) continue;\n    included.push(field);\n    textParts.push(label + \":\\n\" + value);\n  }\n  const text = textParts.join(\"\\n\\n\").trim();\n  if (!text) throw new Error(\"No non-empty, approved Business_Profile knowledge fields were supplied.\");\n  const contentHash = stableUuid(\"phase4-content-v1\", text);\n  output.push({\n    json: {\n      operation: \"upsert\",\n      collection: \"phase4_business_knowledge\",\n      Business_ID: businessId,\n      Document_ID: docId,\n      qdrant_point_id: pointId,\n      Source_Tab: \"Business_Profile\",\n      Source_Version: contentHash,\n      Indexed_Fields: included,\n      Content_Hash: contentHash,\n      Privacy_Class: included.some(f => [\"Brand_Tone\", \"Approved_Facts_JSON\"].includes(f)) ? \"INTERNAL\" : \"PUBLIC\",\n      text\n    }\n  });\n}\nreturn output;"
+            }
+          },
+          {
+            "id": "654a9a07-83d3-4af0-b78e-ade3dac2fff5",
+            "name": "Create Isolated Phase 4 Smoke Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vectors: { size: 3072, distance: \"Cosine\" }, shard_number: 1, replication_factor: 1, on_disk_payload: true } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "f5f36432-c652-4af2-a5e2-36c77e8b7625",
+            "name": "Index Phase 4 Smoke Business_ID",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"metadata.Business_ID\", field_schema: \"keyword\" } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "9dcb5afd-8cd5-444e-be4d-75aec33f03c9",
+            "name": "Index Phase 4 Smoke Document_ID",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1120,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"metadata.Document_ID\", field_schema: \"keyword\" } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "2638f455-8b1f-4108-92d6-81ef55d51659",
+            "name": "Gemini Embed Phase 4 V1",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1344,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googlePalmApi",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { content: { parts: [ { text: $(\"Normalize Business Profile V1\").first().json.text } ] } } }}",
+              "options": {
+                "timeout": 60000
+              }
+            },
+            "credentials": {
+              "googlePalmApi": {
+                "id": "N6TCXEMwftLEQiU2",
+                "name": "Google Gemini(PaLM) Api account"
+              }
+            }
+          },
+          {
+            "id": "48be3f70-6ce3-406b-8d15-9b13ff8931c9",
+            "name": "Build Qdrant Point V1",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1568,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst d=$(\"Normalize Business Profile V1\").first()?.json??{};\nconst vector=$input.first()?.json?.embedding?.values;\nif(!Array.isArray(vector)||vector.length!==3072||!vector.every(Number.isFinite))\n throw new Error(\"Gemini embedding must be a finite 3072-dimensional vector.\");\nreturn [{json:{point:{\n id:d.qdrant_point_id,\n vector,\n payload:{\n  pageContent:d.text,\n  metadata:{\n   Business_ID:d.Business_ID,\n   Document_ID:d.Document_ID,\n   Source_Tab:d.Source_Tab,\n   Source_Version:d.Source_Version,\n   Indexed_Fields:d.Indexed_Fields,\n   Content_Hash:d.Content_Hash,\n   Privacy_Class:d.Privacy_Class\n  }\n }\n},embedding_dimensions:vector.length,normalized:d}}];\n"
+            }
+          },
+          {
+            "id": "25faee1c-2dc5-433b-b827-017238b0ac50",
+            "name": "Qdrant PUT V1 Stable Business Point",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1792,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry/points?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: [ $(\"Build Qdrant Point V1\").first().json.point ] } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "71fae8e5-1f17-449d-bb45-449e71132b29",
+            "name": "Read Back Phase 4 V1 Point",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2016,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 10, with_payload: true, with_vector: true, filter: { must: [ { key: \"metadata.Business_ID\", match: { value: \"PH4-VPN-4513\" } }, { key: \"metadata.Document_ID\", match: { value: \"BUSINESS_PROFILE:PH4-VPN-4513\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "0178308c-eb8b-4853-9e65-3680b1b55159",
+            "name": "Prepare Synthetic Business Profile V2",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              2240,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nreturn [{json:{\n Business_ID:\"PH4-VPN-4513\",\n Public_Business_Name:\"کسب‌وکار آزمایشی Phase 4\",\n Business_Category:\"آزمایش یکپارچگی دانش کسب‌وکار\",\n Brand_Tone:\"رسمی، دوستانه و شفاف\",\n Approved_Facts_JSON:'{\"version\":\"V2\",\"purpose\":\"synthetic update replacement test\",\"not_real_business_data\":true}',\n Phone:\"MUST_NOT_ENTER_INDEX\",\n Customer_History:\"MUST_NOT_ENTER_INDEX\",\n operation:\"upsert\"\n}}];\n"
+            }
+          },
+          {
+            "id": "08d0b65e-5845-498e-8ae6-eba8f2fb888d",
+            "name": "Normalize Business Profile V2",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              2464,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "function hash32(input, seed) {\n  let h = seed >>> 0;\n  for (let i = 0; i < input.length; i++) {\n    h ^= input.charCodeAt(i);\n    h = Math.imul(h, 16777619) >>> 0;\n  }\n  return h >>> 0;\n}\nfunction stableUuid(namespace, value) {\n  const input = namespace + \":\" + String(value);\n  const seeds = [2166136261, 2246822519, 3266489917, 668265263];\n  let hex = seeds.map(seed => hash32(input, seed).toString(16).padStart(8, \"0\")).join(\"\");\n  hex = hex.slice(0, 12) + \"5\" + hex.slice(13, 16) +\n    ((parseInt(hex[16], 16) & 3) | 8).toString(16) + hex.slice(17);\n  return hex.slice(0, 8) + \"-\" + hex.slice(8, 12) + \"-\" +\n    hex.slice(12, 16) + \"-\" + hex.slice(16, 20) + \"-\" + hex.slice(20);\n}\nfunction asText(value) {\n  if (value === undefined || value === null) return \"\";\n  if (typeof value === \"string\") return value.trim();\n  if (typeof value === \"object\") return JSON.stringify(value);\n  return String(value).trim();\n}\nconst allowed = [\n  [\"Public_Business_Name\", \"نام عمومی کسب‌وکار\"],\n  [\"Business_Category\", \"حوزه فعالیت\"],\n  [\"Brand_Tone\", \"لحن ارتباطی برند\"],\n  [\"Approved_Facts_JSON\", \"حقایق و اطلاعات تأییدشده\"]\n];\nconst output = [];\nfor (const item of $input.all()) {\n  const root = item.json || {};\n  const isWebhook = root.body && typeof root.body === \"object\" && !Array.isArray(root.body);\n  const envelope = isWebhook ? root.body : root;\n  if (isWebhook && envelope.source_tab !== \"Business_Profile\") {\n    throw new Error(\"Only Business_Profile events may enter this indexer.\");\n  }\n  const record = envelope.record && typeof envelope.record === \"object\" && !Array.isArray(envelope.record)\n    ? envelope.record\n    : envelope;\n  const businessId = asText(record.Business_ID ?? envelope.Business_ID);\n  if (!businessId) throw new Error(\"Business_ID is required.\");\n  const pointId = stableUuid(\"phase4-business-profile-v1\", businessId);\n  const docId = \"BUSINESS_PROFILE:\" + businessId;\n  const op = String(envelope.operation ?? envelope.mode ?? \"upsert\").trim().toLowerCase();\n  if (op === \"delete\") {\n    if (!isWebhook) throw new Error(\"Delete operations are allowed only through the Business_Profile webhook.\");\n    output.push({\n      json: {\n        operation: \"delete\",\n        collection: \"phase4_business_knowledge\",\n        Business_ID: businessId,\n        Document_ID: docId,\n        qdrant_point_id: pointId,\n        Source_Tab: \"Business_Profile\"\n      }\n    });\n    continue;\n  }\n  if (![\"upsert\", \"index\"].includes(op)) {\n    throw new Error(\"Unsupported operation. Use upsert or delete.\");\n  }\n  const included = [];\n  const textParts = [];\n  for (const [field, label] of allowed) {\n    const value = asText(record[field]);\n    if (!value) continue;\n    included.push(field);\n    textParts.push(label + \":\\n\" + value);\n  }\n  const text = textParts.join(\"\\n\\n\").trim();\n  if (!text) throw new Error(\"No non-empty, approved Business_Profile knowledge fields were supplied.\");\n  const contentHash = stableUuid(\"phase4-content-v1\", text);\n  output.push({\n    json: {\n      operation: \"upsert\",\n      collection: \"phase4_business_knowledge\",\n      Business_ID: businessId,\n      Document_ID: docId,\n      qdrant_point_id: pointId,\n      Source_Tab: \"Business_Profile\",\n      Source_Version: contentHash,\n      Indexed_Fields: included,\n      Content_Hash: contentHash,\n      Privacy_Class: included.some(f => [\"Brand_Tone\", \"Approved_Facts_JSON\"].includes(f)) ? \"INTERNAL\" : \"PUBLIC\",\n      text\n    }\n  });\n}\nreturn output;"
+            }
+          },
+          {
+            "id": "84716941-42d4-467e-aaed-75813421254e",
+            "name": "Gemini Embed Phase 4 V2",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2688,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googlePalmApi",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { content: { parts: [ { text: $(\"Normalize Business Profile V2\").first().json.text } ] } } }}",
+              "options": {
+                "timeout": 60000
+              }
+            },
+            "credentials": {
+              "googlePalmApi": {
+                "id": "N6TCXEMwftLEQiU2",
+                "name": "Google Gemini(PaLM) Api account"
+              }
+            }
+          },
+          {
+            "id": "0c554a72-a296-4fba-a407-40ea28e00394",
+            "name": "Build Qdrant Point V2",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              2912,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst d=$(\"Normalize Business Profile V2\").first()?.json??{};\nconst vector=$input.first()?.json?.embedding?.values;\nif(!Array.isArray(vector)||vector.length!==3072||!vector.every(Number.isFinite))\n throw new Error(\"Gemini embedding must be a finite 3072-dimensional vector.\");\nreturn [{json:{point:{\n id:d.qdrant_point_id,\n vector,\n payload:{\n  pageContent:d.text,\n  metadata:{\n   Business_ID:d.Business_ID,\n   Document_ID:d.Document_ID,\n   Source_Tab:d.Source_Tab,\n   Source_Version:d.Source_Version,\n   Indexed_Fields:d.Indexed_Fields,\n   Content_Hash:d.Content_Hash,\n   Privacy_Class:d.Privacy_Class\n  }\n }\n},embedding_dimensions:vector.length,normalized:d}}];\n"
+            }
+          },
+          {
+            "id": "76fe0497-b5ca-4de3-9fa4-6f8d0dcf1183",
+            "name": "Qdrant PUT V2 Same Stable Point",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3136,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry/points?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: [ $(\"Build Qdrant Point V2\").first().json.point ] } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "b58f0822-8c86-4e28-b28f-a8b39aae15d9",
+            "name": "Read Back Phase 4 V2 Point",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3360,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 10, with_payload: true, with_vector: true, filter: { must: [ { key: \"metadata.Business_ID\", match: { value: \"PH4-VPN-4513\" } }, { key: \"metadata.Document_ID\", match: { value: \"BUSINESS_PROFILE:PH4-VPN-4513\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "bf97afa5-7746-4369-bbf4-6a2289b3a189",
+            "name": "Prepare Business Profile Delete Event",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              3584,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nreturn [{json:{body:{\n source_tab:\"Business_Profile\",\n Business_ID:\"PH4-VPN-4513\",\n operation:\"delete\"\n}}}];\n"
+            }
+          },
+          {
+            "id": "f33af148-5b09-4464-8338-da67e52b79b4",
+            "name": "Normalize Business Profile Delete",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              3808,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "function hash32(input, seed) {\n  let h = seed >>> 0;\n  for (let i = 0; i < input.length; i++) {\n    h ^= input.charCodeAt(i);\n    h = Math.imul(h, 16777619) >>> 0;\n  }\n  return h >>> 0;\n}\nfunction stableUuid(namespace, value) {\n  const input = namespace + \":\" + String(value);\n  const seeds = [2166136261, 2246822519, 3266489917, 668265263];\n  let hex = seeds.map(seed => hash32(input, seed).toString(16).padStart(8, \"0\")).join(\"\");\n  hex = hex.slice(0, 12) + \"5\" + hex.slice(13, 16) +\n    ((parseInt(hex[16], 16) & 3) | 8).toString(16) + hex.slice(17);\n  return hex.slice(0, 8) + \"-\" + hex.slice(8, 12) + \"-\" +\n    hex.slice(12, 16) + \"-\" + hex.slice(16, 20) + \"-\" + hex.slice(20);\n}\nfunction asText(value) {\n  if (value === undefined || value === null) return \"\";\n  if (typeof value === \"string\") return value.trim();\n  if (typeof value === \"object\") return JSON.stringify(value);\n  return String(value).trim();\n}\nconst allowed = [\n  [\"Public_Business_Name\", \"نام عمومی کسب‌وکار\"],\n  [\"Business_Category\", \"حوزه فعالیت\"],\n  [\"Brand_Tone\", \"لحن ارتباطی برند\"],\n  [\"Approved_Facts_JSON\", \"حقایق و اطلاعات تأییدشده\"]\n];\nconst output = [];\nfor (const item of $input.all()) {\n  const root = item.json || {};\n  const isWebhook = root.body && typeof root.body === \"object\" && !Array.isArray(root.body);\n  const envelope = isWebhook ? root.body : root;\n  if (isWebhook && envelope.source_tab !== \"Business_Profile\") {\n    throw new Error(\"Only Business_Profile events may enter this indexer.\");\n  }\n  const record = envelope.record && typeof envelope.record === \"object\" && !Array.isArray(envelope.record)\n    ? envelope.record\n    : envelope;\n  const businessId = asText(record.Business_ID ?? envelope.Business_ID);\n  if (!businessId) throw new Error(\"Business_ID is required.\");\n  const pointId = stableUuid(\"phase4-business-profile-v1\", businessId);\n  const docId = \"BUSINESS_PROFILE:\" + businessId;\n  const op = String(envelope.operation ?? envelope.mode ?? \"upsert\").trim().toLowerCase();\n  if (op === \"delete\") {\n    if (!isWebhook) throw new Error(\"Delete operations are allowed only through the Business_Profile webhook.\");\n    output.push({\n      json: {\n        operation: \"delete\",\n        collection: \"phase4_business_knowledge\",\n        Business_ID: businessId,\n        Document_ID: docId,\n        qdrant_point_id: pointId,\n        Source_Tab: \"Business_Profile\"\n      }\n    });\n    continue;\n  }\n  if (![\"upsert\", \"index\"].includes(op)) {\n    throw new Error(\"Unsupported operation. Use upsert or delete.\");\n  }\n  const included = [];\n  const textParts = [];\n  for (const [field, label] of allowed) {\n    const value = asText(record[field]);\n    if (!value) continue;\n    included.push(field);\n    textParts.push(label + \":\\n\" + value);\n  }\n  const text = textParts.join(\"\\n\\n\").trim();\n  if (!text) throw new Error(\"No non-empty, approved Business_Profile knowledge fields were supplied.\");\n  const contentHash = stableUuid(\"phase4-content-v1\", text);\n  output.push({\n    json: {\n      operation: \"upsert\",\n      collection: \"phase4_business_knowledge\",\n      Business_ID: businessId,\n      Document_ID: docId,\n      qdrant_point_id: pointId,\n      Source_Tab: \"Business_Profile\",\n      Source_Version: contentHash,\n      Indexed_Fields: included,\n      Content_Hash: contentHash,\n      Privacy_Class: included.some(f => [\"Brand_Tone\", \"Approved_Facts_JSON\"].includes(f)) ? \"INTERNAL\" : \"PUBLIC\",\n      text\n    }\n  });\n}\nreturn output;"
+            }
+          },
+          {
+            "id": "3f8a5ef9-d9cc-4c7a-b9cd-d0f71d927b7d",
+            "name": "Qdrant DELETE Exact Phase 4 Business Point",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4032,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry/points/delete?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: [ $(\"Normalize Business Profile Delete\").first().json.qdrant_point_id ] } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "83f23768-1e5c-4108-b8b9-9609cc73c143",
+            "name": "Read Back After Exact Business Profile Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4256,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 10, with_payload: true, with_vector: false, filter: { must: [ { key: \"metadata.Business_ID\", match: { value: \"PH4-VPN-4513\" } }, { key: \"metadata.Document_ID\", match: { value: \"BUSINESS_PROFILE:PH4-VPN-4513\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "c82377ba-76a8-4ba9-a7a8-775d293f1cf0",
+            "name": "Read Phase 4 Smoke Collection Config",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4480,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry",
+              "options": {}
+            }
+          },
+          {
+            "id": "7533c285-239c-40e6-96ff-0ce004f9d0ab",
+            "name": "Delete Exact Phase 4 Smoke Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4704,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513_retry",
+              "options": {}
+            }
+          },
+          {
+            "id": "8f8ec2e5-08cd-4c68-9c12-077e342a4ec9",
+            "name": "List Collections After Phase 4 Smoke Cleanup",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4928,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "d71f8a45-fc24-40b0-8311-526b139a5331",
+            "name": "Summarize Phase 4 Real Gemini Qdrant Candidate",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              5152,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst n1=$(\"Normalize Business Profile V1\").first()?.json??{};\nconst n2=$(\"Normalize Business Profile V2\").first()?.json??{};\nconst p1=$(\"Build Qdrant Point V1\").first()?.json??{};\nconst p2=$(\"Build Qdrant Point V2\").first()?.json??{};\nconst s1=$(\"Read Back Phase 4 V1 Point\").first()?.json?.result?.points??[];\nconst s2=$(\"Read Back Phase 4 V2 Point\").first()?.json?.result?.points??[];\nconst sd=$(\"Read Back After Exact Business Profile Delete\").first()?.json?.result?.points??[];\nconst info=$(\"Read Phase 4 Smoke Collection Config\").first()?.json??{};\nconst names=($(\"List Collections After Phase 4 Smoke Cleanup\").first()?.json?.result?.collections??[]).map(x=>x.name);\nconst tests=[];\nfunction ck(name,pass,actual,expected){tests.push({name,passed:!!pass,actual,expected});}\nconst pointV1=s1[0]??{},pointV2=s2[0]??{};\nconst metaV1=pointV1.payload?.metadata??{},metaV2=pointV2.payload?.metadata??{};\nconst schema=info.result?.payload_schema??{};\nck(\"V1_Gemini_embedding_is_3072_finite\",p1.embedding_dimensions===3072&&p1.point?.vector?.every(Number.isFinite),{dimensions:p1.embedding_dimensions,finite:p1.point?.vector?.every(Number.isFinite)},{dimensions:3072,finite:true});\nck(\"V2_Gemini_embedding_is_3072_finite\",p2.embedding_dimensions===3072&&p2.point?.vector?.every(Number.isFinite),{dimensions:p2.embedding_dimensions,finite:p2.point?.vector?.every(Number.isFinite)},{dimensions:3072,finite:true});\nck(\"Phase4_payload_indexes_exist\",schema[\"metadata.Business_ID\"]?.data_type===\"keyword\"&&schema[\"metadata.Document_ID\"]?.data_type===\"keyword\",{business:schema[\"metadata.Business_ID\"],document:schema[\"metadata.Document_ID\"]},\"both keyword indexes\");\nck(\"V1_readback_found_exactly_one_point\",s1.length===1,{count:s1.length},\"1\");\nck(\"V1_payload_is_allowlisted_and_synthetic\",metaV1.Business_ID===\"PH4-VPN-4513\"&&metaV1.Document_ID===\"BUSINESS_PROFILE:PH4-VPN-4513\"&&Array.isArray(metaV1.Indexed_Fields)&&!JSON.stringify(pointV1.payload??{}).includes(\"MUST_NOT_ENTER_INDEX\"),{metadata:metaV1,phoneLeak:JSON.stringify(pointV1.payload??{}).includes(\"MUST_NOT_ENTER_INDEX\")},\"only approved Business_Profile fields\");\nck(\"V2_readback_found_one_replaced_point\",s2.length===1&&pointV2.id===p2.point?.id,{count:s2.length,pointId:pointV2.id},\"one stable point\");\nck(\"V1_to_V2_reused_same_stable_point_id\",n1.qdrant_point_id===n2.qdrant_point_id&&p1.point?.id===p2.point?.id,{v1:n1.qdrant_point_id,v2:n2.qdrant_point_id},\"same point ID\");\nck(\"V2_content_hash_changed_and_matches_readback\",n1.Content_Hash!==n2.Content_Hash&&metaV2.Content_Hash===n2.Content_Hash&&metaV2.Source_Version===n2.Source_Version,{v1:n1.Content_Hash,v2:n2.Content_Hash,readback:metaV2.Content_Hash},\"new hash persisted\");\nck(\"V2_text_reflects_updated_approved_facts\",String(pointV2.payload?.pageContent??\"\").includes('\"V2\"')&&String(pointV2.payload?.pageContent??\"\").includes(\"دوستانه\"),String(pointV2.payload?.pageContent??\"\"),\"V2 text\");\nck(\"delete_event_normalizer_uses_same_point_id\",$(\"Normalize Business Profile Delete\").first()?.json?.qdrant_point_id===n2.qdrant_point_id,{delete:$(\"Normalize Business Profile Delete\").first()?.json?.qdrant_point_id,upsert:n2.qdrant_point_id},\"same point ID\");\nck(\"exact_delete_removed_only_test_document\",sd.length===0,{remaining:sd.length},\"0\");\nck(\"temporary_collection_deleted\",!names.includes(\"phase4_business_knowledge_smoke_20261108_4513_retry\"),names,\"test collection absent\");\nconst passed=tests.filter(t=>t.passed).length;\nreturn [{json:{\n test:\"Phase 4 real Gemini + exact Main normalizer + Qdrant V1/V2/delete smoke candidate\",\n total_assertions:tests.length,passed_assertions:passed,failed_assertions:tests.length-passed,\n status:passed===tests.length?\"PASS_CANDIDATE\":\"FAIL_CANDIDATE\",\n business_id:\"PH4-VPN-4513\",\n collection:\"phase4_business_knowledge_smoke_20261108_4513_retry\",\n gemini_embeddings:2,\n original_phase4_collection_untouched:true,\n tests\n}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "label": "Phase 4 previous smoke collection read-only audit",
+      "workflow": {
+        "id": "IfGTQkzsndcn9hPh",
+        "name": "Phase 4 — Previous Smoke Collection Read-only Audit",
+        "active": false,
+        "isArchived": false,
+        "versionId": "3d5bde86-5e6a-4c9d-9ced-60d015c009fa",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 4,
+        "createdAt": "2026-11-08T11:29:03.563Z",
+        "updatedAt": "2026-11-08T11:29:03.563Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "GET-only audit for the exact empty temporary collection left by failed Phase 4 embedding-attempt 4513; checks point count and scroll sample before any cleanup.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Audit Previous Failed Phase 4 Smoke Collection": {
+            "main": [
+              [
+                {
+                  "node": "GET Previous Phase 4 Smoke Collection Info",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Previous Phase 4 Smoke Collection Info": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Previous Phase 4 Smoke Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Previous Phase 4 Smoke Collection": {
+            "main": [
+              [
+                {
+                  "node": "Summarize Previous Phase 4 Smoke Collection State",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "2a8d41c1-15c1-4fc6-aff1-f64fcea7149c",
+            "name": "Audit Previous Failed Phase 4 Smoke Collection",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "09cb4a38-1751-4e98-ab5c-e186918f5b93",
+            "name": "GET Previous Phase 4 Smoke Collection Info",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513",
+              "options": {}
+            }
+          },
+          {
+            "id": "c38135f8-4f1d-4630-8ca8-398a407c37af",
+            "name": "Scroll Previous Phase 4 Smoke Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 10, with_payload: true, with_vector: false } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "4ac75fbb-0d02-461b-a98d-3de2e39c0b85",
+            "name": "Summarize Previous Phase 4 Smoke Collection State",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "const i=$(\"GET Previous Phase 4 Smoke Collection Info\").first()?.json??{};const s=$(\"Scroll Previous Phase 4 Smoke Collection\").first()?.json??{};const pts=s.result?.points??[];const info=i.result??{};return[{json:{collection:\"phase4_business_knowledge_smoke_20261108_4513\",points_count:info.points_count??null,scroll_count:pts.length,payload_schema:info.payload_schema??{},vector:info.config?.params?.vectors??null,all_points_synthetic:pts.every(p=>p.payload?.metadata?.Business_ID===\"PH4-VPN-4513\"),safe_to_delete:info.points_count===0&&pts.length===0,status:info.points_count===0&&pts.length===0?\"EMPTY_VERIFIED\":\"NOT_EMPTY_OR_UNKNOWN\"}}];"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    },
+    {
+      "label": "Phase 4 previous empty collection cleanup",
+      "workflow": {
+        "id": "mJvsLLoENqrqXBxa",
+        "name": "Phase 4 — Previous Empty Smoke Collection Cleanup (Exact Name)",
+        "active": false,
+        "isArchived": false,
+        "versionId": "c54d9a1f-0f68-4e52-a915-c5afc0541138",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 4,
+        "createdAt": "2026-11-08T11:29:53.564Z",
+        "updatedAt": "2026-11-08T11:29:53.564Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Deletes only the previous Phase 4 smoke collection independently audited as zero points, then verifies its exact name is absent. Does not touch phase4_business_knowledge.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Exact Empty Phase 4 Smoke Collection Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Delete Exact Empty Previous Phase 4 Smoke Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Exact Empty Previous Phase 4 Smoke Collection": {
+            "main": [
+              [
+                {
+                  "node": "GET Collections After Previous Smoke Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Collections After Previous Smoke Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Verify Previous Smoke Collection Removed",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "6ea9e4b8-9fa5-400c-ad6e-8269581aaed2",
+            "name": "Run Exact Empty Phase 4 Smoke Collection Cleanup",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "b97616e8-b974-4a41-8df5-01f557c49cfe",
+            "name": "Delete Exact Empty Previous Phase 4 Smoke Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/phase4_business_knowledge_smoke_20261108_4513",
+              "options": {}
+            }
+          },
+          {
+            "id": "91d4c93a-cfe1-49e0-9743-235cf04796fc",
+            "name": "GET Collections After Previous Smoke Cleanup",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "17c98c00-50d3-4f8c-876c-2bd48ea60ff0",
+            "name": "Verify Previous Smoke Collection Removed",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "const names=($(\"GET Collections After Previous Smoke Cleanup\").first()?.json?.result?.collections??[]).map(x=>x.name).sort();const target=\"phase4_business_knowledge_smoke_20261108_4513\";const remaining=names.includes(target);return[{json:{collection_names:names,target_remaining:remaining,cleanup_verified:!remaining,status:remaining?\"FAIL\":\"PASS\"}}];"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      },
+      "triggerInfo": "This workflow has the following trigger(s):\n"
+    }
+  ]
+}
