@@ -220,3 +220,14 @@ Candidate proof does not mean production integration:
 4. Test update/delete scope, duplicate upsert idempotency, simultaneous writes/version order and replay/reindex behavior.
 5. Integrate the actual Main Product/Service Query Builder outputs with deterministic exact-attribute normalization and run full isolated Main regression.
 6. Do not edit current `products`/`services`, the active Product Indexer or Main before the integrated candidate passes and rollback is planned.
+
+
+## 10. Actual Gemini → Qdrant projection candidate (Execution 4491, 2026-11-08)
+
+- A 23-node inactive/manual candidate used the existing Google Gemini credential for 21 actual 3072-dimensional embeddings (20 source rows plus one synthetic second-tenant duplicate).
+- Qdrant stored 21 UUIDv5 points in a temporary collection with Business_ID keyword/is_tenant=true and exact viscosity-grade keyword indexes.
+- Replay upsert kept point count at 21; exact search 5/5; A/B tenant scroll 20/1; scoped delete of A001/1001 preserved BIZ_B_TEST/1001.
+- Candidate assertions 10/10 PASS_CANDIDATE; temporary collection removed; post-run GET audit 4502 confirms products=20/services=50 unchanged.
+- This does not prove live webhook auth or active Product Indexer/Main integration. Live production collections remain without tenant index.
+- Full execution detail: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
+
