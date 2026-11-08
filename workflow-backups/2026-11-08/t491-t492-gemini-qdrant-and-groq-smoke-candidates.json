@@ -1,0 +1,2026 @@
+{
+  "backupDate": "2026-11-08",
+  "purpose": "T-491/T-492 actual Product Indexer-compatible Gemini/Qdrant candidate and Groq credential smoke test",
+  "sourceN8nProject": {
+    "id": "tMufGxwGrR88hvA4",
+    "name": "Eren work <eren7work@gmail.com>"
+  },
+  "workflowCount": 6,
+  "nodeCount": 62,
+  "securityNote": "Credential values/secrets are not included. Only n8n credential IDs/names are preserved in workflow nodes.",
+  "testEvidence": {
+    "productCandidateExecution": "4491",
+    "productCandidateResult": "10/10 PASS_CANDIDATE; 21 Gemini 3072-dim embeddings; actual Qdrant upsert/replay/exact-filter/search/tenant-delete tests; temporary collection cleaned.",
+    "groqSmokeExecution": "4497 and 4498",
+    "groqCredentialResult": "8 tested credentials (six role credentials plus grok n1/n2) all returned Organization has been restricted on GPT-OSS-20B or GPT-OSS-120B. Other spare keys not yet tested."
+  },
+  "mainStateAtBackup": {
+    "productIndexer": {
+      "id": "HWl3w4iMas70Owsq",
+      "active": true,
+      "version": "9c2e7a59-cdc4-4436-a174-5b5c33d69055"
+    },
+    "baleCrm2": {
+      "id": "5JoiNHqrA5YFLnYS",
+      "active": false,
+      "version": "1d12204a-7cb0-4a86-8ef3-930f0eda24bc"
+    }
+  },
+  "workflows": [
+    {
+      "label": "actual_product_candidate",
+      "workflow": {
+        "id": "CuCAeG5EzjEAeI50",
+        "name": "CRM T-491/T-492 Actual Product Indexer-Compatible Gemini + Qdrant Candidate",
+        "active": false,
+        "isArchived": false,
+        "versionId": "39a47bab-8988-4e99-9c15-988eee01060a",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 23,
+        "createdAt": "2026-11-08T10:24:00.796Z",
+        "updatedAt": "2026-11-08T10:32:54.175Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Inactive manual-only integration candidate reproduces active Product Indexer Gemini embedding and Qdrant upsert/search on 20 read-only Product source rows plus one synthetic second-tenant duplicate, using a temporary collection only.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Actual Product Indexer-Compatible Candidate": {
+            "main": [
+              [
+                {
+                  "node": "Build Product Indexer Input",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build Product Indexer Input": {
+            "main": [
+              [
+                {
+                  "node": "Create Isolated Actual Indexer Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Isolated Actual Indexer Collection": {
+            "main": [
+              [
+                {
+                  "node": "Create Actual Indexer Tenant Index",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Actual Indexer Tenant Index": {
+            "main": [
+              [
+                {
+                  "node": "Create Actual Indexer Exact Grade Index",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Create Actual Indexer Exact Grade Index": {
+            "main": [
+              [
+                {
+                  "node": "Prepare Actual Product Rows for Gemini",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Prepare Actual Product Rows for Gemini": {
+            "main": [
+              [
+                {
+                  "node": "Gemini Embed Actual Product Rows",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Gemini Embed Actual Product Rows": {
+            "main": [
+              [
+                {
+                  "node": "Build Tenant-Scoped Qdrant Points",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build Tenant-Scoped Qdrant Points": {
+            "main": [
+              [
+                {
+                  "node": "Upsert Actual Product Projection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Upsert Actual Product Projection": {
+            "main": [
+              [
+                {
+                  "node": "Replay Same Tenant-Scoped Points",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Replay Same Tenant-Scoped Points": {
+            "main": [
+              [
+                {
+                  "node": "GET Actual Product Projection Collection Info",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Actual Product Projection Collection Info": {
+            "main": [
+              [
+                {
+                  "node": "Build Product Exact Search Fixtures",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Build Product Exact Search Fixtures": {
+            "main": [
+              [
+                {
+                  "node": "Run Actual Product Exact Filter Searches",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Run Actual Product Exact Filter Searches": {
+            "main": [
+              [
+                {
+                  "node": "Verify Product Exact Search Matrix",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Verify Product Exact Search Matrix": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Tenant A Before Scoped Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Tenant A Before Scoped Delete": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Tenant B Before Scoped Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Tenant B Before Scoped Delete": {
+            "main": [
+              [
+                {
+                  "node": "Delete Only Tenant A Product 1001",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Only Tenant A Product 1001": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Tenant A After Scoped Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Tenant A After Scoped Delete": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Tenant B After A Scoped Delete",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Tenant B After A Scoped Delete": {
+            "main": [
+              [
+                {
+                  "node": "Summarize Product Indexer-Compatible Candidate",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Summarize Product Indexer-Compatible Candidate": {
+            "main": [
+              [
+                {
+                  "node": "Delete Exact Actual Indexer Test Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Exact Actual Indexer Test Collection": {
+            "main": [
+              [
+                {
+                  "node": "GET Qdrant Collections After Product Pipeline Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "GET Qdrant Collections After Product Pipeline Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Verify Product Indexer Candidate and Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "48682a98-af52-43ab-bd94-1c213bd78b94",
+            "name": "Run Actual Product Indexer-Compatible Candidate",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "32a5ed63-7f03-4504-9732-e4c9f986ecad",
+            "name": "Build Product Indexer Input",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst sourceRows=[{\"Product_ID\":1001,\"Name\":\"روغن سنتتیک مخصوص پژو 5W30 206\",\"Category\":\"روغن موتور\",\"Price\":1400000,\"Inventory\":15,\"Brand\":\"توتال\",\"Car\":\"پژو 206\",\"Description\":\"روغن سنتتیک مناسب پژو 206 با گرید 5W30\"},{\"Product_ID\":1002,\"Name\":\"فیلتر هوا 206\",\"Category\":\"فیلتر هوا\",\"Price\":250000,\"Inventory\":20,\"Brand\":\"سرکان\",\"Car\":\"پژو 206\",\"Description\":\"فیلتر هوای باکیفیت مناسب پژو 206\"},{\"Product_ID\":1003,\"Name\":\"فیلتر روغن 206\",\"Category\":\"فیلتر روغن\",\"Price\":180000,\"Inventory\":30,\"Brand\":\"سرکان\",\"Car\":\"پژو 206\",\"Description\":\"فیلتر روغن مناسب موتور TU5\"},{\"Product_ID\":1004,\"Name\":\"روغن موتور 206 10W40\",\"Category\":\"روغن موتور\",\"Price\":999999,\"Inventory\":8,\"Brand\":\"کاسترول\",\"Car\":\"پژو 206\",\"Description\":\"روغن نیمه سنتتیک 10W40\"},{\"Product_ID\":1005,\"Name\":\"روغن موتور 206 5W40\",\"Category\":\"روغن موتور\",\"Price\":1250000,\"Inventory\":12,\"Brand\":\"کاسترول\",\"Car\":\"پژو 206\",\"Description\":\"روغن سنتتیک 5W40\"},{\"Product_ID\":1006,\"Name\":\"روغن موتور 206 5W30\",\"Category\":\"روغن موتور\",\"Price\":1180000,\"Inventory\":7,\"Brand\":\"الف\",\"Car\":\"پژو 206\",\"Description\":\"روغن موتور 5W30 مناسب استفاده شهری\"},{\"Product_ID\":1007,\"Name\":\"روغن موتور 207 5W30\",\"Category\":\"روغن موتور\",\"Price\":1450000,\"Inventory\":10,\"Brand\":\"توتال\",\"Car\":\"پژو 207\",\"Description\":\"روغن سنتتیک 5W30\"},{\"Product_ID\":1008,\"Name\":\"روغن موتور 207 10W40\",\"Category\":\"روغن موتور\",\"Price\":980000,\"Inventory\":6,\"Brand\":\"کاسترول\",\"Car\":\"پژو 207\",\"Description\":\"روغن نیمه سنتتیک 10W40\"},{\"Product_ID\":1009,\"Name\":\"روغن موتور 405 10W40\",\"Category\":\"روغن موتور\",\"Price\":920000,\"Inventory\":14,\"Brand\":\"کاسترول\",\"Car\":\"پژو 405\",\"Description\":\"روغن نیمه سنتتیک 10W40\"},{\"Product_ID\":1010,\"Name\":\"روغن موتور سمند 10W40\",\"Category\":\"روغن موتور\",\"Price\":890000,\"Inventory\":9,\"Brand\":\"بهران\",\"Car\":\"سمند\",\"Description\":\"روغن نیمه سنتتیک مناسب سمند\"},{\"Product_ID\":1011,\"Name\":\"روغن موتور پراید 10W40\",\"Category\":\"روغن موتور\",\"Price\":850000,\"Inventory\":18,\"Brand\":\"بهران\",\"Car\":\"پراید\",\"Description\":\"روغن نیمه سنتتیک مناسب پراید\"},{\"Product_ID\":1012,\"Name\":\"فیلتر هوا 207\",\"Category\":\"فیلتر هوا\",\"Price\":260000,\"Inventory\":16,\"Brand\":\"سرکان\",\"Car\":\"پژو 207\",\"Description\":\"فیلتر هوای مناسب پژو 207\"},{\"Product_ID\":1013,\"Name\":\"فیلتر هوا 405\",\"Category\":\"فیلتر هوا\",\"Price\":240000,\"Inventory\":11,\"Brand\":\"سرکان\",\"Car\":\"پژو 405\",\"Description\":\"فیلتر هوای مناسب پژو 405\"},{\"Product_ID\":1014,\"Name\":\"فیلتر روغن 207\",\"Category\":\"فیلتر روغن\",\"Price\":185000,\"Inventory\":22,\"Brand\":\"سرکان\",\"Car\":\"پژو 207\",\"Description\":\"فیلتر روغن مناسب پژو 207\"},{\"Product_ID\":1015,\"Name\":\"فیلتر روغن 405\",\"Category\":\"فیلتر روغن\",\"Price\":175000,\"Inventory\":13,\"Brand\":\"سرکان\",\"Car\":\"پژو 405\",\"Description\":\"فیلتر روغن مناسب پژو 405\"},{\"Product_ID\":1016,\"Name\":\"باتری 55 آمپر\",\"Category\":\"باتری\",\"Price\":3200000,\"Inventory\":5,\"Brand\":\"سپاهان\",\"Car\":\"پژو 206\",\"Description\":\"باتری 55 آمپر مناسب پژو 206\"},{\"Product_ID\":1017,\"Name\":\"باتری 55 آمپر\",\"Category\":\"باتری\",\"Price\":3150000,\"Inventory\":8,\"Brand\":\"صبا\",\"Car\":\"پژو 207\",\"Description\":\"باتری 55 آمپر مناسب پژو 207\"},{\"Product_ID\":1018,\"Name\":\"باتری 50 آمپر\",\"Category\":\"باتری\",\"Price\":2900000,\"Inventory\":10,\"Brand\":\"سپاهان\",\"Car\":\"پراید\",\"Description\":\"باتری 50 آمپر مناسب پراید\"},{\"Product_ID\":1019,\"Name\":\"لنت ترمز جلو 206\",\"Category\":\"لنت ترمز\",\"Price\":780000,\"Inventory\":6,\"Brand\":\"عظام\",\"Car\":\"پژو 206\",\"Description\":\"لنت ترمز جلو مناسب پژو 206\"},{\"Product_ID\":1020,\"Name\":\"لنت ترمز جلو 207\",\"Category\":\"لنت ترمز\",\"Price\":820000,\"Inventory\":4,\"Brand\":\"عظام\",\"Car\":\"پژو 207\",\"Description\":\"لنت ترمز جلو مناسب پژو 207\"}];\nconst trustedBusinessId=\"A001\";\nconst rows=sourceRows.map(r=>({...r,__trusted_business_id:trustedBusinessId}));\nrows.push({Product_ID:1001,Name:\"Test tenant B duplicate Product_ID 1001 10W40\",Category:\"روغن موتور\",Price:1,Inventory:1,Brand:\"Synthetic B\",Car:\"پژو 206\",Description:\"10W40 synthetic tenant-B duplicate\",__trusted_business_id:\"BIZ_B_TEST\",__synthetic:true});\nreturn rows.map(row=>({json:{...row,text:[\"نام محصول: \"+String(row.Name??\"\"),\"دسته: \"+String(row.Category??\"\"),\"توضیحات: \"+String(row.Description??\"\"),\"برند: \"+String(row.Brand??\"\"),\"خودرو: \"+String(row.Car??\"\"),\"قیمت: \"+String(row.Price??0),\"موجودی: \"+String(row.Inventory??0)].join(\"\\n\")}}));\n"
+            }
+          },
+          {
+            "id": "598abd9f-f6ae-4c84-93e0-a8a41947c0aa",
+            "name": "Create Isolated Actual Indexer Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vectors: { size: 3072, distance: \"Cosine\" }, shard_number: 1, replication_factor: 1, on_disk_payload: true } }}",
+              "options": {}
+            },
+            "executeOnce": true
+          },
+          {
+            "id": "b3851989-72c0-4c0e-a22e-ba3958a83706",
+            "name": "Create Actual Indexer Tenant Index",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"Business_ID\", field_schema: { type: \"keyword\", is_tenant: true } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "043a4c94-4f9d-4827-9609-11d070c8a045",
+            "name": "Create Actual Indexer Exact Grade Index",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/index",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { field_name: \"technical_attributes.viscosity_grade\", field_schema: \"keyword\" } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "310adf3b-2176-48bb-805f-6c72d586389a",
+            "name": "Prepare Actual Product Rows for Gemini",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1120,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "return $(\"Build Product Indexer Input\").all().map(i => ({ json: i.json }));"
+            }
+          },
+          {
+            "id": "1613796b-e811-4068-ab3f-be3935a4ae90",
+            "name": "Gemini Embed Actual Product Rows",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1344,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+              "authentication": "predefinedCredentialType",
+              "nodeCredentialType": "googlePalmApi",
+              "sendHeaders": true,
+              "headerParameters": {
+                "parameters": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { content: { parts: [ { text: $json.text } ] } } }}",
+              "options": {}
+            },
+            "credentials": {
+              "googlePalmApi": {
+                "id": "N6TCXEMwftLEQiU2",
+                "name": "Google Gemini(PaLM) Api account"
+              }
+            }
+          },
+          {
+            "id": "12242bae-bdd4-42c5-ba06-06f7f308700d",
+            "name": "Build Tenant-Scoped Qdrant Points",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1568,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nfunction digits(v){return String(v??\"\").replace(/[۰-۹]/g,d=>String(\"۰۱۲۳۴۵۶۷۸۹\".indexOf(d))).replace(/[٠-٩]/g,d=>String(\"٠١٢٣٤٥٦٧٨٩\".indexOf(d)));}\nfunction extract(v){const t=digits(v).toUpperCase(),rx=/(?:^|[^A-Z0-9])(\\d{1,2})\\s*W\\s*[-‐‑–—]?(\\d{2})(?=$|[^A-Z0-9])/g,out=[];let m;while((m=rx.exec(t))!==null)out.push(String(Number(m[1]))+\"W\"+m[2]);return [...new Set(out)];}\nfunction uuidV5(name){\n function utf8(t){const e=encodeURIComponent(String(t)),b=[];for(let i=0;i<e.length;i++){if(e[i]===\"%\"){b.push(parseInt(e.slice(i+1,i+3),16));i+=2;}else b.push(e.charCodeAt(i));}return b;}\n function sha1(input){const b=input.slice(),bits=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);const hi=Math.floor(bits/4294967296),lo=bits>>>0;b.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);let h0=0x67452301,h1=0xEFCDAB89,h2=0x98BADCFE,h3=0x10325476,h4=0xC3D2E1F0;const rol=(x,n)=>((x<<n)|(x>>>(32-n)))>>>0;for(let off=0;off<b.length;off+=64){const w=new Array(80);for(let i=0;i<16;i++){const j=off+i*4;w[i]=(((b[j]<<24)|(b[j+1]<<16)|(b[j+2]<<8)|b[j+3])>>>0);}for(let i=16;i<80;i++)w[i]=rol(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);let a=h0,bb=h1,c=h2,d=h3,e=h4;for(let i=0;i<80;i++){let f,k;if(i<20){f=(bb&c)|((~bb)&d);k=0x5A827999;}else if(i<40){f=bb^c^d;k=0x6ED9EBA1;}else if(i<60){f=(bb&c)|(bb&d)|(c&d);k=0x8F1BBCDC;}else{f=bb^c^d;k=0xCA62C1D6;}const z=(rol(a,5)+f+e+k+w[i])>>>0;e=d;d=c;c=rol(bb,30);bb=a;a=z;}h0=(h0+a)>>>0;h1=(h1+bb)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;}const out=[];for(const x of [h0,h1,h2,h3,h4])out.push((x>>>24)&255,(x>>>16)&255,(x>>>8)&255,x&255);return out;}\n const nsHex=\"6ba7b8109dad11d180b400c04fd430c8\",ns=[];for(let i=0;i<nsHex.length;i+=2)ns.push(parseInt(nsHex.slice(i,i+2),16));const d=sha1(ns.concat(utf8(name))).slice(0,16);d[6]=(d[6]&15)|80;d[8]=(d[8]&63)|128;const h=d.map(x=>x.toString(16).padStart(2,\"0\")).join(\"\");return h.slice(0,8)+\"-\"+h.slice(8,12)+\"-\"+h.slice(12,16)+\"-\"+h.slice(16,20)+\"-\"+h.slice(20);\n}\nconst src=$(\"Prepare Actual Product Rows for Gemini\").all().map(i=>i.json),emb=$input.all().map(i=>i.json?.embedding?.values);\nif(src.length!==21||emb.length!==21)throw new Error(\"Expected 21 source rows and embeddings.\");\nconst points=src.map((d,i)=>{const vector=emb[i];if(!Array.isArray(vector)||vector.length!==3072)throw new Error(\"Bad Gemini vector for \"+d.Product_ID);const id=Number(d.Product_ID),tenant=String(d.__trusted_business_id??\"\").trim();if(!tenant)throw new Error(\"TRUSTED_BUSINESS_ID_MISSING\");const applicable=String(d.Category??\"\").trim()===\"روغن موتور\";const explicit=[...new Set(extract(d.Specification))],derived=[...new Set([...extract(d.Name),...extract(d.Description)])];let value=null,status=\"not_applicable\",fields=[];if(applicable){if(explicit.length===1){value=explicit[0];status=\"explicit_exact\";fields=[\"Specification\"];}else if(explicit.length>1){status=\"ambiguous\";fields=[\"Specification\"];}else if(derived.length===1){value=derived[0];status=\"derived_exact\";fields=[\"Name\",\"Description\"].filter(k=>extract(d[k]).length>0);}else if(derived.length>1){status=\"ambiguous\";fields=[\"Name\",\"Description\"].filter(k=>extract(d[k]).length>0);}else status=\"unknown\";}\nconst payload={Business_ID:tenant,Source_Domain:\"product\",Source_Record_ID:id,pageContent:d.text,metadata:{Product_ID:id,Name:d.Name,Category:d.Category,Price:d.Price,Inventory:d.Inventory,Brand:d.Brand,Car:d.Car,Description:d.Description},technical_attribute_provenance:{viscosity_grade:{status,source_fields:fields,extractor:\"oil-viscosity-grade/1\",normalizer:\"digits-case-separators/1\"}}};if(value)payload.technical_attributes={viscosity_grade:value};return{id:uuidV5(tenant+\"|product|\"+id),vector,payload};});\nreturn [{json:{collection:\"products_t491_t492_gemini_785557867\",source_row_count:20,point_count:points.length,points,identity_probe:{tenant_A_product_1001:points.find(p=>p.payload.Business_ID===\"A001\"&&p.payload.Source_Record_ID===1001)?.id,tenant_B_product_1001:points.find(p=>p.payload.Business_ID===\"BIZ_B_TEST\"&&p.payload.Source_Record_ID===1001)?.id}}}];\n"
+            }
+          },
+          {
+            "id": "fe55b5c6-5f4e-40e5-9878-01b61f4c2e64",
+            "name": "Upsert Actual Product Projection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1792,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/points?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: $(\"Build Tenant-Scoped Qdrant Points\").first().json.points } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "e68e0398-618f-4bbf-ab69-8b19d37db5c3",
+            "name": "Replay Same Tenant-Scoped Points",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2016,
+              0
+            ],
+            "parameters": {
+              "method": "PUT",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/points?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { points: $(\"Build Tenant-Scoped Qdrant Points\").first().json.points } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "631acd11-b632-47d2-9a58-8de520c906fe",
+            "name": "GET Actual Product Projection Collection Info",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2240,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867",
+              "options": {}
+            }
+          },
+          {
+            "id": "ec029922-8dd5-4a35-a069-433da7c7465e",
+            "name": "Build Product Exact Search Fixtures",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              2464,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nreturn [\n{case_id:\"A001_206_5W30\",filter:{must:[{key:\"Business_ID\",match:{value:\"A001\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},{key:\"metadata.Category\",match:{value:\"روغن موتور\"}},{key:\"technical_attributes.viscosity_grade\",match:{value:\"5W30\"}}]},expected_ids:[1001,1006],expected_tenant:\"A001\"},\n{case_id:\"A001_206_5W40\",filter:{must:[{key:\"Business_ID\",match:{value:\"A001\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},{key:\"metadata.Category\",match:{value:\"روغن موتور\"}},{key:\"technical_attributes.viscosity_grade\",match:{value:\"5W40\"}}]},expected_ids:[1005],expected_tenant:\"A001\"},\n{case_id:\"A001_206_10W40\",filter:{must:[{key:\"Business_ID\",match:{value:\"A001\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},{key:\"metadata.Category\",match:{value:\"روغن موتور\"}},{key:\"technical_attributes.viscosity_grade\",match:{value:\"10W40\"}}]},expected_ids:[1004],expected_tenant:\"A001\"},\n{case_id:\"A001_206_0W20_no_match\",filter:{must:[{key:\"Business_ID\",match:{value:\"A001\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},{key:\"metadata.Category\",match:{value:\"روغن موتور\"}},{key:\"technical_attributes.viscosity_grade\",match:{value:\"0W20\"}}]},expected_ids:[],expected_tenant:\"A001\"},\n{case_id:\"BIZ_B_duplicate_ID_1001\",filter:{must:[{key:\"Business_ID\",match:{value:\"BIZ_B_TEST\"}},{key:\"metadata.Car\",match:{value:\"پژو 206\"}},{key:\"metadata.Category\",match:{value:\"روغن موتور\"}},{key:\"technical_attributes.viscosity_grade\",match:{value:\"10W40\"}}]},expected_ids:[1001],expected_tenant:\"BIZ_B_TEST\"}\n];\n"
+            }
+          },
+          {
+            "id": "9d35815b-418a-4629-bfee-d36d6f65df3a",
+            "name": "Run Actual Product Exact Filter Searches",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              2688,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/points/search",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { vector: $(\"Build Tenant-Scoped Qdrant Points\").first().json.points[0].vector, limit: 100, with_payload: true, filter: $json.filter } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "4e846c2e-5deb-41ca-8aff-1a34e64eca0f",
+            "name": "Verify Product Exact Search Matrix",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              2912,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst fs=$(\"Build Product Exact Search Fixtures\").all().map(i=>i.json),rs=$input.all().map(i=>i.json),checks=[];\nfor(let i=0;i<fs.length;i++){const f=fs[i],r=rs[i]??{},pts=Array.isArray(r.result)?r.result:[],ids=pts.map(p=>Number(p.payload?.Source_Record_ID??p.payload?.metadata?.Product_ID)).sort((a,b)=>a-b),tenants=[...new Set(pts.map(p=>p.payload?.Business_ID))],expected=f.expected_ids.slice().sort((a,b)=>a-b);checks.push({case_id:f.case_id,passed:JSON.stringify(ids)===JSON.stringify(expected)&&tenants.every(t=>t===f.expected_tenant)&&(expected.length===0||tenants.length===1),ids,expected_ids:expected,tenants,expected_tenant:f.expected_tenant});}\nconst passed=checks.filter(c=>c.passed).length;return[{json:{total:checks.length,passed,failed:checks.length-passed,status:passed===checks.length?\"PASS\":\"FAIL\",checks}}];\n"
+            }
+          },
+          {
+            "id": "b35db303-cef9-453b-bc50-618f35eefd9a",
+            "name": "Scroll Tenant A Before Scoped Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3136,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 100, with_payload: true, with_vector: false, filter: { must: [ { key: \"Business_ID\", match: { value: \"A001\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "45f7d328-40bb-4fd1-9536-38aaa1a6973c",
+            "name": "Scroll Tenant B Before Scoped Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3360,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 100, with_payload: true, with_vector: false, filter: { must: [ { key: \"Business_ID\", match: { value: \"BIZ_B_TEST\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "d2e627fd-95dc-45a3-9d14-1622b71f0a4c",
+            "name": "Delete Only Tenant A Product 1001",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3584,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/points/delete?wait=true",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { filter: { must: [ { key: \"Business_ID\", match: { value: \"A001\" } }, { key: \"Source_Record_ID\", match: { value: 1001 } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "3711aac7-7846-46b0-aba3-6006530eb874",
+            "name": "Scroll Tenant A After Scoped Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              3808,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 100, with_payload: true, with_vector: false, filter: { must: [ { key: \"Business_ID\", match: { value: \"A001\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "9607c948-983b-4a0f-8719-d52e695e2381",
+            "name": "Scroll Tenant B After A Scoped Delete",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4032,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 100, with_payload: true, with_vector: false, filter: { must: [ { key: \"Business_ID\", match: { value: \"BIZ_B_TEST\" } } ] } } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "6c3ca2b2-ff38-4375-a6d4-06367e00e863",
+            "name": "Summarize Product Indexer-Compatible Candidate",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              4256,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst info=$(\"GET Actual Product Projection Collection Info\").first()?.json??{},schema=info.result?.payload_schema??{},built=$(\"Build Tenant-Scoped Qdrant Points\").first()?.json??{},replay=$(\"Replay Same Tenant-Scoped Points\").first()?.json??{},searches=$(\"Verify Product Exact Search Matrix\").first()?.json??{},a0=$(\"Scroll Tenant A Before Scoped Delete\").first()?.json?.result?.points??[],b0=$(\"Scroll Tenant B Before Scoped Delete\").first()?.json?.result?.points??[],a1=$(\"Scroll Tenant A After Scoped Delete\").first()?.json?.result?.points??[],b1=$(\"Scroll Tenant B After A Scoped Delete\").first()?.json?.result?.points??[],tests=[];\nfunction ck(name,pass,actual,expected){tests.push({name,passed:!!pass,actual,expected});}\nck(\"21 Gemini embeddings are 3072-dim\",built.point_count===21&&(built.points??[]).every(p=>p.vector?.length===3072),{count:built.point_count,dimensions:[...new Set((built.points??[]).map(p=>p.vector?.length))]},{count:21,dimensions:[3072]});\nck(\"Business_ID tenant index persisted\",schema.Business_ID?.data_type===\"keyword\"&&schema.Business_ID?.params?.is_tenant===true,schema.Business_ID,\"keyword/is_tenant=true\");\nck(\"exact grade keyword index persisted\",schema[\"technical_attributes.viscosity_grade\"]?.data_type===\"keyword\",schema[\"technical_attributes.viscosity_grade\"],\"keyword\");\nck(\"upsert replay is idempotent\",info.result?.points_count===21&&replay.result?.status===\"completed\",{points_count:info.result?.points_count,replay:replay.result?.status},{points_count:21,replay:\"completed\"});\nck(\"same source ID receives tenant-distinct UUIDs\",built.identity_probe?.tenant_A_product_1001!==built.identity_probe?.tenant_B_product_1001,built.identity_probe,\"different point IDs\");\nck(\"exact search matrix passes 5/5\",searches.total===5&&searches.passed===5&&searches.failed===0,searches,{total:5,passed:5,failed:0});\nck(\"tenant A scroll returns 20 A-only points\",a0.length===20&&a0.every(p=>p.payload?.Business_ID===\"A001\"),{count:a0.length,tenants:[...new Set(a0.map(p=>p.payload?.Business_ID))]},{count:20,tenant:\"A001\"});\nck(\"tenant B scroll returns one B-only point\",b0.length===1&&b0[0]?.payload?.Business_ID===\"BIZ_B_TEST\",{count:b0.length,tenants:[...new Set(b0.map(p=>p.payload?.Business_ID))]},{count:1,tenant:\"BIZ_B_TEST\"});\nck(\"tenant A scoped delete removes A Product_ID 1001\",!a1.some(p=>Number(p.payload?.Source_Record_ID)===1001),{count:a1.length,contains1001:a1.some(p=>Number(p.payload?.Source_Record_ID)===1001)},\"A 1001 absent\");\nck(\"tenant A scoped delete preserves tenant B Product_ID 1001\",b1.length===1&&Number(b1[0]?.payload?.Source_Record_ID)===1001&&b1[0]?.payload?.Business_ID===\"BIZ_B_TEST\",{count:b1.length,point:b1[0]?.payload??null},\"B 1001 remains\");\nconst passed=tests.filter(t=>t.passed).length;return[{json:{test:\"T-491/T-492 actual Product Indexer-compatible Gemini→Qdrant candidate\",total_assertions:tests.length,passed_assertions:passed,failed_assertions:tests.length-passed,status:passed===tests.length?\"PASS_CANDIDATE\":\"FAIL_CANDIDATE\",source_rows:20,projected_points:21,embedding_calls:21,searches,tests,temporary_collection_only:true,no_existing_collection_write:true,no_live_webhook:true}}];\n"
+            }
+          },
+          {
+            "id": "171958ef-002d-4c9b-930e-788395fbf8e7",
+            "name": "Delete Exact Actual Indexer Test Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4480,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867",
+              "options": {}
+            }
+          },
+          {
+            "id": "d669aac7-ca40-4fb3-8e52-b68397a4762f",
+            "name": "GET Qdrant Collections After Product Pipeline Cleanup",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              4704,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "4615b96e-ce4d-4622-87ca-2bf3f2000a1e",
+            "name": "Verify Product Indexer Candidate and Cleanup",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              4928,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "\nconst report=$(\"Summarize Product Indexer-Compatible Candidate\").first()?.json??{},list=$(\"GET Qdrant Collections After Product Pipeline Cleanup\").first()?.json??{},names=(list.result?.collections??[]).map(x=>x.name).sort(),target=\"products_t491_t492_gemini_785557867\",remaining=names.includes(target);\nreturn[{json:{...report,cleanup:{collection_names:names,candidate_collection_remaining:remaining,verified:!remaining,status:remaining?\"FAIL\":\"PASS\"},final_status:report.status===\"PASS_CANDIDATE\"&&!remaining?\"PASS_CANDIDATE\":\"FAIL_OR_CLEANUP_REQUIRED\"}}];\n"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      }
+    },
+    {
+      "label": "actual_candidate_cleanup",
+      "workflow": {
+        "id": "JkmW3odlQGkbVb4v",
+        "name": "CRM T-491/T-492 Real Indexer Candidate Collection Cleanup — Exact Name",
+        "active": false,
+        "isArchived": false,
+        "versionId": "35888e47-f320-4bd6-9736-76b10327f202",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 4,
+        "createdAt": "2026-11-08T10:27:51.844Z",
+        "updatedAt": "2026-11-08T10:32:57.074Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only cleanup of the exact empty temporary Product Indexer candidate collection; followed by a GET-only read-back. No production collection is targeted.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Exact Empty Candidate Collection Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Delete Exact Empty Product Indexer Candidate Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Exact Empty Product Indexer Candidate Collection": {
+            "main": [
+              [
+                {
+                  "node": "Read Qdrant Collection List After Exact Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Qdrant Collection List After Exact Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Verify Exact Candidate Collection Absent",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "166cf60e-0ef5-4aeb-af22-b6b8f10be717",
+            "name": "Run Exact Empty Candidate Collection Cleanup",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "ed8d6f2f-7e01-4f9b-89c2-670064c5b786",
+            "name": "Delete Exact Empty Product Indexer Candidate Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_785557867",
+              "options": {}
+            }
+          },
+          {
+            "id": "b94835f7-b154-442e-835e-e80b295202d3",
+            "name": "Read Qdrant Collection List After Exact Cleanup",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "7db7fd97-b0ff-46c9-b996-fd59a2d52e6d",
+            "name": "Verify Exact Candidate Collection Absent",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "const r=$(\"Read Qdrant Collection List After Exact Cleanup\").first()?.json??{};const names=(r.result?.collections??[]).map(x=>x.name).sort();const remaining=names.includes(\"products_t491_t492_gemini_785557867\");return[{json:{collection_names:names,target_remaining:remaining,cleanup_verified:!remaining,status:remaining?\"FAIL\":\"PASS\"}}];"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      }
+    },
+    {
+      "label": "leftover_collection_audit",
+      "workflow": {
+        "id": "12yK85WXFgUC7laP",
+        "name": "CRM T-491/T-492 Leftover Candidate Collection Audit — Read Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "8ad21ab9-433e-4295-b781-9cb5b403903d",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 7,
+        "createdAt": "2026-11-08T10:35:47.495Z",
+        "updatedAt": "2026-11-08T10:35:47.495Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "GET-only audit of two leftover exact test-collection names from prior failed setup runs; includes point-count, payload-schema and scroll sample checks. No mutations.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Audit Leftover T-491/T-492 Candidate Collections": {
+            "main": [
+              [
+                {
+                  "node": "List Qdrant Collections Before Orphan Audit",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "List Qdrant Collections Before Orphan Audit": {
+            "main": [
+              [
+                {
+                  "node": "Get Old Real Indexer Test Collection Info",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Get Old Real Indexer Test Collection Info": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Old Real Indexer Test Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Old Real Indexer Test Collection": {
+            "main": [
+              [
+                {
+                  "node": "Get Old Gemini Test Collection Info",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Get Old Gemini Test Collection Info": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Old Gemini Test Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Old Gemini Test Collection": {
+            "main": [
+              [
+                {
+                  "node": "Summarize Leftover Candidate Collection Audit",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "0bf6a1d6-6ab4-4c03-8537-2af98ac1dc32",
+            "name": "Audit Leftover T-491/T-492 Candidate Collections",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "6f7de573-346a-439b-aaba-a7f0f39072a5",
+            "name": "List Qdrant Collections Before Orphan Audit",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "ae851ef1-eea4-406f-9b08-b58c053b37c2",
+            "name": "Get Old Real Indexer Test Collection Info",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_real_indexer_20261108",
+              "options": {}
+            }
+          },
+          {
+            "id": "38c7eb75-d8f9-4169-bd7e-a5ab1a673a9f",
+            "name": "Scroll Old Real Indexer Test Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_real_indexer_20261108/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 5, with_payload: true, with_vector: false } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "919a0d1d-46bc-426b-b557-55b61c8116cf",
+            "name": "Get Old Gemini Test Collection Info",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_20261108_1029",
+              "options": {}
+            }
+          },
+          {
+            "id": "144339f2-24a5-493d-a09c-05ea2e9e25b0",
+            "name": "Scroll Old Gemini Test Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              1120,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_20261108_1029/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 5, with_payload: true, with_vector: false } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "c91833e1-f5f6-43da-b4f3-578e21c68915",
+            "name": "Summarize Leftover Candidate Collection Audit",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1344,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "const names=($(\"List Qdrant Collections Before Orphan Audit\").first()?.json?.result?.collections??[]).map(x=>x.name);const a=$(\"Get Old Real Indexer Test Collection Info\").first()?.json??{},sa=$(\"Scroll Old Real Indexer Test Collection\").first()?.json?.result?.points??[];const b=$(\"Get Old Gemini Test Collection Info\").first()?.json??{},sb=$(\"Scroll Old Gemini Test Collection\").first()?.json?.result?.points??[];const targets=[{name:\"products_t491_t492_real_indexer_20261108\",exists:names.includes(\"products_t491_t492_real_indexer_20261108\"),points:a.result?.points_count??null,payload_schema:a.result?.payload_schema??null,sample_count:sa.length},{name:\"products_t491_t492_gemini_20261108_1029\",exists:names.includes(\"products_t491_t492_gemini_20261108_1029\"),points:b.result?.points_count??null,payload_schema:b.result?.payload_schema??null,sample_count:sb.length}];return[{json:{targets,all_empty:targets.every(t=>!t.exists||(t.points===0&&t.sample_count===0&&Object.keys(t.payload_schema).length===0)),other_collections:names.filter(n=>!targets.some(t=>t.name===n)),read_only:true}}];"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      }
+    },
+    {
+      "label": "leftover_collections_cleanup",
+      "workflow": {
+        "id": "vwlqFXLrfuERUTcT",
+        "name": "CRM T-491/T-492 Leftover Empty Collections Cleanup — Exact Names",
+        "active": false,
+        "isArchived": false,
+        "versionId": "e0783f49-abcf-44f7-8f32-4b6c593727d8",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 5,
+        "createdAt": "2026-11-08T10:36:29.533Z",
+        "updatedAt": "2026-11-08T10:36:29.533Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual cleanup of exactly two T-491/T-492 leftover collections, independently audited as 0 points and empty payload schema, followed by GET verification. No production collection targets.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Run Exact Empty Leftover Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Delete Empty Old Real Indexer Candidate Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Empty Old Real Indexer Candidate Collection": {
+            "main": [
+              [
+                {
+                  "node": "Delete Empty Old Gemini Candidate Collection",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Delete Empty Old Gemini Candidate Collection": {
+            "main": [
+              [
+                {
+                  "node": "Read Qdrant List After Leftover Cleanup",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Read Qdrant List After Leftover Cleanup": {
+            "main": [
+              [
+                {
+                  "node": "Verify Both Leftover Collections Removed",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "7dab7da0-1661-4c87-9606-7ddcae637d25",
+            "name": "Run Exact Empty Leftover Cleanup",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "1410e7b2-97ca-40a6-8a18-48cb8a973c56",
+            "name": "Delete Empty Old Real Indexer Candidate Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_real_indexer_20261108",
+              "options": {}
+            }
+          },
+          {
+            "id": "2b53ed55-a636-4dcd-b24b-7d5456f7cdae",
+            "name": "Delete Empty Old Gemini Candidate Collection",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "DELETE",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_gemini_20261108_1029",
+              "options": {}
+            }
+          },
+          {
+            "id": "46f4d90b-114f-42b1-8567-a95c42d402bc",
+            "name": "Read Qdrant List After Leftover Cleanup",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "10fa4798-9ca1-4f33-9fd5-d8bf61cb6777",
+            "name": "Verify Both Leftover Collections Removed",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "const names=($(\"Read Qdrant List After Leftover Cleanup\").first()?.json?.result?.collections??[]).map(x=>x.name).sort();const targets=[\"products_t491_t492_real_indexer_20261108\",\"products_t491_t492_gemini_20261108_1029\"];const remaining=targets.filter(n=>names.includes(n));return[{json:{collection_names:names,deleted_targets:targets,remaining,cleanup_verified:remaining.length===0,status:remaining.length===0?\"PASS\":\"FAIL\"}}];"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      }
+    },
+    {
+      "label": "old_target_audit",
+      "workflow": {
+        "id": "BQI7H6Cy4o9JVkWf",
+        "name": "CRM T-491/T-492 Existing Target Collection Audit — Read Only",
+        "active": false,
+        "isArchived": false,
+        "versionId": "f25c283a-26c2-4a91-a108-ef5aad9350f0",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 5,
+        "createdAt": "2026-11-08T10:26:44.458Z",
+        "updatedAt": "2026-11-08T10:26:44.458Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "GET-only read-back of the exact temporary collection name used by the Product Indexer-compatible candidate; determines whether it is empty, indexed or contains points before any cleanup/reuse.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Read Actual Indexer Candidate Collection State": {
+            "main": [
+              [
+                {
+                  "node": "List Qdrant Collections",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "List Qdrant Collections": {
+            "main": [
+              [
+                {
+                  "node": "Get Actual Indexer Candidate Collection Info",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Get Actual Indexer Candidate Collection Info": {
+            "main": [
+              [
+                {
+                  "node": "Scroll Actual Indexer Candidate Collection Sample",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Scroll Actual Indexer Candidate Collection Sample": {
+            "main": [
+              [
+                {
+                  "node": "Summarize Existing Candidate Collection State",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "94aefa4d-332e-4cbc-9fbc-18ffcaa61c6a",
+            "name": "Read Actual Indexer Candidate Collection State",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              0
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "e23f9fb5-0b61-4083-a1e2-131355f45e0f",
+            "name": "List Qdrant Collections",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              224,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections",
+              "options": {}
+            }
+          },
+          {
+            "id": "1b983441-02df-4f51-833c-2d8c83f30412",
+            "name": "Get Actual Indexer Candidate Collection Info",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "method": "GET",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_real_indexer_20261108",
+              "options": {}
+            }
+          },
+          {
+            "id": "c57392c5-5505-4bd6-a2a9-98e1acca37ba",
+            "name": "Scroll Actual Indexer Candidate Collection Sample",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+              672,
+              0
+            ],
+            "parameters": {
+              "method": "POST",
+              "url": "http://host.docker.internal:6333/collections/products_t491_t492_real_indexer_20261108/points/scroll",
+              "sendBody": true,
+              "specifyBody": "json",
+              "jsonBody": "={{ { limit: 5, with_payload: true, with_vector: false } }}",
+              "options": {}
+            }
+          },
+          {
+            "id": "d292c8f0-9194-4a6d-989f-82282dd1ed18",
+            "name": "Summarize Existing Candidate Collection State",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              896,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "const l=$(\"List Qdrant Collections\").first()?.json??{};const i=$(\"Get Actual Indexer Candidate Collection Info\").first()?.json??{};const s=$(\"Scroll Actual Indexer Candidate Collection Sample\").first()?.json??{};const pts=s.result?.points??[];return [{json:{collection_names:(l.result?.collections??[]).map(x=>x.name),target_collection:\"products_t491_t492_real_indexer_20261108\",info:{status:i.result?.status,points_count:i.result?.points_count,payload_schema:i.result?.payload_schema,vector_config:i.result?.config?.params?.vectors},sample_count:pts.length,sample:pts.map(p=>({id:p.id,tenant:p.payload?.Business_ID,source_id:p.payload?.Source_Record_ID,metadata_id:p.payload?.metadata?.Product_ID,grade:p.payload?.technical_attributes?.viscosity_grade})),read_only:true}}];"
+            }
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      }
+    },
+    {
+      "label": "groq_credential_smoke",
+      "workflow": {
+        "id": "lTrzpy8mTuNLvcxP",
+        "name": "TEMP - Groq Credential Smoke Test (inactive)",
+        "active": false,
+        "isArchived": false,
+        "versionId": "1a2be217-abe0-4a10-8a50-07967cd2b153",
+        "activeVersionId": null,
+        "triggerCount": 0,
+        "nodeCount": 18,
+        "createdAt": "2026-10-11T12:49:22.588Z",
+        "updatedAt": "2026-11-08T10:42:20.874Z",
+        "settings": {
+          "executionOrder": "v1",
+          "availableInMCP": true
+        },
+        "tags": [],
+        "parentFolderId": null,
+        "description": "Manual-only smoke test for the six named Groq API credentials using one synthetic OK prompt per credential. No customer data, database writes or outbound messages.",
+        "scopes": [
+          "execution:delete",
+          "execution:list",
+          "execution:read",
+          "execution:reveal",
+          "workflow:create",
+          "workflow:delete",
+          "workflow:disableRedaction",
+          "workflow:enableRedaction",
+          "workflow:execute",
+          "workflow:execute-chat",
+          "workflow:export",
+          "workflow:import",
+          "workflow:list",
+          "workflow:move",
+          "workflow:publish",
+          "workflow:read",
+          "workflow:share",
+          "workflow:unpublish",
+          "workflow:unshare",
+          "workflow:update"
+        ],
+        "canExecute": true,
+        "connections": {
+          "Start Credential Check": {
+            "main": [
+              [
+                {
+                  "node": "Prepare Smoke Prompt",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Prepare Smoke Prompt": {
+            "main": [
+              [
+                {
+                  "node": "Check Credential Customer State",
+                  "type": "main",
+                  "index": 0
+                },
+                {
+                  "node": "Check Credential CRM Questions",
+                  "type": "main",
+                  "index": 0
+                },
+                {
+                  "node": "Check Credential Product Evidence",
+                  "type": "main",
+                  "index": 0
+                },
+                {
+                  "node": "Check Credential Service Evidence",
+                  "type": "main",
+                  "index": 0
+                },
+                {
+                  "node": "Check Credential Response Strategy",
+                  "type": "main",
+                  "index": 0
+                },
+                {
+                  "node": "Check Credential Response Writer",
+                  "type": "main",
+                  "index": 0
+                },
+                {
+                  "node": "Check Spare grok n1",
+                  "type": "main",
+                  "index": 0
+                },
+                {
+                  "node": "Check Spare grok n2",
+                  "type": "main",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Credential Model Customer State": {
+            "ai_languageModel": [
+              [
+                {
+                  "node": "Check Credential Customer State",
+                  "type": "ai_languageModel",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Credential Model CRM Questions": {
+            "ai_languageModel": [
+              [
+                {
+                  "node": "Check Credential CRM Questions",
+                  "type": "ai_languageModel",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Credential Model Product Evidence": {
+            "ai_languageModel": [
+              [
+                {
+                  "node": "Check Credential Product Evidence",
+                  "type": "ai_languageModel",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Credential Model Service Evidence": {
+            "ai_languageModel": [
+              [
+                {
+                  "node": "Check Credential Service Evidence",
+                  "type": "ai_languageModel",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Credential Model Response Strategy": {
+            "ai_languageModel": [
+              [
+                {
+                  "node": "Check Credential Response Strategy",
+                  "type": "ai_languageModel",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Credential Model Response Writer": {
+            "ai_languageModel": [
+              [
+                {
+                  "node": "Check Credential Response Writer",
+                  "type": "ai_languageModel",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Credential Model grok n1": {
+            "ai_languageModel": [
+              [
+                {
+                  "node": "Check Spare grok n1",
+                  "type": "ai_languageModel",
+                  "index": 0
+                }
+              ]
+            ]
+          },
+          "Credential Model grok n2": {
+            "ai_languageModel": [
+              [
+                {
+                  "node": "Check Spare grok n2",
+                  "type": "ai_languageModel",
+                  "index": 0
+                }
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "2eb9f61c-3b4e-46d7-9931-4db5088218ca",
+            "name": "Start Credential Check",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+              0,
+              1104
+            ],
+            "parameters": {}
+          },
+          {
+            "id": "17899131-5166-470c-9325-d8d081c5dfe0",
+            "name": "Prepare Smoke Prompt",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              224,
+              1104
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "return [{json:{prompt:'Reply exactly OK and nothing else.'}}];"
+            }
+          },
+          {
+            "id": "d7d3d9f3-95e6-46df-afdc-e3c412191d2a",
+            "name": "Check Credential Customer State",
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+              448,
+              0
+            ],
+            "parameters": {
+              "promptType": "define",
+              "text": "={{ $json.prompt }}",
+              "messages": {
+                "messageValues": [
+                  {
+                    "type": "SystemMessagePromptTemplate",
+                    "message": "Credential smoke test only. Return exactly OK and nothing else."
+                  }
+                ]
+              }
+            },
+            "disabled": false,
+            "onError": "continueRegularOutput"
+          },
+          {
+            "id": "353a3dec-9eff-42e9-8800-ba1584194089",
+            "name": "Credential Model Customer State",
+            "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+            "typeVersion": 1,
+            "position": [
+              528,
+              224
+            ],
+            "parameters": {
+              "model": "openai/gpt-oss-20b",
+              "options": {
+                "temperature": 0,
+                "maxTokensToSample": 300
+              }
+            },
+            "credentials": {
+              "groqApi": {
+                "id": "Qy8fFd88yYh3RvKh",
+                "name": "Customer State"
+              }
+            }
+          },
+          {
+            "id": "a5c73e06-475e-491f-afcc-483ed30afd00",
+            "name": "Check Credential CRM Questions",
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+              448,
+              400
+            ],
+            "parameters": {
+              "promptType": "define",
+              "text": "={{ $json.prompt }}",
+              "messages": {
+                "messageValues": [
+                  {
+                    "type": "SystemMessagePromptTemplate",
+                    "message": "Credential smoke test only. Return exactly OK and nothing else."
+                  }
+                ]
+              }
+            },
+            "disabled": false,
+            "onError": "continueRegularOutput"
+          },
+          {
+            "id": "3b3ca51c-633e-4949-9d3c-61aebf1a3380",
+            "name": "Credential Model CRM Questions",
+            "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+            "typeVersion": 1,
+            "position": [
+              528,
+              624
+            ],
+            "parameters": {
+              "model": "openai/gpt-oss-120b",
+              "options": {
+                "temperature": 0,
+                "maxTokensToSample": 300
+              }
+            },
+            "credentials": {
+              "groqApi": {
+                "id": "2oEtLyy3nkKONwRP",
+                "name": "Groq - CRM Questions"
+              }
+            }
+          },
+          {
+            "id": "21fe8c11-a096-4415-930c-72cc1a9563c7",
+            "name": "Check Credential Product Evidence",
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+              448,
+              800
+            ],
+            "parameters": {
+              "promptType": "define",
+              "text": "={{ $json.prompt }}",
+              "messages": {
+                "messageValues": [
+                  {
+                    "type": "SystemMessagePromptTemplate",
+                    "message": "Credential smoke test only. Return exactly OK and nothing else."
+                  }
+                ]
+              }
+            },
+            "disabled": false,
+            "onError": "continueRegularOutput"
+          },
+          {
+            "id": "49cd60c2-7b93-4d2e-a44d-2a4038003f5a",
+            "name": "Credential Model Product Evidence",
+            "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+            "typeVersion": 1,
+            "position": [
+              528,
+              1024
+            ],
+            "parameters": {
+              "model": "openai/gpt-oss-120b",
+              "options": {
+                "temperature": 0,
+                "maxTokensToSample": 300
+              }
+            },
+            "credentials": {
+              "groqApi": {
+                "id": "GEp8kYdUYsFMYJ6V",
+                "name": "Groq - Product Evidence"
+              }
+            }
+          },
+          {
+            "id": "c4d149f3-8963-4879-875a-54c5c97b8cde",
+            "name": "Check Credential Service Evidence",
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+              448,
+              1200
+            ],
+            "parameters": {
+              "promptType": "define",
+              "text": "={{ $json.prompt }}",
+              "messages": {
+                "messageValues": [
+                  {
+                    "type": "SystemMessagePromptTemplate",
+                    "message": "Credential smoke test only. Return exactly OK and nothing else."
+                  }
+                ]
+              }
+            },
+            "disabled": false,
+            "onError": "continueRegularOutput"
+          },
+          {
+            "id": "840790ce-4b53-4561-9811-2f49334068da",
+            "name": "Credential Model Service Evidence",
+            "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+            "typeVersion": 1,
+            "position": [
+              528,
+              1424
+            ],
+            "parameters": {
+              "model": "openai/gpt-oss-20b",
+              "options": {
+                "temperature": 0,
+                "maxTokensToSample": 300
+              }
+            },
+            "credentials": {
+              "groqApi": {
+                "id": "MUUAQmIvNyWcKre5",
+                "name": "Groq - Service Evidence"
+              }
+            }
+          },
+          {
+            "id": "90147d77-8bce-49bb-abc4-4435c6819dc8",
+            "name": "Check Credential Response Strategy",
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+              448,
+              1600
+            ],
+            "parameters": {
+              "promptType": "define",
+              "text": "={{ $json.prompt }}",
+              "messages": {
+                "messageValues": [
+                  {
+                    "type": "SystemMessagePromptTemplate",
+                    "message": "Credential smoke test only. Return exactly OK and nothing else."
+                  }
+                ]
+              }
+            },
+            "disabled": false,
+            "onError": "continueRegularOutput"
+          },
+          {
+            "id": "c3120102-79f3-4b68-8a60-faa66eae423c",
+            "name": "Credential Model Response Strategy",
+            "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+            "typeVersion": 1,
+            "position": [
+              528,
+              1824
+            ],
+            "parameters": {
+              "model": "openai/gpt-oss-120b",
+              "options": {
+                "temperature": 0,
+                "maxTokensToSample": 300
+              }
+            },
+            "credentials": {
+              "groqApi": {
+                "id": "fXfjAkCLKehBaZWz",
+                "name": "Groq - Response Strategy"
+              }
+            }
+          },
+          {
+            "id": "e2217566-0bea-4015-9dd7-92aeb156eb54",
+            "name": "Check Credential Response Writer",
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+              448,
+              2112
+            ],
+            "parameters": {
+              "promptType": "define",
+              "text": "={{ $json.prompt }}",
+              "messages": {
+                "messageValues": [
+                  {
+                    "type": "SystemMessagePromptTemplate",
+                    "message": "Credential smoke test only. Return exactly OK and nothing else."
+                  }
+                ]
+              }
+            },
+            "disabled": false,
+            "onError": "continueRegularOutput"
+          },
+          {
+            "id": "11d8fc92-3af1-4c36-b1d5-ae1059eedcc7",
+            "name": "Credential Model Response Writer",
+            "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+            "typeVersion": 1,
+            "position": [
+              528,
+              2336
+            ],
+            "parameters": {
+              "model": "openai/gpt-oss-120b",
+              "options": {
+                "temperature": 0,
+                "maxTokensToSample": 300
+              }
+            },
+            "credentials": {
+              "groqApi": {
+                "id": "1duU5x85Res9oByY",
+                "name": "Groq - Response Writer"
+              }
+            }
+          },
+          {
+            "id": "a7f8f971-20f7-4c5b-a627-481ad5066cbe",
+            "name": "Credential Model grok n1",
+            "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+            "typeVersion": 1,
+            "position": [
+              1080,
+              800
+            ],
+            "parameters": {
+              "model": "openai/gpt-oss-120b",
+              "options": {
+                "temperature": 0,
+                "maxTokensToSample": 300
+              }
+            },
+            "credentials": {
+              "groqApi": {
+                "id": "QxZWu1CZDEPTZxMv",
+                "name": "grok n1"
+              }
+            }
+          },
+          {
+            "id": "2cf42383-18e3-4d8a-abac-1390277867cb",
+            "name": "Check Spare grok n1",
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+              1320,
+              800
+            ],
+            "parameters": {
+              "promptType": "define",
+              "text": "={{ $json.prompt }}",
+              "messages": {
+                "messageValues": [
+                  {
+                    "type": "SystemMessagePromptTemplate",
+                    "message": "Credential smoke test only. Return exactly OK and nothing else."
+                  }
+                ]
+              }
+            },
+            "onError": "continueRegularOutput"
+          },
+          {
+            "id": "f26ebac4-d36f-45e8-93bc-c22be59b33a2",
+            "name": "Credential Model grok n2",
+            "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+            "typeVersion": 1,
+            "position": [
+              1080,
+              1000
+            ],
+            "parameters": {
+              "model": "openai/gpt-oss-120b",
+              "options": {
+                "temperature": 0,
+                "maxTokensToSample": 300
+              }
+            },
+            "credentials": {
+              "groqApi": {
+                "id": "0lVbZT4TZw5wb1Av",
+                "name": "grok n2"
+              }
+            }
+          },
+          {
+            "id": "98f9e191-ba4c-40f7-8aaf-96317995fd52",
+            "name": "Check Spare grok n2",
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+              1320,
+              1000
+            ],
+            "parameters": {
+              "promptType": "define",
+              "text": "={{ $json.prompt }}",
+              "messages": {
+                "messageValues": [
+                  {
+                    "type": "SystemMessagePromptTemplate",
+                    "message": "Credential smoke test only. Return exactly OK and nothing else."
+                  }
+                ]
+              }
+            },
+            "onError": "continueRegularOutput"
+          }
+        ],
+        "nodeGroups": [],
+        "activeVersion": null,
+        "meta": {
+          "aiBuilderAssisted": true,
+          "builderVariant": "mcp"
+        }
+      }
+    }
+  ]
+}
