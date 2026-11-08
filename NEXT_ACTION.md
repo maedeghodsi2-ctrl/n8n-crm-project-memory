@@ -1,3 +1,34 @@
+## Immediate owner prerequisite — Phase 4 release gates (2026-11-08)
+
+Main: `pZ2ToSqNSi4F1yNW`, draft `43162bdd-5dd5-438f-ace7-4feb52c78d41`, 8 nodes, inactive/unpublished. Current Gemini credential is working.
+
+### Confirmed technical state
+- Main-path manual synthetic Upsert/Embed/Qdrant/read-back/Delete/absence test: executions 4518, 4521, 4522, 4523, 4524 — all PASS.
+- Normalizer/ingress contract 4511: 16/16 PASS_CANDIDATE; current webhook auth gap reproduced.
+- Isolated real Gemini Main-normalizer V1/V2/delete candidate 4514: 12/12 PASS_CANDIDATE; temporary collection cleaned.
+- Source audit 4529: Business_Profile 0 actual rows; Pilot_Business_Config 0 actual rows.
+- Main Webhook remains authentication=none. Only available Header Auth credential is SMS.ir; do not reuse.
+- Data Dictionary: name/category PUBLIC; brand tone/approved facts INTERNAL. No explicit Index_Allowed field exists; do not send real INTERNAL values to Gemini until owner approval or approved allowlist change.
+- Apps Script source is prepared in GitHub with LockService serialization and bounded transient retry, but is not installed in live Apps Script. No installable onEdit trigger is active.
+
+### Owner actions
+1. Create a new n8n Header Auth credential named `Phase4 Business Profile Webhook Auth`, header `X-Phase4-Webhook-Key`, using a fresh locally generated 32-byte random value. Follow `PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md`; do not share the secret in chat or GitHub.
+2. Paste the current `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs` into the canonical spreadsheet's Apps Script project and add Script Property `PHASE4_WEBHOOK_KEY` with that same secret. Do not run `phase4InstallEditTrigger()` yet.
+3. Make an explicit decision whether `Brand_Tone` and `Approved_Facts_JSON` (currently INTERNAL) are approved for external Gemini embedding, or authorize using only PUBLIC fields.
+4. Add genuine owner-approved Business_Profile row(s); current source has zero data rows.
+
+### Agent action after the owner completes steps 1–3
+- Discover and bind the new credential to the Main Webhook.
+- Verify no key/wrong key → rejected and correct key → accepted using an external test request, with no Qdrant write.
+- Only after auth passes, ask/confirm installable edit trigger readiness and test one synthetic sheet update/delete through Apps Script → authenticated webhook → Gemini → Qdrant.
+- Run initial load only after genuine approved data and field permissions exist. Then remove Manual Trigger/Google Sheets read path and retain authenticated Webhook-only runtime.
+- Keep Main inactive until explicit approval.
+
+Detailed evidence: `PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md`.
+Source and setup: `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs` and `PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md`.
+
+---
+
 ## Current authoritative next action — Phase 4 Business_Profile source authentication (2026-11-08)
 
 Main Phase 4 indexer:
