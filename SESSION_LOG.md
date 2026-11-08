@@ -4778,3 +4778,41 @@ Product Indexer review:
 - T-492 remains PARTIAL CANDIDATE / RELEASE FAIL: current Product Indexer/Main remain unmodified; the 20/20 result is only an isolated projection candidate.
 - Product Indexer remains active on unchanged version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; Main `bale_crm 2` remains inactive on unchanged version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`. All six diagnostic/candidate/cleanup workflows are inactive.
 - Next: map trusted Business_ID origin for Product Ingestion Webhook, then build an isolated copy of the real Product Indexer graph with tenant/exact-attribute projection. Do not alter the live collections, active Indexer or Main until candidate acceptance. T-499 remains the final release test.
+
+
+## Continuation session — T-491/T-492 actual Gemini/Qdrant candidate PASS_CANDIDATE; Groq organization restriction confirmed — 2026-11-08
+
+### T-491/T-492 actual Product Indexer-compatible candidate
+- Candidate workflow `CuCAeG5EzjEAeI50`, final version `39a47bab-8988-4e99-9c15-988f0eda24bc`, 23 nodes, manual-only/inactive.
+- Reproduced the active Product Indexer-compatible Gemini embedContent → Qdrant upsert path using the existing `Google Gemini(PaLM) Api account` credential. 20 previously audited Product rows plus one BIZ_B_TEST duplicate Product_ID=1001 generated 21 actual 3072-dim vectors.
+- First attempts 4479/4482/4483 exposed a fan-out defect: the Create Collection node received all 21 items and tried to create the same collection repeatedly. Setting `executeOnce=true` on that node corrected the issue.
+- Successful execution **4491**: Collection creation/indexes succeeded; all 21 embeddings succeeded; 21 point upserts and replay completed; point count stayed 21; payload schema included Business_ID keyword/is_tenant=true and exact-grade nested keyword.
+- Exact Qdrant filter matrix 5/5: A001 206 5W30 → 1001/1006; 5W40 → 1005; 10W40 → 1004; 0W20 → empty; B tenant duplicate ID=1001 → BIZ_B_TEST only.
+- Tenant A scroll 20 points; tenant B scroll 1. Scoped delete of A001/1001 left BIZ_B_TEST/1001 intact. Summary **10/10 PASS_CANDIDATE**.
+- Candidate deletes its temporary collection. Final list included only existing Phase 4 collections plus `products` and `services`.
+- Two leftover empty temp collections from the failed create-per-item attempts were audited in execution 4492 (both zero points, empty schema, zero scroll sample) and removed in execution 4493. They were exact temporary names; Phase 4 collections were untouched.
+- Post-test GET-only Qdrant audit **4502** confirms Qdrant 1.18.2, products=20, services=50, original payload schemas still empty/no Business_ID index.
+- Boundary: this test used manual trigger and fixed test-only trusted A001; it did not test authenticated Apps Script webhook ingress, the active Product Indexer graph or Main. It verifies real Gemini embedding and isolated Qdrant filters/write semantics, not query semantic recall.
+- Detailed evidence: `T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md`.
+
+### T-493 Groq credential health test
+- Inactive smoke workflow `lTrzpy8mTuNLvcxP` was extended to isolate all branches with continue-on-error.
+- Execution 4497: six role credentials failed with `Organization has been restricted. Please reach out to support if you believe this was in error.`
+- Execution 4498: spare `grok n1` and `grok n2` failed with the same message.
+- All eight tested credentials failed; GPT-OSS-20B and GPT-OSS-120B both represented. No DNS, connection timeout or 429 error observed.
+- Groq's model-permission documentation shows distinct codes for model blocks; this exact organization-restricted response must be reviewed via Groq Console/Support. Do not recommend VPN switching for this error. The underlying restriction reason is unknown; do not assume ToS/billing/geolocation.
+- Twelve spare credentials (`grok n3`–`grok n14`) remain untested. T-493 is not complete.
+- Report: `GROQ_CREDENTIAL_ORGANIZATION_RESTRICTION_SMOKE_TEST_2026-11-08.md`.
+
+### Workflow backups and live-state checks
+- Saved six inactive diagnostic workflows / 62 nodes to `workflow-backups/2026-11-08/t491-t492-gemini-qdrant-and-groq-smoke-candidates.json`.
+- Live Product Indexer read-back: still active, unchanged version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`.
+- Main `bale_crm 2`: still inactive, unchanged version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- No Google Sheet cell, existing Qdrant product/service point, CRM/customer state or real message route was modified.
+
+### Next
+1. Inspect/qualify live Apps Script auth and tenant source for Product Ingestion Webhook; archive copy has no Business_ID/auth header, but live Apps Script not inspected.
+2. Build isolated authenticated copy of real Product Indexer; then same tenant-aware Service path.
+3. Integrate deterministic exact spec extraction into isolated Main Product/Service Query Builder path.
+4. Have Groq organization restriction reviewed, then retest the spare credential pool.
+5. Final test remains T-499; no new logical numbers.
