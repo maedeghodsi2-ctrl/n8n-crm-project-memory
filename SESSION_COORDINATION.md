@@ -1,4 +1,11 @@
-> **CURRENT SESSION AUTHORITY — 2026-11-08:** Owner instructed: “finish Phase 1 completely.” Work only on Phase 1. Phase 2 and Phase 4 remain excluded. Do not follow historical ordering blocks below where they conflict with this owner override. Response Builder T-500 stays frozen. Latest Phase 1 checkpoint: [Spec 118](phase-specification/118_PHASE1_LLM_EXTRACTOR_STATE_MERGE_ACCEPTANCE_2026-11-08.md). Execution 4602 deterministic harness is 82/82 cases, 206/206 assertions PASS_CANDIDATE. Execution 4595 Persian LLM→validator→merge is 8/8 PASS. Execution 4600 is pending read-back (last observed running before n8n MCP outage); do not re-run until checked. Main bale_crm 2 remains unchanged/inactive; no real sends, Sheets writes, activation or publication.
+> **CURRENT SESSION AUTHORITY — 2026-11-08:** Owner instructed to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded; Response Builder T-500 remains frozen. The finite register [Spec 119](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md) is authoritative: **45 total, 33 PASS_CANDIDATE, 9 BLOCKED, 3 NOT RUN**. The 33 synthetic/static green candidates are frozen; no repeat runs unless a dependency changes.
+>
+> - Harness execution 4645: 83/83 cases and 211/211 assertions PASS_CANDIDATE; includes D04 payload-hash conflict fail-closed behavior.
+> - Persian extractor: 4605 P01–P10 10/10; 4614 current-helper P09/P10 2/2. Its shared helper is rebased to harness version 108bb9f3-57ee-41e7-82b7-982072cd0fac; Persian workflow version d554908f-a1a5-4eec-ac06-2075b8f77365.
+> - T-427 execution 3446 reused for C03 (10/10, 31/31); T-411 identity contract 21/21, 42/42 synthetic.
+> - Main `bale_crm 2` remains unchanged/inactive/unpublished at version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; harness and Persian candidates remain inactive/unpublished. No live send/receive or operational persistence writes.
+>
+> Do not run additional tests until the approved identity source, duplicate-column/consent semantics, canonical event-store contract or transaction-capable application store becomes available. The 9 blocked and 3 not-run cases are finite and dependency-gated; no exploratory expansion is permitted.
 
 ---
 
