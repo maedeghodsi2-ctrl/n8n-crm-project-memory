@@ -140,6 +140,14 @@ This table is deliberately not a sender queue. Real sending remains outside the 
 
 An operational append-only event log for claim, heartbeat, retry, reclaim, completion, dead-letter and manual reconciliation. It must contain IDs, timestamps, status transitions and safe error codes, not raw customer messages or secrets.
 
+## 3A. Customer-state and event persistence boundary
+
+The conversation coordinator tables above do not, by themselves, complete Phase 1 CRM persistence. They manage inbound queueing, conversation sequence watermarks, batch leases and response results. The Phase 1 extractor/merge path also needs a separate canonical customer-state projection with `state_version` and an append-only customer-state event/delta journal.
+
+Do not interpret `conversation_state.row_version` or `lease_generation` as the customer CRM `State_Version`. Distinct logical records and one atomic customer-state commit/replay operation are required. The identity scope, canonical Customer_ID binding, duplicate-column write map, BD/BE semantics and event append contract remain unresolved, so final DDL must not be generated from coordinator tables alone.
+
+See the companion design checkpoint [PHASE1_POSTGRES_PERSISTENCE_BOUNDARY_ALIGNMENT_2026-11-08.md](PHASE1_POSTGRES_PERSISTENCE_BOUNDARY_ALIGNMENT_2026-11-08.md) for the four-layer boundary, payload-hash replay rules, customer-state commit contract and remaining approval gates. This is a design note only; no DDL has been applied.
+
 ## 4. Required indexes
 
 - inbound_messages (conversation_id, event_status, received_sequence).
