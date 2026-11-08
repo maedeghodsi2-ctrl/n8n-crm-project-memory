@@ -61,3 +61,17 @@ Use only:
 - Live `Product Indexer` remains active/unchanged; Main `bale_crm 2` remains inactive/unchanged. All new candidates remain inactive.
 
 Next: qualify live Apps Script → Product Ingestion Webhook authentication/tenant source, build authenticated isolated Product and Service Indexer candidates, regress Main exact-spec query path, and resolve Groq organization restriction. Final test remains T-499.
+
+
+## Latest 2026-11-08 Service candidate checkpoint
+
+- Product candidate Execution 4491: 10/10 PASS_CANDIDATE with 21 real Gemini embeddings, exact filters, upsert replay and scoped delete.
+- Service audit Execution 4503: 50 rows; explicit Specification is heterogeneous (5W30/10W40/Ah/brake position/standard/blank).
+- Service candidate Execution 4504: 10/10 PASS_CANDIDATE with 51 real Gemini embeddings, tenant + metadata.Specification indexes, exact filters, idempotent upsert replay and scoped delete.
+- Post-run Qdrant audit 4505 confirms original products=20/services=50 and no production tenant indexes. Phase 4 collections were not changed.
+- Groq smoke 4497/4498: all 8 tested keys (six role + grok n1/n2) returned Organization has been restricted; remaining n3-n14 untested.
+- T-491 remains PARTIAL / RELEASE OPEN; T-492 remains PARTIAL CANDIDATE / RELEASE FAIL; T-493 fails for the eight tested credentials / pool coverage partial.
+- Service workflow backup: `workflow-backups/2026-11-08/t491-t492-service-gemini-qdrant-candidate.json` (2 workflows / 27 nodes).
+- Full report: `T492_SERVICE_INDEXER_GEMINI_QDRANT_CANDIDATE_2026-11-08.md`.
+
+Next: qualify Apps Script auth/tenant mapping, build authenticated isolated Indexer integrations, fix Main exact-spec query path, review Groq restriction, continue through T-499.
