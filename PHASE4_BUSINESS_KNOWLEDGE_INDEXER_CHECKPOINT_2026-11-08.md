@@ -1,0 +1,124 @@
+# Phase 4 Business Knowledge Indexer — Checkpoint 2026-11-08
+
+## Executive status
+
+**Architecture implemented in an inactive n8n draft; real indexing remains blocked.**
+
+The Phase 4 indexer follows the owner's Product Indexer pattern without changing Product Indexer:
+1. One-time initial load: Manual Trigger → native Google Sheets read of `Business_Profile` → strict normalization/allowlist → Embedding → Qdrant PUT upsert.
+2. Ongoing updates: POST Webhook → the same normalizer → route `upsert` or `delete`; upsert re-embeds and PUTs the stable point ID, delete removes only the exact point ID for the supplied `Business_ID`.
+3. After the first successful real initial load, the intended next release step is to remove the Manual Trigger + Google Sheets read nodes and keep only the Webhook update path, as the owner described.
+
+The workflow is **inactive/unpublished**. The Webhook endpoint is configured but not activated or connected to a verified Google Sheets on-edit Apps Script. Its current authentication is `none`; before activation it must be protected with an authenticated header/HMAC contract and the corresponding source-side secret. The path string is not an authentication control.
+
+## Live n8n artifacts
+
+### Main indexer
+
+- Name: `Phase 4 — Business Knowledge Indexer (Initial Load + Live Webhook)`
+- Workflow ID: `pZ2ToSqNSi4F1yNW`
+- URL: https://desktop-60tp8ff.tail10f800.ts.net/workflow/pZ2ToSqNSi4F1yNW
+- Latest versionId: `3ef3291d-e604-45a4-b1f6-7809f71a53f4`
+- updatedAt: `2026-11-08T10:36:28.657Z`
+- active: `false`
+- Initial load source: Google Spreadsheet `1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY`, tab `Business_Profile`.
+- Live Webhook path: `/webhook/phase4-business-profile-sync-9c3bdb77-472d-4c9f-94d0-3a8aeab1e0d1`
+- HTTP method: POST.
+- Webhook auth: none (not safe to publish until replaced with authenticated header/HMAC).
+- Gemini HTTP node currently uses existing credential `Google Gemini(PaLM) Api account 2`; its Google project API is disabled (see blockers below).
+- Qdrant target: `phase4_business_knowledge`, never `products` or `services`.
+
+### Strict content projection
+
+The normalizer permits only these four fields from `Business_Profile`:
+- `Public_Business_Name`
+- `Business_Category`
+- `Brand_Tone`
+- `Approved_Facts_JSON`
+
+It rejects non-`Business_Profile` webhook events, requires `Business_ID`, rejects unsupported operations and refuses an upsert if all permitted content fields are empty. Customer, purchase, service-history, event, contact-endpoint and contact-permission data are excluded.
+
+Point identity is deterministic per business; content changes alter the content hash/source version but retain the same point ID so Qdrant PUT replaces the point rather than creating a duplicate. Delete events route to an exact-point-ID Qdrant DELETE. The ID function is a deterministic UUID-style hash; it is not claimed to be a standards-compliant UUIDv5 implementation.
+
+## Source readiness and metadata
+
+Evidence: executions 4473 and 4475, read-only.
+- `Business_Profile`: 29 headers, **0 data rows**.
+- `Pilot_Business_Config`: 20 headers, **0 data rows**.
+- The spreadsheet has 29 tabs overall. This does not make all tabs indexable.
+- Data Dictionary: 276 rows. Schema Crosswalk: 148 rows.
+- Crosswalk permissions: 110 rows OPEN and 38 MAPPED, but **all 148 currently have Read_Allowed=false and Write_Allowed=false**. No source mapping is thereby authorized for indexing.
+- The metadata workbook import itself succeeded previously (148 Crosswalk + 276 Dictionary rows). The Import Form's verifier was patched to ignore the technical `row_number` property; the destructive form was not rerun.
+
+No real business knowledge content currently exists in the dedicated `Business_Profile` source tab. No actual point can be indexed until the owner provides genuine approved profile content in the canonical sheet. Do not invent business facts or use Customer/Purchase records as a substitute.
+
+## Qdrant collection
+
+- Collection: `phase4_business_knowledge`
+- Setup workflow: `RWyKCcUJUofeIzDM` (inactive)
+- Read-only verification workflow: `vlrh33QdJFwAWatZ` (inactive)
+- Executions 4488, 4489 and 4499 confirm:
+  - status green / healthy;
+  - vector size 3072;
+  - distance Cosine;
+  - on-disk payload enabled;
+  - keyword payload indexes `metadata.Business_ID` and `metadata.Document_ID`;
+  - **points_count=0** and indexed_vectors_count=0.
+- The final empty-state check is execution 4499, PASS.
+
+The collection is separate from `products`, `services`, `phase4_indexer_test` and `phase4_indexer_test_autocreate`.
+
+## Execution evidence
+
+All times below are the n8n event times returned by the execution API.
+
+| Execution | Result | What it proves / does not prove |
+|---|---|---|
+| 4470 | PASS | Google Sheets synthetic V1 read → Qdrant synthetic-vector PUT → same Sheet row V1→V2 → same point ID overwritten; read-back saw one V2 point, 3072 dimensions, no stale V1. **Synthetic vectors only; not real embedding-provider proof.** |
+| 4476 | PASS | Two synthetic business tenants inserted; exact Business_ID filter returned only Tenant A; both test points were deleted by exact IDs and read-back returned zero. |
+| 4485 | PASS | Initial-load path read the real Business_Profile tab; it returned zero data rows, so no embedding or Qdrant write occurred. |
+| 4486 | PASS negative test | Webhook event naming `Customers` was rejected by the strict source-tab gate. |
+| 4487 | BLOCKED | Synthetic Business_Profile upsert normalized correctly with four allowlisted fields and stable point ID; Gemini returned 403 because the API was disabled; Qdrant PUT did not run. |
+| 4494 | PASS scoped | Delete event normalized and routed to exact-ID Qdrant DELETE; request completed for a non-existent synthetic test business ID. It proves route/API success, not deletion of a pre-existing business point. |
+| 4496 | BLOCKED | Synthetic V2 upsert kept the same point ID and changed the content hash; Gemini again returned 403 before Qdrant PUT. |
+| 4500 | PASS cleanup | Deleted exact synthetic `PH4-INDEX-TEST-001` point from `phase4_indexer_test_autocreate`; scroll read-back confirmed zero points for that Document_ID. |
+| 4501 | PASS cleanup | Restored the synthetic fixture row in `Phase4_Indexer_Test_Fixtures` to V1 using exact Document_ID matching; read-back confirmed exactly one V1 row. |
+
+Related Qdrant V1/V2 test workflow: `eYnuEprLAZLXJ9NN` (inactive). Tenant isolation workflow: `vgpNkmmSKozoZb80` (inactive). Fixture setup: `kVQ7zdXcJq3Vq15P` (inactive). Fixture restore: `WGspgcjtG0RVxeXA` (inactive). Exact V2 test-point cleanup: `DfUpfzkGQSW7RCgf` (inactive).
+
+## Embedding provider blockers
+
+No real provider is currently verified usable from the n8n runtime:
+- Gemini credential 1: previously returned `User location is not supported for the API use`.
+- Gemini credential 2: execution 4478 returned `SERVICE_DISABLED`; Google project `118658555246` has not enabled `generativelanguage.googleapis.com`.
+- OpenAI `text-embedding-3-large`: execution 4465 returned `credit_balance_exhausted`.
+- Groq embeddings probe: execution 4467 returned HTTP 403 network access denied.
+- Local Ollama: execution 4468 could not reach `host.docker.internal:11434`.
+- n8n Gateway credits: unavailable.
+
+Gemini API activation URL for the existing second credential's project:
+https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=118658555246
+
+Enabling the Gemini API is only a prerequisite to re-test; it does not establish that the first Gemini credential's location restriction is resolved. Do not claim real embeddings, semantic quality or a successful real Business_Profile index until a real provider response with a validated 3072-dimensional vector and Qdrant read-back is obtained.
+
+## Safety and scope
+
+- Main Phase 4 indexer remains inactive/unpublished.
+- No real customer rows, purchase rows, contact permissions, service history or endpoints were sent to Qdrant.
+- No SMS.ir messages or other outbound messages were sent.
+- No Phase 1, Product Indexer, Product sheet, `products` or `services` workflow/collection was modified.
+- The temporary V1/V2 point has been removed; the fixture sheet has been restored to V1.
+- The `phase4_business_knowledge` collection remains empty.
+
+## Remaining work — single next action
+
+**Owner prerequisite:** enable the Gemini API (`generativelanguage.googleapis.com`) for Google Cloud project `118658555246`, then report that it is enabled. Next agent action: rerun the tiny synthetic embedding probe with credential `Google Gemini(PaLM) Api account 2`; do not run the initial load until the provider probe passes.
+
+After provider success:
+1. Obtain genuine owner-approved Business_Profile row(s) in the canonical sheet; current source count is zero.
+2. Run the one-time initial load, verify each point by exact Document_ID and Business_ID, and verify vector dimension/source version.
+3. Connect the spreadsheet edit trigger to the Webhook using authenticated source-side requests; test row update and delete.
+4. Once initial load is accepted, remove the Manual Trigger and Google Sheets read nodes; retain the authenticated Webhook-only runtime path.
+5. Run a final read-only audit; keep workflow inactive until explicit release approval.
+
+No new global T-number has been allocated here because the repository's existing T-491/T-492/T-499 sequence is a separate ongoing acceptance track; the Phase 4 executions above are recorded by their exact n8n execution IDs.
