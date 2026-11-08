@@ -105,3 +105,15 @@ The canonical Apps Script source now wraps its installable edit handler in a scr
 - Repeated upsert/delete delivery remains safe at the Qdrant point layer because the point ID is deterministic per Business_ID and PUT/DELETE target that exact ID.
 
 This is a repository source update only. It has **not** been pasted into the live Apps Script editor or installed in the spreadsheet project. The installable trigger is still not verified/installed. The n8n Header Auth credential is still missing; do not run `phase4InstallEditTrigger()` yet.
+
+
+## Latest project evidence — 2026-11-08 (authoritative continuation)
+
+- Main Webhook manual synthetic Upsert 4518 → Qdrant read-back 4521 → Main Webhook manual synthetic Delete 4522 → read-back 4523 → final verifier 4524 all passed.
+- These executions inject synthetic input at the n8n trigger node. They do not prove an external HTTP request passed Header Auth or that Apps Script is installed.
+- Source audit 4529 confirms zero actual Business_Profile and zero Pilot_Business_Config data rows. The updated audit removes fully empty placeholders before counting.
+- Data Dictionary classifies Public_Business_Name and Business_Category as PUBLIC; Brand_Tone and Approved_Facts_JSON as INTERNAL. There is currently no explicit Index_Allowed field. Obtain owner approval for sending the INTERNAL fields to Gemini or narrow the actual indexing allowlist before using real values.
+- The current Main workflow still has Webhook authentication=none. The only available Header Auth credential belongs to SMS.ir and must not be reused.
+- Apps Script repository source has been hardened with LockService serialization and bounded retries, but it is not yet copied into the live Apps Script editor. The installable edit trigger is not installed.
+- Source has no durable outbox. If all three delivery attempts fail, the handler throws; the affected relevant cell must be retriggered or explicitly re-synced. A future durable outbox/reconciliation mechanism can be considered before scaling high-frequency update volume.
+- The real initial load must remain blocked until real owner-approved Business_Profile rows and the INTERNAL-field permission decision exist.
