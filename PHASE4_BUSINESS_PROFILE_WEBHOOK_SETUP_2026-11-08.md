@@ -1,0 +1,91 @@
+# Phase 4 — Business_Profile live sync setup
+
+Status: implementation prepared; do not activate the main indexer yet.
+
+## What has already been proven
+
+- Main indexer synthetic webhook Upsert: n8n execution 4518 succeeded.
+- Its real Gemini embedding response was 3072 dimensions.
+- Qdrant read-back execution 4521 found exactly one point with the expected Business_ID / Document_ID, 3072 finite vector, correct metadata indexes and only the four allowlisted fields.
+- Main webhook Delete execution 4522 completed.
+- Qdrant read-back execution 4523 confirmed no matching point and points_count=0.
+- Final original read-only collection verifier execution 4524 passed; the collection is healthy, has the expected 3072/Cosine schema and both keyword indexes, and is empty.
+- The separate isolated V1/V2/delete candidate execution 4514 passed 12/12 assertions with real Gemini embeddings and cleaned its temporary collection.
+- Main workflow is still inactive. The production webhook currently has authentication set to none, so it must not be activated.
+
+## Required owner setup — one-time
+
+The n8n connector available to the agent can list and assign existing credentials, but cannot create a new credential. The only existing Header Auth credential belongs to SMS.ir and must not be reused.
+
+### 1. Create a separate random secret on Windows PowerShell
+
+Run locally:
+
+```powershell
+$bytes = New-Object byte[] 32
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$secret = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
+$secret
+```
+
+Copy the generated value locally. Do not paste it into this chat, GitHub, or the Apps Script source.
+
+### 2. Create the n8n Header Auth credential
+
+In n8n, open **Credentials → Create New → Header Auth** and create:
+
+- Credential name: `Phase4 Business Profile Webhook Auth`
+- Header Name: `X-Phase4-Webhook-Key`
+- Header Value: the locally generated secret.
+
+Save it in the Eren work project. Do not reuse `sms.ir api sandbox`.
+
+Once created, tell the agent only that the credential has been created; do not share the secret. The agent can discover its credential ID, bind it to the Phase 4 Webhook node, and keep the main workflow inactive while preparing an isolated authentication check.
+
+### 3. Add the Apps Script source to the canonical spreadsheet
+
+Open the canonical spreadsheet:
+
+https://docs.google.com/spreadsheets/d/1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY/edit
+
+Choose **Extensions → Apps Script**. Add the contents of [PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs](PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs) to the project and save.
+
+In **Project Settings → Script Properties**, add:
+
+- Property: `PHASE4_WEBHOOK_KEY`
+- Value: the same secret saved in the n8n Header Auth credential.
+
+Do not put the secret in the source code.
+
+**Do not run `phase4InstallEditTrigger()` yet.** First, the agent must bind the credential to the n8n Webhook and verify the authentication boundary. The workflow is currently inactive, so the production Webhook URL is not yet listening.
+
+After the agent confirms the n8n side is ready, run `phase4InstallEditTrigger()` once in Apps Script and authorize the requested Spreadsheet / external request permissions. It creates one installable edit trigger for this spreadsheet.
+
+## Sync behavior
+
+The script sends only:
+- `Business_ID`
+- `Public_Business_Name`
+- `Business_Category`
+- `Brand_Tone`
+- `Approved_Facts_JSON`
+
+A relevant edit creates an `upsert` event. If all four approved content fields are cleared while Business_ID remains, the script sends an exact `delete` event. Editing a single Business_ID cell sends a delete for the old ID followed by an upsert (or delete) for the current row. Business_ID must remain unique.
+
+The script ignores edits to other columns, so customer phone numbers, contact details, purchase history, permissions and other non-allowlisted data are never sent to this indexer.
+
+**Do not physically delete a Business_Profile row** if its point must be removed from Qdrant. First clear the four approved content fields while retaining Business_ID; that produces the explicit delete event. Then the row may be archived or removed under the business's retention rules.
+
+The trigger is an installable edit trigger. Google Apps Script installable triggers can call authorized services such as URL Fetch; simple triggers have stricter authorization limits. Script/API edits to the spreadsheet do not fire edit triggers, so changes made programmatically must use a separate explicit sync call. See Google's documentation:
+- https://developers.google.com/apps-script/guides/triggers/installable
+- https://developers.google.com/apps-script/reference/url-fetch/url-fetch-app
+
+## Release gates still open
+
+1. Header Auth credential created by owner, bound to the n8n Webhook, and rejected/accepted requests verified.
+2. Apps Script source saved, Script Property set, and installable trigger created after the agent confirms the n8n side is ready.
+3. One synthetic edit in Business_Profile passes through Apps Script → authenticated Webhook → Gemini → Qdrant, is read back, then is removed and absence is verified.
+4. Owner-approved real Business_Profile rows exist. Only then run the one-time initial load.
+5. After the initial load is accepted, remove the Manual Trigger and Google Sheets initial-read path; retain the authenticated Webhook-only live path.
+6. Keep all production messaging workflows inactive; this indexer does not send SMS.
