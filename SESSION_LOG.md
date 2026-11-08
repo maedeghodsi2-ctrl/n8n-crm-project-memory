@@ -1,3 +1,19 @@
+## Session continuation — multi-channel direction and first Bale POC plan (2026-11-08)
+
+- Owner decision: use the legacy Bale bot/account as the first test target; longer-term channels may include Telegram, SMS and Instagram.
+- Defined channel-neutral architecture: separate provider ingress and sender adapters around one CRM/customer-state/answer/Guard core. All channels normalize to `crm-ingress/1.0`, preserving Business_ID (server-resolved), Channel, Channel_Account_ID, provider update/message IDs, Conversation_ID, Platform_User_ID, event time, message type, attachments, idempotency key and trusted payload hash.
+- Defined customer identity scope `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID`; cross-channel linking only through verified/approved identity linking, never username or bare ID matching.
+- Defined one shared outbound command and separate provider acceptance/delivery/read lifecycle. Inbox idempotency and customer-state version commit remain in PostgreSQL; channel-specific payload handling does not leak into answer agents.
+- First Bale POC is staged and inactive: rotate/regenerate the token currently hard-coded in old `bale_crm` before reuse; inspect one redacted real provider update; preserve update/message/chat/sender IDs; map Business_ID by trusted account config; then prove normalization/replay against approved isolated target. Old graph is not reactivated or copied as-is.
+- Telegram is a natural second adapter after Bale; official Bot API documents `getUpdates` and webhook as mutually exclusive modes. SMS provider selection is deferred. Instagram messaging is feasible but requires an Instagram Professional Business/Creator account, Meta app, messaging permission/token and the applicable app/test/review path; DM initiation and group support have provider constraints.
+- Architecture document created: `PHASE1_MULTI_CHANNEL_INGRESS_ARCHITECTURE_2026-11-08.md`.
+- Updated `CURRENT_STATE.md`, `NEXT_ACTION.md`, and `SESSION_COORDINATION.md`. No n8n workflow, credential, Docker service, database schema/row, Sheet, Qdrant point or provider bot was changed or called. Main `bale_crm 2` and old `bale_crm` remain inactive/unchanged.
+
+### Next action
+Prepare a separate inactive Bale adapter only after the bot token is rotated and secure storage method is selected. First target is a single known test chat and one redacted update; do not enable production polling/webhook or send to real customers. Then add Telegram, SMS and Instagram adapters one at a time against the same canonical envelope.
+
+---
+
 ## Session continuation — legacy Bale CRM workflow forensic read-only review (2026-11-08)
 
 - Owner correctly noted that the old `bale_crm` workflow may contain legacy ingress details. Inspected the saved workflow `AmF6qbmcUcx46BqE` read-only; it is inactive/unpublished, 4 nodes, version `c9525f67-1a07-4c0e-9a7a-ab700a7c1aea`. Its only saved version is dated 2026-06-01; execution search returned zero records.
