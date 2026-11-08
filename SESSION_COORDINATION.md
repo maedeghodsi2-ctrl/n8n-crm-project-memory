@@ -1,3 +1,7 @@
+> **CURRENT SESSION AUTHORITY — 2026-11-08:** Owner instructed: “finish Phase 1 completely.” Work only on Phase 1. Phase 2 and Phase 4 remain excluded. Do not follow historical ordering blocks below where they conflict with this owner override. Response Builder T-500 stays frozen. Latest Phase 1 checkpoint: [Spec 118](phase-specification/118_PHASE1_LLM_EXTRACTOR_STATE_MERGE_ACCEPTANCE_2026-11-08.md). Execution 4602 deterministic harness is 82/82 cases, 206/206 assertions PASS_CANDIDATE. Execution 4595 Persian LLM→validator→merge is 8/8 PASS. Execution 4600 is pending read-back (last observed running before n8n MCP outage); do not re-run until checked. Main bale_crm 2 remains unchanged/inactive; no real sends, Sheets writes, activation or publication.
+
+---
+
 ## Current owner-confirmed priorities — 2026-10-29
 
 - Before continuing, read [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md). It is the current authority for scope/ordering and supersedes historical NEXT_ACTION notes when they conflict.
