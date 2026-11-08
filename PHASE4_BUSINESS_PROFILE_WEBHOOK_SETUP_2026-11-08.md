@@ -1,3 +1,5 @@
+> **Owner decision update (2026-11-08):** Header Auth setup is deliberately deferred during development at the owner's request. Do not create the key or run the installable trigger based on this guide now. Revisit this setup only for final productization. The unauthenticated Main Webhook is a temporary development limitation and must not be used for live business/customer data or public production release.
+
 
 
 ## Additional source/permission gate — Schema_Crosswalk execution 4530 (2026-11-08)
