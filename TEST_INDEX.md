@@ -2,6 +2,14 @@
 
 The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded. Response Builder T-500 remains frozen. The fixed acceptance scope is [Spec 119 — Finite Test Closure Register](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md); do not add tests or rerun a green suite without a dependency change.
 
+### Infrastructure milestone — PostgreSQL runtime verified (2026-11-08)
+
+- Docker PostgreSQL service `crm-postgres` (PostgreSQL 17.11) is healthy and reachable from n8n on the shared Docker network; persistent named volume `automation_project_crm_postgres_data`.
+- n8n credential `CRM PostgreSQL - Local` ID `38xkogcNOEmMgzxQ` passed read-only connection workflow `aZzUXoe9lZBk77sQ`, execution 4664 SUCCESS.
+- This is connection-only evidence: no application schema/tables/rows, transaction functions, or D01/D06/D07 acceptance have been implemented/run. Initial `crm_app` is a bootstrap role; establish least-privilege app access after schema approval.
+- Owner declined relocation; keep the current Docker named volume. Full evidence: [PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md](PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md).
+
+**Current acceptance snapshot remains 33 PASS_CANDIDATE / 9 BLOCKED / 3 NOT RUN (45 total).** Database provisioning does not change any test result. Remaining blockers include trusted identity, physical writer/consent semantics, canonical event-store contract, least-privilege runtime schema and authorization for isolated synthetic writes.
 ### Frozen Phase 1 acceptance register — 45 scenarios
 
 **Current snapshot: 33 PASS_CANDIDATE / 9 BLOCKED / 3 NOT RUN (45 total).** The 33 synthetic/static candidates are frozen. No further run is justified until identity, physical write semantics, canonical event-store, or transaction-store prerequisites change.
