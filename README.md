@@ -1,3 +1,19 @@
+## Latest Phase 4 state — tenant-scoped Business Knowledge retrieval tested (2026-11-08)
+
+- Main indexer `pZ2ToSqNSi4F1yNW`: 11-node draft `86fce92a-8601-4d41-a770-99d6b72568cd`, inactive/unpublished; uses `RETRIEVAL_DOCUMENT` 3072 profile and content-hash dedupe.
+- Internal read-only retrieval module: `83sE08vRyxU28A8n`, 5 nodes, inactive, in Eren work; uses `RETRIEVAL_QUERY` 3072 and mandatory exact `metadata.Business_ID` Qdrant filter plus a post-result tenant equality guard.
+- Test harness: `N127GsCNriyXDYkJ`, 3 nodes, inactive.
+- A/B tenant isolation: A returned only A (4565/4566); B returned only B (4567/4568). Unknown tenant returned empty (4569/4570). Missing Business_ID rejected before embedding/search (4571/4572).
+- Synthetic A/B points inserted for retrieval and exact-deleted (4563/4564, 4573/4574); final read-only verifier 4575 PASS, points_count=0.
+- Retrieval module is not yet integrated with the 468-node lifecycle parent `4WbjLyw6AWo229Ym`; no parent changed.
+- Business_Profile/Pilot_Business_Config have zero actual rows; all 148 Crosswalk Read_Allowed/Write_Allowed flags false; INTERNAL fields lack external Gemini approval. No real indexing.
+- Owner defers Header Auth key to productization; do not request it now. Main indexer remains inactive; unauthenticated Webhook not approved for public/live data.
+- No customer data, messages, Phase 1, Product Indexer, Products or Services collections modified.
+
+Full evidence: [PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md](PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md).
+
+---
+
 ## Latest Phase 4 state — content-hash dedupe integrated and regression-tested (2026-11-08)
 
 - Main indexer `pZ2ToSqNSi4F1yNW`: 11-node draft `f77c808b-604c-4b41-afa4-f4873508e172`, inactive/unpublished.
