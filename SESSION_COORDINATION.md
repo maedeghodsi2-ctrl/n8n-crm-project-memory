@@ -1,3 +1,7 @@
+> **LATEST READ-ONLY DISCOVERY — 2026-11-08:** All 175 workflows were inventoried; only `aliagha` and `Product Indexer` are active. Neither calls `bale_crm 2`. `aliagha` is an image-processing workflow with Bale webhooks, not a verified CRM caller. Main `bale_crm 2` remains inactive, passthrough-triggered, hardcodes `A001`, and loads Customer_State by first-match `User_ID`. The only direct caller identified is an inactive synthetic fixture. No live CRM ingress/trusted identity is established. Full audit: [PHASE1_LIVE_INGRESS_DISCOVERY_AUDIT_2026-11-08.md](PHASE1_LIVE_INGRESS_DISCOVERY_AUDIT_2026-11-08.md).
+>
+> **Current coordination gate:** Owner must identify the intended Bale CRM caller or provide/approve the provider payload contract for a separate inactive ingress candidate. Do not change main, use `aliagha` as ingress, or proceed to identity-scoped DDL until this is resolved.
+
 > **CURRENT SESSION AUTHORITY — 2026-11-08:** Owner instructed to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded; Response Builder T-500 remains frozen. Spec 119 is authoritative: **45 total, 33 PASS_CANDIDATE, 9 BLOCKED, 3 NOT RUN**. Green synthetic/static candidates are frozen; no repeat runs without a dependency change.
 >
 > - Harness execution 4645: 83/83 cases and 211/211 assertions PASS_CANDIDATE, including D04 payload-hash conflict fail-closed behavior.
