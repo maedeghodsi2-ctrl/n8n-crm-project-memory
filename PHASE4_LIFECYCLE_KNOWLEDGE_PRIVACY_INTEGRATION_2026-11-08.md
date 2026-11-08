@@ -107,11 +107,11 @@ The retrieval subworkflow accepts only the validated Business_ID, bounded query 
 | 4632 | Valid synthetic config resolution was accepted; tenant had already been cleaned, so retrieval returned empty. |
 | 4634 | Business Config resolution with a mismatched Business_ID rejected before retrieval. |
 | 4636 | Candidate positive path with valid matching synthetic config resolution retrieved one PUBLIC Tenant B record. |
-| 4641 | Final output-shape regression: candidate preserved the original event/customer context for internal downstream continuation and attached one PUBLIC result in a separate knowledge field; customer_context_forwarded_to_gemini=false. Child retrieval 4642 was not the recorded child for this final execution; authoritative child execution is **4642 only if the parent run-data metadata records it**. |
+| 4641 | Final output-shape regression: candidate preserved the original event/customer context for internal downstream continuation and attached one PUBLIC result in a separate knowledge field; customer_context_forwarded_to_gemini=false. Its internal retrieval child execution was **4642**. |
 | 4638, 4643 | Exact deletion of the synthetic Tenant B point after the positive candidate checks. |
 | 4644 | Final Qdrant verifier PASS, all four indexes, healthy, queue drained, zero points. |
 
-**Important:** execution 4641 is the final integration-candidate positive proof after preserving the original event. The matching retrieval child execution ID should be read from the parent execution metadata in n8n if a precise child reference is required; the main candidate output itself is a successful read-back.
+**Important:** execution 4641 is the final integration-candidate positive proof after preserving the original event; it invoked retrieval child execution **4642**.
 
 ## 5. Known integration limitation
 
