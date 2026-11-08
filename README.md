@@ -1,3 +1,17 @@
+## Latest Phase 4 continuation — 2026-11-08
+
+- Main-path synthetic upsert/embedding/Qdrant/read-back/delete/empty-state passed: executions 4518, 4521, 4522, 4523, 4524. This is manual n8n trigger-input evidence, not external HTTP Header Auth proof.
+- Corrected source audit 4529 confirms Business_Profile=0 and Pilot_Business_Config=0 actual data rows (empty Sheets placeholders no longer count).
+- Data Dictionary: name/category PUBLIC; brand tone/approved facts INTERNAL; explicit Index_Allowed permission is absent. Do not send real INTERNAL fields to Gemini until owner approval or the index allowlist is narrowed.
+- Apps Script source now serializes concurrent edit triggers with LockService and retries transient webhook errors up to three attempts; source is not yet installed in live Apps Script.
+- Main Webhook still authentication=none. Owner must create the dedicated Phase4 Header Auth credential and Script Property; do not reuse SMS.ir credential and do not install the trigger yet.
+- [Latest authoritative Phase 4 checkpoint](PHASE4_BUSINESS_KNOWLEDGE_INDEXER_CHECKPOINT_2026-11-08.md)
+- [Webhook setup](PHASE4_BUSINESS_PROFILE_WEBHOOK_SETUP_2026-11-08.md)
+- [Apps Script source](PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs)
+- [Main and diagnostic workflow snapshots — 5 workflows / 42 nodes](workflow-backups/2026-11-08/phase4-main-source-auth-and-readiness-backup.json)
+
+---
+
 ## Current Phase 4 status — 2026-11-08
 
 - Main Business Knowledge Indexer `pZ2ToSqNSi4F1yNW` remains **inactive** and uses the Gemini Account 1 credential verified by live 3072-dim embeddings.
