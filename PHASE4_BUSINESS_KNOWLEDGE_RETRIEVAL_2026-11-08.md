@@ -118,3 +118,19 @@ Final manual harness state:
 - Its test input was restored to an unmapped synthetic Business_ID and should return an empty result after cleanup.
 
 No production data was indexed, no customer/purchase rows were read, no outbound messages were sent, and the lifecycle parent remains unchanged. This module is still not integrated with the 468-node parent. The source/data-permission and query-context privacy gates remain open.
+
+
+## PUBLIC-only and lifecycle privacy integration update — 2026-11-08
+
+- Main indexer version: 063f3ccc-36a0-4306-b666-ba14375d4b65, 11 nodes, inactive.
+- The embedding allowlist is now strictly PUBLIC: Public_Business_Name and Business_Category only. Brand_Tone and Approved_Facts_JSON are excluded by field name only; their values do not enter Gemini or Qdrant pageContent. Internal-only input fails before Gemini/Qdrant (4608 and 4618).
+- Retrieval version: 2264121f-b1ab-4a8c-9b01-da16015ee67c, 5 nodes, inactive. It requires exact Business_ID, exact Embedding_Profile and Privacy_Class=PUBLIC; the post-result guard repeats tenant/privacy/model/task/dimension/profile checks.
+- Primary Qdrant now has four keyword indexes (Business_ID, Document_ID, Embedding_Profile, Privacy_Class), green/3072/Cosine, drained update queue and points_count=0. Verifiers 4604, 4606 and final 4644 passed.
+- Lifecycle candidate 1FjYFBA7k0IZAZ0Y version 914cb384-7f1d-4711-927c-549e83557885, inactive, 6 nodes. It requires a valid event gate, verified source flags, and Business Config resolution whose Business_ID matches the event. Real path expects registry_config_resolved; TEST-only fixtures may use synthetic_inline_config_fallback.
+- Query text is constructed from normalized event_type only. Customer IDs/names, channels/destinations, items, transaction IDs, device models, interests and free text are excluded from the Gemini query. Retrieval only returns PUBLIC results. Final candidate output preserves the original event for internal lifecycle continuation and appends separate phase4_business_knowledge.
+- Final candidate positive execution 4641 passed with one PUBLIC result and customer_context_forwarded_to_gemini=false. Negative cases: invalid event gate 4629, mismatched Business Config Business_ID 4634. Earlier: unverified source 4615, unknown tenant empty 4616. Main INTERNAL-only normalizer negative 4618.
+- Synthetic Tenant B point exact-deleted (4643); final Qdrant empty verifier 4644 PASS.
+- Candidate remains standalone; 468-node parent 4WbjLyw6AWo229Ym is untouched. Do not claim full parent integration or inactive-to-inactive wrapper callability as passed; execution 4609 showed “Workflow is not active” when a separate inactive wrapper called the candidate. Candidate's own manual branch did pass.
+- Source permissions, genuine Business_Profile rows, production source identity/auth, and SMS.ir provider gates remain open. Owner defers Header Auth key to productization.
+- Detailed report: PHASE4_LIFECYCLE_KNOWLEDGE_PRIVACY_INTEGRATION_2026-11-08.md.
+
