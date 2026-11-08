@@ -1,3 +1,18 @@
+## Session continuation — Phase 1 finite test closure and D04 payload idempotency (2026-11-08)
+
+- Owner instruction: Phase 1 only; do not work on Phase 2 or Phase 4. Response Builder T-500 remains frozen.
+- Created the finite closure register `phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md`: exactly 45 scenarios across suites A–G, with pass/fail/blocked/not-run definitions, prerequisites, execution order and no-infinite-test policy.
+- Current closure snapshot: **33 PASS_CANDIDATE, 9 BLOCKED, 3 NOT RUN**. The 33 candidate results are frozen; do not rerun unless a declared dependency changes.
+- Persian integration execution 4600 ended ERROR on a Groq connection error at P09. P01–P08 already had complete success in 4595. Execution 4605 completed P01–P10 10/10 on the earlier helper; after correcting node-parameter replacement, 4614 reconfirmed P09/P10 2/2 on the corrected helper. Full fixture builder restored.
+- Deterministic harness was extended for registered D04: trusted provider SHA-256 payload fingerprint; same key/same payload returns duplicate_noop; same key/different payload or changed trusted identity becomes review_required, keeps original event and State_Version unchanged and writes one deduplicated conflict diagnostic. Execution 4645: **83/83 cases, 211/211 assertions PASS_CANDIDATE**.
+- Persian integration helper prefix rebased to the new deterministic helper and verified byte-for-byte through the helper boundary; current version `d554908f-a1a5-4eec-ac06-2075b8f77365`.
+- Reused T-427 execution 3446 for C03 (10/10, 31/31; synthetic read/map/shape, not Sheet read/write). Reused T-411 local identity contract evidence (21/21, 42/42; synthetic only).
+- Static safety read-back: main `bale_crm 2` unchanged at version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, 70 nodes, inactive/unpublished. Deterministic harness version `108bb9f3-57ee-41e7-82b7-982072cd0fac` inactive/unpublished; Persian integration inactive/unpublished; neither includes a Sheets/HTTP/sender node. No real send/receive, operational Sheet/CRM/Qdrant write, or main-workflow mutation.
+- Remaining dependencies: trusted Business_ID/Customer_ID/Channel_Account mapping source; duplicate-column precedence plus BD/BE consent semantics; canonical event store (CRM_Final is a legacy mixed event/snapshot); transaction-capable application store/credential (no ready Postgres/MySQL credential visible); narrow post-Guard integration; explicit approval for isolated synthetic persistence write/rollback.
+- Next action: do not add or rerun tests. Wait only for one named dependency to become available, then run only dependent registered IDs. Full details are in Spec 119; NEXT_ACTION and TEST_INDEX were synchronized.
+
+---
+
 ## Session continuation — T-450/T-451 reconciliation (2026-11-03)
 
 - Read GitHub current-state/next-action/test-index/architecture notes and n8n live main. Main `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, version `65ad1952-07cc-4bc5-8c46-d093f8be3237`, 70 nodes, inactive/unpublished, triggerCount 0. No main execution, edit, activation or publication.
