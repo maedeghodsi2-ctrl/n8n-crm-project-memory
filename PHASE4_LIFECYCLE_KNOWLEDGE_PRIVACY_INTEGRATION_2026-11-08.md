@@ -215,3 +215,118 @@ The node update that reduced the harness to one Manual Trigger succeeded (4 oper
 - the newly added branch code is saved, but waits for n8n connectivity to return for positive and blocked acceptance runs.
 
 No Workflow was published or activated, no parent nodes were changed, no Qdrant points were written, and no SMS was sent. The main 468-node parent remains unchanged.
+
+
+## 9. Superseding update — Candidate acceptance and direct main-parent integration (2026-11-08)
+
+This section supersedes the earlier statements in sections 5, 8.3, 8.4 and 8.5 that the main 468-node parent was unchanged and that the integration branches were still pending. Earlier diagnostic history remains valid as historical evidence; the current state is below.
+
+### 9.1 Candidate query validation defect fixed
+
+The first run of the new single-trigger Candidate harness (execution 4650) stopped before Retrieval because the event-type regex had an incorrectly escaped dot separator. The validator rejected the valid normalized identifier purchase.completed.
+
+The regex was corrected to:
+    /^[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z][A-Za-z0-9_-]*)*$/
+
+Node schema validation passed before the update. The code now accepts dot-separated stable identifiers while continuing to reject unsupported characters.
+
+### 9.2 Candidate acceptance results
+
+The Candidate remains an 8-node inactive draft (1FjYFBA7k0IZAZ0Y). Its synthetic fixture was restored to the eligible positive state after the two runs.
+
+| Execution | Scenario | Result | Evidence |
+|---|---|---|---|
+| 4650 | Initial positive fixture before regex fix | FAIL — expected harness discovery | Rejected purchase.completed before Retrieval. This exposed the regex defect; no external retrieval call occurred. |
+| 4651 | Positive eligible synthetic config after regex fix | PASS | Direct Retrieval child ran successfully; output attested PUBLIC_ONLY, expected 3072-dimensional Gemini embedding profile, and output guard preserved the original event. Current collection had no matching point, so result_count=0. |
+| 4641 → 4642 | Earlier positive Candidate run with synthetic PUBLIC Tenant B point | PASS | Retrieval child returned one tenant-matched PUBLIC result; Candidate attached the sanitized PUBLIC record, kept original event internally, and recorded customer_context_forwarded_to_gemini=false. |
+| 4653 | Blocked Business Config synthetic fixture | PASS | IF false branch bypassed Retrieval; output status=skipped, reason=business_config_blocked, retrieval_performed=false; original event was preserved. |
+
+The regex correction is saved in the Candidate. The synthetic fixture is restored to:
+status="synthetic_inline_config_fallback", source="synthetic_test_fixture", blocked=false.
+
+### 9.3 Direct integration applied to the main lifecycle parent
+
+The main parent was updated directly, avoiding the unsupported/unreliable parent → Candidate → Retrieval nested sub-workflow pattern.
+
+Current intended path:
+
+Resolve Business Config Version and Source
+→ Build Privacy-Safe Business Knowledge Query
+→ IF Business Config Eligible for PUBLIC Retrieval?
+
+- True: Execute Workflow — Retrieve PUBLIC Business Knowledge → Verify and Attach PUBLIC Knowledge to Lifecycle Context
+- False: Attach PUBLIC Knowledge Skipped Metadata
+
+Both branches join:
+Resolve Current Contact Permission (PII-Isolated)
+→ the existing Build Lifecycle Run Manifest and the remaining lifecycle flow.
+
+Five nodes were copied into the parent and wired directly. The existing Contact Permission node was moved on the canvas, but its function and its downstream connection remain. A new valid visual group was added:
+PUBLIC Business Knowledge Retrieval Gate
+with the five new nodes plus the common Contact Permission exit. The previous group became invalid after re-wiring because it had multiple external entries/exits and was removed by n8n; the replacement group was saved and read back successfully.
+
+Current main parent:
+- ID: 4WbjLyw6AWo229Ym
+- Node count: 473 (was 468 before integration)
+- Inactive; not published/activated
+- Direct Retrieval node targets the existing read-only child 83sE08vRyxU28A8n
+- No SMS sender or HTTP delivery path was connected by this change
+
+### 9.4 Main parent positive integration run
+
+Execution 4654 ran the existing Manual Test Trigger — Business Config Registry Positive on the inactive parent in manual mode.
+
+Result: PASS (49 nodes executed; final verifier Verify Config Registry Test Cleanup succeeded).
+
+Observed evidence:
+- Synthetic registry record resolved as registry_config_resolved, version registry-test-v1, blocked=false.
+- New Query Builder and IF branch ran.
+- The direct parent Retrieval node invoked the existing read-only Retrieval child successfully.
+- Retrieval returned privacy_scope="PUBLIC_ONLY", the expected query embedding profile gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1, and no matching documents for this specific TEST Business_ID (result_count=0). This is an empty retrieval result, not a retrieval execution failure.
+- The output carried audit customer_context_forwarded_to_gemini=false, retrieval_performed=true, and excluded-input-field count 11.
+- PII-isolated Contact Permission subworkflow returned synthetic_inline_fallback, verified=true.
+- The existing lifecycle plan continued. One synthetic queue action was inserted and read back; it was then deleted by exact Action_Candidate_ID and read back with zero leftovers.
+- The synthetic Business Config Registry row was deleted and its cleanup verifier passed.
+- Delivery remained not_sent; no SMS/provider send node was reached.
+
+This establishes the direct main-parent → Retrieval call and continuation into the existing lifecycle flow under the valid synthetic registry case.
+
+### 9.5 Main parent blocked-config branch diagnostic
+
+Execution 4657 exercised the same parent trigger with the synthetic registry fixture temporarily set to Enabled=false.
+
+The branch behavior itself was correct:
+- Resolver returned blocked_invalid_registry_config, blocked=true, error business_config_registry_disabled.
+- Query Builder returned retrieval_eligible=false, reason blocked_invalid_registry_config.
+- IF false branch executed Attach PUBLIC Knowledge Skipped Metadata.
+- Output set phase4_business_knowledge.status="skipped", reason blocked_invalid_registry_config, and audit retrieval_performed=false.
+- Contact Permission ran successfully after the Skip branch.
+- Final lifecycle output showed queue persistence not_applicable; no queue action was inserted.
+- The synthetic registry row delete succeeded and read-back returned no matching row.
+
+The overall execution status is ERROR, not PASS, because the legacy final node Verify Config Registry Test Cleanup is hard-coded for the positive scenario and asserts that the final config resolution must be registry_config_resolved. It therefore raised valid_registry_config_blocked after the intended negative branch had already completed. This is a test-harness expectation mismatch; it does not invalidate the observed skip-branch execution, but the full negative parent run has not yet earned a green end-to-end acceptance status.
+
+After the run, the registry fixture Code node was restored to Enabled=true and the update validated and saved. Cleanup was confirmed by the successful empty read-back. No fixture row remains.
+
+### 9.6 Current acceptance ledger and remaining work
+
+| Area | Status |
+|---|---|
+| Candidate positive query/retrieval/guard | PASS |
+| Candidate blocked-config skip | PASS |
+| Candidate prior positive result containing one PUBLIC document | PASS (execution 4641 → 4642) |
+| Main parent direct positive retrieval integration | PASS (execution 4654; empty result for test tenant) |
+| Main parent blocked-config branch behavior | Proven by execution 4657, but not full PASS because positive-only cleanup verifier failed |
+| Main parent blocked-config full green regression | 1 remaining acceptance test, requiring a negative-aware final verifier or isolated negative-specific verifier |
+
+No extra Qdrant points were inserted during these latest parent runs. The positive parent test's one queue row and registry fixture were deleted and read back. The blocked parent test's registry row was deleted and read back. No SMS was sent. Candidate and parent remain inactive/unpublished.
+
+### 9.7 Current scope and preserved limitations
+
+- Main parent: 473 nodes, inactive.
+- Candidate: 8 nodes, inactive.
+- Retrieval child: unchanged, inactive.
+- Main Business Knowledge indexer: unchanged, inactive.
+- Qdrant collection remains read-only during these latest tests; no new point writes.
+- The existing global Phase 1-only owner override in NEXT_ACTION.md and CURRENT_STATE.md remains untouched. This report records the separately user-directed Phase 4 work only.
+- The eight unresolved SMS.ir provider gates listed in section 6 remain outstanding. Nothing in this integration work constitutes production SMS readiness.
