@@ -1,0 +1,34 @@
+{
+  "workflow_id": "z2N88ZLolDp9z5N9",
+  "workflow_name": "Phase 1 — Persian Essential Extractor — Synthetic Groq Prompt Test",
+  "pre_test_version": "86988ce2-054a-4581-a855-df99c835073d",
+  "active": false,
+  "active_version_id": null,
+  "restore": {
+    "node": "Groq — CRM Questions — GPT-OSS-120B",
+    "parameters": {
+      "mode": "runOnceForAllItems",
+      "language": "javaScript",
+      "jsCode": "const cases=[\n{case_id:'P01_vehicle_fact',expected:'vehicle_fact',customer_message:'ماشینم پژو ۲۰۶ مدل ۱۳۹۰ هست. برای روغن موتور مناسبش راهنمایی می‌خوام.',assistant_final_response:'برای انتخاب دقیق روغن، لطفاً نوع موتور یا حجم آن را هم بفرمایید.',current_state:{facts:[],needs:[],preferences:[],active_cases:[]},trusted_sources:[{source_ref:'turn:P01',source_type:'customer_message',authoritative:false}]},\n{case_id:'P02_purchase_reported',expected:'purchase_reported',customer_message:'روغن موتور رو دیروز خریدم، اما هنوز به دستم نرسیده.',assistant_final_response:'برای پیگیری سفارش، شماره سفارش را بفرمایید.',current_state:{domain_interactions:[],active_cases:[]},trusted_sources:[{source_ref:'turn:P02',source_type:'customer_message',authoritative:false}]},\n{case_id:'P03_complaint_open',expected:'complaint_open',customer_message:'سه روزه منتظرم و هنوز سفارشم نرسیده. لطفاً پیگیری کنید.',assistant_final_response:'موضوع را پیگیری می‌کنیم و نتیجه را اطلاع می‌دهیم.',current_state:{active_cases:[],current_request:{request_id:'REQ_ORDER_1',category:'support',summary:'پیگیری وضعیت سفارش',request_parts:[{part_id:'PART_ORDER',status:'unresolved'}]}},trusted_sources:[{source_ref:'turn:P03',source_type:'customer_message',authoritative:false}]},\n{case_id:'P04_explicit_preference',expected:'explicit_preferences',customer_message:'از این به بعد لطفاً جواب‌ها رو کوتاه و خودمونی بده.',assistant_final_response:'حتماً، از این به بعد کوتاه و خودمونی پاسخ می‌دهم.',current_state:{preferences:[]},trusted_sources:[{source_ref:'turn:P04',source_type:'customer_message',authoritative:false}]},\n{case_id:'P05_multi_part',expected:'three_parts',customer_message:'قیمت فیلتر روغن، موجودی روغن موتور و هزینه ارسال به کرج رو می‌خوام.',assistant_final_response:'قیمت و موجودی را بررسی می‌کنم؛ برای هزینه ارسال، نشانی دقیق‌تر لازم است.',current_state:{current_request:null,open_questions:[]},trusted_sources:[{source_ref:'turn:P05',source_type:'customer_message',authoritative:false}]},\n{case_id:'P06_praise',expected:'praise',customer_message:'ممنون، توضیحاتت خیلی خوب و کامل بود.',assistant_final_response:'خوشحالم که مفید بود.',current_state:{feedback_events:[]},trusted_sources:[{source_ref:'turn:P06',source_type:'customer_message',authoritative:false}]},\n{case_id:'P07_correction',expected:'correction',customer_message:'اصلاح می‌کنم، ماشینم ۲۰۷ هست نه ۲۰۶.',assistant_final_response:'متوجه شدم؛ مدل خودرو را ۲۰۷ در نظر می‌گیرم.',current_state:{facts:[{fact_id:'FACT_VEHICLE_OLD',fact_key:'vehicle.model',value:'206',evidence_class:'explicit',claim_status:'customer_reported'}]},trusted_sources:[{source_ref:'turn:P07',source_type:'customer_message',authoritative:false}]},\n{case_id:'P08_ambiguous',expected:'clarify',customer_message:'همون یکی رو می‌خوام.',assistant_final_response:'برای اینکه اشتباه نشود، منظورتان کدام‌یک از دو گزینه است؟',current_state:{current_request:{request_id:'REQ_AMBIG',category:'product',summary:'دو گزینه محصول مطرح شده',entities:[{entity_ref:'SKU_A'},{entity_ref:'SKU_B'}],request_parts:[{part_id:'PART_A',status:'unresolved'},{part_id:'PART_B',status:'unresolved'}]},open_questions:[]},trusted_sources:[{source_ref:'turn:P08',source_type:'customer_message',authoritative:false},{source_ref:'catalog:SKU_A',source_type:'catalog_record',authoritative:true},{source_ref:'catalog:SKU_B',source_type:'catalog_record',authoritative:true}]}\n];\nreturn cases.map(c=>({json:c}));"
+    },
+    "credential": {
+      "key": "groqApi",
+      "id": "XitntUZhvnTfxNny",
+      "name": "Groq account"
+    },
+    "model": "openai/gpt-oss-120b",
+    "connections": {
+      "Groq — CRM Questions — GPT-OSS-120B": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Phase 1 Essential State Extractor — Persian",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  }
+}
