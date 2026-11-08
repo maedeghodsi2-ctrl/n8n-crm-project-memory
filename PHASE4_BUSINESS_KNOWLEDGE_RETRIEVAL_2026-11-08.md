@@ -84,3 +84,37 @@ Two test-only records were inserted into the primary collection using the Main i
 Define the precise, privacy-approved query construction contract from a Phase 4 event (without blindly forwarding customer PII), then build an isolated lifecycle integration candidate that calls this read-only retrieval subworkflow with the event's trusted Business_ID. Keep the 468-node parent unchanged until the candidate passes. Real initial load remains blocked until source permissions and owner-approved profile data exist.
 
 Evidence is indexed by exact n8n execution IDs; no new global T-number was assigned.
+
+
+## Embedding-profile compatibility hardening — 2026-11-08
+
+After the first retrieval-isolation pass, the search contract was tightened to prevent mixing vectors built under a different model/task/dimension profile.
+
+Current retrieval workflow:
+- ID 83sE08vRyxU28A8n
+- Current draft version: 89ba48b8-d9a6-4219-ab60-7431801b6639
+- 5 nodes, inactive/unpublished.
+- The Qdrant search must now satisfy both:
+  - metadata.Business_ID == requested Business_ID
+  - metadata.Embedding_Profile == gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1
+- The post-result guard independently verifies:
+  - exact requested Business_ID;
+  - Embedding_Model = gemini-embedding-001;
+  - Embedding_Task_Type = RETRIEVAL_DOCUMENT;
+  - Embedding_Dimensions = 3072;
+  - exact Embedding_Profile.
+- Output includes model/task/dimensions/profile metadata, and the query response explicitly declares its compatible document profile.
+
+Regression after the additional profile filter:
+- Execution 4576: synthetic Tenant A inserted with actual 3072-dimensional RETRIEVAL_DOCUMENT embedding and expected profile payload.
+- Execution 4577: synthetic Tenant B inserted with the same compatible profile.
+- Execution 4578 / child 4579: A-only search returned exactly A and the expected profile.
+- Execution 4580 / child 4581: B-only search returned exactly B and the expected profile.
+- Execution 4582 and 4583: exact A/B point deletions completed.
+- Execution 4584: final read-only verifier PASS; primary collection healthy, 3072/Cosine, both keyword indexes present, points_count=0.
+
+Final manual harness state:
+- N127GsCNriyXDYkJ, 3 nodes, inactive, version deeba405-e9f3-4ba3-8e82-710eabaef225.
+- Its test input was restored to an unmapped synthetic Business_ID and should return an empty result after cleanup.
+
+No production data was indexed, no customer/purchase rows were read, no outbound messages were sent, and the lifecycle parent remains unchanged. This module is still not integrated with the 468-node parent. The source/data-permission and query-context privacy gates remain open.
