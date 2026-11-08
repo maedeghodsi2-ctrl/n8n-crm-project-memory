@@ -1,3 +1,23 @@
+## Latest Phase 4 retrieval hardening — embedding-profile match (2026-11-08)
+
+Completed: the internal retrieval module now requires the exact Business_ID AND Embedding_Profile filter. The returned points are independently checked for model, task type, dimensions and profile.
+
+- Retrieval module 83sE08vRyxU28A8n: version 89ba48b8-d9a6-4219-ab60-7431801b6639, 5 nodes, inactive.
+- Query side: Gemini RETRIEVAL_QUERY, 3072. Document-side profile required: gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1.
+- Re-test A returned only A (4578/4579); B returned only B (4580/4581).
+- Test A/B points were inserted (4576/4577), then deleted (4582/4583); final verifier 4584 PASS, primary collection points_count=0.
+- Harness N127GsCNriyXDYkJ version deeba405-e9f3-4ba3-8e82-710eabaef225, inactive, restored to unknown synthetic tenant.
+- Retrieval module remains unconnected to lifecycle parent 4WbjLyw6AWo229Ym; no parent workflow changed.
+- Main indexer pZ2ToSqNSi4F1yNW remains inactive, version 86fce92a-8601-4d41-a770-99d6b72568cd.
+- No real source rows; all Schema_Crosswalk Read_Allowed flags false; INTERNAL fields not approved; auth key stays deferred until productization.
+
+Detailed report: [PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md](PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md).
+
+### Next bounded engineering action
+Define the privacy-approved query construction contract from a Phase 4 event without blindly forwarding customer PII, then build an isolated lifecycle integration candidate that calls the read-only retrieval module with a trusted Business_ID. Keep the existing 468-node parent unchanged until candidate acceptance. Do not run real initial load until source permissions and genuine approved Business_Profile rows exist.
+
+---
+
 ## Latest Phase 4 result — tenant-scoped Business Knowledge retrieval (2026-11-08)
 
 **Completed:** created internal read-only retrieval module `83sE08vRyxU28A8n` (5 nodes, inactive) using Gemini `RETRIEVAL_QUERY` at 3072 dimensions and mandatory exact Qdrant `metadata.Business_ID` filter. Output rechecks every hit's Business_ID.
