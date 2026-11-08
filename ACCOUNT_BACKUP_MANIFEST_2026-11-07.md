@@ -143,3 +143,15 @@ workflow-backups/2026-11-08/phase4-gemini-qdrant-normalizer-candidates.json cont
 Credential secrets are not stored; only workflow credential references remain.
 Executions 4511 and 4514 passed 16/16 and 12/12 candidate checks. Temporary collection data was deleted. The Main Phase 4 workflow and production collection remain unchanged.
 Full evidence: PHASE4_REAL_GEMINI_QDRANT_CANDIDATE_2026-11-08.md.
+
+## Phase 4 Main/source/auth readiness backup — 2026-11-08
+
+- `workflow-backups/2026-11-08/phase4-main-source-auth-and-readiness-backup.json`: 5 workflows / 42 nodes:
+  - Phase 4 Main (8 nodes; inactive/unpublished).
+  - Business_Profile source-readiness audit (5 nodes; inactive/read-only).
+  - Business Knowledge collection verifier (3 nodes; inactive/read-only).
+  - Normalizer/ingress trust contract (2 nodes; inactive/no I/O).
+  - Real Gemini/Qdrant V1/V2/delete candidate (24 nodes; inactive/manual-only).
+- Separate related bundle: `workflow-backups/2026-11-08/phase4-gemini-qdrant-normalizer-candidates.json` (6 workflows / 40 nodes).
+- Apps Script source is stored as `PHASE4_BUSINESS_PROFILE_SHEETS_SYNC.gs`; it contains no secret. It has script-lock and bounded-retry hardening but is not installed in the live Apps Script project.
+- Production/main workflow and original Qdrant collections remain unchanged; Main stays inactive.
