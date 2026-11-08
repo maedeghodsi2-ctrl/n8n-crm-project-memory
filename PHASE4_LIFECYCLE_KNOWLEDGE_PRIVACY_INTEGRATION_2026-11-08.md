@@ -133,3 +133,66 @@ A separate inactive-wrapper call into the candidate returned “Workflow is not 
 This report documents a user-requested Phase 4 engineering continuation only. At the time of this write, the top of the shared global `NEXT_ACTION.md` and `CURRENT_STATE.md` contains a newer owner-directed Phase 1-only scope override. Those two global files were deliberately left unchanged rather than overwriting that other active scope. No Phase 1 work was performed here.
 
 No Phase 1, Product Indexer, Products collection, Services collection, customer data or real outbound-message path was modified.
+
+
+## 8. Follow-up — nested sub-workflow testing and revised parent integration design (2026-11-08)
+
+### 8.1 Diagnostic evidence
+
+The manual-only PII harness was temporarily restored to its earlier wrapper version solely to distinguish the test execution routes, then restored to its baseline version.
+
+| Execution | Route / result | Interpretation |
+|---|---|---|
+| 4646 | `test_workflow` ran the wrapper and invoked the inactive Candidate. Candidate's first Code node rejected the deliberately invalid gate with the expected `Only events that passed Lifecycle Event Contract Gate` error. | The test-workflow/manual-draft route can load and enter the inactive Candidate. This is an expected negative test, not a candidate logic failure. |
+| 4648 | Same manual test route with a valid synthetic event. Candidate began, but its own Execute Workflow node failed while calling the inactive Retrieval child with `Workflow is not active and cannot be executed`. | The problem is the second nested sub-workflow level, not the Candidate's event validation or PII-safe query construction. It failed before Gemini embedding and before Qdrant search. No point write occurred. |
+| 4641 → 4642 | Candidate itself was run directly as the manual root. Its direct Retrieval child completed successfully as an integrated execution, returned one Tenant-B PUBLIC result, and the Candidate attached it to the original event. | A single direct sub-workflow call from a manual root is proven. |
+| 4609 | Earlier `execute_workflow` API attempt to call Candidate returned `Workflow is not active`. | This API route is not a reliable substitute for the dedicated test-workflow route when validating unpublished sub-workflows on this instance. |
+
+This observed behavior is consistent with n8n's documented/source-level distinction between draft sub-workflows in manual runs and published sub-workflows in production runs. Current n8n source also documents propagation of the original root execution mode through nested sub-workflows; a source diff shows that propagation being added between n8n 2.45.7 and 2.46.4. The instance was previously observed as n8n 2.28.7, so do not assume it includes that later nested-mode behavior. References:
+- n8n source: https://github.com/n8n-io/n8n/blob/master/packages/cli/src/workflow-execute-additional-data.ts
+- Version comparison: https://fossies.org/diffs/n8n/2.45.7_vs_2.46.4/packages/cli/src/workflow-execute-additional-data.ts-diff.html
+- n8n sub-workflow guide: https://docs.n8n.io/build/flow-logic/break-workflows-into-smaller-parts
+- n8n Execute Sub-workflow reference: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.executeworkflow
+
+### 8.2 Architecture decision for the 468-node parent
+
+**Do not put the six-node Lifecycle Integration Candidate between the main parent and the Retrieval workflow.** That creates an additional sub-workflow nesting level and fails on the observed unpublished/manual test path.
+
+The preferred integration is to place the query-building and post-retrieval guard directly in the 468-node parent, with the Retrieval workflow as its only direct sub-workflow call:
+
+`Resolve Business Config Version and Source`
+→ privacy-safe query builder
+→ eligibility branch
+→ direct `Execute Workflow — Retrieve PUBLIC Business Knowledge`
+→ PUBLIC / tenant / embedding-profile output guard
+→ `Resolve Current Contact Permission (PII-Isolated)`
+
+The current parent already produces the required upstream fields at the exact insertion point:
+- `phase4_gate` from `Lifecycle Event Contract Gate`;
+- verified `source` identity from the event;
+- `phase4_config_resolution` from `Resolve Business Config Version and Source`;
+- exact `business_id`, `event_id` and normalized `event_type`.
+
+For a valid registry resolution (`status=registry_config_resolved`, `blocked=false`) or an explicitly marked synthetic fallback, the query builder will pass only the exact Business_ID, fixed event_type-derived query and bounded limit to Retrieval. It will not pass customer identifiers, names, contact routes, destinations, purchase items, transaction IDs, device details, signals or free text to Gemini.
+
+For blocked, missing, duplicate or invalid Business Config resolution, the parent path must bypass retrieval and attach a structured `phase4_business_knowledge.status=skipped` result while preserving the original event and letting the existing parent fail-closed configuration/contact-eligibility logic continue. Do not throw an integration error that prevents the parent's own blocked-state handling.
+
+The positive branch must retain the original event for downstream planning, append only sanitized PUBLIC results, and retain the audit assertion `customer_context_forwarded_to_gemini=false`.
+
+### 8.3 Current state after diagnostics
+
+- Main parent `4WbjLyw6AWo229Ym`: unchanged, 468 nodes, inactive, version `1970cfd0-6f8b-4045-8122-28b0209ff090`.
+- Lifecycle Integration Candidate `1FjYFBA7k0IZAZ0Y`: unchanged, inactive, no activeVersionId.
+- Retrieval `83sE08vRyxU28A8n`: unchanged, inactive, no activeVersionId.
+- PII harness `7isFNLDN9bdDakmH`: restored to its empty-tenant baseline, inactive; current draft version `7185af44-7278-44fc-bbc0-99bc0dd67739`.
+- No workflow was published or activated.
+- The diagnostic positive test failed before Gemini/Qdrant; no temporary Qdrant point was created.
+- No SMS or customer-facing action was triggered.
+
+### 8.4 Next bounded engineering step
+
+Create an isolated parent-integration candidate that exercises the **direct parent → Retrieval** pattern (not parent → Candidate → Retrieval), with both:
+1. valid resolved Business Config → direct PUBLIC retrieval and output verification;
+2. blocked/unresolved Business Config → structured skip and continued parent fail-closed handling.
+
+Only after those two branches pass should the matching nodes/connections be applied to the main 468-node parent. Keep all workflows unpublished during the development tests. The top-level global `NEXT_ACTION.md` and `CURRENT_STATE.md` Phase-1-only owner override remain untouched.
