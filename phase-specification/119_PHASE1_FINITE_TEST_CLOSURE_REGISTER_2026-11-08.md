@@ -191,3 +191,13 @@ Phase 1 is complete only when all 45 scenarios are PASS, the final integration c
 | G01–G03 | BLOCKED | Require selected store, isolated test target, and explicit owner approval for synthetic persistence/rollback. |
 
 The count remains **45 scenarios**. No new test IDs are created by this ledger.
+
+
+## ### Post-rebase static safety read-back — 2026-11-08
+
+- Main `bale_crm 2`: still inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; no main-workflow modification detected.
+- Deterministic no-I/O harness: inactive/unpublished, 2 nodes, version `083481ad-6e49-4347-a8ef-32b5ffad0583`.
+- Persian model probe: inactive/unpublished, 7 nodes, version `143d21cb-5bdc-418a-96dc-33f315ba268d`; only the isolated Groq model node has a credential. The update auto-assigned no credentials and returned no validation warnings.
+- Probe contains Manual Trigger, Code, LangChain Agent, isolated Groq model, structured parser and Code evaluators only. No Google Sheets, HTTP Request, sender or production webhook node was introduced.
+- Therefore F03 and F04 are **PASS_CANDIDATE** on this static read-back. Recheck only if a later integration update touches the main workflow or candidate wiring.
+- Targeted execution 4605 is still `running` at its latest status check; it has not yet exposed node run-data. Do not start another execution.
