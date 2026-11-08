@@ -258,7 +258,7 @@ Acceptance:
 - No concurrent write test targets production rows; future writes use a separate tested persistence path.
 
 ### T-491 — Qdrant search, indexing and tenant-isolation gate
-Status: PARTIAL — Qdrant capability and isolated tenant/exact-attribute candidate tests pass, but the active Product Indexer is not integrated; release remains OPEN.
+Status: PARTIAL — synthetic and source-shaped tenant tests pass; actual Gemini→Qdrant candidate execution 4491 also passed 10/10 in an isolated collection, including tenant-scoped UUID, exact filters, idempotent upsert replay and tenant-scoped delete. Actual authenticated webhook ingress and active Indexer integration remain OPEN.
 
 Checks:
 - Run concurrent read-only product/service searches against the shared `products` and `services` collections.
@@ -275,7 +275,7 @@ Acceptance:
 - No cross-business result can enter evidence.
 
 ### T-492 — Product specification/compatibility retrieval regression
-Status: PARTIAL CANDIDATE / RELEASE FAIL — the active-path defect remains, but an isolated Product projection using all 20 current Product source rows and live Qdrant passed 20/20 candidate assertions (Execution 4440).
+Status: PARTIAL CANDIDATE / RELEASE FAIL — isolated Product projection execution 4440 passed 20/20, and actual Gemini→Qdrant candidate execution 4491 passed 10/10. The active Product Indexer and Main Query Builder have not been integrated; the release gate remains FAIL.
 
 Checks:
 - Query exact grade (5W30), nearby grades (5W40/10W40), brand, vehicle and request wording.
@@ -287,7 +287,7 @@ Acceptance:
 - If no exact match exists, answer says no exact matching record was found or asks a relevant clarification.
 
 ### T-493 — Groq model/account pool and role-routing test
-Status: PARTIAL — main uses 15 model nodes and eight credential IDs that returned successful inference; no dynamic scheduler is implemented.
+Status: FAIL for eight tested credentials / PARTIAL pool coverage — executions 4497/4498 tested six response-role credentials plus spare keys grok n1/n2; all eight returned `Organization has been restricted` on GPT-OSS-20B or GPT-OSS-120B. Spare keys grok n3–n14 remain untested. No dynamic scheduler is implemented.
 
 Checks:
 - Test all credentials in actual target roles with the assigned model and representative prompt.
@@ -979,3 +979,31 @@ At the end of 4432, all eight relevant workflows were read individually; every o
 - `Product Indexer` remains active on version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`; no edits were made. `bale_crm 2` remains inactive on version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
 - Detailed result/evidence: [T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md](T491_T492_PRODUCT_INDEX_PROJECTION_CANDIDATE_RESULTS_2026-11-07.md).
 - Test finish line remains T-499; no additional test numbers were introduced.
+
+
+---
+
+## Follow-up T-491/T-492 actual Gemini → Qdrant candidate and T-493 credential health — 2026-11-08
+
+- T-491/T-492 candidate workflow `CuCAeG5EzjEAeI50`, 23 nodes, inactive/manual-only; execution **4491** completed successfully.
+- 20 read-only audited Product rows plus one synthetic BIZ_B_TEST duplicate of Product_ID 1001 passed through the actual Gemini `embedContent` API using the existing Google Gemini credential. 21 vectors, each 3072 dimensions, were produced.
+- Candidate created its own temporary 3072/Cosine Qdrant collection with Business_ID keyword/`is_tenant=true` and exact-grade keyword indexes; projected 21 UUIDv5 points.
+- Same 21 points were upserted twice; point count remained 21. Exact filter matrix **5/5 PASS**: 5W30 → 1001/1006; 5W40 → 1005; 10W40 → 1004; 0W20 → empty; B tenant duplicate ID 1001 → BIZ_B_TEST only.
+- A scroll=20, B scroll=1; deleting A001/1001 left BIZ_B_TEST/1001 intact. Candidate assertions **10/10 PASS_CANDIDATE**.
+- The first collection create attempt exposed a 21-item fan-out; Create Collection was changed to executeOnce=true. Successful run then created one collection and performed the intended 21 embedding calls.
+- Execution 4491 cleaned its temporary collection. Prior empty leftovers audited by 4492 and deleted by 4493. Post-test Qdrant GET audit 4502: Qdrant 1.18.2; original products=20 and services=50, both payload schemas empty/no tenant index; Phase 4 collections were present and untouched.
+- This proves real Gemini embedding and isolated Qdrant projection/upsert/filter/mutation behavior only. It does not test authenticated Apps Script webhook ingress, active Product Indexer graph or Main integration. Exact searches used a stored product vector and structured filters; this is not semantic recall benchmarking.
+- T-491 remains PARTIAL / RELEASE OPEN; T-492 remains PARTIAL CANDIDATE / RELEASE FAIL.
+
+### T-493 — Groq organization restriction result
+
+- Inactive smoke workflow `lTrzpy8mTuNLvcxP`, 18 nodes.
+- Execution 4497: six role credentials all failed with `Organization has been restricted. Please reach out to support if you believe this was in error.`
+- Execution 4498: spare credentials `grok n1` and `grok n2` failed with the same response.
+- Eight tested credentials total; both GPT-OSS-20B and GPT-OSS-120B were tested. No DNS/timeouts/429 signal appeared. This is not a VPN/network troubleshooting signal.
+- Remaining spare keys `grok n3`–`grok n14` are untested. T-493 remains open/failed for tested credentials; full pool health is unknown.
+- Groq model permission errors are distinct documented responses; exact organization restriction should be escalated through Groq Console/Support. Evidence and guidance: [Groq credential restriction report](GROQ_CREDENTIAL_ORGANIZATION_RESTRICTION_SMOKE_TEST_2026-11-08.md).
+
+### New test workflow backups
+
+- `workflow-backups/2026-11-08/t491-t492-gemini-qdrant-and-groq-smoke-candidates.json`: 6 manual-only inactive workflows / 62 nodes. Credential metadata only, no secrets.
