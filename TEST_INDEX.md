@@ -1,5 +1,14 @@
 ## Current owner override — Phase 1 only (2026-11-08)
 
+ 
+### Frozen Phase 1 acceptance register — 45 scenarios
+
+- The complete required test scope is fixed at **45 scenarios / seven suites (A–G)**. Source of truth: [Spec 119](phase-specification/119_PHASE1_FINITE_TEST_CLOSURE_REGISTER_2026-11-08.md).
+- Do not expand the suite through exploratory permutations. Once a suite is green, freeze it; reopen only tests affected by a later dependency/code change.
+- Immediate next action: read execution 4600 (do not duplicate while status is unknown), rebase the Persian integration helper, then run Suite A's 16 focused checks.
+- Existing execution 4602 (82/82 cases, 206/206 assertions PASS_CANDIDATE) and execution 4595 (8/8 end-to-end cases PASS) remain evidence; do not add their counts into the 45 acceptance scenarios or T-500 totals.
+
+
 The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 are excluded. Response Builder T-500 remains frozen. This section supersedes historical phase-order notes below for current next-action selection. See [Spec 118](phase-specification/118_PHASE1_LLM_EXTRACTOR_STATE_MERGE_ACCEPTANCE_2026-11-08.md).
 
 ### Phase 1 candidate evidence — keep separate from T-500 accepted response totals
