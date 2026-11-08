@@ -52,6 +52,16 @@ This proves that the saved credential can authenticate and execute a SELECT quer
 ## Important privilege boundary
 The initial Compose configuration uses `POSTGRES_USER=crm_app`. With the official PostgreSQL image initialization behavior, this is the initial bootstrap/superuser role, not yet a least-privilege workflow runtime role. Do not attach this bootstrap credential to the main customer workflow or use it for regular application operations. After identity and canonical event/state schemas are approved, create a narrowly privileged runtime role (and, if useful, a separate schema owner/migration role), then create a separate n8n credential and verify its grants.
 
+## Read-only PostgreSQL capacity and privilege baseline — execution 4665
+
+The isolated n8n Postgres SELECT was expanded to inspect server settings and connected-role flags. Execution **4665 SUCCESS** returned:
+- `max_connections = 100`
+- `shared_buffers = 128MB`
+- `database_size = 7518 kB` at inspection time
+- `crm_app.rolsuper = true`, `rolcreatedb = true`, `rolcreaterole = true`
+
+This confirms that `crm_app` is a bootstrap/superuser role. It is suitable only for local bootstrap/administration and isolated setup, not normal customer workflow operations. Preserve this finding: before connecting application workflows, create a least-privilege runtime role, grant only the approved `crm_runtime` schema/table/function permissions, create a new n8n credential for that role, and test it. No database objects or rows were created by execution 4665.
+
 ## Read-only ingress/identity boundary inspection — 2026-11-08
 
 - Main `bale_crm 2` was read again: unchanged version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`, 70 nodes, inactive/unpublished.
