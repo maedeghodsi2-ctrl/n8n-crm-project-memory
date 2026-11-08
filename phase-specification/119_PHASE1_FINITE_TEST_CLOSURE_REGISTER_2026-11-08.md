@@ -130,16 +130,16 @@ These are run only against an isolated test target and synthetic identity after 
 ## Existing evidence versus work still required
 
 Already evidenced (do not repeat without a dependency change):
-- Deterministic no-I/O harness, workflow `bYak3Vn29dUg1oUA`, execution 4602: 82/82 cases and 206/206 assertions PASS_CANDIDATE. It covers the current envelope/merge/provenance/review/replay implementation in memory.
+- Deterministic no-I/O harness, workflow `bYak3Vn29dUg1oUA`, latest execution 4645: 83/83 cases and 211/211 assertions PASS_CANDIDATE. It includes scoped idempotency payload conflict detection and deduplicated conflict evidence; the harness remains in-memory and synthetic.
 - Persian LLM→strict validator→merge, workflow `z2N88ZLolDp9z5N9`, execution 4595: 8/8 cases PASS on P01–P08.
 - Source-authority positive/negative controls in deterministic candidate execution 4594.
 - Existing positional adapter T-427: 10/10 synthetic cases, 31/31 assertions; it does not resolve duplicate columns or consent meanings.
 - Existing main graph inspection: Response Guard is disconnected; identity lookup is not canonical tenant-scoped; no tested sender/post-Guard persistence path exists.
 
 Still pending:
-- Read-back of execution 4600; last observed RUNNING before n8n MCP connection failure.
-- Suite A final 16 focused checks after helper rebase.
-- All B–G suites, subject to their named dependencies and owner approvals.
+- Execution 4600 read-back: ended ERROR on a Groq `Connection error` at P09; no rerun of the full matrix was done.
+- No Suite A rerun is required: the only helper change after execution 4614 adds inbound payload-fingerprint conflict handling in `applyInbound`; the Persian extractor's `phase1State`/validator path is unchanged, and the helper prefix was rebased and verified.
+- B and C: only operational identity-source decisions and C01/C02/C04 remain; C03 is already PASS_CANDIDATE. D: D04 now PASS_CANDIDATE in the deterministic harness; D01/D06/D07 require a selected transaction-capable store, while D02/D03/D05 are in-memory candidates. E/F/G remain at the statuses in the ledger below.
 - A transaction-capable persistence credential/store is not currently confirmed in the n8n credential inventory.
 - Canonical identity mapping, duplicate-column precedence, consent semantics and event append contract are not approved.
 - No controlled live persistence write or provider send has been authorized or run.
@@ -160,7 +160,7 @@ Do not start a later suite while its prerequisite contract is unresolved. Do not
 Phase 1 is complete only when all 45 scenarios are PASS, the final integration candidate is inactive/unpublished, the main `bale_crm 2` baseline is unchanged, and no real message/send/operational customer-data write has occurred during this test program. If the owner later authorizes a separate production send/release, that is a distinct release decision and not part of these 45 tests.
 
 
-## Run ledger and current suite status — 2026-11-08
+## Run ledger and current suite status — 2026-11-08 (updated after D04)
 
 ### Execution 4600 forensic read-back
 
@@ -175,12 +175,12 @@ Phase 1 is complete only when all 45 scenarios are PASS, the final integration c
 | Suite/scenarios | Current evidence | Remaining action |
 |---|---|---|
 | A01–A10 | PASS_CANDIDATE, execution 4605, 10/10 full model→validator→merge cases; P01–P08 also had prior full-chain PASS in 4595. P09/P10 were reconfirmed 2/2 against the current helper in execution 4614. | None unless a dependency changes. |
-| A11–A16 | PASS_CANDIDATE in deterministic harness 4602 (82/82, 206/206) and source-authority controls 4594 | Do not rerun the full 82-case harness unless its helper code changes. |
+| A11–A16 | PASS_CANDIDATE in deterministic harness 4645 (83/83, 211/211) and source-authority controls 4594 | Freeze; reopen only on dependency change. |
 | B01–B05 | PASS_CANDIDATE for synthetic identity contract cases in 4602 | Live trusted ingress and canonical identity source remain unresolved; bind/test only after approved source exists. |
 | C01–C02, C04 | BLOCKED | Resolve the nine duplicate-column writer/consumer rules, BD/BE semantics and canonical event append contract. C03 is already covered by accepted T-427 execution 3446. |
 | D01 | BLOCKED | Requires one selected transaction-capable application store. |
 | D02–D03 | PASS_CANDIDATE | Cross-scope isolation and scoped duplicate inbound are covered by deterministic harness; persistence adapter still needs proof. |
-| D04 | NOT RUN | One fixed same-id/different-payload conflict case remains. |
+| D04 | PASS_CANDIDATE — execution 4645 | Same scoped key + changed trusted payload hash returns review_required; preserves original event and Customer_State version; records one deduplicated conflict; retry of the changed payload does not create another conflict. Persistent-store uniqueness still awaits D-suite store integration. |
 | D05 | PASS_CANDIDATE, in-memory conflict/replay path | Revalidate against the selected persistent store, not by rerunning the in-memory harness. |
 | D06–D07 | BLOCKED | Require a durable store and read-back/ack-timeout behavior. |
 | E01–E05 | PASS_CANDIDATE for lifecycle semantics in deterministic harness 4602 | Must be exercised through the narrow provider-stub integration, not a live provider. |
@@ -231,3 +231,30 @@ Read-only execution evidence was retrieved directly from workflow `RL7VQ8TB6ewSo
 - The run used synthetic arrays only, with no Google Sheets API read or write.
 
 This closes only the **read/mapping/shape** test. It does not choose write precedence, assign consent semantics, round-trip live rows, authorize writes or establish a live identity source. C01, C02 and C04 remain separate blockers.
+
+
+## D04 evidence — execution 4645
+
+**D04 = PASS_CANDIDATE at deterministic contract level; persistent-store acceptance remains pending.**
+
+- Deterministic harness workflow `bYak3Vn29dUg1oUA`, version `108bb9f3-57ee-41e7-82b7-982072cd0fac`, execution `4645`: 83/83 test cases PASS, 211/211 assertions PASS.
+- New test `same_idempotency_key_different_payload_requires_review` passed five assertions.
+- Inbound adapter requires a normalized trusted `sha256:<64 hex>` provider payload fingerprint; it must be calculated before LLM processing and must not be model-authored.
+- Same scoped idempotency key + same payload fingerprint returns `duplicate_noop`.
+- Same key + changed fingerprint or changed trusted customer/platform identity returns `review_required`, does not increment State_Version or replace the original event, and records one deduplicated conflict diagnostic.
+- A repeat of the same conflicting delivery remains `review_required` but does not append duplicate conflict diagnostics.
+- No actual database, Sheets, provider, or main workflow was involved. The same constraint must later be enforced by the persistent store's unique key and payload-hash comparison.
+
+
+## Current blocker set after 4645
+
+No additional tests should be executed until a prerequisite below is supplied or approved.
+
+1. **Trusted identity source (B):** approve the actual configuration/canonical mapping source for Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID. The current main path hardcodes A001 and loads Customer_State by User_ID first match. T-411/T-427/harness tests are synthetic only.
+2. **Physical state write contract (C):** select consumers/writers and precedence for the nine duplicate pairs; define AD; explicitly define BD/BE consent/opt-out semantics. T-427 proves lossless reads only; it does not approve writes.
+3. **Canonical event store (C04/D):** CRM_Final remains legacy mixed event/snapshot. It is not a canonical event ledger and must not be repurposed by assumption.
+4. **Transaction-capable application store (D/G):** no ready Postgres/MySQL/Redis application credential is visible in n8n; the PostgreSQL contract is design-only and not connected to the Docker runtime. The user has confirmed Docker use, but the exact Compose/database services have not been inspected through current tools.
+5. **Post-Guard integration (E/F):** the main Response Guard is disconnected and there is no validated sender/persistence branch. The narrow integration candidate cannot be built safely before identity, schema and store decisions.
+6. **Controlled write approval (G):** no write to any operational Sheet/CRM/store or any real provider send has been authorized.
+
+These are dependencies/owner decisions, not missing prompts to brute-force. The test register stays frozen at 45 scenarios. Once a specific prerequisite is resolved, run only its dependent registered cases; do not reopen green suites.
