@@ -1,5 +1,11 @@
 # Phase 1 — Finite Test Closure Register — 2026-11-08
 
+
+### PostgreSQL infrastructure update — 2026-11-08
+
+The earlier missing-transaction-store infrastructure blocker has advanced: Docker PostgreSQL 17.11 is healthy, n8n can reach it over the shared Docker network, and the saved `CRM PostgreSQL - Local` credential completed a read-only SELECT (isolated workflow `aZzUXoe9lBZk77sQ`, execution 4664 SUCCESS). No application schema/tables/functions or rows exist yet. D01/D06/D07 remain BLOCKED pending application DDL/functions, a least-privilege runtime role, and explicit synthetic persistence authorization. The 45-scenario count and statuses do not change.
+
+
 ## Owner objective and scope lock
 
 The owner's current instruction is explicit: **register every test that is genuinely required to finish Phase 1 first; then make only those registered tests green.** Do not create an open-ended test backlog.
@@ -149,7 +155,7 @@ Already evidenced (do not repeat without a dependency change):
 Still pending:
 - Execution 4600 is a closed historical error (Groq `Connection error` at P09); it has been read back and is not an outstanding action.
 - No further Suite A run is required: the only helper change after execution 4614 adds inbound payload-fingerprint conflict handling in `applyInbound`; the Persian extractor's `phase1State`/validator path is unchanged, and the helper prefix was rebased and verified.
-- B and C: only operational identity-source decisions and C01/C02/C04 remain; C03 is already PASS_CANDIDATE. D: D04 now PASS_CANDIDATE in the deterministic harness; D01/D06/D07 require a selected transaction-capable store, while D02/D03/D05 are in-memory candidates. E/F/G remain at the statuses in the ledger below.
+- B and C: only operational identity-source decisions and C01/C02/C04 remain; C03 is already PASS_CANDIDATE. D: D04 now PASS_CANDIDATE in the deterministic harness; PostgreSQL 17.11 runtime and n8n credential are now connection-verified, but D01/D06/D07 remain blocked until the canonical application schema/functions and least-privilege role are ready and synthetic writes are explicitly approved; D02/D03/D05 are in-memory candidates. E/F/G remain at the statuses in the ledger below.
 - A transaction-capable persistence credential/store is not currently confirmed in the n8n credential inventory.
 - Canonical identity mapping, duplicate-column precedence, consent semantics and event append contract are not approved.
 - No controlled live persistence write or provider send has been authorized or run.
