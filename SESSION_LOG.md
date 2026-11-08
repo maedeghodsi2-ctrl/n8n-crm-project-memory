@@ -4891,3 +4891,14 @@ Next: owner-approved Business_Profile row(s), authenticated source-to-webhook te
 - No real Business_Profile rows exist; initial load remains blocked. Main stays inactive.
 - Backup: `workflow-backups/2026-11-08/phase4-main-source-auth-and-readiness-backup.json` (5 workflows/42 nodes).
 
+
+
+## Phase 4 Schema_Crosswalk permission audit — 2026-11-08
+
+- Execution 4530 read-only Data_Dictionary + Schema_Crosswalk audit: 276 dictionary rows, 148 crosswalk rows.
+- All 148 crosswalk mappings have Read_Allowed=False and Write_Allowed=False: 110 OPEN, 38 MAPPED.
+- Nine mappings target Business_Profile; all nine Read_Allowed=False, including high-confidence mappings from Business_Config_Master (business_name, business_category, business_summary, business_areas, response_tone).
+- Do not treat MAPPED as permission and do not substitute Business_Config_Master or Business Profile Key/Value without explicit read authorization.
+- Data Dictionary privacy classifications confirmed: Public_Business_Name and Business_Category PUBLIC; Brand_Tone and Approved_Facts_JSON INTERNAL; Index_Allowed field is absent.
+- No source data, Sheet cell, Qdrant point or workflow was modified by execution 4530.
+- Detailed evidence: PHASE4_SCHEMA_CROSSWALK_READ_PERMISSION_AUDIT_2026-11-08.md.
