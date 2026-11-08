@@ -1,3 +1,20 @@
+## Latest implementation delta — content-hash dedupe and owner auth deferral (2026-11-08)
+
+This addendum supersedes older version/status statements below where they conflict.
+
+- Main Phase 4 workflow `pZ2ToSqNSi4F1yNW` is now an 11-node inactive draft `f77c808b-604c-4b41-afa4-f4873508e172`.
+- Upsert path: normalize → exact Qdrant point read → compare stored `metadata.Content_Hash` → skip unchanged or embed + PUT stable ID when new/changed. Delete remains a separate exact-ID branch.
+- Candidate and Main regression evidence: candidate 4547/4549/4550/4551; cleanup 4552; Main 4554/4555/4556/4557; final empty verifier 4558. Detailed report: `PHASE4_CONTENT_HASH_DEDUPE_CANDIDATE_2026-11-08.md`.
+- Hash check is sequential GET→IF→Gemini→PUT, not a transactional distributed lock under concurrent independent webhook executions.
+- Owner explicitly deferred the separate Header Auth credential/Script Property until final productization. It is not a current development task. This does not make the unauthenticated webhook secure; Main must remain inactive and must not be used for live business/customer data or public release.
+- Business_Profile/Pilot_Business_Config still have 0 data rows. Schema_Crosswalk Read_Allowed and Write_Allowed are false for all 148 rows. Do not send real INTERNAL fields to Gemini without explicit owner authorization or a narrower public-only projection.
+- Main production collection ends this test cycle healthy and empty; no customer records or messages, and no Product/Service/Phase 1 paths were modified.
+
+### Next engineering action
+Inspect Phase 4 downstream consumers and define the tenant-scoped, read-only Business Knowledge retrieval contract (mandatory `Business_ID` filter). Do not run initial load until genuine, permission-approved Business_Profile rows exist.
+
+---
+
 # Phase 4 Target Architecture Baseline v1 — 2026-11-08
 
 **Status:** Recommended architecture baseline for the Business Knowledge Indexer. This is a documentation decision only. No live workflow, Apps Script project, Google Sheet, credential, or Qdrant collection was changed by this architecture review.
