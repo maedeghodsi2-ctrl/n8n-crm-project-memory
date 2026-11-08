@@ -1,3 +1,7 @@
+> **LATEST OWNER-DIRECTED ACTIVE SCOPE — 2026-11-08:** Finish Phase 1 only; Phase 2 and Phase 4 are out of scope. Response Builder T-500 remains frozen. The newest Phase 1 source of truth is [Spec 118](phase-specification/118_PHASE1_LLM_EXTRACTOR_STATE_MERGE_ACCEPTANCE_2026-11-08.md); use it instead of the older Phase 4 summaries below for next-action selection. Deterministic extractor/merge harness: execution 4602, 82/82 cases and 206/206 assertions PASS_CANDIDATE. Persian LLM→strict validator→merge: execution 4595, 8/8 cases PASS. Ten-case Persian run 4600: last observed running, result unknown because n8n MCP failed during read-back; do not duplicate until read. Main bale_crm 2 unchanged and inactive; no live sends, Sheet writes, activation or publication.
+
+---
+
 ## Latest Phase 4 state — retrieval profile compatibility hardened (2026-11-08)
 
 - Main indexer pZ2ToSqNSi4F1yNW: 11-node inactive draft 86fce92a-8601-4d41-a770-99d6b72568cd, document embeddings use gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1, sequential content-hash dedupe remains.
