@@ -1,3 +1,14 @@
+## Latest owner decision — defer Webhook authentication until productization (2026-11-08)
+
+The owner explicitly decided not to create the separate Phase 4 Header Auth credential or Script Property during the current development phase. Do not ask for, schedule, or spend additional development time on this key now. This supersedes earlier owner-action reminders for Header Auth in this file.
+
+- Authentication hardening is deferred to the final productization / commercial release checklist.
+- No Gemini API key or new Gemini credential is needed; the tested Gemini Account 1 is already working.
+- Keep the Main Phase 4 indexer inactive unless a specifically approved controlled development test requires activation. Do not expose an unauthenticated production webhook or use it for customer/business live data.
+- Continue non-blocked Phase 4 development work without making Header Auth setup a prerequisite. Revisit authenticated ingress, sender binding, and wrong/missing/correct-key tests only when the owner starts productization.
+- The current webhook is still unauthenticated. This is an accepted temporary development limitation, not a security pass; never report it as secured.
+- Other independent data gates remain: no real Business_Profile rows; all Schema_Crosswalk Read_Allowed flags are false; INTERNAL fields Brand_Tone and Approved_Facts_JSON have not been approved for external Gemini processing.
+
 ## Architecture baseline established — Phase 4 Business Knowledge Indexer (2026-11-08)
 
 - Target architecture baseline is documented in `PHASE4_TARGET_ARCHITECTURE_BASELINE_V1_2026-11-08.md` (commit `e3bd5e17e54f5d2e75bf6e2393ee1388e5399b95`).
