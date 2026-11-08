@@ -127,3 +127,93 @@ The exact technical-attribute projection and real-Qdrant exact search passed 20/
 4. Test tenant-scoped update/delete, duplicate upserts, write ordering and missing/spoofed tenant at the actual adapter boundary.
 5. Integrate the real Main Product/Service Query Builder outputs with deterministic exact-attribute normalization and run complete isolated Main regression.
 6. Keep current `products`/`services`, active Product Indexer, and Main untouched until the integrated candidate is accepted.
+
+
+---
+
+## Actual Product Indexer-compatible Gemini → Qdrant candidate — Execution 4491 (2026-11-08)
+
+Candidate workflow:
+- ID: `CuCAeG5EzjEAeI50`
+- Version: `39a47bab-8988-4e99-9c15-988f0eda24bc`
+- 23 nodes; manual-only; inactive/unpublished.
+- Uses the existing `Google Gemini(PaLM) Api account` credential. No credential secret was copied into the workflow backup.
+- Temporary Qdrant collection: `products_t491_t492_gemini_785557867`; deleted at the end of the successful execution.
+- The create-collection node is explicitly `executeOnce=true`; the product rows are still embedded per item. This avoids one create-collection request per row.
+
+### Real embedding and Qdrant evidence
+
+Execution 4491 completed successfully in 3.159 seconds:
+- 20 source rows from the previously read-only `Bale_CRM_Test → product` audit plus one synthetic B-tenant duplicate of Product_ID 1001.
+- 21 actual Gemini embedding calls; every vector was 3072-dimensional.
+- Created a temporary Qdrant collection with:
+  - `Business_ID`: keyword payload index, `is_tenant=true`.
+  - `technical_attributes.viscosity_grade`: keyword payload index.
+- Upserted 21 tenant-namespaced UUIDv5 points.
+- Replayed the exact same 21 points. Qdrant still reported 21 points, proving same-ID upsert replay idempotency for this candidate.
+
+### Exact search matrix — 5/5 PASS
+
+The actual Qdrant search endpoint was called with the stored vector and structured filters:
+- A001 / Peugeot 206 / 5W30 → Product_ID 1001 and 1006 only.
+- A001 / Peugeot 206 / 5W40 → 1005 only.
+- A001 / Peugeot 206 / 10W40 → 1004 only.
+- A001 / Peugeot 206 / 0W20 → zero results; no semantic fallback.
+- BIZ_B_TEST / Peugeot 206 / 10W40 → tenant B Product_ID 1001 only.
+
+Tenant enumeration and mutation scope:
+- Before delete: A001 scroll returned 20/20 A001 points; BIZ_B_TEST returned 1/1 B point.
+- A scoped delete with both `Business_ID=A001` and `Source_Record_ID=1001` removed A001's point only.
+- After delete: A001 had 19 points; BIZ_B_TEST still had its same Product_ID=1001 point.
+- Candidate verifier: **10/10 assertions PASS_CANDIDATE**.
+
+### Cleanup and original collection integrity
+
+- Execution 4491 deleted the exact candidate collection and read back the Qdrant collection list.
+- Additional prior failed-run collections were independently audited empty (Execution 4492: zero points, empty schema, no scroll results) and deleted by exact names (Execution 4493).
+- Final read-only Qdrant audit (Execution 4502) confirms:
+  - Qdrant 1.18.2.
+  - Original `products`: 20 points, green, 3072/Cosine, empty payload schema, no Business_ID index.
+  - Original `services`: 50 points, green, 3072/Cosine, empty payload schema, no Business_ID index.
+  - Current collection list: `phase4_business_knowledge`, `phase4_indexer_test`, `phase4_indexer_test_autocreate`, `phase4_metadata`, `products`, `services`.
+- No Phase 4 collection was changed.
+- No existing `products`/`services` point, Sheet cell, CRM row, Customer_State record, or customer message was written.
+
+### Boundary — do not mark production integration complete
+
+Execution 4491 proved the real Gemini embedding call, tenant-aware Qdrant projection/upsert, exact payload filters, idempotent replay and tenant-scoped delete in an isolated manual candidate. It did **not** run the active Product Indexer webhook or prove real ingress authentication. The candidate's A001 tenant is a fixed test-only server-side value; no Business_ID or auth token was received from Apps Script. The exact-filter queries reused a stored product vector, so this is a filter/projection regression, not a semantic recall benchmark.
+
+Live state remains:
+- `Product Indexer`: active, unchanged version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`.
+- `bale_crm 2`: inactive, unchanged version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`.
+- T-491: PARTIAL / RELEASE OPEN.
+- T-492: PARTIAL CANDIDATE / RELEASE FAIL until Main Query Builder and the active Product Indexer are integrated in another isolated candidate.
+
+## Groq credential health — executions 4495, 4497 and 4498 (2026-11-08)
+
+- Inactive workflow: `TEMP - Groq Credential Smoke Test`, ID `lTrzpy8mTuNLvcxP`, 18 nodes, manual-only.
+- Execution 4495 first observed the error on the Customer State credential; remaining branches were then isolated with continue-on-error behavior.
+- Execution 4497 tested all six response-role credentials; all six Groq model nodes returned the exact provider message: `Organization has been restricted. Please reach out to support if you believe this was in error.`
+- Execution 4498 added two spare credentials, `grok n1` and `grok n2`; both returned the same restriction message.
+- Eight credentials tested in total:
+  - Customer State — GPT-OSS-20B.
+  - Groq - CRM Questions — GPT-OSS-120B.
+  - Groq - Product Evidence — GPT-OSS-120B.
+  - Groq - Service Evidence — GPT-OSS-20B.
+  - Groq - Response Strategy — GPT-OSS-120B.
+  - Groq - Response Writer — GPT-OSS-120B.
+  - grok n1 — GPT-OSS-120B.
+  - grok n2 — GPT-OSS-120B.
+- No DNS, timeout or 429 error was observed in these runs. The failure came back from Groq as an organization restriction; switching VPN is therefore not the supported remedy for this specific error.
+- The remaining spare credentials `grok n3` through `grok n14` are not yet tested. T-493 remains open/failed for the eight checked credentials; do not mark the whole pool healthy or fully audited.
+- Groq's documented model-permission block is a different error family (`model_permission_blocked_org` / `model_permission_blocked_project`) controlled in organization/project Limits. The observed `Organization has been restricted` response should be raised with Groq support; its underlying reason is not established by this test.
+- References: https://console.groq.com/docs/model-permissions and https://community.groq.com/t/restricted-access/1393.
+
+## Updated next steps — T-491/T-492/T-493
+
+1. Qualify the actual Apps Script → Product Ingestion Webhook trust boundary. The archived Apps Script version sends row fields and action/sheet/row/timestamp metadata but shows no Business_ID or custom authorization header; this is historical evidence, not a fresh read of the live Apps Script editor.
+2. Require server-side authenticated source mapping before any live ingestion. Never trust request-body Business_ID, customer text or LLM output as tenant authority.
+3. Build an isolated copy of the actual Product Indexer webhook → loader → Gemini → Qdrant graph with authenticated per-business ingress and the accepted projection; preserve the existing active Product Indexer until candidate acceptance.
+4. Extend the same contract to Service ingestion/search and run isolated full Main Query Builder → Product/Service Lookup regressions.
+5. Resolve the Groq organization restriction with Groq support/account administration, then rerun the affected role credentials and the remaining spare pool. Do not change VPN for the current explicit organization-restriction response.
+6. Keep the T-499 final release gate. No new logical test numbers were added.
