@@ -23,7 +23,7 @@ This register is the authoritative test scope. It supersedes generic phrases suc
 Registered scope is frozen at **45 scenarios**. Current evidence status: **33 PASS_CANDIDATE**, **9 BLOCKED**, **3 NOT RUN**. “PASS_CANDIDATE” means the named synthetic contract checks passed; it does not claim production persistence or live CRM acceptance.
 
 - Green candidate evidence: Suite A (16), Suite B synthetic identity (5), C03 (1), D02–D05 deterministic semantics (4), E01–E05 lifecycle semantics (5), F03–F04 static safety (2).
-- Blocked: C01/C02/C04 (physical writer/consent/event contract), D01/D06/D07 (transactional application store), G01–G03 (isolated store target and explicit write approval).
+- Blocked: C01/C02/C04 (physical writer/consent/event contract), D01/D06/D07 (application schema/functions, least-privilege runtime role and isolated transactional acceptance; Docker PostgreSQL runtime/credential connectivity is now verified), G01–G03 (isolated store target and explicit write approval).
 - Not run: E06 (provider-accepted CRM retry without a second send), F01–F02 (narrow connected candidate and its branch wiring). These depend on the same identity/schema/store decisions above.
 - Do not run anything else until one of those prerequisites changes. Do not repeat the 33 green candidates.
 
