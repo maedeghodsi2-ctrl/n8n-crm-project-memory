@@ -1,3 +1,26 @@
+## Phase 4 execution evidence — 2026-11-08 (no new global T-number)
+
+| Execution | Result | Scope |
+|---|---|---|
+| 4506 | PASS | Current Main Gemini credential returned 3072-dimensional embedding. |
+| 4510 | BLOCKED | Separate Gemini credential 2 returned SERVICE_DISABLED for Google Cloud project 118658555246. |
+| 4511 | 16/16 PASS_CANDIDATE | No-I/O normalizer + trust policy test; reproduces current Webhook authentication=none/businessId spoof gap. |
+| 4514 | 12/12 PASS_CANDIDATE | Exact Main normalizer + real Gemini + isolated Qdrant V1/V2/update/delete. |
+| 4518 | PASS | Manual synthetic Main Webhook upsert → Gemini → Qdrant PUT. Not external HTTP auth proof. |
+| 4521 | PASS | Exact point read-back after upsert; one valid 3072-dim point. |
+| 4522 | PASS | Manual synthetic Main Webhook delete branch → Qdrant exact point delete. |
+| 4523 | PASS | Read-back after delete: no matching point; points_count=0. |
+| 4524 | PASS | Main Business Knowledge collection final health/schema/empty state. |
+| 4525 | PASS, but source result incomplete | First source audit stopped at zero-item Google Sheets output; replaced by placeholder-safe execution 4529. |
+| 4526 | PASS | Read-only collection audit; healthy 3072/Cosine, payload indexes, zero points. |
+| 4527 | FAIL | BatchGet URL query serialization emitted ranges[0..2]; not relied on. |
+| 4528 | PASS, superseded summary | Placeholder items from empty Sheets were initially counted as rows; summarizer fixed. |
+| 4529 | PASS | Corrected source audit: Business_Profile=0 actual data rows; Pilot_Business_Config=0 actual data rows. |
+
+Phase 4 release is still OPEN: Header Auth credential/source trigger not installed; no external HTTP auth test yet; INTERNAL fields need owner index/export approval; no real approved rows exist. Main remains inactive. The accepted synthetic tests never wrote customer data or activated the workflow.
+
+---
+
 ## Latest authoritative Phase 4 checkpoint — 2026-11-08
 
 Main workflow pZ2ToSqNSi4F1yNW remains inactive/unpublished, 8 nodes, version 43162bdd-5dd5-438f-ace7-4feb52c78d41. Its current Gemini credential is Google Gemini(PaLM) Api account, ID N6TCXEMwftLEQiU2.
