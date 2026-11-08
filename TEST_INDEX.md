@@ -4,7 +4,7 @@ The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 
 
 ### Infrastructure and ingress checkpoint — 2026-11-08
 
-- PostgreSQL 17.11 service `crm-postgres` is healthy on the shared n8n Docker network, persisted in named volume `automation_project_crm_postgres_data`. n8n credential `CRM PostgreSQL - Local` passed a read-only SELECT in isolated workflow `aZzUXoe9lBZk77sQ` (execution 4664 SUCCESS).
+- PostgreSQL 17.11 service `crm-postgres` is healthy on the shared n8n Docker network, persisted in named volume `automation_project_crm_postgres_data`. n8n credential `CRM PostgreSQL - Local` passed a read-only SELECT in isolated workflow `aZzUXoe9lZBk77sQ` (execution 4664 SUCCESS).
 - No application schema/table/function/row has been created; D01/D06/D07 transactional acceptance has not run. The initial `crm_app` is a bootstrap role; least-privilege runtime role remains pending. Owner chose not to relocate the Docker volume.
 - Main `bale_crm 2` remains unchanged/inactive; trigger is passthrough, Business_ID is hardcoded to `A001`, Customer_State is loaded by first-match `User_ID`. Active `aliagha` has Bale Webhooks but no call to this workflow was found; do not infer it is the CRM caller.
 - Detailed evidence: [PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md](PHASE1_POSTGRES_DOCKER_RUNTIME_CONNECTION_2026-11-08.md).
@@ -19,7 +19,7 @@ The latest owner instruction is to finish **Phase 1 only**. Phase 2 and Phase 4 
 - Suite A: A01–A10 PASS_CANDIDATE (4605 10/10; P09/P10 reconfirmed 2/2 on corrected helper in 4614); A11–A16 PASS_CANDIDATE in deterministic harness 4645 (83/83, 211/211).
 - B01–B05 synthetic contract candidate evidence exists (4602/4645 and T-411); approved live identity source remains unresolved.
 - C03 positional mapping PASS_CANDIDATE from T-427 execution 3446 (10/10, 31/31); C01/C02/C04 remain blocked. No duplicate-header or consent test reruns are useful until the owner/writer semantics are decided.
-- D04 payload-conflict/idempotency candidate PASS in execution 4645 (5 assertions); D02/D03/D05 also have in-memory candidate evidence. Persistent D01/D06/D07 require a selected transaction-capable store.
+- D04 payload-conflict/idempotency candidate PASS in execution 4645 (5 assertions); D02/D03/D05 also have in-memory candidate evidence. Persistent D01/D06/D07 require application schema/functions, a least-privilege runtime role, and approved isolated synthetic transaction writes; Docker PostgreSQL runtime and credential connectivity are verified by executions 4664/4665.
 - F03/F04 static safety PASS_CANDIDATE. E/F/G remaining items depend on the identity, canonical event schema and persistence gates.
 
 ### Current candidate evidence — separate from T-500 accepted response totals
