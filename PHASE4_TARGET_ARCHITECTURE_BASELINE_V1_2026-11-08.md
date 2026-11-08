@@ -1,3 +1,17 @@
+## Latest implementation delta — tenant-scoped Business Knowledge retrieval (2026-11-08)
+
+- Added internal read-only subworkflow `83sE08vRyxU28A8n`, inactive, 5 nodes: requires Business_ID/query, Gemini `RETRIEVAL_QUERY` 3072, fixed Qdrant collection and mandatory exact `metadata.Business_ID` filter, post-hit Business_ID equality guard.
+- Test harness `N127GsCNriyXDYkJ`, inactive, 3 nodes. A-only and B-only retrieval passed (4565/4566, 4567/4568); unknown tenant empty (4569/4570); missing Business_ID rejected before Gemini/Qdrant (4571/4572).
+- Temporary records were deleted (4573/4574); final collection verifier 4575 PASS, points_count=0.
+- Main indexer `pZ2ToSqNSi4F1yNW` draft `86fce92a-8601-4d41-a770-99d6b72568cd`, 11 nodes, inactive. Document-side embedding profile is `gemini-embedding-001:RETRIEVAL_DOCUMENT:3072:v1`; query side uses `RETRIEVAL_QUERY`.
+- The 468-node lifecycle parent `4WbjLyw6AWo229Ym` is not yet wired to the new retrieval module. Next step is privacy-approved query construction and an isolated parent integration candidate; do not patch the parent directly yet.
+- Business_Profile/Pilot_Business_Config remain empty; all 148 Crosswalk Read_Allowed flags false; INTERNAL profile fields have not been approved for external Gemini.
+- Owner defers Header Auth to productization. Do not request key now; Main remains inactive. No live customer data or messages, and no Product/Service/Phase 1 workflows changed.
+
+Detailed report: `PHASE4_BUSINESS_KNOWLEDGE_RETRIEVAL_2026-11-08.md`.
+
+---
+
 ## Latest implementation delta — content-hash dedupe and owner auth deferral (2026-11-08)
 
 This addendum supersedes older version/status statements below where they conflict.
