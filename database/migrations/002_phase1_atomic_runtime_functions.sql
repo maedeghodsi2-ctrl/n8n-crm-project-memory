@@ -1602,6 +1602,19 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'non-approved response result cannot have an outbound intent';
     END IF;
 
+    -- Global worker lock order: conversation → batch → inbound rows → identity rows.
+    -- State commits use the same order; lock every inbound row before any identity row.
+    PERFORM 1
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.conversation_id = p_conversation_id
+      AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+      AND im.processing_status IN ('claimed','processing')
+    ORDER BY im.received_sequence
+    FOR UPDATE;
+
     -- Hold current identity mappings stable until the watermark advance commits.
     PERFORM 1
     FROM crm_runtime.inbound_messages AS im
