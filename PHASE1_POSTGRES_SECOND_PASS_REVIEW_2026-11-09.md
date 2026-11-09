@@ -134,3 +134,14 @@ A further read-only reconciliation against the official Bale Bot API found two i
 This remains static review only. No PostgreSQL parser/server execution, DDL application, rollback, concurrency test, workflow mutation, webhook registration or provider send/receive was performed. Keep `bale_crm 2` inactive/unpublished.
 
 Official Bale reference: https://docs.bale.ai/.
+
+
+### Final FK-scope correction — 2026-11-09
+
+The receipt conversation scope is now enforced by relational constraints as well as function predicates. `outbound_outbox` exposes a five-column unique key `(outbound_intent_id, business_id, channel, channel_account_id, conversation_id)`; `outbound_delivery_receipts` references both the canonical `conversation_state` row and that exact five-column outbox key. This closes the last route for a receipt to be attached to an outbound intent in a different chat through a direct or faulty write. The provider event/update key itself remains channel-account scoped.
+
+Final normalized migration checksums after this FK edit:
+- 001 schema: `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`
+- 002 functions: `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`
+
+These hashes still prove file integrity only, not PostgreSQL parse or runtime acceptance.
