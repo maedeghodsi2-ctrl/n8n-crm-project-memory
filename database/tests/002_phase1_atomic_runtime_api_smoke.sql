@@ -572,6 +572,93 @@ BEGIN
         RAISE EXCEPTION 'Sequence 2 must remain queued while sequence 1 retry batch is reclaimed';
     END IF;
 
+    -- Lease-crash recovery is bounded independently from processing attempts.
+    v_outcome := crm_runtime.accept_inbound_message(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'idempotency-lease-001', 'event-lease-001', 'update-lease-001',
+        'provider-msg-lease-001', NULL, pg_catalog.clock_timestamp(),
+        'conversation-lease-reclaim', 'platform-user-001',
+        repeat('c', 64), '{"text":"lease recovery fixture"}'::jsonb, NULL
+    );
+    IF v_outcome->>'outcome' <> 'accepted_new' THEN
+        RAISE EXCEPTION 'Lease-reclaim fixture inbound failed: %', v_outcome;
+    END IF;
+    v_inbound_id := (v_outcome->>'inbound_message_id')::uuid;
+
+    v_outcome := crm_runtime.claim_due_conversation_batch(v_worker, 60, 10);
+    IF v_outcome->>'outcome' <> 'claimed'
+       OR v_outcome->>'conversation_id' <> 'conversation-lease-reclaim' THEN
+        RAISE EXCEPTION 'Initial lease-reclaim fixture claim failed: %', v_outcome;
+    END IF;
+    v_batch_id := (v_outcome->>'response_batch_id')::uuid;
+    v_generation := (v_outcome->>'lease_generation')::bigint;
+
+    -- Three expired leases may be reclaimed. The fourth reclaim attempt dead-letters.
+    UPDATE crm_runtime.conversation_state
+    SET lease_expires_at = pg_catalog.clock_timestamp() - interval '1 second'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND conversation_id = 'conversation-lease-reclaim';
+
+    v_outcome := crm_runtime.claim_due_conversation_batch('phase1-reclaimer', 60, 10);
+    IF v_outcome->>'outcome' <> 'reclaimed'
+       OR (v_outcome->>'response_batch_id')::uuid <> v_batch_id THEN
+        RAISE EXCEPTION 'First lease reclaim must reuse batch ID: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.commit_customer_state_delta(
+        v_inbound_id, v_batch_id, v_worker, v_generation, 0,
+        '{"stale_write":true}'::jsonb, '{}'::jsonb, '[]'::jsonb,
+        '{"stale_write":true}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'stale_lease' THEN
+        RAISE EXCEPTION 'Previous worker generation must be fenced after reclaim, got %', v_outcome;
+    END IF;
+
+    UPDATE crm_runtime.conversation_state
+    SET lease_expires_at = pg_catalog.clock_timestamp() - interval '1 second'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND conversation_id = 'conversation-lease-reclaim';
+    v_outcome := crm_runtime.claim_due_conversation_batch('phase1-reclaimer', 60, 10);
+    IF v_outcome->>'outcome' <> 'reclaimed'
+       OR (v_outcome->>'response_batch_id')::uuid <> v_batch_id THEN
+        RAISE EXCEPTION 'Second lease reclaim failed: %', v_outcome;
+    END IF;
+
+    UPDATE crm_runtime.conversation_state
+    SET lease_expires_at = pg_catalog.clock_timestamp() - interval '1 second'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND conversation_id = 'conversation-lease-reclaim';
+    v_outcome := crm_runtime.claim_due_conversation_batch('phase1-reclaimer', 60, 10);
+    IF v_outcome->>'outcome' <> 'reclaimed'
+       OR (v_outcome->>'response_batch_id')::uuid <> v_batch_id THEN
+        RAISE EXCEPTION 'Third lease reclaim failed: %', v_outcome;
+    END IF;
+
+    UPDATE crm_runtime.conversation_state
+    SET lease_expires_at = pg_catalog.clock_timestamp() - interval '1 second'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND conversation_id = 'conversation-lease-reclaim';
+    v_outcome := crm_runtime.claim_due_conversation_batch('phase1-reclaimer', 60, 10);
+    IF v_outcome->>'outcome' <> 'dead_lettered'
+       OR v_outcome->>'reason' <> 'max_lease_reclaims_exceeded' THEN
+        RAISE EXCEPTION 'Lease reclaim exhaustion must dead-letter instead of looping forever: %', v_outcome;
+    END IF;
+
+    IF (SELECT processing_status FROM crm_runtime.inbound_messages
+        WHERE inbound_message_id = v_inbound_id) <> 'dead_letter'
+       OR (SELECT lease_reclaim_count FROM crm_runtime.response_batches
+           WHERE response_batch_id = v_batch_id) <> 4 THEN
+        RAISE EXCEPTION 'Lease-reclaim dead-letter evidence/count mismatch';
+    END IF;
+
     RAISE NOTICE 'PASS: synthetic atomic API smoke assertions completed; transaction will be rolled back';
 END;
 $smoke$;
