@@ -3108,3 +3108,22 @@ No part of this checkpoint authorizes live DB DDL, workflow mutation, provider r
 A second-pass static review found a three-valued-logic validation gap in `crm_runtime.resolve_provider_update_hold`: a NULL `p_action` could bypass `p_action NOT IN (...)` and fall through to the `advance_gap` branch. The function now explicitly rejects `p_action IS NULL`. The rollback-only provider-ordering smoke fixture now asserts that a NULL action is rejected and leaves the cursor in `gap_hold` at the prior contiguous watermark, with no `gap_advanced` operation. Migration 003 normalized checksum is now `7652f1f387d4bbe76557a2c89d6f898391aba5eed0cc0734cd27b1be50cf007c`.
 
 Scope: GitHub SQL/test/documentation only. No PostgreSQL parser/runtime test, database object, role, row, n8n node, credential, webhook or live traffic was touched. Next gate remains an explicitly approved disposable PostgreSQL 17 rehearsal; do not apply to `crm_state`.
+
+## AUTHORITATIVE CHECKPOINT — PostgreSQL 17 sandbox prepared; migration 003 fourth-pass hardening (2026-11-09)
+
+Migration 003 static input review found and corrected NULL-validation gaps in `resolve_provider_update_hold`, `finalize_provider_update`, `claim_provider_update_batch` and `heartbeat_provider_update_batch`. The function guards explicitly reject the relevant NULL enum/numeric inputs with SQLSTATE `22023` before mutation. The provider smoke fixture now contains 54 `RAISE EXCEPTION` assertions, including negative tests for the rejected values and preservation of cursor/lease/journal state.
+
+Current normalized Migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+
+Prepared local execution package:
+- `database/sandbox/compose.yaml` — isolated PostgreSQL 17.11 container, `phase1_sandbox`, loopback-only port 55432, tmpfs data, separate Compose network, read-only source mount.
+- `database/sandbox/Start-Phase1Sandbox.ps1` — secure temporary password prompt and bounded readiness check.
+- `database/sandbox/Apply-Phase1Migrations.ps1` — exact confirmation and apply order 001 → 002 → 003.
+- `database/sandbox/Run-Phase1SmokeTests.ps1` — bounded psql smoke runner with `ON_ERROR_STOP`.
+- `database/sandbox/Rollback-Phase1.ps1` — reverse order 003 → 002 → 001 and schema-absence verification.
+- `database/sandbox/Stop-Phase1Sandbox.ps1` — exact confirmation before deleting the disposable container/tmpfs data.
+- `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md` — finite two-session duplicate, competing worker claim, stale-worker fencing, same-batch reclaim and interleaved-chat ordering sequence.
+
+Current task status: architecture and local rehearsal package are prepared, but no container, SQL parser, migration, smoke, concurrency or rollback was run here. `crm_state`, existing `crm-postgres`, n8n workflows/credentials, Bale webhook, Google Sheets and Qdrant are unchanged. `bale_crm 2` remains inactive/unpublished. The next execution path is the local sandbox sequence in `database/sandbox/README.md`, then the two-session runbook, then reverse rollback and container removal. Record actual outputs before changing any acceptance-register status.
+
+No existing acceptance ID was added or changed.
