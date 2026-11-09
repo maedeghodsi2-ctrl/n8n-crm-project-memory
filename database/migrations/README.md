@@ -57,7 +57,7 @@ Important boundaries:
 - Batch claims are strictly contiguous from the next unprocessed sequence. Unresolved/noneligible prior messages block later messages instead of allowing a sequence watermark jump.
 - A stale worker is fenced by active batch ID, worker ID, lease generation and lease expiry. A replacement worker can read the immutable stored Guard result; pending outbound intents can be claimed by queue scope, and abandoned `attempting` rows age to `unknown` without automatic resend. State reads/commits require the same lease tuple.
 - State delta evidence is stored once per inbound. State version uses compare-and-swap; conflict replay retains the original extraction evidence.
-- A single Guard result can produce at most one outbound intent. Recipient identity is derived from the verified inbound messages in the batch, not accepted as a caller-supplied recipient.
+- A single Guard result can produce at most one outbound intent. The outbound destination is the trusted conversation/chat endpoint (`recipient_endpoint_id`), not the message sender's `platform_user_id`.
 - `send_status` tracks provider acceptance only. `delivered_at` and `read_at` are separate evidence timestamps and do not imply each other.
 - Early delivery/read receipts remain pending and are linked when provider acceptance arrives. Conflicting receipt and intent keys are retained in their own conflict journals.
 - Runtime has EXECUTE-only access to the API; no direct table DML or DDL. The migration requires pre-provisioned non-login `crm_owner`, controlled `crm_migrator`, and separate least-privilege `crm_runtime`.
@@ -88,3 +88,6 @@ Important boundaries:
 ## Checksum and rollback policy
 
 A sentinel value is not a valid release checksum. The migration is not applicable while either sentinel is present. Do not use `DROP SCHEMA ... CASCADE`. Stop all callers, retain any required synthetic evidence, validate the target identity, and only then use the matching rollback.
+
+
+Debounce values are mandatory per channel account and have no default; the documented 1.5-second quiet window / 4-second max-wait are simulation candidates only. Outbound destination is derived from the conversation endpoint, not the sender user ID. Actual provider ordering still requires channel-specific verification; per-database received_sequence is commit-arrival order, not a universal provider-order guarantee.
