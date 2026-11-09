@@ -1,0 +1,44 @@
+# Disposable PostgreSQL 17.11 validation sandbox
+
+This package prepares a separate PostgreSQL cluster for Phase 1 migration rehearsal. It does not connect to, mount, or reuse the existing `crm_state` database, the main `crm-postgres` service, or the n8n Docker network.
+
+## Isolation controls
+
+- Pinned image: `postgres:17.11`, the current PostgreSQL 17 minor release as of 2026-11-09. See the [official PostgreSQL 17 release notes](https://www.postgresql.org/docs/17/release.html).
+- Unique Compose project: `phase1-pg17-sandbox`.
+- Separate database name: `phase1_sandbox`.
+- Host port: `127.0.0.1:55432` only.
+- Database data directory: container-local tmpfs; no named or bind-mounted database volume.
+- Compose creates a separate network. The existing CRM database is not a service in this project.
+- SQL source is bind-mounted read-only at `/workspace`.
+- The postgres password is entered at startup and is not stored in this repository or an `.env` file.
+- Bootstrap roles are NOLOGIN and exist only inside this temporary PostgreSQL cluster.
+
+The database is disposable. Removing the container removes the tmpfs data. Do not put real customer data or provider secrets in this sandbox.
+
+## PowerShell sequence
+
+Run these commands from a local clone of this repository:
+
+```powershell
+.\database\sandbox\Start-Phase1Sandbox.ps1
+.\database\sandbox\Apply-Phase1Migrations.ps1
+.\database\sandbox\Run-Phase1SmokeTests.ps1
+```
+
+The apply and rollback scripts require exact typed confirmations. Apply order is 001 → 002 → 003. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
+
+Then follow the two-session procedure in [the provider-ordering concurrency runbook](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md).
+
+After recording the test output, roll back in reverse order:
+
+```powershell
+.\database\sandbox\Rollback-Phase1.ps1
+.\database\sandbox\Stop-Phase1Sandbox.ps1
+```
+
+The first script drops only the Phase 1 objects in `phase1_sandbox` and verifies the schemas are gone. The second removes the disposable container and its tmpfs data. If you skip the SQL rollback, stopping the container still destroys the entire temporary cluster, but the rehearsal record should say rollback was not verified.
+
+## Safety boundary
+
+These scripts are not executed by authoring them. Running them is a local owner action. They never point to `crm_state`; do not edit the project name, database name, image, port or mounts to target another database. The real `bale_crm 2` workflow remains inactive/unpublished and is not changed by this package.
