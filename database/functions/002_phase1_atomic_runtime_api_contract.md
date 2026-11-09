@@ -221,3 +221,12 @@ The first draft had a recovery gap: claiming required an intent ID, so a replace
 - exposes the already-persisted Guard result under the new active batch lease so a replacement worker can recover the exact response and finish intent creation without regenerating content.
 
 These functions require a bounded periodic sweeper in n8n. Provider-specific reconciliation remains a separate adapter decision; an unknown outcome stays non-sendable until authoritative provider evidence resolves it.
+
+
+## Additional second-pass corrections — debounce and outbound destination
+
+- Quiet-window/max-wait timestamps are maintained through inbound acceptance, identity resolution, claim, completion and retry. A conversation has a first-pending and last-pending timestamp; next-attempt time is the earlier of `last_pending_at + quiet_window` and `first_pending_at + max_wait`, then bounded by any per-message retry deadline.
+- Candidate values (1.5-second quiet window, 4-second max wait) are not hard-coded defaults. The schema requires an explicit channel-account configuration; the rollback-only fixture sets both to zero so it does not sleep.
+- A send target is the provider conversation/chat endpoint, not the individual sender's platform user ID. The outbox field is `recipient_endpoint_id`, derived from the batch's trusted `conversation_id`. The channel adapter owns any provider-specific transformation of that endpoint into the provider's send request. For Bale private chat this must be grounded in the inbound chat/conversation field, not `from.id`.
+- Completion/retry must update exactly the full contiguous batch range; any row-count mismatch aborts the transaction rather than allowing the processed watermark to jump.
+- Provider-native ordering remains an unresolved channel adapter gate. Database received_sequence alone orders commit arrival, not provider event order. Do not claim strict provider-order preservation until Bale's update_id semantics and the required account-level gap/reorder handling are verified.
