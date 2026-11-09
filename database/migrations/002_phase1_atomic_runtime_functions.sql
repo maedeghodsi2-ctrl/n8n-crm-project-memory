@@ -3226,6 +3226,22 @@ BEGIN
         );
     END IF;
 
+    IF p_provider_message_id IS NOT NULL
+       AND EXISTS (
+           SELECT 1
+           FROM crm_runtime.outbound_outbox AS other_intent
+           WHERE other_intent.business_id = p_business_id
+             AND other_intent.channel = p_channel
+             AND other_intent.channel_account_id = p_channel_account_id
+             AND other_intent.provider_message_id = p_provider_message_id
+             AND other_intent.outbound_intent_id <> p_outbound_intent_id
+       ) THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'provider_message_id_already_linked_to_another_outbound_intent'
+        );
+    END IF;
+
     UPDATE crm_runtime.outbound_outbox AS oo
     SET send_status = p_outcome,
         provider_message_id = coalesce(p_provider_message_id, oo.provider_message_id),
