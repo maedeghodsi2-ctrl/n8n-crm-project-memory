@@ -2,7 +2,8 @@
 -- Maps only to frozen register scenarios D01, D06, D07, E06 and F02/G01-G03 prerequisites.
 -- Status: TEST SCRIPT DRAFT ONLY. NOT EXECUTED.
 -- Run only after migrations 001+002 on a disposable PostgreSQL 17 database with roles provisioned.
--- This script is one transaction and ends with ROLLBACK. It must never be run on production.
+-- Fixture work runs in one transaction that is rolled back; a second read-only transaction verifies cleanup.
+-- It must never be run on production.
 -- Run as a controlled test operator allowed to SET ROLE crm_owner.
 
 BEGIN;
@@ -345,18 +346,28 @@ $smoke$;
 ROLLBACK;
 
 -- Read-only G03 cleanup assertion, run after the fixture transaction has rolled back.
+BEGIN;
+SET LOCAL ROLE crm_owner;
 DO $cleanup_verify$
 BEGIN
     IF EXISTS (SELECT 1 FROM crm_control.channel_accounts WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_identity.customer_channel_identities WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.conversation_state WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.inbound_messages WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.inbound_conflicts ic JOIN crm_runtime.inbound_messages im USING (inbound_message_id) WHERE im.business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.response_batches WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.response_results WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.response_result_conflicts rc JOIN crm_runtime.response_results rr USING (response_result_id) WHERE rr.business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.customer_state WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.customer_state_events WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.outbound_outbox WHERE business_id = 'SYNTHETIC_PHASE1')
-       OR EXISTS (SELECT 1 FROM crm_runtime.outbound_delivery_receipts WHERE business_id = 'SYNTHETIC_PHASE1') THEN
+       OR EXISTS (SELECT 1 FROM crm_runtime.outbound_intent_conflicts oc JOIN crm_runtime.outbound_outbox oo USING (outbound_intent_id) WHERE oo.business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.outbound_delivery_receipts WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.outbound_receipt_conflicts rc JOIN crm_runtime.outbound_delivery_receipts dr USING (receipt_id) WHERE dr.business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.coordinator_events WHERE business_id = 'SYNTHETIC_PHASE1') THEN
         RAISE EXCEPTION 'G03 rollback left synthetic Phase 1 fixture rows behind';
     END IF;
     RAISE NOTICE 'PASS: G03 no synthetic fixture rows remain after rollback';
 END;
 $cleanup_verify$;
+COMMIT;
