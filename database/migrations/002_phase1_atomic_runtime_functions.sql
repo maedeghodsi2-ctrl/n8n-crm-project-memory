@@ -269,7 +269,23 @@ BEGIN
     END IF;
 
     IF v_inbound.identity_status = 'verified' AND v_inbound.customer_id IS NOT NULL THEN
-        RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'customer_id', v_inbound.customer_id);
+        IF EXISTS (
+            SELECT 1 FROM crm_identity.customer_channel_identities AS ci
+            WHERE ci.identity_id = v_inbound.identity_id
+              AND ci.business_id = v_inbound.business_id
+              AND ci.channel = v_inbound.channel
+              AND ci.channel_account_id = v_inbound.channel_account_id
+              AND ci.platform_user_id = v_inbound.platform_user_id
+              AND ci.customer_id = v_inbound.customer_id
+              AND ci.verification_status = 'verified'
+        ) THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'customer_id', v_inbound.customer_id);
+        END IF;
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'identity_not_currently_verified',
+            'reason', 'historical_inbound_binding_was_revoked_or_superseded',
+            'manual_rebind_required', true
+        );
     END IF;
 
     -- Account → conversation → inbound is the coordinator's lock order.
@@ -303,7 +319,23 @@ BEGIN
     FOR UPDATE;
 
     IF v_inbound.identity_status = 'verified' AND v_inbound.customer_id IS NOT NULL THEN
-        RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'customer_id', v_inbound.customer_id);
+        IF EXISTS (
+            SELECT 1 FROM crm_identity.customer_channel_identities AS ci
+            WHERE ci.identity_id = v_inbound.identity_id
+              AND ci.business_id = v_inbound.business_id
+              AND ci.channel = v_inbound.channel
+              AND ci.channel_account_id = v_inbound.channel_account_id
+              AND ci.platform_user_id = v_inbound.platform_user_id
+              AND ci.customer_id = v_inbound.customer_id
+              AND ci.verification_status = 'verified'
+        ) THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'customer_id', v_inbound.customer_id);
+        END IF;
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'identity_not_currently_verified',
+            'reason', 'historical_inbound_binding_was_revoked_or_superseded',
+            'manual_rebind_required', true
+        );
     END IF;
     IF v_inbound.identity_status <> 'identity_review'
        OR v_inbound.processing_status <> 'identity_review' THEN
