@@ -2521,8 +2521,6 @@ AS $function$
 DECLARE
     v_outbox crm_runtime.outbound_outbox%ROWTYPE;
     v_candidate record;
-    v_first_sequence bigint;
-    v_last_sequence bigint;
     v_identity_count bigint;
 BEGIN
     IF coalesce(btrim(p_business_id), '') = ''
@@ -2621,10 +2619,10 @@ BEGIN
             AND ci.verification_status = 'verified'
       );
 
-    IF v_identity_count <> (v_last_sequence - v_first_sequence + 1) THEN
+    IF v_identity_count <> (v_candidate.last_sequence - v_candidate.first_sequence + 1) THEN
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'identity_not_currently_verified',
-            'outbound_intent_id', v_outbox.outbound_intent_id
+            'outbound_intent_id', v_candidate.outbound_intent_id
         );
     END IF;
 
