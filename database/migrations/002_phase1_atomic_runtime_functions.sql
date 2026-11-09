@@ -408,6 +408,7 @@ DECLARE
     v_quiet_ms integer;
     v_max_wait_ms integer;
     v_max_lease_reclaims integer;
+    v_account_enabled boolean;
     v_remaining_count integer;
     v_remaining_first timestamptz;
     v_remaining_last timestamptz;
@@ -449,6 +450,20 @@ BEGIN
                 AND im.conversation_id = cs.conversation_id
                 AND im.received_sequence = cs.processed_sequence + 1
                 AND im.processing_status IN ('accepted','queued','retry')
+                AND im.identity_status = 'verified'
+                AND im.identity_id IS NOT NULL
+                AND im.customer_id IS NOT NULL
+                AND EXISTS (
+                    SELECT 1
+                    FROM crm_identity.customer_channel_identities AS ci
+                    WHERE ci.identity_id = im.identity_id
+                      AND ci.business_id = im.business_id
+                      AND ci.channel = im.channel
+                      AND ci.channel_account_id = im.channel_account_id
+                      AND ci.platform_user_id = im.platform_user_id
+                      AND ci.customer_id = im.customer_id
+                      AND ci.verification_status = 'verified'
+                )
           )
       )
     ORDER BY coalesce(cs.next_attempt_at, cs.updated_at), cs.updated_at
@@ -459,8 +474,8 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'no_due_work');
     END IF;
 
-    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms, ca.max_lease_reclaims
-    INTO v_quiet_ms, v_max_wait_ms, v_max_lease_reclaims
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms, ca.max_lease_reclaims, ca.enabled
+    INTO v_quiet_ms, v_max_wait_ms, v_max_lease_reclaims, v_account_enabled
     FROM crm_control.channel_accounts AS ca
     WHERE ca.business_id = v_conv.business_id
       AND ca.channel = v_conv.channel
@@ -468,6 +483,10 @@ BEGIN
 
     IF NOT FOUND THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'channel_account_missing');
+    END IF;
+
+    IF v_conv.active_batch_id IS NULL AND NOT v_account_enabled THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'channel_account_disabled');
     END IF;
 
     v_generation := v_conv.lease_generation + 1;
@@ -487,6 +506,55 @@ BEGIN
            OR v_batch.lease_generation IS DISTINCT FROM v_conv.lease_generation THEN
             RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'active batch pointer or fencing generation is inconsistent';
         END IF;
+
+        IF EXISTS (
+            SELECT 1
+            FROM crm_runtime.inbound_messages AS im
+            WHERE im.business_id = v_conv.business_id
+              AND im.channel = v_conv.channel
+              AND im.channel_account_id = v_conv.channel_account_id
+              AND im.conversation_id = v_conv.conversation_id
+              AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+              AND (
+                  im.identity_status <> 'verified'
+                  OR im.identity_id IS NULL
+                  OR im.customer_id IS NULL
+                  OR NOT EXISTS (
+                      SELECT 1
+                      FROM crm_identity.customer_channel_identities AS ci
+                      WHERE ci.identity_id = im.identity_id
+                        AND ci.business_id = im.business_id
+                        AND ci.channel = im.channel
+                        AND ci.channel_account_id = im.channel_account_id
+                        AND ci.platform_user_id = im.platform_user_id
+                        AND ci.customer_id = im.customer_id
+                        AND ci.verification_status = 'verified'
+                  )
+              )
+        ) THEN
+            RETURN pg_catalog.jsonb_build_object(
+                'outcome', 'identity_not_currently_verified',
+                'response_batch_id', v_batch.response_batch_id
+            );
+        END IF;
+
+        PERFORM 1
+        FROM crm_runtime.inbound_messages AS im
+        JOIN crm_identity.customer_channel_identities AS ci
+          ON ci.identity_id = im.identity_id
+         AND ci.business_id = im.business_id
+         AND ci.channel = im.channel
+         AND ci.channel_account_id = im.channel_account_id
+         AND ci.platform_user_id = im.platform_user_id
+         AND ci.customer_id = im.customer_id
+        WHERE im.business_id = v_conv.business_id
+          AND im.channel = v_conv.channel
+          AND im.channel_account_id = v_conv.channel_account_id
+          AND im.conversation_id = v_conv.conversation_id
+          AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+          AND ci.verification_status = 'verified'
+        ORDER BY ci.identity_id
+        FOR SHARE OF ci;
 
         IF v_batch.lease_reclaim_count >= v_max_lease_reclaims THEN
             UPDATE crm_runtime.inbound_messages AS im
@@ -756,6 +824,20 @@ BEGIN
           AND im.conversation_id = v_conv.conversation_id
           AND im.received_sequence >= v_conv.processed_sequence + 1
           AND im.processing_status IN ('accepted','queued','retry')
+          AND im.identity_status = 'verified'
+          AND im.identity_id IS NOT NULL
+          AND im.customer_id IS NOT NULL
+          AND EXISTS (
+              SELECT 1
+              FROM crm_identity.customer_channel_identities AS ci
+              WHERE ci.identity_id = im.identity_id
+                AND ci.business_id = im.business_id
+                AND ci.channel = im.channel
+                AND ci.channel_account_id = im.channel_account_id
+                AND ci.platform_user_id = im.platform_user_id
+                AND ci.customer_id = im.customer_id
+                AND ci.verification_status = 'verified'
+          )
           AND NOT EXISTS (
               SELECT 1
               FROM crm_runtime.inbound_messages AS prior
