@@ -37,8 +37,8 @@ CREATE TABLE crm_control.channel_accounts (
     verification_status     text NOT NULL DEFAULT 'unverified'
         CHECK (verification_status IN ('unverified','verified','rejected','disabled')),
     verified_at             timestamptz,
-    debounce_quiet_ms       integer NOT NULL DEFAULT 1500 CHECK (debounce_quiet_ms >= 0),
-    debounce_max_wait_ms    integer NOT NULL DEFAULT 4000 CHECK (debounce_max_wait_ms >= debounce_quiet_ms AND debounce_max_wait_ms <= 60000),
+    debounce_quiet_ms       integer NOT NULL CHECK (debounce_quiet_ms >= 0),
+    debounce_max_wait_ms    integer NOT NULL CHECK (debounce_max_wait_ms >= debounce_quiet_ms AND debounce_max_wait_ms <= 60000),
     created_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (business_id, channel, channel_account_id),
