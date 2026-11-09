@@ -1,0 +1,211 @@
+# Phase 1 — PostgreSQL Canonical Runtime Schema Reconciliation v1
+Date: 2026-11-09
+Status: **Architecture reconciliation proposal only. No SQL/DDL, roles, functions, tables, indexes, rows or workflow changes have been applied.**
+
+## 1. Purpose
+
+Reconcile the three overlapping design artifacts into one authoritative runtime model before any migration is written:
+
+- `CONVERSATION_COORDINATOR_POSTGRES_CONTRACT_V1_2026-11-06.md`
+- `PHASE1_POSTGRES_PERSISTENCE_BOUNDARY_ALIGNMENT_2026-11-08.md`
+- `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md`
+
+The earlier drafts overlap in two places: two inbox table names (`inbound_messages` and `inbound_events`) and two conversation-lock structures (`conversation_state` and `conversation_leases`). Creating both would duplicate authoritative state and make idempotency/lease behavior ambiguous.
+
+This reconciliation selects one logical object per responsibility. It is a proposed baseline, not owner approval for DDL or writes.
+
+## 2. Canonical decisions in this reconciliation
+
+### 2.1 One inbound inbox: `crm_runtime.inbound_messages`
+
+Keep the coordinator contract's `inbound_messages` as the one durable inbox table. Extend it with the fields and semantics from the Bale-specific `inbound_events` proposal:
+
+- primary event/message row ID;
+- trusted `business_id`, `channel`, `channel_account_id`;
+- `provider_event_key` / adapter `idempotency_key`;
+- `provider_update_id`, `provider_message_id`, `provider_order_key`, `provider_event_at`;
+- `conversation_id`, `platform_user_id`, nullable canonical `customer_id` while unresolved;
+- canonical/minimized event payload, SHA-256 payload fingerprint and optional short-retention payload reference;
+- monotonic per-conversation `received_sequence`;
+- unified processing status, attempt/retry metadata and retention metadata.
+
+Do **not** create a second `inbound_events` table. The canonical inbox row is simultaneously the immutable accepted provider event and the queue member consumed by the conversation coordinator.
+
+Unique idempotency scope: `(business_id, channel, channel_account_id, idempotency_key)`. Do not deduplicate by provider message ID alone unless Bale's event/message semantics establish that it is a stable unique delivery key. Keep provider update/event ID and provider message ID as separate evidence.
+
+Required duplicate semantics:
+- same scoped key + same trusted payload hash → return `duplicate_noop`; no second row, sequence, pending count, batch or CRM turn;
+- same scoped key + different hash or conflicting trusted identity → `review_required`; preserve the first accepted event and append/reuse one deduplicated conflict diagnostic; do not advance customer state;
+- unknown/ambiguous participant identity → persist to inbox with `identity_review` only after the receiving channel account/tenant itself has been authenticated and trusted;
+- unknown/disabled receiving account or untrusted tenant binding → reject before accepting a tenant-scoped event.
+
+### 2.2 One conversation lock: `crm_runtime.conversation_state`
+
+Keep the coordinator's `conversation_state` as the sole conversation sequencing and lease row. It already carries:
+
+- scoped conversation identity;
+- received/processed sequence watermarks and pending count;
+- active batch reference;
+- lease owner, expiry, heartbeat and monotonic lease generation;
+- coordinator `row_version`.
+
+Do **not** create a second `conversation_leases` table for the same lock. A separate lease table is unnecessary while one lease per scoped conversation is the agreed model. If a future measured need requires multiple independently leased resources per conversation, that is a new architecture decision, not part of this Phase 1 migration.
+
+Important: `conversation_state.row_version`, `lease_generation`, received sequence and CRM `customer_state.state_version` are four distinct counters and must never be substituted for one another.
+
+### 2.3 Keep coordinator batches/results distinct from provider delivery
+
+Retain:
+- `crm_runtime.response_batches`: immutable sequence watermark and worker claim lifecycle;
+- `crm_runtime.response_results`: one Guard-approved/review/rejected computed response per immutable batch; this is **not** a sender queue;
+- `crm_runtime.coordinator_events`: optional append-only operational transitions (claim, heartbeat, retry, reclaim, completion, dead-letter), without raw message contents or secrets.
+
+Add:
+- `crm_runtime.outbound_outbox`: one persisted provider-send intent per stable response/send idempotency key, created only after the final Guard approves the response.
+
+The response result says what the CRM intended/approved to say. The outbox says what must be sent and what the provider confirmed. Never infer send acceptance from a response result or an HTTP node execution.
+
+Outbox status lifecycle:
+`pending → claimed → attempting → accepted | rejected | unknown`, with later independent `delivered`, `read`, or `cancelled` transitions as evidence allows.
+
+On an ambiguous network outcome after an attempt, persist `unknown` and do not blindly resend. E06 must prove that CRM persistence recovery after provider acceptance does not invoke the sender a second time.
+
+### 2.4 Keep customer-state versioning separate
+
+Use a dedicated canonical customer projection, provisionally `crm_runtime.customer_state`, keyed by the approved business-scoped canonical customer identity, not a raw provider user/chat ID.
+
+- `state_version` advances exactly once for each committed state delta.
+- `state_document` is a versioned JSONB projection of the approved logical Customer_State contract.
+- Customer identity scope must support multiple provider channel identities linked to one canonical customer only after verified linking.
+- Never use the conversation sequence, conversation `row_version`, or lease generation as the CRM `state_version`.
+
+Use `crm_runtime.customer_state_events` as the append-only logical event/delta journal:
+- one durable logical journal entry associated with the unique accepted inbound row;
+- extraction delta, field provenance, warnings and diagnostics retained before merge/conflict decisions;
+- expected and committed state versions and merge status;
+- unique inbound reference so replay does not append the same logical event a second time.
+
+A retry after successful state commit reads the original event and returns `duplicate_noop`. A state-version conflict preserves the original delta, re-reads the latest projection, re-applies the same stored delta deterministically, then attempts the conditional commit once under the approved replay policy.
+
+### 2.5 Conflict journal
+
+Use `crm_runtime.inbound_conflicts` (or an equivalently normalized, unique diagnostic relation) for a changed payload or trusted identity under an already accepted scoped idempotency key.
+
+Unique diagnostic identity: `(inbound_message_id, conflicting_payload_hash_sha256)`. Replaying the same conflict must not create duplicate conflict rows. Preserve the first accepted event as immutable.
+
+## 3. Proposed object inventory after reconciliation
+
+| Schema | Object | Responsibility |
+|---|---|---|
+| `crm_control` | `channel_accounts` | Server-trusted account → business/channel mapping; verified provider account ID and credential reference (not token) |
+| `crm_identity` | `customer_channel_identities` | Scoped provider participant → canonical Customer_ID mapping and verification state |
+| `crm_runtime` | `conversation_state` | One scoped conversation sequence/lease/fencing record |
+| `crm_runtime` | `inbound_messages` | Single authoritative durable provider inbox and batch member |
+| `crm_runtime` | `inbound_conflicts` | Deduplicated changed-payload/identity diagnostics |
+| `crm_runtime` | `response_batches` | Immutable processing watermark ranges |
+| `crm_runtime` | `response_results` | Guard-approved computed output; not a sender queue |
+| `crm_runtime` | `customer_state` | Canonical versioned customer snapshot |
+| `crm_runtime` | `customer_state_events` | Append-only inbound extraction delta/provenance journal |
+| `crm_runtime` | `outbound_outbox` | Durable outbound intent and provider-acceptance lifecycle |
+| `crm_runtime` | `coordinator_events` | Optional safe operational transition journal |
+
+This inventory removes the duplicate `inbound_events` and `conversation_leases` proposals. It does not yet determine every SQL column/type, FK, index, enum/check constraint, retention interval or function signature.
+
+## 4. Atomic function boundaries
+
+Each boundary must be one PostgreSQL function or one single-statement transaction invoked by one n8n Postgres node. Never distribute BEGIN/COMMIT across multiple n8n nodes.
+
+1. **`accept_inbound_message`** — verify trusted channel account; resolve canonical scoped conversation; lock conversation row; insert once under scoped idempotency; compare payload hash on conflict; assign monotonic received sequence only for a new row; update pending/batch schedule; commit; then and only then return HTTP 2xx.
+2. **`claim_due_conversation_batch`** — `FOR UPDATE SKIP LOCKED`; freeze watermark and immutable sequence range; increment fencing generation; claim/reclaim the same uncompleted batch without duplicating its events.
+3. **`heartbeat_conversation_lease`** — renew only matching conversation, batch, worker and generation; stale worker must stop.
+4. **`commit_customer_state_delta`** — append/verify one event per inbound; perform duplicate/hash/version checks; atomically update projection and event committed version; on version conflict preserve delta for explicit replay.
+5. **`create_outbound_intent`** — persist one Guard-approved outbox command under stable send idempotency before provider I/O.
+6. **`claim_outbound_intent`** — claim and mark the exact intent attempting before HTTP.
+7. **`record_provider_outcome`** — persist accepted/rejected/unknown and provider evidence. Retry policy must distinguish definite rejection from ambiguous acceptance.
+8. **`record_delivery_receipt`** — persist delivery/read evidence separately from accepted.
+
+## 5. Commit-before-ack webhook contract
+
+The current Bale Webhook is confirmed as POST at:
+`/webhook/bale-crm-inbound-7c249380f5a5cbe4872cae0f34f64bc1`
+
+It currently uses `responseMode=onReceived` and acknowledges immediately, before persistence. This must not be used for live Bale registration.
+
+Target sequence:
+1. validate request/account and create minimized canonical envelope;
+2. compute trusted SHA-256 hash before any LLM call;
+3. execute `accept_inbound_message`;
+4. map `accepted_new` and `duplicate_noop` to HTTP 2xx only after transaction commit;
+5. map untrusted/disabled account to a deliberate 4xx; database/transaction failure to 5xx so provider retry can occur;
+6. never let an unknown participant reach Customer_State loading; preserve it as identity review after trusted account acceptance.
+
+Only after this boundary is tested should Webhook response mode move from `onReceived` to `responseNode` (or a proven equivalent response-at-last-node setting).
+
+## 6. Identity and source contracts still blocked
+
+These are not resolved by table naming:
+
+1. Actual Bale provider bot/account identity has not yet been verified. `channel_account_id=bale-primary` is provisional.
+2. Trusted business/customer bridge `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID` has no approved operational source. Current main path still uses `A001` and first-match `User_ID` lookup; do not treat it as the canonical identity source.
+3. Canonical Customer_ID uniqueness scope and cross-channel account-link policy require an owner-approved source. Unknown/ambiguous mappings must stop before customer state load.
+4. The legacy Sheets tabs do not have Business_ID, Channel, Channel_Account_ID or canonical Customer_ID fields. Do not infer them from User_ID or username.
+
+## 7. Physical Customer_State and event-source decisions still blocked
+
+The ordered 58-position map in Spec 83 is available, but it is based on the owner-supplied export/header output and a limited sample; it is not live all-row writer-precedence evidence.
+
+C01 still needs explicit writer/consumer precedence for these nine duplicate pairs:
+- Q/AG: Conversation_Summary
+- R/AH: Memory_Summary
+- S/AI: Customer_Insights
+- Y/AV: Last_Message_At
+- Z/AW: Last_Response_At
+- AA/AY: Processing_Status
+- AB/AZ: Response_Status
+- AC/AX: Memory_Version
+- E/BF: Updated_At
+
+AD is physically labelled `Memory_Version`, but the only supplied sample contains a service label. Keep AD as raw/unmapped; do not write it or treat it as memory version until the real semantics are verified.
+
+BD is `Contact_Preference`, sample false; it might be preference or permission/consent, but its meaning is not approved. BE is `Opt_Out`, sample timestamp-like; do not cast it to boolean or use it as sole consent semantics without approval. Existing synthetic Opt_Out tests do not prove the physical Sheet field mapping.
+
+C04 remains open: `CRM_Final` is a 49-column interaction-history plus snapshot hybrid, not a canonical append-only event log. Keep it read-only/legacy for this schema design. Do not repurpose it as the event journal.
+
+**Recommendation, not owner decision:** treat PostgreSQL as the operational durable inbox/state/event/outbox source once approved; treat the old Google Sheets tabs as legacy/reporting projections until a separate reconciliation contract decides whether and how any physical Sheet fields are updated. This avoids encoding unknown duplicate-column precedence into the new source of truth.
+
+## 8. Role and credential separation
+
+- Existing `crm_app` / credential `CRM PostgreSQL - Local` is the bootstrap superuser. It is only for isolated administration/migration after approval; never use it in routine customer workflow executions.
+- Create a non-login schema owner/migration role or a separately controlled migrator, and a dedicated least-privilege `crm_runtime` login.
+- Prefer runtime access through narrowly scoped `SECURITY DEFINER` functions with a fixed safe `search_path`, explicit input validation and no dynamic SQL. Grant only required EXECUTE and minimal read access; no arbitrary DDL, role creation or broad schema ownership.
+- The n8n credential list currently exposes only `CRM PostgreSQL - Local` for this database; no `crm_runtime` credential was found.
+- Do not put secrets in workflow JSON, URLs, execution data, GitHub or this document. The Bale token is currently literal in the main workflow's HTTP Request URL parameter and remains a release blocker for wider rollout.
+
+## 9. Readiness and permitted next work
+
+Confirmed:
+- PostgreSQL 17.11 is healthy in Docker; database `crm_state`; network is internal-only; persistent volume remains in place.
+- n8n credential `CRM PostgreSQL - Local` completed read-only SELECT in execution 4664; execution 4665 confirmed its connected role is superuser.
+- n8n main workflow after the Bale adapter work: 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
+- Synthetic public POST test: execution 4689 confirms webhook-test URL/body parsing. Controlled synthetic manual execution 4690 reached the normalizer; group payload yielded 0 outputs as designed. No downstream CRM/LLM/sender node ran.
+- The current public request test was made from the owner's Windows host; Bale-side connectivity and webhook verification contract are not yet independently proven.
+
+Not done:
+- No PostgreSQL DDL, roles, functions, tables, indexes, data rows or transactional tests.
+- No Sheets writes, Qdrant writes, Bale webhook registration, private-message real bot test, outbound send, activation or publication.
+- No main workflow graph mutation during these ingress tests.
+
+### Next steps (dependency-ordered, bounded)
+1. Obtain the owner decision on the canonical identity source and Customer_ID scope.
+2. Obtain the owner decision on C01/C02/C04 physical field/event semantics, or explicitly approve a PostgreSQL-first runtime where the ambiguous legacy Sheet fields are not written during Phase 1.
+3. Freeze a single versioned SQL migration/rollback specification using the one-inbox/one-lease model above; this document is not SQL and is not approval to apply it.
+4. Approve isolated synthetic database target/write scope.
+5. Create separate migration/runtime roles and a new n8n runtime credential. Keep `crm_app` out of normal workflows.
+6. Implement the atomic acceptance/state/outbox functions and then make webhook response wait for committed acceptance.
+7. Run only registered D01/D06/D07, E06, F02 and G01–G03 when prerequisites are satisfied. Do not add IDs or repeat green candidates.
+8. Verify Bale bot account identity and provider-specific registration/verification contract; only then register setWebhook and test owner-controlled private inbound and outbound separately.
+9. Keep main `bale_crm 2` inactive/unpublished until every gate has passed and explicit release approval is given.
+
+## 10. Explicit non-claims
+
+This is architecture reconciliation only. It does not claim the live database was inspected for table absence in this session, it does not prove any transaction/locking behavior, and it does not authorize SQL execution, Sheets changes, live provider traffic, or publication.
