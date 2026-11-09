@@ -222,6 +222,13 @@ DECLARE
     v_inbound crm_runtime.inbound_messages%ROWTYPE;
     v_conv crm_runtime.conversation_state%ROWTYPE;
     v_customer_id text;
+    v_quiet_ms integer;
+    v_max_wait_ms integer;
+    v_pending_count integer;
+    v_first_pending_at timestamptz;
+    v_last_pending_at timestamptz;
+    v_retry_at timestamptz;
+    v_now timestamptz := pg_catalog.clock_timestamp();
 BEGIN
     IF p_inbound_message_id IS NULL THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'inbound_message_id is required';
@@ -236,6 +243,20 @@ BEGIN
 
     IF v_inbound.identity_status = 'verified' AND v_inbound.customer_id IS NOT NULL THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'customer_id', v_inbound.customer_id);
+    END IF;
+
+    -- Account → conversation → inbound is the coordinator's lock order.
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms
+    INTO v_quiet_ms, v_max_wait_ms
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = v_inbound.business_id
+      AND ca.channel = v_inbound.channel
+      AND ca.channel_account_id = v_inbound.channel_account_id
+      AND ca.enabled = true
+      AND ca.verification_status = 'verified'
+    FOR SHARE;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'channel_account_disabled_or_unverified');
     END IF;
 
     SELECT cs.* INTO v_conv
@@ -281,11 +302,34 @@ BEGIN
         processing_status = 'queued'
     WHERE im.inbound_message_id = p_inbound_message_id;
 
+    SELECT count(*)::integer,
+           min(im.received_at),
+           max(im.received_at),
+           max(im.next_attempt_at) FILTER (WHERE im.next_attempt_at > v_now)
+    INTO v_pending_count, v_first_pending_at, v_last_pending_at, v_retry_at
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.business_id = v_inbound.business_id
+      AND im.channel = v_inbound.channel
+      AND im.channel_account_id = v_inbound.channel_account_id
+      AND im.conversation_id = v_inbound.conversation_id
+      AND im.processing_status IN ('accepted','queued','retry');
+
     UPDATE crm_runtime.conversation_state AS cs
-    SET pending_count = cs.pending_count + 1,
-        next_attempt_at = pg_catalog.clock_timestamp(),
+    SET pending_count = v_pending_count,
+        first_pending_at = v_first_pending_at,
+        last_pending_at = v_last_pending_at,
+        next_attempt_at = CASE
+            WHEN v_pending_count = 0 THEN NULL
+            ELSE greatest(
+                least(
+                    v_last_pending_at + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                    v_first_pending_at + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+                ),
+                coalesce(v_retry_at, '-infinity'::timestamptz)
+            )
+        END,
         row_version = cs.row_version + 1,
-        updated_at = pg_catalog.clock_timestamp()
+        updated_at = v_now
     WHERE cs.business_id = v_inbound.business_id
       AND cs.channel = v_inbound.channel
       AND cs.channel_account_id = v_inbound.channel_account_id
@@ -294,7 +338,18 @@ BEGIN
     RETURN pg_catalog.jsonb_build_object(
         'outcome', 'resolved',
         'inbound_message_id', p_inbound_message_id,
-        'customer_id', v_customer_id
+        'customer_id', v_customer_id,
+        'pending_count', v_pending_count,
+        'next_attempt_at', CASE
+            WHEN v_pending_count = 0 THEN NULL
+            ELSE greatest(
+                least(
+                    v_last_pending_at + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                    v_first_pending_at + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+                ),
+                coalesce(v_retry_at, '-infinity'::timestamptz)
+            )
+        END
     );
 END;
 $function$;
@@ -321,6 +376,12 @@ DECLARE
     v_all_due boolean;
     v_latest_retry_at timestamptz;
     v_claimed_count bigint;
+    v_quiet_ms integer;
+    v_max_wait_ms integer;
+    v_remaining_count integer;
+    v_remaining_first timestamptz;
+    v_remaining_last timestamptz;
+    v_remaining_retry_at timestamptz;
 BEGIN
     IF coalesce(btrim(p_worker_id), '') = ''
        OR p_lease_seconds IS NULL OR p_lease_seconds < 5 OR p_lease_seconds > 3600
@@ -363,6 +424,17 @@ BEGIN
 
     IF NOT FOUND THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'no_due_work');
+    END IF;
+
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms
+    INTO v_quiet_ms, v_max_wait_ms
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = v_conv.business_id
+      AND ca.channel = v_conv.channel
+      AND ca.channel_account_id = v_conv.channel_account_id;
+
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'channel_account_missing');
     END IF;
 
     v_generation := v_conv.lease_generation + 1;
@@ -502,22 +574,37 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'claimed message count changed during locked batch selection';
     END IF;
 
+    SELECT count(*)::integer,
+           min(pending.received_at),
+           max(pending.received_at),
+           max(pending.next_attempt_at) FILTER (WHERE pending.next_attempt_at > v_now)
+    INTO v_remaining_count, v_remaining_first, v_remaining_last, v_remaining_retry_at
+    FROM crm_runtime.inbound_messages AS pending
+    WHERE pending.business_id = v_conv.business_id
+      AND pending.channel = v_conv.channel
+      AND pending.channel_account_id = v_conv.channel_account_id
+      AND pending.conversation_id = v_conv.conversation_id
+      AND pending.processing_status IN ('accepted','queued','retry');
+
     UPDATE crm_runtime.conversation_state AS cs
     SET active_batch_id = v_batch_id,
         lease_owner = p_worker_id,
         lease_expires_at = v_now + pg_catalog.make_interval(secs => p_lease_seconds::double precision),
         lease_heartbeat_at = v_now,
         lease_generation = v_generation,
-        pending_count = (
-            SELECT count(*)::integer
-            FROM crm_runtime.inbound_messages AS pending
-            WHERE pending.business_id = v_conv.business_id
-              AND pending.channel = v_conv.channel
-              AND pending.channel_account_id = v_conv.channel_account_id
-              AND pending.conversation_id = v_conv.conversation_id
-              AND pending.processing_status IN ('accepted','queued','retry')
-        ),
-        next_attempt_at = NULL,
+        pending_count = v_remaining_count,
+        first_pending_at = v_remaining_first,
+        last_pending_at = v_remaining_last,
+        next_attempt_at = CASE
+            WHEN v_remaining_count = 0 THEN NULL
+            ELSE greatest(
+                least(
+                    v_remaining_last + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                    v_remaining_first + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+                ),
+                coalesce(v_remaining_retry_at, '-infinity'::timestamptz)
+            )
+        END,
         row_version = cs.row_version + 1,
         updated_at = v_now
     WHERE cs.business_id = v_conv.business_id
@@ -842,6 +929,14 @@ DECLARE
     v_conv crm_runtime.conversation_state%ROWTYPE;
     v_batch crm_runtime.response_batches%ROWTYPE;
     v_completed_count bigint;
+    v_expected_count bigint;
+    v_pending_count integer;
+    v_first_pending_at timestamptz;
+    v_last_pending_at timestamptz;
+    v_retry_at timestamptz;
+    v_quiet_ms integer;
+    v_max_wait_ms integer;
+    v_now timestamptz := pg_catalog.clock_timestamp();
 BEGIN
     SELECT cs.* INTO v_conv
     FROM crm_runtime.conversation_state AS cs
@@ -854,7 +949,7 @@ BEGIN
        OR v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id
        OR v_conv.lease_owner IS DISTINCT FROM p_worker_id
        OR v_conv.lease_generation <> p_lease_generation
-       OR v_conv.lease_expires_at <= pg_catalog.clock_timestamp() THEN
+       OR v_conv.lease_expires_at <= v_now THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
     END IF;
 
@@ -868,14 +963,19 @@ BEGIN
     FOR UPDATE;
     IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing')
        OR v_batch.worker_id IS DISTINCT FROM p_worker_id
-       OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation THEN
-        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current lease/status';
+       OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation
+       OR v_batch.first_sequence <> v_conv.processed_sequence + 1 THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current lease/status/watermark';
     END IF;
 
-    IF NOT EXISTS (SELECT 1 FROM crm_runtime.response_results AS rr WHERE rr.response_batch_id = p_response_batch_id) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.response_results AS rr
+        WHERE rr.response_batch_id = p_response_batch_id
+    ) THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'response_result_missing');
     END IF;
 
+    v_expected_count := v_batch.last_sequence - v_batch.first_sequence + 1;
     UPDATE crm_runtime.inbound_messages AS im
     SET processing_status = 'completed'
     WHERE im.business_id = p_business_id
@@ -885,24 +985,57 @@ BEGIN
       AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
       AND im.processing_status IN ('claimed','processing');
     GET DIAGNOSTICS v_completed_count = ROW_COUNT;
-    IF v_completed_count = 0 THEN
-        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch has no claimed messages to complete';
+    IF v_completed_count <> v_expected_count THEN
+        RAISE EXCEPTION USING ERRCODE = '55000',
+            MESSAGE = pg_catalog.format('batch completion rowcount mismatch: expected %s, updated %s',
+                                        v_expected_count, v_completed_count);
     END IF;
 
     UPDATE crm_runtime.response_batches AS rb
     SET batch_status = 'completed',
-        completed_at = pg_catalog.clock_timestamp()
+        completed_at = v_now
     WHERE rb.response_batch_id = p_response_batch_id;
 
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms
+    INTO v_quiet_ms, v_max_wait_ms
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = p_business_id
+      AND ca.channel = p_channel
+      AND ca.channel_account_id = p_channel_account_id;
+
+    SELECT count(*)::integer,
+           min(im.received_at),
+           max(im.received_at),
+           max(im.next_attempt_at) FILTER (WHERE im.next_attempt_at > v_now)
+    INTO v_pending_count, v_first_pending_at, v_last_pending_at, v_retry_at
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.conversation_id = p_conversation_id
+      AND im.processing_status IN ('accepted','queued','retry');
+
     UPDATE crm_runtime.conversation_state AS cs
-    SET processed_sequence = greatest(cs.processed_sequence, v_batch.last_sequence),
+    SET processed_sequence = v_batch.last_sequence,
         active_batch_id = NULL,
         lease_owner = NULL,
         lease_expires_at = NULL,
         lease_heartbeat_at = NULL,
-        next_attempt_at = CASE WHEN cs.pending_count > 0 THEN pg_catalog.clock_timestamp() ELSE NULL END,
+        pending_count = v_pending_count,
+        first_pending_at = v_first_pending_at,
+        last_pending_at = v_last_pending_at,
+        next_attempt_at = CASE
+            WHEN v_pending_count = 0 THEN NULL
+            ELSE greatest(
+                least(
+                    v_last_pending_at + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                    v_first_pending_at + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+                ),
+                coalesce(v_retry_at, '-infinity'::timestamptz)
+            )
+        END,
         row_version = cs.row_version + 1,
-        updated_at = pg_catalog.clock_timestamp()
+        updated_at = v_now
     WHERE cs.business_id = p_business_id
       AND cs.channel = p_channel
       AND cs.channel_account_id = p_channel_account_id
@@ -912,7 +1045,18 @@ BEGIN
         'outcome', 'completed',
         'response_batch_id', p_response_batch_id,
         'processed_sequence', v_batch.last_sequence,
-        'message_count', v_completed_count
+        'message_count', v_completed_count,
+        'pending_count', v_pending_count,
+        'next_attempt_at', CASE
+            WHEN v_pending_count = 0 THEN NULL
+            ELSE greatest(
+                least(
+                    v_last_pending_at + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                    v_first_pending_at + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+                ),
+                coalesce(v_retry_at, '-infinity'::timestamptz)
+            )
+        END
     );
 END;
 $function$;
@@ -937,9 +1081,19 @@ DECLARE
     v_conv crm_runtime.conversation_state%ROWTYPE;
     v_batch crm_runtime.response_batches%ROWTYPE;
     v_retry_count bigint;
+    v_expected_count bigint;
+    v_pending_count integer;
+    v_first_pending_at timestamptz;
+    v_last_pending_at timestamptz;
+    v_existing_retry_at timestamptz;
+    v_quiet_ms integer;
+    v_max_wait_ms integer;
+    v_now timestamptz := pg_catalog.clock_timestamp();
+    v_next_attempt_at timestamptz;
 BEGIN
-    IF p_retry_at IS NULL OR p_retry_at < pg_catalog.clock_timestamp() THEN
-        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'retry_at must be now or in the future';
+    IF p_retry_at IS NULL OR p_retry_at < v_now
+       OR coalesce(btrim(p_error_code), '') = '' THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'retry_at must be now/future and error_code is required';
     END IF;
 
     SELECT cs.* INTO v_conv
@@ -953,7 +1107,7 @@ BEGIN
        OR v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id
        OR v_conv.lease_owner IS DISTINCT FROM p_worker_id
        OR v_conv.lease_generation <> p_lease_generation
-       OR v_conv.lease_expires_at <= pg_catalog.clock_timestamp() THEN
+       OR v_conv.lease_expires_at <= v_now THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
     END IF;
 
@@ -967,10 +1121,12 @@ BEGIN
     FOR UPDATE;
     IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing')
        OR v_batch.worker_id IS DISTINCT FROM p_worker_id
-       OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation THEN
-        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be retried from its current lease/status';
+       OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation
+       OR v_batch.first_sequence <> v_conv.processed_sequence + 1 THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be retried from its current lease/status/watermark';
     END IF;
 
+    v_expected_count := v_batch.last_sequence - v_batch.first_sequence + 1;
     UPDATE crm_runtime.inbound_messages AS im
     SET processing_status = 'retry',
         next_attempt_at = p_retry_at,
@@ -982,20 +1138,58 @@ BEGIN
       AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
       AND im.processing_status IN ('claimed','processing');
     GET DIAGNOSTICS v_retry_count = ROW_COUNT;
+    IF v_retry_count <> v_expected_count THEN
+        RAISE EXCEPTION USING ERRCODE = '55000',
+            MESSAGE = pg_catalog.format('batch retry rowcount mismatch: expected %s, updated %s',
+                                        v_expected_count, v_retry_count);
+    END IF;
 
     UPDATE crm_runtime.response_batches AS rb
     SET batch_status = 'retry'
     WHERE rb.response_batch_id = p_response_batch_id;
 
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms
+    INTO v_quiet_ms, v_max_wait_ms
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = p_business_id
+      AND ca.channel = p_channel
+      AND ca.channel_account_id = p_channel_account_id;
+
+    SELECT count(*)::integer,
+           min(im.received_at),
+           max(im.received_at),
+           max(im.next_attempt_at) FILTER (WHERE im.next_attempt_at > v_now)
+    INTO v_pending_count, v_first_pending_at, v_last_pending_at, v_existing_retry_at
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.conversation_id = p_conversation_id
+      AND im.processing_status IN ('accepted','queued','retry');
+
+    v_next_attempt_at := CASE
+        WHEN v_pending_count = 0 THEN NULL
+        ELSE greatest(
+            p_retry_at,
+            least(
+                v_last_pending_at + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                v_first_pending_at + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+            ),
+            coalesce(v_existing_retry_at, '-infinity'::timestamptz)
+        )
+    END;
+
     UPDATE crm_runtime.conversation_state AS cs
-    SET pending_count = cs.pending_count + v_retry_count::integer,
+    SET pending_count = v_pending_count,
+        first_pending_at = v_first_pending_at,
+        last_pending_at = v_last_pending_at,
         active_batch_id = NULL,
         lease_owner = NULL,
         lease_expires_at = NULL,
         lease_heartbeat_at = NULL,
-        next_attempt_at = p_retry_at,
+        next_attempt_at = v_next_attempt_at,
         row_version = cs.row_version + 1,
-        updated_at = pg_catalog.clock_timestamp()
+        updated_at = v_now
     WHERE cs.business_id = p_business_id
       AND cs.channel = p_channel
       AND cs.channel_account_id = p_channel_account_id
@@ -1005,7 +1199,7 @@ BEGIN
         'outcome', 'retry_scheduled',
         'response_batch_id', p_response_batch_id,
         'retry_count', v_retry_count,
-        'retry_at', p_retry_at
+        'retry_at', v_next_attempt_at
     );
 END;
 $function$;
