@@ -147,7 +147,8 @@ CREATE TABLE crm_runtime.inbound_messages (
             (identity_id, business_id, channel, channel_account_id, platform_user_id, customer_id)
         DEFERRABLE INITIALLY DEFERRED,
     CHECK (idempotency_key <> '' AND conversation_id <> '' AND platform_user_id <> ''),
-    CHECK ((identity_status = 'verified') = (identity_id IS NOT NULL AND customer_id IS NOT NULL))
+    CHECK ((identity_status = 'verified') = (identity_id IS NOT NULL AND customer_id IS NOT NULL)),
+    CHECK ((identity_id IS NULL) = (customer_id IS NULL))
 );
 CREATE INDEX inbound_messages_due_idx
     ON crm_runtime.inbound_messages (next_attempt_at, received_at)
@@ -322,6 +323,10 @@ CREATE TABLE crm_runtime.outbound_outbox (
     CHECK (send_idempotency_key <> '' AND recipient_endpoint_id <> ''),
     CHECK (send_status <> 'accepted' OR provider_accepted_at IS NOT NULL)
 );
+CREATE UNIQUE INDEX outbound_outbox_provider_message_uq
+    ON crm_runtime.outbound_outbox
+        (business_id, channel, channel_account_id, provider_message_id)
+    WHERE provider_message_id IS NOT NULL;
 CREATE INDEX outbound_outbox_claim_idx
     ON crm_runtime.outbound_outbox (created_at, outbound_intent_id)
     WHERE send_status = 'pending';
