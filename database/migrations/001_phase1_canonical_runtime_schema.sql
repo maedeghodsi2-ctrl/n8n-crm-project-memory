@@ -50,6 +50,7 @@ CREATE TABLE crm_control.channel_accounts (
 );
 
 CREATE TABLE crm_identity.customer_channel_identities (
+    identity_id          uuid NOT NULL DEFAULT gen_random_uuid(),
     business_id          text NOT NULL,
     channel              text NOT NULL,
     channel_account_id   text NOT NULL,
@@ -62,7 +63,8 @@ CREATE TABLE crm_identity.customer_channel_identities (
     created_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (business_id, channel, channel_account_id, platform_user_id),
-    UNIQUE (business_id, channel, channel_account_id, platform_user_id, customer_id, verification_status),
+    UNIQUE (identity_id),
+    UNIQUE (identity_id, business_id, channel, channel_account_id, platform_user_id, customer_id),
     FOREIGN KEY (business_id, channel, channel_account_id)
         REFERENCES crm_control.channel_accounts (business_id, channel, channel_account_id),
     CHECK (platform_user_id <> '' AND customer_id <> ''),
@@ -116,6 +118,7 @@ CREATE TABLE crm_runtime.inbound_messages (
     received_at             timestamptz NOT NULL DEFAULT clock_timestamp(),
     conversation_id         text NOT NULL,
     platform_user_id        text NOT NULL,
+    identity_id             uuid,
     customer_id             text,
     identity_status         text NOT NULL DEFAULT 'unresolved'
         CHECK (identity_status IN ('unresolved','verified','identity_review','rejected')),
@@ -136,12 +139,12 @@ CREATE TABLE crm_runtime.inbound_messages (
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
-    FOREIGN KEY (business_id, channel, channel_account_id, platform_user_id, customer_id, identity_status)
+    FOREIGN KEY (identity_id, business_id, channel, channel_account_id, platform_user_id, customer_id)
         REFERENCES crm_identity.customer_channel_identities
-            (business_id, channel, channel_account_id, platform_user_id, customer_id, verification_status)
+            (identity_id, business_id, channel, channel_account_id, platform_user_id, customer_id)
         DEFERRABLE INITIALLY DEFERRED,
     CHECK (idempotency_key <> '' AND conversation_id <> '' AND platform_user_id <> ''),
-    CHECK (customer_id IS NULL OR identity_status = 'verified')
+    CHECK ((identity_status = 'verified') = (identity_id IS NOT NULL AND customer_id IS NOT NULL))
 );
 CREATE INDEX inbound_messages_due_idx
     ON crm_runtime.inbound_messages (next_attempt_at, received_at)
