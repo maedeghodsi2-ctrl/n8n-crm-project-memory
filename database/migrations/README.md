@@ -161,8 +161,8 @@ The synthetic smoke script has assertions for these cases; it has not been execu
 
 Current migration hashes were recomputed with a SHA-256 implementation checked against the standard `SHA256("test")` vector, and each stored value was independently re-fetched and verified by restoring its sentinel to 64 zeroes:
 
-- 001 schema: `650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee`
-- 002 functions: `c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328`
+- 001 schema: `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`
+- 002 functions: `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`
 
 Latest static crosswalk:
 - 17 CREATE TABLE definitions ↔ 17 exact table drops.
