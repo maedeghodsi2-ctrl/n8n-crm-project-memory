@@ -160,12 +160,13 @@ The test register remains the frozen 45 Phase 1 scenarios. Channel adapter accep
 
 ## 9. What this architecture does not authorize
 
-- No main workflow change, activation or publishing.
-- No use of the old leaked/hard-coded bot token.
+- No workflow activation or publication. The main workflow's structural draft wiring is authorized and is already present; it stays inactive/unpublished.
+- No provider webhook registration until a public HTTPS endpoint, durable inbox, and provider verification behavior are ready.
 - No real customer send/receive or production customer-state write.
-- No DDL or app tables before trusted identity, duplicate physical field semantics and canonical event/state contracts are approved.
+- No DDL or app tables before trusted identity, duplicate physical field semantics, canonical event/state contracts, and isolated synthetic-write approval.
 - No cross-channel identity merge based only on matching names/usernames/phone strings.
 - No assumption that API availability removes platform terms, permissions, reply windows or user-consent constraints.
+- No token value in GitHub, reports or chat. The current draft still stores the reused token in its URL parameter; a secret-backed implementation is a release gate.
 
 ## References checked 2026-11-08
 
