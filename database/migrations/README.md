@@ -76,7 +76,7 @@ Important boundaries:
 
 ## Mandatory review and validation gates
 
-1. Freeze all bytes, then replace each 64-zero checksum sentinel using the normalized-file procedure documented in the SQL file (hash the complete file while that sentinel remains zero, then replace only the sentinel).
+1. The normalized-file SHA-256 values are now populated and verified: migration 001 = `650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee`; migration 002 = `c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328`. Recompute them after any future byte change.
 2. Verify roles exist and `crm_migrator` may `SET ROLE crm_owner`; confirm `crm_runtime` has no table, schema-owner, role-management or DDL privileges.
 3. Run migrations 001 and 002 on a disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
 4. Run both rollbacks in reverse order against the same disposable database and verify all introduced objects and migration ledger rows are gone.
@@ -87,7 +87,7 @@ Important boundaries:
 
 ## Checksum and rollback policy
 
-A sentinel value is not a valid release checksum. The migration is not applicable while either sentinel is present. Do not use `DROP SCHEMA ... CASCADE`. Stop all callers, retain any required synthetic evidence, validate the target identity, and only then use the matching rollback.
+The checksum sentinels have been replaced with the two verified normalized SHA-256 values listed above. A checksum match proves file integrity only; it does not prove PostgreSQL parser acceptance or runtime correctness. Do not use `DROP SCHEMA ... CASCADE`. Stop all callers, retain any required synthetic evidence, validate the target identity, and only then use the matching rollback.
 
 
 Debounce values are mandatory per channel account and have no default; the documented 1.5-second quiet window / 4-second max-wait are simulation candidates only. Outbound destination is derived from the conversation endpoint, not the sender user ID. Actual provider ordering still requires channel-specific verification; per-database received_sequence is commit-arrival order, not a universal provider-order guarantee.
@@ -146,3 +146,19 @@ The schema and runtime API also enforce these state invariants:
 - A candidate customer-state document identical to the current projection is journaled as no_change and does not increment State_Version.
 
 The synthetic smoke script has assertions for these cases; it has not been executed.
+
+
+## Current second-pass checkpoint — 2026-11-09
+
+Current migration hashes were recomputed with a SHA-256 implementation checked against the standard `SHA256("test")` vector, and each stored value was independently re-fetched and verified by restoring its sentinel to 64 zeroes:
+
+- 001 schema: `650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee`
+- 002 functions: `c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328`
+
+Latest static crosswalk:
+- 17 CREATE TABLE definitions ↔ 17 exact table drops.
+- 16 function definitions ↔ 16 exact rollback signatures ↔ 16 explicit runtime EXECUTE grants.
+- 16/16 functions are SECURITY DEFINER with the fixed search_path.
+- The SQL lexical scan found balanced parentheses, quotes, comments and dollar-quoted blocks; the smoke script has one rollback-only fixture transaction followed by a separate read-only cleanup transaction.
+
+Still not validated: PostgreSQL 17 parsing, applying DDL, invoking functions, concurrency, deadlock behavior or rollbacks. The files remain design drafts only.
