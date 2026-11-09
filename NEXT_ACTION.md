@@ -1665,7 +1665,7 @@ The deterministic Response Builder integration is **COMPLETE / FROZEN at T-500**
 
 ## Immediate next action — T-486 Answer Context integrated regression (2026-11-01)
 
-- Current accepted suite: **35 groups / 343 assertions PASS_SCOPED**. T-485 Execution **3690**, 27/27 PASS. Execution 3688 was the pre-fix static-reserve fail-closed discovery; 3689 excluded because synthetic pressure did not reach Planning/Writer. The final accepted run covers all three stages.
+- Current accepted suite: **35 groups / 354 assertions PASS_SCOPED**. T-485 Execution **3690**, 27/27 PASS. Execution 3688 was the pre-fix static-reserve fail-closed discovery; 3689 excluded because synthetic pressure did not reach Planning/Writer. The final accepted run covers all three stages.
 - Candidate after cleanup: JLpDY9SJyhTOibIa version **b198334b-a64e-438e-8f3c-bb651e747e31**, inactive/unpublished, 10 nodes; clean T-474 fixture restored, T-485 pressure injections removed, T-485 verifier retained. All three context nodes retain dynamic full-report preflight and exact serialized-size checks.
 - Main bale_crm 2 remains unchanged at 324105a6-55fb-40f4-a1ae-913474dedbbb, inactive/unpublished, 70 nodes, Guard disconnected.
 - T-486 only: rerun fixed critical Answer Context behaviors under current D6 and diagnostic helpers—requested-domain scoping, essential request/facts, exact source/provenance, required/optional domain semantics, bounded recent paired turns, omission diagnostics and Guard downstream consistency. Candidate synthetic no-I/O only; do not rerun/recount earlier accepted IDs.
@@ -3054,11 +3054,11 @@ Files:
 - `database/functions/003_provider_update_ordering_api_contract.md`
 - `PHASE1_POSTGRES_THIRD_PASS_REVIEW_2026-11-09.md`
 
-Migration 003 normalized SHA-256 (checksum field replaced with 64 zeroes before hashing): `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Hash routine verified against standard SHA256("test") vector; the embedded digest was re-fetched and matches.
+Migration 003 normalized SHA-256 (checksum field replaced with 64 zeroes before hashing): `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`. Hash routine verified against standard SHA256("test") vector; the embedded digest was re-fetched and matches.
 
 Third-pass SQL corrections: payload-conflict replay fences an active worker even if the original update was already terminal; `review_required` immediately clears worker lease and increments fencing generation; provider read/heartbeat/finalize/complete calls require cursor status `ready`; dispatch requires a supported private-text event and an exact account/update/chat/user/message/timestamp match to the single CRM inbox row; resolving one event does not release an active dead-lettered batch.
 
-Static crosswalk: 5 tables/5 reverse-order drops; 9 functions/9 rollback signatures/9 exact grants (7 runtime + 2 migrator); 9/9 SECURITY DEFINER with fixed search_path; balanced lexical scan. The rollback-only smoke fixture has 43 assertions and includes active-batch conflict fencing/reclaim plus review-required fencing. It has NOT been executed.
+Static crosswalk: 5 tables/5 reverse-order drops; 9 functions/9 rollback signatures/9 exact grants (7 runtime + 2 migrator); 9/9 SECURITY DEFINER with fixed search_path; balanced lexical scan. The rollback-only smoke fixture has 54 assertions and includes active-batch conflict fencing/reclaim plus review-required fencing. It has NOT been executed.
 
 Still not done: PostgreSQL 17 parser/apply/rollback/concurrency rehearsal, Bale getMe/account binding, webhook auth/retry verification, trusted route binding, retention/purge, dead-letter release process, n8n commit-before-ack adapter. Main `bale_crm 2` remains inactive/unpublished and immediately acknowledges before durable storage; it has no PostgreSQL node. No DB, n8n, provider, Google Sheets, Qdrant or real message state changed. Do not register webhook or apply to existing `crm_state`.
 
@@ -3069,7 +3069,7 @@ A further edge-case review found that `accept_original_conflict` intentionally r
 
 The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
 
-Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
+Final normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 54 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
 
 
 ## AUTHORITATIVE NEXT ACTION — n8n durable ingress adapter contract (2026-11-09)
@@ -3105,7 +3105,7 @@ No part of this checkpoint authorizes live DB DDL, workflow mutation, provider r
 
 ## 2026-11-09 — Migration 003 null-action validation correction
 
-A second-pass static review found a three-valued-logic validation gap in `crm_runtime.resolve_provider_update_hold`: a NULL `p_action` could bypass `p_action NOT IN (...)` and fall through to the `advance_gap` branch. The function now explicitly rejects `p_action IS NULL`. The rollback-only provider-ordering smoke fixture now asserts that a NULL action is rejected and leaves the cursor in `gap_hold` at the prior contiguous watermark, with no `gap_advanced` operation. Migration 003 normalized checksum is now `7652f1f387d4bbe76557a2c89d6f898391aba5eed0cc0734cd27b1be50cf007c`.
+A second-pass static review found a three-valued-logic validation gap in `crm_runtime.resolve_provider_update_hold`: a NULL `p_action` could bypass `p_action NOT IN (...)` and fall through to the `advance_gap` branch. The function now explicitly rejects `p_action IS NULL`. The rollback-only provider-ordering smoke fixture now asserts that a NULL action is rejected and leaves the cursor in `gap_hold` at the prior contiguous watermark, with no `gap_advanced` operation. Migration 003 normalized checksum is now `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
 
 Scope: GitHub SQL/test/documentation only. No PostgreSQL parser/runtime test, database object, role, row, n8n node, credential, webhook or live traffic was touched. Next gate remains an explicitly approved disposable PostgreSQL 17 rehearsal; do not apply to `crm_state`.
 
