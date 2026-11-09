@@ -209,3 +209,16 @@ Not done:
 ## 10. Explicit non-claims
 
 This is architecture reconciliation only. It does not claim the live database was inspected for table absence in this session, it does not prove any transaction/locking behavior, and it does not authorize SQL execution, Sheets changes, live provider traffic, or publication.
+
+
+## Addendum — Customer_State legacy field ambiguity resolved (2026-11-09)
+
+The exact resolver and evidence are in [PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md](PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md). The earlier C01/C02/C04 physical ambiguity is no longer a request for another Gemini audit.
+
+Working implementation contract:
+- Google Sheets Customer_State and CRM_Final are legacy read-only sources. PostgreSQL is the single operational writer/source after migration. No duplicate physical Sheet column is written.
+- All nine duplicate pairs have deterministic rules. Text/status duplicates: equal or one populated value may be mapped; conflicting values are preserved in raw positional evidence and quarantined with no canonical winner. Same-semantic timestamps use the latest valid timestamp. AC/AX may yield a maximum numeric legacy memory counter, never State_Version.
+- AD is raw/unmapped; BD is not consent; BE is not Opt_Out. BE is a suspected AW timestamp alias only when equal to AW in the same row. Structured Automation_State.opt_out and contact_preference remain distinct typed fields; missing/null opt_out is unknown.
+- CRM_Final is not repurposed as a canonical event log. PostgreSQL inbound_messages, customer_state_events and outbound_outbox are the source of truth for events and delivery lifecycle.
+- No all-row live Sheet read is claimed. The contract is intentionally fail-closed when legacy copies conflict, so the unavailable all-row writer history no longer blocks the Phase 1 PostgreSQL runtime model.
+- A local deterministic resolver check passed 14/14 assertions. Registered C01/C02/C04 still require the bounded implementation/acceptance checks in Spec 119; no new test IDs were added.
