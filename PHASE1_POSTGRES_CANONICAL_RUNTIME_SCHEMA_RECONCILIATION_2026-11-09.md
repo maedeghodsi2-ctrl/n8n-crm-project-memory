@@ -236,8 +236,8 @@ The prior architecture reconciliation is now represented by a versioned SQL pack
 - package guide: `database/migrations/README.md`
 
 Current draft inventory:
-- 16 schema tables, including one inbox, one conversation lease/sequence record, versioned customer state + event journal, immutable response results, outbox intent, separate receipt inbox and conflict journals.
-- 14 SECURITY DEFINER functions, all with fixed `search_path`: inbound acceptance, verified identity resolution, contiguous batch claim/read, lease heartbeat, batch complete/retry, lease-fenced customer-state read/commit, immutable Guard-result commit, one-intent-per-result creation, outbound attempt claim, provider outcome record and delivery/read receipt record.
+- 17 schema tables, including one inbox, one conversation lease/sequence record, versioned customer state + event journal, immutable response results, outbox intent, separate receipt inbox and conflict journals.
+- 16 SECURITY DEFINER functions, all with fixed `search_path`: inbound acceptance, verified identity resolution, contiguous batch claim/read, lease heartbeat, batch complete/retry, lease-fenced customer-state read/commit, immutable Guard-result commit, one-intent-per-result creation, outbound attempt claim, provider outcome record and delivery/read receipt record.
 - Explicit reverse-order rollback files cover all 17 tables and all 16 function signatures. The smoke script is transaction-wrapped, rolls back synthetic writes, and then performs a read-only cleanup assertion.
 
 Important implementation refinements:
@@ -247,11 +247,11 @@ Important implementation refinements:
 - Outbound recipient is derived from verified inbound rows for the Guard-approved response result. The provider acceptance state is separate from delivered/read evidence; early receipts remain pending until a matching provider acceptance is recorded.
 - A Guard result is immutable per batch; a changed replay is preserved in a result conflict journal. A changed send/receipt idempotency key has its own conflict journal.
 
-## Static validation boundary
+## Static validation boundary — superseded by the latest read-back below
 
 A read-back of the current GitHub files passed these static checks:
 - 16/16 created tables have a corresponding rollback drop; no extra/missing table drops.
-- 14/14 function names have corresponding rollback entries; no extra/missing function names.
+- 16/16 function signatures have corresponding rollback entries; no extra/missing function signatures.
 - All 16 functions use `SECURITY DEFINER` and the fixed `pg_catalog, crm_control, crm_identity, crm_runtime` search path.
 - Lexical scan reported balanced parentheses and quotes/dollar-quoted blocks, with one BEGIN/COMMIT pair in each migration/rollback and a ROLLBACK-only fixture transaction followed by a separate read-only cleanup transaction.
 - No unresolved internal helper-function calls were found.
@@ -292,3 +292,18 @@ No DDL has been applied to `crm_state`; no role, grant, row, function, workflow 
 - Changed Guard-result replay after completion is written to `response_result_conflicts`, rather than being lost as a generic stale-lease response.
 
 The manual identity-rebind/requeue process for a previously accepted but subsequently revoked inbound is not implemented. The safe current behavior is to hold it, not infer a new Customer_ID. This remains a pre-live operational gate.
+
+
+## Latest cross-file static inventory — 2026-11-09
+
+The latest GitHub read-back confirms:
+- 17/17 schema tables are present in migration 001 and 17/17 are dropped by rollback 001, with exact name parity.
+- 16/16 function definitions are present in migration 002; 16/16 exact signatures are dropped by rollback 002.
+- 16/16 exact function signatures, and no others, receive runtime EXECUTE grants.
+- All 16 definitions are `SECURITY DEFINER` with the exact fixed `search_path = pg_catalog, crm_control, crm_identity, crm_runtime`.
+- PUBLIC execute is explicitly revoked on all runtime functions, and default privileges for future owner-created runtime functions revoke PUBLIC execute.
+- No unresolved internal table/function references were found by the static name scan.
+- Synthetic fixture contains two transactions: one writes only synthetic data and rolls it back; a second read-only transaction checks fixture absence.
+- The smoke script remains **NOT EXECUTED**. This was a source/read-back inventory, not a PostgreSQL server/parser test.
+
+This supersedes the earlier 16-table/14-function counts in the original checkpoint text. The current package contains 17 tables and 16 functions.
