@@ -1232,7 +1232,6 @@ BEGIN
        OR coalesce(btrim(p_worker_id), '') = '' OR p_lease_generation IS NULL
        OR p_expected_state_version IS NULL OR p_expected_state_version < 0
        OR p_extraction_delta IS NULL OR pg_catalog.jsonb_typeof(p_extraction_delta) <> 'object'
-       OR p_extraction_delta = '{}'::jsonb
        OR p_field_provenance IS NULL OR pg_catalog.jsonb_typeof(p_field_provenance) <> 'object'
        OR p_warnings IS NULL OR pg_catalog.jsonb_typeof(p_warnings) <> 'array'
        OR p_candidate_state_document IS NULL OR pg_catalog.jsonb_typeof(p_candidate_state_document) <> 'object' THEN
@@ -1247,11 +1246,11 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'inbound_not_found');
     END IF;
 
-    -- A committed event is immutable and safely replayable even after the batch lease ended.
+    -- A terminal event is immutable and safely replayable even after the batch lease ended.
     SELECT ev.* INTO v_event
     FROM crm_runtime.customer_state_events AS ev
     WHERE ev.inbound_message_id = p_inbound_message_id;
-    IF FOUND AND v_event.merge_status = 'committed' THEN
+    IF FOUND AND v_event.merge_status IN ('committed','no_change') THEN
         IF v_event.extraction_delta IS NOT DISTINCT FROM p_extraction_delta
            AND v_event.field_provenance IS NOT DISTINCT FROM p_field_provenance
            AND v_event.warnings IS NOT DISTINCT FROM p_warnings THEN
@@ -1279,7 +1278,7 @@ BEGIN
 
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'review_required',
-            'reason', 'committed_event_replayed_with_changed_extraction_evidence',
+            'reason', 'terminal_event_replayed_with_changed_extraction_evidence',
             'committed_state_version', v_event.committed_state_version
         );
     END IF;
@@ -1379,7 +1378,7 @@ BEGIN
         );
     END IF;
 
-    IF v_event.merge_status = 'committed' THEN
+    IF v_event.merge_status IN ('committed','no_change') THEN
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'duplicate_noop',
             'state_version', v_state.state_version,
@@ -1409,6 +1408,32 @@ BEGIN
             'outcome', 'version_conflict',
             'expected_state_version', p_expected_state_version,
             'current_state_version', v_state.state_version
+        );
+    END IF;
+
+    IF p_extraction_delta = '{}'::jsonb THEN
+        IF p_candidate_state_document IS DISTINCT FROM v_state.state_document THEN
+            UPDATE crm_runtime.customer_state_events AS ev
+            SET merge_status = 'review_required'
+            WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
+            RETURN pg_catalog.jsonb_build_object(
+                'outcome', 'review_required',
+                'reason', 'empty_delta_cannot_change_customer_state_document',
+                'state_version', v_state.state_version
+            );
+        END IF;
+
+        UPDATE crm_runtime.customer_state_events AS ev
+        SET merge_status = 'no_change',
+            committed_state_version = v_state.state_version,
+            committed_at = pg_catalog.clock_timestamp()
+        WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
+
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'no_change',
+            'business_id', v_inbound.business_id,
+            'customer_id', v_inbound.customer_id,
+            'state_version', v_state.state_version
         );
     END IF;
 
@@ -1516,6 +1541,33 @@ BEGIN
        OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation
        OR v_batch.batch_status NOT IN ('claimed','processing') THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    IF p_result_status = 'guard_approved' THEN
+        IF NOT EXISTS (
+            SELECT 1
+            FROM crm_runtime.inbound_messages AS im
+            JOIN crm_runtime.customer_state_events AS ev
+              ON ev.inbound_message_id = im.inbound_message_id
+             AND ev.business_id = im.business_id
+             AND ev.customer_id = im.customer_id
+            WHERE im.business_id = p_business_id
+              AND im.channel = p_channel
+              AND im.channel_account_id = p_channel_account_id
+              AND im.conversation_id = p_conversation_id
+              AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+              AND im.processing_status IN ('claimed','processing')
+              AND im.identity_status = 'verified'
+              AND im.customer_id IS NOT NULL
+            GROUP BY im.business_id, im.channel, im.channel_account_id, im.conversation_id
+            HAVING count(*) = (v_batch.last_sequence - v_batch.first_sequence + 1)
+               AND bool_and(ev.merge_status IN ('committed','no_change'))
+        ) THEN
+            RETURN pg_catalog.jsonb_build_object(
+                'outcome', 'customer_state_commit_missing',
+                'reason', 'guard_approved_requires_committed_or_no_change_event_for_every_inbound'
+            );
+        END IF;
     END IF;
 
     v_result_id := pg_catalog.gen_random_uuid();
