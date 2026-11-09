@@ -343,3 +343,20 @@ $smoke$;
 
 -- Mandatory: no fixture survives this script.
 ROLLBACK;
+
+-- Read-only G03 cleanup assertion, run after the fixture transaction has rolled back.
+DO $cleanup_verify$
+BEGIN
+    IF EXISTS (SELECT 1 FROM crm_control.channel_accounts WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_identity.customer_channel_identities WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.conversation_state WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.inbound_messages WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.response_batches WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.customer_state WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.outbound_outbox WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.outbound_delivery_receipts WHERE business_id = 'SYNTHETIC_PHASE1') THEN
+        RAISE EXCEPTION 'G03 rollback left synthetic Phase 1 fixture rows behind';
+    END IF;
+    RAISE NOTICE 'PASS: G03 no synthetic fixture rows remain after rollback';
+END;
+$cleanup_verify$;
