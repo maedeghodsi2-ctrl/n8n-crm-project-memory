@@ -390,6 +390,46 @@ BEGIN
        OR v_outcome->>'conversation_id' <> 'conversation-identity-review' THEN
         RAISE EXCEPTION 'Resolved first sequence should become claimable, got %', v_outcome;
     END IF;
+    v_batch_id := (v_outcome->>'response_batch_id')::uuid;
+    v_generation := (v_outcome->>'lease_generation')::bigint;
+
+    -- A greeting/no-fact-change message still gets an immutable state event without State_Version++.
+    v_outcome := crm_runtime.commit_customer_state_delta(
+        v_inbound_id, v_batch_id, v_worker, v_generation, 0,
+        '{}'::jsonb,
+        '{"decision":"no_customer_fact_changed"}'::jsonb,
+        '[]'::jsonb,
+        '{}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'no_change'
+       OR (v_outcome->>'state_version')::bigint <> 0 THEN
+        RAISE EXCEPTION 'Empty state delta must be recorded as no_change without incrementing version, got %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.commit_response_result(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-identity-review', v_batch_id, v_worker, v_generation,
+        'guard_approved', 'سلام، چطور می‌توانم کمک کنم؟', '{}'::jsonb,
+        '{"decision":"approve","fixture":"synthetic-no-change"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'committed' THEN
+        RAISE EXCEPTION 'Guard-approved response must accept a terminal no_change state event, got %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.complete_conversation_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-identity-review', v_batch_id, v_worker, v_generation
+    );
+    IF v_outcome->>'outcome' <> 'completed' THEN
+        RAISE EXCEPTION 'No-change conversation batch should complete, got %', v_outcome;
+    END IF;
+
+    IF (SELECT state_version FROM crm_runtime.customer_state
+        WHERE business_id = 'SYNTHETIC_PHASE1' AND customer_id = 'customer-verified-later') <> 0
+       OR (SELECT merge_status FROM crm_runtime.customer_state_events
+           WHERE inbound_message_id = v_inbound_id) <> 'no_change' THEN
+        RAISE EXCEPTION 'No-change event must persist without advancing customer State_Version';
+    END IF;
 
     RAISE NOTICE 'PASS: synthetic atomic API smoke assertions completed; transaction will be rolled back';
 END;
