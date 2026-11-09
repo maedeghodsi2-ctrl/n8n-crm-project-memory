@@ -94,7 +94,7 @@ Rules:
 
 ### 2.4 Outbound intent, attempt and provider evidence
 
-- `create_outbound_intent(scope, conversation_id, response_result_id, send_idempotency_key, recipient_platform_id, message_payload)`
+- `create_outbound_intent(response_result_id, send_idempotency_key)`
 - `claim_outbound_intent(business_id, channel, channel_account_id, worker_id)` — atomically claim the next pending intent in that tenant/channel-account queue.
 - `mark_stale_outbound_attempts_unknown(business_id, channel, channel_account_id, attempted_before, limit)` — fail closed when a sender disappears after an attempt has started; this marks unknown and never requeues.
 - `record_provider_outcome(outbound_intent_id, outcome, provider_message_id, provider_accepted_at, error_code)`
