@@ -26,7 +26,7 @@ BEGIN
     ) VALUES (
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         'synthetic-bale-provider-account', 'synthetic:no-secret',
-        true, 'verified', clock_timestamp(), 0, 0, 3, 3
+        true, 'verified', transaction_timestamp(), 0, 0, 3, 3
     );
 
     INSERT INTO crm_identity.customer_channel_identities (
@@ -36,12 +36,12 @@ BEGIN
     (
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         'synthetic-user-A', 'synthetic-customer-A',
-        'verified', clock_timestamp(), 'provider-order-smoke'
+        'verified', transaction_timestamp(), 'provider-order-smoke'
     ),
     (
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         'synthetic-user-B', 'synthetic-customer-B',
-        'verified', clock_timestamp(), 'provider-order-smoke'
+        'verified', transaction_timestamp(), 'provider-order-smoke'
     );
 
     -- Baseline 100 means 101 is the first expected update. A brand-new provider stream
@@ -59,7 +59,7 @@ BEGIN
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         '102', 'private_text_message', repeat('b',64),
         '{"message":{"chat":{"id":2002,"type":"private"},"from":{"id":3002},"message_id":22,"text":"B"}}'::jsonb,
-        '2002', '3002', '22', clock_timestamp()
+        '2002', '3002', '22', transaction_timestamp()
     );
     IF v_outcome->>'outcome' <> 'accepted_new' THEN
         RAISE EXCEPTION 'Out-of-order 102 should be durably accepted: %', v_outcome;
@@ -70,7 +70,7 @@ BEGIN
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         '102', 'private_text_message', repeat('b',64),
         '{"message":{"chat":{"id":2002,"type":"private"},"from":{"id":3002},"message_id":22,"text":"B"}}'::jsonb,
-        '2002', '3002', '22', clock_timestamp()
+        '2002', '3002', '22', transaction_timestamp()
     );
     IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
         RAISE EXCEPTION 'Exact replay expected duplicate_noop: %', v_outcome;
@@ -87,7 +87,7 @@ BEGIN
 
     -- Exercise the bounded gap timer deterministically without sleeping.
     UPDATE crm_runtime.provider_update_cursors
-    SET gap_opened_at = clock_timestamp() - interval '10 seconds'
+    SET gap_opened_at = transaction_timestamp() - interval '10 seconds'
     WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
       AND channel = 'bale'
       AND channel_account_id = 'bale-test-001';
@@ -106,7 +106,7 @@ BEGIN
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         '101', 'private_text_message', repeat('a',64),
         '{"message":{"chat":{"id":1001,"type":"private"},"from":{"id":3001},"message_id":11,"text":"A"}}'::jsonb,
-        '1001', '3001', '11', clock_timestamp()
+        '1001', '3001', '11', transaction_timestamp()
     );
     IF v_outcome->>'outcome' <> 'accepted_new' THEN
         RAISE EXCEPTION 'Gap-fill update 101 should be accepted: %', v_outcome;
@@ -116,7 +116,7 @@ BEGIN
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         '101', 'private_text_message', repeat('c',64),
         '{"message":{"chat":{"id":1001,"type":"private"},"from":{"id":3001},"message_id":11,"text":"CHANGED"}}'::jsonb,
-        '1001', '3001', '11', clock_timestamp()
+        '1001', '3001', '11', transaction_timestamp()
     );
     IF v_outcome->>'outcome' <> 'review_required' THEN
         RAISE EXCEPTION 'Changed payload under same update ID must be review_required: %', v_outcome;
@@ -159,7 +159,7 @@ BEGIN
     -- Dispatch update 101 into the existing single CRM inbox using its scoped update ID.
     v_outcome := crm_runtime.accept_inbound_message(
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
-        'bale:bale-test-001:101', NULL, '101', '11', NULL, clock_timestamp(),
+        'bale:bale-test-001:101', NULL, '101', '11', NULL, transaction_timestamp(),
         '1001', '3001', repeat('a',64),
         '{"text":"A","provider_update_id":"101"}'::jsonb, NULL
     );
@@ -177,9 +177,50 @@ BEGIN
         RAISE EXCEPTION 'Provider update 101 finalization failed: %', v_outcome;
     END IF;
 
+    -- A changed-payload replay after update 101 is terminal but while the frozen
+    -- 101..102 batch is still active must fence the old worker before it can dispatch 102.
+    v_outcome := crm_runtime.record_provider_update(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        '101', 'private_text_message', repeat('9',64),
+        '{"message":{"chat":{"id":1001,"type":"private"},"from":{"id":3001},"message_id":11,"text":"CHANGED_AFTER_DISPATCH"}}'::jsonb,
+        '1001', '3001', '11', transaction_timestamp()
+    );
+    IF v_outcome->>'outcome' <> 'review_required' THEN
+        RAISE EXCEPTION 'Changed replay during an active batch must hold the account: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.finalize_provider_update(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        v_batch_id, 102, 'provider-smoke-worker', v_generation,
+        'ignored', NULL, 'must_be_fenced'
+    );
+    IF v_outcome->>'outcome' <> 'stale_lease' THEN
+        RAISE EXCEPTION 'Old provider worker must be fenced after payload conflict: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.resolve_provider_update_hold(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        'accept_original_conflict', 101, NULL,
+        'Synthetic reviewer accepts the immutable original payload during active batch',
+        'synthetic-conflict-active-batch-001'
+    );
+    IF v_outcome->>'outcome' <> 'resolved' THEN
+        RAISE EXCEPTION 'Active-batch conflict resolution failed: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.claim_provider_update_batch(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        'provider-smoke-worker', 60, 10, 1
+    );
+    IF v_outcome->>'outcome' <> 'reclaimed'
+       OR (v_outcome->>'provider_update_batch_id')::uuid <> v_batch_id THEN
+        RAISE EXCEPTION 'Conflict resolution must reclaim the same frozen batch: %', v_outcome;
+    END IF;
+    v_generation := (v_outcome->>'lease_generation')::bigint;
+
     v_outcome := crm_runtime.accept_inbound_message(
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
-        'bale:bale-test-001:102', NULL, '102', '22', NULL, clock_timestamp(),
+        'bale:bale-test-001:102', NULL, '102', '22', NULL, transaction_timestamp(),
         '2002', '3002', repeat('b',64),
         '{"text":"B","provider_update_id":"102"}'::jsonb, NULL
     );
@@ -269,7 +310,7 @@ BEGIN
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         '104', 'group_message', repeat('e',64),
         '{"message":{"chat":{"id":4004,"type":"group"},"text":"not in private-chat scope"}}'::jsonb,
-        '4004', NULL, '44', clock_timestamp()
+        '4004', NULL, '44', transaction_timestamp()
     );
     IF v_outcome->>'outcome' <> 'accepted_new' THEN
         RAISE EXCEPTION 'Known ignored update should be durably recorded: %', v_outcome;
@@ -321,7 +362,7 @@ BEGIN
     END IF;
 
     UPDATE crm_runtime.provider_update_cursors
-    SET gap_opened_at = clock_timestamp() - interval '10 seconds'
+    SET gap_opened_at = transaction_timestamp() - interval '10 seconds'
     WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
       AND channel = 'bale'
       AND channel_account_id = 'bale-test-001';
@@ -378,7 +419,7 @@ BEGIN
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         '102', 'private_text_message', repeat('b',64),
         '{"message":{"chat":{"id":2002,"type":"private"},"from":{"id":3002},"message_id":22,"text":"B"}}'::jsonb,
-        '2002', '3002', '22', clock_timestamp()
+        '2002', '3002', '22', transaction_timestamp()
     );
     IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
         RAISE EXCEPTION 'Completed update replay must remain duplicate_noop: %', v_outcome;
