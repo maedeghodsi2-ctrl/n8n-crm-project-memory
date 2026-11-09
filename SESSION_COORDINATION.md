@@ -545,3 +545,8 @@ No real database, n8n workflow/credential, Sheets, Qdrant or provider state chan
 - Current adapter still has provisional `bale-primary`, drops non-private-text/group/unsupported updates before durable cursor handling, and keeps the bot token literally in the sender URL field. No verified getMe/bot account ID yet; no secret-header contract documented by current Bale API docs. Delivery/read receipts are not established for Bale.
 - One bootstrap PostgreSQL credential only; no least-privilege runtime credential. No local PostgreSQL parser/server or SQL executor tool was available in this task context.
 - No SQL executed; no database/n8n/sheets/Qdrant/provider modifications; acceptance register unchanged.
+
+
+## Final chat-scoped receipt FK handoff — 2026-11-09
+
+The outbound outbox composite key now includes conversation_id, and each receipt has foreign keys to both the matching conversation_state row and the exact matching outbox intent/conversation tuple. This prevents cross-chat receipt attachment at the relational layer, not only inside the stored function. Latest checksums: 001 `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`. No DB execution or live mutation occurred.
