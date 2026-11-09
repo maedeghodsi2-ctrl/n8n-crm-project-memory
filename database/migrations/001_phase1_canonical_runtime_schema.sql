@@ -91,6 +91,10 @@ CREATE TABLE crm_runtime.conversation_state (
     CHECK ((active_batch_id IS NULL) = (lease_owner IS NULL))
 );
 
+CREATE INDEX conversation_state_due_idx
+    ON crm_runtime.conversation_state (coalesce(next_attempt_at, updated_at), updated_at)
+    WHERE pending_count > 0 OR active_batch_id IS NOT NULL;
+
 CREATE TABLE crm_runtime.inbound_messages (
     inbound_message_id      uuid PRIMARY KEY,
     business_id             text NOT NULL,
@@ -255,6 +259,19 @@ CREATE TABLE crm_runtime.customer_state_events (
            (committed_state_version IS NOT NULL AND committed_at IS NOT NULL))
 );
 
+CREATE TABLE crm_runtime.customer_state_event_conflicts (
+    customer_state_event_conflict_id uuid PRIMARY KEY,
+    customer_state_event_id uuid NOT NULL REFERENCES crm_runtime.customer_state_events (customer_state_event_id),
+    conflicting_extraction_delta jsonb NOT NULL,
+    conflicting_field_provenance jsonb NOT NULL,
+    conflicting_warnings jsonb NOT NULL,
+    first_seen_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
+    last_seen_at            timestamptz NOT NULL DEFAULT clock_timestamp(),
+    occurrence_count        integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
+    UNIQUE (customer_state_event_id, conflicting_extraction_delta,
+            conflicting_field_provenance, conflicting_warnings)
+);
+
 CREATE TABLE crm_runtime.outbound_outbox (
     outbound_intent_id      uuid PRIMARY KEY,
     business_id             text NOT NULL,
@@ -291,8 +308,11 @@ CREATE TABLE crm_runtime.outbound_outbox (
     CHECK (send_status <> 'accepted' OR provider_accepted_at IS NOT NULL)
 );
 CREATE INDEX outbound_outbox_claim_idx
-    ON crm_runtime.outbound_outbox (created_at)
+    ON crm_runtime.outbound_outbox (created_at, outbound_intent_id)
     WHERE send_status = 'pending';
+CREATE INDEX outbound_outbox_attempting_idx
+    ON crm_runtime.outbound_outbox (attempted_at, outbound_intent_id)
+    WHERE send_status = 'attempting';
 CREATE UNIQUE INDEX outbound_outbox_provider_message_uq
     ON crm_runtime.outbound_outbox (business_id, channel, channel_account_id, provider_message_id)
     WHERE provider_message_id IS NOT NULL;
@@ -329,6 +349,8 @@ CREATE TABLE crm_runtime.outbound_delivery_receipts (
     received_at             timestamptz NOT NULL DEFAULT clock_timestamp(),
     applied_at              timestamptz,
     UNIQUE (business_id, channel, channel_account_id, provider_event_key),
+    FOREIGN KEY (business_id, channel, channel_account_id)
+        REFERENCES crm_control.channel_accounts (business_id, channel, channel_account_id),
     FOREIGN KEY (outbound_intent_id, business_id, channel, channel_account_id)
         REFERENCES crm_runtime.outbound_outbox
             (outbound_intent_id, business_id, channel, channel_account_id),
