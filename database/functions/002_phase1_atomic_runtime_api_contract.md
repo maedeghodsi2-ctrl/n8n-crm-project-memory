@@ -64,6 +64,7 @@ Database/transaction failure: propagate → webhook 5xx.
 - `resolve_inbound_identity(inbound_message_id)` — resolve a review row only when an exact verified channel mapping now exists.
 - `claim_due_conversation_batch(worker_id, lease_seconds, max_messages)`
 - `read_claimed_batch_messages(scope, conversation_id, batch_id, worker_id, lease_generation)`
+- `read_response_result_for_active_batch(scope, conversation_id, batch_id, worker_id, lease_generation)`
 - `heartbeat_conversation_lease(scope, conversation_id, batch_id, worker_id, lease_generation, lease_seconds)`
 - `complete_conversation_batch(scope, conversation_id, batch_id, worker_id, lease_generation)`
 - `retry_conversation_batch(scope, conversation_id, batch_id, worker_id, lease_generation, retry_at, error_code)`
@@ -94,7 +95,8 @@ Rules:
 ### 2.4 Outbound intent, attempt and provider evidence
 
 - `create_outbound_intent(scope, conversation_id, response_result_id, send_idempotency_key, recipient_platform_id, message_payload)`
-- `claim_outbound_intent(outbound_intent_id, worker_id)`
+- `claim_outbound_intent(business_id, channel, channel_account_id, worker_id)` — atomically claim the next pending intent in that tenant/channel-account queue.
+- `mark_stale_outbound_attempts_unknown(business_id, channel, channel_account_id, attempted_before, limit)` — fail closed when a sender disappears after an attempt has started; this marks unknown and never requeues.
 - `record_provider_outcome(outbound_intent_id, outcome, provider_message_id, provider_accepted_at, error_code)`
 - `record_delivery_receipt(scope, provider_event_key, provider_message_id, receipt_type, provider_event_at, receipt_sha256, receipt_payload)`
 
@@ -166,7 +168,7 @@ This contract is not SQL execution evidence. No PostgreSQL function, grant, role
 
 The concrete SQL draft in `database/migrations/002_phase1_atomic_runtime_functions.sql` refines the contract above:
 
-- The implemented API currently has 14 functions: twelve write/coordination boundaries plus two lease-checked reader functions.
+- The implemented API currently has 16 functions: fourteen write/coordination/recovery boundaries plus two lease-checked reader functions.
 - `commit_response_result` is required before a batch can be completed. A result is immutable per batch; changed replays are recorded in `response_result_conflicts`.
 - `commit_customer_state_delta` and `read_customer_state_for_inbound` require `inbound_message_id + response_batch_id + worker_id + lease_generation`; both validate the active, unexpired lease and the message's batch sequence range.
 - The lock order for state work is now conversation row → batch row → inbound row → customer_state row → state event. This fences stale workers before they can write customer state.
@@ -209,3 +211,13 @@ Batch claims are contiguous from `processed_sequence + 1`. A prior `identity_rev
 - New batches are limited to a contiguous prefix beginning at `processed_sequence + 1`. A noneligible earlier message blocks later sequences; the system must resolve or explicitly triage that message rather than skip it.
 - Exact customer-state and Guard-result commit replays return `duplicate_noop` even after the original batch lease is completed. The immutable committed versions/results remain the source of truth.
 - The rollback-only smoke script contains a post-rollback read-only assertion over all tenant runtime tables. This is a draft test script, not execution evidence.
+
+
+### Outbox recovery completion
+
+The first draft had a recovery gap: claiming required an intent ID, so a replacement worker could not discover pending intents after losing the create-intent response; and an attempt could remain `attempting` forever after a process crash. The API now:
+- claims the next pending intent by trusted tenant/channel/account scope with `FOR UPDATE SKIP LOCKED`, persists `attempting` before provider I/O, and returns the full send payload;
+- changes stale `attempting` rows to `unknown` after a caller-defined cutoff; it never resets them to pending or automatically resends;
+- exposes the already-persisted Guard result under the new active batch lease so a replacement worker can recover the exact response and finish intent creation without regenerating content.
+
+These functions require a bounded periodic sweeper in n8n. Provider-specific reconciliation remains a separate adapter decision; an unknown outcome stays non-sendable until authoritative provider evidence resolves it.
