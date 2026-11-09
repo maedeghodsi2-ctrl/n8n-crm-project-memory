@@ -842,3 +842,64 @@ The main-parent dry-run acceptance now has:
 Current parent draft is still inactive, 473 nodes, version `f865b37f-7f0a-462c-a3e1-7310eaaa3388`. The Production metadata boundary remains disconnected with both dispatch flags false. The Production read-only diagnostic workflow is inactive and retains no success/error payloads for future executions.
 
 These are internal/synthetic acceptance passes, **not** real customer or SMS field tests. Real-world pilot remains blocked by the outstanding SMS.ir service-message/template/line/opt-out/provider-report gates and by the absence of a configured, approved outbound sender. No real SMS or HTTP POST was performed.
+
+
+## 19. Provider method-selection and regulatory constraint review (2026-11-08)
+
+### 19.1 Distinguish the two SMS.ir transport families
+
+A fresh review of the accessible non-official SMS.ir Panel V2 API reference indicates a material difference between the two likely send families:
+
+- `POST /v1/send/bulk` and `POST /v1/send/likeToLike` are described as ordinary text dispatch using an account sender line and recipient list(s). The same non-official reference warns that if the line is not activated/classified as a service line, messages to recipients who have blocked promotional SMS may not be delivered.
+- `POST /v1/send/verify` is described as a parameterized, pre-approved template method. The guide describes it as suitable for verification/confirmation codes and certain high-priority transactional contexts; examples include purchase invoice-type messages. This description does **not** establish that every post-purchase reminder, maintenance reminder, availability notification or marketing-adjacent lifecycle message is approved for the endpoint.
+
+Sources:
+- Non-official, explicitly independent guide (not affiliated with SMS.ir): https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- Independent Panel V2 API notes cross-checking a Postman collection: https://github.com/ali-toghiani/sms-ir-mcp/blob/main/docs/API.md
+
+These sources are secondary technical evidence, not current provider approval or a replacement for SMS.ir's official account-specific confirmation. The provider's official API documentation host and developer status-code page remained inaccessible during this pass.
+
+### 19.2 Regulatory permission and opt-out
+
+A report dated 28 May 2025 reproduces comments by the deputy head of the CRA consumer-protection directorate referring to Resolution 270-3:
+- bulk advertising, information and value-added messages may not be sent without obtaining the subscriber's prior permission;
+- service-information messages from service shortcodes must include `لغو ۱۱`;
+- sending `11` to the same originating shortcode stops further service-information messages;
+- sending `12` to that same shortcode can re-enable service-information subscription.
+
+Source: Didban Iran, 2025-05-28, https://www.didbaniran.ir/بخش-اقتصادی-4/222351-ارسال-پیامک-تبلیغاتی-و-اطلاع‌رسانی-بدون-اجازه-ممنوع-است
+This is a secondary report quoting a CRA official, not the original resolution text. It is useful supporting evidence but the provider must still confirm its actual line/method handling and current implementation.
+
+Implementation consequences for Phase 4:
+1. Keep consent as an explicit source-backed permission record; no provider route may infer permission from possession of a phone number or past purchase.
+2. Treat an inbound `11` as a hard opt-out for the originating service shortcode/subscription. It must override an earlier grant.
+3. Do not treat a `12` reply as sufficient on its own unless the source/line context and a valid customer resubscription event can be linked and recorded.
+4. Keep opt-out state channel- and originating-line/service-scope-aware in the provider adapter; the generic internal suppression gate remains fail closed.
+5. Ensure any legally required opt-out suffix is appended exactly once and included in the provider-approved template/message configuration; do not assume automatic suffix insertion.
+
+### 19.3 Method selection decision for the first pilot
+
+The current pilot candidate should remain **service/transactional-only**, not promotional:
+- First preference, pending written SMS.ir approval: the provider's approved service-message path with a verified service sender identity and exact template contract.
+- If SMS.ir confirms `verify` is the approved service-notification method for the precise reminder use case, implement a strict template/parameter renderer and validate every parameter length and required placeholder before request creation.
+- Do not route free-text reminders through `bulk` or `likeToLike` solely because a Production sender number appears in `GET /v1/line`; line presence is not proof of service activation or delivery-method entitlement.
+- No Production send is justified by the current read-only GET evidence. Continue to block until the provider confirms the method, line, service classification, suffix behavior, permitted content, plan entitlement and report contract.
+
+### 19.4 Provider mailbox status rechecked
+
+On 2026-11-08, Gmail was rechecked:
+- The existing thread `1a195a4cb75892a4` contains four outbound messages, including the follow-up sent on 2026-11-08.
+- No SMS.ir inbound reply was returned by a recent inbound-only search.
+- No duplicate follow-up was sent in this pass; the most recent escalation had only been sent earlier on 2026-11-08.
+
+This mailbox check does not establish whether a separate in-panel ticket exists.
+
+### 19.5 Next bounded internal acceptance work
+
+Once n8n MCP connectivity is restored:
+1. Run the actual parent due-worker path with a synthetic contact permission whose `Valid_Until` is in the past (and otherwise previously granted/current), and prove it blocks before claim/Attempt.
+2. Run the same test with two active contact-permission rows for the same Business_ID/Customer_ID/Channel; prove ambiguity fails closed.
+3. Reuse exact cleanup and confirm all five operational tables return to zero.
+4. Do not repeat already-passed positive no-send or explicit Opt_Out tests unless relevant logic changes.
+
+Current n8n MCP access timed out twice on the second read attempt in this pass. No n8n workflow, table, credential or execution was changed after those timeouts. The only new work in this pass was read-only research and this report update.
