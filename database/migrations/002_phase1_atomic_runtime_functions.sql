@@ -320,6 +320,14 @@ BEGIN
     WHERE (cs.active_batch_id IS NOT NULL OR cs.pending_count > 0)
       AND (cs.lease_expires_at IS NULL OR cs.lease_expires_at <= v_now)
       AND (cs.active_batch_id IS NOT NULL OR cs.next_attempt_at IS NULL OR cs.next_attempt_at <= v_now)
+      AND EXISTS (
+          SELECT 1 FROM crm_control.channel_accounts AS ca
+          WHERE ca.business_id = cs.business_id
+            AND ca.channel = cs.channel
+            AND ca.channel_account_id = cs.channel_account_id
+            AND ca.enabled = true
+            AND ca.verification_status = 'verified'
+      )
       AND (
           cs.active_batch_id IS NOT NULL
           OR EXISTS (
@@ -1544,6 +1552,18 @@ BEGIN
        OR coalesce(btrim(p_channel_account_id), '') = ''
        OR coalesce(btrim(p_worker_id), '') = '' THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'outbound claim scope and worker are required';
+    END IF;
+
+    PERFORM 1
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = p_business_id
+      AND ca.channel = p_channel
+      AND ca.channel_account_id = p_channel_account_id
+      AND ca.enabled = true
+      AND ca.verification_status = 'verified'
+    FOR SHARE;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'channel_account_disabled_or_unverified');
     END IF;
 
     WITH candidate AS (
