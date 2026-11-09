@@ -555,3 +555,6 @@ The outbound outbox composite key now includes conversation_id, and each receipt
 ## Provider ordering design handoff — 2026-11-09
 
 The design proposal `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md` separates Bale's bot-level `update_id` stream from per-chat CRM `received_sequence`. It requires a durable account-level provider-update journal for every Update (including ignored types), a controlled cursor anchor, contiguous dispatch, and account-level hold instead of silent gap skipping. Migration 003, rollback and synthetic order/gap tests remain to be drafted. No existing SQL acceptance register or test statuses were changed.
+
+
+The detailed draft API for migration 003 is `database/functions/003_provider_update_ordering_api_contract.md`. This is a design contract only; the executable schema/functions/rollback/tests have not been authored.
