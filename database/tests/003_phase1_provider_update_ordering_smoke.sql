@@ -100,6 +100,36 @@ BEGIN
         RAISE EXCEPTION 'Expired unresolved gap must hold the account: %', v_outcome;
     END IF;
 
+    -- A NULL operator action must be rejected; it must never fall through to advance_gap.
+    BEGIN
+        PERFORM crm_runtime.resolve_provider_update_hold(
+            'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+            NULL, NULL, 101,
+            'Negative test: NULL action must not skip missing update 101',
+            'synthetic-null-action-rejection-001'
+        );
+        RAISE EXCEPTION 'NULL operator action was unexpectedly accepted';
+    EXCEPTION WHEN SQLSTATE '22023' THEN
+        NULL;
+    END;
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_cursors
+        WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
+          AND channel = 'bale' AND channel_account_id = 'bale-test-001'
+          AND cursor_status = 'gap_hold'
+          AND last_contiguous_update_id = 100
+    ) THEN
+        RAISE EXCEPTION 'Rejected NULL action must leave the cursor gap hold unchanged';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_operations
+        WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
+          AND channel = 'bale' AND channel_account_id = 'bale-test-001'
+          AND operation_type = 'gap_advanced'
+    ) THEN
+        RAISE EXCEPTION 'Rejected NULL action must not append a gap_advanced operation';
+    END IF;
+
     -- Fill the missing ID. The exact original event is kept immutable when a changed
     -- payload reuses the same ID; the account must stop until an explicit operator choice.
     v_outcome := crm_runtime.record_provider_update(
