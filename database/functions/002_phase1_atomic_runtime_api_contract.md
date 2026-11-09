@@ -159,3 +159,20 @@ No new Phase 1 test IDs are introduced.
 ## 7. Explicit non-claims
 
 This contract is not SQL execution evidence. No PostgreSQL function, grant, role, workflow, customer record, Google Sheet, Qdrant collection or provider state was changed by creating this document.
+
+
+## Implementation addendum — draft function migration 002
+
+The concrete SQL draft in `database/migrations/002_phase1_atomic_runtime_functions.sql` refines the contract above:
+
+- The implemented API currently has 13 functions: the ten write/coordination boundaries plus the lease-checked message/state readers and the separate Guard-result commit.
+- `commit_response_result` is required before a batch can be completed. A result is immutable per batch; changed replays are recorded in `response_result_conflicts`.
+- `commit_customer_state_delta` and `read_customer_state_for_inbound` require `inbound_message_id + response_batch_id + worker_id + lease_generation`; both validate the active, unexpired lease and the message's batch sequence range.
+- The lock order for state work is now conversation row → batch row → inbound row → customer_state row → state event. This fences stale workers before they can write customer state.
+- `create_outbound_intent` now takes only `response_result_id + send_idempotency_key`. It derives the recipient from verified inbound rows in that result's batch and uses the stored Guard-approved response payload. It does not accept a caller-selected recipient or arbitrary replacement message body.
+- The schema enforces at most one outbound intent per response result. Reuse of a result or send key with different content is written to `outbound_intent_conflicts`.
+- Outbox `send_status` is acceptance-only (`pending/attempting/accepted/rejected/unknown/cancelled)); delivery/read are independent timestamps. Receipts have their own inbox and changed-event diagnostics.
+- Channel-account verification reads use a row-share lock so concurrent account disable/revocation cannot race the acceptance check. Verified identity status participates in the inbound composite FK.
+- Conversation completion refuses to advance the processed watermark until a response_result row has been committed. Explicit retry creates a fresh attempt batch; expired lease recovery reclaims the same active batch and advances the fencing generation.
+
+The API is still a draft pending PostgreSQL 17 parser/server validation, transaction/concurrency tests and rollback rehearsal. No SQL was executed.
