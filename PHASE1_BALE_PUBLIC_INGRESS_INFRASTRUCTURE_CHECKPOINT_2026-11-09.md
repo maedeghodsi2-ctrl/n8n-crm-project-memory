@@ -86,3 +86,14 @@ The design-only document `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md`
 - Current foreground Funnel command proxies the entire n8n root to port 5678. It was enough to restore MCP tool connectivity, but it exposes the n8n editor/API surface to the public internet (authentication may still be required); do not treat this as an acceptable permanent exposure.
 - Keep the foreground terminal open only while MCP access is needed for this current work. Before leaving the instance unattended, replace the root handler with an appropriately restricted ingress/access pattern. The earlier path-scoped webhook route alone did not restore MCP connectivity.
 - No workflow mutation, publication, activation, webhook registration, or message send occurred during the read-only connectivity check.
+
+
+## Synthetic webhook ingress verification — 2026-11-09
+- User's external POST to the test URL was accepted in n8n test mode. Stored execution **4689** completed SUCCESS, mode `manual`/test trigger, and persisted the expected JSON body: `update_id=990000001`, synthetic group chat `chat.id=-990000001`, text `CONNECTIVITY TEST`. This proves DNS/TLS/Funnel path + webhook-test URL + HTTP POST/body parsing from the user's host. The first malformed curl request got HTTP 422 before a valid JSON request was sent; this did not mutate the workflow.
+- A separate controlled synthetic manual execution **4690** was submitted through n8n MCP using the same synthetic group payload. It completed SUCCESS. Run data contains:
+  - `Bale Inbound Webhook`: success, 1 output item
+  - `Normalize Bale Ingress`: success, 0 output items
+  - No later nodes ran; therefore no Identify Business, CRM lookup, LLM/model, response builder, or Bale sender was invoked.
+- Final live read-back: `bale_crm 2` remains 79 nodes, draft `29891f5a-6702-43e5-a485-e6567da7a465`, `active=false`, `activeVersionId=null`. No workflow graph edit occurred in these tests.
+- **Test interpretation:** test-mode POST reception and safe rejection of a group update are PASS for this narrow path. This does not validate Bale provider registration, real private-message handling, identity mapping, durable persistence, outbound send, or production-mode delivery.
+- Do not ask the owner to repeat the synthetic request. Do not send a private test message to the live bot or register `setWebhook` yet: the current immediate-ack webhook lacks commit-before-ack durable PostgreSQL inbox/outbox. Keep main inactive/unpublished.
