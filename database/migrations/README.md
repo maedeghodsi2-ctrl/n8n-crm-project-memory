@@ -171,3 +171,6 @@ Still not validated: PostgreSQL 17 parsing, applying DDL, invoking functions, co
 - The currently published Bale `setWebhook` docs expose the URL setting but do not document a `secret_token` or Telegram-compatible secret header. Never infer Telegram webhook authentication or receipt semantics for Bale.
 - Bale delivery/read receipt processing is not enabled until provider documentation or controlled sanitized examples establish its event type and identifiers.
 - Reference: https://docs.bale.ai/.
+
+
+The receipt table also has a composite foreign key to the canonical conversation and to the exact outbox intent **including conversation_id**. This prevents a pending or applied receipt from being attached to an outbound intent in a different chat, independently of the API's scoped lookup logic.
