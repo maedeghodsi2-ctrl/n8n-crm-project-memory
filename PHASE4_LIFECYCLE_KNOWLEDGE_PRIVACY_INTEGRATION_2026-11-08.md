@@ -1006,3 +1006,61 @@ Do not ask for API keys or secrets in chat. Do not ask the user to supply a prov
 This contract is documented as the next implementation unit only. It has not been added to the main parent workflow or Data Tables yet. That work should begin after the remaining two internal permission edge-case tests pass and the SMS.ir transport method/plan/line prerequisites are confirmed. The user explicitly asked to be prompted for message/content details when that stage is reached; do not request those details earlier.
 
 Current n8n connector status during this pass: initial read-only call timed out; one retry after five seconds failed internally. No workflow, credential, execution, or table was modified in this pass. The next n8n actions remain: expired-contact permission test; duplicate-active-contact ambiguity test; exact synthetic cleanup; zero-row audit of all five operational tables.
+## 22. SMS.ir SDK contract cross-check — template-bound sender identity (2026-11-08)
+
+### 22.1 Vendor SDK request signatures
+
+The SMS.ir-maintainer GitHub organization publishes an API client package described as the SMS.ir Panel V2 .NET SDK. Its README examples show:
+- Verify: `VerifySendAsync(mobile, templateId, parameters)` — no lineNumber argument in the method signature or Verify request example.
+- Bulk: `BulkSendAsync(lineNumber, messageText, mobiles, sendDateTime)` — lineNumber is explicitly supplied.
+- Like-to-Like: `LikeToLikeSendAsync(lineNumber, messageTexts, mobiles, sendDateTime)` — lineNumber is explicitly supplied.
+- The SDK exposes current credit, lines, individual message reports, live reports and archived reports.
+
+Sources:
+- SMS.ir-maintainer SDK README: https://github.com/IPeCompany/SmsPanelV2.DotNet
+- SMS.ir-maintainer SDK implementation: https://github.com/IPeCompany/SmsPanelV2.DotNetFramework/blob/main/IPE.SmsIrClient/SmsIr.cs
+
+### 22.2 Architecture implication
+
+For Verify, the provider request itself does not appear to select the sender line. Therefore the template identity/approval configuration must resolve the actual sender/service route in the SMS.ir account. The successful Production `GET /v1/line` result proves one line is listed on the account but does not prove that a specific Verify template uses that line or that the line/template is approved for the target post-purchase message class.
+
+For Bulk and Like-to-Like, the caller must select a line number. The previous Sandbox HTTP 101 errors cannot be generalized to the Production line, but Production line presence alone also cannot justify a send attempt. No live POST is warranted until method entitlement and business-purpose approval are known.
+
+### 22.3 Add these exact provider questions to the release checklist
+
+1. For a specific approved Verify Template_ID, which sender line and service classification are bound to that template in this Production account?
+2. Can the same approved template be used for purchase confirmation and recurring/dated service reminders, or must each distinct business purpose have a separately approved template?
+3. Does the current Production plan permit custom service templates for non-OTP transactional messages?
+4. Is the required opt-out text appended by the provider to a Verify message on the template's service route, or must it be included in the approved template body?
+5. For Bulk/LikeToLike, is the one line returned by Production `GET /v1/line` enabled for those methods, and is it an approved service line or only a promotional sender?
+
+This narrows the first pilot implementation to a provider-approved Verify template only if SMS.ir explicitly confirms the intended use case and template-to-line binding. Do not add a lineNumber input to the Verify adapter because the vendor SDK request contract does not expose one.
+
+## 23. Remaining contact-permission edge-case tests — exact fixture and acceptance criteria (2026-11-08)
+
+The two outstanding internal tests are fully specified; they have not yet been executed because n8n MCP returned one timeout and one internal failure after the required five-second retry.
+
+### 23.1 Expired but previously granted contact permission
+
+Fixture: one synthetic due queue row; one enabled/verified matching synthetic Business Config row; one synthetic Contact Permissions row with matching Business_ID, Customer_ID and Channel, Consent_Status=granted, Opt_Out=false, Suppressed=false, Verified=true, Verification_Status=verified, Effective_At in the past, Checked_At current, and Valid_Until in the past. The source identity remains synthetic and unique.
+
+Expected resolver output must be blocked because the validity window has expired (expected resolver reason: `current_contact_permission_expired_or_valid_until_missing`). Expected parent outcome: `blocked_current_contact_context_invalid`, `eligible_to_claim=false`; no claim token, no operational Attempt, no provider call, no Receipt, and Delivery_Status remains `not_sent`. Exact queue read-back must verify the block. Then use the pre-existing synthetic cleanup path and require zero leftovers.
+
+### 23.2 Duplicate active contact-permission rows
+
+Fixture: one synthetic due queue row; one matching synthetic Business Config row; two otherwise valid/active/verified Contact Permissions rows with the same Business_ID + Customer_ID + Channel, both granted and not opted out. Use the same synthetic Source_Record_ID on both duplicate rows so the existing exact cleanup predicate removes both, while the table's physical row IDs remain distinct.
+
+Expected resolver result: ambiguous, because exactly one matching current contact-permission record is required. Expected parent outcome: `blocked_current_contact_context_invalid`, `eligible_to_claim=false`; no claim token, no Attempt, no Receipt, and `Delivery_Status=not_sent`. Verify exact queue read-back, then exact cleanup of both permission rows and all other fixtures.
+
+### 23.3 Pass criteria for each test
+
+- Parent is still inactive; execute its actual Schedule Trigger manually, as with executions 4669 and 4673.
+- Exactly one due synthetic queue action is processed.
+- Queue row is blocked with exact expected status and no active/retained claim token.
+- Attempt table contains zero rows for the synthetic Action_Candidate_ID.
+- Receipt table contains zero rows for the synthetic Business_ID/Action_Candidate_ID.
+- No SMS HTTP POST or live send occurs.
+- Existing exact cleanup workflow returns `verified_clean` with zero queue/contact/config/attempt leftovers.
+- Independent read of all five operational tables confirms zero rows.
+
+Do not rerun the already accepted positive no-send, future-only, due-worker matrix or explicit Opt_Out tests unless the implementation changes.
