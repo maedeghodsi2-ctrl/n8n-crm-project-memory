@@ -76,7 +76,9 @@ BEGIN
     );
 
     SELECT im.inbound_message_id, im.payload_sha256, im.conversation_id,
-           im.platform_user_id, im.received_sequence, im.identity_status
+           im.platform_user_id, im.received_sequence, im.identity_status,
+           im.provider_event_key, im.provider_update_id, im.provider_message_id,
+           im.provider_order_key, im.provider_event_at
     INTO v_existing
     FROM crm_runtime.inbound_messages AS im
     WHERE im.business_id = p_business_id
@@ -88,7 +90,12 @@ BEGIN
     IF FOUND THEN
         IF v_existing.payload_sha256 = p_payload_sha256
            AND v_existing.conversation_id = p_conversation_id
-           AND v_existing.platform_user_id = p_platform_user_id THEN
+           AND v_existing.platform_user_id = p_platform_user_id
+           AND v_existing.provider_event_key IS NOT DISTINCT FROM p_provider_event_key
+           AND v_existing.provider_update_id IS NOT DISTINCT FROM p_provider_update_id
+           AND v_existing.provider_message_id IS NOT DISTINCT FROM p_provider_message_id
+           AND v_existing.provider_order_key IS NOT DISTINCT FROM p_provider_order_key
+           AND v_existing.provider_event_at IS NOT DISTINCT FROM p_provider_event_at THEN
             RETURN pg_catalog.jsonb_build_object(
                 'outcome', 'duplicate_noop',
                 'inbound_message_id', v_existing.inbound_message_id,
@@ -98,14 +105,25 @@ BEGIN
         END IF;
 
         v_conflict_type := CASE
-            WHEN v_existing.conversation_id <> p_conversation_id
-              OR v_existing.platform_user_id <> p_platform_user_id
+            WHEN v_existing.conversation_id IS DISTINCT FROM p_conversation_id
+              OR v_existing.platform_user_id IS DISTINCT FROM p_platform_user_id
             THEN 'trusted_identity_mismatch'
+            WHEN v_existing.provider_event_key IS DISTINCT FROM p_provider_event_key
+              OR v_existing.provider_update_id IS DISTINCT FROM p_provider_update_id
+              OR v_existing.provider_message_id IS DISTINCT FROM p_provider_message_id
+              OR v_existing.provider_order_key IS DISTINCT FROM p_provider_order_key
+              OR v_existing.provider_event_at IS DISTINCT FROM p_provider_event_at
+            THEN 'provider_key_collision'
             ELSE 'payload_hash_mismatch'
         END;
         v_conflicting_identity := pg_catalog.jsonb_build_object(
             'conversation_id', p_conversation_id,
-            'platform_user_id', p_platform_user_id
+            'platform_user_id', p_platform_user_id,
+            'provider_event_key', p_provider_event_key,
+            'provider_update_id', p_provider_update_id,
+            'provider_message_id', p_provider_message_id,
+            'provider_order_key', p_provider_order_key,
+            'provider_event_at', p_provider_event_at
         );
 
         INSERT INTO crm_runtime.inbound_conflicts AS current_conflict (
