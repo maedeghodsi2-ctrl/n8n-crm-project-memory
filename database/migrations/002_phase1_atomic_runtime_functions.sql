@@ -1147,6 +1147,11 @@ BEGIN
       AND rb.channel_account_id = p_channel_account_id
       AND rb.conversation_id = p_conversation_id
     FOR UPDATE;
+    IF FOUND AND v_batch.batch_status = 'completed'
+       AND v_batch.worker_id = p_worker_id
+       AND v_batch.lease_generation = p_lease_generation THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'response_batch_id', p_response_batch_id, 'processed_sequence', v_batch.last_sequence);
+    END IF;
     IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing')
        OR v_batch.worker_id IS DISTINCT FROM p_worker_id
        OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation
