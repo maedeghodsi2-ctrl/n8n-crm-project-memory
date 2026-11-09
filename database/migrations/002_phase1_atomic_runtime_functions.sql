@@ -2364,23 +2364,52 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid final response result';
     END IF;
 
-    -- Exact result replay is safe after the batch lease is gone; a changed result is not.
+    -- Result replay/conflict is checked before lease validation so a changed immutable
+    -- result is still preserved as conflict evidence after the original batch completes.
     SELECT rr.* INTO v_existing
     FROM crm_runtime.response_results AS rr
-    WHERE rr.response_batch_id = p_response_batch_id;
-    IF FOUND
-       AND v_existing.business_id = p_business_id
-       AND v_existing.channel = p_channel
-       AND v_existing.channel_account_id = p_channel_account_id
-       AND v_existing.conversation_id = p_conversation_id
-       AND v_existing.result_status = p_result_status
-       AND v_existing.response_text IS NOT DISTINCT FROM p_response_text
-       AND v_existing.response_payload = p_response_payload
-       AND v_existing.guard_decision = p_guard_decision THEN
+    WHERE rr.response_batch_id = p_response_batch_id
+    FOR UPDATE;
+
+    IF FOUND THEN
+        IF v_existing.business_id IS DISTINCT FROM p_business_id
+           OR v_existing.channel IS DISTINCT FROM p_channel
+           OR v_existing.channel_account_id IS DISTINCT FROM p_channel_account_id
+           OR v_existing.conversation_id IS DISTINCT FROM p_conversation_id THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'scope_mismatch');
+        END IF;
+
+        IF v_existing.result_status = p_result_status
+           AND v_existing.response_text IS NOT DISTINCT FROM p_response_text
+           AND v_existing.response_payload = p_response_payload
+           AND v_existing.guard_decision = p_guard_decision THEN
+            RETURN pg_catalog.jsonb_build_object(
+                'outcome', 'duplicate_noop',
+                'response_result_id', v_existing.response_result_id,
+                'result_status', v_existing.result_status
+            );
+        END IF;
+
+        INSERT INTO crm_runtime.response_result_conflicts AS current_conflict (
+            response_result_conflict_id, response_result_id, conflicting_result_status,
+            conflicting_response_text, conflicting_response_payload, conflicting_guard_decision
+        )
+        VALUES (
+            pg_catalog.gen_random_uuid(), v_existing.response_result_id, p_result_status,
+            p_response_text, p_response_payload, p_guard_decision
+        )
+        ON CONFLICT (
+            response_result_id, conflicting_result_status, conflicting_response_text,
+            conflicting_response_payload, conflicting_guard_decision
+        )
+        DO UPDATE SET
+            last_seen_at = pg_catalog.clock_timestamp(),
+            occurrence_count = current_conflict.occurrence_count + 1;
+
         RETURN pg_catalog.jsonb_build_object(
-            'outcome', 'duplicate_noop',
-            'response_result_id', v_existing.response_result_id,
-            'result_status', v_existing.result_status
+            'outcome', 'review_required',
+            'reason', 'response_result_for_batch_is_immutable',
+            'response_result_id', v_existing.response_result_id
         );
     END IF;
 
