@@ -285,7 +285,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
     conversation_id         text NOT NULL,
     response_result_id      uuid NOT NULL,
     send_idempotency_key    text NOT NULL,
-    recipient_platform_id   text NOT NULL,
+    recipient_endpoint_id   text NOT NULL,
     message_payload         jsonb NOT NULL,
     send_status             text NOT NULL DEFAULT 'pending'
         CHECK (send_status IN ('pending','attempting','accepted','rejected','unknown','cancelled')),
@@ -309,7 +309,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
     FOREIGN KEY (response_result_id, business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.response_results
             (response_result_id, business_id, channel, channel_account_id, conversation_id),
-    CHECK (send_idempotency_key <> '' AND recipient_platform_id <> ''),
+    CHECK (send_idempotency_key <> '' AND recipient_endpoint_id <> ''),
     CHECK (send_status <> 'accepted' OR provider_accepted_at IS NOT NULL)
 );
 CREATE INDEX outbound_outbox_claim_idx
@@ -328,13 +328,13 @@ CREATE TABLE crm_runtime.outbound_intent_conflicts (
     conflicting_response_result_id uuid NOT NULL,
     conflicting_send_idempotency_key text NOT NULL,
     conflicting_conversation_id text NOT NULL,
-    conflicting_recipient_platform_id text NOT NULL,
+    conflicting_recipient_endpoint_id text NOT NULL,
     conflicting_message_payload jsonb NOT NULL,
     first_seen_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     last_seen_at            timestamptz NOT NULL DEFAULT clock_timestamp(),
     occurrence_count        integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
     UNIQUE (outbound_intent_id, conflicting_response_result_id, conflicting_send_idempotency_key, conflicting_conversation_id,
-            conflicting_recipient_platform_id, conflicting_message_payload)
+            conflicting_recipient_endpoint_id, conflicting_message_payload)
 );
 
 CREATE TABLE crm_runtime.outbound_delivery_receipts (
