@@ -39,6 +39,7 @@ CREATE TABLE crm_control.channel_accounts (
     verified_at             timestamptz,
     debounce_quiet_ms       integer NOT NULL CHECK (debounce_quiet_ms >= 0),
     debounce_max_wait_ms    integer NOT NULL CHECK (debounce_max_wait_ms >= debounce_quiet_ms AND debounce_max_wait_ms <= 60000),
+    max_processing_attempts integer NOT NULL CHECK (max_processing_attempts BETWEEN 1 AND 100),
     created_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (business_id, channel, channel_account_id),
