@@ -10,11 +10,11 @@ Status: **Runbook only. Not executed. Use only inside the disposable `phase1_san
 3. Use two separate PowerShell terminals connected to the same sandbox database. The database name must be `phase1_sandbox`, PostgreSQL major version 17, host port 55432. Never point these commands at `crm_state`.
 4. Use only the synthetic business/account values below. Do not paste real customer or provider payloads.
 
-For each terminal, connect with a local client using:
+Open two PowerShell terminals at the local repository root. In each one, open an interactive psql session inside the isolated container:
 ```powershell
-psql "host=127.0.0.1 port=55432 dbname=phase1_sandbox user=postgres sslmode=disable"
+docker compose -p phase1-pg17-sandbox -f .\database\sandbox\compose.yaml exec db psql -X -U postgres -d phase1_sandbox
 ```
-Enter the temporary password selected by `Start-Phase1Sandbox.ps1`.
+The command connects over the container's local Unix socket; host password entry is not needed. This also avoids requiring a separately installed Windows `psql` client.
 
 ## 1. Create one synthetic provider account and cursor
 
