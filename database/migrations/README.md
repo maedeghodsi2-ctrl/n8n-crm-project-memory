@@ -62,7 +62,7 @@ Important boundaries:
 
 ## Synthetic smoke script
 
-`database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard result, one outbound intent, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
+`database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard result, one outbound intent, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
 
 ## Explicitly excluded
 
