@@ -19,7 +19,7 @@ Detailed contracts:
 ## Canonical data model
 
 - `crm_control.channel_accounts`: trusted business/channel/account registry.
-- `crm_identity.customer_channel_identities`: stable `identity_id` binding from verified platform participant → canonical Customer_ID; verification status can later be revoked without breaking historical inbound FKs.
+- `crm_identity.customer_channel_identities`: immutable versioned binding history from platform participant → canonical Customer_ID; each mapping has a stable `identity_id`, with at most one currently verified mapping per provider participant.
 - `crm_runtime.inbound_messages`: the single durable inbox and sequence-bearing event record.
 - `crm_runtime.conversation_state`: the single conversation sequencing/lease/fencing row.
 - `crm_runtime.inbound_conflicts`: deduplicated inbound payload/identity conflict evidence.
@@ -104,3 +104,12 @@ Before live use, implement and verify provider-order handling plus payload/respo
 
 
 Identity history is append-preserving: reassigning a platform user means revoking the old mapping and inserting a new mapping with a new identity_id. Historical inbound messages are not silently moved to the new Customer_ID. There is not yet an operator-authorized historical-inbound rebind/requeue API; do not use direct table updates as a workaround. Treat this as a release blocker where reassignment or revocation occurs before CRM state commit.
+
+
+Further second-pass protections:
+- Each channel account must explicitly set both `max_processing_attempts` and `max_lease_reclaims`; processing Retry and Worker-crash reclaim are bounded independently.
+- Claim/reclaim takes a share lock on the channel policy row and current verified identity rows. New/retry batch claims do not process a participant whose current mapping has been revoked.
+- Outbound queue selection skips intents whose completed batch contains a revoked/unverified identity, so one held conversation does not stall unrelated sendable conversations in the same channel account. The blocked intent remains pending and cannot be sent.
+- Runtime `EXECUTE` privileges are granted on the 16 exact function signatures only; broad `GRANT EXECUTE ON ALL FUNCTIONS` is not used.
+- A changed Guard-result replay after completion is retained in the result-conflict journal; exact replay remains `duplicate_noop`.
+- A new identity binding does not automatically rebind earlier inbound messages. A privileged operator rebind/requeue operation is not included yet; that scenario remains a release blocker.
