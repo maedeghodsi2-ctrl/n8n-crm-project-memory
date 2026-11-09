@@ -554,6 +554,7 @@ BEGIN
                 lease_owner = NULL,
                 lease_expires_at = NULL,
                 lease_heartbeat_at = NULL,
+                lease_generation = v_generation,
                 pending_count = v_remaining_count,
                 first_pending_at = v_remaining_first,
                 last_pending_at = v_remaining_last,
