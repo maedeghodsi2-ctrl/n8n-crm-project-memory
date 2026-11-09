@@ -144,3 +144,65 @@ Do not add acceptance IDs or change the frozen 45-scenario register. Map tests t
 ## 7. Current implementation state (read-only observation)
 
 The saved `bale_crm 2` draft remains 79 nodes, inactive/unpublished. Its webhook is still set to `onReceived` with immediate acknowledgement; the current normalizer returns no items for non-private-text/group shapes; no PostgreSQL node or durable journal call exists in the path; `bale-primary` remains provisional; the sender token remains literal in the inactive HTTP URL field. No changes were made to the workflow or credentials in this review.
+
+
+## 8. Read-only live-node crosswalk — 2026-11-09
+
+A fresh read-only fetch of the saved `bale_crm 2` draft (workflow ID `5JoiNHqrA5YFLnYS`) reconfirmed that this contract is not yet implemented. The draft is 79 nodes, `active=false`, `activeVersionId=null`, and was last saved at `2026-11-08T22:21:06.086Z`.
+
+### 8.1 Ingress mismatches
+
+| Contract requirement | Current saved node behavior | Required correction before integration |
+|---|---|---|
+| Commit-before-ack | `Bale Inbound Webhook` uses `responseMode=onReceived`; response is returned before downstream processing | Set `Using Respond to Webhook`; allow exactly one 2xx path after `record_provider_update` commit |
+| Journal every well-formed Update ID | `Normalize Bale Ingress` returns `[]` for non-private-text/group/non-text updates | Emit a classified envelope for every valid `update_id`; known unsupported types must be journaled as ignored; unknown types must be held for review |
+| Explicit invalid-envelope response | Missing/unsupported fields can lead to an empty output or a thrown error while immediate acknowledgement has already happened | Route malformed/missing update IDs to an explicit 4xx; do not permit silent empty-output branches |
+| Stable account routing | Normalizer hard-codes `channel_account_id='bale-primary'` | Resolve account scope from a server-side route/config binding after owner-controlled `getMe`; bind `provider_account_id` to the verified bot ID |
+| Correct participant identity | Normalizer uses `message.from || {}` and falls back from missing `from.id` to `chat.id` for `platform_user_id` | For a dispatchable private-text event, require `message.from.id`; never substitute chat ID for sender ID. Missing/ambiguous sender is review-required |
+| Canonical journal payload | Hash node hashes `JSON.stringify(update)`; `Finalize Bale Ingress` removes `raw_payload_hash_input`, and no `canonical_payload` object is emitted | Construct the minimized canonical JSON object with stable key ordering; hash that exact object and pass the same object to SQL |
+| Provider event time | Normalizer emits `provider_timestamp` from `message.date` | Map the source timestamp to the SQL/API field `provider_event_at`; preserve source seconds separately if needed |
+| Event classification | No `event_type` is emitted | Emit a versioned event class such as `private_text_message`, `known_ignored:<type>`, or `unknown:<type>` |
+| Ordered update ID | Normalizer emits `provider_update_id` as text only | Validate a decimal non-negative update ID without lossy numeric conversion; pass exact text to migration 003, which also stores the numeric ordering form |
+
+The present normalizer's fallback from `message.from.id` to `message.chat.id` is a concrete identity-boundary defect. Bale's own schema documents these as separate User and Chat identifiers, and documents that `from` may be absent for some message classes. The supported private-text dispatch contract therefore requires an actual `from.id`, not a fallback.
+
+### 8.2 Exact SQL call mapping
+
+Migration 003's runtime ingress API is:
+
+`crm_runtime.record_provider_update(text,text,text,text,text,text,jsonb,text,text,text,timestamptz)`
+
+The 11 positional values must map in this order:
+
+1. trusted `business_id` (the current workflow's deployment-scoped `A001`, not a body field);
+2. literal channel `bale`;
+3. verified server-side `channel_account_id` (not the current provisional hard-coded alias unless it has been registered and verified);
+4. exact `update_id` text;
+5. versioned `event_type`;
+6. SHA-256 of the canonical JSON;
+7. the exact same canonical JSON object;
+8. `message.chat.id` as conversation ID, or null for event classes without a chat;
+9. `message.from.id` as platform user ID, or null for non-dispatchable event classes;
+10. `message.message_id` as a chat-scoped provider message ID, or null when absent;
+11. `message.date` converted to UTC for `provider_event_at`, or null when absent.
+
+Do not map the current `idempotency_key` field to the provider journal API; that function deduplicates on the account-scoped numeric `update_id`. The downstream CRM inbox still receives its own deterministic key derived from trusted account plus exact update ID.
+
+The workflow adds deployment-scoped `business_id='A001'` in `Identify Business` after normalization. This can be trusted only while the workflow remains dedicated to that business and the account registry binds the verified Bale bot account to the same business. It does not establish actual bot identity by itself.
+
+### 8.3 Outbound response classification
+
+Bale's documented API envelope has `ok` plus an optional `description`; failed responses include numeric `error_code`. A successful `sendMessage` returns the sent Message object, whose `message_id` is the provider message ID.
+
+The current `Finalize Bale Send Result` correctly treats `ok === true` as provider acceptance (not delivery) and reads `result.message_id`. Its rejection test checks `response.error` or `response.description` but omits documented `response.error_code`. Add `error_code` to the explicit-rejection condition and preserve the code in the outbox result. A timeout or ambiguous transport outcome remains `unknown`; it must not trigger an automatic duplicate send.
+
+The saved `Bale Send Message` node still has the bot token embedded in its URL field rather than a secret-backed credential. Keep it out of source files, execution samples and reports; move it to approved secret-backed configuration before any live sender release.
+
+### 8.4 Reconfirmed implementation boundary
+
+- No PostgreSQL node, provider journal call, or Respond to Webhook node exists in the current 79-node graph.
+- The only listed PostgreSQL credential remains the bootstrap/local credential; there is no dedicated `crm_runtime` credential available for this workflow.
+- No workflow node, connection, parameter, credential, database object/row, provider webhook, Sheet, Qdrant record or test-register status was changed in this read-only crosswalk.
+- The next implementation unit is the isolated durable receiver plus explicit response branch, followed by a separate account-ordered provider-journal worker. Do not attach the existing bootstrap `crm_app` credential to a workflow.
+
+References: official Bale API schema at https://docs.bale.ai/ (Update, User, Chat, Message, getMe, sendMessage, setWebhook, getWebhookInfo); n8n Webhook and Respond to Webhook behavior at https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/ and https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook/.
