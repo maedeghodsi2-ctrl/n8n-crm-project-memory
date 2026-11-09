@@ -376,7 +376,7 @@ INSERT INTO crm_control.schema_migrations
 VALUES
     ('001_phase1_canonical_runtime_schema',
      'Initial canonical Phase 1 inbox, identity, conversation, state, response and outbox schema',
-     '0000000000000000000000000000000000000000000000000000000000000000');
+     'e44079516e0c75b01e8e6d31b558bd19e456316a3f85a16345ba4691eaa82713');
 
 COMMIT;
 
