@@ -276,6 +276,7 @@ DECLARE
     v_update_id numeric(20,0);
     v_existing crm_runtime.provider_update_journal%ROWTYPE;
     v_cursor crm_runtime.provider_update_cursors%ROWTYPE;
+    v_batch crm_runtime.provider_update_batches%ROWTYPE;
     v_conflict_id uuid;
     v_account_enabled boolean;
 BEGIN
@@ -317,6 +318,16 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'provider update cursor is disabled';
     END IF;
 
+    IF v_cursor.active_batch_id IS NOT NULL THEN
+        SELECT b.* INTO v_batch
+        FROM crm_runtime.provider_update_batches AS b
+        WHERE b.provider_update_batch_id = v_cursor.active_batch_id
+          AND b.business_id = p_business_id
+          AND b.channel = p_channel
+          AND b.channel_account_id = p_channel_account_id
+        FOR UPDATE;
+    END IF;
+
     SELECT j.* INTO v_existing
     FROM crm_runtime.provider_update_journal AS j
     WHERE j.business_id = p_business_id
@@ -354,10 +365,42 @@ BEGIN
             SET handling_status = 'review_required',
                 last_error_code = 'provider_update_id_payload_conflict'
             WHERE provider_update_journal_id = v_existing.provider_update_journal_id;
+
+            IF v_cursor.active_batch_id IS NOT NULL
+               AND v_batch.batch_status = 'claimed' THEN
+                UPDATE crm_runtime.provider_update_batches
+                SET batch_status = 'retry_scheduled',
+                    worker_id = NULL,
+                    lease_expires_at = NULL,
+                    lease_heartbeat_at = NULL,
+                    next_attempt_at = clock_timestamp(),
+                    last_error_code = 'provider_update_payload_conflict'
+                WHERE provider_update_batch_id = v_batch.provider_update_batch_id;
+            END IF;
         END IF;
 
         UPDATE crm_runtime.provider_update_cursors
         SET cursor_status = 'review_hold',
+            lease_owner = CASE
+                WHEN v_cursor.active_batch_id IS NOT NULL
+                 AND v_batch.batch_status = 'claimed' THEN NULL
+                ELSE lease_owner
+            END,
+            lease_expires_at = CASE
+                WHEN v_cursor.active_batch_id IS NOT NULL
+                 AND v_batch.batch_status = 'claimed' THEN NULL
+                ELSE lease_expires_at
+            END,
+            lease_heartbeat_at = CASE
+                WHEN v_cursor.active_batch_id IS NOT NULL
+                 AND v_batch.batch_status = 'claimed' THEN NULL
+                ELSE lease_heartbeat_at
+            END,
+            lease_generation = lease_generation + CASE
+                WHEN v_cursor.active_batch_id IS NOT NULL
+                 AND v_batch.batch_status = 'claimed' THEN 1
+                ELSE 0
+            END,
             row_version = row_version + 1,
             updated_at = clock_timestamp()
         WHERE business_id = p_business_id
@@ -938,6 +981,13 @@ BEGIN
         END IF;
         RETURN pg_catalog.jsonb_build_object('outcome', 'review_required', 'reason', 'terminal_update_outcome_conflict');
     END IF;
+    IF v_journal.handling_status <> 'claimed' THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'provider_update_not_claimed_or_lease_was_fenced',
+            'handling_status', v_journal.handling_status
+        );
+    END IF;
 
     IF p_outcome = 'dispatched' AND NOT EXISTS (
         SELECT 1
@@ -1234,6 +1284,13 @@ BEGIN
             RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'update-specific resolution requires only provider_update_id';
         END IF;
 
+        IF v_cursor.active_batch_id IS NOT NULL THEN
+            SELECT b.* INTO v_batch
+            FROM crm_runtime.provider_update_batches AS b
+            WHERE b.provider_update_batch_id = v_cursor.active_batch_id
+            FOR UPDATE;
+        END IF;
+
         SELECT j.* INTO v_journal
         FROM crm_runtime.provider_update_journal AS j
         WHERE j.business_id = p_business_id
@@ -1272,10 +1329,6 @@ BEGIN
         END IF;
 
         IF v_cursor.active_batch_id IS NOT NULL THEN
-            SELECT b.* INTO v_batch
-            FROM crm_runtime.provider_update_batches AS b
-            WHERE b.provider_update_batch_id = v_cursor.active_batch_id
-            FOR UPDATE;
             IF FOUND AND v_batch.batch_status IN ('claimed','retry_scheduled') THEN
                 UPDATE crm_runtime.provider_update_batches
                 SET batch_status = 'retry_scheduled',
