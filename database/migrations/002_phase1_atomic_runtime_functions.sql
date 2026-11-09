@@ -1,0 +1,1252 @@
+-- Phase 1 atomic PostgreSQL runtime API
+-- Migration: 002_phase1_atomic_runtime_functions
+-- Status: DESIGN DRAFT ONLY. DO NOT APPLY.
+-- Requires migration 001 and pre-provisioned non-login crm_owner plus least-privilege crm_runtime.
+-- crm_migrator must be permitted to SET ROLE crm_owner. No roles or credentials are created here.
+-- All writes are performed by SECURITY DEFINER functions; n8n does not write tables directly.
+
+BEGIN;
+SET LOCAL ROLE crm_owner;
+
+CREATE OR REPLACE FUNCTION crm_runtime.accept_inbound_message(
+    p_business_id text,
+    p_channel text,
+    p_channel_account_id text,
+    p_idempotency_key text,
+    p_provider_event_key text,
+    p_provider_update_id text,
+    p_provider_message_id text,
+    p_provider_order_key text,
+    p_provider_event_at timestamptz,
+    p_conversation_id text,
+    p_platform_user_id text,
+    p_payload_sha256 text,
+    p_canonical_payload jsonb,
+    p_payload_reference text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_existing record;
+    v_customer_id text;
+    v_identity_status text;
+    v_inbound_id uuid;
+    v_sequence bigint;
+    v_conflict_type text;
+    v_conflicting_identity jsonb;
+BEGIN
+    IF coalesce(btrim(p_business_id), '') = ''
+       OR coalesce(btrim(p_channel), '') = ''
+       OR coalesce(btrim(p_channel_account_id), '') = ''
+       OR coalesce(btrim(p_idempotency_key), '') = ''
+       OR coalesce(btrim(p_conversation_id), '') = ''
+       OR coalesce(btrim(p_platform_user_id), '') = '' THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'required inbound scope/key fields are missing';
+    END IF;
+    IF p_payload_sha256 IS NULL OR p_payload_sha256 !~ '^[0-9a-f]{64}$'
+       OR p_canonical_payload IS NULL OR jsonb_typeof(p_canonical_payload) <> 'object' THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid payload fingerprint or canonical payload';
+    END IF;
+
+    PERFORM 1
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = p_business_id
+      AND ca.channel = p_channel
+      AND ca.channel_account_id = p_channel_account_id
+      AND ca.enabled = true
+      AND ca.verification_status = 'verified'
+    FOR KEY SHARE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'channel account is not trusted, verified and enabled';
+    END IF;
+
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+        pg_catalog.hashtextextended(
+            p_business_id || chr(31) || p_channel || chr(31) ||
+            p_channel_account_id || chr(31) || p_idempotency_key, 0
+        )
+    );
+
+    SELECT im.inbound_message_id, im.payload_sha256, im.conversation_id,
+           im.platform_user_id, im.received_sequence, im.identity_status
+    INTO v_existing
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.idempotency_key = p_idempotency_key
+    FOR UPDATE;
+
+    IF FOUND THEN
+        IF v_existing.payload_sha256 = p_payload_sha256
+           AND v_existing.conversation_id = p_conversation_id
+           AND v_existing.platform_user_id = p_platform_user_id THEN
+            RETURN pg_catalog.jsonb_build_object(
+                'outcome', 'duplicate_noop',
+                'inbound_message_id', v_existing.inbound_message_id,
+                'received_sequence', v_existing.received_sequence,
+                'identity_status', v_existing.identity_status
+            );
+        END IF;
+
+        v_conflict_type := CASE
+            WHEN v_existing.conversation_id <> p_conversation_id
+              OR v_existing.platform_user_id <> p_platform_user_id
+            THEN 'trusted_identity_mismatch'
+            ELSE 'payload_hash_mismatch'
+        END;
+        v_conflicting_identity := pg_catalog.jsonb_build_object(
+            'conversation_id', p_conversation_id,
+            'platform_user_id', p_platform_user_id
+        );
+
+        INSERT INTO crm_runtime.inbound_conflicts (
+            inbound_conflict_id, inbound_message_id, conflicting_payload_sha256,
+            conflict_type, conflicting_identity, diagnostic
+        )
+        VALUES (
+            pg_catalog.gen_random_uuid(), v_existing.inbound_message_id, p_payload_sha256,
+            v_conflict_type, v_conflicting_identity,
+            pg_catalog.jsonb_build_object('source', 'accept_inbound_message')
+        )
+        ON CONFLICT (
+            inbound_message_id, conflicting_payload_sha256, conflict_type, conflicting_identity
+        )
+        DO UPDATE SET
+            last_seen_at = pg_catalog.clock_timestamp(),
+            occurrence_count = crm_runtime.inbound_conflicts.occurrence_count + 1;
+
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'inbound_message_id', v_existing.inbound_message_id,
+            'received_sequence', v_existing.received_sequence,
+            'conflict_type', v_conflict_type
+        );
+    END IF;
+
+    SELECT ci.customer_id
+    INTO v_customer_id
+    FROM crm_identity.customer_channel_identities AS ci
+    WHERE ci.business_id = p_business_id
+      AND ci.channel = p_channel
+      AND ci.channel_account_id = p_channel_account_id
+      AND ci.platform_user_id = p_platform_user_id
+      AND ci.verification_status = 'verified'
+    FOR KEY SHARE;
+
+    IF FOUND THEN
+        v_identity_status := 'verified';
+    ELSE
+        v_customer_id := NULL;
+        v_identity_status := 'identity_review';
+    END IF;
+
+    INSERT INTO crm_runtime.conversation_state (
+        business_id, channel, channel_account_id, conversation_id
+    )
+    VALUES (p_business_id, p_channel, p_channel_account_id, p_conversation_id)
+    ON CONFLICT (business_id, channel, channel_account_id, conversation_id) DO NOTHING;
+
+    UPDATE crm_runtime.conversation_state AS cs
+    SET received_sequence = cs.received_sequence + 1,
+        pending_count = cs.pending_count + CASE WHEN v_customer_id IS NULL THEN 0 ELSE 1 END,
+        next_attempt_at = CASE
+            WHEN v_customer_id IS NULL THEN cs.next_attempt_at
+            ELSE coalesce(cs.next_attempt_at, pg_catalog.clock_timestamp())
+        END,
+        row_version = cs.row_version + 1,
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE cs.business_id = p_business_id
+      AND cs.channel = p_channel
+      AND cs.channel_account_id = p_channel_account_id
+      AND cs.conversation_id = p_conversation_id
+    RETURNING cs.received_sequence INTO v_sequence;
+
+    v_inbound_id := pg_catalog.gen_random_uuid();
+    INSERT INTO crm_runtime.inbound_messages (
+        inbound_message_id, business_id, channel, channel_account_id,
+        idempotency_key, provider_event_key, provider_update_id,
+        provider_message_id, provider_order_key, provider_event_at,
+        conversation_id, platform_user_id, customer_id, identity_status,
+        received_sequence, payload_sha256, canonical_payload,
+        payload_reference, processing_status
+    )
+    VALUES (
+        v_inbound_id, p_business_id, p_channel, p_channel_account_id,
+        p_idempotency_key, p_provider_event_key, p_provider_update_id,
+        p_provider_message_id, p_provider_order_key, p_provider_event_at,
+        p_conversation_id, p_platform_user_id, v_customer_id, v_identity_status,
+        v_sequence, p_payload_sha256, p_canonical_payload,
+        p_payload_reference,
+        CASE WHEN v_customer_id IS NULL THEN 'identity_review' ELSE 'queued' END
+    );
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', CASE WHEN v_customer_id IS NULL THEN 'identity_review' ELSE 'accepted_new' END,
+        'inbound_message_id', v_inbound_id,
+        'received_sequence', v_sequence,
+        'identity_status', v_identity_status
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.claim_due_conversation_batch(
+    p_worker_id text,
+    p_lease_seconds integer,
+    p_max_messages integer
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_now timestamptz := pg_catalog.clock_timestamp();
+    v_conv crm_runtime.conversation_state%ROWTYPE;
+    v_batch crm_runtime.response_batches%ROWTYPE;
+    v_batch_id uuid;
+    v_generation bigint;
+    v_first_sequence bigint;
+    v_last_sequence bigint;
+    v_candidate_count bigint;
+    v_all_due boolean;
+    v_latest_retry_at timestamptz;
+    v_claimed_count bigint;
+BEGIN
+    IF coalesce(btrim(p_worker_id), '') = ''
+       OR p_lease_seconds IS NULL OR p_lease_seconds < 5 OR p_lease_seconds > 3600
+       OR p_max_messages IS NULL OR p_max_messages < 1 OR p_max_messages > 100 THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid worker, lease or batch size';
+    END IF;
+
+    SELECT cs.*
+    INTO v_conv
+    FROM crm_runtime.conversation_state AS cs
+    WHERE (cs.active_batch_id IS NOT NULL OR cs.pending_count > 0)
+      AND (cs.lease_expires_at IS NULL OR cs.lease_expires_at <= v_now)
+      AND (cs.active_batch_id IS NOT NULL OR cs.next_attempt_at IS NULL OR cs.next_attempt_at <= v_now)
+      AND (
+          cs.active_batch_id IS NOT NULL
+          OR EXISTS (
+              SELECT 1
+              FROM crm_runtime.inbound_messages AS im
+              WHERE im.business_id = cs.business_id
+                AND im.channel = cs.channel
+                AND im.channel_account_id = cs.channel_account_id
+                AND im.conversation_id = cs.conversation_id
+                AND im.processing_status IN ('accepted','queued','retry')
+          )
+      )
+    ORDER BY coalesce(cs.next_attempt_at, cs.updated_at), cs.updated_at
+    FOR UPDATE OF cs SKIP LOCKED
+    LIMIT 1;
+
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'no_due_work');
+    END IF;
+
+    v_generation := v_conv.lease_generation + 1;
+
+    IF v_conv.active_batch_id IS NOT NULL THEN
+        SELECT rb.*
+        INTO v_batch
+        FROM crm_runtime.response_batches AS rb
+        WHERE rb.response_batch_id = v_conv.active_batch_id
+          AND rb.business_id = v_conv.business_id
+          AND rb.channel = v_conv.channel
+          AND rb.channel_account_id = v_conv.channel_account_id
+          AND rb.conversation_id = v_conv.conversation_id
+        FOR UPDATE;
+
+        IF NOT FOUND OR v_batch.batch_status IN ('completed','dead_letter','cancelled','retry') THEN
+            RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'active batch pointer is inconsistent';
+        END IF;
+
+        UPDATE crm_runtime.response_batches AS rb
+        SET batch_status = 'claimed',
+            worker_id = p_worker_id,
+            lease_generation = v_generation,
+            claimed_at = v_now
+        WHERE rb.response_batch_id = v_batch.response_batch_id;
+
+        UPDATE crm_runtime.conversation_state AS cs
+        SET lease_owner = p_worker_id,
+            lease_expires_at = v_now + pg_catalog.make_interval(secs => p_lease_seconds::double precision),
+            lease_heartbeat_at = v_now,
+            lease_generation = v_generation,
+            row_version = cs.row_version + 1,
+            updated_at = v_now
+        WHERE cs.business_id = v_conv.business_id
+          AND cs.channel = v_conv.channel
+          AND cs.channel_account_id = v_conv.channel_account_id
+          AND cs.conversation_id = v_conv.conversation_id;
+
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'reclaimed',
+            'response_batch_id', v_batch.response_batch_id,
+            'business_id', v_conv.business_id,
+            'channel', v_conv.channel,
+            'channel_account_id', v_conv.channel_account_id,
+            'conversation_id', v_conv.conversation_id,
+            'first_sequence', v_batch.first_sequence,
+            'last_sequence', v_batch.last_sequence,
+            'lease_generation', v_generation,
+            'worker_id', p_worker_id
+        );
+    END IF;
+
+    SELECT min(c.received_sequence),
+           max(c.received_sequence),
+           count(*),
+           bool_and(c.next_attempt_at IS NULL OR c.next_attempt_at <= v_now),
+           max(c.next_attempt_at) FILTER (WHERE c.next_attempt_at > v_now)
+    INTO v_first_sequence, v_last_sequence, v_candidate_count, v_all_due, v_latest_retry_at
+    FROM (
+        SELECT im.received_sequence, im.next_attempt_at
+        FROM crm_runtime.inbound_messages AS im
+        WHERE im.business_id = v_conv.business_id
+          AND im.channel = v_conv.channel
+          AND im.channel_account_id = v_conv.channel_account_id
+          AND im.conversation_id = v_conv.conversation_id
+          AND im.processing_status IN ('accepted','queued','retry')
+        ORDER BY im.received_sequence
+        LIMIT p_max_messages
+        FOR UPDATE
+    ) AS c;
+
+    IF coalesce(v_candidate_count, 0) = 0 THEN
+        UPDATE crm_runtime.conversation_state AS cs
+        SET pending_count = 0,
+            next_attempt_at = NULL,
+            row_version = cs.row_version + 1,
+            updated_at = v_now
+        WHERE cs.business_id = v_conv.business_id
+          AND cs.channel = v_conv.channel
+          AND cs.channel_account_id = v_conv.channel_account_id
+          AND cs.conversation_id = v_conv.conversation_id;
+        RETURN pg_catalog.jsonb_build_object('outcome', 'no_eligible_messages');
+    END IF;
+
+    IF NOT coalesce(v_all_due, false) THEN
+        UPDATE crm_runtime.conversation_state AS cs
+        SET next_attempt_at = v_latest_retry_at,
+            row_version = cs.row_version + 1,
+            updated_at = v_now
+        WHERE cs.business_id = v_conv.business_id
+          AND cs.channel = v_conv.channel
+          AND cs.channel_account_id = v_conv.channel_account_id
+          AND cs.conversation_id = v_conv.conversation_id;
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'not_due',
+            'next_attempt_at', v_latest_retry_at
+        );
+    END IF;
+
+    v_batch_id := pg_catalog.gen_random_uuid();
+    INSERT INTO crm_runtime.response_batches (
+        response_batch_id, business_id, channel, channel_account_id,
+        conversation_id, first_sequence, last_sequence, batch_status,
+        worker_id, lease_generation, claimed_at
+    )
+    VALUES (
+        v_batch_id, v_conv.business_id, v_conv.channel, v_conv.channel_account_id,
+        v_conv.conversation_id, v_first_sequence, v_last_sequence, 'claimed',
+        p_worker_id, v_generation, v_now
+    );
+
+    UPDATE crm_runtime.inbound_messages AS im
+    SET processing_status = 'claimed',
+        attempt_count = im.attempt_count + 1,
+        next_attempt_at = NULL
+    WHERE im.business_id = v_conv.business_id
+      AND im.channel = v_conv.channel
+      AND im.channel_account_id = v_conv.channel_account_id
+      AND im.conversation_id = v_conv.conversation_id
+      AND im.received_sequence BETWEEN v_first_sequence AND v_last_sequence
+      AND im.processing_status IN ('accepted','queued','retry');
+    GET DIAGNOSTICS v_claimed_count = ROW_COUNT;
+
+    IF v_claimed_count <> v_candidate_count THEN
+        RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'claimed message count changed during locked batch selection';
+    END IF;
+
+    UPDATE crm_runtime.conversation_state AS cs
+    SET active_batch_id = v_batch_id,
+        lease_owner = p_worker_id,
+        lease_expires_at = v_now + pg_catalog.make_interval(secs => p_lease_seconds::double precision),
+        lease_heartbeat_at = v_now,
+        lease_generation = v_generation,
+        pending_count = greatest(cs.pending_count - v_claimed_count::integer, 0),
+        next_attempt_at = NULL,
+        row_version = cs.row_version + 1,
+        updated_at = v_now
+    WHERE cs.business_id = v_conv.business_id
+      AND cs.channel = v_conv.channel
+      AND cs.channel_account_id = v_conv.channel_account_id
+      AND cs.conversation_id = v_conv.conversation_id;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', 'claimed',
+        'response_batch_id', v_batch_id,
+        'business_id', v_conv.business_id,
+        'channel', v_conv.channel,
+        'channel_account_id', v_conv.channel_account_id,
+        'conversation_id', v_conv.conversation_id,
+        'first_sequence', v_first_sequence,
+        'last_sequence', v_last_sequence,
+        'lease_generation', v_generation,
+        'worker_id', p_worker_id,
+        'message_count', v_claimed_count
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.read_claimed_batch_messages(
+    p_business_id text,
+    p_channel text,
+    p_channel_account_id text,
+    p_conversation_id text,
+    p_response_batch_id uuid,
+    p_worker_id text,
+    p_lease_generation bigint
+)
+RETURNS TABLE (
+    inbound_message_id uuid,
+    received_sequence bigint,
+    customer_id text,
+    platform_user_id text,
+    canonical_payload jsonb
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_batch crm_runtime.response_batches%ROWTYPE;
+BEGIN
+    SELECT rb.*
+    INTO v_batch
+    FROM crm_runtime.response_batches AS rb
+    JOIN crm_runtime.conversation_state AS cs
+      ON cs.business_id = rb.business_id
+     AND cs.channel = rb.channel
+     AND cs.channel_account_id = rb.channel_account_id
+     AND cs.conversation_id = rb.conversation_id
+     AND cs.active_batch_id = rb.response_batch_id
+     AND cs.lease_owner = p_worker_id
+     AND cs.lease_generation = p_lease_generation
+     AND cs.lease_expires_at > pg_catalog.clock_timestamp()
+    WHERE rb.response_batch_id = p_response_batch_id
+      AND rb.business_id = p_business_id
+      AND rb.channel = p_channel
+      AND rb.channel_account_id = p_channel_account_id
+      AND rb.conversation_id = p_conversation_id
+      AND rb.worker_id = p_worker_id
+      AND rb.lease_generation = p_lease_generation
+      AND rb.batch_status IN ('claimed','processing');
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch read rejected: stale or mismatched lease';
+    END IF;
+
+    RETURN QUERY
+    SELECT im.inbound_message_id, im.received_sequence, im.customer_id,
+           im.platform_user_id, im.canonical_payload
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.conversation_id = p_conversation_id
+      AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+      AND im.processing_status IN ('claimed','processing')
+    ORDER BY im.received_sequence;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.read_customer_state_for_inbound(
+    p_inbound_message_id uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_result jsonb;
+BEGIN
+    SELECT pg_catalog.jsonb_build_object(
+        'business_id', cs.business_id,
+        'customer_id', cs.customer_id,
+        'state_version', cs.state_version,
+        'state_document', cs.state_document,
+        'state_status', cs.state_status,
+        'updated_at', cs.updated_at
+    )
+    INTO v_result
+    FROM crm_runtime.inbound_messages AS im
+    JOIN crm_runtime.customer_state AS cs
+      ON cs.business_id = im.business_id
+     AND cs.customer_id = im.customer_id
+    WHERE im.inbound_message_id = p_inbound_message_id
+      AND im.identity_status = 'verified'
+      AND im.customer_id IS NOT NULL;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'customer state read requires a verified inbound identity';
+    END IF;
+
+    RETURN v_result;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.heartbeat_conversation_lease(
+    p_business_id text,
+    p_channel text,
+    p_channel_account_id text,
+    p_conversation_id text,
+    p_response_batch_id uuid,
+    p_worker_id text,
+    p_lease_generation bigint,
+    p_lease_seconds integer
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_updated boolean;
+BEGIN
+    IF p_lease_seconds IS NULL OR p_lease_seconds < 5 OR p_lease_seconds > 3600 THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'lease_seconds must be between 5 and 3600';
+    END IF;
+
+    UPDATE crm_runtime.conversation_state AS cs
+    SET lease_expires_at = pg_catalog.clock_timestamp() + pg_catalog.make_interval(secs => p_lease_seconds::double precision),
+        lease_heartbeat_at = pg_catalog.clock_timestamp(),
+        row_version = cs.row_version + 1,
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE cs.business_id = p_business_id
+      AND cs.channel = p_channel
+      AND cs.channel_account_id = p_channel_account_id
+      AND cs.conversation_id = p_conversation_id
+      AND cs.active_batch_id = p_response_batch_id
+      AND cs.lease_owner = p_worker_id
+      AND cs.lease_generation = p_lease_generation
+      AND cs.lease_expires_at > pg_catalog.clock_timestamp();
+
+    v_updated := FOUND;
+    IF v_updated THEN
+        UPDATE crm_runtime.response_batches AS rb
+        SET batch_status = 'processing'
+        WHERE rb.response_batch_id = p_response_batch_id
+          AND rb.business_id = p_business_id
+          AND rb.channel = p_channel
+          AND rb.channel_account_id = p_channel_account_id
+          AND rb.conversation_id = p_conversation_id
+          AND rb.worker_id = p_worker_id
+          AND rb.lease_generation = p_lease_generation
+          AND rb.batch_status = 'claimed';
+    END IF;
+    RETURN v_updated;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.complete_conversation_batch(
+    p_business_id text,
+    p_channel text,
+    p_channel_account_id text,
+    p_conversation_id text,
+    p_response_batch_id uuid,
+    p_worker_id text,
+    p_lease_generation bigint
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_conv crm_runtime.conversation_state%ROWTYPE;
+    v_batch crm_runtime.response_batches%ROWTYPE;
+    v_completed_count bigint;
+BEGIN
+    SELECT cs.* INTO v_conv
+    FROM crm_runtime.conversation_state AS cs
+    WHERE cs.business_id = p_business_id
+      AND cs.channel = p_channel
+      AND cs.channel_account_id = p_channel_account_id
+      AND cs.conversation_id = p_conversation_id
+    FOR UPDATE;
+    IF NOT FOUND
+       OR v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id
+       OR v_conv.lease_owner IS DISTINCT FROM p_worker_id
+       OR v_conv.lease_generation <> p_lease_generation
+       OR v_conv.lease_expires_at <= pg_catalog.clock_timestamp() THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    SELECT rb.* INTO v_batch
+    FROM crm_runtime.response_batches AS rb
+    WHERE rb.response_batch_id = p_response_batch_id
+      AND rb.business_id = p_business_id
+      AND rb.channel = p_channel
+      AND rb.channel_account_id = p_channel_account_id
+      AND rb.conversation_id = p_conversation_id
+    FOR UPDATE;
+    IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing') THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current status';
+    END IF;
+
+    UPDATE crm_runtime.inbound_messages AS im
+    SET processing_status = 'completed'
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.conversation_id = p_conversation_id
+      AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+      AND im.processing_status IN ('claimed','processing');
+    GET DIAGNOSTICS v_completed_count = ROW_COUNT;
+    IF v_completed_count = 0 THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch has no claimed messages to complete';
+    END IF;
+
+    UPDATE crm_runtime.response_batches AS rb
+    SET batch_status = 'completed',
+        completed_at = pg_catalog.clock_timestamp()
+    WHERE rb.response_batch_id = p_response_batch_id;
+
+    UPDATE crm_runtime.conversation_state AS cs
+    SET processed_sequence = greatest(cs.processed_sequence, v_batch.last_sequence),
+        active_batch_id = NULL,
+        lease_owner = NULL,
+        lease_expires_at = NULL,
+        lease_heartbeat_at = NULL,
+        next_attempt_at = CASE WHEN cs.pending_count > 0 THEN pg_catalog.clock_timestamp() ELSE NULL END,
+        row_version = cs.row_version + 1,
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE cs.business_id = p_business_id
+      AND cs.channel = p_channel
+      AND cs.channel_account_id = p_channel_account_id
+      AND cs.conversation_id = p_conversation_id;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', 'completed',
+        'response_batch_id', p_response_batch_id,
+        'processed_sequence', v_batch.last_sequence,
+        'message_count', v_completed_count
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.retry_conversation_batch(
+    p_business_id text,
+    p_channel text,
+    p_channel_account_id text,
+    p_conversation_id text,
+    p_response_batch_id uuid,
+    p_worker_id text,
+    p_lease_generation bigint,
+    p_retry_at timestamptz,
+    p_error_code text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_conv crm_runtime.conversation_state%ROWTYPE;
+    v_batch crm_runtime.response_batches%ROWTYPE;
+    v_retry_count bigint;
+BEGIN
+    IF p_retry_at IS NULL OR p_retry_at < pg_catalog.clock_timestamp() THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'retry_at must be now or in the future';
+    END IF;
+
+    SELECT cs.* INTO v_conv
+    FROM crm_runtime.conversation_state AS cs
+    WHERE cs.business_id = p_business_id
+      AND cs.channel = p_channel
+      AND cs.channel_account_id = p_channel_account_id
+      AND cs.conversation_id = p_conversation_id
+    FOR UPDATE;
+    IF NOT FOUND
+       OR v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id
+       OR v_conv.lease_owner IS DISTINCT FROM p_worker_id
+       OR v_conv.lease_generation <> p_lease_generation
+       OR v_conv.lease_expires_at <= pg_catalog.clock_timestamp() THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    SELECT rb.* INTO v_batch
+    FROM crm_runtime.response_batches AS rb
+    WHERE rb.response_batch_id = p_response_batch_id
+      AND rb.business_id = p_business_id
+      AND rb.channel = p_channel
+      AND rb.channel_account_id = p_channel_account_id
+      AND rb.conversation_id = p_conversation_id
+    FOR UPDATE;
+    IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing') THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be retried from its current status';
+    END IF;
+
+    UPDATE crm_runtime.inbound_messages AS im
+    SET processing_status = 'retry',
+        next_attempt_at = p_retry_at,
+        last_error_code = p_error_code
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.conversation_id = p_conversation_id
+      AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+      AND im.processing_status IN ('claimed','processing');
+    GET DIAGNOSTICS v_retry_count = ROW_COUNT;
+
+    UPDATE crm_runtime.response_batches AS rb
+    SET batch_status = 'retry'
+    WHERE rb.response_batch_id = p_response_batch_id;
+
+    UPDATE crm_runtime.conversation_state AS cs
+    SET pending_count = cs.pending_count + v_retry_count::integer,
+        active_batch_id = NULL,
+        lease_owner = NULL,
+        lease_expires_at = NULL,
+        lease_heartbeat_at = NULL,
+        next_attempt_at = p_retry_at,
+        row_version = cs.row_version + 1,
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE cs.business_id = p_business_id
+      AND cs.channel = p_channel
+      AND cs.channel_account_id = p_channel_account_id
+      AND cs.conversation_id = p_conversation_id;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', 'retry_scheduled',
+        'response_batch_id', p_response_batch_id,
+        'retry_count', v_retry_count,
+        'retry_at', p_retry_at
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.commit_customer_state_delta(
+    p_inbound_message_id uuid,
+    p_expected_state_version bigint,
+    p_extraction_delta jsonb,
+    p_field_provenance jsonb,
+    p_warnings jsonb,
+    p_candidate_state_document jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_inbound crm_runtime.inbound_messages%ROWTYPE;
+    v_state crm_runtime.customer_state%ROWTYPE;
+    v_event crm_runtime.customer_state_events%ROWTYPE;
+    v_new_version bigint;
+BEGIN
+    IF p_inbound_message_id IS NULL OR p_expected_state_version IS NULL OR p_expected_state_version < 0
+       OR p_extraction_delta IS NULL OR pg_catalog.jsonb_typeof(p_extraction_delta) <> 'object'
+       OR p_extraction_delta = '{}'::jsonb
+       OR p_field_provenance IS NULL OR pg_catalog.jsonb_typeof(p_field_provenance) <> 'object'
+       OR p_warnings IS NULL OR pg_catalog.jsonb_typeof(p_warnings) <> 'array'
+       OR p_candidate_state_document IS NULL OR pg_catalog.jsonb_typeof(p_candidate_state_document) <> 'object' THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid state delta, provenance, warnings, version or candidate document';
+    END IF;
+
+    SELECT im.* INTO v_inbound
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.inbound_message_id = p_inbound_message_id
+    FOR UPDATE;
+    IF NOT FOUND
+       OR v_inbound.identity_status <> 'verified'
+       OR v_inbound.customer_id IS NULL
+       OR v_inbound.processing_status IN ('identity_review','review_required','rejected') THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'identity_or_message_not_eligible');
+    END IF;
+
+    INSERT INTO crm_runtime.customer_state (business_id, customer_id)
+    VALUES (v_inbound.business_id, v_inbound.customer_id)
+    ON CONFLICT (business_id, customer_id) DO NOTHING;
+
+    SELECT cs.* INTO v_state
+    FROM crm_runtime.customer_state AS cs
+    WHERE cs.business_id = v_inbound.business_id
+      AND cs.customer_id = v_inbound.customer_id
+    FOR UPDATE;
+
+    INSERT INTO crm_runtime.customer_state_events (
+        customer_state_event_id, business_id, customer_id, inbound_message_id,
+        expected_state_version, merge_status, extraction_delta, field_provenance, warnings
+    )
+    VALUES (
+        pg_catalog.gen_random_uuid(), v_inbound.business_id, v_inbound.customer_id,
+        p_inbound_message_id, p_expected_state_version, 'pending',
+        p_extraction_delta, p_field_provenance, p_warnings
+    )
+    ON CONFLICT (inbound_message_id) DO NOTHING;
+
+    SELECT ev.* INTO v_event
+    FROM crm_runtime.customer_state_events AS ev
+    WHERE ev.inbound_message_id = p_inbound_message_id
+    FOR UPDATE;
+
+    IF v_event.extraction_delta IS DISTINCT FROM p_extraction_delta
+       OR v_event.field_provenance IS DISTINCT FROM p_field_provenance
+       OR v_event.warnings IS DISTINCT FROM p_warnings THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'stored_extraction_evidence_mismatch',
+            'state_version', v_state.state_version
+        );
+    END IF;
+
+    IF v_event.merge_status = 'committed' THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'duplicate_noop',
+            'state_version', v_state.state_version,
+            'committed_state_version', v_event.committed_state_version
+        );
+    END IF;
+
+    IF v_event.merge_status IN ('rejected','review_required') THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', v_event.merge_status,
+            'state_version', v_state.state_version
+        );
+    END IF;
+
+    IF v_state.state_status <> 'active' THEN
+        UPDATE crm_runtime.customer_state_events AS ev
+        SET merge_status = 'review_required'
+        WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
+        RETURN pg_catalog.jsonb_build_object('outcome', 'review_required', 'reason', 'customer_state_not_active');
+    END IF;
+
+    IF p_expected_state_version <> v_state.state_version THEN
+        UPDATE crm_runtime.customer_state_events AS ev
+        SET merge_status = 'conflict'
+        WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'version_conflict',
+            'expected_state_version', p_expected_state_version,
+            'current_state_version', v_state.state_version
+        );
+    END IF;
+
+    v_new_version := v_state.state_version + 1;
+    UPDATE crm_runtime.customer_state AS cs
+    SET state_version = v_new_version,
+        state_document = p_candidate_state_document,
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE cs.business_id = v_inbound.business_id
+      AND cs.customer_id = v_inbound.customer_id;
+
+    UPDATE crm_runtime.customer_state_events AS ev
+    SET merge_status = 'committed',
+        committed_state_version = v_new_version,
+        committed_at = pg_catalog.clock_timestamp()
+    WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', 'committed',
+        'business_id', v_inbound.business_id,
+        'customer_id', v_inbound.customer_id,
+        'previous_state_version', v_state.state_version,
+        'state_version', v_new_version
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.create_outbound_intent(
+    p_business_id text,
+    p_channel text,
+    p_channel_account_id text,
+    p_conversation_id text,
+    p_response_result_id uuid,
+    p_send_idempotency_key text,
+    p_recipient_platform_id text,
+    p_message_payload jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_existing crm_runtime.outbound_outbox%ROWTYPE;
+    v_id uuid;
+    v_result_status text;
+BEGIN
+    IF coalesce(btrim(p_send_idempotency_key), '') = ''
+       OR coalesce(btrim(p_recipient_platform_id), '') = ''
+       OR p_message_payload IS NULL
+       OR p_response_result_id IS NULL THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid outbound intent inputs';
+    END IF;
+
+    SELECT rr.result_status INTO v_result_status
+    FROM crm_runtime.response_results AS rr
+    WHERE rr.response_result_id = p_response_result_id
+      AND rr.business_id = p_business_id
+      AND rr.channel = p_channel
+      AND rr.channel_account_id = p_channel_account_id
+      AND rr.conversation_id = p_conversation_id
+    FOR KEY SHARE;
+
+    IF NOT FOUND OR v_result_status <> 'guard_approved' THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'not_guard_approved');
+    END IF;
+
+    v_id := pg_catalog.gen_random_uuid();
+    INSERT INTO crm_runtime.outbound_outbox (
+        outbound_intent_id, business_id, channel, channel_account_id, conversation_id,
+        response_result_id, send_idempotency_key, recipient_platform_id, message_payload
+    )
+    VALUES (
+        v_id, p_business_id, p_channel, p_channel_account_id, p_conversation_id,
+        p_response_result_id, p_send_idempotency_key, p_recipient_platform_id, p_message_payload
+    )
+    ON CONFLICT (business_id, channel, channel_account_id, send_idempotency_key) DO NOTHING;
+
+    IF FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'created', 'outbound_intent_id', v_id);
+    END IF;
+
+    SELECT oo.* INTO v_existing
+    FROM crm_runtime.outbound_outbox AS oo
+    WHERE oo.business_id = p_business_id
+      AND oo.channel = p_channel
+      AND oo.channel_account_id = p_channel_account_id
+      AND oo.send_idempotency_key = p_send_idempotency_key
+    FOR UPDATE;
+
+    IF v_existing.response_result_id = p_response_result_id
+       AND v_existing.conversation_id = p_conversation_id
+       AND v_existing.recipient_platform_id = p_recipient_platform_id
+       AND v_existing.message_payload = p_message_payload THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'duplicate_noop',
+            'outbound_intent_id', v_existing.outbound_intent_id,
+            'send_status', v_existing.send_status
+        );
+    END IF;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', 'review_required',
+        'reason', 'send_idempotency_key_reused_with_different_intent',
+        'outbound_intent_id', v_existing.outbound_intent_id
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.claim_outbound_intent(
+    p_outbound_intent_id uuid,
+    p_worker_id text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_outbox crm_runtime.outbound_outbox%ROWTYPE;
+BEGIN
+    IF p_outbound_intent_id IS NULL OR coalesce(btrim(p_worker_id), '') = '' THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'outbound intent and worker are required';
+    END IF;
+
+    UPDATE crm_runtime.outbound_outbox AS oo
+    SET send_status = 'attempting',
+        attempt_count = oo.attempt_count + 1,
+        worker_id = p_worker_id,
+        claimed_at = pg_catalog.clock_timestamp(),
+        attempted_at = pg_catalog.clock_timestamp(),
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE oo.outbound_intent_id = p_outbound_intent_id
+      AND oo.send_status = 'pending'
+    RETURNING oo.* INTO v_outbox;
+
+    IF NOT FOUND THEN
+        SELECT oo.* INTO v_outbox
+        FROM crm_runtime.outbound_outbox AS oo
+        WHERE oo.outbound_intent_id = p_outbound_intent_id;
+        IF NOT FOUND THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'not_found');
+        END IF;
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'not_claimable',
+            'send_status', v_outbox.send_status,
+            'outbound_intent_id', v_outbox.outbound_intent_id
+        );
+    END IF;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', 'attempting',
+        'outbound_intent_id', v_outbox.outbound_intent_id,
+        'business_id', v_outbox.business_id,
+        'channel', v_outbox.channel,
+        'channel_account_id', v_outbox.channel_account_id,
+        'recipient_platform_id', v_outbox.recipient_platform_id,
+        'message_payload', v_outbox.message_payload,
+        'attempt_count', v_outbox.attempt_count
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.record_provider_outcome(
+    p_outbound_intent_id uuid,
+    p_outcome text,
+    p_provider_message_id text,
+    p_provider_accepted_at timestamptz,
+    p_error_code text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_scope record;
+    v_outbox crm_runtime.outbound_outbox%ROWTYPE;
+BEGIN
+    IF p_outcome NOT IN ('accepted','rejected','unknown') THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'outcome must be accepted, rejected or unknown';
+    END IF;
+    IF p_outcome = 'accepted'
+       AND (coalesce(btrim(p_provider_message_id), '') = '' OR p_provider_accepted_at IS NULL) THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'accepted requires provider message ID and accepted timestamp';
+    END IF;
+    IF p_outcome <> 'accepted' AND p_provider_accepted_at IS NOT NULL THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'accepted timestamp is only valid for accepted outcome';
+    END IF;
+
+    SELECT oo.business_id, oo.channel, oo.channel_account_id
+    INTO v_scope
+    FROM crm_runtime.outbound_outbox AS oo
+    WHERE oo.outbound_intent_id = p_outbound_intent_id;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'not_found');
+    END IF;
+
+    IF p_provider_message_id IS NOT NULL THEN
+        PERFORM pg_catalog.pg_advisory_xact_lock(
+            pg_catalog.hashtextextended(
+                v_scope.business_id || chr(31) || v_scope.channel || chr(31) ||
+                v_scope.channel_account_id || chr(31) || p_provider_message_id, 1
+            )
+        );
+    END IF;
+
+    SELECT oo.* INTO v_outbox
+    FROM crm_runtime.outbound_outbox AS oo
+    WHERE oo.outbound_intent_id = p_outbound_intent_id
+    FOR UPDATE;
+
+    IF v_outbox.send_status = p_outcome THEN
+        IF p_outcome = 'accepted'
+           AND v_outbox.provider_message_id = p_provider_message_id
+           AND v_outbox.provider_accepted_at = p_provider_accepted_at THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'send_status', v_outbox.send_status);
+        ELSIF p_outcome <> 'accepted' AND v_outbox.last_error_code IS NOT DISTINCT FROM p_error_code THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'send_status', v_outbox.send_status);
+        END IF;
+        RETURN pg_catalog.jsonb_build_object('outcome', 'review_required', 'reason', 'provider_outcome_conflict');
+    END IF;
+
+    IF v_outbox.send_status NOT IN ('attempting','unknown') THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'provider_outcome_not_valid_for_current_state',
+            'send_status', v_outbox.send_status
+        );
+    END IF;
+
+    UPDATE crm_runtime.outbound_outbox AS oo
+    SET send_status = p_outcome,
+        provider_message_id = CASE WHEN p_outcome = 'accepted' THEN p_provider_message_id ELSE oo.provider_message_id END,
+        provider_accepted_at = CASE WHEN p_outcome = 'accepted' THEN p_provider_accepted_at ELSE oo.provider_accepted_at END,
+        last_error_code = p_error_code,
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE oo.outbound_intent_id = p_outbound_intent_id
+    RETURNING oo.* INTO v_outbox;
+
+    IF p_outcome = 'accepted' THEN
+        UPDATE crm_runtime.outbound_delivery_receipts AS r
+        SET outbound_intent_id = v_outbox.outbound_intent_id,
+            apply_status = 'applied',
+            applied_at = pg_catalog.clock_timestamp()
+        WHERE r.business_id = v_outbox.business_id
+          AND r.channel = v_outbox.channel
+          AND r.channel_account_id = v_outbox.channel_account_id
+          AND r.provider_message_id = v_outbox.provider_message_id
+          AND r.apply_status = 'pending_link';
+
+        UPDATE crm_runtime.outbound_outbox AS oo
+        SET delivered_at = coalesce((
+                SELECT max(coalesce(r.provider_event_at, r.received_at))
+                FROM crm_runtime.outbound_delivery_receipts AS r
+                WHERE r.outbound_intent_id = oo.outbound_intent_id AND r.receipt_type = 'delivered'
+                  AND r.apply_status = 'applied'
+            ), oo.delivered_at),
+            read_at = coalesce((
+                SELECT max(coalesce(r.provider_event_at, r.received_at))
+                FROM crm_runtime.outbound_delivery_receipts AS r
+                WHERE r.outbound_intent_id = oo.outbound_intent_id AND r.receipt_type = 'read'
+                  AND r.apply_status = 'applied'
+            ), oo.read_at),
+            updated_at = pg_catalog.clock_timestamp()
+        WHERE oo.outbound_intent_id = p_outbound_intent_id;
+    END IF;
+
+    RETURN pg_catalog.jsonb_build_object('outcome', p_outcome, 'send_status', p_outcome);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION crm_runtime.record_delivery_receipt(
+    p_business_id text,
+    p_channel text,
+    p_channel_account_id text,
+    p_provider_event_key text,
+    p_provider_message_id text,
+    p_receipt_type text,
+    p_provider_event_at timestamptz,
+    p_receipt_sha256 text,
+    p_receipt_payload jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_outbox crm_runtime.outbound_outbox%ROWTYPE;
+    v_existing crm_runtime.outbound_delivery_receipts%ROWTYPE;
+    v_receipt_id uuid;
+    v_linked boolean := false;
+BEGIN
+    IF coalesce(btrim(p_business_id), '') = ''
+       OR coalesce(btrim(p_channel), '') = ''
+       OR coalesce(btrim(p_channel_account_id), '') = ''
+       OR coalesce(btrim(p_provider_event_key), '') = ''
+       OR coalesce(btrim(p_provider_message_id), '') = ''
+       OR p_receipt_type NOT IN ('delivered','read')
+       OR p_receipt_sha256 IS NULL OR p_receipt_sha256 !~ '^[0-9a-f]{64}$'
+       OR p_receipt_payload IS NULL OR pg_catalog.jsonb_typeof(p_receipt_payload) <> 'object' THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid provider receipt';
+    END IF;
+
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+        pg_catalog.hashtextextended(
+            p_business_id || chr(31) || p_channel || chr(31) ||
+            p_channel_account_id || chr(31) || p_provider_message_id, 1
+        )
+    );
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+        pg_catalog.hashtextextended(
+            p_business_id || chr(31) || p_channel || chr(31) ||
+            p_channel_account_id || chr(31) || 'receipt:' || p_provider_event_key, 2
+        )
+    );
+
+    SELECT oo.* INTO v_outbox
+    FROM crm_runtime.outbound_outbox AS oo
+    WHERE oo.business_id = p_business_id
+      AND oo.channel = p_channel
+      AND oo.channel_account_id = p_channel_account_id
+      AND oo.provider_message_id = p_provider_message_id
+      AND oo.provider_accepted_at IS NOT NULL
+    FOR UPDATE;
+    v_linked := FOUND;
+
+    v_receipt_id := pg_catalog.gen_random_uuid();
+    INSERT INTO crm_runtime.outbound_delivery_receipts (
+        receipt_id, business_id, channel, channel_account_id,
+        provider_event_key, provider_message_id, receipt_type,
+        provider_event_at, receipt_sha256, receipt_payload,
+        apply_status, outbound_intent_id, applied_at
+    )
+    VALUES (
+        v_receipt_id, p_business_id, p_channel, p_channel_account_id,
+        p_provider_event_key, p_provider_message_id, p_receipt_type,
+        p_provider_event_at, p_receipt_sha256, p_receipt_payload,
+        CASE WHEN v_linked THEN 'applied' ELSE 'pending_link' END,
+        CASE WHEN v_linked THEN v_outbox.outbound_intent_id ELSE NULL END,
+        CASE WHEN v_linked THEN pg_catalog.clock_timestamp() ELSE NULL END
+    )
+    ON CONFLICT (business_id, channel, channel_account_id, provider_event_key) DO NOTHING;
+
+    IF NOT FOUND THEN
+        SELECT r.* INTO v_existing
+        FROM crm_runtime.outbound_delivery_receipts AS r
+        WHERE r.business_id = p_business_id
+          AND r.channel = p_channel
+          AND r.channel_account_id = p_channel_account_id
+          AND r.provider_event_key = p_provider_event_key
+        FOR UPDATE;
+
+        IF v_existing.receipt_sha256 = p_receipt_sha256
+           AND v_existing.provider_message_id = p_provider_message_id
+           AND v_existing.receipt_type = p_receipt_type THEN
+            RETURN pg_catalog.jsonb_build_object(
+                'outcome', 'duplicate_noop',
+                'apply_status', v_existing.apply_status,
+                'receipt_id', v_existing.receipt_id
+            );
+        END IF;
+
+        UPDATE crm_runtime.outbound_delivery_receipts AS r
+        SET apply_status = 'review_required'
+        WHERE r.receipt_id = v_existing.receipt_id;
+
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'provider_event_key_reused_with_different_receipt',
+            'receipt_id', v_existing.receipt_id
+        );
+    END IF;
+
+    IF v_linked THEN
+        UPDATE crm_runtime.outbound_outbox AS oo
+        SET delivered_at = CASE WHEN p_receipt_type = 'delivered'
+                                 THEN coalesce(p_provider_event_at, pg_catalog.clock_timestamp())
+                                 ELSE oo.delivered_at END,
+            read_at = CASE WHEN p_receipt_type = 'read'
+                           THEN coalesce(p_provider_event_at, pg_catalog.clock_timestamp())
+                           ELSE oo.read_at END,
+            updated_at = pg_catalog.clock_timestamp()
+        WHERE oo.outbound_intent_id = v_outbox.outbound_intent_id;
+    END IF;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', CASE WHEN v_linked THEN 'applied' ELSE 'pending_link' END,
+        'receipt_id', v_receipt_id,
+        'outbound_intent_id', CASE WHEN v_linked THEN v_outbox.outbound_intent_id ELSE NULL END
+    );
+END;
+$function$;
+
+REVOKE ALL ON ALL TABLES IN SCHEMA crm_control, crm_identity, crm_runtime FROM PUBLIC, crm_runtime;
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA crm_runtime FROM PUBLIC;
+REVOKE ALL ON SCHEMA crm_runtime FROM PUBLIC;
+GRANT USAGE ON SCHEMA crm_runtime TO crm_runtime;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA crm_runtime TO crm_runtime;
+
+INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_sha256)
+VALUES (
+    '002_phase1_atomic_runtime_functions',
+    'Atomic Phase 1 inbound, conversation, state, outbox and receipt API',
+    '0000000000000000000000000000000000000000000000000000000000000000'
+);
+
+COMMIT;
+
+-- The 64-zero checksum sentinel must be replaced by the digest of this complete file
+-- while the sentinel is still zeroes, as a normalized-file checksum procedure.
