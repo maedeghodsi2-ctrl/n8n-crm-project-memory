@@ -2649,7 +2649,7 @@ BEGIN
 
     SELECT rr.response_result_id, rr.business_id, rr.channel, rr.channel_account_id,
            rr.conversation_id, rr.result_status, rr.response_text, rr.response_payload,
-           rb.first_sequence, rb.last_sequence
+           rb.first_sequence, rb.last_sequence, rb.batch_status
     INTO v_result
     FROM crm_runtime.response_results AS rr
     JOIN crm_runtime.response_batches AS rb
