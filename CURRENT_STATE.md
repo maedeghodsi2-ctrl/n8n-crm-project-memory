@@ -5671,3 +5671,14 @@ T-224 generalized Planner request ownership and role classification across a new
 - The legacy Sheets remain read-only; PostgreSQL becomes sole operational source after approved migration. CRM_Final remains historical and is not the canonical event journal.
 - A local in-memory deterministic resolver check passed 14/14 assertions. This is not a live all-row sheet read or a registered n8n C01/C02/C04 pass. Frozen 45-scenario register remains 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; no new test IDs.
 - No DDL, application rows, Sheets writes, Qdrant writes, provider registration, live message, publication or activation occurred.
+
+## Versioned PostgreSQL migration draft — 2026-11-09
+
+Created a GitHub-only draft bundle:
+- `database/migrations/001_phase1_canonical_runtime_schema.sql`
+- `database/migrations/001_phase1_canonical_runtime_schema.rollback.sql`
+- `database/migrations/README.md`
+
+The SQL models the reconciled canonical runtime objects: trusted channel-account registry, scoped customer-channel identity, one `inbound_messages` inbox, one `conversation_state` sequencing/lease row, `inbound_conflicts`, `response_batches`, `response_results`, `customer_state`, `customer_state_events`, `outbound_outbox`, and `coordinator_events`.
+
+This is **draft-only**. No SQL was executed; no database objects, roles, grants, rows, n8n credentials/workflows, Sheets, Qdrant or provider state were changed. No live PostgreSQL parser/server validation or rollback rehearsal has been claimed. The migration's 64-zero checksum is a sentinel, not a valid release checksum; replace with the exact final-file SHA-256 after review. Review still required for unresolved-identity FK semantics, object/function transaction boundaries, status transitions, grants, retention and credential reference. Main `bale_crm 2` remains inactive/unpublished.
