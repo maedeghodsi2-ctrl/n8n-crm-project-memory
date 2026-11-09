@@ -321,7 +321,8 @@ CREATE TABLE crm_runtime.outbound_outbox (
         REFERENCES crm_runtime.response_results
             (response_result_id, business_id, channel, channel_account_id, conversation_id),
     CHECK (send_idempotency_key <> '' AND recipient_endpoint_id <> ''),
-    CHECK (send_status <> 'accepted' OR provider_accepted_at IS NOT NULL)
+    CHECK (send_status <> 'accepted' OR provider_accepted_at IS NOT NULL),
+    CHECK (read_at IS NULL OR delivered_at IS NOT NULL)
 );
 CREATE UNIQUE INDEX outbound_outbox_provider_message_uq
     ON crm_runtime.outbound_outbox
