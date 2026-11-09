@@ -5013,7 +5013,7 @@ Next: owner-approved Business_Profile row(s), authenticated source-to-webhook te
 - No n8n workflow or Docker Compose change in this checkpoint.
 - No PostgreSQL DDL, role, schema, table, row, grant, or transaction test.
 - No Bale `setWebhook` or `getWebhookInfo`, no inbound test event, no outbound send.
-- No workflow activation/publication, Sheets write, Qdrant write, or test-register status/ID change.
+- No workflow activation/publication, Sheets write, Qdrant write, or test execution. The fixed 45-scenario register was reconciled to 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; F01 and F03 were marked BLOCKED by the direct-main scope/baseline conflict. No test ID was added.
 
 ### Next dependency order
 1. Inspect existing public DNS/reverse proxy/tunnel arrangement and verify external reachability.
