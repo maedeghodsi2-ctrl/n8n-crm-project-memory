@@ -232,3 +232,10 @@ A further edge-case review found that `accept_original_conflict` intentionally r
 The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
 
 Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
+
+
+### Migration 003 second-pass correction — 2026-11-09
+
+A static review found that `resolve_provider_update_hold` did not explicitly reject a NULL `p_action`. Because SQL three-valued logic can make `NULL NOT IN (...)` evaluate to NULL, the validation IF could be bypassed and the call could fall through to the gap-advance branch. Migration 003 now explicitly checks `p_action IS NULL`, and the rollback-only smoke fixture includes a negative assertion that the NULL action is rejected without moving the cursor or recording a gap advance. This is a source-level correction only; the fixture remains unexecuted.
+
+Updated normalized SHA-256 for migration 003: `7652f1f387d4bbe76557a2c89d6f898391aba5eed0cc0734cd27b1be50cf007c`.
