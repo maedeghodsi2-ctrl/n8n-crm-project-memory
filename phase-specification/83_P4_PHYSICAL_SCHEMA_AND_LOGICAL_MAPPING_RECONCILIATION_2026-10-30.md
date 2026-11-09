@@ -244,3 +244,16 @@ These are bounded decisions, not a reason to repeat broad spreadsheet inventory.
 - Identity bridge: BLOCKED on approved physical owner/source.
 - Cleanup: no deletion; V2 is archive candidate only after owner approval and fixture-retention check.
 - Live Sheet write/read behavior, main workflow integration and production persistence: NOT TESTED.
+
+
+## Phase 1 legacy-column ambiguity resolution — 2026-11-09
+
+See the full working contract in [PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md](../PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md). This addendum supersedes open-ended requests to infer a global first/last-column winner from the limited sample.
+
+- No duplicate column is written. Original Customer_State and CRM_Final are read-only legacy tabs; PostgreSQL is the new operational write source after migration gates.
+- Nine duplicate pairs are handled deterministically: text/status pairs use equal-or-single fallback; conflicting values remain raw and are quarantined; timestamps use the latest valid timestamp; AC/AX are preserved and maximum numeric value is recorded only as a legacy counter, never as State_Version.
+- AD is raw/unmapped (sample is a service label, not Memory_Version). BD false is not consent/permission. BE is not Opt_Out: the later audit says it equals AW Last_Response_At in the inspected sample; treat it as a possible timestamp alias only when equal to AW, otherwise raw/unclassified.
+- Automation_State.opt_out and Automation_State.contact_preference are distinct typed fields. Missing opt_out is unknown; proactive send is blocked under unknown consent. BD/BE do not overwrite the JSON state.
+- Main workflow inspection found only a first-match Customer_State read by User_ID; no active workflow writer exists to establish physical write precedence. The main workflow is inactive. Do not infer writer behavior from synthetic T-451/T-427 fixtures.
+- CRM_Final remains historical/read-only, not the event ledger. PostgreSQL inbound_messages/customer_state_events/outbound_outbox are the operational event and delivery sources.
+- Local deterministic contract checks: 14/14 passed. These are not a live all-row sheet read and do not silently change frozen Spec 119 C01/C02/C04 execution statuses.
