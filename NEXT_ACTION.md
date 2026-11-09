@@ -3038,3 +3038,6 @@ Next legitimate gate is approval of an isolated disposable PostgreSQL 17 target 
 - Migration 003 is needed for a generic account-level provider update cursor/journal, contiguous drain and gap hold; every provider update (including intentionally ignored event types) must be durably recorded before cursor advancement. Do not build the cursor by reusing conversation `received_sequence`.
 - Cursor baseline must be owner-approved before webhook cutover; do not blindly anchor on the first webhook event if delivery could be out of order. Do not automatically skip unresolved gaps.
 - Next artifact: migration 003 + rollback + API contract + rollback-only synthetic fixtures; static review only until an isolated PostgreSQL 17 target and explicit synthetic-write authorization exist.
+
+
+- Detailed future migration-003 API/state-machine contract: `database/functions/003_provider_update_ordering_api_contract.md`. Review it together with `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md` before writing 003 SQL. No executable migration 003 exists yet.
