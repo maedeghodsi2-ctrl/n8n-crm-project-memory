@@ -2091,41 +2091,92 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'inbound_not_found');
     END IF;
 
-    -- A terminal event is immutable and safely replayable even after the batch lease ended.
+    -- A terminal event may be replayed only by its current batch lease owner or by
+    -- the exact worker/generation that completed the batch. Validate lock scope first.
     SELECT ev.* INTO v_event
     FROM crm_runtime.customer_state_events AS ev
     WHERE ev.inbound_message_id = p_inbound_message_id;
+
     IF FOUND AND v_event.merge_status IN ('committed','no_change') THEN
-        IF v_event.extraction_delta IS NOT DISTINCT FROM p_extraction_delta
-           AND v_event.field_provenance IS NOT DISTINCT FROM p_field_provenance
-           AND v_event.warnings IS NOT DISTINCT FROM p_warnings THEN
+        SELECT cs.* INTO v_conv
+        FROM crm_runtime.conversation_state AS cs
+        WHERE cs.business_id = v_inbound.business_id
+          AND cs.channel = v_inbound.channel
+          AND cs.channel_account_id = v_inbound.channel_account_id
+          AND cs.conversation_id = v_inbound.conversation_id
+        FOR UPDATE;
+
+        IF NOT FOUND THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+        END IF;
+
+        SELECT rb.* INTO v_batch
+        FROM crm_runtime.response_batches AS rb
+        WHERE rb.response_batch_id = p_response_batch_id
+          AND rb.business_id = v_inbound.business_id
+          AND rb.channel = v_inbound.channel
+          AND rb.channel_account_id = v_inbound.channel_account_id
+          AND rb.conversation_id = v_inbound.conversation_id
+          AND v_inbound.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+        FOR UPDATE;
+
+        IF NOT FOUND
+           OR NOT (
+               (
+                   v_conv.active_batch_id = p_response_batch_id
+                   AND v_conv.lease_owner = p_worker_id
+                   AND v_conv.lease_generation = p_lease_generation
+                   AND v_conv.lease_expires_at > pg_catalog.clock_timestamp()
+                   AND v_batch.worker_id = p_worker_id
+                   AND v_batch.lease_generation = p_lease_generation
+                   AND v_batch.batch_status IN ('claimed','processing')
+               )
+               OR (
+                   v_batch.batch_status = 'completed'
+                   AND v_batch.worker_id = p_worker_id
+                   AND v_batch.lease_generation = p_lease_generation
+               )
+           ) THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+        END IF;
+
+        SELECT ev.* INTO v_event
+        FROM crm_runtime.customer_state_events AS ev
+        WHERE ev.inbound_message_id = p_inbound_message_id
+        FOR UPDATE;
+
+        IF v_event.merge_status IN ('committed','no_change') THEN
+            IF v_event.extraction_delta IS NOT DISTINCT FROM p_extraction_delta
+               AND v_event.field_provenance IS NOT DISTINCT FROM p_field_provenance
+               AND v_event.warnings IS NOT DISTINCT FROM p_warnings THEN
+                RETURN pg_catalog.jsonb_build_object(
+                    'outcome', 'duplicate_noop',
+                    'committed_state_version', v_event.committed_state_version
+                );
+            END IF;
+
+            INSERT INTO crm_runtime.customer_state_event_conflicts AS current_conflict (
+                customer_state_event_conflict_id, customer_state_event_id,
+                conflicting_extraction_delta, conflicting_field_provenance, conflicting_warnings
+            )
+            VALUES (
+                pg_catalog.gen_random_uuid(), v_event.customer_state_event_id,
+                p_extraction_delta, p_field_provenance, p_warnings
+            )
+            ON CONFLICT (
+                customer_state_event_id, conflicting_extraction_delta,
+                conflicting_field_provenance, conflicting_warnings
+            )
+            DO UPDATE SET
+                last_seen_at = pg_catalog.clock_timestamp(),
+                occurrence_count = current_conflict.occurrence_count + 1;
+
             RETURN pg_catalog.jsonb_build_object(
-                'outcome', 'duplicate_noop',
+                'outcome', 'review_required',
+                'reason', 'terminal_event_replayed_with_changed_extraction_evidence',
                 'committed_state_version', v_event.committed_state_version
             );
         END IF;
-
-        INSERT INTO crm_runtime.customer_state_event_conflicts AS current_conflict (
-            customer_state_event_conflict_id, customer_state_event_id,
-            conflicting_extraction_delta, conflicting_field_provenance, conflicting_warnings
-        )
-        VALUES (
-            pg_catalog.gen_random_uuid(), v_event.customer_state_event_id,
-            p_extraction_delta, p_field_provenance, p_warnings
-        )
-        ON CONFLICT (
-            customer_state_event_id, conflicting_extraction_delta,
-            conflicting_field_provenance, conflicting_warnings
-        )
-        DO UPDATE SET
-            last_seen_at = pg_catalog.clock_timestamp(),
-            occurrence_count = current_conflict.occurrence_count + 1;
-
-        RETURN pg_catalog.jsonb_build_object(
-            'outcome', 'review_required',
-            'reason', 'terminal_event_replayed_with_changed_extraction_evidence',
-            'committed_state_version', v_event.committed_state_version
-        );
     END IF;
 
     -- Worker lock order is conversation → batch → inbound → customer state → state event.
