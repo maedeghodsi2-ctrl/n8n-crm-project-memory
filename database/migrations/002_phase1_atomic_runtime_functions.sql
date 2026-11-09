@@ -1843,7 +1843,8 @@ BEGIN
         END IF;
 
         UPDATE crm_runtime.customer_state_events AS ev
-        SET merge_status = 'no_change',
+        SET expected_state_version = p_expected_state_version,
+            merge_status = 'no_change',
             committed_state_version = v_state.state_version,
             committed_at = pg_catalog.clock_timestamp()
         WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
@@ -1865,7 +1866,8 @@ BEGIN
       AND cs.customer_id = v_inbound.customer_id;
 
     UPDATE crm_runtime.customer_state_events AS ev
-    SET merge_status = 'committed',
+    SET expected_state_version = p_expected_state_version,
+        merge_status = 'committed',
         committed_state_version = v_new_version,
         committed_at = pg_catalog.clock_timestamp()
     WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
