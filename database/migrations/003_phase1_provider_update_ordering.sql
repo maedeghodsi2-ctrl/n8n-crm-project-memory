@@ -378,18 +378,20 @@ BEGIN
             SET handling_status = 'review_required',
                 last_error_code = 'provider_update_id_payload_conflict'
             WHERE provider_update_journal_id = v_existing.provider_update_journal_id;
+        END IF;
 
-            IF v_cursor.active_batch_id IS NOT NULL
-               AND v_batch.batch_status = 'claimed' THEN
-                UPDATE crm_runtime.provider_update_batches
-                SET batch_status = 'retry_scheduled',
-                    worker_id = NULL,
-                    lease_expires_at = NULL,
-                    lease_heartbeat_at = NULL,
-                    next_attempt_at = clock_timestamp(),
-                    last_error_code = 'provider_update_payload_conflict'
-                WHERE provider_update_batch_id = v_batch.provider_update_batch_id;
-            END IF;
+        -- Fence any in-flight worker on a payload conflict, including when the original
+        -- update has already reached a terminal status inside the still-open batch.
+        IF v_cursor.active_batch_id IS NOT NULL
+           AND v_batch.batch_status = 'claimed' THEN
+            UPDATE crm_runtime.provider_update_batches
+            SET batch_status = 'retry_scheduled',
+                worker_id = NULL,
+                lease_expires_at = NULL,
+                lease_heartbeat_at = NULL,
+                next_attempt_at = clock_timestamp(),
+                last_error_code = 'provider_update_payload_conflict'
+            WHERE provider_update_batch_id = v_batch.provider_update_batch_id;
         END IF;
 
         UPDATE crm_runtime.provider_update_cursors
@@ -825,6 +827,7 @@ BEGIN
       AND b.channel_account_id = p_channel_account_id
     FOR SHARE;
     IF NOT FOUND
+       OR v_cursor.cursor_status <> 'ready'
        OR v_cursor.active_batch_id IS DISTINCT FROM p_provider_update_batch_id
        OR v_cursor.lease_owner IS DISTINCT FROM p_worker_id
        OR v_cursor.lease_generation IS DISTINCT FROM p_lease_generation
@@ -894,6 +897,7 @@ BEGIN
       AND c.lease_owner = p_worker_id
       AND c.lease_generation = p_lease_generation
       AND c.lease_expires_at > v_now
+      AND c.cursor_status = 'ready'
     RETURNING c.lease_expires_at INTO v_new_expiry;
 
     IF NOT FOUND THEN
@@ -966,6 +970,7 @@ BEGIN
       AND b.channel_account_id = p_channel_account_id
     FOR UPDATE;
     IF NOT FOUND
+       OR v_cursor.cursor_status <> 'ready'
        OR v_cursor.active_batch_id IS DISTINCT FROM p_provider_update_batch_id
        OR v_cursor.lease_owner IS DISTINCT FROM p_worker_id
        OR v_cursor.lease_generation IS DISTINCT FROM p_lease_generation
@@ -1002,16 +1007,26 @@ BEGIN
         );
     END IF;
 
-    IF p_outcome = 'dispatched' AND NOT EXISTS (
-        SELECT 1
-        FROM crm_runtime.inbound_messages AS im
-        WHERE im.inbound_message_id = p_inbound_message_id
-          AND im.business_id = p_business_id
-          AND im.channel = p_channel
-          AND im.channel_account_id = p_channel_account_id
-          AND im.provider_update_id = v_journal.provider_update_id_text
-    ) THEN
-        RAISE EXCEPTION USING ERRCODE = '23503', MESSAGE = 'inbound message does not match provider update/account scope';
+    IF p_outcome = 'dispatched' THEN
+        IF v_journal.event_type <> 'private_text_message'
+           OR v_journal.conversation_id IS NULL
+           OR v_journal.platform_user_id IS NULL THEN
+            RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'only a fully routed private text update can be dispatched';
+        END IF;
+        IF NOT EXISTS (
+            SELECT 1 FROM crm_runtime.inbound_messages AS im
+            WHERE im.inbound_message_id = p_inbound_message_id
+              AND im.business_id = p_business_id
+              AND im.channel = p_channel
+              AND im.channel_account_id = p_channel_account_id
+              AND im.provider_update_id = v_journal.provider_update_id_text
+              AND im.conversation_id = v_journal.conversation_id
+              AND im.platform_user_id = v_journal.platform_user_id
+              AND im.provider_message_id IS NOT DISTINCT FROM v_journal.provider_message_id
+              AND im.provider_event_at IS NOT DISTINCT FROM v_journal.provider_event_at
+        ) THEN
+            RAISE EXCEPTION USING ERRCODE = '23503', MESSAGE = 'inbound message does not match provider update identity/account scope';
+        END IF;
     END IF;
 
     UPDATE crm_runtime.provider_update_journal
@@ -1022,8 +1037,22 @@ BEGIN
     WHERE provider_update_journal_id = v_journal.provider_update_journal_id;
 
     IF p_outcome = 'review_required' THEN
+        -- Stop this worker immediately; retain the frozen range for operator resolution.
+        UPDATE crm_runtime.provider_update_batches
+        SET batch_status = 'retry_scheduled',
+            worker_id = NULL,
+            lease_expires_at = NULL,
+            lease_heartbeat_at = NULL,
+            next_attempt_at = clock_timestamp(),
+            last_error_code = left(coalesce(p_error_code, 'provider_update_review_required'), 200)
+        WHERE provider_update_batch_id = p_provider_update_batch_id
+          AND batch_status = 'claimed';
         UPDATE crm_runtime.provider_update_cursors
         SET cursor_status = 'review_hold',
+            lease_owner = NULL,
+            lease_expires_at = NULL,
+            lease_heartbeat_at = NULL,
+            lease_generation = lease_generation + 1,
             row_version = row_version + 1,
             updated_at = clock_timestamp()
         WHERE business_id = p_business_id
@@ -1073,6 +1102,7 @@ BEGIN
       AND b.channel_account_id = p_channel_account_id
     FOR UPDATE;
     IF NOT FOUND
+       OR v_cursor.cursor_status <> 'ready'
        OR v_cursor.active_batch_id IS DISTINCT FROM p_provider_update_batch_id
        OR v_cursor.lease_owner IS DISTINCT FROM p_worker_id
        OR v_cursor.lease_generation IS DISTINCT FROM p_lease_generation
