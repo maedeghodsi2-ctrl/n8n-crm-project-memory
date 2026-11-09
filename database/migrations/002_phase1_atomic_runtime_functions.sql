@@ -631,9 +631,10 @@ BEGIN
                 RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'lease-reclaim dead-letter rowcount mismatch';
             END IF;
 
+            -- The configured maximum counts successful reclaims only. The failed
+            -- next reclaim attempt is recorded in coordinator_events, not in this counter.
             UPDATE crm_runtime.response_batches AS rb
-            SET batch_status = 'dead_letter',
-                lease_reclaim_count = rb.lease_reclaim_count + 1
+            SET batch_status = 'dead_letter'
             WHERE rb.response_batch_id = v_batch.response_batch_id;
 
             UPDATE crm_runtime.outbound_outbox AS oo
