@@ -288,3 +288,13 @@ The owner explicitly directed that the existing Bale token and ingress/egress be
 - **F02 remains NOT RUN:** failure/review/conflict/timeout branches cannot be accepted until durable persistence and outbox recovery are implemented.
 
 The fixed register remains exactly **45 scenarios**: **32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No test ID was added. Re-scope F01/F03 only with an explicit owner-approved revised criterion; do not silently waive them.
+
+
+## Customer_State ambiguity resolution addendum — 2026-11-09
+
+The owner rejected repeated Gemini clarification requests. The duplicate-column/AD/BD/BE design decision is now resolved by the fail-closed contract in `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`. C01/C02/C04 remain BLOCKED only for their registered implementation/acceptance evidence, not because another owner/Gemini decision is pending.
+
+- C01: use the fixed nine-pair deterministic resolver; conflicts are preserved/quarantined, timestamps use latest valid value, AC/AX maximum is a legacy counter only. The original Google Sheet remains read-only; no duplicate column is overwritten.
+- C02: only typed `Automation_State.opt_out` controls opt-out; missing/null is unknown and proactive send is fail-closed. `contact_preference` is separate. BD is raw-only; BE is not Opt_Out and may be an AW timestamp alias only when equal in the row.
+- C04: canonical events are appended to PostgreSQL inbox/state-event journal. CRM_Final remains read-only legacy history and is not the event ledger.
+- Local contract-resolution smoke checks passed 14/14; this does not count as the registered n8n/DB acceptance run. No test IDs were added and the frozen scenario count/status totals are unchanged.
