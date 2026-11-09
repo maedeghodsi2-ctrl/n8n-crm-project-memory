@@ -17,6 +17,7 @@ DROP FUNCTION IF EXISTS crm_runtime.retry_conversation_batch(text,text,text,text
 DROP FUNCTION IF EXISTS crm_runtime.complete_conversation_batch(text,text,text,text,uuid,text,bigint);
 DROP FUNCTION IF EXISTS crm_runtime.heartbeat_conversation_lease(text,text,text,text,uuid,text,bigint,integer);
 DROP FUNCTION IF EXISTS crm_runtime.commit_response_result(text,text,text,text,uuid,text,bigint,text,text,jsonb,jsonb);
+DROP FUNCTION IF EXISTS crm_runtime.resolve_inbound_identity(uuid);
 DROP FUNCTION IF EXISTS crm_runtime.claim_due_conversation_batch(text,integer,integer);
 DROP FUNCTION IF EXISTS crm_runtime.accept_inbound_message(text,text,text,text,text,text,text,text,timestamptz,text,text,text,jsonb,text);
 
