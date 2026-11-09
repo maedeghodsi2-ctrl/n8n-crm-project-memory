@@ -1537,7 +1537,7 @@ INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_s
 VALUES (
     '003_phase1_provider_update_ordering',
     'Account-level provider update journal, ordered batches, cursor and audited hold resolution',
-    'e7879be11192fd1e21c5d112b3d8d0c67027c78e43fe7be8eb1098a939b9440e'
+    '956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7'
 );
 
 COMMIT;
