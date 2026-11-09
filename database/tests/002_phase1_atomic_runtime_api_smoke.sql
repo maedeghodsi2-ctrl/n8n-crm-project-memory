@@ -165,6 +165,17 @@ BEGIN
     END IF;
     v_response_result_id := (v_outcome->>'response_result_id')::uuid;
 
+    -- After a lost worker response/reclaim, the new lease holder can read the immutable Guard result.
+    v_outcome := crm_runtime.read_response_result_for_active_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-001', v_batch_id, v_worker, v_generation
+    );
+    IF v_outcome->>'outcome' <> 'found'
+       OR (v_outcome->>'response_result_id')::uuid <> v_response_result_id
+       OR v_outcome->>'response_text' <> 'پاسخ آزمایشی' THEN
+        RAISE EXCEPTION 'Persisted Guard result read-back mismatch: %', v_outcome;
+    END IF;
+
     -- E06 prerequisite: one intent is created from the stored Guard result and recipient.
     v_outcome := crm_runtime.create_outbound_intent(v_response_result_id, 'send-idempotency-001');
     IF v_outcome->>'outcome' <> 'created' THEN
@@ -178,9 +189,26 @@ BEGIN
         RAISE EXCEPTION 'Outbound intent replay expected duplicate_noop, got %', v_outcome;
     END IF;
 
-    v_outcome := crm_runtime.claim_outbound_intent(v_outbound_intent_id, v_worker);
-    IF v_outcome->>'outcome' <> 'attempting' THEN
-        RAISE EXCEPTION 'Outbound claim must persist attempting before HTTP: %', v_outcome;
+    v_outcome := crm_runtime.claim_outbound_intent(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
+    );
+    IF v_outcome->>'outcome' <> 'attempting'
+       OR (v_outcome->>'outbound_intent_id')::uuid <> v_outbound_intent_id THEN
+        RAISE EXCEPTION 'Queue claim must persist attempting for the created intent before HTTP: %', v_outcome;
+    END IF;
+
+    -- Simulate a worker/process crash after claim but before a definitive provider result.
+    UPDATE crm_runtime.outbound_outbox
+    SET attempted_at = pg_catalog.clock_timestamp() - interval '2 minutes'
+    WHERE outbound_intent_id = v_outbound_intent_id;
+
+    v_outcome := crm_runtime.mark_stale_outbound_attempts_unknown(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        pg_catalog.clock_timestamp() - interval '1 minute', 10
+    );
+    IF v_outcome->>'outcome' <> 'sweep_completed'
+       OR (v_outcome->>'marked_unknown_count')::integer <> 1 THEN
+        RAISE EXCEPTION 'Stale attempting intent must move to unknown without resend: %', v_outcome;
     END IF;
 
     -- Early read receipt must be saved pending_link without fabricating provider acceptance.
@@ -360,6 +388,7 @@ BEGIN
        OR EXISTS (SELECT 1 FROM crm_runtime.response_result_conflicts rc JOIN crm_runtime.response_results rr USING (response_result_id) WHERE rr.business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.customer_state WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.customer_state_events WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_runtime.customer_state_event_conflicts cc JOIN crm_runtime.customer_state_events ev USING (customer_state_event_id) WHERE ev.business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.outbound_outbox WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.outbound_intent_conflicts oc JOIN crm_runtime.outbound_outbox oo USING (outbound_intent_id) WHERE oo.business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.outbound_delivery_receipts WHERE business_id = 'SYNTHETIC_PHASE1')
