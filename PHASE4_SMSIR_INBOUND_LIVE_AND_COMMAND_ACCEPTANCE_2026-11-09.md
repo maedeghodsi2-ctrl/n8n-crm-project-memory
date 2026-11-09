@@ -58,13 +58,15 @@ The public SDKs expose these routes:
 - Live/today: `receive/live?pageNumber=...&pageSize=...`
 - Archive: `receive/archive?pageNumber=...&pageSize=...`, with optional time bounds.
 
-The independent guide and Go client warn that `receive/latest` is a destructive read: each returned receive is made read and is available through that endpoint only once. They describe `receive/live` as the current-day list including read and unread messages, and `receive/archive` as previous-day history. These semantics should be treated as provisional until SMS.ir confirms them in writing.
+The **current official SMS.ir REST API documentation** directly specifies the critical receive semantics:
+- `receive/latest` exposes each incoming SMS only once; after retrieval it is marked read and cannot be fetched again through this endpoint. Maximum requested count is 100. Its documented schema includes `ReceiveReturnId`.
+- `receive/live` returns the current day's received messages, both read and unread; early in the day it may also include the previous day. It supports page size up to 100 and pagination. Its documented response schema includes `Mobile`, `MessageText`, `Number` and `ReceivedDateTime`, but does **not** list `ReceiveReturnId`.
+- `receive/archive` returns older received messages through the end of the previous day, supports date filters and pagination up to 100 per page. Its documented schema includes `ReceiveReturnId`.
 
-There is also a response-model discrepancy:
-- The SMS.ir .NET SDK uses `ReceivedMessageResult[]` for latest, live and archive, and that model declares `ReceiveReturnId`.
-- The independent Go SDK states that the live/today response does not populate `ReceiveReturnId` (it remains zero), while latest and archive do include it.
+Official documentation:
+- https://sms.ir/rest-api/ (receive latest: lines 897–934; live: lines 935–978; archive: lines 981–1021)
 
-No non-empty live/ latest sample was available in the Production probe to resolve the difference. Do not assume that live returns a usable receive ID.
+The SMS.ir-maintained .NET SDK uses `ReceivedMessageResult[]` for all three receive methods and its shared model declares `ReceiveReturnId`. That SDK type therefore does not override the REST API page's narrower documented live-response schema. A non-empty live response is still needed to establish what this specific Production account returns in practice. Until then, treat live records as lacking a provider-stable ID.
 
 ### Architecture consequence
 
@@ -127,15 +129,15 @@ Public references:
 The regulator text is a regulatory source reproduction; provider/account-specific application still requires SMS.ir confirmation. This note is not legal advice.
 
 Open provider questions:
-1. Does the Production account and exact line returned by `GET /v1/line` support inbound replies?
-2. Does the line fall under a service, advertising, shared, or another sender class?
-3. Is the current plan entitled to receive via `receive/live`, `receive/latest` and `receive/archive`?
-4. Does `receive/live` include `ReceiveReturnId` in the actual response? If not, what unique/collision-safe receive key should clients use?
-5. Is `receive/latest` destructive exactly as the independent guide says, and can failed downstream persistence be recovered?
-6. What are retention, max `count`/page size, pagination ordering, API rate limits and recommended polling frequency?
-7. How are incoming `11` and `12` handled by SMS.ir and the mobile operator? Are these messages visible in the receive APIs?
-8. Which approved service/informational message classes and Verify templates are allowed on the account? Which sender identity/line is bound to each template?
-9. What explicit permission evidence and suffix are required for the user's proposed pilot invitation and follow-up categories?
+1. Does the Production account and the exact line returned by `GET /v1/line` support inbound replies, and which operator/line-prefix class is it?
+2. Is that exact line advertising or service-enabled, and what sender identity is actually used by `Verify`?
+3. Is the current account entitled to receive via `receive/live`, `receive/latest` and `receive/archive`?
+4. Can SMS.ir guarantee a stable unique ID for same-day `live` receives, or recommend a collision-safe key and recovery method?
+5. If `latest` consumes a record before n8n persists it, what provider-side recovery mechanism is supported?
+6. What are inbound retention, max page size/count, ordering, API rate limits and recommended polling frequency?
+7. How are incoming `11` and `12` handled by SMS.ir and the mobile operator, and are these exposed in the receive APIs?
+8. Which content classes are permitted on this account via `Verify`, `Bulk` and `LikeToLike`; what line/template binding applies; and may a beta-invitation/early-access notice use any of these methods?
+9. What pre-consent evidence is required before an initial invitation to a privately held contact list, and which opt-out suffix/keyword is required for each permitted method?
 
 ## 5. SMS.ir support status
 
@@ -146,6 +148,31 @@ Existing thread:
 - No inbound reply in the retrieved thread.
 - No new escalation sent during this pass.
 - No claim that a panel ticket exists.
+
+## 5A. Official SMS.ir product constraints relevant to the release gate
+
+Official SMS.ir API documentation distinguishes the send methods:
+- `Bulk` sends plain text through the account's dedicated line. The official REST page says messages to numbers on the operator blacklist are not delivered by Bulk when that line has not been service-enabled.
+- `Verify` / Quick Send uses an approved panel template and is described for verification, order invoices/status and similar high-priority transactional messages; it can reach blacklisted destinations through service routes. It must not be assumed to accept a pilot invitation or general promotional copy.
+- This is a provider-supported technical distinction, not permission to send promotional content through a service line.
+
+Official sources:
+- https://sms.ir/rest-api/ (Bulk: lines 154–158; Verify: lines 327–332).
+
+The public pricing page currently lists the free Base plan as including a dedicated 14-digit line and 10 SMS gift credit, and two Quick Send templates. The current account tier has not been verified directly inside the authenticated panel during this pass, so treat this as the public Base-plan specification, not proof of the account's actual subscription:
+- https://sms.ir/pricing/ (template counts: lines 311–326; Base plan: lines 339–348).
+
+Official line-serviceification page:
+- 1000/3000 serviceification is listed for legal entities; it says applications from natural persons are not accepted for those lines.
+- 998/9000 may be available to legal entities and to natural persons with a business licence, subject to provider/operator documentation.
+- SMS.ir states service lines are intended for an identified own customer audience and must not be used for promotional content outside the declared service purpose.
+- Its `GET /v1/line` public API schema returns only line numbers; it does not return operator, line class, serviceification state or inbound entitlement. We cannot infer these details from the API response or the masked line string.
+
+Official source:
+- https://sms.ir/خدماتی-سازی-خطوط/ (line eligibility and conditions: sections for 1000/3000/998/9000; service-purpose and list compliance: lines 123–139).
+- https://sms.ir/rest-api/ (`GET /v1/line` returns line numbers only: lines 1050–1071).
+
+Consequently, the exact current line's capabilities, service/advertising class and the account's template entitlement remain unresolved. Do not buy an upgrade or request line serviceification until SMS.ir identifies the current line and gives the appropriate route for this specific use case.
 
 Do not send another follow-up immediately after the 2026-11-08 escalation.
 
