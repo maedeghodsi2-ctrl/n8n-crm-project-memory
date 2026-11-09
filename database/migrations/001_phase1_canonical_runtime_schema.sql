@@ -331,7 +331,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
 );
 CREATE UNIQUE INDEX outbound_outbox_provider_message_uq
     ON crm_runtime.outbound_outbox
-        (business_id, channel, channel_account_id, provider_message_id)
+        (business_id, channel, channel_account_id, conversation_id, provider_message_id)
     WHERE provider_message_id IS NOT NULL;
 CREATE INDEX outbound_outbox_claim_idx
     ON crm_runtime.outbound_outbox (created_at, outbound_intent_id)
@@ -339,9 +339,6 @@ CREATE INDEX outbound_outbox_claim_idx
 CREATE INDEX outbound_outbox_attempting_idx
     ON crm_runtime.outbound_outbox (attempted_at, outbound_intent_id)
     WHERE send_status = 'attempting';
-CREATE UNIQUE INDEX outbound_outbox_provider_message_uq
-    ON crm_runtime.outbound_outbox (business_id, channel, channel_account_id, provider_message_id)
-    WHERE provider_message_id IS NOT NULL;
 
 CREATE TABLE crm_runtime.outbound_intent_conflicts (
     outbound_intent_conflict_id uuid PRIMARY KEY,
@@ -363,6 +360,7 @@ CREATE TABLE crm_runtime.outbound_delivery_receipts (
     business_id             text NOT NULL,
     channel                 text NOT NULL,
     channel_account_id      text NOT NULL,
+    conversation_id         text NOT NULL,
     provider_event_key      text NOT NULL,
     provider_message_id     text NOT NULL,
     receipt_type            text NOT NULL CHECK (receipt_type IN ('delivered','read')),
@@ -384,7 +382,7 @@ CREATE TABLE crm_runtime.outbound_delivery_receipts (
     CHECK (apply_status <> 'applied' OR (outbound_intent_id IS NOT NULL AND applied_at IS NOT NULL))
 );
 CREATE INDEX outbound_delivery_receipts_pending_idx
-    ON crm_runtime.outbound_delivery_receipts (business_id, channel, channel_account_id, provider_message_id)
+    ON crm_runtime.outbound_delivery_receipts (business_id, channel, channel_account_id, conversation_id, provider_message_id)
     WHERE apply_status = 'pending_link';
 
 CREATE TABLE crm_runtime.outbound_receipt_conflicts (
@@ -424,7 +422,7 @@ INSERT INTO crm_control.schema_migrations
 VALUES
     ('001_phase1_canonical_runtime_schema',
      'Initial canonical Phase 1 inbox, identity, conversation, state, response and outbox schema',
-     '650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee');
+     '21ecfa2adf7f8e51a96bfbb3747a10f74aa1a3a73161bff90d9cfb74e311d11c');
 
 COMMIT;
 
