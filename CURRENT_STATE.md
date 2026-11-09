@@ -5646,3 +5646,17 @@ T-224 generalized Planner request ownership and role classification across a new
 - Read-only checks relied on the earlier PostgreSQL smoke evidence (executions 4664/4665); the smoke workflow lookup was not accessible through the current MCP detail call, so no new DB connectivity claim is made.
 - No provider webhook registration, inbound live message, outbound send, Google Sheets write, PostgreSQL write/DDL, or Qdrant mutation occurred in this checkpoint.
 - Fixed Phase 1 register remains 45 scenarios. After the owner-authorized direct-main adapter change, status is 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; F01 and F03 are BLOCKED by scope/baseline conflict, not runtime failure. No test was executed or ID added.
+
+
+## Latest Phase 1 continuation — Bale ingress test + PostgreSQL model reconciliation (2026-11-09)
+
+- n8n MCP is reachable again after the owner started foreground `tailscale.exe funnel 5678`. This exposes the whole n8n root publicly while running; it restored MCP access. Do not start a duplicate instance or treat whole-root Funnel as a hardened permanent ingress. Earlier path-scoped Funnel configuration was dedicated to the Bale path and did not expose root/REST/assets. The user operates the foreground command after system startup.
+- Main `bale_crm 2` live read-back: 79 nodes, draft `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished (`active=false`, `activeVersionId=null`).
+- The Bale Webhook is POST, exact path `bale-crm-inbound-7c249380f5a5cbe4872cae0f34f64bc1`, current response mode `onReceived`. Production URL is the configured `*.ts.net` URL. Do not register provider webhook while acknowledgement is still pre-persistence.
+- Synthetic test execution 4689: user POST reached `webhook-test` and the expected JSON body was saved; SUCCESS.
+- Controlled synthetic execution 4690: `Bale Inbound Webhook` SUCCESS (1 item) → `Normalize Bale Ingress` SUCCESS (0 items) for a synthetic group update. No later CRM, model, or sender nodes ran. No graph edit.
+- New reconciled architecture proposal: `PHASE1_POSTGRES_CANONICAL_RUNTIME_SCHEMA_RECONCILIATION_2026-11-09.md`, commit `17c87059fdbc97e42c34d39efc96266cee11af5f`. It resolves overlapping design names to one Inbox (`inbound_messages`), one conversation lease row (`conversation_state`), distinct response result and outbound outbox, and separate customer-state snapshot/event journal. Proposal only; no DDL.
+- Read-only database credential inventory: only `CRM PostgreSQL - Local` exists for PostgreSQL; it is bootstrap/superuser `crm_app`. No least-privilege runtime credential exists.
+- n8n preference lookup returned tool-not-found in this session; no n8n workflow/credential mutations were attempted.
+- Remaining gates: canonical identity source; C01 duplicate Customer_State writer map; C02 BD/BE consent/opt-out semantics and AD meaning; C04 event append format; provider bot/account identity; isolated synthetic DB write approval; least-privilege role/credential; D01/D06/D07 transactional acceptance; E06/F02/G01–G03.
+- Fixed test register remains exactly 45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN. No tests were added. No DDL, application rows, Sheet writes, Qdrant writes, provider webhook registration, private real inbound, outbound send, publication or activation occurred.
