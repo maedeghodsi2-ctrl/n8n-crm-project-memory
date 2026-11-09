@@ -1100,3 +1100,65 @@ The exact standard cleanup filter values were read back and confirmed restored. 
 The two remaining previously-open contact-permission edge cases are now **2/2 passed**: expired validity and duplicate/ambiguous active records. Combined with the earlier explicit Opt_Out negative path, this proves the main parent's current permission resolver fails closed for explicit opt-out, expired validity, and ambiguous duplicates. This does not prove legal/provider eligibility for SMS.ir or real delivery.
 
 Current internal next steps should move away from further repetitive permission tests and toward the provider-approved message-template contract and the remaining release controls (template approval, service-line binding, plan/method eligibility, opt-out suffix behavior, delivery report semantics, pilot authorization). The user should only be asked for business-specific first-message content when that template-design stage is actually reached.
+## 25. Message Template Registry and strict Resolver — implementation and acceptance (2026-11-09)
+
+### 25.1 Registry created
+
+Created an empty n8n Data Table in the Phase 4 personal project:
+- Name: `Phase4_Message_Template_Registry`
+- Table ID: `0zoXTkcnglyQoQNK`
+- 30 columns cover: stable template key, Business_ID, message class, trigger event type, channel, locale, content mode/body, provider/environment/method, provider template ID/version, sender identity and line references, approval status/reference, parameter schema JSON, provider constraints JSON, opt-out policy, fallback policy, effective/expiry dates, enabled/provenance/verification/config version and update timestamp.
+- The table was intentionally left empty after acceptance; no real message text, provider template ID, service route or customer-facing content was invented.
+
+### 25.2 Private resolver workflow created
+
+Created `Phase 4 — Message Template Resolver`:
+- Workflow ID: `4l2JbTOmHPWlC0hV`
+- URL: https://desktop-60tp8ff.tail10f800.ts.net/workflow/4l2JbTOmHPWlC0hV
+- Three nodes: Execute Workflow Trigger (accept all input), Data Table read filtered by Business_ID with alwaysOutputData, and deterministic resolver Code node.
+- Workflow remains inactive and has no HTTP/provider sender node.
+
+Request requires exact values for Business_ID, Message_Class, Trigger_Event_Type, Channel, Locale, Provider_Name and Provider_Environment. The resolver requires exactly one exact match and rejects missing or ambiguous matches. A unique candidate must also pass enabled/verified/provenance/version/effective-window/provider-approval/approval-reference checks, valid parameter-schema JSON with an array of unique named parameters, provider-constraints JSON, content-mode/provider-method validation, sender identity/line binding rules, SMS opt-out policy reference and explicit `do_not_fallback` policy. For approved provider templates it requires Provider_Template_ID, Provider_Template_Version and Sender_Identity_Reference; Bulk/LikeToLike require an explicit Sender_Line_Reference. A rejected case returns `selected_template=null`, `real_send_performed=false` and `delivery_status=not_sent`.
+
+### 25.3 Five-case resolver acceptance
+
+Created and executed a manual-only synthetic harness:
+- Workflow: `Phase 4 — Message Template Resolver Acceptance`
+- ID: `GR6TR0BxiKxVJDL4`
+- Execution: **4682**
+- Outcome: harness verifier `template_resolver_acceptance.status=passed`, cases=5, errors=[].
+
+Observed cases:
+| Case | Expected and observed result |
+|---|---|
+| Unique approved template | `verified`, selected `TEMPLATE-VALID-001` |
+| Pending/unapproved template | `blocked_template_not_eligible`, approval errors present |
+| Two exact matching templates | `blocked_template_ambiguous`, match_count=2 |
+| Expired template | `blocked_template_not_eligible`, expiry error present |
+| No exact template | `blocked_template_not_found`, match_count=0 |
+
+All five outputs retained `real_send_performed=false` and `delivery_status=not_sent`. No SMS API request or real customer data was used.
+
+### 25.4 Synthetic fixture cleanup
+
+Created `Phase 4 — Template Fixture Cleanup` (ID `osvoE13CNn6qraOW`), four nodes, manual-only and inactive. Its delete predicate is restricted to `Source_System=synthetic-test` AND `Source_Record_ID LIKE TEST-TEMPLATE-%`, followed by a matching read-back verifier.
+
+Execution **4688** completed successfully: five synthetic template rows were deleted; the read-back and verifier returned `verified_clean`, leftovers=0, and `real_template_records_untouched=true`. An independent Data Table read confirmed `Phase4_Message_Template_Registry` contains zero rows.
+
+### 25.5 Final workflow states and remaining integration step
+
+- Parent `n8n crm phase 4` remains inactive, 473 nodes, version `36f3b964-282b-424f-a1e2-839831f43066`.
+- Message Template Resolver remains inactive, 3 nodes.
+- Acceptance harness remains inactive, 4 nodes.
+- Template cleanup workflow remains inactive, 4 nodes.
+- Registry is empty pending the real business message design and provider-approved template references.
+
+The resolver is implemented and independently accepted; it has **not yet been connected to the main parent dispatch path**. The integration should be performed after the user supplies the initial message class/content/locale facts and SMS.ir confirms the actual approved template ID, provider environment, Verify-vs-other method, sender-route binding, and suffix/opt-out behavior. Do not activate or publish any workflow or create a real template row based on synthetic examples.
+
+### 25.6 Updated work status
+
+- Remaining contact-permission internal edge-case tests: 2/2 passed in section 24.
+- New message-template resolver acceptance: 5/5 passed in execution 4682.
+- New template fixture cleanup: 1/1 passed in execution 4688.
+- Template registry independent post-cleanup count: 0.
+- No live SMS, no provider POST, no workflow activation, and no production dispatch.
