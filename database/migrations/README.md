@@ -121,7 +121,7 @@ Further second-pass protections:
 - The runtime migration defines 16 functions. The matching rollback drops exactly 16 signatures, and the migration grants EXECUTE on exactly those 16 signatures; no blanket future-function grant is used.
 - Failed processing is not a terminal response-result status. The API accepts only `guard_approved`, `review_required`, or `rejected`; transient processing failure uses `retry_conversation_batch`. Once an immutable result exists, the batch must recover through that result/outbox and cannot re-enter processing Retry.
 - Customer State only increments `State_Version` when the candidate projection changes. A non-empty extraction that leaves the projection unchanged is journaled as `no_change`.
-- Provider message IDs are unique per business/channel/channel-account and can map to one outbound intent only. A collision returns `review_required`.
+- Bale `message_id` is unique within a chat. Outbox uniqueness and receipt linking are scoped by business/channel/channel-account/conversation; the same numeric ID may be reused in another chat. Provider update/event keys remain account-scoped.
 - A read receipt is also delivery evidence. The outbox constraint requires `delivered_at` whenever `read_at` is set; this applies whether the read receipt arrives before or after provider acceptance.
 - The rollback-only smoke file contains tests for these boundaries, immutable result conflicts after completion, identity revocation/reassignment, bounded retries, frozen sequence ranges, bounded lease reclaim and receipt-before-accept ordering. It is **not executed**.
 
@@ -162,3 +162,12 @@ Latest static crosswalk:
 - The SQL lexical scan found balanced parentheses, quotes, comments and dollar-quoted blocks; the smoke script has one rollback-only fixture transaction followed by a separate read-only cleanup transaction.
 
 Still not validated: PostgreSQL 17 parsing, applying DDL, invoking functions, concurrency, deadlock behavior or rollbacks. The files remain design drafts only.
+
+
+## Bale adapter contract notes
+
+- Keep the provider's monotonically increasing `update_id` separate from the database `received_sequence`; an account-level cursor/reorder-and-gap policy is required before claiming strict provider order.
+- Bale `message_id` is chat-scoped, not bot-account-scoped. The receipt API therefore requires `conversation_id` and links only inside that chat.
+- The currently published Bale `setWebhook` docs expose the URL setting but do not document a `secret_token` or Telegram-compatible secret header. Never infer Telegram webhook authentication or receipt semantics for Bale.
+- Bale delivery/read receipt processing is not enabled until provider documentation or controlled sanitized examples establish its event type and identifiers.
+- Reference: https://docs.bale.ai/.
