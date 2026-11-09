@@ -49,7 +49,7 @@ Any future byte-level change to either migration requires recalculating its chec
 - The send destination is the trusted conversation/chat endpoint (`conversation_id`), not the sender's `platform_user_id`.
 - A matching existing outbound intent is returned as `duplicate_noop` even after batch completion. Creating a new intent on a closed batch remains prohibited.
 - Outbound candidate selection skips intents whose parent batch has a revoked/unverified identity; one blocked conversation does not stall unrelated eligible conversations.
-- Provider message IDs are unique per business/channel/channel-account. Reusing an ID for another intent returns `review_required`.
+- Bale outbound provider message IDs are unique per business/channel/channel-account/conversation. Reusing an ID for another intent in the same chat returns `review_required`; the same numeric ID in a different chat is allowed.
 - A read receipt is also delivery evidence. A read receipt received before provider acceptance remains `pending_link`; when acceptance arrives it is linked and both delivered/read timestamps are populated. If it arrives after acceptance, both timestamps are updated in the same transaction.
 - Outbox table constraints now require attempt timestamps for attempted/accepted/rejected/unknown states; accepted requires provider message ID and acceptance time; delivered/read evidence requires acceptance; read requires delivered evidence.
 
