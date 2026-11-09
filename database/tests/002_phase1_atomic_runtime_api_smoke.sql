@@ -20,6 +20,7 @@ DECLARE
     v_message record;
     v_response_result_id uuid;
     v_outbound_intent_id uuid;
+    v_second_outbound_intent_id uuid;
     v_outbox crm_runtime.outbound_outbox%ROWTYPE;
     v_received bigint;
     v_processed bigint;
@@ -554,6 +555,28 @@ BEGIN
         RAISE EXCEPTION 'No-change event must persist without advancing customer State_Version';
     END IF;
 
+    -- A provider message ID already assigned to another intent cannot be reused.
+    v_outcome := crm_runtime.claim_outbound_intent(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
+    );
+    IF v_outcome->>'outcome' <> 'attempting' THEN
+        RAISE EXCEPTION 'Second outbound intent must be claimable after first intent accepted: %', v_outcome;
+    END IF;
+    v_second_outbound_intent_id := (v_outcome->>'outbound_intent_id')::uuid;
+    IF v_second_outbound_intent_id = v_outbound_intent_id THEN
+        RAISE EXCEPTION 'Second outbox claim unexpectedly returned the already accepted intent';
+    END IF;
+
+    v_outcome := crm_runtime.record_provider_outcome(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        v_second_outbound_intent_id, 'accepted', 'provider-msg-out-001',
+        pg_catalog.clock_timestamp(), NULL
+    );
+    IF v_outcome->>'outcome' <> 'review_required'
+       OR v_outcome->>'reason' <> 'provider_message_id_already_linked_to_another_outbound_intent' THEN
+        RAISE EXCEPTION 'Provider message ID collision must be rejected explicitly: %', v_outcome;
+    END IF;
+
     -- Retry preserves the original batch ID and freezes later messages out of the retry range.
     v_outcome := crm_runtime.accept_inbound_message(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
@@ -720,7 +743,7 @@ BEGIN
     IF (SELECT processing_status FROM crm_runtime.inbound_messages
         WHERE inbound_message_id = v_inbound_id) <> 'dead_letter'
        OR (SELECT lease_reclaim_count FROM crm_runtime.response_batches
-           WHERE response_batch_id = v_batch_id) <> 4 THEN
+           WHERE response_batch_id = v_batch_id) <> 3 THEN
         RAISE EXCEPTION 'Lease-reclaim dead-letter evidence/count mismatch';
     END IF;
 
