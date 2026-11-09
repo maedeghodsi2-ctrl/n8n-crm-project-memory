@@ -968,12 +968,39 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current lease/status/watermark';
     END IF;
 
-    IF NOT EXISTS (
-        SELECT 1 FROM crm_runtime.response_results AS rr
-        WHERE rr.response_batch_id = p_response_batch_id
-    ) THEN
-        RETURN pg_catalog.jsonb_build_object('outcome', 'response_result_missing');
-    END IF;
+    DECLARE
+        v_result_status text;
+    BEGIN
+        SELECT rr.result_status INTO v_result_status
+        FROM crm_runtime.response_results AS rr
+        WHERE rr.response_batch_id = p_response_batch_id;
+
+        IF NOT FOUND THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'response_result_missing');
+        END IF;
+
+        IF v_result_status = 'guard_approved'
+           AND NOT EXISTS (
+               SELECT 1 FROM crm_runtime.outbound_outbox AS oo
+               WHERE oo.response_result_id = (
+                   SELECT rr.response_result_id
+                   FROM crm_runtime.response_results AS rr
+                   WHERE rr.response_batch_id = p_response_batch_id
+               )
+           ) THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'outbound_intent_missing');
+        END IF;
+
+        IF v_result_status <> 'guard_approved'
+           AND EXISTS (
+               SELECT 1 FROM crm_runtime.outbound_outbox AS oo
+               JOIN crm_runtime.response_results AS rr
+                 ON rr.response_result_id = oo.response_result_id
+               WHERE rr.response_batch_id = p_response_batch_id
+           ) THEN
+            RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'non-approved response result cannot have an outbound intent';
+        END IF;
+    END;
 
     v_expected_count := v_batch.last_sequence - v_batch.first_sequence + 1;
     UPDATE crm_runtime.inbound_messages AS im
@@ -1688,7 +1715,7 @@ BEGIN
       AND im.channel_account_id = v_result.channel_account_id
       AND im.conversation_id = v_result.conversation_id
       AND im.received_sequence BETWEEN v_result.first_sequence AND v_result.last_sequence
-      AND im.processing_status = 'completed';
+      AND im.processing_status IN ('claimed','processing','completed');
 
     IF coalesce(v_message_count, 0) <> (v_result.last_sequence - v_result.first_sequence + 1)
        OR coalesce(v_all_verified, false) = false THEN
@@ -1833,13 +1860,27 @@ BEGIN
     WITH candidate AS (
         SELECT oo.outbound_intent_id
         FROM crm_runtime.outbound_outbox AS oo
+        JOIN crm_runtime.response_results AS rr
+          ON rr.response_result_id = oo.response_result_id
+         AND rr.business_id = oo.business_id
+         AND rr.channel = oo.channel
+         AND rr.channel_account_id = oo.channel_account_id
+         AND rr.conversation_id = oo.conversation_id
+        JOIN crm_runtime.response_batches AS rb
+          ON rb.response_batch_id = rr.response_batch_id
+         AND rb.business_id = rr.business_id
+         AND rb.channel = rr.channel
+         AND rb.channel_account_id = rr.channel_account_id
+         AND rb.conversation_id = rr.conversation_id
         WHERE oo.business_id = p_business_id
           AND oo.channel = p_channel
           AND oo.channel_account_id = p_channel_account_id
           AND oo.send_status = 'pending'
+          AND rr.result_status = 'guard_approved'
+          AND rb.batch_status = 'completed'
         ORDER BY oo.created_at, oo.outbound_intent_id
         LIMIT 1
-        FOR UPDATE SKIP LOCKED
+        FOR UPDATE OF oo SKIP LOCKED
     )
     UPDATE crm_runtime.outbound_outbox AS oo
     SET send_status = 'attempting',
