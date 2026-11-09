@@ -101,3 +101,6 @@ Second-pass guarantees now in the draft:
 - Existing accepted batches can be reclaimed after account disablement, but no new inbound/new batch/new sender attempt can start while disabled.
 
 Before live use, implement and verify provider-order handling plus payload/response/receipt/conflict retention and purge. The current SQL smoke fixture is still NOT EXECUTED.
+
+
+Identity history is append-preserving: reassigning a platform user means revoking the old mapping and inserting a new mapping with a new identity_id. Historical inbound messages are not silently moved to the new Customer_ID. There is not yet an operator-authorized historical-inbound rebind/requeue API; do not use direct table updates as a workaround. Treat this as a release blocker where reassignment or revocation occurs before CRM state commit.
