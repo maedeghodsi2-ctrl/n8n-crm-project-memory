@@ -194,6 +194,91 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION crm_runtime.resolve_inbound_identity(
+    p_inbound_message_id uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
+AS $function$
+DECLARE
+    v_inbound crm_runtime.inbound_messages%ROWTYPE;
+    v_conv crm_runtime.conversation_state%ROWTYPE;
+    v_customer_id text;
+BEGIN
+    IF p_inbound_message_id IS NULL THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'inbound_message_id is required';
+    END IF;
+
+    SELECT im.* INTO v_inbound
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.inbound_message_id = p_inbound_message_id;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'inbound_not_found');
+    END IF;
+
+    SELECT cs.* INTO v_conv
+    FROM crm_runtime.conversation_state AS cs
+    WHERE cs.business_id = v_inbound.business_id
+      AND cs.channel = v_inbound.channel
+      AND cs.channel_account_id = v_inbound.channel_account_id
+      AND cs.conversation_id = v_inbound.conversation_id
+    FOR UPDATE;
+    IF NOT FOUND OR v_conv.active_batch_id IS NOT NULL THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'conversation_busy_or_missing');
+    END IF;
+
+    SELECT im.* INTO v_inbound
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.inbound_message_id = p_inbound_message_id
+    FOR UPDATE;
+
+    IF v_inbound.identity_status = 'verified' AND v_inbound.customer_id IS NOT NULL THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'customer_id', v_inbound.customer_id);
+    END IF;
+    IF v_inbound.identity_status <> 'identity_review'
+       OR v_inbound.processing_status <> 'identity_review' THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'not_in_identity_review');
+    END IF;
+
+    SELECT ci.customer_id INTO v_customer_id
+    FROM crm_identity.customer_channel_identities AS ci
+    WHERE ci.business_id = v_inbound.business_id
+      AND ci.channel = v_inbound.channel
+      AND ci.channel_account_id = v_inbound.channel_account_id
+      AND ci.platform_user_id = v_inbound.platform_user_id
+      AND ci.verification_status = 'verified'
+    FOR KEY SHARE;
+
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'verified_mapping_not_found');
+    END IF;
+
+    UPDATE crm_runtime.inbound_messages AS im
+    SET customer_id = v_customer_id,
+        identity_status = 'verified',
+        processing_status = 'queued'
+    WHERE im.inbound_message_id = p_inbound_message_id;
+
+    UPDATE crm_runtime.conversation_state AS cs
+    SET pending_count = cs.pending_count + 1,
+        next_attempt_at = pg_catalog.clock_timestamp(),
+        row_version = cs.row_version + 1,
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE cs.business_id = v_inbound.business_id
+      AND cs.channel = v_inbound.channel
+      AND cs.channel_account_id = v_inbound.channel_account_id
+      AND cs.conversation_id = v_inbound.conversation_id;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', 'resolved',
+        'inbound_message_id', p_inbound_message_id,
+        'customer_id', v_customer_id
+    );
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION crm_runtime.claim_due_conversation_batch(
     p_worker_id text,
     p_lease_seconds integer,
@@ -223,6 +308,8 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid worker, lease or batch size';
     END IF;
 
+    -- Only the next unprocessed sequence may open a new batch. A pending identity-review
+    -- or terminal gap blocks later messages instead of allowing the processed watermark to jump.
     SELECT cs.*
     INTO v_conv
     FROM crm_runtime.conversation_state AS cs
@@ -238,6 +325,7 @@ BEGIN
                 AND im.channel = cs.channel
                 AND im.channel_account_id = cs.channel_account_id
                 AND im.conversation_id = cs.conversation_id
+                AND im.received_sequence = cs.processed_sequence + 1
                 AND im.processing_status IN ('accepted','queued','retry')
           )
       )
@@ -262,7 +350,7 @@ BEGIN
           AND rb.conversation_id = v_conv.conversation_id
         FOR UPDATE;
 
-            IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing')
+        IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing')
            OR v_batch.lease_generation IS DISTINCT FROM v_conv.lease_generation THEN
             RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'active batch pointer or fencing generation is inconsistent';
         END IF;
@@ -313,23 +401,37 @@ BEGIN
           AND im.channel = v_conv.channel
           AND im.channel_account_id = v_conv.channel_account_id
           AND im.conversation_id = v_conv.conversation_id
+          AND im.received_sequence >= v_conv.processed_sequence + 1
           AND im.processing_status IN ('accepted','queued','retry')
+          AND NOT EXISTS (
+              SELECT 1
+              FROM crm_runtime.inbound_messages AS prior
+              WHERE prior.business_id = v_conv.business_id
+                AND prior.channel = v_conv.channel
+                AND prior.channel_account_id = v_conv.channel_account_id
+                AND prior.conversation_id = v_conv.conversation_id
+                AND prior.received_sequence > v_conv.processed_sequence
+                AND prior.received_sequence < im.received_sequence
+                AND prior.processing_status NOT IN ('accepted','queued','retry')
+          )
         ORDER BY im.received_sequence
         LIMIT p_max_messages
         FOR UPDATE
     ) AS c;
 
     IF coalesce(v_candidate_count, 0) = 0 THEN
-        UPDATE crm_runtime.conversation_state AS cs
-        SET pending_count = 0,
-            next_attempt_at = NULL,
-            row_version = cs.row_version + 1,
-            updated_at = v_now
-        WHERE cs.business_id = v_conv.business_id
-          AND cs.channel = v_conv.channel
-          AND cs.channel_account_id = v_conv.channel_account_id
-          AND cs.conversation_id = v_conv.conversation_id;
-        RETURN pg_catalog.jsonb_build_object('outcome', 'no_eligible_messages');
+        RETURN pg_catalog.jsonb_build_object('outcome', 'blocked_by_prior_sequence');
+    END IF;
+
+    IF v_first_sequence <> v_conv.processed_sequence + 1
+       OR (v_last_sequence - v_first_sequence + 1) <> v_candidate_count THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'blocked_by_sequence_gap',
+            'expected_first_sequence', v_conv.processed_sequence + 1,
+            'candidate_first_sequence', v_first_sequence,
+            'candidate_last_sequence', v_last_sequence,
+            'candidate_count', v_candidate_count
+        );
     END IF;
 
     IF NOT coalesce(v_all_due, false) THEN
@@ -341,10 +443,7 @@ BEGIN
           AND cs.channel = v_conv.channel
           AND cs.channel_account_id = v_conv.channel_account_id
           AND cs.conversation_id = v_conv.conversation_id;
-        RETURN pg_catalog.jsonb_build_object(
-            'outcome', 'not_due',
-            'next_attempt_at', v_latest_retry_at
-        );
+        RETURN pg_catalog.jsonb_build_object('outcome', 'not_due', 'next_attempt_at', v_latest_retry_at);
     END IF;
 
     v_batch_id := pg_catalog.gen_random_uuid();
@@ -456,7 +555,8 @@ BEGIN
       AND rb.conversation_id = p_conversation_id
       AND rb.worker_id = p_worker_id
       AND rb.lease_generation = p_lease_generation
-      AND rb.batch_status IN ('claimed','processing');
+      AND rb.batch_status IN ('claimed','processing')
+    FOR SHARE OF rb, cs;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch read rejected: stale or mismatched lease';
@@ -499,7 +599,7 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'customer state read requires a verified inbound identity';
     END IF;
 
-    IF NOT EXISTS (
+    PERFORM 1
         SELECT 1
         FROM crm_runtime.conversation_state AS cs
         JOIN crm_runtime.response_batches AS rb
@@ -521,7 +621,8 @@ BEGIN
           AND rb.batch_status IN ('claimed','processing')
           AND v_inbound.processing_status IN ('claimed','processing')
           AND v_inbound.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
-    ) THEN
+    FOR SHARE OF cs, rb;
+    IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'customer state read rejected: stale or mismatched lease';
     END IF;
 
