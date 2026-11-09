@@ -141,10 +141,11 @@ CREATE TABLE crm_runtime.provider_update_conflicts (
     conflicting_payload_sha256  text NOT NULL
         CHECK (conflicting_payload_sha256 ~ '^[0-9a-f]{64}$'),
     conflicting_payload         jsonb NOT NULL,
+    conflicting_metadata         jsonb NOT NULL DEFAULT '{}'::jsonb,
     first_seen_at                timestamptz NOT NULL DEFAULT clock_timestamp(),
     last_seen_at                 timestamptz NOT NULL DEFAULT clock_timestamp(),
     occurrence_count             integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
-    UNIQUE (provider_update_journal_id, conflicting_payload_sha256)
+    UNIQUE (provider_update_journal_id, conflicting_payload_sha256, conflicting_metadata)
 );
 
 CREATE TABLE crm_runtime.provider_update_operations (
@@ -338,7 +339,12 @@ BEGIN
 
     IF FOUND THEN
         IF v_existing.payload_sha256 = p_payload_sha256
-           AND v_existing.event_type = p_event_type THEN
+           AND v_existing.event_type = p_event_type
+           AND v_existing.canonical_payload = p_canonical_payload
+           AND v_existing.conversation_id IS NOT DISTINCT FROM p_conversation_id
+           AND v_existing.platform_user_id IS NOT DISTINCT FROM p_platform_user_id
+           AND v_existing.provider_message_id IS NOT DISTINCT FROM p_provider_message_id
+           AND v_existing.provider_event_at IS NOT DISTINCT FROM p_provider_event_at THEN
             RETURN pg_catalog.jsonb_build_object(
                 'outcome', 'duplicate_noop',
                 'provider_update_journal_id', v_existing.provider_update_journal_id,
@@ -348,13 +354,20 @@ BEGIN
 
         INSERT INTO crm_runtime.provider_update_conflicts AS current_conflict (
             provider_update_conflict_id, provider_update_journal_id,
-            conflicting_payload_sha256, conflicting_payload
+            conflicting_payload_sha256, conflicting_payload, conflicting_metadata
         )
         VALUES (
             pg_catalog.gen_random_uuid(), v_existing.provider_update_journal_id,
-            p_payload_sha256, p_canonical_payload
+            p_payload_sha256, p_canonical_payload,
+            pg_catalog.jsonb_build_object(
+                'event_type', p_event_type,
+                'conversation_id', p_conversation_id,
+                'platform_user_id', p_platform_user_id,
+                'provider_message_id', p_provider_message_id,
+                'provider_event_at', p_provider_event_at
+            )
         )
-        ON CONFLICT (provider_update_journal_id, conflicting_payload_sha256)
+        ON CONFLICT (provider_update_journal_id, conflicting_payload_sha256, conflicting_metadata)
         DO UPDATE SET
             last_seen_at = clock_timestamp(),
             occurrence_count = current_conflict.occurrence_count + 1
