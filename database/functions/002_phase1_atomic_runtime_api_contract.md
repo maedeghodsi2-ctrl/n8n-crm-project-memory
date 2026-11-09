@@ -313,3 +313,6 @@ Official reference: https://docs.bale.ai/ (Bot API overview, Update, Message, se
 - `outbound_delivery_receipts.conversation_id` references the canonical `conversation_state` key.
 - The outbox exposes a composite key including `outbound_intent_id + business_id + channel + channel_account_id + conversation_id`; the receipt foreign key uses all five fields. A receipt cannot reference an intent belonging to another chat even through direct table-level mistakes.
 - `provider_event_key` remains unique within the channel account. Message-ID lookup/uniqueness and advisory locks additionally include conversation_id because Bale message IDs are only chat-scoped.
+
+
+Provider-global update ordering is not implemented by the current 001/002 API. Bale's account-level `update_id` requires a distinct durable provider transport journal/cursor as proposed in `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md`; the per-conversation `received_sequence` remains local commit-arrival order. Do not claim cross-chat provider ordering until migration 003 and its gap/reorder tests pass.
