@@ -316,7 +316,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
     updated_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     UNIQUE (business_id, channel, channel_account_id, send_idempotency_key),
     UNIQUE (response_result_id),
-    UNIQUE (outbound_intent_id, business_id, channel, channel_account_id),
+    UNIQUE (outbound_intent_id, business_id, channel, channel_account_id, conversation_id),
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
@@ -375,9 +375,12 @@ CREATE TABLE crm_runtime.outbound_delivery_receipts (
     UNIQUE (business_id, channel, channel_account_id, provider_event_key),
     FOREIGN KEY (business_id, channel, channel_account_id)
         REFERENCES crm_control.channel_accounts (business_id, channel, channel_account_id),
-    FOREIGN KEY (outbound_intent_id, business_id, channel, channel_account_id)
+    FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
+        REFERENCES crm_runtime.conversation_state
+            (business_id, channel, channel_account_id, conversation_id),
+    FOREIGN KEY (outbound_intent_id, business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.outbound_outbox
-            (outbound_intent_id, business_id, channel, channel_account_id),
+            (outbound_intent_id, business_id, channel, channel_account_id, conversation_id),
     CHECK (provider_event_key <> '' AND provider_message_id <> ''),
     CHECK (apply_status <> 'applied' OR (outbound_intent_id IS NOT NULL AND applied_at IS NOT NULL))
 );
@@ -422,7 +425,7 @@ INSERT INTO crm_control.schema_migrations
 VALUES
     ('001_phase1_canonical_runtime_schema',
      'Initial canonical Phase 1 inbox, identity, conversation, state, response and outbox schema',
-     '21ecfa2adf7f8e51a96bfbb3747a10f74aa1a3a73161bff90d9cfb74e311d11c');
+     '612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941');
 
 COMMIT;
 
