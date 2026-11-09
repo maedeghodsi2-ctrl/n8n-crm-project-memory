@@ -596,3 +596,16 @@ Design contract: `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md
 Key n8n response rule: switch the Bale Webhook from immediate `onReceived` to `Using Respond to Webhook`. n8n documents that an unhandled failure before the first Respond node returns 500, but a workflow that finishes without executing a Respond node returns a standard 200. Therefore no valid webhook branch may silently finish or return an empty item array. Durable Postgres journal commit must precede exactly one explicit HTTP 200; DB failure must remain non-2xx. Use parameterized Postgres query values, never string interpolation.
 
 Ingress must journal every well-formed provider Update ID, including known ignored and unknown/review events. Only the separate ordered worker dispatches supported private-text updates into the single CRM inbox. The current 79-node `bale_crm 2` draft remains unchanged/inactive; its immediate-ack behavior is not safe for live registration. No workflow/credential/DB/provider change or new acceptance ID was made.
+
+
+## Live Bale adapter crosswalk refreshed — 2026-11-09
+
+Read-only refresh of `bale_crm 2` (79 nodes; inactive/unpublished) confirms the durable-ingress contract is still design-only:
+- Webhook remains `onReceived`; no Respond to Webhook node and no PostgreSQL node are present.
+- The normalizer silently returns no items for unsupported event shapes and substitutes `chat.id` when `message.from.id` is absent. The latter is an identity-boundary defect; supported private-text dispatch must require an actual sender ID.
+- The current envelope does not contain the required versioned `event_type` or `canonical_payload`; its hash is from raw `JSON.stringify(update)`, and the timestamp field is `provider_timestamp` rather than the SQL API name `provider_event_at`.
+- `channel_account_id=bale-primary` is provisional; `business_id=A001` is workflow-scoped, but the actual provider bot ID still needs owner-controlled `getMe` binding.
+- Outbound result handling correctly distinguishes `ok=true` provider acceptance from delivery, but it omits Bale's documented `error_code` when classifying explicit rejection. The bot token remains literal in the inactive sender URL; do not reproduce it in documents/logs.
+- The migration README now reconciles the 001/002/003 draft package and current normalized checksums. All SQL remains unexecuted; no workflow, credential, DB, provider, Sheets, Qdrant or acceptance-register mutation occurred.
+
+Official provider and n8n behavior references: https://docs.bale.ai/; https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/; https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook/.
