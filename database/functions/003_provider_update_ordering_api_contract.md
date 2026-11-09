@@ -1,7 +1,7 @@
 # Migration 003 — Provider Update Ordering API contract
 
 Date: 2026-11-09  
-Status: **Design contract only. No SQL migration is present or executed.**
+Status: **Design/API contract. Migration 003, rollback and smoke fixture exist as SQL drafts; none has been applied or executed.**
 
 ## 1. Purpose
 
@@ -49,7 +49,7 @@ An account-level frozen range of contiguous Update IDs:
 
 A retry reuses the same batch ID/range. Updates arriving after the range is frozen remain for the next batch.
 
-## 3. API surface proposed for migration 003
+## 3. API surface represented in the migration 003 SQL draft
 
 1. `initialize_provider_update_cursor(scope, baseline_update_id, approval_reference)` — privileged operator/provisioning API. Not granted to ordinary `crm_runtime`. It records how the integration epoch was anchored. No implicit "first received event" anchor.
 2. `record_provider_update(scope, update_id_text, event_type, payload_sha256, canonical_payload, routing_metadata)` — runtime API called by ingress. Validates and stores the provider event, deduplicates exact replay, journals changed-payload conflicts, updates `max_seen_update_id`, and returns only after durable commit.
