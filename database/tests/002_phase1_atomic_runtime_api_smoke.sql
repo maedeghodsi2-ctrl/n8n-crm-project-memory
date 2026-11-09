@@ -189,6 +189,26 @@ BEGIN
         RAISE EXCEPTION 'Outbound intent replay expected duplicate_noop, got %', v_outcome;
     END IF;
 
+    -- Disabling the channel account must stop new outbound attempts.
+    UPDATE crm_control.channel_accounts
+    SET enabled = false
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001';
+
+    v_outcome := crm_runtime.claim_outbound_intent(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
+    );
+    IF v_outcome->>'outcome' <> 'channel_account_disabled_or_unverified' THEN
+        RAISE EXCEPTION 'Disabled channel must block new outbound claim, got %', v_outcome;
+    END IF;
+
+    UPDATE crm_control.channel_accounts
+    SET enabled = true
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001';
+
     v_outcome := crm_runtime.claim_outbound_intent(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
     );
