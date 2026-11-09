@@ -3481,7 +3481,7 @@ INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_s
 VALUES (
     '002_phase1_atomic_runtime_functions',
     'Atomic Phase 1 inbound, conversation, state, outbox and receipt API',
-    '65cb94be37cb47fd3dcf407a55357afa0cf803e0e7d6583cff781b02ea6fc95c'
+    'c3791f8e8f65c40e6497f6695b467eb07f79a8b580c9f5d0192b4265af2e721d'
 );
 
 COMMIT;
