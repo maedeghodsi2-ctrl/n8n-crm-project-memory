@@ -6,7 +6,7 @@
 
 | File | Purpose |
 |---|---|
-| `001_phase1_canonical_runtime_schema.sql` | Canonical relational schema (16 tables) |
+| `001_phase1_canonical_runtime_schema.sql` | Canonical relational schema (17 tables) |
 | `001_phase1_canonical_runtime_schema.rollback.sql` | Reverse dependency-order schema rollback |
 | `002_phase1_atomic_runtime_functions.sql` | Atomic runtime API (13 SECURITY DEFINER functions) |
 | `002_phase1_atomic_runtime_functions.rollback.sql` | Removes only the 13 functions and migration ledger row |
@@ -33,27 +33,29 @@ There is one inbox (not a parallel `inbound_events` table) and one conversation 
 
 ## Atomic API
 
-The 14 defined functions are:
+The 16 defined functions are:
 1. `accept_inbound_message`
 2. `resolve_inbound_identity`
 3. `claim_due_conversation_batch`
 4. `read_claimed_batch_messages`
 5. `read_customer_state_for_inbound`
-6. `heartbeat_conversation_lease`
-7. `complete_conversation_batch`
-8. `retry_conversation_batch`
-9. `commit_customer_state_delta`
-10. `commit_response_result`
-11. `create_outbound_intent`
-12. `claim_outbound_intent`
-13. `record_provider_outcome`
-14. `record_delivery_receipt`
+6. `read_response_result_for_active_batch`
+7. `heartbeat_conversation_lease`
+8. `complete_conversation_batch`
+9. `retry_conversation_batch`
+10. `commit_customer_state_delta`
+11. `commit_response_result`
+12. `create_outbound_intent`
+13. `claim_outbound_intent`
+14. `mark_stale_outbound_attempts_unknown`
+15. `record_provider_outcome`
+16. `record_delivery_receipt`
 
 Important boundaries:
 - One function call is one transaction; n8n never opens a transaction across multiple nodes.
 - The inbound function validates the verified/enabled channel account, applies scoped idempotency, resolves only an exact verified identity mapping, and commits before webhook 2xx. Unmapped identity is isolated; `resolve_inbound_identity` only requeues after the exact mapping becomes verified.
 - Batch claims are strictly contiguous from the next unprocessed sequence. Unresolved/noneligible prior messages block later messages instead of allowing a sequence watermark jump.
-- A stale worker is fenced by active batch ID, worker ID, lease generation and lease expiry. State reads/commits require the same lease tuple.
+- A stale worker is fenced by active batch ID, worker ID, lease generation and lease expiry. A replacement worker can read the immutable stored Guard result; pending outbound intents can be claimed by queue scope, and abandoned `attempting` rows age to `unknown` without automatic resend. State reads/commits require the same lease tuple.
 - State delta evidence is stored once per inbound. State version uses compare-and-swap; conflict replay retains the original extraction evidence.
 - A single Guard result can produce at most one outbound intent. Recipient identity is derived from the verified inbound messages in the batch, not accepted as a caller-supplied recipient.
 - `send_status` tracks provider acceptance only. `delivered_at` and `read_at` are separate evidence timestamps and do not imply each other.
@@ -62,7 +64,7 @@ Important boundaries:
 
 ## Synthetic smoke script
 
-`database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard result, one outbound intent, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
+`database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard-result recovery, one outbound intent, pending-queue claim, abandoned-attempt-to-unknown recovery, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
 
 ## Explicitly excluded
 
