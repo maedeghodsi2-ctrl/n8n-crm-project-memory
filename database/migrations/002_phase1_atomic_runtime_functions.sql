@@ -1112,9 +1112,28 @@ BEGIN
       AND cs.channel_account_id = p_channel_account_id
       AND cs.conversation_id = p_conversation_id
     FOR UPDATE;
-    IF NOT FOUND
-       OR v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id
-       OR v_conv.lease_owner IS DISTINCT FROM p_worker_id
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    IF v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id THEN
+        SELECT rb.* INTO v_batch
+        FROM crm_runtime.response_batches AS rb
+        WHERE rb.response_batch_id = p_response_batch_id
+          AND rb.business_id = p_business_id
+          AND rb.channel = p_channel
+          AND rb.channel_account_id = p_channel_account_id
+          AND rb.conversation_id = p_conversation_id
+        FOR SHARE;
+        IF FOUND AND v_batch.batch_status = 'completed'
+           AND v_batch.worker_id = p_worker_id
+           AND v_batch.lease_generation = p_lease_generation THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'response_batch_id', p_response_batch_id, 'processed_sequence', v_batch.last_sequence);
+        END IF;
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    IF v_conv.lease_owner IS DISTINCT FROM p_worker_id
        OR v_conv.lease_generation <> p_lease_generation
        OR v_conv.lease_expires_at <= v_now THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
