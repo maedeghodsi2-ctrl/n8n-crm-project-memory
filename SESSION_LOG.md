@@ -4996,3 +4996,30 @@ Next: owner-approved Business_Profile row(s), authenticated source-to-webhook te
 - n8n emitted only the top-level canvas grouping recommendation. No workflow runtime test was run and no test IDs/statuses were changed.
 - **Not done:** provider `setWebhook` was not called, workflow was not published/activated, and no real messages were received/sent. No Sheets, PostgreSQL, CRM, or Qdrant writes/DDL occurred.
 - **Readiness blocker:** production webhook URL host currently appears to be Tailscale-based and has not been proven reachable from Bale. Also, immediate webhook acknowledgement is configured but durable PostgreSQL inbox/idempotency is not yet implemented. Before live activation, confirm public HTTPS reachability, implement durable inbox/duplicate-conflict logic, inspect `getWebhookInfo`, and run owner-only inbound/outbound acceptance.
+
+
+## Bale durable inbox/outbox design checkpoint — 2026-11-09
+
+### Work completed
+- Re-read the current main workflow draft and confirmed 79 nodes, versionId `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished. Verified the existing inbound chain and outbound eligibility/sender connections.
+- Confirmed the generated production webhook hostname is `desktop-60tp8ff.tail10f800.ts.net`. It has not been proven publicly reachable from Bale and is treated as private/unverified.
+- Confirmed the main webhook is configured for immediate `onReceived` acknowledgement. This does not meet the durable commit-before-ack requirement.
+- Read current n8n documentation: reverse-proxy configuration uses `N8N_WEBHOOK_URL` (replacing deprecated `WEBHOOK_URL` starting in n8n 2.35), plus `N8N_PROXY_HOPS` and forwarded headers; production webhook execution requires publication. Do not publish main just to test the endpoint.
+- Retrieved n8n Postgres node definitions and official docs: executeQuery supports prepared/query parameters and transaction batching. Use one atomic database operation per acceptance/claim boundary, not a race-prone check-then-insert series.
+- Created `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md` (design only) and corrected the multi-channel architecture document so it matches the actual main-workflow integration and records its limitations.
+- The current MCP lookup of prior Postgres smoke workflow details returned a permissions/not-found error despite search showing its entry. Do not treat this as evidence the DB is down; prior read-only executions 4664/4665 remain the last verified connectivity evidence.
+
+### Not performed
+- No n8n workflow or Docker Compose change in this checkpoint.
+- No PostgreSQL DDL, role, schema, table, row, grant, or transaction test.
+- No Bale `setWebhook` or `getWebhookInfo`, no inbound test event, no outbound send.
+- No workflow activation/publication, Sheets write, Qdrant write, or test-register status/ID change.
+
+### Next dependency order
+1. Inspect existing public DNS/reverse proxy/tunnel arrangement and verify external reachability.
+2. Verify Bale bot identity and webhook verification semantics.
+3. Approve trusted identity mapping and Customer_State physical write semantics.
+4. Approve isolated synthetic DDL/write boundary and a least-privilege runtime role.
+5. Implement inbox acceptance and outbox state machine; only acknowledge after inbox commit.
+6. Run only currently registered dependent cases and then owner-controlled provider smoke tests.
+
