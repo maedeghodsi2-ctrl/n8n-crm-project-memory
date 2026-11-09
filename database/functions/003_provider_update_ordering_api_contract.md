@@ -20,7 +20,7 @@ Fields:
 - `baseline_update_id numeric(20,0)`: owner-approved last update ID already consumed before the CRM webhook integration epoch.
 - `last_contiguous_update_id numeric(20,0)`: cursor advanced only when every ID after the baseline through this value is durably terminal.
 - `max_seen_update_id numeric(20,0)`: highest update ID durably observed.
-- `cursor_status`: `initializing`, `ready`, `gap_hold`, `review_hold`, `disabled`.
+- `cursor_status`: `ready`, `gap_hold`, `review_hold`, `disabled`. An uninitialized account has no cursor row. `baseline_update_id=-1` explicitly represents a genuinely new stream before update ID 0; otherwise baseline is the last provider update deliberately consumed before cutover.
 - `gap_opened_at`, `last_update_received_at`, `row_version`, timestamps.
 - Account-level active batch/lease tuple: `active_batch_id`, `lease_owner`, `lease_expires_at`, `lease_heartbeat_at`, `lease_generation`.
 
@@ -32,7 +32,7 @@ One durable row for every provider Update ID, including supported, intentionally
 - Keep `provider_update_id_text` exactly as received plus `provider_update_id_numeric numeric(20,0)` for ordered comparisons.
 - `event_type`, `payload_sha256`, minimized `canonical_payload jsonb`.
 - Optional `conversation_id`, `platform_user_id`, `provider_message_id`, `provider_event_at`, and `inbound_message_id`.
-- `handling_status`: `received`, `claimed`, `dispatched`, `ignored`, `review_required`, `conflict`.
+- `handling_status`: `received`, `claimed`, `dispatched`, `ignored`, `review_required`. Changed-payload evidence is stored separately in `provider_update_conflicts`; it does not overwrite the original canonical payload.
 - `active_batch_id`, `received_at`, `handled_at`, `retention_until`.
 
 A same update ID with the same payload hash is an exact replay. A same update ID with a different payload hash is a conflict; preserve the first record and put the account into `review_hold`.
@@ -60,7 +60,25 @@ A retry reuses the same batch ID/range. Updates arriving after the range is froz
 7. `complete_provider_update_batch(scope, batch_id, worker_id, lease_generation)` — advances `last_contiguous_update_id` to the frozen last ID only when every update in the range is dispatched/ignored and the range is contiguous.
 8. `retry_provider_update_batch(scope, batch_id, worker_id, lease_generation, retry_at, error_code)` — bounded retry of the same frozen range; it must not include later arrivals.
 
-The exact PostgreSQL signatures and privilege grants are to be frozen while authoring migration 003. All runtime writes remain inside SECURITY DEFINER functions; n8n must not write cursor/journal tables directly.
+The exact PostgreSQL API is frozen in `database/migrations/003_phase1_provider_update_ordering.sql`. All functions are `SECURITY DEFINER` with fixed `search_path = pg_catalog, crm_control, crm_runtime`; n8n must not write cursor/journal tables directly.
+
+| Function | Exact signature | Execute role |
+|---|---|---|
+| `initialize_provider_update_cursor` | `(text,text,text,numeric,text)` | `crm_migrator` only |
+| `record_provider_update` | `(text,text,text,text,text,text,jsonb,text,text,text,timestamptz)` | `crm_runtime` |
+| `claim_provider_update_batch` | `(text,text,text,text,integer,integer,integer)` | `crm_runtime` |
+| `read_claimed_provider_updates` | `(text,text,text,uuid,text,bigint)` | `crm_runtime` |
+| `heartbeat_provider_update_batch` | `(text,text,text,uuid,text,bigint,integer)` | `crm_runtime` |
+| `finalize_provider_update` | `(text,text,text,uuid,numeric,text,bigint,text,uuid,text)` | `crm_runtime` |
+| `complete_provider_update_batch` | `(text,text,text,uuid,text,bigint)` | `crm_runtime` |
+| `retry_provider_update_batch` | `(text,text,text,uuid,text,bigint,timestamptz,text)` | `crm_runtime` |
+| `resolve_provider_update_hold` | `(text,text,text,text,numeric,numeric,text,text)` | `crm_migrator` only |
+
+`resolve_provider_update_hold` supports an audited `ignore_review_event`, `accept_original_conflict`, or explicit `advance_gap`. It does not auto-skip a missing provider ID. Gap advancement requires an operator reason/reference, no active batch, and no known nonterminal journal rows in the skipped range. `provider_update_operations` preserves the actor, decision, reason, approval reference and range.
+
+The migration creates five tables: `provider_update_cursors`, `provider_update_batches`, `provider_update_journal`, `provider_update_conflicts`, and `provider_update_operations`. The cursor/batch relationship is circular by design and both sides are constrained; rollback first drops the active-batch FK, then reverses the dependency order.
+
+The normalized-file SHA-256 for migration 003 is `d5f485e1edf7edece677bae0ffad0c1223184cc39ce6ba6a01c7ed404046757c`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
 
 ## 4. Transaction and ordering rules
 
@@ -105,4 +123,9 @@ Map the following into the existing frozen register where a direct mapping exist
 - webhook 2xx is emitted only after durable journal commit; DB failure must not return false 2xx;
 - duplicate webhook delivery creates no second CRM inbound turn.
 
-No migration 003 SQL, rollback or tests have yet been created. This file only freezes the intended API/behavior for the next authoring step.
+Migration 003, its rollback and a rollback-only smoke fixture now exist as design drafts:
+- `database/migrations/003_phase1_provider_update_ordering.sql`
+- `database/migrations/003_phase1_provider_update_ordering.rollback.sql`
+- `database/tests/003_phase1_provider_update_ordering_smoke.sql`
+
+Static review found balanced lexical delimiters, five table definitions with five matching drops, nine function definitions with nine matching rollback signatures and nine exact grants (seven runtime, two migrator). All nine functions use SECURITY DEFINER and the fixed search path. These are static checks only: no PostgreSQL 17 parser, migration apply, function invocation, rollback or concurrency test has been run.
