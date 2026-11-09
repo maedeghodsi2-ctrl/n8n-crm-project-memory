@@ -2356,16 +2356,70 @@ DECLARE
     v_batch crm_runtime.response_batches%ROWTYPE;
     v_existing crm_runtime.response_results%ROWTYPE;
     v_result_id uuid;
+    v_active_lease boolean := false;
+    v_completed_replay boolean := false;
 BEGIN
-    IF p_result_status IS NULL OR p_result_status NOT IN ('guard_approved','review_required','rejected','failed')
+    IF coalesce(btrim(p_business_id), '') = ''
+       OR coalesce(btrim(p_channel), '') = ''
+       OR coalesce(btrim(p_channel_account_id), '') = ''
+       OR coalesce(btrim(p_conversation_id), '') = ''
+       OR p_response_batch_id IS NULL
+       OR coalesce(btrim(p_worker_id), '') = ''
+       OR p_lease_generation IS NULL OR p_lease_generation < 1
+       OR p_result_status IS NULL
+       OR p_result_status NOT IN ('guard_approved','review_required','rejected')
        OR p_response_payload IS NULL OR pg_catalog.jsonb_typeof(p_response_payload) <> 'object'
        OR p_guard_decision IS NULL OR pg_catalog.jsonb_typeof(p_guard_decision) <> 'object'
        OR (p_result_status = 'guard_approved' AND coalesce(btrim(p_response_text), '') = '') THEN
-        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid final response result';
+        RAISE EXCEPTION USING ERRCODE = '22023',
+            MESSAGE = 'invalid response result; failed processing must use retry_conversation_batch';
     END IF;
 
-    -- Result replay/conflict is checked before lease validation so a changed immutable
-    -- result is still preserved as conflict evidence after the original batch completes.
+    -- Global lock order: conversation_state → response_batches → response_results.
+    SELECT cs.* INTO v_conv
+    FROM crm_runtime.conversation_state AS cs
+    WHERE cs.business_id = p_business_id
+      AND cs.channel = p_channel
+      AND cs.channel_account_id = p_channel_account_id
+      AND cs.conversation_id = p_conversation_id
+    FOR UPDATE;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    SELECT rb.* INTO v_batch
+    FROM crm_runtime.response_batches AS rb
+    WHERE rb.response_batch_id = p_response_batch_id
+      AND rb.business_id = p_business_id
+      AND rb.channel = p_channel
+      AND rb.channel_account_id = p_channel_account_id
+      AND rb.conversation_id = p_conversation_id
+    FOR UPDATE;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    v_active_lease :=
+        v_conv.active_batch_id = p_response_batch_id
+        AND v_conv.lease_owner = p_worker_id
+        AND v_conv.lease_generation = p_lease_generation
+        AND v_conv.lease_expires_at > pg_catalog.clock_timestamp()
+        AND v_batch.worker_id = p_worker_id
+        AND v_batch.lease_generation = p_lease_generation
+        AND v_batch.batch_status IN ('claimed','processing');
+
+    v_completed_replay :=
+        v_batch.batch_status = 'completed'
+        AND v_batch.worker_id = p_worker_id
+        AND v_batch.lease_generation = p_lease_generation;
+
+    IF NOT v_active_lease AND NOT v_completed_replay THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    -- Only a caller still owning the active lease or the exact completed generation
+    -- may replay/compare an immutable result. This prevents stale workers from writing
+    -- conflict evidence after their lease has been fenced.
     SELECT rr.* INTO v_existing
     FROM crm_runtime.response_results AS rr
     WHERE rr.response_batch_id = p_response_batch_id
@@ -2413,38 +2467,13 @@ BEGIN
         );
     END IF;
 
-    -- Explicit lock order is conversation_state → response_batches.
-    SELECT cs.* INTO v_conv
-    FROM crm_runtime.conversation_state AS cs
-    WHERE cs.business_id = p_business_id
-      AND cs.channel = p_channel
-      AND cs.channel_account_id = p_channel_account_id
-      AND cs.conversation_id = p_conversation_id
-    FOR UPDATE;
-    IF NOT FOUND
-       OR v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id
-       OR v_conv.lease_owner IS DISTINCT FROM p_worker_id
-       OR v_conv.lease_generation IS DISTINCT FROM p_lease_generation
-       OR v_conv.lease_expires_at <= pg_catalog.clock_timestamp() THEN
-        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
-    END IF;
-
-    SELECT rb.* INTO v_batch
-    FROM crm_runtime.response_batches AS rb
-    WHERE rb.response_batch_id = p_response_batch_id
-      AND rb.business_id = p_business_id
-      AND rb.channel = p_channel
-      AND rb.channel_account_id = p_channel_account_id
-      AND rb.conversation_id = p_conversation_id
-    FOR UPDATE;
-    IF NOT FOUND
-       OR v_batch.worker_id IS DISTINCT FROM p_worker_id
-       OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation
-       OR v_batch.batch_status NOT IN ('claimed','processing') THEN
+    -- A completed batch can only replay its existing result; it cannot create a new one.
+    IF NOT v_active_lease THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
     END IF;
 
     IF p_result_status = 'guard_approved' THEN
+        -- Hold current mapping rows through the Guard decision commit.
         PERFORM 1
         FROM crm_runtime.inbound_messages AS im
         JOIN crm_identity.customer_channel_identities AS ci
@@ -2465,6 +2494,8 @@ BEGIN
         ORDER BY ci.identity_id
         FOR SHARE OF ci;
 
+        -- Recheck after locking. A revocation committed before the share lock means
+        -- approval is blocked; a concurrent revocation waits until this transaction ends.
         IF EXISTS (
             SELECT 1
             FROM crm_runtime.inbound_messages AS im
@@ -2473,16 +2504,22 @@ BEGIN
               AND im.channel_account_id = p_channel_account_id
               AND im.conversation_id = p_conversation_id
               AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
-              AND NOT EXISTS (
-                  SELECT 1
-                  FROM crm_identity.customer_channel_identities AS ci
-                  WHERE ci.identity_id = im.identity_id
-                    AND ci.business_id = im.business_id
-                    AND ci.channel = im.channel
-                    AND ci.channel_account_id = im.channel_account_id
-                    AND ci.platform_user_id = im.platform_user_id
-                    AND ci.customer_id = im.customer_id
-                    AND ci.verification_status = 'verified'
+              AND (
+                  im.processing_status NOT IN ('claimed','processing')
+                  OR im.identity_status <> 'verified'
+                  OR im.identity_id IS NULL
+                  OR im.customer_id IS NULL
+                  OR NOT EXISTS (
+                      SELECT 1
+                      FROM crm_identity.customer_channel_identities AS ci
+                      WHERE ci.identity_id = im.identity_id
+                        AND ci.business_id = im.business_id
+                        AND ci.channel = im.channel
+                        AND ci.channel_account_id = im.channel_account_id
+                        AND ci.platform_user_id = im.platform_user_id
+                        AND ci.customer_id = im.customer_id
+                        AND ci.verification_status = 'verified'
+                  )
               )
         ) THEN
             RETURN pg_catalog.jsonb_build_object('outcome', 'identity_not_currently_verified');
