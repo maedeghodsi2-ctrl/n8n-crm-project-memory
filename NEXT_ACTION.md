@@ -3030,3 +3030,11 @@ Next legitimate gate is approval of an isolated disposable PostgreSQL 17 target 
 - `outbound_delivery_receipts` references its canonical `conversation_state` row and the exact five-column outbox key. Direct writes cannot associate a receipt with a different conversation.
 - Final normalized checksums: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`.
 - Continue only with design/static verification until an isolated PostgreSQL 17 target and explicit synthetic-write authorization exist. Do not use live `crm_state`.
+
+
+## New provider-ordering design checkpoint — 2026-11-09
+
+- Read `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md` before designing migration 003.
+- Migration 003 is needed for a generic account-level provider update cursor/journal, contiguous drain and gap hold; every provider update (including intentionally ignored event types) must be durably recorded before cursor advancement. Do not build the cursor by reusing conversation `received_sequence`.
+- Cursor baseline must be owner-approved before webhook cutover; do not blindly anchor on the first webhook event if delivery could be out of order. Do not automatically skip unresolved gaps.
+- Next artifact: migration 003 + rollback + API contract + rollback-only synthetic fixtures; static review only until an isolated PostgreSQL 17 target and explicit synthetic-write authorization exist.
