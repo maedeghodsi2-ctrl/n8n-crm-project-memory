@@ -4,7 +4,7 @@
 - Canonical workflow: `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`.
 - Last verified before the infrastructure restart: 79-node draft, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished. No publication or activation was requested or performed in this checkpoint.
 - Do not call Bale `setWebhook`, do not publish/activate the workflow, and do not send real messages until the durable inbox/outbox and identity gates below are complete.
-- The existing webhook node still acknowledges immediately (`onReceived)); it does not yet commit the inbound event to PostgreSQL before returning success. That is not acceptable for live event acceptance.
+- The existing webhook node still acknowledges immediately (`onReceived`; it does not yet commit the inbound event to PostgreSQL before returning success. That is not acceptable for live event acceptance.
 
 ## Tailscale Funnel
 - Windows Tailscale CLI version: 1.102.2.
@@ -89,7 +89,7 @@ The design-only document `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md`
 
 
 ## Synthetic webhook ingress verification — 2026-11-09
-- User's external POST to the test URL was accepted in n8n test mode. Stored execution **4689** completed SUCCESS, mode `manual`/test trigger, and persisted the expected JSON body: `update_id=990000001`, synthetic group chat `chat.id=-990000001`, text `CONNECTIVITY TEST`. This proves DNS/TLS/Funnel path + webhook-test URL + HTTP POST/body parsing from the user's host. The first malformed curl request got HTTP 422 before a valid JSON request was sent; this did not mutate the workflow.
+- User's Windows-host HTTPS POST to the test URL was accepted in n8n test mode. Stored execution **4689** completed SUCCESS, mode `manual`/test trigger, and persisted the expected JSON body: `update_id=990000001`, synthetic group chat `chat.id=-990000001`, text `CONNECTIVITY TEST`. This proves the configured HTTPS/Funnel route from the user's host, the webhook-test URL, and HTTP POST/body parsing. It does not independently prove reachability from Bale's provider infrastructure. The first malformed curl request got HTTP 422 before a valid JSON request was sent; this did not mutate the workflow.
 - A separate controlled synthetic manual execution **4690** was submitted through n8n MCP using the same synthetic group payload. It completed SUCCESS. Run data contains:
   - `Bale Inbound Webhook`: success, 1 output item
   - `Normalize Bale Ingress`: success, 0 output items
