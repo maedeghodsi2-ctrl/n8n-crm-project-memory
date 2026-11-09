@@ -8,8 +8,8 @@
 |---|---|
 | `001_phase1_canonical_runtime_schema.sql` | Canonical relational schema (17 tables) |
 | `001_phase1_canonical_runtime_schema.rollback.sql` | Reverse dependency-order schema rollback |
-| `002_phase1_atomic_runtime_functions.sql` | Atomic runtime API (13 SECURITY DEFINER functions) |
-| `002_phase1_atomic_runtime_functions.rollback.sql` | Removes only the 13 functions and migration ledger row |
+| `002_phase1_atomic_runtime_functions.sql` | Atomic runtime API (16 SECURITY DEFINER functions) |
+| `002_phase1_atomic_runtime_functions.rollback.sql` | Removes only the 16 functions and migration ledger row |
 
 Detailed contracts:
 - `database/functions/002_phase1_atomic_runtime_api_contract.md`
