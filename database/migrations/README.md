@@ -19,7 +19,7 @@ Detailed contracts:
 ## Canonical data model
 
 - `crm_control.channel_accounts`: trusted business/channel/account registry.
-- `crm_identity.customer_channel_identities`: verified platform participant → canonical Customer_ID map.
+- `crm_identity.customer_channel_identities`: stable `identity_id` binding from verified platform participant → canonical Customer_ID; verification status can later be revoked without breaking historical inbound FKs.
 - `crm_runtime.inbound_messages`: the single durable inbox and sequence-bearing event record.
 - `crm_runtime.conversation_state`: the single conversation sequencing/lease/fencing row.
 - `crm_runtime.inbound_conflicts`: deduplicated inbound payload/identity conflict evidence.
@@ -55,7 +55,7 @@ Important boundaries:
 - One function call is one transaction; n8n never opens a transaction across multiple nodes.
 - The inbound function validates the verified/enabled channel account, applies scoped idempotency, resolves only an exact verified identity mapping, and commits before webhook 2xx. Unmapped identity is isolated; `resolve_inbound_identity` only requeues after the exact mapping becomes verified.
 - Batch claims are strictly contiguous from the next unprocessed sequence. Unresolved/noneligible prior messages block later messages instead of allowing a sequence watermark jump.
-- A stale worker is fenced by active batch ID, worker ID, lease generation and lease expiry. A replacement worker can read the immutable stored Guard result; pending outbound intents can be claimed by queue scope, and abandoned `attempting` rows age to `unknown` without automatic resend. State reads/commits require the same lease tuple.
+- A stale worker is fenced by active batch ID, worker ID, lease generation and lease expiry. A retried frozen range reuses its batch ID; it does not absorb newer messages. A replacement worker can read the immutable stored Guard result; pending outbound intents can be claimed by queue scope, and abandoned `attempting` rows age to `unknown` without automatic resend. State reads/commits require the same lease tuple.
 - State delta evidence is stored once per inbound. State version uses compare-and-swap; conflict replay retains the original extraction evidence.
 - A single Guard result can produce at most one outbound intent. The outbound destination is the trusted conversation/chat endpoint (`recipient_endpoint_id`), not the message sender's `platform_user_id`.
 - `send_status` tracks provider acceptance only. `delivered_at` and `read_at` are separate evidence timestamps and do not imply each other.
@@ -91,3 +91,13 @@ A sentinel value is not a valid release checksum. The migration is not applicabl
 
 
 Debounce values are mandatory per channel account and have no default; the documented 1.5-second quiet window / 4-second max-wait are simulation candidates only. Outbound destination is derived from the conversation endpoint, not the sender user ID. Actual provider ordering still requires channel-specific verification; per-database received_sequence is commit-arrival order, not a universal provider-order guarantee.
+
+
+Second-pass guarantees now in the draft:
+- Identity revocation is possible after historical inbound messages exist; current verification is rechecked on CRM read/commit, Guard approval, outbox creation and sender queue claim.
+- All batch completions require a terminal customer-state event for each inbound; Guard-approved batches additionally require exactly one outbox intent.
+- Retry preserves the exact original batch ID/range; completed/retry transitions are idempotent after lost DB responses.
+- `record_provider_outcome` is explicitly tenant/channel/account scoped.
+- Existing accepted batches can be reclaimed after account disablement, but no new inbound/new batch/new sender attempt can start while disabled.
+
+Before live use, implement and verify provider-order handling plus payload/response/receipt/conflict retention and purge. The current SQL smoke fixture is still NOT EXECUTED.
