@@ -32,11 +32,11 @@ BEGIN
     INSERT INTO crm_control.channel_accounts (
         business_id, channel, channel_account_id, provider_account_id,
         credential_reference, enabled, verification_status, verified_at,
-        debounce_quiet_ms, debounce_max_wait_ms, max_processing_attempts
+        debounce_quiet_ms, debounce_max_wait_ms, max_processing_attempts, max_lease_reclaims
     ) VALUES (
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         'provider-test-account', 'synthetic:no-secret', true, 'verified',
-        pg_catalog.clock_timestamp(), 0, 0, 3
+        pg_catalog.clock_timestamp(), 0, 0, 3, 3
     );
 
     INSERT INTO crm_identity.customer_channel_identities (
