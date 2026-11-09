@@ -936,6 +936,7 @@ DECLARE
     v_retry_at timestamptz;
     v_quiet_ms integer;
     v_max_wait_ms integer;
+    v_result_status text;
     v_now timestamptz := pg_catalog.clock_timestamp();
 BEGIN
     SELECT cs.* INTO v_conv
@@ -968,39 +969,35 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current lease/status/watermark';
     END IF;
 
-    DECLARE
-        v_result_status text;
-    BEGIN
-        SELECT rr.result_status INTO v_result_status
-        FROM crm_runtime.response_results AS rr
-        WHERE rr.response_batch_id = p_response_batch_id;
+    SELECT rr.result_status INTO v_result_status
+    FROM crm_runtime.response_results AS rr
+    WHERE rr.response_batch_id = p_response_batch_id;
 
-        IF NOT FOUND THEN
-            RETURN pg_catalog.jsonb_build_object('outcome', 'response_result_missing');
-        END IF;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'response_result_missing');
+    END IF;
 
-        IF v_result_status = 'guard_approved'
-           AND NOT EXISTS (
-               SELECT 1 FROM crm_runtime.outbound_outbox AS oo
-               WHERE oo.response_result_id = (
-                   SELECT rr.response_result_id
-                   FROM crm_runtime.response_results AS rr
-                   WHERE rr.response_batch_id = p_response_batch_id
-               )
-           ) THEN
-            RETURN pg_catalog.jsonb_build_object('outcome', 'outbound_intent_missing');
-        END IF;
+    IF v_result_status = 'guard_approved'
+       AND NOT EXISTS (
+           SELECT 1
+           FROM crm_runtime.outbound_outbox AS oo
+           JOIN crm_runtime.response_results AS rr
+             ON rr.response_result_id = oo.response_result_id
+           WHERE rr.response_batch_id = p_response_batch_id
+       ) THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'outbound_intent_missing');
+    END IF;
 
-        IF v_result_status <> 'guard_approved'
-           AND EXISTS (
-               SELECT 1 FROM crm_runtime.outbound_outbox AS oo
-               JOIN crm_runtime.response_results AS rr
-                 ON rr.response_result_id = oo.response_result_id
-               WHERE rr.response_batch_id = p_response_batch_id
-           ) THEN
-            RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'non-approved response result cannot have an outbound intent';
-        END IF;
-    END;
+    IF v_result_status <> 'guard_approved'
+       AND EXISTS (
+           SELECT 1
+           FROM crm_runtime.outbound_outbox AS oo
+           JOIN crm_runtime.response_results AS rr
+             ON rr.response_result_id = oo.response_result_id
+           WHERE rr.response_batch_id = p_response_batch_id
+       ) THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'non-approved response result cannot have an outbound intent';
+    END IF;
 
     v_expected_count := v_batch.last_sequence - v_batch.first_sequence + 1;
     UPDATE crm_runtime.inbound_messages AS im
