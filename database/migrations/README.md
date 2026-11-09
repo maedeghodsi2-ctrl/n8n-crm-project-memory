@@ -33,30 +33,36 @@ There is one inbox (not a parallel `inbound_events` table) and one conversation 
 
 ## Atomic API
 
-The 13 defined functions are:
+The 14 defined functions are:
 1. `accept_inbound_message`
-2. `claim_due_conversation_batch`
-3. `read_claimed_batch_messages`
-4. `read_customer_state_for_inbound`
-5. `heartbeat_conversation_lease`
-6. `complete_conversation_batch`
-7. `retry_conversation_batch`
-8. `commit_customer_state_delta`
-9. `commit_response_result`
-10. `create_outbound_intent`
-11. `claim_outbound_intent`
-12. `record_provider_outcome`
-13. `record_delivery_receipt`
+2. `resolve_inbound_identity`
+3. `claim_due_conversation_batch`
+4. `read_claimed_batch_messages`
+5. `read_customer_state_for_inbound`
+6. `heartbeat_conversation_lease`
+7. `complete_conversation_batch`
+8. `retry_conversation_batch`
+9. `commit_customer_state_delta`
+10. `commit_response_result`
+11. `create_outbound_intent`
+12. `claim_outbound_intent`
+13. `record_provider_outcome`
+14. `record_delivery_receipt`
 
 Important boundaries:
 - One function call is one transaction; n8n never opens a transaction across multiple nodes.
-- The inbound function validates the verified/enabled channel account, applies scoped idempotency, resolves only an exact verified identity mapping, and commits before webhook 2xx.
+- The inbound function validates the verified/enabled channel account, applies scoped idempotency, resolves only an exact verified identity mapping, and commits before webhook 2xx. Unmapped identity is isolated; `resolve_inbound_identity` only requeues after the exact mapping becomes verified.
+- Batch claims are strictly contiguous from the next unprocessed sequence. Unresolved/noneligible prior messages block later messages instead of allowing a sequence watermark jump.
 - A stale worker is fenced by active batch ID, worker ID, lease generation and lease expiry. State reads/commits require the same lease tuple.
 - State delta evidence is stored once per inbound. State version uses compare-and-swap; conflict replay retains the original extraction evidence.
 - A single Guard result can produce at most one outbound intent. Recipient identity is derived from the verified inbound messages in the batch, not accepted as a caller-supplied recipient.
 - `send_status` tracks provider acceptance only. `delivered_at` and `read_at` are separate evidence timestamps and do not imply each other.
 - Early delivery/read receipts remain pending and are linked when provider acceptance arrives. Conflicting receipt and intent keys are retained in their own conflict journals.
 - Runtime has EXECUTE-only access to the API; no direct table DML or DDL. The migration requires pre-provisioned non-login `crm_owner`, controlled `crm_migrator`, and separate least-privilege `crm_runtime`.
+
+## Synthetic smoke script
+
+`database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard result, one outbound intent, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
 
 ## Explicitly excluded
 
