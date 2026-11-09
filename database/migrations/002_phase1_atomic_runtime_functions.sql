@@ -2621,7 +2621,7 @@ BEGIN
     -- conversation_state → response_batches → response_results.
     SELECT rr.response_result_id, rr.business_id, rr.channel, rr.channel_account_id,
            rr.conversation_id, rr.result_status, rr.response_text, rr.response_payload,
-           rb.first_sequence, rb.last_sequence
+           rb.first_sequence, rb.last_sequence, rb.batch_status
     INTO v_result
     FROM crm_runtime.response_results AS rr
     JOIN crm_runtime.response_batches AS rb
@@ -2758,6 +2758,13 @@ BEGIN
             'outcome', 'review_required',
             'reason', 'response_result_already_has_an_outbound_intent',
             'outbound_intent_id', v_existing.outbound_intent_id
+        );
+    END IF;
+
+    IF v_result.batch_status NOT IN ('claimed','processing') THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'batch_not_open_for_new_outbound_intent',
+            'batch_status', v_result.batch_status
         );
     END IF;
 
