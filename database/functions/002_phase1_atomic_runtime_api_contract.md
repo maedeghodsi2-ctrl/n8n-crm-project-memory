@@ -98,7 +98,7 @@ Rules:
 - `claim_outbound_intent(business_id, channel, channel_account_id, worker_id)` — atomically claim the next pending intent in that tenant/channel-account queue.
 - `mark_stale_outbound_attempts_unknown(business_id, channel, channel_account_id, attempted_before, limit)` — fail closed when a sender disappears after an attempt has started; this marks unknown and never requeues.
 - `record_provider_outcome(business_id, channel, channel_account_id, outbound_intent_id, outcome, provider_message_id, provider_accepted_at, error_code)`
-- `record_delivery_receipt(scope, provider_event_key, provider_message_id, receipt_type, provider_event_at, receipt_sha256, receipt_payload)`
+- `record_delivery_receipt(scope, conversation_id, provider_event_key, provider_message_id, receipt_type, provider_event_at, receipt_sha256, receipt_payload)`
 
 Rules:
 - Intent creation requires a matching response_result with `result_status='guard_approved'` and exact tenant/channel/account/conversation scope.
@@ -106,7 +106,7 @@ Rules:
 - Claim transitions `pending → attempting` and increments attempt_count **before** HTTP. Do not hold a DB transaction open during provider I/O.
 - Definite provider rejection is `rejected`; clear positive acknowledgement is `accepted`; timeout/connection ambiguity is `unknown`. `unknown` is not auto-claimable.
 - Reconciliation may move `unknown → accepted/rejected` only with provider evidence. Never infer accepted from the n8n HTTP-node execution status alone.
-- A stable scoped provider message ID is unique within the channel account after acceptance.
+- Bale `message_id` is unique only within a chat. Outbound provider message IDs are unique within `business_id + channel + channel_account_id + conversation_id`; two different conversations may reuse the same numeric ID.
 - Delivery/read receipt events are independently idempotent by scoped provider_event_key. Same key with changed receipt hash becomes `review_required`, preserving first receipt.
 - If no accepted outbox row matches provider message ID yet, receipt remains `pending_link`. Provider acceptance later links it and applies delivered_at/read_at separately.
 - A read receipt does not fabricate delivered_at; a delivered receipt does not fabricate read_at.
@@ -131,7 +131,7 @@ All function migrations must:
 - Inbound lock order: channel_account row → scoped idempotency advisory lock → existing inbound row → conversation_state row.
 - Conversation worker lock order: conversation_state row → response_batches row → inbound rows in sequence order.
 - State merge lock order: inbound row → customer_state row → customer_state_events row; do not acquire conversation locks from state functions.
-- Outbound/receipt reconciliation shares an advisory lock keyed by tenant/channel/account/provider_message_id before it locks the outbox/receipt rows. This prevents the provider-response and early-receipt paths from racing each other.
+- Outbound/receipt reconciliation shares an advisory lock keyed by tenant/channel/account/conversation/provider_message_id before it locks the outbox/receipt rows. Receipt event idempotency remains scoped by tenant/channel/account. This prevents the provider-response and early-receipt paths from racing each other.
 - No function performs network calls, LLM calls, Sheets writes, Qdrant writes, or HTTP provider sends.
 
 ## 5. Acceptance mapping (existing register only)
@@ -296,3 +296,14 @@ The webhook adapter is trusted code: it must bind each request to a verified pro
 The final byte-normalized SHA-256 values are populated and independently verified after re-fetching both files. The hash routine was checked against the standard SHA256("test") vector. Structural crosswalk confirms 17 tables/17 reverse-order drops and 16 function definitions/16 rollback signatures/16 explicit runtime grants. Lexical delimiter checks show balanced quote/comment/dollar blocks and parentheses.
 
 This does **not** establish PostgreSQL 17 parser acceptance. No PostgreSQL server/parser is available in this environment; migrations and rollback scripts remain unexecuted. No live database, workflow, Sheet, Qdrant or provider state was changed.
+
+
+## Bale provider-contract reconciliation — 2026-11-09
+
+- The official Bale Bot API documents `Update.update_id` as unique and increasing, and explicitly calls out duplicate suppression and recovery from out-of-order updates. Preserve this as a provider cursor/order key; do not confuse it with the database commit-arrival `received_sequence`.
+- The official Bale API documents `Message.message_id` as unique within the chat. Accordingly, outbox message-ID uniqueness, locks and receipt-to-outbox matching include `conversation_id`. The provider event/update key remains unique within the channel account.
+- The current published `setWebhook` method documents a URL parameter but no `secret_token` or Telegram-compatible secret header. Do not assume Telegram webhook authentication semantics. Treat an opaque webhook path as endpoint obscurity only, not cryptographic authentication.
+- Published Update types do not establish Bale delivery/read receipts. Do not enable receipt processing for Bale without an authoritative provider contract/example.
+- Provider ordering/gap handling, retry semantics, bot identity, and the exact webhook authentication mechanism remain channel-adapter gates. Unsupported update types must still advance/participate in the account-level update cursor; dropping them before durable ingress can create apparent sequence gaps.
+
+Official reference: https://docs.bale.ai/ (Bot API overview, Update, Message, setWebhook, getMe and sendMessage sections).
