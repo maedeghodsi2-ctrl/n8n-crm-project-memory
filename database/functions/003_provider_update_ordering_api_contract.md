@@ -78,7 +78,7 @@ The exact PostgreSQL API is frozen in `database/migrations/003_phase1_provider_u
 
 The migration creates five tables: `provider_update_cursors`, `provider_update_batches`, `provider_update_journal`, `provider_update_conflicts`, and `provider_update_operations`. The cursor/batch relationship is circular by design and both sides are constrained; rollback first drops the active-batch FK, then reverses the dependency order.
 
-The normalized-file SHA-256 for migration 003 is `d5f485e1edf7edece677bae0ffad0c1223184cc39ce6ba6a01c7ed404046757c`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
+The normalized-file SHA-256 for migration 003 is `e7879be11192fd1e21c5d112b3d8d0c67027c78e43fe7be8eb1098a939b9440e`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
 
 ## 4. Transaction and ordering rules
 
@@ -129,3 +129,20 @@ Migration 003, its rollback and a rollback-only smoke fixture now exist as desig
 - `database/tests/003_phase1_provider_update_ordering_smoke.sql`
 
 Static review found balanced lexical delimiters, five table definitions with five matching drops, nine function definitions with nine matching rollback signatures and nine exact grants (seven runtime, two migrator). All nine functions use SECURITY DEFINER and the fixed search path. These are static checks only: no PostgreSQL 17 parser, migration apply, function invocation, rollback or concurrency test has been run.
+
+
+## Third-pass implementation reconciliation — 2026-11-09
+
+The executable draft in migration 003 has now received a third static review. The following protections were added to the SQL, rollback-compatible API signatures remain unchanged, and the smoke fixture was extended:
+
+- A changed-payload replay fences an active provider batch even when the original update was already marked `dispatched` or `ignored`. The account enters `review_hold`, the old worker lease is cleared, and the lease generation advances.
+- Finalizing an update as `review_required` now fences that worker immediately and preserves the same frozen batch for audited resolution/reclaim.
+- Read, heartbeat, finalize and complete operations require the provider cursor to remain `ready`; a held account cannot continue through an already claimed worker.
+- A provider update can be finalized as `dispatched` only for a fully routed `private_text_message`, and its CRM inbox row must match the exact account, provider update ID, conversation, platform user, provider message ID and provider event timestamp.
+- An operator decision about one update no longer releases an active dead-lettered/inconsistent batch. It returns `resolved_batch_still_held`; a separate audited dead-letter release process remains necessary.
+
+Current migration 003 normalized-file SHA-256 (the ledger value is excluded by replacing it with 64 zeroes before hashing):
+
+`e7879be11192fd1e21c5d112b3d8d0c67027c78e43fe7be8eb1098a939b9440e`.
+
+Current static counts: five table definitions/five reverse-order drops; nine functions/nine rollback signatures/nine exact grants (seven `crm_runtime`, two `crm_migrator`); nine SECURITY DEFINER functions with the fixed search path. The updated smoke fixture is rollback-only and has **not** been executed. PostgreSQL 17 parser/application, rollback and concurrency behavior remain unverified.
