@@ -1593,8 +1593,8 @@ DECLARE
     v_result record;
     v_existing crm_runtime.outbound_outbox%ROWTYPE;
     v_new_id uuid;
-    v_recipient_count bigint;
-    v_recipient_platform_id text;
+    v_message_count bigint;
+    v_recipient_endpoint_id text;
     v_all_verified boolean;
     v_message_payload jsonb;
 BEGIN
@@ -1627,26 +1627,28 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'not_guard_approved');
     END IF;
 
-    SELECT count(DISTINCT im.platform_user_id),
-           min(im.platform_user_id),
+    SELECT count(*),
            bool_and(im.identity_status = 'verified' AND im.customer_id IS NOT NULL)
-    INTO v_recipient_count, v_recipient_platform_id, v_all_verified
+    INTO v_message_count, v_all_verified
     FROM crm_runtime.inbound_messages AS im
     WHERE im.business_id = v_result.business_id
       AND im.channel = v_result.channel
       AND im.channel_account_id = v_result.channel_account_id
       AND im.conversation_id = v_result.conversation_id
       AND im.received_sequence BETWEEN v_result.first_sequence AND v_result.last_sequence
-      AND im.processing_status IN ('claimed','processing','completed');
+      AND im.processing_status = 'completed';
 
-    IF coalesce(v_recipient_count, 0) = 0
-       OR v_recipient_count <> 1
+    IF coalesce(v_message_count, 0) <> (v_result.last_sequence - v_result.first_sequence + 1)
        OR coalesce(v_all_verified, false) = false THEN
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'review_required',
-            'reason', 'batch_recipient_identity_not_single_and_verified'
+            'reason', 'batch_messages_missing_or_identity_not_verified'
         );
     END IF;
+
+    -- conversation_id is the trusted channel destination key (chat/thread endpoint).
+    -- platform_user_id identifies the sender/person and is deliberately not used as a send target.
+    v_recipient_endpoint_id := v_result.conversation_id;
 
     v_message_payload := CASE
         WHEN v_result.response_payload = '{}'::jsonb
@@ -1661,7 +1663,7 @@ BEGIN
     FOR UPDATE;
     IF FOUND THEN
         IF v_existing.send_idempotency_key = p_send_idempotency_key
-           AND v_existing.recipient_platform_id = v_recipient_platform_id
+           AND v_existing.recipient_endpoint_id = v_recipient_endpoint_id
            AND v_existing.message_payload = v_message_payload THEN
             RETURN pg_catalog.jsonb_build_object(
                 'outcome', 'duplicate_noop',
@@ -1672,17 +1674,17 @@ BEGIN
         INSERT INTO crm_runtime.outbound_intent_conflicts AS current_conflict (
             outbound_intent_conflict_id, outbound_intent_id,
             conflicting_response_result_id, conflicting_send_idempotency_key,
-            conflicting_conversation_id, conflicting_recipient_platform_id,
+            conflicting_conversation_id, conflicting_recipient_endpoint_id,
             conflicting_message_payload
         )
         VALUES (
             pg_catalog.gen_random_uuid(), v_existing.outbound_intent_id,
             p_response_result_id, p_send_idempotency_key,
-            v_result.conversation_id, v_recipient_platform_id, v_message_payload
+            v_result.conversation_id, v_recipient_endpoint_id, v_message_payload
         )
         ON CONFLICT (
             outbound_intent_id, conflicting_response_result_id, conflicting_send_idempotency_key,
-            conflicting_conversation_id, conflicting_recipient_platform_id, conflicting_message_payload
+            conflicting_conversation_id, conflicting_recipient_endpoint_id, conflicting_message_payload
         )
         DO UPDATE SET
             last_seen_at = pg_catalog.clock_timestamp(),
@@ -1705,17 +1707,17 @@ BEGIN
         INSERT INTO crm_runtime.outbound_intent_conflicts AS current_conflict (
             outbound_intent_conflict_id, outbound_intent_id,
             conflicting_response_result_id, conflicting_send_idempotency_key,
-            conflicting_conversation_id, conflicting_recipient_platform_id,
+            conflicting_conversation_id, conflicting_recipient_endpoint_id,
             conflicting_message_payload
         )
         VALUES (
             pg_catalog.gen_random_uuid(), v_existing.outbound_intent_id,
             p_response_result_id, p_send_idempotency_key,
-            v_result.conversation_id, v_recipient_platform_id, v_message_payload
+            v_result.conversation_id, v_recipient_endpoint_id, v_message_payload
         )
         ON CONFLICT (
             outbound_intent_id, conflicting_response_result_id, conflicting_send_idempotency_key,
-            conflicting_conversation_id, conflicting_recipient_platform_id, conflicting_message_payload
+            conflicting_conversation_id, conflicting_recipient_endpoint_id, conflicting_message_payload
         )
         DO UPDATE SET
             last_seen_at = pg_catalog.clock_timestamp(),
@@ -1731,12 +1733,12 @@ BEGIN
     INSERT INTO crm_runtime.outbound_outbox (
         outbound_intent_id, business_id, channel, channel_account_id,
         conversation_id, response_result_id, send_idempotency_key,
-        recipient_platform_id, message_payload
+        recipient_endpoint_id, message_payload
     )
     VALUES (
         v_new_id, v_result.business_id, v_result.channel, v_result.channel_account_id,
         v_result.conversation_id, p_response_result_id, p_send_idempotency_key,
-        v_recipient_platform_id, v_message_payload
+        v_recipient_endpoint_id, v_message_payload
     );
 
     RETURN pg_catalog.jsonb_build_object('outcome', 'created', 'outbound_intent_id', v_new_id);
