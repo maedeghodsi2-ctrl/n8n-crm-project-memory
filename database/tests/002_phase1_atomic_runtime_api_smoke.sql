@@ -271,6 +271,50 @@ BEGIN
         RAISE EXCEPTION 'Expected both synthetic read/delivery receipts applied, got %', v_receipts;
     END IF;
 
+    -- Unmapped identity cannot enter customer-state processing or advance the conversation.
+    v_outcome := crm_runtime.accept_inbound_message(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'idempotency-identity-review', 'event-identity-review', 'update-identity-review',
+        'provider-msg-in-review', NULL, pg_catalog.clock_timestamp(),
+        'conversation-identity-review', 'platform-user-later-verified',
+        repeat('e', 64), '{"text":"پیام با هویت حل‌نشده"}'::jsonb, NULL
+    );
+    IF v_outcome->>'outcome' <> 'identity_review' THEN
+        RAISE EXCEPTION 'Unmapped participant must enter identity_review, got %', v_outcome;
+    END IF;
+    v_inbound_id := (v_outcome->>'inbound_message_id')::uuid;
+
+    v_outcome := crm_runtime.claim_due_conversation_batch(v_worker, 60, 10);
+    IF v_outcome->>'outcome' <> 'no_due_work' THEN
+        RAISE EXCEPTION 'Unmapped identity must not be claimable, got %', v_outcome;
+    END IF;
+
+    -- Only an independently verified identity map can resolve the review row.
+    INSERT INTO crm_identity.customer_channel_identities (
+        business_id, channel, channel_account_id, platform_user_id, customer_id,
+        verification_status, verified_at, source_reference
+    ) VALUES (
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'platform-user-later-verified', 'customer-verified-later',
+        'verified', pg_catalog.clock_timestamp(), 'synthetic-late-verification'
+    );
+
+    v_outcome := crm_runtime.resolve_inbound_identity(v_inbound_id);
+    IF v_outcome->>'outcome' <> 'resolved' THEN
+        RAISE EXCEPTION 'Exact verified mapping should resolve identity review, got %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.resolve_inbound_identity(v_inbound_id);
+    IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
+        RAISE EXCEPTION 'Repeated identity resolution must be idempotent, got %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.claim_due_conversation_batch(v_worker, 60, 10);
+    IF v_outcome->>'outcome' <> 'claimed'
+       OR v_outcome->>'conversation_id' <> 'conversation-identity-review' THEN
+        RAISE EXCEPTION 'Resolved first sequence should become claimable, got %', v_outcome;
+    END IF;
+
     RAISE NOTICE 'PASS: synthetic atomic API smoke assertions completed; transaction will be rolled back';
 END;
 $smoke$;
