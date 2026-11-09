@@ -426,13 +426,16 @@ BEGIN
     WHERE (cs.active_batch_id IS NOT NULL OR cs.pending_count > 0)
       AND (cs.lease_expires_at IS NULL OR cs.lease_expires_at <= v_now)
       AND (cs.active_batch_id IS NOT NULL OR cs.next_attempt_at IS NULL OR cs.next_attempt_at <= v_now)
-      AND EXISTS (
-          SELECT 1 FROM crm_control.channel_accounts AS ca
-          WHERE ca.business_id = cs.business_id
-            AND ca.channel = cs.channel
-            AND ca.channel_account_id = cs.channel_account_id
-            AND ca.enabled = true
-            AND ca.verification_status = 'verified'
+      AND (
+          cs.active_batch_id IS NOT NULL
+          OR EXISTS (
+              SELECT 1 FROM crm_control.channel_accounts AS ca
+              WHERE ca.business_id = cs.business_id
+                AND ca.channel = cs.channel
+                AND ca.channel_account_id = cs.channel_account_id
+                AND ca.enabled = true
+                AND ca.verification_status = 'verified'
+          )
       )
       AND (
           cs.active_batch_id IS NOT NULL
@@ -2088,6 +2091,36 @@ BEGIN
     PERFORM pg_catalog.pg_advisory_xact_lock(
         pg_catalog.hashtextextended('send:' || p_send_idempotency_key, 4)
     );
+
+    -- Read the immutable scope first, then acquire row locks in coordinator order:
+    -- conversation_state → response_batches → response_results.
+    SELECT rr.response_result_id, rr.business_id, rr.channel, rr.channel_account_id,
+           rr.conversation_id, rr.result_status, rr.response_text, rr.response_payload,
+           rb.first_sequence, rb.last_sequence
+    INTO v_result
+    FROM crm_runtime.response_results AS rr
+    JOIN crm_runtime.response_batches AS rb
+      ON rb.response_batch_id = rr.response_batch_id
+     AND rb.business_id = rr.business_id
+     AND rb.channel = rr.channel
+     AND rb.channel_account_id = rr.channel_account_id
+     AND rb.conversation_id = rr.conversation_id
+    WHERE rr.response_result_id = p_response_result_id;
+
+    IF NOT FOUND OR v_result.result_status <> 'guard_approved' THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'not_guard_approved');
+    END IF;
+
+    PERFORM 1
+    FROM crm_runtime.conversation_state AS cs
+    WHERE cs.business_id = v_result.business_id
+      AND cs.channel = v_result.channel
+      AND cs.channel_account_id = v_result.channel_account_id
+      AND cs.conversation_id = v_result.conversation_id
+    FOR SHARE;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'conversation_not_found');
+    END IF;
 
     SELECT rr.response_result_id, rr.business_id, rr.channel, rr.channel_account_id,
            rr.conversation_id, rr.result_status, rr.response_text, rr.response_payload,
