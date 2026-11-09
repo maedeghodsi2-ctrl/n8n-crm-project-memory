@@ -468,3 +468,14 @@ Do not apply any candidate to main Knowledge Builder until expected behavior is 
 - Before any live configuration: confirm a provider-reachable public HTTPS webhook base URL; implement durable PostgreSQL inbox/idempotency handling; verify Bale webhook registration state; then run only owner-controlled test messages.
 - Never call `setWebhook`, publish, or activate merely to test the draft. Bale's polling and webhook modes are alternative receivers for the same bot; do not have both running.
 - No test register statuses changed: this task was structural workflow wiring, not a test execution. No inbound production message, outbound send, Sheets/CRM write, PostgreSQL DDL/data change, or Qdrant write occurred.
+
+
+## Current handoff — Bale inbox/outbox design prepared; not live (2026-11-09)
+
+- Main workflow ID `5JoiNHqrA5YFLnYS`, draft version `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, inactive/unpublished.
+- Existing Bale bot token reused as requested; its value is not recorded in GitHub/chat, but is still a literal in the saved HTTP Request URL parameter. Move it to an approved secret-backed approach before broader release.
+- Ingress is private-text only. Provisional `channel_account_id=bale-primary` is not verified against actual provider bot identity. Resolve canonical Customer_ID using an approved identity map before loading customer state.
+- Durable Postgres inbox/outbox design is in `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md`; this is a proposal only. No DDL/roles/tables/rows/transactions were created. Existing `crm_app` remains bootstrap/superuser and must not be used for normal workflows.
+- Production URL host is Tailscale-style; public reachability has not been proven. The webhook node still responds immediately before durable acceptance. Do not register the webhook or activate/publish main.
+- Next work: inspect the existing Docker reverse-proxy/tunnel setup → verify bot identity and Bale webhook auth contract → settle identity + Customer_State write semantics → obtain isolated synthetic-write approval → implement inbox/outbox with commit-before-ack → run only the dependent registered tests.
+- No test register change, no real provider send/receive, no Sheet/Qdrant/DB writes in this checkpoint.
