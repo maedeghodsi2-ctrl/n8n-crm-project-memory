@@ -606,6 +606,18 @@ BEGIN
                 + CASE WHEN v_batch.batch_status = 'claimed' THEN 1 ELSE 0 END
         WHERE provider_update_batch_id = v_batch.provider_update_batch_id;
 
+        -- Reclaiming an operator-resolved frozen range must re-claim every
+        -- nonterminal journal row. In particular, accept_original_conflict resets
+        -- review_required to received; finalize_provider_update only accepts claimed.
+        UPDATE crm_runtime.provider_update_journal
+        SET handling_status = 'claimed',
+            last_error_code = NULL
+        WHERE active_batch_id = v_batch.provider_update_batch_id
+          AND business_id = p_business_id
+          AND channel = p_channel
+          AND channel_account_id = p_channel_account_id
+          AND handling_status IN ('received','claimed');
+
         UPDATE crm_runtime.provider_update_cursors
         SET cursor_status = 'ready',
             lease_owner = p_worker_id,
