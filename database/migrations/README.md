@@ -191,10 +191,19 @@ The account-level provider update journal/cursor is now present as a design-draf
 - `../tests/003_phase1_provider_update_ordering_smoke.sql`
 - API contract: `../functions/003_provider_update_ordering_api_contract.md`
 
-Normalized SHA-256 for migration 003: `e7879be11192fd1e21c5d112b3d8d0c67027c78e43fe7be8eb1098a939b9440e` (replace the ledger digest with 64 zeroes before hashing the complete UTF-8 file).
+Normalized SHA-256 for migration 003: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7` (replace the ledger digest with 64 zeroes before hashing the complete UTF-8 file).
 
 Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 38+ exception assertions after the latest fencing additions; no SQL was run.
 
 Third-pass protections: account-level provider cursor remains distinct from per-chat CRM sequence; duplicate-payload conflict fences an in-flight worker even after the original event is terminal; `review_required` immediately fences the worker; read/heartbeat/finalize/complete reject a held cursor; dispatch validates the full provider-to-inbox identity tuple; single-event adjudication does not release a dead-lettered active batch.
 
 **Still design/static only.** No PostgreSQL 17 parser, apply, rollback, runtime-function, HTTP acknowledgement, or concurrency test has been performed. Do not apply to live `crm_state`. A separately approved disposable PostgreSQL 17 target and write scope are still required.
+
+
+## Final reclaim-state correction — 2026-11-09
+
+A further edge-case review found that `accept_original_conflict` intentionally resets a nonterminal journal item from `review_required` to `received`, but the existing-batch reclaim path did not restore that item to `claimed`. Migration 003 now reclaims every nonterminal journal row (`received` or prior `claimed`) inside the exact frozen batch before returning the new worker lease. Terminal `dispatched`/`ignored` rows remain terminal and are not reprocessed. This preserves the same batch ID/range and makes the next finalize valid only for the new fencing generation.
+
+The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
+
+Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
