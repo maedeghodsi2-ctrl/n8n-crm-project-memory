@@ -31,7 +31,7 @@ Files:
 2. Decide whether provider account credentials are referenced by an opaque secret-manager reference or a separately provisioned n8n credential ID. Never store tokens in this table.
 3. Validate retention/partitioning, payload minimization, PII deletion, and index choices against actual volume.
 4. Define exact status transitions and atomic function signatures/locking order.
-5. Calculate and insert the exact migration-file SHA-256 instead of the placeholder.
+5. Compute the migration checksum using the documented normalized-file procedure: hash the complete file with the 64-zero sentinel unchanged, then replace only that sentinel with the resulting digest. Recompute if any other byte changes.
 6. Run parser/DDL validation and rollback rehearsal on a disposable PostgreSQL 17 database, then test duplicate, conflict, concurrency, lease fencing, state-version race, and ambiguous provider outcomes.
 7. Use a dedicated non-superuser migration identity and a separate least-privilege runtime identity. Do not use bootstrap `crm_app` in workflows.
 
