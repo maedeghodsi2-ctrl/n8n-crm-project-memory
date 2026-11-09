@@ -1575,6 +1575,15 @@ BEGIN
         SET batch_status = 'dead_letter'
         WHERE rb.response_batch_id = p_response_batch_id;
 
+        UPDATE crm_runtime.outbound_outbox AS oo
+        SET send_status = 'cancelled',
+            last_error_code = 'parent_batch_dead_lettered_before_send',
+            updated_at = pg_catalog.clock_timestamp()
+        FROM crm_runtime.response_results AS rr
+        WHERE rr.response_batch_id = p_response_batch_id
+          AND oo.response_result_id = rr.response_result_id
+          AND oo.send_status = 'pending';
+
         INSERT INTO crm_runtime.coordinator_events (
             coordinator_event_id, business_id, channel, channel_account_id,
             conversation_id, response_batch_id, event_type, event_metadata
