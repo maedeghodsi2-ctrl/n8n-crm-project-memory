@@ -194,3 +194,39 @@ Next technical sequence:
 5. Only then request separate permission for one outbound test to the owner's number.
 
 Do not activate production polling, connect this invitation flow to the post-purchase parent, publish workflows, or send SMS without a separate explicit authorization.
+
+
+## 7. Persistent inbox idempotency proof (synthetic only)
+
+Created a dedicated test ledger:
+- Table: `Phase4_Inbound_Receive_Idempotency_Ledger_Test`
+- ID: `cKfFM7KqpZzwcgiH`
+
+Created a separate concurrent-attempt trace table:
+- Table: `Phase4_Inbound_Idempotency_Concurrent_Attempt_Test`
+- ID: `H5y0BMSuQEcskrpY`
+
+Test workflow:
+- Name: `Phase 4 — Inbound Receive Idempotency Sequential Acceptance`
+- ID: `eJaeCRBNxfpC6BHP`
+- Nodes: 5
+- Active: `false`
+- Manual execution data retention: disabled.
+
+Implementation under test:
+1. Generate a fixed synthetic receive event.
+2. Query the persistent Data Table with `rowNotExists` using the event key.
+3. Insert the event only if no prior row matches.
+4. Independently record the n8n execution ID in the concurrent-attempt trace table. These tables contain synthetic fixture values only.
+
+Observed results:
+- Initial empty ledger: 0 rows.
+- First execution with synthetic ID `SYNTH-RX-RECEIVE-ID-0001`: 1 ledger row.
+- Second separate execution with the same event ID: ledger remained at 1 row.
+- Two closely launched executions (IDs 4701 and 4702) with the same fresh synthetic event ID `SYNTH-RX-RECEIVE-ID-0003`: the attempt table recorded both execution IDs, while the ledger had exactly 1 matching event row.
+
+**Result:** sequential cross-execution replay prevention passed; the two close launches also produced one ledger record in this observed test.
+
+**Not proven:** the Data Table `rowNotExists` + `insert` pair is not documented here as a database-atomic uniqueness constraint. The two launch timestamps were separated by about 3.7 seconds. This test is not a formal guarantee against a true simultaneous race, multiple n8n workers, or multiple independent pollers. A database-enforced unique key/atomic claim or a verified single-consumer execution guarantee is still required before production activation.
+
+The test ledger retains three clearly marked synthetic rows (IDs 0001, 0002 and 0003) and the concurrent-attempt table retains the two synthetic invocation markers. They are not operational inbox records and contain no real recipient data.
