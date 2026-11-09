@@ -10,11 +10,16 @@
 | `001_phase1_canonical_runtime_schema.rollback.sql` | Reverse dependency-order schema rollback |
 | `002_phase1_atomic_runtime_functions.sql` | Atomic runtime API (16 SECURITY DEFINER functions) |
 | `002_phase1_atomic_runtime_functions.rollback.sql` | Removes only the 16 functions and migration ledger row |
+| `003_phase1_provider_update_ordering.sql` | Account-level provider update journal, numeric cursor, leases and conflict/operator APIs (design draft) |
+| `003_phase1_provider_update_ordering.rollback.sql` | Reverse-order rollback for migration 003 |
+| `../tests/003_phase1_provider_update_ordering_smoke.sql` | Rollback-only provider-ordering fixture; not executed |
 
 Detailed contracts:
 - `database/functions/002_phase1_atomic_runtime_api_contract.md`
 - `PHASE1_POSTGRES_CANONICAL_RUNTIME_SCHEMA_RECONCILIATION_2026-11-09.md`
 - `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`
+- `database/functions/003_provider_update_ordering_api_contract.md`
+- `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md`
 
 ## Canonical data model
 
@@ -28,6 +33,7 @@ Detailed contracts:
 - `crm_runtime.outbound_outbox`, `outbound_intent_conflicts`: one send intent per Guard result plus changed-key diagnostics.
 - `crm_runtime.outbound_delivery_receipts`, `outbound_receipt_conflicts`: separate provider delivery/read receipt inbox and conflict evidence.
 - `crm_runtime.coordinator_events`: safe operational transition evidence.
+- Migration 003 adds `provider_update_cursors`, `provider_update_batches`, `provider_update_journal`, `provider_update_conflicts`, and `provider_update_operations`. This account-level transport journal is distinct from the CRM's per-conversation sequence.
 
 There is one inbox (not a parallel `inbound_events` table) and one conversation lease row (not a second `conversation_leases` table).
 
@@ -54,6 +60,7 @@ The 16 defined functions are:
 Important boundaries:
 - One function call is one transaction; n8n never opens a transaction across multiple nodes.
 - The inbound function validates the verified/enabled channel account, applies scoped idempotency, resolves only an exact verified identity mapping, and commits before webhook 2xx. Unmapped identity is isolated; `resolve_inbound_identity` only requeues after the exact mapping becomes verified.
+- Migration 003 provides a separate provider-account cursor/journal. Its numeric Update ID cursor holds later IDs behind gaps, preserves account-level order across chats, and records known ignored/unknown event classes before acknowledgement.
 - Batch claims are strictly contiguous from the next unprocessed sequence. Unresolved/noneligible prior messages block later messages instead of allowing a sequence watermark jump.
 - A stale worker is fenced by active batch ID, worker ID, lease generation and lease expiry. A retried frozen range reuses its batch ID; it does not absorb newer messages. A replacement worker can read the immutable stored Guard result; pending outbound intents can be claimed by queue scope, and abandoned `attempting` rows age to `unknown` without automatic resend. State reads/commits require the same lease tuple.
 - State delta evidence is stored once per inbound. State version uses compare-and-swap; conflict replay retains the original extraction evidence.
@@ -62,9 +69,11 @@ Important boundaries:
 - Early delivery/read receipts remain pending and are linked when provider acceptance arrives. Conflicting receipt and intent keys are retained in their own conflict journals.
 - Runtime has EXECUTE-only access to the API; no direct table DML or DDL. The migration requires pre-provisioned non-login `crm_owner`, controlled `crm_migrator`, and separate least-privilege `crm_runtime`.
 
-## Synthetic smoke script
+## Synthetic smoke scripts
 
 `database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard-result recovery, one outbound intent, pending-queue claim, abandoned-attempt-to-unknown recovery, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
+
+`database/tests/003_phase1_provider_update_ordering_smoke.sql` is a separate rollback-only fixture with 43 assertions for baseline, out-of-order gaps, duplicates, changed-payload conflicts, hold/reclaim fencing and exact CRM dispatch linkage. It is **not executed**.
 
 ## Explicitly excluded
 
@@ -76,21 +85,21 @@ Important boundaries:
 
 ## Mandatory review and validation gates
 
-1. The normalized-file SHA-256 values are now populated and verified: migration 001 = `650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee`; migration 002 = `c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328`. Recompute them after any future byte change.
+1. The normalized-file SHA-256 values were re-fetched and verified against the standard SHA256("test") vector: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`; 003 = `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Recompute after any byte-level edit.
 2. Verify roles exist and `crm_migrator` may `SET ROLE crm_owner`; confirm `crm_runtime` has no table, schema-owner, role-management or DDL privileges.
-3. Run migrations 001 and 002 on a disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
-4. Run both rollbacks in reverse order against the same disposable database and verify all introduced objects and migration ledger rows are gone.
+3. Run migrations 001→002→003 on a separately approved disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
+4. Run rollbacks 003→002→001 against the same disposable database and verify all introduced objects and migration ledger rows are gone.
 5. Exercise registered D01/D06/D07, E06, F02 and G01–G03 only when their prerequisites are met; do not add IDs or rerun green candidate suites.
 6. Review retention and deletion for canonical inbound payload, response payload, message payload, receipt payload and conflict evidence.
 7. Verify Bale bot/account identity and actual provider webhook/auth/acceptance/receipt semantics before live registration.
-8. Keep `bale_crm 2` inactive/unpublished and the current immediate-ack webhook unregistered until the durable commit-before-ack path passes its registered integration gates.
+8. Keep `bale_crm 2` inactive/unpublished and the current `onReceived` immediate-ack webhook unregistered until migration 003, the durable journal commit-before-ack receiver, and the ordered worker pass their registered integration gates.
 
 ## Checksum and rollback policy
 
 The checksum sentinels have been replaced with the two verified normalized SHA-256 values listed above. A checksum match proves file integrity only; it does not prove PostgreSQL parser acceptance or runtime correctness. Do not use `DROP SCHEMA ... CASCADE`. Stop all callers, retain any required synthetic evidence, validate the target identity, and only then use the matching rollback.
 
 
-Debounce values are mandatory per channel account and have no default; the documented 1.5-second quiet window / 4-second max-wait are simulation candidates only. Outbound destination is derived from the conversation endpoint, not the sender user ID. Actual provider ordering still requires channel-specific verification; per-database received_sequence is commit-arrival order, not a universal provider-order guarantee.
+Debounce values are mandatory per channel account and have no default; the documented 1.5-second quiet window / 4-second max-wait are simulation candidates only. Outbound destination is derived from the conversation endpoint, not the sender user ID. Bale's account-level Update ID ordering is represented by migration 003; it is still a design draft pending PostgreSQL execution and provider cutover proof. The CRM `received_sequence` remains per-conversation database commit-arrival order, not the provider's global sequence.
 
 
 Second-pass guarantees now in the draft:
@@ -100,7 +109,7 @@ Second-pass guarantees now in the draft:
 - `record_provider_outcome` is explicitly tenant/channel/account scoped.
 - Existing accepted batches can be reclaimed after account disablement, but no new inbound/new batch/new sender attempt can start while disabled.
 
-Before live use, implement and verify provider-order handling plus payload/response/receipt/conflict retention and purge. The current SQL smoke fixture is still NOT EXECUTED.
+Provider-order handling is now drafted in migration 003, but remains unexecuted. Before live use, execute/validate it and implement payload/response/receipt/conflict retention and purge. Both SQL smoke fixtures are still NOT EXECUTED.
 
 
 Identity history is append-preserving: reassigning a platform user means revoking the old mapping and inserting a new mapping with a new identity_id. Historical inbound messages are not silently moved to the new Customer_ID. There is not yet an operator-authorized historical-inbound rebind/requeue API; do not use direct table updates as a workaround. Treat this as a release blocker where reassignment or revocation occurs before CRM state commit.
@@ -176,10 +185,10 @@ Still not validated: PostgreSQL 17 parsing, applying DDL, invoking functions, co
 The receipt table also has a composite foreign key to the canonical conversation and to the exact outbox intent **including conversation_id**. This prevents a pending or applied receipt from being attached to an outbound intent in a different chat, independently of the API's scoped lookup logic.
 
 
-A proposed account-level provider transport journal/cursor and gap policy is documented in `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md`. It is a future migration-003 design, not an object present in the current 001/002 SQL package.
+The account-level provider transport journal/cursor and gap policy are now defined in migration 003 as design-draft objects; they are not installed in any database.
 
 
-Future provider event ordering API contract (design only): `database/functions/003_provider_update_ordering_api_contract.md`. Do not treat this as an available runtime function until migration 003 and its tests are implemented and validated.
+Provider event ordering API contract: `database/functions/003_provider_update_ordering_api_contract.md`. These functions remain unavailable at runtime until migration 003 is applied and validated on an approved disposable PostgreSQL 17 target.
 
 
 ## Migration 003 — provider update ordering (third-pass review, 2026-11-09)
