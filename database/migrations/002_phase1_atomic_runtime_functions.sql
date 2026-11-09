@@ -479,7 +479,8 @@ BEGIN
     FROM crm_control.channel_accounts AS ca
     WHERE ca.business_id = v_conv.business_id
       AND ca.channel = v_conv.channel
-      AND ca.channel_account_id = v_conv.channel_account_id;
+      AND ca.channel_account_id = v_conv.channel_account_id
+    FOR SHARE;
 
     IF NOT FOUND THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'channel_account_missing');
@@ -555,6 +556,32 @@ BEGIN
           AND ci.verification_status = 'verified'
         ORDER BY ci.identity_id
         FOR SHARE OF ci;
+
+        -- Recheck after acquiring SHARE locks. If revocation committed between the
+        -- first check and lock acquisition, this fails closed; later revocation waits.
+        IF EXISTS (
+            SELECT 1
+            FROM crm_runtime.inbound_messages AS im
+            WHERE im.business_id = v_conv.business_id
+              AND im.channel = v_conv.channel
+              AND im.channel_account_id = v_conv.channel_account_id
+              AND im.conversation_id = v_conv.conversation_id
+              AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM crm_identity.customer_channel_identities AS ci
+                  WHERE ci.identity_id = im.identity_id
+                    AND ci.business_id = im.business_id
+                    AND ci.channel = im.channel
+                    AND ci.channel_account_id = im.channel_account_id
+                    AND ci.platform_user_id = im.platform_user_id
+                    AND ci.customer_id = im.customer_id
+                    AND ci.verification_status = 'verified'
+              )
+        ) THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'identity_not_currently_verified',
+                                                   'response_batch_id', v_batch.response_batch_id);
+        END IF;
 
         IF v_batch.lease_reclaim_count >= v_max_lease_reclaims THEN
             UPDATE crm_runtime.inbound_messages AS im
