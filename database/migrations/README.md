@@ -180,3 +180,21 @@ A proposed account-level provider transport journal/cursor and gap policy is doc
 
 
 Future provider event ordering API contract (design only): `database/functions/003_provider_update_ordering_api_contract.md`. Do not treat this as an available runtime function until migration 003 and its tests are implemented and validated.
+
+
+## Migration 003 — provider update ordering (third-pass review, 2026-11-09)
+
+The account-level provider update journal/cursor is now present as a design-draft migration, with matching rollback and rollback-only smoke fixture:
+
+- `003_phase1_provider_update_ordering.sql`
+- `003_phase1_provider_update_ordering.rollback.sql`
+- `../tests/003_phase1_provider_update_ordering_smoke.sql`
+- API contract: `../functions/003_provider_update_ordering_api_contract.md`
+
+Normalized SHA-256 for migration 003: `e7879be11192fd1e21c5d112b3d8d0c67027c78e43fe7be8eb1098a939b9440e` (replace the ledger digest with 64 zeroes before hashing the complete UTF-8 file).
+
+Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 38+ exception assertions after the latest fencing additions; no SQL was run.
+
+Third-pass protections: account-level provider cursor remains distinct from per-chat CRM sequence; duplicate-payload conflict fences an in-flight worker even after the original event is terminal; `review_required` immediately fences the worker; read/heartbeat/finalize/complete reject a held cursor; dispatch validates the full provider-to-inbox identity tuple; single-event adjudication does not release a dead-lettered active batch.
+
+**Still design/static only.** No PostgreSQL 17 parser, apply, rollback, runtime-function, HTTP acknowledgement, or concurrency test has been performed. Do not apply to live `crm_state`. A separately approved disposable PostgreSQL 17 target and write scope are still required.
