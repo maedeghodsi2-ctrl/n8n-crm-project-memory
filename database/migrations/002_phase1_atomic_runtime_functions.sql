@@ -1182,7 +1182,7 @@ BEGIN
             v_result.conversation_id, v_recipient_platform_id, v_message_payload
         )
         ON CONFLICT (
-            outbound_intent_id, conflicting_response_result_id, conflicting_send_id_idempotency_key,
+            outbound_intent_id, conflicting_response_result_id, conflicting_send_idempotency_key,
             conflicting_conversation_id, conflicting_recipient_platform_id, conflicting_message_payload
         )
         DO UPDATE SET
@@ -1215,7 +1215,7 @@ BEGIN
             v_result.conversation_id, v_recipient_platform_id, v_message_payload
         )
         ON CONFLICT (
-            outbound_intent_id, conflicting_response_result_id, conflicting_send_id_idempotency_key,
+            outbound_intent_id, conflicting_response_result_id, conflicting_send_idempotency_key,
             conflicting_conversation_id, conflicting_recipient_platform_id, conflicting_message_payload
         )
         DO UPDATE SET
@@ -1444,6 +1444,17 @@ BEGIN
        OR p_receipt_sha256 IS NULL OR p_receipt_sha256 !~ '^[0-9a-f]{64}$'
        OR p_receipt_payload IS NULL OR pg_catalog.jsonb_typeof(p_receipt_payload) <> 'object' THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid provider receipt';
+    END IF;
+
+    PERFORM 1
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = p_business_id
+      AND ca.channel = p_channel
+      AND ca.channel_account_id = p_channel_account_id
+      AND ca.verification_status = 'verified'
+    FOR KEY SHARE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'receipt account is not a verified channel account';
     END IF;
 
     PERFORM pg_catalog.pg_advisory_xact_lock(
