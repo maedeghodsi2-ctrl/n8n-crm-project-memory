@@ -113,3 +113,22 @@ Further second-pass protections:
 - Runtime `EXECUTE` privileges are granted on the 16 exact function signatures only; broad `GRANT EXECUTE ON ALL FUNCTIONS` is not used.
 - A changed Guard-result replay after completion is retained in the result-conflict journal; exact replay remains `duplicate_noop`.
 - A new identity binding does not automatically rebind earlier inbound messages. A privileged operator rebind/requeue operation is not included yet; that scenario remains a release blocker.
+
+
+## Final second-pass consistency addendum — 2026-11-09
+
+- The canonical schema is 17 tables. Its rollback drops exactly those 17 tables in reverse dependency order.
+- The runtime migration defines 16 functions. The matching rollback drops exactly 16 signatures, and the migration grants EXECUTE on exactly those 16 signatures; no blanket future-function grant is used.
+- Failed processing is not a terminal response-result status. The API accepts only `guard_approved`, `review_required`, or `rejected`; transient processing failure uses `retry_conversation_batch`. Once an immutable result exists, the batch must recover through that result/outbox and cannot re-enter processing Retry.
+- Customer State only increments `State_Version` when the candidate projection changes. A non-empty extraction that leaves the projection unchanged is journaled as `no_change`.
+- Provider message IDs are unique per business/channel/channel-account and can map to one outbound intent only. A collision returns `review_required`.
+- A read receipt is also delivery evidence. The outbox constraint requires `delivered_at` whenever `read_at` is set; this applies whether the read receipt arrives before or after provider acceptance.
+- The rollback-only smoke file contains tests for these boundaries, immutable result conflicts after completion, identity revocation/reassignment, bounded retries, frozen sequence ranges, bounded lease reclaim and receipt-before-accept ordering. It is **not executed**.
+
+## Remaining live-release gates
+
+1. PostgreSQL 17 server/parser execution and rollback rehearsal on a separately approved disposable database.
+2. Privileged operator APIs/process for identity-map verification/revocation, historical identity rebind, inbound conflict review, `review_required` results and dead-letter resolution. Current runtime functions deliberately fail closed rather than infer operator decisions.
+3. Provider-specific Bale authentication, bot/account mapping, event ordering, chat destination, idempotency, send acceptance and delivery/read receipt semantics verified from sanitized real provider contract/examples.
+4. Automated retention/deletion for inbound canonical payload, response payload, outbound payload, receipt payload and conflict evidence. `retention_until` alone does not enforce deletion.
+5. Trusted ingress adapter must resolve Business_ID/channel-account from authenticated server-side routing/credential context. Never accept tenant or recipient IDs directly from untrusted webhook body fields.
