@@ -3264,12 +3264,23 @@ BEGIN
           AND r.apply_status = 'pending_link';
 
         UPDATE crm_runtime.outbound_outbox AS oo
-        SET delivered_at = coalesce((
-                SELECT max(coalesce(r.provider_event_at, r.received_at))
-                FROM crm_runtime.outbound_delivery_receipts AS r
-                WHERE r.outbound_intent_id = oo.outbound_intent_id AND r.receipt_type = 'delivered'
-                  AND r.apply_status = 'applied'
-            ), oo.delivered_at),
+        SET delivered_at = coalesce(
+                (
+                    SELECT max(coalesce(r.provider_event_at, r.received_at))
+                    FROM crm_runtime.outbound_delivery_receipts AS r
+                    WHERE r.outbound_intent_id = oo.outbound_intent_id
+                      AND r.receipt_type = 'delivered'
+                      AND r.apply_status = 'applied'
+                ),
+                (
+                    SELECT min(coalesce(r.provider_event_at, r.received_at))
+                    FROM crm_runtime.outbound_delivery_receipts AS r
+                    WHERE r.outbound_intent_id = oo.outbound_intent_id
+                      AND r.receipt_type = 'read'
+                      AND r.apply_status = 'applied'
+                ),
+                oo.delivered_at
+            ),
             read_at = coalesce((
                 SELECT max(coalesce(r.provider_event_at, r.received_at))
                 FROM crm_runtime.outbound_delivery_receipts AS r
@@ -3412,8 +3423,11 @@ BEGIN
 
     IF v_linked THEN
         UPDATE crm_runtime.outbound_outbox AS oo
-        SET delivered_at = CASE WHEN p_receipt_type = 'delivered'
-                                 THEN coalesce(p_provider_event_at, pg_catalog.clock_timestamp())
+        SET delivered_at = CASE
+                                 WHEN p_receipt_type = 'delivered'
+                                     THEN coalesce(p_provider_event_at, pg_catalog.clock_timestamp())
+                                 WHEN p_receipt_type = 'read'
+                                     THEN coalesce(oo.delivered_at, p_provider_event_at, pg_catalog.clock_timestamp())
                                  ELSE oo.delivered_at END,
             read_at = CASE WHEN p_receipt_type = 'read'
                            THEN coalesce(p_provider_event_at, pg_catalog.clock_timestamp())
