@@ -516,6 +516,138 @@ BEGIN
         );
     END IF;
 
+    -- Retry keeps the original batch ID and frozen sequence range. Newer messages
+    -- remain outside that range and will be handled by a later batch.
+    SELECT rb.*
+    INTO v_batch
+    FROM crm_runtime.response_batches AS rb
+    WHERE rb.business_id = v_conv.business_id
+      AND rb.channel = v_conv.channel
+      AND rb.channel_account_id = v_conv.channel_account_id
+      AND rb.conversation_id = v_conv.conversation_id
+      AND rb.first_sequence = v_conv.processed_sequence + 1
+      AND rb.batch_status = 'retry'
+    ORDER BY rb.created_at
+    LIMIT 1
+    FOR UPDATE;
+
+    IF FOUND THEN
+        SELECT count(*),
+               bool_and(im.processing_status = 'retry'),
+               bool_and(im.next_attempt_at IS NULL OR im.next_attempt_at <= v_now),
+               max(im.next_attempt_at) FILTER (WHERE im.next_attempt_at > v_now)
+        INTO v_candidate_count, v_all_due, v_all_due, v_latest_retry_at
+        FROM crm_runtime.inbound_messages AS im
+        WHERE im.business_id = v_conv.business_id
+          AND im.channel = v_conv.channel
+          AND im.channel_account_id = v_conv.channel_account_id
+          AND im.conversation_id = v_conv.conversation_id
+          AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence;
+
+        IF v_candidate_count <> (v_batch.last_sequence - v_batch.first_sequence + 1) THEN
+            RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'retry batch frozen range is incomplete';
+        END IF;
+
+        IF EXISTS (
+            SELECT 1
+            FROM crm_runtime.inbound_messages AS im
+            WHERE im.business_id = v_conv.business_id
+              AND im.channel = v_conv.channel
+              AND im.channel_account_id = v_conv.channel_account_id
+              AND im.conversation_id = v_conv.conversation_id
+              AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+              AND im.processing_status <> 'retry'
+        ) THEN
+            RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'retry batch contains a non-retryable message status';
+        END IF;
+
+        IF NOT coalesce(v_all_due, false) THEN
+            UPDATE crm_runtime.conversation_state AS cs
+            SET next_attempt_at = v_latest_retry_at,
+                row_version = cs.row_version + 1,
+                updated_at = v_now
+            WHERE cs.business_id = v_conv.business_id
+              AND cs.channel = v_conv.channel
+              AND cs.channel_account_id = v_conv.channel_account_id
+              AND cs.conversation_id = v_conv.conversation_id;
+            RETURN pg_catalog.jsonb_build_object('outcome', 'not_due', 'next_attempt_at', v_latest_retry_at);
+        END IF;
+
+        UPDATE crm_runtime.inbound_messages AS im
+        SET processing_status = 'claimed',
+            attempt_count = im.attempt_count + 1,
+            next_attempt_at = NULL
+        WHERE im.business_id = v_conv.business_id
+          AND im.channel = v_conv.channel
+          AND im.channel_account_id = v_conv.channel_account_id
+          AND im.conversation_id = v_conv.conversation_id
+          AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+          AND im.processing_status = 'retry';
+        GET DIAGNOSTICS v_claimed_count = ROW_COUNT;
+        IF v_claimed_count <> v_candidate_count THEN
+            RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'retry batch claim rowcount changed';
+        END IF;
+
+        UPDATE crm_runtime.response_batches AS rb
+        SET batch_status = 'claimed',
+            worker_id = p_worker_id,
+            lease_generation = v_generation,
+            claimed_at = v_now
+        WHERE rb.response_batch_id = v_batch.response_batch_id;
+
+        SELECT count(*)::integer,
+               min(pending.received_at),
+               max(pending.received_at),
+               max(pending.next_attempt_at) FILTER (WHERE pending.next_attempt_at > v_now)
+        INTO v_remaining_count, v_remaining_first, v_remaining_last, v_remaining_retry_at
+        FROM crm_runtime.inbound_messages AS pending
+        WHERE pending.business_id = v_conv.business_id
+          AND pending.channel = v_conv.channel
+          AND pending.channel_account_id = v_conv.channel_account_id
+          AND pending.conversation_id = v_conv.conversation_id
+          AND pending.processing_status IN ('accepted','queued','retry');
+
+        UPDATE crm_runtime.conversation_state AS cs
+        SET active_batch_id = v_batch.response_batch_id,
+            lease_owner = p_worker_id,
+            lease_expires_at = v_now + pg_catalog.make_interval(secs => p_lease_seconds::double precision),
+            lease_heartbeat_at = v_now,
+            lease_generation = v_generation,
+            pending_count = v_remaining_count,
+            first_pending_at = v_remaining_first,
+            last_pending_at = v_remaining_last,
+            next_attempt_at = CASE
+                WHEN v_remaining_count = 0 THEN NULL
+                ELSE greatest(
+                    least(
+                        v_remaining_last + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                        v_remaining_first + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+                    ),
+                    coalesce(v_remaining_retry_at, '-infinity'::timestamptz)
+                )
+            END,
+            row_version = cs.row_version + 1,
+            updated_at = v_now
+        WHERE cs.business_id = v_conv.business_id
+          AND cs.channel = v_conv.channel
+          AND cs.channel_account_id = v_conv.channel_account_id
+          AND cs.conversation_id = v_conv.conversation_id;
+
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'reclaimed_retry',
+            'response_batch_id', v_batch.response_batch_id,
+            'business_id', v_conv.business_id,
+            'channel', v_conv.channel,
+            'channel_account_id', v_conv.channel_account_id,
+            'conversation_id', v_conv.conversation_id,
+            'first_sequence', v_batch.first_sequence,
+            'last_sequence', v_batch.last_sequence,
+            'lease_generation', v_generation,
+            'worker_id', p_worker_id,
+            'message_count', v_claimed_count
+        );
+    END IF;
+
     SELECT min(c.received_sequence),
            max(c.received_sequence),
            count(*),
