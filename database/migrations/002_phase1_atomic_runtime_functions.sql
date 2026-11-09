@@ -2520,6 +2520,9 @@ SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
 AS $function$
 DECLARE
     v_outbox crm_runtime.outbound_outbox%ROWTYPE;
+    v_first_sequence bigint;
+    v_last_sequence bigint;
+    v_identity_count bigint;
 BEGIN
     IF coalesce(btrim(p_business_id), '') = ''
        OR coalesce(btrim(p_channel), '') = ''
@@ -2528,6 +2531,8 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'outbound claim scope and worker are required';
     END IF;
 
+    -- Account share lock is acquired before identity/outbox work. Disabling the account
+    -- waits for this short claim transaction; future claims are blocked.
     PERFORM 1
     FROM crm_control.channel_accounts AS ca
     WHERE ca.business_id = p_business_id
@@ -2540,56 +2545,88 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'channel_account_disabled_or_unverified');
     END IF;
 
-    WITH candidate AS (
-        SELECT oo.outbound_intent_id
-        FROM crm_runtime.outbound_outbox AS oo
-        JOIN crm_runtime.response_results AS rr
-          ON rr.response_result_id = oo.response_result_id
-         AND rr.business_id = oo.business_id
-         AND rr.channel = oo.channel
-         AND rr.channel_account_id = oo.channel_account_id
-         AND rr.conversation_id = oo.conversation_id
-        JOIN crm_runtime.response_batches AS rb
-          ON rb.response_batch_id = rr.response_batch_id
-         AND rb.business_id = rr.business_id
-         AND rb.channel = rr.channel
-         AND rb.channel_account_id = rr.channel_account_id
-         AND rb.conversation_id = rr.conversation_id
-        WHERE oo.business_id = p_business_id
-          AND oo.channel = p_channel
-          AND oo.channel_account_id = p_channel_account_id
-          AND oo.send_status = 'pending'
-          AND rr.result_status = 'guard_approved'
-          AND rb.batch_status = 'completed'
-          AND NOT EXISTS (
-              SELECT 1
-              FROM crm_runtime.inbound_messages AS im
-              WHERE im.business_id = oo.business_id
-                AND im.channel = oo.channel
-                AND im.channel_account_id = oo.channel_account_id
-                AND im.conversation_id = oo.conversation_id
-                AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
-                AND (
-                    im.identity_status <> 'verified'
-                    OR im.identity_id IS NULL
-                    OR im.customer_id IS NULL
-                    OR NOT EXISTS (
-                        SELECT 1
-                        FROM crm_identity.customer_channel_identities AS ci
-                        WHERE ci.identity_id = im.identity_id
-                          AND ci.business_id = im.business_id
-                          AND ci.channel = im.channel
-                          AND ci.channel_account_id = im.channel_account_id
-                          AND ci.platform_user_id = im.platform_user_id
-                          AND ci.customer_id = im.customer_id
-                          AND ci.verification_status = 'verified'
-                    )
-                )
-          )
-        ORDER BY oo.created_at, oo.outbound_intent_id
-        LIMIT 1
-        FOR UPDATE OF oo SKIP LOCKED
-    )
+    -- Do not lock the outbox row before the identity rows: intent creation uses
+    -- conversation → batch/result → identity → outbox order. The conditional UPDATE
+    -- below is the final concurrency arbiter if another sender wins the same candidate.
+    SELECT oo.*, rb.first_sequence, rb.last_sequence
+    INTO v_outbox, v_first_sequence, v_last_sequence
+    FROM crm_runtime.outbound_outbox AS oo
+    JOIN crm_runtime.response_results AS rr
+      ON rr.response_result_id = oo.response_result_id
+     AND rr.business_id = oo.business_id
+     AND rr.channel = oo.channel
+     AND rr.channel_account_id = oo.channel_account_id
+     AND rr.conversation_id = oo.conversation_id
+    JOIN crm_runtime.response_batches AS rb
+      ON rb.response_batch_id = rr.response_batch_id
+     AND rb.business_id = rr.business_id
+     AND rb.channel = rr.channel
+     AND rb.channel_account_id = rr.channel_account_id
+     AND rb.conversation_id = rr.conversation_id
+    WHERE oo.business_id = p_business_id
+      AND oo.channel = p_channel
+      AND oo.channel_account_id = p_channel_account_id
+      AND oo.send_status = 'pending'
+      AND rr.result_status = 'guard_approved'
+      AND rb.batch_status = 'completed'
+    ORDER BY oo.created_at, oo.outbound_intent_id
+    LIMIT 1;
+
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'no_pending_intent');
+    END IF;
+
+    PERFORM 1
+    FROM crm_runtime.inbound_messages AS im
+    JOIN crm_identity.customer_channel_identities AS ci
+      ON ci.identity_id = im.identity_id
+     AND ci.business_id = im.business_id
+     AND ci.channel = im.channel
+     AND ci.channel_account_id = im.channel_account_id
+     AND ci.platform_user_id = im.platform_user_id
+     AND ci.customer_id = im.customer_id
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.conversation_id = v_outbox.conversation_id
+      AND im.received_sequence BETWEEN v_first_sequence AND v_last_sequence
+      AND im.processing_status = 'completed'
+      AND im.identity_status = 'verified'
+      AND ci.verification_status = 'verified'
+    ORDER BY ci.identity_id
+    FOR SHARE OF ci;
+
+    SELECT count(*)
+    INTO v_identity_count
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.business_id = p_business_id
+      AND im.channel = p_channel
+      AND im.channel_account_id = p_channel_account_id
+      AND im.conversation_id = v_outbox.conversation_id
+      AND im.received_sequence BETWEEN v_first_sequence AND v_last_sequence
+      AND im.processing_status = 'completed'
+      AND im.identity_status = 'verified'
+      AND im.identity_id IS NOT NULL
+      AND im.customer_id IS NOT NULL
+      AND EXISTS (
+          SELECT 1
+          FROM crm_identity.customer_channel_identities AS ci
+          WHERE ci.identity_id = im.identity_id
+            AND ci.business_id = im.business_id
+            AND ci.channel = im.channel
+            AND ci.channel_account_id = im.channel_account_id
+            AND ci.platform_user_id = im.platform_user_id
+            AND ci.customer_id = im.customer_id
+            AND ci.verification_status = 'verified'
+      );
+
+    IF v_identity_count <> (v_last_sequence - v_first_sequence + 1) THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'identity_not_currently_verified',
+            'outbound_intent_id', v_outbox.outbound_intent_id
+        );
+    END IF;
+
     UPDATE crm_runtime.outbound_outbox AS oo
     SET send_status = 'attempting',
         attempt_count = oo.attempt_count + 1,
@@ -2597,8 +2634,11 @@ BEGIN
         claimed_at = pg_catalog.clock_timestamp(),
         attempted_at = pg_catalog.clock_timestamp(),
         updated_at = pg_catalog.clock_timestamp()
-    FROM candidate AS cnd
-    WHERE oo.outbound_intent_id = cnd.outbound_intent_id
+    WHERE oo.outbound_intent_id = v_outbox.outbound_intent_id
+      AND oo.business_id = p_business_id
+      AND oo.channel = p_channel
+      AND oo.channel_account_id = p_channel_account_id
+      AND oo.send_status = 'pending'
     RETURNING oo.* INTO v_outbox;
 
     IF NOT FOUND THEN
