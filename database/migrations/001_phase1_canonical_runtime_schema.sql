@@ -37,6 +37,8 @@ CREATE TABLE crm_control.channel_accounts (
     verification_status     text NOT NULL DEFAULT 'unverified'
         CHECK (verification_status IN ('unverified','verified','rejected','disabled')),
     verified_at             timestamptz,
+    debounce_quiet_ms       integer NOT NULL DEFAULT 1500 CHECK (debounce_quiet_ms >= 0),
+    debounce_max_wait_ms    integer NOT NULL DEFAULT 4000 CHECK (debounce_max_wait_ms >= debounce_quiet_ms AND debounce_max_wait_ms <= 60000),
     created_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (business_id, channel, channel_account_id),
@@ -75,6 +77,8 @@ CREATE TABLE crm_runtime.conversation_state (
     received_sequence       bigint NOT NULL DEFAULT 0 CHECK (received_sequence >= 0),
     processed_sequence      bigint NOT NULL DEFAULT 0 CHECK (processed_sequence >= 0),
     pending_count           integer NOT NULL DEFAULT 0 CHECK (pending_count >= 0),
+    first_pending_at        timestamptz,
+    last_pending_at         timestamptz,
     active_batch_id         uuid,
     lease_owner             text,
     lease_expires_at        timestamptz,
@@ -87,6 +91,7 @@ CREATE TABLE crm_runtime.conversation_state (
     FOREIGN KEY (business_id, channel, channel_account_id)
         REFERENCES crm_control.channel_accounts (business_id, channel, channel_account_id),
     CHECK (processed_sequence <= received_sequence),
+    CHECK ((first_pending_at IS NULL) = (last_pending_at IS NULL)),
     CHECK ((lease_owner IS NULL) = (lease_expires_at IS NULL)),
     CHECK ((active_batch_id IS NULL) = (lease_owner IS NULL))
 );
