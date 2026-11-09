@@ -170,6 +170,12 @@ CREATE TABLE crm_runtime.response_batches (
     CHECK (batch_status <> 'completed' OR completed_at IS NOT NULL)
 );
 
+ALTER TABLE crm_runtime.conversation_state
+    ADD CONSTRAINT conversation_state_active_batch_fk
+    FOREIGN KEY (active_batch_id)
+    REFERENCES crm_runtime.response_batches (response_batch_id)
+    DEFERRABLE INITIALLY DEFERRED;
+
 CREATE TABLE crm_runtime.response_results (
     response_result_id      uuid PRIMARY KEY,
     response_batch_id       uuid NOT NULL UNIQUE
@@ -274,7 +280,7 @@ INSERT INTO crm_control.schema_migrations
 VALUES
     ('001_phase1_canonical_runtime_schema',
      'Initial canonical Phase 1 inbox, identity, conversation, state, response and outbox schema',
-     'REPLACE_WITH_SHA256_OF_FINAL_FILE_BEFORE_APPLICATION');
+     '0000000000000000000000000000000000000000000000000000000000000000');
 
 COMMIT;
 
