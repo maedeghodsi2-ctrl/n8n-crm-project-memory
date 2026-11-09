@@ -75,3 +75,10 @@ A further edge-case review found that `accept_original_conflict` intentionally r
 The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
 
 Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
+
+
+## n8n ingress contract follow-up — 2026-11-09
+
+Created `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md` based on current n8n Webhook/Respond to Webhook/Postgres documentation. Important: n8n returns 500 for an unhandled error before the first Respond node, but a workflow that finishes without executing any Respond node can return a standard 200. Thus every normal branch must explicitly respond and there must be no silent empty-array/drop branch. The only HTTP 200 path is after `record_provider_update` has durably committed; the processing worker is separate and ordered. Postgres uses positional parameters.
+
+The current workflow is not changed: 79-node `bale_crm 2` stays inactive/unpublished with immediate acknowledgement and no Postgres node. No webhook was registered and no provider call was made.
