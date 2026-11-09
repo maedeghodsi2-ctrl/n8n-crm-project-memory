@@ -12,8 +12,12 @@ services:
       - /var/lib/postgresql/data:rw,nosuid,nodev,size=1g
     volumes:
       - type: bind
-        source: ../..
-        target: /workspace
+        source: ../migrations
+        target: /workspace/database/migrations
+        read_only: true
+      - type: bind
+        source: ../tests
+        target: /workspace/database/tests
         read_only: true
       - type: bind
         source: ./init
