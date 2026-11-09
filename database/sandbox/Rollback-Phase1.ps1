@@ -1,6 +1,16 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "Sandbox.Common.ps1")
-Assert-Phase1MigrationsInstalled
+Assert-Phase1SandboxRunning
+
+$ledgerExists = Get-Phase1SandboxQuery -Sql "SELECT CASE WHEN to_regclass('crm_control.schema_migrations') IS NULL THEN 'no-ledger' ELSE 'ledger' END"
+if ($ledgerExists -eq "no-ledger") {
+    $schemaCount = Get-Phase1SandboxQuery -Sql "SELECT count(*) FROM pg_namespace WHERE nspname IN ('crm_control','crm_identity','crm_runtime')"
+    if ($schemaCount -eq "0") {
+        Write-Host "No Phase 1 migration objects are present; nothing to roll back."
+        exit 0
+    }
+    throw "Schemas exist without a migration ledger. Stop and inspect this disposable sandbox manually."
+}
 
 $confirmation = Read-Host "Type ROLLBACK PHASE1 SANDBOX to drop only Phase 1 schemas in this disposable database"
 if ($confirmation -cne "ROLLBACK PHASE1 SANDBOX") {
@@ -8,14 +18,17 @@ if ($confirmation -cne "ROLLBACK PHASE1 SANDBOX") {
     exit 0
 }
 
-$files = @(
-    "database/migrations/003_phase1_provider_update_ordering.rollback.sql",
-    "database/migrations/002_phase1_atomic_runtime_functions.rollback.sql",
-    "database/migrations/001_phase1_canonical_runtime_schema.rollback.sql"
+$rollbackMap = @(
+    @{ Id = "003_phase1_provider_update_ordering"; File = "database/migrations/003_phase1_provider_update_ordering.rollback.sql" },
+    @{ Id = "002_phase1_atomic_runtime_functions"; File = "database/migrations/002_phase1_atomic_runtime_functions.rollback.sql" },
+    @{ Id = "001_phase1_canonical_runtime_schema"; File = "database/migrations/001_phase1_canonical_runtime_schema.rollback.sql" }
 )
-foreach ($file in $files) {
-    Write-Host "Running $file"
-    Invoke-Phase1SandboxFile -RepositoryPath $file
+foreach ($entry in $rollbackMap) {
+    $installed = Get-Phase1SandboxQuery -Sql "SELECT count(*) FROM crm_control.schema_migrations WHERE migration_id = '$($entry.Id)'"
+    if ($installed -eq "1") {
+        Write-Host "Running $($entry.File)"
+        Invoke-Phase1SandboxFile -RepositoryPath $entry.File
+    }
 }
 
 $remaining = Get-Phase1SandboxQuery -Sql "SELECT count(*) FROM pg_namespace WHERE nspname IN ('crm_control','crm_identity','crm_runtime')"
