@@ -2384,6 +2384,49 @@ BEGIN
     END IF;
 
     IF p_result_status = 'guard_approved' THEN
+        PERFORM 1
+        FROM crm_runtime.inbound_messages AS im
+        JOIN crm_identity.customer_channel_identities AS ci
+          ON ci.identity_id = im.identity_id
+         AND ci.business_id = im.business_id
+         AND ci.channel = im.channel
+         AND ci.channel_account_id = im.channel_account_id
+         AND ci.platform_user_id = im.platform_user_id
+         AND ci.customer_id = im.customer_id
+        WHERE im.business_id = p_business_id
+          AND im.channel = p_channel
+          AND im.channel_account_id = p_channel_account_id
+          AND im.conversation_id = p_conversation_id
+          AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+          AND im.processing_status IN ('claimed','processing')
+          AND im.identity_status = 'verified'
+          AND ci.verification_status = 'verified'
+        ORDER BY ci.identity_id
+        FOR SHARE OF ci;
+
+        IF EXISTS (
+            SELECT 1
+            FROM crm_runtime.inbound_messages AS im
+            WHERE im.business_id = p_business_id
+              AND im.channel = p_channel
+              AND im.channel_account_id = p_channel_account_id
+              AND im.conversation_id = p_conversation_id
+              AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM crm_identity.customer_channel_identities AS ci
+                  WHERE ci.identity_id = im.identity_id
+                    AND ci.business_id = im.business_id
+                    AND ci.channel = im.channel
+                    AND ci.channel_account_id = im.channel_account_id
+                    AND ci.platform_user_id = im.platform_user_id
+                    AND ci.customer_id = im.customer_id
+                    AND ci.verification_status = 'verified'
+              )
+        ) THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'identity_not_currently_verified');
+        END IF;
+
         IF NOT EXISTS (
             SELECT 1
             FROM crm_runtime.inbound_messages AS im
