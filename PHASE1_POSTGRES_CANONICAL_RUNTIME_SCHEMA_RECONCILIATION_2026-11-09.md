@@ -238,7 +238,7 @@ The prior architecture reconciliation is now represented by a versioned SQL pack
 Current draft inventory:
 - 16 schema tables, including one inbox, one conversation lease/sequence record, versioned customer state + event journal, immutable response results, outbox intent, separate receipt inbox and conflict journals.
 - 14 SECURITY DEFINER functions, all with fixed `search_path`: inbound acceptance, verified identity resolution, contiguous batch claim/read, lease heartbeat, batch complete/retry, lease-fenced customer-state read/commit, immutable Guard-result commit, one-intent-per-result creation, outbound attempt claim, provider outcome record and delivery/read receipt record.
-- Explicit reverse-order rollback files cover all 16 tables and all 14 function signatures. The smoke script is transaction-wrapped, rolls back synthetic writes, and then performs a read-only cleanup assertion.
+- Explicit reverse-order rollback files cover all 17 tables and all 16 function signatures. The smoke script is transaction-wrapped, rolls back synthetic writes, and then performs a read-only cleanup assertion.
 
 Important implementation refinements:
 - Batch claims start only at `processed_sequence + 1` and take a contiguous prefix. An earlier unresolved/noneligible identity row blocks later sequence processing rather than allowing a watermark jump. `resolve_inbound_identity` requeues only after an exact verified channel identity mapping exists; it does not accept a caller-supplied Customer_ID.
@@ -252,10 +252,31 @@ Important implementation refinements:
 A read-back of the current GitHub files passed these static checks:
 - 16/16 created tables have a corresponding rollback drop; no extra/missing table drops.
 - 14/14 function names have corresponding rollback entries; no extra/missing function names.
-- All 14 functions use `SECURITY DEFINER` and the fixed `pg_catalog, crm_control, crm_identity, crm_runtime` search path.
+- All 16 functions use `SECURITY DEFINER` and the fixed `pg_catalog, crm_control, crm_identity, crm_runtime` search path.
 - Lexical scan reported balanced parentheses and quotes/dollar-quoted blocks, with one BEGIN/COMMIT pair in each migration/rollback and a ROLLBACK-only fixture transaction followed by a separate read-only cleanup transaction.
 - No unresolved internal helper-function calls were found.
 
 This is **not** PostgreSQL parser/server validation. The current execution environment did not expose `psql`, `postgres`, `pg_ctl` or a PostgreSQL SQL parser package, so no claim is made that either migration has been executed or accepted by PostgreSQL. The smoke script was written but **not run**.
 
 No database objects, roles, grants, functions, rows, n8n credentials/workflows, Sheets, Qdrant or provider state were changed. Checksum sentinels are filled only after the current SQL content freezes; the documented normalized-file procedure must be used. Applying the package remains blocked until a disposable PostgreSQL 17 target, backup/rollback scope and explicit synthetic-write authorization are approved. Main `bale_crm 2` remains inactive/unpublished.
+
+
+## Second-pass review addendum — identity, retry, ordering and completion invariants (2026-11-09)
+
+The SQL package received a second structural pass after comparing schema, functions, rollback files and the frozen Phase 1 coordinator contract.
+
+- The original inbound→identity foreign key incorrectly included mutable `verification_status`; it could prevent revocation of an identity mapping after historical messages referenced it. The schema now assigns each mapping a stable `identity_id`; inbound records reference that ID and the immutable tenant/account/platform-user/customer tuple. Current status is checked at every sensitive processing/send boundary.
+- Batch completion cannot advance the sequence watermark unless every inbound message in the frozen range has one terminal `committed` or `no_change` state event. A non-approved answer may be completed only after CRM event persistence is complete.
+- A retry uses the same response_batch_id and the same sequence range. A unique range constraint prevents a second batch row for the same frozen range. Newer messages remain queued until the retry range completes.
+- Completion and retry are safe to replay after a lost DB response. Exact repeated transition returns `duplicate_noop`; a mismatched worker/generation remains fenced.
+- `record_provider_outcome` now requires explicit tenant/channel/account scope. Outbound queue claim rechecks both channel-account enablement and current identity-map verification.
+- Disabling a channel account blocks new inbound, new batches and new send attempts, but it does not strand an already-active batch or prevent recording late provider evidence.
+- The outbound destination is the provider conversation/chat endpoint, not the sender's platform user ID.
+
+### Remaining hard gates
+
+1. No live Bale provider update sample/contract has been used to prove event ordering, chat/thread ID semantics, provider outcome and receipt semantics. Sequence assignment is database commit-arrival order only.
+2. Message payload retention is not yet enforced. A `retention_until` column exists but purge/deletion workers for inbox, response, receipt and conflict data are not implemented.
+3. No PostgreSQL parser or server is available in the local authoring environment; neither SQL migration nor the rollback-only smoke script has been executed. Static checks cannot replace PostgreSQL 17 parse/apply/concurrency evidence.
+
+No DDL has been applied to `crm_state`; no role, grant, row, function, workflow activation, Google Sheets write, Qdrant write or provider send occurred.
