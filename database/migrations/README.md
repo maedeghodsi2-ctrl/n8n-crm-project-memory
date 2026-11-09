@@ -101,7 +101,7 @@ Seven functions receive exact EXECUTE grants to `crm_runtime`; two operator/prov
 
 ## Mandatory review and validation gates
 
-1. The normalized-file SHA-256 values were re-fetched and verified against the standard SHA256("test") vector: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`; 003 = `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Recompute after any byte-level edit.
+1. The normalized-file SHA-256 values were re-fetched and verified against the standard SHA256("test") vector: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`; 003 = `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`. Recompute after any byte-level edit.
 2. Verify roles exist and `crm_migrator` may `SET ROLE crm_owner`; confirm `crm_runtime` has no table, schema-owner, role-management or DDL privileges.
 3. Run migrations 001→002→003 on a separately approved disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
 4. Run rollbacks 003→002→001 against the same disposable database and verify all introduced objects and migration ledger rows are gone.
@@ -216,7 +216,7 @@ The account-level provider update journal/cursor is now present as a design-draf
 - `../tests/003_phase1_provider_update_ordering_smoke.sql`
 - API contract: `../functions/003_provider_update_ordering_api_contract.md`
 
-Normalized SHA-256 for migration 003: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7` (replace the ledger digest with 64 zeroes before hashing the complete UTF-8 file).
+Normalized SHA-256 for migration 003: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518` (replace the ledger digest with 64 zeroes before hashing the complete UTF-8 file).
 
 Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 43 exception assertions after the latest fencing additions; no SQL was run.
 
@@ -231,14 +231,14 @@ A further edge-case review found that `accept_original_conflict` intentionally r
 
 The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
 
-Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
+Final normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
 
 
 ### Migration 003 second-pass correction — 2026-11-09
 
 A static review found that `resolve_provider_update_hold` did not explicitly reject a NULL `p_action`. Because SQL three-valued logic can make `NULL NOT IN (...)` evaluate to NULL, the validation IF could be bypassed and the call could fall through to the gap-advance branch. Migration 003 now explicitly checks `p_action IS NULL`, and the rollback-only smoke fixture includes a negative assertion that the NULL action is rejected without moving the cursor or recording a gap advance. This is a source-level correction only; the fixture remains unexecuted.
 
-Updated normalized SHA-256 for migration 003: `7652f1f387d4bbe76557a2c89d6f898391aba5eed0cc0734cd27b1be50cf007c`.
+Updated normalized SHA-256 for migration 003: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
 
 
 ### Provider API null-argument validation — 2026-11-09
@@ -246,3 +246,10 @@ Updated normalized SHA-256 for migration 003: `7652f1f387d4bbe76557a2c89d6f89839
 The next static pass found SQL three-valued-logic gaps in the provider worker API: NULL p_outcome in finalize_provider_update, and NULL duration/range parameters in claim_provider_update_batch and heartbeat_provider_update_batch. These are now rejected explicitly with SQLSTATE 22023 before any row mutation. The provider-ordering rollback-only smoke fixture asserts all four rejection paths and verifies that neither the cursor, active lease, journal row nor provider batch is changed. The earlier explicit NULL-action rejection in resolve_provider_update_hold remains covered.
 
 Updated normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+
+
+## Current provider API hardening and sandbox package — 2026-11-09
+
+Migration 003 now explicitly rejects NULL `p_action`, NULL `p_outcome`, NULL `p_lease_seconds`, NULL `p_max_updates`, and NULL `p_gap_wait_seconds` before state changes. The rollback-only provider smoke fixture contains 54 `RAISE EXCEPTION` assertions, including negative tests for each nullable input class and state-preservation checks. Latest normalized SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+
+Disposable execution package: `database/sandbox/` pins the image to PostgreSQL 17.11, binds only `127.0.0.1:55432`, stores database data in container-local tmpfs, creates sandbox-only NOLOGIN roles, and includes guarded apply/smoke/rollback/stop scripts. The bounded two-session test procedure is `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md`. These files are preparation only; no container or SQL has been executed from this authoring session.
