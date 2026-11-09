@@ -3198,7 +3198,7 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'accepted timestamp is only valid for accepted outcome';
     END IF;
 
-    SELECT oo.business_id, oo.channel, oo.channel_account_id
+    SELECT oo.business_id, oo.channel, oo.channel_account_id, oo.conversation_id
     INTO v_scope
     FROM crm_runtime.outbound_outbox AS oo
     WHERE oo.outbound_intent_id = p_outbound_intent_id
@@ -3213,7 +3213,7 @@ BEGIN
         PERFORM pg_catalog.pg_advisory_xact_lock(
             pg_catalog.hashtextextended(
                 v_scope.business_id || chr(31) || v_scope.channel || chr(31) ||
-                v_scope.channel_account_id || chr(31) || p_provider_message_id, 1
+                v_scope.channel_account_id || chr(31) || v_scope.conversation_id || chr(31) || p_provider_message_id, 1
             )
         );
     END IF;
@@ -3258,6 +3258,7 @@ BEGIN
            WHERE other_intent.business_id = p_business_id
              AND other_intent.channel = p_channel
              AND other_intent.channel_account_id = p_channel_account_id
+             AND other_intent.conversation_id = v_scope.conversation_id
              AND other_intent.provider_message_id = p_provider_message_id
              AND other_intent.outbound_intent_id <> p_outbound_intent_id
        ) THEN
@@ -3284,6 +3285,7 @@ BEGIN
         WHERE r.business_id = v_outbox.business_id
           AND r.channel = v_outbox.channel
           AND r.channel_account_id = v_outbox.channel_account_id
+          AND r.conversation_id = v_outbox.conversation_id
           AND r.provider_message_id = v_outbox.provider_message_id
           AND r.apply_status = 'pending_link';
 
@@ -3323,6 +3325,7 @@ CREATE OR REPLACE FUNCTION crm_runtime.record_delivery_receipt(
     p_business_id text,
     p_channel text,
     p_channel_account_id text,
+    p_conversation_id text,
     p_provider_event_key text,
     p_provider_message_id text,
     p_receipt_type text,
@@ -3344,6 +3347,7 @@ BEGIN
     IF coalesce(btrim(p_business_id), '') = ''
        OR coalesce(btrim(p_channel), '') = ''
        OR coalesce(btrim(p_channel_account_id), '') = ''
+       OR coalesce(btrim(p_conversation_id), '') = ''
        OR coalesce(btrim(p_provider_event_key), '') = ''
        OR coalesce(btrim(p_provider_message_id), '') = ''
        OR p_receipt_type IS NULL OR p_receipt_type NOT IN ('delivered','read')
@@ -3366,7 +3370,7 @@ BEGIN
     PERFORM pg_catalog.pg_advisory_xact_lock(
         pg_catalog.hashtextextended(
             p_business_id || chr(31) || p_channel || chr(31) ||
-            p_channel_account_id || chr(31) || p_provider_message_id, 1
+            p_channel_account_id || chr(31) || p_conversation_id || chr(31) || p_provider_message_id, 1
         )
     );
     PERFORM pg_catalog.pg_advisory_xact_lock(
@@ -3381,6 +3385,7 @@ BEGIN
     WHERE oo.business_id = p_business_id
       AND oo.channel = p_channel
       AND oo.channel_account_id = p_channel_account_id
+      AND oo.conversation_id = p_conversation_id
       AND oo.provider_message_id = p_provider_message_id
       AND oo.provider_accepted_at IS NOT NULL
     FOR UPDATE;
@@ -3388,13 +3393,13 @@ BEGIN
 
     v_receipt_id := pg_catalog.gen_random_uuid();
     INSERT INTO crm_runtime.outbound_delivery_receipts (
-        receipt_id, business_id, channel, channel_account_id,
+        receipt_id, business_id, channel, channel_account_id, conversation_id,
         provider_event_key, provider_message_id, receipt_type,
         provider_event_at, receipt_sha256, receipt_payload,
         apply_status, outbound_intent_id, applied_at
     )
     VALUES (
-        v_receipt_id, p_business_id, p_channel, p_channel_account_id,
+        v_receipt_id, p_business_id, p_channel, p_channel_account_id, p_conversation_id,
         p_provider_event_key, p_provider_message_id, p_receipt_type,
         p_provider_event_at, p_receipt_sha256, p_receipt_payload,
         CASE WHEN v_linked THEN 'applied' ELSE 'pending_link' END,
@@ -3413,6 +3418,7 @@ BEGIN
         FOR UPDATE;
 
         IF v_existing.receipt_sha256 = p_receipt_sha256
+           AND v_existing.conversation_id = p_conversation_id
            AND v_existing.provider_message_id = p_provider_message_id
            AND v_existing.receipt_type = p_receipt_type THEN
             RETURN pg_catalog.jsonb_build_object(
@@ -3488,13 +3494,13 @@ GRANT EXECUTE ON FUNCTION crm_runtime.create_outbound_intent(uuid,text) TO crm_r
 GRANT EXECUTE ON FUNCTION crm_runtime.claim_outbound_intent(text,text,text,text) TO crm_runtime;
 GRANT EXECUTE ON FUNCTION crm_runtime.mark_stale_outbound_attempts_unknown(text,text,text,timestamptz,integer) TO crm_runtime;
 GRANT EXECUTE ON FUNCTION crm_runtime.record_provider_outcome(text,text,text,uuid,text,text,timestamptz,text) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.record_delivery_receipt(text,text,text,text,text,text,timestamptz,text,jsonb) TO crm_runtime;
+GRANT EXECUTE ON FUNCTION crm_runtime.record_delivery_receipt(text,text,text,text,text,text,text,timestamptz,text,jsonb) TO crm_runtime;
 
 INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_sha256)
 VALUES (
     '002_phase1_atomic_runtime_functions',
     'Atomic Phase 1 inbound, conversation, state, outbox and receipt API',
-    'c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328'
+    'f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350'
 );
 
 COMMIT;
