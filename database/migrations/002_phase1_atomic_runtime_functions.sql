@@ -1860,6 +1860,17 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be retried from its current lease/status/watermark';
     END IF;
 
+    IF EXISTS (
+        SELECT 1
+        FROM crm_runtime.response_results AS rr
+        WHERE rr.response_batch_id = p_response_batch_id
+    ) THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'response_result_already_finalized',
+            'reason', 'resume_create_outbound_or_complete_instead_of_retrying_after_immutable_result'
+        );
+    END IF;
+
     v_expected_count := v_batch.last_sequence - v_batch.first_sequence + 1;
     SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms, ca.max_processing_attempts
     INTO v_quiet_ms, v_max_wait_ms, v_max_attempts
@@ -2333,18 +2344,7 @@ BEGIN
         );
     END IF;
 
-    IF p_extraction_delta = '{}'::jsonb THEN
-        IF p_candidate_state_document IS DISTINCT FROM v_state.state_document THEN
-            UPDATE crm_runtime.customer_state_events AS ev
-            SET merge_status = 'review_required'
-            WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
-            RETURN pg_catalog.jsonb_build_object(
-                'outcome', 'review_required',
-                'reason', 'empty_delta_cannot_change_customer_state_document',
-                'state_version', v_state.state_version
-            );
-        END IF;
-
+    IF p_candidate_state_document IS NOT DISTINCT FROM v_state.state_document THEN
         UPDATE crm_runtime.customer_state_events AS ev
         SET expected_state_version = p_expected_state_version,
             merge_status = 'no_change',
@@ -2356,6 +2356,17 @@ BEGIN
             'outcome', 'no_change',
             'business_id', v_inbound.business_id,
             'customer_id', v_inbound.customer_id,
+            'state_version', v_state.state_version
+        );
+    END IF;
+
+    IF p_extraction_delta = '{}'::jsonb THEN
+        UPDATE crm_runtime.customer_state_events AS ev
+        SET merge_status = 'review_required'
+        WHERE ev.customer_state_event_id = v_event.customer_state_event_id;
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'empty_delta_cannot_change_customer_state_document',
             'state_version', v_state.state_version
         );
     END IF;
