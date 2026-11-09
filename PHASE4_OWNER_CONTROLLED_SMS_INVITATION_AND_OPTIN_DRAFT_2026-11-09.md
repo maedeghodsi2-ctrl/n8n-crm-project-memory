@@ -20,8 +20,8 @@ These are editorial drafts, not approved SMS.ir templates. `{NAME}` is a logical
 **Intent:** Explain the test and invite the recipient to opt in. Keep the Bale link out of this first message.
 
 > {NAME} عزیز، بازی شروع شد!  
-> CRM هوشمند وارد فاز آزمایشی شده و شما برای همراهی با نسخه اولیه دعوت شده‌اید.  
-> برای دریافت خبرها و دعوت‌های دسترسی زودهنگام، «قرمز» را ارسال کنید.  
+> CRM هوشمند وارد فاز آزمایشی شده است و از شما برای همراهی با نسخه اولیه دعوت می‌کنم.  
+> برای دریافت خبرهای پروژه و دعوت‌های دسترسی زودهنگام، «قرمز» را ارسال کنید.  
 > برای لغو دریافت، «آبی» را ارسال کنید.  
 > محمدحسن اسماعیلی
 
@@ -31,11 +31,11 @@ These are editorial drafts, not approved SMS.ir templates. `{NAME}` is a logical
 
 **Intent:** Confirm the CRM-level subscription, explain what the person has opted into, and provide the requested channel link.
 
-> ممنون از همراهی‌ات، {NAME} عزیز.  
-> عضویتت در فهرست اطلاع‌رسانی نسخه آزمایشی CRM ثبت شد.  
-> از این پس خبرهای پروژه و دعوت‌های دسترسی زودهنگام به ابزارهای هوشمند دیگرم را دریافت می‌کنی.  
+> از همراهی شما ممنونم، {NAME} عزیز.  
+> عضویت شما در فهرست اطلاع‌رسانی نسخه آزمایشی CRM ثبت شد.  
+> از این پس، خبرهای مرتبط با پروژه و دعوت‌های دسترسی زودهنگام به سایر ابزارهای هوشمند من را دریافت خواهید کرد.  
 > کانال بله: https://ble.ir/join/7v4wYd5BpH  
-> برای لغو دریافت، «آبی» را ارسال کن.  
+> برای لغو دریافت، «آبی» را ارسال کنید.  
 > محمدحسن اسماعیلی
 
 **Provider gate:** The link, promotional wording, and use of a Verify/pattern route are not confirmed as permitted. Obtain SMS.ir approval for this exact use case before activating the pattern. If the provider or carrier requires the service-message footer `لغو ۱۱`, include it in the exact approved form and at the required position; do not assume that the custom word «آبی» replaces it.
@@ -44,14 +44,14 @@ These are editorial drafts, not approved SMS.ir templates. `{NAME}` is a logical
 
 **Intent:** Confirm that the request has been processed. This response must not contain promotions, invitations, or an attempt to persuade the recipient to stay.
 
-> {NAME} عزیز، درخواست لغو دریافت پیام‌های CRM ثبت شد. از این پس پیام‌های اطلاع‌رسانی و دعوت‌های آزمایشی برایت ارسال نمی‌شود.  
+> {NAME} عزیز، درخواست لغو دریافت پیام‌های CRM ثبت شد. از این پس پیام‌های اطلاع‌رسانی و دعوت‌های آزمایشی برای شما ارسال نخواهد شد.  
 > محمدحسن اسماعیلی
 
 Do **not** require the recipient to send «آبی» a second time. An unsubscribe request must immediately suppress future sends; the confirmation is only an acknowledgment.
 
 ### Optional response — Already subscribed
 
-> {NAME} عزیز، عضویتت در فهرست اطلاع‌رسانی نسخه آزمایشی CRM از قبل فعال است. برای لغو دریافت، «آبی» را ارسال کن.
+> {NAME} عزیز، عضویت شما در فهرست اطلاع‌رسانی نسخه آزمایشی CRM از قبل فعال است. برای لغو دریافت، «آبی» را ارسال کنید.
 
 This response is optional and should only be sent in response to an inbound message.
 
