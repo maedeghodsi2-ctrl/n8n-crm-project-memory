@@ -172,7 +172,6 @@ CREATE TABLE crm_runtime.response_batches (
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
-    UNIQUE (business_id, channel, channel_account_id, conversation_id, first_sequence, last_sequence),
     UNIQUE (response_batch_id, business_id, channel, channel_account_id, conversation_id),
     CHECK (batch_status <> 'completed' OR completed_at IS NOT NULL)
 );
@@ -251,7 +250,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
     recipient_platform_id   text NOT NULL,
     message_payload         jsonb NOT NULL,
     send_status             text NOT NULL DEFAULT 'pending'
-        CHECK (send_status IN ('pending','claimed','attempting','accepted','rejected','unknown','delivered','read','cancelled')),
+        CHECK (send_status IN ('pending','claimed','attempting','accepted','rejected','unknown','cancelled')),
     attempt_count           integer NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
     worker_id               text,
     claimed_at              timestamptz,
@@ -264,6 +263,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
     created_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     UNIQUE (business_id, channel, channel_account_id, send_idempotency_key),
+    UNIQUE (outbound_intent_id, business_id, channel, channel_account_id),
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
@@ -271,13 +271,41 @@ CREATE TABLE crm_runtime.outbound_outbox (
         REFERENCES crm_runtime.response_results
             (response_result_id, business_id, channel, channel_account_id, conversation_id),
     CHECK (send_idempotency_key <> '' AND recipient_platform_id <> ''),
-    CHECK (send_status NOT IN ('accepted','delivered','read') OR provider_accepted_at IS NOT NULL),
-    CHECK (send_status NOT IN ('delivered','read') OR delivered_at IS NOT NULL),
-    CHECK (send_status <> 'read' OR read_at IS NOT NULL)
+    CHECK (send_status <> 'accepted' OR provider_accepted_at IS NOT NULL)
 );
 CREATE INDEX outbound_outbox_claim_idx
     ON crm_runtime.outbound_outbox (created_at)
-    WHERE send_status IN ('pending','rejected');
+    WHERE send_status = 'pending';
+CREATE UNIQUE INDEX outbound_outbox_provider_message_uq
+    ON crm_runtime.outbound_outbox (business_id, channel, channel_account_id, provider_message_id)
+    WHERE provider_message_id IS NOT NULL;
+
+CREATE TABLE crm_runtime.outbound_delivery_receipts (
+    receipt_id              uuid PRIMARY KEY,
+    business_id             text NOT NULL,
+    channel                 text NOT NULL,
+    channel_account_id      text NOT NULL,
+    provider_event_key      text NOT NULL,
+    provider_message_id     text NOT NULL,
+    receipt_type            text NOT NULL CHECK (receipt_type IN ('delivered','read')),
+    provider_event_at       timestamptz,
+    receipt_sha256          text NOT NULL CHECK (receipt_sha256 ~ '^[0-9a-f]{64}$'),
+    receipt_payload         jsonb NOT NULL DEFAULT '{}'::jsonb,
+    apply_status            text NOT NULL DEFAULT 'pending_link'
+        CHECK (apply_status IN ('pending_link','applied','review_required')),
+    outbound_intent_id      uuid,
+    received_at             timestamptz NOT NULL DEFAULT clock_timestamp(),
+    applied_at              timestamptz,
+    UNIQUE (business_id, channel, channel_account_id, provider_event_key),
+    FOREIGN KEY (outbound_intent_id, business_id, channel, channel_account_id)
+        REFERENCES crm_runtime.outbound_outbox
+            (outbound_intent_id, business_id, channel, channel_account_id),
+    CHECK (provider_event_key <> '' AND provider_message_id <> ''),
+    CHECK (apply_status <> 'applied' OR (outbound_intent_id IS NOT NULL AND applied_at IS NOT NULL))
+);
+CREATE INDEX outbound_delivery_receipts_pending_idx
+    ON crm_runtime.outbound_delivery_receipts (business_id, channel, channel_account_id, provider_message_id)
+    WHERE apply_status = 'pending_link';
 
 CREATE TABLE crm_runtime.coordinator_events (
     coordinator_event_id    uuid PRIMARY KEY,
