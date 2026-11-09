@@ -174,3 +174,6 @@ Still not validated: PostgreSQL 17 parsing, applying DDL, invoking functions, co
 
 
 The receipt table also has a composite foreign key to the canonical conversation and to the exact outbox intent **including conversation_id**. This prevents a pending or applied receipt from being attached to an outbound intent in a different chat, independently of the API's scoped lookup logic.
+
+
+A proposed account-level provider transport journal/cursor and gap policy is documented in `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md`. It is a future migration-003 design, not an object present in the current 001/002 SQL package.
