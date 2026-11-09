@@ -5660,3 +5660,14 @@ T-224 generalized Planner request ownership and role classification across a new
 - n8n preference lookup returned tool-not-found in this session; no n8n workflow/credential mutations were attempted.
 - Remaining gates: canonical identity source; C01 duplicate Customer_State writer map; C02 BD/BE consent/opt-out semantics and AD meaning; C04 event append format; provider bot/account identity; isolated synthetic DB write approval; least-privilege role/credential; D01/D06/D07 transactional acceptance; E06/F02/G01–G03.
 - Fixed test register remains exactly 45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN. No tests were added. No DDL, application rows, Sheet writes, Qdrant writes, provider webhook registration, private real inbound, outbound send, publication or activation occurred.
+
+## Latest Phase 1 decision — legacy Customer_State ambiguity resolved (2026-11-09)
+
+- The repeated Gemini audit loop is closed; no further owner/Gemini queries are required for the duplicate columns or AD/BD/BE.
+- Full deterministic contract: `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md` (commit `b8fff7090833698c26494a4251fa52425b04d51e`).
+- Nine duplicate pairs have field-typed rules: text/status equal-or-single fallback and conflict quarantine; timestamps use latest valid value; AC/AX maximum numeric value is a legacy counter only, never CRM State_Version. Every physical cell is preserved by position; no Sheet write-back.
+- AD is unmapped raw (sample service label, not memory version); BD false is not consent/permission; BE is not Opt_Out and was reported equal to AW Last_Response_At in the later audit sample. BE can be a timestamp alias only if equal to AW per row. Use typed `Automation_State.opt_out` and `contact_preference` separately; missing opt_out is unknown.
+- Live n8n inspection: current main only has a first-match Customer_State read on User_ID; it is inactive. Two active workflows (`aliagha`, `Product Indexer`) have no Google Sheets nodes. There is no active Customer_State writer from which physical-column precedence could be inferred.
+- The legacy Sheets remain read-only; PostgreSQL becomes sole operational source after approved migration. CRM_Final remains historical and is not the canonical event journal.
+- A local in-memory deterministic resolver check passed 14/14 assertions. This is not a live all-row sheet read or a registered n8n C01/C02/C04 pass. Frozen 45-scenario register remains 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; no new test IDs.
+- No DDL, application rows, Sheets writes, Qdrant writes, provider registration, live message, publication or activation occurred.
