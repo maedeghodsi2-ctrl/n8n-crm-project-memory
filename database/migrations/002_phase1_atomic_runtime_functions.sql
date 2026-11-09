@@ -1130,6 +1130,7 @@ DECLARE
     v_existing_retry_at timestamptz;
     v_quiet_ms integer;
     v_max_wait_ms integer;
+    v_max_attempts integer;
     v_now timestamptz := pg_catalog.clock_timestamp();
     v_next_attempt_at timestamptz;
 BEGIN
@@ -1169,6 +1170,116 @@ BEGIN
     END IF;
 
     v_expected_count := v_batch.last_sequence - v_batch.first_sequence + 1;
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms, ca.max_processing_attempts
+    INTO v_quiet_ms, v_max_wait_ms, v_max_attempts
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = p_business_id
+      AND ca.channel = p_channel
+      AND ca.channel_account_id = p_channel_account_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = '23503', MESSAGE = 'channel account policy row is missing';
+    END IF;
+
+    -- The claim count is incremented once per new attempt. Lease reclamation does not
+    -- increment it. When any message in an atomic batch reaches the configured limit,
+    -- dead-letter the full range so no later message can pass it silently.
+    IF EXISTS (
+        SELECT 1
+        FROM crm_runtime.inbound_messages AS im
+        WHERE im.business_id = p_business_id
+          AND im.channel = p_channel
+          AND im.channel_account_id = p_channel_account_id
+          AND im.conversation_id = p_conversation_id
+          AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+          AND im.processing_status IN ('claimed','processing')
+          AND im.attempt_count >= v_max_attempts
+    ) THEN
+        UPDATE crm_runtime.inbound_messages AS im
+        SET processing_status = 'dead_letter',
+            next_attempt_at = NULL,
+            last_error_code = 'max_processing_attempts_exceeded:' || p_error_code
+        WHERE im.business_id = p_business_id
+          AND im.channel = p_channel
+          AND im.channel_account_id = p_channel_account_id
+          AND im.conversation_id = p_conversation_id
+          AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+          AND im.processing_status IN ('claimed','processing');
+        GET DIAGNOSTICS v_retry_count = ROW_COUNT;
+        IF v_retry_count <> v_expected_count THEN
+            RAISE EXCEPTION USING ERRCODE = '55000',
+                MESSAGE = pg_catalog.format('dead-letter rowcount mismatch: expected %s, updated %s',
+                                            v_expected_count, v_retry_count);
+        END IF;
+
+        UPDATE crm_runtime.response_batches AS rb
+        SET batch_status = 'dead_letter'
+        WHERE rb.response_batch_id = p_response_batch_id;
+
+        INSERT INTO crm_runtime.coordinator_events (
+            coordinator_event_id, business_id, channel, channel_account_id,
+            conversation_id, response_batch_id, event_type, event_metadata
+        )
+        VALUES (
+            pg_catalog.gen_random_uuid(), p_business_id, p_channel, p_channel_account_id,
+            p_conversation_id, p_response_batch_id, 'batch_dead_lettered',
+            pg_catalog.jsonb_build_object(
+                'worker_id', p_worker_id,
+                'lease_generation', p_lease_generation,
+                'max_processing_attempts', v_max_attempts,
+                'error_code', p_error_code,
+                'first_sequence', v_batch.first_sequence,
+                'last_sequence', v_batch.last_sequence
+            )
+        );
+
+        SELECT count(*)::integer,
+               min(im.received_at),
+               max(im.received_at),
+               max(im.next_attempt_at) FILTER (WHERE im.next_attempt_at > v_now)
+        INTO v_pending_count, v_first_pending_at, v_last_pending_at, v_existing_retry_at
+        FROM crm_runtime.inbound_messages AS im
+        WHERE im.business_id = p_business_id
+          AND im.channel = p_channel
+          AND im.channel_account_id = p_channel_account_id
+          AND im.conversation_id = p_conversation_id
+          AND im.processing_status IN ('accepted','queued','retry');
+
+        v_next_attempt_at := CASE
+            WHEN v_pending_count = 0 THEN NULL
+            ELSE greatest(
+                least(
+                    v_last_pending_at + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                    v_first_pending_at + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+                ),
+                coalesce(v_existing_retry_at, '-infinity'::timestamptz)
+            )
+        END;
+
+        UPDATE crm_runtime.conversation_state AS cs
+        SET pending_count = v_pending_count,
+            first_pending_at = v_first_pending_at,
+            last_pending_at = v_last_pending_at,
+            active_batch_id = NULL,
+            lease_owner = NULL,
+            lease_expires_at = NULL,
+            lease_heartbeat_at = NULL,
+            next_attempt_at = v_next_attempt_at,
+            row_version = cs.row_version + 1,
+            updated_at = v_now
+        WHERE cs.business_id = p_business_id
+          AND cs.channel = p_channel
+          AND cs.channel_account_id = p_channel_account_id
+          AND cs.conversation_id = p_conversation_id;
+
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'dead_lettered',
+            'response_batch_id', p_response_batch_id,
+            'dead_letter_count', v_retry_count,
+            'blocks_later_sequences', true,
+            'operator_action_required', true
+        );
+    END IF;
+
     UPDATE crm_runtime.inbound_messages AS im
     SET processing_status = 'retry',
         next_attempt_at = p_retry_at,
@@ -1189,13 +1300,6 @@ BEGIN
     UPDATE crm_runtime.response_batches AS rb
     SET batch_status = 'retry'
     WHERE rb.response_batch_id = p_response_batch_id;
-
-    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms
-    INTO v_quiet_ms, v_max_wait_ms
-    FROM crm_control.channel_accounts AS ca
-    WHERE ca.business_id = p_business_id
-      AND ca.channel = p_channel
-      AND ca.channel_account_id = p_channel_account_id;
 
     SELECT count(*)::integer,
            min(im.received_at),
