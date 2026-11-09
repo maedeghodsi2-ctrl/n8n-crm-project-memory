@@ -31,7 +31,7 @@ CREATE TABLE crm_control.channel_accounts (
     business_id             text NOT NULL,
     channel                 text NOT NULL,
     channel_account_id      text NOT NULL,
-    provider_account_id     text,
+    provider_account_id     text NOT NULL,
     credential_reference   text,
     enabled                 boolean NOT NULL DEFAULT false,
     verification_status     text NOT NULL DEFAULT 'unverified'
@@ -42,7 +42,8 @@ CREATE TABLE crm_control.channel_accounts (
     created_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (business_id, channel, channel_account_id),
-    CHECK (business_id <> '' AND channel <> '' AND channel_account_id <> ''),
+    UNIQUE (channel, provider_account_id),
+    CHECK (business_id <> '' AND channel <> '' AND channel_account_id <> '' AND provider_account_id <> ''),
     CHECK (verification_status <> 'verified' OR verified_at IS NOT NULL),
     CHECK (NOT enabled OR verification_status = 'verified')
 );
