@@ -3079,3 +3079,25 @@ Design contract: `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md
 Key n8n response rule: switch the Bale Webhook from immediate `onReceived` to `Using Respond to Webhook`. n8n documents that an unhandled failure before the first Respond node returns 500, but a workflow that finishes without executing a Respond node returns a standard 200. Therefore no valid webhook branch may silently finish or return an empty item array. Durable Postgres journal commit must precede exactly one explicit HTTP 200; DB failure must remain non-2xx. Use parameterized Postgres query values, never string interpolation.
 
 Ingress must journal every well-formed provider Update ID, including known ignored and unknown/review events. Only the separate ordered worker dispatches supported private-text updates into the single CRM inbox. The current 79-node `bale_crm 2` draft remains unchanged/inactive; its immediate-ack behavior is not safe for live registration. No workflow/credential/DB/provider change or new acceptance ID was made.
+
+
+## NEXT ACTION — implement the isolated durable Bale receiver (design freeze checkpoint 2026-11-09)
+
+Read these before any workflow change:
+- `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md` (includes the latest live-node crosswalk).
+- `database/functions/003_provider_update_ordering_api_contract.md`.
+- `PHASE1_POSTGRES_THIRD_PASS_REVIEW_2026-11-09.md`.
+
+Fresh live read-only check of `bale_crm 2` confirms 79 nodes, inactive/unpublished, webhook `responseMode=onReceived`, no Respond to Webhook node, no PostgreSQL node. Do not activate/publish or register Bale webhook.
+
+### Exact implementation sequence after approved disposable DB gate
+1. Provision/verify the isolated PostgreSQL 17 target and roles; apply 001→002→003 and run smoke/concurrency/rollback only after explicit target/write authorization. The current bootstrap `crm_app` credential is not the runtime role; the existing workflow has no dedicated `crm_runtime` credential.
+2. Owner-controlled `getMe` read-only check; verify bot `User.id`, `is_bot`, username, bind that provider ID to the server-side `channel_account_id`, and approve cursor baseline. Do not infer it from the current alias.
+3. Implement one ingress envelope per well-formed Update ID, including unsupported/unknown events. For dispatchable private text require `message.chat.id`, `message.from.id`, `message.message_id`, `message.date`, and text. Never substitute `chat.id` for missing `from.id`.
+4. Build canonical JSON once (stable key ordering, no local receipt timestamp), hash that object and pass the exact same object to `record_provider_update`. Map event time to `provider_event_at`; emit versioned `event_type` and validated exact decimal Update ID.
+5. Change webhook response to `Using Respond to Webhook`. There must be exactly one explicit 2xx path after provider-journal commit; duplicates are 2xx only after existing committed row is confirmed; DB failure is non-2xx; malformed envelope is 4xx. No empty-array or no-Respond path is allowed because n8n may return 200 when workflow finishes without a Respond node.
+6. Build a separate ordered provider-journal worker; dispatch only supported private-text events into the existing single CRM inbox. Persist known ignored events as ignored; hold unknown or changed-payload events for review. Keep provider account order separate from per-chat CRM sequence.
+7. Correct outbound explicit rejection detection to include Bale `error_code`; retain timeout/ambiguous send outcomes as unknown and do not blindly resend. Move the literal bot token out of the URL field into secret-backed configuration before sender release.
+8. Add retention/purge and dead-letter release/operator runbook; then run the already-registered dependent acceptance scenarios. Do not add test IDs or rerun green suites.
+
+No part of this checkpoint authorizes live DB DDL, workflow mutation, provider registration, or real outbound messages. Current `bale_crm 2` and live `crm_state` remain untouched.
