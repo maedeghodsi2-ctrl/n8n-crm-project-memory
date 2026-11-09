@@ -345,7 +345,7 @@ BEGIN
         RAISE EXCEPTION 'Early read receipt should remain pending_link, got %', v_outcome;
     END IF;
 
-    -- Provider acceptance applies the early receipt but must not invent delivery.
+    -- Provider acceptance links the early read receipt; read is also delivery evidence.
     v_outcome := crm_runtime.record_provider_outcome(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         v_outbound_intent_id, 'accepted', 'provider-msg-out-001',
@@ -364,8 +364,8 @@ BEGIN
     END IF;
     IF v_outbox.send_status <> 'accepted'
        OR v_outbox.read_at IS NULL
-       OR v_outbox.delivered_at IS NOT NULL THEN
-        RAISE EXCEPTION 'Read receipt must not invent delivery timestamp: %', row_to_json(v_outbox);
+       OR v_outbox.delivered_at IS NULL THEN
+        RAISE EXCEPTION 'Read receipt must also establish delivered evidence: %', row_to_json(v_outbox);
     END IF;
 
     -- Exact provider acceptance replay cannot make a second send.
