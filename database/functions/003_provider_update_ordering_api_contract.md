@@ -1,0 +1,108 @@
+# Migration 003 — Provider Update Ordering API contract
+
+Date: 2026-11-09  
+Status: **Design contract only. No SQL migration is present or executed.**
+
+## 1. Purpose
+
+This API sits before the existing Phase 1 CRM inbox. It preserves provider-level update order across all chats belonging to one bot/account. It does not replace `crm_runtime.inbound_messages` or the per-conversation response-batch lease.
+
+Bale's documented `update_id` is unique/increasing at the bot-update stream level. The current `received_sequence` is local database commit-arrival order within one conversation. These are different ordering domains and must stay separate.
+
+## 2. Proposed objects
+
+### 2.1 `crm_runtime.provider_update_cursors`
+
+Primary key: `(business_id, channel, channel_account_id)`.
+
+Fields:
+
+- `baseline_update_id numeric(20,0)`: owner-approved last update ID already consumed before the CRM webhook integration epoch.
+- `last_contiguous_update_id numeric(20,0)`: cursor advanced only when every ID after the baseline through this value is durably terminal.
+- `max_seen_update_id numeric(20,0)`: highest update ID durably observed.
+- `cursor_status`: `initializing`, `ready`, `gap_hold`, `review_hold`, `disabled`.
+- `gap_opened_at`, `last_update_received_at`, `row_version`, timestamps.
+- Account-level active batch/lease tuple: `active_batch_id`, `lease_owner`, `lease_expires_at`, `lease_heartbeat_at`, `lease_generation`.
+
+### 2.2 `crm_runtime.provider_update_journal`
+
+One durable row for every provider Update ID, including supported, intentionally ignored, and review-required update types.
+
+- Unique: `(business_id, channel, channel_account_id, provider_update_id_numeric)`.
+- Keep `provider_update_id_text` exactly as received plus `provider_update_id_numeric numeric(20,0)` for ordered comparisons.
+- `event_type`, `payload_sha256`, minimized `canonical_payload jsonb`.
+- Optional `conversation_id`, `platform_user_id`, `provider_message_id`, `provider_event_at`, and `inbound_message_id`.
+- `handling_status`: `received`, `claimed`, `dispatched`, `ignored`, `review_required`, `conflict`.
+- `active_batch_id`, `received_at`, `handled_at`, `retention_until`.
+
+A same update ID with the same payload hash is an exact replay. A same update ID with a different payload hash is a conflict; preserve the first record and put the account into `review_hold`.
+
+### 2.3 `crm_runtime.provider_update_batches`
+
+An account-level frozen range of contiguous Update IDs:
+
+- `provider_update_batch_id`, account scope, `first_update_id`, `last_update_id`;
+- `batch_status`: `claimed`, `completed`, `retry_scheduled`, `dead_letter`;
+- worker ID, claim time, lease generation, lease expiry/heartbeat;
+- separate bounded processing-attempt and lease-reclaim counters;
+- unique account-scope + first/last range.
+
+A retry reuses the same batch ID/range. Updates arriving after the range is frozen remain for the next batch.
+
+## 3. API surface proposed for migration 003
+
+1. `initialize_provider_update_cursor(scope, baseline_update_id, approval_reference)` — privileged operator/provisioning API. Not granted to ordinary `crm_runtime`. It records how the integration epoch was anchored. No implicit "first received event" anchor.
+2. `record_provider_update(scope, update_id_text, event_type, payload_sha256, canonical_payload, routing_metadata)` — runtime API called by ingress. Validates and stores the provider event, deduplicates exact replay, journals changed-payload conflicts, updates `max_seen_update_id`, and returns only after durable commit.
+3. `claim_provider_update_batch(scope, worker_id, lease_seconds, max_updates)` — claims the next contiguous range starting at `last_contiguous_update_id + 1`. It does not cross a missing ID, review-required event or existing live lease.
+4. `read_claimed_provider_updates(scope, batch_id, worker_id, lease_generation)` — returns the exact frozen range in provider update order.
+5. `finalize_provider_update(scope, batch_id, update_id, worker_id, lease_generation, outcome, inbound_message_id, error_code)` — terminally records one event as `dispatched` or `ignored`; `review_required` holds the cursor and cannot be treated as terminal for cursor advancement.
+6. `heartbeat_provider_update_batch(scope, batch_id, worker_id, lease_generation, lease_seconds)` — extends only the matching live lease.
+7. `complete_provider_update_batch(scope, batch_id, worker_id, lease_generation)` — advances `last_contiguous_update_id` to the frozen last ID only when every update in the range is dispatched/ignored and the range is contiguous.
+8. `retry_provider_update_batch(scope, batch_id, worker_id, lease_generation, retry_at, error_code)` — bounded retry of the same frozen range; it must not include later arrivals.
+
+The exact PostgreSQL signatures and privilege grants are to be frozen while authoring migration 003. All runtime writes remain inside SECURITY DEFINER functions; n8n must not write cursor/journal tables directly.
+
+## 4. Transaction and ordering rules
+
+- Ingress verifies the provider-account route from trusted server-side context. Never accept business/account/recipient scope from the webhook body.
+- Every well-formed Update ID is inserted into the journal before the webhook returns 2xx. A duplicate exact update can be acknowledged idempotently after the committed row is confirmed.
+- A same-ID/different-hash event is durably conflicted and held for review; it must not replace the original row.
+- The account-level cursor serializes the transport stream. A claimed batch is a contiguous numeric range. A batch retry keeps that exact range and uses a newer lease generation.
+- For a supported private text event, the worker calls the existing `accept_inbound_message` with idempotency key derived from account + exact update ID. It then finalizes that journal item as `dispatched` with the resulting inbound ID. If the worker crashes between those calls, replay is safe because `accept_inbound_message` is idempotent.
+- For a known, deliberately unsupported event type (group, edit, callback or payment event outside the current CRM feature set), the worker records `ignored` and advances the provider cursor only after that decision is durable. Unknown event types default to `review_required`, not silent ignore.
+- The provider cursor is global to the bot account; existing `conversation_state.received_sequence` remains independently scoped to one chat.
+- A database commit failure must never map to webhook 2xx. The current Bale webhook retry/backoff behavior is not documented; do not assume Telegram retry timing.
+
+## 5. Baseline and gap recovery
+
+- Do not anchor the cursor to the first webhook event automatically. If the first delivered item is out of order, it can conceal an earlier missing ID.
+- Before webhook cutover, inspect `getWebhookInfo`. Never overwrite an existing webhook without owner approval. If historical backlog is to be excluded, use a controlled pre-cutover polling/offset operation to record the last acknowledged Update ID, then register the approved webhook. Polling and webhook are separate methods; `deleteWebhook` is required to switch back to polling.
+- If the next expected ID is missing while a larger ID is present, buffer the later rows and enter `gap_hold` when the configured wait is exceeded. Do not advance to `max_seen_update_id`.
+- If a missing update is still in Bale's documented retention window, recovery may require a deliberate operator-controlled switch to polling and then a controlled webhook restoration. This operation is not automatic and must not overwrite an existing integration unknowingly.
+- If the provider can no longer supply the missing event, keep the account held until an audited operator decision exists. No automatic gap-skip function is included in the first draft.
+
+## 6. Initial supported/ignored event classification
+
+- Supported initially: a new private-chat text message with validated `update_id`, `message.chat.id`, `message.from.id`, `message.message_id`, `message.date` and text.
+- Known ignored after durable journaling: group/channel messages (current CRM scope is private chat only), edited messages, callback queries and pre-checkout events until those features are intentionally implemented.
+- Review-required: missing/malformed update ID, ambiguous sender/chat mapping, unknown future Update shape, changed-payload replay for an existing update ID, and events whose identity cannot be safely classified.
+
+This classification must be versioned; adding support for a new event type is a deliberate adapter change.
+
+## 7. Required synthetic scenarios (no new acceptance IDs)
+
+Map the following into the existing frozen register where a direct mapping exists; do not invent or change test IDs:
+
+- baseline initialization and first expected update;
+- in-order update and exact duplicate;
+- same update ID with changed payload -> durable conflict + review hold;
+- two chats interleaved under one bot account;
+- arrival 102 before 101 -> 102 buffered, no CRM processing; 101 later arrives -> 101 then 102 dispatched;
+- gap timeout -> account hold, later IDs stay pending;
+- known ignored update ID advances cursor only after durable ignored record;
+- unknown event type holds the cursor for review;
+- worker crash/reclaim reuses the exact batch range and fencing generation;
+- webhook 2xx is emitted only after durable journal commit; DB failure must not return false 2xx;
+- duplicate webhook delivery creates no second CRM inbound turn.
+
+No migration 003 SQL, rollback or tests have yet been created. This file only freezes the intended API/behavior for the next authoring step.
