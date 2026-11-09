@@ -116,6 +116,7 @@ CREATE TABLE crm_runtime.inbound_messages (
     created_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     UNIQUE (business_id, channel, channel_account_id, idempotency_key),
     UNIQUE (business_id, channel, channel_account_id, conversation_id, received_sequence),
+    UNIQUE (inbound_message_id, business_id, customer_id),
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
@@ -167,13 +168,15 @@ CREATE TABLE crm_runtime.response_batches (
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
     UNIQUE (business_id, channel, channel_account_id, conversation_id, first_sequence, last_sequence),
+    UNIQUE (response_batch_id, business_id, channel, channel_account_id, conversation_id),
     CHECK (batch_status <> 'completed' OR completed_at IS NOT NULL)
 );
 
 ALTER TABLE crm_runtime.conversation_state
     ADD CONSTRAINT conversation_state_active_batch_fk
-    FOREIGN KEY (active_batch_id)
-    REFERENCES crm_runtime.response_batches (response_batch_id)
+    FOREIGN KEY (active_batch_id, business_id, channel, channel_account_id, conversation_id)
+    REFERENCES crm_runtime.response_batches
+        (response_batch_id, business_id, channel, channel_account_id, conversation_id)
     DEFERRABLE INITIALLY DEFERRED;
 
 CREATE TABLE crm_runtime.response_results (
@@ -218,6 +221,8 @@ CREATE TABLE crm_runtime.customer_state_events (
     committed_at            timestamptz,
     FOREIGN KEY (business_id, customer_id)
         REFERENCES crm_runtime.customer_state (business_id, customer_id),
+    FOREIGN KEY (inbound_message_id, business_id, customer_id)
+        REFERENCES crm_runtime.inbound_messages (inbound_message_id, business_id, customer_id),
     CHECK (committed_state_version IS NULL OR committed_state_version > 0),
     CHECK (merge_status <> 'committed' OR
            (committed_state_version IS NOT NULL AND committed_at IS NOT NULL))
