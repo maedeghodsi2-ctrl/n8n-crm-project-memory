@@ -2999,3 +2999,15 @@ GitHub commits:
 The draft defines one inbox, one conversation sequencing/lease row, tenant-scoped channel identity, conflict journal, response batches/results, customer-state projection/events, and outbound outbox. It does not create login roles, credentials, grants, functions, secrets, or legacy Sheet imports. The checksum is deliberately a zero sentinel and must be replaced by the exact final-file SHA-256 before any application.
 
 **Do not apply this draft.** It has not yet been run through a PostgreSQL parser/server or rollback rehearsal. The nullable identity-FK behavior, FK/creation ordering, exact atomic function API, grants, retention and provider-account reference remain review items. No DB or n8n mutation occurred. Next: static/schema review, then disposable PostgreSQL 17 validation only after the isolated target and write scope are explicitly approved.
+
+## Latest PostgreSQL second-pass checkpoint — 2026-11-09
+
+Read PHASE1_POSTGRES_SECOND_PASS_REVIEW_2026-11-09.md before any continuation. The GitHub-only second-pass review corrected schema duplication/corruption, stable identity history, consistent row-lock ordering, bounded retry/lease reclaim, immutable result/outbox replay, provider message ID ownership, receipt semantics and exact least-privilege grants.
+
+Current normalized checksums:
+- 001 schema: 650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee
+- 002 runtime functions: c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328
+
+Static crosswalk: 17 tables/17 exact rollback drops; 16 functions/16 rollback signatures/16 explicit grants; 16/16 SECURITY DEFINER + fixed safe search_path; lexical scan clean; no unresolved internal runtime references. The rollback-only smoke SQL includes additional scenarios but has NOT been executed. No PostgreSQL server/parser or disposable DB authorization is available; no live DDL, roles, grants, rows or workflow changes occurred.
+
+Next legitimate gate is approval of an isolated disposable PostgreSQL 17 target and controlled parser/apply/rollback/concurrency rehearsal. Do not apply to existing crm_state. Remaining hard gates: Bale provider semantics/order/account authentication; operator APIs for identity rebind/conflict/review/dead-letter; retention/deletion enforcement; trusted ingress tenant/account binding. Keep bale_crm 2 inactive/unpublished. Frozen 45-scenario acceptance register was not changed; no new test IDs were added.
