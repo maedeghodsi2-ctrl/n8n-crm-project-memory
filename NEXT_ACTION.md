@@ -2982,3 +2982,20 @@ The repeated Gemini audit loop is closed. Do not ask the owner for another broad
 
 ### New next action
 Proceed to the versioned SQL migration/rollback draft for the reconciled PostgreSQL model. Do not create application objects or write rows until the isolated synthetic DB target and write authorization are approved, and do not use bootstrap `crm_app` for workflow runtime. Provider bot identity and channel-account binding remain release prerequisites, not Customer_State duplicate-column blockers.
+
+## SQL migration draft created — 2026-11-09
+
+The versioned, design-only migration bundle now exists:
+- `database/migrations/001_phase1_canonical_runtime_schema.sql`
+- `database/migrations/001_phase1_canonical_runtime_schema.rollback.sql`
+- `database/migrations/README.md`
+
+GitHub commits:
+- migration initial: `83926be34a998c92b66cc8a6d14a6373f5e0f199`
+- rollback: `c5c213cdd38fa338cc9d00f292866540fafec83f`
+- README: `09772f0118ff8a6a1a308cc6afde96ab05bf272a`
+- migration correction (active-batch FK + 64-char checksum sentinel): `7e78b80eb6cc0b2d4dc388652c5a818db2b07f75`
+
+The draft defines one inbox, one conversation sequencing/lease row, tenant-scoped channel identity, conflict journal, response batches/results, customer-state projection/events, and outbound outbox. It does not create login roles, credentials, grants, functions, secrets, or legacy Sheet imports. The checksum is deliberately a zero sentinel and must be replaced by the exact final-file SHA-256 before any application.
+
+**Do not apply this draft.** It has not yet been run through a PostgreSQL parser/server or rollback rehearsal. The nullable identity-FK behavior, FK/creation ordering, exact atomic function API, grants, retention and provider-account reference remain review items. No DB or n8n mutation occurred. Next: static/schema review, then disposable PostgreSQL 17 validation only after the isolated target and write scope are explicitly approved.
