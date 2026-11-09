@@ -59,7 +59,7 @@ BEGIN
       AND ca.channel_account_id = p_channel_account_id
       AND ca.enabled = true
       AND ca.verification_status = 'verified'
-    FOR KEY SHARE;
+    FOR SHARE;
     IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'channel account is not trusted, verified and enabled';
     END IF;
