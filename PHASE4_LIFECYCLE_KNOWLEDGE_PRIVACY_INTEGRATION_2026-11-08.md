@@ -903,3 +903,29 @@ Once n8n MCP connectivity is restored:
 4. Do not repeat already-passed positive no-send or explicit Opt_Out tests unless relevant logic changes.
 
 Current n8n MCP access timed out twice on the second read attempt in this pass. No n8n workflow, table, credential or execution was changed after those timeouts. The only new work in this pass was read-only research and this report update.
+
+## 20. Additional third-party implementation evidence and pilot method boundary (2026-11-08)
+
+A recent third-party implementation example dated 19 Mehr 1405 (11 October 2026) describes sending a WooCommerce order confirmation through SMS.ir using an approved template and variables, over a service line. This is useful evidence that at least one implementer uses the template-based service path for a narrowly scoped purchase confirmation; it is **not** provider confirmation that arbitrary lifecycle reminders or every account can use the same route.
+
+Source: Anjir Auto, https://anjirauto.com/blog/پیامک-تأیید-سفارش-ووکامرس-sms-ir
+
+A separate integration provider's current documentation describes a distinction between template-based SMS.ir service messaging and free-text campaign/automation paths, and notes that service-line activation/approval is handled by the provider/regulatory/operator process. This is secondary provider-integration evidence only:
+https://hodhodhub.app/integrations/smsir
+
+### Decision for Phase 4 message classes
+
+Do not collapse every lifecycle notification into one SMS method.
+
+| Phase 4 message class | Potential route | Release condition |
+|---|---|---|
+| Immediate purchase/order confirmation | Approved Verify/template route is a plausible candidate | SMS.ir confirms exact template category, eligible sender line and production plan |
+| Appointment/service reminder with fixed wording and a few dynamic fields | Approved service template may be a candidate | SMS.ir explicitly approves this reminder class and its placeholders; opt-out handling confirmed |
+| Long or free-form post-purchase advisory / availability message | Bulk/LikeToLike only if the sender line and content are approved for this traffic | Confirm service-line classification, recipient blocking behavior and required opt-out suffix; otherwise do not send |
+| Promotional/cross-sell message | Outside the first Phase 4 release | Separate opt-in and regulatory approval; never infer from post-purchase permission |
+
+A row returned by GET /v1/line identifies a line available to the API, but does not expose enough evidence to classify it as a service/transactional line or to prove eligibility for each sending method. Therefore the only safe current state for the returned Production line is `available_in_account; service_classification_unverified`.
+
+The first real-world pilot must use a narrow, provider-approved transactional template and a specifically authorized test recipient. It must not begin with arbitrary customer reminders or free-text bulk dispatch.
+
+This decision narrows the provider confirmation request: the first question to SMS.ir should be whether the exact intended purchase confirmation/service-reminder templates can be sent by POST /v1/send/verify under the current Production account and its one returned line, with the mandated opt-out suffix handled correctly. Only after that answer should other lifecycle message classes be evaluated.
