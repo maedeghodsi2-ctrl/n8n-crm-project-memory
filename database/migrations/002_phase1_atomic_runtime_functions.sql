@@ -33,6 +33,7 @@ AS $function$
 DECLARE
     v_existing record;
     v_customer_id text;
+    v_identity_id uuid;
     v_identity_status text;
     v_inbound_id uuid;
     v_sequence bigint;
@@ -150,8 +151,8 @@ BEGIN
         );
     END IF;
 
-    SELECT ci.customer_id
-    INTO v_customer_id
+    SELECT ci.identity_id, ci.customer_id
+    INTO v_identity_id, v_customer_id
     FROM crm_identity.customer_channel_identities AS ci
     WHERE ci.business_id = p_business_id
       AND ci.channel = p_channel
@@ -163,6 +164,7 @@ BEGIN
     IF FOUND THEN
         v_identity_status := 'verified';
     ELSE
+        v_identity_id := NULL;
         v_customer_id := NULL;
         v_identity_status := 'identity_review';
     END IF;
@@ -205,7 +207,7 @@ BEGIN
         inbound_message_id, business_id, channel, channel_account_id,
         idempotency_key, provider_event_key, provider_update_id,
         provider_message_id, provider_order_key, provider_event_at,
-        conversation_id, platform_user_id, customer_id, identity_status,
+        conversation_id, platform_user_id, identity_id, customer_id, identity_status,
         received_sequence, payload_sha256, canonical_payload,
         payload_reference, processing_status
     )
@@ -213,7 +215,7 @@ BEGIN
         v_inbound_id, p_business_id, p_channel, p_channel_account_id,
         p_idempotency_key, p_provider_event_key, p_provider_update_id,
         p_provider_message_id, p_provider_order_key, p_provider_event_at,
-        p_conversation_id, p_platform_user_id, v_customer_id, v_identity_status,
+        p_conversation_id, p_platform_user_id, v_identity_id, v_customer_id, v_identity_status,
         v_sequence, p_payload_sha256, p_canonical_payload,
         p_payload_reference,
         CASE WHEN v_customer_id IS NULL THEN 'identity_review' ELSE 'queued' END
@@ -240,6 +242,7 @@ DECLARE
     v_inbound crm_runtime.inbound_messages%ROWTYPE;
     v_conv crm_runtime.conversation_state%ROWTYPE;
     v_customer_id text;
+    v_identity_id uuid;
     v_quiet_ms integer;
     v_max_wait_ms integer;
     v_pending_count integer;
@@ -301,7 +304,7 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'not_in_identity_review');
     END IF;
 
-    SELECT ci.customer_id INTO v_customer_id
+    SELECT ci.identity_id, ci.customer_id INTO v_identity_id, v_customer_id
     FROM crm_identity.customer_channel_identities AS ci
     WHERE ci.business_id = v_inbound.business_id
       AND ci.channel = v_inbound.channel
@@ -315,7 +318,8 @@ BEGIN
     END IF;
 
     UPDATE crm_runtime.inbound_messages AS im
-    SET customer_id = v_customer_id,
+    SET identity_id = v_identity_id,
+        customer_id = v_customer_id,
         identity_status = 'verified',
         processing_status = 'queued'
     WHERE im.inbound_message_id = p_inbound_message_id;
@@ -808,8 +812,22 @@ BEGIN
     FROM crm_runtime.inbound_messages AS im
     WHERE im.inbound_message_id = p_inbound_message_id;
 
-    IF NOT FOUND OR v_inbound.identity_status <> 'verified' OR v_inbound.customer_id IS NULL THEN
-        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'customer state read requires a verified inbound identity';
+    IF NOT FOUND
+       OR v_inbound.identity_status <> 'verified'
+       OR v_inbound.identity_id IS NULL
+       OR v_inbound.customer_id IS NULL
+       OR NOT EXISTS (
+           SELECT 1
+           FROM crm_identity.customer_channel_identities AS ci
+           WHERE ci.identity_id = v_inbound.identity_id
+             AND ci.business_id = v_inbound.business_id
+             AND ci.channel = v_inbound.channel
+             AND ci.channel_account_id = v_inbound.channel_account_id
+             AND ci.platform_user_id = v_inbound.platform_user_id
+             AND ci.customer_id = v_inbound.customer_id
+             AND ci.verification_status = 'verified'
+       ) THEN
+        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'customer state read requires a currently verified identity mapping';
     END IF;
 
     -- Same lock order as state commits: conversation → batch.
@@ -1467,7 +1485,18 @@ BEGIN
     FOR UPDATE;
     IF NOT FOUND
        OR v_inbound.identity_status <> 'verified'
+       OR v_inbound.identity_id IS NULL
        OR v_inbound.customer_id IS NULL
+       OR NOT EXISTS (
+           SELECT 1 FROM crm_identity.customer_channel_identities AS ci
+           WHERE ci.identity_id = v_inbound.identity_id
+             AND ci.business_id = v_inbound.business_id
+             AND ci.channel = v_inbound.channel
+             AND ci.channel_account_id = v_inbound.channel_account_id
+             AND ci.platform_user_id = v_inbound.platform_user_id
+             AND ci.customer_id = v_inbound.customer_id
+             AND ci.verification_status = 'verified'
+       )
        OR v_inbound.processing_status NOT IN ('claimed','processing') THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'identity_or_message_not_eligible');
     END IF;
@@ -1704,7 +1733,19 @@ BEGIN
               AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
               AND im.processing_status IN ('claimed','processing')
               AND im.identity_status = 'verified'
+              AND im.identity_id IS NOT NULL
               AND im.customer_id IS NOT NULL
+              AND EXISTS (
+                  SELECT 1
+                  FROM crm_identity.customer_channel_identities AS ci
+                  WHERE ci.identity_id = im.identity_id
+                    AND ci.business_id = im.business_id
+                    AND ci.channel = im.channel
+                    AND ci.channel_account_id = im.channel_account_id
+                    AND ci.platform_user_id = im.platform_user_id
+                    AND ci.customer_id = im.customer_id
+                    AND ci.verification_status = 'verified'
+              )
             GROUP BY im.business_id, im.channel, im.channel_account_id, im.conversation_id
             HAVING count(*) = (v_batch.last_sequence - v_batch.first_sequence + 1)
                AND bool_and(ev.merge_status IN ('committed','no_change'))
@@ -1826,7 +1867,16 @@ BEGIN
     END IF;
 
     SELECT count(*),
-           bool_and(im.identity_status = 'verified' AND im.customer_id IS NOT NULL)
+           bool_and(im.identity_status = 'verified' AND im.identity_id IS NOT NULL AND im.customer_id IS NOT NULL AND EXISTS (
+               SELECT 1 FROM crm_identity.customer_channel_identities AS ci
+               WHERE ci.identity_id = im.identity_id
+                 AND ci.business_id = im.business_id
+                 AND ci.channel = im.channel
+                 AND ci.channel_account_id = im.channel_account_id
+                 AND ci.platform_user_id = im.platform_user_id
+                 AND ci.customer_id = im.customer_id
+                 AND ci.verification_status = 'verified'
+           ))
     INTO v_message_count, v_all_verified
     FROM crm_runtime.inbound_messages AS im
     WHERE im.business_id = v_result.business_id
