@@ -407,6 +407,7 @@ DECLARE
     v_claimed_count bigint;
     v_quiet_ms integer;
     v_max_wait_ms integer;
+    v_max_lease_reclaims integer;
     v_remaining_count integer;
     v_remaining_first timestamptz;
     v_remaining_last timestamptz;
@@ -458,8 +459,8 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'no_due_work');
     END IF;
 
-    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms
-    INTO v_quiet_ms, v_max_wait_ms
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms, ca.max_lease_reclaims
+    INTO v_quiet_ms, v_max_wait_ms, v_max_lease_reclaims
     FROM crm_control.channel_accounts AS ca
     WHERE ca.business_id = v_conv.business_id
       AND ca.channel = v_conv.channel
@@ -487,10 +488,106 @@ BEGIN
             RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'active batch pointer or fencing generation is inconsistent';
         END IF;
 
+        IF v_batch.lease_reclaim_count >= v_max_lease_reclaims THEN
+            UPDATE crm_runtime.inbound_messages AS im
+            SET processing_status = 'dead_letter',
+                next_attempt_at = NULL,
+                last_error_code = 'max_lease_reclaims_exceeded'
+            WHERE im.business_id = v_conv.business_id
+              AND im.channel = v_conv.channel
+              AND im.channel_account_id = v_conv.channel_account_id
+              AND im.conversation_id = v_conv.conversation_id
+              AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+              AND im.processing_status IN ('claimed','processing');
+            GET DIAGNOSTICS v_claimed_count = ROW_COUNT;
+            IF v_claimed_count <> (v_batch.last_sequence - v_batch.first_sequence + 1) THEN
+                RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'lease-reclaim dead-letter rowcount mismatch';
+            END IF;
+
+            UPDATE crm_runtime.response_batches AS rb
+            SET batch_status = 'dead_letter',
+                lease_reclaim_count = rb.lease_reclaim_count + 1
+            WHERE rb.response_batch_id = v_batch.response_batch_id;
+
+            UPDATE crm_runtime.outbound_outbox AS oo
+            SET send_status = 'cancelled',
+                last_error_code = 'parent_batch_dead_lettered_before_send',
+                updated_at = v_now
+            FROM crm_runtime.response_results AS rr
+            WHERE rr.response_batch_id = v_batch.response_batch_id
+              AND oo.response_result_id = rr.response_result_id
+              AND oo.send_status = 'pending';
+
+            INSERT INTO crm_runtime.coordinator_events (
+                coordinator_event_id, business_id, channel, channel_account_id,
+                conversation_id, response_batch_id, event_type, event_metadata
+            )
+            VALUES (
+                pg_catalog.gen_random_uuid(), v_conv.business_id, v_conv.channel,
+                v_conv.channel_account_id, v_conv.conversation_id,
+                v_batch.response_batch_id, 'batch_dead_lettered',
+                pg_catalog.jsonb_build_object(
+                    'reason', 'max_lease_reclaims_exceeded',
+                    'lease_reclaim_count', v_batch.lease_reclaim_count,
+                    'max_lease_reclaims', v_max_lease_reclaims,
+                    'previous_worker_id', v_batch.worker_id,
+                    'next_worker_id', p_worker_id,
+                    'previous_lease_generation', v_batch.lease_generation,
+                    'attempted_generation', v_generation
+                )
+            );
+
+            SELECT count(*)::integer,
+                   min(pending.received_at),
+                   max(pending.received_at),
+                   max(pending.next_attempt_at) FILTER (WHERE pending.next_attempt_at > v_now)
+            INTO v_remaining_count, v_remaining_first, v_remaining_last, v_remaining_retry_at
+            FROM crm_runtime.inbound_messages AS pending
+            WHERE pending.business_id = v_conv.business_id
+              AND pending.channel = v_conv.channel
+              AND pending.channel_account_id = v_conv.channel_account_id
+              AND pending.conversation_id = v_conv.conversation_id
+              AND pending.processing_status IN ('accepted','queued','retry');
+
+            UPDATE crm_runtime.conversation_state AS cs
+            SET active_batch_id = NULL,
+                lease_owner = NULL,
+                lease_expires_at = NULL,
+                lease_heartbeat_at = NULL,
+                pending_count = v_remaining_count,
+                first_pending_at = v_remaining_first,
+                last_pending_at = v_remaining_last,
+                next_attempt_at = CASE
+                    WHEN v_remaining_count = 0 THEN NULL
+                    ELSE greatest(
+                        least(
+                            v_remaining_last + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                            v_remaining_first + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+                        ),
+                        coalesce(v_remaining_retry_at, '-infinity'::timestamptz)
+                    )
+                END,
+                row_version = cs.row_version + 1,
+                updated_at = v_now
+            WHERE cs.business_id = v_conv.business_id
+              AND cs.channel = v_conv.channel
+              AND cs.channel_account_id = v_conv.channel_account_id
+              AND cs.conversation_id = v_conv.conversation_id;
+
+            RETURN pg_catalog.jsonb_build_object(
+                'outcome', 'dead_lettered',
+                'reason', 'max_lease_reclaims_exceeded',
+                'response_batch_id', v_batch.response_batch_id,
+                'blocks_later_sequences', true,
+                'operator_action_required', true
+            );
+        END IF;
+
         UPDATE crm_runtime.response_batches AS rb
         SET batch_status = 'claimed',
             worker_id = p_worker_id,
             lease_generation = v_generation,
+            lease_reclaim_count = rb.lease_reclaim_count + 1,
             claimed_at = v_now
         WHERE rb.response_batch_id = v_batch.response_batch_id;
 
