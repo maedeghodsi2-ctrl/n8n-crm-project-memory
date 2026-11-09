@@ -42,7 +42,7 @@ Inputs:
 - SHA-256 fingerprint of the minimized canonical payload computed by the trusted ingress adapter before any LLM call;
 - minimized canonical JSON payload and optional short-retention payload reference.
 
-The function does **not** accept a caller-supplied Customer_ID. It resolves the exact verified mapping itself from `customer_channel_identities`.
+The function does **not** accept a caller-supplied Customer_ID. It resolves the exact verified mapping itself from `customer_channel_identities`; the inbound row stores a stable `identity_id` reference, not the mutable verification status as part of the foreign key.
 
 Transaction/lock order:
 1. Validate required fields and SHA-256 format.
@@ -97,7 +97,7 @@ Rules:
 - `create_outbound_intent(response_result_id, send_idempotency_key)`
 - `claim_outbound_intent(business_id, channel, channel_account_id, worker_id)` — atomically claim the next pending intent in that tenant/channel-account queue.
 - `mark_stale_outbound_attempts_unknown(business_id, channel, channel_account_id, attempted_before, limit)` — fail closed when a sender disappears after an attempt has started; this marks unknown and never requeues.
-- `record_provider_outcome(outbound_intent_id, outcome, provider_message_id, provider_accepted_at, error_code)`
+- `record_provider_outcome(business_id, channel, channel_account_id, outbound_intent_id, outcome, provider_message_id, provider_accepted_at, error_code)`
 - `record_delivery_receipt(scope, provider_event_key, provider_message_id, receipt_type, provider_event_at, receipt_sha256, receipt_payload)`
 
 Rules:
@@ -230,3 +230,20 @@ These functions require a bounded periodic sweeper in n8n. Provider-specific rec
 - A send target is the provider conversation/chat endpoint, not the individual sender's platform user ID. The outbox field is `recipient_endpoint_id`, derived from the batch's trusted `conversation_id`. The channel adapter owns any provider-specific transformation of that endpoint into the provider's send request. For Bale private chat this must be grounded in the inbound chat/conversation field, not `from.id`.
 - Completion/retry must update exactly the full contiguous batch range; any row-count mismatch aborts the transaction rather than allowing the processed watermark to jump.
 - Provider-native ordering remains an unresolved channel adapter gate. Database received_sequence alone orders commit arrival, not provider event order. Do not claim strict provider-order preservation until Bale's update_id semantics and the required account-level gap/reorder handling are verified.
+
+
+## Second-pass integrity and recovery refinements
+
+- **Identity binding:** `customer_channel_identities.identity_id` is a stable immutable mapping reference. `inbound_messages.identity_id` references that mapping plus tenant/channel/account/platform-user/customer scope. `verification_status` is deliberately excluded from the FK, so an identity can be revoked after historical messages reference it. State reads, state commits, Guard approval, outbox creation and outbound claim re-check that the current mapping remains verified. A revoked mapping therefore blocks further customer-specific processing/sending without rewriting the historical inbound evidence.
+- **No silent CRM skips:** batch completion requires one terminal `customer_state_events` record for every inbound in its frozen sequence range, with status `committed` or `no_change`. This applies even when the final response is review_required/rejected/failed. A missing or unresolved state event cannot advance the conversation watermark.
+- **Stable retry watermark:** the unique conversation/first/last-sequence constraint permits only one batch row for a frozen range. A retry re-claims the same batch ID and exact range; later messages stay queued for the next batch. Exact replay of a completed or scheduled-retry transition returns `duplicate_noop` after a lost database response.
+- **Retry bound:** the channel-account row must specify `max_processing_attempts`. Once the full batch reaches the limit, it is dead-lettered as a unit and later sequence numbers remain blocked pending operator action. Lease reclaim does not increment the message processing-attempt count.
+- **Provider outcome scope:** `record_provider_outcome` requires explicit Business_ID, Channel and Channel_Account_ID together with the outbound intent ID; an intent UUID alone is not a sufficient API scope.
+- **Account disablement:** disabled accounts cannot accept new inbound events, open new batches or begin new sends. Previously committed exact inbound duplicates can still be acknowledged idempotently; an already-active batch can be recovered/completed; provider outcomes and receipts can still be recorded. Outbound claim stays blocked until the account is enabled again.
+- **Destination:** `recipient_endpoint_id` is derived from the trusted conversation/chat endpoint, not the sender's `platform_user_id`. The Bale adapter must map this canonical endpoint to the provider request field using an actual sanitized update example before any send is enabled.
+
+## Remaining release blockers (not SQL parser failures)
+
+- The actual Bale provider ordering/update semantics have not been verified. Database `received_sequence` is transaction-commit arrival order; it is not a claim that out-of-order provider updates are reordered correctly.
+- `retention_until` is stored, but automated payload purge/deletion and response/receipt/conflict-retention jobs are not implemented. Do not ingest real customer content until retention periods and deletion behavior are selected and tested.
+- The current smoke script is a rollback-only fixture; it is not PostgreSQL execution evidence. The local tool environment has no `psql`, `postgres`, `pg_ctl` or PostgreSQL parser package.
