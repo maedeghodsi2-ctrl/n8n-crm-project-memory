@@ -258,7 +258,7 @@ A read-back of the current GitHub files passed these static checks:
 
 This is **not** PostgreSQL parser/server validation. The current execution environment did not expose `psql`, `postgres`, `pg_ctl` or a PostgreSQL SQL parser package, so no claim is made that either migration has been executed or accepted by PostgreSQL. The smoke script was written but **not run**.
 
-No database objects, roles, grants, functions, rows, n8n credentials/workflows, Sheets, Qdrant or provider state were changed. Checksum sentinels are filled only after the current SQL content freezes; the documented normalized-file procedure must be used. Applying the package remains blocked until a disposable PostgreSQL 17 target, backup/rollback scope and explicit synthetic-write authorization are approved. Main `bale_crm 2` remains inactive/unpublished.
+No database objects, roles, grants, functions, rows, n8n credentials/workflows, Sheets, Qdrant or provider state were changed. The current SQL hashes are now populated and verified using the normalized-file procedure: 001 = `650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee`; 002 = `c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328`. Any later SQL byte change requires recalculation. Applying the package remains blocked until a disposable PostgreSQL 17 target, backup/rollback scope and explicit synthetic-write authorization are approved. Main `bale_crm 2` remains inactive/unpublished.
 
 
 ## Second-pass review addendum — identity, retry, ordering and completion invariants (2026-11-09)
@@ -333,3 +333,10 @@ Operator APIs/process remain absent for identity binding approval/revocation, hi
 - Customer State no-op deltas do not increase State_Version when the candidate projection is identical.
 
 The synthetic smoke script contains assertions for these invariants; it remains unexecuted.
+
+
+## Current file-integrity status — 2026-11-09
+
+Both stored migration hashes were independently verified after refetching the GitHub files, using a SHA-256 implementation checked against the standard test vector. Structural crosswalk now confirms exactly 17 schema tables with 17 rollback drops and 16 functions with 16 rollback signatures and 16 explicit runtime grants. Lexical scans found balanced SQL string/dollar/comment delimiters and parentheses.
+
+No PostgreSQL 17 parser or server was available. These checks do not prove that the SQL parses or executes. Neither migrations nor rollback/smoke scripts have run. All artifacts remain design-only.
