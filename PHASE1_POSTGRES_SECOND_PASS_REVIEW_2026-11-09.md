@@ -96,3 +96,41 @@ The rollback scripts contain no `DROP SCHEMA ... CASCADE`. The smoke SQL has cas
 - No frozen acceptance-test IDs or counts were changed.
 
 **Conclusion:** the previous structural inconsistencies identified in this second pass have been corrected in the GitHub draft package and cross-checked statically. The package is not PostgreSQL-execution validated and is not ready to apply to the existing database. The next legitimate gate is a separately approved disposable PostgreSQL 17 parse/apply/rollback and concurrency rehearsal, followed by provider and operator-control work.
+
+
+## Third-pass provider-contract and migration integrity addendum — 2026-11-09
+
+A further read-only reconciliation against the official Bale Bot API found two issues that the previous second-pass static crosswalk did not catch:
+
+1. The schema migration contained the same `CREATE UNIQUE INDEX outbound_outbox_provider_message_uq` twice. On application, the second definition would fail because the relation already exists. The duplicate definition has been removed.
+2. Bale documents `Message.message_id` as unique only within a chat. The earlier schema incorrectly enforced channel-account-wide uniqueness, and receipt matching omitted the conversation. The outbox unique index now scopes message IDs by `business_id + channel + channel_account_id + conversation_id`. The receipt table now carries `conversation_id`; receipt-to-outbox lookup and provider-outcome locks include it. The receipt event/update key remains channel-account scoped. The receipt function, explicit grant, rollback signature and synthetic smoke fixture were updated together.
+
+### Official Bale contract findings
+
+- `Update.update_id` is documented as unique and increasing; Bale explicitly describes using it to ignore duplicates and recover ordering when updates arrive out of order.
+- Bale documents that at most 2,000 latest updates are retained for no more than 24 hours for the update retrieval model. This is not an indefinite recovery log.
+- `Message.message_id` is unique within a chat, not across all chats handled by the bot.
+- User/chat identifiers may exceed signed 32-bit range; use text or a sufficiently wide integer, never 32-bit integer fields.
+- `setWebhook` currently documents a URL parameter. The published docs do not document Telegram's `secret_token` / `X-Telegram-Bot-Api-Secret-Token` mechanism. Do not assume it is supported; an opaque path is not cryptographic request authentication.
+- `sendMessage` returns a sent Message when `ok=true`; this is provider acceptance, not delivery/read evidence. The published Update object list does not establish Bale delivery/read receipt event types.
+- Webhook retry timing, explicit delivery/read receipts, and account-level retry/ordering guarantees remain unverified. Do not infer them from Telegram.
+
+### Current adapter implications
+
+- The current n8n workflow still uses provisional `channel_account_id=bale-primary`; actual bot ID must be verified with an owner-controlled `getMe` and saved as the server-verified provider account mapping.
+- The existing normalizer uses the stable scoped `update_id` as its idempotency key, but it drops non-private-text/group/unsupported updates before persistence. A durable provider cursor/order ledger must account for every update ID (including intentionally ignored event types), or the ordering layer may mistake ignored events for gaps.
+- Database `received_sequence` remains commit-arrival order. It is not itself a provider update-order guarantee. An account-level cursor/reorder buffer/gap policy is still required.
+- The webhook currently acknowledges immediately and there is no PostgreSQL node in the workflow. It remains unsafe for live registration until durable commit-before-2xx is implemented and verified.
+- The Bale send token is still present literally in the HTTP URL field of the inactive draft. It must be moved to a secret-backed credential mechanism before any live sender enablement; the value is not copied into this report.
+- Read-only n8n inventory found only one PostgreSQL credential, named `CRM PostgreSQL - Local`, and no dedicated least-privilege runtime credential. Do not use the bootstrap `crm_app` credential for workflow runtime.
+
+### Updated static-only checks
+
+- Migration 001: 17 table definitions; 17 reverse-order rollback drops; nine distinct index definitions and no repeated index object name after the fix.
+- Migration 002: 16 function definitions; receipt function signature updated to include the conversation scope; explicit grant and rollback drop use the same 10-argument signature.
+- Synthetic smoke fixture now distinguishes same-chat ID uniqueness from cross-chat reuse and checks that receipts cannot cross-link between two conversations.
+- The two migration checksums were normalized and recalculated after all SQL edits; exact values are recorded in the latest GitHub files and must be independently re-fetched/verified after commit.
+
+This remains static review only. No PostgreSQL parser/server execution, DDL application, rollback, concurrency test, workflow mutation, webhook registration or provider send/receive was performed. Keep `bale_crm 2` inactive/unpublished.
+
+Official Bale reference: https://docs.bale.ai/.
