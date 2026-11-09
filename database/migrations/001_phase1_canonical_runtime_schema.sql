@@ -297,5 +297,7 @@ COMMIT;
 -- * The deferred inbound identity FK permits unresolved identity only when customer_id is NULL;
 --   implementation review must validate nullable composite-FK semantics and may replace this FK
 --   with a trigger/function-enforced verified-identity check before approval.
--- * The checksum placeholder MUST be replaced by the exact SHA-256 before any application.
+-- * Checksum procedure: hash the complete file while this checksum field remains 64 zeroes;
+--   then replace the sentinel with that digest. This normalized-file procedure avoids a
+--   self-referential hash. Recompute if any other byte in this file changes.
 -- * No role grants are included. Runtime permissions are to be added only with the function API.
