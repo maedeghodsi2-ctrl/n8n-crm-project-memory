@@ -1,39 +1,82 @@
-# Migration 001 — Phase 1 canonical PostgreSQL schema
+# Phase 1 — Canonical PostgreSQL migration package
 
-**Status: design draft only; not applied.**
+**Status: design and SQL draft only. No migration or function has been applied.**
 
-Files:
-- `001_phase1_canonical_runtime_schema.sql` — baseline relational schema.
-- `001_phase1_canonical_runtime_schema.rollback.sql` — explicit reverse-order rollback.
+## Files
 
-## What this migration establishes
-- Trusted tenant/channel-account registry and scoped provider identity map.
-- One durable inbox: `crm_runtime.inbound_messages`.
-- One conversation sequencing/lease row: `crm_runtime.conversation_state`.
-- Deduplicated inbound conflict journal.
-- Immutable response batch/result separation.
-- Versioned customer-state projection and append-only state-delta journal.
-- Separate outbound intent/provider outcome lifecycle.
+| File | Purpose |
+|---|---|
+| `001_phase1_canonical_runtime_schema.sql` | Canonical relational schema (16 tables) |
+| `001_phase1_canonical_runtime_schema.rollback.sql` | Reverse dependency-order schema rollback |
+| `002_phase1_atomic_runtime_functions.sql` | Atomic runtime API (13 SECURITY DEFINER functions) |
+| `002_phase1_atomic_runtime_functions.rollback.sql` | Removes only the 13 functions and migration ledger row |
 
-## Deliberately not included
-- No application of SQL to the live or synthetic database.
-- No login roles, passwords, n8n credentials, secrets, provider tokens, grants or workflow changes.
-- No stored procedures/functions yet. The atomic API must be designed and tested separately:
-  `accept_inbound_message`, `claim_due_conversation_batch`,
-  `heartbeat_conversation_lease`, `commit_customer_state_delta`,
-  `create_outbound_intent`, `claim_outbound_intent`,
-  `record_provider_outcome`, `record_delivery_receipt`.
-- No legacy Google Sheets import or write-back. The resolved legacy-column policy remains fail-closed and read-only.
-- No assumption that provider message ID alone is a stable idempotency key.
+Detailed contracts:
+- `database/functions/002_phase1_atomic_runtime_api_contract.md`
+- `PHASE1_POSTGRES_CANONICAL_RUNTIME_SCHEMA_RECONCILIATION_2026-11-09.md`
+- `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`
 
-## Mandatory review items before approval
-1. Resolve the nullable composite identity foreign-key behavior for unresolved participants. The current DDL includes an explicit review note and must not be considered production-ready until validated.
-2. Decide whether provider account credentials are referenced by an opaque secret-manager reference or a separately provisioned n8n credential ID. Never store tokens in this table.
-3. Validate retention/partitioning, payload minimization, PII deletion, and index choices against actual volume.
-4. Define exact status transitions and atomic function signatures/locking order.
-5. Compute the migration checksum using the documented normalized-file procedure: hash the complete file with the 64-zero sentinel unchanged, then replace only that sentinel with the resulting digest. Recompute if any other byte changes.
-6. Run parser/DDL validation and rollback rehearsal on a disposable PostgreSQL 17 database, then test duplicate, conflict, concurrency, lease fencing, state-version race, and ambiguous provider outcomes.
-7. Use a dedicated non-superuser migration identity and a separate least-privilege runtime identity. Do not use bootstrap `crm_app` in workflows.
+## Canonical data model
 
-## Execution policy
-No migration should be applied until the owner explicitly approves the isolated synthetic target, backup, exact migration checksum, rollback plan, and write scope. Main workflow `bale_crm 2` remains inactive/unpublished.
+- `crm_control.channel_accounts`: trusted business/channel/account registry.
+- `crm_identity.customer_channel_identities`: verified platform participant → canonical Customer_ID map.
+- `crm_runtime.inbound_messages`: the single durable inbox and sequence-bearing event record.
+- `crm_runtime.conversation_state`: the single conversation sequencing/lease/fencing row.
+- `crm_runtime.inbound_conflicts`: deduplicated inbound payload/identity conflict evidence.
+- `crm_runtime.response_batches`, `response_results`, `response_result_conflicts`: batch execution and immutable Guard result.
+- `crm_runtime.customer_state`, `customer_state_events`: versioned projection and durable extraction-delta evidence.
+- `crm_runtime.outbound_outbox`, `outbound_intent_conflicts`: one send intent per Guard result plus changed-key diagnostics.
+- `crm_runtime.outbound_delivery_receipts`, `outbound_receipt_conflicts`: separate provider delivery/read receipt inbox and conflict evidence.
+- `crm_runtime.coordinator_events`: safe operational transition evidence.
+
+There is one inbox (not a parallel `inbound_events` table) and one conversation lease row (not a second `conversation_leases` table).
+
+## Atomic API
+
+The 13 defined functions are:
+1. `accept_inbound_message`
+2. `claim_due_conversation_batch`
+3. `read_claimed_batch_messages`
+4. `read_customer_state_for_inbound`
+5. `heartbeat_conversation_lease`
+6. `complete_conversation_batch`
+7. `retry_conversation_batch`
+8. `commit_customer_state_delta`
+9. `commit_response_result`
+10. `create_outbound_intent`
+11. `claim_outbound_intent`
+12. `record_provider_outcome`
+13. `record_delivery_receipt`
+
+Important boundaries:
+- One function call is one transaction; n8n never opens a transaction across multiple nodes.
+- The inbound function validates the verified/enabled channel account, applies scoped idempotency, resolves only an exact verified identity mapping, and commits before webhook 2xx.
+- A stale worker is fenced by active batch ID, worker ID, lease generation and lease expiry. State reads/commits require the same lease tuple.
+- State delta evidence is stored once per inbound. State version uses compare-and-swap; conflict replay retains the original extraction evidence.
+- A single Guard result can produce at most one outbound intent. Recipient identity is derived from the verified inbound messages in the batch, not accepted as a caller-supplied recipient.
+- `send_status` tracks provider acceptance only. `delivered_at` and `read_at` are separate evidence timestamps and do not imply each other.
+- Early delivery/read receipts remain pending and are linked when provider acceptance arrives. Conflicting receipt and intent keys are retained in their own conflict journals.
+- Runtime has EXECUTE-only access to the API; no direct table DML or DDL. The migration requires pre-provisioned non-login `crm_owner`, controlled `crm_migrator`, and separate least-privilege `crm_runtime`.
+
+## Explicitly excluded
+
+- No database login roles, passwords, n8n credentials, provider tokens or secrets are created or stored.
+- No live or synthetic database was changed.
+- No Google Sheets import or write-back. The legacy Customer_State and CRM_Final tabs remain read-only.
+- No Qdrant changes, workflow edits, provider HTTP calls, webhook registration, sender activation or publication.
+- No provider-specific behavior is inferred from Telegram; Bale acceptance, authentication, idempotency and receipt semantics remain to be verified.
+
+## Mandatory review and validation gates
+
+1. Freeze all bytes, then replace each 64-zero checksum sentinel using the normalized-file procedure documented in the SQL file (hash the complete file while that sentinel remains zero, then replace only the sentinel).
+2. Verify roles exist and `crm_migrator` may `SET ROLE crm_owner`; confirm `crm_runtime` has no table, schema-owner, role-management or DDL privileges.
+3. Run migrations 001 and 002 on a disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
+4. Run both rollbacks in reverse order against the same disposable database and verify all introduced objects and migration ledger rows are gone.
+5. Exercise registered D01/D06/D07, E06, F02 and G01–G03 only when their prerequisites are met; do not add IDs or rerun green candidate suites.
+6. Review retention and deletion for canonical inbound payload, response payload, message payload, receipt payload and conflict evidence.
+7. Verify Bale bot/account identity and actual provider webhook/auth/acceptance/receipt semantics before live registration.
+8. Keep `bale_crm 2` inactive/unpublished and the current immediate-ack webhook unregistered until the durable commit-before-ack path passes its registered integration gates.
+
+## Checksum and rollback policy
+
+A sentinel value is not a valid release checksum. The migration is not applicable while either sentinel is present. Do not use `DROP SCHEMA ... CASCADE`. Stop all callers, retain any required synthetic evidence, validate the target identity, and only then use the matching rollback.
