@@ -479,3 +479,14 @@ Do not apply any candidate to main Knowledge Builder until expected behavior is 
 - Production URL host is Tailscale-style; public reachability has not been proven. The webhook node still responds immediately before durable acceptance. Do not register the webhook or activate/publish main.
 - Next work: inspect the existing Docker reverse-proxy/tunnel setup → verify bot identity and Bale webhook auth contract → settle identity + Customer_State write semantics → obtain isolated synthetic-write approval → implement inbox/outbox with commit-before-ack → run only the dependent registered tests.
 - Test register remains 45 scenarios; status is now 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN after F01/F03 were marked BLOCKED by the owner-authorized direct-main scope change. No test execution, no real provider send/receive, no Sheet/Qdrant/DB writes in this checkpoint.
+
+
+## Latest handoff — ingress test passed; persistence schema consolidated (2026-11-09)
+
+- Current main `bale_crm 2`: 79-node draft `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
+- Test executions: 4689 (user POST to test webhook, JSON parse) and 4690 (controlled synthetic execution; group update correctly dropped by normalizer). Do not repeat. No CRM/LLM/sender branch ran.
+- n8n MCP access currently works while the user's foreground `tailscale funnel 5678` command is running. That command publishes the entire n8n root; do not start a duplicate. Replace with a hardened access pattern when work is complete.
+- PostgreSQL architecture reconciled in `PHASE1_POSTGRES_CANONICAL_RUNTIME_SCHEMA_RECONCILIATION_2026-11-09.md` (commit `17c87059fdbc97e42c34d39efc96266cee11af5f`): one Inbox `inbound_messages`; one conversation lock `conversation_state`; separate response result, outbox, canonical customer state and event journal.
+- No DDL or workflow changes. n8n preference tool returned tool-not-found, so workflow/credential modifications are not permitted until preferences can be fetched.
+- Blockers before migration: trusted Business_ID/Customer_ID source; nine duplicate-column write precedence; AD and BD/BE semantics; canonical event append policy; verified Bale account ID; isolated synthetic write approval; least-privilege migration/runtime roles. Main webhook still acknowledges immediately and must change to commit-before-ack only after DB acceptance is connected.
+- Fixed test register remains 45: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN. Continue only with the registered dependent scenarios; no added IDs or reruns of green candidates.
