@@ -2969,3 +2969,16 @@ The Bale public HTTPS ingress has been path-scoped and tested from the owner's W
 7. Run only registered D01/D06/D07, E06, F02 and G01–G03 when prerequisites are satisfied. Do not add tests or repeat green candidates.
 
 The frozen register remains 45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN. Main stays inactive/unpublished. No live Bale registration/send/receive or Sheet/DB/Qdrant write.
+
+## Latest resolution — Customer_State / CRM_Final legacy columns (2026-11-09)
+
+The repeated Gemini audit loop is closed. Do not ask the owner for another broad or narrow Gemini pass about duplicate Customer_State headers, AD, BD or BE.
+- Full decisions: `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`.
+- Nine duplicate pairs: equal/single fallback for text/status; conflicts preserved and quarantined; latest valid timestamp for duplicate timestamp columns; max numeric AC/AX only as a legacy counter, never State_Version.
+- AD is unmapped raw service-label candidate. BD is raw Contact_Preference only, not consent. BE is not Opt_Out; it matches AW Last_Response_At in the later audit sample and is an alias only if equal to AW per row.
+- `Automation_State.opt_out` and `Automation_State.contact_preference` are separate typed fields. Missing/null opt_out is unknown; proactive send blocked under unknown consent.
+- Keep Customer_State and CRM_Final read-only. PostgreSQL is the sole operational write source; CRM_Final is not the event ledger.
+- This is a fail-closed migration/adapter contract, not a claim that every historical Google Sheets row was re-read. Local resolver validation passed 14/14. Existing registered C01/C02/C04 statuses remain unchanged until their bounded implementation/acceptance proof.
+
+### New next action
+Proceed to the versioned SQL migration/rollback draft for the reconciled PostgreSQL model. Do not create application objects or write rows until the isolated synthetic DB target and write authorization are approved, and do not use bootstrap `crm_app` for workflow runtime. Provider bot identity and channel-account binding remain release prerequisites, not Customer_State duplicate-column blockers.
