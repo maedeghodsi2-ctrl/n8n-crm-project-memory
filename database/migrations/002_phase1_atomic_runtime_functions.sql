@@ -41,6 +41,7 @@ DECLARE
     v_conflicting_identity jsonb;
     v_quiet_ms integer;
     v_max_wait_ms integer;
+    v_account_enabled boolean;
     v_now timestamptz := pg_catalog.clock_timestamp();
 BEGIN
     IF coalesce(btrim(p_business_id), '') = ''
@@ -56,13 +57,12 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid payload fingerprint or canonical payload';
     END IF;
 
-    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms
-    INTO v_quiet_ms, v_max_wait_ms
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms, ca.enabled
+    INTO v_quiet_ms, v_max_wait_ms, v_account_enabled
     FROM crm_control.channel_accounts AS ca
     WHERE ca.business_id = p_business_id
       AND ca.channel = p_channel
       AND ca.channel_account_id = p_channel_account_id
-      AND ca.enabled = true
       AND ca.verification_status = 'verified'
     FOR SHARE;
     IF NOT FOUND THEN
@@ -149,6 +149,12 @@ BEGIN
             'received_sequence', v_existing.received_sequence,
             'conflict_type', v_conflict_type
         );
+    END IF;
+
+    -- A previously accepted delivery remains idempotently acknowledgeable after account
+    -- disablement. Disablement blocks only creation of a new inbox event.
+    IF NOT v_account_enabled THEN
+        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'channel account is disabled for new inbound events';
     END IF;
 
     SELECT ci.identity_id, ci.customer_id
