@@ -1189,6 +1189,45 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'non-approved response result cannot have an outbound intent';
     END IF;
 
+    -- Completion always requires the CRM state event for every accepted inbound,
+    -- regardless of whether the final answer is sent, reviewed or rejected.
+    IF NOT EXISTS (
+        SELECT 1
+        FROM crm_runtime.inbound_messages AS im
+        JOIN crm_runtime.customer_state_events AS ev
+          ON ev.inbound_message_id = im.inbound_message_id
+         AND ev.business_id = im.business_id
+         AND ev.customer_id = im.customer_id
+        WHERE im.business_id = p_business_id
+          AND im.channel = p_channel
+          AND im.channel_account_id = p_channel_account_id
+          AND im.conversation_id = p_conversation_id
+          AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+          AND im.processing_status IN ('claimed','processing')
+          AND im.identity_status = 'verified'
+          AND im.identity_id IS NOT NULL
+          AND im.customer_id IS NOT NULL
+          AND EXISTS (
+              SELECT 1
+              FROM crm_identity.customer_channel_identities AS ci
+              WHERE ci.identity_id = im.identity_id
+                AND ci.business_id = im.business_id
+                AND ci.channel = im.channel
+                AND ci.channel_account_id = im.channel_account_id
+                AND ci.platform_user_id = im.platform_user_id
+                AND ci.customer_id = im.customer_id
+                AND ci.verification_status = 'verified'
+          )
+        GROUP BY im.business_id, im.channel, im.channel_account_id, im.conversation_id
+        HAVING count(*) = (v_batch.last_sequence - v_batch.first_sequence + 1)
+           AND bool_and(ev.merge_status IN ('committed','no_change'))
+    ) THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'customer_state_commit_missing',
+            'reason', 'every_inbound_requires_a_terminal_customer_state_event_before_batch_completion'
+        );
+    END IF;
+
     v_expected_count := v_batch.last_sequence - v_batch.first_sequence + 1;
     UPDATE crm_runtime.inbound_messages AS im
     SET processing_status = 'completed'
