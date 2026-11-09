@@ -1318,7 +1318,8 @@ DECLARE
     v_now timestamptz := clock_timestamp();
     v_pending bigint;
 BEGIN
-    IF p_action NOT IN ('ignore_review_event','accept_original_conflict','advance_gap')
+    IF p_action IS NULL
+       OR p_action NOT IN ('ignore_review_event','accept_original_conflict','advance_gap')
        OR coalesce(btrim(p_reason), '') = ''
        OR coalesce(btrim(p_approval_reference), '') = '' THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid provider hold resolution request';
@@ -1537,7 +1538,7 @@ INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_s
 VALUES (
     '003_phase1_provider_update_ordering',
     'Account-level provider update journal, ordered batches, cursor and audited hold resolution',
-    '956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7'
+    '7652f1f387d4bbe76557a2c89d6f898391aba5eed0cc0734cd27b1be50cf007c'
 );
 
 COMMIT;
