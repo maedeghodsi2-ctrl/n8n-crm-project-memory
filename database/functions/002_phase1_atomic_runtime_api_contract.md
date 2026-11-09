@@ -1,0 +1,161 @@
+# Phase 1 — Atomic PostgreSQL Runtime API Contract v1
+
+Date: 2026-11-09
+Status: **Design contract only. No function migration has been applied.**
+Target: PostgreSQL 17. The runtime API is the only permitted write boundary for n8n.
+
+Related artifacts:
+- `database/migrations/001_phase1_canonical_runtime_schema.sql`
+- `database/migrations/001_phase1_canonical_runtime_schema.rollback.sql`
+- `PHASE1_POSTGRES_CANONICAL_RUNTIME_SCHEMA_RECONCILIATION_2026-11-09.md`
+- `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`
+
+## 1. Non-negotiable invariants
+
+1. **One SQL function call = one database transaction.** n8n must not split BEGIN/COMMIT across nodes.
+2. The n8n runtime login is not a table owner and has no direct INSERT/UPDATE/DELETE/DDL privileges. It receives EXECUTE only on approved `SECURITY DEFINER` functions and narrowly scoped read functions.
+3. All definer functions are owned by non-login `crm_owner`, schema-qualified internally, and use a fixed safe `search_path` beginning with `pg_catalog`. No dynamic SQL.
+4. Every inbound idempotency key is scoped by `business_id + channel + channel_account_id`. Provider message ID alone is not a deduplication key.
+5. The server-verified channel-account mapping is checked before a tenant event is accepted. An unknown/disabled/unverified channel account is rejected before any tenant-scoped inbox row is created.
+6. Unknown participant identity may be persisted only under a verified channel account, with `customer_id=NULL` and `identity_status='identity_review'`. It never reaches customer-state loading or response generation.
+7. A non-NULL inbound `customer_id` must match an exact channel identity row whose status is `verified`.
+8. Duplicate same-key/same-hash/same-trusted-conversation-and-user returns `duplicate_noop`; it creates no new inbox row, sequence, pending item, batch, or CRM turn.
+9. Same scoped idempotency key with a changed payload hash or trusted conversation/user identity returns `review_required`; the original inbox row is immutable and one conflict record is deduplicated for each distinct conflicting payload/type/identity combination.
+10. Four counters stay distinct: conversation received/processed sequence, conversation row_version, lease_generation, and customer_state.state_version.
+11. A stale worker cannot heartbeat, complete, or retry a batch after its lease is expired or its generation has been fenced by a newer claim.
+12. Outbound intent is persisted before provider I/O. Once send attempt becomes ambiguous, status is `unknown`; the sender must not automatically retry it.
+13. Provider acceptance, delivery and read are independent evidence. `delivered_at` and `read_at` never advance `send_status` and are never inferred from acceptance or from each other.
+14. A delivery/read receipt arriving before the provider-acceptance response is durably stored as `pending_link`; later acceptance links and applies it.
+15. Legacy Customer_State and CRM_Final remain read-only. No migration or function writes a legacy Sheet column.
+
+## 2. Fixed API surface
+
+### 2.1 Trusted inbound acceptance
+
+`crm_runtime.accept_inbound_message(...)`
+
+Inputs:
+- trusted tenant/channel/account fields from the server-side channel registry;
+- provider-scoped idempotency key;
+- separate provider event/update/message/order identifiers and event timestamp;
+- conversation ID and platform user ID from the authenticated provider update;
+- SHA-256 fingerprint of the minimized canonical payload computed by the trusted ingress adapter before any LLM call;
+- minimized canonical JSON payload and optional short-retention payload reference.
+
+The function does **not** accept a caller-supplied Customer_ID. It resolves the exact verified mapping itself from `customer_channel_identities`.
+
+Transaction/lock order:
+1. Validate required fields and SHA-256 format.
+2. Lock/read the channel account and require enabled + verified.
+3. Take a transaction-scoped advisory lock for the scoped idempotency key. Hash collisions only serialize unrelated keys; the unique constraint remains authoritative.
+4. Check an existing scoped idempotency row before creating a conversation or incrementing sequence.
+5. On exact replay, return `duplicate_noop`.
+6. On payload/trusted identity conflict, upsert a deduplicated `inbound_conflicts` diagnostic and return `review_required`; preserve the original event.
+7. Resolve the platform identity only from a verified exact mapping. Otherwise keep Customer_ID NULL and mark `identity_review`.
+8. Create/lock `conversation_state`, increment its received_sequence once, and insert one immutable inbox row. Increment pending_count only for identity-verified rows eligible for processing.
+9. Commit; only after this function returns successfully may the webhook respond 2xx.
+
+Outcomes: `accepted_new`, `identity_review`, `duplicate_noop`, `review_required`.
+Untrusted account: permission/validation error → webhook 4xx.
+Database/transaction failure: propagate → webhook 5xx.
+
+### 2.2 Conversation claim, read, heartbeat and completion
+
+- `claim_due_conversation_batch(worker_id, lease_seconds, max_messages)`
+- `read_claimed_batch_messages(scope, conversation_id, batch_id, worker_id, lease_generation)`
+- `heartbeat_conversation_lease(scope, conversation_id, batch_id, worker_id, lease_generation, lease_seconds)`
+- `complete_conversation_batch(scope, conversation_id, batch_id, worker_id, lease_generation)`
+- `retry_conversation_batch(scope, conversation_id, batch_id, worker_id, lease_generation, retry_at, error_code)`
+
+Rules:
+- Claim one conversation row with `FOR UPDATE SKIP LOCKED`; only one live lease exists per scoped conversation.
+- New claim freezes an immutable [first_sequence,last_sequence] range and marks only those inbox rows claimed.
+- An expired lease with an active incomplete batch reclaims that **same** batch ID/range and increments lease_generation. It does not create another batch for the same work.
+- An explicit retry releases the lease, returns the batch's claimed messages to retry, increments pending_count, and permits a new attempt batch. Therefore different attempts may share a sequence range; the schema intentionally does not enforce unique batch ranges.
+- Heartbeat/complete/retry require exact owner, active batch and generation, and a still-live lease. Stale workers receive `stale_lease` and must stop.
+- Complete marks only that batch's claimed messages completed, records batch completion, advances processed_sequence through the batch watermark, and clears the active lease.
+- The reader function returns only rows in that active batch after validating the exact lease tuple.
+
+### 2.3 Customer state delta commit/replay
+
+`crm_runtime.commit_customer_state_delta(inbound_message_id, expected_state_version, extraction_delta, field_provenance, warnings, candidate_state_document)`
+
+- Customer_ID is derived from the persisted verified inbound row, never supplied independently by the caller.
+- Only identity-verified inbound messages are eligible.
+- The first call creates exactly one `customer_state_events` row per inbound ID, preserving the original extracted delta/provenance/warnings.
+- The function creates an empty state row if none exists, locks it, and compares expected_state_version.
+- If versions differ, the event is retained with `merge_status='conflict'`; the projection and state_version do not change.
+- A replay may submit a newly merged candidate document against the latest expected version, but the stored extraction_delta/provenance/warnings must exactly match the first attempt. The function cannot replace the original evidence.
+- Successful commit updates the projection and increments state_version exactly once, then marks the event committed in the same transaction.
+- Replaying a committed inbound returns `duplicate_noop` and never increments the version again.
+- Candidate document must be a JSON object; field-specific merge policy remains deterministic adapter logic, not model-authored SQL.
+
+### 2.4 Outbound intent, attempt and provider evidence
+
+- `create_outbound_intent(scope, conversation_id, response_result_id, send_idempotency_key, recipient_platform_id, message_payload)`
+- `claim_outbound_intent(outbound_intent_id, worker_id)`
+- `record_provider_outcome(outbound_intent_id, outcome, provider_message_id, provider_accepted_at, error_code)`
+- `record_delivery_receipt(scope, provider_event_key, provider_message_id, receipt_type, provider_event_at, receipt_sha256, receipt_payload)`
+
+Rules:
+- Intent creation requires a matching response_result with `result_status='guard_approved'` and exact tenant/channel/account/conversation scope.
+- Same send key and same intent content is `duplicate_noop`; same key with changed result/recipient/payload is `review_required`.
+- Claim transitions `pending → attempting` and increments attempt_count **before** HTTP. Do not hold a DB transaction open during provider I/O.
+- Definite provider rejection is `rejected`; clear positive acknowledgement is `accepted`; timeout/connection ambiguity is `unknown`. `unknown` is not auto-claimable.
+- Reconciliation may move `unknown → accepted/rejected` only with provider evidence. Never infer accepted from the n8n HTTP-node execution status alone.
+- A stable scoped provider message ID is unique within the channel account after acceptance.
+- Delivery/read receipt events are independently idempotent by scoped provider_event_key. Same key with changed receipt hash becomes `review_required`, preserving first receipt.
+- If no accepted outbox row matches provider message ID yet, receipt remains `pending_link`. Provider acceptance later links it and applies delivered_at/read_at separately.
+- A read receipt does not fabricate delivered_at; a delivered receipt does not fabricate read_at.
+
+## 3. Function ownership and grants
+
+Migration preconditions:
+- Non-login `crm_owner` owns the three application schemas and all definer functions.
+- Controlled `crm_migrator` may `SET ROLE crm_owner` only during an approved migration.
+- Separate `crm_runtime` login has no ownership, DDL, role-management, or direct table-write privileges.
+- Runtime receives EXECUTE only on the approved API functions. Read access is via the lease-checked batch-reader and approved customer-state read function.
+- No bootstrap superuser credential is used by a message workflow.
+
+All function migrations must:
+- `REVOKE ALL ON FUNCTION ... FROM PUBLIC`;
+- explicitly grant EXECUTE to `crm_runtime` only after the role exists;
+- use `SECURITY DEFINER`, fixed search_path and schema-qualified table references;
+- reject malformed or cross-scope IDs with explicit outcomes/errors.
+
+## 4. Required ordering and idempotency
+
+- Inbound lock order: channel_account row → scoped idempotency advisory lock → existing inbound row → conversation_state row.
+- Conversation worker lock order: conversation_state row → response_batches row → inbound rows in sequence order.
+- State merge lock order: inbound row → customer_state row → customer_state_events row; do not acquire conversation locks from state functions.
+- Outbound/receipt reconciliation shares an advisory lock keyed by tenant/channel/account/provider_message_id before it locks the outbox/receipt rows. This prevents the provider-response and early-receipt paths from racing each other.
+- No function performs network calls, LLM calls, Sheets writes, Qdrant writes, or HTTP provider sends.
+
+## 5. Acceptance mapping (existing register only)
+
+No new Phase 1 test IDs are introduced.
+
+| Existing scenario | API evidence required |
+|---|---|
+| D01 | Atomic inbox transaction creates one accepted row and conversation sequence |
+| D06 | Commit-before-ack: 2xx only after acceptance transaction commit; rollback/error yields non-2xx |
+| D07 | Exact read-back, same-event duplicate replay is no-op, sequence/pending counts unchanged |
+| E06 | Accepted outbox intent survives CRM-side retry without a second sender invocation |
+| F02 | Every review/conflict/retry/unknown branch stops before sender unless explicit Guard-approved intent exists |
+| G01 | Synthetic identity only, one committed state/event through isolated adapter |
+| G02 | Read-back and duplicate retry prove one event and one state_version increment |
+| G03 | Rollback removes only synthetic test objects/data and main workflow remains inactive/unpublished |
+
+## 6. Known design decisions still requiring implementation validation
+
+1. The checksum sentinel in migration 001 must be replaced using its documented normalized-file procedure after all changes freeze.
+2. Run DDL/function migrations on a disposable PostgreSQL 17 database and rehearse rollback before any non-synthetic target.
+3. Confirm provider-specific semantics for idempotency keys, accepted response, webhook auth, message IDs, delivery and read receipts. Do not assume Telegram semantics for Bale.
+4. Confirm safe retention/partitioning and privacy deletion policy for canonical_payload, response_text, message_payload and receipt_payload.
+5. Review that candidate_state_document merge is always produced by deterministic, provenance-aware merge code; never let the LLM submit a full authoritative snapshot.
+6. Define the exact exception-to-HTTP mapping in the webhook adapter; unexpected SQL errors must not return a false 2xx.
+7. The current n8n main workflow still uses immediate acknowledgement and remains inactive/unpublished; it must not be registered/live until D01/D06/D07 and the provider gates pass.
+
+## 7. Explicit non-claims
+
+This contract is not SQL execution evidence. No PostgreSQL function, grant, role, workflow, customer record, Google Sheet, Qdrant collection or provider state was changed by creating this document.
