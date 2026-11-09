@@ -240,6 +240,15 @@ BEGIN
     END IF;
     v_outbound_intent_id := (v_outcome->>'outbound_intent_id')::uuid;
 
+    v_outcome := crm_runtime.retry_conversation_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-001', v_batch_id, v_worker, v_generation,
+        pg_catalog.clock_timestamp() + interval '5 seconds', 'synthetic-after-final-result'
+    );
+    IF v_outcome->>'outcome' <> 'response_result_already_finalized' THEN
+        RAISE EXCEPTION 'A finalized response result must recover through its existing result/outbox, not Retry: %', v_outcome;
+    END IF;
+
     -- Same response result + same key returns the same intent, never a second sender queue row.
     v_outcome := crm_runtime.create_outbound_intent(v_response_result_id, 'send-idempotency-001');
     IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
