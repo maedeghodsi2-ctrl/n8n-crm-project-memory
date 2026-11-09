@@ -3041,3 +3041,23 @@ Next legitimate gate is approval of an isolated disposable PostgreSQL 17 target 
 
 
 - Detailed future migration-003 API/state-machine contract: `database/functions/003_provider_update_ordering_api_contract.md`. Review it together with `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md` before writing 003 SQL. No executable migration 003 exists yet.
+
+
+## AUTHORITATIVE CHECKPOINT — Bale provider-ordering migration 003 third-pass review (2026-11-09)
+
+Migration 003, its rollback, and its rollback-only smoke fixture now exist in GitHub. This supersedes the earlier stale notes above saying that the executable 003 files had not yet been authored.
+
+Files:
+- `database/migrations/003_phase1_provider_update_ordering.sql`
+- `database/migrations/003_phase1_provider_update_ordering.rollback.sql`
+- `database/tests/003_phase1_provider_update_ordering_smoke.sql`
+- `database/functions/003_provider_update_ordering_api_contract.md`
+- `PHASE1_POSTGRES_THIRD_PASS_REVIEW_2026-11-09.md`
+
+Migration 003 normalized SHA-256 (checksum field replaced with 64 zeroes before hashing): `e7879be11192fd1e21c5d112b3d8d0c67027c78e43fe7be8eb1098a939b9440e`. Hash routine verified against standard SHA256("test") vector; the embedded digest was re-fetched and matches.
+
+Third-pass SQL corrections: payload-conflict replay fences an active worker even if the original update was already terminal; `review_required` immediately clears worker lease and increments fencing generation; provider read/heartbeat/finalize/complete calls require cursor status `ready`; dispatch requires a supported private-text event and an exact account/update/chat/user/message/timestamp match to the single CRM inbox row; resolving one event does not release an active dead-lettered batch.
+
+Static crosswalk: 5 tables/5 reverse-order drops; 9 functions/9 rollback signatures/9 exact grants (7 runtime + 2 migrator); 9/9 SECURITY DEFINER with fixed search_path; balanced lexical scan. The rollback-only smoke fixture has 38+ assertions and includes active-batch conflict fencing/reclaim plus review-required fencing. It has NOT been executed.
+
+Still not done: PostgreSQL 17 parser/apply/rollback/concurrency rehearsal, Bale getMe/account binding, webhook auth/retry verification, trusted route binding, retention/purge, dead-letter release process, n8n commit-before-ack adapter. Main `bale_crm 2` remains inactive/unpublished and immediately acknowledges before durable storage; it has no PostgreSQL node. No DB, n8n, provider, Google Sheets, Qdrant or real message state changed. Do not register webhook or apply to existing `crm_state`.
