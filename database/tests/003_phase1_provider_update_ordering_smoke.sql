@@ -275,6 +275,17 @@ BEGIN
         RAISE EXCEPTION 'Unknown update must hold for review: %', v_outcome;
     END IF;
 
+    -- A worker cannot keep finalizing other IDs from the same frozen batch after
+    -- it marks one provider update review_required.
+    v_outcome := crm_runtime.finalize_provider_update(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        v_batch_id, 103, 'provider-smoke-worker', v_generation,
+        'ignored', NULL, 'must_be_fenced_after_review'
+    );
+    IF v_outcome->>'outcome' <> 'stale_lease' THEN
+        RAISE EXCEPTION 'Review-required outcome must fence the current provider worker: %', v_outcome;
+    END IF;
+
     v_outcome := crm_runtime.resolve_provider_update_hold(
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         'ignore_review_event', 103, NULL,
