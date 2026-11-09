@@ -1064,3 +1064,39 @@ Expected resolver result: ambiguous, because exactly one matching current contac
 - Independent read of all five operational tables confirms zero rows.
 
 Do not rerun the already accepted positive no-send, future-only, due-worker matrix or explicit Opt_Out tests unless the implementation changes.
+## 24. Remaining permission edge-case tests completed after n8n access recovery (2026-11-09)
+
+### 24.1 Expired previously-granted permission — actual parent path
+
+Before the test, the parent remained inactive (473 nodes) and all five operational tables were empty.
+
+One synthetic due queue action, one verified synthetic Business Config row, and one matching contact-permission row were inserted. The contact row was otherwise valid and explicitly had Consent_Status=granted, Opt_Out=false, Suppressed=false, Verified=true, Verification_Status=verified, an Effective_At in the past and a current Checked_At; only Valid_Until was deliberately set in the past.
+
+Parent execution **4676** completed through the actual Schedule Trigger path. The PII-isolated resolver returned match_count=1 and the exact error `current_contact_permission_expired_or_valid_until_missing`, with verified=false and validity_window_verified=false. The parent classifier set `target_action_status=blocked_current_contact_context_invalid` and `eligible_to_claim=false`; the exact queue read-back passed. No claim token, Attempt, Receipt, provider request or message send was created.
+
+Cleanup execution **4678** used the existing cleanup branch temporarily retargeted to this exact synthetic fixture. All four delete nodes and all four read-back nodes succeeded; the verifier returned `verified_clean` with zero queue/contact/config/attempt leftovers. The temporary cleanup filters and verifier code were then restored to their original standard fixture IDs and read back as restored.
+
+### 24.2 Duplicate active permission rows — actual parent path
+
+One synthetic due queue action, one verified synthetic Business Config row, and **two** otherwise valid, active, verified, granted, non-opted-out Contact Permissions rows were inserted for the same Business_ID + Customer_ID + Channel. Both permission rows deliberately shared the same synthetic Source_Record_ID so the standard exact cleanup predicate could remove both; they remained distinct physical table rows.
+
+Parent execution **4679** completed through the actual Schedule Trigger path. The PII-isolated Contact Permission Resolver found exactly two matches and returned the exact error `current_contact_permission_ambiguous`, match_count=2, verified=false. The parent classifier set `target_action_status=blocked_current_contact_context_invalid` and `eligible_to_claim=false`. Exact queue read-back showed the blocked status, an empty Dispatch_Claim_Token, and no Provider_Message_ID. Before cleanup, separate reads confirmed zero Attempt rows and zero Receipt rows for the fixture.
+
+Cleanup execution **4681** used the standard, restored exact cleanup branch. Each delete and each read-back node succeeded; the cleanup verifier returned `verified_clean`, with queue_leftovers=0, contact_leftovers=0, config_leftovers=0, attempt_leftovers=0, errors=[]. Both duplicate contact rows were removed because they shared the exact synthetic source identity.
+
+### 24.3 Final independent state audit
+
+After both tests and cleanups, independent reads of all five operational tables returned zero rows:
+- Phase4_Followup_Action_Queue: 0
+- Phase4_Message_Attempts: 0
+- Phase4_Delivery_Receipts: 0
+- Phase4_Contact_Permissions: 0
+- Phase4_Business_Config_Registry: 0
+
+The exact standard cleanup filter values were read back and confirmed restored. The main parent remains inactive, has 473 nodes, and its current draft version is `36f3b964-282b-424f-a1e2-839831f43066`. No provider credentials, SMS HTTP POST, real message, real customer or production line were used during either test.
+
+### 24.4 Internal permission test matrix status
+
+The two remaining previously-open contact-permission edge cases are now **2/2 passed**: expired validity and duplicate/ambiguous active records. Combined with the earlier explicit Opt_Out negative path, this proves the main parent's current permission resolver fails closed for explicit opt-out, expired validity, and ambiguous duplicates. This does not prove legal/provider eligibility for SMS.ir or real delivery.
+
+Current internal next steps should move away from further repetitive permission tests and toward the provider-approved message-template contract and the remaining release controls (template approval, service-line binding, plan/method eligibility, opt-out suffix behavior, delivery report semantics, pilot authorization). The user should only be asked for business-specific first-message content when that template-design stage is actually reached.
