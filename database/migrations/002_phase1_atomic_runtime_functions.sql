@@ -7,6 +7,7 @@
 
 BEGIN;
 SET LOCAL ROLE crm_owner;
+ALTER DEFAULT PRIVILEGES FOR ROLE crm_owner IN SCHEMA crm_runtime REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION crm_runtime.accept_inbound_message(
     p_business_id text,
@@ -103,7 +104,7 @@ BEGIN
             'platform_user_id', p_platform_user_id
         );
 
-        INSERT INTO crm_runtime.inbound_conflicts (
+        INSERT INTO crm_runtime.inbound_conflicts AS current_conflict (
             inbound_conflict_id, inbound_message_id, conflicting_payload_sha256,
             conflict_type, conflicting_identity, diagnostic
         )
@@ -117,7 +118,7 @@ BEGIN
         )
         DO UPDATE SET
             last_seen_at = pg_catalog.clock_timestamp(),
-            occurrence_count = crm_runtime.inbound_conflicts.occurrence_count + 1;
+            occurrence_count = current_conflict.occurrence_count + 1;
 
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'review_required',
@@ -261,8 +262,9 @@ BEGIN
           AND rb.conversation_id = v_conv.conversation_id
         FOR UPDATE;
 
-        IF NOT FOUND OR v_batch.batch_status IN ('completed','dead_letter','cancelled','retry') THEN
-            RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'active batch pointer is inconsistent';
+            IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing')
+           OR v_batch.lease_generation IS DISTINCT FROM v_conv.lease_generation THEN
+            RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'active batch pointer or fencing generation is inconsistent';
         END IF;
 
         UPDATE crm_runtime.response_batches AS rb
@@ -549,7 +551,10 @@ BEGIN
           AND rb.conversation_id = p_conversation_id
           AND rb.worker_id = p_worker_id
           AND rb.lease_generation = p_lease_generation
-          AND rb.batch_status = 'claimed';
+          AND rb.batch_status IN ('claimed','processing');
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'conversation lease has no matching batch row';
+        END IF;
     END IF;
     RETURN v_updated;
 END;
@@ -597,8 +602,10 @@ BEGIN
       AND rb.channel_account_id = p_channel_account_id
       AND rb.conversation_id = p_conversation_id
     FOR UPDATE;
-    IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing') THEN
-        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current status';
+    IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing')
+       OR v_batch.worker_id IS DISTINCT FROM p_worker_id
+       OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current lease/status';
     END IF;
 
     UPDATE crm_runtime.inbound_messages AS im
@@ -690,8 +697,10 @@ BEGIN
       AND rb.channel_account_id = p_channel_account_id
       AND rb.conversation_id = p_conversation_id
     FOR UPDATE;
-    IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing') THEN
-        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be retried from its current status';
+    IF NOT FOUND OR v_batch.batch_status NOT IN ('claimed','processing')
+       OR v_batch.worker_id IS DISTINCT FROM p_worker_id
+       OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be retried from its current lease/status';
     END IF;
 
     UPDATE crm_runtime.inbound_messages AS im
