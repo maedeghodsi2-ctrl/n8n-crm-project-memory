@@ -469,7 +469,10 @@ END;
 $function$;
 
 CREATE OR REPLACE FUNCTION crm_runtime.read_customer_state_for_inbound(
-    p_inbound_message_id uuid
+    p_inbound_message_id uuid,
+    p_response_batch_id uuid,
+    p_worker_id text,
+    p_lease_generation bigint
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -477,8 +480,41 @@ SECURITY DEFINER
 SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
 AS $function$
 DECLARE
+    v_inbound crm_runtime.inbound_messages%ROWTYPE;
     v_result jsonb;
 BEGIN
+    SELECT im.* INTO v_inbound
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.inbound_message_id = p_inbound_message_id;
+
+    IF NOT FOUND OR v_inbound.identity_status <> 'verified' OR v_inbound.customer_id IS NULL THEN
+        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'customer state read requires a verified inbound identity';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM crm_runtime.conversation_state AS cs
+        JOIN crm_runtime.response_batches AS rb
+          ON rb.response_batch_id = cs.active_batch_id
+         AND rb.business_id = cs.business_id
+         AND rb.channel = cs.channel
+         AND rb.channel_account_id = cs.channel_account_id
+         AND rb.conversation_id = cs.conversation_id
+        WHERE cs.business_id = v_inbound.business_id
+          AND cs.channel = v_inbound.channel
+          AND cs.channel_account_id = v_inbound.channel_account_id
+          AND cs.conversation_id = v_inbound.conversation_id
+          AND cs.active_batch_id = p_response_batch_id
+          AND cs.lease_owner = p_worker_id
+          AND cs.lease_generation = p_lease_generation
+          AND cs.lease_expires_at > pg_catalog.clock_timestamp()
+          AND rb.worker_id = p_worker_id
+          AND rb.lease_generation = p_lease_generation
+          AND v_inbound.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+    ) THEN
+        RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'customer state read rejected: stale or mismatched lease';
+    END IF;
+
     SELECT pg_catalog.jsonb_build_object(
         'business_id', cs.business_id,
         'customer_id', cs.customer_id,
@@ -488,16 +524,19 @@ BEGIN
         'updated_at', cs.updated_at
     )
     INTO v_result
-    FROM crm_runtime.inbound_messages AS im
-    JOIN crm_runtime.customer_state AS cs
-      ON cs.business_id = im.business_id
-     AND cs.customer_id = im.customer_id
-    WHERE im.inbound_message_id = p_inbound_message_id
-      AND im.identity_status = 'verified'
-      AND im.customer_id IS NOT NULL;
+    FROM crm_runtime.customer_state AS cs
+    WHERE cs.business_id = v_inbound.business_id
+      AND cs.customer_id = v_inbound.customer_id;
 
     IF NOT FOUND THEN
-        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'customer state read requires a verified inbound identity';
+        RETURN pg_catalog.jsonb_build_object(
+            'business_id', v_inbound.business_id,
+            'customer_id', v_inbound.customer_id,
+            'state_version', 0,
+            'state_document', '{}'::jsonb,
+            'state_status', 'active',
+            'updated_at', NULL
+        );
     END IF;
 
     RETURN v_result;
@@ -744,6 +783,9 @@ $function$;
 
 CREATE OR REPLACE FUNCTION crm_runtime.commit_customer_state_delta(
     p_inbound_message_id uuid,
+    p_response_batch_id uuid,
+    p_worker_id text,
+    p_lease_generation bigint,
     p_expected_state_version bigint,
     p_extraction_delta jsonb,
     p_field_provenance jsonb,
@@ -757,17 +799,61 @@ SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
 AS $function$
 DECLARE
     v_inbound crm_runtime.inbound_messages%ROWTYPE;
+    v_conv crm_runtime.conversation_state%ROWTYPE;
+    v_batch crm_runtime.response_batches%ROWTYPE;
     v_state crm_runtime.customer_state%ROWTYPE;
     v_event crm_runtime.customer_state_events%ROWTYPE;
     v_new_version bigint;
 BEGIN
-    IF p_inbound_message_id IS NULL OR p_expected_state_version IS NULL OR p_expected_state_version < 0
+    IF p_inbound_message_id IS NULL OR p_response_batch_id IS NULL
+       OR coalesce(btrim(p_worker_id), '') = '' OR p_lease_generation IS NULL
+       OR p_expected_state_version IS NULL OR p_expected_state_version < 0
        OR p_extraction_delta IS NULL OR pg_catalog.jsonb_typeof(p_extraction_delta) <> 'object'
        OR p_extraction_delta = '{}'::jsonb
        OR p_field_provenance IS NULL OR pg_catalog.jsonb_typeof(p_field_provenance) <> 'object'
        OR p_warnings IS NULL OR pg_catalog.jsonb_typeof(p_warnings) <> 'array'
        OR p_candidate_state_document IS NULL OR pg_catalog.jsonb_typeof(p_candidate_state_document) <> 'object' THEN
-        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid state delta, provenance, warnings, version or candidate document';
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid state delta, provenance, warnings, version or lease tuple';
+    END IF;
+
+    -- First read identifies the immutable lock scope. The authoritative row is locked below.
+    SELECT im.* INTO v_inbound
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.inbound_message_id = p_inbound_message_id;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'inbound_not_found');
+    END IF;
+
+    -- Worker lock order is conversation → batch → inbound → customer state → state event.
+    SELECT cs.* INTO v_conv
+    FROM crm_runtime.conversation_state AS cs
+    WHERE cs.business_id = v_inbound.business_id
+      AND cs.channel = v_inbound.channel
+      AND cs.channel_account_id = v_inbound.channel_account_id
+      AND cs.conversation_id = v_inbound.conversation_id
+    FOR UPDATE;
+    IF NOT FOUND
+       OR v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id
+       OR v_conv.lease_owner IS DISTINCT FROM p_worker_id
+       OR v_conv.lease_generation <> p_lease_generation
+       OR v_conv.lease_expires_at <= pg_catalog.clock_timestamp() THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    SELECT rb.* INTO v_batch
+    FROM crm_runtime.response_batches AS rb
+    WHERE rb.response_batch_id = p_response_batch_id
+      AND rb.business_id = v_inbound.business_id
+      AND rb.channel = v_inbound.channel
+      AND rb.channel_account_id = v_inbound.channel_account_id
+      AND rb.conversation_id = v_inbound.conversation_id
+    FOR UPDATE;
+    IF NOT FOUND
+       OR v_batch.worker_id IS DISTINCT FROM p_worker_id
+       OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation
+       OR v_batch.batch_status NOT IN ('claimed','processing')
+       OR v_inbound.received_sequence NOT BETWEEN v_batch.first_sequence AND v_batch.last_sequence THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
     END IF;
 
     SELECT im.* INTO v_inbound
@@ -777,7 +863,7 @@ BEGIN
     IF NOT FOUND
        OR v_inbound.identity_status <> 'verified'
        OR v_inbound.customer_id IS NULL
-       OR v_inbound.processing_status IN ('identity_review','review_required','rejected') THEN
+       OR v_inbound.processing_status NOT IN ('claimed','processing') THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'identity_or_message_not_eligible');
     END IF;
 
