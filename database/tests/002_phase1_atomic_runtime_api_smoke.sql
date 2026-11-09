@@ -255,6 +255,10 @@ BEGIN
     SELECT * INTO v_outbox
     FROM crm_runtime.outbound_outbox
     WHERE outbound_intent_id = v_outbound_intent_id;
+    IF v_outbox.recipient_endpoint_id <> 'conversation-001' THEN
+        RAISE EXCEPTION 'Outbound destination must be the chat/conversation endpoint, not the sender user ID: %',
+            v_outbox.recipient_endpoint_id;
+    END IF;
     IF v_outbox.send_status <> 'accepted'
        OR v_outbox.read_at IS NULL
        OR v_outbox.delivered_at IS NOT NULL THEN
