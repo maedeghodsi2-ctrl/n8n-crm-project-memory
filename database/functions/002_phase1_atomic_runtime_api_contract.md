@@ -201,3 +201,11 @@ Batch claims are contiguous from `processed_sequence + 1`. A prior `identity_rev
 - New batches are limited to a contiguous prefix beginning at `processed_sequence + 1`. A noneligible earlier message blocks later sequences; the system must resolve or explicitly triage that message rather than skip it.
 - Exact customer-state and Guard-result commit replays return `duplicate_noop` even after the original batch lease is completed. The immutable committed versions/results remain the source of truth.
 - The rollback-only smoke script contains a post-rollback read-only assertion over all tenant runtime tables. This is a draft test script, not execution evidence.
+
+
+### SQL implementation details added after the contract freeze
+
+- The SQL migration includes `resolve_inbound_identity(inbound_message_id)`. It only requeues a reviewed inbound if the already-registered exact platform identity is now verified; the function never accepts a Customer_ID supplied by n8n.
+- New batches are limited to a contiguous prefix beginning at `processed_sequence + 1`. A noneligible earlier message blocks later sequences; the system must resolve or explicitly triage that message rather than skip it.
+- Exact customer-state and Guard-result commit replays return `duplicate_noop` even after the original batch lease is completed. The immutable committed versions/results remain the source of truth.
+- The rollback-only smoke script contains a post-rollback read-only assertion over all tenant runtime tables. This is a draft test script, not execution evidence.
