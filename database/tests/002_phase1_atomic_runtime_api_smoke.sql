@@ -26,6 +26,7 @@ DECLARE
     v_pending integer;
     v_conflicts bigint;
     v_receipts bigint;
+    v_retry_at timestamptz;
 BEGIN
     -- Synthetic-only tenant/channel/account and verified platform identity.
     INSERT INTO crm_control.channel_accounts (
@@ -252,6 +253,14 @@ BEGIN
         RAISE EXCEPTION 'Expected batch completion after Guard result and outbox intent persistence, got %', v_outcome;
     END IF;
 
+    v_outcome := crm_runtime.complete_conversation_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-001', v_batch_id, v_worker, v_generation
+    );
+    IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
+        RAISE EXCEPTION 'Lost completion response must replay as duplicate_noop, got %', v_outcome;
+    END IF;
+
     v_outcome := crm_runtime.claim_outbound_intent(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
     );
@@ -448,6 +457,12 @@ BEGIN
     IF v_outcome->>'outcome' <> 'committed' THEN
         RAISE EXCEPTION 'Guard-approved response must accept a terminal no_change state event, got %', v_outcome;
     END IF;
+    v_response_result_id := (v_outcome->>'response_result_id')::uuid;
+
+    v_outcome := crm_runtime.create_outbound_intent(v_response_result_id, 'send-idempotency-identity');
+    IF v_outcome->>'outcome' <> 'created' THEN
+        RAISE EXCEPTION 'No-change reply still requires an outbox intent before completion, got %', v_outcome;
+    END IF;
 
     v_outcome := crm_runtime.complete_conversation_batch(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
@@ -457,11 +472,102 @@ BEGIN
         RAISE EXCEPTION 'No-change conversation batch should complete, got %', v_outcome;
     END IF;
 
+    v_outcome := crm_runtime.complete_conversation_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-identity-review', v_batch_id, v_worker, v_generation
+    );
+    IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
+        RAISE EXCEPTION 'No-change completion replay must be idempotent, got %', v_outcome;
+    END IF;
+
     IF (SELECT state_version FROM crm_runtime.customer_state
         WHERE business_id = 'SYNTHETIC_PHASE1' AND customer_id = 'customer-verified-later') <> 0
        OR (SELECT merge_status FROM crm_runtime.customer_state_events
            WHERE inbound_message_id = v_inbound_id) <> 'no_change' THEN
         RAISE EXCEPTION 'No-change event must persist without advancing customer State_Version';
+    END IF;
+
+    -- Retry preserves the original batch ID and freezes later messages out of the retry range.
+    v_outcome := crm_runtime.accept_inbound_message(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'idempotency-retry-001', 'event-retry-001', 'update-retry-001',
+        'provider-msg-retry-001', NULL, pg_catalog.clock_timestamp(),
+        'conversation-retry', 'platform-user-001',
+        repeat('a', 64), '{"text":"retry first"}'::jsonb, NULL
+    );
+    IF v_outcome->>'outcome' <> 'accepted_new' THEN
+        RAISE EXCEPTION 'Retry fixture first inbound failed: %', v_outcome;
+    END IF;
+    v_inbound_id := (v_outcome->>'inbound_message_id')::uuid;
+
+    v_outcome := crm_runtime.claim_due_conversation_batch(v_worker, 60, 10);
+    IF v_outcome->>'outcome' <> 'claimed'
+       OR v_outcome->>'conversation_id' <> 'conversation-retry' THEN
+        RAISE EXCEPTION 'Retry fixture batch claim failed: %', v_outcome;
+    END IF;
+    v_batch_id := (v_outcome->>'response_batch_id')::uuid;
+    v_generation := (v_outcome->>'lease_generation')::bigint;
+
+    v_retry_at := pg_catalog.clock_timestamp() + interval '5 seconds';
+    v_outcome := crm_runtime.retry_conversation_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-retry', v_batch_id, v_worker, v_generation,
+        v_retry_at, 'synthetic_transient'
+    );
+    IF v_outcome->>'outcome' <> 'retry_scheduled' THEN
+        RAISE EXCEPTION 'Retry fixture schedule failed: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.retry_conversation_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-retry', v_batch_id, v_worker, v_generation,
+        v_retry_at, 'synthetic_transient'
+    );
+    IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
+        RAISE EXCEPTION 'Lost retry response must replay as duplicate_noop: %', v_outcome;
+    END IF;
+
+    -- A later message arrives while sequence 1 is waiting for retry.
+    v_outcome := crm_runtime.accept_inbound_message(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'idempotency-retry-002', 'event-retry-002', 'update-retry-002',
+        'provider-msg-retry-002', NULL, pg_catalog.clock_timestamp(),
+        'conversation-retry', 'platform-user-001',
+        repeat('b', 64), '{"text":"retry second"}'::jsonb, NULL
+    );
+    IF v_outcome->>'outcome' <> 'accepted_new'
+       OR (v_outcome->>'received_sequence')::bigint <> 2 THEN
+        RAISE EXCEPTION 'Later retry-window inbound must be sequence 2: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.claim_due_conversation_batch(v_worker, 60, 10);
+    IF v_outcome->>'outcome' <> 'not_due' THEN
+        RAISE EXCEPTION 'Retry deadline must not be bypassed by a later inbound: %', v_outcome;
+    END IF;
+
+    UPDATE crm_runtime.inbound_messages
+    SET next_attempt_at = pg_catalog.clock_timestamp() - interval '1 second'
+    WHERE inbound_message_id = v_inbound_id;
+    UPDATE crm_runtime.conversation_state
+    SET next_attempt_at = pg_catalog.clock_timestamp() - interval '1 second'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND conversation_id = 'conversation-retry';
+
+    v_outcome := crm_runtime.claim_due_conversation_batch(v_worker, 60, 10);
+    IF v_outcome->>'outcome' <> 'reclaimed_retry'
+       OR (v_outcome->>'response_batch_id')::uuid <> v_batch_id
+       OR (v_outcome->>'first_sequence')::bigint <> 1
+       OR (v_outcome->>'last_sequence')::bigint <> 1 THEN
+        RAISE EXCEPTION 'Retry must reclaim the same ID and frozen sequence 1 only: %', v_outcome;
+    END IF;
+
+    IF (SELECT processing_status FROM crm_runtime.inbound_messages
+        WHERE business_id = 'SYNTHETIC_PHASE1'
+          AND conversation_id = 'conversation-retry'
+          AND received_sequence = 2) <> 'queued' THEN
+        RAISE EXCEPTION 'Sequence 2 must remain queued while sequence 1 retry batch is reclaimed';
     END IF;
 
     RAISE NOTICE 'PASS: synthetic atomic API smoke assertions completed; transaction will be rolled back';
