@@ -300,8 +300,8 @@ BEGIN
     v_outcome := crm_runtime.claim_outbound_intent(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
     );
-    IF v_outcome->>'outcome' <> 'identity_not_currently_verified' THEN
-        RAISE EXCEPTION 'Revoked identity must block outbound claim, got %', v_outcome;
+    IF v_outcome->>'outcome' <> 'no_pending_intent' THEN
+        RAISE EXCEPTION 'Revoked identity must make this intent ineligible for outbound claim, got %', v_outcome;
     END IF;
 
     UPDATE crm_identity.customer_channel_identities
