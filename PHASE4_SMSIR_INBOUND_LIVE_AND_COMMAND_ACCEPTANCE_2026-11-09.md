@@ -229,4 +229,139 @@ Observed results:
 
 **Not proven:** the Data Table `rowNotExists` + `insert` pair is not documented here as a database-atomic uniqueness constraint. The two launch timestamps were separated by about 3.7 seconds. This test is not a formal guarantee against a true simultaneous race, multiple n8n workers, or multiple independent pollers. A database-enforced unique key/atomic claim or a verified single-consumer execution guarantee is still required before production activation.
 
-The test ledger retains three clearly marked synthetic rows (IDs 0001, 0002 and 0003) and the concurrent-attempt table retains the two synthetic invocation markers. They are not operational inbox records and contain no real recipient data.
+The three synthetic rows and two concurrent-attempt markers described above were subsequently deleted. Read-back checks confirmed both legacy Data Table test tables now contain zero rows.
+
+
+## 8. Current Phase 4 inbound implementation status (2026-11-09)
+
+### 8.1 PostgreSQL inbox and recovery schema
+
+The isolated namespace `phase4_smsir` contains only the new Phase 4 inbox objects created in this work.
+
+Table:
+- `phase4_smsir.inbound_receipt_ledger`
+
+Core columns:
+- Provider identity: `provider_name`, `provider_environment`, `provider_receive_id`, `source_endpoint`
+- Event metadata: `received_at`, `command_code`, `processing_status`
+- Internal CRM references only: `business_id`, `customer_id`, `sender_reference`, `consent_record_id`, `permission_source_system`, `permission_source_record_id`
+- Safe operational metadata: `destination_line_reference` (reference only; not a phone number), `processing_attempt_count`, `last_error_code`, `first_seen_at`, `last_updated_at`
+- Claim/recovery lease: `claim_token`, `claimed_by`, `claim_expires_at`, `processed_at`
+
+Database controls:
+- Composite primary key: `(provider_name, provider_environment, provider_receive_id)`
+- Partial pending index: `idx_inbound_receipt_ledger_pending`
+- Partial claim/recovery index: `idx_inbound_receipt_ledger_claimable`
+- Check constraints restrict provider environment, receive source, command codes, processing states and non-negative attempt count.
+- No raw `mobile`, `phone_number`, `sender_phone`, `recipient_phone`, `message_text`, `raw_message_text` or `message_body` column exists.
+
+Schema verification:
+- Run ID: `PH4-INBOX-LEDGER-SETUP-2026-11-09-03`
+- Result: **PASS**
+- Schema/table/primary key/indexes all verified.
+- Five internal customer/provenance reference columns verified.
+- Four lease/recovery columns verified.
+- Raw mobile and message columns absent.
+
+### 8.2 Exact 64-bit ReceiveReturnId preservation
+
+The locked latest-intake candidate now requests the SMS.ir response as text rather than parsing it directly as a JavaScript object. Before JSON parsing, the parser quotes the numeric `ReceiveReturnId` / `receiveReturnId` token so JavaScript cannot round a 64-bit integer above `Number.MAX_SAFE_INTEGER`.
+
+Synthetic acceptance:
+- Workflow: `Phase 4 — Inbound Receive ID Precision Acceptance`
+- ID: `BI51DjKJa2jDx7po`
+- Test run: `PH4-RECEIVE-ID-PRECISION-2026-11-09-01`
+- Assertions: **4/4 passed**
+- Covered maximum signed 64-bit value, a value above JavaScript's safe integer limit, an already quoted ID, and expected item count.
+- No provider API call, real contact, real phone persistence or raw message persistence.
+
+### 8.3 Atomic claim lease and recovery
+
+Callable child:
+- `Phase 4 — Atomic Inbound Receipt Claim (Lease)`
+- ID: `uTt310wBfXonVoVc`
+- Inactive, same-owner caller policy, execution data retention disabled.
+
+Claim operation:
+- A single PostgreSQL CTE locks one eligible row using `FOR UPDATE SKIP LOCKED`.
+- It atomically changes the state to `classified`, assigns a claim token/owner, sets a 120-second lease, increments `processing_attempt_count`, and updates the timestamp.
+- It accepts `received`, `failed_retryable`, and `classified` rows whose prior lease has expired.
+- A second claimant cannot take an unexpired claim.
+- A crashed worker's event can be reclaimed after lease expiration.
+- It returns only event ID, claim status, attempt count and lease metadata; no phone or message fields.
+
+Synthetic lease acceptance:
+- Test workflow: `Phase 4 — PostgreSQL Claim Lease Acceptance`, ID `VAAtDFBor10Wf69L`
+- Recovery workflow: `Phase 4 — Inbound Claim Lease Recovery Acceptance`, ID `bgolR60J8Y8nZJER`
+- Evidence table: `Phase4_PostgreSQL_Claim_Lease_Acceptance`, ID `Nf3Y6XI92aTJkvCj`
+- Run ID: `PG-INBOUND-CLAIM-LEASE-2026-11-09-01`
+- Results:
+  1. First attempt: `claimed`, attempt count 1, lease present.
+  2. Repeat before expiry: `not_claimed`.
+  3. After explicitly expiring the synthetic lease: `claimed`, attempt count 2, lease present.
+- All rows used synthetic ID `900000000105` with `manual_test` and `SYNTHETIC_ONLY` markers.
+- Raw PII stored: false. Provider calls: none. SMS sends: none.
+
+The test inbox row was deleted after the test. Cleanup run `PH4-INBOX-LEDGER-CLEANUP-2026-11-09-03` deleted one synthetic row and verified zero matching rows remained.
+
+The test validates the claim SQL's single-statement conditional locking and lease-recovery behavior. It does **not** constitute a measured production test across multiple independent n8n worker processes. The database row lock and `SKIP LOCKED` are the concurrency control mechanism; a production multi-worker rollout still needs a deployment-level check.
+
+### 8.4 Locked latest receive candidate
+
+Created:
+- Workflow: `Phase 4 — SMS.ir Latest Inbound Intake (Manual / Locked)`
+- ID: `pTxJ40js8cVlNUTb`
+- Nodes: 6
+- Active: `false`
+- Manual execution retention: `false`
+- Error/success execution retention: `none`
+- Execution progress retention: `false`
+
+Current chain:
+1. Manual-only trigger with explicit authorization warning.
+2. `GET /v1/receive/latest?count=100` using the Production credential.
+3. Parse the response as text, preserve the exact 64-bit ReceiveReturnId, and create ephemeral per-message inputs.
+4. Invoke the privacy-isolated Inbound Sender and Consent Resolver once per message.
+5. Produce a minimized ledger record: internal IDs and consent references only; raw mobile and raw message text are excluded.
+6. Insert with `ON CONFLICT (provider_name, provider_environment, provider_receive_id) DO NOTHING` into PostgreSQL.
+
+**Critical safety lock:** the HTTP GET node itself is disabled (`disabled=true`) and the whole workflow is inactive. The node is intentionally not executable until the user separately authorizes an inbound production read. The endpoint is destructive/one-time: a successful read can mark returned messages read, so it must not be casually tested. This workflow has not been executed.
+
+### 8.5 Current verified acceptance counts
+
+| Area | Result |
+|---|---:|
+| Inbound command/normalization contract | 25/25 passed |
+| PII-isolated sender, invitation and command resolver | 9/9 passed |
+| 64-bit ReceiveReturnId preservation | 4/4 passed |
+| PostgreSQL unique-key insert/replay and endpoint reappearance checks | Passed |
+| Atomic claim / unexpired duplicate rejection / lease-expiry recovery | 3/3 behavioral scenarios passed |
+| Provider latest receive endpoint | HTTP 200 / API status 1 / 0 records at last safe count=1 probe |
+| Provider live receive endpoint | HTTP 200 / API status 1 / 0 records at last safe page=1 size=1 probe |
+
+These are synthetic acceptance tests and GET-only zero-record provider connectivity checks. They do not prove that the user's exact Production sender line is authorized to receive handset-originated SMS.
+
+### 8.6 Fixture cleanup and release state
+
+- Synthetic inbound contact permission rows: 0 remaining.
+- Synthetic invitation registry rows: 0 remaining.
+- Legacy Data Table sequential idempotency fixtures: 0 remaining.
+- Legacy Data Table concurrent attempt fixtures: 0 remaining.
+- PostgreSQL manual_test inbox fixtures: 0 remaining.
+- Message template registry: 0 rows (message copy remains intentionally out of scope).
+- All new diagnostic, resolver, claim, acceptance and cleanup workflows remain inactive.
+- Main parent `n8n crm phase 4` ID `4WbjLyw6AWo229Ym`: 473 nodes, inactive, unchanged.
+- No real inbound message was fetched.
+- No Production POST, Verify, Bulk or LikeToLike request was executed.
+- No real SMS was sent.
+- The latest intake GET remains disabled.
+
+## 9. Remaining work before a controlled inbound pilot
+
+1. Obtain SMS.ir's written confirmation that the exact Production line/account can receive replies, its line class, receive-plan entitlement, `11`/`12` handling, receive retention, rate limits, and latest/live/archive semantics.
+2. Confirm the provider-side behavior for a handset-originated incoming message, then obtain separate user authorization for a single owner-controlled inbound test. No outbound SMS is needed for this test.
+3. Build and acceptance-test the worker that consumes claimed rows, applies idempotent CRM consent/suppression updates, and finalizes or retries the claim without storing raw phone/message data.
+4. Add recovery reconciliation between `latest` and `archive` and a safe same-day `live` cross-check, without assuming the live endpoint exposes a stable `ReceiveReturnId`.
+5. Only after the above gates pass, connect the inbound candidate to the wider Phase 4 operating model and request separate activation authorization.
+
+Message copy and initial invitation wording remain deferred until these provider and processing barriers are closed.
