@@ -280,3 +280,12 @@ New and retry batch claims lock the channel-account policy row and the currently
 The package intentionally does not invent or auto-resolve human decisions. It has no operator-facing API yet to approve a new identity binding, rebind a historical inbound, adjudicate inbound conflicts, release a dead-lettered sequence, or consume/resolve a `review_required` result. These are pre-live gates, not permission to write tables directly.
 
 The webhook adapter is trusted code: it must bind each request to a verified provider account using server-side route/credential context. Business_ID, Channel_Account_ID, platform-user ID and conversation destination must not be trusted merely because they appear in the webhook body.
+
+## Final consistency addendum — 2026-11-09
+
+- create_outbound_intent checks for an existing intent before rejecting a closed batch. Exact replay remains duplicate_noop after completion; creation of a new intent is limited to a claimed/processing batch.
+- retry_conversation_batch returns response_result_already_finalized when an immutable result exists. The worker must re-read the saved result, replay/create its matching outbox intent where permitted, and complete the same batch.
+- Failed extraction/composition/Guard work is not a terminal response-result status. The result API permits guard_approved, review_required and rejected only; transient failure uses bounded retry and eventual dead-letter.
+- Database constraints mirror runtime state transitions: active leases require heartbeat; active batches require worker/generation/claim time; attempted send states require attempted_at; accepted requires provider message ID and accepted timestamp; read requires accepted and delivered evidence.
+- A matching existing Outbox intent replays idempotently even after batch completion. A changed intent is recorded as conflict; no second intent is created.
+- A candidate Customer_State projection identical to the current state is journaled as no_change, even when extraction evidence is non-empty. State_Version changes only when the persisted projection changes.
