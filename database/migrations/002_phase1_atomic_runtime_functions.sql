@@ -1170,10 +1170,24 @@ BEGIN
                 'send_status', v_existing.send_status
             );
         END IF;
-        PERFORM crm_runtime.record_outbound_intent_conflict(
-            v_existing.outbound_intent_id, p_response_result_id, p_send_idempotency_key,
+        INSERT INTO crm_runtime.outbound_intent_conflicts AS current_conflict (
+            outbound_intent_conflict_id, outbound_intent_id,
+            conflicting_response_result_id, conflicting_send_idempotency_key,
+            conflicting_conversation_id, conflicting_recipient_platform_id,
+            conflicting_message_payload
+        )
+        VALUES (
+            pg_catalog.gen_random_uuid(), v_existing.outbound_intent_id,
+            p_response_result_id, p_send_idempotency_key,
             v_result.conversation_id, v_recipient_platform_id, v_message_payload
-        );
+        )
+        ON CONFLICT (
+            outbound_intent_id, conflicting_response_result_id, conflicting_send_id_idempotency_key,
+            conflicting_conversation_id, conflicting_recipient_platform_id, conflicting_message_payload
+        )
+        DO UPDATE SET
+            last_seen_at = pg_catalog.clock_timestamp(),
+            occurrence_count = current_conflict.occurrence_count + 1;
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'review_required',
             'reason', 'response_result_already_has_an_outbound_intent',
@@ -1189,10 +1203,24 @@ BEGIN
       AND oo.send_idempotency_key = p_send_idempotency_key
     FOR UPDATE;
     IF FOUND THEN
-        PERFORM crm_runtime.record_outbound_intent_conflict(
-            v_existing.outbound_intent_id, p_response_result_id, p_send_idempotency_key,
+        INSERT INTO crm_runtime.outbound_intent_conflicts AS current_conflict (
+            outbound_intent_conflict_id, outbound_intent_id,
+            conflicting_response_result_id, conflicting_send_idempotency_key,
+            conflicting_conversation_id, conflicting_recipient_platform_id,
+            conflicting_message_payload
+        )
+        VALUES (
+            pg_catalog.gen_random_uuid(), v_existing.outbound_intent_id,
+            p_response_result_id, p_send_idempotency_key,
             v_result.conversation_id, v_recipient_platform_id, v_message_payload
-        );
+        )
+        ON CONFLICT (
+            outbound_intent_id, conflicting_response_result_id, conflicting_send_id_idempotency_key,
+            conflicting_conversation_id, conflicting_recipient_platform_id, conflicting_message_payload
+        )
+        DO UPDATE SET
+            last_seen_at = pg_catalog.clock_timestamp(),
+            occurrence_count = current_conflict.occurrence_count + 1;
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'review_required',
             'reason', 'send_idempotency_key_reused_with_different_intent',
