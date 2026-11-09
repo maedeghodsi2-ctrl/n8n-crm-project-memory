@@ -2919,3 +2919,23 @@ See phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md for the current goal
 4. Perform one controlled owner-only inbound smoke test and a separate explicitly authorized outbound test against a controlled chat. Do not use real customer traffic.
 5. Keep `bale_crm 2` inactive/unpublished until steps 1–4 are explicitly ready; do not activate or publish automatically.
 6. Expand to attachments/groups only after private-text acceptance and the canonical event/identity contract are stable.
+
+
+## NEXT ACTION — complete Bale durable-ingress prerequisites before live registration (2026-11-09)
+
+### Current verified position
+- Main `bale_crm 2`: 79-node draft `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
+- Inbound and outbound Bale adapters are structurally connected. The existing bot token is reused; it remains literal in the HTTP URL parameter and needs a secret-backed treatment before broader release.
+- Current production webhook hostname is Tailscale-style and unproven as publicly reachable.
+- Immediate webhook acknowledgement remains configured. No Postgres inbox/outbox exists yet.
+- Proposed transactional design: `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md`.
+
+### Next actions, ordered
+1. Inspect current Docker/reverse-proxy/tunnel setup and identify an already available public HTTPS host. The current generated `*.ts.net` hostname is not sufficient proof. On n8n 2.45.7, reverse-proxy configuration uses `N8N_WEBHOOK_URL` (not deprecated `WEBHOOK_URL`) and `N8N_PROXY_HOPS`; do not edit Compose until the user's current stack is inspected.
+2. Verify Bale bot identity read-only and replace provisional `bale-primary` with a confirmed account mapping. Verify provider-specific webhook verification/secret-header support rather than assuming Telegram compatibility.
+3. Resolve approved Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID source, and the outstanding Customer_State duplicate-column, AD, BD/BE consent, and event-write semantics.
+4. Obtain explicit approval for the proposed application DDL and an isolated synthetic persistence target. Then create separate migration/runtime roles; never use bootstrap/superuser `crm_app` in message workflows.
+5. Implement the atomic inbox acceptance function/statement, unique scoped idempotency, payload-conflict journal, commit-before-ack response, processor/recovery lease, and outbox sender/reconciliation states. Do not use the current immediate-ack mode live.
+6. Run only the dependent registered D01/D06/D07, E06, F01/F02, and G01–G03 scenarios when their prerequisites are met. Do not add test IDs or rerun green suites.
+7. Register the Bale webhook and run owner-only inbound/outbound tests only after all preceding gates pass; never publish/activate main automatically.
+
