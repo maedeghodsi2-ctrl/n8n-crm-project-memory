@@ -2939,3 +2939,33 @@ See phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md for the current goal
 6. Run only dependent registered D01/D06/D07, E06, F02, and G01–G03 when their prerequisites are met. F01/F03 remain BLOCKED until their frozen separate-candidate/unchanged-main assumptions are explicitly re-scoped; do not add test IDs or rerun green suites.
 7. Register the Bale webhook and run owner-only inbound/outbound tests only after all preceding gates pass; never publish/activate main automatically.
 
+
+
+## CURRENT AUTHORITATIVE NEXT ACTION — PostgreSQL schema freeze before DDL (2026-11-09)
+
+The Bale public HTTPS ingress has been path-scoped and tested from the owner's Windows host. The owner then started the foreground `tailscale funnel 5678` command; this restored n8n MCP connectivity but temporarily publishes the entire n8n root. Keep the terminal open only while required for current MCP work; it is not a permanent security-approved configuration. Do not run the command a second time while it is already running.
+
+### Latest verified ingress test
+- Main `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`: 79-node draft `29891f5a-6702-43e5-a485-e6567da7a465`, `active=false`, `activeVersionId=null`.
+- Webhook node is POST, path `bale-crm-inbound-7c249380f5a5cbe4872cae0f34f64bc1`, `responseMode=onReceived`.
+- User PowerShell POST reached test webhook; execution 4689 SUCCESS and body parsing verified.
+- Controlled synthetic execution 4690 SUCCESS: Webhook had one item; `Normalize Bale Ingress` returned zero items for a group payload. No CRM/LLM/sender nodes ran.
+- Do not repeat these synthetic ingress tests. Do not message the real bot or call `setWebhook` yet: the adapter still acknowledges before durable persistence.
+
+### Canonical persistence design reconciliation
+- New design-only file: `PHASE1_POSTGRES_CANONICAL_RUNTIME_SCHEMA_RECONCILIATION_2026-11-09.md` (commit `17c87059fdbc97e42c34d39efc96266cee11af5f`).
+- Canonical proposal resolves overlapping drafts: one `crm_runtime.inbound_messages` table (not a second `inbound_events`), one `crm_runtime.conversation_state` lease/sequence row (not a second `conversation_leases`), separate `response_results` and provider `outbound_outbox`, separate customer-state snapshot and event/delta journal.
+- No SQL/DDL/functions/roles/tables/rows were created. Proposal is not owner approval.
+- Database credential inventory currently shows only `CRM PostgreSQL - Local` (`crm_app`, bootstrap superuser); no dedicated `crm_runtime` credential exists.
+- Attempt to read n8n user preferences returned tool-not-found; do not perform n8n workflow/credential mutations until the preferences endpoint is available and preferences have been checked.
+
+### Remaining owner/contract gates
+1. Approve canonical source and uniqueness scope for `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID`; current main uses hardcoded A001 and first-match `User_ID` lookup.
+2. Resolve C01 nine duplicate physical pairs, C02 BD/BE consent semantics and AD meaning, and C04 event append format; or explicitly approve PostgreSQL-first runtime with legacy Sheet tabs non-writable for this Phase 1 path. Do not silently waive registered cases.
+3. Verify actual Bale bot/account ID and provider webhook authentication/registration semantics; `bale-primary` is provisional.
+4. Approve isolated synthetic DB target and rollback/retention scope.
+5. Freeze one versioned migration/rollback plan, then create separate migration and least-privilege runtime roles/credential.
+6. Implement atomic inbox acceptance/commit-before-ack, customer-state commit/replay, conversation claim/lease, and outbox acceptance/reconciliation.
+7. Run only registered D01/D06/D07, E06, F02 and G01–G03 when prerequisites are satisfied. Do not add tests or repeat green candidates.
+
+The frozen register remains 45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN. Main stays inactive/unpublished. No live Bale registration/send/receive or Sheet/DB/Qdrant write.
