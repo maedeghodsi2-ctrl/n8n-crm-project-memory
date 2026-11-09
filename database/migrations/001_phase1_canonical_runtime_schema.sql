@@ -204,6 +204,21 @@ CREATE TABLE crm_runtime.response_results (
     CHECK (result_status <> 'guard_approved' OR response_text IS NOT NULL)
 );
 
+CREATE TABLE crm_runtime.response_result_conflicts (
+    response_result_conflict_id uuid PRIMARY KEY,
+    response_result_id      uuid NOT NULL REFERENCES crm_runtime.response_results (response_result_id),
+    conflicting_result_status text NOT NULL
+        CHECK (conflicting_result_status IN ('guard_approved','review_required','rejected','failed')),
+    conflicting_response_text text,
+    conflicting_response_payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    conflicting_guard_decision jsonb NOT NULL DEFAULT '{}'::jsonb,
+    first_seen_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
+    last_seen_at            timestamptz NOT NULL DEFAULT clock_timestamp(),
+    occurrence_count        integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
+    UNIQUE (response_result_id, conflicting_result_status, conflicting_response_text,
+            conflicting_response_payload, conflicting_guard_decision)
+);
+
 CREATE TABLE crm_runtime.customer_state (
     business_id             text NOT NULL,
     customer_id             text NOT NULL,
