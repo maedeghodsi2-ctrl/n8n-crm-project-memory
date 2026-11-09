@@ -212,7 +212,7 @@ CREATE TABLE crm_runtime.response_results (
     channel_account_id      text NOT NULL,
     conversation_id         text NOT NULL,
     result_status           text NOT NULL
-        CHECK (result_status IN ('guard_approved','review_required','rejected','failed')),
+        CHECK (result_status IN ('guard_approved','review_required','rejected')),
     response_text           text,
     response_payload        jsonb NOT NULL DEFAULT '{}'::jsonb,
     guard_decision          jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -228,7 +228,7 @@ CREATE TABLE crm_runtime.response_result_conflicts (
     response_result_conflict_id uuid PRIMARY KEY,
     response_result_id      uuid NOT NULL REFERENCES crm_runtime.response_results (response_result_id),
     conflicting_result_status text NOT NULL
-        CHECK (conflicting_result_status IN ('guard_approved','review_required','rejected','failed')),
+        CHECK (conflicting_result_status IN ('guard_approved','review_required','rejected')),
     conflicting_response_text text,
     conflicting_response_payload jsonb NOT NULL DEFAULT '{}'::jsonb,
     conflicting_guard_decision jsonb NOT NULL DEFAULT '{}'::jsonb,
