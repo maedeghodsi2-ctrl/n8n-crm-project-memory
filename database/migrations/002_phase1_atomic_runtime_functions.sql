@@ -2416,6 +2416,9 @@ END;
 $function$;
 
 CREATE OR REPLACE FUNCTION crm_runtime.record_provider_outcome(
+    p_business_id text,
+    p_channel text,
+    p_channel_account_id text,
     p_outbound_intent_id uuid,
     p_outcome text,
     p_provider_message_id text,
@@ -2445,7 +2448,10 @@ BEGIN
     SELECT oo.business_id, oo.channel, oo.channel_account_id
     INTO v_scope
     FROM crm_runtime.outbound_outbox AS oo
-    WHERE oo.outbound_intent_id = p_outbound_intent_id;
+    WHERE oo.outbound_intent_id = p_outbound_intent_id
+      AND oo.business_id = p_business_id
+      AND oo.channel = p_channel
+      AND oo.channel_account_id = p_channel_account_id;
     IF NOT FOUND THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'not_found');
     END IF;
