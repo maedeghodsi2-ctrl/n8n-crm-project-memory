@@ -381,7 +381,15 @@ BEGIN
         lease_expires_at = v_now + pg_catalog.make_interval(secs => p_lease_seconds::double precision),
         lease_heartbeat_at = v_now,
         lease_generation = v_generation,
-        pending_count = greatest(cs.pending_count - v_claimed_count::integer, 0),
+        pending_count = (
+            SELECT count(*)::integer
+            FROM crm_runtime.inbound_messages AS pending
+            WHERE pending.business_id = v_conv.business_id
+              AND pending.channel = v_conv.channel
+              AND pending.channel_account_id = v_conv.channel_account_id
+              AND pending.conversation_id = v_conv.conversation_id
+              AND pending.processing_status IN ('accepted','queued','retry')
+        ),
         next_attempt_at = NULL,
         row_version = cs.row_version + 1,
         updated_at = v_now
@@ -647,10 +655,6 @@ BEGIN
        OR v_batch.worker_id IS DISTINCT FROM p_worker_id
        OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation THEN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current lease/status';
-    END IF;
-
-    IF NOT EXISTS (SELECT 1 FROM crm_runtime.response_results AS rr WHERE rr.response_batch_id = p_response_batch_id) THEN
-        RETURN pg_catalog.jsonb_build_object('outcome', 'response_result_missing');
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM crm_runtime.response_results AS rr WHERE rr.response_batch_id = p_response_batch_id) THEN
