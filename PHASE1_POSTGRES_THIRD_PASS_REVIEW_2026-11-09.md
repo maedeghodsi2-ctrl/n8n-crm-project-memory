@@ -48,7 +48,7 @@ The rollback-only fixture was expanded to check: a changed payload for already-d
 | SECURITY DEFINER + fixed search_path | 9 / 9 |
 | Lexical parentheses/quotes/comments/dollar tags | Balanced in migration, rollback and smoke |
 | Smoke transaction structure | One rolled-back fixture transaction + one read-only cleanup transaction |
-| Smoke assertion statements | 38+ |
+| Smoke assertion statements | 43 |
 
 This is a lexical and structural crosswalk, not PostgreSQL parser evidence. It does not prove PL/pgSQL compilation, privileges on a real role graph, FK semantics under PostgreSQL, migration reversibility, runtime function correctness, deadlock freedom, or concurrent race behavior.
 
