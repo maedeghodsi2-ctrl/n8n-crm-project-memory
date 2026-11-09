@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:17.11
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: phase1_sandbox
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Use Start-Phase1Sandbox.ps1 to provide a temporary password}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=trust"
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data:rw,nosuid,nodev,size=1g
+    volumes:
+      - type: bind
+        source: ../..
+        target: /workspace
+        read_only: true
+      - type: bind
+        source: ./init
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d phase1_sandbox"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    shm_size: 256mb
+    restart: "no"
