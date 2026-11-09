@@ -1,12 +1,20 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "Sandbox.Common.ps1")
 
-$existing = & docker compose -p $script:Phase1Project -f $script:Phase1Compose ps --status running -q db
+$allContainers = & docker compose -p $script:Phase1Project -f $script:Phase1Compose ps -a -q db
 if ($LASTEXITCODE -ne 0) {
     throw "Could not inspect the sandbox container. Is Docker Desktop running?"
 }
+$runningContainers = & docker compose -p $script:Phase1Project -f $script:Phase1Compose ps --status running -q db
+if ($LASTEXITCODE -ne 0) {
+    throw "Could not inspect the sandbox running state."
+}
+if (-not [string]::IsNullOrWhiteSpace(($allContainers | Out-String).Trim()) -and
+    [string]::IsNullOrWhiteSpace(($runningContainers | Out-String).Trim())) {
+    throw "A stopped sandbox container already exists. Inspect it, then explicitly remove it with Stop-Phase1Sandbox.ps1 before creating a fresh tmpfs cluster."
+}
 
-if (-not [string]::IsNullOrWhiteSpace(($existing | Out-String).Trim())) {
+if (-not [string]::IsNullOrWhiteSpace(($runningContainers | Out-String).Trim())) {
     Write-Host "The isolated Phase 1 sandbox is already running; not recreating it."
 } else {
     $securePassword = Read-Host "Choose a temporary password for the local sandbox postgres user" -AsSecureString
