@@ -188,6 +188,7 @@ CREATE TABLE crm_runtime.response_batches (
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
     UNIQUE (response_batch_id, business_id, channel, channel_account_id, conversation_id),
+    UNIQUE (business_id, channel, channel_account_id, conversation_id, first_sequence, last_sequence),
     CHECK (batch_status <> 'completed' OR completed_at IS NOT NULL)
 );
 
