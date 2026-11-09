@@ -501,3 +501,14 @@ Do not apply any candidate to main Knowledge Builder until expected behavior is 
 - n8n read-only evidence: main Customer_State node is a first-match read by User_ID; no active workflow writer exists. This is why physical writer precedence cannot be recovered from workflow code; the new model avoids depending on it.
 - Local deterministic resolver checks 14/14. C01/C02/C04 register entries are not silently marked PASS; their bounded implementation evidence is still required. No new test IDs.
 - Next: prepare versioned SQL migration/rollback draft for the reconciled Postgres model, then obtain isolated synthetic-write approval before applying any DDL/role/table/row.
+
+## Handoff — SQL migration/rollback draft committed (2026-11-09)
+
+Draft bundle:
+- `database/migrations/001_phase1_canonical_runtime_schema.sql`
+- `database/migrations/001_phase1_canonical_runtime_schema.rollback.sql`
+- `database/migrations/README.md`
+
+The schema draft implements the single-inbox/single-conversation-lease reconciliation and the resolved legacy Sheet contract (Sheets remain read-only; no legacy duplicate-column write-back). It includes channel account and scoped identity registries, inbox/conflict journal, conversation lease/sequence row, response batch/result, customer state snapshot/event journal, outbound outbox and coordinator event log.
+
+No DDL was run and no roles/grants/credentials/functions/data/workflow changes were made. It is not yet parser/server validated. Review nullable identity FK behavior, dependency/order constraints, exact transaction function API, grants, retention and secret reference. Replace the zero checksum sentinel with the exact SHA-256 before application. Next bounded work: static review, then isolated disposable PostgreSQL 17 parser/DDL and rollback rehearsal only after explicit synthetic-target/write authorization. Keep main workflow inactive/unpublished.
