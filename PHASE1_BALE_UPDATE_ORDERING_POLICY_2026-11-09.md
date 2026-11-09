@@ -92,3 +92,6 @@ This policy adds implementation work to the existing Phase 1 gates; it does not 
 
 Bale Bot API: https://docs.bale.ai/  
 Relevant sections: دریافت آپدیت‌ها / Update / getUpdates / setWebhook / getWebhookInfo / User / Chat / Message.
+
+
+Detailed proposed function surface and state transitions are specified in `database/functions/003_provider_update_ordering_api_contract.md`. The contract is a design artifact only; migration 003, its rollback and smoke fixture remain uncreated.
