@@ -490,3 +490,14 @@ Do not apply any candidate to main Knowledge Builder until expected behavior is 
 - No DDL or workflow changes. n8n preference tool returned tool-not-found, so workflow/credential modifications are not permitted until preferences can be fetched.
 - Blockers before migration: trusted Business_ID/Customer_ID source; nine duplicate-column write precedence; AD and BD/BE semantics; canonical event append policy; verified Bale account ID; isolated synthetic write approval; least-privilege migration/runtime roles. Main webhook still acknowledges immediately and must change to commit-before-ack only after DB acceptance is connected.
 - Fixed test register remains 45: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN. Continue only with the registered dependent scenarios; no added IDs or reruns of green candidates.
+
+## Latest handoff — legacy Sheet ambiguities closed by deterministic fail-closed contract (2026-11-09)
+
+- Do not ask the owner for more Gemini audits for Customer_State duplicates, AD, BD or BE.
+- Full resolution: `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`.
+- No duplicate physical Sheet column is written. Customer_State and CRM_Final remain legacy read-only; PostgreSQL is the new operational write source.
+- Nine duplicate pairs have explicit rules: equal/single fallback or conflict quarantine for text/status; latest valid timestamp for timestamp copies; max numeric AC/AX only as legacy memory counter, never State_Version.
+- AD raw/unmapped; BD raw preference value, not consent; BE not Opt_Out (later audit equates it to AW Last_Response_At in sample; alias only if equal per row). Automation_State opt_out/contact_preference remain separate typed values; unknown opt-out is not false.
+- n8n read-only evidence: main Customer_State node is a first-match read by User_ID; no active workflow writer exists. This is why physical writer precedence cannot be recovered from workflow code; the new model avoids depending on it.
+- Local deterministic resolver checks 14/14. C01/C02/C04 register entries are not silently marked PASS; their bounded implementation evidence is still required. No new test IDs.
+- Next: prepare versioned SQL migration/rollback draft for the reconciled Postgres model, then obtain isolated synthetic-write approval before applying any DDL/role/table/row.
