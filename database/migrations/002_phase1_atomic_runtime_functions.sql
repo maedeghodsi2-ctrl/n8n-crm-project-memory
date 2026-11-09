@@ -510,6 +510,8 @@ BEGIN
           AND cs.lease_expires_at > pg_catalog.clock_timestamp()
           AND rb.worker_id = p_worker_id
           AND rb.lease_generation = p_lease_generation
+          AND rb.batch_status IN ('claimed','processing')
+          AND v_inbound.processing_status IN ('claimed','processing')
           AND v_inbound.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
     ) THEN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'customer state read rejected: stale or mismatched lease';
@@ -645,6 +647,10 @@ BEGIN
        OR v_batch.worker_id IS DISTINCT FROM p_worker_id
        OR v_batch.lease_generation IS DISTINCT FROM p_lease_generation THEN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current lease/status';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM crm_runtime.response_results AS rr WHERE rr.response_batch_id = p_response_batch_id) THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'response_result_missing');
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM crm_runtime.response_results AS rr WHERE rr.response_batch_id = p_response_batch_id) THEN
