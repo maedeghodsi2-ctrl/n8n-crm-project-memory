@@ -247,3 +247,12 @@ These functions require a bounded periodic sweeper in n8n. Provider-specific rec
 - The actual Bale provider ordering/update semantics have not been verified. Database `received_sequence` is transaction-commit arrival order; it is not a claim that out-of-order provider updates are reordered correctly.
 - `retention_until` is stored, but automated payload purge/deletion and response/receipt/conflict-retention jobs are not implemented. Do not ingest real customer content until retention periods and deletion behavior are selected and tested.
 - The current smoke script is a rollback-only fixture; it is not PostgreSQL execution evidence. The local tool environment has no `psql`, `postgres`, `pg_ctl` or PostgreSQL parser package.
+
+
+## Identity history and revocation policy
+
+`customer_channel_identities` is a history table, not an updatable one-row alias map. Every binding has its own stable `identity_id`; the partial unique index permits only one currently verified binding for a given tenant/channel/account/platform-user scope. A revoked/reviewed mapping remains in history and inbound rows continue referencing its original `identity_id`. A newly approved mapping is inserted as a new row with a new ID.
+
+No old inbound message is silently reassigned when a new Customer_ID mapping appears. A revoked historical inbound fails the current-identity checks and cannot enter state processing or sending. The current package does **not** yet provide an operator-authorized rebind/requeue function for that case. Do not solve it with direct table writes; identity reassignment of a queued historical event is a separate controlled review operation and a remaining release blocker.
+
+New and retry batch claims lock the channel-account policy row and the currently verified identity rows before changing message/batch state. A revoked mapping therefore blocks claim/reclaim; a concurrent revocation waits for the short claim transaction to finish. Outbound claim likewise locks and rechecks current mappings before switching an outbox row to `attempting`.
