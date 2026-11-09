@@ -280,3 +280,15 @@ The SQL package received a second structural pass after comparing schema, functi
 3. No PostgreSQL parser or server is available in the local authoring environment; neither SQL migration nor the rollback-only smoke script has been executed. Static checks cannot replace PostgreSQL 17 parse/apply/concurrency evidence.
 
 No DDL has been applied to `crm_state`; no role, grant, row, function, workflow activation, Google Sheets write, Qdrant write or provider send occurred.
+
+
+## Second-pass follow-up — policy locking, queue fairness and scoped grants
+
+- Channel-account configuration is share-locked while a claim is made. New batches are blocked if the account is disabled; an already active frozen batch can still be reclaimed/completed for durable recovery. New outbound claims remain blocked until the account is enabled and verified.
+- New and retry batch selection excludes participants whose current verified identity mapping is absent/revoked, then locks current mapping rows and rechecks after locking to close revocation races. A revoked mapping does not cause the inbound to be silently attached to a replacement Customer_ID.
+- Outbound queue candidate selection skips an identity-blocked pending intent, allowing unrelated conversations in the same account to proceed. The blocked intent stays pending/non-sendable.
+- Runtime EXECUTE is granted to the 16 reviewed signatures explicitly; there is no blanket grant on all current/future functions.
+- `create_outbound_intent` cannot create a new intent after a batch is closed/retried/dead-lettered; exact replay of an existing intent remains idempotent.
+- Changed Guard-result replay after completion is written to `response_result_conflicts`, rather than being lost as a generic stale-lease response.
+
+The manual identity-rebind/requeue process for a previously accepted but subsequently revoked inbound is not implemented. The safe current behavior is to hold it, not infer a new Customer_ID. This remains a pre-live operational gate.
