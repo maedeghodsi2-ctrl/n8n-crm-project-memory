@@ -365,3 +365,90 @@ These are synthetic acceptance tests and GET-only zero-record provider connectiv
 5. Only after the above gates pass, connect the inbound candidate to the wider Phase 4 operating model and request separate activation authorization.
 
 Message copy and initial invitation wording remain deferred until these provider and processing barriers are closed.
+
+
+## 10. Additional reconciliation and audit completed (2026-11-09)
+
+### 10.1 PostgreSQL inbox final audit
+
+A separate read-only audit workflow verified the new dedicated database objects after test cleanup.
+
+- Schema: `phase4_smsir`
+- Table: `phase4_smsir.inbound_receipt_ledger`
+- Composite primary key: `(provider_name, provider_environment, provider_receive_id)`
+- Pending/failed-retryable partial index: `idx_inbound_receipt_ledger_pending`
+- Safe reference columns: `business_id`, `customer_id`, `consent_record_id`, `permission_source_system`, `permission_source_record_id`
+- No raw mobile/phone-number column.
+- No raw message-text/body column.
+
+Final audit evidence:
+- Evidence table: `Phase4_PostgreSQL_Inbox_Final_Audit_Evidence`
+- Table ID: `nslvm0NPS2PN6uR7`
+- Run: `PH4-POSTGRES-INBOX-FINAL-AUDIT-2026-11-09-01`
+- Ledger rows: 0
+- Synthetic fixture rows: 0
+- Primary key: present
+- Pending index: present
+- Raw phone/message columns: absent
+- Result: **PASS**
+
+The isolated setup and cleanup evidence tables also confirm the schema/table/constraints and zero remaining test fixtures. No existing application schema or table was changed; only the new `phase4_smsir` namespace and its own objects were created/altered.
+
+### 10.2 Resolver acceptance and fixture cleanup
+
+The privacy-isolated resolver workflow:
+- ID: `KVcYjDlzmSp90ebx`
+- Nodes: 6
+- Active: `false`
+- Manual/success/error execution-data retention: disabled.
+
+The synthetic resolver acceptance run:
+- Workflow: `JCFoBa08yPxjsoOF`
+- Run: `PH4-INBOUND-SENDER-RESOLVER-2026-11-09-01`
+- **9/9 assertions passed**.
+- Covered an invited sender with valid prior-consent evidence, invitation missing, unknown sender, unique internal opt-out, ambiguous sender, Persian 11, Arabic 12, missing ReceiveReturnId and invalid mobile format.
+- No provider calls, real contacts, real SMS, raw phone persistence or raw message persistence.
+
+Cleanup readbacks:
+- `Phase4_Contact_Permissions` rows tagged `synthetic-inbound-resolver-test`: 0.
+- `Phase4_Inbound_Invitation_Registry` rows with the same source marker: 0.
+- Legacy Data Table idempotency fixture tables: 0 rows.
+- PostgreSQL manual_test fixture IDs 900000000101–103: deleted; final ledger count 0.
+
+### 10.3 Orchestration-only simulation
+
+The alternate intake draft `lC5csAysDViyTwMJ` was tested with a synthetic HTTP response pinned by n8n's test harness. The test harness returned `success` (execution 4740); no live HTTP request was made and the Postgres output was pinned. Execution output was not retained, so this is a **wiring/simulation success only**, not an additional end-to-end data-persistence assertion.
+
+This alternate draft did not preserve the REST response's 64-bit `ReceiveReturnId` safely and was therefore not selected as canonical. It has since been renamed:
+- `Phase 4 — Deprecated Duplicate Intake Draft (Do Not Use)`
+- ID: `lC5csAysDViyTwMJ`
+- Active: `false`
+- Its destructive GET node is now `disabled=true`.
+- Execution data retention is disabled.
+
+### 10.4 Canonical locked intake remains unchanged
+
+The canonical candidate remains:
+- `Phase 4 — SMS.ir Latest Inbound Intake (Manual / Locked)`
+- ID: `pTxJ40js8cVlNUTb`
+- Nodes: 6
+- Active: `false`
+- Destructive GET node: `disabled=true`
+- GET path: `/v1/receive/latest?count=100`
+- Parser preserves the exact 64-bit `ReceiveReturnId` as text before JSON numeric coercion.
+- No raw mobile or message content is persisted.
+- No provider send node exists.
+
+The canonical workflow was not executed during this additional pass. No real inbound message was fetched.
+
+### 10.5 Current safety state
+
+- Main Phase 4 parent `4WbjLyw6AWo229Ym`: 473 nodes, inactive and unchanged.
+- Canonical inbound intake candidate `pTxJ40js8cVlNUTb`: inactive; destructive GET disabled.
+- Deprecated duplicate draft `lC5csAysDViyTwMJ`: inactive; destructive GET disabled.
+- Sender/consent resolver `KVcYjDlzmSp90ebx`: inactive.
+- No real handset-originated SMS was fetched.
+- No Production POST, Verify, Bulk or LikeToLike call occurred.
+- No SMS was sent.
+
+The remaining gates are unchanged from section 9. In particular, provider line/reply eligibility and one explicitly authorized owner-controlled inbound test remain open. No message copy work was resumed.
