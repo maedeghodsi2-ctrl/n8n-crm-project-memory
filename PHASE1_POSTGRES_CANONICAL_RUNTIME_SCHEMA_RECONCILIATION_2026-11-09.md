@@ -322,3 +322,14 @@ The migration/function/test bundle is now internally cross-checked for counts an
 The smoke SQL has been expanded for these cases but remains **unexecuted**. A lexical scan checks quote/dollar-block/parenthesis balance; it is not a PostgreSQL parser or a runtime/concurrency test.
 
 Operator APIs/process remain absent for identity binding approval/revocation, historical rebind, inbound conflict adjudication, review-result handling and dead-letter release. These remain deliberate fail-closed gates. Provider authentication/account identity and event order must come from verified Bale adapter semantics, not from untrusted inbound body fields. Retention/deletion enforcement is also not implemented.
+
+## Final integrity supplement — receipt, attempt and replay boundaries (2026-11-09)
+
+- The schema enforces heartbeat for active conversation leases and worker/generation/claim time for claimed or processing batches.
+- Outbox constraints require attempt timestamps for attempting/accepted/rejected/unknown states; accepted requires provider message ID and acceptance time; read requires accepted and delivered evidence.
+- A read receipt is delivery evidence even when it arrives before provider acceptance. It remains pending_link until accepted; acceptance links it and records delivered/read timestamps.
+- Provider message ID is unique within Business_ID/Channel/Channel_Account_ID. Conflicting reuse is returned as review_required.
+- Existing outbox intent replay is idempotent after batch completion; creating a new intent after completion is blocked. Retry is prohibited once an immutable response result exists.
+- Customer State no-op deltas do not increase State_Version when the candidate projection is identical.
+
+The synthetic smoke script contains assertions for these invariants; it remains unexecuted.
