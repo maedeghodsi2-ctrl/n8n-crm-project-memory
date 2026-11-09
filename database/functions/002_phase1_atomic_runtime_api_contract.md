@@ -263,3 +263,20 @@ New and retry batch claims lock the channel-account policy row and the currently
 - `max_processing_attempts` limits deliberate batch retries. `max_lease_reclaims` independently limits Worker-crash recoveries; lease reclaim does not increment the message processing-attempt count. Once exhausted, the full frozen range is dead-lettered, unsent child intents are cancelled, the lease generation advances, and later sequence numbers remain blocked.
 - A pending outbound intent whose parent completed batch has a revoked/currently unverified participant is skipped by the queue candidate selector. It remains pending and is not marked attempting; unrelated eligible conversations can continue.
 - Runtime grants enumerate each of the 16 function signatures explicitly. New future functions receive no runtime EXECUTE grant by default.
+
+
+## Final second-pass decision notes — 2026-11-09
+
+- `commit_response_result` uses the lock order `conversation_state → response_batches → response_results`. Exact replay or changed-result conflict is permitted only for the current active lease generation or the exact worker/generation that completed the batch. Stale generations are fenced before returning result data or writing conflict evidence.
+- `commit_customer_state_delta` terminal replay applies the same conversation/batch/worker-generation fence before returning `duplicate_noop` or recording changed-extraction conflict evidence.
+- `retry_conversation_batch` is only for processing failure before a final result exists. Once `response_results` has a row, the function returns `response_result_already_finalized`; recovery must re-read that immutable result, create/replay its outbox intent if Guard-approved, and complete the same batch.
+- `commit_response_result` rejects `failed` as a terminal status. Failed extraction/response work is represented by bounded retry/dead-letter, not by completing and consuming the user message.
+- A customer-state candidate identical to the current projection is journaled as `no_change`, even when the extraction delta is non-empty; State_Version advances only when the projection changes.
+- Outbound provider message ID has one owner within Business_ID/Channel/Channel_Account_ID. A second intent attempting to claim the same ID receives `review_required` and cannot overwrite the first mapping.
+- A provider `read` receipt proves that delivery occurred. When read arrives before acceptance, it remains `pending_link`; once accepted, both read and delivered timestamps are populated. When it arrives after acceptance, both timestamps are applied in one transaction.
+
+### Operator and provider boundaries not implemented here
+
+The package intentionally does not invent or auto-resolve human decisions. It has no operator-facing API yet to approve a new identity binding, rebind a historical inbound, adjudicate inbound conflicts, release a dead-lettered sequence, or consume/resolve a `review_required` result. These are pre-live gates, not permission to write tables directly.
+
+The webhook adapter is trusted code: it must bind each request to a verified provider account using server-side route/credential context. Business_ID, Channel_Account_ID, platform-user ID and conversation destination must not be trusted merely because they appear in the webhook body.
