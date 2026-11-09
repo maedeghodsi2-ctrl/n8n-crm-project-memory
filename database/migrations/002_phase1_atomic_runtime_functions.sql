@@ -948,6 +948,23 @@ BEGIN
         );
     END IF;
 
+    INSERT INTO crm_runtime.outbound_intent_conflicts AS current_conflict (
+        outbound_intent_conflict_id, outbound_intent_id,
+        conflicting_response_result_id, conflicting_conversation_id,
+        conflicting_recipient_platform_id, conflicting_message_payload
+    )
+    VALUES (
+        pg_catalog.gen_random_uuid(), v_existing.outbound_intent_id,
+        p_response_result_id, p_conversation_id, p_recipient_platform_id, p_message_payload
+    )
+    ON CONFLICT (
+        outbound_intent_id, conflicting_response_result_id, conflicting_conversation_id,
+        conflicting_recipient_platform_id, conflicting_message_payload
+    )
+    DO UPDATE SET
+        last_seen_at = pg_catalog.clock_timestamp(),
+        occurrence_count = current_conflict.occurrence_count + 1;
+
     RETURN pg_catalog.jsonb_build_object(
         'outcome', 'review_required',
         'reason', 'send_idempotency_key_reused_with_different_intent',
@@ -1026,7 +1043,7 @@ DECLARE
     v_scope record;
     v_outbox crm_runtime.outbound_outbox%ROWTYPE;
 BEGIN
-    IF p_outcome NOT IN ('accepted','rejected','unknown') THEN
+    IF p_outcome IS NULL OR p_outcome NOT IN ('accepted','rejected','unknown') THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'outcome must be accepted, rejected or unknown';
     END IF;
     IF p_outcome = 'accepted'
@@ -1070,6 +1087,12 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'review_required', 'reason', 'provider_outcome_conflict');
     END IF;
 
+    IF p_outcome = 'accepted'
+       AND v_outbox.provider_message_id IS NOT NULL
+       AND v_outbox.provider_message_id IS DISTINCT FROM p_provider_message_id THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'review_required', 'reason', 'provider_message_id_conflict');
+    END IF;
+
     IF v_outbox.send_status NOT IN ('attempting','unknown') THEN
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'review_required',
@@ -1080,7 +1103,7 @@ BEGIN
 
     UPDATE crm_runtime.outbound_outbox AS oo
     SET send_status = p_outcome,
-        provider_message_id = CASE WHEN p_outcome = 'accepted' THEN p_provider_message_id ELSE oo.provider_message_id END,
+        provider_message_id = coalesce(p_provider_message_id, oo.provider_message_id),
         provider_accepted_at = CASE WHEN p_outcome = 'accepted' THEN p_provider_accepted_at ELSE oo.provider_accepted_at END,
         last_error_code = p_error_code,
         updated_at = pg_catalog.clock_timestamp()
@@ -1146,7 +1169,7 @@ BEGIN
        OR coalesce(btrim(p_channel_account_id), '') = ''
        OR coalesce(btrim(p_provider_event_key), '') = ''
        OR coalesce(btrim(p_provider_message_id), '') = ''
-       OR p_receipt_type NOT IN ('delivered','read')
+       OR p_receipt_type IS NULL OR p_receipt_type NOT IN ('delivered','read')
        OR p_receipt_sha256 IS NULL OR p_receipt_sha256 !~ '^[0-9a-f]{64}$'
        OR p_receipt_payload IS NULL OR pg_catalog.jsonb_typeof(p_receipt_payload) <> 'object' THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid provider receipt';
@@ -1211,9 +1234,21 @@ BEGIN
             );
         END IF;
 
-        UPDATE crm_runtime.outbound_delivery_receipts AS r
-        SET apply_status = 'review_required'
-        WHERE r.receipt_id = v_existing.receipt_id;
+        INSERT INTO crm_runtime.outbound_receipt_conflicts AS current_conflict (
+            outbound_receipt_conflict_id, receipt_id, conflicting_receipt_sha256,
+            conflicting_provider_message_id, conflicting_receipt_type, conflicting_receipt_payload
+        )
+        VALUES (
+            pg_catalog.gen_random_uuid(), v_existing.receipt_id, p_receipt_sha256,
+            p_provider_message_id, p_receipt_type, p_receipt_payload
+        )
+        ON CONFLICT (
+            receipt_id, conflicting_receipt_sha256, conflicting_provider_message_id,
+            conflicting_receipt_type, conflicting_receipt_payload
+        )
+        DO UPDATE SET
+            last_seen_at = pg_catalog.clock_timestamp(),
+            occurrence_count = current_conflict.occurrence_count + 1;
 
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'review_required',
