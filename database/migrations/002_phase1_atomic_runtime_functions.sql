@@ -218,6 +218,10 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'inbound_not_found');
     END IF;
 
+    IF v_inbound.identity_status = 'verified' AND v_inbound.customer_id IS NOT NULL THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'customer_id', v_inbound.customer_id);
+    END IF;
+
     SELECT cs.* INTO v_conv
     FROM crm_runtime.conversation_state AS cs
     WHERE cs.business_id = v_inbound.business_id
@@ -936,6 +940,17 @@ BEGIN
     WHERE im.inbound_message_id = p_inbound_message_id;
     IF NOT FOUND THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'inbound_not_found');
+    END IF;
+
+    -- A committed event is immutable and safely replayable even after the batch lease ended.
+    SELECT ev.* INTO v_event
+    FROM crm_runtime.customer_state_events AS ev
+    WHERE ev.inbound_message_id = p_inbound_message_id;
+    IF FOUND AND v_event.merge_status = 'committed' THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'duplicate_noop',
+            'committed_state_version', v_event.committed_state_version
+        );
     END IF;
 
     -- Worker lock order is conversation → batch → inbound → customer state → state event.
