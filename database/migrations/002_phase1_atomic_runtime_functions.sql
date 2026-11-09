@@ -38,6 +38,9 @@ DECLARE
     v_sequence bigint;
     v_conflict_type text;
     v_conflicting_identity jsonb;
+    v_quiet_ms integer;
+    v_max_wait_ms integer;
+    v_now timestamptz := pg_catalog.clock_timestamp();
 BEGIN
     IF coalesce(btrim(p_business_id), '') = ''
        OR coalesce(btrim(p_channel), '') = ''
@@ -52,7 +55,8 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid payload fingerprint or canonical payload';
     END IF;
 
-    PERFORM 1
+    SELECT ca.debounce_quiet_ms, ca.debounce_max_wait_ms
+    INTO v_quiet_ms, v_max_wait_ms
     FROM crm_control.channel_accounts AS ca
     WHERE ca.business_id = p_business_id
       AND ca.channel = p_channel
@@ -154,12 +158,24 @@ BEGIN
     UPDATE crm_runtime.conversation_state AS cs
     SET received_sequence = cs.received_sequence + 1,
         pending_count = cs.pending_count + CASE WHEN v_customer_id IS NULL THEN 0 ELSE 1 END,
+        first_pending_at = CASE
+            WHEN v_customer_id IS NULL THEN cs.first_pending_at
+            ELSE coalesce(cs.first_pending_at, v_now)
+        END,
+        last_pending_at = CASE
+            WHEN v_customer_id IS NULL THEN cs.last_pending_at
+            ELSE v_now
+        END,
         next_attempt_at = CASE
             WHEN v_customer_id IS NULL THEN cs.next_attempt_at
-            ELSE coalesce(cs.next_attempt_at, pg_catalog.clock_timestamp())
+            ELSE least(
+                v_now + pg_catalog.make_interval(secs => v_quiet_ms::double precision / 1000.0),
+                coalesce(cs.first_pending_at, v_now)
+                    + pg_catalog.make_interval(secs => v_max_wait_ms::double precision / 1000.0)
+            )
         END,
         row_version = cs.row_version + 1,
-        updated_at = pg_catalog.clock_timestamp()
+        updated_at = v_now
     WHERE cs.business_id = p_business_id
       AND cs.channel = p_channel
       AND cs.channel_account_id = p_channel_account_id
