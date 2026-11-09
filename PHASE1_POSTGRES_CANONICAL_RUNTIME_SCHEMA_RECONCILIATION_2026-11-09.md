@@ -307,3 +307,18 @@ The latest GitHub read-back confirms:
 - The smoke script remains **NOT EXECUTED**. This was a source/read-back inventory, not a PostgreSQL server/parser test.
 
 This supersedes the earlier 16-table/14-function counts in the original checkpoint text. The current package contains 17 tables and 16 functions.
+
+
+## Final second-pass addendum — 2026-11-09
+
+The migration/function/test bundle is now internally cross-checked for counts and signatures:
+- 17 schema tables ↔ 17 reverse-order table drops.
+- 16 runtime function definitions ↔ 16 rollback signatures ↔ 16 explicit EXECUTE grants.
+- No blanket EXECUTE-on-all-functions grant.
+- Provider message ID has a scoped unique index; read receipt establishes both delivered and read timestamps.
+- Final Guard-result replay/conflict and CRM state-event replay/conflict are fenced by batch scope and worker/lease generation.
+- Retry cannot reopen a batch after immutable response result exists; unchanged Customer_State projection journals `no_change` without incrementing State_Version.
+
+The smoke SQL has been expanded for these cases but remains **unexecuted**. A lexical scan checks quote/dollar-block/parenthesis balance; it is not a PostgreSQL parser or a runtime/concurrency test.
+
+Operator APIs/process remain absent for identity binding approval/revocation, historical rebind, inbound conflict adjudication, review-result handling and dead-letter release. These remain deliberate fail-closed gates. Provider authentication/account identity and event order must come from verified Bale adapter semantics, not from untrusted inbound body fields. Retention/deletion enforcement is also not implemented.
