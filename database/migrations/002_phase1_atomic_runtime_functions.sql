@@ -647,6 +647,10 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'batch cannot be completed from its current lease/status';
     END IF;
 
+    IF NOT EXISTS (SELECT 1 FROM crm_runtime.response_results AS rr WHERE rr.response_batch_id = p_response_batch_id) THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'response_result_missing');
+    END IF;
+
     UPDATE crm_runtime.inbound_messages AS im
     SET processing_status = 'completed'
     WHERE im.business_id = p_business_id
@@ -1099,6 +1103,13 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'response result and send idempotency key are required';
     END IF;
 
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+        pg_catalog.hashtextextended('response:' || p_response_result_id::text, 3)
+    );
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+        pg_catalog.hashtextextended('send:' || p_send_idempotency_key, 4)
+    );
+
     SELECT rr.response_result_id, rr.business_id, rr.channel, rr.channel_account_id,
            rr.conversation_id, rr.result_status, rr.response_text, rr.response_payload,
            rb.first_sequence, rb.last_sequence
@@ -1129,7 +1140,9 @@ BEGIN
       AND im.received_sequence BETWEEN v_result.first_sequence AND v_result.last_sequence
       AND im.processing_status IN ('claimed','processing','completed');
 
-    IF coalesce(v_recipient_count, 0) <> 1 OR coalesce(v_all_verified, false) = false THEN
+    IF coalesce(v_recipient_count, 0) = 0
+       OR v_recipient_count <> 1
+       OR coalesce(v_all_verified, false) = false THEN
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'review_required',
             'reason', 'batch_recipient_identity_not_single_and_verified'
@@ -1142,6 +1155,51 @@ BEGIN
         ELSE v_result.response_payload
     END;
 
+    -- Enforce one send intent for a single Guard-approved response result.
+    SELECT oo.* INTO v_existing
+    FROM crm_runtime.outbound_outbox AS oo
+    WHERE oo.response_result_id = p_response_result_id
+    FOR UPDATE;
+    IF FOUND THEN
+        IF v_existing.send_idempotency_key = p_send_idempotency_key
+           AND v_existing.recipient_platform_id = v_recipient_platform_id
+           AND v_existing.message_payload = v_message_payload THEN
+            RETURN pg_catalog.jsonb_build_object(
+                'outcome', 'duplicate_noop',
+                'outbound_intent_id', v_existing.outbound_intent_id,
+                'send_status', v_existing.send_status
+            );
+        END IF;
+        PERFORM crm_runtime.record_outbound_intent_conflict(
+            v_existing.outbound_intent_id, p_response_result_id, p_send_idempotency_key,
+            v_result.conversation_id, v_recipient_platform_id, v_message_payload
+        );
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'response_result_already_has_an_outbound_intent',
+            'outbound_intent_id', v_existing.outbound_intent_id
+        );
+    END IF;
+
+    SELECT oo.* INTO v_existing
+    FROM crm_runtime.outbound_outbox AS oo
+    WHERE oo.business_id = v_result.business_id
+      AND oo.channel = v_result.channel
+      AND oo.channel_account_id = v_result.channel_account_id
+      AND oo.send_idempotency_key = p_send_idempotency_key
+    FOR UPDATE;
+    IF FOUND THEN
+        PERFORM crm_runtime.record_outbound_intent_conflict(
+            v_existing.outbound_intent_id, p_response_result_id, p_send_idempotency_key,
+            v_result.conversation_id, v_recipient_platform_id, v_message_payload
+        );
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'send_idempotency_key_reused_with_different_intent',
+            'outbound_intent_id', v_existing.outbound_intent_id
+        );
+    END IF;
+
     v_new_id := pg_catalog.gen_random_uuid();
     INSERT INTO crm_runtime.outbound_outbox (
         outbound_intent_id, business_id, channel, channel_account_id,
@@ -1152,54 +1210,9 @@ BEGIN
         v_new_id, v_result.business_id, v_result.channel, v_result.channel_account_id,
         v_result.conversation_id, p_response_result_id, p_send_idempotency_key,
         v_recipient_platform_id, v_message_payload
-    )
-    ON CONFLICT (business_id, channel, channel_account_id, send_idempotency_key) DO NOTHING;
-
-    IF FOUND THEN
-        RETURN pg_catalog.jsonb_build_object('outcome', 'created', 'outbound_intent_id', v_new_id);
-    END IF;
-
-    SELECT oo.* INTO v_existing
-    FROM crm_runtime.outbound_outbox AS oo
-    WHERE oo.business_id = v_result.business_id
-      AND oo.channel = v_result.channel
-      AND oo.channel_account_id = v_result.channel_account_id
-      AND oo.send_idempotency_key = p_send_idempotency_key
-    FOR UPDATE;
-
-    IF v_existing.response_result_id = p_response_result_id
-       AND v_existing.conversation_id = v_result.conversation_id
-       AND v_existing.recipient_platform_id = v_recipient_platform_id
-       AND v_existing.message_payload = v_message_payload THEN
-        RETURN pg_catalog.jsonb_build_object(
-            'outcome', 'duplicate_noop',
-            'outbound_intent_id', v_existing.outbound_intent_id,
-            'send_status', v_existing.send_status
-        );
-    END IF;
-
-    INSERT INTO crm_runtime.outbound_intent_conflicts AS current_conflict (
-        outbound_intent_conflict_id, outbound_intent_id,
-        conflicting_response_result_id, conflicting_conversation_id,
-        conflicting_recipient_platform_id, conflicting_message_payload
-    )
-    VALUES (
-        pg_catalog.gen_random_uuid(), v_existing.outbound_intent_id,
-        p_response_result_id, v_result.conversation_id, v_recipient_platform_id, v_message_payload
-    )
-    ON CONFLICT (
-        outbound_intent_id, conflicting_response_result_id, conflicting_conversation_id,
-        conflicting_recipient_platform_id, conflicting_message_payload
-    )
-    DO UPDATE SET
-        last_seen_at = pg_catalog.clock_timestamp(),
-        occurrence_count = current_conflict.occurrence_count + 1;
-
-    RETURN pg_catalog.jsonb_build_object(
-        'outcome', 'review_required',
-        'reason', 'send_idempotency_key_reused_with_different_intent',
-        'outbound_intent_id', v_existing.outbound_intent_id
     );
+
+    RETURN pg_catalog.jsonb_build_object('outcome', 'created', 'outbound_intent_id', v_new_id);
 END;
 $function$;
 
