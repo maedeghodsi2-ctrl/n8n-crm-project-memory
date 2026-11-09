@@ -1462,7 +1462,7 @@ BEGIN
       AND ca.channel = p_channel
       AND ca.channel_account_id = p_channel_account_id
       AND ca.verification_status = 'verified'
-    FOR KEY SHARE;
+    FOR SHARE;
     IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'receipt account is not a verified channel account';
     END IF;
