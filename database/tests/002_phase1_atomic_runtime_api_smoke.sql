@@ -261,6 +261,28 @@ BEGIN
         RAISE EXCEPTION 'Lost completion response must replay as duplicate_noop, got %', v_outcome;
     END IF;
 
+    -- A revoked participant mapping must keep the pending sender intent non-sendable.
+    UPDATE crm_identity.customer_channel_identities
+    SET verification_status = 'review_required'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND platform_user_id = 'platform-user-001';
+
+    v_outcome := crm_runtime.claim_outbound_intent(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
+    );
+    IF v_outcome->>'outcome' <> 'identity_not_currently_verified' THEN
+        RAISE EXCEPTION 'Revoked identity must block outbound claim, got %', v_outcome;
+    END IF;
+
+    UPDATE crm_identity.customer_channel_identities
+    SET verification_status = 'verified'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND platform_user_id = 'platform-user-001';
+
     v_outcome := crm_runtime.claim_outbound_intent(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
     );
