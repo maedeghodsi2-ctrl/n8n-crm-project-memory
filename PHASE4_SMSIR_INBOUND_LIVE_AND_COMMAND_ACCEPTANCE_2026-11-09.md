@@ -452,3 +452,101 @@ The canonical workflow was not executed during this additional pass. No real inb
 - No SMS was sent.
 
 The remaining gates are unchanged from section 9. In particular, provider line/reply eligibility and one explicitly authorized owner-controlled inbound test remain open. No message copy work was resumed.
+
+
+## 11. Two-step blue confirmation and synthetic processor acceptance (2026-11-09)
+
+### 11.1 Behavioral correction: blue is two-step
+
+The inbound consent path is now aligned with the user's intended interaction:
+
+1. First exact `آبی`: create a pending opt-out confirmation challenge. Do **not** change `Consent_Status`, `Opt_Out`, or `Suppressed`.
+2. Second exact `آبی` from the same uniquely resolved customer within the active confirmation window: reserve the pending challenge, update the contact to revoked/opted-out/suppressed, read the contact state back, then mark the challenge confirmed.
+3. Exact provider/carrier `11`: immediate internal opt-out for a uniquely matched contact; it does not require the two-step blue challenge.
+4. `12`: does not grant CRM consent or reactivate sending. It remains blocked pending provider/account verification and a separate consent basis.
+
+The current **10-minute** blue confirmation window is only a synthetic-test default, not a user-approved final value. It must be made configurable and confirmed before a pilot. The confirmation prompt/reply text is not dispatched yet; message copy and provider template approval remain separate gates.
+
+Resolver update:
+- Workflow ID: `KVcYjDlzmSp90ebx`
+- New first-blue result: `blue_opt_out_confirmation_candidate_ready`
+- The sender must map to exactly one internal contact. Unknown/ambiguous senders remain blocked/manual.
+- Updated resolver acceptance: `PH4-INBOUND-SENDER-RESOLVER-2026-11-09-02`
+- Result: **9/9 passed**.
+
+Canonical latest intake mapper was updated to enqueue the new first-blue confirmation candidate as a received item. Its destructive GET remains disabled.
+
+### 11.2 Dedicated confirmation ledger
+
+Created only in the Phase4 PostgreSQL schema:
+
+- Table: `phase4_smsir.inbound_action_confirmation`
+- Primary key: `(provider_name, provider_environment, request_receive_id)`
+- Unique partial index: `uq_inbound_action_confirmation_one_pending` (at most one pending challenge per business/customer/channel)
+- Lookup index: `idx_inbound_action_confirmation_lookup`
+- Confirmation states: `pending`, `confirming`, `confirmed`, `expired`, `superseded`
+- Identity/provenance only; no mobile number, raw message text, or message body fields.
+- Schema evidence runs `PH4-BLUE-CONFIRMATION-SCHEMA-2026-11-09-01` and `...-02`: both **PASS**; PK and pending uniqueness present; raw PII columns absent; initial rows 0.
+
+### 11.3 Synthetic-only inbound processor
+
+Created and retained as a test-only callable workflow:
+
+- Name: `Phase 4 — Inbound Receipt Processor (Synthetic Acceptance Only — Not Live)`
+- ID: `FBj2RpyGHzu9bnmT`
+- Nodes: 18
+- Active: `false`
+- Same-owner caller policy.
+- No manual debug trigger remains.
+- No HTTP/SMS sender node exists.
+- Hardcoded synthetic-only receipt allowlist: 900000001201–900000001204.
+- Manual/success/error execution retention and execution progress are disabled.
+
+The worker uses the existing atomic Claim child (`uTt310wBfXonVoVc`), fresh contact/consent/invitation checks, a conditional blue-challenge reservation, contact-state readback, confirmation-state finalization, and claim-token compare-and-set completion. No raw phone/message is persisted.
+
+### 11.4 Acceptance result: 5/5
+
+Worker acceptance evidence:
+- Table: `Phase4_Inbound_Processor_Acceptance` (`Ughzijx2op7v8DII`)
+- Run: `PH4-INBOUND-PROCESSOR-2026-11-09-02`
+- Result: **5/5 passed, 0 failed**.
+
+Assertions:
+1. Red with current verified prior-consent invitation grants consent.
+2. First blue leaves the contact unchanged and creates a pending challenge.
+3. Second blue confirms that challenge and applies revoke/opt-out/suppression.
+4. Carrier 11 applies immediate opt-out.
+5. All four synthetic inbox receipts finalize as processed and every claim token/lease is cleared.
+
+Read-only PostgreSQL audit:
+- Run: `PH4-TWO-STEP-BLUE-WORKER-AUDIT-2026-11-09-02`
+- Receipts: 4 processed, 0 received, 0 claimed, 0 blocked.
+- Active claims: 0.
+- Blue challenge: request receive ID `900000001202`, state `confirmed`, confirmed by receive ID `900000001204`.
+- Contact readbacks: red = granted; blue = revoked/opted-out/suppressed; carrier 11 = revoked/opted-out/suppressed.
+
+### 11.5 Cleanup and retention restored
+
+Exact fixture cleanup and readback:
+- Synthetic worker contact rows: 0.
+- Synthetic worker invitation rows: 0.
+- Synthetic resolver contact rows: 0.
+- Synthetic resolver invitation rows: 0.
+- Synthetic inbox receipt IDs 900000001201–900000001204: 0.
+- Synthetic blue confirmation rows for the test customer: 0.
+- Final cleanup verification: `PH4-TWO-STEP-BLUE-WORKER-CLEANUP-VERIFY-2026-11-09-01`.
+
+The older failed/obsolete multi-workflow processor harness is renamed `Phase 4 — Deprecated Inbound Processor Harness (Do Not Use)`. The prior duplicate intake draft is also marked deprecated; both destructive GET nodes are disabled.
+
+### 11.6 Final live-safety boundary
+
+- Main Phase4 parent `4WbjLyw6AWo229Ym`: 473 nodes, inactive, unchanged.
+- Canonical inbound candidate `pTxJ40js8cVlNUTb`: inactive; `GET /v1/receive/latest?count=100` node disabled.
+- Duplicate intake draft `lC5csAysDViyTwMJ`: inactive; destructive GET disabled.
+- Resolver, processor and Claim child: inactive; execution retention disabled.
+- No Production receive request was made during the two-step test.
+- No real customer/contact/number was used.
+- No Production POST/Verify/Bulk/LikeToLike request and no SMS send occurred.
+- All synthetic contact, invitation, inbox and confirmation fixtures were removed.
+
+The synthetic processing logic is now acceptance-tested, but it is **not a live inbound pilot**. SMS.ir's exact Production line reply eligibility and receive-plan entitlement remain unconfirmed. A separate explicit authorization is still required before the first destructive `latest` read. The 10-minute blue window and all message copy remain provisional until the user confirms them.
