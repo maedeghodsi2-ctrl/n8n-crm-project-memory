@@ -1813,7 +1813,7 @@ BEGIN
         'conversation_id', v_outbox.conversation_id,
         'response_result_id', v_outbox.response_result_id,
         'send_idempotency_key', v_outbox.send_idempotency_key,
-        'recipient_platform_id', v_outbox.recipient_platform_id,
+        'recipient_endpoint_id', v_outbox.recipient_endpoint_id,
         'message_payload', v_outbox.message_payload,
         'attempt_count', v_outbox.attempt_count
     );
