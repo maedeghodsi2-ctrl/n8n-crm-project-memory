@@ -222,3 +222,40 @@ Working implementation contract:
 - CRM_Final is not repurposed as a canonical event log. PostgreSQL inbound_messages, customer_state_events and outbound_outbox are the source of truth for events and delivery lifecycle.
 - No all-row live Sheet read is claimed. The contract is intentionally fail-closed when legacy copies conflict, so the unavailable all-row writer history no longer blocks the Phase 1 PostgreSQL runtime model.
 - A local deterministic resolver check passed 14/14 assertions. Registered C01/C02/C04 still require the bounded implementation/acceptance checks in Spec 119; no new test IDs were added.
+
+## Addendum — concrete migration, atomic API and rollback package drafted (2026-11-09)
+
+The prior architecture reconciliation is now represented by a versioned SQL package in GitHub:
+
+- `database/migrations/001_phase1_canonical_runtime_schema.sql`
+- `database/migrations/001_phase1_canonical_runtime_schema.rollback.sql`
+- `database/migrations/002_phase1_atomic_runtime_functions.sql`
+- `database/migrations/002_phase1_atomic_runtime_functions.rollback.sql`
+- `database/functions/002_phase1_atomic_runtime_api_contract.md`
+- `database/tests/002_phase1_atomic_runtime_api_smoke.sql`
+- package guide: `database/migrations/README.md`
+
+Current draft inventory:
+- 16 schema tables, including one inbox, one conversation lease/sequence record, versioned customer state + event journal, immutable response results, outbox intent, separate receipt inbox and conflict journals.
+- 14 SECURITY DEFINER functions, all with fixed `search_path`: inbound acceptance, verified identity resolution, contiguous batch claim/read, lease heartbeat, batch complete/retry, lease-fenced customer-state read/commit, immutable Guard-result commit, one-intent-per-result creation, outbound attempt claim, provider outcome record and delivery/read receipt record.
+- Explicit reverse-order rollback files cover all 16 tables and all 14 function signatures. The smoke script is transaction-wrapped, rolls back synthetic writes, and then performs a read-only cleanup assertion.
+
+Important implementation refinements:
+- Batch claims start only at `processed_sequence + 1` and take a contiguous prefix. An earlier unresolved/noneligible identity row blocks later sequence processing rather than allowing a watermark jump. `resolve_inbound_identity` requeues only after an exact verified channel identity mapping exists; it does not accept a caller-supplied Customer_ID.
+- Worker reads and state commits require the active batch, worker ID, unexpired lease and current fencing generation.
+- Exact customer-state and Guard-result commit replays return `duplicate_noop` even after the lease is complete.
+- Outbound recipient is derived from verified inbound rows for the Guard-approved response result. The provider acceptance state is separate from delivered/read evidence; early receipts remain pending until a matching provider acceptance is recorded.
+- A Guard result is immutable per batch; a changed replay is preserved in a result conflict journal. A changed send/receipt idempotency key has its own conflict journal.
+
+## Static validation boundary
+
+A read-back of the current GitHub files passed these static checks:
+- 16/16 created tables have a corresponding rollback drop; no extra/missing table drops.
+- 14/14 function names have corresponding rollback entries; no extra/missing function names.
+- All 14 functions use `SECURITY DEFINER` and the fixed `pg_catalog, crm_control, crm_identity, crm_runtime` search path.
+- Lexical scan reported balanced parentheses and quotes/dollar-quoted blocks, with one BEGIN/COMMIT pair in each migration/rollback and a ROLLBACK-only fixture transaction followed by a separate read-only cleanup transaction.
+- No unresolved internal helper-function calls were found.
+
+This is **not** PostgreSQL parser/server validation. The current execution environment did not expose `psql`, `postgres`, `pg_ctl` or a PostgreSQL SQL parser package, so no claim is made that either migration has been executed or accepted by PostgreSQL. The smoke script was written but **not run**.
+
+No database objects, roles, grants, functions, rows, n8n credentials/workflows, Sheets, Qdrant or provider state were changed. Checksum sentinels are filled only after the current SQL content freezes; the documented normalized-file procedure must be used. Applying the package remains blocked until a disposable PostgreSQL 17 target, backup/rollback scope and explicit synthetic-write authorization are approved. Main `bale_crm 2` remains inactive/unpublished.
