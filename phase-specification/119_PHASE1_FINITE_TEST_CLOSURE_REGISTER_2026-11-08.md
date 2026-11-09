@@ -12,7 +12,7 @@ The owner's current instruction is explicit: **register every test that is genui
 
 - Scope: Phase 1 essential customer-state extraction, validation, merge, durable event/state persistence, trusted identity, and post-Guard CRM lifecycle update.
 - Excluded: Phase 2, Phase 4, new Knowledge Builder/indexing work, re-opening Response Builder T-500, broad performance/load benchmarking, and unrelated credential investigations.
-- Main workflow `bale_crm 2` stays unchanged, inactive and unpublished until the final owner-approved release gate.
+- Main workflow `bale_crm 2` stays inactive/unpublished. The owner later explicitly authorized a Bale ingress/egress adapter draft directly in the main workflow; this supersedes the earlier no-main-change assumption for that adapter only. It does not authorize publication, activation, real messaging or CRM writes.
 - Synthetic test workflows stay inactive/unpublished. No real Bale send/receive, no customer data, and no operational Sheet/CRM/Qdrant mutation during synthetic acceptance.
 - Test IDs and total are frozen here: **45 finite acceptance scenarios in seven suites**. The listed matrix subrows are fixed inputs, not permission to expand into exhaustive permutations.
 
@@ -20,12 +20,12 @@ This register is the authoritative test scope. It supersedes generic phrases suc
 
 ## Current Phase 1 closure snapshot — 2026-11-08
 
-Registered scope is frozen at **45 scenarios**. Current evidence status: **33 PASS_CANDIDATE**, **9 BLOCKED**, **3 NOT RUN**. “PASS_CANDIDATE” means the named synthetic contract checks passed; it does not claim production persistence or live CRM acceptance.
+Registered scope is frozen at **45 scenarios**. After the owner-authorized direct-main Bale adapter scope change, current evidence status is **32 PASS_CANDIDATE**, **11 BLOCKED**, **2 NOT RUN**.
 
-- Green candidate evidence: Suite A (16), Suite B synthetic identity (5), C03 (1), D02–D05 deterministic semantics (4), E01–E05 lifecycle semantics (5), F03–F04 static safety (2).
-- Blocked: C01/C02/C04 (physical writer/consent/event contract), D01/D06/D07 (application schema/functions, least-privilege runtime role and isolated transactional acceptance; Docker PostgreSQL runtime/credential connectivity is now verified), G01–G03 (isolated store target and explicit write approval).
-- Not run: E06 (provider-accepted CRM retry without a second send), F01–F02 (narrow connected candidate and its branch wiring). These depend on the same identity/schema/store decisions above.
-- Do not run anything else until one of those prerequisites changes. Do not repeat the 33 green candidates.
+- Green candidate evidence: Suite A (16), Suite B synthetic identity (5), C03 (1), D02–D05 deterministic semantics (4), E01–E05 lifecycle semantics (5), F04 candidate isolation (1). F03's prior static PASS_CANDIDATE is historical only; F01 has not been executed and conflicts with the direct-main target.
+- Blocked: C01/C02/C04 (physical writer/consent/event contract), D01/D06/D07 (application schema/functions, least-privilege runtime role and isolated transactional acceptance), F01/F03 (registered separate-candidate/unchanged-main assumptions conflict with the owner-authorized direct-main integration; F03's original baseline version is no longer in retained n8n history), and G01–G03 (isolated store target and explicit write approval).
+- Not run: E06 (provider-accepted CRM retry without a second send) and F02 (explicit success/failure/review/conflict/timeout branch wiring). F02 depends on the durable inbox/outbox and identity/schema/store decisions above.
+- Do not run anything else until one of those prerequisites changes. Do not repeat the 32 green candidates.
 
 
 ## Counting, status and closure rules
@@ -201,8 +201,10 @@ Phase 1 is complete only when all 45 scenarios are PASS, the final integration c
 | D06–D07 | BLOCKED | Require a durable store and read-back/ack-timeout behavior. |
 | E01–E05 | PASS_CANDIDATE for lifecycle semantics in deterministic harness 4645 | Provider-stub wiring remains untested; no real provider is used. |
 | E06 | NOT RUN | Verify accepted-send persistence retry cannot invoke sender again. |
-| F01–F02 | NOT RUN | Build only the narrow inactive integration candidate after identity/schema/persistence gates. |
-| F03–F04 | PASS_CANDIDATE after current static read-back | Recheck only if a later integration update touches the main workflow or candidate wiring. |
+| F01 | BLOCKED |
+| F02 | NOT RUN | Verify explicit success/failure/review/conflict/timeout branches after durable inbox/outbox and recovery are implemented. |
+| F03 | BLOCKED | Unchanged-main assertion conflicts with the owner-approved adapter change; the original version is no longer retained in n8n history for an exact delta audit. |
+| F04 | PASS_CANDIDATE | Static isolation read-back still applies to the untouched synthetic candidate workflows. |
 | G01–G03 | BLOCKED | Require selected store, isolated test target, and explicit owner approval for synthetic persistence/rollback. |
 
 The count remains **45 scenarios**. No new test IDs are created by this ledger.
@@ -210,11 +212,11 @@ The count remains **45 scenarios**. No new test IDs are created by this ledger.
 
 ## Post-rebase static safety read-back — 2026-11-08
 
-- Main `bale_crm 2`: still inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`; no main-workflow modification detected.
+- Historical read-back only: main `bale_crm 2` was inactive/unpublished, 70 nodes, version `1d12204a-7cb0-4a86-8ef3-930f0eda24bc`. On 2026-11-09 the owner authorized a direct-main Bale ingress/egress update; current state is 79 nodes and inactive/unpublished. The old version is now pruned from n8n history.
 - Deterministic no-I/O harness: inactive/unpublished, 2 nodes, current version `108bb9f3-57ee-41e7-82b7-982072cd0fac`; execution 4645 83/83 cases, 211/211 assertions.
 - Persian model probe: inactive/unpublished, 7 nodes, current version `d554908f-a1a5-4eec-ac06-2075b8f77365`; only the isolated Groq model node has a credential. Shared helper prefix matches the current deterministic harness; the rebase auto-assigned no credentials and returned no validation warnings.
 - Probe contains Manual Trigger, Code, LangChain Agent, isolated Groq model, structured parser and Code evaluators only. No Google Sheets, HTTP Request, sender or production webhook node was introduced.
-- Therefore F03 and F04 are **PASS_CANDIDATE** on this static read-back. Recheck only if a later integration update touches the main workflow or candidate wiring.
+- At that historical read-back, F03 and F04 were **PASS_CANDIDATE**. The owner-authorized direct-main Bale adapter subsequently changed the main workflow, so F03 is now **BLOCKED** under its unchanged-main criterion; F04 remains **PASS_CANDIDATE** because the synthetic candidate workflows remain isolated/inactive. The original main version has been pruned from n8n history, so no exact version-to-version delta could be reconstructed.
 - Execution 4605 is SUCCESS (10/10); execution 4614 is SUCCESS (2/2). Both have been read back. The full P01–P10 fixture builder is restored.
 
 
@@ -274,3 +276,15 @@ No additional tests should be executed until a prerequisite below is supplied or
 6. **Controlled write approval (G):** no write to any operational Sheet/CRM/store or any real provider send has been authorized.
 
 These are dependencies/owner decisions, not missing prompts to brute-force. The test register stays frozen at 45 scenarios. Once a specific prerequisite is resolved, run only its dependent registered cases; do not reopen green suites.
+
+
+## Owner scope change — direct-main Bale adapter (2026-11-09)
+
+The owner explicitly directed that the existing Bale token and ingress/egress be connected in the main `bale_crm 2` workflow. This direct-main structural draft is authorized, while the workflow remains inactive/unpublished and no live provider traffic or CRM writes are allowed.
+
+- **F01 → BLOCKED:** its frozen criterion requires a separate candidate and an untouched main workflow. No test was run; this is a scope/architecture conflict.
+- **F03 → BLOCKED:** its frozen criterion requires the main workflow to remain unchanged. The approved adapter change intentionally changes it. The original pre-change n8n version was pruned from retained history, so an exact historical diff cannot now be reconstructed. This is not a functional FAIL.
+- **F04 remains PASS_CANDIDATE:** synthetic candidate workflows were not modified and remain isolated/inactive/unpublished.
+- **F02 remains NOT RUN:** failure/review/conflict/timeout branches cannot be accepted until durable persistence and outbox recovery are implemented.
+
+The fixed register remains exactly **45 scenarios**: **32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No test ID was added. Re-scope F01/F03 only with an explicit owner-approved revised criterion; do not silently waive them.
