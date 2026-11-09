@@ -1318,9 +1318,57 @@ BEGIN
       AND cs.channel_account_id = p_channel_account_id
       AND cs.conversation_id = p_conversation_id
     FOR UPDATE;
-    IF NOT FOUND
-       OR v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id
-       OR v_conv.lease_owner IS DISTINCT FROM p_worker_id
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    IF v_conv.active_batch_id IS DISTINCT FROM p_response_batch_id THEN
+        SELECT rb.* INTO v_batch
+        FROM crm_runtime.response_batches AS rb
+        WHERE rb.response_batch_id = p_response_batch_id
+          AND rb.business_id = p_business_id
+          AND rb.channel = p_channel
+          AND rb.channel_account_id = p_channel_account_id
+          AND rb.conversation_id = p_conversation_id
+        FOR SHARE;
+
+        IF FOUND AND v_batch.worker_id = p_worker_id
+           AND v_batch.lease_generation = p_lease_generation
+           AND v_batch.batch_status = 'retry'
+           AND NOT EXISTS (
+               SELECT 1 FROM crm_runtime.inbound_messages AS im
+               WHERE im.business_id = p_business_id
+                 AND im.channel = p_channel
+                 AND im.channel_account_id = p_channel_account_id
+                 AND im.conversation_id = p_conversation_id
+                 AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+                 AND (im.processing_status <> 'retry'
+                      OR im.last_error_code IS DISTINCT FROM p_error_code
+                      OR im.next_attempt_at IS DISTINCT FROM p_retry_at)
+           ) THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'response_batch_id', p_response_batch_id, 'retry_at', p_retry_at);
+        END IF;
+
+        IF FOUND AND v_batch.worker_id = p_worker_id
+           AND v_batch.lease_generation = p_lease_generation
+           AND v_batch.batch_status = 'dead_letter'
+           AND NOT EXISTS (
+               SELECT 1 FROM crm_runtime.inbound_messages AS im
+               WHERE im.business_id = p_business_id
+                 AND im.channel = p_channel
+                 AND im.channel_account_id = p_channel_account_id
+                 AND im.conversation_id = p_conversation_id
+                 AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+                 AND (im.processing_status <> 'dead_letter'
+                      OR im.last_error_code IS DISTINCT FROM ('max_processing_attempts_exceeded:' || p_error_code))
+           ) THEN
+            RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'response_batch_id', p_response_batch_id, 'dead_lettered', true);
+        END IF;
+
+        RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
+    END IF;
+
+    IF v_conv.lease_owner IS DISTINCT FROM p_worker_id
        OR v_conv.lease_generation <> p_lease_generation
        OR v_conv.lease_expires_at <= v_now THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'stale_lease');
