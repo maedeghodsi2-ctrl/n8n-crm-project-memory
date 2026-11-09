@@ -929,3 +929,80 @@ A row returned by GET /v1/line identifies a line available to the API, but does 
 The first real-world pilot must use a narrow, provider-approved transactional template and a specifically authorized test recipient. It must not begin with arbitrary customer reminders or free-text bulk dispatch.
 
 This decision narrows the provider confirmation request: the first question to SMS.ir should be whether the exact intended purchase confirmation/service-reminder templates can be sent by POST /v1/send/verify under the current Production account and its one returned line, with the mandated opt-out suffix handled correctly. Only after that answer should other lifecycle message classes be evaluated.
+
+## 21. Provider-neutral message-template contract and first-message readiness (2026-11-08)
+
+### 21.1 Design principle
+
+Do not embed customer-facing copy in the lifecycle classifier, queue worker, provider adapter, or LLM system prompt. The lifecycle engine emits an approved internal message intent; a separate business-owned template registry resolves the exact approved content contract for that event, channel, locale and provider.
+
+The internal contract is provider-neutral. Provider-specific identifiers, parameter rules, sender identity, opt-out suffix handling and approval states belong to the provider adapter/configuration layer. This prevents SMS.ir-specific assumptions from leaking into other channels or providers.
+
+### 21.2 Proposed registry record
+
+Proposed logical record (not yet created as an n8n Data Table):
+
+| Field | Purpose |
+|---|---|
+| Message_Template_Key | Stable internal identifier for a business message class and version |
+| Business_ID | Business/tenant owner; never infer from a global default |
+| Message_Class | Narrow purpose, e.g. purchase_confirmation, appointment_reminder, maintenance_reminder, availability_notice, feedback_request |
+| Trigger_Event_Type | Event or lifecycle rule allowed to select this message |
+| Channel | sms, email, WhatsApp, etc. |
+| Locale | Language/locale selected for this customer/business |
+| Content_Mode | approved_provider_template or controlled_free_text |
+| Provider_Name / Provider_Environment | Adapter and environment binding |
+| Provider_Template_ID / Provider_Template_Version | Provider's immutable template identity/version where supported |
+| Approval_Status / Approval_Reference | draft, pending_provider, approved, rejected, expired, with auditable evidence |
+| Parameter_Schema_JSON | Named parameter allowlist, type, required flag, max length, formatting and source mapping |
+| Opt_Out_Policy_Reference | Provider/line-specific opt-out rule and whether suffix is provider-added or part of approved content |
+| Effective_At / Expires_At / Enabled | Time-bounded, explicit activation |
+| Source_System / Source_Record_ID / Verified / Verification_Status | Provenance of business/provider approval |
+| Config_Version / Updated_At | Versioning and change audit |
+
+Reject ambiguous matches. A template is selectable only when exactly one enabled, effective, verified record matches Business_ID + Message_Class + Trigger_Event_Type + Channel + Locale + Provider Environment. Missing, duplicate, expired, unverified, or provider-rejected configuration fails closed.
+
+### 21.3 Runtime rendering contract
+
+1. Resolve the current business configuration and exactly one matching template record.
+2. Verify the template approval status and provider/line/method/environment binding before rendering.
+3. Resolve each named parameter from an explicitly mapped, verified source field; do not allow an LLM to invent or add placeholders.
+4. Reject unknown parameters, missing required parameters, stale source facts, invalid formatting, over-length values and untrusted HTML/URLs. Do not truncate values silently; require a deterministic safe formatter or block.
+5. Persist an immutable rendered-content hash/version and the parameter names (not unnecessary PII values) alongside the Attempt audit record before a provider request.
+6. Apply the exact provider-approved opt-out behavior once. The adapter must distinguish provider auto-appended suffix from suffix already included in the approved template; duplicate or missing suffix is a pre-send block.
+7. The provider adapter may call a sending method only after all business, permission, recipient, template, line, plan and safety checks pass.
+8. Treat provider acceptance/MessageId as accepted_by_provider, not delivered. Delivery is only assigned after a verified provider report or a trusted receipt contract.
+
+For SMS.ir Verify, secondary API references describe numeric TemplateId plus named Parameters and a maximum 25-character parameter value. Because the official API documentation is inaccessible and this limit has not been confirmed for the user's account/current API version, make max length a provider-template schema value validated from the authoritative approved template contract rather than a universal CRM constant. Sources: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md and https://github.com/goldis-platform/SmsProvidersSdk.
+
+### 21.4 Message-class release boundaries
+
+| Initial message class | Runtime treatment |
+|---|---|
+| Purchase/order confirmation | First pilot candidate only after SMS.ir confirms a specific approved template and eligible line/method |
+| Appointment confirmation/reminder | Separate provider-approved template; verify appointment identity, time zone, reschedule/cancel state immediately before send |
+| Maintenance/service reminder | Separate use-case approval and template; source due-date/product/service facts must be verified |
+| Product/service availability notice | No send until the business confirms current availability and a channel-specific permission/expectation |
+| Review/feedback request | Separate post-purchase policy and contact-frequency cap; not bundled into the first confirmation pilot |
+| Promotional/cross-sell | Explicitly outside the first pilot; separate marketing permission and regulatory approval required |
+
+Do not reuse a purchase-confirmation template for maintenance reminders merely because the same provider endpoint can technically deliver both. Provider acceptance of a technical endpoint does not prove authorization for the business purpose.
+
+### 21.5 Information to obtain from the user — only when content design begins
+
+No user input is required for the current technical acceptance tests. When the first-message/template design stage is reached, ask once for the minimum business-specific facts required to draft the initial set:
+
+- Which first event should create the first customer-facing message (purchase completed, order confirmed, appointment booked, or another event)?
+- What must the message communicate, and which factual values may be included (business name, product/service, order or appointment reference, dates, location, contact path)?
+- What should the customer do next (no action, confirm, book, reply, call, visit, etc.)?
+- Which language(s), tone and sender/business identity should be used?
+- Which exact customer/business destination and contact route should the message point to, if any?
+- What frequency/cooldown or quiet-hour policy is desired for that message class?
+
+Do not ask for API keys or secrets in chat. Do not ask the user to supply a provider template ID until the template has been created/approved in the provider panel or SMS.ir confirms the applicable route. Keep drafts labeled as drafts until content, provider approval and release criteria are complete.
+
+### 21.6 Current implementation status
+
+This contract is documented as the next implementation unit only. It has not been added to the main parent workflow or Data Tables yet. That work should begin after the remaining two internal permission edge-case tests pass and the SMS.ir transport method/plan/line prerequisites are confirmed. The user explicitly asked to be prompted for message/content details when that stage is reached; do not request those details earlier.
+
+Current n8n connector status during this pass: initial read-only call timed out; one retry after five seconds failed internally. No workflow, credential, execution, or table was modified in this pass. The next n8n actions remain: expired-contact permission test; duplicate-active-contact ambiguity test; exact synthetic cleanup; zero-row audit of all five operational tables.
