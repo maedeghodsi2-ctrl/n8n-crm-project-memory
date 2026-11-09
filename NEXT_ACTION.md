@@ -3070,3 +3070,12 @@ A further edge-case review found that `accept_original_conflict` intentionally r
 The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
 
 Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
+
+
+## AUTHORITATIVE NEXT ACTION — n8n durable ingress adapter contract (2026-11-09)
+
+Design contract: `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md`.
+
+Key n8n response rule: switch the Bale Webhook from immediate `onReceived` to `Using Respond to Webhook`. n8n documents that an unhandled failure before the first Respond node returns 500, but a workflow that finishes without executing a Respond node returns a standard 200. Therefore no valid webhook branch may silently finish or return an empty item array. Durable Postgres journal commit must precede exactly one explicit HTTP 200; DB failure must remain non-2xx. Use parameterized Postgres query values, never string interpolation.
+
+Ingress must journal every well-formed provider Update ID, including known ignored and unknown/review events. Only the separate ordered worker dispatches supported private-text updates into the single CRM inbox. The current 79-node `bale_crm 2` draft remains unchanged/inactive; its immediate-ack behavior is not safe for live registration. No workflow/credential/DB/provider change or new acceptance ID was made.
