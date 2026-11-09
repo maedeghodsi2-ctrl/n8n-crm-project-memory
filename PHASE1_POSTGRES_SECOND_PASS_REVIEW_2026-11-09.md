@@ -145,3 +145,8 @@ Final normalized migration checksums after this FK edit:
 - 002 functions: `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`
 
 These hashes still prove file integrity only, not PostgreSQL parse or runtime acceptance.
+
+
+### Account-level provider update ordering design handoff — 2026-11-09
+
+A separate design note, `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md`, now defines the required provider transport journal/cursor. This is necessary because Bale `update_id` is a bot-account-wide ordered stream while the existing `received_sequence` is only database commit-arrival order within a conversation. Every update ID, including intentionally ignored event types, must be durably journaled before the cursor can advance. An unresolved gap holds the account; do not silently skip it. This design is not yet a migration and does not change the 17-table/16-function 001/002 package.
