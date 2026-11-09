@@ -1332,6 +1332,9 @@ BEGIN
             FROM crm_runtime.provider_update_batches AS b
             WHERE b.provider_update_batch_id = v_cursor.active_batch_id
             FOR UPDATE;
+            IF NOT FOUND THEN
+                RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'active provider update batch is missing';
+            END IF;
         END IF;
 
         SELECT j.* INTO v_journal
@@ -1371,36 +1374,40 @@ BEGIN
             END IF;
         END IF;
 
-        IF v_cursor.active_batch_id IS NOT NULL THEN
-            IF FOUND AND v_batch.batch_status IN ('claimed','retry_scheduled') THEN
-                UPDATE crm_runtime.provider_update_batches
-                SET batch_status = 'retry_scheduled',
-                    worker_id = NULL,
-                    lease_expires_at = NULL,
-                    lease_heartbeat_at = NULL,
-                    next_attempt_at = v_now,
-                    last_error_code = 'operator_resolved_provider_update_hold'
-                WHERE provider_update_batch_id = v_batch.provider_update_batch_id;
-                UPDATE crm_runtime.provider_update_cursors
-                SET cursor_status = 'ready',
-                    lease_owner = NULL,
-                    lease_expires_at = NULL,
-                    lease_heartbeat_at = NULL,
-                    lease_generation = lease_generation + 1,
-                    row_version = row_version + 1,
-                    updated_at = v_now
-                WHERE business_id = p_business_id
-                  AND channel = p_channel
-                  AND channel_account_id = p_channel_account_id;
-            ELSE
-                UPDATE crm_runtime.provider_update_cursors
-                SET cursor_status = 'ready',
-                    row_version = row_version + 1,
-                    updated_at = v_now
-                WHERE business_id = p_business_id
-                  AND channel = p_channel
-                  AND channel_account_id = p_channel_account_id;
-            END IF;
+        IF v_cursor.active_batch_id IS NOT NULL
+           AND v_batch.batch_status IN ('claimed','retry_scheduled') THEN
+            UPDATE crm_runtime.provider_update_batches
+            SET batch_status = 'retry_scheduled',
+                worker_id = NULL,
+                lease_expires_at = NULL,
+                lease_heartbeat_at = NULL,
+                next_attempt_at = v_now,
+                last_error_code = 'operator_resolved_provider_update_hold'
+            WHERE provider_update_batch_id = v_batch.provider_update_batch_id;
+            UPDATE crm_runtime.provider_update_cursors
+            SET cursor_status = 'ready',
+                lease_owner = NULL,
+                lease_expires_at = NULL,
+                lease_heartbeat_at = NULL,
+                lease_generation = lease_generation + 1,
+                row_version = row_version + 1,
+                updated_at = v_now
+            WHERE business_id = p_business_id
+              AND channel = p_channel
+              AND channel_account_id = p_channel_account_id;
+        ELSIF v_cursor.active_batch_id IS NOT NULL THEN
+            -- Resolving one update does not release a dead-lettered or inconsistent
+            -- active batch. A separate operator release procedure is still required.
+            UPDATE crm_runtime.provider_update_cursors
+            SET cursor_status = 'review_hold',
+                lease_owner = NULL,
+                lease_expires_at = NULL,
+                lease_heartbeat_at = NULL,
+                row_version = row_version + 1,
+                updated_at = v_now
+            WHERE business_id = p_business_id
+              AND channel = p_channel
+              AND channel_account_id = p_channel_account_id;
         ELSE
             UPDATE crm_runtime.provider_update_cursors
             SET cursor_status = 'ready',
@@ -1424,7 +1431,15 @@ BEGIN
             pg_catalog.jsonb_build_object('previous_handling_status', v_journal.handling_status)
         );
 
-        RETURN pg_catalog.jsonb_build_object('outcome', 'resolved', 'action', p_action);
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', CASE
+                WHEN v_cursor.active_batch_id IS NOT NULL
+                 AND v_batch.batch_status NOT IN ('claimed','retry_scheduled')
+                THEN 'resolved_batch_still_held'
+                ELSE 'resolved'
+            END,
+            'action', p_action
+        );
     END IF;
 
     IF p_provider_update_id IS NOT NULL
