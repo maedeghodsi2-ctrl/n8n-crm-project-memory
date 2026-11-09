@@ -2520,6 +2520,7 @@ SET search_path = pg_catalog, crm_control, crm_identity, crm_runtime
 AS $function$
 DECLARE
     v_outbox crm_runtime.outbound_outbox%ROWTYPE;
+    v_candidate record;
     v_first_sequence bigint;
     v_last_sequence bigint;
     v_identity_count bigint;
@@ -2548,8 +2549,8 @@ BEGIN
     -- Do not lock the outbox row before the identity rows: intent creation uses
     -- conversation → batch/result → identity → outbox order. The conditional UPDATE
     -- below is the final concurrency arbiter if another sender wins the same candidate.
-    SELECT oo.*, rb.first_sequence, rb.last_sequence
-    INTO v_outbox, v_first_sequence, v_last_sequence
+    SELECT oo.outbound_intent_id, oo.conversation_id, rb.first_sequence, rb.last_sequence
+    INTO v_candidate
     FROM crm_runtime.outbound_outbox AS oo
     JOIN crm_runtime.response_results AS rr
       ON rr.response_result_id = oo.response_result_id
@@ -2588,8 +2589,8 @@ BEGIN
     WHERE im.business_id = p_business_id
       AND im.channel = p_channel
       AND im.channel_account_id = p_channel_account_id
-      AND im.conversation_id = v_outbox.conversation_id
-      AND im.received_sequence BETWEEN v_first_sequence AND v_last_sequence
+      AND im.conversation_id = v_candidate.conversation_id
+      AND im.received_sequence BETWEEN v_candidate.first_sequence AND v_candidate.last_sequence
       AND im.processing_status = 'completed'
       AND im.identity_status = 'verified'
       AND ci.verification_status = 'verified'
@@ -2602,8 +2603,8 @@ BEGIN
     WHERE im.business_id = p_business_id
       AND im.channel = p_channel
       AND im.channel_account_id = p_channel_account_id
-      AND im.conversation_id = v_outbox.conversation_id
-      AND im.received_sequence BETWEEN v_first_sequence AND v_last_sequence
+      AND im.conversation_id = v_candidate.conversation_id
+      AND im.received_sequence BETWEEN v_candidate.first_sequence AND v_candidate.last_sequence
       AND im.processing_status = 'completed'
       AND im.identity_status = 'verified'
       AND im.identity_id IS NOT NULL
@@ -2634,7 +2635,7 @@ BEGIN
         claimed_at = pg_catalog.clock_timestamp(),
         attempted_at = pg_catalog.clock_timestamp(),
         updated_at = pg_catalog.clock_timestamp()
-    WHERE oo.outbound_intent_id = v_outbox.outbound_intent_id
+    WHERE oo.outbound_intent_id = v_candidate.outbound_intent_id
       AND oo.business_id = p_business_id
       AND oo.channel = p_channel
       AND oo.channel_account_id = p_channel_account_id
