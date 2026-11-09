@@ -299,6 +299,12 @@ BEGIN
         RAISE EXCEPTION 'Lost completion response must replay as duplicate_noop, got %', v_outcome;
     END IF;
 
+    v_outcome := crm_runtime.create_outbound_intent(v_response_result_id, 'send-idempotency-001');
+    IF v_outcome->>'outcome' <> 'duplicate_noop'
+       OR (v_outcome->>'outbound_intent_id')::uuid <> v_outbound_intent_id THEN
+        RAISE EXCEPTION 'Exact outbound intent replay after batch completion must remain duplicate_noop: %', v_outcome;
+    END IF;
+
     -- A revoked participant mapping must keep the pending sender intent non-sendable.
     UPDATE crm_identity.customer_channel_identities
     SET verification_status = 'review_required'
