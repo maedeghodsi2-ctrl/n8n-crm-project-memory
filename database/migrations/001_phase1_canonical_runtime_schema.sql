@@ -100,6 +100,7 @@ CREATE TABLE crm_runtime.conversation_state (
     CHECK (processed_sequence <= received_sequence),
     CHECK ((first_pending_at IS NULL) = (last_pending_at IS NULL)),
     CHECK ((lease_owner IS NULL) = (lease_expires_at IS NULL)),
+    CHECK ((lease_owner IS NULL) = (lease_heartbeat_at IS NULL)),
     CHECK ((active_batch_id IS NULL) = (lease_owner IS NULL))
 );
 
@@ -194,7 +195,9 @@ CREATE TABLE crm_runtime.response_batches (
             (business_id, channel, channel_account_id, conversation_id),
     UNIQUE (response_batch_id, business_id, channel, channel_account_id, conversation_id),
     UNIQUE (business_id, channel, channel_account_id, conversation_id, first_sequence, last_sequence),
-    CHECK (batch_status <> 'completed' OR completed_at IS NOT NULL)
+    CHECK (batch_status <> 'completed' OR completed_at IS NOT NULL),
+    CHECK (batch_status NOT IN ('claimed','processing')
+           OR (worker_id IS NOT NULL AND lease_generation IS NOT NULL AND claimed_at IS NOT NULL))
 );
 
 ALTER TABLE crm_runtime.conversation_state
@@ -321,8 +324,10 @@ CREATE TABLE crm_runtime.outbound_outbox (
         REFERENCES crm_runtime.response_results
             (response_result_id, business_id, channel, channel_account_id, conversation_id),
     CHECK (send_idempotency_key <> '' AND recipient_endpoint_id <> ''),
-    CHECK (send_status <> 'accepted' OR provider_accepted_at IS NOT NULL),
-    CHECK (read_at IS NULL OR delivered_at IS NOT NULL)
+    CHECK (send_status NOT IN ('attempting','accepted','rejected','unknown') OR attempted_at IS NOT NULL),
+    CHECK (send_status <> 'accepted' OR (provider_accepted_at IS NOT NULL AND provider_message_id IS NOT NULL)),
+    CHECK (delivered_at IS NULL OR provider_accepted_at IS NOT NULL),
+    CHECK (read_at IS NULL OR (delivered_at IS NOT NULL AND provider_accepted_at IS NOT NULL))
 );
 CREATE UNIQUE INDEX outbound_outbox_provider_message_uq
     ON crm_runtime.outbound_outbox
