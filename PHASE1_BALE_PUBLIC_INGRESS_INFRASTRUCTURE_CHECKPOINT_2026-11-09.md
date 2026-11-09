@@ -57,3 +57,18 @@ From the user's Windows host, before the n8n container recreation:
 
 ## Persistence boundary
 The design-only document `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md` remains the proposal. No PostgreSQL application DDL, schema, table, role, function, transaction, row, Sheets write, Qdrant mutation, Bale webhook registration, inbound live message, or outbound send was performed in this infrastructure checkpoint.
+
+
+## Post-restart verification — 2026-11-09 (user-provided PowerShell output)
+- After the n8n service recreation, `tailscale funnel status --json` and `tailscale serve status --json` both still show HTTPS 443 with exactly one handler:
+  `/webhook/bale-crm-inbound-7c249380f5a5cbe4872cae0f34f64bc1` → `http://127.0.0.1:5678`.
+- Post-restart public GET probes from the user's Windows host:
+  - public root `/`: HTTP 404
+  - `/rest/settings`: HTTP 404
+  - `/assets/index-D7nkGiQA.js`: HTTP 404
+  - exact webhook path: HTTP 200, `text/html; charset=utf-8` (n8n HTML shell; not an execution because this was GET and the webhook node is POST)
+  - webhook descendant `/extra`: HTTP 200, `text/html; charset=utf-8`; path-prefix forwarding is confirmed. Do not infer that the workflow was invoked.
+- Therefore the background Funnel config persisted across n8n restart; the old foreground command `tailscale funnel 5678` must NOT be re-run. No open foreground PowerShell session is needed to maintain the configured background handler.
+- Assistant-side n8n MCP read-only workflow search for `bale_crm 2` returned an internal tool error during this continuation. Direct n8n connector availability is therefore **not currently confirmed**; this error is separate from Tailscale Funnel status.
+- User's local n8n health checks after restart: `/healthz` HTTP 200 and local root HTTP 200. Container remains running on n8n 2.45.7. Exact env checks pass for `N8N_WEBHOOK_URL` and `N8N_PROXY_HOPS=1`; deprecated `WEBHOOK_URL` is absent.
+- Post-restart workflow active/unpublished state has not been re-read successfully through MCP in this continuation. Last confirmed prior state remains inactive/unpublished; do not publish/activate or register the Bale webhook until state is re-read and all durable inbox/outbox gates pass.
