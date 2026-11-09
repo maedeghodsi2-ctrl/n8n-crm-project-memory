@@ -534,3 +534,14 @@ Checksums after final byte freeze:
 Static-only evidence: 17 tables ↔ 17 rollback drops; 16 functions ↔ 16 rollback signatures ↔ 16 grants; 16 SECURITY DEFINER and fixed search paths; lexical scan clean; no unresolved internal runtime refs. The smoke file is draft-only and unexecuted. PostgreSQL 17 parsing, migration application, rollback rehearsal and concurrency tests remain outstanding because no local PostgreSQL server/parser or isolated-target authorization exists.
 
 No real database, n8n workflow/credential, Sheets, Qdrant or provider state changed. bale_crm 2 stays inactive/unpublished. No frozen acceptance-test IDs or statuses were changed. Do not apply to crm_state; next gate is an explicitly approved disposable PostgreSQL 17 target.
+
+
+## Latest handoff — Bale provider contract third-pass reconciliation (2026-11-09)
+
+- Official Bale Bot API: `update_id` is unique and increasing; it is intended to help suppress duplicates and recover ordering when updates arrive out of order. It is not the same as the database commit-arrival `received_sequence`.
+- Bale `message_id` is unique within a chat. Migration 001 now scopes the outbound provider-message ID index by conversation; receipt records/API now include conversation_id, with receipt matching and lock scope restricted to the same chat. Provider event/update idempotency remains channel-account scoped.
+- A duplicated index declaration in 001 was removed. The smoke fixture now checks reuse of the same provider message ID across two chats and independent receipt linking.
+- The current webhook still acknowledges before durable persistence; main has no PostgreSQL node and remains inactive/unpublished. Do not setWebhook or publish/activate.
+- Current adapter still has provisional `bale-primary`, drops non-private-text/group/unsupported updates before durable cursor handling, and keeps the bot token literally in the sender URL field. No verified getMe/bot account ID yet; no secret-header contract documented by current Bale API docs. Delivery/read receipts are not established for Bale.
+- One bootstrap PostgreSQL credential only; no least-privilege runtime credential. No local PostgreSQL parser/server or SQL executor tool was available in this task context.
+- No SQL executed; no database/n8n/sheets/Qdrant/provider modifications; acceptance register unchanged.
