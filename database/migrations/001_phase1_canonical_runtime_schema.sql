@@ -279,6 +279,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
     created_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     UNIQUE (business_id, channel, channel_account_id, send_idempotency_key),
+    UNIQUE (response_result_id),
     UNIQUE (outbound_intent_id, business_id, channel, channel_account_id),
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
@@ -300,13 +301,14 @@ CREATE TABLE crm_runtime.outbound_intent_conflicts (
     outbound_intent_conflict_id uuid PRIMARY KEY,
     outbound_intent_id      uuid NOT NULL REFERENCES crm_runtime.outbound_outbox (outbound_intent_id),
     conflicting_response_result_id uuid NOT NULL,
+    conflicting_send_idempotency_key text NOT NULL,
     conflicting_conversation_id text NOT NULL,
     conflicting_recipient_platform_id text NOT NULL,
     conflicting_message_payload jsonb NOT NULL,
     first_seen_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     last_seen_at            timestamptz NOT NULL DEFAULT clock_timestamp(),
     occurrence_count        integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
-    UNIQUE (outbound_intent_id, conflicting_response_result_id, conflicting_conversation_id,
+    UNIQUE (outbound_intent_id, conflicting_response_result_id, conflicting_send_idempotency_key, conflicting_conversation_id,
             conflicting_recipient_platform_id, conflicting_message_payload)
 );
 
