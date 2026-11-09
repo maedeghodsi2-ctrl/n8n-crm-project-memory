@@ -501,9 +501,9 @@ BEGIN
        OR coalesce(btrim(p_channel), '') = ''
        OR coalesce(btrim(p_channel_account_id), '') = ''
        OR coalesce(btrim(p_worker_id), '') = ''
-       OR p_lease_seconds NOT BETWEEN 5 AND 3600
-       OR p_max_updates NOT BETWEEN 1 AND 500
-       OR p_gap_wait_seconds NOT BETWEEN 1 AND 86400 THEN
+       OR p_lease_seconds IS NULL OR p_lease_seconds NOT BETWEEN 5 AND 3600
+       OR p_max_updates IS NULL OR p_max_updates NOT BETWEEN 1 AND 500
+       OR p_gap_wait_seconds IS NULL OR p_gap_wait_seconds NOT BETWEEN 1 AND 86400 THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid provider batch claim parameters';
     END IF;
 
@@ -882,7 +882,7 @@ DECLARE
     v_now timestamptz := clock_timestamp();
     v_new_expiry timestamptz;
 BEGIN
-    IF p_lease_seconds NOT BETWEEN 5 AND 3600 THEN
+    IF p_lease_seconds IS NULL OR p_lease_seconds NOT BETWEEN 5 AND 3600 THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid provider lease duration';
     END IF;
 
@@ -957,7 +957,7 @@ DECLARE
     v_batch crm_runtime.provider_update_batches%ROWTYPE;
     v_journal crm_runtime.provider_update_journal%ROWTYPE;
 BEGIN
-    IF p_outcome NOT IN ('dispatched','ignored','review_required') THEN
+    IF p_outcome IS NULL OR p_outcome NOT IN ('dispatched','ignored','review_required') THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid provider update terminal outcome';
     END IF;
     IF (p_outcome = 'dispatched') <> (p_inbound_message_id IS NOT NULL) THEN
@@ -1538,7 +1538,7 @@ INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_s
 VALUES (
     '003_phase1_provider_update_ordering',
     'Account-level provider update journal, ordered batches, cursor and audited hold resolution',
-    '7652f1f387d4bbe76557a2c89d6f898391aba5eed0cc0734cd27b1be50cf007c'
+    '8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518'
 );
 
 COMMIT;
