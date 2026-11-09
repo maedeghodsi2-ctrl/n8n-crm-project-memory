@@ -2813,6 +2813,7 @@ $function$;
 REVOKE ALL ON ALL TABLES IN SCHEMA crm_control, crm_identity, crm_runtime FROM PUBLIC, crm_runtime;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA crm_runtime FROM PUBLIC;
 REVOKE ALL ON SCHEMA crm_runtime FROM PUBLIC;
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA crm_runtime FROM PUBLIC;
 GRANT USAGE ON SCHEMA crm_runtime TO crm_runtime;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA crm_runtime TO crm_runtime;
 
