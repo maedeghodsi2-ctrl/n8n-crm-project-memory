@@ -139,6 +139,25 @@ BEGIN
       AND channel_account_id = 'test_account_001'
       AND platform_user_id = 'platform-user-001';
 
+    -- A new verified identity version can be added for the same provider participant.
+    -- The historical inbound remains bound to its old identity_id and must not auto-rebind.
+    INSERT INTO crm_identity.customer_channel_identities (
+        business_id, channel, channel_account_id, platform_user_id, customer_id,
+        verification_status, verified_at, source_reference
+    ) VALUES (
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'platform-user-001', 'customer-001-reassigned',
+        'verified', pg_catalog.clock_timestamp(), 'synthetic-reviewed-reassignment'
+    );
+
+    IF (SELECT count(*) FROM crm_identity.customer_channel_identities
+        WHERE business_id = 'SYNTHETIC_PHASE1'
+          AND channel = 'test_channel'
+          AND channel_account_id = 'test_account_001'
+          AND platform_user_id = 'platform-user-001') <> 2 THEN
+        RAISE EXCEPTION 'Historical identity mapping must remain while a new verified mapping is added';
+    END IF;
+
     v_outcome := crm_runtime.commit_customer_state_delta(
         v_inbound_id, v_batch_id, v_worker, v_generation, 0,
         '{"customer_name":"Synthetic Tester"}'::jsonb,
@@ -151,11 +170,20 @@ BEGIN
     END IF;
 
     UPDATE crm_identity.customer_channel_identities
+    SET verification_status = 'review_required'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND platform_user_id = 'platform-user-001'
+      AND customer_id = 'customer-001-reassigned';
+
+    UPDATE crm_identity.customer_channel_identities
     SET verification_status = 'verified'
     WHERE business_id = 'SYNTHETIC_PHASE1'
       AND channel = 'test_channel'
       AND channel_account_id = 'test_account_001'
-      AND platform_user_id = 'platform-user-001';
+      AND platform_user_id = 'platform-user-001'
+      AND customer_id = 'customer-001';
 
     v_outcome := crm_runtime.commit_customer_state_delta(
         v_inbound_id, v_batch_id, v_worker, v_generation, 0,
