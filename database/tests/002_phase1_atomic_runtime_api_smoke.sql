@@ -1,0 +1,279 @@
+-- Phase 1 atomic runtime API smoke test
+-- Maps only to frozen register scenarios D01, D06, D07, E06 and F02/G01-G03 prerequisites.
+-- Status: TEST SCRIPT DRAFT ONLY. NOT EXECUTED.
+-- Run only after migrations 001+002 on a disposable PostgreSQL 17 database with roles provisioned.
+-- This script is one transaction and ends with ROLLBACK. It must never be run on production.
+-- Run as a controlled test operator allowed to SET ROLE crm_owner.
+
+BEGIN;
+SET LOCAL ROLE crm_owner;
+
+DO $smoke$
+DECLARE
+    v_outcome jsonb;
+    v_inbound_id uuid;
+    v_batch_id uuid;
+    v_worker text := 'phase1-smoke-worker';
+    v_generation bigint;
+    v_state jsonb;
+    v_message record;
+    v_response_result_id uuid;
+    v_outbound_intent_id uuid;
+    v_outbox crm_runtime.outbound_outbox%ROWTYPE;
+    v_received bigint;
+    v_processed bigint;
+    v_pending integer;
+    v_conflicts bigint;
+    v_receipts bigint;
+BEGIN
+    -- Synthetic-only tenant/channel/account and verified platform identity.
+    INSERT INTO crm_control.channel_accounts (
+        business_id, channel, channel_account_id, provider_account_id,
+        credential_reference, enabled, verification_status, verified_at
+    ) VALUES (
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'provider-test-account', 'synthetic:no-secret', true, 'verified',
+        pg_catalog.clock_timestamp()
+    );
+
+    INSERT INTO crm_identity.customer_channel_identities (
+        business_id, channel, channel_account_id, platform_user_id, customer_id,
+        verification_status, verified_at, source_reference
+    ) VALUES (
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'platform-user-001', 'customer-001',
+        'verified', pg_catalog.clock_timestamp(), 'synthetic-fixture'
+    );
+
+    -- D01: first delivery commits exactly one accepted inbound and sequence 1.
+    v_outcome := crm_runtime.accept_inbound_message(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'idempotency-001', 'event-001', 'update-001', 'provider-msg-in-001',
+        NULL, pg_catalog.clock_timestamp(), 'conversation-001', 'platform-user-001',
+        repeat('a', 64), '{"text":"سلام"}'::jsonb, NULL
+    );
+    IF v_outcome->>'outcome' <> 'accepted_new' THEN
+        RAISE EXCEPTION 'D01 first inbound expected accepted_new, got %', v_outcome;
+    END IF;
+    v_inbound_id := (v_outcome->>'inbound_message_id')::uuid;
+    IF (v_outcome->>'received_sequence')::bigint <> 1 THEN
+        RAISE EXCEPTION 'D01 first received_sequence must equal 1: %', v_outcome;
+    END IF;
+
+    -- D07 duplicate replay is a no-op and creates no second sequence.
+    v_outcome := crm_runtime.accept_inbound_message(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'idempotency-001', 'event-001', 'update-001', 'provider-msg-in-001',
+        NULL, pg_catalog.clock_timestamp(), 'conversation-001', 'platform-user-001',
+        repeat('a', 64), '{"text":"سلام"}'::jsonb, NULL
+    );
+    IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
+        RAISE EXCEPTION 'D07 exact inbound replay expected duplicate_noop, got %', v_outcome;
+    END IF;
+
+    -- D04 candidate behavior re-used as a prerequisite assertion; no new test ID.
+    v_outcome := crm_runtime.accept_inbound_message(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'idempotency-001', 'event-001', 'update-001', 'provider-msg-in-001',
+        NULL, pg_catalog.clock_timestamp(), 'conversation-001', 'platform-user-001',
+        repeat('b', 64), '{"text":"متن متفاوت"}'::jsonb, NULL
+    );
+    IF v_outcome->>'outcome' <> 'review_required' THEN
+        RAISE EXCEPTION 'Changed inbound payload expected review_required, got %', v_outcome;
+    END IF;
+
+    SELECT cs.received_sequence, cs.pending_count
+    INTO v_received, v_pending
+    FROM crm_runtime.conversation_state AS cs
+    WHERE cs.business_id = 'SYNTHETIC_PHASE1'
+      AND cs.channel = 'test_channel'
+      AND cs.channel_account_id = 'test_account_001'
+      AND cs.conversation_id = 'conversation-001';
+    IF v_received <> 1 OR v_pending <> 1 THEN
+        RAISE EXCEPTION 'Inbound duplicate/conflict changed sequence or pending count: received %, pending %',
+            v_received, v_pending;
+    END IF;
+
+    SELECT count(*) INTO v_conflicts
+    FROM crm_runtime.inbound_conflicts AS ic
+    WHERE ic.inbound_message_id = v_inbound_id;
+    IF v_conflicts <> 1 THEN
+        RAISE EXCEPTION 'Expected one deduplicated inbound conflict row, got %', v_conflicts;
+    END IF;
+
+    -- D06: the function returned only after its SQL transaction work succeeded.
+    -- Actual webhook HTTP 2xx/5xx mapping is verified in the n8n adapter test, not by SQL alone.
+    v_outcome := crm_runtime.claim_due_conversation_batch(v_worker, 60, 10);
+    IF v_outcome->>'outcome' <> 'claimed' THEN
+        RAISE EXCEPTION 'Expected a claimed conversation batch, got %', v_outcome;
+    END IF;
+    v_batch_id := (v_outcome->>'response_batch_id')::uuid;
+    v_generation := (v_outcome->>'lease_generation')::bigint;
+
+    SELECT * INTO v_message
+    FROM crm_runtime.read_claimed_batch_messages(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-001', v_batch_id, v_worker, v_generation
+    )
+    LIMIT 1;
+    IF v_message.inbound_message_id IS DISTINCT FROM v_inbound_id THEN
+        RAISE EXCEPTION 'Claimed batch returned unexpected inbound message';
+    END IF;
+
+    -- State reads and writes require the active lease/batch fencing tuple.
+    v_state := crm_runtime.read_customer_state_for_inbound(
+        v_inbound_id, v_batch_id, v_worker, v_generation
+    );
+    IF (v_state->>'state_version')::bigint <> 0 THEN
+        RAISE EXCEPTION 'New synthetic customer state must begin at version 0: %', v_state;
+    END IF;
+
+    v_outcome := crm_runtime.commit_customer_state_delta(
+        v_inbound_id, v_batch_id, v_worker, v_generation, 0,
+        '{"customer_name":"Synthetic Tester"}'::jsonb,
+        '{"customer_name":{"source":"latest_user_message","confidence":"explicit"}}'::jsonb,
+        '[]'::jsonb,
+        '{"customer_name":"Synthetic Tester"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'committed'
+       OR (v_outcome->>'state_version')::bigint <> 1 THEN
+        RAISE EXCEPTION 'Expected first state commit 0→1, got %', v_outcome;
+    END IF;
+
+    -- Replaying the same original extraction evidence must not increment State_Version.
+    v_outcome := crm_runtime.commit_customer_state_delta(
+        v_inbound_id, v_batch_id, v_worker, v_generation, 0,
+        '{"customer_name":"Synthetic Tester"}'::jsonb,
+        '{"customer_name":{"source":"latest_user_message","confidence":"explicit"}}'::jsonb,
+        '[]'::jsonb,
+        '{"customer_name":"Synthetic Tester"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
+        RAISE EXCEPTION 'State replay expected duplicate_noop, got %', v_outcome;
+    END IF;
+
+    -- A final Guard-approved result is immutable and must exist before batch completion.
+    v_outcome := crm_runtime.commit_response_result(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-001', v_batch_id, v_worker, v_generation,
+        'guard_approved', 'پاسخ آزمایشی', '{}'::jsonb,
+        '{"decision":"approve","fixture":"synthetic-only"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'committed' THEN
+        RAISE EXCEPTION 'Expected immutable response result commit, got %', v_outcome;
+    END IF;
+    v_response_result_id := (v_outcome->>'response_result_id')::uuid;
+
+    -- E06 prerequisite: one intent is created from the stored Guard result and recipient.
+    v_outcome := crm_runtime.create_outbound_intent(v_response_result_id, 'send-idempotency-001');
+    IF v_outcome->>'outcome' <> 'created' THEN
+        RAISE EXCEPTION 'Expected one outbound intent, got %', v_outcome;
+    END IF;
+    v_outbound_intent_id := (v_outcome->>'outbound_intent_id')::uuid;
+
+    -- Same response result + same key returns the same intent, never a second sender queue row.
+    v_outcome := crm_runtime.create_outbound_intent(v_response_result_id, 'send-idempotency-001');
+    IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
+        RAISE EXCEPTION 'Outbound intent replay expected duplicate_noop, got %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.claim_outbound_intent(v_outbound_intent_id, v_worker);
+    IF v_outcome->>'outcome' <> 'attempting' THEN
+        RAISE EXCEPTION 'Outbound claim must persist attempting before HTTP: %', v_outcome;
+    END IF;
+
+    -- Early read receipt must be saved pending_link without fabricating provider acceptance.
+    v_outcome := crm_runtime.record_delivery_receipt(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'receipt-read-001', 'provider-msg-out-001', 'read',
+        pg_catalog.clock_timestamp(), repeat('c', 64),
+        '{"receipt":"read","fixture":"synthetic-only"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'pending_link' THEN
+        RAISE EXCEPTION 'Early read receipt should remain pending_link, got %', v_outcome;
+    END IF;
+
+    -- Provider acceptance applies the early receipt but must not invent delivery.
+    v_outcome := crm_runtime.record_provider_outcome(
+        v_outbound_intent_id, 'accepted', 'provider-msg-out-001',
+        pg_catalog.clock_timestamp(), NULL
+    );
+    IF v_outcome->>'outcome' <> 'accepted' THEN
+        RAISE EXCEPTION 'Expected provider acceptance, got %', v_outcome;
+    END IF;
+
+    SELECT * INTO v_outbox
+    FROM crm_runtime.outbound_outbox
+    WHERE outbound_intent_id = v_outbound_intent_id;
+    IF v_outbox.send_status <> 'accepted'
+       OR v_outbox.read_at IS NULL
+       OR v_outbox.delivered_at IS NOT NULL THEN
+        RAISE EXCEPTION 'Read receipt must not invent delivery timestamp: %', row_to_json(v_outbox);
+    END IF;
+
+    -- Exact provider acceptance replay cannot make a second send.
+    v_outcome := crm_runtime.record_provider_outcome(
+        v_outbound_intent_id, 'accepted', 'provider-msg-out-001',
+        v_outbox.provider_accepted_at, NULL
+    );
+    IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
+        RAISE EXCEPTION 'Provider acceptance replay expected duplicate_noop, got %', v_outcome;
+    END IF;
+
+    -- Delivery is recorded separately and does not replace the earlier read evidence.
+    v_outcome := crm_runtime.record_delivery_receipt(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'receipt-delivered-001', 'provider-msg-out-001', 'delivered',
+        pg_catalog.clock_timestamp(), repeat('d', 64),
+        '{"receipt":"delivered","fixture":"synthetic-only"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'applied' THEN
+        RAISE EXCEPTION 'Delivery receipt should apply to accepted intent, got %', v_outcome;
+    END IF;
+
+    SELECT * INTO v_outbox
+    FROM crm_runtime.outbound_outbox
+    WHERE outbound_intent_id = v_outbound_intent_id;
+    IF v_outbox.send_status <> 'accepted'
+       OR v_outbox.read_at IS NULL
+       OR v_outbox.delivered_at IS NULL THEN
+        RAISE EXCEPTION 'Acceptance, read and delivery evidence must remain distinct: %', row_to_json(v_outbox);
+    END IF;
+
+    -- A batch cannot advance its watermark until the immutable response result exists.
+    v_outcome := crm_runtime.complete_conversation_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-001', v_batch_id, v_worker, v_generation
+    );
+    IF v_outcome->>'outcome' <> 'completed' THEN
+        RAISE EXCEPTION 'Expected completed batch after result/outbox persistence, got %', v_outcome;
+    END IF;
+
+    SELECT cs.received_sequence, cs.processed_sequence, cs.pending_count
+    INTO v_received, v_processed, v_pending
+    FROM crm_runtime.conversation_state AS cs
+    WHERE cs.business_id = 'SYNTHETIC_PHASE1'
+      AND cs.channel = 'test_channel'
+      AND cs.channel_account_id = 'test_account_001'
+      AND cs.conversation_id = 'conversation-001';
+    IF v_received <> 1 OR v_processed <> 1 OR v_pending <> 0 THEN
+        RAISE EXCEPTION 'Final sequence/pending counters invalid: received %, processed %, pending %',
+            v_received, v_processed, v_pending;
+    END IF;
+
+    SELECT count(*) INTO v_receipts
+    FROM crm_runtime.outbound_delivery_receipts AS r
+    WHERE r.business_id = 'SYNTHETIC_PHASE1'
+      AND r.channel = 'test_channel'
+      AND r.channel_account_id = 'test_account_001'
+      AND r.apply_status = 'applied';
+    IF v_receipts <> 2 THEN
+        RAISE EXCEPTION 'Expected both synthetic read/delivery receipts applied, got %', v_receipts;
+    END IF;
+
+    RAISE NOTICE 'PASS: synthetic atomic API smoke assertions completed; transaction will be rolled back';
+END;
+$smoke$;
+
+-- Mandatory: no fixture survives this script.
+ROLLBACK;
