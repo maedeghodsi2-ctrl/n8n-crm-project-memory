@@ -2936,6 +2936,6 @@ See phase-specification/21_PHASE_COMPLETION_TRACEABILITY.md for the current goal
 3. Resolve approved Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID source, and the outstanding Customer_State duplicate-column, AD, BD/BE consent, and event-write semantics.
 4. Obtain explicit approval for the proposed application DDL and an isolated synthetic persistence target. Then create separate migration/runtime roles; never use bootstrap/superuser `crm_app` in message workflows.
 5. Implement the atomic inbox acceptance function/statement, unique scoped idempotency, payload-conflict journal, commit-before-ack response, processor/recovery lease, and outbox sender/reconciliation states. Do not use the current immediate-ack mode live.
-6. Run only the dependent registered D01/D06/D07, E06, F01/F02, and G01–G03 scenarios when their prerequisites are met. Do not add test IDs or rerun green suites.
+6. Run only dependent registered D01/D06/D07, E06, F02, and G01–G03 when their prerequisites are met. F01/F03 remain BLOCKED until their frozen separate-candidate/unchanged-main assumptions are explicitly re-scoped; do not add test IDs or rerun green suites.
 7. Register the Bale webhook and run owner-only inbound/outbound tests only after all preceding gates pass; never publish/activate main automatically.
 
