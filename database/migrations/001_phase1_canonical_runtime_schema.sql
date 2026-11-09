@@ -252,7 +252,7 @@ CREATE TABLE crm_runtime.customer_state_events (
     customer_id             text NOT NULL,
     inbound_message_id      uuid NOT NULL UNIQUE
         REFERENCES crm_runtime.inbound_messages (inbound_message_id),
-    expected_state_version  bigint,
+    expected_state_version  bigint NOT NULL CHECK (expected_state_version >= 0),
     committed_state_version bigint,
     merge_status            text NOT NULL DEFAULT 'pending'
         CHECK (merge_status IN ('pending','committed','no_change','conflict','review_required','rejected')),
