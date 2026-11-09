@@ -218,6 +218,48 @@ BEGIN
     END IF;
     v_generation := (v_outcome->>'lease_generation')::bigint;
 
+    -- Exercise the other conflict shape: update 102 is still claimed/nonterminal.
+    -- Accepting the immutable original must reset it to received, and reclaim must
+    -- explicitly mark it claimed again before the new worker can finalize it.
+    v_outcome := crm_runtime.record_provider_update(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        '102', 'private_text_message', repeat('8',64),
+        '{"message":{"chat":{"id":2002,"type":"private"},"from":{"id":3002},"message_id":22,"text":"CHANGED_BEFORE_DISPATCH"}}'::jsonb,
+        '2002', '3002', '22', transaction_timestamp()
+    );
+    IF v_outcome->>'outcome' <> 'review_required' THEN
+        RAISE EXCEPTION 'Changed payload for a nonterminal update must hold the account: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.finalize_provider_update(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        v_batch_id, 102, 'provider-smoke-worker', v_generation,
+        'ignored', NULL, 'must_be_fenced_nonterminal_conflict'
+    );
+    IF v_outcome->>'outcome' <> 'stale_lease' THEN
+        RAISE EXCEPTION 'Nonterminal payload conflict must fence the old worker: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.resolve_provider_update_hold(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        'accept_original_conflict', 102, NULL,
+        'Synthetic reviewer accepts the immutable original payload before dispatch',
+        'synthetic-conflict-nonterminal-001'
+    );
+    IF v_outcome->>'outcome' <> 'resolved' THEN
+        RAISE EXCEPTION 'Nonterminal conflict adjudication failed: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.claim_provider_update_batch(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        'provider-smoke-worker', 60, 10, 1
+    );
+    IF v_outcome->>'outcome' <> 'reclaimed'
+       OR (v_outcome->>'provider_update_batch_id')::uuid <> v_batch_id THEN
+        RAISE EXCEPTION 'Nonterminal conflict must reclaim the exact same frozen batch: %', v_outcome;
+    END IF;
+    v_generation := (v_outcome->>'lease_generation')::bigint;
+
     v_outcome := crm_runtime.accept_inbound_message(
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         'bale:bale-test-001:102', NULL, '102', '22', NULL, transaction_timestamp(),
