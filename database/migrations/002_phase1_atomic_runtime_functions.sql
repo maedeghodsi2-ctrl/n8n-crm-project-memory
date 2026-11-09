@@ -402,6 +402,7 @@ DECLARE
     v_last_sequence bigint;
     v_candidate_count bigint;
     v_all_due boolean;
+    v_retry_status_valid boolean;
     v_latest_retry_at timestamptz;
     v_claimed_count bigint;
     v_quiet_ms integer;
@@ -536,7 +537,7 @@ BEGIN
                bool_and(im.processing_status = 'retry'),
                bool_and(im.next_attempt_at IS NULL OR im.next_attempt_at <= v_now),
                max(im.next_attempt_at) FILTER (WHERE im.next_attempt_at > v_now)
-        INTO v_candidate_count, v_all_due, v_all_due, v_latest_retry_at
+        INTO v_candidate_count, v_retry_status_valid, v_all_due, v_latest_retry_at
         FROM crm_runtime.inbound_messages AS im
         WHERE im.business_id = v_conv.business_id
           AND im.channel = v_conv.channel
@@ -548,16 +549,7 @@ BEGIN
             RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'retry batch frozen range is incomplete';
         END IF;
 
-        IF EXISTS (
-            SELECT 1
-            FROM crm_runtime.inbound_messages AS im
-            WHERE im.business_id = v_conv.business_id
-              AND im.channel = v_conv.channel
-              AND im.channel_account_id = v_conv.channel_account_id
-              AND im.conversation_id = v_conv.conversation_id
-              AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
-              AND im.processing_status <> 'retry'
-        ) THEN
+        IF NOT coalesce(v_retry_status_valid, false) THEN
             RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'retry batch contains a non-retryable message status';
         END IF;
 
