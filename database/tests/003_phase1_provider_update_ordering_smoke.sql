@@ -100,6 +100,39 @@ BEGIN
         RAISE EXCEPTION 'Expired unresolved gap must hold the account: %', v_outcome;
     END IF;
 
+    -- Required numeric claim parameters must reject NULL explicitly before any cursor/batch mutation.
+    BEGIN
+        PERFORM crm_runtime.claim_provider_update_batch(
+            'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+            'provider-smoke-worker', NULL, 10, 1
+        );
+        RAISE EXCEPTION 'NULL lease_seconds was unexpectedly accepted';
+    EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+    END;
+    BEGIN
+        PERFORM crm_runtime.claim_provider_update_batch(
+            'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+            'provider-smoke-worker', 60, NULL, 1
+        );
+        RAISE EXCEPTION 'NULL max_updates was unexpectedly accepted';
+    EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+    END;
+    BEGIN
+        PERFORM crm_runtime.claim_provider_update_batch(
+            'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+            'provider-smoke-worker', 60, 10, NULL
+        );
+        RAISE EXCEPTION 'NULL gap_wait_seconds was unexpectedly accepted';
+    EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+    END;
+    IF EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_batches
+        WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
+          AND channel = 'bale' AND channel_account_id = 'bale-test-001'
+    ) THEN
+        RAISE EXCEPTION 'Rejected NULL claim arguments must not create a provider batch';
+    END IF;
+
     -- A NULL operator action must be rejected; it must never fall through to advance_gap.
     BEGIN
         PERFORM crm_runtime.resolve_provider_update_hold(
@@ -198,8 +231,49 @@ BEGIN
     END IF;
     v_inbound_a := (v_outcome->>'inbound_message_id')::uuid;
 
-    v_outcome := crm_runtime.finalize_provider_update(
-        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+    -- A NULL lease extension must be rejected without mutating the active lease.
+    BEGIN
+        PERFORM crm_runtime.heartbeat_provider_update_batch(
+            'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+            v_batch_id, 'provider-smoke-worker', v_generation, NULL
+        );
+        RAISE EXCEPTION 'NULL heartbeat lease_seconds was unexpectedly accepted';
+    EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+    END;
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_cursors
+        WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
+          AND channel = 'bale' AND channel_account_id = 'bale-test-001'
+          AND cursor_status = 'ready'
+          AND lease_owner = 'provider-smoke-worker'
+          AND lease_generation = v_generation
+          AND lease_expires_at IS NOT NULL
+    ) THEN
+        RAISE EXCEPTION 'Rejected NULL heartbeat must preserve the active provider lease';
+    END IF;
+
+    -- A NULL terminal outcome must fail before changing a claimed journal row.
+    BEGIN
+        PERFORM crm_runtime.finalize_provider_update(
+            'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+            v_batch_id, 101, 'provider-smoke-worker', v_generation,
+            NULL, NULL, 'null_outcome_must_be_rejected'
+        );
+        RAISE EXCEPTION 'NULL finalize outcome was unexpectedly accepted';
+    EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+    END;
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_journal
+        WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
+          AND channel = 'bale' AND channel_account_id = 'bale-test-001'
+          AND provider_update_id_numeric = 101
+          AND handling_status = 'claimed'
+          AND inbound_message_id IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Rejected NULL finalize outcome must leave journal row claimed and unchanged';
+    END IF;
+
+    v_outcome := crm_runtime.finalize_provider_update(        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
         v_batch_id, 101, 'provider-smoke-worker', v_generation,
         'dispatched', v_inbound_a, NULL
     );
