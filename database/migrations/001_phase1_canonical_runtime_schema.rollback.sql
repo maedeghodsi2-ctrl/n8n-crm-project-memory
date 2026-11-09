@@ -11,6 +11,7 @@
 BEGIN;
 
 DROP TABLE IF EXISTS crm_runtime.coordinator_events;
+DROP TABLE IF EXISTS crm_runtime.outbound_delivery_receipts;
 DROP TABLE IF EXISTS crm_runtime.outbound_outbox;
 DROP TABLE IF EXISTS crm_runtime.customer_state_events;
 DROP TABLE IF EXISTS crm_runtime.customer_state;
