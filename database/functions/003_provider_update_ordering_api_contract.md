@@ -78,7 +78,7 @@ The exact PostgreSQL API is frozen in `database/migrations/003_phase1_provider_u
 
 The migration creates five tables: `provider_update_cursors`, `provider_update_batches`, `provider_update_journal`, `provider_update_conflicts`, and `provider_update_operations`. The cursor/batch relationship is circular by design and both sides are constrained; rollback first drops the active-batch FK, then reverses the dependency order.
 
-The normalized-file SHA-256 for migration 003 is `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
+The normalized-file SHA-256 for migration 003 is `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
 
 ## 4. Transaction and ordering rules
 
@@ -97,7 +97,7 @@ The normalized-file SHA-256 for migration 003 is `956bf43d9bc9cfef1e6d4ad11c675f
 - Before webhook cutover, inspect `getWebhookInfo`. Never overwrite an existing webhook without owner approval. If historical backlog is to be excluded, use a controlled pre-cutover polling/offset operation to record the last acknowledged Update ID, then register the approved webhook. Polling and webhook are separate methods; `deleteWebhook` is required to switch back to polling.
 - If the next expected ID is missing while a larger ID is present, buffer the later rows and enter `gap_hold` when the configured wait is exceeded. Do not advance to `max_seen_update_id`.
 - If a missing update is still in Bale's documented retention window, recovery may require a deliberate operator-controlled switch to polling and then a controlled webhook restoration. This operation is not automatic and must not overwrite an existing integration unknowingly.
-- If the provider can no longer supply the missing event, keep the account held until an audited operator decision exists. No automatic gap-skip function is included in the first draft.
+- If the provider can no longer supply the missing event, keep the account held until an audited operator decision exists. Migration 003 includes an explicit, audited manual `advance_gap` operator action; there is no automatic gap skip.
 
 ## 6. Initial supported/ignored event classification
 
@@ -143,7 +143,7 @@ The executable draft in migration 003 has now received a third static review. Th
 
 Current migration 003 normalized-file SHA-256 (the ledger value is excluded by replacing it with 64 zeroes before hashing):
 
-`956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`.
+`8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
 
 Current static counts: five table definitions/five reverse-order drops; nine functions/nine rollback signatures/nine exact grants (seven `crm_runtime`, two `crm_migrator`); nine SECURITY DEFINER functions with the fixed search path. The updated smoke fixture is rollback-only and has **not** been executed. PostgreSQL 17 parser/application, rollback and concurrency behavior remain unverified.
 
@@ -154,7 +154,7 @@ A further edge-case review found that `accept_original_conflict` intentionally r
 
 The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
 
-Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
+Final normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 54 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
 
 
 ## Null-argument validation addendum — 2026-11-09
@@ -168,3 +168,12 @@ The provider runtime API explicitly rejects NULL enum/required numeric inputs be
 The rollback-only smoke file contains negative checks for these cases and verifies no corresponding cursor, lease, journal, or batch mutation. These remain unexecuted until an isolated PostgreSQL 17 target is approved.
 
 Latest normalized migration 003 checksum: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+
+
+## Latest validation hardening and disposable test package — 2026-11-09
+
+NULL values are explicitly rejected for the following required inputs: `resolve_provider_update_hold.p_action`, `finalize_provider_update.p_outcome`, `claim_provider_update_batch.p_lease_seconds`, `.p_max_updates`, `.p_gap_wait_seconds`, and `heartbeat_provider_update_batch.p_lease_seconds`. The smoke fixture now includes negative cases and verifies no cursor, lease, journal or batch change. The fixture contains 54 `RAISE EXCEPTION` assertions and remains NOT RUN.
+
+Current normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+
+The prepared disposable PostgreSQL 17.11 harness is in `database/sandbox/`; the two-session concurrency sequence is in `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md`. These are owner-run local scripts only. No PostgreSQL container, migration, smoke test, concurrency test or rollback has been executed by this session.
