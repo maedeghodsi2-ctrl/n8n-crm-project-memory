@@ -165,7 +165,7 @@ This contract is not SQL execution evidence. No PostgreSQL function, grant, role
 
 The concrete SQL draft in `database/migrations/002_phase1_atomic_runtime_functions.sql` refines the contract above:
 
-- The implemented API currently has 13 functions: the ten write/coordination boundaries plus the lease-checked message/state readers and the separate Guard-result commit.
+- The implemented API currently has 13 functions: eleven write/coordination boundaries plus two lease-checked reader functions.
 - `commit_response_result` is required before a batch can be completed. A result is immutable per batch; changed replays are recorded in `response_result_conflicts`.
 - `commit_customer_state_delta` and `read_customer_state_for_inbound` require `inbound_message_id + response_batch_id + worker_id + lease_generation`; both validate the active, unexpired lease and the message's batch sequence range.
 - The lock order for state work is now conversation row → batch row → inbound row → customer_state row → state event. This fences stale workers before they can write customer state.
@@ -176,3 +176,12 @@ The concrete SQL draft in `database/migrations/002_phase1_atomic_runtime_functio
 - Conversation completion refuses to advance the processed watermark until a response_result row has been committed. Explicit retry creates a fresh attempt batch; expired lease recovery reclaims the same active batch and advances the fencing generation.
 
 The API is still a draft pending PostgreSQL 17 parser/server validation, transaction/concurrency tests and rollback rehearsal. No SQL was executed.
+
+
+### Canonical signature update
+
+The concrete SQL is authoritative for the current draft signatures:
+- `commit_response_result` takes the exact business/channel/account/conversation, batch ID, worker ID, lease generation, final result status, response text/payload and Guard decision.
+- `create_outbound_intent` takes only `response_result_id` and `send_idempotency_key`. It derives recipient and approved response body from the persisted result's exact batch. Do not use the earlier illustrative wider argument list in §2.4 as an implemented signature.
+- `read_customer_state_for_inbound` takes inbound ID, batch ID, worker ID and lease generation.
+- `commit_customer_state_delta` takes inbound ID, batch ID, worker ID, generation, expected state version, original extraction delta/provenance/warnings and deterministic candidate state document.
