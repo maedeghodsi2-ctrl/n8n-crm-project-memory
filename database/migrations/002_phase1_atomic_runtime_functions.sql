@@ -1119,6 +1119,26 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid final response result';
     END IF;
 
+    -- Exact result replay is safe after the batch lease is gone; a changed result is not.
+    SELECT rr.* INTO v_existing
+    FROM crm_runtime.response_results AS rr
+    WHERE rr.response_batch_id = p_response_batch_id;
+    IF FOUND
+       AND v_existing.business_id = p_business_id
+       AND v_existing.channel = p_channel
+       AND v_existing.channel_account_id = p_channel_account_id
+       AND v_existing.conversation_id = p_conversation_id
+       AND v_existing.result_status = p_result_status
+       AND v_existing.response_text IS NOT DISTINCT FROM p_response_text
+       AND v_existing.response_payload = p_response_payload
+       AND v_existing.guard_decision = p_guard_decision THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'duplicate_noop',
+            'response_result_id', v_existing.response_result_id,
+            'result_status', v_existing.result_status
+        );
+    END IF;
+
     SELECT rb.* INTO v_batch
     FROM crm_runtime.response_batches AS rb
     JOIN crm_runtime.conversation_state AS cs
