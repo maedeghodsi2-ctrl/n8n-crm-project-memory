@@ -351,7 +351,7 @@ BEGIN
 
     -- Early read receipt must be saved pending_link without fabricating provider acceptance.
     v_outcome := crm_runtime.record_delivery_receipt(
-        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', 'conversation-001',
         'receipt-read-001', 'provider-msg-out-001', 'read',
         pg_catalog.clock_timestamp(), repeat('c', 64),
         '{"receipt":"read","fixture":"synthetic-only"}'::jsonb
@@ -395,7 +395,7 @@ BEGIN
 
     -- Delivery is recorded separately and does not replace the earlier read evidence.
     v_outcome := crm_runtime.record_delivery_receipt(
-        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', 'conversation-001',
         'receipt-delivered-001', 'provider-msg-out-001', 'delivered',
         pg_catalog.clock_timestamp(), repeat('d', 64),
         '{"receipt":"delivered","fixture":"synthetic-only"}'::jsonb
@@ -570,7 +570,8 @@ BEGIN
         RAISE EXCEPTION 'No-change event must persist without advancing customer State_Version';
     END IF;
 
-    -- A provider message ID already assigned to another intent cannot be reused.
+    -- Bale message_id is unique within a chat, not across the bot account.
+    -- A second conversation may legitimately receive the same provider message_id.
     v_outcome := crm_runtime.claim_outbound_intent(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
     );
@@ -582,14 +583,49 @@ BEGIN
         RAISE EXCEPTION 'Second outbox claim unexpectedly returned the already accepted intent';
     END IF;
 
+    v_outcome := crm_runtime.record_delivery_receipt(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', 'conversation-identity-review',
+        'receipt-read-002', 'provider-msg-out-001', 'read',
+        pg_catalog.clock_timestamp(), repeat('f', 64),
+        '{"receipt":"read","fixture":"synthetic-second-chat"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'pending_link' THEN
+        RAISE EXCEPTION 'Second chat receipt should remain independently pending_link: %', v_outcome;
+    END IF;
+
     v_outcome := crm_runtime.record_provider_outcome(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         v_second_outbound_intent_id, 'accepted', 'provider-msg-out-001',
         pg_catalog.clock_timestamp(), NULL
     );
-    IF v_outcome->>'outcome' <> 'review_required'
-       OR v_outcome->>'reason' <> 'provider_message_id_already_linked_to_another_outbound_intent' THEN
-        RAISE EXCEPTION 'Provider message ID collision must be rejected explicitly: %', v_outcome;
+    IF v_outcome->>'outcome' <> 'accepted' THEN
+        RAISE EXCEPTION 'Same provider message_id in another chat must be accepted: %', v_outcome;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.outbound_delivery_receipts AS r
+        WHERE r.business_id = 'SYNTHETIC_PHASE1'
+          AND r.channel = 'test_channel'
+          AND r.channel_account_id = 'test_account_001'
+          AND r.conversation_id = 'conversation-identity-review'
+          AND r.provider_event_key = 'receipt-read-002'
+          AND r.outbound_intent_id = v_second_outbound_intent_id
+          AND r.apply_status = 'applied'
+    ) THEN
+        RAISE EXCEPTION 'Second chat receipt must link only to the second chat outbox intent';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.outbound_delivery_receipts AS r
+        WHERE r.business_id = 'SYNTHETIC_PHASE1'
+          AND r.channel = 'test_channel'
+          AND r.channel_account_id = 'test_account_001'
+          AND r.conversation_id = 'conversation-001'
+          AND r.provider_event_key = 'receipt-read-001'
+          AND r.outbound_intent_id = v_outbound_intent_id
+          AND r.apply_status = 'applied'
+    ) THEN
+        RAISE EXCEPTION 'First chat receipt must remain linked to the first chat outbox intent';
     END IF;
 
     -- Retry preserves the original batch ID and freezes later messages out of the retry range.
