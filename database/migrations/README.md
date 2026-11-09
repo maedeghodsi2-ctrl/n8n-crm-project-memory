@@ -39,7 +39,7 @@ There is one inbox (not a parallel `inbound_events` table) and one conversation 
 
 ## Atomic API
 
-The 16 defined functions are:
+Migrations 001+002 define these 16 CRM runtime functions:
 1. `accept_inbound_message`
 2. `resolve_inbound_identity`
 3. `claim_due_conversation_batch`
@@ -68,6 +68,22 @@ Important boundaries:
 - `send_status` tracks provider acceptance only. `delivered_at` and `read_at` are separate evidence timestamps and do not imply each other.
 - Early delivery/read receipts remain pending and are linked when provider acceptance arrives. Conflicting receipt and intent keys are retained in their own conflict journals.
 - Runtime has EXECUTE-only access to the API; no direct table DML or DDL. The migration requires pre-provisioned non-login `crm_owner`, controlled `crm_migrator`, and separate least-privilege `crm_runtime`.
+
+## Migration 003 — provider transport API
+
+Migration 003 adds nine functions beyond the 16 CRM runtime functions listed above:
+
+1. `initialize_provider_update_cursor` — controlled provisioning/baseline API; `crm_migrator` only.
+2. `record_provider_update` — durable, account-scoped provider Update journal acceptance; `crm_runtime`.
+3. `claim_provider_update_batch` — claim the next contiguous account-level Update ID range; `crm_runtime`.
+4. `read_claimed_provider_updates` — read the exact frozen range in numeric Update ID order; `crm_runtime`.
+5. `heartbeat_provider_update_batch` — extend the matching provider-worker lease; `crm_runtime`.
+6. `finalize_provider_update` — mark one journal event dispatched/ignored or hold for review; `crm_runtime`.
+7. `complete_provider_update_batch` — advance the account cursor only after the full contiguous range is terminal; `crm_runtime`.
+8. `retry_provider_update_batch` — retry the same frozen range with a new fencing generation; `crm_runtime`.
+9. `resolve_provider_update_hold` — audited gap/conflict/ignored-event operator decision; `crm_migrator` only.
+
+Seven functions receive exact EXECUTE grants to `crm_runtime`; two operator/provisioning functions receive exact grants to `crm_migrator`. No direct table DML is granted to the workflow role. Migration 003 is a design draft until PostgreSQL 17 apply, rollback and concurrency rehearsal pass on an approved disposable target.
 
 ## Synthetic smoke scripts
 
