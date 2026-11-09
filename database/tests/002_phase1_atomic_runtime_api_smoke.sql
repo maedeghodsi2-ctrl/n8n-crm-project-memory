@@ -319,6 +319,7 @@ BEGIN
 
     -- Exact provider acceptance replay cannot make a second send.
     v_outcome := crm_runtime.record_provider_outcome(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         v_outbound_intent_id, 'accepted', 'provider-msg-out-001',
         v_outbox.provider_accepted_at, NULL
     );
