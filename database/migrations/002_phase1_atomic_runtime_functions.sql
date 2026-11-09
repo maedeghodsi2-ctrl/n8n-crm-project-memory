@@ -2765,52 +2765,6 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object('outcome', 'not_guard_approved');
     END IF;
 
-    PERFORM 1
-    FROM crm_runtime.inbound_messages AS im
-    JOIN crm_identity.customer_channel_identities AS ci
-      ON ci.identity_id = im.identity_id
-     AND ci.business_id = im.business_id
-     AND ci.channel = im.channel
-     AND ci.channel_account_id = im.channel_account_id
-     AND ci.platform_user_id = im.platform_user_id
-     AND ci.customer_id = im.customer_id
-    WHERE im.business_id = v_result.business_id
-      AND im.channel = v_result.channel
-      AND im.channel_account_id = v_result.channel_account_id
-      AND im.conversation_id = v_result.conversation_id
-      AND im.received_sequence BETWEEN v_result.first_sequence AND v_result.last_sequence
-      AND ci.verification_status = 'verified'
-    ORDER BY ci.identity_id
-    FOR SHARE OF ci;
-
-    SELECT count(*),
-           bool_and(im.identity_status = 'verified' AND im.identity_id IS NOT NULL AND im.customer_id IS NOT NULL AND EXISTS (
-               SELECT 1 FROM crm_identity.customer_channel_identities AS ci
-               WHERE ci.identity_id = im.identity_id
-                 AND ci.business_id = im.business_id
-                 AND ci.channel = im.channel
-                 AND ci.channel_account_id = im.channel_account_id
-                 AND ci.platform_user_id = im.platform_user_id
-                 AND ci.customer_id = im.customer_id
-                 AND ci.verification_status = 'verified'
-           ))
-    INTO v_message_count, v_all_verified
-    FROM crm_runtime.inbound_messages AS im
-    WHERE im.business_id = v_result.business_id
-      AND im.channel = v_result.channel
-      AND im.channel_account_id = v_result.channel_account_id
-      AND im.conversation_id = v_result.conversation_id
-      AND im.received_sequence BETWEEN v_result.first_sequence AND v_result.last_sequence
-      AND im.processing_status IN ('claimed','processing','completed');
-
-    IF coalesce(v_message_count, 0) <> (v_result.last_sequence - v_result.first_sequence + 1)
-       OR coalesce(v_all_verified, false) = false THEN
-        RETURN pg_catalog.jsonb_build_object(
-            'outcome', 'review_required',
-            'reason', 'batch_messages_missing_or_identity_not_verified'
-        );
-    END IF;
-
     -- conversation_id is the trusted channel destination key (chat/thread endpoint).
     -- platform_user_id identifies the sender/person and is deliberately not used as a send target.
     v_recipient_endpoint_id := v_result.conversation_id;
@@ -2865,6 +2819,52 @@ BEGIN
         RETURN pg_catalog.jsonb_build_object(
             'outcome', 'batch_not_open_for_new_outbound_intent',
             'batch_status', v_result.batch_status
+        );
+    END IF;
+
+    PERFORM 1
+    FROM crm_runtime.inbound_messages AS im
+    JOIN crm_identity.customer_channel_identities AS ci
+      ON ci.identity_id = im.identity_id
+     AND ci.business_id = im.business_id
+     AND ci.channel = im.channel
+     AND ci.channel_account_id = im.channel_account_id
+     AND ci.platform_user_id = im.platform_user_id
+     AND ci.customer_id = im.customer_id
+    WHERE im.business_id = v_result.business_id
+      AND im.channel = v_result.channel
+      AND im.channel_account_id = v_result.channel_account_id
+      AND im.conversation_id = v_result.conversation_id
+      AND im.received_sequence BETWEEN v_result.first_sequence AND v_result.last_sequence
+      AND ci.verification_status = 'verified'
+    ORDER BY ci.identity_id
+    FOR SHARE OF ci;
+
+    SELECT count(*),
+           bool_and(im.identity_status = 'verified' AND im.identity_id IS NOT NULL AND im.customer_id IS NOT NULL AND EXISTS (
+               SELECT 1 FROM crm_identity.customer_channel_identities AS ci
+               WHERE ci.identity_id = im.identity_id
+                 AND ci.business_id = im.business_id
+                 AND ci.channel = im.channel
+                 AND ci.channel_account_id = im.channel_account_id
+                 AND ci.platform_user_id = im.platform_user_id
+                 AND ci.customer_id = im.customer_id
+                 AND ci.verification_status = 'verified'
+           ))
+    INTO v_message_count, v_all_verified
+    FROM crm_runtime.inbound_messages AS im
+    WHERE im.business_id = v_result.business_id
+      AND im.channel = v_result.channel
+      AND im.channel_account_id = v_result.channel_account_id
+      AND im.conversation_id = v_result.conversation_id
+      AND im.received_sequence BETWEEN v_result.first_sequence AND v_result.last_sequence
+      AND im.processing_status IN ('claimed','processing','completed');
+
+    IF coalesce(v_message_count, 0) <> (v_result.last_sequence - v_result.first_sequence + 1)
+       OR coalesce(v_all_verified, false) = false THEN
+        RETURN pg_catalog.jsonb_build_object(
+            'outcome', 'review_required',
+            'reason', 'batch_messages_missing_or_identity_not_verified'
         );
     END IF;
 
