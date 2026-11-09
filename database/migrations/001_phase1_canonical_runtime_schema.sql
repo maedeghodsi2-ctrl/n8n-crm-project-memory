@@ -87,7 +87,8 @@ CREATE TABLE crm_runtime.conversation_state (
     FOREIGN KEY (business_id, channel, channel_account_id)
         REFERENCES crm_control.channel_accounts (business_id, channel, channel_account_id),
     CHECK (processed_sequence <= received_sequence),
-    CHECK ((lease_owner IS NULL) = (lease_expires_at IS NULL))
+    CHECK ((lease_owner IS NULL) = (lease_expires_at IS NULL)),
+    CHECK ((active_batch_id IS NULL) = (lease_owner IS NULL))
 );
 
 CREATE TABLE crm_runtime.inbound_messages (
@@ -250,7 +251,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
     recipient_platform_id   text NOT NULL,
     message_payload         jsonb NOT NULL,
     send_status             text NOT NULL DEFAULT 'pending'
-        CHECK (send_status IN ('pending','claimed','attempting','accepted','rejected','unknown','cancelled')),
+        CHECK (send_status IN ('pending','attempting','accepted','rejected','unknown','cancelled')),
     attempt_count           integer NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
     worker_id               text,
     claimed_at              timestamptz,
@@ -280,6 +281,20 @@ CREATE UNIQUE INDEX outbound_outbox_provider_message_uq
     ON crm_runtime.outbound_outbox (business_id, channel, channel_account_id, provider_message_id)
     WHERE provider_message_id IS NOT NULL;
 
+CREATE TABLE crm_runtime.outbound_intent_conflicts (
+    outbound_intent_conflict_id uuid PRIMARY KEY,
+    outbound_intent_id      uuid NOT NULL REFERENCES crm_runtime.outbound_outbox (outbound_intent_id),
+    conflicting_response_result_id uuid NOT NULL,
+    conflicting_conversation_id text NOT NULL,
+    conflicting_recipient_platform_id text NOT NULL,
+    conflicting_message_payload jsonb NOT NULL,
+    first_seen_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
+    last_seen_at            timestamptz NOT NULL DEFAULT clock_timestamp(),
+    occurrence_count        integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
+    UNIQUE (outbound_intent_id, conflicting_response_result_id, conflicting_conversation_id,
+            conflicting_recipient_platform_id, conflicting_message_payload)
+);
+
 CREATE TABLE crm_runtime.outbound_delivery_receipts (
     receipt_id              uuid PRIMARY KEY,
     business_id             text NOT NULL,
@@ -306,6 +321,20 @@ CREATE TABLE crm_runtime.outbound_delivery_receipts (
 CREATE INDEX outbound_delivery_receipts_pending_idx
     ON crm_runtime.outbound_delivery_receipts (business_id, channel, channel_account_id, provider_message_id)
     WHERE apply_status = 'pending_link';
+
+CREATE TABLE crm_runtime.outbound_receipt_conflicts (
+    outbound_receipt_conflict_id uuid PRIMARY KEY,
+    receipt_id              uuid NOT NULL REFERENCES crm_runtime.outbound_delivery_receipts (receipt_id),
+    conflicting_receipt_sha256 text NOT NULL CHECK (conflicting_receipt_sha256 ~ '^[0-9a-f]{64}$'),
+    conflicting_provider_message_id text NOT NULL,
+    conflicting_receipt_type text NOT NULL CHECK (conflicting_receipt_type IN ('delivered','read')),
+    conflicting_receipt_payload jsonb NOT NULL,
+    first_seen_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
+    last_seen_at            timestamptz NOT NULL DEFAULT clock_timestamp(),
+    occurrence_count        integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
+    UNIQUE (receipt_id, conflicting_receipt_sha256, conflicting_provider_message_id,
+            conflicting_receipt_type, conflicting_receipt_payload)
+);
 
 CREATE TABLE crm_runtime.coordinator_events (
     coordinator_event_id    uuid PRIMARY KEY,
