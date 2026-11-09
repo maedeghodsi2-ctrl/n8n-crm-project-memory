@@ -165,7 +165,7 @@ BEGIN
       AND ci.channel_account_id = p_channel_account_id
       AND ci.platform_user_id = p_platform_user_id
       AND ci.verification_status = 'verified'
-    FOR KEY SHARE;
+    FOR SHARE;
 
     IF FOUND THEN
         v_identity_status := 'verified';
@@ -317,7 +317,7 @@ BEGIN
       AND ci.channel_account_id = v_inbound.channel_account_id
       AND ci.platform_user_id = v_inbound.platform_user_id
       AND ci.verification_status = 'verified'
-    FOR KEY SHARE;
+    FOR SHARE;
 
     IF NOT FOUND THEN
         RETURN pg_catalog.jsonb_build_object('outcome', 'verified_mapping_not_found');
