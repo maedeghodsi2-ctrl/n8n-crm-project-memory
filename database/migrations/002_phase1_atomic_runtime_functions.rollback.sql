@@ -8,7 +8,7 @@ SET LOCAL ROLE crm_owner;
 
 DROP FUNCTION IF EXISTS crm_runtime.record_delivery_receipt(text,text,text,text,text,text,timestamptz,text,jsonb);
 DROP FUNCTION IF EXISTS crm_runtime.mark_stale_outbound_attempts_unknown(text,text,text,timestamptz,integer);
-DROP FUNCTION IF EXISTS crm_runtime.record_provider_outcome(uuid,text,text,timestamptz,text);
+DROP FUNCTION IF EXISTS crm_runtime.record_provider_outcome(text,text,text,uuid,text,text,timestamptz,text);
 DROP FUNCTION IF EXISTS crm_runtime.claim_outbound_intent(text,text,text,text);
 DROP FUNCTION IF EXISTS crm_runtime.create_outbound_intent(uuid,text);
 DROP FUNCTION IF EXISTS crm_runtime.commit_customer_state_delta(uuid,uuid,text,bigint,bigint,jsonb,jsonb,jsonb,jsonb);
