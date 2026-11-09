@@ -151,7 +151,7 @@ No new Phase 1 test IDs are introduced.
 
 ## 6. Known design decisions still requiring implementation validation
 
-1. The checksum sentinel in migration 001 must be replaced using its documented normalized-file procedure after all changes freeze.
+1. The current normalized-file SHA-256 values are populated and re-verified: 001 = `650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee`; 002 = `c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328`. Any future edit requires recalculation.
 2. Run DDL/function migrations on a disposable PostgreSQL 17 database and rehearse rollback before any non-synthetic target.
 3. Confirm provider-specific semantics for idempotency keys, accepted response, webhook auth, message IDs, delivery and read receipts. Do not assume Telegram semantics for Bale.
 4. Confirm safe retention/partitioning and privacy deletion policy for canonical_payload, response_text, message_payload and receipt_payload.
@@ -289,3 +289,10 @@ The webhook adapter is trusted code: it must bind each request to a verified pro
 - Database constraints mirror runtime state transitions: active leases require heartbeat; active batches require worker/generation/claim time; attempted send states require attempted_at; accepted requires provider message ID and accepted timestamp; read requires accepted and delivered evidence.
 - A matching existing Outbox intent replays idempotently even after batch completion. A changed intent is recorded as conflict; no second intent is created.
 - A candidate Customer_State projection identical to the current state is journaled as no_change, even when extraction evidence is non-empty. State_Version changes only when the persisted projection changes.
+
+
+## Current validation status — 2026-11-09
+
+The final byte-normalized SHA-256 values are populated and independently verified after re-fetching both files. The hash routine was checked against the standard SHA256("test") vector. Structural crosswalk confirms 17 tables/17 reverse-order drops and 16 function definitions/16 rollback signatures/16 explicit runtime grants. Lexical delimiter checks show balanced quote/comment/dollar blocks and parentheses.
+
+This does **not** establish PostgreSQL 17 parser acceptance. No PostgreSQL server/parser is available in this environment; migrations and rollback scripts remain unexecuted. No live database, workflow, Sheet, Qdrant or provider state was changed.
