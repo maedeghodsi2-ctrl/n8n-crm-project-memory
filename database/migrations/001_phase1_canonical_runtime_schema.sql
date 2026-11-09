@@ -215,7 +215,7 @@ CREATE TABLE crm_runtime.response_result_conflicts (
     first_seen_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     last_seen_at            timestamptz NOT NULL DEFAULT clock_timestamp(),
     occurrence_count        integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
-    UNIQUE (response_result_id, conflicting_result_status, conflicting_response_text,
+    UNIQUE NULLS NOT DISTINCT (response_result_id, conflicting_result_status, conflicting_response_text,
             conflicting_response_payload, conflicting_guard_decision)
 );
 
