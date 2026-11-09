@@ -193,7 +193,7 @@ The account-level provider update journal/cursor is now present as a design-draf
 
 Normalized SHA-256 for migration 003: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7` (replace the ledger digest with 64 zeroes before hashing the complete UTF-8 file).
 
-Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 38+ exception assertions after the latest fencing additions; no SQL was run.
+Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 43 exception assertions after the latest fencing additions; no SQL was run.
 
 Third-pass protections: account-level provider cursor remains distinct from per-chat CRM sequence; duplicate-payload conflict fences an in-flight worker even after the original event is terminal; `review_required` immediately fences the worker; read/heartbeat/finalize/complete reject a held cursor; dispatch validates the full provider-to-inbox identity tuple; single-event adjudication does not release a dead-lettered active batch.
 
