@@ -419,6 +419,21 @@ BEGIN
         RAISE EXCEPTION 'Post-completion response result replay must be duplicate_noop, got %', v_outcome;
     END IF;
 
+    v_outcome := crm_runtime.commit_response_result(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-001', v_batch_id, v_worker, v_generation,
+        'guard_approved', 'متن پاسخ متفاوت و غیرمجاز', '{}'::jsonb,
+        '{"decision":"approve","fixture":"changed-after-completion"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'review_required' THEN
+        RAISE EXCEPTION 'Changed Guard result after completion must be a conflict, got %', v_outcome;
+    END IF;
+
+    IF (SELECT count(*) FROM crm_runtime.response_result_conflicts
+        WHERE response_result_id = v_response_result_id) <> 1 THEN
+        RAISE EXCEPTION 'Changed post-completion Guard result must create exactly one conflict record';
+    END IF;
+
     SELECT cs.received_sequence, cs.processed_sequence, cs.pending_count
     INTO v_received, v_processed, v_pending
     FROM crm_runtime.conversation_state AS cs
