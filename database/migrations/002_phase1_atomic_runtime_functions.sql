@@ -979,6 +979,28 @@ BEGIN
     ORDER BY ci.identity_id
     FOR SHARE OF ci;
 
+    IF EXISTS (
+        SELECT 1
+        FROM crm_runtime.inbound_messages AS im
+        WHERE im.business_id = p_business_id
+          AND im.channel = p_channel
+          AND im.channel_account_id = p_channel_account_id
+          AND im.conversation_id = p_conversation_id
+          AND im.received_sequence BETWEEN v_batch.first_sequence AND v_batch.last_sequence
+          AND NOT EXISTS (
+              SELECT 1 FROM crm_identity.customer_channel_identities AS ci
+              WHERE ci.identity_id = im.identity_id
+                AND ci.business_id = im.business_id
+                AND ci.channel = im.channel
+                AND ci.channel_account_id = im.channel_account_id
+                AND ci.platform_user_id = im.platform_user_id
+                AND ci.customer_id = im.customer_id
+                AND ci.verification_status = 'verified'
+          )
+    ) THEN
+        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'participant identity changed during batch read';
+    END IF;
+
     RETURN QUERY
     SELECT im.inbound_message_id, im.received_sequence, im.customer_id,
            im.platform_user_id, im.canonical_payload
@@ -1136,6 +1158,20 @@ BEGIN
     FOR SHARE;
     IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE = '55000', MESSAGE = 'customer state read rejected: stale or mismatched batch lease';
+    END IF;
+
+    PERFORM 1
+    FROM crm_identity.customer_channel_identities AS ci
+    WHERE ci.identity_id = v_inbound.identity_id
+      AND ci.business_id = v_inbound.business_id
+      AND ci.channel = v_inbound.channel
+      AND ci.channel_account_id = v_inbound.channel_account_id
+      AND ci.platform_user_id = v_inbound.platform_user_id
+      AND ci.customer_id = v_inbound.customer_id
+      AND ci.verification_status = 'verified'
+    FOR SHARE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'customer identity was revoked before state read';
     END IF;
 
     SELECT pg_catalog.jsonb_build_object(
