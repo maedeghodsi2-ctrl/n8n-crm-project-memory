@@ -272,7 +272,7 @@ New and retry batch claims lock the channel-account policy row and the currently
 - `retry_conversation_batch` is only for processing failure before a final result exists. Once `response_results` has a row, the function returns `response_result_already_finalized`; recovery must re-read that immutable result, create/replay its outbox intent if Guard-approved, and complete the same batch.
 - `commit_response_result` rejects `failed` as a terminal status. Failed extraction/response work is represented by bounded retry/dead-letter, not by completing and consuming the user message.
 - A customer-state candidate identical to the current projection is journaled as `no_change`, even when the extraction delta is non-empty; State_Version advances only when the projection changes.
-- Outbound provider message ID has one owner within Business_ID/Channel/Channel_Account_ID. A second intent attempting to claim the same ID receives `review_required` and cannot overwrite the first mapping.
+- Bale outbound provider message ID has one owner within Business_ID/Channel/Channel_Account_ID/Conversation_ID. The same numeric message ID may exist in a different chat. A second intent in the same chat attempting to claim the ID receives `review_required` and cannot overwrite the first mapping.
 - A provider `read` receipt proves that delivery occurred. When read arrives before acceptance, it remains `pending_link`; once accepted, both read and delivered timestamps are populated. When it arrives after acceptance, both timestamps are applied in one transaction.
 
 ### Operator and provider boundaries not implemented here
@@ -307,3 +307,9 @@ This does **not** establish PostgreSQL 17 parser acceptance. No PostgreSQL serve
 - Provider ordering/gap handling, retry semantics, bot identity, and the exact webhook authentication mechanism remain channel-adapter gates. Unsupported update types must still advance/participate in the account-level update cursor; dropping them before durable ingress can create apparent sequence gaps.
 
 Official reference: https://docs.bale.ai/ (Bot API overview, Update, Message, setWebhook, getMe and sendMessage sections).
+
+### Receipt referential integrity after chat-scoped ID reconciliation
+
+- `outbound_delivery_receipts.conversation_id` references the canonical `conversation_state` key.
+- The outbox exposes a composite key including `outbound_intent_id + business_id + channel + channel_account_id + conversation_id`; the receipt foreign key uses all five fields. A receipt cannot reference an intent belonging to another chat even through direct table-level mistakes.
+- `provider_event_key` remains unique within the channel account. Message-ID lookup/uniqueness and advisory locks additionally include conversation_id because Bale message IDs are only chat-scoped.
