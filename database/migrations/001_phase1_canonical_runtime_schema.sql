@@ -51,7 +51,7 @@ CREATE TABLE crm_control.channel_accounts (
 );
 
 CREATE TABLE crm_identity.customer_channel_identities (
-    identity_id          uuid NOT NULL DEFAULT gen_random_uuid(),
+    identity_id          uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
     business_id          text NOT NULL,
     channel              text NOT NULL,
     channel_account_id   text NOT NULL,
@@ -63,14 +63,16 @@ CREATE TABLE crm_identity.customer_channel_identities (
     source_reference     text,
     created_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
-    PRIMARY KEY (business_id, channel, channel_account_id, platform_user_id),
-    UNIQUE (identity_id),
     UNIQUE (identity_id, business_id, channel, channel_account_id, platform_user_id, customer_id),
     FOREIGN KEY (business_id, channel, channel_account_id)
         REFERENCES crm_control.channel_accounts (business_id, channel, channel_account_id),
     CHECK (platform_user_id <> '' AND customer_id <> ''),
     CHECK (verification_status <> 'verified' OR verified_at IS NOT NULL)
 );
+CREATE UNIQUE INDEX customer_channel_identities_one_verified_uq
+    ON crm_identity.customer_channel_identities
+        (business_id, channel, channel_account_id, platform_user_id)
+    WHERE verification_status = 'verified';
 CREATE INDEX customer_channel_identities_customer_idx
     ON crm_identity.customer_channel_identities (business_id, customer_id);
 
