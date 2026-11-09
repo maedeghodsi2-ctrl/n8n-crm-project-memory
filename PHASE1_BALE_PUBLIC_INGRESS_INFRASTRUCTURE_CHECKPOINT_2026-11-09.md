@@ -72,3 +72,17 @@ The design-only document `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md`
 - Assistant-side n8n MCP read-only workflow search for `bale_crm 2` returned an internal tool error during this continuation. Direct n8n connector availability is therefore **not currently confirmed**; this error is separate from Tailscale Funnel status.
 - User's local n8n health checks after restart: `/healthz` HTTP 200 and local root HTTP 200. Container remains running on n8n 2.45.7. Exact env checks pass for `N8N_WEBHOOK_URL` and `N8N_PROXY_HOPS=1`; deprecated `WEBHOOK_URL` is absent.
 - Post-restart workflow active/unpublished state has not been re-read successfully through MCP in this continuation. Last confirmed prior state remains inactive/unpublished; do not publish/activate or register the Bale webhook until state is re-read and all durable inbox/outbox gates pass.
+
+
+## n8n MCP connectivity restored — 2026-11-09
+- After the user started foreground command `tailscale.exe funnel 5678`, n8n MCP became reachable again. The previous identical read-only tool calls had returned internal errors before this command.
+- Read-only workflow search succeeded: `bale_crm 2` found at ID `5JoiNHqrA5YFLnYS`, `active=false`, available in MCP.
+- Full workflow detail read succeeded:
+  - 79 nodes; current draft `29891f5a-6702-43e5-a485-e6567da7a465`
+  - `active=false`, `activeVersionId=null`
+  - Bale inbound/outbound adapter nodes are present.
+  - Trigger production URL resolves to `https://desktop-60tp8ff.tail10f800.ts.net/webhook/bale-crm-inbound-7c249380f5a5cbe4872cae0f34f64bc1`
+  - Trigger still responds immediately with `Workflow got started.`; durable commit-before-ack is not implemented.
+- Current foreground Funnel command proxies the entire n8n root to port 5678. It was enough to restore MCP tool connectivity, but it exposes the n8n editor/API surface to the public internet (authentication may still be required); do not treat this as an acceptable permanent exposure.
+- Keep the foreground terminal open only while MCP access is needed for this current work. Before leaving the instance unattended, replace the root handler with an appropriately restricted ingress/access pattern. The earlier path-scoped webhook route alone did not restore MCP connectivity.
+- No workflow mutation, publication, activation, webhook registration, or message send occurred during the read-only connectivity check.
