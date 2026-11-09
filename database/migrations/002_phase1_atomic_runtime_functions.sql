@@ -2878,6 +2878,32 @@ BEGIN
       AND oo.send_status = 'pending'
       AND rr.result_status = 'guard_approved'
       AND rb.batch_status = 'completed'
+      AND NOT EXISTS (
+          SELECT 1
+          FROM crm_runtime.inbound_messages AS im
+          WHERE im.business_id = oo.business_id
+            AND im.channel = oo.channel
+            AND im.channel_account_id = oo.channel_account_id
+            AND im.conversation_id = oo.conversation_id
+            AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+            AND (
+                im.processing_status <> 'completed'
+                OR im.identity_status <> 'verified'
+                OR im.identity_id IS NULL
+                OR im.customer_id IS NULL
+                OR NOT EXISTS (
+                    SELECT 1
+                    FROM crm_identity.customer_channel_identities AS ci
+                    WHERE ci.identity_id = im.identity_id
+                      AND ci.business_id = im.business_id
+                      AND ci.channel = im.channel
+                      AND ci.channel_account_id = im.channel_account_id
+                      AND ci.platform_user_id = im.platform_user_id
+                      AND ci.customer_id = im.customer_id
+                      AND ci.verification_status = 'verified'
+                )
+            )
+      )
     ORDER BY oo.created_at, oo.outbound_intent_id
     LIMIT 1;
 
