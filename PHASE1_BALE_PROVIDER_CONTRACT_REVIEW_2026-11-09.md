@@ -59,3 +59,8 @@ A further static audit identified and corrected three schema/API defects:
 - Frozen acceptance register remains unchanged; no test IDs were added.
 
 Official reference: https://docs.bale.ai/.
+
+
+## Ordering policy handoff
+
+The separate account-level durable ordering proposal is in `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md`. It defines a provider transport journal distinct from the CRM inbound inbox, a cursor anchored by an owner-approved cutover, contiguous draining, durable ignored-event handling, and account-level hold on unresolved gaps. It remains a proposal; migration 003 and its SQL smoke/concurrency fixtures have not been authored or executed.
