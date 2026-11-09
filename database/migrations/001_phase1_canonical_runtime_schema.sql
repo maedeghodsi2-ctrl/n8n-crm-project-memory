@@ -12,9 +12,12 @@
 
 BEGIN;
 
-CREATE SCHEMA IF NOT EXISTS crm_control AUTHORIZATION crm_owner;
-CREATE SCHEMA IF NOT EXISTS crm_identity AUTHORIZATION crm_owner;
-CREATE SCHEMA IF NOT EXISTS crm_runtime AUTHORIZATION crm_owner;
+-- All objects are owned by the dedicated non-login schema owner.
+SET LOCAL ROLE crm_owner;
+
+CREATE SCHEMA crm_control AUTHORIZATION crm_owner;
+CREATE SCHEMA crm_identity AUTHORIZATION crm_owner;
+CREATE SCHEMA crm_runtime AUTHORIZATION crm_owner;
 
 CREATE TABLE crm_control.schema_migrations (
     migration_id       text PRIMARY KEY,
@@ -38,7 +41,8 @@ CREATE TABLE crm_control.channel_accounts (
     updated_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (business_id, channel, channel_account_id),
     CHECK (business_id <> '' AND channel <> '' AND channel_account_id <> ''),
-    CHECK (verification_status <> 'verified' OR verified_at IS NOT NULL)
+    CHECK (verification_status <> 'verified' OR verified_at IS NOT NULL),
+    CHECK (NOT enabled OR verification_status = 'verified')
 );
 
 CREATE TABLE crm_identity.customer_channel_identities (
@@ -54,7 +58,7 @@ CREATE TABLE crm_identity.customer_channel_identities (
     created_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     updated_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (business_id, channel, channel_account_id, platform_user_id),
-    UNIQUE (business_id, channel, channel_account_id, platform_user_id, customer_id),
+    UNIQUE (business_id, channel, channel_account_id, platform_user_id, customer_id, verification_status),
     FOREIGN KEY (business_id, channel, channel_account_id)
         REFERENCES crm_control.channel_accounts (business_id, channel, channel_account_id),
     CHECK (platform_user_id <> '' AND customer_id <> ''),
@@ -104,7 +108,7 @@ CREATE TABLE crm_runtime.inbound_messages (
     identity_status         text NOT NULL DEFAULT 'unresolved'
         CHECK (identity_status IN ('unresolved','verified','identity_review','rejected')),
     received_sequence       bigint NOT NULL CHECK (received_sequence > 0),
-    payload_sha256          text NOT NULL CHECK (length(payload_sha256) = 64),
+    payload_sha256          text NOT NULL CHECK (payload_sha256 ~ '^[0-9a-f]{64}$'),
     canonical_payload       jsonb NOT NULL,
     payload_reference       text,
     processing_status       text NOT NULL DEFAULT 'accepted'
@@ -120,12 +124,12 @@ CREATE TABLE crm_runtime.inbound_messages (
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
-    FOREIGN KEY (business_id, channel, channel_account_id, platform_user_id, customer_id)
+    FOREIGN KEY (business_id, channel, channel_account_id, platform_user_id, customer_id, identity_status)
         REFERENCES crm_identity.customer_channel_identities
-            (business_id, channel, channel_account_id, platform_user_id, customer_id)
+            (business_id, channel, channel_account_id, platform_user_id, customer_id, verification_status)
         DEFERRABLE INITIALLY DEFERRED,
     CHECK (idempotency_key <> '' AND conversation_id <> '' AND platform_user_id <> ''),
-    CHECK (identity_status <> 'verified' OR customer_id IS NOT NULL)
+    CHECK (customer_id IS NULL OR identity_status = 'verified')
 );
 CREATE INDEX inbound_messages_due_idx
     ON crm_runtime.inbound_messages (next_attempt_at, received_at)
@@ -139,14 +143,15 @@ CREATE TABLE crm_runtime.inbound_conflicts (
     inbound_message_id      uuid NOT NULL
         REFERENCES crm_runtime.inbound_messages (inbound_message_id),
     conflicting_payload_sha256 text NOT NULL
-        CHECK (length(conflicting_payload_sha256) = 64),
+        CHECK (conflicting_payload_sha256 ~ '^[0-9a-f]{64}$'),
     conflict_type           text NOT NULL
         CHECK (conflict_type IN ('payload_hash_mismatch','trusted_identity_mismatch','provider_key_collision','other')),
+    conflicting_identity    jsonb NOT NULL DEFAULT '{}'::jsonb,
     diagnostic              jsonb NOT NULL DEFAULT '{}'::jsonb,
     first_seen_at           timestamptz NOT NULL DEFAULT clock_timestamp(),
     last_seen_at            timestamptz NOT NULL DEFAULT clock_timestamp(),
     occurrence_count        integer NOT NULL DEFAULT 1 CHECK (occurrence_count > 0),
-    UNIQUE (inbound_message_id, conflicting_payload_sha256)
+    UNIQUE (inbound_message_id, conflicting_payload_sha256, conflict_type, conflicting_identity)
 );
 
 CREATE TABLE crm_runtime.response_batches (
@@ -181,14 +186,21 @@ ALTER TABLE crm_runtime.conversation_state
 
 CREATE TABLE crm_runtime.response_results (
     response_result_id      uuid PRIMARY KEY,
-    response_batch_id       uuid NOT NULL UNIQUE
-        REFERENCES crm_runtime.response_batches (response_batch_id),
+    response_batch_id       uuid NOT NULL UNIQUE,
+    business_id             text NOT NULL,
+    channel                 text NOT NULL,
+    channel_account_id      text NOT NULL,
+    conversation_id         text NOT NULL,
     result_status           text NOT NULL
         CHECK (result_status IN ('guard_approved','review_required','rejected','failed')),
     response_text           text,
     response_payload        jsonb NOT NULL DEFAULT '{}'::jsonb,
     guard_decision          jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at              timestamptz NOT NULL DEFAULT clock_timestamp(),
+    FOREIGN KEY (response_batch_id, business_id, channel, channel_account_id, conversation_id)
+        REFERENCES crm_runtime.response_batches
+            (response_batch_id, business_id, channel, channel_account_id, conversation_id),
+    UNIQUE (response_result_id, business_id, channel, channel_account_id, conversation_id),
     CHECK (result_status <> 'guard_approved' OR response_text IS NOT NULL)
 );
 
@@ -234,8 +246,7 @@ CREATE TABLE crm_runtime.outbound_outbox (
     channel                 text NOT NULL,
     channel_account_id      text NOT NULL,
     conversation_id         text NOT NULL,
-    response_result_id      uuid NOT NULL
-        REFERENCES crm_runtime.response_results (response_result_id),
+    response_result_id      uuid NOT NULL,
     send_idempotency_key    text NOT NULL,
     recipient_platform_id   text NOT NULL,
     message_payload         jsonb NOT NULL,
@@ -256,6 +267,9 @@ CREATE TABLE crm_runtime.outbound_outbox (
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
             (business_id, channel, channel_account_id, conversation_id),
+    FOREIGN KEY (response_result_id, business_id, channel, channel_account_id, conversation_id)
+        REFERENCES crm_runtime.response_results
+            (response_result_id, business_id, channel, channel_account_id, conversation_id),
     CHECK (send_idempotency_key <> '' AND recipient_platform_id <> ''),
     CHECK (send_status NOT IN ('accepted','delivered','read') OR provider_accepted_at IS NOT NULL),
     CHECK (send_status NOT IN ('delivered','read') OR delivered_at IS NOT NULL),
@@ -271,13 +285,16 @@ CREATE TABLE crm_runtime.coordinator_events (
     channel                 text NOT NULL,
     channel_account_id      text NOT NULL,
     conversation_id         text NOT NULL,
-    response_batch_id       uuid REFERENCES crm_runtime.response_batches (response_batch_id),
+    response_batch_id       uuid,
     event_type              text NOT NULL,
     event_metadata          jsonb NOT NULL DEFAULT '{}'::jsonb,
     occurred_at             timestamptz NOT NULL DEFAULT clock_timestamp(),
     FOREIGN KEY (business_id, channel, channel_account_id, conversation_id)
         REFERENCES crm_runtime.conversation_state
-            (business_id, channel, channel_account_id, conversation_id)
+            (business_id, channel, channel_account_id, conversation_id),
+    FOREIGN KEY (response_batch_id, business_id, channel, channel_account_id, conversation_id)
+        REFERENCES crm_runtime.response_batches
+            (response_batch_id, business_id, channel, channel_account_id, conversation_id)
 );
 
 INSERT INTO crm_control.schema_migrations
@@ -294,10 +311,11 @@ COMMIT;
 -- * accept_inbound_message must create/lock conversation_state before inserting inbound_messages.
 -- * customer_state must exist before inserting customer_state_events; provisioning is handled
 --   by the future atomic commit function, not by n8n multi-node logic.
--- * The deferred inbound identity FK permits unresolved identity only when customer_id is NULL;
---   implementation review must validate nullable composite-FK semantics and may replace this FK
---   with a trigger/function-enforced verified-identity check before approval.
+-- * NULL customer_id is reserved for unresolved/review identity rows. A non-NULL customer_id
+--   requires identity_status='verified' and an exact verified mapping row in customer_channel_identities.
 -- * Checksum procedure: hash the complete file while this checksum field remains 64 zeroes;
 --   then replace the sentinel with that digest. This normalized-file procedure avoids a
 --   self-referential hash. Recompute if any other byte in this file changes.
 -- * No role grants are included. Runtime permissions are to be added only with the function API.
+-- * response_results/outbox/coordinator_events carry scoped composite FKs so an ID from one
+--   tenant or conversation cannot be attached to another tenant/conversation.
