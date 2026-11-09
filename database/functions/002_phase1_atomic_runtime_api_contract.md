@@ -61,6 +61,7 @@ Database/transaction failure: propagate → webhook 5xx.
 
 ### 2.2 Conversation claim, read, heartbeat and completion
 
+- `resolve_inbound_identity(inbound_message_id)` — resolve a review row only when an exact verified channel mapping now exists.
 - `claim_due_conversation_batch(worker_id, lease_seconds, max_messages)`
 - `read_claimed_batch_messages(scope, conversation_id, batch_id, worker_id, lease_generation)`
 - `heartbeat_conversation_lease(scope, conversation_id, batch_id, worker_id, lease_generation, lease_seconds)`
@@ -165,7 +166,7 @@ This contract is not SQL execution evidence. No PostgreSQL function, grant, role
 
 The concrete SQL draft in `database/migrations/002_phase1_atomic_runtime_functions.sql` refines the contract above:
 
-- The implemented API currently has 13 functions: eleven write/coordination boundaries plus two lease-checked reader functions.
+- The implemented API currently has 13 functions: twelve write/coordination boundaries plus two lease-checked reader functions.
 - `commit_response_result` is required before a batch can be completed. A result is immutable per batch; changed replays are recorded in `response_result_conflicts`.
 - `commit_customer_state_delta` and `read_customer_state_for_inbound` require `inbound_message_id + response_batch_id + worker_id + lease_generation`; both validate the active, unexpired lease and the message's batch sequence range.
 - The lock order for state work is now conversation row → batch row → inbound row → customer_state row → state event. This fences stale workers before they can write customer state.
@@ -185,3 +186,10 @@ The concrete SQL is authoritative for the current draft signatures:
 - `create_outbound_intent` takes only `response_result_id` and `send_idempotency_key`. It derives recipient and approved response body from the persisted result's exact batch. Do not use the earlier illustrative wider argument list in §2.4 as an implemented signature.
 - `read_customer_state_for_inbound` takes inbound ID, batch ID, worker ID and lease generation.
 - `commit_customer_state_delta` takes inbound ID, batch ID, worker ID, generation, expected state version, original extraction delta/provenance/warnings and deterministic candidate state document.
+
+
+### Identity review and strict conversation ordering
+
+The SQL function migration includes `resolve_inbound_identity(inbound_message_id)`. It never accepts a caller-supplied Customer_ID: it reads the inbound row's trusted tenant/channel/account/platform-user scope and resolves only an exact `verification_status='verified'` mapping. On success it requeues that same inbound row and increments the conversation's pending counter once. Repeating the resolution is a no-op.
+
+Batch claims are contiguous from `processed_sequence + 1`. A prior `identity_review`/noneligible sequence blocks later messages in the same conversation; the worker may not jump the watermark over it. Once the verified mapping is available, resolve the earlier row and the ordered prefix becomes claimable. An unexplained sequence gap fails closed.
