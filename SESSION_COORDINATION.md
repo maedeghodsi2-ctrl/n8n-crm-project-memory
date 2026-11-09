@@ -512,3 +512,25 @@ Draft bundle:
 The schema draft implements the single-inbox/single-conversation-lease reconciliation and the resolved legacy Sheet contract (Sheets remain read-only; no legacy duplicate-column write-back). It includes channel account and scoped identity registries, inbox/conflict journal, conversation lease/sequence row, response batch/result, customer state snapshot/event journal, outbound outbox and coordinator event log.
 
 No DDL was run and no roles/grants/credentials/functions/data/workflow changes were made. It is not yet parser/server validated. Review nullable identity FK behavior, dependency/order constraints, exact transaction function API, grants, retention and secret reference. Replace the zero checksum sentinel with the exact SHA-256 before application. Next bounded work: static review, then isolated disposable PostgreSQL 17 parser/DDL and rollback rehearsal only after explicit synthetic-target/write authorization. Keep main workflow inactive/unpublished.
+
+## Latest PostgreSQL architecture handoff — 2026-11-09
+
+Canonical report: PHASE1_POSTGRES_SECOND_PASS_REVIEW_2026-11-09.md. Treat it as the current handoff for the PostgreSQL draft; older migration notes above describe the initial draft and are superseded where they conflict.
+
+The second pass found and corrected material issues before any DB execution:
+- Removed a duplicated/corrupted tail in migration 001 and restored its 17-table definition/checksum.
+- Replaced mutable verification-status FK semantics with immutable identity_id history and current-status revalidation.
+- Unified lock order across state commit and batch completion to avoid an inbound/identity lock inversion.
+- Preserved retry batch ID and frozen sequence range; bounded Worker lease reclaims separately from processing retries.
+- Fenced exact/changed replay of customer-state and Guard results by batch/worker generation.
+- Prevented Retry after immutable response result; allowed exact Outbox-intent replay after batch completion while still blocking new intent creation on closed batches.
+- Added unique provider message ownership and read-implies-delivered receipt semantics.
+- Replaced broad function grants with 16 explicit runtime EXECUTE grants.
+
+Checksums after final byte freeze:
+- 001: 650049acae5b11dadaa72acbed77264f858b6e8836997a9ca5625d9208ad38ee
+- 002: c8092a2f6aa3bc102164cc6c10af64b15908eea27c6057480fbc8bf5b798e328
+
+Static-only evidence: 17 tables ↔ 17 rollback drops; 16 functions ↔ 16 rollback signatures ↔ 16 grants; 16 SECURITY DEFINER and fixed search paths; lexical scan clean; no unresolved internal runtime refs. The smoke file is draft-only and unexecuted. PostgreSQL 17 parsing, migration application, rollback rehearsal and concurrency tests remain outstanding because no local PostgreSQL server/parser or isolated-target authorization exists.
+
+No real database, n8n workflow/credential, Sheets, Qdrant or provider state changed. bale_crm 2 stays inactive/unpublished. No frozen acceptance-test IDs or statuses were changed. Do not apply to crm_state; next gate is an explicitly approved disposable PostgreSQL 17 target.
