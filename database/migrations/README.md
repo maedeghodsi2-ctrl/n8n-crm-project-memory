@@ -177,3 +177,6 @@ The receipt table also has a composite foreign key to the canonical conversation
 
 
 A proposed account-level provider transport journal/cursor and gap policy is documented in `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md`. It is a future migration-003 design, not an object present in the current 001/002 SQL package.
+
+
+Future provider event ordering API contract (design only): `database/functions/003_provider_update_ordering_api_contract.md`. Do not treat this as an available runtime function until migration 003 and its tests are implemented and validated.
