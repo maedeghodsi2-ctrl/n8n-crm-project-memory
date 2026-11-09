@@ -600,7 +600,6 @@ BEGIN
     END IF;
 
     PERFORM 1
-        SELECT 1
         FROM crm_runtime.conversation_state AS cs
         JOIN crm_runtime.response_batches AS rb
           ON rb.response_batch_id = cs.active_batch_id
