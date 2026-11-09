@@ -3022,3 +3022,11 @@ Next legitimate gate is approval of an isolated disposable PostgreSQL 17 target 
 - Current n8n draft: `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, 79 nodes, inactive/unpublished. Webhook is still immediate-ack; no PostgreSQL node; account ID `bale-primary` provisional; sender token literal in the URL field; no dedicated runtime credential. No changes made.
 - Next technical work: design account-level update cursor/reorder policy, resolve authenticated provider account mapping and retention, then provision an isolated PostgreSQL 17 target and run parser/apply/rollback/concurrency tests only after explicit synthetic-target/write authorization. Do not use the existing `crm_state` database.
 - No DDL or data write, workflow/credential change, webhook registration, provider send/receive, or frozen acceptance register change occurred.
+
+
+## Latest correction — enforce receipt conversation scope in foreign keys (2026-11-09)
+
+- `outbound_outbox` now exposes a five-column composite key including `conversation_id`.
+- `outbound_delivery_receipts` references its canonical `conversation_state` row and the exact five-column outbox key. Direct writes cannot associate a receipt with a different conversation.
+- Final normalized checksums: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`.
+- Continue only with design/static verification until an isolated PostgreSQL 17 target and explicit synthetic-write authorization exist. Do not use live `crm_state`.
