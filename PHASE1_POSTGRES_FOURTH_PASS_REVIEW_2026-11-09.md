@@ -68,7 +68,7 @@ A bounded two-session concurrency runbook is ready at `database/tests/003_phase1
 
 ## Readiness boundary
 
-<badge>Design and rehearsal package ready</badge>
+Design and rehearsal package prepared.
 
 The package is prepared for owner-run local execution. It is **not** execution-validated. The remaining PostgreSQL gate is:
 
@@ -82,3 +82,8 @@ The package is prepared for owner-run local execution. It is **not** execution-v
 After that, the separate n8n/provider gate remains: verify Bale bot identity and webhook contract, implement commit-before-ack ingress and ordered worker, then validate HTTP status mapping. No live webhook registration or activation is implied.
 
 `crm_state`, existing Docker PostgreSQL, n8n credentials and workflows remain untouched. `bale_crm 2` remains inactive/unpublished. No acceptance-test ID or status was altered.
+
+
+## Sandbox safety refinement — 2026-11-09
+
+The sandbox bind mounts were narrowed from the repository root to only `database/migrations`, `database/tests`, and the sandbox init SQL. The startup script now refuses to recreate a stopped-but-existing sandbox container, preventing an accidental tmpfs reset. Rollback now supports partial application: it inspects the migration ledger and applies only the reverse scripts for committed migration rows, then verifies all Phase 1 schemas are gone. The concurrency runbook connects via `docker compose exec` so no Windows psql installation is required. These refinements are source-only and have not been executed.
