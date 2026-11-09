@@ -130,6 +130,32 @@ BEGIN
         RAISE EXCEPTION 'New synthetic customer state must begin at version 0: %', v_state;
     END IF;
 
+    -- Identity revocation remains possible after an inbound row references the stable identity_id.
+    UPDATE crm_identity.customer_channel_identities
+    SET verification_status = 'review_required'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND platform_user_id = 'platform-user-001';
+
+    v_outcome := crm_runtime.commit_customer_state_delta(
+        v_inbound_id, v_batch_id, v_worker, v_generation, 0,
+        '{"customer_name":"Synthetic Tester"}'::jsonb,
+        '{"customer_name":{"source":"latest_user_message","confidence":"explicit"}}'::jsonb,
+        '[]'::jsonb,
+        '{"customer_name":"Synthetic Tester"}'::jsonb
+    );
+    IF v_outcome->>'outcome' <> 'identity_or_message_not_eligible' THEN
+        RAISE EXCEPTION 'Revoked identity must fail closed during CRM commit, got %', v_outcome;
+    END IF;
+
+    UPDATE crm_identity.customer_channel_identities
+    SET verification_status = 'verified'
+    WHERE business_id = 'SYNTHETIC_PHASE1'
+      AND channel = 'test_channel'
+      AND channel_account_id = 'test_account_001'
+      AND platform_user_id = 'platform-user-001';
+
     v_outcome := crm_runtime.commit_customer_state_delta(
         v_inbound_id, v_batch_id, v_worker, v_generation, 0,
         '{"customer_name":"Synthetic Tester"}'::jsonb,
