@@ -22,7 +22,7 @@ Migration 003 adds five provider transport tables: update cursors, frozen provid
 
 Normalized migration SHA-256 (replace the migration ledger digest with 64 zeroes before hashing the full UTF-8 file):
 
-`e7879be11192fd1e21c5d112b3d8d0c67027c78e43fe7be8eb1098a939b9440e`
+`956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`
 
 The SHA-256 routine was tested against the standard `SHA256("test")` vector `9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08`; the stored migration hash was re-fetched and matched after normalization.
 
@@ -66,3 +66,12 @@ Hard gates remaining:
 7. Only after these gates: owner-only webhook/send tests and existing registered acceptance tests, without adding test IDs or rerunning green suites.
 
 No test register IDs or statuses were changed. Existing `crm_state` remains untouched.
+
+
+## Final reclaim-state correction — 2026-11-09
+
+A further edge-case review found that `accept_original_conflict` intentionally resets a nonterminal journal item from `review_required` to `received`, but the existing-batch reclaim path did not restore that item to `claimed`. Migration 003 now reclaims every nonterminal journal row (`received` or prior `claimed`) inside the exact frozen batch before returning the new worker lease. Terminal `dispatched`/`ignored` rows remain terminal and are not reprocessed. This preserves the same batch ID/range and makes the next finalize valid only for the new fencing generation.
+
+The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
+
+Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b2c0d9ddc79d4bd8651dd7e6f7`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 43 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
