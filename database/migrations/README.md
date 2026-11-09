@@ -132,3 +132,17 @@ Further second-pass protections:
 3. Provider-specific Bale authentication, bot/account mapping, event ordering, chat destination, idempotency, send acceptance and delivery/read receipt semantics verified from sanitized real provider contract/examples.
 4. Automated retention/deletion for inbound canonical payload, response payload, outbound payload, receipt payload and conflict evidence. `retention_until` alone does not enforce deletion.
 5. Trusted ingress adapter must resolve Business_ID/channel-account from authenticated server-side routing/credential context. Never accept tenant or recipient IDs directly from untrusted webhook body fields.
+
+## Final consistency addendum — 2026-11-09
+
+The schema and runtime API also enforce these state invariants:
+
+- Conversation leases require a heartbeat; active response batches require a worker ID, lease generation and claim timestamp.
+- Outbound attempting/accepted/rejected/unknown states require an attempt timestamp. Accepted requires provider message ID and acceptance timestamp. Delivered/read timestamps require acceptance, and read implies delivered.
+- A read receipt is delivery evidence even when the receipt arrives before provider acceptance; it remains pending_link until acceptance, then both timestamps are recorded.
+- Provider message ID is unique per business/channel/channel-account. Reuse by another outbound intent returns review_required.
+- A matching existing outbox intent can be replayed as duplicate_noop after batch completion. Only a new intent is prohibited on a closed batch.
+- Retry is rejected after an immutable response result exists; recovery must reuse that result/outbox.
+- A candidate customer-state document identical to the current projection is journaled as no_change and does not increment State_Version.
+
+The synthetic smoke script has assertions for these cases; it has not been executed.
