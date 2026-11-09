@@ -296,6 +296,7 @@ BEGIN
 
     -- Provider acceptance applies the early receipt but must not invent delivery.
     v_outcome := crm_runtime.record_provider_outcome(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         v_outbound_intent_id, 'accepted', 'provider-msg-out-001',
         pg_catalog.clock_timestamp(), NULL
     );
