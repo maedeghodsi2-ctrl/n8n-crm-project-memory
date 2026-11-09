@@ -2041,7 +2041,10 @@ BEGIN
            AND v_outbox.provider_message_id = p_provider_message_id
            AND v_outbox.provider_accepted_at = p_provider_accepted_at THEN
             RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'send_status', v_outbox.send_status);
-        ELSIF p_outcome <> 'accepted' AND v_outbox.last_error_code IS NOT DISTINCT FROM p_error_code THEN
+        ELSIF p_outcome <> 'accepted'
+           AND v_outbox.last_error_code IS NOT DISTINCT FROM p_error_code
+           AND v_outbox.provider_message_id IS NOT DISTINCT FROM
+               coalesce(p_provider_message_id, v_outbox.provider_message_id) THEN
             RETURN pg_catalog.jsonb_build_object('outcome', 'duplicate_noop', 'send_status', v_outbox.send_status);
         END IF;
         RETURN pg_catalog.jsonb_build_object('outcome', 'review_required', 'reason', 'provider_outcome_conflict');
