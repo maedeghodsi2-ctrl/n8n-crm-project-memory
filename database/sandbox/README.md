@@ -10,7 +10,7 @@ This package prepares a separate PostgreSQL cluster for Phase 1 migration rehear
 - Host port: `127.0.0.1:55432` only.
 - Database data directory: container-local tmpfs; no named or bind-mounted database volume.
 - Compose creates a separate network. The existing CRM database is not a service in this project.
-- SQL source is bind-mounted read-only at `/workspace`.
+- Only the required `database/migrations` and `database/tests` folders are bind-mounted read-only inside `/workspace`; the rest of the repository is not exposed to the database container.
 - The postgres password is entered at startup and is not stored in this repository or an `.env` file.
 - Bootstrap roles are NOLOGIN and exist only inside this temporary PostgreSQL cluster.
 
