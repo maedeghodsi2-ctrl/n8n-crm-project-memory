@@ -100,24 +100,33 @@ The sender adapter translates the command to provider-specific API calls and rep
 
 Never label a response as accepted merely because an HTTP node ran. Never infer delivery/read from provider acceptance.
 
-## 6. First test channel: legacy Bale bot
+## 6. First test channel: existing Bale bot and main Phase 1 workflow
 
-The old inactive `bale_crm` workflow is a legacy schema clue:
-- GET `getUpdates` → Set `message.chat.id` as `User_ID`, `message.text` as `User_Message`, `message.from.username` as `User_Profile` → append to `Bale_CRM_Test/Sheet1`.
-- Its separate unauthenticated Webhook node is disconnected; workflow history has zero executions.
-- No update ID, message ID, bot/account ID, canonical tenant mapping or Customer_ID mapping was carried through.
-- The old bot token appears literally in the old HTTP Request URL. Do not copy it into a new workflow or reactivate the old workflow. Rotate/regenerate the token before any reuse and store the new secret in n8n-managed credentials/secrets, not in node URL text or GitHub.
+The owner explicitly confirmed that the existing Bale bot/token should be reused. Do not regenerate it solely for this work. The prior inactive legacy `bale_crm` workflow (ID `AmF6qbmcUcx46BqE`) remains unchanged and read-only; the current main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) is the authorized integration target.
 
-Bale test should be a separate inactive candidate:
-1. Verify the regenerated bot token with a read-only bot identity call.
-2. Receive exactly one explicit test message using the provider method selected for the candidate.
-3. Capture a redacted provider payload and confirm update/message/chat/sender identifiers.
-4. Normalize to `crm-ingress/1.0`; verify exact stable event/idempotency fields and trusted Business_ID binding.
-5. Verify replay is a no-op using only the isolated synthetic target after store and authorization gates are ready.
-6. Test outbound send separately using an approved test chat, then record provider acceptance separately from delivery/read.
-7. Keep the candidate inactive outside its bounded manual/isolated test; do not activate main `bale_crm 2`.
+### Draft wiring now present
+- Main workflow current draft: 79 nodes, versionId `29891f5a-6702-43e5-a485-e6567da7a465`; it remains inactive/unpublished.
+- Ingress: Bale POST webhook → private-text normalization → SHA-256 digest → remove raw serialized payload → existing `Identify Business`/Phase 1 core.
+- Egress: existing `Response Guard` → Bale-origin/eligibility gate → Bale `sendMessage` → acceptance-status classification.
+- Only private text is admitted. Group, bot-originated and non-text updates are ignored.
+- The sender endpoint reuses the existing bot token, but the token remains a literal part of the saved HTTP Request URL parameter. Do not include the token in GitHub, reports, or chat; move it to an approved secret-backed design before wider rollout.
+- The inbound route currently acknowledges immediately. Provider webhook registration has not been performed; no real inbound message or outbound send has been tested.
 
-The legacy `getUpdates` pattern is only the starting hypothesis. The provider's currently supported webhook and polling behavior must be verified before selecting the production receiver. Telegram's Bot API explicitly makes `getUpdates` and webhooks mutually exclusive; do not run both against one bot at the same time. Do not assume Bale supports every Telegram feature identically without a provider-specific check.
+### Identity and reliability limitations
+- `business_id` is currently the main deployment constant `A001`; that value is server-side, not taken from the customer payload.
+- `channel_account_id=bale-primary` is a provisional adapter label, not yet verified against the actual Bale bot identity response.
+- `platform_user_id` and `conversation_id` are preserved separately. The legacy `User_ID` compatibility field currently receives the private chat ID. Resolve canonical Customer_ID from the approved server-side identity map before broader/multi-tenant use.
+- A durable PostgreSQL inbox/outbox is not yet implemented. The detailed proposal is in `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md`.
+- The generated production URL host is currently a Tailscale-style `*.ts.net` name. Do not assume Bale's public infrastructure can reach it until a public HTTPS route is proven.
+
+### Ordered next steps
+1. Provide/verify an external public HTTPS route to n8n (for example an already-configured reverse proxy/tunnel). Do not edit Docker Compose or add a new ingress service before inspecting the owner's current setup.
+2. Approve canonical identity mapping and unresolved Customer_State field/consent/event semantics.
+3. Approve the database schema and least-privilege runtime role; then apply DDL and run only registered dependent synthetic persistence tests against an isolated target.
+4. Implement commit-before-ack inbox acceptance, replay/recovery worker, and transactional outbound outbox.
+5. Confirm Bale's provider-specific webhook verification/registration behavior and bot account ID with read-only checks.
+6. Run one owner-controlled inbound test and a separate explicitly authorized test-chat outbound test. Do not activate main until all gates pass.
+7. Add attachments, then later Telegram, SMS and Instagram adapters on the same shared contract.
 
 ## 7. Future channel feasibility and dependencies
 
