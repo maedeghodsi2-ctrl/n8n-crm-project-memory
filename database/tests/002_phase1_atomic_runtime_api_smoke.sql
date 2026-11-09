@@ -213,9 +213,25 @@ BEGIN
     v_outcome := crm_runtime.claim_outbound_intent(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
     );
+    IF v_outcome->>'outcome' <> 'no_pending_intent' THEN
+        RAISE EXCEPTION 'Pending outbox must not be claimable before its response batch completes, got %', v_outcome;
+    END IF;
+
+    -- A Guard-approved result cannot complete until its pending outbox intent exists.
+    v_outcome := crm_runtime.complete_conversation_batch(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
+        'conversation-001', v_batch_id, v_worker, v_generation
+    );
+    IF v_outcome->>'outcome' <> 'completed' THEN
+        RAISE EXCEPTION 'Expected batch completion after Guard result and outbox intent persistence, got %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.claim_outbound_intent(
+        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
+    );
     IF v_outcome->>'outcome' <> 'attempting'
        OR (v_outcome->>'outbound_intent_id')::uuid <> v_outbound_intent_id THEN
-        RAISE EXCEPTION 'Queue claim must persist attempting for the created intent before HTTP: %', v_outcome;
+        RAISE EXCEPTION 'Queue claim must persist attempting only after batch completion: %', v_outcome;
     END IF;
 
     -- Simulate a worker/process crash after claim but before a definitive provider result.
@@ -292,15 +308,6 @@ BEGIN
        OR v_outbox.read_at IS NULL
        OR v_outbox.delivered_at IS NULL THEN
         RAISE EXCEPTION 'Acceptance, read and delivery evidence must remain distinct: %', row_to_json(v_outbox);
-    END IF;
-
-    -- A batch cannot advance its watermark until the immutable response result exists.
-    v_outcome := crm_runtime.complete_conversation_batch(
-        'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
-        'conversation-001', v_batch_id, v_worker, v_generation
-    );
-    IF v_outcome->>'outcome' <> 'completed' THEN
-        RAISE EXCEPTION 'Expected completed batch after result/outbox persistence, got %', v_outcome;
     END IF;
 
     -- A lost DB response after a successful commit must be safely replayable even after lease completion.
