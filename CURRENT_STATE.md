@@ -5633,3 +5633,16 @@ T-224 generalized Planner request ownership and role classification across a new
 - **Live activation remains blocked:** the webhook has not been registered with Bale; verify a publicly reachable HTTPS production webhook URL first. The webhook currently acknowledges immediately, while durable PostgreSQL inbox/idempotency processing is not yet implemented. Implement durable inbox + duplicate/conflict handling and verify external reachability before turning the bot live.
 - Legacy `bale_crm` (ID `AmF6qbmcUcx46BqE`) remains read-only/inactive. Active `aliagha` (ID `M9OTPQfN80rooJ3j`) was not changed; its Bale token was verified different from the legacy bot token.
 - n8n layout warning `TOP_LEVEL_ITEMS_OVER_CEILING` is a canvas grouping recommendation, not a workflow validation error. Do not treat it as a runtime pass/failure.
+
+
+## Bale durable inbox/outbox readiness checkpoint — 2026-11-09
+
+- Main `bale_crm 2` / `5JoiNHqrA5YFLnYS`: current draft version `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, inactive/unpublished (`active=false`, `activeVersionId=null`).
+- Draft Bale ingress and egress are structurally connected. Existing owner-approved bot/token is reused in `Bale Send Message`; it is not copied into this repo or this checkpoint. Important: the token remains literal in the saved HTTP Request URL parameter and must be moved to an approved secret-backed design before broader release.
+- Current adapter is private text only. `channel_account_id=bale-primary` remains a provisional label until a read-only Bale bot identity check is completed. Customer identity mapping to canonical Customer_ID is not approved/implemented.
+- Webhook production hostname currently appears as `desktop-60tp8ff.tail10f800.ts.net`; no public reachability proof from Bale exists. The webhook is not registered at Bale.
+- Webhook response mode is still immediate acknowledgement (`onReceived`); therefore it must not be used live before a commit-before-ack durable inbox is in place.
+- Added design-only document `PHASE1_BALE_DURABLE_INBOX_OUTBOX_DESIGN_2026-11-09.md`. It proposes scoped inbox idempotency/payload conflicts, conversation leases, state snapshot+append-only journal, outbox send state machine, retry/recovery, and a least-privilege runtime role. **No PostgreSQL DDL, schema, roles, tables, rows, or transaction tests were applied.**
+- Read-only checks relied on the earlier PostgreSQL smoke evidence (executions 4664/4665); the smoke workflow lookup was not accessible through the current MCP detail call, so no new DB connectivity claim is made.
+- No provider webhook registration, inbound live message, outbound send, Google Sheets write, PostgreSQL write/DDL, or Qdrant mutation occurred in this checkpoint.
+- Fixed Phase 1 test register remains unchanged at 45 scenarios; no test IDs/statuses were added or rerun.
