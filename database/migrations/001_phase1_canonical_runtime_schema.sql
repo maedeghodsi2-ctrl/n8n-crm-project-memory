@@ -249,7 +249,7 @@ CREATE TABLE crm_runtime.customer_state_events (
     expected_state_version  bigint,
     committed_state_version bigint,
     merge_status            text NOT NULL DEFAULT 'pending'
-        CHECK (merge_status IN ('pending','committed','conflict','review_required','rejected')),
+        CHECK (merge_status IN ('pending','committed','no_change','conflict','review_required','rejected')),
     extraction_delta        jsonb NOT NULL DEFAULT '{}'::jsonb,
     field_provenance        jsonb NOT NULL DEFAULT '{}'::jsonb,
     warnings                jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -259,8 +259,8 @@ CREATE TABLE crm_runtime.customer_state_events (
         REFERENCES crm_runtime.customer_state (business_id, customer_id),
     FOREIGN KEY (inbound_message_id, business_id, customer_id)
         REFERENCES crm_runtime.inbound_messages (inbound_message_id, business_id, customer_id),
-    CHECK (committed_state_version IS NULL OR committed_state_version > 0),
-    CHECK (merge_status <> 'committed' OR
+    CHECK (committed_state_version IS NULL OR committed_state_version >= 0),
+    CHECK (merge_status NOT IN ('committed','no_change') OR
            (committed_state_version IS NOT NULL AND committed_at IS NOT NULL))
 );
 
