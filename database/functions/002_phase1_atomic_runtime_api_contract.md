@@ -256,3 +256,10 @@ These functions require a bounded periodic sweeper in n8n. Provider-specific rec
 No old inbound message is silently reassigned when a new Customer_ID mapping appears. A revoked historical inbound fails the current-identity checks and cannot enter state processing or sending. The current package does **not** yet provide an operator-authorized rebind/requeue function for that case. Do not solve it with direct table writes; identity reassignment of a queued historical event is a separate controlled review operation and a remaining release blocker.
 
 New and retry batch claims lock the channel-account policy row and the currently verified identity rows before changing message/batch state. A revoked mapping therefore blocks claim/reclaim; a concurrent revocation waits for the short claim transaction to finish. Outbound claim likewise locks and rechecks current mappings before switching an outbox row to `attempting`.
+
+
+## Queue fairness and bounded recovery
+
+- `max_processing_attempts` limits deliberate batch retries. `max_lease_reclaims` independently limits Worker-crash recoveries; lease reclaim does not increment the message processing-attempt count. Once exhausted, the full frozen range is dead-lettered, unsent child intents are cancelled, the lease generation advances, and later sequence numbers remain blocked.
+- A pending outbound intent whose parent completed batch has a revoked/currently unverified participant is skipped by the queue candidate selector. It remains pending and is not marked attempting; unrelated eligible conversations can continue.
+- Runtime grants enumerate each of the 16 function signatures explicitly. New future functions receive no runtime EXECUTE grant by default.
