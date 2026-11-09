@@ -15,9 +15,14 @@ DROP TABLE IF EXISTS crm_runtime.outbound_outbox;
 DROP TABLE IF EXISTS crm_runtime.customer_state_events;
 DROP TABLE IF EXISTS crm_runtime.customer_state;
 DROP TABLE IF EXISTS crm_runtime.response_results;
-DROP TABLE IF EXISTS crm_runtime.response_batches;
 DROP TABLE IF EXISTS crm_runtime.inbound_conflicts;
 DROP TABLE IF EXISTS crm_runtime.inbound_messages;
+
+-- Remove the reverse edge of the intentional conversation/batch FK cycle first.
+ALTER TABLE IF EXISTS crm_runtime.conversation_state
+    DROP CONSTRAINT IF EXISTS conversation_state_active_batch_fk;
+
+DROP TABLE IF EXISTS crm_runtime.response_batches;
 DROP TABLE IF EXISTS crm_runtime.conversation_state;
 DROP TABLE IF EXISTS crm_identity.customer_channel_identities;
 DROP TABLE IF EXISTS crm_control.channel_accounts;
