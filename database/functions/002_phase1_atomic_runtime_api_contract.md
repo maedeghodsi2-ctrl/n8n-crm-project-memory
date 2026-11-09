@@ -316,3 +316,6 @@ Official reference: https://docs.bale.ai/ (Bot API overview, Update, Message, se
 
 
 Provider-global update ordering is not implemented by the current 001/002 API. Bale's account-level `update_id` requires a distinct durable provider transport journal/cursor as proposed in `PHASE1_BALE_UPDATE_ORDERING_POLICY_2026-11-09.md`; the per-conversation `received_sequence` remains local commit-arrival order. Do not claim cross-chat provider ordering until migration 003 and its gap/reorder tests pass.
+
+
+The account-level provider cursor/journal/batch API is not in this 002 contract. Its proposed future interface is documented separately at `database/functions/003_provider_update_ordering_api_contract.md`; migration 003 is not executable or present yet.
