@@ -239,3 +239,10 @@ Final normalized migration 003 SHA-256: `956bf43d9bc9cfef1e6d4ad11c675f3289fc13b
 A static review found that `resolve_provider_update_hold` did not explicitly reject a NULL `p_action`. Because SQL three-valued logic can make `NULL NOT IN (...)` evaluate to NULL, the validation IF could be bypassed and the call could fall through to the gap-advance branch. Migration 003 now explicitly checks `p_action IS NULL`, and the rollback-only smoke fixture includes a negative assertion that the NULL action is rejected without moving the cursor or recording a gap advance. This is a source-level correction only; the fixture remains unexecuted.
 
 Updated normalized SHA-256 for migration 003: `7652f1f387d4bbe76557a2c89d6f898391aba5eed0cc0734cd27b1be50cf007c`.
+
+
+### Provider API null-argument validation — 2026-11-09
+
+The next static pass found SQL three-valued-logic gaps in the provider worker API: NULL p_outcome in finalize_provider_update, and NULL duration/range parameters in claim_provider_update_batch and heartbeat_provider_update_batch. These are now rejected explicitly with SQLSTATE 22023 before any row mutation. The provider-ordering rollback-only smoke fixture asserts all four rejection paths and verifies that neither the cursor, active lease, journal row nor provider batch is changed. The earlier explicit NULL-action rejection in resolve_provider_update_hold remains covered.
+
+Updated normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
