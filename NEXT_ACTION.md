@@ -3101,3 +3101,10 @@ Fresh live read-only check of `bale_crm 2` confirms 79 nodes, inactive/unpublish
 8. Add retention/purge and dead-letter release/operator runbook; then run the already-registered dependent acceptance scenarios. Do not add test IDs or rerun green suites.
 
 No part of this checkpoint authorizes live DB DDL, workflow mutation, provider registration, or real outbound messages. Current `bale_crm 2` and live `crm_state` remain untouched.
+
+
+## 2026-11-09 — Migration 003 null-action validation correction
+
+A second-pass static review found a three-valued-logic validation gap in `crm_runtime.resolve_provider_update_hold`: a NULL `p_action` could bypass `p_action NOT IN (...)` and fall through to the `advance_gap` branch. The function now explicitly rejects `p_action IS NULL`. The rollback-only provider-ordering smoke fixture now asserts that a NULL action is rejected and leaves the cursor in `gap_hold` at the prior contiguous watermark, with no `gap_advanced` operation. Migration 003 normalized checksum is now `7652f1f387d4bbe76557a2c89d6f898391aba5eed0cc0734cd27b1be50cf007c`.
+
+Scope: GitHub SQL/test/documentation only. No PostgreSQL parser/runtime test, database object, role, row, n8n node, credential, webhook or live traffic was touched. Next gate remains an explicitly approved disposable PostgreSQL 17 rehearsal; do not apply to `crm_state`.
