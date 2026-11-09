@@ -30,11 +30,12 @@ BEGIN
     -- Synthetic-only tenant/channel/account and verified platform identity.
     INSERT INTO crm_control.channel_accounts (
         business_id, channel, channel_account_id, provider_account_id,
-        credential_reference, enabled, verification_status, verified_at
+        credential_reference, enabled, verification_status, verified_at,
+        debounce_quiet_ms, debounce_max_wait_ms
     ) VALUES (
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         'provider-test-account', 'synthetic:no-secret', true, 'verified',
-        pg_catalog.clock_timestamp()
+        pg_catalog.clock_timestamp(), 0, 0
     );
 
     INSERT INTO crm_identity.customer_channel_identities (
