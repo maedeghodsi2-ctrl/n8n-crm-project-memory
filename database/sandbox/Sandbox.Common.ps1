@@ -52,12 +52,12 @@ function Get-Phase1NormalizedMigrationChecksum {
     $content = $content.Replace("`r`n", "`n").Replace("`r", "`n")
     $escapedId = [regex]::Escape($MigrationId)
     $pattern = "(?s)INSERT\s+INTO\s+crm_control\.schema_migrations\s*\(migration_id,\s*description,\s*checksum_sha256\)\s*VALUES\s*\(\s*'$escapedId'\s*,\s*'[^']*'\s*,\s*'(?<digest>[0-9a-f]{64})'\s*\)"
-    $matches = [regex]::Matches($content, $pattern)
-    if ($matches.Count -ne 1) {
-        throw "Expected exactly one schema_migrations checksum record for $MigrationId; found $($matches.Count)."
+    $regexMatches = [regex]::Matches($content, $pattern)
+    if ($regexMatches.Count -ne 1) {
+        throw "Expected exactly one schema_migrations checksum record for $MigrationId; found $($regexMatches.Count)."
     }
 
-    $digestGroup = $matches[0].Groups['digest']
+    $digestGroup = $regexMatches[0].Groups['digest']
     $embedded = $digestGroup.Value
     $normalized = $content.Substring(0, $digestGroup.Index) + ('0' * 64) + $content.Substring($digestGroup.Index + $digestGroup.Length)
     $encoding = [System.Text.UTF8Encoding]::new($false)
