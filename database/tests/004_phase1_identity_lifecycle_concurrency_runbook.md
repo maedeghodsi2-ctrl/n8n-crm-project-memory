@@ -152,3 +152,18 @@ Inspect only the isolated synthetic tenant as `crm_owner` or `postgres`:
 ## Cleanup and reporting
 
 Do not delete individual journal/audit rows manually to make a test pass. Retain synthetic evidence until the read-only assertions are captured, then use the approved sandbox rollback/recreate procedure. Report the exact migration checksum, session outputs, wait/outcome, and read-only assertions. The runbook remains NOT EXECUTED until those results are captured.
+
+
+## Scenario D — outbound claim vs revoke/rebind
+
+Use a verified identity with a completed Guard-approved batch and a linked `pending` outbox intent.
+
+**D1 — claim wins:** Terminal A begins a transaction as `crm_runtime`, calls `claim_outbound_intent('SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race','race-sender-a')`, sleeps for eight seconds, then commits. During the sleep, Terminal B calls `revoke_customer_identity` or `rebind_customer_identity` for the same participant as `crm_migrator`.
+
+Expected: the claim holds identity SHARE before updating outbox. The operator waits, then sees `attempting` and returns `pending_work` with `ambiguous_outbound_intents=1`; the identity mapping is unchanged.
+
+**D2 — operator wins:** Reset the synthetic fixture to a fresh participant and one pending outbox intent. Terminal A begins an operator rebind, sleeps eight seconds before commit; Terminal B concurrently calls `claim_outbound_intent`.
+
+Expected: rebind cancels the pending intent and commits the new mapping. The waiting claim cannot verify the historical identity and must not return an `attempting` intent. Read-only assertions confirm outbox `cancelled` and no send attempt.
+
+This scenario is NOT EXECUTED. The rollback-only smoke fixture separately covers attempting/unknown holds and pending cancellation.
