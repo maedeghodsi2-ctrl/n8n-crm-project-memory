@@ -22,6 +22,7 @@ Detailed contracts:
 - `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`
 - `database/functions/003_provider_update_ordering_api_contract.md`
 - `PHASE1_IDENTITY_LIFECYCLE_AND_RETENTION_DESIGN_2026-11-09.md`
+- `database/functions/004_identity_lifecycle_api_contract.md`
 - `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md`
 
 ## Canonical data model
@@ -101,6 +102,8 @@ Migration 004 extends the one canonical identity map:
 - A bounded read-only API lists unresolved identity-review inbound IDs.
 - Inbound acceptance is replaced with the same signature and result contract but takes the conversation row lock before the verified identity lookup.
 - Revoke/rebind block while pending or pre-verification identity-review messages remain for that provider participant; they also wait for any active response batch whose frozen sequence range includes that identity, even if its message rows are already marked completed.
+
+Rejecting an identity candidate does not dispose its earlier identity-review inbound messages; those remain sequence-blocking until a separately approved disposition policy is implemented. See `database/functions/004_identity_lifecycle_api_contract.md` for exact API inputs/outcomes and this boundary.
 
 Migration 004 does not set retention durations or implement purge. Retention is a separate release gate; no duration is invented. Migration 004 remains a draft until static review and PostgreSQL 17 execution pass.
 
