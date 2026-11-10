@@ -8,7 +8,7 @@
 
 Migration 005 is separate from identity lifecycle Migration 004.
 
-- Migration 004 is identity-only. It is reviewed as source, but PostgreSQL 17 apply/smoke/concurrency/rollback is still NOT RUN.
+- Migration 004 is identity-only. Its source review is complete and aggregate CI run 42887460253 passed PostgreSQL 17.11 apply/smoke/rollback plus M004 identity and M003 provider-ordering concurrency. The owner's local Docker rehearsal and any application to the owner's crm_state database remain NOT RUN.
 - Migration 005 will add the policy registry, per-record expiry metadata, legal holds, conflict disposition and bounded content redaction.
 - No retention duration is selected here. Every production retention class requires an owner-approved policy row and approval reference before content is accepted under that class.
 - No automatic deletion of customer snapshots, identity bindings, provider identifiers or audit trails is implied by the generic content-redaction worker.
