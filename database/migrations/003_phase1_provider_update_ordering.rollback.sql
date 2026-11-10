@@ -6,6 +6,7 @@
 BEGIN;
 SET LOCAL ROLE crm_owner;
 
+DROP FUNCTION IF EXISTS crm_runtime.release_provider_update_dead_letter(text,text,text,uuid,text,text);
 DROP FUNCTION IF EXISTS crm_runtime.resolve_provider_update_hold(text,text,text,text,numeric,numeric,text,text);
 DROP FUNCTION IF EXISTS crm_runtime.retry_provider_update_batch(text,text,text,uuid,text,bigint,timestamptz,text);
 DROP FUNCTION IF EXISTS crm_runtime.complete_provider_update_batch(text,text,text,uuid,text,bigint);
