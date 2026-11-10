@@ -112,3 +112,10 @@ The only initial operator disposition is migrator-only `resolve_provider_poll_fa
 A final permission-boundary review found that Migration 003 currently grants `crm_migrator` EXECUTE on `resolve_provider_update_hold`, which includes the `advance_gap` action. Migration 006 must revoke that direct grant and expose only two controlled operator paths: (1) a new `resolve_provider_poll_review_event` wrapper for the existing M003 `ignore_review_event` / `accept_original_conflict` actions; and (2) `resolve_provider_ingress_gap`, the only allowed path for `advance_gap`. The combined resolver locks account → poll cursor → M003 processing cursor, verifies both gap states/no active leases/batches/all known rows terminal, invokes the original M003 gap action inside the same transaction, advances the poll safe-ack to the same boundary, writes the poll operation audit, and commits or rolls back both cursors together. No runtime role receives operator or gap-resolution EXECUTE.
 
 These are design amendments only. Migration 006 is not authored, no grants were changed, and no provider API or local database was touched. The explicit M005 retention / M006 polling order and existing-bot cutover baseline remain owner decisions.
+
+
+## Owner retention-policy dependency — 2026-11-10
+
+The companion `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` now enumerates the content and audit classes that Migration 005 must govern, including the proposed M006 `provider_poll_failures` and `provider_poll_operations`. It deliberately supplies no duration values. M005 remains blocked until the owner approves duration, clock-start, post-expiry action, legal hold and external-copy controls for every class.
+
+The separate receive-only workflow topology is documented in `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md`; no n8n workflow has been created.
