@@ -6,6 +6,30 @@
 BEGIN;
 SET LOCAL ROLE crm_owner;
 
+-- Never discard real identity-operation audit history or lifecycle states silently.
+DO $rollback_guard$
+DECLARE
+    v_audit_rows bigint;
+    v_closed_identities bigint;
+BEGIN
+    SELECT count(*) INTO v_audit_rows
+    FROM crm_identity.identity_operations;
+
+    SELECT count(*) INTO v_closed_identities
+    FROM crm_identity.customer_channel_identities
+    WHERE verification_status IN ('revoked','superseded');
+
+    IF v_audit_rows>0 OR v_closed_identities>0 THEN
+        RAISE EXCEPTION USING ERRCODE='55000',
+            MESSAGE='migration 004 rollback blocked: archive identity_operations and explicitly reconcile revoked/superseded identity rows before rollback',
+            DETAIL=pg_catalog.jsonb_build_object(
+                'identity_operation_rows',v_audit_rows,
+                'revoked_or_superseded_rows',v_closed_identities
+            )::text;
+    END IF;
+END;
+$rollback_guard$;
+
 DROP FUNCTION IF EXISTS crm_runtime.list_identity_review_inbounds(uuid,integer);
 DROP FUNCTION IF EXISTS crm_runtime.rebind_customer_identity(uuid,text,text,text,text,text);
 DROP FUNCTION IF EXISTS crm_runtime.revoke_customer_identity(uuid,text,text,text,text);
