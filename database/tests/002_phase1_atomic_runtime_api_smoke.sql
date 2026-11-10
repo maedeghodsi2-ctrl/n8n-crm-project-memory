@@ -28,6 +28,7 @@ DECLARE
     v_conflicts bigint;
     v_receipts bigint;
     v_retry_at timestamptz;
+    v_provider_event_at timestamptz := pg_catalog.clock_timestamp();
 BEGIN
     -- Synthetic-only tenant/channel/account and verified platform identity.
     INSERT INTO crm_control.channel_accounts (
@@ -53,7 +54,7 @@ BEGIN
     v_outcome := crm_runtime.accept_inbound_message(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         'idempotency-001', 'event-001', 'update-001', 'provider-msg-in-001',
-        NULL, pg_catalog.clock_timestamp(), 'conversation-001', 'platform-user-001',
+        NULL, v_provider_event_at, 'conversation-001', 'platform-user-001',
         repeat('a', 64), '{"text":"سلام"}'::jsonb, NULL
     );
     IF v_outcome->>'outcome' <> 'accepted_new' THEN
@@ -68,7 +69,7 @@ BEGIN
     v_outcome := crm_runtime.accept_inbound_message(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         'idempotency-001', 'event-001', 'update-001', 'provider-msg-in-001',
-        NULL, pg_catalog.clock_timestamp(), 'conversation-001', 'platform-user-001',
+        NULL, v_provider_event_at, 'conversation-001', 'platform-user-001',
         repeat('a', 64), '{"text":"سلام"}'::jsonb, NULL
     );
     IF v_outcome->>'outcome' <> 'duplicate_noop' THEN
@@ -79,11 +80,14 @@ BEGIN
     v_outcome := crm_runtime.accept_inbound_message(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001',
         'idempotency-001', 'event-001', 'update-001', 'provider-msg-in-001',
-        NULL, pg_catalog.clock_timestamp(), 'conversation-001', 'platform-user-001',
+        NULL, v_provider_event_at, 'conversation-001', 'platform-user-001',
         repeat('b', 64), '{"text":"متن متفاوت"}'::jsonb, NULL
     );
     IF v_outcome->>'outcome' <> 'review_required' THEN
         RAISE EXCEPTION 'Changed inbound payload expected review_required, got %', v_outcome;
+    END IF;
+    IF v_outcome->>'conflict_type' <> 'payload_hash_mismatch' THEN
+        RAISE EXCEPTION 'A changed payload with identical provider event keys must be classified as payload_hash_mismatch, got %',v_outcome;
     END IF;
 
     SELECT cs.received_sequence, cs.pending_count
