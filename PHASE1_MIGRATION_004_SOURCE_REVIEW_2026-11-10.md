@@ -1,7 +1,7 @@
 # Phase 1 — Migration 004 Independent Source Review
 
 **Date:** 2026-11-10  
-**Status:** Source-level review complete; PostgreSQL execution NOT RUN.  
+**Status:** Source-level review complete; PostgreSQL 17.11 sequential apply/smoke/rollback and M003/M004 concurrency CI PASS; Windows PowerShell 5.1/7 syntax+checksum preflight PASS; owner's local Docker runtime NOT RUN.  
 **Scope:** Migration 004, rollback 004, identity smoke fixture, identity/ingress concurrency runbook, sandbox preflight/apply/smoke/rollback scripts, role grants, and outbound claim/receipt/timeout functions in migration 002.
 
 ## Executive result
@@ -119,3 +119,14 @@ The sandbox README and runbook now split validation into two fresh tmpfs cluster
 ## PostgreSQL 17 CI workflow checkpoint — 2026-11-10
 
 Added `.github/workflows/phase1-postgres-validation.yml` at commit `4a1ddf112bfc9e9c3744ea1505773f82718395c7`. The job creates an ephemeral PostgreSQL 17.11 service, validates all four normalized UTF-8 migration checksums, applies 001–004, runs 002/003/004 rollback-only smoke fixtures, and rolls back 004→001 before asserting all Phase 1 schemas are absent. Relevant push/PR paths and manual `workflow_dispatch` are enabled. CI run `42832849433` on commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9` has now completed successfully. All four checksums matched; migrations 001–004 applied; smoke 002/003/004 completed; reverse rollback 004→001 completed; final schemas-absent assertion passed. The detailed execution record is `PHASE1_POSTGRES_17_CI_VALIDATION_2026-11-10.md`. Concurrency runbooks and local Windows script validation remain open.
+
+
+## Migration 003 provider ordering concurrency CI — 2026-11-10
+
+Run 18 `42846452845`, commit `a4419922c13b4619574f8e6df1835cebcc5b4d1e`, job `129935093746` completed successfully on PostgreSQL 17.11. The concurrency job executed Migration 004 A/B/C/D1/D2 and then the separate Migration 003 harness. Migration 003 scenarios A–E all passed: concurrent duplicate Update ID, single-winner worker claim, changed-payload conflict and stale lease fencing, audited same-batch reclaim with a higher generation, and account-wide numeric order across two chats. The detailed run record is `PHASE1_PROVIDER_ORDERING_CONCURRENCY_CI_VALIDATION_2026-11-10.md`.
+
+## Windows PowerShell preflight CI — 2026-11-10
+
+Run 19 `42853261202`, commit `b4e171adb7f5f47349987e5a7aeddf0051c6e155`, completed with all three jobs successful. The `windows-powershell-preflight` job parsed all seven sandbox PowerShell files under Windows PowerShell 5.1 and executed `Verify-Phase1MigrationFiles.ps1` under both Windows PowerShell 5.1 and PowerShell 7; all four normalized UTF-8 migration checksums matched. Detailed record: `PHASE1_WINDOWS_POWERSHELL_PREFLIGHT_CI_VALIDATION_2026-11-10.md`.
+
+This does not execute Docker Compose or the SQL operator scripts on the owner's Windows host. Local Docker Start/Apply/Smoke/Rollback/Stop remains unverified; actual Bale ingress/account mapping and retention policy also remain open.
