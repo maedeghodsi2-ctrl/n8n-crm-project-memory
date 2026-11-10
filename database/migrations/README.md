@@ -117,7 +117,7 @@ Migration 004 does not set retention durations or implement purge. Retention is 
 
 `database/tests/004_phase1_identity_lifecycle_concurrency_runbook.md` is a two-session runbook for inbound-vs-rebind ordering and concurrent provision idempotency. It is **NOT EXECUTED**.
 
-`database/tests/004_phase1_identity_lifecycle_smoke.sql` is a rollback-only fixture for unknown identity review, provisioning, verification/rejection, idempotency, late resolution, revoke/rebind blocking for queued/unresolved messages, completed messages inside an open batch, attempting/unknown outbound holds and pending-intent cancellation on both revoke and rebind, historical binding preservation, uniqueness and role-grant checks. It is **not executed**.
+`database/tests/004_phase1_identity_lifecycle_smoke.sql` is a rollback-only fixture with 37 source-level `RAISE EXCEPTION` assertions for unknown identity review, provisioning, verification/rejection, idempotency, late resolution, revoke/rebind blocking for queued/unresolved messages, completed messages inside an open batch, attempting/unknown outbound holds and pending-intent cancellation on both revoke and rebind, historical binding preservation, uniqueness and role-grant checks. It is **not executed**.
 
 ## Explicitly excluded
 
