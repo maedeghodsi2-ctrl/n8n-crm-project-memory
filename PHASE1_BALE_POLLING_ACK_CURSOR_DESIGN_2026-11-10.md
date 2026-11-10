@@ -27,7 +27,7 @@ Proposed fields:
 |---|---|
 | `baseline_update_id numeric(20,0)` | Owner-approved last ID already consumed before this polling epoch; `-1` means a genuinely new stream before update ID 0. No implicit first-event baseline. |
 | `last_durably_received_update_id numeric(20,0)` | Highest contiguous Update ID whose canonical journal row or durable conflict evidence is committed. This is the only value used to compute next provider offset. |
-| `poll_status` | `ready`, `gap_hold`, `disabled`; separate from Migration 003 processing cursor status. |
+| `poll_status` | `ready`, `gap_observed`, `disabled`; separate from Migration 003 processing cursor status. `gap_observed` does not block retrying the unchanged next offset. |
 | `lease_owner`, `lease_expires_at`, `lease_heartbeat_at` | One active polling execution per provider account. |
 | `lease_generation bigint` | Monotonic poller fencing generation; stale pollers cannot advance the offset. |
 | `row_version`, timestamps, `last_poll_at`, `last_page_at`, `last_error_code` | Safe operational diagnostics, without raw payload or token. |
@@ -57,7 +57,7 @@ The poller lease is deliberately independent from Migration 003's provider-proce
 
 For each account, run only one poller lease holder.
 
-1. Claim `claim_provider_poll_lease`; if `busy`, exit without a provider request. If `gap_hold` or `disabled`, stop and alert.
+1. Claim `claim_provider_poll_lease`; if `busy`, exit without a provider request. If `disabled`, stop and alert. If `gap_observed`, keep polling the unchanged `next_offset`; never acknowledge beyond the gap.
 2. Call Bale `getUpdates` with `offset = last_durably_received_update_id + 1`, `limit <= 100`, and a bounded long-poll timeout shorter than the DB lease with a safety margin.
 3. Normalize every returned Update; preserve exact `update_id` text, event type, canonical payload/hash and any supported routing metadata. Sort by numeric `update_id` for journal insertion. Do not drop unsupported update types.
 4. Call the **unchanged** `record_provider_update` function once for every item. Each call is its own durable transaction and must return one of:
@@ -69,7 +69,7 @@ For each account, run only one poller lease holder.
 6. Keep the singleton poll lease while continuing the bounded polling loop; heartbeat it before/through long-poll waits. Stop issuing new provider requests if heartbeat/lease verification fails. An already in-flight HTTP response may still be journaled idempotently, but a stale generation cannot advance the poll offset.
 7. The independent Migration 003 worker claims and processes the journal in numeric provider order, then calls `accept_inbound_message`, `finalize_provider_update` and `complete_provider_update_batch`. Poll acknowledgement may progress while CRM processing remains pending or held.
 8. If the poller crashes after some records commit but before offset advancement, the next lease holder requests from the old offset. Already-recorded IDs return `duplicate_noop`; unrecorded IDs are retried; then the current holder calls `advance_provider_poll_cursor`. This also recovers an ambiguous database commit: never infer success from a dropped response.
-9. If a gap is observed, the receive watermark remains before it. A repeated page may journal later IDs, but no later provider offset is requested. Resolve the processing gap through Migration 003's audited `advance_gap` operation, then call the poll-specific gap resolver for the **same from/to range and approval reference**. Never use a negative offset.
+9. If a gap is observed, the receive watermark remains before it. A repeated page may journal later IDs, but the poller continues bounded long-poll/backoff calls with the same `next_offset`; it does not stop merely because `gap_observed` is set. If the missing ID later arrives, `advance_provider_poll_cursor` detects the contiguous prefix and clears `gap_observed`. Migration 003's existing `claim_provider_update_batch` also clears processing `gap_hold` automatically once its expected journal row appears. If the gap persists beyond an owner-approved recovery window, resolve it through Migration 003's audited `advance_gap`, then call the poll-specific gap resolver for the **same from/to range and approval reference**. Never use a negative offset.
 
 ### Why partial-page failure is safe
 
@@ -77,13 +77,19 @@ Example: the provider returns IDs 100, 101, 102. Rows 100 and 101 commit; the ca
 
 ### Why out-of-order/gap is fail-closed
 
-Example: baseline is 100 and the provider returns IDs 101 and 103 with no 102. Both returned rows may be journaled, but the receive cursor stops at 101. Offset 102 cannot confirm 103. The poller holds until ID 102 is delivered or an operator explicitly approves a gap. This protects against silently discarding a missing customer message.
+Example: baseline is 100 and the provider returns IDs 101 and 103 with no 102. Both returned rows may be journaled, but the receive cursor stops at 101. The poller keeps requesting offset 102 using bounded long polling/backoff; it does not confirm 103. If 102 arrives later, the journal becomes contiguous through 103 and the receive cursor advances automatically. If 102 never arrives, the poller remains before the gap until an explicitly approved paired gap resolution. This protects against silently discarding a missing customer message.
 
 ### Conflict behavior
 
 A changed payload under an existing Update ID is stored in `provider_update_conflicts` and moves the Migration 003 processing cursor into `review_hold`. Because the conflicting bytes/metadata are now durably committed when `record_provider_update` returns `review_required`, the separate poll cursor may advance across that ID; processing remains held. This avoids a permanent repeated transport delivery while preserving the original row and conflict evidence. Unknown event shapes are likewise journaled before the receive watermark crosses them; the ordered worker decides `ignored` vs `review_required` under the versioned adapter policy.
 
 
+
+### Gap observation versus poller stop
+
+A journal gap is not itself a reason to disable the poller. The poll cursor uses `gap_observed`, not a lease-blocking `gap_hold`: the worker may keep calling Bale with the same positive `next_offset` and bounded long-poll timeout/backoff. Later IDs can be journaled idempotently while the offset remains before the missing ID. When the missing ID finally arrives, `advance_provider_poll_cursor` sees the contiguous prefix and returns the poll cursor to `ready`. Migration 003's existing claim API also auto-clears processing `gap_hold` when its expected journal row subsequently appears.
+
+Only a gap that persists beyond an owner-defined recovery window should be considered for skipping. A skip requires two matching decisions: Migration 003's audited `advance_gap` and the poll-specific gap-advance operation, with no active poller lease. Do not invent a timeout or automatically discard an update.
 
 ## 4.1 Transaction boundary and recovery invariant (required correction)
 
@@ -149,8 +155,8 @@ Migration 003 is frozen and remains unchanged. The existing design assigns Migra
 - exact replay after crash between partial page commits;
 - page with 100 contiguous updates advances receive watermark only after every item is durable;
 - changed payload same Update ID persists conflict then safely advances receive watermark but keeps processing cursor in review hold;
-- gap in page journals known IDs but does not advance receive watermark beyond gap;
-- owner-approved gap resolution advances receive cursor and processing cursor according to explicit approved range;
+- gap in page journals known IDs but does not advance receive watermark beyond gap; later arrival at the missing ID auto-recovers without an operator skip;
+- owner-approved gap resolution first advances Migration 003 processing through its audited `advance_gap`, then advances the poll receive cursor only for the exact same range and approval reference;
 - two simultaneous poller claims produce one lease owner/generation;
 - expired poller cannot advance offset with stale generation;
 - poller and Migration 003 worker operate concurrently without deadlock or cursor conflation;
