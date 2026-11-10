@@ -35,12 +35,12 @@ BEGIN
     ) VALUES
     (
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
-        'synthetic-user-A', 'synthetic-customer-A',
+        '3001', 'synthetic-customer-A',
         'verified', transaction_timestamp(), 'provider-order-smoke'
     ),
     (
         'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
-        'synthetic-user-B', 'synthetic-customer-B',
+        '3002', 'synthetic-customer-B',
         'verified', transaction_timestamp(), 'provider-order-smoke'
     );
 
