@@ -146,57 +146,138 @@ RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,crm_identity,crm_runtime
 AS $function$
-DECLARE v_identity crm_identity.customer_channel_identities%ROWTYPE; v_pending bigint; v_active bigint;
+DECLARE
+ v_identity crm_identity.customer_channel_identities%ROWTYPE;
+ v_pending bigint;
+ v_active bigint;
 BEGIN
  SELECT ci.* INTO v_identity FROM crm_identity.customer_channel_identities ci WHERE ci.identity_id=p_identity_id;
- IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','identity_not_found'); END IF;
+ IF NOT FOUND THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','identity_not_found');
+ END IF;
 
- -- Lock only work still eligible to use this identity. Include pre-verification
- -- identity_review events with NULL identity_id so they cannot be stranded by revoke/rebind.
+ -- Lock relevant conversations first. Pending inbox messages and frozen active-batch
+ -- ranges are both included; a completed message is still in-use until its batch closes.
  PERFORM cs.business_id
  FROM crm_runtime.conversation_state cs
  WHERE cs.business_id=v_identity.business_id AND cs.channel=v_identity.channel
   AND cs.channel_account_id=v_identity.channel_account_id
-  AND EXISTS (
-   SELECT 1 FROM crm_runtime.inbound_messages im
-   WHERE im.business_id=cs.business_id AND im.channel=cs.channel
-    AND im.channel_account_id=cs.channel_account_id AND im.conversation_id=cs.conversation_id
+  AND (
+   EXISTS (
+    SELECT 1 FROM crm_runtime.inbound_messages im
+    WHERE im.business_id=cs.business_id AND im.channel=cs.channel
+     AND im.channel_account_id=cs.channel_account_id AND im.conversation_id=cs.conversation_id
+     AND (
+      (im.identity_id=p_identity_id AND im.processing_status IN ('accepted','queued','claimed','processing','retry','dead_letter','review_required'))
+      OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
+       AND im.identity_status='identity_review' AND im.processing_status='identity_review')
+     )
+   )
+   OR (
+    cs.active_batch_id IS NOT NULL
     AND (
-     (im.identity_id=p_identity_id AND im.processing_status IN ('accepted','queued','claimed','processing','retry','dead_letter','review_required'))
-     OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
-         AND im.identity_status='identity_review' AND im.processing_status='identity_review')
+     NOT EXISTS (
+      SELECT 1 FROM crm_runtime.response_batches rb
+      WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
+       AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
+       AND rb.conversation_id=cs.conversation_id
+     )
+     OR EXISTS (
+      SELECT 1
+      FROM crm_runtime.response_batches rb
+      JOIN crm_runtime.inbound_messages im
+       ON im.business_id=rb.business_id AND im.channel=rb.channel
+       AND im.channel_account_id=rb.channel_account_id AND im.conversation_id=rb.conversation_id
+       AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+      WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
+       AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
+       AND rb.conversation_id=cs.conversation_id
+       AND (
+        im.identity_id=p_identity_id
+        OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
+         AND im.identity_status='identity_review')
+       )
+     )
     )
+   )
   )
  ORDER BY cs.conversation_id
  FOR UPDATE OF cs;
 
+ -- Conversation -> inbound -> identity is the shared worker/operator lock order.
  PERFORM im.inbound_message_id
  FROM crm_runtime.inbound_messages im
  WHERE im.business_id=v_identity.business_id AND im.channel=v_identity.channel
   AND im.channel_account_id=v_identity.channel_account_id
   AND (
-   (im.identity_id=p_identity_id AND im.processing_status IN ('accepted','queued','claimed','processing','retry','dead_letter','review_required'))
-   OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
-       AND im.identity_status='identity_review' AND im.processing_status='identity_review')
+   (
+    (im.identity_id=p_identity_id AND im.processing_status IN ('accepted','queued','claimed','processing','retry','dead_letter','review_required'))
+    OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
+     AND im.identity_status='identity_review' AND im.processing_status='identity_review')
+   )
+   OR EXISTS (
+    SELECT 1 FROM crm_runtime.conversation_state cs
+    WHERE cs.business_id=im.business_id AND cs.channel=im.channel
+     AND cs.channel_account_id=im.channel_account_id AND cs.conversation_id=im.conversation_id
+     AND cs.active_batch_id IS NOT NULL
+     AND (
+      NOT EXISTS (
+       SELECT 1 FROM crm_runtime.response_batches rb
+       WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
+        AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
+        AND rb.conversation_id=cs.conversation_id
+      )
+      OR EXISTS (
+       SELECT 1 FROM crm_runtime.response_batches rb
+       WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
+        AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
+        AND rb.conversation_id=cs.conversation_id
+        AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+      )
+     )
+     AND (
+      im.identity_id=p_identity_id
+      OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
+       AND im.identity_status='identity_review')
+     )
+   )
   )
  ORDER BY im.inbound_message_id
  FOR UPDATE OF im;
 
- SELECT count(*) INTO v_active FROM crm_runtime.conversation_state cs
+ -- A completed inbound remains a blocker until its active response batch closes.
+ -- A missing/mismatched active-batch row fails closed when it may contain this identity.
+ SELECT count(*) INTO v_active
+ FROM crm_runtime.conversation_state cs
  WHERE cs.business_id=v_identity.business_id AND cs.channel=v_identity.channel
   AND cs.channel_account_id=v_identity.channel_account_id AND cs.active_batch_id IS NOT NULL
-  AND EXISTS (
-   SELECT 1 FROM crm_runtime.inbound_messages im
-   WHERE im.business_id=cs.business_id AND im.channel=cs.channel
-    AND im.channel_account_id=cs.channel_account_id AND im.conversation_id=cs.conversation_id
-    AND (
-     (im.identity_id=p_identity_id AND im.processing_status IN ('accepted','queued','claimed','processing','retry','dead_letter','review_required'))
-     OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
-         AND im.identity_status='identity_review' AND im.processing_status='identity_review')
-    )
+  AND (
+   NOT EXISTS (
+    SELECT 1 FROM crm_runtime.response_batches rb
+    WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
+     AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
+     AND rb.conversation_id=cs.conversation_id
+   )
+   OR EXISTS (
+    SELECT 1
+    FROM crm_runtime.response_batches rb
+    JOIN crm_runtime.inbound_messages im
+     ON im.business_id=rb.business_id AND im.channel=rb.channel
+     AND im.channel_account_id=rb.channel_account_id AND im.conversation_id=rb.conversation_id
+     AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+    WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
+     AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
+     AND rb.conversation_id=cs.conversation_id
+     AND (
+      im.identity_id=p_identity_id
+      OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
+       AND im.identity_status='identity_review')
+     )
+   )
   );
 
- SELECT count(*) INTO v_pending FROM crm_runtime.inbound_messages im
+ SELECT count(*) INTO v_pending
+ FROM crm_runtime.inbound_messages im
  WHERE im.business_id=v_identity.business_id AND im.channel=v_identity.channel
   AND im.channel_account_id=v_identity.channel_account_id
   AND im.platform_user_id=v_identity.platform_user_id
@@ -816,6 +897,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.list_identity_review_inbounds(uuid,integer
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('004_phase1_identity_lifecycle',
  'Audited versioned customer-channel identity lifecycle and one-current-binding invariant',
- '59fb25370b1ae6f315ed0b287bb45f5a691a7966eb6d1bf89d780bc7db2dd51f');
+ '498e82f6ddd923743edf7fcf55b21f401202a803373e5cba0f3b3d175edbe24e');
 
 COMMIT;
