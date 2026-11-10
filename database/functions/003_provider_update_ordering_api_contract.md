@@ -81,7 +81,7 @@ The exact PostgreSQL API is frozen in `database/migrations/003_phase1_provider_u
 
 The migration creates five tables: `provider_update_cursors`, `provider_update_batches`, `provider_update_journal`, `provider_update_conflicts`, and `provider_update_operations`. The cursor/batch relationship is circular by design and both sides are constrained; rollback first drops the active-batch FK, then reverses the dependency order.
 
-The normalized-file SHA-256 for migration 003 is `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
+The normalized-file SHA-256 for migration 003 is `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
 
 ## 4. Transaction and ordering rules
 
@@ -146,7 +146,7 @@ The executable draft in migration 003 has now received a third static review. Th
 
 Current migration 003 normalized-file SHA-256 (the ledger value is excluded by replacing it with 64 zeroes before hashing):
 
-`4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
+`2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
 
 Current static counts: five table definitions/five reverse-order drops; nine functions/nine rollback signatures/nine exact grants (seven `crm_runtime`, two `crm_migrator`); nine SECURITY DEFINER functions with the fixed search path. The updated smoke fixture is rollback-only and has **not** been executed. PostgreSQL 17 parser/application, rollback and concurrency behavior remain unverified.
 
@@ -157,7 +157,7 @@ A further edge-case review found that `accept_original_conflict` intentionally r
 
 The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
 
-Final normalized migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`. Static crosswalk after this correction: five tables/five rollback drops; ten functions/ten rollback signatures/ten explicit grants; ten fixed-search-path SECURITY DEFINER functions; 67 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
+Final normalized migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`. Static crosswalk after this correction: five tables/five rollback drops; ten functions/ten rollback signatures/ten explicit grants; ten fixed-search-path SECURITY DEFINER functions; 67 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
 
 
 ## Null-argument validation addendum — 2026-11-09
@@ -170,14 +170,14 @@ The provider runtime API explicitly rejects NULL enum/required numeric inputs be
 
 The rollback-only smoke file contains negative checks for these cases and verifies no corresponding cursor, lease, journal, or batch mutation. These remain unexecuted until an isolated PostgreSQL 17 target is approved.
 
-Latest normalized migration 003 checksum: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
+Latest normalized migration 003 checksum: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
 
 
 ## Latest validation hardening and disposable test package — 2026-11-09
 
 NULL values are explicitly rejected for the following required inputs: `resolve_provider_update_hold.p_action`, `finalize_provider_update.p_outcome`, `claim_provider_update_batch.p_lease_seconds`, `.p_max_updates`, `.p_gap_wait_seconds`, and `heartbeat_provider_update_batch.p_lease_seconds`. The smoke fixture now includes negative cases and verifies no cursor, lease, journal or batch change. The fixture contains 67 `RAISE EXCEPTION` assertions and remains NOT RUN.
 
-Current normalized migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
+Current normalized migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
 
 The prepared disposable PostgreSQL 17.11 harness is in `database/sandbox/`; the two-session concurrency sequence is in `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md`. These are owner-run local scripts only. No PostgreSQL container, migration, smoke test, concurrency test or rollback has been executed by this session.
 
@@ -197,4 +197,11 @@ The rollback-only smoke fixture covers the one-attempt dead-letter path, proves 
 
 Current migration 003 contains ten functions, ten exact rollback signatures and ten explicit grants: seven runtime functions and three operator/provisioning functions restricted to `crm_migrator`. All ten provider functions are `SECURITY DEFINER` with the fixed safe search path. The five provider tables have five reverse-order rollback drops. The smoke fixture now contains 67 `RAISE EXCEPTION` assertions, including dead-letter release refusal before review adjudication, audited release, counter/lease reset, same-batch reclaim under a newer generation and update 107 completion. The fixture remains NOT RUN.
 
-Latest normalized migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
+Latest normalized migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
+
+
+### Return value clarification
+
+The `release_provider_update_dead_letter` result field `cursor_fence_generation` is the cursor's fencing generation immediately after release. The subsequent `claim_provider_update_batch` creates the new worker lease using a still higher generation. This avoids confusing the operator-release fence with the next worker lease generation.
+
+Latest normalized Migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
