@@ -303,11 +303,11 @@ The owner rejected repeated Gemini clarification requests. The duplicate-column/
 
 Migration 004 is now drafted as an additive identity-lifecycle change. It does not close any registered acceptance scenario and does not alter the fixed 45-scenario register.
 
-- The scoped provider-participant key now has a database partial unique index for one current `verified` binding and a second partial unique index for one open `unverified/review_required` candidate.
+- The scoped provider-participant key retains Migration 001's partial unique index for one current `verified` binding; Migration 004 adds the partial unique index for one open `unverified/review_required` candidate.
 - Operator actions are append-audited with actor role, explicit reason, evidence reference, approval reference and idempotency key. Provision/verify/reject/revoke/rebind are restricted to `crm_migrator`; the runtime only receives bounded read-only review-inbound ID listing and the unchanged inbound API signature.
 - `accept_inbound_message` is replaced in migration 004 to lock the conversation row before resolving/locking the current identity row. The companion rollback restores the exact original migration-002 implementation.
 - Revoke/rebind check linked pending inbound, unresolved NULL-identity review messages, active frozen batches and outbox state. The fixture asserts attempting/unknown statuses block while pending intents are cancelled atomically before revoke. The new rollback-only fixture deliberately leaves one such message unresolved while another is resolved and asserts that revocation remains blocked.
-- Migration 004 normalized checksum: `83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059`.
+- Migration 004 normalized checksum: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`.
 
 - A separate two-session identity/ingress concurrency runbook covers both orderings of accept-vs-rebind and concurrent provision idempotency. It is NOT EXECUTED and does not add or alter a registered scenario.
 - The runbook now also adds outbox-claim-vs-rebind in both orderings; NOT EXECUTED.
