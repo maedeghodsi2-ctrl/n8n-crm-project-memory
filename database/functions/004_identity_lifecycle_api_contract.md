@@ -4,13 +4,13 @@
 **Migration:** `database/migrations/004_phase1_identity_lifecycle.sql`  
 **Rollback:** `database/migrations/004_phase1_identity_lifecycle.rollback.sql`  
 **Smoke fixture:** `database/tests/004_phase1_identity_lifecycle_smoke.sql`  
-**Normalized checksum:** `83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059`
+**Normalized checksum:** `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`
 
 ## Design invariants
 
 1. The identity key is scoped by `business_id + channel + channel_account_id + platform_user_id`. Platform IDs are never globally unique customer IDs.
-2. At most one mapping can be `verified` for a scoped provider participant, enforced by a partial unique index.
-3. At most one `unverified/review_required` candidate can be open for the same participant, also enforced by a partial unique index.
+2. At most one mapping can be `verified` for a scoped provider participant, enforced by the canonical partial unique index already created in Migration 001.
+3. At most one `unverified/review_required` candidate can be open for the same participant, enforced by the new partial unique index in Migration 004.
 4. Unknown participants stay in `identity_review`; no customer is automatically created. Provisioning requires an explicitly supplied canonical `customer_id` and evidence/approval references.
 5. Cross-channel reuse or rebind to another canonical Customer_ID requires an explicit migrator-authorized operation. No legacy Sheet `User_ID` inference is allowed.
 6. Existing inbound rows retain the identity/customer binding captured at acceptance. Rebind creates a new `identity_id`; it never rewrites historical inbound rows.
