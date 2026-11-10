@@ -31,14 +31,32 @@ The apply and rollback scripts require exact typed confirmations. Before applyin
 
 Then run both bounded two-session rehearsals in the disposable database: [provider update ordering](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md) and [identity/ingress/outbox ordering](../tests/004_phase1_identity_lifecycle_concurrency_runbook.md). The latter covers accept-vs-rebind, concurrent provision idempotency, and outbox claim-vs-rebind; neither runbook is executed by the scripts above.
 
-After recording the test output, roll back in reverse order:
+## Two separate disposable runs are required
+
+**Run 1 — prove migration apply and SQL rollback on a clean synthetic database:**
 
 ```powershell
+.\database\sandbox\Verify-Phase1MigrationFiles.ps1
+.\database\sandbox\Start-Phase1Sandbox.ps1
+.\database\sandbox\Apply-Phase1Migrations.ps1
+.\database\sandbox\Run-Phase1SmokeTests.ps1
 .\database\sandbox\Rollback-Phase1.ps1
 .\database\sandbox\Stop-Phase1Sandbox.ps1
 ```
 
-The first script unwinds only the Phase 1 migrations in reverse order and verifies the schemas are gone. Migration 004's rollback separately refuses to discard identity audit history or revoked/superseded mappings; if that guard fires, preserve/archive the audit data and inspect the synthetic state instead of bypassing it. The second removes the disposable container and its tmpfs data. If you skip the SQL rollback, stopping the container still destroys the entire temporary cluster, but the rehearsal record should say rollback was not verified.
+The 002/003/004 smoke fixtures wrap their synthetic DML in transactions and roll it back. Therefore the Migration 004 rollback guard should see an empty identity audit table and no revoked/superseded mappings, allowing the complete 004→001 SQL rollback to be verified.
+
+**Run 2 — prove the two-session concurrency behavior:**
+
+Start a fresh tmpfs cluster and repeat file verification, Start, Apply and rollback-only Smoke. Then run the [provider update ordering](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md) and [identity/ingress/outbox ordering](../tests/004_phase1_identity_lifecycle_concurrency_runbook.md) runbooks in two terminals.
+
+Those concurrency scenarios intentionally commit synthetic audit events and revoked/superseded identity history. Do **not** delete audit rows or bypass Migration 004's rollback guard just to make SQL rollback pass. At the end, use only:
+
+```powershell
+.\database\sandbox\Stop-Phase1Sandbox.ps1
+```
+
+Removing the second container destroys its tmpfs data. Record that SQL rollback was verified in Run 1; Run 2 was disposed by container removal and did not run SQL rollback. This distinction is deliberate and must be preserved in the rehearsal record.
 
 ## Safety boundary
 
