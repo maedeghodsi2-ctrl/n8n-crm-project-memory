@@ -150,28 +150,17 @@ These are not resolved by table naming:
 3. Canonical Customer_ID uniqueness scope and cross-channel account-link policy require an owner-approved source. Unknown/ambiguous mappings must stop before customer state load.
 4. The legacy Sheets tabs do not have Business_ID, Channel, Channel_Account_ID or canonical Customer_ID fields. Do not infer them from User_ID or username.
 
-## 7. Physical Customer_State and event-source decisions still blocked
+## 7. Physical Customer_State and event-source contract — logical decision resolved
 
-The ordered 58-position map in Spec 83 is available, but it is based on the owner-supplied export/header output and a limited sample; it is not live all-row writer-precedence evidence.
+The owner-approved logical contract is in `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`. C01/C02/C04 no longer require another owner/Gemini decision; their registered implementation/acceptance evidence remains separate.
 
-C01 still needs explicit writer/consumer precedence for these nine duplicate pairs:
-- Q/AG: Conversation_Summary
-- R/AH: Memory_Summary
-- S/AI: Customer_Insights
-- Y/AV: Last_Message_At
-- Z/AW: Last_Response_At
-- AA/AY: Processing_Status
-- AB/AZ: Response_Status
-- AC/AX: Memory_Version
-- E/BF: Updated_At
+- **Nine duplicate pairs:** equal/single-populated text/status values may be mapped; conflicts are preserved as raw positional variants and quarantined; valid same-semantic timestamps use the latest value; AC/AX maximum is a legacy counter only and never PostgreSQL State_Version.
+- **AD/BD/BE:** AD stays raw/unmapped; BD is not consent; BE is not Opt_Out. Only typed `Automation_State.opt_out` is a hard suppression; missing/null remains unknown and proactive outreach stays fail-closed. `contact_preference` is separate.
+- **Legacy Sheets:** `Customer_State` and `CRM_Final` remain read-only. No duplicate physical Sheet column is overwritten and no live Sheet write precedence is inferred.
+- **Canonical event store:** PostgreSQL `inbound_messages` is the durable accepted-event inbox; `customer_state_events` is the append-only extraction/state-delta journal; `response_results` stores Guard outcomes; `outbound_outbox` stores send intent/provider outcome. `CRM_Final` is not the canonical event ledger.
+- **Physical evidence limitation:** the supplied 58-position map and limited sample are not a fresh all-row Google Sheets audit. That limitation does not block the PostgreSQL-first logical runtime because the legacy tabs are read-only; any future import must preserve original cells positionally and quarantine conflicts.
 
-AD is physically labelled `Memory_Version`, but the only supplied sample contains a service label. Keep AD as raw/unmapped; do not write it or treat it as memory version until the real semantics are verified.
-
-BD is `Contact_Preference`, sample false; it might be preference or permission/consent, but its meaning is not approved. BE is `Opt_Out`, sample timestamp-like; do not cast it to boolean or use it as sole consent semantics without approval. Existing synthetic Opt_Out tests do not prove the physical Sheet field mapping.
-
-C04 remains open: `CRM_Final` is a 49-column interaction-history plus snapshot hybrid, not a canonical append-only event log. Keep it read-only/legacy for this schema design. Do not repurpose it as the event journal.
-
-**Recommendation, not owner decision:** treat PostgreSQL as the operational durable inbox/state/event/outbox source once approved; treat the old Google Sheets tabs as legacy/reporting projections until a separate reconciliation contract decides whether and how any physical Sheet fields are updated. This avoids encoding unknown duplicate-column precedence into the new source of truth.
+The remaining database/source blockers are not duplicate-column policy questions: actual Bale bot/account identity and trusted route; canonical Customer_ID source for explicit manual mapping; PostgreSQL 17 apply/rollback and persistent acceptance; least-privilege runtime role/credential; retention durations/legal hold/disposition (Migration 005); and explicit synthetic sandbox approval.
 
 ## 8. Role and credential separation
 
