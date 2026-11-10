@@ -306,12 +306,13 @@ Migration 004 is now drafted as an additive identity-lifecycle change. It does n
 - The scoped provider-participant key now has a database partial unique index for one current `verified` binding and a second partial unique index for one open `unverified/review_required` candidate.
 - Operator actions are append-audited with actor role, explicit reason, evidence reference, approval reference and idempotency key. Provision/verify/reject/revoke/rebind are restricted to `crm_migrator`; the runtime only receives bounded read-only review-inbound ID listing and the unchanged inbound API signature.
 - `accept_inbound_message` is replaced in migration 004 to lock the conversation row before resolving/locking the current identity row. The companion rollback restores the exact original migration-002 implementation.
-- Revoke/rebind check both linked pending inbound messages and earlier `identity_review` messages whose `identity_id` is NULL. The new rollback-only fixture deliberately leaves one such message unresolved while another is resolved and asserts that revocation remains blocked.
-- Migration 004 normalized checksum: `946f02e6736daf616677ad5c2ae3f386926a11fdceeb749ada7ba318aa4f627e`.
+- Revoke/rebind check linked pending inbound, unresolved NULL-identity review messages, active frozen batches and outbox state. The fixture asserts attempting/unknown statuses block while pending intents are cancelled atomically before revoke. The new rollback-only fixture deliberately leaves one such message unresolved while another is resolved and asserts that revocation remains blocked.
+- Migration 004 normalized checksum: `83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059`.
 
 - A separate two-session identity/ingress concurrency runbook covers both orderings of accept-vs-rebind and concurrent provision idempotency. It is NOT EXECUTED and does not add or alter a registered scenario.
+- The runbook now also adds outbox-claim-vs-rebind in both orderings; NOT EXECUTED.
 
-- The identity smoke fixture contains 32 source-level `RAISE EXCEPTION` assertions. It additionally covers completed inbound rows inside a still-open response-batch sequence range. It is **NOT EXECUTED** and is not counted as a new test ID. It is an implementation rehearsal fixture mapped to the existing persistence prerequisites.
+- The identity smoke fixture contains 35 source-level `RAISE EXCEPTION` assertions. It additionally covers completed inbound rows inside a still-open response-batch sequence range. It is **NOT EXECUTED** and is not counted as a new test ID. It is an implementation rehearsal fixture mapped to the existing persistence prerequisites.
 - Sandbox tooling now checks all four migrations, applies 001→004, runs the three rollback-only smoke fixtures, and rolls back 004→001. This is package preparation only; no sandbox container or SQL was run in this authoring session.
 
 Remaining owner/release gates are unchanged:
