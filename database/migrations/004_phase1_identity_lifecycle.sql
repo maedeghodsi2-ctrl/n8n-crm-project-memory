@@ -105,6 +105,9 @@ SET search_path=pg_catalog,crm_identity,crm_runtime
 AS $function$
 DECLARE v_request jsonb; v_result jsonb;
 BEGIN
+ PERFORM pg_catalog.pg_advisory_xact_lock(
+  pg_catalog.hashtextextended(p_business_id||chr(31)||p_idempotency_key,42)
+ );
  SELECT io.request_payload,io.result_payload INTO v_request,v_result
  FROM crm_identity.identity_operations io
  WHERE io.business_id=p_business_id AND io.idempotency_key=p_idempotency_key
@@ -517,6 +520,12 @@ BEGIN
    AND im.platform_user_id=v_identity.platform_user_id
    AND im.identity_status='identity_review' AND im.processing_status='identity_review'
    AND cs.active_batch_id IS NULL
+   AND EXISTS (
+    SELECT 1 FROM crm_control.channel_accounts ca
+    WHERE ca.business_id=v_identity.business_id AND ca.channel=v_identity.channel
+     AND ca.channel_account_id=v_identity.channel_account_id
+     AND ca.enabled=true AND ca.verification_status='verified'
+   )
   ORDER BY im.conversation_id,im.received_sequence
   LIMIT p_max_messages
  ) q;
@@ -548,6 +557,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.list_identity_review_inbounds(uuid,integer
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('004_phase1_identity_lifecycle',
  'Audited versioned customer-channel identity lifecycle and one-current-binding invariant',
- '3278b0ce36cbf45674f2c5d3f46790f8c2f8a983628b93e2566e72d95361cf18');
+ 'a3768a71435c8b1cbc05bb90c40efa49dae3a40509ae16794e40b33600791272');
 
 COMMIT;
