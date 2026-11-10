@@ -1,3 +1,18 @@
+> **CURRENT RESUME CHECKPOINT — 2026-11-10 (PostgreSQL 17 + M003/M004 concurrency + Windows PowerShell preflight PASS):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**; no acceptance IDs/statuses changed.
+>
+> **GitHub Actions evidence:**
+> - Sequential PostgreSQL 17.11 migration 001→004, smoke 002/003/004 and SQL rollback 004→001: run `42832849433` PASS.
+> - M004 identity/ingress/outbox concurrency A/B/C/D1/D2: run `42845176747`, job `129930613898` PASS.
+> - M003 provider ordering concurrency A/B/C/D/E: run `42846452845`, job `129935093746` PASS.
+> - Windows PowerShell preflight: run `42853261202`, job `129959370732` PASS. All seven sandbox scripts parsed in Windows PowerShell 5.1; file-only checksum verifier passed under PowerShell 5.1 and PowerShell 7.
+> - Reports: `PHASE1_POSTGRES_17_CI_VALIDATION_2026-11-10.md`, `PHASE1_IDENTITY_CONCURRENCY_CI_VALIDATION_2026-11-10.md`, `PHASE1_PROVIDER_ORDERING_CONCURRENCY_CI_VALIDATION_2026-11-10.md`, `PHASE1_WINDOWS_POWERSHELL_PREFLIGHT_CI_VALIDATION_2026-11-10.md`.
+>
+> **Important distinction:** CI concurrency tests use ephemeral PostgreSQL services and synthetic committed rows that are discarded with the GitHub runner. The Windows job checked script syntax and migration checksums only; it did not run Docker Compose or SQL via the owner's local Docker Desktop. Local Verify/Start/Apply/Smoke/Rollback/Stop remains open.
+>
+> **Still blocked:** actual Bale bot/account ID, trusted Business_ID/channel mapping, provider envelope/ack semantics; local Windows Docker execution; Migration 005 retention/legal-hold/disposition policy. No live database, n8n workflow/credential, Sheet, Qdrant, webhook or real message changed; `crm_state` untouched and `bale_crm 2` remains inactive/unpublished.
+>
+> ---
+>
 > **CURRENT RESUME CHECKPOINT — 2026-11-10 (Migrations 001–004 PostgreSQL + concurrency CI PASS; Windows preflight queued):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered test status or ID changed.
 >
 > **PostgreSQL 17.11 CI results — verified from GitHub Actions job steps/logs:**
