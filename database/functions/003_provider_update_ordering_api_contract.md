@@ -59,6 +59,8 @@ A retry reuses the same batch ID/range. Updates arriving after the range is froz
 6. `heartbeat_provider_update_batch(scope, batch_id, worker_id, lease_generation, lease_seconds)` — extends only the matching live lease.
 7. `complete_provider_update_batch(scope, batch_id, worker_id, lease_generation)` — advances `last_contiguous_update_id` to the frozen last ID only when every update in the range is dispatched/ignored and the range is contiguous.
 8. `retry_provider_update_batch(scope, batch_id, worker_id, lease_generation, retry_at, error_code)` — bounded retry of the same frozen range; it must not include later arrivals.
+9. `resolve_provider_update_hold(scope, action, update_id/gap, reason, approval_reference)` — privileged, audited conflict/gap/ignored-event decision.
+10. `release_provider_update_dead_letter(scope, batch_id, reason, approval_reference)` — privileged, audited requeue of the exact dead-lettered frozen range after all review-required items are resolved.
 
 The exact PostgreSQL API is frozen in `database/migrations/003_phase1_provider_update_ordering.sql`. All functions are `SECURITY DEFINER` with fixed `search_path = pg_catalog, crm_control, crm_runtime`; n8n must not write cursor/journal tables directly.
 
@@ -73,6 +75,7 @@ The exact PostgreSQL API is frozen in `database/migrations/003_phase1_provider_u
 | `complete_provider_update_batch` | `(text,text,text,uuid,text,bigint)` | `crm_runtime` |
 | `retry_provider_update_batch` | `(text,text,text,uuid,text,bigint,timestamptz,text)` | `crm_runtime` |
 | `resolve_provider_update_hold` | `(text,text,text,text,numeric,numeric,text,text)` | `crm_migrator` only |
+| `release_provider_update_dead_letter` | `(text,text,text,uuid,text,text)` | `crm_migrator` only |
 
 `resolve_provider_update_hold` supports an audited `ignore_review_event`, `accept_original_conflict`, or explicit `advance_gap`. It does not auto-skip a missing provider ID. Gap advancement requires an operator reason/reference, no active batch, and no known nonterminal journal rows in the skipped range. `provider_update_operations` preserves the actor, decision, reason, approval reference and range.
 
@@ -177,3 +180,14 @@ NULL values are explicitly rejected for the following required inputs: `resolve_
 Current normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
 
 The prepared disposable PostgreSQL 17.11 harness is in `database/sandbox/`; the two-session concurrency sequence is in `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md`. These are owner-run local scripts only. No PostgreSQL container, migration, smoke test, concurrency test or rollback has been executed by this session.
+
+
+## Audited dead-letter release — 2026-11-09
+
+Migration 003 adds `crm_runtime.release_provider_update_dead_letter(text,text,text,uuid,text,text)`, granted only to `crm_migrator`.
+
+The release operation requires a verified, enabled provider account; the account cursor must be `review_hold` on the exact active batch, the batch must be `dead_letter` with all worker lease fields cleared, the journal range must be complete, and no event may remain `review_required`. If unresolved review events remain, the function returns `review_required` without releasing anything. The operator must first resolve each event through `resolve_provider_update_hold`; resolving an event does not itself release a dead-lettered batch.
+
+After an explicit reason and approval reference, the function requeues the same batch ID and frozen range, resets the bounded processing/reclaim counters to start a new bounded attempt window, increments the cursor fencing generation, and appends `dead_letter_released` to `provider_update_operations` with the previous error/counters and approval reference. It does not skip an update ID, alter journal payloads, or create a new batch.
+
+The rollback-only smoke fixture covers the one-attempt dead-letter path, proves release is blocked while a payload conflict remains unresolved, records explicit original-payload adjudication, releases only after that resolution, verifies budget/lease reset, reclaims the exact same batch under a newer lease generation, and completes update 107. This fixture remains unexecuted.
