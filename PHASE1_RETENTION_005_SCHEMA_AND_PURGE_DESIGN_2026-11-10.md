@@ -201,3 +201,112 @@ All of these remain design-only until the policy and disposition matrix is appro
 Migration 005 remains unimplemented. Do not create SQL using placeholder durations or a silent unlimited-retention default. Do not mark purge/retention acceptance as passed.
 
 Next sequence: obtain the owner-approved policy matrix and identifier-erasure decision; freeze the exact class/hold/disposition schema; draft additive Migration 005 and matching guarded rollback; then run static review and the isolated PostgreSQL 17 rehearsal. The live `crm_state` database and its Docker volume are not targets.
+
+
+## 9. Freeze-level details before drafting SQL
+
+### 9.1 Policy activation and ingestion readiness
+
+The absence of a policy must be prevented at channel enablement, not discovered only after a message has arrived.
+
+Proposed readiness contract:
+
+1. Define a fixed required record-class set per enabled adapter/feature bundle. For example, a channel that writes provider update journal and canonical inbound content requires both corresponding policy classes before it can be enabled.
+2. A controlled account-enable operation verifies that every required class has exactly one approved active policy for that business and that the row-level policy assignment path exists.
+3. A content-writing function independently fails closed if its class has no active approved policy. The account readiness check is not a substitute for per-write enforcement.
+4. If a policy is absent or expired, do not persist raw content and do not acknowledge the provider update as durably accepted. Return a distinct `retention_policy_missing`/not-ready outcome to the adapter and keep the account disabled. Do not create an unbounded retry loop by accepting and acknowledging content without policy.
+5. The exact provider response/retry action for this condition is an adapter contract gate. Do not invent a Telegram/Bale HTTP status or provider retry behavior in the generic SQL layer.
+
+This is deliberately fail-closed: a missing policy must not silently become unlimited retention.
+
+### 9.2 Policy version assignment and clock origin
+
+Every content-bearing row stores the exact `retention_policy_id` selected when its content is first persisted. A later policy version affects new rows only. It must not recompute the expiry of existing rows unless a separately approved retroactive policy migration is carried out and audited.
+
+Each record class also needs one explicitly approved expiry anchor:
+
+- ingestion-time anchor (e.g. `received_at`);
+- terminal-state anchor (e.g. `committed_at`, `handled_at`, provider acceptance time);
+- conflict-disposition anchor (e.g. `resolved_at`);
+- another specifically named timestamp approved for that class.
+
+For classes whose policy starts at terminal disposition, `retention_until` remains NULL until the terminal event occurs; it is then calculated from the stored policy version and that terminal timestamp. An unresolved row never becomes purge-eligible merely because time elapsed since receipt. The selected anchor must be stored or deterministically derivable from immutable timestamps; do not use a mutable `updated_at` field as the sole clock origin.
+
+The policy record should include or reference the approved `clock_basis` for its class. The database must validate the policy's class/basis combination against a fixed allowlist; a caller cannot choose a different anchor at insert time.
+
+### 9.3 Policy immutability and overlap
+
+Policy administration must serialize changes per `business_id + record_class` with a transaction advisory lock or equivalent row lock. A policy version becomes immutable once assigned to a content row.
+
+The only permitted changes to a used policy version are controlled lifecycle closure fields (such as `effective_until`/retired timestamp) that stop it being selected for new records. Its class, duration, clock basis and approval evidence remain unchanged.
+
+Activation must reject overlapping active/effective periods for the same business/class. A partial unique index on `active` alone is not enough when future-dated policies or scheduled transitions are supported. The final SQL must check the full effective interval, serialize competing activations, and record the exact old/new policy IDs in an audit event.
+
+### 9.4 Legal-hold target integrity
+
+A generic `target_type + target_key` hold table is flexible but does not provide a real foreign-key guarantee. A typo or mismatched tenant could cause a hold to be silently ignored.
+
+Before implementation choose one of these approaches:
+
+- preferred: normalized scope tables for business, customer, conversation and record scopes, each with tenant-scoped keys and real composite FKs wherever the target table has a compatible key; or
+- controlled polymorphic scope with an allowlisted target-type enum, strict tenant validation in SECURITY DEFINER hold APIs, a fail-closed target resolver, and a mandatory audit event when a target cannot be resolved.
+
+The purge worker must never interpret a missing target row as “no hold”. A malformed or unresolved hold blocks the affected purge batch and returns an explicit review count/error.
+
+### 9.5 Conflict fingerprint migration
+
+For each conflict table whose UNIQUE key contains JSON/text detail, Migration 005 must:
+
+1. Add a non-null immutable fingerprint column derived from the canonical conflict detail using a documented deterministic canonicalization.
+2. Check that any duplicate fingerprints are the same logical conflict under the currently defined uniqueness semantics; do not merge rows automatically.
+3. Add the new fingerprint-based uniqueness constraint while preserving old row IDs.
+4. Only then allow redaction of the JSON/text detail fields.
+5. Keep the original payload hash fields where they already exist; do not substitute a hash of a hash or change provider/inbound idempotency keys.
+
+For a conflict table without a pre-existing payload hash, add a stable detail fingerprint and preserve its algorithm/version identifier. A plain digest is an integrity/replay token, not automatic anonymization; low-entropy identifiers remain linkable.
+
+### 9.6 Redaction contract by SQL constraint
+
+The final migration must enumerate every field/check affected by redaction:
+
+- `provider_update_journal.canonical_payload` is currently NOT NULL and constrained to a JSON object. Redaction to `{}` preserves its type check; the row still needs `content_purged_at` and the assigned policy reference.
+- `inbound_messages.canonical_payload` is currently NOT NULL. Redaction to `{}` preserves the row and its payload SHA-256, while `payload_reference` may be cleared only after external-object deletion is confirmed.
+- `response_results.response_text` is required when `result_status='guard_approved'`. Migration 005 must replace that check with an explicit rule allowing NULL only when `content_purged_at IS NOT NULL`; do not relax the check for unpurged Guard-approved results.
+- Other non-null conflict JSON fields can become `{}` only after the new fingerprint uniqueness migration has been installed and verified.
+- Outbox `message_payload`, delivery `receipt_payload`, and state-event deltas/provenance/warnings can be redacted only for rows that pass their class-specific terminal/disposition/hold gates.
+- Content redaction must preserve immutable hashes, row IDs, idempotency keys, state versions, provider watermarks, send outcomes and foreign-key relationships.
+
+These are schema-level constraints, not application conventions.
+
+### 9.7 Lock order and purge isolation
+
+The purge worker must document its lock order against existing runtime writers and conflict-resolution APIs. It must not lock a parent row and then request a child row in an order opposite the normal writer path.
+
+Initial safe direction:
+
+- process one record class per transaction;
+- take the policy/hold scope SHARE locks first;
+- select eligible content rows in stable primary-key order using `FOR UPDATE SKIP LOCKED`;
+- never request conversation, customer identity, customer state or outbound locks after acquiring the content-row lock unless the normal writer path is proven to use the same order;
+- redact the selected row and write aggregate run counts in the same transaction;
+- commit frequently, with the configured batch ceiling.
+
+For classes where eligibility depends on parent state (e.g. active conversation, identity review, linked outbox status), precompute a candidate set using read-only predicates, then recheck all eligibility and hold predicates in the same transaction after locking the target row. If a safe lock order cannot be demonstrated for a class, use a separate class-specific helper or exclude that class from the first purge release.
+
+### 9.8 Audit and actor semantics
+
+The current identity audit's `actor` records PostgreSQL `session_user`, not a verified human. Migration 005 must keep this distinction. Policy approval evidence must identify the owner approval record; a database role name alone is not proof of a human approver.
+
+Retention policy changes, hold creation/release, conflict disposition, purge execution and retroactive policy correction each require an audit event. Purge ledgers themselves are a retention class and must have an explicitly approved retention rule; they cannot be assumed to live forever without policy.
+
+## 10. Remaining architecture questions — not safe to decide in SQL
+
+1. Does each business have separate durations for each content class, or may a signed owner-approved policy bundle group classes with the same duration?
+2. For each class, does expiry start from receipt, first processing, terminal disposition, provider acceptance, or another timestamp?
+3. Are unresolved conflicts retained until disposition regardless of nominal age, or may a separate maximum-review period trigger an explicit escalation/closure?
+4. Which scopes can legal holds target, and who can issue/release them?
+5. Must erasure of provider identifiers be supported in Phase 1, or can identifiers be retained under a separately approved security/retention basis while payload content is redacted?
+6. What is the approved retention/deletion process for external payload objects, n8n execution data, Docker backups and off-host backups?
+7. Which least-privilege role is allowed to manage policies/holds, and which separate role may execute the bounded purge worker?
+
+No SQL should be frozen until these decisions are resolved and represented as a versioned, approved matrix.
