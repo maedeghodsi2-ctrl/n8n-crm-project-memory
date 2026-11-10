@@ -79,7 +79,9 @@ Names/signatures below are design placeholders, not SQL promises.
 | `resolve_provider_poll_failure` | `crm_migrator` | After inspecting protected evidence and confirming an adapter/parser correction, mark the exact failure `retry_same_offset`, return poll cursor to `ready`, and keep safe_ack unchanged. It cannot skip or advance an Update ID |
 | `resolve_provider_poll_failure` | `crm_migrator` | Resolve one exact unresolved failure with action `retry_same_offset`, actor/reason/approval evidence; require no active lease, retain safe_ack unchanged, set poll_status=ready and append audit. It cannot skip or advance an Update ID |
 | `release_provider_poll_lease` | `crm_runtime` | Release only the exact owner + generation lease; a failure API may already have invalidated it, in which case release returns stale/no-op |
-| `resolve_provider_ingress_gap` | `crm_migrator` | Explicit audited adjudication of a missing range, only after provider evidence and coordinated Migration 003 cursor disposition |
+| `resolve_provider_poll_review_event` | `crm_migrator` | Wrapper for M003 `ignore_review_event` / `accept_original_conflict`; calls the existing audited M003 action without granting direct access to its combined gap API |
+| `resolve_provider_ingress_gap` | `crm_migrator` | One-transaction audited adjudication of a missing range across both poll and M003 cursors |
+| `resolve_provider_poll_failure` | `crm_migrator` | Resolve an exact failure row with `retry_same_offset`; clears hold only after all failures at the same offset are resolved; cannot advance safe-ack |
 
 Every mutating API must reject NULL required inputs before mutation, use fixed `search_path`, be idempotent where replay is possible, and fence stale owners by generation. Runtime must receive EXECUTE only; no direct table DML/DDL.
 
@@ -140,7 +142,7 @@ A page-level manifest table is not currently required for the first design: the 
 
 ## 6. Ordering and lock protocol
 
-- Poll cursor/lease row serializes poller ownership and ack advancement.
+- Poll APIs lock the verified channel account first, then the poll cursor. The combined gap resolver locks account → poll cursor → M003 processing cursor. No code path may lock M003 first and then request the poll cursor.
 - Each `record_provider_update` call continues to use Migration 003's provider processing cursor/journal semantics. Do not hold a poll-cursor row lock across a network request.
 - Do not acquire the Migration 003 provider processing cursor lock and then later request the poll cursor row in a different code path. Define and test a single order for any transaction that must touch both.
 - The poller never calls CRM LLM/Sheet/customer-state logic. It only transports the provider page durably into the journal.
@@ -210,7 +212,7 @@ A gap affects both the provider acknowledgement offset and Migration 003's proce
 4. Invoke the existing M003 resolve_provider_update_hold(..., 'advance_gap', ...) logic inside the same transaction, then advance safe_ack_update_id to the same approved boundary and append a poll-operation audit record.
 5. Commit both cursor changes or neither. Do not expose independent poll-only and processing-only gap advancement to the runtime workflow.
 
-Migration 006 must decide how to withdraw or wrap the existing direct crm_migrator EXECUTE permission for M003's advance_gap action, so the combined resolver cannot be bypassed accidentally after polling is enabled. Other M003 hold actions (ignore_review_event, accept_original_conflict) must remain available through a wrapper or their existing explicitly controlled path.
+Migration 006 must revoke the direct crm_migrator EXECUTE grant on M003 resolve_provider_update_hold(text,text,text,text,numeric,numeric,text,text). Leaving that grant in place would let an operator run advance_gap on M003 alone and bypass the poll safe-ack cursor. Preserve the two non-gap review actions through a new migrator-only wrapper, provisionally resolve_provider_poll_review_event, which accepts only ignore_review_event or accept_original_conflict and delegates to the original M003 audited function. The only path for advance_gap becomes resolve_provider_ingress_gap, which holds locks in account → poll cursor → M003 cursor order, verifies both cursors are in the exact expected gap state with no active leases/batches, checks all known journal rows in the range are terminal, invokes the original M003 gap logic inside the same transaction, advances the poll safe-ack cursor to the same boundary, and appends the poll-side audit record. Both cursor updates and both audit writes commit or roll back together. No runtime role receives any gap-resolution or operator EXECUTE grant.
 
 ### 11.4 Explicit bootstrap/cutover baseline
 
