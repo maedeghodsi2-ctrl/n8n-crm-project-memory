@@ -1,3 +1,7 @@
+- `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` — owner approval matrix for every content/audit retention class; no durations prefilled.
+- `PHASE1_BALE_POLL_ACK_CURSOR_006_SOURCE_REVIEW_2026-11-10.md` — provisional safe-ack, durable conflict, cross-cursor gap and poll-failure source review.
+- `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md` — separate inactive receive-only n8n workflow architecture; not implemented.
+
 # Phase 1 — Canonical PostgreSQL migration package
 
 **Status: SQL draft, validated in isolated CI only. No migration has been applied to live `crm_state`. PostgreSQL 17.11 sequential apply/smoke/rollback and Migration 004 two-session concurrency have passed in ephemeral GitHub Actions services.**
