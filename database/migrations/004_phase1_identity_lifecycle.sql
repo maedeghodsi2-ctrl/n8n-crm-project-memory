@@ -794,36 +794,6 @@ $function$;
 
 REVOKE ALL ON FUNCTION crm_runtime.accept_inbound_message(text,text,text,text,text,text,text,text,timestamptz,text,text,text,jsonb,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION crm_runtime.accept_inbound_message(text,text,text,text,text,text,text,text,timestamptz,text,text,text,jsonb,text) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.resolve_inbound_identity(uuid) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.claim_due_conversation_batch(text,integer,integer) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.read_claimed_batch_messages(text,text,text,text,uuid,text,bigint) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.read_response_result_for_active_batch(text,text,text,text,uuid,text,bigint) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.read_customer_state_for_inbound(uuid,uuid,text,bigint) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.heartbeat_conversation_lease(text,text,text,text,uuid,text,bigint,integer) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.complete_conversation_batch(text,text,text,text,uuid,text,bigint) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.retry_conversation_batch(text,text,text,text,uuid,text,bigint,timestamptz,text) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.commit_customer_state_delta(uuid,uuid,text,bigint,bigint,jsonb,jsonb,jsonb,jsonb) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.commit_response_result(text,text,text,text,uuid,text,bigint,text,text,jsonb,jsonb) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.create_outbound_intent(uuid,text) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.claim_outbound_intent(text,text,text,text) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.mark_stale_outbound_attempts_unknown(text,text,text,timestamptz,integer) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.record_provider_outcome(text,text,text,uuid,text,text,timestamptz,text) TO crm_runtime;
-GRANT EXECUTE ON FUNCTION crm_runtime.record_delivery_receipt(text,text,text,text,text,text,text,timestamptz,text,jsonb) TO crm_runtime;
-
-INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_sha256)
-VALUES (
-    '002_phase1_atomic_runtime_functions',
-    'Atomic Phase 1 inbound, conversation, state, outbox and receipt API',
-    'f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350'
-);
-
-COMMIT;
-
--- The 64-zero checksum sentinel must be replaced by the digest of this complete file
--- while the sentinel is still zeroes, as a normalized-file checksum procedure.
-
-REVOKE ALL ON FUNCTION crm_runtime.accept_inbound_message(text,text,text,text,text,text,text,text,timestamptz,text,text,text,jsonb,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION crm_runtime.accept_inbound_message(text,text,text,text,text,text,text,text,timestamptz,text,text,text,jsonb,text) TO crm_runtime;
 
 REVOKE ALL ON FUNCTION crm_runtime.identity_operation_replay(text,text,jsonb) FROM PUBLIC,crm_runtime,crm_migrator;
 REVOKE ALL ON FUNCTION crm_runtime.write_identity_operation(text,text,text,uuid,uuid,text,text,text,text,text,text,text,jsonb,jsonb) FROM PUBLIC,crm_runtime,crm_migrator;
@@ -846,6 +816,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.list_identity_review_inbounds(uuid,integer
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('004_phase1_identity_lifecycle',
  'Audited versioned customer-channel identity lifecycle and one-current-binding invariant',
- '9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af');
+ '59fb25370b1ae6f315ed0b287bb45f5a691a7966eb6d1bf89d780bc7db2dd51f');
 
 COMMIT;
