@@ -240,6 +240,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.read_provider_update_poll_state(text,text,
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_provider_update_poll_state',
        'Read-only provider poll-state API with exact decimal getUpdates offset and no direct table grants',
-       '0000000000000000000000000000000000000000000000000000000000000000');
+       '8d00470eee475987b4ce9b8354263497abd543a000b327e1de8984d0226721c9');
 
 COMMIT;
