@@ -1,33 +1,39 @@
-# CURRENT PHASE 1 CHECKPOINT — 2026-11-10 (PostgreSQL 17 + provider/identity concurrency + Windows PowerShell preflight PASS)
+# CURRENT PHASE 1 CHECKPOINT — 2026-11-10 (CI gates PASS; Bale CRM2 ingress audit complete; integration not released)
 
-This checkpoint supersedes all older Phase 1 resume notes below where they conflict. Continue **Phase 1 only**. Response Builder T-500 remains frozen; Phase 2/4 are out of scope. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No acceptance ID or registered status changed.
+This checkpoint supersedes older Phase 1 resume notes below where they conflict. Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered status or test ID changed.
 
-## Verified CI results
+## CI evidence already PASS
 
-1. **Sequential PostgreSQL 17.11 apply/smoke/rollback PASS:** run `42832849433`, commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9`. Checksums 001–004 matched; migrations applied; smoke 002/003/004 passed; rollback 004→001 passed; Phase 1 schemas were absent afterward.
-2. **Migration 004 identity/ingress/outbox two-session CI PASS:** run `42845176747`, commit `e2a81db1023c31e219b29543eb0e4d8050964921`, job `129930613898`. A inbound-first, B rebind-first, C concurrent exact provision replay, D1 sender-claim-first and D2 rebind-first all passed with expected advisory/transaction lock waits.
-3. **Migration 003 provider update ordering two-session CI PASS:** run `42846452845` (run 18), commit `a4419922c13b4619574f8e6df1835cebcc5b4d1e`, job `129935093746`. Five scenarios A–E passed: duplicate Update ID, worker claim race, immutable conflict/stale-worker fencing, audited same-batch reclaim with newer generation, and numeric ordering across two chats. Detailed report: `PHASE1_PROVIDER_ORDERING_CONCURRENCY_CI_VALIDATION_2026-11-10.md`.
-4. **Windows PowerShell preflight PASS:** run `42853261202` (run 19), commit `b4e171adb7f5f47349987e5a7aeddf0051c6e155`, job `129959370732`. Windows PowerShell 5.1 parsed all seven sandbox `.ps1` files; the frozen checksum verifier passed in both Windows PowerShell 5.1 and PowerShell 7. Report: `PHASE1_WINDOWS_POWERSHELL_PREFLIGHT_CI_VALIDATION_2026-11-10.md`.
-5. Run 19's three jobs all concluded `success`: `postgres-17-sandbox`, `postgres-17-identity-concurrency` (which also executes the M003 provider concurrency harness), and `windows-powershell-preflight`.
+- PostgreSQL 17.11 sequential migrations 001–004, smoke 002/003/004 and SQL rollback 004→001: run `42832849433` PASS.
+- Migration004 identity/ingress/outbox concurrency A/B/C/D1/D2: run `42845176747` PASS.
+- Migration003 provider ordering concurrency A/B/C/D/E: run `42846452845` PASS.
+- Windows PowerShell 5.1 parsing of all seven sandbox scripts, plus checksum verification in Windows PowerShell 5.1 and PowerShell 7: run `42853261202` PASS. This did not start Docker.
 
-## Migration/package boundary
+## New read-only `bale_crm 2` ingress/outbound audit
 
-- Normalized UTF-8 SHA-256 values for migrations 001–004 all matched in CI; Migration 004 is `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`.
-- Migration 004 reuses Migration 001's one-current-verified index, adds one-open-candidate uniqueness, shares participant advisory serialization between ingress/operators, guards active batch ranges and outbox, cancels pending unsent intents, and blocks on attempting/unknown provider outcomes.
-- Migration 004 rollback restores the baseline Migration 002 inbound API byte-exact and refuses to discard identity audit rows or revoked/superseded mappings.
-- Smoke 004 contains 38 source-level guards and passed in sequential PostgreSQL CI. These are not new acceptance IDs.
-- CI concurrency harnesses use ephemeral PostgreSQL 17.11 databases and commit synthetic audit/journal/lifecycle rows; GitHub destroys the service afterward. They are distinct from SQL rollback and from manual two-terminal runbook execution.
+Audit report: `PHASE1_BALE_CRM2_INGRESS_READONLY_AUDIT_2026-11-10.md`. Workflow `5JoiNHqrA5YFLnYS` is confirmed inactive/unpublished; no execution, edit, activation, credential read or provider call was made.
 
-## Remaining gates, in order
+Confirmed current configuration:
+- 79 nodes; 2 Google Sheets nodes; 6 Execute Workflow nodes; 1 inbound webhook; 1 direct HTTP Request sender; **zero PostgreSQL/database nodes**.
+- Ingress adapter only accepts private text messages; it excludes group updates, attachments/media and non-text events.
+- `channel_account_id` is hard-coded as `bale-primary`; `Identify Business` assigns deployment constant `A001`. These values are not checked against a verified/enabled canonical PostgreSQL channel-account record by this workflow.
+- Webhook is POST with `responseMode=onReceived` and no response body. It acknowledges before hashing/normalization, identity handling or durable inbox acceptance. This violates the intended commit-before-ack boundary and can acknowledge an update even when downstream processing subsequently fails.
+- The workflow's Bale Bot API token is embedded in the sender node URL, not attached through an n8n credential. **Do not reactivate this draft with that configuration. Treat the stored token as exposed to workflow readers and rotate it before any release.** The exact secret is not reproduced in the audit.
+- The sender records API `ok:true` as `accepted`; that is not a delivery/read receipt. Current path does not call the canonical PostgreSQL outbox APIs.
 
-1. **Local Windows Docker runtime rehearsal:** still requires owner-side Verify → Start → Apply → Smoke → Rollback → Stop against a fresh disposable local sandbox. The Windows CI job checked PowerShell syntax and source checksums only; it did not start Docker or run Compose/psql on the owner's host.
-2. **Real Bale ingress/account mapping:** actual bot/account ID, trusted Business_ID/channel-account mapping, provider payload envelope and HTTP acknowledgement/retry semantics remain unverified. No production webhook or message has been used.
-3. **Retention Migration 005:** remains blocked pending owner-approved per-class durations/clock basis, legal-hold scope, conflict disposition, audit retention, identifier erasure/pseudonymization and external-copy policy. Do not invent durations.
-4. Only after the relevant provider/retention gates should registered D01/D06/D07, E06, F02 and G01–G03 be considered for their outstanding prerequisites.
+## Next architecture work — do not activate or patch live workflow yet
+
+1. Resolve the actual Bale bot/account identity and trusted mapping from `A001` + `bale-primary` to the canonical `channel_accounts` row via owner-controlled read-only verification. Do not infer this mapping from the workflow constants or token URL.
+2. Confirm the real Bale webhook retry/failure acknowledgement contract. Design webhook response to occur only after provider update and inbound inbox records are durably accepted. Map duplicate-idempotent accept to success; map database/accept failure to non-success so provider retry semantics can work.
+3. Integrate provider Update ID journal acceptance (Migration003) and canonical inbound inbox acceptance (Migrations001/002/004) before any Google Sheets/customer-state read or LLM work.
+4. Route response output through canonical response result/outbox, identity-aware claim and provider-outcome APIs; reconcile accepted/rejected/unknown and eventual receipt separately. Remove the direct sender path only when the replacement is validated.
+5. Rotate the hard-coded bot token and use an approved managed secret mechanism before any activation.
+6. Continue with inactive, synthetic/pinned-data tests only. The owner-local Windows Docker sandbox Verify → Start → Apply → Smoke → Rollback → Stop rehearsal remains open; CI preflight was syntax/checksum only.
+7. Migration005 retention/purge remains blocked until owner approves per-class retention clock/durations, legal hold, audit retention, conflict disposition and identifier erasure/external copy rules.
 
 ## Safety
 
-No migration was applied to live `crm_state`; no n8n workflow/credential, Google Sheet, Qdrant collection, Bale webhook, or production send/receive was changed. Keep `crm_state` and `bale_crm 2` untouched; the main workflow remains inactive/unpublished. Do not reopen green candidate suites or alter the fixed 45-scenario register.
+No n8n workflow or credential was changed; `bale_crm 2` remains inactive/unpublished. No live `crm_state` migration, Google Sheets/Qdrant write, webhook registration or real message send/receive occurred. CI results above used disposable synthetic services. Do not reopen green acceptance suites or alter the fixed 45-scenario register.
 
 
 ---
