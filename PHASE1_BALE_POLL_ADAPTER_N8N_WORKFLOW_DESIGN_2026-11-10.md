@@ -1,0 +1,166 @@
+# Phase 1 — Separate Bale Poll Adapter n8n Workflow Design
+
+**Date:** 2026-11-10  
+**Status:** Architecture only. No n8n workflow was created, edited, executed, published or activated. No Bale API call or credential read occurred.  
+**Scope:** Receive-only transport adapter for one verified Bale bot account. It does not answer customers, read Sheets/Qdrant, invoke LLMs, or send messages.
+
+## 1. Design decision
+
+Create a **new, separate, inactive n8n workflow** for Bale polling after the Migration 005/006 sequence, provider account, baseline and secret gates are approved.
+
+Do not patch or reactivate the existing main workflow `bale_crm 2` (`5JoiNHqrA5YFLnYS`). That workflow is an unauthenticated early-ack webhook draft with a token embedded in the sender URL and no canonical database nodes. It remains inactive/unpublished and out of scope.
+
+The receive adapter has exactly one responsibility: retrieve a bounded provider page, durably journal every well-formed Update ID through Migration 003, and only then advance the separate Migration 006 safe-to-ack watermark. It does not perform CRM customer-state work.
+
+## 2. High-level topology
+
+```text
+Schedule Trigger
+    |
+    v
+Claim one account poll lease (Migration 006)
+    |
+    +--> poller_busy / gap_hold / review_hold / disabled --> exit + bounded telemetry
+    |
+    v
+Read safe_ack_update_id + lease_generation
+    |
+    v
+Bale getUpdates(offset=safe_ack_update_id+1, limit<=100, timeout<lease)
+    |
+    v
+Validate HTTP/API envelope and parse Update IDs losslessly
+    |
+    v
+Normalize + sort by numeric Update ID + canonical hash
+    |
+    v
+Loop one Update at a time
+    |
+    v
+record_provider_update (Migration 003; one committed DB call per Update)
+    |
+    +--> non-durable error/uncertain commit --> stop page; no safe-ack advancement
+    |
+    v
+Advance contiguous safe-ack prefix (Migration 006; owner + generation fence)
+    |
+    v
+Release exact poll lease generation
+    |
+    v
+Return counts/status only (no raw customer payload, token or full response)
+```
+
+A separate ordered provider-update worker remains responsible for Migration 003 batch processing and the canonical CRM inbox.
+
+## 3. Proposed n8n node groups
+
+Names are logical roles, not implemented node IDs.
+
+### A. Scheduler and lease
+
+1. **Schedule Trigger** — one bounded poll attempt per scheduled execution. No infinite loop inside one n8n execution.
+2. **Build Poll Identity** — resolve only trusted deployment configuration: Business_ID, channel=bale and internal channel_account_id. These are not read from the provider payload.
+3. **Claim Poll Lease** — call the Migration 006 claim API with a stable execution owner string, bounded lease duration and expected account scope.
+4. **Lease Outcome Router**
+   - `claimed`: continue with returned safe_ack_update_id, generation and next_offset.
+   - `poller_busy`: exit as a successful no-op; another execution owns the account.
+   - `gap_hold`, `review_hold`, `disabled` or account-not-verified: exit without a provider request and emit a compact alert.
+5. **Lease Guard** — all later DB mutations carry the exact lease owner and generation. One page maximum per generation.
+
+### B. Provider request
+
+6. **Bale getUpdates** — use the owner-approved managed secret. Request:
+   - offset = safe_ack_update_id + 1;
+   - limit in the documented 1–100 range;
+   - long-poll timeout shorter than the DB lease by an explicit safety margin.
+7. Polling starts only after a separate owner-controlled getWebhookInfo inspection and receive-mode approval. The adapter does not call deleteWebhook or setWebhook automatically.
+8. Require HTTP success, Bale API `ok=true`, and an array-valued result. An API-level `ok=false`, timeout, malformed envelope or transport error does not advance the safe-ack watermark.
+
+### C. Lossless normalization and durable journaling
+
+9. **Lossless Update Parser**
+   - Preserve update_id as exact decimal text and validate it against the M003 numeric(20,0) range.
+   - Do not stringify an unsafe JavaScript Number after JSON parsing. Use a lossless parser or preserve the original response text and its numeric token.
+   - If exact decimal text cannot be preserved, record a protected page-failure event (request offset, page hash, item position and sanitized error), put the poll cursor in review_hold, and do not acknowledge the page.
+10. **Normalize Update**
+    - Keep provider account scope server-side.
+    - conversation_id comes from message.chat.id.
+    - platform_user_id comes only from message.from.id when present and valid.
+    - provider_message_id comes from message.message_id.
+    - provider_update_id comes from the exact update.update_id decimal string.
+    - Keep chat.id and from.id separate. Never fall back from missing sender ID to chat ID.
+    - Preserve unknown and unsupported Update types as canonical payload; do not drop an Update merely because it is outside current CRM scope.
+11. **Canonical Hash** — hash deterministic canonical JSON for the complete Update and relevant routing metadata. Do not include local receive timestamp, random n8n execution ID or LLM-authored values.
+12. **Numeric Sort** — order the bounded page by numeric Update ID for contiguous-prefix calculation. Do not use array order as ordering evidence.
+13. **Loop / Journal One Update** — call Migration 003 record_provider_update once per item; each call must commit independently. Expected outcomes:
+    - `accepted_new`: the immutable journal row is committed.
+    - `duplicate_noop`: the existing row exactly matches.
+    - `review_required`: the original row and immutable payload-conflict evidence are committed; this holds M003 processing but is safe to provider-acknowledge.
+    - SQL error, uncertain commit, account disabled/unverified, invalid ID or inability to establish durable evidence: stop immediately and do not move the poll safe-ack watermark.
+14. If some updates in the page commit and a later one fails, leave the safe-ack watermark unchanged. The next execution re-fetches the same offset; already committed rows return exact duplicate_noop.
+
+### D. Safe-ack and release
+
+15. **Advance Poll Safe Ack** — only after all page items are known durable. Migration 006 verifies the entire contiguous numeric prefix exists in the provider journal. If a row is review_required due to provider_update_id_payload_conflict, the immutable provider_update_conflicts record must also exist. A review_required row from the M003 worker for an unknown event shape is eligible because its canonical payload is already durable; M003 processing stays held.
+16. The API verifies the exact poll owner and lease_generation. A stale poller may have written idempotent journal rows after lease expiry, but it may never advance the poll cursor.
+17. **Release Poll Lease** — exact owner + generation. If release fails due to n8n/DB timeout, the bounded lease expires; the next owner reads the durable cursor and repeats the same offset if needed.
+18. **Return Summary** — emit only account key, page count, min/max numeric IDs, accepted_new/duplicate_noop/review_required counts, safe_ack_update_id, generation and outcome. Do not emit raw payload, message text, bot token or full request URL.
+
+## 4. Separate ordered M003 worker
+
+The poller does not dispatch Updates into CRM. A separate worker claims bounded account-wide ranges through Migration 003 and performs explicit event classification:
+
+| Update class | Worker action | M003 outcome |
+|---|---|---|
+| Private text message, non-bot sender, valid chat.id and from.id | Call canonical accept_inbound_message (Migrations 002/004), then finalize | dispatched |
+| Known unsupported event type or known out-of-scope event (group, channel, media, edited message, callback/payment, bot sender) | Do not call CRM answer path; record the explicit policy reason | ignored |
+| Unknown but well-formed Update shape or missing/ambiguous participant identity | Do not dispatch; retain journal payload and set explicit error code | review_required |
+
+Migration 003 finalize_provider_update already supports dispatched, ignored and review_required. The last outcome fences the current worker/batch and puts the provider processing cursor in review_hold. Operator resolution continues through the audited M003 hold API. The poll safe-ack watermark is intentionally independent: a fully journaled review event can be confirmed to Bale while the CRM processing worker remains held.
+
+Unknown participant identity must remain review-only. Do not auto-create a Customer_ID, infer from chat.id, or fall back to a legacy Sheet User_ID.
+
+## 5. Failure and recovery matrix
+
+| Failure | Required action | Offset behavior |
+|---|---|---|
+| Bale HTTP/API error or timeout | Record compact failure; release/expire exact lease | Keep safe_ack_update_id unchanged |
+| Empty result array | Update telemetry; release lease | No change |
+| Some journal calls committed, later call fails | Stop page; let next run replay exact page | No change; prior rows become duplicate_noop |
+| review_required due immutable payload conflict, fully committed | Keep M003 processing held; continue page | May advance safe-ack through the durable conflict |
+| review_required due unknown event shape, canonical payload committed | Keep M003 processing held; operator review later | May advance safe-ack |
+| Missing numeric Update ID between known IDs | Set poll gap_hold; allow M003 to detect its matching processing gap | Stop before the missing ID |
+| Uncertain DB commit | Re-read DB after a fresh lease; never infer commit from n8n timeout | Keep/advance only from verified durable state |
+| Poll lease expires during long poll | Stale owner performs no further provider request and cannot advance; new owner reuses same offset | Stale generation fenced |
+| Malformed/lossy Update ID | Protected page-failure record; human/adapter review; never round | Keep unchanged |
+| Poller crashes after safe-ack DB commit but before next getUpdates request | Next owner sends same computed next_offset | That request confirms the durable page; no re-journaling loss |
+
+A numeric gap may be skipped only by the coordinated migrator-only Migration 006 operation that advances both the M003 processing cursor and poll safe-ack watermark in one transaction with evidence, reason and approval. Never use a poll-only skip.
+
+## 6. Security, privacy and secret handling
+
+- The bot token must be rotated before release because the existing main draft embeds it in a sender URL.
+- Bale's API URL format contains the token in the URL path. The future adapter must resolve the new token from an approved managed-secret reference and verify, on the installed n8n version, that the resolved URL is not persisted in workflow JSON, execution data, error logs or telemetry. Do not assume the token is masked without testing.
+- Do not reproduce the token in this document, source, node comments, expressions, static data, logs or GitHub.
+- Minimize n8n execution-data retention/capture for the raw getUpdates response. The database journal is the durable record; workflow output should contain only compact counts/IDs/status.
+- No raw Update or message text is passed to LLM, Google Sheets or Qdrant by the polling workflow.
+- Database functions use fixed search_path, bounded inputs, role-specific EXECUTE grants and account-scoped row locks. The workflow runtime must not receive table DML/DDL.
+
+## 7. Deployment and activation boundary
+
+1. Keep this workflow as a separate inactive draft until Migration 006 has been sequenced, authored, statically reviewed and validated in the disposable PostgreSQL 17 sandbox.
+2. Verify the real Bale Bot ID through an owner-approved read-only getMe request and compare it to the trusted channel_accounts.provider_account_id for Business_ID A001 and internal key bale-primary.
+3. Inspect getWebhookInfo using the owner-approved rotated secret; do not disable or overwrite a webhook automatically.
+4. Owner approves polling mode, the exact bootstrap/cutover baseline, the migration sequence and managed-secret handling.
+5. Run synthetic page, replay, conflict, gap, lease-expiry and two-poller tests in an isolated environment.
+6. Only after these gates, perform a separately approved receive-mode cutover. The main bale_crm 2 workflow remains inactive/unpublished and unchanged during adapter build and rehearsal.
+
+## 8. Existing gates and non-goals
+
+- Keep Migrations 003/004 frozen and CI-green.
+- Migration 005 remains reserved for owner-approved retention policy/purge. Migration 006 is provisional until the owner approves sequencing.
+- The 45-scenario Spec 119 register remains frozen: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN. No new acceptance IDs.
+- No real Bale call, credential read, webhook change, n8n workflow creation/edit/activation, live DB write, Sheet/Qdrant write, or customer message was performed by this design.
+- Local Windows Docker execution remains separate from the GitHub Actions PostgreSQL/PowerShell CI evidence.
