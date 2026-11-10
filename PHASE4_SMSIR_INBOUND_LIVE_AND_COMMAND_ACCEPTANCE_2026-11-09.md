@@ -1079,7 +1079,7 @@ Remaining production release gates (not failures of the synthetic suites):
 4. Trusted production Reviewer identity and authorization for manual recovery.
 5. Final operator authorization for any first real send and a supervised end-to-end acceptance in the provider-approved environment.
 
-Internal synthetic scope completed in this turn: **23 new acceptance checks passed (5 line-routing + 18 report-contract)**, with zero real provider calls and zero sends.
+Internal T17/T18 acceptance completed in this turn: **23 cases passed across the two targeted harnesses (5 destination-line routing + 18 report-normalization/correlation)**. The 18-case report suite deliberately overlaps some state-code coverage from the earlier 60-case provider suite; its incremental coverage is stricter Attempt/provider/message-ID correlation, PII exclusion, case aliases and fail-closed report errors. Do not count all 18 as wholly unique scenarios. Zero provider calls and zero sends occurred in these two harness executions.
 
 ## 22. Historical provider diagnostics and legacy-suite reconciliation — 2026-11-10
 
