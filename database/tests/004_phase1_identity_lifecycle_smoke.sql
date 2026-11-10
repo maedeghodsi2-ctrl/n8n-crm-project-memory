@@ -13,6 +13,8 @@ DECLARE
     v_inbound_id uuid;
     v_second_inbound_id uuid;
     v_active_batch_id uuid:=pg_catalog.gen_random_uuid();
+    v_response_result_id uuid:=pg_catalog.gen_random_uuid();
+    v_outbound_intent_id uuid:=pg_catalog.gen_random_uuid();
     v_identity_id uuid;
     v_second_identity_id uuid;
     v_final_identity_id uuid;
@@ -22,6 +24,7 @@ DECLARE
     v_status text;
     v_customer text;
     v_history_identity uuid;
+    v_outbox_status text;
 BEGIN
     INSERT INTO crm_control.channel_accounts (
         business_id,channel,channel_account_id,provider_account_id,
@@ -193,12 +196,65 @@ BEGIN
     WHERE business_id='SYNTHETIC_IDENTITY_004' AND channel='test_channel'
       AND channel_account_id='test_account_004' AND conversation_id='conversation-001';
 
+    -- A completed batch may have a Guard-approved outbound intent still awaiting send.
+    INSERT INTO crm_runtime.response_results(
+        response_result_id,response_batch_id,business_id,channel,channel_account_id,
+        conversation_id,result_status,response_text
+    ) VALUES (
+        v_response_result_id,v_active_batch_id,'SYNTHETIC_IDENTITY_004','test_channel',
+        'test_account_004','conversation-001','guard_approved','synthetic response'
+    );
+    INSERT INTO crm_runtime.outbound_outbox(
+        outbound_intent_id,business_id,channel,channel_account_id,conversation_id,
+        response_result_id,send_idempotency_key,recipient_endpoint_id,message_payload
+    ) VALUES (
+        v_outbound_intent_id,'SYNTHETIC_IDENTITY_004','test_channel','test_account_004',
+        'conversation-001',v_response_result_id,'identity-send-001','conversation-001',
+        '{"text":"synthetic outbound"}'::jsonb
+    );
+
+    -- An in-flight provider attempt or an uncertain result must block revocation.
+    UPDATE crm_runtime.outbound_outbox
+    SET send_status='attempting',attempt_count=1,worker_id='identity-smoke-sender',
+        claimed_at=pg_catalog.clock_timestamp(),attempted_at=pg_catalog.clock_timestamp()
+    WHERE outbound_intent_id=v_outbound_intent_id;
+    v_out:=crm_runtime.revoke_customer_identity(
+        v_identity_id,'synthetic revoke during outbound attempt','synthetic:evidence-revoke-attempt',
+        'synthetic:approval-revoke-attempt','identity-revoke-attempting-001'
+    );
+    IF v_out->>'outcome'<>'pending_work'
+       OR (v_out->>'ambiguous_outbound_intents')::bigint<>1 THEN
+        RAISE EXCEPTION 'Revocation must block while provider send is attempting; got %',v_out;
+    END IF;
+
+    UPDATE crm_runtime.outbound_outbox
+    SET send_status='unknown',last_error_code='synthetic_ambiguous_provider_result'
+    WHERE outbound_intent_id=v_outbound_intent_id;
+    v_out:=crm_runtime.revoke_customer_identity(
+        v_identity_id,'synthetic revoke during unknown outbound','synthetic:evidence-revoke-unknown',
+        'synthetic:approval-revoke-unknown','identity-revoke-unknown-001'
+    );
+    IF v_out->>'outcome'<>'pending_work'
+       OR (v_out->>'ambiguous_outbound_intents')::bigint<>1 THEN
+        RAISE EXCEPTION 'Revocation must block while provider outcome is unknown; got %',v_out;
+    END IF;
+
+    -- Once no provider call is in flight, an unsent pending intent is safely cancelled.
+    UPDATE crm_runtime.outbound_outbox
+    SET send_status='pending',worker_id=NULL,claimed_at=NULL,attempted_at=NULL,
+        last_error_code=NULL
+    WHERE outbound_intent_id=v_outbound_intent_id;
+
     v_out:=crm_runtime.revoke_customer_identity(
         v_identity_id,'synthetic revocation','synthetic:evidence-revoke-001',
         'synthetic:approval-revoke-001','identity-revoke-001'
     );
-    IF v_out->>'outcome'<>'revoked' THEN
-        RAISE EXCEPTION 'Revoke should succeed after pending work is terminal; got %',v_out;
+    IF v_out->>'outcome'<>'revoked' OR (v_out->>'cancelled_outbound_intents')::bigint<>1 THEN
+        RAISE EXCEPTION 'Revoke should cancel unsent outbound and then succeed; got %',v_out;
+    END IF;
+    SELECT send_status INTO v_outbox_status FROM crm_runtime.outbound_outbox WHERE outbound_intent_id=v_outbound_intent_id;
+    IF v_outbox_status<>'cancelled' THEN
+        RAISE EXCEPTION 'Unsent outbound intent must be cancelled before identity revocation; got %',v_outbox_status;
     END IF;
     v_out:=crm_runtime.revoke_customer_identity(
         v_identity_id,'synthetic revocation','synthetic:evidence-revoke-001',
