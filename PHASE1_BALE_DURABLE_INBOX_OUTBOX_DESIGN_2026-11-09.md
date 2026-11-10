@@ -177,3 +177,10 @@ Use the fixed 45-scenario Phase 1 register only. Do not create new test IDs or r
 - n8n Webhook development and production behavior: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/workflow-development/
 - n8n Postgres node, parameterized queries and transactions: https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.postgres/
 - n8n documentation was checked 2026-11-09. The n8n version in this Docker deployment is 2.45.7.
+
+
+## Receive-mode correction — 2026-11-10
+
+The earlier webhook-first acceptance sequence is conditional on a verified Bale webhook delivery contract. The official Bale docs currently document `setWebhook(url)` and an HTTPS POST but do not specify failed-POST retry behavior or a request secret/signature parameter. The docs do explicitly describe `getUpdates(offset)` confirmation: updates are confirmed by a later call with offset greater than their `update_id`. See `PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md`.
+
+For the first POC, prefer `getUpdates` with a singleton account poller until the webhook retry/authentication contract is proven. The equivalent commit-before-ack rule is journal-commit-before-offset-advance. A separate durable poll offset and poller lease are required. Do not use Migration 003's `last_contiguous_update_id` for this; it advances only after all events in a processing batch have become terminal. Migration 003 remains frozen after its PostgreSQL CI PASS.
