@@ -103,3 +103,8 @@ The rollback file now checks `identity_operations` row count and revoked/superse
 The Compose file originally used a required `${POSTGRES_PASSWORD:?...}` interpolation. That made every later `docker compose exec`/`down` command require the startup secret again, even though the credential had intentionally not been persisted between PowerShell sessions. It is now `${POSTGRES_PASSWORD:-}`; `Start-Phase1Sandbox.ps1` explicitly rejects a missing/empty SecureString before `up`, and the password is still provided only for first container creation. Apply/Smoke/Rollback/Stop can now invoke Compose from later sessions without storing the password. This is a source correction only; Docker Compose behavior has not been executed in the owner's Windows environment.
 
 The query helper now normalizes native `psql` output line endings to LF before comparing the multi-row migration ledger, preventing Windows CRLF output from mismatching the LF expected string.
+
+
+## Concurrency-vs-rollback boundary — 2026-11-10
+
+The identity concurrency runbook intentionally commits audit operations and closed identity states. Migration 004 rollback correctly refuses to erase those rows. The disposable rehearsal is therefore split: (1) a fresh sandbox applies 001–004, runs only rollback-only smoke fixtures, then verifies SQL rollback 004→001; (2) a second fresh tmpfs sandbox reapplies migrations, reruns smoke prerequisites, executes the two-session concurrency runbooks, and is disposed by removing its tmpfs container. Do not manually delete audit rows or treat container disposal as SQL rollback.
