@@ -136,7 +136,28 @@ It should return the existing customer state plus at most five most recent **pro
 - `provider_accepted_at` and `provider_message_id`;
 - trusted channel/account and conversation references needed for context provenance.
 
-The query must join the canonical inbound, response-batch, response-result and outbound-outbox records. It must require a completed batch, completed/verified inbound messages, a currently verified identity binding, `send_status='accepted'`, non-null `provider_accepted_at` and non-null provider message ID. Rejected, pending, attempting, unknown, review-held or merely Guard-approved responses must not appear as accepted turns.
+The join path is concrete in the current schema:
+
+1. `response_batches.response_batch_id` → `response_results.response_batch_id` (one result per batch).
+2. `response_results.response_result_id` → `outbound_outbox.response_result_id` (at most one outbound intent per result).
+3. `response_batches` → `inbound_messages` by exact `business_id + channel + channel_account_id + conversation_id` and the inclusive `first_sequence..last_sequence` range.
+4. Each inbound joins exactly one `customer_state_events` row through `inbound_message_id` and matching `business_id/customer_id`; each identity join uses the full composite tuple, including `identity_id`, tenant, channel, account, platform-user and canonical customer.
+
+For a batch to become one recent turn, require all of the following as a whole-batch predicate:
+
+- `response_batches.batch_status='completed'` and `response_results.result_status='guard_approved'`.
+- Exactly `last_sequence - first_sequence + 1` inbound rows are present; every one has `processing_status='completed'`, `identity_status='verified'`, and the same canonical `customer_id` as the current inbound.
+- Every inbound has a terminal `customer_state_events.merge_status IN ('committed','no_change')` row, and every referenced identity mapping is currently `verification_status='verified'`. If a batch has mixed customers, revoked/unknown identities or a missing event row, exclude the entire batch rather than constructing a partial user/assistant pair.
+- Its one outbound intent has `send_status='accepted'`, a nonblank `provider_message_id` and non-null `provider_accepted_at`. A Guard-approved response with no accepted Outbox outcome is not a conversation turn.
+- The assistant text is the immutable Guard-approved `response_results.response_text`; keep the outbound intent ID, provider message ID and acceptance timestamp as its provenance. Delivery/read receipt state is reported independently and never changes whether provider acceptance occurred.
+
+One response batch may contain several inbound messages. The read model must preserve them as an ordered `customer_messages[]` array paired with the single Guard-approved assistant response; it must not silently keep only the last incoming message. Order messages by `received_sequence`.
+
+The API should first validate the current inbound's claimed worker/batch/generation lease and current identity using the same conversation → batch → inbound → identity lock discipline as the existing worker functions. Build the customer state and accepted-turn JSON from one consistent SQL statement snapshot after the lease/identity checks. Use a `SECURITY DEFINER` read function with a fixed safe search_path and explicit `EXECUTE` grant to the least-privilege runtime role; do not grant the worker direct table reads.
+
+For the first Bale POC, scope history to the same approved `Business_ID + Channel + Channel_Account_ID + Customer_ID`. Cross-channel or cross-account aggregation remains disabled until verified identity-linking and retention rules are explicitly approved. Never join by bare Platform_User_ID, username or Conversation_ID. A revoked/superseded mapping does not authorize reading turns through that old identity.
+
+Select the newest five eligible batches by `provider_accepted_at DESC`, then return those five in chronological order for the prompt. Derive `last_response_accepted_at` from the newest eligible accepted turn; do not copy a legacy Sheet timestamp. If M005 has redacted message or response content, preserve the relevant identity/idempotency/acceptance metadata but omit the incomplete text pair from the LLM context. Do not attempt to reconstruct expired text from n8n execution data, backups or provider logs.
 
 Derive `last_response_accepted_at` from the maximum accepted timestamp. Delivery/read receipt fields remain separate and must not be inferred from acceptance.
 
