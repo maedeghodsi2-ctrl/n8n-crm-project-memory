@@ -4,7 +4,7 @@ $script:Phase1ExpectedChecksums = @{
     "001_phase1_canonical_runtime_schema" = "612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941"
     "002_phase1_atomic_runtime_functions" = "f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350"
     "003_phase1_provider_update_ordering" = "2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295"
-    "004_phase1_identity_lifecycle" = "946f02e6736daf616677ad5c2ae3f386926a11fdceeb749ada7ba318aa4f627e"
+    "004_phase1_identity_lifecycle" = "83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059"
 }
 
 function Invoke-Phase1Compose {
