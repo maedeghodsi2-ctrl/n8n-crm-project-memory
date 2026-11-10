@@ -1,6 +1,6 @@
 > **M005 decision matrix:** `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` lists 15 data/audit classes, expiry-start rules, redaction vs preserve metadata, legal-hold and external-copy decisions. All durations/dispositions are intentionally blank; M005 cannot be authored until owner approval. It includes proposed M006 poll-failure/poll-operation classes.
 >
-> **Adapter design:** `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md` is a receive-only separate inactive workflow topology. It is not implemented or created.
+> **Adapter design:** `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md` is a receive-only separate inactive workflow topology. It is not implemented or created. Token-path isolation is specified separately in `PHASE1_BALE_TOKEN_PATH_PROXY_DESIGN_2026-11-10.md`; n8n HTTP Request v4.5 can return text/fullResponse, but no URL-path secret field is available in the inspected schema.
 
 > **CURRENT RESUME CHECKPOINT — 2026-11-10 (aggregate CI PASS; Bale poller architecture next):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec119 remains **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**.
 >
