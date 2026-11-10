@@ -91,7 +91,7 @@ Seven functions receive exact EXECUTE grants to `crm_runtime`; three operator/pr
 
 ## Migration 004 — identity lifecycle API
 
-Normalized checksum: `498e82f6ddd923743edf7fcf55b21f401202a803373e5cba0f3b3d175edbe24e`. The file defines ten SECURITY DEFINER functions (nine new identity helper/operator/list functions plus a replacement of `accept_inbound_message`); all ten use fixed `search_path`.
+Normalized checksum: `acb64aecf012eb63ab8b0c2578bfaee8d2e77c563970249c8cca1b737d504469`. The file defines ten SECURITY DEFINER functions (nine new identity helper/operator/list functions plus a replacement of `accept_inbound_message`); all ten use fixed `search_path`.
 
 Migration 004 extends the one canonical identity map:
 - A partial unique index permits only one current verified binding per business/channel/account/platform participant.
@@ -122,7 +122,7 @@ Migration 004 does not set retention durations or implement purge. Retention is 
 
 ## Mandatory review and validation gates
 
-1. The normalized-file SHA-256 values were re-fetched and verified against the standard SHA256("test") vector: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`; 003 = `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`; 004 = `498e82f6ddd923743edf7fcf55b21f401202a803373e5cba0f3b3d175edbe24e`. Recompute after any byte-level edit.
+1. The normalized-file SHA-256 values were re-fetched and verified against the standard SHA256("test") vector: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`; 003 = `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`; 004 = `acb64aecf012eb63ab8b0c2578bfaee8d2e77c563970249c8cca1b737d504469`. Recompute after any byte-level edit.
 2. Verify roles exist and `crm_migrator` may `SET ROLE crm_owner`; confirm `crm_runtime` has no table, schema-owner, role-management or DDL privileges.
 3. Run migrations 001→002→003→004 on a separately approved disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
 4. Run rollbacks 004→003→002→001 against the same disposable database and verify all introduced objects and migration ledger rows are gone.
