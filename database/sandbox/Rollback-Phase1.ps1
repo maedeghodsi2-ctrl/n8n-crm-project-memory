@@ -1,6 +1,7 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "Sandbox.Common.ps1")
 Assert-Phase1SandboxRunning
+Assert-Phase1MigrationChecksums
 
 $ledgerExists = Get-Phase1SandboxQuery -Sql "SELECT CASE WHEN to_regclass('crm_control.schema_migrations') IS NULL THEN 'no-ledger' ELSE 'ledger' END"
 if ($ledgerExists -eq "no-ledger") {
@@ -25,8 +26,11 @@ $rollbackMap = @(
     @{ Id = "001_phase1_canonical_runtime_schema"; File = "database/migrations/001_phase1_canonical_runtime_schema.rollback.sql" }
 )
 foreach ($entry in $rollbackMap) {
-    $installed = Get-Phase1SandboxQuery -Sql "SELECT count(*) FROM crm_control.schema_migrations WHERE migration_id = '$($entry.Id)'"
-    if ($installed -eq "1") {
+    $installedChecksum = Get-Phase1SandboxQuery -Sql "SELECT coalesce((SELECT checksum_sha256 FROM crm_control.schema_migrations WHERE migration_id = '$($entry.Id)'), '')"
+    if ($installedChecksum -ne "" -and $installedChecksum -ne $script:Phase1ExpectedChecksums[$entry.Id]) {
+        throw "Refusing rollback: installed checksum for $($entry.Id) does not match the frozen migration file. Actual=$installedChecksum"
+    }
+    if ($installedChecksum -eq $script:Phase1ExpectedChecksums[$entry.Id]) {
         Write-Host "Running $($entry.File)"
         Invoke-Phase1SandboxFile -RepositoryPath $entry.File
     }
