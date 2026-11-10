@@ -1,3 +1,13 @@
+## 2026-11-10 integration evidence clarification — tenant-safe retrieval and accepted turns
+
+- Live Product/Service child callers pass `query`, caller/LLM `filters` and bare `user_id`, not trusted Business_ID/Channel/Channel_Account_ID/Customer_ID. The receiving gateway implementation could not be identified in targeted searches; tenant enforcement is unknown until the receiver is inspected.
+- CRM Lookup still reads `CRM_Final` by `User_ID` only. The main Customer_State lookup also remains first-match `User_ID`.
+- T-415 22/22 and T-416 18/18 passed isolated no-I/O route contracts; T-417's candidate webhook was unauthenticated and synthetic; T-420 is a separate inactive headerAuth/manual candidate, not live Gateway auth/tenant proof.
+- T-440 and T-446 provide reusable synthetic history contracts (T-446: 18/18 cases, 65/65 assertions PASS_CANDIDATE), but persistent PostgreSQL readback of provider-accepted turns remains unimplemented.
+- No test count/status changed. Enforce these tenant and accepted-turn requirements within the already frozen integration/persistence scenarios; do not add IDs or repeat the green no-I/O contracts.
+
+---
+
 # LATEST PHASE 1 CHECKPOINT — 2026-11-10
 
 **Current register:** 45 scenarios = **32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN**. This checkpoint supersedes older 33/9/3 summaries further down this file. Phase 1 only; Response Builder T-500 frozen; Phase 2/4 out of scope.
