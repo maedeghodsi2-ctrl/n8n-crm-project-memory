@@ -23,7 +23,9 @@ function Get-Phase1SandboxQuery {
     if ($LASTEXITCODE -ne 0) {
         throw "Sandbox SQL query failed (exit code $LASTEXITCODE)."
     }
-    return (($result | Out-String).Trim())
+    # Normalize native-command output to LF so multi-row ledger comparisons behave identically on Windows PowerShell and PowerShell 7.
+    $outputText = ($result | Out-String).Replace("`r`n", "`n").Replace("`r", "`n")
+    return $outputText.Trim()
 }
 
 function Invoke-Phase1SandboxFile {
