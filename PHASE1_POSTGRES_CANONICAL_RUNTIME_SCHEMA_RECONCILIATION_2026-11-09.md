@@ -347,9 +347,9 @@ No test status or test ID changed. No migration was applied, no database row was
 
 ## Addendum — Migration 004 identity lifecycle draft and Migration 005 retention gate (2026-11-10)
 
-Migration 004 is now authored as a separate additive identity lifecycle package. It adds the one-current-verified-binding and one-open-candidate partial unique indexes, an append-only identity operation audit, migrator-only provision/verify/reject/revoke/rebind APIs, a read-only bounded identity-review inbox list, and a replacement inbound acceptance function that takes the conversation lock before identity lookup. Revoke/rebind consider unresolved pre-verification identity_review events, including rows whose identity_id is still NULL. The companion rollback restores the original Migration 002 inbound acceptance function.
+Migration 004 is now authored as a separate additive identity lifecycle package. It adds the one-current-verified-binding and one-open-candidate partial unique indexes, an append-only identity operation audit, migrator-only provision/verify/reject/revoke/rebind APIs, a read-only bounded identity-review inbox list, and a replacement inbound acceptance function that takes the conversation lock before identity lookup. Revoke/rebind consider unresolved pre-verification identity_review events (including NULL identity_id) and completed messages inside any still-open active batch. The companion rollback restores the original Migration 002 inbound acceptance function.
 
-- Normalized Migration 004 checksum: `59fb25370b1ae6f315ed0b287bb45f5a691a7966eb6d1bf89d780bc7db2dd51f`.
+- Normalized Migration 004 checksum: `498e82f6ddd923743edf7fcf55b21f401202a803373e5cba0f3b3d175edbe24e`.
 - Static source scan: ten SECURITY DEFINER definitions with ten fixed search_path clauses; nine newly introduced helper/API functions plus the replacement inbound API; rollback contains nine function drops plus restoration of the baseline inbound function.
 - Identity lifecycle smoke: rollback-only fixture drafted; it covers two inbound messages arriving before identity verification, and explicitly asserts revoke is blocked while one is still identity_review with NULL identity_id. It remains NOT EXECUTED.
 - Sandbox scripts now include 004 apply, smoke, checksum and reverse rollback ordering. No container or SQL has been run.
